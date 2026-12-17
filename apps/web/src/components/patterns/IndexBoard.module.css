@@ -1,0 +1,406 @@
+/* The board language on a public Index page (the canvas's IndexRow and its
+   group, 12/17): rows edge to edge on the pane's hairlines, no plate. */
+
+/* Over the Index group's grid: a board's rows meet its head. */
+.board:is(section, div) {
+  display: block;
+  margin-inline: calc(var(--page-gutter) * -1);
+}
+
+.list {
+  display: block;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── group head ──────────────────────────────────────────────────────── */
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) var(--page-gutter)
+    calc(var(--spacing) * 2.5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-normal);
+  word-spacing: normal;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.count {
+  margin-left: calc(var(--spacing) * 1);
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.order {
+  flex: none;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+.note {
+  padding: calc(var(--spacing) * 2) var(--page-gutter);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+/* ── row ─────────────────────────────────────────────────────────────── */
+
+.board li.row {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    calc(var(--spacing) * 7) minmax(0, calc(var(--spacing) * 70))
+    minmax(0, 1fr) minmax(0, 1.25fr) calc(var(--spacing) * 24);
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  align-items: center;
+  min-height: 55px;
+  padding: calc(var(--spacing) * 2.5) var(--page-gutter);
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
+.board li.row[hidden] {
+  display: none;
+}
+
+.board .mark {
+  grid-column: 1;
+  display: flex;
+}
+
+.board .copy {
+  grid-column: 2;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.board .name {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.board .meta {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.new {
+  color: var(--color-link);
+}
+
+.board .middle {
+  grid-column: 3;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+}
+
+.board .right {
+  grid-column: 4;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.rightLine,
+.rightDetail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rightLine {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+}
+
+.rightDetail {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+/* Its own control sits above the row's link. */
+.board .action {
+  position: relative;
+  z-index: 1;
+  grid-column: 5;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.board .middle a,
+.board .right a {
+  position: relative;
+  z-index: 1;
+}
+
+/* A 28px tile: one line icon on a hairline square. */
+.tile {
+  display: grid;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-glyph);
+}
+
+.tile svg {
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+}
+
+/* ── the fold ────────────────────────────────────────────────────────── */
+
+.rest summary {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  min-height: 40px;
+  padding: 0 var(--page-gutter) 0 calc(var(--page-gutter) + var(--spacing) * 11);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  cursor: pointer;
+  list-style: none;
+}
+
+.rest summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  .rest summary:hover {
+    background: var(--color-hover);
+  }
+}
+
+.rest summary:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}
+
+.rest [data-open],
+.rest[open] [data-closed] {
+  display: none;
+}
+
+.rest[open] [data-open] {
+  display: inline;
+}
+
+.rest[open] summary svg {
+  transform: rotate(180deg);
+}
+
+/* ── loading ─────────────────────────────────────────────────────────── */
+
+.loading .bar {
+  height: 10px;
+  border-radius: var(--radius-mark);
+  background: var(--color-heat-0);
+}
+
+.loading .bar[data-width="name"] {
+  grid-column: 2;
+  width: 70%;
+}
+
+.loading .bar[data-width="middle"] {
+  grid-column: 3;
+  width: 60%;
+}
+
+.loading .bar[data-width="right"] {
+  grid-column: 4;
+  width: 80%;
+}
+
+.loading .tile {
+  border: 0;
+  background: var(--color-heat-0);
+}
+
+/* ── narrower ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .board li.row {
+    grid-template-columns:
+      calc(var(--spacing) * 7) minmax(0, 1fr) minmax(0, 1fr)
+      calc(var(--spacing) * 24);
+  }
+
+  .board .middle {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+
+  .board .right {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .board .action {
+    grid-column: 4;
+    grid-row: 1;
+  }
+}
+
+/* A phone: name and action on top, the middle and right columns under the
+   name (the canvas's phone Jobs). */
+@media (max-width: 639px) {
+  .board li.row {
+    grid-template-columns: calc(var(--spacing) * 7) minmax(0, 1fr) auto;
+    align-items: start;
+    row-gap: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 3.5);
+  }
+
+  .board .mark {
+    grid-row: 1;
+  }
+
+  .board .copy {
+    grid-row: 1;
+  }
+
+  .board .action {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .board .middle {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+
+  .board .right {
+    grid-column: 2 / 4;
+    grid-row: 3;
+  }
+
+  .rightLine,
+  .rightDetail {
+    white-space: normal;
+  }
+
+  .loading .bar[data-width] {
+    grid-column: 2 / 4;
+    grid-row: auto;
+  }
+}
+
+/* ── chips in the page bar (IndexFilters look="bar") ─────────────────── */
+
+.segment {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+/* Inside the page bar, not its crumb trail: no "/" between chips. */
+.segment ul li + li::before {
+  content: none;
+}
+
+.segment ul {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: calc(var(--spacing) * 0.5);
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-well);
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.segment .segmentItem {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  padding: 0 calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+}
+
+.segment .segmentItem[aria-current="page"] {
+  background: var(--color-hover);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (hover: hover) {
+  .segment .segmentItem:not([aria-current="page"]):hover {
+    color: var(--color-ink);
+  }
+}
+
+.segment .segmentItem:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}
+
+/* A phone: the chips are pills on their own line, scrolling sideways
+   (the canvas's phone Jobs). */
+@media (max-width: 639px) {
+  .segment ul {
+    gap: calc(var(--spacing) * 1.5);
+    padding: 0;
+    border: 0;
+  }
+
+  .segment .segmentItem {
+    height: 32px;
+    padding: 0 calc(var(--spacing) * 3.5);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+  }
+
+  .segment .segmentItem[aria-current="page"] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-inverse);
+  }
+}
+
+/* Board groups follow one another on the same hairlines. */
+.board + .board {
+  margin-top: 0;
+}
+
+/* A board page fills the pane, as a list with columns does. */
+[data-layout="index"].wide {
+  max-width: none;
+}

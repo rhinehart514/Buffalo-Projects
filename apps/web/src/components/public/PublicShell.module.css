@@ -8,6 +8,7 @@
 
 .shell {
   --shell-bar: 56px;
+  --phone-bar: 56px; /* the phone's bottom tab bar */
   --shell-side: 256px; /* shadcn SIDEBAR_WIDTH, 16rem */
   --shell-inset: 8px; /* the pane's inset: shadcn m-2 */
   display: flex;
@@ -353,7 +354,38 @@
 
 /* ── The search bar ─────────────────────────────────────────────────── */
 
-/* The one search, at the foot of the pane on every page: a bar on the
+/* Under 1024px the page clears the phone's bottom tab bar (PhoneBar). */
+@media (max-width: 1023px) {
+  .shell[data-chrome="side"] > .body {
+    padding-bottom: calc(var(--phone-bar) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Signed out, the sidebar's foot: why to sign in, and Sign in. */
+.signIn {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 2.5);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.signIn p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+.menuFoot {
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6) 0;
+}
+
+/* The map's search on a phone (every other list has its own field or the
+   top bar's glass since the tab bar, 12/17): a bar on the
    canvas across the pane's foot, edged by a hairline, that rides the
    bottom of the window while the page scrolls and comes to rest after the
    footer, so it takes its own room and never covers a page's last row.
@@ -372,6 +404,13 @@
     calc(calc(var(--spacing) * 2) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-line);
   background: var(--color-canvas);
+}
+
+@media (max-width: 1023px) {
+  .searchDock {
+    bottom: calc(var(--phone-bar) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--spacing) * 2);
+  }
 }
 
 .searchDock .search {

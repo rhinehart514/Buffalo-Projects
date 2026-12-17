@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import styles from "./Instrument.module.css";
 import { PageCrumbs, type PageCrumb } from "./PageHead";
 
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Freshness } from "@/components/ui/Freshness";
 import { Popover } from "@/components/ui/Popover";
@@ -128,6 +129,7 @@ export function PageBar({
   title,
   purpose,
   beside = null,
+  filters = null,
   stamp = null,
   tools = null,
   action = null,
@@ -138,6 +140,8 @@ export function PageBar({
   purpose: string;
   /** One small control by the title: a project's sharing chip. */
   beside?: ReactNode;
+  /** A list's chips after the purpose: `IndexFilters look="bar"`. */
+  filters?: ReactNode;
   stamp?: SourceStampProps | null;
   tools?: ReactNode;
   /** The one primary action: a `Button` or `ButtonLink` at its default. */
@@ -149,6 +153,7 @@ export function PageBar({
       title={title}
       purpose={purpose}
       beside={beside}
+      filters={filters}
       actions={
         stamp || tools || action ? (
           <div className={styles["barEnd"]}>
@@ -197,9 +202,10 @@ export function LeadRow({
 }
 
 /**
- * One figure: a label of three words or fewer, the number at 30 with a
- * short unit, and its chart under it. `empty` replaces number and chart
- * with the slot that names the source that would fill it.
+ * One figure (the canvas's Figure, 12/17): a label of three words or fewer,
+ * the number at 24 with a short unit and its small chart beside it, and one
+ * plain line under it saying what it counts. `empty` replaces number and
+ * chart with the slot that names the source that would fill it.
  */
 export function Figure({
   label,
@@ -229,7 +235,7 @@ export function Figure({
   when?: string | null | undefined;
   /** What the number is made of: an EvidenceTip's name and body. */
   evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
-  /** How it is worked out, one mono line under the chart (a record page). */
+  /** What the number counts, one quiet line under it: "from 180 employers". */
   note?: string | undefined;
 }) {
   return (
@@ -244,7 +250,7 @@ export function Figure({
       </h2>
       {empty ?? (
         <>
-          <p className={styles["figureLine"]}>
+          <div className={styles["figureLine"]}>
             <span className={styles["figureValue"]}>
               {evidence ? (
                 <EvidenceTip
@@ -272,8 +278,10 @@ export function Figure({
                 <span className="sr-only">{delta.label}</span>
               </span>
             ) : null}
-          </p>
-          <div className={styles["figureChart"]}>{chart}</div>
+            {chart ? (
+              <div className={styles["figureChart"]}>{chart}</div>
+            ) : null}
+          </div>
         </>
       )}
       {note ? <p className={styles["figureNote"]}>{note}</p> : null}
@@ -321,19 +329,84 @@ export function deltaOf(
   };
 }
 
-/** The lead row as one sentence built from data, and one hero chart. */
+/**
+ * The lead sentence: one Cal Sans sentence built from data that answers the
+ * visitor's question, with a hero chart beside it (signed in), or a plain
+ * line and a `legend` of what the list holds under it (public pages).
+ */
 export function LeadSentence({
   children,
-  chart,
+  chart = null,
+  detail = null,
+  legend = null,
 }: {
   children: ReactNode;
-  chart: ReactNode;
+  chart?: ReactNode;
+  /** One plain line under the sentence: what to check before you go. */
+  detail?: ReactNode;
+  /** A `LeadLegend` of what the list holds, under the sentence. */
+  legend?: ReactNode;
 }) {
   return (
-    <div className={styles["sentence"]}>
-      <p className={styles["sentenceText"]}>{children}</p>
-      <div className={styles["figureChart"]}>{chart}</div>
+    <div className={styles["sentence"]} data-chart={chart ? "" : undefined}>
+      <div className={styles["sentenceCopy"]}>
+        <p className={styles["sentenceText"]}>{children}</p>
+        {detail ? <p className={styles["sentenceDetail"]}>{detail}</p> : null}
+        {legend}
+      </div>
+      {chart ? <div className={styles["sentenceChart"]}>{chart}</div> : null}
     </div>
+  );
+}
+
+export interface LeadLegendItem {
+  readonly label: string;
+  readonly count?: number | undefined;
+  /** The one the sentence is about, or the filter that is on: a blue dot. */
+  readonly on?: boolean | undefined;
+  /** A link to the list narrowed to it. */
+  readonly href?: string | undefined;
+}
+
+/**
+ * What a list holds, as dots and words under the lead sentence:
+ * "● Healthcare 1,247 ● Retail & food 935". One blue dot at most.
+ */
+export function LeadLegend({
+  label,
+  items,
+}: {
+  /** What the items are, for assistive tech: "Jobs by field". */
+  label: string;
+  items: readonly LeadLegendItem[];
+}) {
+  return (
+    <ul className={styles["legend"]} aria-label={label}>
+      {items.map((item) => {
+        const words = (
+          <>
+            {item.label}
+            {item.count === undefined
+              ? null
+              : ` ${item.count.toLocaleString("en-US")}`}
+          </>
+        );
+        return (
+          <li key={item.label} data-on={item.on ? "" : undefined}>
+            {item.href ? (
+              <Link
+                href={item.href}
+                aria-current={item.on ? "page" : undefined}
+              >
+                {words}
+              </Link>
+            ) : (
+              words
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

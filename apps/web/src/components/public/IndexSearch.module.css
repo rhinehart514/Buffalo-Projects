@@ -1,0 +1,56 @@
+/* A list's own filter field under its figures (the canvas's board, 12/17):
+   one hairline field across the pane, the glass at its end. */
+
+.section {
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding: calc(var(--spacing) * 3) calc(var(--page-gutter) - var(--spacing));
+  border-bottom: 1px solid var(--color-line);
+}
+
+.field {
+  display: block;
+}
+
+.form {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 3) 0 calc(var(--spacing) * 2.5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+
+.form:focus-within {
+  border-color: var(--color-line-active);
+  box-shadow: var(--shadow-focus);
+}
+
+.form > svg {
+  flex: none;
+  color: var(--color-ink-3);
+}
+
+.form [data-slot="input"] {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  outline: none;
+}
+
+.form [data-slot="input"]::placeholder {
+  color: var(--color-ink-3);
+}
+
+.form [data-slot="input"]::-webkit-search-cancel-button,
+.form [data-slot="input"]::-webkit-search-decoration {
+  appearance: none;
+}

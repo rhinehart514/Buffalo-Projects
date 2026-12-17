@@ -60,7 +60,7 @@
   overflow: hidden;
   min-width: 0;
   margin: 0;
-  color: var(--color-ink-3);
+  color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
   text-overflow: ellipsis;
