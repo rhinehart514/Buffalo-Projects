@@ -60,6 +60,11 @@ export interface QueueItem {
    */
   readonly tier: 0 | 1 | 2 | 3;
   readonly move: QueueMove;
+  /**
+   * The evidence that closes it by itself, in words, when one does: such an
+   * item in someone else's court needs nothing from you and leaves on its own.
+   */
+  readonly closesOn?: string | null;
 }
 
 export interface QueueProject {
@@ -108,7 +113,10 @@ function holderOf(
   people: People,
 ): QueueHolder {
   if (party.kind === "outside") {
-    return { kind: "person", name: `${party.name} (outside the team)` };
+    return {
+      kind: "person",
+      name: party.handle ? `@${party.handle}` : `${party.name} (by link)`,
+    };
   }
   if (party.kind === "agent") {
     return {
@@ -133,6 +141,15 @@ function yourMoveOn(handoff: HandoffRead): string {
   return handoff.state === "input-required" ? "Answer" : "Open";
 }
 
+/** The done-when in words for people: no instructions meant for agents. */
+function closesOn(handoff: HandoffRead): string | null {
+  return handoff.closesWhen
+    ? handoff.closesWhen
+        .replace(/\s*\([^)]*\)$/u, "")
+        .replace(/https?:\/\//gu, "")
+    : null;
+}
+
 function handoffItems(
   waiting: QueueWaiting,
   viewerUid: string,
@@ -155,6 +172,7 @@ function handoffItems(
       overdue: false,
       tier: 0,
       move: { label: yourMoveOn(handoff), href: `/h/${handoff.id}` },
+      closesOn: closesOn(handoff),
     };
   });
   const seen = new Set(yours.map((item) => item.key));
@@ -174,6 +192,7 @@ function handoffItems(
         overdue,
         tier: overdue ? 0 : 3,
         move: { label: "Open", href: `/h/${handoff.id}` },
+        closesOn: closesOn(handoff),
       };
     });
   return [...yours, ...theirs];

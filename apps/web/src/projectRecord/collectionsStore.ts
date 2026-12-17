@@ -30,6 +30,16 @@ export const RECORD_COLLECTIONS = Object.freeze({
   shareLinks: "recordShareLinks",
   /** Work handed between people and agents on a project, A2A task-shaped (12/14). */
   handoffs: "recordHandoffs",
+  /**
+   * What each person (or their agent) finished, one private line per
+   * completed handoff (12/17); deleted with their account.
+   */
+  delivered: "recordDelivered",
+  /**
+   * How many asks one person handed outside their projects on one day,
+   * counted in the same write; named by a hash, holding no account id.
+   */
+  outsideBudget: "recordOutsideBudget",
   /** Someone asking to work on a project, until an owner answers. */
   joins: "recordJoins",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
@@ -47,6 +57,17 @@ export const RECORD_COLLECTIONS = Object.freeze({
   cards: "recordCards",
   /** Which Team a project is in, one document per project, by its id; deleted with the project. */
   teamLinks: "recordTeamLinks",
+  /**
+   * Which handoff rules are on (12/17), one document per team or per project
+   * in no team; server-only. Who turned each on is removed with their account.
+   */
+  handoffRules: "recordHandoffRules",
+  /** Standing routes (12/17): asks of one kind go to one person or agent, once a person confirmed it. */
+  handoffRoutes: "recordHandoffRoutes",
+  /** What rules did on a project today, and when each key last opened, for the daily cap. */
+  handoffRuleRuns: "recordHandoffRuleRuns",
+  /** What an agent asked its person to turn on or confirm, beside the handoff that asks, by its id. */
+  handoffRuleAsks: "recordHandoffRuleAsks",
 });
 
 /** Storage helpers for the named stores beside this one (signalStore.ts, ...). */

@@ -2,6 +2,8 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
 import {
   EVENT_KIND_RULES,
+  HANDOFF_LIMITS,
+  handoffSchema,
   agentKeySchema,
   commitDataSchema,
   recordEventSchema,
@@ -46,10 +48,17 @@ import {
   type ActorGrant,
   type ProjectState,
 } from "./core";
+import { forgetHandoffRulesOf, prepareSiteDown } from "./handoffRulesStore";
+import { closeQuietAsk } from "./handoffs";
 import {
+  evidencePeople,
+  forgetDeliveredOf,
   forgetHandoffsOf,
   handBackRevokedKey,
+  planEvidence,
+  readEvidenceWaiting,
   readOpenHandoffs,
+  writeEvidence,
   writeLeavingHandoffs,
 } from "./handoffStore";
 import { proofCodeFrom, PUBLIC_KINDS, type PublicReader } from "./read/public";
@@ -190,6 +199,29 @@ export async function updateProject(
         "The project changed; read it again",
       );
     }
+    // Moving it to the back burner answers the quiet rule's ask (12/17).
+    const quietAsks =
+      patch.status === "paused" && project.status !== "paused"
+        ? (
+            await tx.get(
+              db
+                .collection(RECORD_COLLECTIONS.handoffs)
+                .where("projectId", "==", projectId)
+                .where("open", "==", true)
+                .limit(HANDOFF_LIMITS.openPerProject),
+            )
+          ).docs.flatMap((doc) => {
+            const handoff = handoffSchema.safeParse(doc.data()).data;
+            const closed = handoff
+              ? closeQuietAsk(
+                  handoff,
+                  { kind: "back-burner", by: grant.actor },
+                  now,
+                )
+              : null;
+            return closed ? [{ ref: doc.ref, closed }] : [];
+          })
+        : [];
     const { expectedRevision: _, ...fields } = patch;
     const next = recordProjectSchema.parse({
       ...project,
@@ -200,6 +232,9 @@ export async function updateProject(
       revision: project.revision + 1,
     });
     tx.set(projectRef(db, projectId), next);
+    for (const { ref, closed } of quietAsks) {
+      tx.set(ref, closed);
+    }
     writeInternalEvent(
       tx,
       db,
@@ -750,6 +785,32 @@ export async function recordEvents(
         snap.exists ? String(snap.get("at")) : "",
       ]),
     );
+    // Only what a source's own reader writes closes a handoff (12/17).
+    const actor = grant.actor;
+    const evidence =
+      actor.kind === "source"
+        ? planEvidence(
+            await readEvidenceWaiting(
+              db,
+              tx,
+              projectId,
+              new Set([actor.sourceId]),
+            ),
+            events.filter((event) => event.sourceId === actor.sourceId),
+            now,
+          )
+        : [];
+    const evidenceNames = await evidencePeople(evidence);
+    // A rule turned on by the team's owner opens an ask from a failing site check (12/17).
+    const siteDown = await prepareSiteDown(
+      db,
+      tx,
+      project,
+      actor,
+      events,
+      sources,
+      now,
+    );
 
     for (const event of events) {
       tx.create(
@@ -769,6 +830,8 @@ export async function recordEvents(
         }
       }
     }
+    writeEvidence(tx, db, evidence, project.name, evidenceNames, now);
+    siteDown?.(tx);
     return inputs.map((input, index) => ({
       id: ids[index]!,
       clientId: input.clientId,
@@ -1737,6 +1800,10 @@ export async function leaveProjectRecords(
   // Handoffs they asked for or were handed go; their moves on others' stay
   // without them.
   await forgetHandoffsOf(db, uid);
+  // What they finished was theirs alone.
+  await forgetDeliveredOf(db, uid);
+  // Routes naming them go; rules they turned on go off.
+  await forgetHandoffRulesOf(db, uid);
   return {
     keysRevoked,
     projectsLeft,

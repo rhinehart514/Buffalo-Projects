@@ -24,6 +24,7 @@ import {
   type AgentCallInput,
 } from "@/projectRecord/agentCallStore";
 import type { ActorGrant } from "@/projectRecord/core";
+import { countWaiting } from "@/projectRecord/handoffStore";
 import { authenticateRecord } from "@/projectRecord/http";
 import {
   mcpPathOf,
@@ -133,6 +134,7 @@ const defaultDependencies: AgentMcpDependencies = {
       },
       record: {
         canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
+        waitingCount: () => countWaiting(adminDb, grant),
       },
     }),
   baseUrl: getSiteUrl,

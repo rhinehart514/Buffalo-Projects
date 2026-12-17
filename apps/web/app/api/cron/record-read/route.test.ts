@@ -43,6 +43,7 @@ describe("GET /api/cron/record-read", () => {
       projects: 0,
       events: 0,
       keyedSources: 0,
+      handoffRules: { projects: 0, handedBack: 0, opened: 0, closed: 0 },
     });
   });
 });

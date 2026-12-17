@@ -1,6 +1,7 @@
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
 import { refreshKeySources } from "@/projectRecord/connectors/connect";
+import { runHandoffRules } from "@/projectRecord/handoffRulesNightly";
 import { githubServerAuthorization } from "@/projectRecord/read/github";
 import { refreshAllPublicSources } from "@/projectRecord/read/refresh";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -25,6 +26,7 @@ const KEYED_BUDGET_MS = 30_000;
  * GET /api/cron/record-read: read every project's sources again (keyed
  * sources such as Stripe and Plausible, then repositories and sites) and
  * write only what's new. Private projects too: it is their owner's data.
+ * Then the handoff rules that need a clock, where a person turned one on.
  */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) {
@@ -34,8 +36,12 @@ export async function GET(request: Request) {
   const keyed = await refreshKeySources(adminDb, now, {
     budgetMs: KEYED_BUDGET_MS,
   });
+  const read = await refreshAllPublicSources(adminDb, now, budget());
+  // A rule that fails never stops the night's read from being reported.
+  const rules = await runHandoffRules(adminDb, now).catch(() => null);
   return buildJson({
-    ...(await refreshAllPublicSources(adminDb, now, budget())),
+    ...read,
     keyedSources: keyed.sources,
+    handoffRules: rules,
   });
 }

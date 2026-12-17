@@ -2,17 +2,34 @@
 
 import {
   HANDOFF_STATE_WORDS,
-  type Actor,
-  type HandoffPartyView,
   type HandoffState,
+  type HandoffUpdate,
 } from "@buffalo/schema";
 import { useCallback, useEffect, useState } from "react";
+
+import {
+  actorName,
+  capital,
+  closedOf,
+  daysSince,
+  doneWhenShort,
+  moveNote,
+  partyName,
+  partyNote,
+  ruleLine,
+  SHORT_DAY,
+  useReadWhileOpen,
+  waitedWords,
+  whoseMove,
+} from "./handoffWords";
+import { LinkBrand } from "./LinkBrand";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
+import { CheckCircle, UserCheck } from "@/icons";
 import {
   authorizedRequest,
   ClientRequestError,
@@ -47,26 +64,6 @@ const TONE: Readonly<Record<HandoffState, TelemetryTone>> = {
   failed: "failed",
   canceled: "idle",
 };
-
-function partyName(party: HandoffPartyView, people: People): string {
-  if (party.kind === "outside") {
-    return `${party.name} (outside the team)`;
-  }
-  if (party.kind === "person") {
-    return people[party.id]?.name ?? "Someone";
-  }
-  return `${party.label}, ${people[party.holderId]?.name ?? "someone"}’s agent`;
-}
-
-function actorName(actor: Actor, people: People): string {
-  if (actor.kind === "person") {
-    return people[actor.id]?.name ?? "Someone";
-  }
-  if (actor.kind === "agent") {
-    return `${actor.label} (agent)`;
-  }
-  return "Buffalo Projects";
-}
 
 const WHEN = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -117,6 +114,14 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
     }
     void load();
   }, [initialized, user, load]);
+
+  // A source can close it while it's on screen: read again now and then.
+  useReadWhileOpen(
+    load,
+    view.status === "ready" &&
+      view.handoff.turn !== "done" &&
+      Boolean(view.handoff.closesWhen),
+  );
 
   async function send(path: string, init: RequestInit, done: string) {
     setBusy(true);
@@ -179,21 +184,96 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
     consent?.status !== "pending";
   const agent = handoff.to.kind === "agent" ? handoff.to.label : "The agent";
 
+  const uid = user?.uid ?? null;
+  const closed = closedOf(handoff, people);
+  const open = handoff.turn !== "done";
+  const asker = handoff.from.kind === "person" && handoff.from.id === uid;
+  const doer = handoff.to.kind === "person" && handoff.to.id === uid;
+  const toNote = partyNote(handoff.to, people);
+  const rule = ruleLine(handoff);
+  const patch = (update: HandoffUpdate, done: string) =>
+    void send(
+      `/api/projects/${encodeURIComponent(handoff.projectId)}/handoffs/${encodeURIComponent(handoff.id)}`,
+      { method: "PATCH", body: JSON.stringify(update) },
+      done,
+    );
+
   return (
     <article>
+      <LinkBrand />
       <p className="text-meta text-ink-2">
         {handoff.projectName} ·{" "}
         <StatusWord status={TONE[handoff.state]}>
           {HANDOFF_STATE_WORDS[handoff.state]}
         </StatusWord>
       </p>
-      <h1 className="mt-2 text-title text-ink">{handoff.ask}</h1>
-      <p className="mt-2 text-body text-ink-2">
-        {partyName(handoff.from, people)} handed this to{" "}
-        {partyName(handoff.to, people)}.
-      </p>
+      <h1 className="mt-2 text-page text-ink">{handoff.ask}</h1>
+      {rule ? <p className="mt-2 text-body text-ink-2">{rule}</p> : null}
+      <dl className="mt-6 grid grid-cols-[7rem_minmax(0,1fr)] border-t border-line text-body">
+        <dt className="border-b border-line py-2 pr-4 text-ink-3">
+          Whose move
+        </dt>
+        <dd className="border-b border-line py-2 text-ink">
+          <span className="font-medium">{whoseMove(handoff, people)}</span>
+          {open ? (
+            <span className="text-ink-3">
+              {" "}
+              · waited {waitedWords(daysSince(handoff.updatedAt, at))}
+            </span>
+          ) : null}
+        </dd>
+        <dt className="border-b border-line py-2 pr-4 text-ink-3">Handed</dt>
+        <dd className="border-b border-line py-2 text-ink">
+          {partyName(handoff.from, people)} to {partyName(handoff.to, people)}
+          {toNote ? <span className="text-ink-3"> ({toNote})</span> : null}
+          <span className="text-ink-3">
+            {" "}
+            · {SHORT_DAY.format(new Date(handoff.createdAt))}
+          </span>
+        </dd>
+        <dt className="border-b border-line py-2 pr-4 text-ink-3">Done when</dt>
+        <dd className="border-b border-line py-2 text-ink">
+          {handoff.closesWhen
+            ? capital(doneWhenShort(handoff.closesWhen))
+            : "Who asked accepts it"}
+        </dd>
+      </dl>
+      {closed?.by === "evidence" ? (
+        <p className="mt-4 flex items-start gap-2 text-body text-ink">
+          <CheckCircle
+            size={16}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0"
+          />
+          <span>
+            Closed by{" "}
+            {closed.url ? (
+              <a className="text-link" href={closed.url} rel="noreferrer">
+                {closed.title}
+              </a>
+            ) : (
+              <span className="font-medium">{closed.title}</span>
+            )}{" "}
+            <span className="text-ink-3">
+              · {SHORT_DAY.format(new Date(closed.at))} · from the project’s own
+              source
+            </span>
+          </span>
+        </p>
+      ) : closed ? (
+        <p className="mt-4 flex items-start gap-2 text-body text-ink-2">
+          <UserCheck size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+          <span>
+            {closed.verb} {closed.who}
+            <span className="text-ink-3">
+              {" "}
+              · {SHORT_DAY.format(new Date(closed.at))}
+            </span>
+          </span>
+        </p>
+      ) : null}
       {handoff.detail ? (
-        <p className="mt-4 text-body whitespace-pre-line text-ink">
+        <p className="mt-6 text-read whitespace-pre-line text-ink">
           {handoff.detail}
         </p>
       ) : null}
@@ -203,6 +283,46 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
             {handoff.url}
           </a>
         </p>
+      ) : null}
+
+      {open && (asker || doer) && consent?.status !== "pending" ? (
+        <div className="mt-6 flex flex-wrap gap-3">
+          {doer && handoff.state === "submitted" ? (
+            <Button
+              disabled={busy}
+              onClick={() => patch({ state: "working" }, "You’re on it.")}
+            >
+              I’m on it
+            </Button>
+          ) : null}
+          {doer && handoff.state !== "input-required" ? (
+            <Button
+              variant={handoff.state === "submitted" ? "outline" : undefined}
+              disabled={busy}
+              onClick={() => patch({ state: "completed" }, "Marked done.")}
+            >
+              Mark done
+            </Button>
+          ) : null}
+          {asker && !doer ? (
+            <Button
+              variant={handoff.closesWhen ? "outline" : undefined}
+              disabled={busy}
+              onClick={() => patch({ state: "completed" }, "Accepted.")}
+            >
+              Accept as done
+            </Button>
+          ) : null}
+          {asker ? (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => patch({ state: "canceled" }, "Canceled.")}
+            >
+              Cancel it
+            </Button>
+          ) : null}
+        </div>
       ) : null}
 
       {handoff.canApprove && consent ? (
@@ -348,11 +468,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
               <p className="text-ink">
                 {HANDOFF_STATE_WORDS[move.state]} · {actorName(move.by, people)}
               </p>
-              {move.message ? (
-                <p className="mt-1 whitespace-pre-line text-ink-2">
-                  {move.message}
-                </p>
-              ) : null}
+              <MoveNote note={moveNote(move, handoff)} />
               <p className="mt-1 text-meta text-ink-3">
                 {WHEN.format(new Date(move.at))}
               </p>
@@ -364,5 +480,26 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
         From this handoff’s history · checked {WHEN.format(at)}
       </p>
     </article>
+  );
+}
+
+function MoveNote({ note }: { note: ReturnType<typeof moveNote> }) {
+  if (!note) {
+    return null;
+  }
+  if (note.kind === "words") {
+    return <p className="mt-1 whitespace-pre-line text-ink-2">{note.words}</p>;
+  }
+  return (
+    <p className="mt-1 text-ink-2">
+      Closed by{" "}
+      {note.url ? (
+        <a className="text-link" href={note.url} rel="noreferrer">
+          {note.title}
+        </a>
+      ) : (
+        <span className="text-ink">{note.title}</span>
+      )}
+    </p>
   );
 }

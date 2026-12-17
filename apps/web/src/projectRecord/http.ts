@@ -59,7 +59,9 @@ export async function authenticateRecord(
   return session ? personGrant(session.uid) : null;
 }
 
-const STATUS: Readonly<Record<RecordRuleBroken["code"], number>> = {
+export const RECORD_ERROR_STATUS: Readonly<
+  Record<RecordRuleBroken["code"], number>
+> = {
   forbidden: 403,
   "not-found": 404,
   invalid: 400,
@@ -133,7 +135,7 @@ export async function recordRoute(
     if (error instanceof RecordRuleBroken) {
       return buildJson(
         { error: error.message, code: error.code },
-        STATUS[error.code],
+        RECORD_ERROR_STATUS[error.code],
       );
     }
     if (error instanceof z.ZodError) {

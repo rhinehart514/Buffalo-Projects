@@ -1,0 +1,167 @@
+/* A project's handoffs: rows on hairlines, whose move and how long at the
+   end, what closed a finished one under its ask. */
+
+/* Capped so on a wide screen whose move stays beside the ask: a row reads
+   as one line, not an ask at one edge and its owner at the other. */
+.part {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  max-width: calc(var(--spacing) * 256);
+  padding-top: calc(var(--spacing) * 5);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: calc(var(--spacing) * 7);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
+}
+
+.count {
+  margin-left: calc(var(--spacing) * 2);
+  color: var(--color-ink-3);
+}
+
+.none {
+  max-width: var(--page-measure);
+  margin: 0;
+  padding-block: calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 10rem) 4.5rem;
+  gap: calc(var(--spacing) * 4);
+  align-items: center;
+  min-height: var(--size-row);
+  padding-block: calc(var(--spacing) * 2);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-body);
+}
+
+.what {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+}
+
+.ask {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .ask:hover {
+    text-decoration: underline;
+  }
+}
+
+.row[data-done] .ask {
+  color: var(--color-ink-2);
+  font-weight: var(--font-weight-normal);
+}
+
+.sub,
+.word,
+.evidence {
+  overflow: hidden;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.word,
+.evidence {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+}
+
+.word > span,
+.evidence > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Closed by a source: the evidence is the link, so it reads as proof. */
+.evidence {
+  color: var(--color-ink-2);
+}
+
+.evidence > svg {
+  flex: none;
+  color: var(--color-ink);
+}
+
+.evidence a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .evidence a:hover {
+    text-decoration: underline;
+  }
+}
+
+.whose {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-yours] .whose {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.age {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.more {
+  justify-self: start;
+}
+
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  }
+
+  .whose {
+    grid-column: 1;
+    font-size: var(--text-meta);
+  }
+
+  .age {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

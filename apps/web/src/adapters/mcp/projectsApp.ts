@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { projectsCardHtml } from "./generated/projects-card-html";
 
 /** Hosts cache UI by URI. Bump this version when publishing changed visual bytes. */
-export const projectsAppResourceUri = "ui://buffalo-projects/projects/v4.html";
+export const projectsAppResourceUri = "ui://buffalo-projects/projects/v6.html";
 
 /**
  * Your projects and teams, drawn inside the chat when an agent reads

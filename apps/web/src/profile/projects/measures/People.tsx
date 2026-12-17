@@ -32,7 +32,19 @@ import { ESCALATE_DAYS } from "@/projectRecord/queue";
 // move on the projects in view, read from each project's open handoffs,
 // which everyone on that project can already open. Moves, never hours.
 
-const openSchema = z.object({
+// A party as the list reads it: someone outside shows by name and handle
+// only, never the stored link hash, so the stored schema can't parse it.
+const partyViewSchema = z.union([
+  handoffPartySchema,
+  z.object({
+    kind: z.literal("outside"),
+    name: z.string(),
+    handle: z.string().nullable(),
+  }),
+]);
+
+/** What a project's open handoffs read answers, as the People board parses it. */
+export const openSchema = z.object({
   handoffs: z.array(
     z.object({
       id: z.string(),
@@ -40,8 +52,8 @@ const openSchema = z.object({
       projectName: z.string(),
       ask: z.string(),
       state: handoffStateSchema,
-      from: handoffPartySchema,
-      to: handoffPartySchema,
+      from: partyViewSchema,
+      to: partyViewSchema,
       updatedAt: z.string(),
     }),
   ),

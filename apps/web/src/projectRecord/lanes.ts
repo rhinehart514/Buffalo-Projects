@@ -39,8 +39,12 @@ export type LaneWho =
       /** The person who holds the agent's key. */
       readonly holderId: string;
     }
-  /** Someone outside the project, by the name the asker gave. */
-  | { readonly kind: "outside"; readonly name: string };
+  /** Someone outside the project: a Buffalo handle, or a name the asker gave a link. */
+  | {
+      readonly kind: "outside";
+      readonly name: string;
+      readonly handle: string | null;
+    };
 
 export interface Lane {
   readonly key: string;
@@ -66,7 +70,7 @@ export function holderOf(
 
 function keyOf(party: HandoffPartyView): string {
   if (party.kind === "outside") {
-    return `o:${party.name}`;
+    return party.handle ? `o:@${party.handle}` : `o:${party.name}`;
   }
   return party.kind === "person" ? `p:${party.id}` : `a:${party.keyId}`;
 }
@@ -105,7 +109,7 @@ export function lanesOf(
     if (!lane) {
       const who: LaneWho =
         party.kind === "outside"
-          ? { kind: "outside", name: party.name }
+          ? { kind: "outside", name: party.name, handle: party.handle }
           : party.kind === "agent"
             ? {
                 kind: "agent",
@@ -187,7 +191,9 @@ export function laneName(
     return people[who.uid]?.name ?? "A teammate";
   }
   if (who.kind === "outside") {
-    return `${who.name} · outside the team`;
+    return who.handle
+      ? `@${who.handle} · outside the project`
+      : `${who.name} · by private link`;
   }
   if (who.holderId === viewerUid) {
     return `${who.label} · your agent`;

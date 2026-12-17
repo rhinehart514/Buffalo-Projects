@@ -675,12 +675,14 @@ describe("finding who to hand to", () => {
         name: expect.any(String),
         role: "owner",
         you: false,
+        closed: { total: 0, byEvidence: {}, byWord: 0, last: [] },
       },
       {
         to: { kind: "person", id: "bo" },
         name: expect.any(String),
         role: "owner",
         you: false,
+        closed: { total: 0, byEvidence: {}, byWord: 0, last: [] },
       },
       {
         to: { kind: "agent", keyId: koda.keyId },
@@ -689,6 +691,8 @@ describe("finding who to hand to", () => {
         holderId: "bo",
         you: true,
         lastUsedAt: expect.anything(),
+        scopes: expect.arrayContaining(["record"]),
+        closed: { total: 0, byEvidence: {}, byWord: 0, last: [] },
       },
     ]);
     expect(JSON.stringify(canHandTo)).not.toContain("@");

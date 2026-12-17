@@ -147,6 +147,21 @@ export function useQueue(
   return { open, snoozedCount, cleared, snooze };
 }
 
+/** Someone else holds it and a source's evidence closes it: it leaves by itself. */
+function selfClosing(item: QueueItem): boolean {
+  return Boolean(item.closesOn) && item.holder.kind !== "you";
+}
+
+/** Under the fact: what closes it. */
+function contextWords(item: QueueItem): string | null {
+  if (!item.closesOn) {
+    return null;
+  }
+  return selfClosing(item)
+    ? `Leaves by itself on ${item.closesOn}`
+    : `Closes on ${item.closesOn}`;
+}
+
 function MoveButton({
   item,
   onPeek,
@@ -158,7 +173,8 @@ function MoveButton({
   lead?: boolean;
 }) {
   const { label, href, peek } = item.move;
-  const variant = lead ? "primary" : "secondary";
+  // It closes on evidence in someone else's court: nothing for you to do.
+  const variant = lead && !selfClosing(item) ? "primary" : "secondary";
   const size = lead ? "sm" : "xs";
   if (peek && onPeek) {
     return (
@@ -209,6 +225,9 @@ export function QueueRow({
           <span className={styles["project"]}>{item.projectName}</span>
         ) : null}
         <span className={styles["fact"]}>{item.fact}</span>
+        {contextWords(item) ? (
+          <span className={styles["context"]}>{contextWords(item)}</span>
+        ) : null}
       </span>
       <span className={styles["age"]}>
         {age ? (
@@ -374,7 +393,9 @@ export function Queue({
                     className={styles["line"]}
                     aria-current={item.key === active?.key ? "true" : undefined}
                     data-overdue={item.overdue ? "" : undefined}
-                    data-calm={item.tier === 3 ? "" : undefined}
+                    data-calm={
+                      item.tier === 3 || selfClosing(item) ? "" : undefined
+                    }
                     onClick={() => setActiveKey(item.key)}
                   >
                     <span className={styles["lineWho"]}>
@@ -441,6 +462,11 @@ export function Queue({
                   </div>
                   <p className={styles["cardProject"]}>{item.projectName}</p>
                   <p className={styles["cardFact"]}>{item.fact}</p>
+                  {contextWords(item) ? (
+                    <p className={styles["cardContext"]}>
+                      {contextWords(item)}
+                    </p>
+                  ) : null}
                   <div className={styles["cardFoot"]}>
                     <MoveButton item={item} onPeek={onPeek} lead />
                     <Button
