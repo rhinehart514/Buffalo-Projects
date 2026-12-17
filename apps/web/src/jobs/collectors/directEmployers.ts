@@ -36,7 +36,7 @@ const searchPage = z.object({
 });
 
 /** The job page is a JavaScript shell. It loads one public record by GUID
- * and displays its expired state when the record carries deleted_at. */
+ * and only a populated deletion timestamp is evidence of closure. */
 export async function directEmployersStatus(
   url: string,
   requisition: string | null,
@@ -70,7 +70,7 @@ export async function directEmployersStatus(
   ) {
     return "unknown";
   }
-  if ("deleted_at" in record.data) {
+  if (record.data.deleted_at?.trim()) {
     return "closed";
   }
   return record.data.title?.trim() ? "open" : "unknown";

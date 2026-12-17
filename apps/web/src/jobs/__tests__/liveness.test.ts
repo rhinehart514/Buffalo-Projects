@@ -334,6 +334,9 @@ describe("DirectEmployers public job records", () => {
   );
   it.each([
     { reqid: "R123", title: "Teller", signal: "alive" },
+    { reqid: "R123", title: "Teller", deleted_at: null, signal: "alive" },
+    { reqid: "R123", title: "Teller", deleted_at: " ", signal: "alive" },
+    { reqid: "R123", deleted_at: null, signal: "unchecked" },
     {
       reqid: "R123",
       title: "Teller",
