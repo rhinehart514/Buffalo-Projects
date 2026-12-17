@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { closedOf, doneWhenShort, whoseMove } from "./handoffWords";
+import {
+  closedOf,
+  doneWhenShort,
+  moveNote,
+  ruleLine,
+  whoseMove,
+} from "./handoffWords";
 
 const at = "2026-12-17T12:00:00.000Z";
 const base = {
@@ -81,5 +87,72 @@ describe("how a handoff reads", () => {
         "a page on Site answering (set url to the page's address on site.test)",
       ),
     ).toBe("a page on Site answering");
+  });
+});
+
+describe("every move and what opened it", () => {
+  const evidence = {
+    eventId: "e",
+    sourceId: "s",
+    title: "Fix date picker on rentals",
+    url: "https://github.com/x/y/commit/9e1d07b",
+    at,
+  };
+
+  it("shows a source's close as the evidence title, never the raw words", () => {
+    const move = {
+      state: "completed",
+      at,
+      by: { kind: "source", sourceId: "s", adapter: "github" },
+      message: `Closed by evidence: ${evidence.title} (${evidence.url})`,
+    } as const;
+    expect(
+      moveNote(move, { closedBy: "evidence", evidence, rule: null }),
+    ).toEqual({
+      kind: "evidence",
+      title: evidence.title,
+      url: evidence.url,
+    });
+    const said = {
+      state: "working",
+      at,
+      by: { kind: "person", id: "sam" },
+      message: "On it",
+    } as const;
+    expect(
+      moveNote(said, { closedBy: "evidence", evidence, rule: null }),
+    ).toEqual({
+      kind: "words",
+      words: "On it",
+    });
+    expect(
+      moveNote(
+        { ...said, message: null },
+        { closedBy: null, evidence: null, rule: null },
+      ),
+    ).toBeNull();
+  });
+
+  it("leaves the rule's own opening move to the rule line", () => {
+    const opened = {
+      state: "submitted",
+      at,
+      by: { kind: "system", job: "rule:site-down" },
+      message: "Opened by the rule. Turn it off at https://x.test/app/settings",
+    } as const;
+    const rule = { id: "site-down", key: "site-down:s" } as const;
+    expect(
+      moveNote(opened, { closedBy: null, evidence: null, rule }),
+    ).toBeNull();
+    expect(
+      moveNote(opened, { closedBy: null, evidence: null, rule: null }),
+    ).toEqual({ kind: "words", words: opened.message });
+  });
+
+  it("names the rule that opened an ask, and nothing for one a person made", () => {
+    expect(ruleLine({ rule: { id: "site-down", key: "site-down:s" } })).toBe(
+      "Opened by the “when a site check fails” rule",
+    );
+    expect(ruleLine({ rule: null })).toBeNull();
   });
 });

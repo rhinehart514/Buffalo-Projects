@@ -15,7 +15,9 @@ import {
   doneWhenShort,
   partyName,
   partyNote,
+  ruleLine,
   SHORT_DAY,
+  useReadWhileOpen,
   waitedWords,
   whoseMove,
 } from "@/profile/public/record/handoffWords";
@@ -63,18 +65,15 @@ export function ProjectHandoffs({
 
   useEffect(() => {
     void load();
-    // Evidence closes handoffs while the page is away: read again on return.
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        void load();
-      }
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [load]);
 
   const value = read.status === "ready" ? read.value : null;
   const handoffs = value?.handoffs ?? [];
+  // While one is open that a source can close, it may close on screen.
+  useReadWhileOpen(
+    load,
+    handoffs.some((h) => h.turn !== "done" && h.closesWhen),
+  );
   const open = handoffs.filter((h) => h.turn !== "done").length;
   const shown = all ? handoffs : handoffs.slice(0, SHOWN);
   const now = new Date();
@@ -158,6 +157,7 @@ function HandoffRow({
   const closed = closedOf(handoff, people);
   const finished = handoff.turn === "done";
   const note = partyNote(handoff.to, people);
+  const rule = ruleLine(handoff);
   return (
     <li
       className={styles["row"]}
@@ -200,6 +200,7 @@ function HandoffRow({
             ) : null}
           </span>
         )}
+        {rule ? <span className={styles["sub"]}>{rule}</span> : null}
       </div>
       <span className={styles["whose"]}>{whoseMove(handoff, people)}</span>
       <span className={styles["age"]}>

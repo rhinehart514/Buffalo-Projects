@@ -4,8 +4,10 @@ import type {
   HandoffPartyView,
   HandoffView,
 } from "@buffalo/schema";
+import { useEffect } from "react";
 
 import type { People } from "@/projectRecord/contracts";
+import { ruleWords } from "@/projectRecord/handoffRules";
 
 /*
  * How a handoff reads to the people on its project: who each side is, whose
@@ -142,6 +144,56 @@ export function closedOf(handoff: Readable, people: People): Closed | null {
   };
 }
 
+/**
+ * What a move says under "Every move": a source's closing move shows the
+ * evidence it closed on (its title, linked), never the event's raw words;
+ * the move a rule opened with says nothing the rule line doesn't.
+ */
+export function moveNote(
+  move: HandoffMove,
+  handoff: Pick<HandoffView, "closedBy" | "evidence" | "rule">,
+):
+  | {
+      readonly kind: "evidence";
+      readonly title: string;
+      readonly url: string | null;
+    }
+  | { readonly kind: "words"; readonly words: string }
+  | null {
+  if (
+    move.state === "completed" &&
+    move.by.kind === "source" &&
+    handoff.closedBy === "evidence" &&
+    handoff.evidence
+  ) {
+    return {
+      kind: "evidence",
+      title: handoff.evidence.title,
+      url: handoff.evidence.url,
+    };
+  }
+  if (
+    handoff.rule &&
+    move.by.kind === "system" &&
+    move.by.job === `rule:${handoff.rule.id}`
+  ) {
+    return null;
+  }
+  return move.message ? { kind: "words", words: move.message } : null;
+}
+
+/**
+ * "Opened by the “when a site check fails” rule", for an ask no person made.
+ * Insiders only: the outside view carries no rule.
+ */
+export function ruleLine(handoff: Pick<HandoffView, "rule">): string | null {
+  if (!handoff.rule) {
+    return null;
+  }
+  const name = ruleWords(handoff.rule.id).name;
+  return `Opened by the “${name.charAt(0).toLowerCase()}${name.slice(1)}” rule`;
+}
+
 /** A done-when as people on the project read it: no instructions for agents. */
 export function doneWhenShort(words: string): string {
   return words.replace(/\s*\([^)]*\)$/u, "").replace(/https?:\/\//gu, "");
@@ -149,4 +201,34 @@ export function doneWhenShort(words: string): string {
 
 export function capital(words: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** How often an open handoff that closes on evidence is read again. */
+export const READ_AGAIN_MS = 15_000;
+
+/**
+ * Evidence closes handoffs while a page is open or away: read again when the
+ * page comes back into view (as Needs you does) and, while `polling`, every
+ * READ_AGAIN_MS the page is visible (as Projects does). No realtime channel.
+ */
+export function useReadWhileOpen(
+  read: () => Promise<void> | void,
+  polling: boolean,
+): void {
+  useEffect(() => {
+    const visible = () => document.visibilityState === "visible";
+    const onVisible = () => {
+      if (visible()) {
+        void read();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = polling ? window.setInterval(onVisible, READ_AGAIN_MS) : null;
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      if (timer !== null) {
+        window.clearInterval(timer);
+      }
+    };
+  }, [read, polling]);
 }

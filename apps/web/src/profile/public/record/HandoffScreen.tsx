@@ -13,9 +13,12 @@ import {
   closedOf,
   daysSince,
   doneWhenShort,
+  moveNote,
   partyName,
   partyNote,
+  ruleLine,
   SHORT_DAY,
+  useReadWhileOpen,
   waitedWords,
   whoseMove,
 } from "./handoffWords";
@@ -112,6 +115,14 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
     void load();
   }, [initialized, user, load]);
 
+  // A source can close it while it's on screen: read again now and then.
+  useReadWhileOpen(
+    load,
+    view.status === "ready" &&
+      view.handoff.turn !== "done" &&
+      Boolean(view.handoff.closesWhen),
+  );
+
   async function send(path: string, init: RequestInit, done: string) {
     setBusy(true);
     setFailed(null);
@@ -179,6 +190,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
   const asker = handoff.from.kind === "person" && handoff.from.id === uid;
   const doer = handoff.to.kind === "person" && handoff.to.id === uid;
   const toNote = partyNote(handoff.to, people);
+  const rule = ruleLine(handoff);
   const patch = (update: HandoffUpdate, done: string) =>
     void send(
       `/api/projects/${encodeURIComponent(handoff.projectId)}/handoffs/${encodeURIComponent(handoff.id)}`,
@@ -196,6 +208,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
         </StatusWord>
       </p>
       <h1 className="mt-2 text-page text-ink">{handoff.ask}</h1>
+      {rule ? <p className="mt-2 text-body text-ink-2">{rule}</p> : null}
       <dl className="mt-6 grid grid-cols-[7rem_minmax(0,1fr)] border-t border-line text-body">
         <dt className="border-b border-line py-2 pr-4 text-ink-3">
           Whose move
@@ -455,11 +468,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
               <p className="text-ink">
                 {HANDOFF_STATE_WORDS[move.state]} · {actorName(move.by, people)}
               </p>
-              {move.message ? (
-                <p className="mt-1 whitespace-pre-line text-ink-2">
-                  {move.message}
-                </p>
-              ) : null}
+              <MoveNote note={moveNote(move, handoff)} />
               <p className="mt-1 text-meta text-ink-3">
                 {WHEN.format(new Date(move.at))}
               </p>
@@ -471,5 +480,26 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
         From this handoff’s history · checked {WHEN.format(at)}
       </p>
     </article>
+  );
+}
+
+function MoveNote({ note }: { note: ReturnType<typeof moveNote> }) {
+  if (!note) {
+    return null;
+  }
+  if (note.kind === "words") {
+    return <p className="mt-1 whitespace-pre-line text-ink-2">{note.words}</p>;
+  }
+  return (
+    <p className="mt-1 text-ink-2">
+      Closed by{" "}
+      {note.url ? (
+        <a className="text-link" href={note.url} rel="noreferrer">
+          {note.title}
+        </a>
+      ) : (
+        <span className="text-ink">{note.title}</span>
+      )}
+    </p>
   );
 }

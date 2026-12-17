@@ -1,11 +1,14 @@
 /* A project's handoffs: rows on hairlines, whose move and how long at the
    end, what closed a finished one under its ask. */
 
+/* Capped so on a wide screen whose move stays beside the ask: a row reads
+   as one line, not an ask at one edge and its owner at the other. */
 .part {
   display: grid;
   align-content: start;
   gap: calc(var(--spacing) * 2);
   min-width: 0;
+  max-width: calc(var(--spacing) * 256);
   padding-top: calc(var(--spacing) * 5);
 }
 
