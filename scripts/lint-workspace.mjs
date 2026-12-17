@@ -50,6 +50,21 @@ export function docCommandErrors(path, text, rootScripts, webScripts) {
   return errors;
 }
 
+/**
+ * Every backticked source file a doc names (`projectRecord/core.ts`, `scripts/ship.mjs`) is a tracked file:
+ * the whole path, or the end of one, so docs may drop `apps/web/src/`. A moved file leaves the doc pointing nowhere.
+ */
+export function docPathErrors(path, text, trackedFiles) {
+  const errors = [];
+  text.split("\n").forEach((line, index) => {
+    for (const [, ref] of line.matchAll(/`([\w.@()[\]-]+(?:\/[\w.@()[\]-]+)*\.(?:ts|tsx|mjs|js|css))`/gu)) {
+      if (!trackedFiles.some((file) => file === ref || file.endsWith(`/${ref}`)))
+        errors.push(`${path}:${index + 1}: \`${ref}\` names no tracked file; point it at the file's current path or drop it`);
+    }
+  });
+  return errors;
+}
+
 /** Baseline keys name files; a moved or deleted file leaves a key nothing matches. */
 export function staleBaselineKeys(path, baseline, exists) {
   const entries = [...Object.values(baseline.categories ?? {}).flat(), ...(baseline.suppressions ?? [])];
@@ -67,10 +82,12 @@ function workspaceChecks() {
   const docs = ["AGENTS.md", "DESIGN.md", ...readdirSync(join(ROOT, "docs")).filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`), ...skills];
   const rootScripts = Object.keys(readJson("package.json").scripts);
   const webScripts = Object.keys(readJson("apps/web/package.json").scripts);
+  const trackedFiles = spawnSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
   return [
     ...tsconfigLeaks("apps/web/tsconfig.json", readJson("apps/web/tsconfig.json")),
     ...manifests.flatMap((path) => openAiDependencies(path, readJson(path))),
     ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docCommandErrors(path, readFileSync(join(ROOT, path), "utf8"), rootScripts, webScripts)),
+    ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docPathErrors(path, readFileSync(join(ROOT, path), "utf8"), trackedFiles)),
     ...staleBaselineKeys(".anti-slop-baseline.json", readJson(".anti-slop-baseline.json"), (file) => existsSync(join(ROOT, file))),
     ...staleBaselineKeys("apps/web/scripts/ui-drift-baseline.json", readJson("apps/web/scripts/ui-drift-baseline.json"), (file) => existsSync(join(ROOT, "apps/web", file))),
   ];

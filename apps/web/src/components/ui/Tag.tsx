@@ -1,4 +1,4 @@
-// Tag is the one compact label: a word or two on a quiet fill, never a pill.
+// Tag is the one compact label: a word or two on white with a hairline, never a pill.
 // Toggle owns selection; StatusWord owns status.
 "use client";
 

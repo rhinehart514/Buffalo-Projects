@@ -887,15 +887,16 @@ test("keeps stored ask responses to account deletion", async () => {
 test("holds docs/architecture.md and the layer lists to the real apps/web/src folders", async () => {
   const root = await fixture({
     "docs/architecture.md": [
-      "| Domain | Owns | Rules |",
-      "| --- | --- | --- |",
-      "| Jobs | `jobs/`, `scripts/check.mjs` | Opt-outs in `mystery/x.ts` |",
+      "- **Jobs**: owns `jobs/`, `scripts/check.mjs`. Rules: Opt-outs in `mystery/x.ts`.",
+      // The old table form no longer gives an owner.
+      "| Old | `stale/` | none |",
       "",
       "Paths: `jobs/index.ts`, `jobs/{index,gone}.ts`, `jobs/ind*.ts`, `/api/jobs`, `app/mcp`.",
     ].join("\n"),
     "scripts/check.mjs": "",
     "apps/web/src/jobs/index.ts": "export const jobs = [];\n",
     "apps/web/src/mystery/x.ts": "export const x = 1;\n",
+    "apps/web/src/stale/x.ts": "export const x = 1;\n",
   });
 
   const violations = await collectArchitectureViolations(root);
@@ -903,9 +904,16 @@ test("holds docs/architecture.md and the layer lists to the real apps/web/src fo
     violations
       .filter((item) => item.code === code)
       .map((item) => item.message.split(" ")[0]);
-  assert.deepEqual(found("web-folder-layer"), ["apps/web/src/mystery/"]);
-  // The folder sits in Rules, not Owns, so it still has no owner.
-  assert.deepEqual(found("web-folder-undocumented"), ["apps/web/src/mystery/"]);
+  assert.deepEqual(found("web-folder-layer"), [
+    "apps/web/src/mystery/",
+    "apps/web/src/stale/",
+  ]);
+  // mystery/ sits in Rules, not owns; stale/ is only in a table row. Neither
+  // has an owner.
+  assert.deepEqual(found("web-folder-undocumented"), [
+    "apps/web/src/mystery/",
+    "apps/web/src/stale/",
+  ]);
   assert.ok(found("web-folder-dead-entry").includes("WEB_DOMAIN_OWNERS"));
   assert.ok(
     !violations.some(

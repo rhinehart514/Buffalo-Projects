@@ -10,12 +10,12 @@ CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the 
 
 ### Gate
 
-The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/check.mjs` and `scripts/check-plan.mjs` (`scripts/check` and `pnpm check`), `.github/workflows/ci.yml` and the nightly `.github/workflows/hygiene.yml`. Dead code and unused dependencies never hold a release.
+The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/check.mjs` and `scripts/check-plan.mjs` (`scripts/check` and `pnpm check`), `.github/workflows/ci.yml` and the nightly `.github/workflows/hygiene.yml`. Dead code and unused dependencies never hold a release. `pnpm check` is CI's fast job: lints, typecheck and script tests, no unit tests; `scripts/check` is a shorter local subset. Unit tests run in CI's related or sharded jobs, and locally in `pnpm verify:quick`.
 
 - The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
-- `LEFTHOOK=0` skips the hooks in an emergency. It never skips `pnpm verify`.
-- Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms. A public MCP addition needs a protocol test and a production tool-list check after deploy.
+- `LEFTHOOK=0` skips the hooks (staged-file lint, the pre-push typecheck) in an emergency. CI still gates the merge.
+- Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms.
 - Never record test counts from another commit as evidence. Existing failures are recorded with provenance, not hidden by editing a baseline.
 
 ### Deploy
@@ -37,16 +37,14 @@ DNS for `buffaloprojects.com` points straight at App Hosting, with nothing in fr
 
 ### Deploy alarm
 
-On (`apps/web/src/ops/deployLag.ts`).
-
-The refresh is the alarm that works: it fails with an email if production doesn't serve what it published (snapshots and deployed commit) within 30 minutes.
+`apps/web/src/ops/deployLag.ts`, run by the 15:00 UTC data-freshness cron, emails once main has commits production hasn't served for 3 hours. A build with no `BUILD_SHA` reports unchecked and never alerts. The refresh also fails with an email if production doesn't serve what it published (snapshots and deployed commit) within 30 minutes.
 
 ### Cron alarm
 
 `.github/workflows/crons.yml` runs `scripts/check-crons.mjs`, which says what fails it.
 
 - Run it by hand: `node scripts/check-crons.mjs` (local gcloud login). Rerun a failed job: `gcloud scheduler jobs run <name> --location=us-central1 --project=buffalo-projects-4ca32`.
-- The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Until it's granted the workflow fails with a 403 that says so.
+- The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Without the grant the workflow fails with a 403 that names it.
 
 ### Mail alarm
 
@@ -70,24 +68,25 @@ Record the SHA you verified and whether it was preview or production. A release 
 
 - Local green is not production green. `verify:quick` never runs `next build`, so prerender errors and runtime-only crashes (jsdom loaded in a read path returned 500 from `/api/jobs`) show up only after deploy.
 - To reproduce a build problem with live data, source the refresh env file, set `SNAPSHOT_SOURCE=storage` and build in a clean `git archive` copy. Snapshots are read from disk, never imported (a static import ran the build out of memory).
-- A local `next build` rewrites `apps/web/src/data/job-redirects.json`. Restore it before pushing or the middleware redirect test fails pre-push.
+- A local `next build` rewrites `apps/web/src/data/job-redirects.json`; `pnpm ship` leaves it out, so never stage it by hand.
 - The pre-push hook scans the working tree, untracked files included, so another session's work can block your push. Verify in a clean `git archive` copy, then push with `LEFTHOOK=0`.
 
 ### Send switches
 
-Each is off unless set to `1` in production (Secret Manager), and each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
+Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (none has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
 
 | Env name                    | What it sends                                                                                                                                                   | Default |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | `EMPLOYER_REPLY_EMAILS`     | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies" | off     |
 | `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                       | off     |
+| `RECORD_NOTICES`            | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                        | off     |
 | `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                        | off     |
 
 ## Refresh
 
 `scripts/refresh-data.sh` is the daily jobs and events refresh.
 
-1. Collect jobs and events, then validate the snapshots, including a unit-test pass. Unit tests read the fixed fixtures in `apps/web/src/test/snapshots`; only the few that check the published files' shape, never their counts, read the new data (`scripts/check-live-data-tests.mjs` lists them). Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
+1. Collect jobs and events, then validate the snapshots, including a unit-test pass (`scripts/check-live-data-tests.mjs` lists the few tests that read new data). Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
 2. Publish. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until production serves what was published: the new jobs snapshot (`/api/jobs` coverage) if jobs refreshed, the new events snapshot (`/events` `dateModified`) if events did, and the deployed commit (`/api/health`) after a storage-mode deploy.
 4. Notify search engines (below).
@@ -99,7 +98,7 @@ A source that fails keeps its previous postings for 5 days (`MAX_RETAINED_SOURCE
 
 The refresh runs on a maintainer's Mac: `scripts/refresh-data-local.sh`, 7:17 AM from a local launchd job. Install with `scripts/install-refresh-schedule.sh` (rerun after changing the wrapper, never mid-refresh). It works in its own checkout, reads secrets from a local `refresh.env`, and runs `scripts/refresh-data.sh --runner=mac`. A failure raises a macOS notification.
 
-Build `refresh.env` from Secret Manager (`gcloud secrets versions access latest --secret=NAME`). A value copied from a host's env download can be a placeholder like `[SENSITIVE]`, which once silently broke every refresh email for five days. The wrapper warns at startup and the mailer refuses placeholders.
+Build `refresh.env` from Secret Manager (`gcloud secrets versions access latest --secret=NAME`); the wrapper warns at startup and the mailer refuses placeholders.
 
 Guards live in `apps/web/src/ops/refreshRunner.ts`:
 
@@ -161,7 +160,7 @@ One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BAS
 
 Not covered by `pnpm status`; re-measure fresh before quoting: search clicks (`seo gsc --site=buffaloprojects.com`), GA4 (consent gating undercounts), Firestore counts (accounts, Projects, claims, `alertEmailSubscriptions`), outside MCP use (`pnpm --filter @buffalo/web mcp:usage [--since 30d]`; quote readers, returning readers and real reads, never raw requests or callers; see [mcp](mcp.md#changing-mcp)), live coverage (`/api/jobs?limit=1`), and the published-job error rate (`apps/web/src/data/reports/jobs-accuracy-history.json`).
 
-Visitors are counted two ways. The census (`apps/web/src/census/`, `/api/census`) counts every human page view without a cookie: a daily total per section, visitors once per connection per Buffalo day, and each visit's referring site. It is off for a decline, GPC or Do Not Track, and automated browsers are counted apart. App Hosting's CDN answers most page reads before the server sees them, and replaces every user agent with "Google", so server logs can't count people; the ping comes from the page. `pnpm --filter @buffalo/web census --search-clicks <n>` prints the week with agents beside it; pass Search Console's clicks for the same seven days, and the census's Google landings should come close. `GET /api/census` shows the address the server sees for you, to check the real one arrives. Weekly people and returns come from the browser, not the server: it keeps one value, the ISO week it was last counted, and on its first page of a new week sends whether it is new, back from the week before (the bet's "every week"), or back after a gap. That lands in `censusWeeks/{week}`, at most three a day per connection. Declining analytics deletes the value. `GET /api/census` also returns the names of the headers that arrive, to find out whether App Hosting passes the real user agent anywhere.
+Visitors are counted two ways. The census (`apps/web/src/census/`, `/api/census`) counts every human page view without a cookie: a daily total per section, visitors once per connection per Buffalo day, and each visit's referring site. It is off for a decline, GPC or Do Not Track, and automated browsers are counted apart. App Hosting's CDN answers most page reads before the server sees them, and replaces every user agent with "Google", so server logs can't count people; the ping comes from the page. `pnpm --filter @buffalo/web census --search-clicks <n>` prints the week with agents beside it; pass Search Console's clicks for the same seven days, and the census's Google landings should come close. `GET /api/census` shows the address the server sees for you, to check the real one arrives. Weekly people and returns come from the browser, not the server: it keeps one value, the ISO week it was last counted, and on its first page of a new week sends whether it is new, back from the week before (the bet's "every week"), or back after a gap. That lands in `censusWeeks/{week}`, at most three a day per connection. Declining analytics deletes the value. `GET /api/census` also returns the names of the headers that arrive.
 
 GA4 is the only other client-side analytics, and it loads only after a visitor accepts. What it may receive is fixed by the tracking plan (`apps/web/src/services/trackingPlan.ts`); `track()` takes no other name. It counts page views on public and sign-in pages, `source_opened` and `outbound_click`, `share`, and `sign_up` or `login` with the method; a builder's own pages are sent as `/b/:handle/:project`, never their handle, project or title.
 
@@ -283,6 +282,6 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 2. Create a Resend webhook for `email.received` at `https://buffaloprojects.com/api/inbox/email`.
 3. Set in production (Secret Manager, named in `apphosting.yaml`): `RESEND_INBOUND_WEBHOOK_SECRET`, `RESEND_API_KEY` (can read received mail), `TYPESAFE_API_KEY`, `BUFFALO_INBOX_ENABLED=1`, and `CRON_SECRET` if scheduling cleanup. Roll out, then send a test to an organization address and to `tips@` and confirm both appear.
 4. Kill switch: unset `BUFFALO_INBOX_ENABLED` and roll out; webhooks are acknowledged and discarded. To stop Resend calling at all, disable the webhook there.
-5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not scheduled yet; add `"inbox-cleanup|0 9 * * *|/api/cron/inbox-cleanup|60s|$NIGHTLY_RETRY"` to `scripts/schedule-crons.sh` to schedule it, or run it by hand.
+5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not one of the Cloud Scheduler jobs; run it by hand.
 
 Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
