@@ -1,0 +1,152 @@
+import type {
+  Actor,
+  HandoffMove,
+  HandoffPartyView,
+  HandoffView,
+} from "@buffalo/schema";
+
+import type { People } from "@/projectRecord/contracts";
+
+/*
+ * How a handoff reads to the people on its project: who each side is, whose
+ * move it is, and what closed it. Shared by the handoff's own page and the
+ * project's list, so both say it the same way.
+ */
+
+/** The job a move made from a private link is recorded under (handoffs.ts). */
+const OUTSIDE_JOB = "outside";
+
+const DAY_MS = 86_400_000;
+
+export const SHORT_DAY = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+});
+
+export function partyName(party: HandoffPartyView, people: People): string {
+  if (party.kind === "outside") {
+    return party.handle ? `@${party.handle}` : party.name;
+  }
+  if (party.kind === "person") {
+    return people[party.id]?.name ?? "Someone";
+  }
+  return party.label;
+}
+
+/** A second word for a party: whose agent, or how it was reached. */
+export function partyNote(party: HandoffPartyView, people: People): string {
+  if (party.kind === "outside") {
+    return party.handle ? "outside the project" : "by private link";
+  }
+  if (party.kind === "agent") {
+    return `${people[party.holderId]?.name ?? "someone"}’s agent`;
+  }
+  return "";
+}
+
+export function actorName(actor: Actor, people: People): string {
+  if (actor.kind === "person") {
+    return people[actor.id]?.name ?? "Someone";
+  }
+  if (actor.kind === "agent") {
+    return actor.label;
+  }
+  if (actor.kind === "source") {
+    return "A source";
+  }
+  return actor.job === OUTSIDE_JOB ? "Outside" : "Buffalo Projects";
+}
+
+/** Whole days since an ISO time, never negative. */
+export function daysSince(at: string, now: Date): number {
+  return Math.max(0, Math.floor((now.getTime() - Date.parse(at)) / DAY_MS));
+}
+
+export function waitedWords(days: number): string {
+  if (days === 0) {
+    return "today";
+  }
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+type Readable = Pick<
+  HandoffView,
+  "state" | "from" | "to" | "closedBy" | "evidence" | "history" | "updatedAt"
+> & { readonly turn: "yours" | "theirs" | "a-person" | "done" };
+
+/** Whose move it is, in two words: "Your move", "Sam’s move", "Done". */
+export function whoseMove(handoff: Readable, people: People): string {
+  if (handoff.turn === "done") {
+    return handoff.state === "completed"
+      ? "Done"
+      : handoff.state === "failed"
+        ? "Declined"
+        : "Canceled";
+  }
+  if (handoff.turn === "yours") {
+    return "Your move";
+  }
+  // A question or an approval waits on who asked; the rest on who has it.
+  const holder = handoff.state === "input-required" ? handoff.from : handoff.to;
+  return `${partyName(holder, people)}’s move`;
+}
+
+/** What closed a finished handoff: a source's evidence, or someone's word. */
+export type Closed =
+  | {
+      readonly by: "evidence";
+      readonly title: string;
+      readonly url: string | null;
+      readonly at: string;
+    }
+  | {
+      readonly by: "word";
+      /** "Accepted by" when who asked closed it; "Marked done by" otherwise. */
+      readonly verb: string;
+      readonly who: string;
+      readonly at: string;
+    };
+
+function lastDone(history: readonly HandoffMove[]): HandoffMove | undefined {
+  return [...history].reverse().find((move) => move.state === "completed");
+}
+
+export function closedOf(handoff: Readable, people: People): Closed | null {
+  if (handoff.state !== "completed") {
+    return null;
+  }
+  if (handoff.closedBy === "evidence" && handoff.evidence) {
+    return {
+      by: "evidence",
+      title: handoff.evidence.title,
+      url: handoff.evidence.url,
+      at: handoff.evidence.at,
+    };
+  }
+  const move = lastDone(handoff.history);
+  const outside = move?.by.kind === "system" && move.by.job === OUTSIDE_JOB;
+  const who = move
+    ? outside
+      ? partyName(handoff.to, people)
+      : actorName(move.by, people)
+    : "Someone";
+  const asker =
+    move?.by.kind === "person" &&
+    handoff.from.kind === "person" &&
+    move.by.id === handoff.from.id;
+  return {
+    by: "word",
+    verb: asker ? "Accepted by" : "Marked done by",
+    who,
+    at: move?.at ?? handoff.updatedAt,
+  };
+}
+
+/** A done-when as people on the project read it: no instructions for agents. */
+export function doneWhenShort(words: string): string {
+  return words.replace(/\s*\([^)]*\)$/u, "").replace(/https?:\/\//gu, "");
+}
+
+export function capital(words: string): string {
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
