@@ -192,7 +192,14 @@ function normalizedPublishedJobs(
     .filter((job) => isPostingActiveAtRead(job, now))
     .filter((job) => isWnyPosting(job, config))
     .map((job) =>
-      publishedJob(job, checkedAt, "checked-at-source", descriptionMarkdown),
+      publishedJob(
+        job,
+        checkedAt,
+        config.adapter === "direct-employers"
+          ? "source-reported"
+          : "checked-at-source",
+        descriptionMarkdown,
+      ),
     );
 }
 
@@ -234,6 +241,8 @@ async function configuredPartition(
       .map((failure) => failure.message)
       .join("; ");
     const authoritative = jobSourcePolicy(sourceId)?.authoritative ?? false;
+    // A complete syndication scan establishes board membership, not employer closure.
+    const inventory = authoritative || config.adapter === "direct-employers";
     return {
       sourceId,
       organization,
@@ -241,13 +250,15 @@ async function configuredPartition(
       collector: config.adapter,
       attemptedAt,
       status:
-        authoritative || result.status === "failed" ? result.status : "partial",
+        inventory || result.status === "failed" ? result.status : "partial",
       jobs,
       observed: result.jobs.length,
-      reason: authoritative
+      reason: inventory
         ? failureSummary || null
         : "JSON-LD configuration proves a detail page, not a complete source inventory",
       authoritative,
+      verifiedSitemap:
+        config.adapter === "workday-cxs" && config.discovery === "sitemap",
       goneJobIds: result.goneDetails
         .map((failure) => stableJobId(sourceId, failure.externalId))
         .filter((id): id is string => id !== null),

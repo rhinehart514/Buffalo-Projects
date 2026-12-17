@@ -142,32 +142,22 @@
     "source": {
       "sourceId": "audacy-audacy-wd503-myworkdayjobs-com-audacy",
       "organization": "Audacy",
-      "sourceUrl": "https://audacy.wd503.myworkdayjobs.com/Audacy",
-      "sourceTier": "canonical-employer",
+      "sourceUrl": "https://audacyinc.dejobs.org/",
+      "sourceTier": "secondary",
       "sector": "media",
       "geography": "Buffalo, Erie County",
-      "platform": "Workday (audacy tenant, Audacy board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "DirectEmployers",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "direct-employers",
       "opportunityKind": "job",
-      "host": "https://audacy.wd503.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "audacy",
-      "board": "Audacy",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": ["0883f87238581000ce5b3d6b19120000"]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://audacyinc.dejobs.org",
+      "company": "Audacy"
     },
     "policy": {
       "automatic": true,
-      "authoritative": true,
+      "authoritative": false,
       "localInventory": false,
       "wnyCompany": false
     }
@@ -349,18 +339,17 @@
     "source": {
       "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
       "organization": "Canisius University",
-      "sourceUrl": "https://canisiusuniversity-puzzlehr.icims.com/",
+      "sourceUrl": "https://pod9.app.loxo.co/puzzlehr/careers/canisius-university",
       "sourceTier": "canonical-employer",
       "sector": "education",
       "geography": "Buffalo, Erie County, New York State / multi-region",
-      "platform": "iCIMS (canisiusuniversity-puzzlehr.icims.com)",
-      "verifiedAt": "2026-09-29"
+      "platform": "Loxo (PuzzleHR, Canisius University board)",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "icims-portal",
+      "adapter": "loxo-board",
       "opportunityKind": "job",
-      "portalUrl": "https://canisiusuniversity-puzzlehr.icims.com",
-      "maxJobs": 1000
+      "boardUrl": "https://pod9.app.loxo.co/puzzlehr/careers/canisius-university"
     },
     "policy": {
       "automatic": true,
@@ -845,28 +834,17 @@
     "source": {
       "sourceId": "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
       "organization": "Extra Space Storage",
-      "sourceUrl": "https://extraspace.wd5.myworkdayjobs.com/ESS_External",
+      "sourceUrl": "https://careers.extraspace.com/",
       "sourceTier": "canonical-employer",
       "sector": "professional_services",
       "geography": "Buffalo, New York State / multi-region",
-      "platform": "Workday (extraspace.wd5.myworkdayjobs.com, ESS_External board)",
-      "verifiedAt": "2026-10-30"
+      "platform": "Extra Space Storage Job Query API",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "extra-space-careers",
       "opportunityKind": "job",
-      "host": "https://extraspace.wd5.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "extraspace",
-      "board": "ESS_External",
-      "searchText": "",
-      "appliedFacets": {
-        "Location_Region_State_Province": ["9819bf0148e54f89adb255aa7bead635"]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://careers.extraspace.com"
     },
     "policy": {
       "automatic": true,
@@ -1116,35 +1094,22 @@
     "source": {
       "sourceId": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
       "organization": "General Motors (Tonawanda Propulsion and Lockport)",
-      "sourceUrl": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
-      "sourceTier": "canonical-employer",
+      "sourceUrl": "https://dejobs.org/companies/general-motors/jobs/",
+      "sourceTier": "secondary",
       "sector": "manufacturing",
       "geography": "Buffalo, Erie County, Niagara County",
-      "platform": "Workday (generalmotors.wd5.myworkdayjobs.com, board Careers_GM)",
-      "verifiedAt": "2026-10-23"
+      "platform": "DirectEmployers",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "direct-employers",
       "opportunityKind": "job",
-      "host": "https://generalmotors.wd5.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "generalmotors",
-      "board": "Careers_GM",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "5e70e1905c63013cbc667506b71f6914",
-          "899fdb5109a8014dc08020afb61fd238"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://dejobs.org",
+      "company": "General Motors"
     },
     "policy": {
       "automatic": true,
-      "authoritative": true,
+      "authoritative": false,
       "localInventory": false,
       "wnyCompany": true
     }
@@ -1655,30 +1620,22 @@
     "source": {
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "organization": "M&T Bank",
-      "sourceUrl": "https://www.mtb.com/careers",
-      "sourceTier": "canonical-employer",
+      "sourceUrl": "https://mtb.dejobs.org/",
+      "sourceTier": "secondary",
       "sector": "finance_insurance",
       "geography": "Buffalo, New York State / multi-region",
-      "platform": "Workday (mtb.wd5.myworkdayjobs.com); Eightfold matching layer",
-      "verifiedAt": "2026-08-10"
+      "platform": "DirectEmployers",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "direct-employers",
       "opportunityKind": "job",
-      "host": "https://mtb.wd5.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "mtb",
-      "board": "MTB",
-      "searchText": "",
-      "appliedFacets": {},
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://mtb.dejobs.org",
+      "company": "M&T Bank"
     },
     "policy": {
       "automatic": true,
-      "authoritative": true,
+      "authoritative": false,
       "localInventory": false,
       "wnyCompany": true
     }
@@ -2189,45 +2146,20 @@
     "source": {
       "sourceId": "rochester-regional-health-rrhs-wd5-myworkdayjobs-com-rrh",
       "organization": "Rochester Regional Health",
-      "sourceUrl": "https://rrhs.wd5.myworkdayjobs.com/RRH",
+      "sourceUrl": "https://careers.rochesterregional.org/career-opportunities/",
       "sourceTier": "canonical-employer",
       "sector": "healthcare",
       "geography": "Genesee County, Orleans County, Erie County",
-      "platform": "Workday (rrhs tenant, RRH board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "Rochester Regional Health career site over Workday",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "jsonld-sitemap",
       "opportunityKind": "job",
-      "host": "https://rrhs.wd5.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "rrhs",
-      "board": "RRH",
-      "searchText": "",
-      "appliedFacets": {
-        "locationHierarchy1": [
-          "af1e82f0808f012461a0da933548d3f2",
-          "5546be5916e410d3163e4d379a93223a",
-          "af1e82f0808f0128ec0a385d354898f2",
-          "af1e82f0808f0199dd366a653548a0f2"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true,
-      "siteLocations": {
-        "UMMC - North Street Campus": "Batavia, NY 14020",
-        "Batavia Medical Campus": "Batavia, NY 14020",
-        "UMMC - Chandler Building": "Batavia, NY 14020",
-        "UMMC - Jerome Center": "Batavia, NY 14020",
-        "Dermatology - Batavia": "Batavia, NY 14020",
-        "Pediatrics - Batavia": "Batavia, NY 14020",
-        "SCHI - Batavia": "Batavia, NY 14020",
-        "Tonawanda Seneca Family Care Center": "Akron, NY 14001",
-        "Family Medicine - Bergen": "Bergen, NY 14416",
-        "Family Medicine - Medina": "Medina, NY 14103"
-      }
+      "sitemapUrl": "https://careers.rochesterregional.org/sitemap.xml",
+      "jobPathPattern": "^/career-opportunities/(?<id>req_[0-9]+)/[^/]+/?$",
+      "organizationAliases": ["Rochester Regional Health Careers"],
+      "maxJobs": 2000
     },
     "policy": {
       "automatic": true,
@@ -2286,39 +2218,22 @@
     "source": {
       "sourceId": "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
       "organization": "Ryder System",
-      "sourceUrl": "https://ryder.wd5.myworkdayjobs.com/RyderCareers",
-      "sourceTier": "canonical-employer",
+      "sourceUrl": "https://jobs.ryder.com/",
+      "sourceTier": "secondary",
       "sector": "logistics_transportation",
       "geography": "Buffalo, Erie County",
-      "platform": "Workday (ryder.wd5.myworkdayjobs.com, RyderCareers board)",
-      "verifiedAt": "2026-10-30"
+      "platform": "DirectEmployers",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "direct-employers",
       "opportunityKind": "job",
-      "host": "https://ryder.wd5.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "ryder",
-      "board": "RyderCareers",
-      "siteLocations": {
-        "USA - Buffalo NY 14207": "Buffalo, NY 14207",
-        "USA - Tonawanda NY 14150": "Tonawanda, NY 14150"
-      },
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "df3203d32e1b01325f203a5da179a217",
-          "df3203d32e1b0109d9d64a5da179fc17"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://jobs.ryder.com",
+      "company": "Ryder System"
     },
     "policy": {
       "automatic": true,
-      "authoritative": true,
+      "authoritative": false,
       "localInventory": false,
       "wnyCompany": true
     }
@@ -2974,39 +2889,22 @@
     "source": {
       "sourceId": "winland-foods-winlandfoods-wd1-myworkdayjobs-com-external",
       "organization": "Winland Foods",
-      "sourceUrl": "https://winlandfoods.wd1.myworkdayjobs.com/external",
-      "sourceTier": "canonical-employer",
+      "sourceUrl": "https://winlandfoods.dejobs.org/",
+      "sourceTier": "secondary",
       "sector": "manufacturing",
       "geography": "Medina, Orleans County",
-      "platform": "Workday (winlandfoods tenant, external board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "DirectEmployers",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "direct-employers",
       "opportunityKind": "job",
-      "host": "https://winlandfoods.wd1.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "winlandfoods",
-      "board": "external",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "10b5ea313ac910016f976e8ebbf80000",
-          "10b5ea313ac910016f98437defc30000"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true,
-      "siteLocations": {
-        "USA-NY Medina": "Medina, NY",
-        "NY Medina": "Medina, NY"
-      }
+      "siteUrl": "https://winlandfoods.dejobs.org",
+      "company": "Winland Foods"
     },
     "policy": {
       "automatic": true,
-      "authoritative": true,
+      "authoritative": false,
       "localInventory": false,
       "wnyCompany": false
     }
@@ -3052,37 +2950,22 @@
     "source": {
       "sourceId": "xylem-xylem-wd5-myworkdayjobs-com-xylem-careers",
       "organization": "Xylem",
-      "sourceUrl": "https://xylem.wd5.myworkdayjobs.com/xylem-careers",
-      "sourceTier": "canonical-employer",
+      "sourceUrl": "https://xyleminc.dejobs.org/",
+      "sourceTier": "secondary",
       "sector": "manufacturing",
       "geography": "Cheektowaga, Erie County, Genesee County",
-      "platform": "Workday (xylem tenant, xylem-careers board)",
-      "verifiedAt": "2026-11-13"
+      "platform": "DirectEmployers",
+      "verifiedAt": "2026-12-17"
     },
     "collector": {
-      "adapter": "workday-cxs",
+      "adapter": "direct-employers",
       "opportunityKind": "job",
-      "host": "https://xylem.wd5.myworkdayjobs.com",
-      "discovery": "sitemap",
-      "tenant": "xylem",
-      "board": "xylem-careers",
-      "searchText": "",
-      "appliedFacets": {
-        "locations": [
-          "de136ec2be8010009d1ac990b1a40000",
-          "de136ec2be8010009d1b79bffb630000",
-          "de136ec2be8010009d1f8202fe690000",
-          "823e9825b1ac017f05b7ec241817fa1a"
-        ]
-      },
-      "pageSize": 20,
-      "maxPages": 50,
-      "maxJobs": 1000,
-      "includeDetails": true
+      "siteUrl": "https://xyleminc.dejobs.org",
+      "company": "Xylem"
     },
     "policy": {
       "automatic": true,
-      "authoritative": true,
+      "authoritative": false,
       "localInventory": false,
       "wnyCompany": false
     }

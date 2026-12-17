@@ -136,6 +136,15 @@ export function trailingWnyPlace(text: string): string | null {
     : null;
 }
 
+/** Give "Jamestown NY 14701" the same boundaries as "Jamestown, NY 14701". */
+export function separateStateCode(location: string): string {
+  return location.replace(
+    /([a-zA-Z.])\s+([A-Z]{2})(?=\s*(?:\d{5}(?:-\d{4})?)?\s*(?:,|$))/gu,
+    (match, last: string, code: string) =>
+      usStateCode(code) ? last + ", " + code : match,
+  );
+}
+
 /** States named after a comma, as in "Akron, OH" or "Buffalo, New York". */
 function statesNamed(location: string): string[] {
   return location
@@ -150,7 +159,7 @@ function statesNamed(location: string): string[] {
 /** True when every listed place names a US state other than New York. */
 export function isOutsideNewYork(text: string): boolean {
   return text.split(";").every((location) => {
-    const states = statesNamed(location);
+    const states = statesNamed(separateStateCode(location));
     return states.length > 0 && !states.includes("NY");
   });
 }
@@ -164,7 +173,8 @@ const UNRESOLVED_LOCATION_PATTERN = /^\s*\d+\s+locations?\s*$/i;
  * town names recur elsewhere, so a place in another named state does not count.
  */
 export function isWnyLocationText(text: string): boolean {
-  return text.split(";").some((location) => {
+  return text.split(";").some((part) => {
+    const location = separateStateCode(part);
     const states = statesNamed(location);
     if (!WNY_PLACE_PATTERN.test(location)) {
       // "Jamestown, NY": any listed WNY municipality counts once the posting

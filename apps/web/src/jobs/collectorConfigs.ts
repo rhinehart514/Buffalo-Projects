@@ -72,6 +72,9 @@ const CollectorSchema = z.discriminatedUnion("adapter", [
     maxJobs: count.optional(),
     includeDetails: z.boolean().optional(),
   }),
+  adapter("extra-space-careers", { siteUrl: z.string() }),
+  adapter("direct-employers", { siteUrl: z.string(), company: z.string() }),
+  adapter("loxo-board", { boardUrl: z.string() }),
   adapter("jsonld", { url: z.string(), freshness: FreshnessSchema.optional() }),
   adapter("icims-portal", { portalUrl: z.string(), maxJobs: count.optional() }),
   adapter("icims-career-site", {

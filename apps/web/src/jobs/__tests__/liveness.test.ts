@@ -324,3 +324,65 @@ describe("liveness strikes", () => {
     });
   });
 });
+
+describe("DirectEmployers public job records", () => {
+  const guid = "A".repeat(32);
+  const detail = "https://microsites.dejobs.org/";
+  const job = boardJob(
+    "R123",
+    "https://mtb.dejobs.org/buffalo-ny/teller/" + guid + "/job/",
+  );
+  it.each([
+    { reqid: "R123", title: "Teller", signal: "alive" },
+    {
+      reqid: "R123",
+      title: "Teller",
+      deleted_at: "2026-12-16",
+      signal: "dead",
+    },
+    { reqid: "other", title: "Teller", signal: "unchecked" },
+    { reqid: "R123", signal: "unchecked" },
+  ])(
+    "uses matching detail evidence for $signal",
+    async ({ signal, ...record }) => {
+      const { checks } = await checkJobLiveness([job], {
+        run: null,
+        fetch: {
+          fetcher: fixtures({
+            [detail + "ALL_JOBS/" + guid + ".json"]: {
+              body: JSON.stringify({ guid, ...record }),
+            },
+          }),
+          throttle: new HostThrottle(() => ({
+            concurrency: 1,
+            minIntervalMs: 0,
+          })),
+        },
+      });
+      expect(checks[0]?.signal).toBe(signal);
+    },
+  );
+  it("uses Ryder's own folder and ignores transient failures", async () => {
+    const driver = boardJob(
+      "R123",
+      "https://jobs.ryder.com/buffalo-ny/driver/" + guid + "/job/",
+    );
+    const { checks } = await checkJobLiveness([driver, job], {
+      run: null,
+      fetch: {
+        retries: 0,
+        fetcher: fixtures({
+          [detail + "jobs-ryder-com/data/" + guid + ".json"]: {
+            body: JSON.stringify({ guid, reqid: "R123", title: "Driver" }),
+          },
+          [detail + "ALL_JOBS/" + guid + ".json"]: { status: 503 },
+        }),
+        throttle: new HostThrottle(() => ({
+          concurrency: 1,
+          minIntervalMs: 0,
+        })),
+      },
+    });
+    expect(checks.map((x) => x.signal)).toEqual(["alive", "unchecked"]);
+  });
+});

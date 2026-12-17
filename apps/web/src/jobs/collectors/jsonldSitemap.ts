@@ -183,7 +183,11 @@ export async function collectJsonLdSitemapJobsResult(
     jobs.push({
       ...posting,
       source,
-      externalId: id,
+      // Preserve the employer's requisition casing when its URL is lowercase.
+      externalId:
+        posting.externalId?.toLowerCase() === id.toLowerCase()
+          ? posting.externalId
+          : id,
       employer: source.organization ?? posting.employer ?? null,
       url,
       applicationUrl: url,

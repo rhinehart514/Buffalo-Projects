@@ -1,6 +1,12 @@
 import { withoutDateZone } from "./activeEvidence";
 import { canonicalizeText, canonicalEmployer } from "./employerIdentity";
-import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
+import {
+  isStandaloneWnyPlace,
+  isWnyLocationText,
+  separateStateCode,
+  trailingWnyPlace,
+  usStateCode,
+} from "./geography";
 import {
   normalizeImageProvenance,
   normalizeImageReviewState,
@@ -249,7 +255,7 @@ function parseLocationString(
     };
   }
 
-  const commaSegments = withoutMode
+  const commaSegments = separateStateCode(withoutMode)
     .split(",")
     .map((segment) => trimOrNull(segment))
     .filter((segment): segment is string => segment !== null);
@@ -273,6 +279,22 @@ function parseLocationString(
   }
 
   const regionText = commaSegments.at(-1) ?? "";
+  // County notices sometimes end at the town, without a state.
+  if (
+    commaSegments.length === 2 &&
+    /^\d+\s/u.test(commaSegments[0] ?? "") &&
+    isStandaloneWnyPlace(regionText)
+  ) {
+    return {
+      display,
+      address: commaSegments[0] ?? null,
+      city: regionText,
+      region: null,
+      postalCode,
+      country,
+      workMode,
+    };
+  }
   return {
     display,
     address:
