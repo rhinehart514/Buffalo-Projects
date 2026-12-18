@@ -138,6 +138,17 @@ mise exec -- pnpm --filter @buffalo/web record:backfill-history --execute   # wr
 
 Writing is idempotent and resumable: it saves its place after each project (`recordReadCursors/history-backfill`) and carries on from there when GitHub stops it or `--limit=<n>` cuts it short. A second full run writes nothing.
 
+### Private repositories (GitHub App)
+
+A private repository is read as a GitHub App of ours (`projectRecord/read/githubApp.ts`), on the repositories its owner installs the app on. Until the three values below are set in production, private repositories stay unread and nothing else changes.
+
+1. Register the app at github.com/settings/apps/new: repository permissions Contents, Metadata and Deployments, each **Read-only**; no account or organization permissions; no webhook; "Any account" may install it. Nothing else is requested, so the app can never write.
+2. Generate a private key on the app's page (a `.pem` file).
+3. Put three values in Secret Manager and name them in `apphosting.yaml`: `GITHUB_APP_ID` (the App ID), `GITHUB_APP_SLUG` (the name in `github.com/apps/<slug>`) and `GITHUB_APP_PRIVATE_KEY` (the `.pem` as it is, or in base64). Grant access and roll out.
+4. Check it: install the app on one private repository of your own, signed in to Buffalo Projects with that GitHub account, and attach the repository to a project (`buffalo.attach`). `history` comes back `read`, and the source shows as counting for the project's own people only.
+
+A token is made per read, for that one repository, and kept nowhere. It is made only for the person who attached the repository, while they are on the project and GitHub says the account they signed in with can read it. Uninstalling the app, or losing access on GitHub, stops the next read.
+
 ### Search engine notification
 
 After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify`, against the snapshot production served before (`--base-dir` in storage mode, `--base=HEAD~1` when bundled). It diffs previous and new data the way the sitemap does.

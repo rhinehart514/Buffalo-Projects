@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -212,6 +214,7 @@ describe("an agent starting its person's project", () => {
         label: "ana/secret",
         history: "unreadable",
         confirm: null,
+        install: null,
       },
     ]);
   });
@@ -246,6 +249,7 @@ describe("an agent starting its person's project", () => {
         label: "https://live.example.com/",
         history: "read",
         confirm: null,
+        install: null,
       },
     ]);
   });
@@ -361,7 +365,13 @@ describe("a repository its person isn't shown to own", () => {
     // Cy signed in by email: nothing says ana/live is theirs.
     const cy = await startProject(fixture.db, agent("cy"), live, now, deps());
     expect(cy.sources).toEqual([
-      { kind: "repo", label: "ana/live", history: "read", confirm: ask },
+      {
+        kind: "repo",
+        label: "ana/live",
+        history: "read",
+        confirm: ask,
+        install: null,
+      },
     ]);
     expect(
       eventsOf(fixture.values, cy.project.id).filter(
@@ -487,6 +497,124 @@ describe("a repository its person isn't shown to own", () => {
     expect(again).toMatchObject({ confirm: null });
     expect(again.source.proof).toBeUndefined();
     expect(await listReadableProjectIds(fixture.db)).toEqual([ana.project.id]);
+  });
+});
+
+describe("a private repository", () => {
+  const githubApp = {
+    appId: "4242",
+    slug: "buffalo-projects",
+    privateKey: generateKeyPairSync("rsa", {
+      modulusLength: 2048,
+    }).privateKey.export({ type: "pkcs1", format: "pem" }),
+  };
+  const secret = {
+    ...live,
+    clientId: "github:ana/secret",
+    repo: "ana/secret",
+  };
+  const install = "https://github.com/apps/buffalo-projects/installations/new";
+
+  /** GitHub with ana/secret private: it answers only our app and its token. */
+  function privateDeps() {
+    const api = "https://api.github.com";
+    const w = fakeWeb({
+      [`${api}/repos/ana/secret/installation`]: json({ id: 7 }),
+      [`${api}/app/installations/7/access_tokens`]: json({ token: "ghs_one" }),
+      [`${api}/repos/ana/secret/collaborators/ana/permission`]: json({
+        permission: "admin",
+        user: { id: 11 },
+      }),
+      [`${api}/repos/ana/secret/collaborators/cy/permission`]: json({
+        permission: "none",
+      }),
+      [`${api}/repos/ana/secret`]: json(
+        repoAnswer("ana/secret", { homepage: null, private: true }),
+      ),
+      [`${api}/repos/ana/secret/commits?since=${history}&per_page=100`]: json([
+        {
+          sha: "bbbbbbb1",
+          html_url: "https://github.com/ana/secret/commit/bbbbbbb1",
+          commit: {
+            message: "Ship the quiet part",
+            author: { date: "2026-10-07T10:00:00Z" },
+          },
+        },
+      ]),
+    });
+    const fetcher: typeof fetch = (input, init) => {
+      const asked = new Headers(init?.headers).get("Authorization") ?? "";
+      const asApp = /\/installation$|\/access_tokens$/u.test(String(input));
+      return asApp || asked === "Bearer ghs_one"
+        ? w.fetch(input, init)
+        : Promise.resolve(new Response(null, { status: 404 }));
+    };
+    return { fetcher, token: null, site: w.site, githubApp };
+  }
+
+  it("is read as our GitHub App for the person GitHub says can read it, and counts for their people only", async () => {
+    const fixture = createFirestoreFixture();
+    fixture.seed("users/ana", { githubLogin: "ana", githubId: 11 });
+    const started = await startProject(
+      fixture.db,
+      agent("ana"),
+      secret,
+      now,
+      privateDeps(),
+    );
+    expect(started.sources).toEqual([
+      {
+        kind: "repo",
+        label: "ana/secret",
+        history: "read",
+        confirm: null,
+        install: null,
+      },
+    ]);
+    expect(
+      eventsOf(fixture.values, started.project.id).map((e) => e.title),
+    ).toContain("Ship the quiet part");
+    // Private on GitHub, so private here: never a public page or a team's table.
+    const source = [...fixture.values.entries()].find(([path]) =>
+      path.startsWith(`projectRecords/${started.project.id}/recordSources/`),
+    );
+    expect(source?.[1]).toMatchObject({ countsPublicly: false });
+    const own = await readProjectReadings(
+      fixture.db,
+      agent("ana"),
+      started.project.id,
+      now,
+      { privateSources: true },
+    );
+    const shown = await readProjectReadings(
+      fixture.db,
+      agent("ana"),
+      started.project.id,
+      now,
+    );
+    expect(own.connected).toContain("repo");
+    expect(shown.connected).not.toContain("repo");
+  });
+
+  it("stays unread for someone GitHub gives no access, with where the app is installed", async () => {
+    const fixture = createFirestoreFixture();
+    // Cy signed in with GitHub, but ana/secret isn't theirs to read.
+    fixture.seed("users/cy", { githubLogin: "cy", githubId: 12 });
+    const started = await startProject(
+      fixture.db,
+      agent("cy"),
+      secret,
+      now,
+      privateDeps(),
+    );
+    expect(started.sources).toMatchObject([
+      { label: "ana/secret", history: "unreadable", install },
+    ]);
+    expect(
+      eventsOf(fixture.values, started.project.id).filter(
+        (e) => e.kind === "commit",
+      ),
+    ).toEqual([]);
   });
 });
 
