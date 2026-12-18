@@ -65,10 +65,14 @@ describe("project record tools", () => {
     expect(
       record.find((t) => t.name === "buffalo.project")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
-    // An agent learns where the health score is and what moves it.
-    expect(
-      record.find((t) => t.name === "buffalo.project")?.description,
-    ).toMatch(/record\.measures\.health .*Only what a source read moves it/u);
+    // An agent learns what moves a project, never a score to raise.
+    const projectDescription = record.find(
+      (t) => t.name === "buffalo.project",
+    )?.description;
+    expect(projectDescription).toMatch(
+      /Only what a source read moves its Stage/u,
+    );
+    expect(projectDescription).not.toMatch(/health|score|points/iu);
     expect(
       record.find((t) => t.name === "buffalo.record")?.annotations,
     ).toMatchObject({
@@ -454,7 +458,7 @@ describe("buffalo.project measures", () => {
 });
 
 describe("buffalo.project now", () => {
-  it("leads with what this agent can act on here: its move, its person's, then what costs health most", async () => {
+  it("leads with what this agent can act on here: its move, its person's, then what holds it back", async () => {
     vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
     vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
     vi.stubGlobal(
@@ -523,8 +527,8 @@ describe("buffalo.project now", () => {
       "Now, in order (4):",
       '1. Your move: "Draft the grant answers": buffalo.handoff_state { projectId: "p1", handoffId: "h1" }',
       '2. Waiting on your person: "Approve the launch post"; give them https://buffaloprojects.com/h/h2',
-      "3. No progress read in 20 days (quiet, -40 health points)",
-      '4. Usage has no source, so it scores 0 (not-connected, -33 health points): buffalo.connect { projectId: "p1", connector: "plausible" }',
+      "3. No progress read in 20 days",
+      '4. Usage has no source, so it scores 0: buffalo.connect { projectId: "p1", connector: "plausible" }',
     ]);
     expect(summary).not.toContain("Elsewhere");
     expect(summary).not.toMatch(/\b(should|try|consider|you need)\b/iu);

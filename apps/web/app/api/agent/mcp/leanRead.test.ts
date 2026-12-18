@@ -44,6 +44,7 @@ function busyRecord() {
           fact: "A fact",
           points: 11,
         })),
+        funding: { meets: 4, unknown: 2 },
       },
     },
   };
@@ -75,13 +76,19 @@ describe("a project read an agent can hold", () => {
     const lean = JSON.stringify(leanRecord(busyRecord(), false));
     expect(lean).toContain('"daysWorked":12');
     expect(lean).toContain('"weekEvents"');
-    expect(lean).toContain('"urgent"');
-    expect(lean).toContain('"weeks"');
     expect(lean).not.toContain('"days":');
     expect(lean).not.toContain('"lanes"');
     const full = JSON.stringify(leanRecord(busyRecord(), true));
     expect(full).toContain('"days":');
     expect(full).toContain('"lanes"');
+  });
+
+  it("leaves the health score underneath and keeps the funding count", () => {
+    for (const detail of [false, true]) {
+      const lean = JSON.stringify(leanRecord(busyRecord(), detail));
+      expect(lean).not.toMatch(/"health"|"score"|"points"/u);
+      expect(lean).toContain('"funding":{"meets":4,"unknown":2}');
+    }
   });
 });
 
