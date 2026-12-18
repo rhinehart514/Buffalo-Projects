@@ -156,7 +156,7 @@
   --radius-mark: 2px; /* data marks: heat cells, bars, a swatch, a diagram unit, a bullet's track */
   --radius-tag: 4px; /* tags, badges, pills inside controls */
   --radius-control: 6px; /* buttons, inputs, menu items */
-  --radius-well: 8px; /* wells, inner panels, segmented track: 4px thumbs at 4px */
+  --radius-well: 8px; /* wells, inner panels, tab list: 4px thumbs at 4px */
   --radius-menu: 10px; /* menus, popovers: 4px items at 6px */
   --radius-card: 10px; /* cards, modals */
   --radius-pill: 9999px; /* avatars, dots, a switch, a grab bar, progress lines; never a control */

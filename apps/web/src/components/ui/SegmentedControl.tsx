@@ -70,7 +70,7 @@ export function SegmentedControl<Value extends string>({
     >
       <div
         className="ui-segment-grid"
-        style={{ gridTemplateColumns: template, minWidth: `${count * 64}px` }}
+        style={{ gridTemplateColumns: template, minWidth: `${count * 52}px` }}
       >
         {options.map((option) => (
           <span
