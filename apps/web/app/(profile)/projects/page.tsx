@@ -5,17 +5,27 @@ import { Projects } from "./ProjectsDoor";
 
 import { headingOf, readFacts } from "@/funding/routeLink";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { aroundBuffalo } from "@/profile/projects/around";
 import { bringList } from "@/projectRecord/repoName";
 import { readPublicCounts } from "@/queries/readPublicCounts";
 import { todayIso } from "@/time/buffaloDate";
 import { wantsOf } from "@/week/wants";
 
+const DESCRIPTION =
+  "One sentence starts a project, or your agent names your repositories and their last twelve weeks are checked on GitHub. Private until you share it.";
+
 export const metadata: Metadata = publicPageMetadata({
   title: "Start a project",
-  description:
-    "One sentence starts a project, or your agent names your repositories and their last twelve weeks are checked on GitHub. Private until you share it.",
+  description: DESCRIPTION,
   path: "/projects",
+  // Without its own preview a shared link shows the home page's title and URL.
+  share: {
+    title: "Start a project | Buffalo Projects",
+    description: DESCRIPTION,
+    image: SITE_SHARE_IMAGE,
+    locale: "en_US",
+  },
 });
 
 export const dynamic = "force-dynamic";
