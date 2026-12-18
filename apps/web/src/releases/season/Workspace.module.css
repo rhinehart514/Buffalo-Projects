@@ -117,9 +117,10 @@
   clip-path: polygon(0 0, 50% 56.4%, 100% 0, 100% 100%, 0 100%);
 }
 
+/* On the envelope's front, clear of the card and the flap's fold. */
 .stamp {
   position: absolute;
-  top: calc(var(--spacing) * 15.5);
+  top: calc(var(--spacing) * 22);
   left: calc(var(--spacing) * 41.5);
   width: calc(var(--spacing) * 9);
   height: calc(var(--spacing) * 11);

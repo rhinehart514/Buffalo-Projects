@@ -75,20 +75,11 @@
   cursor: pointer;
 }
 
-.tab svg {
-  width: 15px;
-  height: 15px;
-}
-
 .tab[data-active] {
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4.5);
   background: var(--color-card);
   color: var(--color-ink);
   font-weight: var(--font-weight-semibold);
-}
-
-.tab[data-active] svg {
-  color: var(--color-action);
 }
 
 .tab:focus-visible,

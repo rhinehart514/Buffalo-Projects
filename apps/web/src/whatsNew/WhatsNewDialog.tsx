@@ -12,7 +12,7 @@ import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Textarea } from "@/components/ui/Textarea";
-import { Bug, ChatCircleDots, Lightbulb, Sparkle, X } from "@/icons";
+import { Bug, Lightbulb, X } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export interface WhatsNewDialogProps {
@@ -74,18 +74,13 @@ export function WhatsNewDialog({
             role="tablist"
             aria-label="What's new"
           >
-            <TabButton
-              active={tab === "new"}
-              onClick={() => choose("new")}
-              icon={<Sparkle aria-hidden />}
-            >
+            <TabButton active={tab === "new"} onClick={() => choose("new")}>
               What&apos;s new
             </TabButton>
             {feedback ? (
               <TabButton
                 active={tab === "feedback"}
                 onClick={() => choose("feedback")}
-                icon={<ChatCircleDots aria-hidden />}
               >
                 Feedback
               </TabButton>
@@ -112,12 +107,10 @@ export function WhatsNewDialog({
 function TabButton({
   active,
   onClick,
-  icon,
   children,
 }: {
   active: boolean;
   onClick: () => void;
-  icon: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -130,7 +123,6 @@ function TabButton({
       data-active={active || undefined}
       onClick={onClick}
     >
-      {icon}
       {children}
     </Button>
   );
@@ -210,7 +202,6 @@ function Lead({ entry }: { entry: ShipEntry }) {
             className={styles["move"]}
             data-picked={index === 0 || undefined}
           >
-            {index === 0 ? <Sparkle aria-hidden /> : null}
             {link.label}
           </Link>
         ))}
