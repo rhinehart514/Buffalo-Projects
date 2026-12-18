@@ -192,7 +192,7 @@ Each project has a brief: short notes its owners write, in sections that follow 
 **What a read leaves out** (`apps/mcp/src/lean.ts`). A default `buffalo.project` answer stays under `ANSWER_BUDGET` (24,000 characters), held by `app/api/agent/mcp/leanRead.test.ts`: a busy project's full read was 146,000 and clients refused it.
 
 - With a `projectId`: `record.recent` is the 20 newest events, with `recentOlder` counting the rest (`since` reads what came after a cursor). Measures come as facts and weekly figures; `detail: true` adds the daily series, lanes and evidence windows.
-- Without one: `next` names the project that moved on the most of its last 14 days, rows carry no `trend`, and `agents` lists only the agents; `agents: true` adds what they recorded lately and the log of their calls.
+- Without one: `next` names the project with the most recorded in its last seven days (then the most days moved), rows carry no `trend`, `checks`, `measures` or member ids (`failingChecks` stays), people are names only, and `agents` lists only the agents; `agents: true` adds what they recorded lately and the log of their calls.
 
 `buffalo.project` with a `projectId` also returns:
 

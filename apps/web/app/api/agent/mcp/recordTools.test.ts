@@ -648,7 +648,10 @@ describe("a new agent's first calls", () => {
         .parse(JSON.parse(first?.text ?? "{}"));
     };
     // The call log and recent events come only with agents: true.
-    expect((await read())["agents"]).toEqual({ agents: agents.agents });
+    // Weekly counts and reach wait for agents: true.
+    expect((await read())["agents"]).toEqual({
+      agents: [{ id: "koda01", name: "Koda", you: true }],
+    });
     expect(paths.sort()).toEqual(["/api/agents", "/api/projects"]);
 
     connectedWith(

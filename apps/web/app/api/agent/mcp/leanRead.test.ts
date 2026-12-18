@@ -100,8 +100,28 @@ describe("the first read of every project", () => {
     { project: { id: "bare", name: "Bare" } },
   ];
 
-  it("points at the project that moved on the most days, not the first listed", () => {
-    expect(busiestRow(rows)?.project.id).toBe("busy");
+  it("points at the project with the most recorded this week, then the most days", () => {
+    expect(busiestRow(rows)?.project.id).toBe("some");
+    // The same total: the one that moved on more days.
+    expect(
+      busiestRow([
+        { project: { id: "burst" }, state: { activity: [0, 6, 0] } },
+        { project: { id: "steady" }, state: { activity: [2, 2, 2] } },
+      ])?.project.id,
+    ).toBe("steady");
+    // A week of work beats an older, longer run.
+    expect(
+      busiestRow([
+        {
+          project: { id: "older" },
+          state: { activity: [3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0] },
+        },
+        {
+          project: { id: "now" },
+          state: { activity: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1] },
+        },
+      ])?.project.id,
+    ).toBe("now");
     expect(busiestRow(rows.slice(3).concat(rows.slice(0, 1)))?.project.id).toBe(
       "bare",
     );
@@ -112,6 +132,30 @@ describe("the first read of every project", () => {
     expect(
       leanPortfolio({ projects: [{ project: { id: "p1" }, trend: [1, 2] }] }),
     ).toEqual({ projects: [{ project: { id: "p1" } }] });
+    // A list to pick from: checks, measures, members and photos wait for one project's read.
+    expect(
+      leanPortfolio({
+        projects: [
+          {
+            project: { id: "p1", memberIds: ["u1"] },
+            state: {
+              stage: "live",
+              checks: [{}],
+              measures: [{}],
+              failingChecks: [],
+            },
+          },
+        ],
+        people: {
+          u1: { name: "Ana", initials: "A", photo: "https://x/y.png" },
+        },
+      }),
+    ).toEqual({
+      projects: [
+        { project: { id: "p1" }, state: { stage: "live", failingChecks: [] } },
+      ],
+      people: { u1: { name: "Ana" } },
+    });
     const agents = {
       agents: [{ id: "a1" }],
       recent: [{}],
