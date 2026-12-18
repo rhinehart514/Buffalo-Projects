@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 
 import styles from "./FirstStep.module.css";
 import { SourceAdder } from "./panes";
-import { WaitingSources } from "./WaitingSource";
+import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Button } from "@/components/ui/Button";
 import type { YourProject } from "@/profile/public/record/ownerActions";
@@ -32,10 +32,10 @@ export function FirstStep({
   const at = STAGE_ORDER.indexOf(item.project.stage);
   // The reload that carries the new Stage lands after the source is read.
   const landed =
-    read !== null && item.project.sources.some((source) => !source.confirm);
+    read !== null &&
+    item.project.sources.some((source) => !waitsUnread(source));
   // A pasted channel, package or events page waits on its code before it is read.
-  const waitingLabel =
-    item.project.sources.find((source) => source.confirm)?.label ?? null;
+  const waitingLabel = item.project.sources.find(waitsUnread)?.label ?? null;
   const waiting = waitingLabel !== null;
 
   return (

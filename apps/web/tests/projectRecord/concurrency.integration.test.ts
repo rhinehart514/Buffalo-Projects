@@ -169,6 +169,13 @@ describe("concurrent writes", () => {
   it("lets one repo belong to one project no matter how many founders attach it at once", async () => {
     const a = await shared("Attach A");
     const b = await shared("Attach B");
+    // All three signed in with the GitHub account it sits under, so each
+    // attach would hold the address and the race is for it.
+    await Promise.all(
+      ["ana", "ben", "cleo"].map((uid) =>
+        db.collection("users").doc(uid).set({ githubLogin: "rhinehart514" }),
+      ),
+    );
     const spellings = [
       "rhinehart514/RaceRepo",
       "https://github.com/rhinehart514/racerepo",

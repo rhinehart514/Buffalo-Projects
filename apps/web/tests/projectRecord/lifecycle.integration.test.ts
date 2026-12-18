@@ -54,10 +54,13 @@ const agentOf = (uid: string): ActorGrant => ({
   projectIds: null,
 });
 
-beforeAll(() => {
+beforeAll(async () => {
   db = getFirestore(
     initializeApp({ projectId: "demo-buffalo-record" }, "record-lifecycle"),
   );
+  // Ada signed in with GitHub: repositories under her login are hers, so
+  // what they show counts on a card.
+  await db.collection("users").doc("lc-ada").set({ githubLogin: "lc-ada" });
 });
 afterEach(() => vi.unstubAllEnvs());
 afterAll(async () => {

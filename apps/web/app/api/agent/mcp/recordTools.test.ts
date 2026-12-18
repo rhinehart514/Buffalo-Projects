@@ -811,10 +811,16 @@ describe("buffalo.start", () => {
   });
 
   function read(result: Awaited<ReturnType<Client["callTool"]>>) {
-    const [first] = z
+    const blocks = z
       .array(z.object({ text: z.string() }))
       .parse(result.content);
-    return answer.parse(JSON.parse(first?.text ?? "{}"));
+    const last = blocks.at(-1)?.text ?? "{}";
+    const parsed = answer.parse(JSON.parse(last));
+    // The plain line leads, for a host that draws no card; the JSON is last.
+    expect(blocks.map((block) => block.text)).toEqual(
+      parsed.next ? [parsed.next, last] : [last],
+    );
+    return parsed;
   }
 
   it("starts several projects in one call, each its own request, and keeps going past a refusal", async () => {
@@ -1029,10 +1035,16 @@ describe("buffalo.onboard", () => {
   });
 
   function read(result: Awaited<ReturnType<Client["callTool"]>>) {
-    const [first] = z
+    const blocks = z
       .array(z.object({ text: z.string() }))
       .parse(result.content);
-    return answer.parse(JSON.parse(first?.text ?? "{}"));
+    const last = blocks.at(-1)?.text ?? "{}";
+    const parsed = answer.parse(JSON.parse(last));
+    // The plain line leads, for a host that draws no card; the JSON is last.
+    expect(blocks.map((block) => block.text)).toEqual(
+      parsed.next ? [parsed.next, last] : [last],
+    );
+    return parsed;
   }
 
   const candidate = (

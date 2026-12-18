@@ -9,7 +9,7 @@ import {
   type RecordSource,
 } from "@buffalo/schema";
 
-import { sha256 } from "./core";
+import { sha256, unread } from "./core";
 
 /**
  * Done when (12/17): the evidence that closes a handoff by itself, and the
@@ -157,7 +157,7 @@ export function closersFor(
   const add = (doneWhen: DoneWhen, label: string, words?: string) =>
     closers.push({ doneWhen, words: words ?? doneWhenWords(doneWhen, label) });
   for (const source of sources) {
-    if (source.proof) {
+    if (unread(source)) {
       continue;
     }
     if (source.kind === "repo") {

@@ -4,13 +4,16 @@ import { z } from "zod";
 import type { ActorGrant } from "../core";
 import {
   deleteProject,
+  listReadableProjectIds,
   mintAgentKey,
   personGrant,
   revokeAgentKey,
   verifyAgentKey,
 } from "../store";
+import { readProjectPage } from "../publicRead";
+import { readProjectReadings } from "../readings";
 import { attachAndRead, planStart, startProject } from "./start";
-import { fakeWeb, json, repoAnswer, text } from "./testWeb";
+import { fakeWeb, json, repoAnswer, signedInToGitHub, text } from "./testWeb";
 
 import { forgetAddressChecks } from "@/projectRecord/check/addressCheck";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
@@ -18,10 +21,13 @@ import { createFirestoreFixture } from "@/test/firestoreFixture";
 const now = new Date("2026-12-08T12:00:00.000Z");
 /** A first read goes back twelve weeks. */
 const history = "2026-09-15T12:00:00.000Z";
+const later = new Date("2026-12-08T13:00:00.000Z");
 
-function web() {
+function web(description?: string) {
   return fakeWeb({
-    "https://api.github.com/repos/ana/live": json(repoAnswer("ana/live")),
+    "https://api.github.com/repos/ana/live": json(
+      repoAnswer("ana/live", description ? { description } : {}),
+    ),
     "https://api.github.com/repos/ana/tool": json(
       repoAnswer("ana/tool", { homepage: null }),
     ),
@@ -44,8 +50,8 @@ function web() {
   });
 }
 
-function deps() {
-  const w = web();
+function deps(description?: string) {
+  const w = web(description);
   return { fetcher: w.fetch, token: null, site: w.site };
 }
 
@@ -91,6 +97,7 @@ const live = {
 describe("an agent starting its person's project", () => {
   it("makes it private and the person's own, and reads the repo's twelve weeks before it returns", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const started = await startProject(
       fixture.db,
       agent("ana"),
@@ -125,6 +132,7 @@ describe("an agent starting its person's project", () => {
 
   it("is idempotent by clientId and by repo, and never makes a second project", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const first = await startProject(
       fixture.db,
       agent("ana"),
@@ -156,6 +164,8 @@ describe("an agent starting its person's project", () => {
 
   it("refuses a repo someone else's project holds before making anything, without saying whose", async () => {
     const fixture = createFirestoreFixture();
+    // Ben signed in with the GitHub account the repository sits under.
+    await signedInToGitHub(fixture.db, "ben", "ana");
     await startProject(fixture.db, personGrant("ben"), live, now, deps());
     const mine = startProject(
       fixture.db,
@@ -173,6 +183,7 @@ describe("an agent starting its person's project", () => {
 
   it("takes the repository's own description when no line is given", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const started = await startProject(
       fixture.db,
       agent("ana"),
@@ -187,6 +198,7 @@ describe("an agent starting its person's project", () => {
 
   it("starts a repo GitHub doesn't show and says it can't read it", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const started = await startProject(
       fixture.db,
       agent("ana"),
@@ -206,6 +218,7 @@ describe("an agent starting its person's project", () => {
 
   it("starts an idea with no source, and checks a site now", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const idea = await startProject(
       fixture.db,
       agent("ana"),
@@ -241,6 +254,7 @@ describe("an agent starting its person's project", () => {
 describe("who may start one", () => {
   it("refuses a key limited to some projects, one that can't record, and a paused start by a key", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const idea = {
       clientId: "c",
       name: "Van",
@@ -266,6 +280,7 @@ describe("who may start one", () => {
 
   it("refuses a repo from a key that can't attach sources, before making anything", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     await expect(
       startProject(
         fixture.db,
@@ -280,6 +295,7 @@ describe("who may start one", () => {
 
   it("stops the moment the person revokes the key", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const { key, token } = await mintAgentKey(
       fixture.db,
       "ana",
@@ -298,6 +314,7 @@ describe("who may start one", () => {
 
   it("leaves deleting to the person, and deleting frees the repo to start again", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const first = await startProject(
       fixture.db,
       agent("ana"),
@@ -327,9 +344,156 @@ describe("who may start one", () => {
   });
 });
 
+describe("a repository its person isn't shown to own", () => {
+  const ask = {
+    code: expect.stringMatching(/^bp-[a-z0-9]{6}$/u),
+    service: "GitHub",
+    place: "the repository's description",
+  };
+  const liveRef = {
+    kind: "repo" as const,
+    ref: live.repo,
+    countsPublicly: true,
+  };
+
+  it("is read for its own people the same day, asks for its code, and blocks nobody", async () => {
+    const fixture = createFirestoreFixture();
+    // Cy signed in by email: nothing says ana/live is theirs.
+    const cy = await startProject(fixture.db, agent("cy"), live, now, deps());
+    expect(cy.sources).toEqual([
+      { kind: "repo", label: "ana/live", history: "read", confirm: ask },
+    ]);
+    expect(
+      eventsOf(fixture.values, cy.project.id).filter(
+        (e) => e.kind === "commit",
+      ),
+    ).toHaveLength(1);
+    // It counts for Cy, and for nobody Cy shows the project to.
+    const own = await readProjectReadings(
+      fixture.db,
+      agent("cy"),
+      cy.project.id,
+      now,
+      { privateSources: true },
+    );
+    const shown = await readProjectReadings(
+      fixture.db,
+      agent("cy"),
+      cy.project.id,
+      now,
+    );
+    expect(own.connected).toContain("repo");
+    expect(shown.connected).not.toContain("repo");
+    // Cy's own page: the commits moved it to Building, and the repository
+    // is listed once, with what it asks.
+    fixture.seed("builders/cy", {
+      name: "Cy",
+      handle: "cy",
+      privacy: "public",
+    });
+    fixture.seed("handleIndex/cy", { uid: "cy" });
+    const page = await readProjectPage(
+      fixture.db,
+      "cy",
+      cy.project.id,
+      "cy",
+      now,
+    );
+    expect(page?.project.stage).toBe("building");
+    expect(page?.project.sources).toEqual([
+      {
+        kind: "repo",
+        label: "ana/live",
+        url: "https://github.com/ana/live",
+        confirm: { ...ask, taken: false },
+      },
+    ]);
+    // Dee can start the same repository, and both are still read at night.
+    const dee = await startProject(fixture.db, agent("dee"), live, now, deps());
+    expect(dee.started).toBe(true);
+    expect(await listReadableProjectIds(fixture.db)).toEqual(
+      [cy.project.id, dee.project.id].sort(),
+    );
+    // Starting it again is still Cy's own project.
+    await expect(
+      planStart(fixture.db, agent("cy"), { repo: live.repo }, deps()),
+    ).resolves.toMatchObject({
+      status: "yours",
+      project: { id: cy.project.id },
+    });
+  });
+
+  it("goes to the person who signed in with its GitHub account, and the other copy comes off", async () => {
+    const fixture = createFirestoreFixture();
+    const cy = await startProject(fixture.db, agent("cy"), live, now, deps());
+    await signedInToGitHub(fixture.db, "ana");
+    const ana = await startProject(fixture.db, agent("ana"), live, now, deps());
+    expect(ana.sources).toMatchObject([{ history: "read", confirm: null }]);
+    await expect(
+      attachAndRead(
+        fixture.db,
+        agent("cy"),
+        cy.project.id,
+        liveRef,
+        later,
+        deps(),
+      ),
+    ).rejects.toMatchObject({ code: "taken" });
+    expect(await listReadableProjectIds(fixture.db)).toEqual([ana.project.id]);
+    await expect(
+      startProject(fixture.db, agent("dee"), live, later, deps()),
+    ).rejects.toMatchObject({ code: "taken" });
+  });
+
+  it("holds its address once its description shows the code", async () => {
+    const fixture = createFirestoreFixture();
+    const cy = await startProject(fixture.db, agent("cy"), live, now, deps());
+    const code = cy.sources[0]?.confirm?.code ?? "";
+    const checked = await attachAndRead(
+      fixture.db,
+      agent("cy"),
+      cy.project.id,
+      liveRef,
+      later,
+      deps(`Live does one thing ${code}`),
+    );
+    expect(checked).toMatchObject({ history: "read", confirm: null });
+    expect(checked.source.proof).toBeUndefined();
+    const shown = await readProjectReadings(
+      fixture.db,
+      agent("cy"),
+      cy.project.id,
+      later,
+    );
+    expect(shown.connected).toContain("repo");
+    await expect(
+      startProject(fixture.db, agent("dee"), live, later, deps()),
+    ).rejects.toMatchObject({ code: "taken" });
+  });
+
+  it("becomes theirs when they sign in with its GitHub account afterwards", async () => {
+    const fixture = createFirestoreFixture();
+    const ana = await startProject(fixture.db, agent("ana"), live, now, deps());
+    expect(ana.sources[0]?.confirm).toEqual(ask);
+    await signedInToGitHub(fixture.db, "ana");
+    const again = await attachAndRead(
+      fixture.db,
+      agent("ana"),
+      ana.project.id,
+      liveRef,
+      later,
+      deps(),
+    );
+    expect(again).toMatchObject({ confirm: null });
+    expect(again.source.proof).toBeUndefined();
+    expect(await listReadableProjectIds(fixture.db)).toEqual([ana.project.id]);
+  });
+});
+
 describe("attaching through an agent", () => {
   it("reads the repo now, not at night", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const idea = await startProject(
       fixture.db,
       agent("ana"),
@@ -354,6 +518,7 @@ describe("attaching through an agent", () => {
 describe("the plan before a start", () => {
   it("says new, yours, taken or invalid by the rule a start uses, and writes nothing", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     const mine = await startProject(
       fixture.db,
       agent("ana"),
@@ -361,6 +526,7 @@ describe("the plan before a start", () => {
       now,
       deps(),
     );
+    await signedInToGitHub(fixture.db, "ben", "ana");
     await startProject(
       fixture.db,
       personGrant("ben"),
@@ -413,6 +579,7 @@ describe("the plan before a start", () => {
 
   it("works for a key that only reads, which could never start one", async () => {
     const fixture = createFirestoreFixture();
+    await signedInToGitHub(fixture.db, "ana");
     await startProject(fixture.db, agent("ana"), live, now, deps());
     const reader = agent("ana", { scopes: ["read"] });
     expect(

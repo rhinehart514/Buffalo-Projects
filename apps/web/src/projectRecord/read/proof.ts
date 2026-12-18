@@ -7,6 +7,12 @@ import "server-only";
 // to show it keeps the address; any other copy is taken off and says so. Only
 // then is it read, and only then may its service's name and description name
 // the project.
+//
+// A GitHub repository is the same question with one difference (12/18): it is
+// read while it waits, so its own people see its work the day they add it.
+// It is theirs when they signed in with the account it sits under (decided at
+// attach, in store.ts) or when its description, which only its owners write,
+// shows the code (`settleRepoProof`).
 
 import { RECORD_LIMITS, type RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
@@ -14,6 +20,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import type { ActorGrant } from "../core";
 import {
   confirmSource,
+  githubOwnerOf,
   loadProject,
   releaseIfTaken,
   systemGrant,
@@ -58,9 +65,21 @@ export type ProofCheck =
 
 /** The ask a waiting source shows; null once confirmed or for an address no reader knows. */
 export function proofAsk(
-  source: Pick<RecordSource, "proof" | "url">,
+  source: Pick<RecordSource, "proof" | "url" | "kind" | "key">,
 ): ProofAsk | null {
-  if (!source.proof || !source.url) {
+  if (!source.proof) {
+    return null;
+  }
+  if (source.kind === "repo") {
+    return githubOwnerOf(source.key)
+      ? {
+          code: source.proof.code,
+          service: "GitHub",
+          place: "the repository's description",
+        }
+      : null;
+  }
+  if (!source.url) {
     return null;
   }
   let known;
@@ -163,6 +182,42 @@ export async function checkProof(
     read: read.read,
     description: read.description,
   };
+}
+
+/**
+ * A repository just read, waiting to be shown as theirs: its description
+ * shows the code, so it holds its address from now on; or it keeps waiting,
+ * still read. Another project confirmed it first: this copy is taken off.
+ */
+export async function settleRepoProof(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  source: RecordSource,
+  description: string | null,
+  now: Date,
+): Promise<
+  | { readonly status: "confirmed"; readonly source: RecordSource }
+  | { readonly status: "waiting"; readonly ask: ProofAsk | null }
+  | { readonly status: "taken" }
+> {
+  if (!source.proof) {
+    return { status: "confirmed", source };
+  }
+  if (!showsCode(description ?? "", source.proof.code)) {
+    return (await releaseIfTaken(db, grant, projectId, source.id, now))
+      ? { status: "taken" }
+      : { status: "waiting", ask: proofAsk(source) };
+  }
+  const confirmed = await confirmSource(db, grant, projectId, source.id, now);
+  return confirmed.outcome === "taken"
+    ? { status: "taken" }
+    : { status: "confirmed", source: confirmed.source };
+}
+
+/** What a repository still waiting asks of its owner, in one line. */
+export function repoAskLine(ask: ProofAsk): string {
+  return `Not confirmed yet: it is read for you now. To show it is yours, sign in with the GitHub account it sits under, or add ${ask.code} to ${ask.place} on ${ask.service}, then check again.`;
 }
 
 /** What a check said, as one plain line for the person who asked. */

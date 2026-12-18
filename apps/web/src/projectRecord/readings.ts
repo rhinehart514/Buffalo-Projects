@@ -16,11 +16,13 @@ import { agentHelp, type AgentHelp } from "./agentHelp";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   authorize,
+  countsInPublic,
   OUTSIDE_KINDS,
   readBySource,
   releaseCounts,
   sourceStandsBehind,
   stageFrom,
+  unread,
   type ActorGrant,
 } from "./core";
 import { fundingCountOf } from "./funding";
@@ -410,10 +412,11 @@ export function readingsFrom(
   } = {},
 ): ProjectReadings {
   const backBurner = options.status === "paused";
-  // A source not confirmed yet is read for nothing and connects nothing.
+  // A source not confirmed yet is read for nothing and connects nothing; a
+  // repository not shown to be theirs yet counts for its own people only.
   const counted = sources.filter(
     (source) =>
-      !source.proof && (options.privateSources || source.countsPublicly),
+      !unread(source) && (options.privateSources || countsInPublic(source)),
   );
   const byId = new Map(counted.map((source) => [source.id, source]));
   const ownRead = (event: RecordEvent) =>
@@ -507,7 +510,11 @@ export function readingsFrom(
   const check = lastCheck
     ? checkDataSchema.safeParse(lastCheck.data).data
     : undefined;
-  const skeleton = skeletonOf(sources, [...(options.history ?? []), ...events]);
+  const skeleton = skeletonOf(
+    // A repository not shown to be theirs fills slots for its own people only.
+    options.privateSources ? sources : sources.filter((s) => !s.proof),
+    [...(options.history ?? []), ...events],
+  );
   const isLive = (event: RecordEvent) => laneOf(event, sourceOf) === "live";
   const isProgress = (event: RecordEvent) =>
     asMeasureEvent(event, sourceOf).length > 0;

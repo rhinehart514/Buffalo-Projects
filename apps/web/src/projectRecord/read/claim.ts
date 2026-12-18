@@ -42,6 +42,8 @@ import {
   checkProof,
   proofAsk,
   proofLine,
+  repoAskLine,
+  settleRepoProof,
   type ProofAsk,
 } from "./proof";
 import { classifyAddress, refusedAtPaste, type PublicSource } from "./public";
@@ -700,5 +702,27 @@ export async function attachAddress(
   if (read.homepage) {
     await ensureSite(db, uid, projectId, read.homepage, now, deps);
   }
-  return { kind: "repo", label: read.fullName, confirm: null, line: null };
+  // Not signed in as the account it sits under: read, and it asks for its
+  // code. Pasting it again is Check again.
+  const settled = await settleRepoProof(
+    db,
+    grant,
+    projectId,
+    source,
+    read.description,
+    now,
+  );
+  if (settled.status === "taken") {
+    throw new RecordRuleBroken(
+      "taken",
+      "Someone confirmed that address on their own project first, so it was taken off this one",
+    );
+  }
+  const confirm = settled.status === "waiting" ? settled.ask : null;
+  return {
+    kind: "repo",
+    label: read.fullName,
+    confirm,
+    line: confirm ? repoAskLine(confirm) : null,
+  };
 }

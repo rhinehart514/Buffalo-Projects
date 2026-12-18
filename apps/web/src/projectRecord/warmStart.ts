@@ -124,7 +124,7 @@ export function warmRecordLines(input: {
       ? `Sources: ${input.sources
           .map(
             (s) =>
-              `${s.kind} ${s.label}${s.proof ? " (waiting for its code)" : readFrom.has(s.id) ? "" : " (nothing read in the window)"}`,
+              `${s.kind} ${s.label}${s.proof ? (s.kind === "repo" ? " (read; not shown to be theirs yet)" : " (waiting for its code)") : readFrom.has(s.id) ? "" : " (nothing read in the window)"}`,
           )
           .join("; ")}.`
       : "Sources: none attached.",
