@@ -601,10 +601,6 @@
     no-repeat;
 }
 
-.cell:has([data-lit]) .swung {
-  z-index: 45;
-}
-
 .swungNumber {
   position: absolute;
   top: 41%;
