@@ -250,6 +250,18 @@ describe("buffalo.now", () => {
     expect(answer.here).toBeNull();
   });
 
+  it("counts a handoff a person asked of themselves as one goal", () => {
+    const own = { id: "h1", projectId: "p1", ask: "Write the pricing page" };
+    const answer = nowAnswer({
+      site: SITE,
+      portfolio: { projects: [] },
+      handoffs: { waiting: [], forYourPerson: [own], asked: [own] },
+      week: null,
+      focus: null,
+    });
+    expect(answer.goals.map((goal) => goal.turn)).toEqual(["your-person"]);
+  });
+
   it("says whether the repo an agent is in is theirs, and offers a new one once with its start", () => {
     const plan = (status: string, projectId: string | null = null) => ({
       candidates: [{ status, projectId }],

@@ -272,6 +272,8 @@ Work handed between people and agents on a project, in the A2A task shape. Rules
   - A handoff a rule opened carries `rule { id, key }`, its first move is by `{ kind: "system", job: "rule:<id>" }` and its detail says how to turn the rule off.
 - Prompt `hand_off_work` (`ask?`, `projectId?`): walks an agent through handing work off or picking it up.
 
+A handoff handed to a person stays that person's move: their agent lists it under `forYourPerson` with its link and never takes it by itself. When the person tells their agent what to do with it, the agent moves it with `buffalo.handoff` under its own name (`worksFor` in `projectRecord/handoffs.ts`); it still never approves a step or finishes one that needs a person. Every `buffalo.*` answer that has any starts with "Waiting on you or your person: N handoffs".
+
 A handoff that completes writes "Done: <ask>" on its project's record (event kind `done`, written only by the record: its actor is the source whose evidence closed it, or who marked it done) and a private delivered line for whoever did it (`recordDelivered`, deleted with their account). Every `buffalo.*` answer to a signed-in caller starts with `Your move: N handoffs (buffalo.handoffs)` when anything waits on its key or person (`apps/mcp/src/yourMove.ts`, counted by `countWaiting` and kept 20 seconds); nothing is ever sent.
 
 Someone outside the project with the link opens `/o/:token` (`GET`/`POST /api/handoffs/link/:token`, no sign-in, 30 a minute per address) and sees only the ask, detail, address, done-when and moves; they say they're on it, ask a question, mark it done with a link, or decline. Their moves name no account.
