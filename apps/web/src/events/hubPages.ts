@@ -406,16 +406,34 @@ export interface VenuePageModel {
   readonly lastModified: string | undefined;
 }
 
-export function venuePageTitle(name: string, count: number): string {
-  const upcoming = `${count.toLocaleString("en-US")} upcoming`;
+/**
+ * Leads with the words people search ("riviera theatre upcoming events"),
+ * then the count and how far ahead the dates run.
+ */
+export function venuePageTitle(
+  name: string,
+  count: number,
+  lastDate?: string,
+): string {
+  const total = count.toLocaleString("en-US");
   return pageTitle(
     firstFitting([
-      `Events at ${name}: ${upcoming}`,
-      `${name}: ${upcoming} events`,
-      `Events at ${name}`,
+      ...(lastDate
+        ? [`${name} upcoming events: ${total} through ${shortDate(lastDate)}`]
+        : []),
+      `${name} upcoming events: ${total}`,
+      `${name} upcoming events`,
       name,
     ]),
   );
+}
+
+/** "Next: Swan Lake (Dec 22), Jersey Boys (Jan 3) and Annie (Jan 9)." */
+function nextUp(upcoming: readonly DatedTopicEvent[]): string {
+  const next = upcoming
+    .slice(0, 3)
+    .map(({ event, date }) => `${event.name} (${shortDate(date)})`);
+  return next.length > 0 ? `Next: ${listOf(next)}. ` : "";
 }
 
 export function buildVenuePage(
@@ -467,15 +485,14 @@ export function buildVenuePage(
       )}${hosts.length > 3 ? `, and ${counted(hosts.length - 3, "other host")}` : ""}.`,
     });
   }
-  const topHost = hosts[0]?.name;
   return {
     venue,
     path: venuePath(venue.slug),
     indexable: isIndexableVenue(venue),
-    title: venuePageTitle(venue.name, count),
+    title: venuePageTitle(venue.name, count, venue.upcoming.at(-1)?.date),
     heading: `Events at ${venue.name}`,
     description: metaDescription(
-      `${counted(count, "upcoming event")} at ${venue.name}${venue.address ? `, ${venue.address}` : ""}${topHost ? `, from ${topHost}${hosts.length > 1 ? " and others" : ""}` : ""}. Dates, times, and links to each host.`,
+      `${nextUp(venue.upcoming)}${counted(count, "upcoming event")} at ${venue.name}${venue.address ? `, ${venue.address}` : ""}. Dates, times, and links to each host.`,
     ),
     groups: weekGroups(venue.upcoming, today, hostSlug),
     rows: datedRows(venue.upcoming, hostSlug),

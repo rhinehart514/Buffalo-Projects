@@ -195,9 +195,7 @@ describe("venue pages", () => {
     const venue = findVenue("shea-s-buffalo", run, today)!;
     const page = buildVenuePage(venue, run, today, [], noHosts);
     expect(page.indexable).toBe(true);
-    expect(page.title).toBe(
-      "Events at Shea's Buffalo: 5 upcoming | Buffalo Projects",
-    );
+    expect(page.title).toBe("Shea's Buffalo upcoming events: 5 through Nov 7");
     expect(page.series.map((series) => series.path)).toEqual([
       "/events/series/mean-girls",
       "/events/series/frozen",
@@ -212,8 +210,9 @@ describe("venue pages", () => {
         noHosts,
       ).indexable,
     ).toBe(false);
+    expect(page.description).toMatch(/^Next: /);
     expect(venuePageTitle("Shea's 710", 97)).toBe(
-      "Events at Shea's 710: 97 upcoming | Buffalo Projects",
+      "Shea's 710 upcoming events: 97 | Buffalo Projects",
     );
   });
 
