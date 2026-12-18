@@ -7,10 +7,6 @@
 //   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --plan <sha>
 //                                                    print live, failed, wait
 //                                                    or create (deploy.yml)
-//   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --hold <sha>
-//                                                    print how many seconds to
-//                                                    wait before rolling <sha>
-//                                                    out (0: go now)
 //   GCP_ACCESS_TOKEN=... node scripts/verify-live.mjs --create <sha>
 //                                                    build and roll out <sha>
 //   node scripts/verify-live.mjs --sha <sha> --wait 40
@@ -135,37 +131,8 @@ async function recentBuilds({ token, fetcher }) {
   return (await response.json()).builds ?? [];
 }
 
-/** At most one rollout an hour: merges inside the hour go out together. */
-export const ROLLOUT_SPACING_MINUTES = 60;
-
 /**
- * How many seconds deploy.yml waits before rolling out `sha`, the head of
- * main, so production gets at most one build an hour. 0 when there is
- * nothing to roll out (already live, or a build of it exists) or the newest
- * build of any commit, the daily refresh's included, is an hour old.
- */
-export async function holdSeconds({
-  base,
-  sha,
-  token,
-  fetcher = fetch,
-  now = new Date(),
-  spacingMinutes = ROLLOUT_SPACING_MINUTES,
-}) {
-  if (await serves({ base, sha, fetcher })) return 0;
-  const builds = await recentBuilds({ token, fetcher });
-  if (builds.some((b) => b.source?.codebase?.hash === sha)) return 0;
-  const newest = Math.max(
-    0,
-    ...builds.map((b) => Date.parse(b.createTime ?? "") || 0),
-  );
-  const ready = newest + spacingMinutes * 60_000;
-  return Math.max(0, Math.ceil((ready - now.getTime()) / 1000));
-}
-
-/**
- * Decides what deploy.yml does with `sha`, the head of main, once any hold
- * is over. App Hosting doesn't roll out pushes on its own: each rollout is a
+ * Decides what deploy.yml does with `sha`, the head of main. App Hosting doesn't roll out pushes on its own: each rollout is a
  * seven-minute build, a cold server and an emptied CDN. Returns:
  *   "live"   /api/health already serves it (the daily refresh may have)
  *   "failed" a build of it already failed: don't rebuild it every run
@@ -367,16 +334,6 @@ async function main() {
       process.exit(1);
     }
     console.log(await planRollout({ base, sha: planSha, token }));
-    return;
-  }
-  const holdSha = flag("--hold");
-  if (holdSha) {
-    const token = process.env.GCP_ACCESS_TOKEN;
-    if (!token) {
-      console.error("verify-live: --hold needs GCP_ACCESS_TOKEN.");
-      process.exit(1);
-    }
-    console.log(await holdSeconds({ base, sha: holdSha, token }));
     return;
   }
   const createSha = flag("--create");
