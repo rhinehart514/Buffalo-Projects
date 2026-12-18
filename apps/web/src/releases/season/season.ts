@@ -158,13 +158,13 @@ const WORDS = [
   "Ten",
 ];
 
-/** "Six things went live. Each has one thing to press." */
+/** "Six things went live." */
 export function tagSubline(count: number): string {
   if (count === 1) {
-    return "One thing went live. It has one thing to press.";
+    return "One thing went live.";
   }
   const words = WORDS[count] ?? String(count);
-  return `${words} things went live. Each has one thing to press.`;
+  return `${words} things went live.`;
 }
 
 /** "6 releases inside". */

@@ -1208,3 +1208,162 @@
   box-shadow: 0 20px 40px
     color-mix(in srgb, var(--color-black) 40%, transparent);
 }
+
+/* Motion. The card is opened a few times a season, so it gets an arrival:
+   the cover rises out of the envelope, the pages settle and the doors come
+   in one after another, and a tag swings out from its string. Everything
+   runs once on arrival (never on a loop) and moves only translate, rotate,
+   scale and opacity. `backwards` holds the first frame through a delay and
+   then lets go, so a settled door makes no stacking context of its own. */
+
+@keyframes season-rise {
+  from {
+    opacity: 0;
+    translate: 0 8%;
+  }
+}
+
+@keyframes season-settle {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes season-door {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.96;
+  }
+}
+
+@keyframes season-tag {
+  from {
+    opacity: 0;
+    translate: -6% 0;
+    rotate: -5deg;
+  }
+}
+
+@keyframes season-pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes season-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.envelope {
+  animation: season-fade var(--duration-settle) var(--ease-out) backwards;
+}
+
+.cover {
+  animation: season-rise var(--duration-season-lift) var(--ease-out)
+    var(--duration-snap) backwards;
+}
+
+.frontActions {
+  animation: season-fade var(--duration-settle) var(--ease-out)
+    var(--duration-season-lift) backwards;
+}
+
+.left,
+.right {
+  animation: season-settle var(--duration-season-lift) var(--ease-out) backwards;
+}
+
+/* Each door's delay is set on the cell, by its place in the run. */
+.cell {
+  animation: season-door var(--duration-settle) var(--ease-out) backwards;
+}
+
+.insideRocket {
+  animation: season-rise var(--duration-reveal) var(--ease-out)
+    var(--duration-season-lift) backwards;
+}
+
+.door {
+  transition:
+    translate var(--duration-snap) ease,
+    scale var(--duration-micro) var(--ease-out),
+    box-shadow var(--duration-snap) ease;
+}
+
+.door:active {
+  scale: 0.97;
+}
+
+.scrim {
+  animation: season-fade var(--duration-settle) var(--ease-out) backwards;
+}
+
+/* The tag hangs from its hole, top right, so it swings from there. */
+.tag {
+  transform-origin: 96% 4%;
+  animation: season-tag var(--duration-reveal) var(--ease-out) backwards;
+}
+
+.item {
+  animation: season-door var(--duration-settle) var(--ease-out) backwards;
+}
+
+.item:nth-child(1) {
+  animation-delay: calc(var(--duration-stagger) * 3);
+}
+
+.item:nth-child(2) {
+  animation-delay: calc(var(--duration-stagger) * 4);
+}
+
+.item:nth-child(3) {
+  animation-delay: calc(var(--duration-stagger) * 5);
+}
+
+.item:nth-child(4) {
+  animation-delay: calc(var(--duration-stagger) * 6);
+}
+
+.item:nth-child(n + 5) {
+  animation-delay: calc(var(--duration-stagger) * 7);
+}
+
+/* A sealed door's note opens from the door it belongs to. */
+.popover,
+.lastPopover {
+  transform-origin: right center;
+  animation: season-pop var(--duration-settle) var(--ease-out) backwards;
+}
+
+@media (max-width: 1023px) {
+  /* On a phone the note sits at the foot of the screen. */
+  .popover,
+  .lastPopover {
+    transform-origin: bottom center;
+  }
+}
+
+/* Reduced motion: nothing travels. Each piece fades in place, together. */
+@media (prefers-reduced-motion: reduce) {
+  .cover,
+  .left,
+  .right,
+  .cell,
+  .insideRocket,
+  .tag,
+  .item,
+  .popover,
+  .lastPopover {
+    animation-name: season-fade;
+    animation-delay: 0s !important;
+  }
+
+  .door:active {
+    scale: none;
+  }
+}

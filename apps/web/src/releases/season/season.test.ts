@@ -51,12 +51,8 @@ describe("season doors", () => {
   });
 
   it("says the tag's count in words", () => {
-    expect(tagSubline(8)).toBe(
-      "Eight things went live. Each has one thing to press.",
-    );
-    expect(tagSubline(1)).toBe(
-      "One thing went live. It has one thing to press.",
-    );
+    expect(tagSubline(8)).toBe("Eight things went live.");
+    expect(tagSubline(1)).toBe("One thing went live.");
   });
 
   it("writes an all-day event for a door and nothing for other dates", () => {

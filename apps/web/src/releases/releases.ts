@@ -56,16 +56,15 @@ export const RELEASES: readonly Release[] = [
       {
         id: "board",
         title: "The board",
-        says: "Everything you're building, grouped by Stage, with what shipped this week and the next move. It fills itself from your repo.",
-        agents:
-          "Keeps the board current from your sources, so nobody types a status.",
+        says: "Everything you're building, by Stage, with this week's work and the next move.",
+        agents: "Keeps the board current from your sources.",
         links: [{ label: "Open your board", href: "/projects" }],
         prs: [528],
       },
       {
         id: "agent",
         title: "Your agent, plugged in",
-        says: "Add buffaloprojects.com/mcp to Claude or ChatGPT. It knows your project, your team and what's due, and shows you a write before it makes it.",
+        says: "Add buffaloprojects.com/mcp to Claude or ChatGPT. It knows your project, your team and what's due.",
         agents:
           "Calls buffalo.now first, then reads your teams and hands off tasks.",
         links: [{ label: "Add to your agent", href: "/developers#mcp" }],

@@ -98,6 +98,7 @@ export function SeasonCard({
       {state.view === "front" ? (
         <Front
           target={todaysDoor(doors, today)}
+          doorCount={doors.length}
           onOpen={() => go("spread", null)}
           onSkip={(number) => go("spread", number)}
         />
@@ -115,10 +116,12 @@ export function SeasonCard({
 
 function Front({
   target,
+  doorCount,
   onOpen,
   onSkip,
 }: {
   target: SeasonDoor;
+  doorCount: number;
   onOpen: () => void;
   onSkip: (number: number) => void;
 }) {
@@ -148,7 +151,7 @@ function Front({
             <span className={styles["coverWord"]}>Launchings</span>
           </h2>
           <p className={styles["coverLine"]}>
-            19 doors. Each opens the day its release goes live.
+            {doorCount} doors. Each opens when it ships.
           </p>
         </div>
       </div>
@@ -221,11 +224,11 @@ function Spread({
         <div className={styles["left"]}>
           <p className={styles["dear"]}>Dear Buffalo,</p>
           <p className={styles["note"]}>
-            This year about 3,800 jobs and the city&rsquo;s startup events came
-            through Buffalo Projects. Next we&rsquo;re building for the people
-            who make the jobs. One release a day, each one behind a door.
+            About 3,800 jobs came through Buffalo Projects this year. Next
+            we&rsquo;re building for the people who make them. A release a day,
+            each behind a door.
           </p>
-          <p className={styles["signoff"]}>&mdash; the Buffalo Projects team</p>
+          <p className={styles["signoff"]}>the Buffalo Projects team</p>
           <hr className={styles["divider"]} />
           <h3 className={styles["legendTitle"]}>How the doors work</h3>
           <ul className={styles["legend"]}>
@@ -235,27 +238,26 @@ function Spread({
               </span>
               <span>
                 <strong>Open</strong>
-                Live now. Inside are the day&rsquo;s releases.
+                Live now.
               </span>
             </li>
             <li>
               <span className={styles["legendDoor"]} data-state="tonight" />
               <span>
                 <strong>Glowing</strong>
-                Opens tonight, the moment it ships.
+                Opens tonight.
               </span>
             </li>
             <li>
               <span className={styles["legendDoor"]} data-state="sealed" />
               <span>
                 <strong>Sealed</strong>
-                Not shipped yet. No titles until it is.
+                Not shipped yet.
               </span>
             </li>
           </ul>
           <p className={styles["ps"]}>
-            P.S. Your agent can open the doors too. Add buffaloprojects.com/mcp
-            and ask it what&rsquo;s new.
+            P.S. Your agent can open them too: buffaloprojects.com/mcp
           </p>
           <div className={styles["subscribe"]}>
             <a
@@ -282,10 +284,11 @@ function Spread({
           </header>
           <div className={styles["gridWrap"]}>
             <ol className={styles["grid"]}>
-              {doors.map((door) => (
+              {doors.map((door, index) => (
                 <DoorCell
                   key={door.date}
                   door={door}
+                  order={index}
                   today={today}
                   knocked={active === door && door.state !== "open"}
                   lit={tag === door}
@@ -331,6 +334,7 @@ function doorLabel(door: SeasonDoor): string {
 
 function DoorCell({
   door,
+  order,
   today,
   knocked,
   lit,
@@ -339,6 +343,8 @@ function DoorCell({
   buttonRef,
 }: {
   door: SeasonDoor;
+  /** Its place in the run: doors arrive one after another in this order. */
+  order: number;
   today: string;
   knocked: boolean;
   lit: boolean;
@@ -356,6 +362,7 @@ function DoorCell({
       className={styles["cell"]}
       style={{
         gridArea: `${row} / ${column} / span ${rows} / span ${columns}`,
+        animationDelay: `calc(var(--duration-stagger-row) * ${order})`,
       }}
       data-column={column}
       data-wide={columns > 1 ? "" : undefined}
@@ -407,7 +414,7 @@ function DoorCell({
                 <span className={styles["lastLine"]}>
                   {open
                     ? "Open: you're an early builder"
-                    : "Something’s behind this one"}
+                    : "Tuesday nights are back"}
                 </span>
               </span>
             ) : (
@@ -472,8 +479,7 @@ function Popover({
           are back
         </p>
         <p className={styles["lastPopoverNote"]}>
-          The last door, and something&rsquo;s behind it. After it, releases
-          keep coming every week.
+          The last door. After it, releases keep coming every week.
         </p>
         <a
           className={styles["calendarButton"]}
@@ -511,10 +517,7 @@ function Popover({
       <p id={titleId} className={styles["popoverTitle"]}>
         Opens the day it ships
       </p>
-      <p className={styles["popoverSays"]}>
-        Nothing is listed behind a door until its release is live, so
-        there&rsquo;s no title to show yet.
-      </p>
+      <p className={styles["popoverSays"]}>No title until it&rsquo;s live.</p>
       <a className={styles["nudge"]} href={doorCalendarPath(door)} download>
         <BellRinging size={15} aria-hidden />
         Nudge me when it opens
