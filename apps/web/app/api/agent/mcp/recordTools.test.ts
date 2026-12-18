@@ -527,8 +527,8 @@ describe("buffalo.project now", () => {
       "Now, in order (4):",
       '1. Your move: "Draft the grant answers": buffalo.handoff { projectId: "p1", handoffId: "h1" }',
       '2. Waiting on your person: "Approve the launch post"; give them https://buffaloprojects.com/h/h2',
-      "3. No progress read in 20 days",
-      '4. Usage has no source, so it scores 0: buffalo.connect { projectId: "p1", connector: "plausible" }',
+      "3. Holds it back: No progress read in 20 days",
+      '4. Holds it back: Usage has no source, so it scores 0: buffalo.connect { projectId: "p1", connector: "plausible" }',
     ]);
     expect(summary).not.toContain("Elsewhere");
     expect(summary).not.toMatch(/\b(should|try|consider|you need)\b/iu);

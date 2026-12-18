@@ -412,6 +412,37 @@ describe("plain-language search_jobs", () => {
     expect(result.interpreted?.relaxed).toBeUndefined();
   });
 
+  it("says entry-level was a preference, with the filter that applies it and how many it keeps", async () => {
+    const asked = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({
+        query: "entry level hospital jobs",
+        limit: 50,
+      }),
+      noKey,
+      searchOptions,
+    );
+    const narrowed = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({
+        query: "entry level hospital jobs",
+        seniority: "entry",
+        limit: 50,
+      }),
+      noKey,
+      searchOptions,
+    );
+    expect(asked.jobs.length).toBeGreaterThan(0);
+    expect(asked.interpreted?.notApplied).toEqual([
+      expect.objectContaining({
+        asked: "entry-level",
+        filter: 'seniority: "entry"',
+        matching: narrowed.pagination.totalMatching,
+      }),
+    ]);
+    // Applied explicitly, there is nothing left to say.
+    expect(narrowed.interpreted?.notApplied).toBeUndefined();
+    expect(searchJobsMcpOutputSchema.safeParse(asked).success).toBe(true);
+  });
+
   it("interprets locally without a key, and explicit filters win", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({

@@ -641,6 +641,11 @@ interface SiteRead {
   readonly lines: CheckLine[];
 }
 
+/** A sign-in or bot wall: the page is there, it just won't be read. */
+function isWall(status: number): boolean {
+  return status === 401 || status === 403 || status === 429;
+}
+
 async function readSite(
   url: URL,
   deps: SiteDeps,
@@ -670,7 +675,7 @@ async function readSite(
   const { response, address } = read;
   const finalUrl = read.url.href;
   const status = response.status;
-  const wall = status === 401 || status === 403 || status === 429;
+  const wall = isWall(status);
   if (status < 400) {
     lines.push({
       tone: ms > SLOW_MS ? "problem" : "good",
@@ -1100,8 +1105,20 @@ export async function checkAddress(
   if (siteUrl) {
     const read = await readSite(siteUrl, deps, onPlatform(siteUrl));
     site = read.site;
-    lines.push(...read.lines);
+    // Its own service already answered (a registry, a feed), so a bot wall
+    // on the page a person opens says nothing more: npm's page answers 403
+    // to every reader while the registry reads fine.
+    lines.push(
+      ...(published && site?.status != null && isWall(site.status)
+        ? read.lines.filter((line) => !line.text.includes("bot wall"))
+        : read.lines),
+    );
   }
+  const readFromService =
+    known !== null &&
+    published !== null &&
+    site?.status != null &&
+    isWall(site.status);
 
   const checkedAt = now.toISOString();
   const stage = productState({
@@ -1120,13 +1137,24 @@ export async function checkAddress(
     checks: [],
   });
 
+  const proof =
+    known && published?.latestAt
+      ? `published on ${known.service}, latest ${published.latestAt.slice(0, 10)}`
+      : `published on ${known?.service ?? "its service"}`;
   const result: AddressCheckResult = {
     status: "checked",
     check: {
       address: url.href,
-      name: repoRef ? repoRef.repo : nameFor(url, site?.title ?? ""),
+      name: repoRef
+        ? repoRef.repo
+        : // A package or channel behind a wall has no title to read: its own name, never the host's.
+          readFromService
+          ? known.label
+          : nameFor(url, site?.title ?? ""),
       checkedAt,
-      stage,
+      stage: readFromService
+        ? { ...stage, proof, line: `${stage.word} · ${proof}` }
+        : stage,
       site,
       repository,
       lines: orderLines(lines),
