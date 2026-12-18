@@ -73,6 +73,13 @@ export const POSTING_STATES = [
 ] as const;
 export type PostingState = (typeof POSTING_STATES)[number];
 
+/**
+ * The person's own word on something they applied to. Only they set it; the
+ * listing never does, and nothing here guesses what an employer decided.
+ */
+export const APPLICATION_MARKS = ["heard-back", "closed"] as const;
+export type ApplicationMark = (typeof APPLICATION_MARKS)[number];
+
 export const weekApplicationSchema = z.object({
   jobId: z.string(),
   title: z.string(),
@@ -81,12 +88,19 @@ export const weekApplicationSchema = z.object({
   openedAt: z.iso.datetime(),
   answer: z.enum(APPLICATION_ANSWERS),
   answeredAt: z.iso.datetime().nullable(),
+  /** Their own mark; `closed` takes it off the Applied list. */
+  mark: z.enum(APPLICATION_MARKS).nullable(),
+  markedAt: z.iso.datetime().nullable(),
   posting: z.object({
     state: z.enum(POSTING_STATES),
     /** When the listing last changed state; null when it never has. */
     at: z.iso.datetime().nullable(),
     /** The pay the listing shows now; null when it shows none. */
     pay: z.string().nullable(),
+    /** The site the listing was read from, as a host; null when unknown. */
+    source: z.string().nullable(),
+    /** When that listing was last checked; null once it is no longer listed. */
+    checkedAt: z.string().nullable(),
   }),
 });
 export type WeekApplication = z.infer<typeof weekApplicationSchema>;
@@ -120,6 +134,12 @@ export const weekMutationSchema = z.discriminatedUnion("action", [
     action: z.literal("answer"),
     jobId,
     answer: z.enum(APPLICATION_ANSWERS),
+  }),
+  /** Their own mark on something they applied to; null takes it back. */
+  z.object({
+    action: z.literal("mark"),
+    jobId,
+    mark: z.enum(APPLICATION_MARKS).nullable(),
   }),
   z.object({ action: z.literal("forget"), jobId }),
   /** What they want from Buffalo, replacing what they said before. */

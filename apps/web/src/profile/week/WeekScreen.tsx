@@ -125,6 +125,9 @@ export function WeekBody({
   const [answers, setAnswers] = useState<
     Readonly<Record<string, WeekApplication["answer"]>>
   >({});
+  const [marks, setMarks] = useState<
+    Readonly<Record<string, WeekApplication["mark"]>>
+  >({});
 
   useEffect(() => {
     if (ready && !uid) {
@@ -263,16 +266,58 @@ export function WeekBody({
     [api, answers],
   );
 
+  const mark = useCallback(
+    (application: WeekApplication, value: WeekApplication["mark"]) => {
+      const before = application.mark;
+      const set = (next: WeekApplication["mark"]) =>
+        setMarks((current) => ({ ...current, [application.jobId]: next }));
+      set(value);
+      void api
+        .change({ action: "mark", jobId: application.jobId, mark: value })
+        .then(() => {
+          if (value !== "closed") {
+            return;
+          }
+          say({
+            text: `${application.title} is off your Applied list.`,
+            undo: () => {
+              set(before);
+              void api.change({
+                action: "mark",
+                jobId: application.jobId,
+                mark: before,
+              });
+            },
+          });
+        })
+        .catch(() => {
+          set(before);
+          say({
+            text: "That didn’t save. Try again.",
+            irreversible: true,
+            keep: true,
+          });
+        });
+    },
+    [api],
+  );
+
   const applications = useMemo(
     () =>
       (view?.applications ?? []).map((application) => ({
         ...application,
         answer: answers[application.jobId] ?? application.answer,
+        mark:
+          application.jobId in marks
+            ? (marks[application.jobId] ?? null)
+            : application.mark,
       })),
-    [view, answers],
+    [view, answers, marks],
   );
   const waiting = applications.filter((a) => a.answer === "opened");
-  const applied = applications.filter((a) => a.answer === "applied");
+  const applied = applications.filter(
+    (a) => a.answer === "applied" && a.mark !== "closed",
+  );
   const searches = (view?.searches ?? []).map((search) => ({
     ...search,
     rows: search.rows.filter((row) => !hidden.has(row.key)),
@@ -385,7 +430,7 @@ export function WeekBody({
             <h2 id="week-applied" className={styles["heading"]}>
               Applied
               <span className={styles["count"]}>
-                Each checked against the employer’s listing
+                What the listing says today
               </span>
             </h2>
             <ul className={styles["rows"]}>
@@ -394,6 +439,7 @@ export function WeekBody({
                   key={application.jobId}
                   application={application}
                   now={now}
+                  onMark={mark}
                 />
               ))}
             </ul>
@@ -490,7 +536,10 @@ function Lead({
   const rows = [...fresh.values()];
   const when = firstLook ? "this week" : `since ${lookedLabel(sinceAt, now)}`;
   const moved = applications.filter(
-    (a) => a.answer === "applied" && a.posting.state !== "open",
+    (a) =>
+      a.answer === "applied" &&
+      a.mark !== "closed" &&
+      a.posting.state !== "open",
   ).length;
   const parts = [
     rows.length
@@ -751,16 +800,33 @@ function postingWords(application: WeekApplication, now: number): string {
   }
 }
 
+/** Where the listing's state was read, and when: never our own judgment. */
+function sourceWords(application: WeekApplication, now: number): string {
+  const { source, checkedAt, state } = application.posting;
+  const where =
+    state === "closed"
+      ? source
+        ? `Gone from ${source}`
+        : "Gone from the employer’s listing"
+      : source
+        ? `On ${source}`
+        : "On the employer’s listing";
+  return checkedAt ? `${where} · checked ${dayWord(checkedAt, now)}` : where;
+}
+
 function AppliedRow({
   application,
   now,
+  onMark,
 }: {
   application: WeekApplication;
   now: number;
+  onMark: (application: WeekApplication, mark: WeekApplication["mark"]) => void;
 }) {
   const changed = application.posting.state !== "open";
+  const heard = application.mark === "heard-back";
   return (
-    <li className={styles["line"]}>
+    <li className={styles["line"]} data-applied="">
       <span className={styles["mark"]}>
         <Freshness
           state={POSTING_MARK[application.posting.state]}
@@ -779,10 +845,35 @@ function AppliedRow({
             : ""}
         </span>
       </div>
-      <span className={styles["state"]} data-changed={changed ? "" : undefined}>
-        {changed ? null : <Check aria-hidden />}
-        {postingWords(application, now)}
-      </span>
+      <div className={styles["said"]}>
+        <span
+          className={styles["state"]}
+          data-changed={changed ? "" : undefined}
+        >
+          {changed ? null : <Check aria-hidden />}
+          {postingWords(application, now)}
+        </span>
+        <span className={styles["meta"]}>{sourceWords(application, now)}</span>
+      </div>
+      <div className={styles["choices"]}>
+        <Button
+          size="sm"
+          variant={heard ? "secondary" : "outline"}
+          aria-pressed={heard}
+          onClick={() => onMark(application, heard ? null : "heard-back")}
+        >
+          {heard ? <Check aria-hidden /> : null}
+          Heard back
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-label={`Close ${application.title}`}
+          onClick={() => onMark(application, "closed")}
+        >
+          Close
+        </Button>
+      </div>
     </li>
   );
 }

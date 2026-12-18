@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import {
   APPLICATION_ANSWERS,
+  APPLICATION_MARKS,
   type WeekApplication,
   type WeekMutation,
   type WeekSavedChange,
@@ -50,6 +51,10 @@ const applicationSchema = z.object({
   spansAtOpen: z.number().int().nonnegative(),
   answer: z.enum(APPLICATION_ANSWERS),
   answeredAt: z.string().nullable(),
+  /** Absent on applications kept before these were recorded. */
+  sourceUrl: z.string().nullable().optional(),
+  mark: z.enum(APPLICATION_MARKS).nullable().optional(),
+  markedAt: z.string().nullable().optional(),
 });
 type StoredApplication = z.infer<typeof applicationSchema>;
 
@@ -135,6 +140,18 @@ async function savedChanges(uid: string): Promise<WeekSavedChange[]> {
   });
 }
 
+/** A listing's site as a person would name it: its host, without `www.`. */
+function sourceHost(url: string | null | undefined): string | null {
+  if (!url) {
+    return null;
+  }
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
 function applicationView(
   stored: StoredApplication,
   now: Date,
@@ -149,7 +166,13 @@ function applicationView(
     openedAt: stored.openedAt,
     answer: stored.answer,
     answeredAt: stored.answeredAt,
-    posting: postingNow(stored, listed, spans),
+    mark: stored.mark ?? null,
+    markedAt: stored.markedAt ?? null,
+    posting: {
+      ...postingNow(stored, listed, spans),
+      source: sourceHost(listed?.sourceUrl ?? stored.sourceUrl),
+      checkedAt: listed?.checkedAt ?? null,
+    },
   };
 }
 
@@ -282,9 +305,29 @@ export async function mutateWeek(
           spansAtOpen: spans,
           answer: "opened",
           answeredAt: null,
+          sourceUrl: listed.sourceUrl ?? null,
         } satisfies StoredApplication);
       });
       return { status: 200, body: { ok: true } };
+    }
+    case "mark": {
+      const ref = place.applications.doc(weekDocId(body.jobId));
+      const found = await db.runTransaction(async (transaction) => {
+        if (!(await transaction.get(ref)).exists) {
+          return false;
+        }
+        transaction.update(ref, {
+          mark: body.mark,
+          markedAt: body.mark ? at : null,
+        });
+        return true;
+      });
+      return found
+        ? { status: 200, body: { ok: true } }
+        : {
+            status: 404,
+            body: { error: "That application isn’t on your week." },
+          };
     }
     case "answer": {
       const ref = place.applications.doc(weekDocId(body.jobId));

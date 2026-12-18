@@ -65,7 +65,15 @@ const view = (): WeekView => ({
       openedAt: "2026-12-13T15:00:00.000Z",
       answer: "opened",
       answeredAt: null,
-      posting: { state: "open", at: null, pay: null },
+      mark: null,
+      markedAt: null,
+      posting: {
+        state: "open",
+        at: null,
+        pay: null,
+        source: "amherstclinic.example",
+        checkedAt: "2026-12-14T11:00:00.000Z",
+      },
     },
     {
       jobId: "cook",
@@ -75,10 +83,14 @@ const view = (): WeekView => ({
       openedAt: "2026-11-28T15:00:00.000Z",
       answer: "applied",
       answeredAt: "2026-11-28T16:00:00.000Z",
+      mark: null,
+      markedAt: null,
       posting: {
         state: "reposted",
         at: "2026-12-08T11:00:00.000Z",
         pay: "$18/hr",
+        source: "hertel.example",
+        checkedAt: "2026-12-14T11:00:00.000Z",
       },
     },
     {
@@ -89,7 +101,15 @@ const view = (): WeekView => ({
       openedAt: "2026-12-05T15:00:00.000Z",
       answer: "applied",
       answeredAt: "2026-12-05T16:00:00.000Z",
-      posting: { state: "pay-posted", at: null, pay: "$17.50/hr" },
+      mark: null,
+      markedAt: null,
+      posting: {
+        state: "pay-posted",
+        at: null,
+        pay: "$17.50/hr",
+        source: null,
+        checkedAt: null,
+      },
     },
   ],
   wants: [],
@@ -236,4 +256,39 @@ it("with nothing saved, says where a saved search comes from", async () => {
     "href",
     "/events",
   );
+});
+
+it("says where each applied listing was read, and keeps the person's own marks", async () => {
+  const api = fakeApi();
+  signedIn(api);
+  const row = (await screen.findAllByText("Line cook"))
+    .map((node) => node.closest<HTMLElement>("li[data-applied]"))
+    .find((node) => node !== null);
+  expect(row).toBeTruthy();
+  const cook = within(row as HTMLElement);
+  expect(
+    cook.getByText("On hertel.example · checked today"),
+  ).toBeInTheDocument();
+
+  const heard = cook.getByRole("button", { name: "Heard back" });
+  expect(heard).toHaveAttribute("aria-pressed", "false");
+  await userEvent.click(heard);
+  expect(api.change).toHaveBeenCalledWith({
+    action: "mark",
+    jobId: "cook",
+    mark: "heard-back",
+  });
+  expect(heard).toHaveAttribute("aria-pressed", "true");
+
+  await userEvent.click(cook.getByRole("button", { name: "Close Line cook" }));
+  expect(api.change).toHaveBeenCalledWith({
+    action: "mark",
+    jobId: "cook",
+    mark: "closed",
+  });
+  expect(
+    [...document.querySelectorAll("li[data-applied]")].some((node) =>
+      node.textContent.includes("Line cook"),
+    ),
+  ).toBe(false);
 });
