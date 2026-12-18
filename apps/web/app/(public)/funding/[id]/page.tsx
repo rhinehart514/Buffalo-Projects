@@ -65,7 +65,12 @@ export async function generateMetadata({
   }
   return publicPageMetadata({
     title: {
-      absolute: `${program.name}, ${program.organizer.name} | Buffalo Projects`,
+      // A program named for who runs it (Luminate) says the name once.
+      absolute: `${
+        program.name === program.organizer.name
+          ? program.name
+          : `${program.name}, ${program.organizer.name}`
+      } | Buffalo Projects`,
     },
     description: `${program.summary} Apply: ${fundingWhen(program)}.`,
     path: fundingProgramPath(program.id),
@@ -255,7 +260,7 @@ export default async function FundingProgramPage({
           </DetailSection>
         ) : null}
         <DetailSection id="source" title="Where this comes from">
-          <p>
+          <p className={styles["sourceNote"]}>
             Every quote above is from{" "}
             <a href={program.sourceUrl} target="_blank" rel="noreferrer">
               {sourceHost(program.sourceUrl)}

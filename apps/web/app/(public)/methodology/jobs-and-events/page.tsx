@@ -16,7 +16,7 @@ const SITE_URL = PUBLIC_SITE_URL;
 
 export const metadata: Metadata = publicPageMetadata({
   title: {
-    absolute: "Jobs and events publishing methodology — Buffalo Projects",
+    absolute: "Jobs and events publishing methodology | Buffalo Projects",
   },
   description:
     "How Buffalo Projects collects, checks, labels, indexes, and removes Buffalo and Western New York job and event listings.",

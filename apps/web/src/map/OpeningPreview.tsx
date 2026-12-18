@@ -55,7 +55,7 @@ function OpeningGroup({ group }: { group: RequisitionGroup<GroupedOpening> }) {
         <summary>
           <span>
             <strong>
-              {group.title} — {group.jobs.length} openings
+              {group.title}, {group.jobs.length} openings
             </strong>
             <small>{first.locationLabel}</small>
           </span>

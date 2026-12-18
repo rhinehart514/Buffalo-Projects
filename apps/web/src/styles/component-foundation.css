@@ -611,6 +611,12 @@
   box-shadow: var(--shadow-card);
   color: var(--color-ink);
 }
+/* A plate that takes focus (a scrolling code block) shows it as an outline:
+   the page's ring is a box-shadow, and the plate's own shadow replaces it. */
+.ui-surface:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
 .ui-surface-raised {
   background: var(--color-card);
 }

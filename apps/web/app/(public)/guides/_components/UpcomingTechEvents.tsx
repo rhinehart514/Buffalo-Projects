@@ -26,8 +26,8 @@ export function UpcomingTechEvents({
               <li key={row.id}>
                 <Link className="underline" href={row.path}>
                   {row.name}
-                </Link>{" "}
-                — {row.dateLabel}
+                </Link>
+                , {row.dateLabel}
                 {row.timeLabel ? `, ${row.timeLabel}` : ""}, {row.host}
               </li>
             ))}

@@ -886,3 +886,14 @@
   font-size: var(--text-micro);
   cursor: pointer;
 }
+
+/* The page's focus ring is a box-shadow (foundations.css), and these draw
+   shadows of their own, which replaced it: a keyboard could not see where
+   it was on the week. An outline gives them a ring every state keeps. */
+.filter:focus-visible,
+.stripDay:focus-visible,
+.run:focus-visible,
+.card:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
