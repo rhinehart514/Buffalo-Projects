@@ -44,7 +44,7 @@ interface WhatsNewState {
   setOpen: (open: boolean) => void;
   setTab: (tab: WhatsNewTab) => void;
   setSeen: (seen: string | null) => void;
-  setNotes: (notes: FeedbackNote[]) => void;
+  setNotes: (notes: FeedbackNote[] | null) => void;
 }
 
 /** One pop-up for the shell: the sidebar rows open it, the host renders it. */

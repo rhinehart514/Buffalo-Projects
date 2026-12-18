@@ -8,7 +8,7 @@ import styles from "./SeasonPage.module.css";
 import { Link } from "@/components/common/Link";
 import { RELEASES_PATH } from "@/releases/releases";
 import { EarlyBuilderPass } from "@/releases/season/EarlyBuilderPass";
-import { isPassDay } from "@/releases/season/season";
+import { isPassDay, seasonDoors } from "@/releases/season/season";
 import { SeasonCard, type SeasonView } from "@/releases/season/SeasonCard";
 
 const NAV = [
@@ -35,6 +35,18 @@ function fromSearch(search: string): Place {
   };
 }
 
+/**
+ * Feeds and JSON-LD link an item as #day-1-board. The item sits on its
+ * door's tag, so the link opens that door.
+ */
+function doorFromHash(hash: string, today: string): number | null {
+  const day = Number(/^#day-(\d+)-/.exec(hash)?.[1]);
+  const door = seasonDoors(today).find(
+    (candidate) => candidate.day === day && candidate.state === "open",
+  );
+  return door?.number ?? null;
+}
+
 function toSearch({ view, door }: Place): string {
   if (door !== null) {
     return `?door=${door}`;
@@ -57,11 +69,22 @@ export function SeasonPage({
     door: initialDoor,
   });
 
+  // On arrival and on Back or Forward: a feed link's door wins over the query.
   useEffect(() => {
-    const back = () => setPlace(fromSearch(window.location.search));
-    window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
-  }, []);
+    const read = () => {
+      const linked = doorFromHash(window.location.hash, today);
+      setPlace(
+        linked === null
+          ? fromSearch(window.location.search)
+          : { view: "spread", door: linked },
+      );
+    };
+    if (window.location.hash) {
+      read();
+    }
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, [today]);
 
   const onView = useCallback((view: SeasonView, door: number | null) => {
     const next = { view, door };

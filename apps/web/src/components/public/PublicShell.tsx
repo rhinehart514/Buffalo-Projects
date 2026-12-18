@@ -547,7 +547,12 @@ export function PublicShell({
                 <SignInCard />
               </div>
             ) : null}
-            {session === "in" ? <SidebarShipped /> : null}
+            {session === "in" ? (
+              <SidebarShipped
+                extra={<SeasonSidebarItem />}
+                hideNew={seasonReplacesNew}
+              />
+            ) : null}
           </Sheet>
         ) : null}
       </div>

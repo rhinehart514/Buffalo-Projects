@@ -44,10 +44,16 @@ const useSeasonStore = create<SeasonState>((set) => ({
 const ITEM = "[data-season-item]";
 const RAIL = '[aria-label="Shipped daily"]';
 
+/** The rail is in the sidebar and in the phone menu; only one is on screen. */
+function onScreen(selector: string): Element | undefined {
+  return [...document.querySelectorAll(selector)].find(
+    (element) => element.getClientRects().length > 0,
+  );
+}
+
 /** Where the card folds to: its sidebar item, or the rail it will join. */
 function foldTarget(): DOMRect | null {
-  const target =
-    document.querySelector(ITEM) ?? document.querySelector(RAIL) ?? null;
+  const target = onScreen(ITEM) ?? onScreen(RAIL);
   return target ? target.getBoundingClientRect() : null;
 }
 

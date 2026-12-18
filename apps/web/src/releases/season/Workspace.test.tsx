@@ -123,4 +123,23 @@ describe("the card over the workspace", () => {
     });
     expect(card).toHaveAttribute("data-phase", "folding");
   });
+
+  it("opens the last door onto the pass from Jan 5", async () => {
+    render(
+      <SeasonOverlay
+        today="2027-01-05"
+        from={null}
+        foldTo={() => null}
+        onFolded={vi.fn()}
+      />,
+    );
+    fireEvent.animationEnd(
+      await screen.findByRole("dialog", { name: "Season’s Launchings" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Open the card/u }));
+    fireEvent.click(screen.getByRole("button", { name: /Jan 5/u }));
+    expect(
+      screen.getByRole("heading", { name: /early builder/u }),
+    ).toBeInTheDocument();
+  });
 });
