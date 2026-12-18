@@ -43,9 +43,12 @@ export function DataTable({
         Scroll the table sideways for every column.
       </p>
       <div
-        className="mt-2 max-w-full overflow-x-auto rounded-card border border-transparent bg-card shadow-card sm:mt-4"
+        className="mt-2 max-w-full overflow-x-auto rounded-card border border-transparent bg-card shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-live sm:mt-4"
         role="region"
         aria-label={label}
+        // Focusable so a keyboard can scroll it sideways; the outline is its
+        // ring, since the card's shadow replaces the page's shadow ring.
+        tabIndex={0}
       >
         {children}
       </div>

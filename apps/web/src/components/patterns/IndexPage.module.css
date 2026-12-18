@@ -378,9 +378,13 @@
 .more > * {
   min-width: 0;
 }
+/* One shrinkable column, and an answer may quote a whole address: without
+   both, a long URL widens the page on a narrow phone. */
 .answers dl {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 5);
+  overflow-wrap: break-word;
   margin: calc(var(--spacing) * 4) 0 0;
 }
 .answers dt {

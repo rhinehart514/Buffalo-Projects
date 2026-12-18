@@ -56,7 +56,7 @@ describe("OpeningPreview", () => {
     );
 
     expect(
-      screen.getByText("Manufacturing Team Member II — 2 openings"),
+      screen.getByText("Manufacturing Team Member II, 2 openings"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Opening posted October 1/ }),

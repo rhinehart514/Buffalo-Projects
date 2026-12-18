@@ -308,8 +308,8 @@
     38.2% 0.061 164
   ); /* #1E4D3A the card's green ink: handwriting, titles, green doors */
   --color-season-red: oklch(
-    55.5% 0.184 29
-  ); /* #C8372D Season's, the envelope, sealed doors, the main action */
+    54.5% 0.184 29
+  ); /* #C43328 Season's, the envelope, sealed doors, the main action; 4.6:1 with paper either way round */
   --color-season-red-deep: oklch(
     50.4% 0.168 29
   ); /* #B02E25 the envelope's back */

@@ -64,7 +64,7 @@
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
   border-radius: var(--radius-pill);
   background: var(--color-live-tint);
-  color: var(--color-action);
+  color: var(--color-link);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);

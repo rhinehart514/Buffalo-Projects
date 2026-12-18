@@ -233,14 +233,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const closed = findClosedJob(jobId);
     if (closed) {
       return publicPageMetadata({
-        title: `${closed.job.title ?? "Job listing"} — closed by ${closed.organizationName}`,
+        title: `${closed.job.title ?? "Job listing"}, closed by ${closed.organizationName}`,
         robots: { index: false, follow: true },
       });
     }
     const known = findKnownJob(jobId);
     if (known && !isJobEvidenceCurrent(known.checkedAt)) {
       return publicPageMetadata({
-        title: `${known.title ?? "Job listing"} — source check pending`,
+        title: `${known.title ?? "Job listing"}, source check pending`,
         robots: { index: false, follow: true },
       });
     }

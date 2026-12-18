@@ -16,12 +16,15 @@
   font-size: var(--text-meta);
   line-height: var(--leading-body);
 }
+/* Underlined at rest: the credit is one sentence with two links in it. */
 .photo a {
   color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
 }
 @media (hover: hover) {
   .photo a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-decoration-color: currentColor;
   }
 }

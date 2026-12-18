@@ -473,7 +473,7 @@ function JobRow({
           transitionTypes={["nav-forward"]}
         >
           {rest.length
-            ? `${row.title} — ${row.postings.length} openings`
+            ? `${row.title}, ${row.postings.length} openings`
             : first.title}
           <LinkPending />
         </Link>

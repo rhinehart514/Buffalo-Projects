@@ -277,7 +277,13 @@ function ParameterTable({
   rows: readonly { name: string; values: string }[];
 }) {
   return (
-    <div className="mt-8 overflow-x-auto">
+    // A labelled, focusable region so a keyboard can scroll it on a phone.
+    <div
+      className="mt-8 overflow-x-auto"
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+    >
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>

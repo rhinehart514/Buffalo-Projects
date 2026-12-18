@@ -4,8 +4,17 @@
   color: var(--color-ink-2);
 }
 
+/* Underlined at rest: it follows the date in one sentence. */
 .next a {
   color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  .next a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 .signup,

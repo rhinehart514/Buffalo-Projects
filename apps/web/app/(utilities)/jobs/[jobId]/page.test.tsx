@@ -101,7 +101,7 @@ describe("Job detail evidence", () => {
     await expect(
       generateMetadata({ params: Promise.resolve({ jobId: slug }) }),
     ).resolves.toMatchObject({
-      title: `${job?.title ?? "Job listing"} — source check pending`,
+      title: `${job?.title ?? "Job listing"}, source check pending`,
       robots: { index: false, follow: true },
     });
   });
