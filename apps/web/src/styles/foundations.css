@@ -132,6 +132,9 @@
   --text-lede: 0.9375rem; /* 15 the lede under a display heading */
   --text-lede--line-height: 1.55;
   --text-hero: 2rem; /* 32 display */
+  --text-popup-row: 0.875rem; /* 14 rows and buttons in the What's new pop-up, as drawn */
+  --text-popup-lead: 1.125rem; /* 18 the lead change in the pop-up */
+  --text-popup-title: 1.75rem; /* 28 the pop-up's title */
   --text-hero--line-height: 1.1;
   --text-hero--letter-spacing: -0.025em;
 
@@ -281,6 +284,115 @@
   --container-reading: 1000px; /* record and workspace column */
   --container-wow: 56rem;
   --container-page: 1440px; /* workspace stops growing */
+
+  /* Season: the holiday card at /releases and over the workspace (canvas:
+     Explore · Holiday card + advent calendar, Explore · Releases as
+     presents). Used only by src/releases/season, never as UI colours
+     elsewhere. */
+  --color-season-felt: oklch(
+    33.4% 0.053 166
+  ); /* #173F30 the felt the card lies on */
+  --color-season-felt-glow: oklch(
+    47.5% 0.08 163
+  ); /* #2A6A4F light on the felt and the pop-up banner */
+  --color-season-felt-deep: oklch(
+    21.9% 0.031 169
+  ); /* #0A1F18 the scrim behind a pulled-out tag */
+  --color-season-paper: oklch(
+    94.4% 0.023 87
+  ); /* #F3ECDC card stock, tag, light type on doors */
+  --color-season-address: oklch(
+    92.8% 0.033 84
+  ); /* #F2E6CF the envelope's handwriting */
+  --color-season-ink: oklch(
+    38.2% 0.061 164
+  ); /* #1E4D3A the card's green ink: handwriting, titles, green doors */
+  --color-season-red: oklch(
+    55.5% 0.184 29
+  ); /* #C8372D Season's, the envelope, sealed doors, the main action */
+  --color-season-red-deep: oklch(
+    50.4% 0.168 29
+  ); /* #B02E25 the envelope's back */
+  --color-season-red-ink: oklch(
+    42.9% 0.145 29
+  ); /* #8E2219 red type on paper and in the sidebar */
+  --color-season-gold: oklch(
+    76.9% 0.139 79
+  ); /* #E3A83B tonight's door, its glow, the starburst */
+  --color-season-gold-light: oklch(
+    95.9% 0.054 91
+  ); /* #FFF1C9 tonight's door edge */
+  --color-season-gold-ink: oklch(29.1% 0.058 72); /* #3D2604 type on gold */
+  --color-season-gold-deep: oklch(
+    50.8% 0.105 72
+  ); /* #8A5A0A the sidebar's door chip */
+  --color-season-blue: oklch(
+    53.2% 0.121 251
+  ); /* #2F6FB0 blue doors, the stamp, the signature */
+  --color-season-button-green: oklch(
+    47.2% 0.094 159
+  ); /* #1F6B47 the other half of the button's wipe */
+  --color-season-night: oklch(26% 0.038 167); /* #0F2A20 inside an open door */
+  --color-season-night-lit: oklch(
+    43.3% 0.066 161
+  ); /* #2B5C45 the light inside an open door */
+  --color-season-moss: oklch(
+    47.9% 0.081 159
+  ); /* #2F6B4C the rocket's body, the nav tile */
+  --color-season-mint: oklch(
+    79.6% 0.063 156
+  ); /* #9CC9AC the rocket inside an open door */
+  --color-season-flame: oklch(62.4% 0.183 30); /* #E0503F its flames */
+  --color-season-leaf: oklch(51.4% 0.118 153); /* #1F7A45 'Your agent:' lines */
+  --color-season-sky: oklch(
+    82.4% 0.077 246
+  ); /* #9CCBF5 the agent link on the dark popover */
+  --color-season-brand: oklch(
+    71.9% 0.139 247
+  ); /* #51ABF6 the open door's halo */
+}
+
+/* Values with no Tailwind namespace. */
+:root {
+  --duration-micro: 120ms; /* hover, press, focus */
+  --duration-snap: 160ms; /* press, pill switch, with --ease-snap */
+  --duration-settle: 220ms; /* drawer and modal enter, with --ease-settle */
+  --duration-exit: 120ms; /* drawer and menu close, with --ease-exit */
+  --duration-stagger: 40ms; /* between siblings arriving together */
+
+  /* Season: the holiday card's motion, type and shadows. */
+  --duration-season-lift: 450ms; /* the envelope lifts, the site turns to felt */
+  --duration-season-fold: 350ms; /* the card folds into the sidebar */
+  --duration-season-wipe: 6.6s; /* the holiday button's red-green wipe */
+  --text-season-banner: 2.75rem; /* 44 Launchings on the pop-up's banner */
+  --text-season-kicker: 2rem; /* 32 Season's over it, in Yellowtail */
+  --text-season-peek: 1.75rem; /* 28 Launchings on the card peeking from the envelope */
+  --text-season-peek-script: 1.375rem; /* 22 Season's on that card */
+  --text-season-address: 1.0625rem; /* 17 the envelope's address */
+  --text-season-row: var(
+    --text-popup-row
+  ); /* 14 rows and buttons in the pop-up, as drawn */
+  --text-season-chip: 0.6875rem; /* 11 the sidebar's door chip and the Esc key */
+  --text-season-tiny: 0.625rem; /* 10 door days on a phone */
+  --text-season-lead: 1rem; /* 16 the pass's sub line */
+  --text-season-cover-script: 13.46cqi; /* Season's on the card's cover, to its width */
+  --text-season-cover-word: 16.15cqi; /* Launchings on the cover */
+  --text-season-cover-line: max(0.5rem, 2.7cqi); /* the cover's small line */
+  --text-season-tonight: 0.5625rem; /* 9 TONIGHT on a door */
+  --text-season-tonight-phone: 0.5rem; /* 8 the same, phone */
+  --text-season-dear-phone: 2.25rem; /* 36 Dear Buffalo, phone */
+  --text-season-note-phone: 1.5rem; /* 24 the handwritten note, phone */
+  --text-season-ps-phone: 1.3125rem; /* 21 the P.S., phone */
+  --leading-season-door: 1; /* door numbers, set solid */
+  --tracking-season-tonight: 0.1em; /* TONIGHT on a door */
+  --radius-season-tag: 40px; /* the luggage tag's rounded corner */
+  --text-season-week: 1.125rem; /* 18 the pass's week dates on a phone */
+  --text-season-title-phone: 2.375rem; /* 38 Launchings on the pass, phone */
+  --text-season-number-phone: 3.25rem; /* 52 the pass number, phone */
+  --tracking-season-stamp: 0.2em; /* the pass's stamped capitals */
+  --font-weight-season-stamp: 700; /* Geist, the pass's stamped capitals */
+  --shadow-season-envelope: 0 10px 22px oklch(0% 0 0 / 40%); /* the small envelope */
+  --shadow-season-toast: 0 8px 24px oklch(0% 0 0 / 30%); /* the fold's toast */
 }
 
 /* Values with no Tailwind namespace. */

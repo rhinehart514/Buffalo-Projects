@@ -64,13 +64,13 @@ describe("the release list", () => {
     expect(new Set(RELEASES.map((r) => r.day)).size).toBe(RELEASES.length);
   });
   it("gives agents absolute links, what they can now do, and the code", () => {
-    const read = releasesForAgents("2026-12-15");
+    const read = releasesForAgents("2026-12-18");
     const feeds = read.releases[0]?.items.find((item) => item.id === "feeds");
     expect(feeds?.links[0]?.url).toMatch(/^https:\/\//u);
     expect(feeds?.agents).toMatch(/Subscribes/u);
     expect(feeds?.prs[0]).toMatch(/\/pull\/443$/u);
-    const [entry] = releaseFeedItems(liveReleases("2026-12-15"));
-    expect(entry?.title).toBe("Day 1 of 18: Start from a sentence or a repo");
+    const [entry] = releaseFeedItems(liveReleases("2026-12-18"));
+    expect(entry?.title).toBe("Day 1 of 15: The board");
     expect(entry?.text).toMatch(/For agents: /u);
   });
 });
