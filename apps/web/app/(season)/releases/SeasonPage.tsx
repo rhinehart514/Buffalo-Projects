@@ -69,18 +69,22 @@ export function SeasonPage({
     door: initialDoor,
   });
 
+  // On arrival and on Back or Forward: a feed link's door wins over the query.
   useEffect(() => {
-    const linked = doorFromHash(window.location.hash, today);
-    if (linked !== null) {
-      setPlace({ view: "spread", door: linked });
+    const read = () => {
+      const linked = doorFromHash(window.location.hash, today);
+      setPlace(
+        linked === null
+          ? fromSearch(window.location.search)
+          : { view: "spread", door: linked },
+      );
+    };
+    if (window.location.hash) {
+      read();
     }
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
   }, [today]);
-
-  useEffect(() => {
-    const back = () => setPlace(fromSearch(window.location.search));
-    window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
-  }, []);
 
   const onView = useCallback((view: SeasonView, door: number | null) => {
     const next = { view, door };
