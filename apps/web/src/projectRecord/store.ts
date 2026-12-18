@@ -414,12 +414,40 @@ async function signedInAsOwner(
   uid: string,
   owner: string,
 ): Promise<boolean> {
+  return (await githubLoginOf(db, uid)) === owner;
+}
+
+/**
+ * The GitHub account a person signed in with, lowercased, or null when they
+ * never signed in with GitHub.
+ */
+export async function githubLoginOf(
+  db: Firestore,
+  uid: string,
+): Promise<string | null> {
   const login = z
     .string()
+    .min(1)
     .safeParse(
       (await db.collection("users").doc(uid).get()).get("githubLogin"),
     );
-  return login.success && login.data.toLowerCase() === owner;
+  return login.success ? login.data.toLowerCase() : null;
+}
+
+/**
+ * A repository GitHub shows only through our GitHub App is private, so what
+ * it says counts for the project's own people, as Stripe's does, and never
+ * on a public page or in a team's table.
+ */
+export async function keepSourcePrivate(
+  db: Firestore,
+  projectId: string,
+  sourceId: string,
+): Promise<void> {
+  await child(db, projectId, RECORD_COLLECTIONS.sources, sourceId).set(
+    { countsPublicly: false },
+    { merge: true },
+  );
 }
 
 /**

@@ -13,6 +13,9 @@ import { pageCheckName, SITE_CHECK } from "../doneWhen";
 import { pagesWaitingOn } from "../handoffStore";
 import {
   addCommitAgents,
+  githubLoginOf,
+  keepSourcePrivate,
+  loadProject,
   readProjectFacts,
   readRecordedByClientId,
   recordEvents,
@@ -23,6 +26,7 @@ import {
 } from "../store";
 
 import {
+  GitHubMissing,
   HISTORY_DAYS,
   readGitHubRepo,
   readPagePicture,
@@ -30,6 +34,11 @@ import {
   type GitHubRepo,
   type GitHubRepoDetail,
 } from "./github";
+import {
+  githubAppConfig,
+  privateRepoToken,
+  type GitHubAppConfig,
+} from "./githubApp";
 import {
   hostedOn,
   isShopifyStore,
@@ -58,6 +67,8 @@ export interface ReadDeps extends GitHubReadDeps {
   readonly publicFetcher?: Fetcher;
   /** Asked before every one of those reads; robots.txt through the same fetcher by default. */
   readonly robots?: RobotsGuard;
+  /** The GitHub App private repositories are read as; `githubAppConfig()` by default, null for none. */
+  readonly githubApp?: GitHubAppConfig | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -394,7 +405,41 @@ export async function writeRepoRead(
   return { events: recorded, agentsAdded };
 }
 
-/** Read a repository now and write what it showed. */
+/**
+ * A token for a repository GitHub shows nothing of in public, or null. Only
+ * for the person who attached it, while they are still on the project and
+ * GitHub says the account they signed in with can read it: someone else on
+ * the project having access is not their yes.
+ */
+async function privateTokenFor(
+  db: Firestore,
+  projectId: string,
+  source: RecordSource,
+  fullName: string,
+  deps: ReadDeps,
+): Promise<string | null> {
+  const config =
+    deps.githubApp === undefined ? githubAppConfig() : deps.githubApp;
+  const by = source.attachedBy;
+  const uid =
+    by.kind === "person" ? by.id : by.kind === "agent" ? by.holderId : null;
+  if (!config || !uid) {
+    return null;
+  }
+  const project = await loadProject(db, projectId);
+  const login = Object.hasOwn(project.members, uid)
+    ? await githubLoginOf(db, uid)
+    : null;
+  return login
+    ? privateRepoToken(fullName, login, { config, fetcher: deps.fetcher })
+    : null;
+}
+
+/**
+ * Read a repository now and write what it showed. One GitHub shows nothing
+ * of in public is read as our GitHub App when the person who attached it may
+ * (`private`), and from then on it counts for the project's own people only.
+ */
 export async function readRepoInto(
   db: Firestore,
   uid: string,
@@ -405,11 +450,43 @@ export async function readRepoInto(
   deps: ReadDeps = {},
   listed?: GitHubRepo,
 ): Promise<
-  RepoWrite & { limited: boolean; capped: boolean; repo: GitHubRepoDetail }
+  RepoWrite & {
+    limited: boolean;
+    capped: boolean;
+    repo: GitHubRepoDetail;
+    private: boolean;
+  }
 > {
   const known = await sourceFactsOf(db, projectId, source.id);
   const since = historySince(now, known?.readAt ?? null, deps.fullHistory);
-  const repo = await readGitHubRepo(fullName, { ...deps, now, listed, since });
+  let repo: GitHubRepoDetail;
+  let token: string | null = null;
+  try {
+    repo = await readGitHubRepo(fullName, { ...deps, now, listed, since });
+  } catch (error) {
+    token =
+      error instanceof GitHubMissing
+        ? await privateTokenFor(db, projectId, source, fullName, deps)
+        : null;
+    if (!token) {
+      throw error;
+    }
+    const read = await readGitHubRepo(fullName, {
+      ...deps,
+      token,
+      private: true,
+      now,
+      since,
+    });
+    // A picture inside a private repository opens for nobody: don't keep it.
+    const hidden = read.picture?.url.startsWith(
+      "https://raw.githubusercontent.com/",
+    );
+    repo = hidden ? { ...read, picture: null } : read;
+    if (source.countsPublicly) {
+      await keepSourcePrivate(db, projectId, source.id);
+    }
+  }
   const wrote = await writeRepoRead(
     db,
     uid,
@@ -419,7 +496,13 @@ export async function readRepoInto(
     now,
     known,
   );
-  return { ...wrote, limited: repo.limited, capped: repo.commitsCapped, repo };
+  return {
+    ...wrote,
+    limited: repo.limited,
+    capped: repo.commitsCapped,
+    repo,
+    private: token !== null,
+  };
 }
 
 /**
