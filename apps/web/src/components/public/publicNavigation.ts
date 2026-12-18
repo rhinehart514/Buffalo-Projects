@@ -160,6 +160,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/about", label: "About" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
+  { href: "/legal/credits", label: "Photo credits" },
   { href: "/support", label: "Support" },
 ] as const;
 
@@ -174,6 +175,7 @@ const MAP_SITE_HREFS = new Set<string>([
   "/methodology/jobs-and-events",
   "/legal/privacy",
   "/legal/terms",
+  "/legal/credits",
 ]);
 
 export const MAP_SITE_LINKS = PUBLIC_FOOTER_LINKS.filter((link) =>

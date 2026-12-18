@@ -6,7 +6,7 @@ import { addDays, formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 /** How many events and jobs the week shows before "All". */
 export const HOME_LIMITS = {
-  events: 4,
+  events: 12,
   jobs: 8,
   jobsPerDay: 3,
 } as const;

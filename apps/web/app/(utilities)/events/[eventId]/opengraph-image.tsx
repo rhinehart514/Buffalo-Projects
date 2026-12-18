@@ -33,6 +33,15 @@ export function generateStaticParams(): Array<{ eventId: string }> {
 
 const PHOTO_WIDTH = 560;
 
+/** The picture types the card renderer reads: JPEG and PNG, not WebP. */
+function imageType(file: string): string | null {
+  const extension = path.extname(file).toLowerCase();
+  if (extension === ".png") {
+    return "image/png";
+  }
+  return extension === ".jpg" || extension === ".jpeg" ? "image/jpeg" : null;
+}
+
 async function publicFile(file: string, type: string): Promise<string> {
   const bytes = await readFile(path.join(process.cwd(), "public", file));
   return `data:${type};base64,${bytes.toString("base64")}`;
@@ -43,10 +52,10 @@ function titleSize(title: string): number {
 }
 
 /**
- * The event as its link preview: where it happens printed in ink on the
- * left, and on the right its name, its day and start, its venue, and whose
- * calendar said so. Every fact is the event's own; no photo of the venue
- * means the grain elevators.
+ * The event as its link preview: its host's own picture on the left (else
+ * the venue's photo, else the grain elevators), and on the right its name,
+ * its day and start, its venue, and whose calendar said so. Every fact is
+ * the event's own.
  */
 export default async function EventCard({
   params,
@@ -67,8 +76,14 @@ export default async function EventCard({
   const start = view && date ? eventStartLabel(view.dateOrCadence, date) : null;
   const photo =
     (record ? venuePhoto(record) : null) ?? landmarkPhoto("grain-elevators");
-  const [ink, mark] = await Promise.all([
-    publicFile(photo.ink, "image/png"),
+  // A WebP cover falls back to the place.
+  const ownType = record?.imagePath ? imageType(record.imagePath) : null;
+  const own =
+    record?.imagePath && ownType
+      ? { file: record.imagePath, type: ownType }
+      : null;
+  const [picture, mark] = await Promise.all([
+    own ? publicFile(own.file, own.type) : publicFile(photo.src, "image/jpeg"),
     publicFile("brand/buffalo-projects-app-icon.svg", "image/svg+xml"),
   ]);
   const title = clipText(
@@ -107,26 +122,12 @@ export default async function EventCard({
         }}
       >
         <img
-          src={ink}
+          src={picture}
           alt=""
           width={PHOTO_WIDTH}
           height={630}
           style={{ width: PHOTO_WIDTH, height: 630, objectFit: "cover" }}
         />
-        {/* The photo's credit travels with it, as on the page. */}
-        <span
-          style={{
-            position: "absolute",
-            left: 20,
-            bottom: 16,
-            padding: "4px 8px",
-            fontSize: 14,
-            color: FOUNDATIONS.ink2,
-            background: FOUNDATIONS.canvas,
-          }}
-        >
-          {clipText(`${photo.author}, ${photo.license}`, 60)}
-        </span>
       </div>
       <div
         style={{

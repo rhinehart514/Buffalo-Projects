@@ -449,7 +449,6 @@ describe("OrganizationPage", () => {
       <OrganizationPublicView projection={projection} />,
     );
     const cover = container.querySelector("figure");
-    expect(cover).toHaveAttribute("data-tone", "color");
     expect(cover?.querySelector("img")).toHaveAttribute(
       "src",
       "/places/buffalo.jpg",

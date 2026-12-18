@@ -1846,11 +1846,9 @@ body:has(.bp-system[data-material="workspace"]) {
 /* ── Halftone loading ────────────────────────────────────────────────── */
 /* The brand's dots stand in for what is loading: a quiet fill on the well,
    and a darker band of the same dots sweeping across only while it loads
-   (a Skeleton is unmounted the moment content lands). A picture arrives as
-   those dots growing into the photo (`ResolvingImage`). Reduced motion: the
-   dots stand still and a picture fades in. */
-[data-slot="skeleton"],
-img[data-resolve="waiting"] {
+   (a Skeleton is unmounted the moment content lands). Reduced motion: the
+   dots stand still. */
+[data-slot="skeleton"] {
   background-color: var(--color-well);
   background-image: radial-gradient(
     circle,
@@ -1897,35 +1895,17 @@ img[data-resolve="waiting"] {
   }
 }
 
-@property --halftone-dot {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
+/* A picture holds the well until it has drawn, then fades in once
+   (`ResolvingImage`). */
+img[data-resolve="waiting"] {
+  background-color: var(--color-well);
 }
 
 img[data-resolve="in"] {
-  mask-image: radial-gradient(
-    circle,
-    var(--color-ink) var(--halftone-dot),
-    transparent calc(var(--halftone-dot) + 10%)
-  );
-  mask-size: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
-  animation: halftone-resolve var(--duration-reveal) var(--ease-out) both;
+  animation: picture-fade var(--duration-reveal) var(--ease-out) both;
 }
 
-@keyframes halftone-resolve {
-  from {
-    --halftone-dot: 0%;
-    opacity: 0.5;
-  }
-
-  to {
-    --halftone-dot: 100%;
-    opacity: 1;
-  }
-}
-
-@keyframes halftone-fade {
+@keyframes picture-fade {
   from {
     opacity: 0;
   }
@@ -1948,7 +1928,6 @@ img[data-resolve="in"] {
   }
 
   img[data-resolve="in"] {
-    mask-image: none;
-    animation-name: halftone-fade;
+    animation: none;
   }
 }

@@ -72,14 +72,6 @@ function PeekStates() {
             <PeekCover
               src="/events/43north-finals-2026.jpg"
               alt="Founders and judges on stage beneath the 43North Finals wordmark"
-              credit={
-                <>
-                  Image from{" "}
-                  <a href="https://43north.org/app/uploads/2023/12/2023-FINALS_MEDIA-PHOTOS-5-1024x683.jpg">
-                    43north.org
-                  </a>
-                </>
-              }
             />
           }
         />

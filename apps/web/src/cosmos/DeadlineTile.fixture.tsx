@@ -37,7 +37,7 @@ function Deadlines() {
       <FixtureSection title="PlaceBand: a list's ink band, a record's colour cover">
         <div className="grid gap-12">
           <PlaceBand photo={landmarkPhoto("grain-elevators")} />
-          <PlaceBand photo={landmarkPhoto("sheas")} tone="color" size="cover" />
+          <PlaceBand photo={landmarkPhoto("sheas")} size="cover" />
         </div>
       </FixtureSection>
     </Screen>

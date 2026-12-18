@@ -124,8 +124,10 @@
   list-style: none;
 }
 
+/* Empty tracks stay, so a week with one event keeps a card-sized cover
+   instead of one photo stretched across the page. */
 .events {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
 
 .events li {
@@ -185,7 +187,7 @@
 }
 
 /* The host's cover, cropped to one shape so a row of cards lines up; the
-   event's day holds the frame until the picture has drawn and been read. */
+   event's day holds the frame until the picture has drawn. */
 .cover {
   position: relative;
   display: grid;
@@ -207,51 +209,6 @@
 
 .cover img[data-shown] {
   opacity: 1;
-}
-
-/* Every host cover is printed in the band's one ink, so four promos from
-   four hosts read as one set: the picture in grey, a screen of dots over
-   it, and a hard contrast that turns each dot's size into the tone under
-   it (a dot grows where the picture is dark). A cover that is mostly a
-   white logo comes out as its lettering in dots on the paper. */
-.cover[data-ink] {
-  isolation: isolate;
-  background: var(--color-card);
-  filter: contrast(8);
-}
-
-.cover[data-ink] img {
-  filter: grayscale(1) contrast(1.2) blur(0.6px);
-}
-
-/* Two offset grids of dots, the nearer one winning: a screen turned 45°,
-   as print sets it. */
-.cover[data-ink]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(closest-side, var(--color-ink), var(--color-card)) 0 0 /
-      calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5),
-    radial-gradient(closest-side, var(--color-ink), var(--color-card))
-      calc(var(--spacing) * 0.75) calc(var(--spacing) * 0.75) /
-      calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
-  background-blend-mode: darken;
-  opacity: 0.5;
-}
-
-/* No picture to print: the day on the same paper, under a faint screen of
-   the ink's dots, so it sits in the row as one more print. */
-.cover:not([data-ink]) {
-  background:
-    radial-gradient(
-        closest-side,
-        var(--color-line-strong),
-        var(--color-line-strong) 50%,
-        transparent 60%
-      )
-      0 0 / calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5),
-    var(--color-card);
 }
 
 .dateTile {

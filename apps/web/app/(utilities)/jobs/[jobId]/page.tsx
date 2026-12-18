@@ -602,7 +602,6 @@ export default async function JobDetailPage({ params }: Props) {
   const cover = townPhoto ? (
     <PlaceBand
       photo={townPhoto}
-      tone="color"
       size="cover"
       mark={<Mark name={employer} src={mark?.src} size="lg" />}
     />

@@ -1,5 +1,5 @@
-/* A place printed across the page: low on a list, taller on a record. The
-   credit sits under the picture's right edge, small and always there. */
+/* A place's photo across the page: low on a list, taller on a record. Its
+   credit is on /legal/credits, not under it. */
 .band {
   position: relative;
   margin: 0 0 calc(var(--spacing) * 6);
@@ -17,7 +17,7 @@
   background: var(--color-canvas);
   object-fit: cover;
 }
-/* Home's print: tall enough that the elevators stand whole, the sky above
+/* Home's photo: tall enough that the elevators stand whole, the sky above
    them included, rather than a strip cut at their tops. */
 .band[data-size="hero"] > img {
   height: clamp(168px, 20vw, 320px);
@@ -27,53 +27,9 @@
   background: var(--color-well);
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
-.band figcaption {
-  position: absolute;
-  right: var(--page-gutter);
-  bottom: calc(var(--spacing) * -5);
-  max-width: 70%;
-  overflow: hidden;
-  color: var(--color-ink-3);
-  font-family: var(--font-sans);
-  font-size: var(--text-micro);
-  line-height: var(--leading-ui);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.band a {
-  color: inherit;
-}
-@media (hover: hover) {
-  .band a:hover {
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}
-/* Beside a logo the credit keeps to the right of it. */
-.band:has(.mark > :not([data-empty])) figcaption {
-  max-width: calc(100% - var(--page-gutter) * 2 - 96px);
-}
 /* The logo stands on the picture's lower edge, half over it. */
 .mark {
   position: absolute;
   left: var(--page-gutter);
   bottom: calc(var(--spacing) * -8);
-}
-
-/* A phone has no room for the credit on one line: under a band with no
-   logo it takes its own lines under the picture's right edge, whole,
-   instead of being cut short. */
-@media (max-width: 639px) {
-  .band:not(:has(.mark)) {
-    margin-bottom: calc(var(--spacing) * 3);
-  }
-  .band:not(:has(.mark)) figcaption {
-    position: static;
-    max-width: none;
-    margin-top: calc(var(--spacing) * 1);
-    padding-inline: var(--page-gutter);
-    text-align: right;
-    white-space: normal;
-  }
 }

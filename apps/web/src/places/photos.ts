@@ -2,13 +2,9 @@
  * One photo per town, and a few for the venues and districts records happen
  * in. Each is a Wikimedia Commons or Library of Congress photo under an open
  * license (CC BY, CC BY-SA or public domain), cropped to 1600 × 640 and kept
- * in `public/places/`, and its credit is always shown with it. A town whose
+ * in `public/places/`, and its credit is on /legal/credits. A town whose
  * photos were weak has none here and its pages show no photo. Buildings and
  * streets only, never a person.
- *
- * Every photo also has an ink copy in `public/ink/` (`pnpm photos:ink`): the
- * same picture printed as dots in one ink on the canvas. Lists and bands show
- * the ink; a record opened on its own shows the photo itself.
  */
 export interface PlacePhoto {
   /** Our own path to the cropped file. */
@@ -25,19 +21,15 @@ export interface PlacePhoto {
   readonly sourceUrl: string;
   /** Where the file is kept, as the credit names it. */
   readonly via: string;
-  /** The credit line in words, as shown under the photo. */
-  readonly credit: string;
-  /** The same photo printed in one ink, from `pnpm photos:ink`. */
-  readonly ink: string;
   /** Where the photo's subject sits, as a CSS object-position, so a wide
    * crop keeps the buildings instead of the sky. */
   readonly focus: string;
 }
 
-type PhotoFacts = Omit<
-  PlacePhoto,
-  "width" | "height" | "credit" | "ink" | "via" | "focus"
-> & { readonly via?: string; readonly focus?: string };
+type PhotoFacts = Omit<PlacePhoto, "width" | "height" | "via" | "focus"> & {
+  readonly via?: string;
+  readonly focus?: string;
+};
 
 function photo({
   via = "Wikimedia Commons",
@@ -50,8 +42,6 @@ function photo({
     focus,
     width: 1600,
     height: 640,
-    credit: `Photo: ${facts.author}, ${facts.license}, via ${via}, cropped`,
-    ink: facts.src.replace(/^\/places\/(.+)\.jpg$/u, "/ink/$1.png"),
   };
 }
 

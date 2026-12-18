@@ -339,7 +339,6 @@ describe("Job detail evidence", () => {
     expect(
       container.querySelector('img[src="/places/buffalo.jpg"]'),
     ).not.toBeNull();
-    expect(container.querySelector('img[src="/ink/buffalo.png"]')).toBeNull();
   });
 
   it("says a listing may be older when it was up before its source was read", async () => {
