@@ -219,7 +219,7 @@ describe("event detail page", () => {
     expect(figure("Cost")).toBe("Free");
   });
 
-  it("shows the venue's photo in colour when the host published no picture", async () => {
+  it("shows the venue's photo, with no credit line, when the host published no picture", async () => {
     relevance = undefined;
     fixtureRecord = {
       ...fixtureRecord,
@@ -232,7 +232,7 @@ describe("event detail page", () => {
     await renderPage();
     const cover = document.querySelector('img[src="/places/sheas.jpg"]');
     expect(cover).not.toBeNull();
-    expect(document.body).toHaveTextContent("Michael Barera");
+    expect(document.body).not.toHaveTextContent("Michael Barera");
   });
 
   it("keeps the host's own picture instead of the venue's", async () => {

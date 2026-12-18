@@ -261,7 +261,7 @@ export default function Components() {
         </div>
         <ResolvingImage
           src="/places/buffalo.jpg"
-          alt="A place photo arriving as halftone dots"
+          alt="A place photo fading in"
           width={320}
           height={120}
         />

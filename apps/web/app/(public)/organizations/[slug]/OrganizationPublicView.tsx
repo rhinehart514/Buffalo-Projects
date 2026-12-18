@@ -556,7 +556,7 @@ export function OrganizationPublicView({
       side={side}
       cover={
         townPhoto ? (
-          <PlaceBand photo={townPhoto} tone="color" size="cover" mark={mark} />
+          <PlaceBand photo={townPhoto} size="cover" mark={mark} />
         ) : null
       }
     >

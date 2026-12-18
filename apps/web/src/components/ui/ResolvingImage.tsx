@@ -1,9 +1,8 @@
 "use client";
 
 /**
- * ResolvingImage - a picture that arrives as halftone dots growing into the
- * photo instead of popping in. Until it has drawn, its box holds a quiet dot
- * fill; once it loads, a dot mask grows from points to the full picture over
+ * ResolvingImage - a picture that fades in instead of popping in. Until it
+ * has drawn, its box holds the well; once it loads, it fades in over
  * `--duration-reveal`. A picture already drawn when the page wakes up (cached,
  * or loaded before hydration) is left alone. Styles: `img[data-resolve]` in
  * component-foundation.css.

@@ -31,11 +31,11 @@ function AllLink({ href, children }: { href: string; children: string }) {
 
 /**
  * "Buffalo, this week": the week in Buffalo and WNY on one page, built from
- * the same parts as every list. The grain elevators in ink across the top,
+ * the same parts as every list. The grain elevators across the top,
  * the week's three numbers large under the title, each opening its list,
  * then what is coming up in Buffalo (the next Tuesday night, then the
  * soonest funding deadlines, the same rows Projects shows), the events
- * worth leaving the house for (their covers printed in the same ink) and
+ * worth leaving the house for (each with its host's own cover) and
  * the jobs that are new this week.
  * Nothing is said twice: the counts live in the head, the way around lives
  * in the sidebar.

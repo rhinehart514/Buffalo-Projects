@@ -3,9 +3,9 @@
 /**
  * CoverImage - an event's cover inside its frame. Until the picture has
  * drawn, and if it never does, the host's first letter shows on the frame's
- * sunk ground, never a dark block, under the halftone dots it resolves from
- * (`ResolvingImage`); once it has drawn the letter goes, so a
- * cover with clear parts never shows it through. Our own pictures come
+ * sunk ground, never a dark block; it fades in (`ResolvingImage`), and once
+ * it has drawn the letter goes, so a cover with clear parts never shows it
+ * through. Our own pictures come
  * through the image route at twice the frame's size, so a small cover stays
  * sharp. It draws into the caller's frame and has no element of its own.
  */

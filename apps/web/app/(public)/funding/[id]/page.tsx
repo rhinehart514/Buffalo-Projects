@@ -159,9 +159,7 @@ export default async function FundingProgramPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <DetailPage
-        cover={
-          cover ? <PlaceBand photo={cover} tone="color" size="cover" /> : null
-        }
+        cover={cover ? <PlaceBand photo={cover} size="cover" /> : null}
         trail={[
           { label: "Funding", href: FUNDING_PATH },
           { label: program.name },

@@ -85,7 +85,6 @@
     "cosmos:export": "cosmos-export",
     "cosmos:coverage": "node scripts/cosmos-coverage.mjs",
     "brand:dots": "node scripts/build-brand-dots.mjs",
-    "photos:ink": "node scripts/ink-photos.mjs",
     "mcp:usage": "node scripts/mcp-usage.mjs",
     "adoption": "tsx scripts/adoption.ts",
     "census": "tsx scripts/census.ts",

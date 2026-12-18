@@ -50,25 +50,13 @@ export function Peek({
   );
 }
 
-/**
- * The record's own picture, shown whole on the well, with its credit under
- * it: where the picture came from, linked.
- */
-export function PeekCover({
-  src,
-  alt,
-  credit,
-}: {
-  src: string;
-  alt: string;
-  credit: ReactNode;
-}) {
+/** The record's own picture, shown whole on the well. */
+export function PeekCover({ src, alt }: { src: string; alt: string }) {
   return (
     <figure className={styles["cover"]}>
       <div className={styles["coverFrame"]}>
         <img src={src} alt={alt} decoding="async" />
       </div>
-      <figcaption className={styles["note"]}>{credit}</figcaption>
     </figure>
   );
 }

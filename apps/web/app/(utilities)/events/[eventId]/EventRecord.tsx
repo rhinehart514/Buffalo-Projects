@@ -59,7 +59,6 @@ export function EventRecord({
           photo ? (
             <PlaceBand
               photo={photo}
-              tone="color"
               size="cover"
               mark={logo ? <Mark name={host} src={logo.src} size="lg" /> : null}
             />
