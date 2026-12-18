@@ -70,6 +70,15 @@ env:
     secret: CRON_SECRET
   - variable: FIREBASE_SERVICE_ACCOUNT_BASE64
     secret: FIREBASE_SERVICE_ACCOUNT_BASE64
+  - variable: GITHUB_APP_ID
+    secret: GITHUB_APP_ID
+    availability: [RUNTIME]
+  - variable: GITHUB_APP_SLUG
+    secret: GITHUB_APP_SLUG
+    availability: [RUNTIME]
+  - variable: GITHUB_APP_PRIVATE_KEY
+    secret: GITHUB_APP_PRIVATE_KEY
+    availability: [RUNTIME]
   - variable: GITHUB_CLIENT_ID
     secret: GITHUB_CLIENT_ID
   - variable: GITHUB_CLIENT_SECRET

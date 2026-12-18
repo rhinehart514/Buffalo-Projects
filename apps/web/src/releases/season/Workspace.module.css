@@ -1,0 +1,595 @@
+/* The holiday card in the workspace. Canvas: Explore · Releases as presents. */
+
+/* 1 · The pop-up's body: the banner, what's behind the door, the way in. */
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.banner {
+  position: relative;
+  overflow: hidden;
+  height: calc(var(--spacing) * 52.5);
+  background:
+    radial-gradient(
+      60% 70% at 75% 40%,
+      var(--color-season-felt-glow),
+      transparent
+    ),
+    var(--color-season-ink);
+}
+
+.bannerCopy {
+  position: absolute;
+  top: calc(var(--spacing) * 6.5);
+  left: calc(var(--spacing) * 7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+  width: calc(var(--spacing) * 75);
+}
+
+.bannerKicker {
+  color: var(--color-season-gold);
+  font-family: var(--font-season-script);
+  font-size: var(--text-season-kicker);
+  line-height: var(--leading-tight);
+}
+
+.bannerTitle {
+  color: var(--color-season-paper);
+  font-family: var(--font-display);
+  font-size: var(--text-season-banner);
+  line-height: var(--leading-tight);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
+}
+
+.bannerSub {
+  margin: 0;
+  color: color-mix(in oklch, var(--color-season-paper) 80%, transparent);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* 25 from the banner's right edge, as drawn, whatever the pop-up's width. */
+.bannerEnvelope {
+  position: absolute;
+  top: calc(var(--spacing) * 17.5);
+  right: calc(var(--spacing) * 6.25);
+  rotate: -5deg;
+}
+
+/* The small envelope, 220 by 150, with the card peeking out of it. */
+.envelope {
+  position: relative;
+  width: calc(var(--spacing) * 55);
+  height: calc(var(--spacing) * 37.5);
+}
+
+.envelopeBack {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-tag);
+  background: var(--color-season-red-deep);
+  box-shadow: var(--shadow-season-envelope);
+}
+
+.peek {
+  position: absolute;
+  top: calc(var(--spacing) * -11.5);
+  left: calc(var(--spacing) * 4.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--spacing) * 46);
+  height: calc(var(--spacing) * 30);
+  padding-top: calc(var(--spacing) * 3.5);
+  border: 1.5px solid var(--color-season-red);
+  border-radius: var(--radius-mark);
+  background: var(--color-season-paper);
+}
+
+.peekScript {
+  color: var(--color-season-red);
+  font-family: var(--font-season-script);
+  font-size: var(--text-season-peek-script);
+  line-height: var(--leading-tight);
+}
+
+.peekTitle {
+  color: var(--color-season-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-season-peek);
+  line-height: var(--leading-tight);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
+}
+
+.envelopeFront {
+  position: absolute;
+  top: calc(var(--spacing) * 10);
+  left: 0;
+  width: 100%;
+  height: calc(var(--spacing) * 27.5);
+  background: var(--color-season-red);
+  /* The front flap, as drawn: a V from the top corners to just past half. */
+  clip-path: polygon(0 0, 50% 56.4%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* On the envelope's front, clear of the card and the flap's fold. */
+.stamp {
+  position: absolute;
+  top: calc(var(--spacing) * 22);
+  left: calc(var(--spacing) * 41.5);
+  width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 11);
+  border: 3px dashed var(--color-season-paper);
+  background: var(--color-season-blue);
+  rotate: -4deg;
+}
+
+.address {
+  position: absolute;
+  top: calc(var(--spacing) * 24);
+  left: calc(var(--spacing) * 4.5);
+  color: var(--color-season-address);
+  font-family: var(--font-season-script);
+  font-size: var(--text-season-address);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+.inside {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2.5);
+  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 7)
+    calc(var(--spacing) * 2);
+}
+
+.insideLabel {
+  margin: 0;
+  color: var(--color-season-red);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-semibold);
+}
+
+.insideList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insideRow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2.5);
+  padding-block: calc(var(--spacing) * 2.5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.gift {
+  flex: none;
+  width: calc(var(--spacing) * 3.75);
+  height: calc(var(--spacing) * 3.75);
+  color: var(--color-season-red);
+}
+
+.insideTitle {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: var(--text-season-row);
+  font-weight: var(--font-weight-medium);
+}
+
+.insideAction {
+  flex: none;
+  color: var(--color-link);
+  font-size: var(--text-control);
+}
+
+.insideMore {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 7);
+  border-top: 1px solid var(--color-line);
+}
+
+.later {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-3);
+  font-size: var(--text-season-row);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+/* Next sits beside the way in and pushes it to the far end. */
+.next {
+  margin-left: auto;
+  margin-right: calc(var(--spacing) * 4);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-size: var(--text-season-row);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+/* The second card: the line a person hands their agent. */
+.bringTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-title--line-height);
+}
+
+.bringSays {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-season-row);
+  line-height: var(--text-body--line-height);
+}
+
+.bringLine {
+  margin: 0 0 calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-read--line-height);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* The red button whose fill wipes to green and back, with a light edge. */
+.holidayButton {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+  border: 0;
+  border-radius: var(--radius-well);
+  background: linear-gradient(
+      115deg,
+      var(--color-season-button-green) 0 42%,
+      color-mix(in oklch, var(--color-season-paper) 45%, transparent) 50%,
+      var(--color-season-red) 58% 100%
+    )
+    100% 0 / 260% 100%;
+  color: var(--color-season-paper);
+  font-size: var(--text-season-row);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  animation: wipe var(--duration-season-wipe) var(--ease-in-out) infinite
+    alternate;
+}
+
+.holidayButton svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+}
+
+.holidayButton[data-size="sm"] {
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
+}
+
+@keyframes wipe {
+  0%,
+  40% {
+    background-position: 100% 0;
+  }
+  60%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* 2–4 · The card over the workspace, on felt, with a way out. */
+.overlay {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* Full screen: none of the shared dialog frame. */
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--color-season-felt) url("/releases/season/felt.webp")
+    center / cover;
+  animation: felt-in var(--duration-season-lift) var(--ease-out) both;
+}
+
+.overlay[data-phase="folding"] {
+  animation: felt-out var(--duration-season-fold) var(--ease-exit) both;
+}
+
+@keyframes felt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes felt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 10);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid
+    color-mix(in oklch, var(--color-season-paper) 30%, transparent);
+  border-radius: var(--radius-well);
+  background: color-mix(in oklch, var(--color-season-paper) 8%, transparent);
+  color: var(--color-season-paper);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.back svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+}
+
+.esc {
+  padding: 0 calc(var(--spacing) * 1.5);
+  white-space: nowrap;
+  border: 1px solid
+    color-mix(in oklch, var(--color-season-paper) 30%, transparent);
+  border-radius: var(--radius-tag);
+  color: color-mix(in oklch, var(--color-season-paper) 70%, transparent);
+  font-family: var(--font-sans);
+  font-size: var(--text-season-chip);
+  font-weight: var(--font-weight-normal);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2.5);
+  color: var(--color-season-paper);
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
+}
+
+.close {
+  display: inline-grid;
+  place-items: center;
+  justify-self: end;
+  width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 9);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--color-season-paper) 12%, transparent);
+  color: var(--color-season-paper);
+  cursor: pointer;
+}
+
+.close svg {
+  width: calc(var(--spacing) * 4.5);
+  height: calc(var(--spacing) * 4.5);
+}
+
+.stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 0 calc(var(--spacing) * 10) calc(var(--spacing) * 10);
+}
+
+/* The envelope rises from the pop-up and grows toward the centre. */
+.flying {
+  animation: lift var(--duration-season-lift) var(--ease-out) both;
+}
+
+@keyframes lift {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(1) rotate(-5deg);
+  }
+  to {
+    transform: translate(0, 0) scale(2.1) rotate(-3deg);
+  }
+}
+
+.card {
+  animation: land var(--duration-settle) var(--ease-out) both;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* 5 · Back: the card shrinks into its sidebar item. */
+.overlay[data-phase="folding"] .stage {
+  animation: fold var(--duration-season-fold) var(--ease-exit) both;
+}
+
+@keyframes fold {
+  to {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+
+/* The card's place in the sidebar. */
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  width: 100%;
+  height: calc(var(--spacing) * 8);
+  padding: 0 calc(var(--spacing) * 2);
+  border: 1.5px solid var(--color-season-red);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklch, var(--color-season-red) 8%, transparent);
+  cursor: pointer;
+}
+
+.navIcon {
+  flex: none;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  color: var(--color-season-red);
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-season-red-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+}
+
+.chip {
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.25);
+  border-radius: var(--radius-tag);
+  background: color-mix(in oklch, var(--color-season-gold) 20%, transparent);
+  color: var(--color-season-gold-deep);
+  font-size: var(--text-season-chip);
+  font-weight: var(--font-weight-semibold);
+}
+
+.toast {
+  position: fixed;
+  z-index: 50;
+  bottom: calc(var(--spacing) * 16);
+  /* Beside the 256 sidebar, where the folded card went. */
+  left: calc(var(--spacing) * 67);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-card);
+  background: var(--color-season-ink);
+  box-shadow: var(--shadow-season-toast);
+  color: var(--color-season-paper);
+  font-size: var(--text-control);
+  animation: land var(--duration-settle) var(--ease-out) both;
+}
+
+.toastArrow {
+  flex: none;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  color: var(--color-season-gold);
+}
+
+/* On a phone the sidebar is the menu. */
+.onPhone {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .onPhone {
+    display: inline;
+  }
+
+  .offPhone {
+    display: none;
+  }
+
+  .toast {
+    left: calc(var(--spacing) * 3);
+  }
+}
+
+@media (max-width: 639px) {
+  /* The envelope tucks into the corner so the title reads whole. */
+  .bannerEnvelope {
+    top: auto;
+    right: calc(var(--spacing) * -16);
+    bottom: calc(var(--spacing) * -9);
+    scale: 0.55;
+  }
+
+  .bannerCopy {
+    width: calc(var(--spacing) * 46);
+  }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .back {
+    white-space: nowrap;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .stage {
+    padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+  }
+
+  .toast {
+    right: calc(var(--spacing) * 3);
+    bottom: calc(var(--spacing) * 3);
+    left: calc(var(--spacing) * 3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holidayButton,
+  .flying,
+  .card,
+  .toast,
+  .overlay,
+  .overlay[data-phase="folding"],
+  .overlay[data-phase="folding"] .stage {
+    animation-duration: 0s;
+  }
+
+  .holidayButton {
+    animation: none;
+    background: var(--color-season-red);
+  }
+}
+
+/* No Escape key on a touch screen: the button says it alone. */
+@media (hover: none) {
+  .esc {
+    display: none;
+  }
+}

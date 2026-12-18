@@ -95,10 +95,9 @@
   white-space: nowrap;
 }
 
-.brand [data-slot="buffalo-mark"] {
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-tag);
+.brand [data-slot="brand-rocket"] {
+  width: 24px;
+  height: 24px;
 }
 
 /* A place: 32 high, the icon quiet until the place is current. */

@@ -25,7 +25,8 @@ import {
   type TableHandle,
 } from "./measures/ProjectsTable";
 import { Queue } from "./measures/Queue";
-import type { RowView } from "./measures/rows";
+import type { TeamMove } from "./measures/RowMenu";
+import { shownName, type RowView } from "./measures/rows";
 import { ImportPanel, WAYS, type Candidates, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
 import { RepoPicker, type Adding } from "./RepoPicker";
@@ -39,6 +40,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { clientRequest } from "@/lib/http/clientRequest";
 import {
   fetchLookedAt,
   fetchYourProjects,
@@ -443,6 +445,36 @@ export function ProjectsHome({
             }
           })(),
       });
+    },
+    [load],
+  );
+
+  // How many times a row's menu moved a project in or out of a team: the
+  // Team section reads its own table, so it is read again after each.
+  const [teamMoves, setTeamMoves] = useState(0);
+  const moveToTeam = useCallback<TeamMove>(
+    (item, team, inTeam) => {
+      const put = (on: boolean) =>
+        clientRequest(
+          `/api/teams/${encodeURIComponent(team.id)}/projects/${encodeURIComponent(item.project.id)}`,
+          { method: on ? "PUT" : "DELETE" },
+        ).then(async () => {
+          setTeamMoves((n) => n + 1);
+          await load();
+        });
+      const name = shownName(item.project.name);
+      put(inTeam)
+        .then(() =>
+          say({
+            look: "toast",
+            text: inTeam
+              ? `${name} is shared with ${team.name}. Its people see it.`
+              : `${name} is out of ${team.name}. Only its own people see it.`,
+            undo: () =>
+              void put(!inTeam).catch((error: Error) => failed(error.message)),
+          }),
+        )
+        .catch((error: Error) => failed(error.message));
     },
     [load],
   );
@@ -892,6 +924,7 @@ export function ProjectsHome({
             onBackBurner={(item) =>
               void moveToBackBurner(item.project.id, item.project.name, true)
             }
+            onTeam={moveToTeam}
             around={around}
             projects={projects}
             readings={readings}
@@ -913,6 +946,7 @@ export function ProjectsHome({
         ) : null}
         {uid && !reading ? (
           <TeamPanel
+            key={teamMoves}
             // Only an owner puts a project in a team.
             projects={all
               .filter((item) => item.role === "owner")

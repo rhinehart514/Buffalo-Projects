@@ -216,13 +216,18 @@
   line-height: var(--leading-ui);
   font-variant-numeric: tabular-nums;
 }
+/* Underlined at rest: it sits inside a sentence, and color alone does not
+   mark a link there. */
 .stampAsk {
   color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
   white-space: nowrap;
 }
 @media (hover: hover) {
   .stampAsk:hover {
-    text-decoration: underline;
+    text-decoration-color: currentColor;
   }
 }
 .summaryRow {

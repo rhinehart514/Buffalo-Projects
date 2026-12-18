@@ -54,7 +54,13 @@ import {
 import { cn } from "@/lib/utils";
 import { MAP_PATH } from "@/map/view";
 import { useShellYours } from "@/profile/shellYoursStore";
+import {
+  SeasonHost,
+  SeasonSidebarItem,
+  useSeasonReplacesNew,
+} from "@/releases/season/SeasonHost";
 import { useAuthStore } from "@/stores/authStore";
+import { SidebarShipped } from "@/whatsNew/WhatsNew";
 
 const PLACE_ICONS: Record<
   ShellPlaceKey,
@@ -373,6 +379,7 @@ export function PublicShell({
   const home = useHomeHref();
   const [menu, setMenu] = useState(false);
   const search = siteSearchFor(pathname, counts);
+  const seasonReplacesNew = useSeasonReplacesNew();
   const sideSearchRef = useRef<HTMLInputElement>(null);
   const dockSearchRef = useRef<HTMLInputElement>(null);
   // The map keeps its search bar at a phone's foot; every other list has
@@ -457,6 +464,12 @@ export function PublicShell({
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
         </nav>
+        {session === "in" ? (
+          <SidebarShipped
+            extra={<SeasonSidebarItem />}
+            hideNew={seasonReplacesNew}
+          />
+        ) : null}
         {session === "out" ? (
           <div className={styles["foot"]}>
             <SignInCard />
@@ -534,10 +547,26 @@ export function PublicShell({
                 <SignInCard />
               </div>
             ) : null}
+            {session === "in" ? (
+              <SidebarShipped
+                extra={<SeasonSidebarItem />}
+                hideNew={seasonReplacesNew}
+              />
+            ) : null}
           </Sheet>
         ) : null}
       </div>
       <CommandMenu />
+      {/* Signed out, the card is offered once, on home and Projects only:
+          a job or event opened from search is never behind a pop-up. */}
+      {session === "in" ? (
+        <SeasonHost />
+      ) : session === "out" ? (
+        <SeasonHost
+          visitor
+          greet={pathname === "/" || pathname === "/projects"}
+        />
+      ) : null}
     </div>
   );
 }

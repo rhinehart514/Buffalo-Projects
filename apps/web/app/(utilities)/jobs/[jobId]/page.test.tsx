@@ -101,7 +101,7 @@ describe("Job detail evidence", () => {
     await expect(
       generateMetadata({ params: Promise.resolve({ jobId: slug }) }),
     ).resolves.toMatchObject({
-      title: `${job?.title ?? "Job listing"} — source check pending`,
+      title: `${job?.title ?? "Job listing"}, source check pending`,
       robots: { index: false, follow: true },
     });
   });
@@ -167,7 +167,7 @@ describe("Job detail evidence", () => {
       job.source.sourceUrl,
     );
 
-    expect(screen.getByText("Pay not posted by employer")).toBeInTheDocument();
+    expect(screen.getByText("No pay in this listing")).toBeInTheDocument();
     expect(
       screen.getByText("First seen on Buffalo Projects"),
     ).toBeInTheDocument();
@@ -384,7 +384,7 @@ describe("Job detail evidence", () => {
     );
 
     expect(
-      screen.queryByText("Pay not posted by employer"),
+      screen.queryByText("No pay in this listing"),
     ).not.toBeInTheDocument();
   });
 

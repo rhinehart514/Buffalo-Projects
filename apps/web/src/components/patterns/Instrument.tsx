@@ -558,7 +558,12 @@ export function ChartRow({
         }
       }}
       onClick={(event) => {
-        if (onOpen && !(event.target as HTMLElement).closest("a, button")) {
+        // A menu opened from the row is drawn elsewhere but its clicks still
+        // bubble here through React: choosing an item is not opening the row.
+        if (
+          onOpen &&
+          !(event.target as HTMLElement).closest('a, button, [role="menu"]')
+        ) {
           onOpen();
         }
       }}

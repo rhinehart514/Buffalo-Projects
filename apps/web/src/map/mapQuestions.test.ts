@@ -29,7 +29,7 @@ describe("map questions", () => {
     const pay = jobsQuestions(projection).find((entry) =>
       entry.question.includes("pay"),
     );
-    const withPay = jobs.filter((job) => job.postedPay).length;
+    const withPay = jobs.filter((job) => job.pay).length;
     expect(pay?.answer).toMatch(
       new RegExp(`^${withPay.toLocaleString("en-US")} of `),
     );

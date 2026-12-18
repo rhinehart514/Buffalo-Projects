@@ -16,6 +16,15 @@ import { ownerToken } from "@/profile/public/record/ownerClient";
 
 type Source = YourProject["project"]["sources"][number];
 
+/**
+ * Waiting with nothing read from it yet: an outside page before its code
+ * shows. A repository waits on being shown as theirs too, but is read
+ * meanwhile, so its project has a source that says something.
+ */
+export function waitsUnread(source: Pick<Source, "confirm" | "kind">): boolean {
+  return Boolean(source.confirm) && source.kind !== "repo";
+}
+
 /** Every waiting source of a project, one under another; nothing when none waits. */
 export function WaitingSources({
   projectId,
@@ -51,6 +60,8 @@ export function WaitingSources({
  * A channel, package, store, events page or campaign pasted but not
  * confirmed: the code to put on its own page, and Check again, in place.
  * Nothing is read from it, and it holds no address, until the code shows.
+ * A repository is the exception: it is read for its own people while it
+ * waits, and counts for anyone else once it is shown to be theirs.
  */
 function WaitingSource({
   projectId,
@@ -72,8 +83,12 @@ function WaitingSource({
     return null;
   }
 
+  const repo = source.kind === "repo";
+  // A repository added as owner/name has no address of its own; its label is one.
+  const address = source.url ?? (repo ? source.label : null);
+
   const check = async () => {
-    if (!source.url) {
+    if (!address) {
       return;
     }
     setChecking(true);
@@ -81,7 +96,7 @@ function WaitingSource({
       const result = await attachToProject(
         await ownerToken(),
         projectId,
-        source.url,
+        address,
       ).catch(() => ({ ok: false as const, error: "Couldn’t check it." }));
       if (!result.ok) {
         setNote(result.error);
@@ -136,7 +151,10 @@ function WaitingSource({
             <>
               {missed ? "Not there yet. " : null}To show it’s yours, add{" "}
               <code className={styles["code"]}>{ask.code}</code> to {ask.place}{" "}
-              on {ask.service}. Nothing is read until it’s there.
+              on {ask.service}
+              {repo
+                ? ", or sign in with the GitHub account it sits under. It’s read for you now; it counts on your public page and for your team once it’s yours."
+                : ". Nothing is read until it’s there."}
             </>
           )}
         </p>

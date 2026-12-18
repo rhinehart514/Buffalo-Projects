@@ -604,7 +604,13 @@ export function IndexTableScroller({
   children: ReactNode;
 }) {
   return (
-    <div className={styles["tableScroller"]} role="region" aria-label={label}>
+    // Focusable so a keyboard can scroll a table wider than its column.
+    <div
+      className={styles["tableScroller"]}
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
       {children}
     </div>
   );

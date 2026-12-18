@@ -215,7 +215,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const closed = findClosedEventRecord(eventId);
     if (closed) {
       return {
-        title: `${closed.record.name} — closed by ${closed.organizationName}`,
+        title: `${closed.record.name}, closed by ${closed.organizationName}`,
         robots: { index: false, follow: true },
       };
     }

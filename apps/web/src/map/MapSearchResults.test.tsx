@@ -100,7 +100,7 @@ describe("MapSearchResults jobs", () => {
     );
     const jobs = screen.getByRole("region", { name: "Jobs" });
     expect(within(jobs).getAllByRole("listitem")).toHaveLength(3);
-    expect(jobs).not.toHaveTextContent("Pay not posted");
+    expect(jobs).not.toHaveTextContent("No pay in this listing");
     expect(jobs).not.toHaveTextContent("Buffalo, NY");
     expect(within(jobs).getByText("$70–125K/yr")).toBeVisible();
     // Matching openings the list leaves out are counted on the employer.

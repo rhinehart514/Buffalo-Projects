@@ -6,7 +6,7 @@ import { FOUNDATIONS } from "@/tokens/foundations";
 /** Install metadata belongs to the inherited private workspace, not intake. */
 export function workspaceManifest(): MetadataRoute.Manifest {
   return {
-    name: "Your projects — Buffalo Projects",
+    name: "Your projects | Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
       "Your projects, checked from their sources, and the agents working on them.",

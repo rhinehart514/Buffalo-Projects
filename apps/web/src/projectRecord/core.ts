@@ -522,6 +522,23 @@ export function stageFrom(
  * access can set `sourceId` on a note or a typed measure, so naming a source
  * proves nothing; only who wrote it does.
  */
+/**
+ * A waiting source nothing is read from: an outside service's page before its
+ * code shows. A GitHub repository is read while it waits (12/18), so its own
+ * people see its work the day they add it; only its address and what counts
+ * for others wait on it being shown to be theirs.
+ */
+export function unread(source: Pick<RecordSource, "proof" | "kind">): boolean {
+  return Boolean(source.proof) && source.kind !== "repo";
+}
+
+/** Whether what a source wrote may count for anyone but the project's own people. */
+export function countsInPublic(
+  source: Pick<RecordSource, "proof" | "countsPublicly">,
+): boolean {
+  return source.countsPublicly && !source.proof;
+}
+
 export function sourceStandsBehind(
   event: RecordEvent,
   source: RecordSource | null,
@@ -579,7 +596,7 @@ export function foldState(input: {
   const current = [...plain, ...latest.values()];
   const sourceById = new Map(input.sources.map((s) => [s.id, s]));
   const publicSources = new Set(
-    input.sources.filter((s) => s.countsPublicly).map((s) => s.id),
+    input.sources.filter(countsInPublic).map((s) => s.id),
   );
   const stage = stageFrom(current, input.sources);
   const publicStage = stageFrom(
@@ -591,7 +608,7 @@ export function foldState(input: {
         publicSources.has(e.sourceId) &&
         sourceStandsBehind(e, sourceById.get(e.sourceId) ?? null) !== null,
     ),
-    input.sources.filter((s) => s.countsPublicly),
+    input.sources.filter(countsInPublic),
   );
   const movement =
     current

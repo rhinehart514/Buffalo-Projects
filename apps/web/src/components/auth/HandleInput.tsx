@@ -107,7 +107,7 @@ export function HandleInput({
               exit="exit"
               className="text-link"
             >
-              Available — this handle is yours.
+              Available. This handle is yours.
             </m.p>
           )}
         </AnimatePresence>

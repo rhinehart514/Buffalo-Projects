@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { groupRoles, spreadEmployers } from "./jobListingPresentation";
+import {
+  groupRoles,
+  placeCount,
+  spreadEmployers,
+} from "./jobListingPresentation";
 
 const job = (employer: string, title: string) => ({
   employer,
@@ -10,6 +14,18 @@ const job = (employer: string, title: string) => ({
 
 const employers = (jobs: ReturnType<typeof job>[]) =>
   spreadEmployers(groupRoles(jobs)).map((group) => group.jobs[0]!.employer);
+
+describe("placeCount", () => {
+  it("counts a town once whether or not the source adds the country", () => {
+    const posting = job("LeanSite AI", "QA Engineer");
+    expect(
+      placeCount([posting, { ...posting, location: "Buffalo, NY, US" }]),
+    ).toBe(1);
+    expect(placeCount([posting, { ...posting, location: "Amherst, NY" }])).toBe(
+      2,
+    );
+  });
+});
 
 describe("spreadEmployers", () => {
   it("lets no employer hold more than two rows in a row", () => {

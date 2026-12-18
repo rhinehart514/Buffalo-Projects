@@ -97,10 +97,11 @@ export default [
       // Base UI render props (`render={<a href />}`) receive their content from
       // the wrapping component. The axe sweep checks link names at runtime.
       "jsx-a11y/anchor-has-content": "off",
-      // Scrollable code blocks must be keyboard focusable to be scrolled.
+      // Scrollable code blocks and labelled scroll regions (a table wider
+      // than a phone) must be keyboard focusable to be scrolled.
       "jsx-a11y/no-noninteractive-tabindex": [
         "error",
-        { tags: ["pre"], roles: ["tabpanel"] },
+        { tags: ["pre"], roles: ["tabpanel", "region"] },
       ],
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",

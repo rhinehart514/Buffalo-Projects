@@ -60,8 +60,12 @@ const markdownToHtml = unified()
   .use(() => stripUnsafeHastUrls)
   .use(rehypeStringify);
 
+// Two bold runs with nothing between them ("**Overview****:**", from
+// "<b>Overview</b><b>:</b>") are one run; Markdown shows the second as "**:**".
 export function descriptionHtml(markdown: string): string {
-  return String(markdownToHtml.processSync(markdown));
+  return String(
+    markdownToHtml.processSync(markdown.replace(/(?<=\S)\*{4}(?=\S)/gu, "")),
+  );
 }
 
 /** Whether the published job page may be indexed; see hasIndexableJobPage. */

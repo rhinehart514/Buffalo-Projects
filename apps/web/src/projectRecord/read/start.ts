@@ -13,7 +13,13 @@ import {
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import { RecordRuleBroken, sha256, sourceKey, type ActorGrant } from "../core";
+import {
+  RecordRuleBroken,
+  sha256,
+  sourceKey,
+  unread,
+  type ActorGrant,
+} from "../core";
 import {
   assertCanStart,
   attachOrRelease,
@@ -27,7 +33,8 @@ import {
 } from "../store";
 
 import { GitHubLimited, GitHubMissing, repoFullName } from "./github";
-import { checkProof, proofAsk, type ProofAsk } from "./proof";
+import { githubAppConfig, githubAppInstallLink } from "./githubApp";
+import { checkProof, proofAsk, settleRepoProof, type ProofAsk } from "./proof";
 import { classifyAddress, PUBLIC_KINDS, refusedAtPaste } from "./public";
 import {
   readPublicInto,
@@ -43,9 +50,12 @@ const GITHUB_KEY = "repo:github.com/";
 /**
  * What came of reading a source just attached. read: its history is in.
  * nightly: GitHub said wait, so the nightly read fills it. unreadable: GitHub
- * doesn't show it publicly (private, renamed or misspelled). unconfirmed: an
+ * doesn't show it publicly (renamed, misspelled, or private and not read as
+ * our GitHub App yet: `install` says where that is granted). unconfirmed: an
  * outside service's page waits until it shows its code (`confirm`), and
  * nothing is read before then. null: a kind the record doesn't read itself.
+ * A repository not shown to be theirs yet is read all the same: its history
+ * says so and `confirm` carries what it still asks.
  */
 export type HistoryRead =
   | "read"
@@ -58,8 +68,15 @@ interface ReadNow {
   readonly history: HistoryRead;
   /** What the repository says it is, on GitHub. */
   readonly description?: string | null;
-  /** What an unconfirmed source asks: its code, and where on its page it goes. */
+  /** What a source still waiting asks: its code, and where on its page it goes. */
   readonly confirm?: ProofAsk | null;
+  /** The source as it stands now, when this read confirmed it or found it private. */
+  readonly confirmed?: RecordSource;
+  /**
+   * Where a repository's owner installs our GitHub App so a private
+   * repository is read; only on one GitHub doesn't show in public.
+   */
+  readonly install?: string | null;
 }
 
 async function readNow(
@@ -71,17 +88,19 @@ async function readNow(
   deps: ReadDeps,
 ): Promise<ReadNow> {
   const uid = grant.principalId;
-  if (source.proof) {
+  const taken = () =>
+    new RecordRuleBroken(
+      "taken",
+      "Someone confirmed that address on their project first, so it was taken off this one",
+    );
+  if (source.proof && unread(source)) {
     // Just attached, its code is new; attached again, this is the check.
     const check =
       source.proof.askedAt === now.toISOString()
         ? null
         : await checkProof(db, grant, projectId, source, now, deps);
     if (check?.status === "taken") {
-      throw new RecordRuleBroken(
-        "taken",
-        "Someone confirmed that address on their project first, so it was taken off this one",
-      );
+      throw taken();
     }
     if (check?.status === "confirmed") {
       return {
@@ -103,10 +122,27 @@ async function readNow(
         now,
         deps,
       );
-      return {
-        history: read.limited ? "nightly" : "read",
-        description: read.repo.description,
-      };
+      // Read as our GitHub App: private, so it counts for its own people only.
+      const current = read.private
+        ? { ...source, countsPublicly: false }
+        : source;
+      // Read either way; whether it holds its address is settled after.
+      const settled = await settleRepoProof(
+        db,
+        grant,
+        projectId,
+        current,
+        read.repo.description,
+        now,
+      );
+      if (settled.status === "taken") {
+        throw taken();
+      }
+      const history = read.limited ? "nightly" : "read";
+      const { description } = read.repo;
+      return settled.status === "confirmed"
+        ? { history, description, confirm: null, confirmed: settled.source }
+        : { history, description, confirm: settled.ask, confirmed: current };
     }
     if (source.kind === "site") {
       const read = await readSiteInto(db, uid, projectId, source, now, deps);
@@ -121,14 +157,22 @@ async function readNow(
     }
     return { history: null };
   } catch (error) {
+    if (error instanceof RecordRuleBroken) {
+      throw error;
+    }
+    // Not read now, so nothing was settled: a waiting one still asks.
+    const confirm = proofAsk(source);
     if (error instanceof GitHubMissing) {
-      return { history: "unreadable" };
+      const install = githubAppInstallLink(
+        deps.githubApp === undefined ? githubAppConfig() : deps.githubApp,
+      );
+      return { history: "unreadable", confirm, install };
     }
     if (!(error instanceof GitHubLimited)) {
       // The source is attached either way; the nightly read tries again.
       console.error("[record-read] attached, not read yet", error);
     }
-    return { history: "nightly" };
+    return { history: "nightly", confirm };
   }
 }
 
@@ -148,8 +192,15 @@ export async function attachAndRead(
 ): Promise<{ source: RecordSource; history: HistoryRead } & ReadNow> {
   const recognized = await asRecognized(input, deps);
   const source = await attachOrRelease(db, grant, projectId, recognized, now);
-  const read = await readNow(db, grant, projectId, source, now, deps);
-  return { source, ...read };
+  const { confirmed, ...read } = await readNow(
+    db,
+    grant,
+    projectId,
+    source,
+    now,
+    deps,
+  );
+  return { source: confirmed ?? source, ...read };
 }
 
 /**
@@ -354,6 +405,8 @@ export interface Started {
     label: string;
     history: HistoryRead;
     confirm: ProofAsk | null;
+    /** Where our GitHub App is installed, on a repository not shown in public. */
+    install: string | null;
   }[];
 }
 
@@ -436,6 +489,7 @@ export async function startProject(
       label: attached.source.label,
       history: attached.history,
       confirm: attached.confirm ?? null,
+      install: attached.install ?? null,
     });
     described ??= attached.description?.trim() || null;
   }

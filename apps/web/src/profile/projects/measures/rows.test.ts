@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { arrangeRows, changedKeys, foldLabel, sinceWord } from "./rows";
+import {
+  arrangeRows,
+  bareRows,
+  changedKeys,
+  foldLabel,
+  shownName,
+  sinceWord,
+} from "./rows";
 import type { RowReading } from "./rows";
 
 // Only what the row rules read.
@@ -125,5 +132,26 @@ describe("sinceWord", () => {
     expect(sinceWord("2026-12-14T14:40:00Z", now)).toBe("since 9:40 AM");
     expect(sinceWord("2026-12-12T14:40:00Z", now)).toBe("since Sat");
     expect(sinceWord("2026-12-03T14:40:00Z", now)).toBe("since Dec 3");
+  });
+});
+
+describe("bareRows and shownName", () => {
+  it("folds projects with no source only when there are two or more", () => {
+    const none = { connected: [] };
+    const repo = { connected: ["repo" as const] };
+    expect(bareRows(rows.slice(0, 3), { a: none, b: repo, c: none })).toEqual([
+      rows[0],
+      rows[2],
+    ]);
+    expect(bareRows(rows.slice(0, 2), { a: none, b: repo })).toEqual([]);
+    // One not read yet is not known to be bare.
+    expect(bareRows(rows.slice(0, 2), { a: none })).toEqual([]);
+  });
+
+  it("reads a project named by its repository's address as the repository", () => {
+    expect(shownName("github.com/ada/koda")).toBe("koda");
+    expect(shownName("https://github.com/ada/koda/")).toBe("koda");
+    expect(shownName("Koda")).toBe("Koda");
+    expect(shownName("koda.com")).toBe("koda.com");
   });
 });

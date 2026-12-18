@@ -17,12 +17,7 @@ import {
   type ReactNode,
 } from "react";
 
-import {
-  BoardCell,
-  boardColumns,
-  NextMove,
-  type BoardColumn,
-} from "./BoardCells";
+import { BoardCell, boardColumns, type BoardColumn } from "./BoardCells";
 import { CrosshairProvider, measureViews, ProjectSeal } from "./charts";
 import {
   LEAD_KEYS,
@@ -36,8 +31,15 @@ import { PeopleBoard } from "./People";
 import styles from "./ProjectsTable.module.css";
 import { Queue, QueueList } from "./Queue";
 import { Room } from "./Room";
-import { RowHandOff, RowMenu } from "./RowMenu";
-import { arrangeRows, foldLabel, sinceWord, type RowView } from "./rows";
+import { RowHandOff, RowMenu, type TeamMove } from "./RowMenu";
+import {
+  arrangeRows,
+  bareRows,
+  foldLabel,
+  shownName,
+  sinceWord,
+  type RowView,
+} from "./rows";
 import { BoardBar, useMyTeams, useTeamView, type Scope } from "./Scope";
 
 import { Link } from "@/components/common/Link";
@@ -84,7 +86,7 @@ import { whoseWords } from "@/profile/projects/frame";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { SharingChip } from "@/profile/public/record/Share";
 import { PRESENCE_MINUTES } from "@/projectRecord/glance";
-import { nextActionOf, type QueueItem } from "@/projectRecord/queue";
+import type { QueueItem } from "@/projectRecord/queue";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
@@ -278,10 +280,13 @@ export function ProjectsTable({
   around,
   onBackBurner,
   onHandedOff,
+  onTeam,
 }: {
   projects: readonly YourProject[];
   readings: Readings;
   onRetry: () => void;
+  /** Put a project in a team, or take it out, from its row's menu. */
+  onTeam?: TeamMove | undefined;
   /** What is open in Buffalo, said once above the rows. */
   around?: Around | undefined;
   /** Move to the back burner, from a row's menu: the page does it, with Undo. */
@@ -321,6 +326,7 @@ export function ProjectsTable({
         around={around}
         onBackBurner={onBackBurner}
         onHandedOff={onHandedOff}
+        onTeam={onTeam}
       />
     </CrosshairProvider>
   );
@@ -343,10 +349,12 @@ function Table({
   around,
   onBackBurner,
   onHandedOff,
+  onTeam,
 }: {
   projects: readonly YourProject[];
   readings: Readings;
   onRetry: () => void;
+  onTeam: TeamMove | undefined;
   uid: string | null;
   queue: readonly QueueItem[] | null;
   around: Around | undefined;
@@ -364,6 +372,7 @@ function Table({
   const [open, setOpen] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [unfolded, setUnfolded] = useState(false);
+  const [bareOpen, setBareOpen] = useState(false);
   // The Stages whose rows are folded away, and the project a task is being
   // handed off on from its row's menu.
   const [shut, setShut] = useState<ReadonlySet<StageName>>(new Set());
@@ -381,7 +390,6 @@ function Table({
   const team = teams.find((t) => scope.kind === "team" && t.id === scope.id);
   const teamView = useTeamView(team ? team.id : null);
   const teamReady = teamView?.status === "ready" ? teamView.value : null;
-  const columns = boardColumns(Boolean(team));
 
   // Which project Peek has open, read by show without waiting a render.
   const openRef = useRef<string | null>(null);
@@ -456,8 +464,10 @@ function Table({
 
   const inScope = useMemo(
     () =>
-      teamReady
-        ? projects.filter((item) => teamReady.projectIds.has(item.project.id))
+      // Each project names its team, read with the projects, so one a row's
+      // menu just moved in or out shows at once.
+      team && teamReady
+        ? projects.filter((item) => item.team?.id === team.id)
         : team
           ? []
           : projects,
@@ -477,7 +487,28 @@ function Table({
     [inScope, read, view],
   );
   const folded = arranged.folded.map((row) => row.item);
-  const shown = arranged.shown.map((row) => row.item);
+  // Projects with no source fold into one row of their own, unless asked for.
+  const bare = useMemo(
+    () =>
+      view.kind === "all"
+        ? bareRows(arranged.shown, read).map((row) => row.item)
+        : [],
+    [arranged, read, view],
+  );
+  const shown = useMemo(
+    () =>
+      arranged.shown.map((row) => row.item).filter((i) => !bare.includes(i)),
+    [arranged, bare],
+  );
+  // A column a source feeds is drawn once a project in view has that source.
+  const columns = useMemo(
+    () =>
+      boardColumns(
+        Boolean(team),
+        inScope.flatMap((item) => read[item.project.id] ?? []),
+      ),
+    [team, inScope, read],
+  );
   // The table's rows under their Stage, each group in the order arranged.
   const groups = useMemo(
     () =>
@@ -496,8 +527,9 @@ function Table({
             shut.has(group.stage) ? [] : group.items,
           )),
       ...(unfolded ? folded : []),
+      ...(bareOpen ? bare : []),
     ],
-    [phone, shown, groups, shut, folded, unfolded],
+    [phone, shown, groups, shut, folded, unfolded, bare, bareOpen],
   );
 
   // J and K move the keyboard's row, Space opens it in Peek, Enter opens
@@ -576,6 +608,8 @@ function Table({
           ? () => onBackBurner(item)
           : undefined
       }
+      teams={teams}
+      onTeam={onTeam && item.role === "owner" ? onTeam : undefined}
     />
   );
 
@@ -677,7 +711,6 @@ function Table({
               r={read[item.project.id]}
               loading={loading}
               mark={markOf(read[item.project.id])}
-              next={queue ? nextActionOf(item.project.id, queue) : null}
               columns={columns}
               onOpen={() => show(item)}
               menu={menuOf(item)}
@@ -709,7 +742,33 @@ function Table({
                   r={read[item.project.id]}
                   loading={loading}
                   mark={null}
-                  next={queue ? nextActionOf(item.project.id, queue) : null}
+                  columns={columns}
+                  onOpen={() => show(item)}
+                  menu={menuOf(item)}
+                />
+              ))
+            : null}
+          {bare.length ? (
+            <li className={styles["phoneFold"]}>
+              <Button
+                variant="ghost"
+                size="lg"
+                className={styles["phoneFoldButton"]}
+                aria-expanded={bareOpen}
+                onClick={() => setBareOpen(!bareOpen)}
+              >
+                {bareLabel(bare.length)}
+              </Button>
+            </li>
+          ) : null}
+          {bareOpen
+            ? bare.map((item) => (
+                <PhoneRow
+                  key={item.project.id}
+                  item={item}
+                  r={read[item.project.id]}
+                  loading={loading}
+                  mark={null}
                   columns={columns}
                   onOpen={() => show(item)}
                   menu={menuOf(item)}
@@ -758,9 +817,6 @@ function Table({
                         r={read[item.project.id]}
                         loading={loading}
                         mark={markOf(read[item.project.id])}
-                        next={
-                          queue ? nextActionOf(item.project.id, queue) : null
-                        }
                         columns={columns}
                         selected={item.project.id === open}
                         active={item.project.id === active}
@@ -789,7 +845,31 @@ function Table({
                   r={read[item.project.id]}
                   loading={loading}
                   mark={null}
-                  next={queue ? nextActionOf(item.project.id, queue) : null}
+                  columns={columns}
+                  selected={item.project.id === open}
+                  active={item.project.id === active}
+                  onOpen={() => show(item)}
+                  menu={menuOf(item)}
+                />
+              ))
+            : null}
+          {bare.length ? (
+            <ChartFold
+              label={bareLabel(bare.length)}
+              span={columns.length + 1}
+              open={bareOpen}
+              onToggle={() => setBareOpen(!bareOpen)}
+              strips={null}
+            />
+          ) : null}
+          {bareOpen
+            ? bare.map((item) => (
+                <Row
+                  key={item.project.id}
+                  item={item}
+                  r={read[item.project.id]}
+                  loading={loading}
+                  mark={null}
                   columns={columns}
                   selected={item.project.id === open}
                   active={item.project.id === active}
@@ -836,14 +916,13 @@ function Table({
   );
 }
 
-/** One project's row: its head, then what to do next, a cell per column. */
+/** One project's row: its head, then a cell per column. */
 function Row({
   item,
   index,
   r,
   loading,
   mark,
-  next = null,
   columns,
   selected,
   active,
@@ -857,19 +936,11 @@ function Row({
   r: ProjectReadings | undefined;
   loading: boolean;
   mark: string | null;
-  /** Its next action: its first item in the queue. */
-  next?: QueueItem | null;
   columns: readonly BoardColumn[];
   selected: boolean;
   active: boolean;
   onOpen: () => void;
 }) {
-  const faces = facesOf(item);
-  // A row with nothing to count keeps its two closing cells: whose move it
-  // is and when its sources were read.
-  const closing = columns.filter(
-    (column) => column.key === "next" || column.key === "checked",
-  );
   return (
     <ChartRow
       rowId={item.project.id}
@@ -890,44 +961,24 @@ function Row({
       ) : r && countsAnything(r) ? (
         columns.map((column) => (
           <td key={column.key} className={styles["cell"]}>
-            <BoardCell
-              column={column.key}
-              item={item}
-              r={r}
-              next={next}
-              people={faces}
-            />
+            <BoardCell column={column.key} item={item} r={r} />
           </td>
         ))
       ) : (
-        <>
-          <ChartRowSpan span={columns.length - closing.length}>
-            <RowNote
-              words={r?.connected.length ? NOTHING_COUNTS : NOTHING_CONNECTED}
-              owned={item.role === "owner"}
-            />
-          </ChartRowSpan>
-          {closing.map((column) => (
-            <td key={column.key} className={styles["cell"]}>
-              {r ? (
-                <BoardCell
-                  column={column.key}
-                  item={item}
-                  r={r}
-                  next={next}
-                  people={faces}
-                />
-              ) : column.key === "next" ? (
-                <NextMove next={next} people={faces} />
-              ) : null}
-            </td>
-          ))}
-        </>
+        <ChartRowSpan span={columns.length}>
+          <RowNote
+            words={r?.connected.length ? NOTHING_COUNTS : NOTHING_CONNECTED}
+            owned={item.role === "owner"}
+          />
+        </ChartRowSpan>
       )}
       <ChartActions>{menu}</ChartActions>
     </ChartRow>
   );
 }
+
+/** "4 with no source": the fold over projects nothing is connected to. */
+const bareLabel = (n: number) => `${n} with no source`;
 
 /** A project with no source yet: said once across its row. */
 const NOTHING_CONNECTED =
@@ -1011,6 +1062,7 @@ function ProjectHead({
   link?: boolean;
 }) {
   const whose = whoseWords(item, true);
+  const shown = shownName(item.project.name);
   const name = link ? (
     <Link
       href={item.project.path}
@@ -1022,10 +1074,10 @@ function ProjectHead({
         }
       }}
     >
-      {item.project.name}
+      {shown}
     </Link>
   ) : (
-    item.project.name
+    shown
   );
   return (
     <RowHead
@@ -1068,8 +1120,8 @@ function ProjectHead({
   );
 }
 
-/** What a phone row keeps, under the name: the next move and three counts. */
-const PHONE_COLUMNS = new Set(["next", "goal", "shipped", "pace"]);
+/** What a phone row keeps, under the name. */
+const PHONE_COLUMNS = new Set(["latest", "shipped", "funding", "goal"]);
 
 /** A phone's row: the head (opens Peek), then its cells as labelled lines. */
 function PhoneRow({
@@ -1077,7 +1129,6 @@ function PhoneRow({
   r,
   loading,
   mark,
-  next = null,
   columns,
   onOpen,
   menu,
@@ -1086,12 +1137,10 @@ function PhoneRow({
   r: ProjectReadings | undefined;
   loading: boolean;
   mark: string | null;
-  next?: QueueItem | null;
   columns: readonly BoardColumn[];
   onOpen: () => void;
   menu: ReactNode;
 }) {
-  const faces = facesOf(item);
   return (
     <li data-row={item.project.id} data-quiet={r?.quiet ? "" : undefined}>
       <div className={styles["phoneHead"]}>
@@ -1119,13 +1168,7 @@ function PhoneRow({
               <div key={column.key}>
                 <dt>{column.label}</dt>
                 <dd>
-                  <BoardCell
-                    column={column.key}
-                    item={item}
-                    r={r}
-                    next={next}
-                    people={faces}
-                  />
+                  <BoardCell column={column.key} item={item} r={r} />
                 </dd>
               </div>
             ))}

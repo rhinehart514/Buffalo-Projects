@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { SOURCES_HREF } from "./MeasuresOpen";
 import styles from "./ProjectsTable.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -24,6 +25,7 @@ import {
   type HandoffsRead,
 } from "@/profile/projects/HandOffSheet";
 import type { YourProject } from "@/profile/public/record/ownerActions";
+import type { MyTeam } from "@/teams/client";
 
 /*
  * A row's own actions (12/18), from the button at its end. What works today
@@ -33,6 +35,13 @@ import type { YourProject } from "@/profile/public/record/ownerActions";
  * opens to someone.
  */
 
+/** The page puts a project in a team (`inTeam`) or takes it out, with Undo. */
+export type TeamMove = (
+  item: YourProject,
+  team: { readonly id: string; readonly name: string },
+  inTeam: boolean,
+) => void;
+
 /** What "Around it" will reach; drawn, never read, until it opens. */
 const AROUND = ["Funding to apply to", "Events", "Jobs", "Mentors"] as const;
 
@@ -41,14 +50,21 @@ export function RowMenu({
   onPeek,
   onHandOff,
   onBackBurner,
+  teams = [],
+  onTeam,
 }: {
   item: YourProject;
   onPeek: () => void;
   onHandOff: () => void;
   /** Only its owner moves a project to the back burner. */
   onBackBurner?: (() => void) | undefined;
+  /** The teams the person is on. */
+  teams?: readonly MyTeam[];
+  /** Only its owner puts a project in a team or takes it out. */
+  onTeam?: TeamMove | undefined;
 }) {
   const name = item.project.name;
+  const inTeam = item.team;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -75,6 +91,30 @@ export function RowMenu({
           <DropdownMenuItem onSelect={onBackBurner}>
             Move to the back burner
           </DropdownMenuItem>
+        ) : null}
+        {item.role === "owner" ? (
+          <DropdownMenuItem render={<Link href={SOURCES_HREF} />}>
+            Connect a source
+          </DropdownMenuItem>
+        ) : null}
+        {onTeam && teams.length ? (
+          <>
+            <DropdownMenuSeparator />
+            {inTeam ? (
+              <DropdownMenuItem onSelect={() => onTeam(item, inTeam, false)}>
+                Take out of {inTeam.name}
+              </DropdownMenuItem>
+            ) : (
+              teams.map((team) => (
+                <DropdownMenuItem
+                  key={team.id}
+                  onSelect={() => onTeam(item, team, true)}
+                >
+                  Share with {team.name}
+                </DropdownMenuItem>
+              ))
+            )}
+          </>
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>

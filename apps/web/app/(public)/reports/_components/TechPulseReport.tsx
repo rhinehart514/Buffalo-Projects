@@ -65,7 +65,7 @@ function editionName(edition: TechPulseEdition): string {
 }
 
 function reportTitle(edition: TechPulseEdition): string {
-  return `WNY tech hiring — ${editionName(edition)}`;
+  return `WNY tech hiring, ${editionName(edition)}`;
 }
 
 function number(value: number): string {

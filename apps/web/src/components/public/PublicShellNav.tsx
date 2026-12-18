@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/Input";
 import { BookmarkSimple, MagnifyingGlass } from "@/icons";
 import { cn } from "@/lib/utils";
 import { MAP_PATH } from "@/map/view";
+import { ShipTicker } from "@/whatsNew/ShipTicker";
 
 /**
  * On an art-directed page, search is a plain form into the map's search:
@@ -103,6 +104,7 @@ export function PublicShellNav({
       <a href="#main-content" className={styles["skip"]}>
         Skip to content
       </a>
+      <ShipTicker />
       <nav aria-label="Main navigation" className={styles["nav"]}>
         <Link
           href={home}

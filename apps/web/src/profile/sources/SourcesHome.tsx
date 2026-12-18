@@ -113,6 +113,14 @@ function isKeyed(connector: string): connector is KeyConnector {
 export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
+  const initialize = useAuthStore((state) => state.initialize);
+  // Nothing above this page asks who a signed-out visitor is, so it asks:
+  // without this they wait on the loading rows and never reach "Sign in".
+  useEffect(() => {
+    if (!initialized) {
+      void initialize();
+    }
+  }, [initialized, initialize]);
   const phone = usePhone();
   const [opening, setOpening] = useState<Opening | null>(null);
   const asked = useRef(false);

@@ -21,7 +21,7 @@ import { ProjectInspector } from "./panes";
 import { ProjectHandoffs } from "./ProjectHandoffs";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
-import { WaitingSources } from "./WaitingSource";
+import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
 import {
@@ -139,7 +139,7 @@ export function ProjectRoom({
   // No source of its own yet: the idea's card, until its first source lands
   // and the person moves on to its measures.
   const [stepping, setStepping] = useState(
-    () => mine && !page.project.sources.some((source) => !source.confirm),
+    () => mine && page.project.sources.every(waitsUnread),
   );
   const [allLines, setAllLines] = useState(false);
 

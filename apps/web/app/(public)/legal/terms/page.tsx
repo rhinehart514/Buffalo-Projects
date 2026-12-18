@@ -16,7 +16,7 @@ export const metadata: Metadata = publicPageMetadata({
 const SECTIONS = [
   {
     heading: "The basics",
-    body: "Buffalo Projects is free to use today — no paid tiers, no hidden fees. You own your content. We host and display it.",
+    body: "Buffalo Projects is free to use today: no paid tiers, no hidden fees. You own your content. We host and display it.",
   },
   {
     heading: "What you can do",

@@ -8,7 +8,7 @@ import { buildEventWeek } from "@/events/week";
  * read from one projection so no two surfaces can disagree. Each carries the
  * window it counts, and the words for it go wherever the number does.
  */
-export type CountWindow = "today" | "this week" | "upcoming";
+export type CountWindow = "open" | "this week" | "upcoming";
 
 export interface PublicCount {
   readonly count: number;
@@ -33,7 +33,7 @@ export function publicCounts(
 ): PublicCounts {
   const { counts } = projection.data;
   return {
-    jobs: { count: counts.currentOpenings, window: "today" },
+    jobs: { count: counts.currentOpenings, window: "open" },
     eventsThisWeek: {
       count: buildEventWeek(events, today, noHostPages).count,
       window: "this week",

@@ -480,10 +480,12 @@ function Reports({ reports }: { reports: readonly PublishedReport[] }) {
         {reports.map((report) => (
           <li
             key={report.path}
-            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line py-2.5 last:border-b-0"
+            className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line py-1.5 last:border-b-0"
           >
+            {/* Each link carries its own padding, so two wrapped lines on a
+                phone stay 24px tap targets; the row's height is unchanged. */}
             <Link
-              className="text-body font-medium text-ink underline-offset-4 hover:underline"
+              className="inline-block py-1 text-body font-medium text-ink underline-offset-4 hover:underline"
               href={report.path}
             >
               {report.title}
@@ -493,7 +495,7 @@ function Reports({ reports }: { reports: readonly PublishedReport[] }) {
                 {formatBuffaloDate(report.publishedOn)}
               </time>
               <a
-                className="font-sans text-control text-link underline-offset-4 hover:underline"
+                className="-mx-1 inline-block px-1 py-1 font-sans text-control text-link underline-offset-4 hover:underline"
                 href={report.csvPath}
                 download
               >
