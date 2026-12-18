@@ -24,6 +24,25 @@
   line-height: var(--leading-ui);
 }
 
+/* A shared note's text, as its writer broke it into lines. */
+.note {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--color-ink);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.noteLinks {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .link {
   color: var(--color-ink);
   text-decoration: underline;

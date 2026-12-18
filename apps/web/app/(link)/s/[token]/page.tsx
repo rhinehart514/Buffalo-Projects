@@ -3,6 +3,7 @@ import { cache } from "react";
 
 import { LinkOff } from "./LinkOff";
 
+import { NoteView } from "@/profile/public/record/NoteView";
 import {
   ProjectView,
   type SharedProject,
@@ -11,7 +12,10 @@ import {
   readSharedProject,
   type ProjectPage,
 } from "@/projectRecord/publicRead";
-import { projectForShareLink } from "@/projectRecord/shareLinks";
+import {
+  noteForShareLink,
+  projectForShareLink,
+} from "@/projectRecord/shareLinks";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +23,8 @@ export const runtime = "nodejs";
 
 /** One read of the link per request, shared by the title and the page. */
 const linkOf = cache((token: string) => projectForShareLink(adminDb, token));
+/** A link that opens one shared note (12/18), never its project. */
+const noteOf = cache((token: string) => noteForShareLink(adminDb, token));
 
 export async function generateMetadata({
   params,
@@ -28,7 +34,10 @@ export async function generateMetadata({
   const { token } = await params;
   return {
     // Someone was sent this link; it is never listed, indexed or followed.
-    title: (await linkOf(token)) ? "Sent to you" : "Link turned off",
+    title:
+      (await linkOf(token)) || (await noteOf(token))
+        ? "Sent to you"
+        : "Link turned off",
     robots: { index: false, follow: false, nocache: true },
     referrer: "no-referrer",
   };
@@ -52,7 +61,7 @@ function sharedProject({ project }: ProjectPage): SharedProject {
   };
 }
 
-/** One project, read-only, opened from the link its owner sent. No account. */
+/** One project, or one note about it, read-only, opened from the link its owner sent. No account. */
 export default async function SharedProjectPage({
   params,
 }: {
@@ -60,6 +69,12 @@ export default async function SharedProjectPage({
 }) {
   const { token } = await params;
   const link = await linkOf(token);
+  if (!link) {
+    const note = await noteOf(token);
+    if (note) {
+      return <NoteView note={note} />;
+    }
+  }
   const page = link ? await readSharedProject(adminDb, link) : null;
   if (!page) {
     return <LinkOff />;

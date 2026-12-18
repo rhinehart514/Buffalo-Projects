@@ -13,7 +13,14 @@ import { z } from "zod";
 
 import { authorizeTeam } from "./access";
 import { joinTokenIn } from "./contracts";
-import { createTeam, joinPreview, membershipOf, readTeam } from "./store";
+import {
+  createTeam,
+  joinPreview,
+  makeInvite,
+  membershipOf,
+  pendingInvites,
+  readTeam,
+} from "./store";
 import { defineColumn, moveProjectIn, teamLink } from "./tableStore";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
@@ -43,6 +50,11 @@ import { getSiteUrl } from "@/utils/env";
 // A join link the person gave their agent is only read (`joinPreview`): the
 // agent gets the team's name and the page where the person says yes, and
 // never redeems the token.
+//
+// A team owner's agent may make a one-use invite at once (12/18, Jacob
+// picked "agent makes it"): it opens a way in, never a place on the team,
+// since the invitee joins only by their own yes. It shows under the team's
+// pending invites, where the owner takes it back.
 
 const asks = (db: Firestore) => db.collection("teamAsks");
 
@@ -86,9 +98,23 @@ export interface TeamJoinRead {
   readonly note: string;
 }
 
+/** An invite an owner's agent made: the address to send, good once until expiresAt. */
+export interface TeamInviteMade {
+  readonly team: string;
+  readonly label: string;
+  /** Shown this once; only its hash is kept. */
+  readonly link: string;
+  readonly expiresAt: string;
+  readonly note: string;
+}
+
 export type TeamAskReply =
   | { asked: TeamAskResult[]; team: string | null }
-  | { join: TeamJoinRead };
+  | { join: TeamJoinRead }
+  | { invite: TeamInviteMade };
+
+/** Invites one team may have waiting at once, so a key can't mint ways in without end. */
+export const PENDING_INVITES_MAX = 20;
 
 const short = (value: string) =>
   createHash("sha256").update(value).digest("hex").slice(0, 16);
@@ -219,6 +245,9 @@ export async function askTeamChange(
   ]);
   authorizeTeam(grant, team ? member : null, "read");
   const name = team!.name;
+  if (ask.kind === "invite") {
+    return inviteToTeam(db, grant, teamId, name, member!.role, ask.label, now);
+  }
   if (ask.kind === "column") {
     if (member!.role !== "owner") {
       throw new RecordRuleBroken(
@@ -282,6 +311,56 @@ export async function askTeamChange(
     );
   }
   return { asked, team: teamLink(teamId) };
+}
+
+/** A team owner's agent makes a one-use invite for its person to send. */
+async function inviteToTeam(
+  db: Firestore,
+  grant: ActorGrant,
+  teamId: string,
+  name: string,
+  role: string,
+  label: string,
+  now: Date,
+): Promise<TeamAskReply> {
+  if (role !== "owner") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      `Only an owner of ${name} invites people; ask them`,
+    );
+  }
+  // An invitee works on every project in the team, so a key limited to some
+  // projects can't open the rest to someone new.
+  if (grant.projectIds !== null) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "This key is limited to some projects, and an invite opens every project in the team; your person invites from the team page",
+    );
+  }
+  const waiting = await pendingInvites(db, grant.principalId, teamId, now);
+  if (waiting.length >= PENDING_INVITES_MAX) {
+    throw new RecordRuleBroken(
+      "invalid",
+      `${name} has ${waiting.length} invites waiting; your person takes some back on the team page first`,
+    );
+  }
+  const { token, invite } = await makeInvite(
+    db,
+    grant.principalId,
+    teamId,
+    label,
+    now,
+  );
+  const back = `/projects?join=${token}`;
+  return {
+    invite: {
+      team: name,
+      label: invite.label,
+      link: `${getSiteUrl()}/signin?redirect=${encodeURIComponent(back)}`,
+      expiresAt: invite.expiresAt!,
+      note: `Give your person this link to send to ${invite.label} themselves. It works once, for two weeks; ${invite.label} is on ${name} only after saying yes there. Your person takes it back under pending invites on the team page`,
+    },
+  };
 }
 
 /** One approval to start a team with projects the person owns. */

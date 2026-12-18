@@ -236,6 +236,10 @@ export const BUILDER_TOOLS: readonly {
     does: "Change a project’s name or one line, checked against its current revision.",
   },
   {
+    name: "buffalo.share",
+    does: "Share one note about a project (an update, a milestone, a question) by an unlisted link, without the project. Whoever opens it sees the note, its links and who wrote it, nothing else. Turn one off and the link stops at once.",
+  },
+  {
     name: "buffalo.funding",
     does: "Programs open on /funding for this project by its company facts, or one program’s packet to draft from. A person sends the application.",
   },
@@ -257,7 +261,7 @@ export const BUILDER_TOOLS: readonly {
   },
   {
     name: "buffalo.team_ask",
-    does: "Ask your person to put their projects in a team, or to add a column: one approval link each, and nothing changes until they say yes there. In a team, everyone on it works on the project.",
+    does: "Invite someone to a team your person owns (a one-use link your person sends; they join only by saying yes), or ask your person to start a team, put their projects in one or add a column: one approval link each, and nothing changes until they say yes there. In a team, everyone on it works on the project.",
   },
   {
     name: "buffalo.week",

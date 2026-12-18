@@ -9,6 +9,8 @@ import {
 } from "./asks";
 import {
   joinLinkOf,
+  joinTeam,
+  pendingInvites,
   readTeam,
   setJoinLink,
   teamMembers,
@@ -31,6 +33,7 @@ const NOW = new Date("2026-12-15T17:00:00Z");
 
 type Asked = Extract<TeamAskReply, { asked: unknown }>;
 type Joined = Extract<TeamAskReply, { join: unknown }>;
+type Invited = Extract<TeamAskReply, { invite: unknown }>;
 
 /** An ask that waits on an approval: its links. */
 async function askTeamChange(
@@ -489,5 +492,59 @@ describe("an agent asks its person to change a team (12/15)", () => {
     await expect(
       askAny(db, noTeam, null, { kind: "join", link: "z".repeat(32) }, NOW),
     ).rejects.toThrow("no team scope");
+  });
+
+  it("a team owner's agent makes an invite at once; the invitee joins only by their own yes (12/18)", async () => {
+    const { db, agent } = await setup();
+    const reply = (await askAny(
+      db,
+      agent,
+      "t1",
+      { kind: "invite", label: "Dee" },
+      NOW,
+    )) as Invited;
+    expect(reply.invite).toMatchObject({ team: "Kiln Works", label: "Dee" });
+    expect(reply.invite.link).toContain("/signin?redirect=");
+    // Nobody new is on the team until Dee says yes.
+    expect((await teamMembers("t1", db)).map((m) => m.uid).sort()).toEqual([
+      "ana",
+      "bo",
+    ]);
+    const waiting = await pendingInvites(db, "ana", "t1", NOW);
+    expect(waiting.map((invite) => invite.label)).toEqual(["Dee"]);
+
+    const token = decodeURIComponent(reply.invite.link).split("join=")[1]!;
+    await joinTeam(db, "dee", token, NOW);
+    expect((await teamMembers("t1", db)).map((m) => m.uid)).toContain("dee");
+    // One use.
+    await expect(joinTeam(db, "eve", token, NOW)).rejects.toThrow(
+      "turned off or ran out",
+    );
+  });
+
+  it("only an owner's unlimited key invites", async () => {
+    const { db, projectId } = await setup();
+    const keyOf = async (uid: string, projectIds: string[] | null) => {
+      const { token } = await mintAgentKey(
+        db,
+        uid,
+        { label: "Claude", scopes: ["read", "record", "team"], projectIds },
+        NOW,
+      );
+      return (await verifyAgentKey(db, token, NOW))!;
+    };
+    const ask = { kind: "invite", label: "Dee" } as const;
+    await expect(
+      askAny(db, await keyOf("bo", null), "t1", ask, NOW),
+    ).rejects.toThrow("Only an owner of Kiln Works invites");
+    await expect(
+      askAny(db, await keyOf("ana", [projectId]), "t1", ask, NOW),
+    ).rejects.toThrow("limited to some projects");
+    await expect(
+      askAny(db, personGrant("ana"), "t1", ask, NOW),
+    ).rejects.toThrow(RecordRuleBroken);
+    expect(teamAskSchema.safeParse({ kind: "invite", label: "" }).success).toBe(
+      false,
+    );
   });
 });

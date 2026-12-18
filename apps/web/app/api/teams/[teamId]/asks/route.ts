@@ -16,7 +16,9 @@ interface RouteContext {
  * POST /api/teams/:id/asks { kind: "put-in", projectIds } or
  * { kind: "column", column }: an agent with the team scope asks its person
  * to change the team. Each change is one approval on a handoff's page; it
- * happens only when the person says yes there. start and join don't name a
+ * happens only when the person says yes there. { kind: "invite", label }
+ * from a team owner's agent makes a one-use invite at once and returns its
+ * link; the invitee joins only by their own yes. start and join don't name a
  * team: POST /api/teams/asks.
  */
 export function POST(request: Request, context: RouteContext) {

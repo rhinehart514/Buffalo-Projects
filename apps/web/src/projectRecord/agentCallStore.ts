@@ -78,6 +78,9 @@ export const callArgsSchema = z
     handoffId: idSchema.optional().catch(undefined),
     connector: z.string().max(40).optional().catch(undefined),
     key: z.string().optional().catch(undefined),
+    // buffalo.share: only whether they were sent, never their text.
+    text: z.string().optional().catch(undefined),
+    off: z.string().optional().catch(undefined),
     name: z.string().optional().catch(undefined),
     line: z.string().optional().catch(undefined),
   })
@@ -105,6 +108,9 @@ export function callTarget(
     a.kind
   ) {
     detail.kind = a.kind;
+  } else if (tool === "buffalo.share") {
+    // What it did, never the note's text.
+    detail.kind = a.off ? "off" : a.text ? "note" : "list";
   } else if (tool === "buffalo.handoff" && a.handoffId) {
     detail.kind = "move";
   } else if (tool === "buffalo.connect") {

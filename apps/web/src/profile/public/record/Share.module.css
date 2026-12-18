@@ -143,6 +143,18 @@
   line-height: var(--leading-ui);
 }
 
+/* A shared note in the list: its first line, then who and when. */
+.noteLine {
+  display: grid;
+  min-width: 0;
+}
+
+.noteText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Pinned on Projects: one line each, the project named in it. */
 .requests {
   display: grid;
