@@ -55,6 +55,8 @@ const WEB_APPLICATION_LAYERS = new Set([
   "week",
   // The release log links each day's release to the feeds it shipped.
   "releases",
+  // What's new, feedback and /changelog read the release log.
+  "whatsNew",
   // The visitor census reads analytics policy, the rate limiter and storage.
   "census",
 ]);

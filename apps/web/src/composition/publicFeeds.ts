@@ -40,7 +40,7 @@ export const PUBLIC_FEEDS: readonly PublicFeed[] = [
   {
     name: "Releases feed (RSS)",
     url: `${SITE}${RELEASES_FEED_PATH}.xml`,
-    what: "A new Buffalo Projects release every day from Dec 15, 2026 to Jan 1, 2027, each listed once it is live. JSON Feed: same path ending .json.",
+    what: "A new Buffalo Projects release every day from Dec 18, 2026 to Jan 1, 2027, each listed once it is live. JSON Feed: same path ending .json.",
   },
 ];
 

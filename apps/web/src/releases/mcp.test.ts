@@ -10,7 +10,7 @@ import { createPublicMcpServer } from "../../app/mcp/publicServer";
 describe("buffalo://releases on the public MCP", () => {
   it("is listed, and reads back only the releases live today", async () => {
     const server = createPublicMcpServer({
-      events: { today: () => "2026-12-15" },
+      events: { today: () => "2026-12-18" },
     });
     const client = new Client({ name: "fixture", version: "1" });
     const [serverTransport, clientTransport] =
@@ -40,7 +40,7 @@ describe("buffalo://releases on the public MCP", () => {
           ),
         })
         .parse(JSON.parse(content.text));
-      expect(body.run.days).toBe(18);
+      expect(body.run.days).toBe(15);
       expect(body.releases.map((release) => release.day)).toEqual([1]);
     } finally {
       await client.close();

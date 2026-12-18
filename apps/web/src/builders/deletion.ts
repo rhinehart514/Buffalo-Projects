@@ -174,6 +174,8 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "teamInvites", fields: ["invitedBy"] },
   { collection: "teamValues", fields: ["byUid"] },
   { collection: "teamAsks", fields: ["holderId"] },
+  // The notes a person sent from the Feedback tab, with any reply.
+  { collection: "feedbackNotes", fields: ["uid"] },
   // Every Organization, role or event the account followed or said it cared about.
   { collection: "interests", fields: ["uid"] },
   // The nights the person said they're going to, and their calendar feed

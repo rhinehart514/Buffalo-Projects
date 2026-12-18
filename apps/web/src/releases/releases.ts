@@ -5,14 +5,14 @@ import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
- * A release a day from December 15, 2026 to January 1, 2027. A release is
+ * A release a day from December 18, 2026 to January 1, 2027. A release is
  * added here the day it is live, never before: the page lists only what
  * shipped, so it promises nothing that isn't built.
  */
 export const RELEASE_RUN = {
-  from: "2026-12-15",
+  from: "2026-12-18",
   to: "2027-01-01",
-  days: 18,
+  days: 15,
 } as const;
 
 export const RELEASES_PATH = "/releases";
@@ -42,14 +42,35 @@ export interface Release {
   date: string;
   /** 1 to RELEASE_RUN.days. */
   day: number;
+  /** The day's name on its door's tag: "The builder release". */
+  name?: string;
   items: readonly ReleaseItem[];
 }
 
 export const RELEASES: readonly Release[] = [
   {
-    date: "2026-12-15",
+    date: "2026-12-18",
     day: 1,
+    name: "The builder release",
     items: [
+      {
+        id: "board",
+        title: "The board",
+        says: "Everything you're building, grouped by Stage, with what shipped this week and the next move. It fills itself from your repo.",
+        agents:
+          "Keeps the board current from your sources, so nobody types a status.",
+        links: [{ label: "Open your board", href: "/projects" }],
+        prs: [528],
+      },
+      {
+        id: "agent",
+        title: "Your agent, plugged in",
+        says: "Add buffaloprojects.com/mcp to Claude or ChatGPT. It knows your project, your team and what's due, and shows you a write before it makes it.",
+        agents:
+          "Calls buffalo.now first, then reads your teams and hands off tasks.",
+        links: [{ label: "Add to your agent", href: "/developers#mcp" }],
+        prs: [524, 526, 527],
+      },
       {
         id: "start",
         title: "Start from a sentence or a repo",
@@ -131,7 +152,7 @@ export function releasePrUrl(pr: number): string {
 export const RELEASES_FEED_META: FeedMeta = {
   title: "Buffalo Projects releases",
   description:
-    "Buffalo, a better place to build with your agents: a release a day from Dec 15, 2026 to Jan 1, 2027, each listed once it is live.",
+    "Buffalo, a better place to build with your agents: a release a day from Dec 18, 2026 to Jan 1, 2027, each listed once it is live.",
   homePageUrl: `${PUBLIC_SITE_URL}${RELEASES_PATH}`,
   feedPath: RELEASES_FEED_PATH,
 };
