@@ -74,14 +74,17 @@ tr:focus-within > .emptyCell :where(a, button),
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: var(--color-well);
+  box-shadow: var(--shadow-card);
 }
 
 .tile[data-state="empty"] {
+  box-shadow: none;
   border: 1px dashed var(--color-line-strong);
   background: transparent;
 }
 
 .tile[data-state="fill"] {
+  box-shadow: none;
   border: 1.5px solid var(--color-live);
   background: var(--color-live-tint);
 }
@@ -241,6 +244,8 @@ tr:focus-within > .emptyCell :where(a, button),
   background: var(--color-well);
   color: var(--color-ink-2);
   font-family: var(--font-mono);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 /* ---------- the panel beside the map ---------- */

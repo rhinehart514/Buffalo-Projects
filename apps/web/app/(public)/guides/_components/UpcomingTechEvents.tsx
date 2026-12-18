@@ -33,7 +33,10 @@ export function UpcomingTechEvents({
             ))}
           </ul>
           <p className="mt-4">
-            <Link className="underline" href="/events/topic/tech">
+            <Link
+              className="-my-1 inline-block py-1 underline"
+              href="/events/topic/tech"
+            >
               See all {upcoming.count} tech and AI events
             </Link>
           </p>

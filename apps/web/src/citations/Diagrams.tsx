@@ -181,8 +181,10 @@ export function WageLadderDiagram({
             <Link
               key={stroke.socCode}
               href={citationKitPath(stroke.socCode)}
-              // A pointer shortcut; the occupation list is the keyboard path.
+              // A pointer shortcut; the occupation list is the keyboard and
+              // screen-reader path, so these unnamed links stay out of both.
               tabIndex={-1}
+              aria-hidden
               className="relative min-w-0 max-w-3.75 flex-1"
               onPointerEnter={() => setPointed(stroke.socCode)}
               onPointerDown={() => setPointed(stroke.socCode)}

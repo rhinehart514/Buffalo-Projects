@@ -103,6 +103,13 @@
   overscroll-behavior: contain;
 }
 
+/* On a short screen the card scrolls. Its parts keep their height (a flex
+   column would squeeze them and cut the foot's button), and the foot stays
+   in reach at the card's bottom edge. */
+.card > * {
+  flex: none;
+}
+
 .modal[data-tab="feedback"] .card {
   border-radius: var(--radius-card);
 }
@@ -243,8 +250,10 @@
   gap: calc(var(--spacing) * 1.5);
   height: 128px;
   padding: calc(var(--spacing) * 4);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-well);
+  box-shadow: var(--shadow-card);
 }
 
 .fact {
@@ -287,8 +296,11 @@
   align-items: center;
   justify-content: flex-end;
   gap: calc(var(--spacing) * 4);
+  position: sticky;
+  bottom: 0;
   padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 7);
   border-top: 1px solid var(--color-line);
+  background: var(--color-card);
 }
 
 .foot[data-split] {
@@ -428,6 +440,8 @@
   padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4.5);
   border-radius: var(--radius-card);
   background: var(--color-well);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .track {
@@ -503,6 +517,8 @@
   padding: calc(var(--spacing) * 1.5);
   border-radius: var(--radius-card);
   background: var(--color-well);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .railHead {
@@ -608,6 +624,8 @@
   background: var(--color-well);
   color: var(--color-ink-2);
   font-size: var(--text-body);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .answer {

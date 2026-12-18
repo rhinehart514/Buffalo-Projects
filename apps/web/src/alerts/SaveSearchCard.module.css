@@ -34,12 +34,12 @@
 .body strong {
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  line-height: 20px;
+  line-height: calc(var(--spacing) * 5);
 }
 .meta {
   color: var(--color-ink-2);
   font-size: var(--text-control);
-  line-height: 18px;
+  line-height: calc(var(--spacing) * 4.5);
 }
 .manage {
   color: var(--color-action);

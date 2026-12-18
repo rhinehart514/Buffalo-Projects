@@ -10,6 +10,33 @@
   font-variant-numeric: normal;
 }
 
+/* The first tab stop: past the nav, to the card. Shown only on focus. */
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip:focus {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--spacing) * 2);
+  left: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+}
+
+.stage:focus {
+  outline: none;
+}
+
 .nav {
   display: flex;
   align-items: center;

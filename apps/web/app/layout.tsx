@@ -26,8 +26,9 @@ export const metadata: Metadata = publicPageMetadata({
   publisher: "Buffalo Projects",
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      // The 3D rocket is a render, so the tab icon is PNG, not the old flat SVG.
       { url: "/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-96.png", type: "image/png", sizes: "96x96" },
     ],
     apple: [
       { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },

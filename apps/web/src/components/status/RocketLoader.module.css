@@ -6,48 +6,23 @@
   animation: reveal var(--duration-snap) var(--ease-out)
     calc(var(--duration-ambient) * 0.3) both;
 }
-.rocket {
-  width: 96px;
-  height: 104px;
-  overflow: visible;
-  color: var(--color-action);
-}
-.rocket path {
-  fill: currentColor;
-  fill-opacity: 0;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: build calc(var(--duration-ambient) * 3.5) var(--ease-in-out)
-    infinite;
-}
-.rocket .part0 {
-  animation-delay: calc(var(--duration-ambient) * 0.3);
-}
-.rocket .part1 {
-  animation-delay: calc(var(--duration-ambient) * 0.45);
-}
-.rocket .part2 {
-  animation-delay: calc(var(--duration-ambient) * 0.6);
-}
-.rocket .part3 {
-  animation-delay: calc(var(--duration-ambient) * 0.75);
+/* The brand's own 3D rocket (BuffaloProjectsMark), which turns in steps. */
+.loader .rocket {
+  width: calc(var(--spacing) * 16);
+  height: calc(var(--spacing) * 16);
 }
 .message {
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: calc(var(--spacing) * 6);
   text-align: center;
 }
 .compact {
   gap: calc(var(--spacing) * 3);
 }
-.compact .rocket {
-  width: 40px;
-  height: 44px;
+.loader.compact .rocket {
+  width: calc(var(--spacing) * 10);
+  height: calc(var(--spacing) * 10);
 }
 @keyframes reveal {
   from {
@@ -57,37 +32,8 @@
     opacity: 1;
   }
 }
-@keyframes build {
-  0% {
-    stroke-dashoffset: 1;
-    fill-opacity: 0;
-    opacity: 1;
-  }
-  48% {
-    stroke-dashoffset: 0;
-    fill-opacity: 0;
-    opacity: 1;
-  }
-  68%,
-  86% {
-    stroke-dashoffset: 0;
-    fill-opacity: 1;
-    opacity: 1;
-  }
-  98%,
-  100% {
-    stroke-dashoffset: 0;
-    fill-opacity: 1;
-    opacity: 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .loader {
     animation: none;
-  }
-  .rocket path {
-    animation: none;
-    stroke-dashoffset: 0;
-    fill-opacity: 1;
   }
 }

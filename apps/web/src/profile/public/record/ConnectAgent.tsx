@@ -149,7 +149,10 @@ export function ConnectAgent({
       </span>
       {folded ? (
         <Collapsible.Root>
-          <Collapsible.Trigger render={<Button variant="ghost" size="sm" />}>
+          <Collapsible.Trigger
+            // Pulled out by its own padding, so its label sits on the page edge.
+            render={<Button variant="ghost" size="sm" className="-ml-3.25" />}
+          >
             How to add it in each app
           </Collapsible.Trigger>
           <Collapsible.Panel hiddenUntilFound>{steps}</Collapsible.Panel>

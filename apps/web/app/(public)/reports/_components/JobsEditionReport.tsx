@@ -696,7 +696,9 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
               background: part.color,
             }}
           >
-            {share(part.count, dated)}
+            <span className={post["stackLabel"]}>
+              {share(part.count, dated)}
+            </span>
           </span>
         ))}
       </div>

@@ -52,7 +52,9 @@
   height: calc(var(--spacing) * 1);
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--color-well);
+  background: var(
+    --color-hover
+  ); /* a toned track, as the segmented control's */
 }
 
 .bar::after {
