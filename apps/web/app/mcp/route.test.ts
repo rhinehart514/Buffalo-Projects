@@ -129,7 +129,7 @@ describe("/mcp", () => {
         params: {
           name: "find_what_matters",
           arguments: {
-            request: "entry-level healthcare jobs in Buffalo",
+            query: "entry-level healthcare jobs in Buffalo",
             kinds: ["job"],
             limit: 3,
           },
@@ -159,7 +159,7 @@ describe("/mcp", () => {
           method: "tools/call",
           params: {
             name: "find_what_matters",
-            arguments: { request: "private words", kinds: ["job"], limit: 1 },
+            arguments: { query: "private words", kinds: ["job"], limit: 1 },
           },
         }),
       );

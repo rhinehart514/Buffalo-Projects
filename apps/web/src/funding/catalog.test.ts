@@ -18,8 +18,6 @@ import {
 import {
   CHECK_FUNDING_FIT_TOOL,
   checkFundingFitMcpOutputSchema,
-  GET_FUNDING_TOOL,
-  getFundingMcpOutputSchema,
   registerFundingMcpTools,
   SEARCH_FUNDING_TOOL,
   searchFundingMcpOutputSchema,
@@ -168,11 +166,11 @@ async function connect() {
 }
 
 describe("funding MCP tools", () => {
-  it("registers three read-only tools", async () => {
+  it("registers two read-only tools", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [CHECK_FUNDING_FIT_TOOL, GET_FUNDING_TOOL, SEARCH_FUNDING_TOOL].sort(),
+      [CHECK_FUNDING_FIT_TOOL, SEARCH_FUNDING_TOOL].sort(),
     );
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint).toBe(true);
@@ -199,24 +197,27 @@ describe("funding MCP tools", () => {
       "we take no equity in your company",
     );
     expect(output.guidance).toMatch(/applies for no one/u);
+    expect(output.program).toBeUndefined();
     await client.close();
   });
 
   it("reads one program by id or page URL, and null once it closed", async () => {
     const client = await connect();
     const byUrl = await client.callTool({
-      name: GET_FUNDING_TOOL,
-      arguments: { id: "https://buffaloprojects.com/funding/rolling-loan" },
+      name: SEARCH_FUNDING_TOOL,
+      arguments: {
+        programId: "https://buffaloprojects.com/funding/rolling-loan",
+      },
     });
     expect(
-      getFundingMcpOutputSchema.parse(byUrl.structuredContent).program?.id,
+      searchFundingMcpOutputSchema.parse(byUrl.structuredContent).program?.id,
     ).toBe("rolling-loan");
     const closed = await client.callTool({
-      name: GET_FUNDING_TOOL,
-      arguments: { id: "closed-accelerator" },
+      name: SEARCH_FUNDING_TOOL,
+      arguments: { programId: "closed-accelerator" },
     });
     expect(
-      getFundingMcpOutputSchema.parse(closed.structuredContent).program,
+      searchFundingMcpOutputSchema.parse(closed.structuredContent).program,
     ).toBe(null);
     await client.close();
   });
@@ -384,7 +385,7 @@ describe("funding calendar", () => {
   it("hands the founder's own AI a prompt that stops before submitting", async () => {
     const { fundingAgentPrompt } = await import("./agentPrompt");
     const prompt = fundingAgentPrompt(PROGRAMS[1]!);
-    expect(prompt).toContain('get_funding_program with id "spring-grant"');
+    expect(prompt).toContain('search_funding with programId "spring-grant"');
     expect(prompt).toContain("check_funding_fit");
     expect(prompt).toMatch(/I submit it myself/u);
   });

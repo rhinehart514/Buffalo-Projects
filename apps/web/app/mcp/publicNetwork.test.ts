@@ -112,7 +112,6 @@ describe("public network MCP composition", () => {
         "find_organizations",
         "find_what_matters",
         "get_organization",
-        "list_organization_activity",
       ]),
     );
     expect(names.some((name: string) => name.startsWith("network_"))).toBe(

@@ -92,22 +92,16 @@ describe("handoff tools", () => {
     expect(byName.get("buffalo.handoff")?.annotations).toMatchObject({
       readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint: true,
-    });
-    expect(byName.get("buffalo.handoff_state")?.annotations).toMatchObject({
-      readOnlyHint: false,
-      destructiveHint: false,
+      idempotentHint: false,
     });
     expect(byName.get("buffalo.handoffs")?.description).toContain(
       "input-required",
     );
-    expect(byName.get("buffalo.handoff_state")?.description).toMatch(
+    expect(byName.get("buffalo.handoff")?.description).toMatch(
       /Only a signed-in person approves consent/u,
     );
     expect(byName.get("buffalo.handoff")?.description).toContain("canHandTo");
-    const states = JSON.stringify(
-      byName.get("buffalo.handoff_state")?.inputSchema,
-    );
+    const states = JSON.stringify(byName.get("buffalo.handoff")?.inputSchema);
     for (const state of [
       "working",
       "input-required",
@@ -300,7 +294,7 @@ describe("handoff tools", () => {
     const seen = recordFetch();
     await withClient((client) =>
       client.callTool({
-        name: "buffalo.handoff_state",
+        name: "buffalo.handoff",
         arguments: {
           projectId: "p1",
           handoffId: "h1",
@@ -326,11 +320,35 @@ describe("handoff tools", () => {
     ]);
   });
 
+  it("refuse a call that mixes handing off with moving, and one that does neither, before anything leaves", async () => {
+    const seen = recordFetch();
+    const calls = [
+      // A move that also names new work.
+      { projectId: "p1", handoffId: "h1", state: "working", ask: "More" },
+      // A move with no state.
+      { projectId: "p1", handoffId: "h1" },
+      // New work with a state.
+      { projectId: "p1", clientId: "c1", ask: "Draft it", state: "working" },
+      // Neither.
+      { projectId: "p1" },
+    ];
+    for (const args of calls) {
+      const result = await withClient((client) =>
+        client.callTool({ name: "buffalo.handoff", arguments: args }),
+      );
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result.content)).toMatch(
+        /To (move a handoff|hand off new work) pass/u,
+      );
+    }
+    expect(seen).toEqual([]);
+  });
+
   it("refuse a move back to submitted before anything leaves the machine", async () => {
     const seen = recordFetch();
     const result = await withClient((client) =>
       client.callTool({
-        name: "buffalo.handoff_state",
+        name: "buffalo.handoff",
         arguments: { projectId: "p1", handoffId: "h1", state: "submitted" },
       }),
     );
@@ -354,7 +372,7 @@ describe("handoff tools", () => {
     );
     const result = await withClient((client) =>
       client.callTool({
-        name: "buffalo.handoff_state",
+        name: "buffalo.handoff",
         arguments: { projectId: "p1", handoffId: "h1", state: "completed" },
       }),
     );

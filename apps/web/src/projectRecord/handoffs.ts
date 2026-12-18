@@ -501,7 +501,7 @@ const ASSIGNEE_MOVES: ReadonlySet<HandoffState> = new Set([
 ]);
 
 /** The tool an agent calls to move a handoff, named in every refusal. */
-const MOVE = "buffalo.handoff_state";
+const MOVE = "buffalo.handoff";
 
 /**
  * Move a handoff, as A2A moves a task. The assignee works, asks for a
@@ -612,7 +612,7 @@ export function moveHandoff(
   if (handoff.history.length >= HANDOFF_LIMITS.history && !finishing) {
     throw new RecordRuleBroken(
       "conflict",
-      `This handoff has moved too many times. Finish it (${MOVE} with state "completed", "failed" or "canceled") and call buffalo.handoff for the rest`,
+      `This handoff has moved too many times. Finish it (${MOVE} with state "completed", "failed" or "canceled") and hand off again for the rest`,
     );
   }
   const at = now.toISOString();

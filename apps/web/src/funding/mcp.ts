@@ -33,7 +33,6 @@ import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
 export const SEARCH_FUNDING_TOOL = "search_funding";
-export const GET_FUNDING_TOOL = "get_funding_program";
 export const CHECK_FUNDING_FIT_TOOL = "check_funding_fit";
 
 const READ_ONLY = {
@@ -93,6 +92,15 @@ export const searchFundingMcpInputSchema = z
       .describe("Only programs whose own page says they take no equity."),
     // Ten is about 15K characters; total says how many more there are.
     limit: cappedLimit(50, 10),
+    programId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .optional()
+      .describe(
+        "Load one program instead of searching: an id from a result here or from check_funding_fit, or a buffaloprojects.com/funding/{id} URL. The other inputs are ignored.",
+      ),
   })
   .strict();
 
@@ -108,6 +116,12 @@ export const searchFundingMcpOutputSchema = z.object({
   checkedAt: z.iso.date().nullable(),
   url: z.url(),
   guidance: z.string(),
+  program: agentProgramSchema
+    .nullable()
+    .optional()
+    .describe(
+      "Only when programId was passed: that program with every fact quoted from its source, or null once its deadline has passed or the id is unknown. programs is then empty.",
+    ),
 });
 
 export const checkFundingFitMcpInputSchema = z
@@ -210,24 +224,6 @@ export const checkFundingFitMcpOutputSchema = z.object({
 const FIT_GUIDANCE =
   "Fit is decided only from rules each program's own page states, each with its quote; alsoOnTheirPage lists conditions to read but not decided here. Ask the founder for any answer a check marks unknown rather than guessing. To apply, open applyUrl with the founder; you may help them draft answers from facts they confirm, but never submit, sign or pay for them, and never claim they qualify beyond these checks. The organizer decides.";
 
-export const getFundingMcpInputSchema = z
-  .object({
-    id: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
-      .describe(
-        "A program id from search_funding or check_funding_fit, or a buffaloprojects.com/funding/{id} URL.",
-      ),
-  })
-  .strict();
-
-export const getFundingMcpOutputSchema = z.object({
-  program: agentProgramSchema.nullable(),
-  guidance: z.string(),
-});
-
 function toAgentProgram(program: FundingProgram) {
   return {
     id: program.id,
@@ -250,7 +246,6 @@ function toAgentProgram(program: FundingProgram) {
 function jsonResult(
   result:
     | z.infer<typeof searchFundingMcpOutputSchema>
-    | z.infer<typeof getFundingMcpOutputSchema>
     | z.infer<typeof checkFundingFitMcpOutputSchema>,
 ) {
   return {
@@ -302,12 +297,30 @@ export function registerFundingMcpTools(
     {
       title: "Find funding for builders in Buffalo and WNY",
       description:
-        "Search grants, loans, investment, pitch competitions, accelerators and incubators open to people starting companies in Buffalo and Western New York. Each result quotes the organizer's own page and links to where to apply. Soonest deadline first.",
+        "Search grants, loans, investment, pitch competitions, accelerators and incubators open to people starting companies in Buffalo and Western New York. Each result quotes the organizer's own page and links to where to apply. Soonest deadline first. Pass programId (an id from a result, or a buffaloprojects.com/funding/{id} URL) to load one open program with every fact quoted from its source; program is null once its deadline has passed.",
       inputSchema: searchFundingMcpInputSchema,
       outputSchema: searchFundingMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    ({ limit, ...search }) => {
+    ({ limit, programId, ...search }) => {
+      if (programId !== undefined) {
+        const program = getOpenFunding(
+          programId.replace(/^.*\/funding\//u, ""),
+          today(),
+          options.programs,
+        );
+        return jsonResult(
+          searchFundingMcpOutputSchema.parse({
+            programs: [],
+            total: 0,
+            relaxed: null,
+            checkedAt: program?.checkedAt ?? null,
+            url: `${PUBLIC_SITE_URL}${FUNDING_PATH}`,
+            guidance: GUIDANCE,
+            program: program ? toAgentProgram(program) : null,
+          }),
+        );
+      }
       let matches = searchFunding(search, today(), options.programs);
       let relaxed: { droppedWords: string; note: string } | null = null;
       // Programs rarely name the product ("hardware", "SaaS"); the few open
@@ -390,30 +403,6 @@ export function registerFundingMcpTools(
           understood: answers,
           route: heading ? agentRoute(heading, answers, today()) : null,
           guidance: FIT_GUIDANCE,
-        }),
-      );
-    },
-  );
-  server.registerTool(
-    GET_FUNDING_TOOL,
-    {
-      title: "Get one funding program or founder program",
-      description:
-        "Load one open program by an id from search_funding or a buffaloprojects.com/funding/{id} URL, with every fact quoted from its source. Null once its deadline has passed.",
-      inputSchema: getFundingMcpInputSchema,
-      outputSchema: getFundingMcpOutputSchema,
-      annotations: READ_ONLY,
-    },
-    ({ id }) => {
-      const program = getOpenFunding(
-        id.replace(/^.*\/funding\//u, ""),
-        today(),
-        options.programs,
-      );
-      return jsonResult(
-        getFundingMcpOutputSchema.parse({
-          program: program ? toAgentProgram(program) : null,
-          guidance: GUIDANCE,
         }),
       );
     },

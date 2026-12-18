@@ -333,25 +333,31 @@ const getOrganizationInputSchema = z
       .describe(
         "The id or slug find_organizations returned, or the last part of a buffaloprojects.com organization URL.",
       ),
-  })
-  .strict();
-type GetOrganizationInput = z.infer<typeof getOrganizationInputSchema>;
-
-const listOrganizationActivityInputSchema = z
-  .object({
-    organizationId: networkIdSchema,
+    activity: z
+      .boolean()
+      .optional()
+      .describe(
+        "With true, the answer also carries `activity`: the Organization's current source-backed Jobs and Events as a short list, capped by limit.",
+      ),
     include: z
       .array(z.enum(["jobs", "events"]))
       .min(1)
       .max(2)
       .default(["jobs", "events"])
-      .describe("Which activity to list: jobs, events, or both (default)."),
-    limit: cappedLimit(100, 25),
+      .describe(
+        "Only with activity: which to list, jobs, events, or both (default).",
+      ),
+    limit: cappedLimit(100, 25).describe(
+      "Only with activity: the most Jobs and the most Events to list.",
+    ),
   })
   .strict();
-type ListOrganizationActivityInput = z.infer<
-  typeof listOrganizationActivityInputSchema
->;
+type GetOrganizationInput = z.infer<typeof getOrganizationInputSchema>;
+type ListOrganizationActivityInput = {
+  readonly organizationId: string;
+  readonly include: GetOrganizationInput["include"];
+  readonly limit: number;
+};
 
 const publicOrganizationCardSchema = z
   .object({
@@ -394,14 +400,6 @@ const findOrganizationOutputSchema = z
   .strict();
 type FindOrganizationOutput = z.infer<typeof findOrganizationOutputSchema>;
 
-const getOrganizationOutputSchema = z
-  .object({
-    contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
-    organization: publicOrganizationSchema.nullable(),
-  })
-  .strict();
-type GetOrganizationOutput = z.infer<typeof getOrganizationOutputSchema>;
-
 const organizationActivityOutputSchema = z
   .object({
     contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
@@ -413,6 +411,17 @@ const organizationActivityOutputSchema = z
 type OrganizationActivityOutput = z.infer<
   typeof organizationActivityOutputSchema
 >;
+
+const getOrganizationOutputSchema = z
+  .object({
+    contractVersion: z.literal(ORGANIZATION_MCP_CONTRACT_VERSION),
+    organization: publicOrganizationSchema.nullable(),
+    activity: organizationActivityOutputSchema
+      .optional()
+      .describe("Only when asked with activity: true."),
+  })
+  .strict();
+type GetOrganizationOutput = z.infer<typeof getOrganizationOutputSchema>;
 
 /** What get_organization adds to the projection, in the page's own read. */
 export type OrganizationPageReader = (
@@ -892,7 +901,7 @@ export interface OrganizationMcpOptions {
 
 /**
  * Register the Organization reads on the public server: find_organizations,
- * get_organization, list_organization_activity and the
+ * get_organization (with its activity) and the
  * buffalo://organizations/{id} resource template.
  */
 export function registerOrganizationMcpTools(
@@ -957,7 +966,7 @@ export function registerOrganizationMcpTools(
     {
       title: "Get an Organization",
       description:
-        "Get one public Organization with its sources and the current Jobs and Events those sources state, plus what its page shows: the offerings it published, its open roles with days up and employer-posted pay, and the pulse lines on top.",
+        "Get one public Organization with its sources and the current Jobs and Events those sources state, plus what its page shows: the offerings it published, its open roles with days up and employer-posted pay, and the pulse lines on top. With activity true, the answer also carries `activity`: the Organization's current source-backed Jobs and Events as a short list (include picks jobs, events or both; limit caps each).",
       inputSchema: getOrganizationInputSchema,
       outputSchema: getOrganizationOutputSchema,
       annotations: {
@@ -969,35 +978,19 @@ export function registerOrganizationMcpTools(
     },
     async (input: GetOrganizationInput) => {
       const parsed = getOrganizationInputSchema.parse(input);
+      const organization = await publicReader.getOrganization(parsed.idOrSlug);
       const output: GetOrganizationOutput = getOrganizationOutputSchema.parse({
         contractVersion: ORGANIZATION_MCP_CONTRACT_VERSION,
-        organization: await publicReader.getOrganization(parsed.idOrSlug),
+        organization,
+        activity:
+          parsed.activity && organization
+            ? await publicReader.listOrganizationActivity({
+                organizationId: organization.id,
+                include: parsed.include,
+                limit: parsed.limit,
+              })
+            : undefined,
       });
-      return publicTextResult(output);
-    },
-  );
-
-  server.registerTool(
-    "list_organization_activity",
-    {
-      title: "List Organization activity",
-      description:
-        "List the current source-backed Jobs and Events of one Organization.",
-      inputSchema: listOrganizationActivityInputSchema,
-      outputSchema: organizationActivityOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-      },
-    },
-    async (input: ListOrganizationActivityInput) => {
-      const output = organizationActivityOutputSchema.parse(
-        await publicReader.listOrganizationActivity(
-          listOrganizationActivityInputSchema.parse(input),
-        ),
-      );
       return publicTextResult(output);
     },
   );

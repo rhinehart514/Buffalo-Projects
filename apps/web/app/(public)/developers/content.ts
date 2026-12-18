@@ -245,11 +245,7 @@ export const BUILDER_TOOLS: readonly {
   },
   {
     name: "buffalo.handoff",
-    does: "Give a person or an agent on the project something to do. Attributed to the agent; when the last step is a person’s to allow, it finishes only after they approve.",
-  },
-  {
-    name: "buffalo.handoff_state",
-    does: "Move a handoff: take it, ask a question, ask a person to approve a step, done with links to what was made, failed with why, or canceled.",
+    does: "Give a person or an agent on the project something to do, or move a handoff: take it, ask a question, ask a person to approve a step, done with links to what was made, failed with why, or canceled. Attributed to the agent; when the last step is a person’s to allow, it finishes only after they approve.",
   },
   {
     name: "buffalo.handoff_rules",

@@ -8,7 +8,7 @@ import { publicJsonSchema } from "@/composition/publicSchemas";
 import { EVENT_FEEDS } from "@/events/feeds";
 import { getEventsSnapshot } from "@/events/publicIndex";
 import {
-  getEventHistoryMcpOutputSchema,
+  getEventMcpOutputSchema,
   registerEventsMcpTools,
   requestedVenueSlug,
   searchEventsMcpOutputSchema,
@@ -104,10 +104,11 @@ describe("events MCP over the live snapshot", () => {
   });
 });
 
-describe("get_event_history", () => {
-  it("reports a host's record from observed dates, with past-only programs", async () => {
+describe("get_event with history", () => {
+  it("reports a host's record from observed dates, and only when asked", async () => {
     const snapshot = getEventsSnapshot();
-    const host = snapshot.events[0]!.host;
+    const listed = snapshot.events[0]!;
+    const host = listed.host;
     const demoDay = (id: string, date: string) => ({
       id,
       date,
@@ -123,7 +124,7 @@ describe("get_event_history", () => {
     });
     await Promise.all([
       createEventsMcpServer({
-        snapshot: { ...snapshot, events: [] },
+        snapshot: { ...snapshot, events: [listed] },
         today: () => "2026-01-01",
         past: [
           demoDay("demo-day-2025-06-12", "2025-06-12"),
@@ -133,31 +134,39 @@ describe("get_event_history", () => {
       historyClient.connect(clientTransport),
     ]);
     await historyClient.listTools();
-    const result = await historyClient.callTool({
-      name: "get_event_history",
-      arguments: { host: host.toUpperCase() },
+    const plain = await historyClient.callTool({
+      name: "get_event",
+      arguments: { id: listed.id },
     });
-    const output = getEventHistoryMcpOutputSchema.parse(
-      result.structuredContent,
-    );
-    expect(output.history).toMatchObject({
+    const plainOutput = getEventMcpOutputSchema.parse(plain.structuredContent);
+    expect(plainOutput.event?.id).toBe(listed.id);
+    expect(plainOutput.history).toBeUndefined();
+
+    // The event's own host is read unless another is named.
+    const result = await historyClient.callTool({
+      name: "get_event",
+      arguments: { id: listed.id, history: true, host: host.toUpperCase() },
+    });
+    const output = getEventMcpOutputSchema.parse(result.structuredContent);
+    expect(output.event?.id).toBe(listed.id);
+    expect(output.history?.record).toMatchObject({
       host,
       pastCount: 2,
-      upcomingCount: 0,
       firstDate: "2025-03-13",
-      nextDate: null,
       everyMonth: null,
-      summary:
-        "2 past events on record since March 2025. Last on Jun 12, 2025; no date is listed now.",
-      series: [{ name: "Demo Day", pastCount: 2, detailUrl: null }],
+      series: expect.arrayContaining([
+        expect.objectContaining({ name: "Demo Day", pastCount: 2 }),
+      ]),
     });
-    expect(output.guidance.record).toContain("on record");
+    expect(output.history?.note).toContain("on record");
 
     const missing = await historyClient.callTool({
-      name: "get_event_history",
-      arguments: { host: "Nobody Anywhere" },
+      name: "get_event",
+      arguments: { id: listed.id, history: true, host: "Nobody Anywhere" },
     });
-    expect(missing.structuredContent).toMatchObject({ history: null });
+    expect(missing.structuredContent).toMatchObject({
+      history: { record: null },
+    });
     await historyClient.close();
   });
 });

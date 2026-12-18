@@ -101,7 +101,7 @@ export const agentCallDetailSchema = z
   .object({
     /** Events sent with buffalo.record, projects with buffalo.start, candidates with buffalo.onboard. */
     count: z.number().int().min(0).max(1000).optional(),
-    /** The source kind buffalo.attach attached, or what buffalo.team_ask asked. */
+    /** The source kind buffalo.attach attached, what buffalo.team_ask asked, or "move" when buffalo.handoff moved one. */
     kind: z.string().max(40).optional(),
     /** The connector buffalo.connect named. */
     connector: z.string().max(40).optional(),
@@ -247,7 +247,10 @@ export function callWords(
     case "buffalo.handoffs":
       return hasProject ? `Read handoffs on ${p}` : "Read its handoffs";
     case "buffalo.handoff":
-      return `Handed off work on ${p}`;
+      return detail.kind === "move"
+        ? `Moved a handoff on ${p}`
+        : `Handed off work on ${p}`;
+    // Calls logged before the two tools became one (12/17).
     case "buffalo.handoff_state":
       return `Moved a handoff on ${p}`;
     case "buffalo.team":

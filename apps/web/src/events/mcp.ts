@@ -43,6 +43,20 @@ const getEventMcpInputSchema = z
       .describe(
         "An event id from search_events (events[].id) or the last part of a buffaloprojects.com/events/{id} URL.",
       ),
+    history: z
+      .boolean()
+      .optional()
+      .describe(
+        "With true, the answer also carries `history`: what the event's host has listed over time (past and upcoming date counts, the first date on record, each recurring series), counted only from dates Buffalo Projects saw in the host's sources. Never a stated or predicted cadence.",
+      ),
+    host: z
+      .string()
+      .min(1)
+      .max(120)
+      .optional()
+      .describe(
+        "Only with history: the host to read instead of the event's own, exactly as search_events returns it in `host`, such as a meetup or venue name. Case does not matter.",
+      ),
   })
   .strict();
 
@@ -127,7 +141,7 @@ export const AgentEventSummarySchema = z.looseObject({
     .array(isoDate)
     .optional()
     .describe(
-      "Up to four listed dates from the searched start date on, for this event and every other listing of the same event (a weekly meetup is often one listing per date). Only these are listed: never infer a date the source did not list. get_event_history shows a host's past pattern.",
+      "Up to four listed dates from the searched start date on, for this event and every other listing of the same event (a weekly meetup is often one listing per date). Only these are listed: never infer a date the source did not list. get_event with history true shows a host's past pattern.",
     ),
 });
 
@@ -230,23 +244,6 @@ export const searchEventsMcpOutputSchema = z.object({
   guidance: eventsGuidanceSchema,
 });
 
-export const getEventMcpOutputSchema = z.object({
-  event: AgentEventSchema.nullable(),
-  guidance: eventsGuidanceSchema,
-});
-
-const getEventHistoryInputSchema = z
-  .object({
-    host: z
-      .string()
-      .min(1)
-      .max(120)
-      .describe(
-        "The host exactly as search_events returns it in `host`, such as a meetup or venue name. Case does not matter.",
-      ),
-  })
-  .strict();
-
 const observedDatesSchema = {
   pastCount: z
     .number()
@@ -267,8 +264,9 @@ const observedDatesSchema = {
     ),
 };
 
-export const getEventHistoryMcpOutputSchema = z.object({
-  history: z
+/** A host's record on get_event with history: the record, and how to say it. */
+const eventHistorySchema = z.object({
+  record: z
     .object({
       host: z.string(),
       ...observedDatesSchema,
@@ -286,8 +284,19 @@ export const getEventHistoryMcpOutputSchema = z.object({
         }),
       ),
     })
-    .nullable(),
-  guidance: eventsGuidanceSchema.extend({ record: z.string() }),
+    .nullable()
+    .describe("Null when no events are on record for that host."),
+  note: z
+    .string()
+    .describe("How to say the record: counts are what was observed."),
+});
+
+export const getEventMcpOutputSchema = z.object({
+  event: AgentEventSchema.nullable(),
+  history: eventHistorySchema
+    .optional()
+    .describe("Only when asked with history: true."),
+  guidance: eventsGuidanceSchema,
 });
 
 export const listEventSourcesMcpOutputSchema = z.object({
@@ -414,7 +423,7 @@ const READ_ONLY = {
 
 /** What `/mcp`'s instructions say about the Events tools. */
 export const EVENTS_MCP_INSTRUCTIONS = [
-  "Events: search_events, get_event, get_event_history and list_event_sources read independently organized Buffalo and Western New York events from public sources.",
+  "Events: search_events, get_event and list_event_sources read independently organized Buffalo and Western New York events from public sources.",
   "Every event matches the JSON Schema at https://buffaloprojects.com/schemas/event.json.",
   "Present the organizer, date wording (dateOrCadence), checkedAt, and sourceUrl with every recommendation, and send people to the organizer to confirm details or register.",
   "Never imply that Buffalo Projects runs, endorses, or confirmed an event, or registered anyone.",
@@ -520,12 +529,43 @@ export function registerEventsMcpTools(
 ): void {
   const { readSnapshot, today } = eventsReaders(options);
 
+  /** One host's observed record, read only when get_event is asked for it. */
+  async function readHostHistory(
+    host: string,
+    events: readonly PublishedEvent[],
+  ): Promise<z.input<typeof eventHistorySchema>> {
+    const day = today();
+    const past =
+      options.past ??
+      (await (async () => {
+        const [{ readEventContext }, { collectPastEventEntries }] =
+          await Promise.all([import("./readContext"), import("./history")]);
+        const context = await readEventContext(day);
+        return collectPastEventEntries(day, context.records, context.firstSeen);
+      })());
+    const record = hostHistory(host, events, day, past);
+    return {
+      record: record
+        ? {
+            ...record,
+            summary: historySentence(record, "event", day),
+            series: record.series.map(({ path, ...series }) => ({
+              ...series,
+              detailUrl: path ? agentPageUrl(path) : null,
+              summary: historySentence(series, "date", day),
+            })),
+          }
+        : null,
+      note: 'Counts and dates are what the host\'s public sources listed while Buffalo Projects read them, starting when it began reading. Say "on record"; do not describe them as how often the host runs events.',
+    };
+  }
+
   server.registerTool(
     "search_events",
     {
       title: "Search Buffalo and Western New York events",
       description:
-        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, venue, or type. Pass venue (a /events/venue/{slug} slug, URL, or the place's name) for what's on at one place. For startup, tech or maker events, pass topic instead of searching word by word. Returns events soonest first; get_event has one event in full and get_event_history a host's past dates.",
+        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, venue, or type. Pass venue (a /events/venue/{slug} slug, URL, or the place's name) for what's on at one place. For startup, tech or maker events, pass topic instead of searching word by word. Returns events soonest first; get_event has one event in full, and with history true a host's past dates.",
       inputSchema: searchEventsMcpInputSchema,
       outputSchema: searchEventsMcpOutputSchema,
       annotations: READ_ONLY,
@@ -538,14 +578,15 @@ export function registerEventsMcpTools(
     {
       title: "Get a Buffalo event",
       description:
-        "Load one published event by an ID returned from search_events or a buffaloprojects.com/events/{id} URL.",
+        "Load one published event by an ID returned from search_events or a buffaloprojects.com/events/{id} URL. With history true, the answer also carries `history`: what the event's host has listed over time, past and upcoming date counts, the first date on record, and each recurring series, counted only from dates Buffalo Projects saw in the host's sources. Never a stated or predicted cadence. Pass host to read another host's record.",
       inputSchema: getEventMcpInputSchema,
       outputSchema: getEventMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    async ({ id }) => {
+    async ({ id, history, host }) => {
       const snapshot = await readSnapshot();
       const event = snapshot.events.find((candidate) => candidate.id === id);
+      const historyHost = host ?? event?.host;
       const result = getEventMcpOutputSchema.parse({
         event: event
           ? toAgentEvent(
@@ -553,6 +594,10 @@ export function registerEventsMcpTools(
               event.occurrenceDates.find((date) => date >= today()) ?? null,
             )
           : null,
+        history:
+          history && historyHost
+            ? await readHostHistory(historyHost, snapshot.events)
+            : undefined,
         guidance: eventsGuidance(),
       });
       return event
@@ -562,65 +607,6 @@ export function registerEventsMcpTools(
               {
                 type: "text" as const,
                 text: "No published event matched that ID.",
-              },
-            ],
-            structuredContent: result,
-          };
-    },
-  );
-
-  server.registerTool(
-    "get_event_history",
-    {
-      title: "Get a Buffalo event host's record",
-      description:
-        "What one host has listed over time: past and upcoming date counts, the first date on record, and each recurring series, counted only from dates Buffalo Projects saw in the host's sources. Never a stated or predicted cadence.",
-      inputSchema: getEventHistoryInputSchema,
-      outputSchema: getEventHistoryMcpOutputSchema,
-      annotations: READ_ONLY,
-    },
-    async ({ host }) => {
-      const day = today();
-      const [snapshot, past] = await Promise.all([
-        readSnapshot(),
-        options.past ??
-          (async () => {
-            const [{ readEventContext }, { collectPastEventEntries }] =
-              await Promise.all([import("./readContext"), import("./history")]);
-            const context = await readEventContext(day);
-            return collectPastEventEntries(
-              day,
-              context.records,
-              context.firstSeen,
-            );
-          })(),
-      ]);
-      const record = hostHistory(host, snapshot.events, day, past);
-      const result = getEventHistoryMcpOutputSchema.parse({
-        history: record
-          ? {
-              ...record,
-              summary: historySentence(record, "event", day),
-              series: record.series.map(({ path, ...series }) => ({
-                ...series,
-                detailUrl: path ? agentPageUrl(path) : null,
-                summary: historySentence(series, "date", day),
-              })),
-            }
-          : null,
-        guidance: {
-          ...eventsGuidance(),
-          record:
-            'Counts and dates are what the host\'s public sources listed while Buffalo Projects read them, starting when it began reading. Say "on record"; do not describe them as how often the host runs events.',
-        },
-      });
-      return record
-        ? jsonResult(result)
-        : {
-            content: [
-              {
-                type: "text" as const,
-                text: "No events on record for that host.",
               },
             ],
             structuredContent: result,

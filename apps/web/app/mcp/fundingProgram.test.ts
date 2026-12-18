@@ -8,14 +8,14 @@ import { z } from "zod";
 import { createPublicMcpServer } from "./publicServer";
 
 import { listOpenFunding } from "@/funding/catalog";
-import { getFundingMcpOutputSchema } from "@/funding/mcp";
+import { searchFundingMcpOutputSchema } from "@/funding/mcp";
 import { todayIso } from "@/time/buffaloDate";
 
 const textBlocks = z.array(z.object({ type: z.string(), text: z.string() }));
 
 /** tools/call on the composed public server, as /mcp builds it per request. */
 async function getProgram(
-  args: { id: string; apply?: boolean },
+  args: { programId: string; apply?: boolean },
   today: string,
 ) {
   const [clientTransport, serverTransport] =
@@ -31,14 +31,14 @@ async function getProgram(
       client.connect(clientTransport),
     ]);
     const result = await client.callTool({
-      name: "get_funding_program",
+      name: "search_funding",
       arguments: args,
     });
     return {
       isError: result.isError === true,
       answer: result.isError
         ? null
-        : getFundingMcpOutputSchema.parse(result.structuredContent),
+        : searchFundingMcpOutputSchema.parse(result.structuredContent),
       text: textBlocks.parse(result.content)[0]?.text ?? "",
     };
   } finally {
@@ -46,7 +46,7 @@ async function getProgram(
   }
 }
 
-describe("get_funding_program over tools/call", () => {
+describe("search_funding with programId over tools/call", () => {
   const today = todayIso();
   // A rolling program never closes on a date, so the committed catalog keeps one open.
   const rolling = listOpenFunding(today).find(
@@ -55,7 +55,7 @@ describe("get_funding_program over tools/call", () => {
 
   it("returns one open program by id or page URL, each fact with its quote", async () => {
     expect(rolling).toBeDefined();
-    const byId = await getProgram({ id: rolling!.id }, today);
+    const byId = await getProgram({ programId: rolling!.id }, today);
     expect(byId.isError).toBe(false);
     expect(byId.answer?.program).toMatchObject({
       id: rolling!.id,
@@ -70,23 +70,26 @@ describe("get_funding_program over tools/call", () => {
     ).toBe(true);
     expect(byId.answer?.guidance).toContain("applies for no one");
     // The text block carries the same answer for clients that ignore structuredContent.
-    expect(getFundingMcpOutputSchema.parse(JSON.parse(byId.text))).toEqual(
+    expect(searchFundingMcpOutputSchema.parse(JSON.parse(byId.text))).toEqual(
       byId.answer,
     );
 
     const byUrl = await getProgram(
-      { id: `https://buffaloprojects.com/funding/${rolling!.id}` },
+      { programId: `https://buffaloprojects.com/funding/${rolling!.id}` },
       today,
     );
     expect(byUrl.answer?.program?.id).toBe(rolling!.id);
   });
 
   it("answers null for an id it does not have, and refuses extra arguments", async () => {
-    const missing = await getProgram({ id: "no-such-program" }, today);
+    const missing = await getProgram({ programId: "no-such-program" }, today);
     expect(missing.isError).toBe(false);
     expect(missing.answer?.program).toBeNull();
 
-    const extra = await getProgram({ id: rolling!.id, apply: true }, today);
+    const extra = await getProgram(
+      { programId: rolling!.id, apply: true },
+      today,
+    );
     expect(extra.isError).toBe(true);
   });
 
@@ -100,7 +103,7 @@ describe("get_funding_program over tools/call", () => {
     const after = new Date(`${dated.deadline}T12:00:00Z`);
     after.setUTCDate(after.getUTCDate() + 1);
     const closed = await getProgram(
-      { id: dated.id },
+      { programId: dated.id },
       after.toISOString().slice(0, 10),
     );
     expect(closed.answer?.program).toBeNull();

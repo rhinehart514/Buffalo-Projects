@@ -75,6 +75,7 @@ export const callArgsSchema = z
     projects: z.array(z.unknown()).optional().catch(undefined),
     candidates: z.array(z.unknown()).optional().catch(undefined),
     kind: z.string().max(40).optional().catch(undefined),
+    handoffId: idSchema.optional().catch(undefined),
     connector: z.string().max(40).optional().catch(undefined),
     key: z.string().optional().catch(undefined),
     name: z.string().optional().catch(undefined),
@@ -104,6 +105,8 @@ export function callTarget(
     a.kind
   ) {
     detail.kind = a.kind;
+  } else if (tool === "buffalo.handoff" && a.handoffId) {
+    detail.kind = "move";
   } else if (tool === "buffalo.connect") {
     if (a.connector) {
       detail.connector = a.connector;
