@@ -257,9 +257,9 @@ export function fundingFit(
 }
 
 export const FUNDING_FIT_LABELS: Record<FundingFitState, string> = {
-  open: "Open to you",
+  open: "Meets the stated rules",
   unknown: "Needs an answer",
-  "not-for-you": "Not for you",
+  "not-for-you": "Doesn't meet a stated rule",
 };
 
 /** Whether any answer is given at all. */

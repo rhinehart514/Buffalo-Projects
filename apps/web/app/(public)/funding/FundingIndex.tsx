@@ -89,7 +89,7 @@ type Filter = (typeof FILTER_KEYS)[number];
 
 const FILTERS: readonly (readonly [Filter, string])[] = [
   ["all", "All"],
-  ["fits", "Open to you"],
+  ["fits", "Meets the stated rules"],
   ["money", "Grants, loans and investment"],
   ["competitions", "Competitions"],
   ["programs", "Accelerators and programs"],

@@ -721,7 +721,7 @@ const PROGRAMS = 5;
 const FIT_WORDS: Readonly<Record<FundingFitState, string>> = {
   open: "Stated rules fit",
   unknown: "Needs one answer",
-  "not-for-you": "Not for you",
+  "not-for-you": "Doesn't meet a stated rule",
 };
 
 /**
