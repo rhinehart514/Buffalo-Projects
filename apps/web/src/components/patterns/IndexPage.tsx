@@ -69,8 +69,8 @@ export function IndexPage({
   stamp?: SourceStampProps | null;
   /** Quiet links at the page bar's far end, such as Map or a calendar. */
   actions?: ReactNode;
-  /** The picture across the top of the page, above the crumbs: a place
-   * printed in ink, with its credit (`PlaceBand`). */
+  /** The picture across the top of the page, above the crumbs: a place's
+   * photo, with its credit (`PlaceBand`). */
   band?: ReactNode;
   /**
    * The board's page bar in place of the crumbs (the canvas's board,

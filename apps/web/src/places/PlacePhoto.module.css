@@ -11,17 +11,3 @@
   background: var(--color-well);
   object-fit: cover;
 }
-.photo figcaption {
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-body);
-}
-.photo a {
-  color: var(--color-link);
-}
-@media (hover: hover) {
-  .photo a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}

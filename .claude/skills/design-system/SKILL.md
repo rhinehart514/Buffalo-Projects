@@ -90,7 +90,7 @@ Not: a px or rem gap, padding or margin, a px radius, a `@media` width of your o
 What no check catches:
 
 - No `Dialog.Root` assembled in a feature: use `Sheet`; `ConfirmDialog` only when the consequence needs a paragraph.
-- Not: a place photo shown raw on a list, or a picture without its credit. Use: `PlaceBand` from `src/places` (ink on lists, colour on a record's own page); add a photo to `src/places/photos.ts` with its license and run `pnpm photos:ink`.
+- Not: a credit line under a picture. Use: `PlaceBand` from `src/places`; add a photo to `src/places/photos.ts` with its license, and `/legal/credits` lists it.
 - No bento grid and no screen that reads empty: one clear hierarchy.
 - No new global CSS file: `src/styles/globals.css` is the one; styles live in the component's module, `component-foundation.css` or a token source.
 - No status dot or pill: use `StatusWord`. Exception: `Freshness`, the mark beside a record that says whether its source still lists it; its word is its accessible name and the list's group heading says it too.

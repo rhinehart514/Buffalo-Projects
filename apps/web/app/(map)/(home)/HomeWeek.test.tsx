@@ -193,7 +193,8 @@ const around: Around = {
 
 describe("the week's selection", () => {
   it("picks one event per day with a cover first, each event once, in date order", () => {
-    const picked = selectWorthLeaving({ today: TODAY, days });
+    // Four, so the one-a-day pass is all that fills it.
+    const picked = selectWorthLeaving({ today: TODAY, days }, 4);
     expect(picked.map((event) => event.name)).toEqual([
       "Holiday Loop",
       "Frozen",
@@ -299,13 +300,14 @@ describe("HomeWeek", () => {
     });
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/events/holiday-loop",
+      "/events/plain-talk",
       "/events/frozen",
       "/events/coffee-club",
       "/events/late-show",
     ]);
     expect(links[0]!.querySelector("img")).not.toBeNull();
-    expect(links[2]!.querySelector("img")).toBeNull();
-    expect(links[2]).toHaveTextContent(/Dec\s*12/u);
+    expect(links[3]!.querySelector("img")).toBeNull();
+    expect(links[3]).toHaveTextContent(/Dec\s*12/u);
     // A cover that never draws gives way to the event's day.
     fireEvent.error(links[0]!.querySelector("img")!);
     expect(links[0]!.querySelector("img")).toBeNull();

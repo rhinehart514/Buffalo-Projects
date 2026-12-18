@@ -24,7 +24,7 @@ import { jobDescriptionHtml } from "@/jobs/publishedDescriptions";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { organizationMark } from "@/organizations/marks";
-import { type PlacePhoto, placePhoto } from "@/places/photos";
+import { placePhoto } from "@/places/photos";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -34,22 +34,6 @@ function formatDate(value: string | null): string {
 
 function isUnstated(value: string): boolean {
   return value === "Not listed" || value === "Unknown";
-}
-
-/** Who took the town's photo and under what license, linked. */
-function PhotoCredit({ photo }: { photo: PlacePhoto }) {
-  return (
-    <>
-      {photo.author},{" "}
-      <a href={photo.licenseUrl} rel="license noreferrer">
-        {photo.license}
-      </a>
-      ,{" "}
-      <a href={photo.sourceUrl} rel="noreferrer">
-        {photo.via}
-      </a>
-    </>
-  );
 }
 
 /**
@@ -157,11 +141,7 @@ export function JobPeek({ jobId }: { jobId: string }) {
       {occupation ? <PeekNote>{ONET_ATTRIBUTION}</PeekNote> : null}
       {townPhoto ? (
         <div className={styles["town"]}>
-          <PeekCover
-            src={townPhoto.src}
-            alt={townPhoto.alt}
-            credit={<PhotoCredit photo={townPhoto} />}
-          />
+          <PeekCover src={townPhoto.src} alt={townPhoto.alt} />
         </div>
       ) : null}
     </Peek>

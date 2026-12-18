@@ -55,6 +55,7 @@
   "/jobs/search": "Index",
   "/jobs/sector/[sector]": "Index",
   "/jobs/show/[show]": "Index",
+  "/legal/credits": "Read",
   "/legal/privacy": "Read",
   "/legal/terms": "Read",
   "/github-complete": "Form",

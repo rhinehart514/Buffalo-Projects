@@ -94,6 +94,6 @@ Every shared component, by job. Read this before deciding a component does not e
 - Mark: an organization's logo we hold (alt text its name); without one nothing stands in, no letters or tile: `sm` and `md` keep the empty slot so names line up in a list (a phone Grid row drops it), `lg` drops it on a record's page. `size` `sm` in a grid row, `md` beside a record's name, `lg` on its page. Find the logo with `organizationMark` from `@/organizations/marks`. Use Thumb for a project, Face for a person. `@/components/ui/Mark`
 - Thumb: a project, as the picture its own page offers, else its site's mark, else its first letter. `@/components/ui/Thumb`
 - CoverImage: an event's cover inside its frame, the host's letter until it draws. `@/components/ui/CoverImage`
-- ResolvingImage: an `<img>` that arrives as halftone dots growing into the photo; `useResolvingImage` gives any image (next/image too) the same. `@/components/ui/ResolvingImage`
+- ResolvingImage: an `<img>` that fades in once it has drawn, on the well until then; `useResolvingImage` gives any image (next/image too) the same. `@/components/ui/ResolvingImage`
 - initials: the letters that stand in for a picture: `initials` for a person (Face), `monogram` for an organization on the map's pins and results (Mark shows none). Plain functions any server or client code can call; they never split an emoji or accent. `@/components/ui/initials`
 - OwnPicture: the picture layer Face and Thumb share. Use Face or Thumb in a feature, never this directly. `@/components/ui/OwnPicture`

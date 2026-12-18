@@ -41,7 +41,6 @@ import {
   historySentence,
   hostHistory,
 } from "@/events/hostHistory";
-import { EventImageCredit } from "@/events/ImageCredit";
 import { findClosedEventRecord } from "@/events/liveRecords";
 import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
@@ -651,9 +650,6 @@ export default async function EventDetailPage({ params }: Props) {
           decoding="async"
         />
       </div>
-      <figcaption className={styles["credit"]}>
-        <EventImageCredit event={record} />
-      </figcaption>
     </figure>
   ) : null;
   // A feed is the host's calendar; a hand-entered row cites one page.
