@@ -128,3 +128,100 @@
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
 }
+
+/* A week of days: seven squares, filled on the days it happened. */
+.dots {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 0.5);
+  align-items: center;
+}
+
+.dots > span {
+  inline-size: calc(var(--spacing) * 1.5);
+  block-size: calc(var(--spacing) * 3);
+  border-radius: 0;
+  background: var(--color-line);
+}
+
+.dots > span[data-on] {
+  background: var(--color-glyph);
+}
+
+/* Steps toward a goal: a segment a step, then the count. */
+.steps {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.segments {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.segments > span {
+  inline-size: calc(var(--spacing) * 4);
+  block-size: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-line);
+}
+
+.segments > span[data-on] {
+  background: var(--color-live);
+}
+
+.count {
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* How records split across parts: one bar, each part as wide as its share,
+   later parts in heavier ink. */
+.spread {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+}
+
+.spreadBar,
+.spreadWords {
+  display: flex;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+.spreadBar > span,
+.spreadWords > span {
+  flex: var(--share) 1 0;
+  min-width: calc(var(--spacing) * 14);
+  transition: flex-grow var(--duration-settle) var(--ease-settle);
+}
+
+.spreadBar > span {
+  block-size: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tag);
+  background: var(--color-line-strong);
+}
+
+.spreadBar > span[data-part="live"],
+.spreadBar > span[data-part="used"],
+.spreadBar > span[data-part="paid"] {
+  background: var(--color-live);
+}
+
+.spreadWords > span {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spreadBar > span,
+  .spreadWords > span {
+    transition: none;
+  }
+}

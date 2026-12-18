@@ -889,6 +889,10 @@ export function ProjectsHome({
             since={lookedAt}
             onAdd={() => openAdd()}
             onDelete={(item) => deleteWithUndo(item.project)}
+            onBackBurner={(item) =>
+              void moveToBackBurner(item.project.id, item.project.name, true)
+            }
+            around={around}
             projects={projects}
             readings={readings}
             onRetry={() =>

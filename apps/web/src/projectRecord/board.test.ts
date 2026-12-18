@@ -14,19 +14,9 @@ function reading(over: Partial<BoardReading> = {}): BoardReading {
       sold: empty(28),
     },
     reached: empty(28),
-    sinceEvidence: 2,
     reports: { progress: true, live: true, saved: false },
     connected: ["repo"],
     measures: { days: empty(28) as (0 | 1)[], pace: [1, 0.8] },
-    health: {
-      score: 40,
-      urgent: [],
-      parts: [
-        { label: "Shipping", expected: true, score: 70 },
-        { label: "Usage", expected: true, score: 10 },
-        { label: "Revenue", expected: false, score: 0 },
-      ],
-    },
     ...over,
   };
 }
@@ -65,14 +55,13 @@ describe("boardCells", () => {
     ).toBeNull();
   });
 
-  it("counts down to quiet and stops at zero", () => {
-    expect(boardCells(reading({ sinceEvidence: 11 })).toQuiet).toBe(3);
-    expect(boardCells(reading({ sinceEvidence: 20 })).toQuiet).toBe(0);
+  it("says how long ago anything went live", () => {
+    const live = empty(28);
+    live[20] = 1;
     expect(
-      boardCells(
-        reading({ reports: { progress: false, live: false, saved: false } }),
-      ).toQuiet,
-    ).toBeNull();
+      boardCells(reading({ lanes: { ...reading().lanes, live } })).sinceLive,
+    ).toBe(7);
+    expect(boardCells(reading()).sinceLive).toBeNull();
   });
 
   it("reads this week's pace", () => {
@@ -89,31 +78,5 @@ describe("boardCells", () => {
         .reached,
     ).toEqual({ week: 5, before: 3 });
     expect(boardCells(reading()).sold).toBeNull();
-  });
-
-  it("says health as a state from what it found, and names the weakest part", () => {
-    expect(boardCells(reading()).health).toEqual({
-      state: "on-track",
-      weakest: "Usage",
-      score: 40,
-    });
-    expect(
-      boardCells(
-        reading({
-          health: { ...reading().health, urgent: [{ why: "slowing" }] },
-        }),
-      ).health.state,
-    ).toBe("at-risk");
-    expect(
-      boardCells(
-        reading({
-          health: { ...reading().health, urgent: [{ why: "quiet" }] },
-        }),
-      ).health.state,
-    ).toBe("off-track");
-    expect(
-      boardCells(reading({ health: { score: null, urgent: [], parts: [] } }))
-        .health.state,
-    ).toBe("unscored");
   });
 });
