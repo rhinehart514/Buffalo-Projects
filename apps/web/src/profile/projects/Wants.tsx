@@ -667,6 +667,7 @@ export function WantsAsk({ yours }: { yours: YourWants }) {
         </div>
         <Button
           variant="secondary"
+          size="sm"
           working={saving ? "Saving" : undefined}
           onClick={() => {
             if (!picked.length) {
@@ -694,7 +695,7 @@ export function WantsAsk({ yours }: { yours: YourWants }) {
           Show what’s open
         </Button>
         {yours.wants?.length ? (
-          <Button variant="ghost" onClick={yours.cancel}>
+          <Button variant="ghost" size="sm" onClick={yours.cancel}>
             Cancel
           </Button>
         ) : null}

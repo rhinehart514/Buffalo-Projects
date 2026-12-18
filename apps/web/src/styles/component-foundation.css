@@ -101,7 +101,7 @@
   position: relative;
   min-height: var(--size-control);
   padding: 0 var(--action-pad);
-  line-height: 24px;
+  line-height: var(--leading-action);
   cursor: pointer;
   text-decoration: none;
   transform: none;
@@ -426,7 +426,7 @@
 .ui-selection {
   min-height: var(--size-control);
   padding: 0 12px;
-  line-height: 24px;
+  line-height: var(--leading-action);
   cursor: pointer;
 }
 @media (hover: hover) {
@@ -556,28 +556,30 @@
 .ui-switch {
   position: relative;
   display: inline-flex;
-  width: 54px;
-  height: 32px;
-  padding: 4px;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
   align-items: center;
   flex-shrink: 0;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--color-hover);
+  /* Off still reads as a switch: a track that holds against the page. */
+  background: var(--color-line-strong);
   cursor: pointer;
 }
+/* Its hit area: 44px tall around a 20px track. */
 .ui-switch::before {
   content: "";
   position: absolute;
-  inset: -6px 0;
+  inset: -12px 0;
 }
 .ui-switch[data-checked] {
   background: var(--color-action);
 }
 .ui-switch-thumb {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 16px;
   border-radius: var(--radius-pill);
   background: var(--color-card);
   box-shadow: 0 0 transparent;
@@ -587,7 +589,7 @@
   pointer-events: none;
 }
 .ui-switch-thumb[data-checked] {
-  transform: translateX(22px);
+  transform: translateX(16px);
 }
 
 /* ── Plates ──────────────────────────────────────────────────────────────
