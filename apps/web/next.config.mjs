@@ -190,8 +190,10 @@ const nextConfig = {
   },
   // A bounded per-instance LRU of rendered pages, so a page asked for twice
   // between CDN misses renders once. With isrFlushToDisk off this is the
-  // instance's whole page cache: it can't grow past this.
-  cacheMaxMemorySize: 64 * 1024 * 1024,
+  // instance's whole page cache: it can't grow past this. 64 MB held about
+  // 250 of some 4,000 job pages, so most CDN misses rendered again; instances
+  // peak near 57% of their 2 GiB (12/17), which leaves room for 256 MB.
+  cacheMaxMemorySize: 256 * 1024 * 1024,
   images: {
     remotePatterns: [
       {

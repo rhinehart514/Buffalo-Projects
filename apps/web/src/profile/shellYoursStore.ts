@@ -3,9 +3,20 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 
-import { readYourShell } from "@/profile/public/record/ownerActions";
-import { ownerToken } from "@/profile/public/record/ownerClient";
-import type { ShellYours } from "@/profile/shellYours";
+import {
+  fetchYourProjects,
+  LOOKED,
+  PROJECTS,
+  readingsKey,
+  readReadings,
+} from "@/profile/ownerData";
+import { FRESH_MS, peekOwnerRead, readOwner } from "@/profile/ownerReads";
+import {
+  type ShellProjectInput,
+  type ShellYours,
+  shellYours,
+} from "@/profile/shellYours";
+import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
 
 interface ShellYoursState {
@@ -51,27 +62,99 @@ function kept(uid: string): ShellYours | null {
   }
 }
 
-/** The sidebar's projects and strip, read once per sign-in and on refresh. */
-export const useShellYoursStore = create<ShellYoursState>((set) => ({
-  yours: null,
-  refresh: async () => {
-    const mine = ++reading;
-    const uid = useAuthStore.getState().user?.uid ?? null;
-    try {
-      const result = await readYourShell(await ownerToken());
-      if (mine === reading && uid) {
-        const yours = result.ok ? result.value : null;
-        set({ yours });
-        keep(uid, yours);
-      }
-    } catch {
-      // Signed out between the check and the read: the card waits.
-      if (mine === reading) {
+/** One request reads at most this many projects' readings. */
+const MOST = 200;
+
+/**
+ * A project's readings as last read for this person, with or without the
+ * marks of what arrived since they looked: the days are the same in both.
+ */
+function heldFor(uid: string, projectId: string, looked: string | null) {
+  const plain = peekOwnerRead<ProjectReadings | null>(
+    uid,
+    readingsKey(projectId),
+  );
+  const marked = looked
+    ? peekOwnerRead<ProjectReadings | null>(uid, readingsKey(projectId, looked))
+    : plain;
+  return marked.at > plain.at ? marked : plain;
+}
+
+/** What the sidebar needs of your projects: who you are and each one's row. */
+export interface ShellProjectsRead {
+  readonly name: string;
+  readonly projects: readonly {
+    readonly project: Omit<ShellProjectInput, "readings">;
+  }[];
+}
+
+/** Where the sidebar's reads come from; a test passes its own. */
+export interface ShellReads {
+  readonly fetchYourProjects: () => Promise<ShellProjectsRead | null>;
+  readonly readReadings: (
+    uid: string,
+    projectIds: readonly string[],
+  ) => Promise<void>;
+}
+
+/**
+ * The sidebar's projects and strip. It is drawn from the projects and
+ * readings every signed-in page already reads (ownerData), so opening a page
+ * costs those reads once, not once for the page and again for the sidebar.
+ */
+export function createShellYoursStore(
+  reads: ShellReads = { fetchYourProjects, readReadings },
+) {
+  return create<ShellYoursState>((set) => ({
+    yours: null,
+    refresh: async () => {
+      const mine = ++reading;
+      const uid = useAuthStore.getState().user?.uid ?? null;
+      if (!uid) {
         set({ yours: null });
+        return;
       }
-    }
-  },
-}));
+      await readOwner(uid, PROJECTS, reads.fetchYourProjects);
+      const projects = peekOwnerRead<ShellProjectsRead | null>(uid, PROJECTS);
+      if (!projects.at) {
+        // The read failed with nothing held: the card waits.
+        if (mine === reading) {
+          set({ yours: null });
+        }
+        return;
+      }
+      const items = projects.value?.projects ?? [];
+      const looked = peekOwnerRead<string | null>(uid, LOOKED).value ?? null;
+      const now = Date.now();
+      const due = items
+        .map((item) => item.project.id)
+        .filter((id) => now - heldFor(uid, id, looked).at >= FRESH_MS)
+        .slice(0, MOST);
+      if (due.length) {
+        await reads.readReadings(uid, due);
+      }
+      if (mine !== reading || useAuthStore.getState().user?.uid !== uid) {
+        return;
+      }
+      const yours = shellYours(
+        projects.value?.name ?? null,
+        items.map(({ project }) => ({
+          id: project.id,
+          name: project.name,
+          path: project.path,
+          stage: project.stage,
+          picture: project.picture,
+          // Null when its readings could not be read: no dots, never guessed.
+          readings: heldFor(uid, project.id, looked).value ?? null,
+        })),
+      );
+      set({ yours });
+      keep(uid, yours);
+    },
+  }));
+}
+
+export const useShellYoursStore = createShellYoursStore();
 
 /** Paints what this tab last read, reads again on sign-in, clears on sign-out. */
 export function useShellYours(): ShellYours | null {

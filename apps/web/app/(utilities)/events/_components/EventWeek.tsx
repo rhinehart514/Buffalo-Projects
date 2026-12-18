@@ -30,18 +30,20 @@ import {
   useBuffaloClock,
   weekToday,
 } from "@/events/useBuffaloClock";
+import type {
+  EventWeek as Week,
+  WeekCard,
+  WeekDay,
+  WeekItem,
+  WeekStack,
+} from "@/events/week";
 import {
-  type EventWeek as Week,
-  type WeekCard,
-  type WeekDay,
-  type WeekItem,
-  type WeekStack,
   isFreeCard,
   WEEK_FOLD_AT,
   WEEK_WHEN,
   type WeekWhen,
   weekDatesFor,
-} from "@/events/week";
+} from "@/events/weekView";
 
 /** A search saved from Events watches events. */
 const EVENT_LAYER = ["event"] as const;
