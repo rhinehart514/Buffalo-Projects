@@ -134,6 +134,18 @@
   border-bottom: 1px solid var(--color-line);
 }
 
+/* Applied: the role, what its listing says today, then the person's marks. */
+.line[data-applied] {
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.said {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  justify-items: start;
+  min-width: 0;
+}
+
 .ask {
   grid-template-columns: minmax(0, 1fr) auto;
   padding-block: calc(var(--spacing) * 3);
@@ -235,6 +247,23 @@
   .line .state {
     grid-column: 2;
     white-space: normal;
+  }
+
+  .line[data-applied] {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+
+  .line[data-applied] .said,
+  .line[data-applied] .choices {
+    grid-column: 2;
+  }
+
+  .line[data-applied] .said .meta {
+    white-space: normal;
+  }
+
+  .line[data-applied] .said .state {
+    grid-column: auto;
   }
 }
 
