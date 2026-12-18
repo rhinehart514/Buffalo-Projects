@@ -1,114 +1,78 @@
 "use client";
 
+import type { SourceKind } from "@buffalo/schema";
+
 import styles from "./ProjectsTable.module.css";
 import { times, weekWord } from "./words";
 
 import {
-  Age,
-  BulletBar,
-  DayDots,
   Metric,
   NoValue,
   Steps,
-  Turn,
   WeekMetric,
 } from "@/components/patterns/Cells";
 import { WeekBars } from "@/components/patterns/Chart";
 import { checkedAgo } from "@/components/patterns/CheckedAgo";
 import { EvidenceTip, stageWord } from "@/components/patterns/Instrument";
-import type { FacePerson } from "@/components/ui/Face";
-import { initials as initialsOf } from "@/components/ui/initials";
 import type { YourProject } from "@/profile/public/record/ownerActions";
-import { boardCells, PACE_LOW, UNSHIPPED_AFTER } from "@/projectRecord/board";
+import { boardCells, UNSHIPPED_AFTER } from "@/projectRecord/board";
 import { nextStageOf } from "@/projectRecord/nextStage";
-import { ESCALATE_DAYS, type QueueItem } from "@/projectRecord/queue";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
-// A Projects row's cells (12/18, the dense board): where it stands toward its
-// next Stage, how the last week and the last twelve went, and whose move it
-// is, each from the project's own readings. Breakdowns open in Peek.
+// A Projects row's cells (12/18, columns follow sources): how the last twelve
+// weeks went, the newest thing a source wrote, when it last went live, what
+// funding is open to it and what stands before its next Stage, each from the
+// project's own readings. People and Sales are columns only once a project
+// in view has the source that counts them. Breakdowns open in Peek.
 
 export interface BoardColumn {
   readonly key:
-    | "goal"
-    | "week"
     | "weeks"
-    | "pace"
+    | "latest"
     | "shipped"
     | "people"
     | "sales"
-    | "next"
-    | "checked";
+    | "funding"
+    | "goal";
   readonly label: string;
   readonly unit: string;
   readonly width?: number;
 }
 
 const ALL_COLUMNS: readonly BoardColumn[] = [
-  { key: "goal", label: "Goal", unit: "to next Stage", width: 26 },
-  { key: "week", label: "7 days", unit: "progress", width: 20 },
+  { key: "weeks", label: "12 weeks", unit: "days a week", width: 44 },
   // The one column without a width: it takes the room a wide screen gives.
-  { key: "weeks", label: "12 weeks", unit: "days a week" },
-  { key: "pace", label: "Pace", unit: "vs. usual", width: 30 },
-  { key: "shipped", label: "Shipped", unit: "last live", width: 22 },
+  { key: "latest", label: "Latest", unit: "newest evidence" },
+  { key: "shipped", label: "Live", unit: "last", width: 22 },
   { key: "people", label: "People", unit: "this week", width: 22 },
   { key: "sales", label: "Sales", unit: "days", width: 20 },
-  { key: "next", label: "Next move", unit: "whose, how long", width: 32 },
-  { key: "checked", label: "Checked", unit: "sources read", width: 24 },
+  { key: "funding", label: "Funding", unit: "open to it", width: 22 },
+  { key: "goal", label: "Next Stage", unit: "steps", width: 26 },
 ];
 
-/** What a private source (Plausible, Stripe) reads: never in a team's view. */
-const PRIVATE: ReadonlySet<BoardColumn["key"]> = new Set(["people", "sales"]);
+/** The kind of source a column needs before it is drawn at all. */
+const NEEDS: Partial<Record<BoardColumn["key"], SourceKind>> = {
+  people: "analytics",
+  sales: "payments",
+};
 
 /**
- * The columns for an audience. A team's view never shows what private
- * sources read: their table never has (readings.ts).
+ * The columns for the projects in view: one a source feeds appears once any
+ * of them has that source, so a key pasted on Sources adds its column here.
+ * A team's view never shows what private sources read: their table never
+ * has (readings.ts).
  */
-export function boardColumns(team: boolean): readonly BoardColumn[] {
-  return team
-    ? ALL_COLUMNS.filter((column) => !PRIVATE.has(column.key))
-    : ALL_COLUMNS;
-}
-
-/** Whose move the project's first queue item is, and how long it has sat. */
-export function NextMove({
-  next,
-  people,
-}: {
-  next: QueueItem | null;
-  /** The project's people, for the holder's face. */
-  people: readonly FacePerson[];
-}) {
-  if (!next) {
-    return <NoValue why="Nothing waiting" />;
-  }
-  const you = next.holder.kind === "you";
-  const name =
-    next.holder.kind === "person"
-      ? next.holder.name
-      : next.holder.kind === "agent"
-        ? next.holder.label
-        : "You";
-  return (
-    <span className={styles["nextCell"]}>
-      <Turn
-        you={you}
-        agent={next.holder.kind === "agent"}
-        person={
-          you
-            ? null
-            : (people.find((person) => person.name === name) ?? {
-                name,
-                initials: initialsOf(name),
-                photo: null,
-              })
-        }
-      />
-      {next.ageDays !== null ? (
-        <Age days={next.ageDays} after={ESCALATE_DAYS} />
-      ) : null}
-    </span>
-  );
+export function boardColumns(
+  team: boolean,
+  inView: readonly ProjectReadings[],
+): readonly BoardColumn[] {
+  return ALL_COLUMNS.filter((column) => {
+    const needs = NEEDS[column.key];
+    if (needs) {
+      return !team && inView.some((r) => r.connected.includes(needs));
+    }
+    return column.key !== "funding" || inView.some((r) => r.health.funding);
+  });
 }
 
 /** Steps done toward the next Stage; the steps themselves open from it. */
@@ -150,31 +114,15 @@ export function BoardCell({
   column,
   item,
   r,
-  next,
-  people,
 }: {
   column: BoardColumn["key"];
   item: YourProject;
   r: ProjectReadings;
-  next: QueueItem | null;
-  people: readonly FacePerson[];
 }) {
   const cells = boardCells(r);
   switch (column) {
     case "goal":
       return <Goal item={item} r={r} />;
-    case "week": {
-      if (!r.reports.progress) {
-        return <NoValue why="Nothing connected counts progress" />;
-      }
-      const days = r.measures.days.slice(-7);
-      return (
-        <DayDots
-          days={days}
-          label={`${days.filter(Boolean).length} of the last 7 days had progress`}
-        />
-      );
-    }
     case "weeks": {
       if (!r.reports.progress) {
         return <NoValue why="Nothing connected counts progress" />;
@@ -201,16 +149,19 @@ export function BoardCell({
         </span>
       );
     }
-    case "pace":
-      return cells.pace === null ? (
-        <NoValue why="Too early to tell" />
+    case "latest": {
+      const newest = r.evidence.all.newest[0];
+      return newest ? (
+        <span className={styles["latestCell"]}>
+          <span className={styles["latestTitle"]}>{newest.title}</span>
+          <span className={styles["latestWhen"]}>
+            {checkedAgo(new Date(newest.at), Date.now(), true)}
+          </span>
+        </span>
       ) : (
-        <BulletBar
-          value={cells.pace}
-          low={PACE_LOW}
-          label={`${cells.pace.toFixed(1)} times your usual pace`}
-        />
+        <NoValue why="No source wrote anything in twelve weeks" />
       );
+    }
     case "shipped":
       return cells.unshipped === null ? (
         <NoValue why="Nothing connected says what went live: a deploy source or releases would" />
@@ -239,15 +190,16 @@ export function BoardCell({
       ) : (
         <NoValue why="No Stripe connected" />
       );
-    case "next":
-      return <NextMove next={next} people={people} />;
-    case "checked":
-      return r.checkedAt ? (
-        <span className={styles["checkedCell"]}>
-          {checkedAgo(new Date(r.checkedAt), Date.now(), true)}
-        </span>
+    case "funding": {
+      const funding = r.health.funding;
+      return funding ? (
+        <Metric
+          value={funding.meets}
+          label={`${times(funding.meets, "open program")} its facts meet; ${funding.unknown} more wait on an answer`}
+        />
       ) : (
-        <NoValue why="No source read yet" />
+        <NoValue why="Funding isn’t counted for this project" />
       );
+    }
   }
 }

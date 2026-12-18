@@ -8,6 +8,7 @@ import { expect, it } from "vitest";
 
 import { measureViews } from "./charts";
 import { ProjectsTable } from "./ProjectsTable";
+import { RowMenu } from "./RowMenu";
 
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { readingsFrom, type ProjectReadings } from "@/projectRecord/readings";
@@ -238,24 +239,65 @@ it("reads as a dense board that says who sees it", () => {
       />
     </AppRouterContext.Provider>,
   );
-  for (const name of [
-    "Goal",
-    "7 days",
-    "12 weeks",
-    "Pace",
-    "Shipped",
-    "Next move",
-    "Checked",
-  ]) {
+  for (const name of ["12 weeks", "Latest", "Live", "Next Stage"]) {
     expect(
       screen.getByRole("columnheader", { name: new RegExp(name, "u") }),
     ).toBeInTheDocument();
   }
+  // A column a source feeds waits for that source; the newest evidence reads.
+  for (const name of [/People/u, /Sales/u, /Funding/u, /Pace/u]) {
+    expect(screen.queryByRole("columnheader", { name })).toBeNull();
+  }
+  expect(screen.getByText("A commit")).toBeInTheDocument();
   expect(screen.queryByRole("columnheader", { name: /Health/u })).toBeNull();
   // A repo is linked; a commit read from it is the step still open.
   expect(screen.getByLabelText("0 of 2 toward Live")).toBeInTheDocument();
   expect(screen.getByText(/Only you/u)).toBeInTheDocument();
   expect(screen.getByRole("radio", { name: "People" })).toBeInTheDocument();
+});
+
+it("adds Sales once a project in view has a payments source, and folds the ones with no source", async () => {
+  const user = userEvent.setup();
+  const stripe = {
+    id: "s3",
+    projectId: "p1",
+    kind: "payments" as const,
+    key: "payments:stripe:acct_1",
+    label: "Stripe",
+    url: null,
+    countsPublicly: false,
+    attachedBy: { kind: "person" as const, id: "ada" },
+    attachedAt: "2026-09-01T00:00:00.000Z",
+  };
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[
+          project("p1", "github.com/ada/koda"),
+          project("p2", "An idea"),
+          project("p3", "Another"),
+        ]}
+        readings={{
+          status: "ready",
+          value: {
+            p1: readingsFrom([stripe], [], NOW, { privateSources: true }),
+            p2: readingsFrom([], [], NOW),
+            p3: readingsFrom([], [], NOW),
+          },
+        }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
+  );
+  expect(
+    screen.getByRole("columnheader", { name: /Sales/u }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("columnheader", { name: /People/u })).toBeNull();
+  // Named by its repository's address, it reads as the repository.
+  expect(screen.getByRole("link", { name: "koda" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "An idea" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "2 with no source" }));
+  expect(screen.getByRole("link", { name: "An idea" })).toBeInTheDocument();
 });
 
 it("folds a Stage's rows away and takes them out of the keyboard's walk", async () => {
@@ -297,4 +339,40 @@ it("opens a row's actions: its owner's moves, and the beta block that holds no d
     screen.getByRole("menuitem", { name: "Move to the back burner" }),
   );
   expect(moved).toEqual(["p1"]);
+  // Choosing an item is not a click on its row: Peek stays shut.
+  expect(screen.queryByRole("dialog", { name: "Koda" })).toBeNull();
+});
+
+it("shares a row with a team from its menu, and takes it out again", async () => {
+  const user = userEvent.setup();
+  const moves: string[] = [];
+  const crew = {
+    id: "t1",
+    name: "Crew",
+    role: "owner" as const,
+    createdAt: NOW.toISOString(),
+    organizationId: null,
+  };
+  const view = (inTeam: boolean) => (
+    <RowMenu
+      item={{ ...project("p1", "Koda"), team: inTeam ? crew : null }}
+      onPeek={() => undefined}
+      onHandOff={() => undefined}
+      teams={[crew]}
+      onTeam={(item, team, on) =>
+        moves.push(`${item.project.id} ${team.name} ${on}`)
+      }
+    />
+  );
+  const { rerender } = render(view(false));
+  await user.click(screen.getByRole("button", { name: "Actions for Koda" }));
+  await user.click(
+    await screen.findByRole("menuitem", { name: "Share with Crew" }),
+  );
+  rerender(view(true));
+  await user.click(screen.getByRole("button", { name: "Actions for Koda" }));
+  await user.click(
+    await screen.findByRole("menuitem", { name: "Take out of Crew" }),
+  );
+  expect(moves).toEqual(["p1 Crew true", "p1 Crew false"]);
 });

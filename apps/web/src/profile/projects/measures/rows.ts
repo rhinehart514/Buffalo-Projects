@@ -128,6 +128,28 @@ export function foldLabel(
   return `${folded.length} quiet · ${span}`;
 }
 
+/**
+ * Rows whose project has no source at all, once its readings are in. Two or
+ * more fold into one row under the table; one stays a row, as a quiet one does.
+ */
+export function bareRows<T extends Rowish>(
+  rows: readonly T[],
+  read: Readonly<Record<string, Pick<ProjectReadings, "connected">>>,
+): readonly T[] {
+  const bare = rows.filter((row) => read[row.id]?.connected.length === 0);
+  return bare.length < 2 ? [] : bare;
+}
+
+const REPO_ADDRESS = /^(?:https?:\/\/)?github\.com\/[^/\s]+\/([^/\s]+?)\/?$/iu;
+
+/**
+ * A project still named by its repository's address reads as the repository:
+ * "github.com/ada/koda" is "koda". Any other name is shown as kept.
+ */
+export function shownName(name: string): string {
+  return REPO_ADDRESS.exec(name.trim())?.[1] ?? name;
+}
+
 /** The cells something arrived in since the last look. */
 export function changedKeys(r: RowReading | undefined): Set<MeasureKey> {
   const keys = new Set<MeasureKey>();
