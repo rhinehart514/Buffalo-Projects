@@ -42,7 +42,9 @@ describe("buildCalendarFeed", () => {
     ]);
     expect(feed).toMatch(/^BEGIN:VCALENDAR\r\n/);
     expect(feed).toMatch(/\r\nEND:VCALENDAR\r\n$/);
-    expect(feed).toContain("X-WR-CALNAME:Events in Buffalo\r\n");
+    expect(feed).toContain(
+      "X-WR-CALNAME:Events in Buffalo (Buffalo Projects)\r\n",
+    );
   });
 
   it("preserves Buffalo wall times across the DST change and credits the organizer's source", () => {
@@ -58,7 +60,7 @@ describe("buildCalendarFeed", () => {
     expect(feed).toContain("DTSTART;TZID=America/New_York:20261106T180000\r\n");
     expect(feed).toContain("DTEND;TZID=America/New_York:20261106T200000\r\n");
     expect(feed).toContain(
-      "DESCRIPTION:Hosted by Independent organizer\\nSource: https://organizer.example/events/session\r\n",
+      "DESCRIPTION:Hosted by Independent organizer\\nSource: https://organizer.example/events/session\\nListed on Buffalo Projects: https://buffaloprojects.com/events/session\r\n",
     );
     expect(feed).toContain("URL:https://organizer.example/events/session\r\n");
   });
