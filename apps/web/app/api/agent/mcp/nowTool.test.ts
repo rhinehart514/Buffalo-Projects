@@ -112,6 +112,8 @@ describe("buffalo.now", () => {
       ],
       call: 'buffalo.attach { projectId: "p1", kind: "site", ref: <its address> }',
     });
+    // Proof doesn't wait for the nightly read: attaching again reads it now.
+    expect(answer.goals[3]?.closes).toMatch(/attach the same source again/u);
     // Someone else's move carries no call for this agent.
     expect(answer.goals[4]?.call).toBeNull();
     // A program whose rules wait on facts is a fact, not a goal.

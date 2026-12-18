@@ -187,7 +187,7 @@ function stageGoal(
     turn: "a-source",
     left,
     closes:
-      "Its Stage moves when a connected source shows this; nothing typed moves it",
+      "Its Stage moves when a connected source shows this; nothing typed moves it. After the work, buffalo.attach the same source again to read it now",
     by: null,
     call: kind
       ? `buffalo.attach { projectId: "${projectId}", kind: "${kind}", ref: <its address> }`
