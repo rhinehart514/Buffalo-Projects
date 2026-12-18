@@ -38,10 +38,28 @@ function whenIdle(run: () => void): () => void {
   return () => window.clearTimeout(id);
 }
 
+/**
+ * Someone this browser remembers as signed in: start auth now. Their own
+ * pages read nothing until it settles, and the account button that starts
+ * it on idle is not drawn for a person with a name and no picture, which
+ * left Projects on "Opening your projects…" after a full load.
+ */
+export function useRememberedAuth(): void {
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const initialized = useAuthStore((state) => state.initialized);
+  const initialize = useAuthStore((state) => state.initialize);
+  useEffect(() => {
+    if (uid && !initialized) {
+      void initialize();
+    }
+  }, [uid, initialized, initialize]);
+}
+
 export function SignedInWarmup() {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const router = useRouter();
   const pathname = usePathname();
+  useRememberedAuth();
 
   useEffect(() => {
     if (!uid) {

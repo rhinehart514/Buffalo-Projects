@@ -22,7 +22,7 @@ export interface OwnerRead<T> {
 const NOTHING: OwnerRead<never> = { value: undefined, error: null, at: 0 };
 
 /** Read again on arrival only when the entry is older than this. */
-const FRESH_MS = 5_000;
+export const FRESH_MS = 5_000;
 
 let who: string | null = null;
 let version = 0;
