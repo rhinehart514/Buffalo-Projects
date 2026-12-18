@@ -511,6 +511,41 @@ describe("pages on someone else's platform", () => {
     expect(result.check.stage.word).toBe("Live");
   });
 
+  it("names a package by its own name and says where it was read, when its page is behind a bot wall", async () => {
+    const d = deps({
+      "https://www.npmjs.com/package/kiln": () =>
+        new Response("blocked", { status: 403 }),
+      "https://registry.npmjs.org/kiln": () =>
+        Response.json({
+          name: "kiln",
+          description: "A small tool",
+          "dist-tags": { latest: "1.1.0" },
+          time: {
+            created: "2025-01-01T00:00:00.000Z",
+            modified: "2026-12-01T00:00:00.000Z",
+            "1.0.0": "2025-06-01T00:00:00.000Z",
+            "1.1.0": "2026-12-01T00:00:00.000Z",
+          },
+        }),
+      "https://api.npmjs.org/downloads/point/last-week/kiln": () =>
+        Response.json({ downloads: 1200 }),
+    });
+    const result = await checkAddress("npm kiln", d);
+    if (result.status !== "checked") {
+      throw new Error("expected a check");
+    }
+    expect(result.check.name).toBe("kiln");
+    expect(result.check.stage.proof).toBe(
+      "published on npm, latest 2026-12-01",
+    );
+    expect(result.check.stage.line).toBe(
+      "Live · published on npm, latest 2026-12-01",
+    );
+    const texts = result.check.lines.map((line) => line.text);
+    expect(texts.some((t) => /wall/u.test(t))).toBe(false);
+    expect(texts.some((t) => t.includes("1.1.0"))).toBe(true);
+  });
+
   it("says a sign-in wall is a sign-in wall instead of reporting its title as the page", async () => {
     const profile = "https://www.instagram.com/buffalomakers";
     const d = deps({

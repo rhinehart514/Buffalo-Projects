@@ -17,6 +17,7 @@ import {
 } from "./searchContract";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
+import { noun } from "@/lib/counted";
 import { addDays, todayIso, weekStart } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -85,6 +86,52 @@ export interface RequestWindow {
   readonly from: string;
   readonly to: string;
   readonly label: string;
+}
+
+const SPAN_COUNTS = new Map([
+  ["a", 1],
+  ["one", 1],
+  ["couple", 2],
+  ["two", 2],
+  ["few", 3],
+  ["three", 3],
+  ["four", 4],
+  ["five", 5],
+  ["six", 6],
+  ["eight", 8],
+]);
+const SPAN_DAYS = new Map([
+  ["day", 1],
+  ["week", 7],
+  ["month", 30],
+]);
+
+/**
+ * "the next two weeks", "next 10 days", "the coming few weeks": a span that
+ * starts today. Before this, "the next two weeks" was read as a place and
+ * the search answered nothing (12/17, a first-time agent's run). "next week"
+ * with no count is the calendar week after this one, below.
+ */
+const NEXT_SPAN =
+  /\b(?:(?:in|over|within|for|during)\s+)?(?:the\s+)?(?:next|coming|upcoming)\s+(\d{1,2}|a|one|couple|two|few|three|four|five|six|eight)\s+(?:of\s+)?(day|week|month)s?\b/u;
+
+function nextSpan(text: string, today: string): RequestWindow | null {
+  const match = NEXT_SPAN.exec(text);
+  const count = match?.[1];
+  const unit = match?.[2];
+  if (!match || !count || !unit) {
+    return null;
+  }
+  const n = SPAN_COUNTS.get(count) ?? Number(count);
+  const days = n * (SPAN_DAYS.get(unit) ?? 1);
+  if (!Number.isInteger(days) || days < 1 || days > 366) {
+    return null;
+  }
+  return {
+    from: today,
+    to: addDays(today, days),
+    label: `the next ${count} ${noun(n, unit)}`,
+  };
 }
 
 const TIME_PHRASES: ReadonlyArray<
@@ -199,7 +246,8 @@ export function parseRequest(
   today: string,
 ): ParsedRequest {
   let rest = ` ${request.toLocaleLowerCase()} `;
-  let window: RequestWindow | null = null;
+  let window: RequestWindow | null = nextSpan(rest, today);
+  rest = rest.replace(NEXT_SPAN, " ");
   for (const [pattern, label, range] of TIME_PHRASES) {
     if (pattern.test(rest)) {
       window ??= { ...range(today), label };
@@ -221,6 +269,8 @@ export function parseRequest(
     for (const [pattern] of TOPIC_WORDS) {
       rest = rest.replace(new RegExp(pattern.source, "gu"), " ");
     }
+    // "startup or maker events": the joining word is not a term to require.
+    rest = rest.replace(/\b(?:or|and)\b/gu, " ");
   }
   if (eventsOnly) {
     rest = rest.replace(EVENT_NOUNS, " ").replace(REGION_WORDS, " ");

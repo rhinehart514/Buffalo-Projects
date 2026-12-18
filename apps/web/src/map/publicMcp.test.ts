@@ -203,6 +203,36 @@ describe("findWhatMatters", () => {
       });
     });
 
+    it("reads a counted span from today, so the next two weeks is a window and not a place", () => {
+      expect(
+        parseRequest(
+          "startup or maker events in the next two weeks",
+          undefined,
+          today,
+        ),
+      ).toEqual({
+        query: "events",
+        window: {
+          from: "2026-12-10",
+          to: "2026-12-24",
+          label: "the next two weeks",
+        },
+        topics: ["startups", "maker"],
+        eventsOnly: true,
+      });
+      expect(
+        parseRequest("meetups over the next 10 days", undefined, today).window,
+      ).toMatchObject({ from: today, to: "2026-12-20" });
+      expect(
+        parseRequest("events in the coming few weeks", undefined, today).window
+          ?.to,
+      ).toBe("2026-12-31");
+      // No count: the calendar week after this one, as before.
+      expect(
+        parseRequest("events next week", undefined, today).window?.label,
+      ).toBe("next week");
+    });
+
     it("finds every tech event in the window, as search_events topic tech does", async () => {
       const result = await findWhatMatters(
         { request: "tech meetups this week", kinds: ["event"], limit: 12 },

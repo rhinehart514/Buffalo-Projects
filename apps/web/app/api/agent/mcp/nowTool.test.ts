@@ -93,7 +93,7 @@ describe("buffalo.now", () => {
       ["program", "your-person", "Apply to Launch NY Seed"],
       ["handoff", "yours", "Review the pricing page"],
       ["handoff", "your-person", "Approve the share link"],
-      ["stage", "a-source", "Reach live"],
+      ["stage", "a-source", "Reach the Live Stage"],
       ["handoff", "someone-else", "Record the demo"],
     ]);
     // A program is a goal only when its facts meet the rules and nobody applied.

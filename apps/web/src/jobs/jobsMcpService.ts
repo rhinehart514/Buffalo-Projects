@@ -79,6 +79,19 @@ const interpretedQuerySchema = z
       .describe(
         "Present when no posting contained `filters.words`: the search ran again without those words, keeping every other filter, and `jobs` are those results.",
       ),
+    notApplied: z
+      .array(
+        z.object({
+          asked: z.string(),
+          filter: z.string(),
+          matching: z.number().int().min(0),
+          note: z.string(),
+        }),
+      )
+      .optional()
+      .describe(
+        "Something the query asked for that was read as a preference and did not narrow `jobs`: the explicit `filter` that applies it, and how many of these postings it would keep.",
+      ),
   })
   .nullable()
   .describe(
@@ -508,13 +521,17 @@ export async function searchJobsForMcp(
   searchOptions?: Parameters<typeof searchPublishedJobs>[1],
 ) {
   const query = input.query?.trim();
+  let entryLevelAsked = false;
   const interpreted: z.infer<typeof interpretedQuerySchema> = query
     ? await interpretPublicSearchQuery(query, [], jev).then(
-        ({ intent, mode }) => ({
-          mode,
-          interpretation: describeIntent(intent),
-          filters: interpretedJobFilters(query, intent),
-        }),
+        ({ intent, mode }) => {
+          entryLevelAsked = intent.entryLevel;
+          return {
+            mode,
+            interpretation: describeIntent(intent),
+            filters: interpretedJobFilters(query, intent),
+          };
+        },
       )
     : null;
   const searchQuery = toSearchQuery(input, interpreted?.filters ?? {});
@@ -541,6 +558,32 @@ export async function searchJobsForMcp(
         note: `No posting contained "${searchQuery.search}", so these results keep every other filter without those words.`,
       };
     }
+  }
+  // "Entry-level" in words is a preference (see interpretedJobFilters), so
+  // the list can hold mid-level roles. Say so, with the filter that narrows
+  // it and how many postings that keeps: the interpretation named
+  // entry-level while nothing applied it (12/17, a first-time agent's run).
+  if (
+    interpreted &&
+    entryLevelAsked &&
+    !searchQuery.seniority &&
+    !searchQuery.entryLevel &&
+    !searchQuery.cursor &&
+    result.jobs.length > 0
+  ) {
+    const entry = await search({
+      ...searchQuery,
+      seniority: "entry",
+      limit: 1,
+    });
+    interpreted.notApplied = [
+      {
+        asked: "entry-level",
+        filter: 'seniority: "entry"',
+        matching: entry.pagination.totalMatching,
+        note: `Entry-level was read as a preference, so these results include other levels (each job's attributes.seniority says which). ${entry.pagination.totalMatching} of them are entry-level: search again with seniority: "entry" to keep only those.`,
+      },
+    ];
   }
   const noMatch =
     result.jobs.length === 0 && !searchQuery.cursor
@@ -588,7 +631,12 @@ function compactCoverage({ coverage, unreadSources }: PublishedJobSearch) {
       matchingPostingCount: coverage.matchingPostingCount,
       returnedPostingCount: coverage.returnedPostingCount,
     },
-    unreadSources: unreadSources
+    // Ones with nothing listed come first: a retained source still shows
+    // the openings from its last good read.
+    unreadSources: [
+      ...unreadSources.filter((source) => source.status === "failed"),
+      ...unreadSources.filter((source) => source.status !== "failed"),
+    ]
       .slice(0, COMPACT_UNREAD)
       .map(({ organization, status, lastSuccessfulAt }) => ({
         organization,
