@@ -131,6 +131,11 @@ export interface GitHubReadDeps {
   readonly now?: Date;
   /** Where a repository read's history starts; twelve weeks back by default, never further. */
   readonly since?: Date;
+  /**
+   * Read a repository GitHub marks private. Only with a token made for that
+   * one repository (`githubApp.ts`); every other read drops a private one.
+   */
+  readonly private?: boolean;
 }
 
 /** GitHub said stop (403 or 429) before anything could be read. */
@@ -427,9 +432,13 @@ export async function readGitHubProfile(
   };
 }
 
-function repoOf(item: z.infer<typeof listSchema>[number]): GitHubRepo | null {
+function repoOf(
+  item: z.infer<typeof listSchema>[number],
+  /** Only for a read made with a token for that one repository. */
+  privateToo = false,
+): GitHubRepo | null {
   const parsed = repoAnswerSchema.safeParse(item);
-  if (!parsed.success || parsed.data.private === true) {
+  if (!parsed.success || (parsed.data.private === true && !privateToo)) {
     return null;
   }
   const repo = parsed.data;
@@ -478,7 +487,8 @@ export async function readGitHubRepos(
     if (!list) {
       break;
     }
-    const page_ = list.map(repoOf);
+    // One argument only: a listing never takes a private repository.
+    const page_ = list.map((item) => repoOf(item));
     for (const repo of page_) {
       if (
         repo &&
@@ -1074,7 +1084,7 @@ export async function readGitHubRepo(
       throw new GitHubLimited();
     }
     const body = await bodyAs(answer, z.unknown());
-    repo = body === null ? null : repoOf(body);
+    repo = body === null ? null : repoOf(body, deps.private === true);
     if (!repo) {
       throw new GitHubMissing("repository by that name");
     }
