@@ -91,6 +91,8 @@ function web(extra: Parameters<typeof fakeWeb>[0] = {}) {
 function setup() {
   const fixture = createFirestoreFixture();
   fixture.seed("builders/ana", { name: "Kept Name", status: "active" });
+  // Ana signed in with GitHub: repositories under her login are hers.
+  fixture.seed("users/ana", { githubLogin: "ana" });
   const patches: BuilderPatch[] = [];
   const patchBuilder = async (_uid: string, patch: BuilderPatch) => {
     patches.push(patch);
@@ -210,6 +212,8 @@ describe("claiming what GitHub shows", () => {
       ),
     });
     const deps = { fetcher: w.fetch, token: null, site: w.site, patchBuilder };
+    // Ben signed in with the GitHub account it sits under, so his project holds it.
+    fixture.seed("users/ben", { githubLogin: "ana" });
     await addRepoProject(fixture.db, "ben", "ana/tool", now, deps);
     await expect(
       addRepoProject(fixture.db, "ana", "ana/tool", now, deps),
@@ -420,6 +424,37 @@ describe("adding a source to a project you already have", () => {
     expect(projectDocs(fixture.values)).toHaveLength(1);
   });
 
+  it("reads a repository its person isn't shown to own, and says what would show it", async () => {
+    const { fixture, patchBuilder } = setup();
+    const w = web();
+    const deps = { fetcher: w.fetch, token: null, site: w.site, patchBuilder };
+    // Cy signed in by email: nothing says ana/live is theirs.
+    const projectId = await idea(fixture, "cy");
+    const added = await attachAddress(
+      fixture.db,
+      "cy",
+      projectId,
+      "ana/live",
+      now,
+      deps,
+    );
+    expect(added).toMatchObject({
+      kind: "repo",
+      label: "ana/live",
+      confirm: {
+        service: "GitHub",
+        place: "the repository's description",
+      },
+      line: expect.stringMatching(
+        /^Not confirmed yet: it is read for you now/u,
+      ),
+    });
+    const titles = eventsOf(fixture.values, projectId).map(
+      ([, event]) => recordedEvent.parse(event).title,
+    );
+    expect(titles).toContain("Add checkout");
+  });
+
   it("refuses someone who isn't on the project", async () => {
     const { fixture, patchBuilder } = setup();
     const w = web();
@@ -449,6 +484,8 @@ describe("adding a source to a project you already have", () => {
       site: w.site,
       patchBuilder,
     };
+    // Ben signed in with the GitHub account it sits under, so his project holds it.
+    fixture.seed("users/ben", { githubLogin: "ana" });
     await addRepoProject(fixture.db, "ben", "ana/tool", now, deps);
     const projectId = await idea(fixture, "ana");
     await expect(

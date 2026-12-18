@@ -394,6 +394,77 @@ export function needsProof(kind: SourceKind, ref: string): boolean {
   return PUBLIC_KINDS.includes(kind) && /^https?:\/\//u.test(ref.trim());
 }
 
+const GITHUB_REPO_KEY = "repo:github.com/";
+
+/** The GitHub account a repository sits under, from its key; null for anything that isn't one. */
+export function githubOwnerOf(key: string): string | null {
+  return key.startsWith(GITHUB_REPO_KEY)
+    ? (key.slice(GITHUB_REPO_KEY.length).split("/")[0] ?? null)
+    : null;
+}
+
+/**
+ * Whether this person signed in with the GitHub account a repository sits
+ * under: the one way a repository is theirs without a code. The login is the
+ * one GitHub gave at sign-in (`users/{uid}.githubLogin`), never a profile
+ * field a person types.
+ */
+async function signedInAsOwner(
+  db: Firestore,
+  uid: string,
+  owner: string,
+): Promise<boolean> {
+  const login = z
+    .string()
+    .safeParse(
+      (await db.collection("users").doc(uid).get()).get("githubLogin"),
+    );
+  return login.success && login.data.toLowerCase() === owner;
+}
+
+/**
+ * Whether a source of this kind can sit on a project holding no address: an
+ * outside service's page, or a GitHub repository (12/18). Naming a public
+ * repository proves nothing about whose it is either, so it holds its address
+ * only for the account it sits under or once its description shows the code.
+ * Unlike a page, it is read while it waits (`unread` in core.ts).
+ */
+function mayWait(kind: SourceKind, ref: string): boolean {
+  return (
+    needsProof(kind, ref) ||
+    (kind === "repo" && githubOwnerOf(sourceKey(kind, ref)) !== null)
+  );
+}
+
+/**
+ * Where a repository that holds no address yet says which project reads it,
+ * so the nightly read still finds that project (`listReadableProjectIds`
+ * lists by this collection). One per project and repository, beside the one
+ * document per address that says who holds it; gone once the repository is
+ * confirmed, taken off or detached, or its project is deleted.
+ */
+function waitingRepoRef(db: Firestore, key: string, projectId: string) {
+  return db
+    .collection(RECORD_COLLECTIONS.sourceKeys)
+    .doc(sha256(`${key}\n${projectId}`));
+}
+
+/** Whether attaching this source, by this person, waits on proof. */
+async function waitsOnProof(
+  db: Firestore,
+  grant: ActorGrant,
+  kind: SourceKind,
+  ref: string,
+): Promise<boolean> {
+  if (needsProof(kind, ref)) {
+    return true;
+  }
+  const owner = kind === "repo" ? githubOwnerOf(sourceKey(kind, ref)) : null;
+  return (
+    owner !== null && !(await signedInAsOwner(db, grant.principalId, owner))
+  );
+}
+
 /**
  * attachSource, except that when another project confirmed the address first
  * this person's own unconfirmed copies of it come off, and the line says so.
@@ -436,7 +507,7 @@ export async function attachSource(
 ): Promise<RecordSource> {
   const key = sourceKey(input.kind, input.ref);
   const keyRef = db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(key));
-  const pending = needsProof(input.kind, input.ref);
+  const pending = await waitsOnProof(db, grant, input.kind, input.ref);
   return db.runTransaction(async (tx) => {
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "sources");
@@ -457,7 +528,7 @@ export async function attachSource(
       // Never reveal another Project's id to someone outside it.
       throw new RecordRuleBroken(
         "taken",
-        pending
+        needsProof(input.kind, input.ref)
           ? "Someone confirmed that address on their project first, so it can’t be added here"
           : "That source already belongs to another project",
       );
@@ -492,6 +563,16 @@ export async function attachSource(
     if (!pending) {
       tx.create(keyRef, { key, projectId, sourceId: source.id });
     }
+    if (githubOwnerOf(key)) {
+      // Waiting, it is still read each night; shown to be theirs since, it
+      // holds its address and the note goes.
+      const waitingRef = waitingRepoRef(db, key, projectId);
+      if (pending) {
+        tx.set(waitingRef, { key, projectId, sourceId: source.id });
+      } else {
+        tx.delete(waitingRef);
+      }
+    }
     tx.set(sourceRef, source);
     writeInternalEvent(
       tx,
@@ -501,7 +582,9 @@ export async function attachSource(
       now,
       "source",
       pending
-        ? `Attached ${source.label}, not confirmed yet`
+        ? input.kind === "repo"
+          ? `Attached ${source.label}: read, not shown to be theirs yet`
+          : `Attached ${source.label}, not confirmed yet`
         : `Attached ${source.label}`,
       `attach:${source.id}:${now.getTime()}`,
       { sourceId: source.id },
@@ -577,6 +660,7 @@ async function settleSource(
     const claimed = await tx.get(keyRef);
     if (claimed.exists && claimed.get("projectId") !== projectId) {
       tx.delete(ref);
+      tx.delete(waitingRepoRef(db, source.key, projectId));
       writeInternalEvent(
         tx,
         db,
@@ -598,6 +682,7 @@ async function settleSource(
     }
     const { proof, ...confirmed } = source;
     tx.set(keyRef, { key: source.key, projectId, sourceId: source.id });
+    tx.delete(waitingRepoRef(db, source.key, projectId));
     tx.set(ref, confirmed);
     writeInternalEvent(
       tx,
@@ -606,7 +691,7 @@ async function settleSource(
       grant.actor,
       now,
       "source",
-      `Confirmed ${source.label}: its own page shows ${proof.code}`,
+      `Confirmed ${source.label}: its ${source.kind === "repo" ? "description" : "own page"} shows ${proof.code}`,
       `confirm:${source.id}:${now.getTime()}`,
       { sourceId: source.id },
     );
@@ -668,6 +753,7 @@ export async function detachSource(
     if (claimed.exists && claimed.get("projectId") === projectId) {
       tx.delete(keyRef);
     }
+    tx.delete(waitingRepoRef(db, source.key, projectId));
     tx.delete(ref);
     // A key brought for this source is withdrawn with it.
     deleteSourceSecretIn(tx, db, sourceId);
@@ -1486,7 +1572,7 @@ export async function findProjectBySource(
     .doc(sha256(key))
     .get();
   if (!claimed.exists) {
-    return needsProof(kind, ref) ? findUnconfirmed(db, grant, key) : null;
+    return mayWait(kind, ref) ? findUnconfirmed(db, grant, key) : null;
   }
   const projectId = String(claimed.get("projectId"));
   const project = await loadProject(db, projectId).catch(() => null);
@@ -1554,7 +1640,7 @@ export async function releaseTakenCopies(
   ref: string,
   now: Date,
 ): Promise<number> {
-  if (!needsProof(kind, ref)) {
+  if (!mayWait(kind, ref)) {
     return 0;
   }
   let released = 0;
@@ -1821,7 +1907,11 @@ async function deleteProjectTree(db: Firestore, projectId: string) {
   const keyRefs = sources.docs.flatMap((d) => {
     const source = recordSourceSchema.safeParse(d.data()).data;
     return source
-      ? [db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key))]
+      ? [
+          db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
+          // A repository still waiting holds no address, only this note.
+          waitingRepoRef(db, source.key, projectId),
+        ]
       : [];
   });
   const keySnaps = keyRefs.length ? await db.getAll(...keyRefs) : [];

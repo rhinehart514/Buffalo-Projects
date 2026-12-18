@@ -76,6 +76,8 @@ describe("writing twelve weeks of a repository", () => {
   async function project() {
     const fixture = createFirestoreFixture();
     fixture.seed("builders/ana", { name: "Ana", status: "active" });
+    // Ana signed in with GitHub: repositories under her login are hers.
+    fixture.seed("users/ana", { githubLogin: "ana" });
     // The first read: everything twelve weeks back.
     const first = web({ [history]: [recent, old] });
     const { projectId } = await addRepoProject(
@@ -128,6 +130,8 @@ describe("writing twelve weeks of a repository", () => {
   it("adds agent help to commits read before it was kept, once", async () => {
     const fixture = createFirestoreFixture();
     fixture.seed("builders/ana", { name: "Ana", status: "active" });
+    // Ana signed in with GitHub: repositories under her login are hers.
+    fixture.seed("users/ana", { githubLogin: "ana" });
     const first = web({ [history]: [] });
     const { projectId } = await addRepoProject(
       fixture.db,
@@ -221,6 +225,8 @@ describe("the one-time backfill", () => {
   async function twoProjects() {
     const fixture = createFirestoreFixture();
     fixture.seed("builders/ana", { name: "Ana", status: "active" });
+    // Ana signed in with GitHub: repositories under her login are hers.
+    fixture.seed("users/ana", { githubLogin: "ana" });
     // Both were first read before twelve weeks were: only the last month.
     for (const name of ["live", "tool"]) {
       const first = fakeWeb({

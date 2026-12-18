@@ -1,6 +1,8 @@
 // A pretend web for tests: each address answers what the test says, and
 // everything else answers 404. Records every call with its headers.
 
+import type { Firestore } from "firebase-admin/firestore";
+
 type Json =
   | string
   | number
@@ -75,4 +77,16 @@ export function repoAnswer(
     private: false,
     ...overrides,
   };
+}
+
+/**
+ * The account GitHub gave at sign-in, as the sign-in route stores it: a
+ * repository under that login is this person's without a code.
+ */
+export async function signedInToGitHub(
+  db: Firestore,
+  uid: string,
+  login: string = uid,
+): Promise<void> {
+  await db.collection("users").doc(uid).set({ githubLogin: login });
 }

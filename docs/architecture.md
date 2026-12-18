@@ -88,7 +88,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 ### Project record
 
 - One Project id, top-level in `projectRecords`, with no storage owner. Every owner is equal; viewers read. A project keeps at least one owner; when its last owner's account goes, it turns private and archived instead of disappearing.
-- Repos, deploys, sites, devices, stores, businesses, docs and tools are Sources. `recordSourceKeys` holds one normalized key per Source, so one thing belongs to one Project.
+- Repos, deploys, sites, devices, stores, businesses, docs and tools are Sources. `recordSourceKeys` holds one normalized key per Source, so one thing belongs to one Project. A GitHub repo not yet shown to be its person's holds no key; it leaves a note there per project instead (`waitingRepoRef` in `projectRecord/store.ts`), so the nightly read still finds its project.
 - Everything that happens is an Event. Its id is a hash of the project, the actor and the caller's `clientId`, so a retry never duplicates; the same `clientId` with different content is a conflict. Every Event starts private.
 - Kinds share storage, not behavior (`EVENT_KIND_RULES`): who may write a kind, whether a newer one supersedes it (`recordLatest`), whether it expires, whether it can ever be published, and whether it is retired. A write of a retired kind is refused with the fix in its error; stored ones read as history. No event opens work for anyone.
 - Stored `recordLoops`, `recordInbox` and `recordBriefReads` documents are never written. Deleting a project deletes all three. A person who leaves a project, or whose account is deleted, takes their inbox documents and brief reads with them; loops they opened stay with the project, as their events do.

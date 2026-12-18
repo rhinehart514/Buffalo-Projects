@@ -40,7 +40,13 @@ import { z } from "zod";
 
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { People } from "./contracts";
-import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
+import {
+  authorize,
+  RecordRuleBroken,
+  sha256,
+  unread,
+  type ActorGrant,
+} from "./core";
 import {
   closersFor,
   deliveredLine,
@@ -264,7 +270,7 @@ const SHIPS: ReadonlySet<RecordSource["kind"]> = new Set([
 
 /** A done-when must name evidence one of the project's own sources can show. */
 function checkDoneWhen(doneWhen: DoneWhen, sources: readonly RecordSource[]) {
-  const source = sources.find((s) => s.id === doneWhen.sourceId && !s.proof);
+  const source = sources.find((s) => s.id === doneWhen.sourceId && !unread(s));
   const fits =
     source !== undefined &&
     (doneWhen.kind === "commit"

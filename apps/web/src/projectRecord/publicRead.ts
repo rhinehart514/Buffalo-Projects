@@ -14,7 +14,13 @@ import type { DocumentData, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
-import { foldState, publicView, sourceStandsBehind } from "./core";
+import {
+  countsInPublic,
+  foldState,
+  publicView,
+  sourceStandsBehind,
+  unread,
+} from "./core";
 import { proofAsk, type ProofAsk } from "./read/proof";
 import { readProjectFacts, takenElsewhere, type SourceFacts } from "./store";
 
@@ -440,10 +446,19 @@ function compose(
   viaLink = false,
 ): ProjectView | null {
   const { project, events, sourceFacts } = parts;
-  // An unconfirmed source is read for nothing; only its own people see it, asking for its code.
-  const sources = parts.sources.filter((s) => !s.proof);
+  // An unconfirmed source is read for nothing; only its own people see it,
+  // asking for its code. A repository waiting to be shown as theirs is read,
+  // and counts for them alone: anyone else gets the project without it.
+  const sources = parts.sources.filter((s) => (owner ? !unread(s) : !s.proof));
   const waiting = owner ? parts.sources.filter((s) => s.proof) : [];
-  const state = foldState({ project, sources, events, now });
+  // Its own people see the Stage their repository's work reaches while it
+  // waits; nobody else is handed that repository at all (above).
+  const state = foldState({
+    project,
+    sources: sources.map(({ proof: _waiting, ...shown }) => shown),
+    events,
+    now,
+  });
   // The world's view: null unless public; only published, publishable events.
   const world = publicView({ project, state, events });
   if (!owner && !world && !viaLink) {
@@ -504,12 +519,15 @@ function compose(
       .map((e) => e.at)
       .sort()
       .at(-1) ?? null;
-  const shownSources = sources.filter((s) => owner || s.countsPublicly);
+  // One still waiting is listed once, below, with what it asks.
+  const shownSources = sources.filter(
+    (s) => !s.proof && (owner || s.countsPublicly),
+  );
   // What a shown source said about itself, read as a whole: public answers,
   // each line kept with the address it came from.
   const readFacts = sourceFacts.flatMap((facts) => {
     const source = sourceById.get(facts.sourceId);
-    return source && (owner || source.countsPublicly)
+    return source && (owner || countsInPublic(source))
       ? [{ facts, source }]
       : [];
   });

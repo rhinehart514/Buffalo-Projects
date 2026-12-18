@@ -36,6 +36,8 @@ async function seedBuilder(
   handle: string,
   extra: { privacy?: "public" | "private" } = {},
 ) {
+  // Signed in with GitHub: repositories under their login are theirs.
+  await db.collection("users").doc(uid).set({ githubLogin: handle });
   await db
     .collection("builders")
     .doc(uid)
