@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { nowAnswer } from "buffalo-projects-mcp/servers";
+import { goalsSummary, nowAnswer } from "buffalo-projects-mcp/servers";
 import { describe, expect, it } from "vitest";
 
 const SITE = "https://buffaloprojects.com";
@@ -12,10 +12,13 @@ const portfolio = {
   ],
 };
 
+const AT = new Date("2026-12-17T12:00:00.000Z");
+
 describe("buffalo.now", () => {
-  it("lists every handoff first, with its project, then the focus project's facts", () => {
+  it("reads the goals in play from the record, dated ones first, and keeps facts apart", () => {
     const answer = nowAnswer({
       site: SITE,
+      at: AT,
       portfolio,
       handoffs: {
         waiting: [
@@ -23,17 +26,31 @@ describe("buffalo.now", () => {
             projectId: "p2",
             ask: "Review the pricing page",
             next: 'buffalo.handoff_state { handoffId: "h1" }',
+            closesWhen: "a deploy or release read from lathe.example",
           },
         ],
         forYourPerson: [
           { projectId: "p1", ask: "Approve the share link", link: "/h/2" },
         ],
+        asked: [{ projectId: "p1", ask: "Record the demo" }],
       },
       week: null,
       focus: {
         id: "p1",
         record: {
           sources: [],
+          state: {
+            nextStage: {
+              to: "live",
+              items: [
+                { label: "A site linked", done: false },
+                {
+                  label: "The site passes a real check, or a deploy is read",
+                  done: false,
+                },
+              ],
+            },
+          },
           measures: { health: { funding: { meets: 2, unknown: 5 } } },
         },
         funding: {
@@ -66,24 +83,150 @@ describe("buffalo.now", () => {
         },
       },
     });
-    expect(answer.now.map((item) => item.kind)).toEqual([
-      "your-move",
-      "your-person",
-      "open",
-      "open",
+    expect(
+      answer.goals.map((goal) => [goal.from, goal.turn, goal.goal]),
+    ).toEqual([
+      ["program", "your-person", "Apply to Launch NY Seed"],
+      ["handoff", "yours", "Review the pricing page"],
+      ["handoff", "your-person", "Approve the share link"],
+      ["stage", "a-source", "Reach live"],
+      ["handoff", "someone-else", "Record the demo"],
     ]);
-    // The soonest deadline is one its facts meet and nobody applied to yet.
-    expect(answer.now[3]).toEqual({
-      kind: "open",
-      what: "Of the programs open to this project, Launch NY Seed closes soonest: 2027-01-15, by its organizer's page",
+    // A program is a goal only when its facts meet the rules and nobody applied.
+    expect(answer.goals[0]).toMatchObject({
+      by: "2027-01-15",
+      project: "Koda",
       call: 'buffalo.funding { projectId: "p1", programId: "launch-ny-seed" }',
       link: "https://example.org/seed",
     });
-    expect(answer.now[0]?.what).toBe("Review the pricing page (Lathe)");
+    expect(answer.goals[1]).toMatchObject({
+      project: "Lathe",
+      call: 'buffalo.handoff_state { handoffId: "h1" }',
+      closes: "a deploy or release read from lathe.example",
+    });
+    // The next Stage carries what is left and the call that links a source.
+    expect(answer.goals[3]).toMatchObject({
+      left: [
+        "A site linked",
+        "The site passes a real check, or a deploy is read",
+      ],
+      call: 'buffalo.attach { projectId: "p1", kind: "site", ref: <its address> }',
+    });
+    // Proof doesn't wait for the nightly read: attaching again reads it now.
+    expect(answer.goals[3]?.closes).toMatch(/attach the same source again/u);
+    // Someone else's move carries no call for this agent.
+    expect(answer.goals[4]?.call).toBeNull();
+    // A program whose rules wait on facts is a fact, not a goal.
+    expect(answer.now.map((item) => item.kind)).toEqual(["open", "open"]);
+    expect(answer.now[1]?.what).toBe(
+      "Depends On Facts closes 2026-12-22; whether its stated rules admit this project waits on company facts nobody has answered",
+    );
     expect(answer.project).toEqual({ id: "p1", name: "Koda" });
     expect(answer.projects).toBe(2);
     expect(answer.week).toBeNull();
     expect(answer.next).toContain('buffalo.project { projectId: "p1" }');
+    const text = goalsSummary(answer.goals, answer.done);
+    expect(text.split("\n")[1]).toBe(
+      '1. Apply to Launch NY Seed (Koda) · by 2027-01-15 · your person\'s move · left: A draft from its packet; A person reviews it and sends it to the program · closes on: A submission recorded with its receipt: buffalo.record kind submission · give them https://example.org/seed: buffalo.funding { projectId: "p1", programId: "launch-ny-seed" }',
+    );
+    expect(text).not.toMatch(/\b(should|try|consider|you need)\b/iu);
+  });
+
+  it("leaves a project on the back burner without a Stage goal", () => {
+    const answer = nowAnswer({
+      site: SITE,
+      portfolio,
+      handoffs: null,
+      week: null,
+      focus: {
+        id: "p1",
+        record: {
+          state: { nextStage: { to: "live", items: [] } },
+          measures: { backBurner: true },
+        },
+      },
+    });
+    expect(answer.goals).toEqual([]);
+  });
+
+  it("counts applications still waiting on an answer as one goal", () => {
+    const application = (
+      title: string,
+      answer = "applied",
+      mark: string | null = null,
+      state = "open",
+    ) => ({ title, employer: "Kaleida", answer, mark, posting: { state } });
+    const answer = nowAnswer({
+      site: SITE,
+      portfolio: { projects: [] },
+      handoffs: null,
+      week: {
+        since: null,
+        searches: [],
+        savedChanges: [],
+        applications: [
+          application("Nurse"),
+          application("Tech"),
+          application("Heard", "applied", "heard-back"),
+          application("Gone", "applied", null, "closed"),
+          application("Only opened", "opened"),
+        ],
+      },
+      focus: null,
+    });
+    expect(answer.goals).toEqual([
+      {
+        from: "applications",
+        goal: "Hear back on 2 applications",
+        project: null,
+        turn: "someone-else",
+        left: ["Nurse at Kaleida", "Tech at Kaleida"],
+        closes:
+          "Your person marks each Heard back, or its listing comes down at its source",
+        by: null,
+        call: "buffalo.week",
+        link: null,
+      },
+    ]);
+  });
+
+  it("says what got done in the last two weeks and whether a source showed it", () => {
+    const line = (ask: string, closedAt: string, closedBy: string) => ({
+      ask,
+      projectName: "Koda",
+      closedAt,
+      closedBy,
+      evidence:
+        closedBy === "evidence"
+          ? { title: "Deploy 41", url: "https://koda.example" }
+          : null,
+    });
+    const answer = nowAnswer({
+      site: SITE,
+      at: AT,
+      portfolio,
+      handoffs: {
+        delivered: [
+          line("Old one", "2026-11-01T00:00:00.000Z", "person"),
+          line("Ship pricing", "2026-12-16T00:00:00.000Z", "evidence"),
+          line("Call the bank", "2026-12-15T00:00:00.000Z", "person"),
+        ],
+      },
+      week: null,
+      focus: null,
+    });
+    expect(answer.done.map((done) => [done.what, done.shown])).toEqual([
+      ["Ship pricing", true],
+      ["Call the bank", false],
+    ]);
+    expect(goalsSummary(answer.goals, answer.done)).toBe(
+      [
+        "No goal is in play: nothing is handed off, due or tracked yet.",
+        "Done lately:",
+        "- Ship pricing (Koda), 2026-12-16, shown by its source: Deploy 41",
+        "- Call the bank (Koda), 2026-12-15, said done, not shown by a source",
+      ].join("\n"),
+    );
   });
 
   it("gives someone with no project a way in and what is open, never an empty answer", () => {
@@ -94,6 +237,7 @@ describe("buffalo.now", () => {
       week: { since: null, searches: [], savedChanges: [], applications: [] },
       focus: null,
     });
+    expect(answer.goals).toEqual([]);
     expect(answer.now).toEqual([]);
     expect(answer.project).toBeNull();
     expect(answer.next).toMatch(/buffalo\.onboard/u);
@@ -129,17 +273,17 @@ describe("buffalo.now", () => {
     expect(answer.next).toMatch(/1 new for their saved searches/u);
   });
 
-  it("names how many handoffs it left out", () => {
+  it("names how many goals it left out", () => {
     const answer = nowAnswer({
       site: SITE,
       portfolio,
       handoffs: {
-        waiting: Array.from({ length: 8 }, (_, n) => ({ ask: `Ask ${n}` })),
+        waiting: Array.from({ length: 10 }, (_, n) => ({ ask: `Ask ${n}` })),
       },
       week: null,
       focus: null,
     });
-    expect(answer.now).toHaveLength(5);
-    expect(answer.next).toMatch(/^3 more handoffs wait: buffalo\.handoffs\./u);
+    expect(answer.goals).toHaveLength(7);
+    expect(answer.next).toMatch(/^3 more goals are in play/u);
   });
 });
