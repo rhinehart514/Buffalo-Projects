@@ -11,7 +11,8 @@
   padding: calc(var(--spacing) * 6);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
   container-type: normal;
 }
 
@@ -83,7 +84,8 @@
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .outcomeName {

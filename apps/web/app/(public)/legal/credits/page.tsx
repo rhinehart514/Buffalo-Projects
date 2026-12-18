@@ -51,14 +51,18 @@ export default function CreditsPage() {
             <li key={photo.src}>
               {photo.alt}: {photo.author},{" "}
               <a
-                className="text-link"
+                className="text-link underline"
                 href={photo.licenseUrl}
                 rel="license noreferrer"
               >
                 {photo.license}
               </a>
               , via{" "}
-              <a className="text-link" href={photo.sourceUrl} rel="noreferrer">
+              <a
+                className="text-link underline"
+                href={photo.sourceUrl}
+                rel="noreferrer"
+              >
                 {photo.via}
               </a>
               , cropped

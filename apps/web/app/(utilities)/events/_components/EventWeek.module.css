@@ -90,6 +90,14 @@
   padding-left: calc(var(--spacing) * 3);
   border-left: 1px solid var(--color-line);
 }
+/* On a phone the second group wraps under the first, where the hairline
+   would only indent it off the gutter. */
+@media (max-width: 639px) {
+  .chips .chips + .chips {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
 
 /* The jobs list's chips: a 32px outline, the current one on the well like
    the sidebar's picked place. */
@@ -331,6 +339,8 @@
   background: var(--color-well);
   font-style: normal;
   color: var(--color-ink-2);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .cardMain {
@@ -561,13 +571,14 @@
 
 .close {
   padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
-  border: 0;
+  border: 1px solid transparent; /* the edge forced colours keep */
   border-radius: var(--radius-tag);
   background: var(--color-well);
   font-family: var(--font-sans);
   font-size: var(--text-micro);
   color: var(--color-ink-3);
   cursor: pointer;
+  box-shadow: var(--shadow-card);
 }
 
 .poster {
@@ -646,6 +657,8 @@
   font-size: var(--text-micro);
   color: var(--color-ink-2);
   text-decoration: none;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .actions {

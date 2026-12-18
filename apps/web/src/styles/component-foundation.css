@@ -309,7 +309,7 @@
   background: var(--color-card);
   color: var(--color-ink);
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: 1.5rem;
   caret-color: var(--color-link);
 }
 .ui-input[data-edge="strong"] {
@@ -355,7 +355,7 @@
   border-radius: 0;
   background: transparent;
   font: inherit;
-  line-height: 24px;
+  line-height: 1.5rem;
 }
 /* A textarea grows with what is typed, from its resting height to most of
    the window, then scrolls. Nobody drags a corner to read their own words. */
@@ -448,7 +448,7 @@
   padding: 3px 8px;
   border-radius: var(--radius-tag);
   font-size: var(--text-meta);
-  line-height: 18px;
+  line-height: 1.125rem;
 }
 .ui-tag-muted {
   color: var(--color-ink-2);
@@ -665,8 +665,9 @@
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
 }
+/* In the flow it draws no card, so its text sits on the page edge. */
 [data-slot="empty"] {
-  padding: 24px;
+  padding: 24px 0;
   border: none;
   text-align: left;
 }
@@ -674,6 +675,7 @@
   padding: 20px 24px;
   border-radius: var(--radius-well);
   background: var(--color-well);
+  box-shadow: var(--shadow-card);
 }
 [data-slot="empty"][data-surface="well"][data-size="sm"] {
   padding: 16px;
@@ -851,7 +853,7 @@
   padding: 8px 12px;
   border-radius: var(--radius-tag);
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: 1.5rem;
   gap: 8px;
   white-space: normal;
 }
@@ -927,7 +929,7 @@
   text-align: center;
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
-  line-height: 16px;
+  line-height: 1rem;
   white-space: nowrap;
 }
 /* A finger needs more to land on than a pointer does. */
@@ -1094,13 +1096,14 @@
   font-style: normal;
   line-height: var(--leading-tight);
   letter-spacing: 0;
+  box-shadow: var(--shadow-card);
 }
 
 /* On a sunk surface a key is a small raised plate. */
 [data-slot="key"][data-on="sunk"] {
   border: 1px solid transparent; /* the edge forced colours keep */
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
 }
 
 [data-slot="key"][data-on="dark"] {
@@ -1646,7 +1649,7 @@
   box-shadow: var(--shadow-float);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
-  line-height: 16px;
+  line-height: 1rem;
   pointer-events: none;
   transform-origin: var(--transform-origin, bottom center);
   transition:
@@ -1761,6 +1764,7 @@ body:has(.bp-system[data-material="workspace"]) {
   border-radius: var(--radius-well);
   background: var(--color-well);
   color: var(--color-ink);
+  box-shadow: var(--shadow-card);
 }
 [data-slot="deadline-tile"] [data-part="count"] {
   display: grid;

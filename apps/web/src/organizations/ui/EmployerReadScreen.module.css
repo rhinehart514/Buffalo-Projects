@@ -48,7 +48,8 @@
 .item:focus-within,
 .item[data-cursor] {
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .roleTitle {

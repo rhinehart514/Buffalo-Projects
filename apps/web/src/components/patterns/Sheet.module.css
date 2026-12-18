@@ -550,7 +550,7 @@
   margin-inline-start: calc(var(--spacing) * 1);
   padding: calc(var(--spacing) * 1);
   border-radius: var(--radius-control);
-  background: var(--color-canvas);
+  background: var(--color-hover);
 }
 
 .unit {
@@ -567,7 +567,8 @@
 
 .unit[aria-pressed="true"] {
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
   color: var(--color-ink);
   font-weight: var(--font-weight-medium);
 }

@@ -65,7 +65,8 @@
   padding: calc(var(--spacing) * 8);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 .plate h2 {
   margin: 0;
@@ -214,7 +215,8 @@
   padding: calc(var(--spacing) * 5);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 .pageCardHead {
   display: grid;
@@ -302,7 +304,8 @@
   place-items: center;
   border-radius: var(--radius-control);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
   color: var(--color-ink);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);

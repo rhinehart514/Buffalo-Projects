@@ -504,6 +504,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-ink-2);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .waysLabel {
@@ -752,6 +754,8 @@
   font-family: var(--canvas-mono);
   font-size: var(--text-micro);
   color: var(--color-ink-3);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .refused {

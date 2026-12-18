@@ -108,6 +108,7 @@
 @media (max-width: 639px) {
   .trail {
     flex-wrap: wrap;
+    column-gap: calc(var(--spacing) * 4);
     padding-block: calc(var(--spacing) * 2);
   }
   .trail nav[data-titled] {
@@ -115,6 +116,11 @@
   }
   .barTitle {
     flex: 0 1 auto;
+  }
+  /* The room before the count is the trail's gap, not a margin: under a
+     long title the count wraps onto the title's own edge. */
+  .barFigures {
+    margin-left: 0;
   }
   .barFigures div + div {
     display: none;

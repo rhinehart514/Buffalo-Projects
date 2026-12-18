@@ -280,6 +280,8 @@
   font-family: var(--font-mono);
   font-size: var(--text-meta);
   white-space: pre;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .snippet {
@@ -389,6 +391,8 @@
   padding: calc(var(--spacing) * 6);
   border-radius: var(--radius-well);
   background: var(--color-well);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .logEmptyTitle {

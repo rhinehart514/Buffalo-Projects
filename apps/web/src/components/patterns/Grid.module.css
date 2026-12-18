@@ -87,6 +87,12 @@
 .head[data-numeric] {
   text-align: right;
 }
+/* A column whose rows lead with a picture: its heading starts where the
+   names do, past the picture's slot (24, its margin and the gap), not over
+   the slot. */
+.head[data-pictured] {
+  padding-left: calc(var(--spacing) * 10);
+}
 .headText {
   display: block;
   overflow: hidden;

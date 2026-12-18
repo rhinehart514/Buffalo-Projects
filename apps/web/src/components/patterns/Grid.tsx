@@ -1060,6 +1060,11 @@ function GridView<Key extends string>({
                     scope="col"
                     className={cn(styles["head"], WIDTH_CLASS[column.width])}
                     data-numeric={column.numeric ? "" : undefined}
+                    data-pictured={
+                      rows.some((row) => Boolean(row.pictures?.[column.key]))
+                        ? ""
+                        : undefined
+                    }
                     data-hide-below={column.hideBelow}
                     data-sorted={sorted ? "" : undefined}
                     aria-sort={

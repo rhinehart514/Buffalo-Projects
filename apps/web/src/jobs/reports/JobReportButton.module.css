@@ -34,7 +34,7 @@
   padding: 0;
   color: var(--color-ink);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: calc(var(--spacing) * 5);
   font-weight: var(--font-weight-medium);
 }
 .reasonList {
@@ -44,7 +44,7 @@
   margin-top: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: calc(var(--spacing) * 5);
 }
 .note {
   width: 100%;
@@ -55,7 +55,7 @@
   background: var(--color-card);
   font: inherit;
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: calc(var(--spacing) * 5);
   resize: vertical;
   box-shadow: var(--shadow-card);
 }
@@ -63,7 +63,7 @@
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-  line-height: 16px;
+  line-height: calc(var(--spacing) * 4);
   text-align: right;
 }
 .trap {
@@ -81,7 +81,7 @@
   color: var(--color-ink);
   background: var(--color-warn-tint);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: calc(var(--spacing) * 5);
 }
 .send {
   display: flex;
@@ -90,14 +90,14 @@
   align-items: center;
   justify-content: center;
   padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
-  border: 0;
+  border: 1px solid transparent; /* the edge forced colours keep */
   border-radius: var(--radius-control);
   color: var(--color-ink);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
   font: inherit;
   font-size: var(--text-body);
-  line-height: 24px;
+  line-height: calc(var(--spacing) * 6);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
@@ -114,7 +114,7 @@
   margin: calc(var(--spacing) * 6) 0 0;
   color: var(--color-ink-2);
   font-size: var(--text-body);
-  line-height: 20px;
+  line-height: calc(var(--spacing) * 5);
 }
 .toggle:focus-visible,
 .send:focus-visible,

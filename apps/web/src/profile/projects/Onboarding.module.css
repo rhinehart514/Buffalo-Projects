@@ -50,6 +50,8 @@
   display: grid;
   border-radius: var(--radius-well);
   background: var(--color-well);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .say {

@@ -4,6 +4,8 @@
 .panel {
   display: flex;
   flex-direction: column;
+  /* Room under the pop-up's title, whose descenders met the banner. */
+  margin-top: calc(var(--spacing) * 4);
 }
 
 .banner {

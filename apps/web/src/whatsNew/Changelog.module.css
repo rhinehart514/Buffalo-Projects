@@ -89,6 +89,8 @@
   height: 20px;
   border-radius: var(--radius-tag);
   background: var(--color-well);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .day[data-level="1"] {
@@ -204,6 +206,8 @@
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-micro);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .ledgerFoot {
