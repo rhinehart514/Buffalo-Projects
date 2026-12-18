@@ -1,9 +1,13 @@
+/* The 3D rocket (BuffaloProjectsMark.tsx). At rest it is one still. A turn
+   steps through the 24 frames of the strip, so nothing repaints between
+   turns. */
 .rocket {
   display: block;
   width: 2rem;
   height: 2rem;
   flex: none;
-  overflow: visible;
+  background: url("/brand/buffalo-projects-rocket-3d.webp") 0 0 / auto 100%
+    no-repeat;
   transform-origin: center;
   transition: transform var(--duration-snap) var(--ease-settle);
 }
@@ -11,9 +15,19 @@
 :global([data-brand-link]:focus-visible) .rocket {
   transform: translateY(-1px);
 }
+
 @media (hover: hover) {
   :global([data-brand-link]:hover) .rocket {
     transform: translateY(-1px);
+  }
+
+  /* One turn when its link is hovered, then it rests. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:hover) > .rocket {
+      background-image: url("/brand/buffalo-projects-rocket-3d-turn.webp");
+      animation: brand-rocket-turn calc(var(--duration-reveal) * 2)
+        steps(24, jump-none) 1;
+    }
   }
 }
 
@@ -21,36 +35,30 @@
   transform: translateY(0) scale(0.99);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rocket {
-    transition: none;
+/* The loading signal (signal, while a page is on the way): it keeps turning,
+   but only after a beat, so a move that lands quickly shows nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .rocket[data-state="working"] {
+    background-image: url("/brand/buffalo-projects-rocket-3d-turn.webp");
+    animation: brand-rocket-turn calc(var(--duration-reveal) * 2)
+      steps(24, jump-none) var(--duration-micro) infinite;
   }
 }
 
-/* The loading signal (signal, while a page is on the way): the flames fire
-   in turn as an agent's do, but only after a beat, so a move that lands
-   quickly shows nothing. Each flame waits its own phase after the beat,
-   where the working mark starts them mid-turn. */
-.rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame="1"] {
-  animation-delay: var(--duration-micro);
+@keyframes brand-rocket-turn {
+  to {
+    background-position-x: 100%;
+  }
 }
 
-.rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame="2"] {
-  animation-delay: calc(var(--duration-micro) + var(--duration-reveal) * 0.5);
-}
-
-.rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame="3"] {
-  animation-delay: calc(var(--duration-micro) + var(--duration-reveal));
-}
-
-/* Reduced motion: nothing loops. The flames dim, after the same beat, and
-   come back when the page lands. */
+/* Reduced motion: nothing turns. The rocket dims, after the same beat, and
+   comes back when the page lands. */
 @media (prefers-reduced-motion: reduce) {
-  .rocket[data-slot="buffalo-mark"] [data-flame] {
+  .rocket {
     transition: opacity var(--duration-micro) var(--ease-out);
   }
 
-  .rocket[data-slot="buffalo-mark"][data-state="working"] [data-flame] {
+  .rocket[data-state="working"] {
     opacity: 0.35;
     transition-delay: var(--duration-micro);
   }

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import styles from "./ConsentCard.module.css";
 
 import { BrandMark } from "@/components/patterns/Instrument";
-import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { BuffaloMark } from "@/components/ui/BuffaloMark";
 import { Plate } from "@/components/ui/Plate";
 import {
   BellSimple,
@@ -74,7 +74,7 @@ export function ConsentCard({
           </span>
           <span className={styles["join"]} />
           <span className={styles["mark"]}>
-            <BuffaloProjectsMark className="size-5" />
+            <BuffaloMark className="size-5" />
           </span>
         </span>
         <p className={styles["who"]}>
