@@ -670,6 +670,80 @@ a.evidenceTitle {
 
 /* ---------- a fold of quiet rows ---------- */
 
+/* A table set up for many records: rows 36px tall, the head on one line. */
+.table[data-dense] {
+  min-width: calc(var(--spacing) * 280);
+}
+
+.table[data-dense] th,
+.table[data-dense] td {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+}
+
+.table[data-dense] thead th:first-child,
+.table[data-dense] .rowHead {
+  width: calc(var(--spacing) * 56);
+  padding-left: var(--page-gutter);
+}
+
+/* A narrow column's words never run into the next column's. */
+.table[data-dense] .colLabel,
+.table[data-dense] .colUnit {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table[data-dense] .head {
+  min-height: calc(var(--spacing) * 7);
+}
+
+.table[data-dense] .headText {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.table[data-dense] .headName {
+  flex: none;
+  max-width: 100%;
+}
+
+/* The actions column takes the page gutter the last column otherwise does. */
+.table[data-actions] thead th:nth-last-child(2) {
+  width: auto;
+}
+
+.table thead th.actionsHead,
+.table .actions {
+  width: calc(var(--spacing) * 9 + var(--page-gutter));
+  padding-inline: 0 var(--page-gutter);
+  text-align: right;
+}
+
+/* A heading over the records that share a Stage. */
+.table .group th {
+  padding-block: calc(var(--spacing) * 1);
+  padding-left: var(--page-gutter);
+  background: var(--color-well);
+}
+
+.groupToggle {
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-size: var(--text-meta);
+}
+
+.group[data-open] .foldCaret {
+  rotate: 90deg;
+}
+
+.groupCount {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-normal);
+}
+
 .fold .rowHead,
 .fold td {
   vertical-align: middle;

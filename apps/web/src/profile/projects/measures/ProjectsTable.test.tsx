@@ -95,7 +95,7 @@ it("shows each project's agent help as the share of commits an agent co-wrote", 
   expect(none.sub).toBe("no commits in 12 weeks");
 });
 
-it("sends Connect a source to Sources, and sums agent help across projects", () => {
+it("sends Connect a source to Sources, and says where the room stands by Stage", () => {
   render(
     <AppRouterContext.Provider value={router}>
       <ProjectsTable
@@ -113,12 +113,15 @@ it("sends Connect a source to Sources, and sums agent help across projects", () 
   })) {
     expect(link).toHaveAttribute("href", "/sources");
   }
-  // The band reads every project: 3 of 4 commits had an agent co-author.
   expect(
-    screen.getByRole("img", {
-      name: "Agent help: 75% of the work saved across your repositories had an AI agent as co-author.",
-    }),
+    screen.getByRole("img", { name: "By Stage: 2 Building" }),
   ).toBeInTheDocument();
+  // Rows sit under their Stage, which folds them away.
+  expect(screen.getByRole("button", { name: /Building\s*2/u })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  expect(screen.getByText("moving this week")).toBeInTheDocument();
 });
 
 it("walks Peek with the arrows, keeps one history entry, and Esc returns focus to the row", async () => {
@@ -225,7 +228,7 @@ it("says once per row that nothing is connected, or that nothing counts work yet
   ).toHaveLength(2);
 });
 
-it("reads as an action list that says who sees it", () => {
+it("reads as a dense board that says who sees it", () => {
   render(
     <AppRouterContext.Provider value={router}>
       <ProjectsTable
@@ -236,19 +239,62 @@ it("reads as an action list that says who sees it", () => {
     </AppRouterContext.Provider>,
   );
   for (const name of [
-    "Next move",
-    "Unshipped",
-    "Goes quiet",
+    "Goal",
+    "7 days",
+    "12 weeks",
     "Pace",
-    "Health",
+    "Shipped",
+    "Next move",
+    "Checked",
   ]) {
     expect(
       screen.getByRole("columnheader", { name: new RegExp(name, "u") }),
     ).toBeInTheDocument();
   }
-  expect(
-    screen.queryByRole("columnheader", { name: /Agent help/u }),
-  ).toBeNull();
+  expect(screen.queryByRole("columnheader", { name: /Health/u })).toBeNull();
+  // A repo is linked; a commit read from it is the step still open.
+  expect(screen.getByLabelText("0 of 2 toward Live")).toBeInTheDocument();
   expect(screen.getByText(/Only you/u)).toBeInTheDocument();
   expect(screen.getByRole("radio", { name: "People" })).toBeInTheDocument();
+});
+
+it("folds a Stage's rows away and takes them out of the keyboard's walk", async () => {
+  const user = userEvent.setup();
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[project("p1", "Koda")]}
+        readings={{ status: "ready", value: {} }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
+  );
+  await user.click(screen.getByRole("button", { name: /Building\s*1/u }));
+  expect(screen.queryByRole("link", { name: "Koda" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: /Building\s*1/u }));
+  expect(screen.getByRole("link", { name: "Koda" })).toBeInTheDocument();
+});
+
+it("opens a row's actions: its owner's moves, and the beta block that holds no data", async () => {
+  const user = userEvent.setup();
+  const moved: string[] = [];
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[project("p1", "Koda")]}
+        readings={{ status: "ready", value: {} }}
+        onRetry={() => undefined}
+        onBackBurner={(item) => moved.push(item.project.id)}
+      />
+    </AppRouterContext.Provider>,
+  );
+  await user.click(screen.getByRole("button", { name: "Actions for Koda" }));
+  expect(await screen.findByText("Beta users only")).toBeInTheDocument();
+  // What it will reach is drawn, never offered as something to press.
+  expect(screen.queryByRole("menuitem", { name: /Funding/u })).toBeNull();
+  expect(screen.getByText(/Who sees it: only you/u)).toBeInTheDocument();
+  await user.click(
+    screen.getByRole("menuitem", { name: "Move to the back burner" }),
+  );
+  expect(moved).toEqual(["p1"]);
 });

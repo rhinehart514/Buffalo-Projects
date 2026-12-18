@@ -3,7 +3,8 @@
  * tabular and plain ink; a cell asks for attention itself, in warn ink, only
  * when its own value crosses the line its caller names. A page never colours
  * a value: it passes `attention`. No rings, icons or floors: a number is
- * text, a share of usual is one bar with a tick.
+ * text, a share of usual is one bar with a tick, the last week is a square a
+ * day, and steps toward a goal are one segment each.
  */
 
 import type { CSSProperties, ReactNode } from "react";
@@ -166,6 +167,84 @@ export function WeekMetric({
           {Math.abs(change).toLocaleString("en-US")}
         </span>
       ) : null}
+    </span>
+  );
+}
+
+/** The last days, oldest first: a square a day, filled on the days it happened. */
+export function DayDots({
+  days,
+  label,
+}: {
+  days: readonly number[];
+  /** Read aloud: "4 of the last 7 days had progress". */
+  label: string;
+}) {
+  return (
+    <span className={styles["dots"]} role="img" aria-label={label}>
+      {days.map((n, day) => (
+        <span key={day} data-on={n > 0 ? "" : undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** Steps toward a goal: a segment a step, filled when done, then "1/2". */
+export function Steps({
+  done,
+  label,
+}: {
+  /** One entry per step, in order. */
+  done: readonly boolean[];
+  label: string;
+}) {
+  return (
+    <span className={styles["steps"]} aria-label={label}>
+      <span className={styles["segments"]} aria-hidden>
+        {done.map((step, index) => (
+          <span key={index} data-on={step ? "" : undefined} />
+        ))}
+      </span>
+      <span className={styles["count"]} aria-hidden>
+        {done.filter(Boolean).length}/{done.length}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * How a set of records splits across named parts, as one bar: a segment per
+ * part, as wide as its share, with each part's name and count under it.
+ */
+export function Spread({
+  parts,
+  label,
+}: {
+  parts: readonly { key: string; word: string; count: number }[];
+  label: string;
+}) {
+  const shown = parts.filter((part) => part.count > 0);
+  return (
+    <span className={styles["spread"]} role="img" aria-label={label}>
+      <span className={styles["spreadBar"]}>
+        {shown.map((part) => (
+          <span
+            key={part.key}
+            data-part={part.key}
+            style={{ "--share": part.count } as CSSProperties}
+          />
+        ))}
+      </span>
+      <span className={styles["spreadWords"]}>
+        {shown.map((part) => (
+          <span
+            key={part.key}
+            style={{ "--share": part.count } as CSSProperties}
+          >
+            {part.word} <span className={styles["count"]}>{part.count}</span>
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

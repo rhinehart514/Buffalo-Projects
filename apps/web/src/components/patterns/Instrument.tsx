@@ -445,6 +445,8 @@ export interface ChartColumn {
    * Said once in the head so no cell needs words under its value.
    */
   readonly unit?: string;
+  /** A fixed width in spacing units, for a column whose value is short. */
+  readonly width?: number;
 }
 
 /**
@@ -455,6 +457,8 @@ export function ChartTable({
   caption,
   head,
   columns,
+  dense = false,
+  actions = false,
   children,
 }: {
   /** Read by assistive tech: what the rows are and over what time. */
@@ -462,23 +466,44 @@ export function ChartTable({
   /** The first column's label: "Project", "Source", "Agent". */
   head: string;
   columns: readonly ChartColumn[];
+  /** Rows 36px tall, for a table set up for many records. */
+  dense?: boolean;
+  /** Each row ends in a cell of its own actions (`ChartActions`). */
+  actions?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className={styles["scroller"]}>
-      <table className={styles["table"]}>
+      <table
+        className={styles["table"]}
+        data-dense={dense ? "" : undefined}
+        data-actions={actions ? "" : undefined}
+      >
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
             <th scope="col">{head}</th>
             {columns.map((column) => (
-              <th scope="col" key={column.key}>
+              <th
+                scope="col"
+                key={column.key}
+                style={
+                  column.width === undefined
+                    ? undefined
+                    : { width: `calc(var(--spacing) * ${column.width})` }
+                }
+              >
                 <span className={styles["colLabel"]}>{column.label}</span>
                 {column.unit ? (
                   <span className={styles["colUnit"]}>{column.unit}</span>
                 ) : null}
               </th>
             ))}
+            {actions ? (
+              <th scope="col" className={styles["actionsHead"]}>
+                <span className="sr-only">Actions</span>
+              </th>
+            ) : null}
           </tr>
         </thead>
         <tbody>{children}</tbody>
@@ -827,6 +852,55 @@ export function ChartFold({
   );
 }
 
+/**
+ * A heading row over the records that share something (a Stage): its glyph,
+ * its word and how many, and a caret that folds its rows away.
+ */
+export function ChartGroup({
+  label,
+  glyph,
+  count,
+  span,
+  open,
+  onToggle,
+}: {
+  label: string;
+  glyph?: ReactNode;
+  count: number;
+  /** Every column, the head and the actions included. */
+  span: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <tr className={styles["group"]} data-open={open ? "" : undefined}>
+      <th scope="colgroup" colSpan={span}>
+        <Button
+          variant="ghost"
+          size="xs"
+          className={styles["groupToggle"]}
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          <CaretRight
+            size={12}
+            aria-hidden="true"
+            className={styles["foldCaret"]}
+          />
+          {glyph}
+          <span>{label}</span>
+          <span className={styles["groupCount"]}>{count}</span>
+        </Button>
+      </th>
+    </tr>
+  );
+}
+
+/** A row's last cell: its own actions, a menu's trigger. */
+export function ChartActions({ children }: { children: ReactNode }) {
+  return <td className={styles["actions"]}>{children}</td>;
+}
+
 /** Cells that span the rest of the row, for an EmptySlot. */
 export function ChartRowSpan({
   span,
@@ -909,6 +983,11 @@ const STAGE: Readonly<
  * A Stage's word under a row's name (12/16): the glyph beside the name is
  * learned from this, so nobody has to remember what a hammer means.
  */
+/** A Stage's word: "Building". */
+export function stageWord(stage: StageName): string {
+  return STAGE[stage].word;
+}
+
 export function StageWord({ stage }: { stage: StageName }) {
   return <span className={styles["stageNote"]}>{STAGE[stage].word}</span>;
 }
@@ -1012,7 +1091,8 @@ export function EmptySlot({
 
 /* ---------- Stage ladder ---------- */
 
-const STAGES: readonly StageName[] = [
+/** The five Stages, in the order a project moves through them. */
+export const STAGES: readonly StageName[] = [
   "idea",
   "building",
   "live",
