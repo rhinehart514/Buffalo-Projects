@@ -1,9 +1,8 @@
-import type { EventWeek, WeekCard } from "./week";
-
 /**
  * What the week needs in the browser: chips, folds and which days a link
- * opens on. It imports types only, so a client component that reads it does
- * not pull the published events and their validation into its bundle.
+ * opens on. It imports nothing, so a client component that reads it does not
+ * pull the published events and their validation into its bundle; it names
+ * the two shapes it reads instead of importing the week's own types back.
  */
 
 /** A host with this many cards on one day folds them into one stack. */
@@ -14,7 +13,9 @@ export const WEEK_FOLD_AT = 4;
  * organizer's source says so, or the title does. The Free chip, the Free tag
  * and the topic page agree because they all read this.
  */
-export function isFreeCard(card: Pick<WeekCard, "topics">): boolean {
+export function isFreeCard(card: {
+  readonly topics: readonly string[];
+}): boolean {
   return card.topics.includes("free");
 }
 
@@ -35,7 +36,7 @@ function weekdayOf(date: string): number {
  * With no `when`, all seven days.
  */
 export function weekDatesFor(
-  week: EventWeek,
+  week: { readonly days: readonly { readonly date: string }[] },
   when: WeekWhen | null,
   today: string,
 ): readonly string[] {
