@@ -1,0 +1,44 @@
+import { personRead, personReadRefusal } from "@/builders/personRead";
+import { getBuilder } from "@/builders/service";
+import { listInterests } from "@/interest/store";
+import { buildJson } from "@/lib/http/response";
+import { past, upcoming } from "@/presence/model";
+import { marksFor } from "@/presence/store";
+import { recordRoute } from "@/projectRecord/http";
+import { todayIso } from "@/time/buffaloDate";
+import { getSiteUrl } from "@/utils/env";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * GET /api/agents/person: who the signed-in person is here, the nights they
+ * said they're going to and what they asked to be told about, for them or
+ * their agent. A key needs the read scope and all of their projects: one
+ * limited to some projects reads those projects and nothing else of theirs.
+ * Private to that person; nothing here writes.
+ */
+export function GET(request: Request) {
+  return recordRoute(request, async (grant) => {
+    const refusal = personReadRefusal(grant);
+    if (refusal) {
+      return buildJson({ error: refusal }, 403);
+    }
+    const uid = grant.principalId;
+    const [builder, marks, interests] = await Promise.all([
+      getBuilder(uid),
+      marksFor(uid),
+      listInterests(uid),
+    ]);
+    const today = todayIso();
+    return buildJson(
+      personRead({
+        site: getSiteUrl(),
+        builder,
+        upcoming: upcoming(marks, today),
+        past: past(marks, today),
+        interests,
+      }),
+    );
+  });
+}

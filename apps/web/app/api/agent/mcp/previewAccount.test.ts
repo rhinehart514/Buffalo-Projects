@@ -2,7 +2,11 @@
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { accountAnswer, nowAnswer } from "buffalo-projects-mcp/servers";
+import {
+  accountAnswer,
+  accountSummary,
+  nowAnswer,
+} from "buffalo-projects-mcp/servers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -145,16 +149,44 @@ describe("buffalo.account", () => {
         ],
         calls: [{}, {}],
       },
+      person: {
+        profile: {
+          name: "Ana Reyes",
+          handle: "ana",
+          line: "Building Koda",
+          page: "https://buffaloprojects.com/b/ana",
+        },
+        going: [{}],
+        went: [{}, {}],
+        interests: [{}],
+      },
     });
+    expect(answer.you?.handle).toBe("ana");
+    expect(accountSummary(answer).split("\n")[0]).toBe(
+      "Your person here: Ana Reyes (@ana). Building Koda",
+    );
     expect(answer.holds.map((held) => [held.count, held.read])).toEqual([
       [2, "buffalo.project"],
       [1, "buffalo.team"],
       [2, "buffalo.handoffs"],
       [0, "buffalo.handoffs"],
       [3, "buffalo.handoffs"],
+      [3, "buffalo.now"],
+      [1, "buffalo.now"],
       [2, "buffalo.project { agents: true }"],
     ]);
     expect(answer.notRead).toEqual(["their week"]);
+    // A key that reaches some projects only is told what it didn't read.
+    expect(
+      accountAnswer({
+        site: "https://buffaloprojects.com",
+        portfolio: null,
+        teams: null,
+        handoffs: null,
+        week: null,
+        agents: null,
+      }).notRead,
+    ).toContain("their profile, nights and interests");
     expect(answer.agents).toEqual([
       {
         name: "Claude Code",
