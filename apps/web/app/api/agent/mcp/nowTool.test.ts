@@ -1,6 +1,10 @@
 // @vitest-environment node
 
-import { goalsSummary, nowAnswer } from "buffalo-projects-mcp/servers";
+import {
+  goalsSummary,
+  nowAnswer,
+  personSummary,
+} from "buffalo-projects-mcp/servers";
 import { describe, expect, it } from "vitest";
 
 const SITE = "https://buffaloprojects.com";
@@ -242,6 +246,60 @@ describe("buffalo.now", () => {
     expect(answer.project).toBeNull();
     expect(answer.next).toMatch(/buffalo\.onboard/u);
     expect(answer.next).toMatch(/search_jobs and search_events/u);
+  });
+
+  it("names the nights they're going to and what they asked to hear about, so an agent never offers them as new", () => {
+    const night = (n: number) => ({
+      event: `Build night ${n}`,
+      date: `2026-12-2${n}`,
+      host: "A host",
+      venue: n === 1 ? "The Loft" : null,
+      link: `${SITE}/events/e${n}`,
+      bringing: n === 1 ? "Koda" : null,
+    });
+    const answer = nowAnswer({
+      site: SITE,
+      portfolio,
+      handoffs: null,
+      week: null,
+      person: {
+        profile: null,
+        going: [1, 2, 3, 4, 5, 6].map(night),
+        went: [],
+        interests: [
+          {
+            kind: "organization",
+            what: "Acme Robotics",
+            level: "follow",
+            shared: false,
+            link: `${SITE}/organizations/acme`,
+            until: "2027-03-01T00:00:00.000Z",
+          },
+        ],
+      },
+      focus: null,
+    });
+    expect(answer.person?.going).toHaveLength(5);
+    expect(answer.person?.more).toBe(1);
+    const text = personSummary(answer.person);
+    expect(text).toContain(
+      `- Going: Build night 1, 2026-12-21 at The Loft, bringing Koda (${SITE}/events/e1)`,
+    );
+    expect(text).toContain(
+      `- Follows: Acme Robotics (${SITE}/organizations/acme)`,
+    );
+    expect(text).toContain("- 1 more: buffalo.account counts them all.");
+    // Unread, or nothing said: no line at all.
+    expect(
+      nowAnswer({
+        site: SITE,
+        portfolio,
+        handoffs: null,
+        week: null,
+        focus: null,
+      }).person,
+    ).toBeNull();
+    expect(personSummary({ going: [], interests: [], more: 0 })).toBeNull();
   });
 
   it("counts what is new in their week since they last looked", () => {
