@@ -91,6 +91,13 @@
     62.4% 0.206 255 / 64%
   ); /* the most: never the full live colour */
 
+  /* Season's Launchings, Dec 15 to Jan 1: the holiday card's three colours,
+     for the closed doors on the release sheet (releases/ReleaseWelcome) and
+     nothing else. Delete with that sheet when the run ends. */
+  --color-season-green: oklch(42.6% 0.085 156); /* #1F5C3A */
+  --color-season-red: oklch(48.1% 0.16 26); /* #A52A2A */
+  --color-season-gold: oklch(73.4% 0.139 80); /* #D69E2B */
+
   --color-white: oklch(100% 0 0);
   --color-black: oklch(0% 0 0);
 

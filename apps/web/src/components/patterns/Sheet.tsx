@@ -73,7 +73,7 @@ function usePhone(): boolean {
  * it down and let go and it closes, the same as the ×.
  */
 const FIRST_CONTROL =
-  ":scope > :not([data-sheet-head]) :is(input, textarea, select, button, a[href], [tabindex]:not([tabindex='-1'])):not(:disabled)";
+  ":is(input, textarea, select, button, a[href], [tabindex]:not([tabindex='-1'])):not(:disabled, [data-sheet-head] *)";
 
 export function Sheet({
   title,
@@ -82,6 +82,7 @@ export function Sheet({
   onClose,
   locked = false,
   initialFocus,
+  side,
   children,
 }: {
   title: string;
@@ -97,6 +98,11 @@ export function Sheet({
   locked?: boolean;
   /** What takes the cursor when it opens; the first control when unset. */
   initialFocus?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * A picture panel down the sheet's leading edge, the sheet's full height:
+   * artwork only, never a control. Dropped on a phone.
+   */
+  side?: ReactNode;
   children: ReactNode;
 }) {
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
@@ -152,6 +158,7 @@ export function Sheet({
               sheet["modal"],
               phone ? sheet["held"] : null,
               width === "wide" ? sheet["wide"] : null,
+              side ? sheet["sided"] : null,
             ]
               .filter(Boolean)
               .join(" ")}
@@ -164,17 +171,20 @@ export function Sheet({
               } as CSSProperties
             }
           >
-            <div className={sheet["modalHead"]} data-sheet-head="">
-              <Parts.Title
-                className={hideTitle ? "sr-only" : sheet["modalTitle"]}
-              >
-                {title}
-              </Parts.Title>
-              <Parts.Close className={sheet["close"]} aria-label="Close">
-                <Icon name="x" size={16} />
-              </Parts.Close>
+            {side ? <div className={sheet["side"]}>{side}</div> : null}
+            <div className={sheet["main"]}>
+              <div className={sheet["modalHead"]} data-sheet-head="">
+                <Parts.Title
+                  className={hideTitle ? "sr-only" : sheet["modalTitle"]}
+                >
+                  {title}
+                </Parts.Title>
+                <Parts.Close className={sheet["close"]} aria-label="Close">
+                  <Icon name="x" size={16} />
+                </Parts.Close>
+              </div>
+              {children}
             </div>
-            {children}
           </Parts.Popup>
         </Parts.Portal>
       ) : null}

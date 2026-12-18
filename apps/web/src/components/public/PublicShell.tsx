@@ -54,6 +54,7 @@ import {
 import { cn } from "@/lib/utils";
 import { MAP_PATH } from "@/map/view";
 import { useShellYours } from "@/profile/shellYoursStore";
+import { ReleaseWelcome } from "@/releases/ReleaseWelcome";
 import { useAuthStore } from "@/stores/authStore";
 
 const PLACE_ICONS: Record<
@@ -514,6 +515,9 @@ export function PublicShell({
 
       {/* Sheets mount inside the nearest [data-instrument]. */}
       <div data-instrument="" className={styles["overlays"]}>
+        <Suspense fallback={null}>
+          <ReleaseWelcome />
+        </Suspense>
         {menu ? (
           <Sheet title="Menu" onClose={() => setMenu(false)}>
             {session === "in" && hasProjects ? (

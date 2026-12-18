@@ -1,0 +1,288 @@
+/* The release run's sheet and its docked note (ReleaseWelcome). The sheet
+   follows the sheet standard: where you are, one line, one sentence, then
+   rows on hairlines. The season is the card beside it and the calendar of
+   doors; their colours are the holiday card's own, used nowhere else, and
+   the file goes when the run ends on January 1. */
+
+.card {
+  background: url("/images/season/card.jpg") center / cover;
+}
+
+.lead {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.where {
+  color: var(--color-ink-3);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-micro--line-height);
+}
+
+.line {
+  max-width: calc(24 * var(--ch-display));
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-variant-numeric: normal;
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--text-page--letter-spacing);
+  line-height: var(--text-page--line-height);
+  word-spacing: var(--word-spacing-display);
+}
+
+/* It takes the cursor when its step opens; it is not a control. */
+.line:focus,
+.line:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+
+/* Both steps stand the same height, so Next and Back never resize the sheet. */
+@media (min-width: 640px) {
+  .step {
+    min-height: calc(var(--spacing) * 118);
+  }
+}
+
+.line > span {
+  color: var(--color-link);
+}
+
+.say {
+  max-width: calc(52 * var(--ch));
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+}
+
+/* The prompt to paste, set as text to be read and selected. */
+.prompt {
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  line-height: var(--text-read--line-height);
+  user-select: all;
+}
+
+/* Eighteen doors, nine across: opened for what shipped, today ringed in the
+   live blue, the rest closed in the card's green, red and gold. */
+.doors {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  list-style: none;
+}
+
+.doorSlot {
+  display: grid;
+}
+
+.door {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: var(--radius-tag);
+  color: var(--color-brand-on);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-variant-numeric: normal;
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  word-spacing: var(--word-spacing-display);
+}
+
+.door[data-door="green"] {
+  background: var(--color-season-green);
+}
+
+.door[data-door="red"] {
+  background: var(--color-season-red);
+}
+
+.door[data-door="gold"] {
+  background: var(--color-season-gold);
+  color: var(--color-ink);
+}
+
+.door[data-door="open"] {
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-2);
+}
+
+.door[data-door="today"] {
+  box-shadow: inset 0 0 0 1.5px var(--color-live);
+  color: var(--color-link);
+}
+
+.door:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+@media (hover: hover) {
+  a.door:hover {
+    background: var(--color-hover);
+  }
+}
+
+/* The doors turn to face you once, in order, as the sheet settles. */
+@media (prefers-reduced-motion: no-preference) {
+  .doors {
+    perspective: 600px;
+  }
+
+  .doors > li {
+    animation: door-turn var(--duration-reveal) var(--ease-out) both;
+    animation-delay: calc(
+      var(--duration-settle) + var(--duration-stagger-row) * var(--i)
+    );
+  }
+}
+
+@keyframes door-turn {
+  from {
+    opacity: 0;
+    rotate: y -80deg;
+  }
+}
+
+.rows {
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 2.5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.figure {
+  width: calc(var(--spacing) * 5);
+  flex: none;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  min-width: 0;
+  flex: 1;
+}
+
+.name {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-body--line-height);
+}
+
+.quiet {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.go {
+  flex: none;
+  color: var(--color-link);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .go:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 639px) {
+  /* A phone has no room for a third move: All releases is one tap behind
+     any opened door. */
+  .all {
+    display: none;
+  }
+
+  .doors {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .go {
+    width: 100%;
+    padding-left: calc(var(--spacing) * 8);
+  }
+}
+
+/* A later day, for someone who has seen the sheet: one card docked at the
+   foot of the window. The page under it stays in reach. */
+.note {
+  position: fixed;
+  z-index: 40;
+  right: calc(var(--spacing) * 5);
+  bottom: calc(var(--spacing) * 5);
+  display: grid;
+  width: min(320px, calc(100vw - var(--spacing) * 8));
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+}
+
+@media (max-width: 1023px) {
+  .note {
+    right: calc(var(--spacing) * 4);
+    bottom: calc(var(--spacing) * 4 + 56px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .note {
+    animation: note-in var(--duration-settle) var(--ease-out) both;
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.noteTitle {
+  padding-right: calc(var(--spacing) * 6);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-variant-numeric: normal;
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--text-title--line-height);
+  word-spacing: var(--word-spacing-display);
+}
+
+.note > .go {
+  justify-self: start;
+  margin-top: calc(var(--spacing) * 1);
+}
+
+.noteClose {
+  position: absolute;
+  top: calc(var(--spacing) * 2);
+  right: calc(var(--spacing) * 2);
+}

@@ -73,7 +73,7 @@ Every shared component, by job. Read this before deciding a component does not e
 
 ## Overlays
 
-- Sheet: the modal sheet anything is made or changed on, with its own title (`hideTitle` when what it holds opens with the same name), 520 wide or `width="wide"` (896, `--container-wow`) for rows and charts; a drawer at the foot of a phone. Lay out its inside with the exported `sheet` styles. Use Panel when the page around it must stay in reach. `@/components/patterns/Sheet`
+- Sheet: the modal sheet anything is made or changed on, with its own title (`hideTitle` when what it holds opens with the same name), 520 wide or `width="wide"` (896, `--container-wow`) for rows and charts; a drawer at the foot of a phone. `side` is a picture panel down a wide sheet's leading edge (artwork only). Lay out its inside with the exported `sheet` styles. Use Panel when the page around it must stay in reach. `@/components/patterns/Sheet`
 - Panel: a non-modal panel opened in place, under its row or beside a list; gives focus back when it closes. Use Sheet to make or change something, DropdownMenu for a list of actions. `@/components/patterns/Panel`
 - Dialog: the modal engine (`Dialog.Root`, `.Trigger`, `.Portal`, `.Backdrop`, `.Popup`, `.Title`, `.Description`, `.Close`), with `Drawer` for the phone and `ConfirmDialog`. Build on Sheet rather than assembling a Dialog in a feature. `@/components/ui/Dialog`
 - Popover: a small surface hung from a control: `Popover.Root`, `.Trigger`, `.Content`, `.Title`, `.Description`, `.Close`. Use DropdownMenu when it holds only actions, Tooltip when it only names the control. `@/components/ui/Popover`

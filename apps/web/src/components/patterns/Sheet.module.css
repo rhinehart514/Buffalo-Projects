@@ -40,6 +40,42 @@
   width: min(var(--container-wow), calc(100% - var(--spacing) * 6));
 }
 
+/* Head and contents, one column; beside the picture when the sheet has one. */
+.main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.sided {
+  flex-direction: row;
+}
+
+/* The picture fills its panel edge to edge and is cropped, never stretched. */
+.side {
+  position: relative;
+  overflow: hidden;
+  width: 37.5%;
+  flex: none;
+}
+
+.side > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A phone drawer has no room for it: the picture is dropped. */
+@media (max-width: 639px) {
+  .side {
+    display: none;
+  }
+}
+
 /* It mounts already open, so its arrival is an animation, not a transition:
    quick out of the gate, a long ease into place, from the control that
    opened it. The page behind dims on the same beat. */

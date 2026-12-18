@@ -9,6 +9,8 @@ import {
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { RELEASE_SEEN_KEY } from "@/releases/welcome";
+
 import {
   isShellPlaceCurrent,
   keepsOwnChrome,
@@ -51,6 +53,9 @@ function renderShell(
     projects = 2,
   }: { user?: Partial<User> | null; projects?: number | null } = {},
 ) {
+  // The release sheet is modal and would hide the shell these tests read:
+  // this browser has already been shown the whole run.
+  window.localStorage.setItem(RELEASE_SEEN_KEY, "99");
   // The sidebar's read, as the server would answer it; no request goes out.
   useShellYoursStore.setState({
     yours: user && projects !== null ? yoursWith(projects) : null,

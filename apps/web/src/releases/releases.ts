@@ -112,6 +112,98 @@ export const RELEASES: readonly Release[] = [
       },
     ],
   },
+  {
+    date: "2026-12-16",
+    day: 2,
+    items: [
+      {
+        id: "needs-you",
+        title: "Projects opens on what needs you",
+        says: "One list across every project: whose move it is and how long it has waited.",
+        agents: "Reads what waits on you before it does anything else.",
+        links: [{ label: "Open Projects", href: "/projects" }],
+        prs: [476, 477, 482],
+      },
+      {
+        id: "team-projects",
+        title: "Your team's projects on your board",
+        says: "Join a team and its projects are rows on your Projects, with whose they are.",
+        agents: "Brings your projects in and sets up your team, with your yes.",
+        links: [{ label: "Open Projects", href: "/projects" }],
+        prs: [478, 483, 484],
+      },
+      {
+        id: "claude-sign-up",
+        title: "Sign up with your Claude account",
+        says: "Adding Buffalo Projects in Claude? Continue with Claude and you have an account.",
+        agents: "Connects without a second sign-up.",
+        links: [{ label: "Add to your agent", href: "/developers#mcp" }],
+        prs: [487],
+      },
+    ],
+  },
+  {
+    date: "2026-12-17",
+    day: 3,
+    items: [
+      {
+        id: "handoffs",
+        title: "Handoffs that close themselves",
+        says: "Hand a task to a person or an agent. It closes when your own source shows it done.",
+        agents:
+          "Takes a task, and the deploy or commit that finishes it closes it.",
+        links: [{ label: "Open Projects", href: "/projects" }],
+        prs: [504],
+      },
+      {
+        id: "first-call",
+        title: "One first call for your agent",
+        says: "Your agent opens with what waits on you, your week and the funding deadline that matters.",
+        agents: "Calls buffalo.now once and knows where to start.",
+        links: [{ label: "Add to your agent", href: "/developers#mcp" }],
+        prs: [511, 512, 518, 523],
+      },
+      {
+        id: "preview-writes",
+        title: "See a write before it happens",
+        says: "Every change an agent makes can be previewed first. Ask what is held about you any time.",
+        agents: "Passes preview and reads back what it would save.",
+        links: [{ label: "Add to your agent", href: "/developers#mcp" }],
+        prs: [519],
+      },
+    ],
+  },
+  {
+    date: "2026-12-18",
+    day: 4,
+    items: [
+      {
+        id: "board",
+        title: "A dense Projects board",
+        says: "Rows grouped by Stage, a chart in every column and a menu on every row.",
+        agents: "Reads the same board, row for row.",
+        links: [{ label: "Open Projects", href: "/projects" }],
+        prs: [528],
+      },
+      {
+        id: "same-cards",
+        title: "Your agent reads the cards you see",
+        says: "Needs you reaches your agent in the same order, each item with the call that acts on it.",
+        agents:
+          "Reads Needs you from buffalo.now and what takes each item off.",
+        links: [{ label: "Add to your agent", href: "/developers#mcp" }],
+        prs: [529],
+      },
+      {
+        id: "onboard",
+        title: "Start with what you're working on",
+        says: "Setup offers your five newest repos and asks for one or two, not everything you have.",
+        agents: "Runs buffalo.onboard and brings in only what you pick.",
+        links: [{ label: "Start a project", href: "/projects" }],
+        prs: [526],
+      },
+    ],
+  },
 ];
 
 /** Releases live on `today` (Buffalo time), newest first. */
