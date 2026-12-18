@@ -281,7 +281,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
                 suffix="%"
               />
             ),
-            label: "Post pay",
+            label: "Show pay",
           },
         ]),
   ];
@@ -348,8 +348,8 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
             />
             <IndexAnswers title="Questions" answers={questions} />
             <IndexNote>
-              Applications go to the credited listing source. Check the current
-              requirements and availability there.
+              You apply on the site that posted the job, never here. Check there
+              that it is still open.
             </IndexNote>
           </>
         }

@@ -75,6 +75,12 @@ describe("job descriptions", () => {
     expect(html).not.toMatch(/<script|<img|onerror/u);
   });
 
+  it("reads two bold runs with nothing between them as one", () => {
+    expect(descriptionHtml("**Position Overview****:**")).toBe(
+      "<p><strong>Position Overview:</strong></p>",
+    );
+  });
+
   it("keeps the posting's heading levels in order, with none skipped", () => {
     const html = descriptionHtml("### Duties\n\nCook.\n\n##### Pay\n\n$19.");
     expect(html).toContain("<h4>Duties</h4>");

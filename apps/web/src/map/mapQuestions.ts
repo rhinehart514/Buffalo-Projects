@@ -50,7 +50,8 @@ function jobFacts(projection: BuffaloNowProjection) {
     jobs: jobs.length,
     employers: byEmployer.size,
     top,
-    withPay: jobs.filter((job) => job.postedPay).length,
+    // Counted as the "With pay" chip counts it, so the page says one number.
+    withPay: jobs.filter((job) => job.pay).length,
     checked: checked ? formatBuffaloDate(checked) : null,
   };
 }

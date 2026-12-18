@@ -4,8 +4,12 @@
  * collection pages, which render query projections.
  */
 
-/** Shown wherever the employer published no pay. Never replaced by an estimate. */
-export const PAY_NOT_POSTED = "Pay not posted by employer";
+/**
+ * Shown wherever the listing we read carries no pay. It says nothing about
+ * the employer: a board can drop pay the employer posted on its own site.
+ * Never replaced by an estimate.
+ */
+export const PAY_NOT_POSTED = "No pay in this listing";
 
 /**
  * True for pay shown in the employer's own words because it is not a rate
@@ -129,11 +133,16 @@ export function spreadEmployers<T extends RequisitionFields>(
   return spread;
 }
 
-/** How many places a group names: each store or location once. */
+/**
+ * How many places a group names: each store or location once. A source that
+ * adds the country ("Buffalo, NY, US") names the same place as one that
+ * leaves it off.
+ */
 export function placeCount(jobs: readonly RequisitionFields[]): number {
   return new Set(
     jobs.map(
-      (job) => `${normalizeText(job.title)}|${normalizeText(job.location)}`,
+      (job) =>
+        `${normalizeText(job.title)}|${normalizeText(job.location).replace(/ (?:us|usa|united states)$/u, "")}`,
     ),
   ).size;
 }

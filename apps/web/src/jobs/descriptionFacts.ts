@@ -61,7 +61,6 @@ export function factsMarkdown(description: string): string {
   return descriptionMarkdown(description).slice(0, MAX_MARKDOWN_CHARS);
 }
 
-
 export interface PayCandidate extends MoneyCandidate {
   /** "Starting at $19" states a minimum; "up to $30" a maximum. */
   bound: "min" | "max" | null;
@@ -69,7 +68,8 @@ export interface PayCandidate extends MoneyCandidate {
   labeled: boolean;
 }
 
-const MIN_WORDS = /\b(starting|starts|start|from|minimum|min\.?|at least)\b/;
+const MIN_WORDS =
+  /\b(starting|starts|start|begins|beginning|from|minimum|min\.?|at least)\b/;
 const MAX_WORDS = /\b(up to|maximum|max\.?)\b/;
 /** A field label that names pay and ends where its amount begins. */
 const PAY_LABEL =
@@ -155,7 +155,6 @@ export function payCandidates(markdown: string): PayCandidate[] {
   return numberCandidates(markdown, spans);
 }
 
-
 const PAY_PERIOD_CHOICE = {
   ask: "what pay period does the posting state or imply for this amount?",
   labels: PAY_PERIODS,
@@ -228,7 +227,6 @@ export function deadlineSpec(
   };
 }
 
-
 /** Jev's answers for every proposed span, per field. */
 export interface JobFactScores {
   descriptionHash: string;
@@ -274,7 +272,6 @@ export async function scoreJobFacts(
   };
 }
 
-
 /**
  * Amounts from the span; the period is Jev's most probable one under which
  * every amount is plausible.
@@ -316,7 +313,6 @@ export function experienceValue(
   });
   return parsed.success ? parsed.data : null;
 }
-
 
 const REQUIREMENT_RANK: Record<SkillRequirement, number> = {
   required: 2,

@@ -106,7 +106,7 @@ describe("the jobs list", () => {
     });
     fireEvent.click(link);
 
-    // Open, New this week, Post pay and the employers in the stamp, together.
+    // Open, New this week, Show pay and the employers in the stamp, together.
     expect(landed).toHaveLength(4);
     expect(before).not.toEqual(landed);
     expect(bar()).toEqual(landed);

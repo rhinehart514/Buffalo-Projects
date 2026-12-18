@@ -20,7 +20,7 @@ describe("publicCounts", () => {
   const counts = publicCounts(projection, events, today);
 
   it("labels every count with its window", () => {
-    expect(counts.jobs.window).toBe("today");
+    expect(counts.jobs.window).toBe("open");
     expect(counts.eventsThisWeek.window).toBe("this week");
     expect(counts.eventsUpcoming.window).toBe("upcoming");
     expect(countLabel({ count: 1680, window: "upcoming" })).toBe(
