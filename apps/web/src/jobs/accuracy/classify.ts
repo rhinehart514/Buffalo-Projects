@@ -33,7 +33,7 @@ export interface ShownJob {
   pay: JobPay | null;
   /**
    * The pay text the job page shows, which may be the employer's own words
-   * when the posted pay is not a rate; null for "Pay not posted by employer".
+   * when the posted pay is not a rate; null for "No pay in this listing".
    */
   payText: string | null;
   hasDescription: boolean;

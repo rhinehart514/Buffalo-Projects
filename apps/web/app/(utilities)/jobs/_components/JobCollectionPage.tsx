@@ -126,7 +126,7 @@ function Pay({ job }: { job: BuffaloNowJob }) {
   return job.pay ? (
     <span title={job.pay}>{compactPay(job.pay)}</span>
   ) : (
-    <span className={styles["unstated"]}>Not posted</span>
+    <span className={styles["unstated"]}>No pay listed</span>
   );
 }
 
@@ -268,7 +268,7 @@ function storeOf(job: BuffaloNowJob): string {
 
 /**
  * The pay the members posted, as one figure: the same for all ("$16/hr"),
- * the same for those that posted one ("$16/hr at 59"), else "Varies".
+ * the same for those that posted one ("$16/hr (59 of 61)"), else "Varies".
  * Never an estimate, and never spread to the ones that posted none.
  */
 function sharedPay(jobs: readonly BuffaloNowJob[]): ReactNode {
@@ -282,7 +282,10 @@ function sharedPay(jobs: readonly BuffaloNowJob[]): ReactNode {
     pay
   ) : (
     <span>
-      {pay} <span className={styles["unstated"]}>at {posted.length}</span>
+      {pay}{" "}
+      <span className={styles["unstated"]}>
+        ({posted.length} of {jobs.length})
+      </span>
     </span>
   );
 }
@@ -663,8 +666,8 @@ export function JobCollectionPage({
         <>
           {more}
           <IndexNote>
-            Applications go to the credited listing source. Check the current
-            requirements and availability there.
+            You apply on the site that posted the job, never here. Check there
+            that it is still open.
           </IndexNote>
         </>
       }

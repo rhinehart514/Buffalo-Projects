@@ -19,6 +19,7 @@ import {
   type EntryLevelItJobs,
   type EntryLevelItOpening,
 } from "@/queries/entryLevelItJobs";
+import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const ENTRY_LEVEL_IT_PATH = "/jobs/entry-level-it";
@@ -256,9 +257,7 @@ export function EntryLevelItView({
                   side={
                     <>
                       <span>
-                        {opening.pay
-                          ? formatPay(opening.pay)
-                          : "Pay not posted by employer"}
+                        {opening.pay ? formatPay(opening.pay) : PAY_NOT_POSTED}
                       </span>
                       {opening.applicationUrl ? (
                         <a

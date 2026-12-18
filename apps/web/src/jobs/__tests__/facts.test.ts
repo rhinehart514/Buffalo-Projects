@@ -290,6 +290,20 @@ describe("description facts", () => {
     ]);
     expect(selectJobFacts(scores!).pay).toBeNull();
   });
+
+  it("reads 'salary begins at' as a minimum, not the whole pay", async () => {
+    // Albion CSD 94227 (music teacher), 2026-12-18: the page said "$49K/yr"
+    // for a salary the posting says begins there.
+    const description =
+      "<p>Salary: follows the ATA contract (Step 1 – salary begins at $49,037 and is commensurate with experience)</p>";
+    const scores = await scoreJobFacts(
+      { ...INPUT, title: "Music Teacher", description },
+      { run: undecidedJev() },
+    );
+    expect(scores?.pay.map(({ candidate }) => candidate.bound)).toEqual([
+      "min",
+    ]);
+  });
 });
 
 describe("source-field facts", () => {

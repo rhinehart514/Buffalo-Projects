@@ -449,9 +449,9 @@ describe("JobCollectionPage", () => {
     ).toHaveAttribute("href", "/jobs/nurse-2");
     // One opening posted pay and one didn't: the shared row gives the posted
     // pay and how many posted it, never spreading it to the other.
-    expect(fresh).toHaveTextContent("$40/hr at 1");
+    expect(fresh).toHaveTextContent("$40/hr (1 of 2)");
     const first = foldedRow("General Duty Nurse at Lakeside Health, opening 1");
-    expect(first).toHaveTextContent("Not posted");
+    expect(first).toHaveTextContent("No pay listed");
     // The row says when it was posted; a fresh opening carries no mark, only a
     // stale one does.
     expect(first).toHaveTextContent("Oct 2");

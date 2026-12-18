@@ -66,7 +66,7 @@ describe("OpeningPreview", () => {
     ).toHaveTextContent("$19 an hour");
     expect(
       screen.getByRole("link", { name: /Opening posted October 1/ }),
-    ).toHaveTextContent("Pay not posted by employer");
+    ).toHaveTextContent("No pay in this listing");
     expect(
       screen.getByRole("link", { name: /Quality Inspector/ }),
     ).toHaveAttribute("href", "/jobs/c");

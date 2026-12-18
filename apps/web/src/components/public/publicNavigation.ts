@@ -185,7 +185,7 @@ export const MAP_SITE_LINKS = PUBLIC_FOOTER_LINKS.filter((link) =>
 /** Each place's count beside its name, with the window it counts. */
 export interface ShellCount {
   readonly count: number;
-  /** "today", "this week": read with the number, never left implied. */
+  /** "open", "this week": read with the number, never left implied. */
   readonly window: string;
 }
 export type ShellCounts = Partial<Record<ShellPlaceKey, ShellCount>>;
