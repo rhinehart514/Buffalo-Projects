@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import {
+  hereOf,
   goalsSummary,
   nowAnswer,
   personSummary,
@@ -246,6 +247,36 @@ describe("buffalo.now", () => {
     expect(answer.project).toBeNull();
     expect(answer.next).toMatch(/buffalo\.onboard/u);
     expect(answer.next).toMatch(/search_jobs and search_events/u);
+    expect(answer.here).toBeNull();
+  });
+
+  it("says whether the repo an agent is in is theirs, and offers a new one once with its start", () => {
+    const plan = (status: string, projectId: string | null = null) => ({
+      candidates: [{ status, projectId }],
+    });
+    expect(hereOf("ana/kiln", plan("yours", "p1"))).toMatchObject({
+      status: "yours",
+      projectId: "p1",
+      call: null,
+    });
+    const fresh = hereOf("https://github.com/Ana/Kiln.git", plan("new"));
+    expect(fresh?.says).toContain("Ask your person once");
+    expect(fresh?.call).toEqual({
+      tool: "buffalo.start",
+      arguments: {
+        projects: [
+          {
+            clientId: "github:ana/kiln",
+            name: "Kiln",
+            repo: "https://github.com/Ana/Kiln.git",
+          },
+        ],
+      },
+    });
+    expect(hereOf("ana/kiln", plan("taken"))?.says).toContain("stays private");
+    expect(hereOf("ana/kiln", plan("invalid"))?.status).toBe("unread");
+    // A plan that could not be read never fails the first call.
+    expect(hereOf("ana/kiln", null)).toBeNull();
   });
 
   it("names the nights they're going to and what they asked to hear about, so an agent never offers them as new", () => {

@@ -1012,7 +1012,7 @@ describe("buffalo.onboard", () => {
         id: z.string(),
         done: z.boolean(),
         says: z.string(),
-        choices: z.array(z.record(z.string(), z.unknown())).optional(),
+        choices: z.array(z.string()).optional(),
         call: z
           .object({
             tool: z.string(),
@@ -1023,6 +1023,9 @@ describe("buffalo.onboard", () => {
     ),
     next: z.string(),
     wants: z.array(z.string()),
+    leftovers: z
+      .array(z.object({ ids: z.array(z.string()), why: z.string() }))
+      .optional(),
   });
 
   function read(result: Awaited<ReturnType<Client["callTool"]>>) {
@@ -1134,10 +1137,9 @@ describe("buffalo.onboard", () => {
       ["team", false],
       ["put-in", false],
     ]);
-    expect(steps[0]?.choices).toEqual([
-      { clientId: "ana/fresh", name: "ana/fresh", repo: "ana/fresh" },
-      { clientId: "ana/old", name: "ana/old", repo: "ana/old" },
-    ]);
+    // By id only: each name is said once, in candidates.
+    expect(steps[0]?.choices).toEqual(["ana/fresh", "ana/old"]);
+    expect(steps[0]?.says).toContain("one or two they are working on now");
     // Nothing is picked for the person: sent as it is, the call is refused.
     expect(steps[0]?.call).toEqual({
       tool: "buffalo.start",
@@ -1146,7 +1148,114 @@ describe("buffalo.onboard", () => {
     expect(steps[0]?.says).toContain("never pick for them");
     expect(steps[1]?.says).toContain(`kind: "start", name, projectIds`);
     expect(steps[1]?.says).toContain(`kind: "join", link`);
+    expect(next).toMatch(/^Next: the projects step \(steps\[0\]/u);
+    expect(next).not.toContain("ana/");
+  });
+
+  it("offers the five newest, sets look-alikes aside with why, and never sends fork or archived on", async () => {
+    const sent: unknown[] = [];
+    const names = [
+      "ana/ana",
+      "ana/forked",
+      "ana/shelved",
+      "ana/Live",
+      "ana/test",
+      "ana/kiln",
+      "kiln.example",
+      "ana/a",
+      "ana/b",
+      "ana/c",
+      "ana/d",
+      "ana/e",
+    ];
+    connectedWith(
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        sent.push(await new Request(input, init).json());
+        return Response.json({
+          candidates: names.map((name, index) => ({
+            ...candidate(name, "new", {
+              pushedAt: `2026-12-${String(28 - index).padStart(2, "0")}T00:00:00Z`,
+            }),
+            name: name.split("/").at(-1)?.replace(".example", "") ?? name,
+          })),
+          projects: [{ id: "p-live", name: "live", team: null }],
+          teams: [],
+          wants: [],
+        });
+      }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.onboard",
+        arguments: {
+          candidates: names.map((name) => ({
+            clientId: name,
+            name,
+            fork: name === "ana/forked",
+            archived: name === "ana/shelved",
+          })),
+        },
+      }),
+    );
+    expect(result.isError ?? false).toBe(false);
+    expect(JSON.stringify(sent)).not.toMatch(/"fork"|"archived"/u);
+    const { candidates, steps } = read(result);
+    const aside = new Map(
+      candidates.flatMap((c) =>
+        z.string().safeParse(c.setAside).success
+          ? [[c.clientId, c.note] as const]
+          : [],
+      ),
+    );
+    expect(Object.fromEntries(aside)).toEqual({
+      "ana/ana": "A GitHub profile repo, not a project.",
+      "ana/forked": "A fork of someone else's repo.",
+      "ana/shelved": "Archived on GitHub.",
+      "ana/Live": expect.stringContaining("Same name as their project live"),
+      "ana/test": "A placeholder name.",
+      "kiln.example": expect.stringContaining("Same name as ana/kiln"),
+    });
+    expect(steps[0]?.choices).toEqual([
+      "ana/kiln",
+      "ana/a",
+      "ana/b",
+      "ana/c",
+      "ana/d",
+    ]);
+    expect(steps[0]?.says).toContain("6 set aside");
+    expect(steps[0]?.says).toContain("1 older wait");
+  });
+
+  it("with nothing here and nothing sent, the projects step is open and asks for one thing", async () => {
+    connectedWith(
+      vi.fn(async () =>
+        Response.json({ candidates: [], projects: [], teams: [], wants: [] }),
+      ),
+    );
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.onboard", arguments: {} }),
+    );
+    const { steps, next } = read(result);
+    expect(steps[0]).toMatchObject({ id: "projects", done: false });
+    expect(steps[0]?.says).toContain("what they are working on now");
     expect(next).toMatch(/^Next: the projects step/u);
+  });
+
+  it("with a project and no team, says it is set up and that a team is optional", async () => {
+    connectedWith(
+      vi.fn(async () =>
+        Response.json({
+          candidates: [],
+          projects: [{ id: "p1", name: "Kiln", team: null }],
+          teams: [],
+          wants: [],
+        }),
+      ),
+    );
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.onboard", arguments: {} }),
+    );
+    expect(read(result).next).toMatch(/^Set up: nothing more is needed/u);
   });
 
   it("with no candidates reads the state, and on a team names the put-in call", async () => {
@@ -1157,6 +1266,7 @@ describe("buffalo.onboard", () => {
           projects: [
             { id: "p1", name: "Live", team: { id: "t1", name: "Kiln" } },
             { id: "p2", name: "Tool", team: null },
+            { id: "p3", name: "My Project", team: null },
           ],
           teams: [
             {
@@ -1173,7 +1283,9 @@ describe("buffalo.onboard", () => {
     const result = await withClient((client) =>
       client.callTool({ name: "buffalo.onboard", arguments: {} }),
     );
-    const { steps, next } = read(result);
+    const { steps, next, leftovers } = read(result);
+    expect(leftovers).toEqual([{ ids: ["p3"], why: "A placeholder name." }]);
+    expect(steps[0]?.says).toContain("3 here already");
     expect(steps.map((step) => [step.id, step.done])).toEqual([
       ["projects", true],
       ["team", true],
@@ -1183,7 +1295,9 @@ describe("buffalo.onboard", () => {
       tool: "buffalo.team_ask",
       arguments: { kind: "put-in", teamId: "t1", projectIds: [] },
     });
-    expect(steps[2]?.choices).toEqual([{ id: "p2", name: "Tool" }]);
+    // The placeholder is not offered, and no name is repeated in the step.
+    expect(steps[2]?.choices).toEqual(["p2"]);
+    expect(steps[2]?.says).not.toContain("Tool");
     expect(steps[2]?.says).toContain("never pick for them");
     expect(next).toMatch(/^Next: the put-in step/u);
   });
