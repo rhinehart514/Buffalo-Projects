@@ -31,16 +31,28 @@ function useWhatsNewState() {
   return { uid, today, log, streak, seen, unread };
 }
 
-/** Reads this person's last-seen day and notes once they are signed in. */
+/**
+ * Reads this person's last-seen day and notes once they are signed in. Notes
+ * are one account's: they clear when the account changes, and an answer that
+ * arrives for an account no longer signed in is dropped.
+ */
 function useLoadOnce(uid: string | null) {
   const setSeen = useWhatsNewStore((state) => state.setSeen);
   const setNotes = useWhatsNewStore((state) => state.setNotes);
   useEffect(() => {
+    setNotes(null);
     if (!uid) {
       return;
     }
+    let current = true;
     setSeen(readSeen(uid, window.localStorage));
-    fetchFeedback().then(setNotes, () => setNotes([]));
+    fetchFeedback().then(
+      (notes) => current && setNotes(notes),
+      () => current && setNotes([]),
+    );
+    return () => {
+      current = false;
+    };
   }, [uid, setSeen, setNotes]);
 }
 

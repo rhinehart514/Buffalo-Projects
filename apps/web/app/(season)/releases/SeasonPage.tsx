@@ -8,7 +8,7 @@ import styles from "./SeasonPage.module.css";
 import { Link } from "@/components/common/Link";
 import { RELEASES_PATH } from "@/releases/releases";
 import { EarlyBuilderPass } from "@/releases/season/EarlyBuilderPass";
-import { isPassDay } from "@/releases/season/season";
+import { isPassDay, seasonDoors } from "@/releases/season/season";
 import { SeasonCard, type SeasonView } from "@/releases/season/SeasonCard";
 
 const NAV = [
@@ -35,6 +35,18 @@ function fromSearch(search: string): Place {
   };
 }
 
+/**
+ * Feeds and JSON-LD link an item as #day-1-board. The item sits on its
+ * door's tag, so the link opens that door.
+ */
+function doorFromHash(hash: string, today: string): number | null {
+  const day = Number(/^#day-(\d+)-/.exec(hash)?.[1]);
+  const door = seasonDoors(today).find(
+    (candidate) => candidate.day === day && candidate.state === "open",
+  );
+  return door?.number ?? null;
+}
+
 function toSearch({ view, door }: Place): string {
   if (door !== null) {
     return `?door=${door}`;
@@ -56,6 +68,13 @@ export function SeasonPage({
     view: initialView,
     door: initialDoor,
   });
+
+  useEffect(() => {
+    const linked = doorFromHash(window.location.hash, today);
+    if (linked !== null) {
+      setPlace({ view: "spread", door: linked });
+    }
+  }, [today]);
 
   useEffect(() => {
     const back = () => setPlace(fromSearch(window.location.search));

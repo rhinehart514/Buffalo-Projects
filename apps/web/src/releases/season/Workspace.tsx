@@ -10,7 +10,9 @@ import {
   type ReactNode,
 } from "react";
 
+import { EarlyBuilderPass } from "./EarlyBuilderPass";
 import { insideLabel, nextDoorSentence, type SeasonNow } from "./handoff";
+import { isPassDay } from "./season";
 import { SeasonCard } from "./SeasonCard";
 import styles from "./Workspace.module.css";
 
@@ -318,6 +320,9 @@ export function SeasonOverlay({
           <div className={styles["stage"]}>
             {phase === "lifting" ? (
               <SeasonEnvelope className={styles["flying"]} />
+            ) : isPassDay(today) && door === 5 ? (
+              // From Jan 5 the last door opens onto the pass, as on /releases.
+              <EarlyBuilderPass today={today} />
             ) : (
               <div className={styles["card"]}>
                 <SeasonCard
