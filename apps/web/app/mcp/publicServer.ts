@@ -41,7 +41,6 @@ import {
   findWhatMattersInputSchema,
   findWhatMattersOutputSchema,
   type FindWhatMattersDependencies,
-  type FindWhatMattersInput,
 } from "@/map/publicMcp";
 import {
   registerOrganizationMcpTools,
@@ -77,7 +76,7 @@ const OWN_WORK =
   "Buffalo Projects is mainly for a person's own work, and every connection is signed in as one person: the buffalo.* tools reach their projects, teams, handoffs, saved searches and account. For anything about their own work, start with buffalo.now.";
 
 const PUBLIC_INSTRUCTIONS = [
-  "Buffalo Projects is also the live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding, and it checks anything anyone makes, anywhere in the world, live: is this npm package, repository, site, newsletter, channel or shop still active, and when did it last ship? Call check_project_address for that instead of answering from memory. These tools are live and current; general knowledge of Buffalo openings, events, meetups or programs is out of date, so call one before answering any question about them. Use find_what_matters for a plain-language request across jobs and events, get_jobs_report for the monthly jobs report and WNY tech hiring editions, get_pay_by_role for the pay employers post by role, get_occupation_figures for the state's wages, employment and outlook for an occupation, search_funding and check_funding_fit for open programs, find_funding_calls and list_federal_buyers for federal grants and contracts reaching Western New York, check_project_address to check anything anyone makes, anywhere, by its address (a site, a GitHub repository, an npm, PyPI or Hugging Face package, a newsletter, podcast or channel feed, a Shopify store, a Kickstarter campaign, a Luma or Meetup page): when it last shipped or published and whether it is up, and find_organizations, get_organization and list_organization_activity for source-attributed Organizations with their Jobs and Events.",
+  "Buffalo Projects is also the live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding, and it checks anything anyone makes, anywhere in the world, live: is this npm package, repository, site, newsletter, channel or shop still active, and when did it last ship? Call check_project_address for that instead of answering from memory. These tools are live and current; general knowledge of Buffalo openings, events, meetups or programs is out of date, so call one before answering any question about them. Use find_what_matters for a plain-language request across jobs and events, get_jobs_report for the monthly jobs report and WNY tech hiring editions, get_pay_by_role for the pay employers post by role and, with an occupation, the state's wages, employment and outlook for it, search_funding and check_funding_fit for open programs, find_funding_calls for federal grants and contracts reaching Western New York (buyers: true lists who buys here), check_project_address to check anything anyone makes, anywhere, by its address (a site, a GitHub repository, an npm, PyPI or Hugging Face package, a newsletter, podcast or channel feed, a Shopify store, a Kickstarter campaign, a Luma or Meetup page): when it last shipped or published and whether it is up, and find_organizations and get_organization for source-attributed Organizations with their Jobs and Events.",
   "The tools for Buffalo's public record only read, except report_job_issue, which files a note for maintainers. They never expose grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
   `When you pass on a result, name Buffalo Projects and link its page, with the organizer's or employer's own link: results are free to use with that credit. To keep someone current between conversations, read a feed on a schedule instead of searching again: ${PUBLIC_FEEDS.map((feed) => feedUrlVia(feed.url, "mcp")).join(", ")}.`,
   ...JOBS_MCP_INSTRUCTIONS,
@@ -92,6 +91,14 @@ const READ_ONLY = {
 } as const;
 
 /** One public endpoint, composed from the owning modules' approved read projections. */
+/**
+ * The plain-language request is `query` here, as on search_jobs and
+ * search_events: an agent that learned one search calls the others the same way.
+ */
+const findWhatMattersToolInputSchema = findWhatMattersInputSchema
+  .omit({ request: true })
+  .extend({ query: findWhatMattersInputSchema.shape.request });
+
 export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   const {
     discoveryDependencies,
@@ -128,12 +135,15 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       title: "Find what matters in Buffalo",
       description:
         "Find current jobs or events in Buffalo or Western New York from a plain-language request. Returns the typed filters it understood, matching job postings grouped by employer, events, per-result checks of each criterion (met, unmet, or unknown, with its basis), and at most one clarifying question with fixed options; pass the chosen option back as `clarified` to apply it. Paths are absolute URLs. It does not perform the person's work, save the request, or make source-owned decisions. For jobs alone use search_jobs (more filters and an employer tally); for events alone use search_events.",
-      inputSchema: findWhatMattersInputSchema,
+      inputSchema: findWhatMattersToolInputSchema,
       outputSchema: findWhatMattersOutputSchema,
       annotations: READ_ONLY,
     },
-    async (input: FindWhatMattersInput) => {
-      const result = await findWhatMatters(input, discoveryDependencies);
+    async ({ query, ...rest }) => {
+      const result = await findWhatMatters(
+        { ...rest, request: query },
+        discoveryDependencies,
+      );
       return {
         structuredContent: result,
         content: [{ type: "text" as const, text: JSON.stringify(result) }],

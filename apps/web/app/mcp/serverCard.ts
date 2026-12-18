@@ -9,7 +9,7 @@ import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
 export const PUBLIC_MCP_IDENTITY = {
   name: "io.github.rhinehart514/buffalo-projects",
   title: "Buffalo Projects",
-  version: "1.9.0",
+  version: "2.0.0",
 } as const;
 
 /**
@@ -40,24 +40,19 @@ export const PUBLIC_MCP_TOOLS = [
   "find_what_matters",
   "find_organizations",
   "get_organization",
-  "list_organization_activity",
   "search_jobs",
   "get_job",
   "list_job_sources",
   "report_job_issue",
   "get_jobs_report",
   "get_pay_by_role",
-  "get_occupation_figures",
   "search_events",
   "get_event",
-  "get_event_history",
   "list_event_sources",
   "show_buffalo_opportunities",
   "search_funding",
   "check_funding_fit",
-  "get_funding_program",
   "find_funding_calls",
-  "list_federal_buyers",
   "check_project_address",
 ] as const;
 

@@ -526,7 +526,7 @@ describe("Your projects card through the standard host bridge", () => {
     );
     const calls = sent.filter((message) => message.method === "tools/call");
     expect(calls[0]?.params).toMatchObject({
-      name: "buffalo.handoff_state",
+      name: "buffalo.handoff",
       arguments: {
         projectId: "busy-one",
         handoffId: "h4",

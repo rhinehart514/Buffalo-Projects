@@ -1,3 +1,6 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_FUNDING_SNAPSHOT } from "./__fixtures__/snapshot";
@@ -8,6 +11,7 @@ import {
   readWnySmallBusinessAwards,
   type FundingFetch,
 } from "./fetchers";
+import { registerFederalFundingMcpTools } from "./mcp";
 import { callTier, filterCalls, joinCalls, summarize } from "./model";
 import { loadFundingSnapshot } from "./read";
 
@@ -217,5 +221,71 @@ describe("one read", () => {
     ]);
     expect(snapshot.calls).toEqual([]);
     expect(snapshot.grantPrograms).toHaveLength(1);
+  });
+});
+
+describe("find_funding_calls", () => {
+  async function callTool(args: {
+    buyers?: boolean;
+    query?: string;
+    by?: "agency" | "industry";
+  }) {
+    const server = new McpServer({ name: "federal-test", version: "0.0.0" });
+    registerFederalFundingMcpTools(server, {
+      read: async () => FIXTURE_FUNDING_SNAPSHOT,
+      today: () => "2026-12-06",
+    });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "federal-client", version: "1.0.0" });
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+    try {
+      const { tools } = await client.listTools();
+      const result = await client.callTool({
+        name: "find_funding_calls",
+        arguments: args,
+      });
+      return { tools, result };
+    } finally {
+      await client.close();
+    }
+  }
+
+  it("is the only federal tool, and without buyers answers calls with no buyers key", async () => {
+    const { tools, result } = await callTool({});
+    expect(tools.map((tool) => tool.name)).toEqual(["find_funding_calls"]);
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({ total: 2 });
+    expect(result.structuredContent).not.toHaveProperty("buyers");
+  });
+
+  it("with buyers: true lists buyers by industry with SAM.gov links and the largest awards", async () => {
+    const { result } = await callTool({ buyers: true, query: "computer" });
+    expect(result.isError).not.toBe(true);
+    // SAFETY: the SDK validated structuredContent against the tool's outputSchema.
+    const structured = result.structuredContent as {
+      calls: unknown[];
+      buyers: {
+        by: string;
+        buyers: { openSolicitationsUrl: string }[];
+        largestAwards: { recipient: string }[];
+      };
+    };
+    expect(structured.calls).toEqual([]);
+    expect(structured.buyers.by).toBe("industry");
+    expect(structured.buyers.buyers).toHaveLength(1);
+    expect(structured.buyers.buyers[0]?.openSolicitationsUrl).toContain(
+      "sam.gov",
+    );
+    expect(structured.buyers.largestAwards[0]?.recipient).toBe(
+      "FIXTURE SOFTWARE LLC",
+    );
+    const byAgency = await callTool({ buyers: true, by: "agency" });
+    expect(byAgency.result.structuredContent).toMatchObject({
+      buyers: { by: "agency" },
+    });
   });
 });

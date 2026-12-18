@@ -60,7 +60,7 @@ describe("project record tools", () => {
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(7);
-    expect(tools).toHaveLength(18);
+    expect(tools).toHaveLength(17);
     expect(
       tools.find((t) => t.name === "buffalo.week")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -107,11 +107,9 @@ describe("project record tools", () => {
           tool: project,
           onboard: listed.find((t) => t.name === "buffalo.onboard"),
           team: listed.find((t) => t.name === "buffalo.team"),
-          handoffs: [
-            "buffalo.handoffs",
-            "buffalo.handoff",
-            "buffalo.handoff_state",
-          ].map((name) => listed.find((t) => t.name === name)?._meta),
+          handoffs: ["buffalo.handoffs", "buffalo.handoff"].map(
+            (name) => listed.find((t) => t.name === name)?._meta,
+          ),
           resources: (await client.listResources()).resources,
           card: await client.readResource({ uri }),
         };
@@ -125,7 +123,7 @@ describe("project record tools", () => {
     });
     expect(team?._meta).toEqual(tool?._meta);
     expect(onboard?._meta).toEqual(tool?._meta);
-    expect(handoffs).toEqual([tool?._meta, tool?._meta, tool?._meta]);
+    expect(handoffs).toEqual([tool?._meta, tool?._meta]);
     expect(resources.map((resource) => resource.uri)).toContain(
       "ui://buffalo-projects/projects/v6.html",
     );
@@ -476,7 +474,7 @@ describe("buffalo.project now", () => {
               {
                 projectId: "p1",
                 ask: "Draft the grant answers",
-                next: 'buffalo.handoff_state { projectId: "p1", handoffId: "h1" }',
+                next: 'buffalo.handoff { projectId: "p1", handoffId: "h1" }',
               },
               { projectId: "p2", ask: "Elsewhere", next: "not this project" },
             ],
@@ -527,7 +525,7 @@ describe("buffalo.project now", () => {
     const summary = blocks[0]!.text;
     expect(summary.split("\n")).toEqual([
       "Now, in order (4):",
-      '1. Your move: "Draft the grant answers": buffalo.handoff_state { projectId: "p1", handoffId: "h1" }',
+      '1. Your move: "Draft the grant answers": buffalo.handoff { projectId: "p1", handoffId: "h1" }',
       '2. Waiting on your person: "Approve the launch post"; give them https://buffaloprojects.com/h/h2',
       "3. No progress read in 20 days",
       '4. Usage has no source, so it scores 0: buffalo.connect { projectId: "p1", connector: "plausible" }',

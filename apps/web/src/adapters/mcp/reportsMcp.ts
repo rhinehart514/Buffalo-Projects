@@ -514,150 +514,6 @@ export function readJobsReport(input: {
     : jobsReport(input.edition);
 }
 
-/* ---- Pay by role ---------------------------------------------------------- */
-
-export const getPayByRoleInputSchema = z
-  .object({
-    role: z
-      .string()
-      .trim()
-      .min(1)
-      .max(120)
-      .optional()
-      .describe(
-        'Words from the role\'s O*NET title ("registered nurses", "software developers"), its role page slug, or its O*NET-SOC or SOC code ("29-1141"). Every word must match. Leave it out for every role.',
-      ),
-    period: z
-      .enum(SUMMARIZED_PAY_PERIODS)
-      .optional()
-      .describe(
-        '"hour" or "year". Hourly and yearly pay are never mixed or converted.',
-      ),
-    limit: cappedLimit(100, 25).describe(
-      "Rows per page, default 25, at most 100; a larger number returns 100.",
-    ),
-    offset: z
-      .number()
-      .int()
-      .min(0)
-      .max(5000)
-      .default(0)
-      .describe("pagination.nextOffset from the previous page."),
-  })
-  .strict();
-
-const payRowSchema = z.object({
-  role: z.string().describe("The O*NET-SOC occupation title."),
-  onetSocCode: z.string(),
-  socCode: z.string(),
-  roleUrl: z.url().describe("The role's openings on Buffalo Projects."),
-  period: z.enum(SUMMARIZED_PAY_PERIODS),
-  postingsWithPay: count,
-  employers: count.describe("Employers behind those postings."),
-  lowestPosted: z.number(),
-  typicalLow: z
-    .number()
-    .describe("Median of each posting's low end (the page's typical range)."),
-  typicalHigh: z.number().describe("Median of each posting's high end."),
-  highestPosted: z.number(),
-});
-
-export const getPayByRoleOutputSchema = z.object({
-  rows: z.array(payRowSchema),
-  pagination: z.object({
-    offset: count,
-    limit: z.number().int().min(1),
-    nextOffset: count.nullable(),
-    totalMatching: count,
-  }),
-  checkedAt: z.string().describe("The newest source check behind the figures."),
-  asOf: z.string().describe("checkedAt as a Buffalo calendar date."),
-  pageUrl: z.url(),
-  csvUrl: z.url(),
-  minimumPostings: z
-    .number()
-    .int()
-    .describe(
-      "A role and period appear only with at least this many current postings that state pay.",
-    ),
-  method: z.string(),
-  occupationSource: z.string(),
-  license: z.url(),
-});
-
-function matchesRole(role: JobRoleSummary, query: string): boolean {
-  const trimmed = query.trim();
-  if (trimmed === role.code || trimmed === role.socCode) {
-    return true;
-  }
-  return matchesWords(
-    [role.title, role.name, role.slug.replaceAll("-", " ")],
-    trimmed.replaceAll("-", " "),
-  );
-}
-
-export function readPayByRole(
-  input: z.infer<typeof getPayByRoleInputSchema>,
-  read: () => {
-    roles: readonly JobRoleSummary[];
-    checkedAt: string;
-  } = readJobRoles,
-): z.infer<typeof getPayByRoleOutputSchema> {
-  const { roles, checkedAt } = read();
-  const matching = payByRole(roles).filter(
-    ({ role, pay }) =>
-      (!input.period || pay.period === input.period) &&
-      (!input.role || matchesRole(role, input.role)),
-  );
-  const end = input.offset + input.limit;
-  return {
-    rows: matching.slice(input.offset, end).map(({ role, pay }) => ({
-      role: role.title,
-      onetSocCode: role.code,
-      socCode: role.socCode,
-      roleUrl: agentPageUrl(role.path),
-      period: pay.period,
-      postingsWithPay: pay.postings,
-      employers: pay.employers,
-      lowestPosted: pay.low,
-      typicalLow: pay.medianLow,
-      typicalHigh: pay.medianHigh,
-      highestPosted: pay.high,
-    })),
-    pagination: {
-      offset: input.offset,
-      limit: input.limit,
-      nextOffset: end < matching.length ? end : null,
-      totalMatching: matching.length,
-    },
-    checkedAt,
-    asOf: todayIso(new Date(checkedAt)),
-    pageUrl: agentPageUrl("/jobs/pay"),
-    csvUrl: siteUrl("/jobs/pay/pay-by-role.csv"),
-    minimumPostings: MIN_PAY_SAMPLE,
-    method:
-      "Only pay employers wrote into their current postings: hourly and yearly kept apart, nothing estimated or converted. The typical range runs from the median of each posting's low end to the median of its high end. Each posting counts once. Postings with no pay, or pay by the day, week, month or course, are left out. Roles come from the O*NET-SOC occupation a model coded from each posting, and only part of the index is coded.",
-    occupationSource: ONET_ATTRIBUTION,
-    license: JOBS_DATA_LICENSE_URL,
-  };
-}
-
-export const getOccupationFiguresInputSchema = z
-  .object({
-    occupation: z
-      .string()
-      .trim()
-      .min(1)
-      .max(120)
-      .describe(
-        'A 2018 SOC code ("29-1141"), an O*NET-SOC code ("29-1141.00"), or words from the occupation\'s title ("registered nurses"). Every word must match.',
-      ),
-    limit: cappedLimit(10, 5).describe(
-      "Occupations to return when words match several, default 5, at most 10.",
-    ),
-  })
-  .strict();
-
 const occupationFiguresSchema = z.object({
   socCode: z.string(),
   title: z.string(),
@@ -722,16 +578,175 @@ const occupationFiguresSchema = z.object({
   ),
 });
 
-export const getOccupationFiguresOutputSchema = z.object({
-  occupations: z.array(occupationFiguresSchema),
-  totalMatching: count,
-  indexUrl: z.url(),
-  license: z.url(),
+const occupationResultSchema = z
+  .object({
+    occupations: z.array(occupationFiguresSchema),
+    totalMatching: count,
+    indexUrl: z.url(),
+    license: z.url(),
+  })
+  .describe(
+    "Only when occupation was passed: what New York State publishes for the occupation in its Western New York region, with its own sources. Kept apart from rows, which are only employer-posted pay.",
+  );
+
+/* ---- Pay by role ---------------------------------------------------------- */
+
+export const getPayByRoleInputSchema = z
+  .object({
+    role: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .optional()
+      .describe(
+        'Words from the role\'s O*NET title ("registered nurses", "software developers"), its role page slug, or its O*NET-SOC or SOC code ("29-1141"). Every word must match. Leave it out for every role.',
+      ),
+    period: z
+      .enum(SUMMARIZED_PAY_PERIODS)
+      .optional()
+      .describe(
+        '"hour" or "year". Hourly and yearly pay are never mixed or converted.',
+      ),
+    occupation: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .optional()
+      .describe(
+        'Also return the state\'s own figures for one occupation under occupation: a 2018 SOC code ("29-1141"), an O*NET-SOC code ("29-1141.00"), or words from its title ("registered nurses"). Every word must match. Unless role is set, rows narrow to the same occupation.',
+      ),
+    occupationLimit: z
+      .number()
+      .int()
+      .min(1)
+      .max(10)
+      .optional()
+      .describe(
+        "Occupations to return when words match several, default 5, at most 10.",
+      ),
+    limit: cappedLimit(100, 25).describe(
+      "Rows per page, default 25, at most 100; a larger number returns 100.",
+    ),
+    offset: z
+      .number()
+      .int()
+      .min(0)
+      .max(5000)
+      .default(0)
+      .describe("pagination.nextOffset from the previous page."),
+  })
+  .strict();
+
+const payRowSchema = z.object({
+  role: z.string().describe("The O*NET-SOC occupation title."),
+  onetSocCode: z.string(),
+  socCode: z.string(),
+  roleUrl: z.url().describe("The role's openings on Buffalo Projects."),
+  period: z.enum(SUMMARIZED_PAY_PERIODS),
+  postingsWithPay: count,
+  employers: count.describe("Employers behind those postings."),
+  lowestPosted: z.number(),
+  typicalLow: z
+    .number()
+    .describe("Median of each posting's low end (the page's typical range)."),
+  typicalHigh: z.number().describe("Median of each posting's high end."),
+  highestPosted: z.number(),
 });
+
+export const getPayByRoleOutputSchema = z.object({
+  rows: z.array(payRowSchema),
+  pagination: z.object({
+    offset: count,
+    limit: z.number().int().min(1),
+    nextOffset: count.nullable(),
+    totalMatching: count,
+  }),
+  checkedAt: z.string().describe("The newest source check behind the figures."),
+  asOf: z.string().describe("checkedAt as a Buffalo calendar date."),
+  pageUrl: z.url(),
+  csvUrl: z.url(),
+  minimumPostings: z
+    .number()
+    .int()
+    .describe(
+      "A role and period appear only with at least this many current postings that state pay.",
+    ),
+  method: z.string(),
+  occupationSource: z.string(),
+  license: z.url(),
+  occupation: occupationResultSchema.optional(),
+});
+
+function matchesRole(role: JobRoleSummary, query: string): boolean {
+  const trimmed = query.trim();
+  if (trimmed === role.code || trimmed === role.socCode) {
+    return true;
+  }
+  return matchesWords(
+    [role.title, role.name, role.slug.replaceAll("-", " ")],
+    trimmed.replaceAll("-", " "),
+  );
+}
+
+export function readPayByRole(
+  input: z.infer<typeof getPayByRoleInputSchema>,
+  read: () => {
+    roles: readonly JobRoleSummary[];
+    checkedAt: string;
+  } = readJobRoles,
+  readOccupation: typeof readOccupationFigures = readOccupationFigures,
+): z.infer<typeof getPayByRoleOutputSchema> {
+  const { roles, checkedAt } = read();
+  // An occupation without a role narrows rows to the same occupation; its
+  // state figures ride under their own key and are never merged into a row.
+  const roleQuery = input.role ?? input.occupation;
+  const matching = payByRole(roles).filter(
+    ({ role, pay }) =>
+      (!input.period || pay.period === input.period) &&
+      (!roleQuery || matchesRole(role, roleQuery)),
+  );
+  const end = input.offset + input.limit;
+  return {
+    rows: matching.slice(input.offset, end).map(({ role, pay }) => ({
+      role: role.title,
+      onetSocCode: role.code,
+      socCode: role.socCode,
+      roleUrl: agentPageUrl(role.path),
+      period: pay.period,
+      postingsWithPay: pay.postings,
+      employers: pay.employers,
+      lowestPosted: pay.low,
+      typicalLow: pay.medianLow,
+      typicalHigh: pay.medianHigh,
+      highestPosted: pay.high,
+    })),
+    pagination: {
+      offset: input.offset,
+      limit: input.limit,
+      nextOffset: end < matching.length ? end : null,
+      totalMatching: matching.length,
+    },
+    checkedAt,
+    asOf: todayIso(new Date(checkedAt)),
+    pageUrl: agentPageUrl("/jobs/pay"),
+    csvUrl: siteUrl("/jobs/pay/pay-by-role.csv"),
+    minimumPostings: MIN_PAY_SAMPLE,
+    method:
+      "Only pay employers wrote into their current postings: hourly and yearly kept apart, nothing estimated or converted. The typical range runs from the median of each posting's low end to the median of its high end. Each posting counts once. Postings with no pay, or pay by the day, week, month or course, are left out. Roles come from the O*NET-SOC occupation a model coded from each posting, and only part of the index is coded.",
+    occupationSource: ONET_ATTRIBUTION,
+    license: JOBS_DATA_LICENSE_URL,
+    occupation: input.occupation
+      ? readOccupation(input.occupation, input.occupationLimit ?? 5)
+      : undefined,
+  };
+}
 
 /** The kits a request names: one code, or every occupation whose title has the words. */
 export function readOccupationFigures(
-  input: z.infer<typeof getOccupationFiguresInputSchema>,
+  occupation: string,
+  limit: number,
   read: {
     kit: (code: string) => CitationKit | null;
     diagrams: (code: string) => CitationDiagrams | null;
@@ -743,8 +758,8 @@ export function readOccupationFigures(
     occupations: citationOccupations,
     pathFor: citationKitPathFor,
   },
-): z.infer<typeof getOccupationFiguresOutputSchema> {
-  const query = input.occupation.trim();
+): z.infer<typeof occupationResultSchema> {
+  const query = occupation.trim();
   // A code the state reports combined (31-1121) is read under its group's line.
   const coded = /^\d{2}-\d{4}(?:\.\d{2})?$/u.test(query)
     ? (read.pathFor(socCode(query))?.slice(CITATION_KIT_PATH.length + 1) ??
@@ -754,9 +769,9 @@ export function readOccupationFigures(
     ? [coded]
     : read
         .occupations()
-        .filter((occupation) => matchesWords([occupation.title], query))
-        .map((occupation) => occupation.socCode);
-  const occupations = codes.slice(0, input.limit).flatMap((code) => {
+        .filter((candidate) => matchesWords([candidate.title], query))
+        .map((candidate) => candidate.socCode);
+  const kits = codes.slice(0, limit).flatMap((code) => {
     const kit = read.kit(code);
     const diagrams = read.diagrams(code);
     if (!kit || !diagrams) {
@@ -793,7 +808,7 @@ export function readOccupationFigures(
     ];
   });
   return {
-    occupations,
+    occupations: kits,
     totalMatching: codes.length,
     indexUrl: agentPageUrl(CITATION_KIT_PATH),
     license: JOBS_DATA_LICENSE_URL,
@@ -842,24 +857,11 @@ export function registerReportsMcpTools(server: McpServer): void {
     {
       title: "Get posted pay by role in Buffalo",
       description:
-        "Pay Buffalo and WNY employers posted in current openings, by role: for each role and pay period (hourly or yearly, never mixed), the postings and employers behind it, the lowest and highest posted amounts and the typical range, as of the date checked. The same table as buffaloprojects.com/jobs/pay. Only employer-posted pay, never estimated; a role appears only with at least five postings that state pay. Filter with role (title words or SOC code) and period.",
+        "Pay Buffalo and WNY employers posted in current openings, by role: for each role and pay period (hourly or yearly, never mixed), the postings and employers behind it, the lowest and highest posted amounts and the typical range, as of the date checked. The same table as buffaloprojects.com/jobs/pay. Only employer-posted pay, never estimated; a role appears only with at least five postings that state pay. Filter with role (title words or SOC code) and period. Pass occupation (a SOC code or title words) to also get what New York State publishes for that occupation in its Western New York region (employment, median, entry and experienced wages, the ten-year outlook and openings a year), with a citation for each source, under occupation: kept apart from the posted pay, never blended with it, and the same figures as buffaloprojects.com/data/jobs/cite/{soc}.",
       inputSchema: getPayByRoleInputSchema,
       outputSchema: getPayByRoleOutputSchema,
       annotations: READ_ONLY,
     },
     (input) => jsonResult(readPayByRole(input)),
-  );
-
-  server.registerTool(
-    "get_occupation_figures",
-    {
-      title: "Get an occupation's Western New York figures",
-      description:
-        "What New York State publishes for one occupation in its Western New York region (employment, median, entry and experienced wages, the ten-year outlook and openings a year) beside the postings Buffalo Projects read for it, with a paragraph and a citation for each source. The same figures as buffaloprojects.com/data/jobs/cite/{soc}. Pass a SOC code or title words. For pay employers posted by role, use get_pay_by_role.",
-      inputSchema: getOccupationFiguresInputSchema,
-      outputSchema: getOccupationFiguresOutputSchema,
-      annotations: READ_ONLY,
-    },
-    (input) => jsonResult(readOccupationFigures(input)),
   );
 }

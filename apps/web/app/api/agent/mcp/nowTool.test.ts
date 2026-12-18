@@ -29,7 +29,7 @@ describe("buffalo.now", () => {
           {
             projectId: "p2",
             ask: "Review the pricing page",
-            next: 'buffalo.handoff_state { handoffId: "h1" }',
+            next: 'buffalo.handoff { handoffId: "h1" }',
             closesWhen: "a deploy or release read from lathe.example",
           },
         ],
@@ -105,7 +105,7 @@ describe("buffalo.now", () => {
     });
     expect(answer.goals[1]).toMatchObject({
       project: "Lathe",
-      call: 'buffalo.handoff_state { handoffId: "h1" }',
+      call: 'buffalo.handoff { handoffId: "h1" }',
       closes: "a deploy or release read from lathe.example",
     });
     // The next Stage carries what is left and the call that links a source.

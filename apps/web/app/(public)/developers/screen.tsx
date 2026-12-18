@@ -245,9 +245,8 @@ function McpSetup() {
           <Code>list_event_sources</Code> do the same for events.
         </li>
         <li>
-          <Code>find_organizations</Code>, <Code>get_organization</Code>, and{" "}
-          <Code>list_organization_activity</Code>: an Organization with its Jobs
-          and Events.
+          <Code>find_organizations</Code> and <Code>get_organization</Code>: an
+          Organization with its Jobs and Events.
         </li>
         <li>
           <Code>search_funding</Code>, <Code>check_funding_fit</Code>, and{" "}

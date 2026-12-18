@@ -17,7 +17,6 @@ import { callTier, filterAwards, filterBuyers, filterCalls } from "./model";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 export const FUNDING_CALLS_TOOL = "find_funding_calls";
-export const FEDERAL_BUYERS_TOOL = "list_federal_buyers";
 
 export interface FederalFundingMcpOptions {
   readonly read?: () => Promise<FundingSnapshot | null>;
@@ -53,6 +52,17 @@ function coverage(snapshot: FundingSnapshot | null) {
   };
 }
 
+const buyersSchema = z
+  .object({
+    by: z.enum(["agency", "industry"]),
+    total: z.number().int(),
+    buyers: z.array(buyerSchema),
+    largestAwards: z.array(awardSchema),
+  })
+  .describe(
+    "Only when buyers was true: who bought from WNY small businesses, grouped by agency or industry, with the largest matching contracts. calls is then empty.",
+  );
+
 const callsOutputSchema = z.object({
   coverage: coverageSchema,
   total: z.number().int(),
@@ -61,21 +71,10 @@ const callsOutputSchema = z.object({
       wnyRecord: z.enum(["small-business-wins", "wny-wins", "no-wny-record"]),
     }),
   ),
+  buyers: buyersSchema.optional(),
 });
 
-const buyersOutputSchema = z.object({
-  coverage: coverageSchema,
-  by: z.enum(["agency", "industry"]),
-  total: z.number().int(),
-  buyers: z.array(buyerSchema),
-  largestAwards: z.array(awardSchema),
-});
-
-function result(
-  structured:
-    | z.infer<typeof callsOutputSchema>
-    | z.infer<typeof buyersOutputSchema>,
-) {
+function result(structured: z.infer<typeof callsOutputSchema>) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(structured) }],
     structuredContent: structured,
@@ -87,7 +86,7 @@ async function defaultRead(): Promise<FundingSnapshot | null> {
   return readFundingSnapshot();
 }
 
-/** Two public reads over federal money in Western New York. */
+/** The public read over federal money in Western New York. */
 export function registerFederalFundingMcpTools(
   server: McpServer,
   options: FederalFundingMcpOptions = {},
@@ -100,7 +99,7 @@ export function registerFederalFundingMcpTools(
     {
       title: "Open federal funding calls, with WNY's track record",
       description:
-        "Find federal grant and cooperative-agreement calls open now (or forecast) to small businesses, from Grants.gov, each joined to what the same Assistance Listings already paid recipients in Western New York (USAspending). Calls whose programs paid WNY small businesses come first, then those that paid anyone in WNY. Use when a builder, founder, researcher or small business asks what federal money they could go after. Never tells anyone they qualify: send them to the call's url.",
+        "Find federal grant and cooperative-agreement calls open now (or forecast) to small businesses, from Grants.gov, each joined to what the same Assistance Listings already paid recipients in Western New York (USAspending). Calls whose programs paid WNY small businesses come first, then those that paid anyone in WNY. Use when a builder, founder, researcher or small business asks what federal money they could go after. Never tells anyone they qualify: send them to the call's url. Pass buyers: true instead to see who already buys from WNY small businesses: the federal agencies or industries (NAICS) that paid them through contracts, from USAspending, with the largest matching awards and a SAM.gov link for each industry's open solicitations. Use for selling to the federal government from Buffalo or WNY.",
       inputSchema: z
         .object({
           query: z
@@ -132,13 +131,59 @@ export function registerFederalFundingMcpTools(
               "Only calls with a stated deadline on or before this day",
             ),
           limit: cappedLimit(25, 10),
+          buyers: z
+            .boolean()
+            .optional()
+            .describe(
+              "true: return who buys from WNY small businesses under buyers, not calls. query then matches words or a NAICS code, limit caps buyers, and the other filters are ignored.",
+            ),
+          by: z
+            .enum(["agency", "industry"])
+            .default("industry")
+            .describe(
+              "With buyers: group awards by federal agency or by industry (NAICS).",
+            ),
         })
         .strict(),
       outputSchema: callsOutputSchema,
       annotations: ANNOTATIONS,
     },
-    async ({ query, agency, wnyRecord, status, closingBy, limit }) => {
+    async ({
+      query,
+      agency,
+      wnyRecord,
+      status,
+      closingBy,
+      limit,
+      buyers: wantBuyers,
+      by,
+    }) => {
       const snapshot = await read();
+      if (wantBuyers) {
+        const buyers = snapshot
+          ? filterBuyers(
+              by === "agency" ? snapshot.buyers : snapshot.industries,
+              query,
+            )
+          : [];
+        const awards = snapshot
+          ? filterAwards(snapshot.awards, { query, kind: "contract" }).slice(
+              0,
+              5,
+            )
+          : [];
+        return result({
+          coverage: coverage(snapshot),
+          total: 0,
+          calls: [],
+          buyers: {
+            by,
+            total: buyers.length,
+            buyers: buyers.slice(0, limit),
+            largestAwards: awards,
+          },
+        });
+      }
       const calls = snapshot
         ? filterCalls(
             snapshot.calls,
@@ -152,51 +197,6 @@ export function registerFederalFundingMcpTools(
         calls: calls
           .slice(0, limit)
           .map((call) => ({ ...call, wnyRecord: callTier(call) })),
-      });
-    },
-  );
-
-  server.registerTool(
-    FEDERAL_BUYERS_TOOL,
-    {
-      title:
-        "Who in the federal government already buys from WNY small businesses",
-      description:
-        "List the federal agencies or industries (NAICS) that paid small businesses in Western New York through contracts in the window, from USAspending, with the largest matching awards. Each industry links to SAM.gov's open solicitations for that NAICS code. Use when someone asks about selling to the federal government from Buffalo or WNY.",
-      inputSchema: z
-        .object({
-          by: z
-            .enum(["agency", "industry"])
-            .default("industry")
-            .describe("Group awards by federal agency or by industry (NAICS)."),
-          query: z
-            .string()
-            .max(200)
-            .optional()
-            .describe("Words or a NAICS code to match"),
-          limit: cappedLimit(25, 10),
-        })
-        .strict(),
-      outputSchema: buyersOutputSchema,
-      annotations: ANNOTATIONS,
-    },
-    async ({ by, query, limit }) => {
-      const snapshot = await read();
-      const buyers = snapshot
-        ? filterBuyers(
-            by === "agency" ? snapshot.buyers : snapshot.industries,
-            query,
-          )
-        : [];
-      const awards = snapshot
-        ? filterAwards(snapshot.awards, { query, kind: "contract" }).slice(0, 5)
-        : [];
-      return result({
-        coverage: coverage(snapshot),
-        by,
-        total: buyers.length,
-        buyers: buyers.slice(0, limit),
-        largestAwards: awards,
       });
     },
   );

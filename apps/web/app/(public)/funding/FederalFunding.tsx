@@ -231,7 +231,7 @@ export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
         A track record says the money reaches here. It says nothing about any
         one applicant&rsquo;s chances; only the call decides who can apply.
         Agents get all of it, with the largest awards, through
-        find_funding_calls and list_federal_buyers on our MCP server.
+        find_funding_calls on our MCP server.
       </p>
     </Frame>
   );

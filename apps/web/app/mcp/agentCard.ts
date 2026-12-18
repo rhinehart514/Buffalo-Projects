@@ -55,7 +55,7 @@ export function publicAgentCard() {
         id: "find-startup-funding",
         name: "Find startup funding in WNY",
         description:
-          "Every grant, loan, investor, pitch competition, accelerator and incubator open to WNY startups, soonest deadline first, each fact quoted from the organizer's page. MCP tools: search_funding, get_funding_program, check_funding_fit, find_funding_calls. Feed: /funding/feed.json; calendar: /funding/calendar.ics.",
+          "Every grant, loan, investor, pitch competition, accelerator and incubator open to WNY startups, soonest deadline first, each fact quoted from the organizer's page. MCP tools: search_funding, check_funding_fit, find_funding_calls. Feed: /funding/feed.json; calendar: /funding/calendar.ics.",
         tags: ["funding", "grants", "accelerators", "investors", "startups"],
         examples: [
           "What startup funding deadlines are coming up in Buffalo?",
@@ -66,7 +66,7 @@ export function publicAgentCard() {
         id: "find-organizations",
         name: "Look up Buffalo organizations",
         description:
-          "Buffalo and WNY employers, nonprofits, schools and groups with the jobs and events each has open now. MCP tools: find_organizations, get_organization, list_organization_activity.",
+          "Buffalo and WNY employers, nonprofits, schools and groups with the jobs and events each has open now. MCP tools: find_organizations, get_organization.",
         tags: ["organizations", "employers", "buffalo"],
         examples: [
           "What is a Buffalo employer hiring for and hosting this month?",

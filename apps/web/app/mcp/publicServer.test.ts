@@ -325,20 +325,18 @@ describe("public MCP domain composition", () => {
     ).json();
     expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
   });
-  it("lists Organization activity as Jobs and Events only", async () => {
-    const body = await (
-      await post("tools/call", {
-        name: "list_organization_activity",
-        arguments: { organizationId: "organization:example" },
-      })
-    ).json();
-    expect(body.result.structuredContent).toEqual({
-      contractVersion: "2.0.0",
-      organizationId: "organization:example",
-      jobs: [],
-      events: [],
-      credit: resultCredit("list_organization_activity"),
-    });
+  it.each([
+    "list_organization_activity",
+    "get_event_history",
+    "get_funding_program",
+    "list_federal_buyers",
+    "get_occupation_figures",
+    "buffalo.handoff_state",
+  ])("no longer lists %s: its parent tool answers it (12/17)", async (name) => {
+    const body = await (await post("tools/list")).json();
+    expect(
+      body.result.tools.map((tool: { name: string }) => tool.name),
+    ).not.toContain(name);
   });
 });
 
@@ -353,7 +351,6 @@ describe("one endpoint for every public tool (12/10)", () => {
         "report_job_issue",
         "find_organizations",
         "get_organization",
-        "list_organization_activity",
         "find_what_matters",
       ]),
     );
@@ -429,11 +426,11 @@ describe("federal funding reads", () => {
   it("lists federal buyers by industry with SAM.gov links and the largest awards", async () => {
     const body = await (
       await post("tools/call", {
-        name: "list_federal_buyers",
-        arguments: { query: "computer" },
+        name: "find_funding_calls",
+        arguments: { buyers: true, query: "computer" },
       })
     ).json();
-    const structured = body.result.structuredContent;
+    const structured = body.result.structuredContent.buyers;
     expect(structured.by).toBe("industry");
     expect(structured.buyers).toHaveLength(1);
     expect(structured.buyers[0].openSolicitationsUrl).toContain("sam.gov");
@@ -621,14 +618,11 @@ describe("issue 333: what the 12/10 protocol journey found", () => {
     expect(next.result.structuredContent.results).toHaveLength(1);
     expect(next.result.structuredContent.pagination.nextCursor).toBeNull();
 
-    for (const name of ["get_organization", "list_organization_activity"]) {
+    for (const activity of [false, true]) {
       const read = await (
         await post("tools/call", {
-          name,
-          arguments:
-            name === "get_organization"
-              ? { idOrSlug: "43north" }
-              : { organizationId: "organization:43north" },
+          name: "get_organization",
+          arguments: { idOrSlug: "43north", activity },
         })
       ).json();
       expect(JSON.parse(read.result.content[0].text)).toEqual(
@@ -641,7 +635,7 @@ describe("issue 333: what the 12/10 protocol journey found", () => {
     const body = await (
       await post("tools/call", {
         name: "find_what_matters",
-        arguments: { request: "tech meetups this week", kinds: ["event"] },
+        arguments: { query: "tech meetups this week", kinds: ["event"] },
       })
     ).json();
     const result = body.result.structuredContent;
@@ -1027,12 +1021,14 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
 
   it("returns an occupation's state figures and citations, as /data/jobs/cite/{soc} shows them", async () => {
     const occupation = citationOccupations()[0]!;
-    const body = await call("get_occupation_figures", {
+    const body = await call("get_pay_by_role", {
       occupation: occupation.socCode,
     });
     expect(body.result.isError).not.toBe(true);
-    const result = body.result.structuredContent;
-    expect(JSON.parse(body.result.content[0].text)).toEqual(result);
+    expect(JSON.parse(body.result.content[0].text)).toEqual(
+      body.result.structuredContent,
+    );
+    const result = body.result.structuredContent.occupation;
     expect(result.occupations).toHaveLength(1);
     const [figures] = result.occupations;
     expect(figures).toMatchObject({
@@ -1048,24 +1044,24 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
     expect(figures.sources.length).toBeGreaterThan(0);
     expect(figures.paragraph.length).toBeGreaterThan(0);
     // Title words and an O*NET code reach the same occupation.
-    const byWords = await call("get_occupation_figures", {
+    const byWords = await call("get_pay_by_role", {
       occupation: occupation.title,
     });
     expect(
-      byWords.result.structuredContent.occupations.map(
+      byWords.result.structuredContent.occupation.occupations.map(
         (row: { socCode: string }) => row.socCode,
       ),
     ).toContain(occupation.socCode);
-    const byOnet = await call("get_occupation_figures", {
+    const byOnet = await call("get_pay_by_role", {
       occupation: `${occupation.socCode}.00`,
     });
-    expect(byOnet.result.structuredContent.occupations[0].socCode).toBe(
-      occupation.socCode,
-    );
-    const none = await call("get_occupation_figures", {
+    expect(
+      byOnet.result.structuredContent.occupation.occupations[0].socCode,
+    ).toBe(occupation.socCode);
+    const none = await call("get_pay_by_role", {
       occupation: "zzzz not an occupation",
     });
-    expect(none.result.structuredContent).toMatchObject({
+    expect(none.result.structuredContent.occupation).toMatchObject({
       occupations: [],
       totalMatching: 0,
     });
@@ -1106,7 +1102,7 @@ describe("every public read result says how to credit it (12/15)", () => {
   it.each([
     [
       "find_what_matters",
-      { request: "tech meetups this week" },
+      { query: "tech meetups this week" },
       "https://buffaloprojects.com)",
     ],
     ["find_organizations", {}, "/organizations)"],

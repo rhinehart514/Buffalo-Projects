@@ -7,7 +7,7 @@ import {
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
 const LLMS_DESCRIPTION =
-  "Grants, loans, investment, pitch competitions, accelerators and incubators open to people starting companies in Buffalo and Western New York, soonest deadline first. Every fact is quoted from the organizer's own page and checked against it. MCP: search_funding, get_funding_program.";
+  "Grants, loans, investment, pitch competitions, accelerators and incubators open to people starting companies in Buffalo and Western New York, soonest deadline first. Every fact is quoted from the organizer's own page and checked against it. MCP: search_funding (one program by its programId).";
 
 /** The list and one page per open program. */
 export function fundingPublicPages(today?: string): PublicPageDescriptor[] {
