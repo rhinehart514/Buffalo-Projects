@@ -150,6 +150,22 @@ export function asksFor(actor: Actor, handoff: Pick<Handoff, "from">): boolean {
   );
 }
 
+/**
+ * Whether a caller works for who a handoff is handed to: the party itself,
+ * or a key of the person it is handed to. A person tells their own agent
+ * "mark that done" and it can, without opening a page; the agent still
+ * never approves a step and never finishes one that needs a person, and the
+ * handoff stays its person's move, not the agent's, until they say so.
+ */
+export function worksFor(actor: Actor, handoff: Pick<Handoff, "to">): boolean {
+  return (
+    actsFor(actor, handoff.to) ||
+    (actor.kind === "agent" &&
+      handoff.to.kind === "person" &&
+      handoff.to.id === actor.holderId)
+  );
+}
+
 /** Sending the same clientId again from the same caller lands on one id. */
 export function handoffId(
   projectId: string,
@@ -516,7 +532,7 @@ export function moveHandoff(
   now: Date,
 ): Handoff {
   const asker = asksFor(actor, handoff);
-  const assignee = actsFor(actor, handoff.to);
+  const assignee = worksFor(actor, handoff);
   if (!asker && !assignee) {
     throw new RecordRuleBroken(
       "forbidden",

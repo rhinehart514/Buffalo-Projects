@@ -476,12 +476,16 @@ describe("the switchboard in the tool schemas (12/17)", () => {
     );
     const first = (waiting.content as { text: string }[])[0]?.text;
     expect(first).toBe(yourMoveLine(2));
-    expect(first).toBe("Your move: 2 handoffs (buffalo.handoffs)");
+    expect(first).toBe(
+      "Waiting on you or your person: 2 handoffs (buffalo.handoffs)",
+    );
     const none = await withClient(
       (client) => client.callTool({ name: "buffalo.handoffs", arguments: {} }),
       async () => 0,
     );
-    expect(JSON.stringify(none.content)).not.toContain("Your move:");
+    expect(JSON.stringify(none.content)).not.toContain(
+      "Waiting on you or your person:",
+    );
     const failing = await withClient(
       (client) => client.callTool({ name: "buffalo.handoffs", arguments: {} }),
       () => Promise.reject(new Error("down")),

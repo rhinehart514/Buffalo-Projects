@@ -559,6 +559,69 @@ describe("moving a handoff", () => {
     );
   });
 
+  it("lets a person's own agent move what was handed to that person, as theirs still, and never one that needs a person", async () => {
+    const { db, projectId } = await setup();
+    const koda = await agentOf(db, "bo");
+    const anaAgent = await agentOf(db, "ana", "ana-agent");
+    const { id } = await createHandoff(
+      db,
+      koda.grant,
+      projectId,
+      ask({ kind: "person", id: "ana" }),
+      T0,
+    );
+    // It stays Ana's move: her agent passes it on and never takes it itself.
+    const read = await readWaiting(db, anaAgent.grant);
+    expect(read.waiting).toEqual([]);
+    expect(read.forYourPerson.map((h) => h.id)).toEqual([id]);
+    // Ana says "that's done", and her agent moves it under its own name.
+    const done = await updateHandoff(
+      db,
+      anaAgent.grant,
+      projectId,
+      id,
+      { state: "completed", message: "Presented to the class" },
+      at(1),
+    );
+    expect(done.state).toBe("completed");
+    expect(done.history.at(-1)?.by).toMatchObject({ keyId: anaAgent.keyId });
+
+    const gated = await createHandoff(
+      db,
+      koda.grant,
+      projectId,
+      {
+        ...ask({ kind: "person", id: "ana" }, { needsPerson: true }),
+        clientId: "gated",
+      },
+      at(2),
+    );
+    await rejected(
+      updateHandoff(
+        db,
+        anaAgent.grant,
+        projectId,
+        gated.id,
+        { state: "completed" },
+        at(3),
+      ),
+      "forbidden",
+    );
+    // Nobody else's agent moves it.
+    const other = await agentOf(db, "bo", "bo-second");
+    await rejected(
+      updateHandoff(
+        db,
+        other.grant,
+        projectId,
+        gated.id,
+        { state: "working" },
+        at(4),
+      ),
+      "forbidden",
+    );
+  });
+
   it("puts a question on who asked, as their move", async () => {
     const { db, projectId } = await setup();
     const koda = await agentOf(db, "bo");
