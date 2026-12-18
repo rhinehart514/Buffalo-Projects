@@ -290,8 +290,11 @@ export function SeasonOverlay({
   from,
   foldTo,
   onFolded,
+  backLabel = "Back to Projects",
 }: {
   today: string;
+  /** A signed-out visitor is not on Projects, so the host says "Back". */
+  backLabel?: string;
   /** The pop-up's envelope, where the lift starts. */
   from: DOMRect | null;
   /** The sidebar item the card folds into. */
@@ -357,7 +360,7 @@ export function SeasonOverlay({
               onClick={fold}
             >
               <ArrowLeft aria-hidden="true" />
-              Back to Projects
+              {backLabel}
               <kbd className={styles["esc"]}>Esc</kbd>
             </Button>
             <span className={styles["brand"]}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { fetchFeedback, postFeedback } from "./client";
@@ -169,8 +169,15 @@ export function WhatsNewHost({
     useWhatsNewStore();
   const latest = log[0]?.date ?? null;
 
+  // The account and ship day already greeted: a late-loading log or seen
+  // date must not pull an open pop-up back from Feedback to What's new.
+  const greeted = useRef<string | null>(null);
   useEffect(() => {
     if (!greet || seen === undefined || !latest) {
+      return;
+    }
+    const arrival = `${uid ?? ""}:${latest}`;
+    if (greeted.current === arrival) {
       return;
     }
     // A driven browser (tests, screenshots) is never met by the pop-up
@@ -180,10 +187,11 @@ export function WhatsNewHost({
         ? seen === null && !navigator.webdriver
         : seen === null || seen < latest
     ) {
+      greeted.current = arrival;
       show("new");
     }
     // Once per arrival of a new ship day, not on every render.
-  }, [greet, visitor, seen, latest, show]);
+  }, [greet, visitor, seen, latest, show, uid]);
 
   const shown = unread.length ? unread : log.filter((e) => e.date === latest);
   const sinceDay = seen ?? log[log.length - 1]?.date ?? today;

@@ -141,6 +141,7 @@ export function SeasonHost({
           from={open.from}
           foldTo={foldTarget}
           onFolded={onFolded}
+          {...(visitor ? { backLabel: "Back" } : {})}
         />
       ) : null}
       {toast && !open ? (
