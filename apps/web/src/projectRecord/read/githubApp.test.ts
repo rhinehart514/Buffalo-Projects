@@ -19,6 +19,7 @@ const config: GitHubAppConfig = {
 
 const INSTALLATION = "https://api.github.com/repos/ana/secret/installation";
 const TOKENS = "https://api.github.com/app/installations/7/access_tokens";
+const ana = { login: "ana", id: 11 };
 const access = (login: string) =>
   `https://api.github.com/repos/ana/secret/collaborators/${login}/permission`;
 
@@ -26,9 +27,9 @@ function web(installation: Parameters<typeof json>[0] = { id: 7 }) {
   return fakeWeb({
     [INSTALLATION]: json(installation),
     [TOKENS]: json({ token: "ghs_one" }),
-    [access("ana")]: json({ permission: "admin" }),
-    [access("bo")]: json({ permission: "read" }),
-    [access("cy")]: json({ permission: "none" }),
+    [access("ana")]: json({ permission: "admin", user: { id: ana.id } }),
+    [access("bo")]: json({ permission: "read", user: { id: 12 } }),
+    [access("cy")]: json({ permission: "none", user: { id: 13 } }),
   });
 }
 
@@ -36,10 +37,14 @@ describe("a token for a private repository", () => {
   it("is made when the app is installed there and GitHub says the person can read it", async () => {
     const w = web();
     await expect(
-      privateRepoToken("ana/secret", "ana", { config, fetcher: w.fetch }),
+      privateRepoToken("ana/secret", ana, { config, fetcher: w.fetch }),
     ).resolves.toBe("ghs_one");
     await expect(
-      privateRepoToken("ana/secret", "bo", { config, fetcher: w.fetch }),
+      privateRepoToken(
+        "ana/secret",
+        { login: "bo", id: 12 },
+        { config, fetcher: w.fetch },
+      ),
     ).resolves.toBe("ghs_one");
     // GitHub is asked as the app, signed with its key, for under ten minutes.
     const [call] = w.calls;
@@ -66,21 +71,38 @@ describe("a token for a private repository", () => {
     const w = web();
     for (const login of ["cy", "nobody"]) {
       await expect(
-        privateRepoToken("ana/secret", login, { config, fetcher: w.fetch }),
+        privateRepoToken(
+          "ana/secret",
+          { login, id: 13 },
+          { config, fetcher: w.fetch },
+        ),
       ).resolves.toBeNull();
     }
+  });
+
+  it("refuses permission granted to a different account that took the linked login", async () => {
+    await expect(
+      privateRepoToken(
+        "ana/secret",
+        { login: "ana", id: 99 },
+        {
+          config,
+          fetcher: web().fetch,
+        },
+      ),
+    ).resolves.toBeNull();
   });
 
   it("is never made where the app isn't installed, or is suspended", async () => {
     const w = web();
     await expect(
-      privateRepoToken("ana/other", "ana", { config, fetcher: w.fetch }),
+      privateRepoToken("ana/other", ana, { config, fetcher: w.fetch }),
     ).resolves.toBeNull();
     // Not installed: nothing past the first question is asked.
     expect(w.calls).toHaveLength(1);
     const suspended = web({ id: 7, suspended_at: "2026-12-01T00:00:00Z" });
     await expect(
-      privateRepoToken("ana/secret", "ana", {
+      privateRepoToken("ana/secret", ana, {
         config,
         fetcher: suspended.fetch,
       }),

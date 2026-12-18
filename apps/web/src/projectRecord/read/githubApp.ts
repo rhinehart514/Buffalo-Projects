@@ -30,6 +30,11 @@ export interface GitHubAppConfig {
   readonly slug: string;
 }
 
+export interface GitHubIdentity {
+  readonly id: number;
+  readonly login: string;
+}
+
 /**
  * The app this server reads private repositories as, from `GITHUB_APP_ID`,
  * `GITHUB_APP_SLUG` and `GITHUB_APP_PRIVATE_KEY` (the PEM, or the PEM in
@@ -81,12 +86,13 @@ const tokenSchema = z.looseObject({ token: z.string().min(1) });
 /** "none" is not here: a person GitHub gives no access is a no. */
 const accessSchema = z.looseObject({
   permission: z.enum(["admin", "write", "read"]),
+  user: z.object({ id: z.number().int().positive() }),
 });
 
 /** One call to GitHub; null for anything but a plain yes. A body makes it a POST. */
 async function answer<T extends z.ZodType>(
   fetcher: typeof fetch,
-  path: string,
+  url: string,
   authorization: string,
   schema: T,
   body?: string,
@@ -107,7 +113,7 @@ async function answer<T extends z.ZodType>(
     init.body = body;
   }
   try {
-    const response = await fetcher(`${API}${path}`, init);
+    const response = await fetcher(url, init);
     if (!response.ok) {
       return null;
     }
@@ -119,12 +125,12 @@ async function answer<T extends z.ZodType>(
 
 /**
  * A token that reads one private repository, or null. Made only when the app
- * is installed on that repository and GitHub says `login` can read it; the
+ * is installed there and GitHub confirms access for the linked account ID; the
  * token reaches that repository alone and lasts an hour.
  */
 export async function privateRepoToken(
   fullName: string,
-  login: string,
+  identity: GitHubIdentity,
   deps: {
     readonly config: GitHubAppConfig;
     readonly fetcher?: typeof fetch | undefined;
@@ -145,7 +151,7 @@ export async function privateRepoToken(
   }
   const installation = await answer(
     fetcher,
-    `/repos/${name}/installation`,
+    `${API}/repos/${name}/installation`,
     app,
     installationSchema,
   );
@@ -154,7 +160,7 @@ export async function privateRepoToken(
   }
   const made = await answer(
     fetcher,
-    `/app/installations/${installation.id}/access_tokens`,
+    `${API}/app/installations/${installation.id}/access_tokens`,
     app,
     tokenSchema,
     JSON.stringify({ repositories: [name.split("/")[1]] }),
@@ -164,9 +170,10 @@ export async function privateRepoToken(
   }
   const access = await answer(
     fetcher,
-    `/repos/${name}/collaborators/${encodeURIComponent(login)}/permission`,
+    `${API}/repos/${name}/collaborators/${encodeURIComponent(identity.login)}/permission`,
     `Bearer ${made.token}`,
     accessSchema,
   );
-  return access ? made.token : null;
+  // A different account may have taken the login since it was linked.
+  return access?.user.id === identity.id ? made.token : null;
 }

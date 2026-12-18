@@ -523,6 +523,7 @@ describe("a private repository", () => {
       [`${api}/app/installations/7/access_tokens`]: json({ token: "ghs_one" }),
       [`${api}/repos/ana/secret/collaborators/ana/permission`]: json({
         permission: "admin",
+        user: { id: 11 },
       }),
       [`${api}/repos/ana/secret/collaborators/cy/permission`]: json({
         permission: "none",
@@ -553,7 +554,7 @@ describe("a private repository", () => {
 
   it("is read as our GitHub App for the person GitHub says can read it, and counts for their people only", async () => {
     const fixture = createFirestoreFixture();
-    await signedInToGitHub(fixture.db, "ana");
+    fixture.seed("users/ana", { githubLogin: "ana", githubId: 11 });
     const started = await startProject(
       fixture.db,
       agent("ana"),
@@ -598,7 +599,7 @@ describe("a private repository", () => {
   it("stays unread for someone GitHub gives no access, with where the app is installed", async () => {
     const fixture = createFirestoreFixture();
     // Cy signed in with GitHub, but ana/secret isn't theirs to read.
-    await signedInToGitHub(fixture.db, "cy");
+    fixture.seed("users/cy", { githubLogin: "cy", githubId: 12 });
     const started = await startProject(
       fixture.db,
       agent("cy"),

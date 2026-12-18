@@ -7,13 +7,13 @@ import "server-only";
 
 import type { EventInput, RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { RecordRuleBroken } from "../core";
 import { pageCheckName, SITE_CHECK } from "../doneWhen";
 import { pagesWaitingOn } from "../handoffStore";
 import {
   addCommitAgents,
-  githubLoginOf,
   keepSourcePrivate,
   loadProject,
   readProjectFacts,
@@ -427,12 +427,28 @@ async function privateTokenFor(
     return null;
   }
   const project = await loadProject(db, projectId);
-  const login = Object.hasOwn(project.members, uid)
-    ? await githubLoginOf(db, uid)
-    : null;
-  return login
-    ? privateRepoToken(fullName, login, { config, fetcher: deps.fetcher })
-    : null;
+  if (!Object.hasOwn(project.members, uid)) {
+    return null;
+  }
+  const user = await db.collection("users").doc(uid).get();
+  const binding = z
+    .object({
+      githubId: z.number().int().positive(),
+      githubLogin: z.string().min(1),
+    })
+    .safeParse(user.data());
+  if (!binding.success) {
+    return null;
+  }
+  const { githubId: id, githubLogin: login } = binding.data;
+  return privateRepoToken(
+    fullName,
+    { id, login },
+    {
+      config,
+      fetcher: deps.fetcher,
+    },
+  );
 }
 
 /**
