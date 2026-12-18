@@ -76,7 +76,7 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 
 `apps/mcp` holds seventeen `buffalo.*` tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`.
 
-- One server: `createPublicMcpServer({ record: true })` answers at `/mcp` and at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) alike, with every public tool plus these seventeen. A token is good at either address (`sameResource`).
+- One server: `createPublicMcpServer({ record: true })` answers at `/mcp` and at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) alike, with every public tool plus these eighteen. A token is good at either address (`sameResource`).
 - A call with no key or a revoked one, `initialize` included, answers HTTP 401 with the sign-in for the address it came to (`/.well-known/oauth-protected-resource/mcp` on `/mcp`). The MCP client opens the browser when it connects, the person says yes once, and the client retries with the key it was given. There is no accountless server and no `sign_in` tool.
 - Only signed-in calls pay for loading the live events and Organizations, which happens before the call runs.
 - `logMcpUsage` logs each call under the path it came in on; a refused call is not logged.
@@ -228,6 +228,12 @@ Company facts are the brief's `company` section. People write them on the projec
 - `project` names it; `week` counts saved searches, rows new since the person's last look, saved things that changed and applications (null when the key may not read the week); `next` names the calls that go deeper, and with no project it says how to start one and that `search_jobs` and `search_events` read what is open.
 
 A read that fails leaves its part out and never fails the call.
+
+**Preview before a write** (`apps/mcp/src/preview.ts`, 12/17). The service has no sandbox, so every `buffalo.*` tool that writes takes `preview: true`: it writes nothing and answers `{ preview, wrote: false, tool, would, seenBy }`, the input it would send and who would see it (the project's people by name when the call names a project, and their agents; attributed to the key; never public). It checks the input's shape and that the project is reachable; the record's own rules run only on the real call. An agent shows its person a write first, and anyone tries a tool without leaving a mark. `previewAccount.test.ts` holds that every writing tool offers it and no reading tool does.
+
+`buffalo.account` (`apps/mcp/src/accountTool.ts`, 12/17) answers "what do you know about me?". It reads only, composing `/api/projects`, `/api/teams`, `/api/handoffs`, `/api/week` and `/api/agents`: `holds` counts each kind of thing kept for the person with the tool that reads it in full and the page where they change it; `wants`; `agents` (every connected agent, what it may do, when last used); `notRead` (parts this key may not read); `publicly` (nothing about a person is public); and `change`, where only the person removes an agent, a project or their account. There is no export file: the tools named in `holds` return every part.
+
+A goal also comes from what an agent said it is on (`from: "focus"`, `turn: "an-agent"`): the newest focus line per agent in the last half hour on that project, so a person's other agents don't start the same thing. It carries no call and lapses on its own.
 
 `buffalo.week` (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/week` page shows: each saved search's rows from the last two weeks (rows they marked not for them left out), their last look as `since`, new matches a day for twelve weeks, things they saved whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), the site it was read from, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking one and forgetting one are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#your-week).
 
