@@ -238,22 +238,26 @@ describe("statedEmploymentType", () => {
 
 describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
   it("reads decimals after thousands separators", () => {
-    expect(normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY)).toMatchObject({
+    expect(
+      normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY, "disclosed"),
+    ).toMatchObject({
       original: WEST_HERR_ACCOUNTANT_PAY,
       min: 62_353.2,
       max: 65_000,
       period: "year",
     });
-    expect(normalizeCompensation(UB_DECIMAL_SALARY)).toMatchObject({
-      min: 20_951.4,
-      max: 21_600,
-      period: "year",
-    });
+    expect(normalizeCompensation(UB_DECIMAL_SALARY, "disclosed")).toMatchObject(
+      {
+        min: 20_951.4,
+        max: 21_600,
+        period: "year",
+      },
+    );
   });
 
   it("treats UB's '$0.00' salary field as no pay at all", () => {
     expect(
-      normalizeCompensation(`Salary Range: ${UB_65071_SALARY}`),
+      normalizeCompensation(`Salary Range: ${UB_65071_SALARY}`, "disclosed"),
     ).toBeNull();
     expect(
       normalizeJobPosting({
@@ -267,7 +271,9 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
   });
 
   it("keeps the employer's words but no amounts when no rate could be that", () => {
-    expect(normalizeCompensation("Salary Range: $62 - $353.20")).toMatchObject({
+    expect(
+      normalizeCompensation("Salary Range: $62 - $353.20", "disclosed"),
+    ).toMatchObject({
       original: "Salary Range: $62 - $353.20",
       min: null,
       max: null,
@@ -344,7 +350,10 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
         }),
       ),
     ).toBeNull();
-    const refreshed = normalizeCompensation(WEST_HERR_ACCOUNTANT_PAY);
+    const refreshed = normalizeCompensation(
+      WEST_HERR_ACCOUNTANT_PAY,
+      "disclosed",
+    );
     expect(
       employerStatedPay(published(refreshed, sourceFieldPay(refreshed))),
     ).toBe("$62,353.20–$65,000.00 a year");

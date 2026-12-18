@@ -36,6 +36,26 @@ export const JOB_DECISION_GATES = {
 } as const satisfies Record<string, ConfidenceGate>;
 
 /**
+ * Which of Jev's decisions publish. A published one holds
+ * `PUBLISHED_PRECISION_FLOOR` (95%) in `pnpm jobs:eval` (`evalFloors.ts`);
+ * one below it stays off, kept in the snapshot but stripped at read
+ * (`withPublishedDecisions`), until its eval passes. Measured 2026-12-15 on
+ * the committed recordings:
+ */
+export const PUBLISHED_DECISIONS = {
+  // Pay Jev picks from a posting's description: held-out precision 90.9%
+  // (20/22). Pay from the hiring system's own fields is code, and publishes.
+  descriptionPay: false,
+  // 25/26 accepted right, 96.2%.
+  degree: true,
+  // 9/10 accepted right, 90.0%. A work mode the posting or its hiring system
+  // states is code, and publishes.
+  workMode: false,
+  // 15/16 accepted right, 93.8%.
+  seniority: false,
+} as const satisfies Record<string, boolean>;
+
+/**
  * How Jev's picks among proposed spans become description facts (see
  * `selectOne` / `selectEach` in `src/services/propose.ts`). Pay and deadline
  * publish one span that reaches `floor` and leads every span with a different

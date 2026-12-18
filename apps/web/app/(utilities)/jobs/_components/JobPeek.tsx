@@ -21,11 +21,15 @@ import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { payLabel, payWithDate } from "@/jobs/organizationPresentation";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import { jobDescriptionHtml } from "@/jobs/publishedDescriptions";
+import { payHeldBack } from "@/jobs/publishedSnapshot";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { organizationMark } from "@/organizations/marks";
 import { type PlacePhoto, placePhoto } from "@/places/photos";
-import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
+import {
+  PAY_IN_POSTING_TEXT,
+  PAY_NOT_POSTED,
+} from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function formatDate(value: string | null): string {
@@ -75,7 +79,11 @@ export function JobPeek({ jobId }: { jobId: string }) {
   const descriptionHtml = jobDescriptionHtml(record.id, record);
   const townSlug = view.locationPath?.split("/").at(-1);
   const townPhoto = townSlug ? placePhoto(townSlug) : null;
-  const payLine = pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED;
+  const payLine = pay
+    ? payWithDate(record, pay, formatDate)
+    : payHeldBack(record)
+      ? PAY_IN_POSTING_TEXT
+      : PAY_NOT_POSTED;
   // What the source said, each a line; what it left out goes on one quiet
   // line, so the facts that are there are the ones a reader scans.
   const facts: readonly (readonly [string, string])[] = [

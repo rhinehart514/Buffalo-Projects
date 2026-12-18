@@ -1,8 +1,15 @@
+import { PUBLISHED_DECISIONS } from "./decisionGates";
+
 export const JOBS_PARAMETERS: readonly { name: string; values: string }[] = [
   {
     name: "q",
     values:
       "Words matched against title, employer, location, and the skills, licenses and occupation read from the posting. Up to 120 characters. Aliases: query, search.",
+  },
+  {
+    name: "employer",
+    values:
+      'Only openings from this employer or job board, such as "M&T Bank": matches the posting\'s employer or the organization whose board listed it. Up to 100 characters.',
   },
   {
     name: "kind",
@@ -17,7 +24,9 @@ export const JOBS_PARAMETERS: readonly { name: string; values: string }[] = [
   { name: "workMode", values: "onsite, hybrid, remote, unknown." },
   {
     name: "seniority",
-    values: "intern, entry, mid, senior, lead, executive.",
+    values: PUBLISHED_DECISIONS.seniority
+      ? "intern, entry, mid, senior, lead, executive."
+      : "intern, entry, mid, senior, lead, executive. Not published while its held-out precision is below 95%, so it matches no openings.",
   },
   {
     name: "payDisclosed",

@@ -79,6 +79,7 @@ import {
   isIndexableJobPage,
   jobDescriptionHtml,
 } from "@/jobs/publishedDescriptions";
+import { payHeldBack } from "@/jobs/publishedSnapshot";
 import { nextInRing } from "@/jobs/relatedJobs";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
 import { rolePath } from "@/jobs/roles";
@@ -106,7 +107,10 @@ import { placePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
-import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
+import {
+  PAY_IN_POSTING_TEXT,
+  PAY_NOT_POSTED,
+} from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 // Job pages render on first request; prebuilding all of them (3,178 on 11/8)
@@ -543,7 +547,11 @@ export default async function JobDetailPage({ params }: Props) {
       : ([
           [
             payLabel(record),
-            pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
+            pay
+              ? payWithDate(record, pay, formatDate)
+              : payHeldBack(record)
+                ? PAY_IN_POSTING_TEXT
+                : PAY_NOT_POSTED,
           ],
         ] as const)),
     ...(workMode ? ([["Work mode", workMode]] as const) : []),

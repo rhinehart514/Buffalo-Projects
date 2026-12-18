@@ -11,6 +11,10 @@ import {
   statedDeadline,
   trimOrNull,
 } from "../normalize";
+import {
+  COLLECTOR_PAY_PROVENANCE,
+  type PayProvenanceAdapter,
+} from "../collectorAdapters";
 import { canonicalEmployer } from "../employerIdentity";
 
 describe("job normalization", () => {
@@ -119,7 +123,7 @@ describe("job normalization", () => {
   });
 
   it("preserves pay text and marks annualized intervals as estimated", () => {
-    expect(normalizeCompensation("$20 - $25/hour")).toMatchObject({
+    expect(normalizeCompensation("$20 - $25/hour", "disclosed")).toMatchObject({
       original: "$20 - $25/hour",
       currency: "USD",
       min: 20,
@@ -154,6 +158,7 @@ describe("job normalization", () => {
     expect(
       normalizeCompensation(
         "$16.00/hour anticipated New York-based starting range",
+        "disclosed",
       ),
     ).toMatchObject({
       original: "$16.00/hour anticipated New York-based starting range",
@@ -171,6 +176,7 @@ describe("job normalization", () => {
     expect(
       normalizeCompensation(
         "Employer-disclosed salary range: $80,000 - $95,000 annually",
+        "disclosed",
       ),
     ).toMatchObject({
       original: "Employer-disclosed salary range: $80,000 - $95,000 annually",
@@ -186,20 +192,26 @@ describe("job normalization", () => {
 
   it("marks each collector's pay field as employer-disclosed", () => {
     // One case per shape a collector hands normalize, using live wording.
-    const cases: [string, Parameters<typeof normalizeCompensation>[0]][] = [
+    const cases: [
+      PayProvenanceAdapter,
+      Parameters<typeof normalizeCompensation>[0],
+    ][] = [
       // Infor Landmark salary field (Catholic Health, Kaleida Health)
-      ["infor", "18.73 - 24.61 USD per hour"],
+      ["infor-landmark-jobs", "18.73 - 24.61 USD per hour"],
       // RecruitFront pay scale (school districts)
-      ["recruitfront", "$18.92/hour"],
+      ["recruitfront-board", "$18.92/hour"],
       // West Herr's labeled base wage on the employer's posting page
-      ["wordpress", "Base Wage: $66,405.80- $76,400/yr."],
+      ["wordpress-rest", "Base Wage: $66,405.80- $76,400/yr."],
       // Workday, Greenhouse, Lever salary fields
-      ["ats-field", "$80,000 - $95,000 per year"],
+      ["workday-cxs", "$80,000 - $95,000 per year"],
+      ["greenhouse-board-api", "$80,000 - $95,000 per year"],
+      ["lever-postings-api", "$80,000 - $95,000 per year"],
       // StateJobsNY and JSON-LD baseSalary records
       [
-        "structured",
+        "statejobsny-vacancy-table",
         { min: 86031, max: 108921, period: "year", currency: "USD" },
       ],
+      ["jsonld", { min: 86031, max: 108921, period: "year", currency: "USD" }],
       // Consider (43North) range flagged isOriginal=true
       [
         "consider",
@@ -213,7 +225,11 @@ describe("job normalization", () => {
       ],
     ];
     for (const [label, input] of cases) {
-      expect(normalizeCompensation(input)?.provenance, label).toBe("disclosed");
+      expect(
+        normalizeCompensation(input, COLLECTOR_PAY_PROVENANCE[label])
+          ?.provenance,
+        label,
+      ).toBe("disclosed");
     }
   });
 
@@ -247,19 +263,23 @@ describe("job normalization", () => {
   });
 
   it("rounds annualized pay to cents", () => {
-    expect(normalizeCompensation("$18.92/hour")).toMatchObject({
+    expect(normalizeCompensation("$18.92/hour", "disclosed")).toMatchObject({
       annualMin: 39353.6,
       annualMax: 39353.6,
     });
-    expect(normalizeCompensation("24.61 USD per hour")).toMatchObject({
+    expect(
+      normalizeCompensation("24.61 USD per hour", "disclosed"),
+    ).toMatchObject({
       annualMin: 51188.8,
     });
-    expect(normalizeCompensation("$21.333/hour")?.annualMin).toBe(44372.64);
+    expect(normalizeCompensation("$21.333/hour", "disclosed")?.annualMin).toBe(
+      44372.64,
+    );
   });
 
   it("reads the pay strings the 2026-10-26 audit found misparsed", () => {
     const read = (text: string) => {
-      const pay = normalizeCompensation(text);
+      const pay = normalizeCompensation(text, "disclosed");
       return pay && pick(pay);
     };
     const pick = ({

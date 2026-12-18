@@ -9,7 +9,14 @@ import {
   type JobFactsInput,
 } from "../descriptionFacts";
 import { descriptionMarkdown } from "../description";
-import { jobDeadline, publishedJob, sourceFieldFacts } from "../facts";
+import {
+  jobDeadline,
+  jobSeniority,
+  jobWorkMode,
+  publishedJob,
+  sourceFieldFacts,
+  withPublishedDecisions,
+} from "../facts";
 import { refreshJobFacts } from "../factsRefresh";
 import { normalizeJobPosting } from "../normalize";
 import type { PublishedJob } from "../schema";
@@ -113,16 +120,19 @@ const INPUT: JobFactsInput = {
 
 function job(overrides: RawJobPosting = {}): PublishedJob {
   return publishedJob(
-    normalizeJobPosting({
-      sourceId: "test-source",
-      externalId: "cnc-1",
-      title: "CNC Machinist II",
-      employer: "Test Employer",
-      applicationUrl: "https://example.com/jobs/cnc-1",
-      description: DESCRIPTION,
-      freshness: "current",
-      ...overrides,
-    }),
+    normalizeJobPosting(
+      {
+        sourceId: "test-source",
+        externalId: "cnc-1",
+        title: "CNC Machinist II",
+        employer: "Test Employer",
+        applicationUrl: "https://example.com/jobs/cnc-1",
+        description: DESCRIPTION,
+        freshness: "current",
+        ...overrides,
+      },
+      "disclosed",
+    ),
     "2026-09-25T12:00:00.000Z",
     "checked-at-source",
   );
@@ -311,6 +321,54 @@ describe("source-field facts", () => {
     expect(
       sourceFieldFacts(job({ deadline: "Open until filled" })).deadline,
     ).toBeNull();
+  });
+});
+
+describe("published decisions", () => {
+  const decided: PublishedJob = {
+    ...job(),
+    facts: {
+      ...job().facts,
+      pay: {
+        value: { min: 20, max: 25, period: "hour", currency: "USD" },
+        quote: "$20-$25 an hour",
+        origin: "description",
+      },
+    },
+    classified: {
+      ...job().classified,
+      workMode: { value: "hybrid", confidence: 0.97 },
+      seniority: { value: "mid", confidence: 0.95 },
+    },
+  };
+  const all = {
+    descriptionPay: true,
+    degree: true,
+    workMode: true,
+    seniority: true,
+  };
+
+  it("hides a decision that is off, and keeps it when on", () => {
+    const off = withPublishedDecisions(decided, {
+      ...all,
+      descriptionPay: false,
+      workMode: false,
+      seniority: false,
+    });
+    expect(off.facts.pay).toBeNull();
+    expect(jobWorkMode(off)).toBeNull();
+    expect(jobSeniority(off)).toBeNull();
+    expect(withPublishedDecisions(decided, all)).toBe(decided);
+  });
+
+  it("keeps pay the hiring system states", () => {
+    const stated = job({
+      compensation: { min: 30, max: 32, period: "hour", currency: "USD" },
+    });
+    expect(
+      withPublishedDecisions(stated, { ...all, descriptionPay: false }).facts
+        .pay,
+    ).toMatchObject({ origin: "source-field" });
   });
 });
 

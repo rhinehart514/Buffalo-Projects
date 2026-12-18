@@ -306,7 +306,8 @@ function observed(posting: JobPosting, via: ReadVia): ObservedPosting {
 }
 
 function fromRaw(raw: RawJobPosting, via: ReadVia): ObservedPosting {
-  return observed(normalizeJobPosting(raw), via);
+  // The audit reads the employer's own posting page or hiring system.
+  return observed(normalizeJobPosting(raw, "disclosed"), via);
 }
 
 /**

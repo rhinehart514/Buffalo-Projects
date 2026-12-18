@@ -119,6 +119,22 @@ function parseFlag(raw: string | null, label: string): boolean {
   return value === "true" || value === "1";
 }
 
+const MAX_EMPLOYER_LENGTH = 100;
+
+/** The MCP `employer` filter's bounds (`searchJobsMcpInputSchema`). */
+function parseEmployer(raw: string | null): string | null {
+  if (raw === null) {
+    return null;
+  }
+  const value = raw.trim();
+  if (value.length > MAX_EMPLOYER_LENGTH) {
+    throw new InvalidJobsQueryError(
+      `employer must be ${MAX_EMPLOYER_LENGTH} characters or fewer`,
+    );
+  }
+  return value || null;
+}
+
 function parseSkill(raw: string | null): string | null {
   if (raw === null) {
     return null;
@@ -190,6 +206,7 @@ export function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
     search: parseSearch(
       readAlias(searchParams, ["q", "query", "search"], "search"),
     ),
+    employer: parseEmployer(readAlias(searchParams, ["employer"], "employer")),
     opportunityKind: parseEnum(
       readAlias(
         searchParams,

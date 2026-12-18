@@ -48,7 +48,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 
 ### Jobs and Events
 
-- What a posting states is read by code, never a model: `jobs/postingStatements.ts` keeps each fact with its quote and drops any whose quote is not in the published text. A field publishes only above 95% held-out precision (`jobs/evalFloors.ts`).
+- What a posting states is read by code, never a model: `jobs/postingStatements.ts` keeps each fact with its quote and drops any whose quote is not in the published text. A field publishes only above 95% held-out precision (`jobs/evalFloors.ts`); a Jev decision below it is off in `PUBLISHED_DECISIONS` (`jobs/decisionGates.ts`), kept in the snapshot and stripped at read. Pay is the employer's only when its collector declares it comes from the employer's own hiring system or site (`COLLECTOR_PAY_PROVENANCE`, `jobs/collectorAdapters.ts`); undeclared pay keeps its words, never numbers.
 - A failed source request is not evidence a job closed. A source that suddenly drops is held for a person to review.
 - What an Organization says is applied at read time, never copied into a source snapshot: `jobs/organizationRecord.ts` and `events/organizationRecord.ts` read through `composition/organizationRecord.ts`. Its published job and event Offerings join as `organization-posted`; its Adjustments close, correct or annotate a source's record (ADR, 11/15).
 - Event feeds are never edited. Events and Jobs readers capture one snapshot per operation (`readEventContext`, `jobs/publicRead.ts`).

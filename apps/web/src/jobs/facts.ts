@@ -1,5 +1,6 @@
 import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
 
+import { PUBLISHED_DECISIONS } from "./decisionGates";
 import { isTechOpening, majorGroup, socCode } from "./occupations";
 import { isPlausiblePay } from "./payPlausibility";
 import { ANNUAL_FACTOR } from "./payUnits";
@@ -200,6 +201,36 @@ export function publishedJob(
     facts: sourceFieldFacts(posting, toMarkdown),
     classified: NO_CLASSIFICATIONS,
   };
+}
+
+/**
+ * A published job without the Jev decisions `PUBLISHED_DECISIONS` holds
+ * back: they stay in the snapshot, so turning one back on needs no refresh,
+ * but no reader sees them. Pay and work mode read by code still publish.
+ */
+export function withPublishedDecisions(
+  job: PublishedJob,
+  published: Record<
+    keyof typeof PUBLISHED_DECISIONS,
+    boolean
+  > = PUBLISHED_DECISIONS,
+): PublishedJob {
+  const pay =
+    !published.descriptionPay && job.facts.pay?.origin === "description"
+      ? null
+      : job.facts.pay;
+  const classified = {
+    ...job.classified,
+    degree: published.degree ? job.classified.degree : null,
+    workMode: published.workMode ? job.classified.workMode : null,
+    seniority: published.seniority ? job.classified.seniority : null,
+  };
+  const unchanged =
+    pay === job.facts.pay &&
+    classified.degree === job.classified.degree &&
+    classified.workMode === job.classified.workMode &&
+    classified.seniority === job.classified.seniority;
+  return unchanged ? job : { ...job, facts: { ...job.facts, pay }, classified };
 }
 
 /**

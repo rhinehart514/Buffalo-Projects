@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { JOB_COLLECTORS } from "./collectorAdapters";
+import { PUBLISHED_DECISIONS } from "./decisionGates";
 import { jobEvalFailures } from "./evalFloors";
 import { formatCompensation } from "./formatCompensation";
 import { publicJobFixture } from "./__fixtures__/publicJobs";
@@ -20,6 +21,30 @@ describe("job publication boundaries", () => {
     const statements = runStatementEval();
     expect(jobEvalFailures(facts, classes, occupations, statements)).toEqual(
       [],
+    );
+    // Every Jev decision is off exactly when it would fail the floor.
+    const all = {
+      descriptionPay: true,
+      degree: true,
+      workMode: true,
+      seniority: true,
+    };
+    const failing = jobEvalFailures(
+      facts,
+      classes,
+      occupations,
+      statements,
+      all,
+    ).map((failure) =>
+      failure.startsWith("holdout.pay.")
+        ? "descriptionPay"
+        : failure.split(".")[1],
+    );
+    expect(failing.sort()).toEqual(
+      Object.entries(PUBLISHED_DECISIONS)
+        .filter(([, published]) => !published)
+        .map(([decision]) => decision)
+        .sort(),
     );
     facts.all.fields.pay.precision = NaN;
     statements.holdout.fields.shifts.precision = 0.9;

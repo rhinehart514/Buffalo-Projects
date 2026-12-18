@@ -4,6 +4,7 @@ import { z } from "zod";
 import { jobKey } from "./jobs";
 import { mergeReissuedPostings } from "./reissuedPostings";
 
+import { PUBLISHED_DECISIONS } from "@/jobs/decisionGates";
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
 import { sourceFieldPay } from "@/jobs/facts";
@@ -96,7 +97,11 @@ export const JobHistorySnapshotSchema = z.object({
         )
         .nullable(),
       facts: z
-        .object({ pay: z.object({ value: JobPaySchema }).nullable() })
+        .object({
+          pay: z
+            .object({ value: JobPaySchema, origin: z.string().optional() })
+            .nullable(),
+        })
         .optional(),
       classified: z
         .object({
@@ -125,9 +130,12 @@ function accepted(
 }
 
 /** What the history keeps about a posting, from its latest observation at `at`. */
+type PublishedDecisions = Record<keyof typeof PUBLISHED_DECISIONS, boolean>;
+
 function observe(
   job: ObservedJob,
   at: string,
+  published: PublishedDecisions,
 ): Omit<JobHistoryRecord, "intervals"> {
   return {
     sourceId: job.sourceId,
@@ -136,19 +144,22 @@ function observe(
     title: job.title,
     regional: countsInWnyLaborMarket(job),
     sector: job.sector,
+    // Only decisions `PUBLISHED_DECISIONS` publishes enter the history.
     workMode:
-      job.workMode === "unknown"
+      job.workMode === "unknown" && published.workMode
         ? (accepted(job.classified?.workMode) ?? job.workMode)
         : job.workMode,
-    seniority: accepted(job.classified?.seniority),
-    degree: accepted(job.classified?.degree),
+    seniority: published.seniority ? accepted(job.classified?.seniority) : null,
+    degree: published.degree ? accepted(job.classified?.degree) : null,
     occupation: job.classified?.occupation?.value ?? null,
     // Before facts existed, disclosed pay came only from the hiring system.
     // A 43North range read before the estimate fix may be Consider's guess.
     pay: mayCarryEstimatedPay(job.sourceId, at)
       ? null
       : job.facts
-        ? (job.facts.pay?.value ?? null)
+        ? !published.descriptionPay && job.facts.pay?.origin === "description"
+          ? null
+          : (job.facts.pay?.value ?? null)
         : (sourceFieldPay(job.compensation)?.value ?? null),
   };
 }
@@ -216,6 +227,29 @@ export function correctJobHistory(
   return mergeReissuedPostings({ ...history, jobs });
 }
 
+/**
+ * The history as readers see it: an employer opted out since the last
+ * refresh leaves at once, as on the published snapshot, and a decision
+ * `PUBLISHED_DECISIONS` holds back is not shown. Re-issued postings merge.
+ */
+export function publishedJobHistory(
+  history: JobHistory,
+  published: PublishedDecisions = PUBLISHED_DECISIONS,
+): JobHistory {
+  const jobs: Record<string, JobHistoryRecord> = {};
+  for (const [key, record] of Object.entries(history.jobs)) {
+    if (isEmployerOptedOut(record)) {
+      continue;
+    }
+    jobs[key] = {
+      ...record,
+      seniority: published.seniority ? record.seniority : null,
+      degree: published.degree ? record.degree : null,
+    };
+  }
+  return mergeReissuedPostings({ ...history, jobs });
+}
+
 export const EMPTY_JOB_HISTORY: JobHistory = {
   updatedAt: new Date(0).toISOString(),
   snapshots: [],
@@ -232,6 +266,7 @@ export const EMPTY_JOB_HISTORY: JobHistory = {
 export function advanceJobHistory(
   history: JobHistory,
   snapshot: JobHistorySnapshot,
+  published: PublishedDecisions = PUBLISHED_DECISIONS,
 ): JobHistory {
   const at = snapshot.generatedAt;
   const delta = Date.parse(at) - Date.parse(history.updatedAt);
@@ -254,13 +289,13 @@ export function advanceJobHistory(
     if (moves) {
       const open = intervals.at(-1)?.removedAt === null;
       next.set(key, {
-        ...observe(job, at),
+        ...observe(job, at, published),
         intervals: open
           ? intervals
           : [...intervals, { listedAt: at, removedAt: null }],
       });
     } else if (intervals.length > 0) {
-      next.set(key, { ...observe(job, at), intervals });
+      next.set(key, { ...observe(job, at, published), intervals });
     }
   }
   if (moves) {

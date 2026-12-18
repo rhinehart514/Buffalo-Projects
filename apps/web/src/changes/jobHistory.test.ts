@@ -5,6 +5,7 @@ import {
   correctJobHistory,
   EMPTY_JOB_HISTORY,
   JobHistorySnapshotSchema,
+  publishedJobHistory,
   type JobHistory,
   type JobHistorySnapshot,
 } from "./jobHistory";
@@ -40,10 +41,24 @@ function job(id: string, overrides: Partial<ObservedJob> = {}): ObservedJob {
   };
 }
 
+/** Every Jev decision published, so these tests read the history's logic. */
+const ALL_PUBLISHED = {
+  descriptionPay: true,
+  degree: true,
+  workMode: true,
+  seniority: true,
+};
+const NONE_PUBLISHED = {
+  descriptionPay: false,
+  degree: false,
+  workMode: false,
+  seniority: false,
+};
+
 function fold(...snapshots: Array<[string, ObservedJob[]]>): JobHistory {
   return snapshots.reduce(
     (history, [generatedAt, jobs]) =>
-      advanceJobHistory(history, { generatedAt, jobs }),
+      advanceJobHistory(history, { generatedAt, jobs }, ALL_PUBLISHED),
     EMPTY_JOB_HISTORY,
   );
 }
@@ -82,19 +97,23 @@ describe("job history", () => {
 
   it("refreshes attributes from a same-time snapshot without moving spans", () => {
     const history = fold([MON, [job("a")]]);
-    const refreshed = advanceJobHistory(history, {
-      generatedAt: MON,
-      jobs: [
-        job("a", {
-          classified: {
-            degree: null,
-            workMode: null,
-            seniority: { value: "entry" },
-          },
-        }),
-        job("new"),
-      ],
-    });
+    const refreshed = advanceJobHistory(
+      history,
+      {
+        generatedAt: MON,
+        jobs: [
+          job("a", {
+            classified: {
+              degree: null,
+              workMode: null,
+              seniority: { value: "entry" },
+            },
+          }),
+          job("new"),
+        ],
+      },
+      ALL_PUBLISHED,
+    );
     expect(refreshed.jobs.a).toMatchObject({
       seniority: "entry",
       intervals: [span(MON, null)],
@@ -138,6 +157,56 @@ describe("job history", () => {
       degree: null,
       pay: { min: 70_000, max: 90_000, period: "year", currency: "USD" },
     });
+  });
+
+  it("keeps out decisions that are not published and description pay", () => {
+    const observed = job("a", {
+      workMode: "unknown",
+      facts: {
+        pay: {
+          value: { min: 20, max: 25, period: "hour", currency: "USD" },
+          origin: "description",
+        },
+      },
+      classified: {
+        degree: { value: "required" },
+        workMode: { value: "hybrid" },
+        seniority: { value: "mid" },
+      },
+    });
+    const history = advanceJobHistory(
+      EMPTY_JOB_HISTORY,
+      { generatedAt: MON, jobs: [observed] },
+      NONE_PUBLISHED,
+    );
+    expect(history.jobs.a).toMatchObject({
+      workMode: "unknown",
+      seniority: null,
+      degree: null,
+      pay: null,
+    });
+    const recorded = fold([MON, [observed]]);
+    expect(publishedJobHistory(recorded, NONE_PUBLISHED).jobs.a).toMatchObject({
+      seniority: null,
+      degree: null,
+    });
+    expect(publishedJobHistory(recorded, ALL_PUBLISHED).jobs.a).toMatchObject({
+      seniority: "mid",
+      degree: "required",
+    });
+  });
+
+  it("drops an employer opted out since the history was written, at read", () => {
+    const history = fold([MON, [job("a"), job("b")]]);
+    // Written before Floe opted out: the refresh never saw the opt-out.
+    const stale = {
+      ...history,
+      jobs: {
+        ...history.jobs,
+        b: { ...history.jobs.b!, employer: "Floe", canonicalEmployer: "floe" },
+      },
+    };
+    expect(Object.keys(publishedJobHistory(stale).jobs)).toEqual(["a"]);
   });
 
   it("marks postings outside Western New York by the public index's rule", () => {
