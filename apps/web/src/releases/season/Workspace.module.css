@@ -117,9 +117,10 @@
   clip-path: polygon(0 0, 50% 56.4%, 100% 0, 100% 100%, 0 100%);
 }
 
+/* On the envelope's front, clear of the card and the flap's fold. */
 .stamp {
   position: absolute;
-  top: calc(var(--spacing) * 15.5);
+  top: calc(var(--spacing) * 22);
   left: calc(var(--spacing) * 41.5);
   width: calc(var(--spacing) * 9);
   height: calc(var(--spacing) * 11);
@@ -211,6 +212,48 @@
   font-size: var(--text-season-row);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
+}
+
+/* Next sits beside the way in and pushes it to the far end. */
+.next {
+  margin-left: auto;
+  margin-right: calc(var(--spacing) * 4);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-size: var(--text-season-row);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+/* The second card: the line a person hands their agent. */
+.bringTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-title--line-height);
+}
+
+.bringSays {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-season-row);
+  line-height: var(--text-body--line-height);
+}
+
+.bringLine {
+  margin: 0 0 calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-read--line-height);
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
 /* The red button whose fill wipes to green and back, with a light edge. */

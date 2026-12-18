@@ -85,7 +85,15 @@ export function useSeasonReplacesNew(): boolean {
 }
 
 /** The pop-up (carrying the card until it is opened), the card, the toast. */
-export function SeasonHost() {
+export function SeasonHost({
+  visitor = false,
+  greet = true,
+}: {
+  /** Nobody is signed in: the card is offered once to this browser. */
+  visitor?: boolean;
+  /** Whether the pop-up may open by itself on this page. */
+  greet?: boolean;
+}) {
   const { today, now, folded } = useSeason();
   const {
     open,
@@ -108,6 +116,9 @@ export function SeasonHost() {
   return (
     <>
       <WhatsNewHost
+        visitor={visitor}
+        // Signed out there is only the card to offer, never the ship log.
+        greet={greet && (!visitor || offering)}
         {...(offering
           ? {
               title: "A card came for you",
