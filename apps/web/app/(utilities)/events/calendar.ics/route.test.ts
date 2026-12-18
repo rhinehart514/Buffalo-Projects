@@ -42,7 +42,9 @@ describe("GET /events/calendar.ics?topic=", () => {
     expect(response.headers.get("content-disposition")).toBe(
       'inline; filename="buffalo-tech-events.ics"',
     );
-    expect(body).toContain("X-WR-CALNAME:Tech & AI Events in Buffalo\r\n");
+    expect(body).toContain(
+      "X-WR-CALNAME:Tech & AI Events in Buffalo (Buffalo Projects)\r\n",
+    );
     const tech = findEventTopic("tech")!;
     const listed = new Set(
       [...body.matchAll(/^UID:(.+)-\d{4}-\d{2}-\d{2}@/gmu)].map(([, id]) => id),

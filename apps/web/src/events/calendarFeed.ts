@@ -5,6 +5,7 @@ import {
   type LocalEventTiming,
 } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import {
   BUFFALO_TIME_ZONE as CALENDAR_TIME_ZONE,
   addDays,
@@ -69,7 +70,9 @@ function eventLines(
     `DTSTAMP:${stamp}`,
     ...dates,
     `SUMMARY:${escapeText(room.name)}`,
-    `DESCRIPTION:${escapeText(`Hosted by ${room.host}\nSource: ${room.sourceUrl}`)}`,
+    // The organizer's link stays the event's URL; the description names us,
+    // so a calendar copied anywhere still says where it came from.
+    `DESCRIPTION:${escapeText(`Hosted by ${room.host}\nSource: ${room.sourceUrl}\nListed on Buffalo Projects: ${PUBLIC_SITE_URL}/events/${room.id}`)}`,
     `LOCATION:${escapeText(room.venue)}`,
     `URL:${room.sourceUrl}`,
     "TRANSP:TRANSPARENT",
@@ -101,10 +104,10 @@ export function buildCalendarFeed(
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Events in Buffalo//Calendar//EN",
+    "PRODID:-//Buffalo Projects//Events//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${escapeText(calendarName)}`,
+    `X-WR-CALNAME:${escapeText(`${calendarName} (Buffalo Projects)`)}`,
     `X-WR-TIMEZONE:${CALENDAR_TIME_ZONE}`,
     ...buffaloTimeZone(CALENDAR_TIME_ZONE, true),
     ...upcoming.flatMap(({ room, date }) => eventLines(room, date, stamp)),
