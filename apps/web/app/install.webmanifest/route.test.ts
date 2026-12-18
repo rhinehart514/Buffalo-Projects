@@ -13,7 +13,7 @@ describe("GET /install.webmanifest", () => {
     );
     expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
     expect(manifest).toMatchObject({
-      name: "Your projects — Buffalo Projects",
+      name: "Your projects | Buffalo Projects",
       short_name: "Buffalo Projects",
       start_url: "/projects",
       display: "standalone",

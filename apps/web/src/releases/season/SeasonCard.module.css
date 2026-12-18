@@ -558,11 +558,12 @@
   );
 }
 
+/* Small, in the corner beside the day line, so it never sits under the text. */
 .insideRocket {
   position: absolute;
-  top: 10px;
-  right: calc(var(--cell) * 0.18);
-  width: calc(var(--cell) * 0.46);
+  top: calc(var(--spacing) * 2);
+  right: calc(var(--spacing) * 2.5);
+  width: calc(var(--cell) * 0.2);
   height: auto;
   filter: drop-shadow(
     0 0 6px color-mix(in srgb, var(--color-season-mint) 35%, transparent)
@@ -599,10 +600,6 @@
   height: 100%;
   background: url("/releases/season/swung-door.svg") center / 100% 100%
     no-repeat;
-}
-
-.cell:has([data-lit]) .swung {
-  z-index: 45;
 }
 
 .swungNumber {
@@ -1120,7 +1117,8 @@
     font-size: var(--text-season-tiny);
   }
 
-  .swung {
+  .swung,
+  .insideRocket {
     display: none;
   }
 

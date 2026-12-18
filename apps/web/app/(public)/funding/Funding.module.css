@@ -202,14 +202,16 @@
   font-size: var(--text-meta);
   line-height: var(--leading-ui);
 }
-.sourceLine a {
+.sourceLine a,
+.sourceNote a {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--color-line-strong);
   text-underline-offset: 0.25em;
 }
 @media (hover: hover) {
-  .sourceLine a:hover {
+  .sourceLine a:hover,
+  .sourceNote a:hover {
     color: var(--color-ink);
     text-decoration-color: currentColor;
   }

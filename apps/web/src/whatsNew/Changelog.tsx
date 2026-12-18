@@ -59,6 +59,9 @@ export function Changelog({ today }: { today: string }) {
           <div
             className={styles["grid"]}
             role="img"
+            // The grid scrolls sideways on a phone; focusable so keys can scroll it.
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
             aria-label={`${log.length} changes over the last 28 weeks`}
           >
             {weeks.map((week) => (
