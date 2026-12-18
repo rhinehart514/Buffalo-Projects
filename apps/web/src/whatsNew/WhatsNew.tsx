@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { fetchFeedback, postFeedback } from "./client";
 import { repliedIn, type FeedbackNote } from "./feedback";
 import { newSince, shipLog, shippedStreak, sinceLabel } from "./log";
-import { readSeen, useWhatsNewStore, writeSeen } from "./store";
+import { readSeen, useWhatsNewStore, VISITOR, writeSeen } from "./store";
 import styles from "./WhatsNew.module.css";
 import { WhatsNewDialog } from "./WhatsNewDialog";
 
@@ -36,12 +36,16 @@ function useWhatsNewState() {
  * are one account's: they clear when the account changes, and an answer that
  * arrives for an account no longer signed in is dropped.
  */
-function useLoadOnce(uid: string | null) {
+function useLoadOnce(uid: string | null, visitor: boolean) {
   const setSeen = useWhatsNewStore((state) => state.setSeen);
   const setNotes = useWhatsNewStore((state) => state.setNotes);
   useEffect(() => {
     setNotes(null);
     if (!uid) {
+      // Signed out, the browser itself is remembered and there are no notes.
+      if (visitor) {
+        setSeen(readSeen(VISITOR, window.localStorage));
+      }
       return;
     }
     let current = true;
@@ -53,7 +57,7 @@ function useLoadOnce(uid: string | null) {
     return () => {
       current = false;
     };
-  }, [uid, setSeen, setNotes]);
+  }, [uid, visitor, setSeen, setNotes]);
 }
 
 /**
@@ -146,22 +150,40 @@ export function NoteCard({ note }: { note: FeedbackNote }) {
 export function WhatsNewHost({
   newPanel,
   title,
+  visitor = false,
+  greet = true,
 }: {
   newPanel?: ReactNode;
   title?: string;
+  /**
+   * Nobody is signed in: the pop-up opens once for this browser, never per
+   * ship day, and has no Feedback tab (a note needs an account).
+   */
+  visitor?: boolean;
+  /** Whether it may open by itself here; the rows open it either way. */
+  greet?: boolean;
 }) {
   const { uid, today, log, seen, unread } = useWhatsNewState();
-  useLoadOnce(uid);
+  useLoadOnce(uid, visitor);
   const { open, tab, setOpen, setTab, show, setSeen, setNotes } =
     useWhatsNewStore();
   const latest = log[0]?.date ?? null;
 
   useEffect(() => {
-    if (seen !== undefined && latest && (seen === null || seen < latest)) {
+    if (!greet || seen === undefined || !latest) {
+      return;
+    }
+    // A driven browser (tests, screenshots) is never met by the pop-up
+    // signed out, so the public pages they read stay in reach.
+    if (
+      visitor
+        ? seen === null && !navigator.webdriver
+        : seen === null || seen < latest
+    ) {
       show("new");
     }
     // Once per arrival of a new ship day, not on every render.
-  }, [seen, latest, show]);
+  }, [greet, visitor, seen, latest, show]);
 
   const shown = unread.length ? unread : log.filter((e) => e.date === latest);
   const sinceDay = seen ?? log[log.length - 1]?.date ?? today;
@@ -170,8 +192,9 @@ export function WhatsNewHost({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next && uid && latest) {
-          writeSeen(uid, latest, window.localStorage);
+        const who = uid ?? (visitor ? VISITOR : null);
+        if (!next && who && latest) {
+          writeSeen(who, latest, window.localStorage);
           setSeen(latest);
         }
       }}
@@ -181,6 +204,7 @@ export function WhatsNewHost({
       since={sinceLabel(sinceDay, today)}
       newPanel={newPanel}
       title={title}
+      feedback={!visitor}
       onSend={async (kind, text) => {
         const note = await postFeedback({ kind, text });
         setNotes([note, ...(useWhatsNewStore.getState().notes ?? [])]);

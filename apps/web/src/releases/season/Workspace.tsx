@@ -17,11 +17,13 @@ import { SeasonCard } from "./SeasonCard";
 import styles from "./Workspace.module.css";
 
 import { Link } from "@/components/common/Link";
+import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { seasonFonts } from "@/fonts/season";
 import { ArrowLeft, Gift, MailOpen, X } from "@/icons";
 import { cn } from "@/lib/utils";
+import { AGENT_LINE } from "@/profile/projects/agentLine";
 
 /*
  * The holiday card inside the workspace (canvas: Explore · Releases as
@@ -124,6 +126,19 @@ export function HolidayButton({
   );
 }
 
+function copyAgentLine() {
+  void navigator.clipboard.writeText(AGENT_LINE).then(
+    () => say({ look: "toast", text: "Prompt copied", irreversible: true }),
+    () =>
+      say({
+        look: "toast",
+        tone: "failed",
+        text: "Select it and copy instead",
+        irreversible: true,
+      }),
+  );
+}
+
 /**
  * The What's new tab's body while the card is out: the banner with the
  * envelope, what's behind the newest open door, and the way in.
@@ -139,6 +154,9 @@ export function SeasonPanel({
 }) {
   const envelope = useRef<HTMLDivElement>(null);
   useCardArt();
+  // Next turns the list over to the second card: the line that hands a
+  // person's projects to their agent, so nobody types them in.
+  const [bring, setBring] = useState(false);
   const items = now.open?.items ?? [];
   const shown = items.slice(0, 3);
   const more = items.length - shown.length;
@@ -156,48 +174,92 @@ export function SeasonPanel({
           <SeasonEnvelope />
         </div>
       </div>
-      <div className={styles["inside"]}>
-        <p className={styles["insideLabel"]}>{insideLabel(now)}</p>
-        {shown.length ? (
-          <ul className={styles["insideList"]}>
-            {shown.map((item) => {
-              const [action] = item.links;
-              return (
-                <li key={item.id} className={styles["insideRow"]}>
-                  <Gift aria-hidden="true" className={styles["gift"]} />
-                  <span className={styles["insideTitle"]}>{item.title}</span>
-                  {action ? (
-                    <Link href={action.href} className={styles["insideAction"]}>
-                      {action.label} →
-                    </Link>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-        {more > 0 ? (
-          <p className={styles["insideMore"]}>+ {more} more behind the door</p>
-        ) : null}
-      </div>
-      <div className={styles["footer"]}>
-        <Button
-          variant="surface"
-          type="button"
-          className={styles["later"]}
-          onClick={onLater}
-        >
-          Maybe later
-        </Button>
-        <HolidayButton
-          onClick={() =>
-            onOpen(envelope.current?.getBoundingClientRect() ?? null)
-          }
-        >
-          <MailOpen aria-hidden="true" />
-          Open the card
-        </HolidayButton>
-      </div>
+      {bring ? (
+        <>
+          <div className={styles["inside"]}>
+            <p className={styles["insideLabel"]}>Send it to your AI</p>
+            <p className={styles["bringTitle"]}>
+              Don’t want to enter all your projects? Me neither.
+            </p>
+            <p className={styles["bringSays"]}>
+              Paste this into Claude, ChatGPT or any agent. It finds what you’re
+              working on and hands back one link to open here.
+            </p>
+            <p className={styles["bringLine"]}>{AGENT_LINE}</p>
+          </div>
+          <div className={styles["footer"]}>
+            <Button
+              variant="surface"
+              type="button"
+              className={styles["later"]}
+              onClick={() => setBring(false)}
+            >
+              Back
+            </Button>
+            <HolidayButton onClick={copyAgentLine}>Copy prompt</HolidayButton>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles["inside"]}>
+            <p className={styles["insideLabel"]}>{insideLabel(now)}</p>
+            {shown.length ? (
+              <ul className={styles["insideList"]}>
+                {shown.map((item) => {
+                  const [action] = item.links;
+                  return (
+                    <li key={item.id} className={styles["insideRow"]}>
+                      <Gift aria-hidden="true" className={styles["gift"]} />
+                      <span className={styles["insideTitle"]}>
+                        {item.title}
+                      </span>
+                      {action ? (
+                        <Link
+                          href={action.href}
+                          className={styles["insideAction"]}
+                        >
+                          {action.label} →
+                        </Link>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+            {more > 0 ? (
+              <p className={styles["insideMore"]}>
+                + {more} more behind the door
+              </p>
+            ) : null}
+          </div>
+          <div className={styles["footer"]}>
+            <Button
+              variant="surface"
+              type="button"
+              className={styles["later"]}
+              onClick={onLater}
+            >
+              Maybe later
+            </Button>
+            <Button
+              variant="surface"
+              type="button"
+              className={styles["next"]}
+              onClick={() => setBring(true)}
+            >
+              Next
+            </Button>
+            <HolidayButton
+              onClick={() =>
+                onOpen(envelope.current?.getBoundingClientRect() ?? null)
+              }
+            >
+              <MailOpen aria-hidden="true" />
+              Open the card
+            </HolidayButton>
+          </div>
+        </>
+      )}
     </div>
   );
 }

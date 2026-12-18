@@ -557,7 +557,16 @@ export function PublicShell({
         ) : null}
       </div>
       <CommandMenu />
-      {session === "in" ? <SeasonHost /> : null}
+      {/* Signed out, the card is offered once, on home and Projects only:
+          a job or event opened from search is never behind a pop-up. */}
+      {session === "in" ? (
+        <SeasonHost />
+      ) : session === "out" ? (
+        <SeasonHost
+          visitor
+          greet={pathname === "/" || pathname === "/projects"}
+        />
+      ) : null}
     </div>
   );
 }

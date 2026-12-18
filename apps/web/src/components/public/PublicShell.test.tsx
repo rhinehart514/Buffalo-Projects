@@ -21,7 +21,7 @@ import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import type { ShellYours } from "@/profile/shellYours";
 import { useShellYoursStore } from "@/profile/shellYoursStore";
 import type { User } from "@/services/firebaseAuth";
-import { writeSeen } from "@/whatsNew/store";
+import { VISITOR, writeSeen } from "@/whatsNew/store";
 import { useAuthStore } from "@/stores/authStore";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
@@ -57,7 +57,9 @@ function renderShell(
     yours: user && projects !== null ? yoursWith(projects) : null,
     refresh: async () => undefined,
   });
-  // Every ship day already seen, so the What's new pop-up stays shut.
+  // Every ship day already seen, so the What's new pop-up stays shut, signed
+  // out too.
+  writeSeen(VISITOR, "9999-12-31", window.localStorage);
   if (user?.uid) {
     writeSeen(user.uid, "9999-12-31", window.localStorage);
   }

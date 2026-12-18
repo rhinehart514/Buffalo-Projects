@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { SEND_LABEL, type FeedbackKind, type FeedbackNote } from "./feedback";
@@ -28,6 +28,8 @@ export interface WhatsNewDialogProps {
   newPanel?: ReactNode;
   /** Replaces "New since <day>". */
   title?: string;
+  /** False drops the Feedback tab: nobody is signed in to answer. */
+  feedback?: boolean;
   /** Sends a note; resolves once it is stored. */
   onSend?: (kind: FeedbackKind, text: string) => Promise<FeedbackNote>;
 }
@@ -46,10 +48,13 @@ export function WhatsNewDialog({
   since = "",
   newPanel,
   title,
+  feedback = true,
   onSend,
 }: WhatsNewDialogProps) {
   const [ownTab, setOwnTab] = useState<WhatsNewTab>("new");
   const tab = controlledTab ?? ownTab;
+  // The cursor starts on the pop-up itself, so no tab opens ringed.
+  const popup = useRef<HTMLDivElement>(null);
   const choose = (next: WhatsNewTab) => {
     setOwnTab(next);
     onTabChange?.(next);
@@ -58,7 +63,12 @@ export function WhatsNewDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className={styles["scrim"]} />
-        <Dialog.Popup className={styles["modal"]} data-tab={tab}>
+        <Dialog.Popup
+          ref={popup}
+          initialFocus={popup}
+          className={styles["modal"]}
+          data-tab={tab}
+        >
           <div
             className={styles["tabs"]}
             role="tablist"
@@ -71,16 +81,18 @@ export function WhatsNewDialog({
             >
               What&apos;s new
             </TabButton>
-            <TabButton
-              active={tab === "feedback"}
-              onClick={() => choose("feedback")}
-              icon={<ChatCircleDots aria-hidden />}
-            >
-              Feedback
-            </TabButton>
+            {feedback ? (
+              <TabButton
+                active={tab === "feedback"}
+                onClick={() => choose("feedback")}
+                icon={<ChatCircleDots aria-hidden />}
+              >
+                Feedback
+              </TabButton>
+            ) : null}
           </div>
           <div className={styles["card"]} role="tabpanel">
-            {tab === "new" ? (
+            {tab === "new" || !feedback ? (
               <NewTab
                 entries={entries}
                 title={title ?? `New since ${since}`}

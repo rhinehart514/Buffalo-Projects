@@ -44,6 +44,28 @@ describe("the card in the What's new pop-up", () => {
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
+  it("turns to the second card on Next: the line that hands your projects to your agent", () => {
+    render(
+      <SeasonPanel
+        now={seasonNow("2026-12-19")}
+        onLater={() => undefined}
+        onOpen={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      screen.getByText("Don’t want to enter all your projects? Me neither."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Bring my projects into Buffalo Projects/u),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Copy prompt" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByText("Behind Door 18 · Open now")).toBeInTheDocument();
+  });
+
   it("opens the card from the button and lets it wait with Maybe later", () => {
     const onOpen = vi.fn();
     const onLater = vi.fn();
