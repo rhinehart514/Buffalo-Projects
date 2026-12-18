@@ -873,6 +873,13 @@
   background: var(--color-hover);
   box-shadow: none;
 }
+/* The segmented control at the canvas's size (Library, SegmentedControl /
+   Item): 24px segments in meta type; the track's 6px curve is the thumb's
+   4px plus its 2px inset. */
+[data-slot="segmented-control"] {
+  padding: 2px;
+  border-radius: var(--radius-control);
+}
 [data-slot="tabs-trigger"],
 [data-slot="segmented-control-item"] {
   padding: 0 12px;
@@ -907,13 +914,19 @@
 }
 .ui-segment-label {
   display: block;
-  padding: 8px 12px;
+  padding: 4px 10px;
   color: var(--color-ink-2);
   text-align: center;
-  font-size: var(--text-body);
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
-  line-height: 24px;
+  line-height: 16px;
   white-space: nowrap;
+}
+/* A finger needs more to land on than a pointer does. */
+@media (pointer: coarse) {
+  .ui-segment-label {
+    padding-block: 10px;
+  }
 }
 .ui-segment-thumb {
   position: absolute;
