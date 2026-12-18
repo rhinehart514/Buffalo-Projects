@@ -157,8 +157,21 @@ const AgentJobListItemSchema = AgentJobSchema.extend({
     ),
 });
 
+const noMatchSchema = z
+  .object({
+    without: z.array(
+      z.object({ filter: z.string(), matching: z.number().int().min(1) }),
+    ),
+    note: z.string(),
+  })
+  .optional()
+  .describe(
+    "Present when nothing matched every filter: each filter that, dropped by itself, leaves postings, with how many. Search again without one of them. Empty `without` means no single filter explains it.",
+  );
+
 export const searchJobsMcpOutputSchema = z.object({
   interpreted: interpretedQuerySchema,
+  noMatch: noMatchSchema,
   jobs: z.array(AgentJobListItemSchema),
   pagination: z.object({
     limit: z.number().int().min(1),
@@ -215,8 +228,9 @@ export const searchJobsMcpOutputSchema = z.object({
       }),
     )
     .describe(
-      'Sources named by `employer` or `query` whose latest read failed. "failed": none of their openings are listed, so zero results for them means not read, not no openings; send the person to the organization\'s own careers site. "retained": their listings are from the last successful read (lastSuccessfulAt).',
+      'With coverageDetail "compact", the first five; unreadSourcesMore counts the rest. Sources named by `employer` or `query` whose latest read failed. "failed": none of their openings are listed, so zero results for them means not read, not no openings; send the person to the organization\'s own careers site. "retained": their listings are from the last successful read (lastSuccessfulAt).',
     ),
+  unreadSourcesMore: z.number().int().min(1).optional(),
   guidance: jobsGuidanceSchema,
 });
 
@@ -434,6 +448,60 @@ function jobsGuidance(): z.infer<typeof jobsGuidanceSchema> {
   };
 }
 
+/** Filters that narrow a search, with the value that turns each off. */
+const NARROWING: readonly {
+  readonly filter: keyof JobSearchQuery;
+  readonly off: null | false;
+}[] = [
+  { filter: "search", off: null },
+  { filter: "location", off: null },
+  { filter: "employer", off: null },
+  { filter: "opportunityKind", off: null },
+  { filter: "sector", off: null },
+  { filter: "workMode", off: null },
+  { filter: "employmentType", off: null },
+  { filter: "minPay", off: null },
+  { filter: "minAnnualPay", off: null },
+  { filter: "payDisclosed", off: false },
+  { filter: "noDegreeRequired", off: false },
+  { filter: "seniority", off: null },
+  { filter: "skill", off: null },
+  { filter: "occupation", off: null },
+  { filter: "techOnly", off: false },
+  { filter: "license", off: null },
+  { filter: "shift", off: null },
+  { filter: "entryLevel", off: false },
+  { filter: "newSince", off: null },
+];
+
+/**
+ * Why a search came back empty: each filter that, dropped by itself, leaves
+ * postings. A stranger's agent got zero for "entry-level tech jobs with pay"
+ * (12/17) and nothing said entryLevel was the filter that emptied it.
+ */
+async function noMatchOf(
+  query: JobSearchQuery,
+  search: (query: JobSearchQuery) => ReturnType<typeof searchPublishedJobs>,
+): Promise<z.infer<typeof noMatchSchema>> {
+  const set = NARROWING.filter(({ filter, off }) => query[filter] !== off);
+  const counted = await Promise.all(
+    set.map(async ({ filter, off }) => ({
+      filter: filter === "search" ? "query words" : filter,
+      matching: (await search({ ...query, [filter]: off, limit: 1 })).coverage
+        .matchingPostingCount,
+    })),
+  );
+  const without = counted.filter((row) => row.matching > 0);
+  return {
+    without,
+    note: without.length
+      ? `No posting matches every filter. Dropping one leaves: ${without
+          .map((row) => `${row.filter} ${row.matching}`)
+          .join(", ")}.`
+      : "No posting matches every filter, and no single filter explains it. Search again with fewer.",
+  };
+}
+
 export async function searchJobsForMcp(
   input: SearchJobsMcpInput,
   jev: PublicSearchJev = publicSearchJev("jobs-mcp-search"),
@@ -474,8 +542,13 @@ export async function searchJobsForMcp(
       };
     }
   }
+  const noMatch =
+    result.jobs.length === 0 && !searchQuery.cursor
+      ? await noMatchOf(searchQuery, search)
+      : undefined;
   return {
     interpreted,
+    noMatch,
     jobs: result.jobs.map((job) => {
       const agentJob = toAgentJob(job);
       if (input.detail === "full") {
@@ -500,6 +573,9 @@ type PublishedJobSearch = Awaited<ReturnType<typeof searchPublishedJobs>>;
  * constant fields or each failed read's reason. On 12/10 the reasons alone
  * were 8.8K characters of a 3-job search, more than the jobs.
  */
+/** Unread sources a compact answer names; a stranger's search carried 25 (12/17). */
+const COMPACT_UNREAD = 5;
+
 function compactCoverage({ coverage, unreadSources }: PublishedJobSearch) {
   return {
     coverage: {
@@ -512,13 +588,17 @@ function compactCoverage({ coverage, unreadSources }: PublishedJobSearch) {
       matchingPostingCount: coverage.matchingPostingCount,
       returnedPostingCount: coverage.returnedPostingCount,
     },
-    unreadSources: unreadSources.map(
-      ({ organization, status, lastSuccessfulAt }) => ({
+    unreadSources: unreadSources
+      .slice(0, COMPACT_UNREAD)
+      .map(({ organization, status, lastSuccessfulAt }) => ({
         organization,
         status,
         lastSuccessfulAt,
-      }),
-    ),
+      })),
+    unreadSourcesMore:
+      unreadSources.length > COMPACT_UNREAD
+        ? unreadSources.length - COMPACT_UNREAD
+        : undefined,
   };
 }
 

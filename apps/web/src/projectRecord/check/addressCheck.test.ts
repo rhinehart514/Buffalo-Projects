@@ -98,6 +98,16 @@ describe("which addresses may be read", () => {
 
   it("turns what someone pastes into the address it stands for", () => {
     expect(checkableAddress("example.com")?.href).toBe("https://example.com/");
+    // A package named the way people say it reads as its registry page.
+    expect(checkableAddress("npm zod")?.href).toBe(
+      "https://www.npmjs.com/package/zod",
+    );
+    expect(checkableAddress("npm:@scope/name")?.href).toBe(
+      "https://www.npmjs.com/package/@scope/name",
+    );
+    expect(checkableAddress("pypi requests")?.href).toBe(
+      "https://pypi.org/project/requests/",
+    );
     expect(checkableAddress("http://example.com")?.href).toBe(
       "http://example.com/",
     );

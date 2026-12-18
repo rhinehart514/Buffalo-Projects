@@ -887,8 +887,21 @@ export function forgetAddressChecks(): void {
 }
 
 /** The address a pasted line stands for, as the check will read it; null when unreadable. */
+/** A package named the way people say it: "npm zod", "pypi:requests". */
+const PACKAGE_NAME = /^(npm|pypi)[\s:]+(@?[\w.-]+(?:\/[\w.-]+)?)$/iu;
+
+function packagePage(input: string): string | null {
+  const [, registry, name] = PACKAGE_NAME.exec(input) ?? [];
+  if (!registry || !name) {
+    return null;
+  }
+  return registry.toLowerCase() === "npm"
+    ? `https://www.npmjs.com/package/${name}`
+    : `https://pypi.org/project/${name}/`;
+}
+
 export function checkableAddress(input: string): URL | null {
-  const trimmed = input.trim();
+  const trimmed = packagePage(input.trim()) ?? input.trim();
   if (!trimmed || trimmed.length > 500) {
     return null;
   }
@@ -931,7 +944,7 @@ export async function checkAddress(
       status: "refused",
       reason: "unreadable",
       message:
-        "That doesn’t read as a web address. Paste the address of a site, a shop page or a public GitHub repository.",
+        "That doesn’t read as a web address. Paste the address of a site, a shop page or a public GitHub repository. For a package, its registry page, or “npm name”.",
     };
   }
   const now = deps.now();
