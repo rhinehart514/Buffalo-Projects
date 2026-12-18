@@ -9,7 +9,7 @@ import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
 export const PUBLIC_MCP_IDENTITY = {
   name: "io.github.rhinehart514/buffalo-projects",
   title: "Buffalo Projects",
-  version: "1.6.0",
+  version: "1.7.0",
 } as const;
 
 /**

@@ -205,7 +205,7 @@ export const BUILDER_TOOLS: readonly {
   },
   {
     name: "buffalo.now",
-    does: "The first call of a session: what waits on you and your person across every project, the facts about the project that moved most, and what is new in their week. Read only.",
+    does: "The first call of a session: the goals in play across every project, whose turn each is and what closes it, what got done lately, and what is new in their week. Read only.",
   },
   {
     name: "buffalo.onboard",
