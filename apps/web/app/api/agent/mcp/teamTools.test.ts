@@ -109,6 +109,140 @@ describe("team tools", () => {
     expect(JSON.stringify(result.content)).toContain("Studio");
   });
 
+  it("show where every project stands in the list itself, so one call is a standup", async () => {
+    const seen = stubSite((request) =>
+      new URL(request.url).pathname === "/api/teams"
+        ? Response.json({
+            teams: [
+              { id: "t1", name: "Studio", role: "owner" },
+              { id: "t2", name: "Foundry", role: "member" },
+            ],
+          })
+        : new URL(request.url).pathname === "/api/teams/t1"
+          ? Response.json({
+              team: { id: "t1", name: "Studio", role: "owner" },
+              link: "https://buffaloprojects.com/projects?team=t1",
+              rows: [
+                {
+                  project: {
+                    id: "p1",
+                    name: "Kiln",
+                    line: "",
+                    status: "active",
+                  },
+                  measures: {},
+                  cells: {},
+                  readings: { ...readings, quiet: true },
+                },
+              ],
+            })
+          : Response.json({ error: "Team is unavailable" }, { status: 404 }),
+    );
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.team", arguments: {} }),
+    );
+    expect(result.isError).toBeFalsy();
+    expect(seen.map((request) => new URL(request.url).pathname).sort()).toEqual(
+      ["/api/teams", "/api/teams/t1", "/api/teams/t2"],
+    );
+    const [summary, json] = (result.content as { text: string }[]).map(
+      (block) => block.text,
+    );
+    expect(summary).toContain("Studio (owner): 1 project.");
+    expect(summary).toContain(
+      "- Kiln: Live, quiet for 14+ days. 5 of the last 28 days had progress. Held back: Its site failed its latest check.",
+    );
+    // A team whose table didn't read still lists, with the call that reads it.
+    expect(summary).toContain("Foundry (member): buffalo.team with teamId t2");
+    expect(summary).not.toMatch(/score|health/iu);
+    // SAFETY: the tool returns JSON text built from the stubs above.
+    const body = JSON.parse(json!) as { teams: Record<string, unknown>[] };
+    expect(body.teams[0]).toEqual({
+      id: "t1",
+      name: "Studio",
+      role: "owner",
+      link: "https://buffaloprojects.com/projects?team=t1",
+      projects: [
+        {
+          id: "p1",
+          name: "Kiln",
+          stage: "live",
+          focus: readings.focus,
+          quiet: true,
+          holding: ["Its site failed its latest check"],
+        },
+      ],
+    });
+    expect(body.teams[1]).toEqual({
+      id: "t2",
+      name: "Foundry",
+      role: "member",
+    });
+  });
+
+  it("say how to start or join when the person is on no team", async () => {
+    stubSite(() => Response.json({ teams: [] }));
+    const result = await withClient((client) =>
+      client.callTool({ name: "buffalo.team", arguments: {} }),
+    );
+    const text = (result.content as { text: string }[])[0]!.text;
+    expect(text).toContain("buffalo.team_ask kind start");
+    expect(text).toContain("buffalo.team_ask kind join");
+  });
+
+  it("answer a join link with the steps left, or the team's projects once the person is on it", async () => {
+    const token = "z".repeat(32);
+    const link = `https://buffaloprojects.com/projects?join=${token}`;
+    let on = false;
+    const seen = stubSite((request) =>
+      request.method === "POST"
+        ? Response.json({
+            join: on
+              ? { name: "Foundry", on: true, teamId: "t2", link, note: "" }
+              : { name: "Foundry", on: false, link, note: "" },
+          })
+        : Response.json({
+            team: { id: "t2", name: "Foundry", role: "member" },
+            rows: [
+              {
+                project: {
+                  id: "p9",
+                  name: "Anvil",
+                  line: "",
+                  status: "active",
+                },
+                measures: {},
+                cells: {},
+                readings,
+              },
+            ],
+          }),
+    );
+    const before = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.team_ask",
+        arguments: { kind: "join", link },
+      }),
+    );
+    const beforeText = JSON.stringify(before.content);
+    expect(beforeText).toContain("you never join for them");
+    expect(beforeText).toContain("buffalo.team_ask kind put-in");
+    // Nothing but the link was read: the token is never redeemed here.
+    expect(seen).toHaveLength(1);
+    on = true;
+    const after = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.team_ask",
+        arguments: { kind: "join", link },
+      }),
+    );
+    expect(new URL(seen[2]!.url).pathname).toBe("/api/teams/t2");
+    expect(seen[2]!.method).toBe("GET");
+    const afterText = (after.content as { text: string }[])[0]!.text;
+    expect(afterText).toContain("Your person is on it. Foundry: 1 project.");
+    expect(afterText).toContain("- Anvil: Live.");
+  });
+
   it("read a team's table trimmed to measures, cells and facts, not chart arrays", async () => {
     const seen = stubSite(() =>
       Response.json({
@@ -135,7 +269,10 @@ describe("team tools", () => {
     const url = new URL(seen[0]!.url);
     expect(url.pathname).toBe("/api/teams/t1");
     expect(url.searchParams.get("grouping")).toBe("g1");
-    const text = (result.content as { text: string }[])[0]!.text;
+    const [summary, text = ""] = (result.content as { text: string }[]).map(
+      (block) => block.text,
+    );
+    expect(summary).toContain("- Kiln: Live. 5 of the last 28 days");
     // SAFETY: the tool returns, as JSON text, the table the stub above served.
     const body = JSON.parse(text) as {
       rows: Record<string, unknown>[];
