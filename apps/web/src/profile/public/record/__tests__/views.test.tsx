@@ -162,7 +162,13 @@ describe("ProjectRoom", () => {
     actions.readYourSharing.mockResolvedValue({
       ok: true,
       value: [
-        { projectId: "truckmap", name: "TruckMap", link: null, asks: [] },
+        {
+          projectId: "truckmap",
+          name: "TruckMap",
+          link: null,
+          asks: [],
+          notes: [],
+        },
       ],
     });
     for (const read of [
@@ -226,6 +232,7 @@ describe("ProjectRoom", () => {
               askedAt: new Date(NOW).toISOString(),
             },
           ],
+          notes: [],
         },
       ],
     });
@@ -274,6 +281,7 @@ describe("ProjectRoom", () => {
               askedAt: new Date(NOW).toISOString(),
             },
           ],
+          notes: [],
         },
       ],
     });

@@ -7,7 +7,9 @@ import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
  * column are a member's ordinary work, and an agent's with the `team` scope;
  * a key limited to some projects sees and writes only those projects' rows.
  * Saving a grouping is a member's. Defining columns, membership, the join
- * link, renaming and deleting are an owner's, and never a key's.
+ * link, renaming and deleting are an owner's, and never a key's. The one way
+ * in a key opens is an owner's agent making a one-use invite
+ * (`inviteToTeam` in asks.ts), which puts nobody on the team by itself.
  */
 export type TeamAction = "read" | "write" | "group" | "define" | "manage";
 

@@ -262,7 +262,15 @@ export function callWords(
         ? "Asked you to start a team"
         : detail.kind === "join"
           ? "Read a team’s join link"
-          : "Asked you to change a team";
+          : detail.kind === "invite"
+            ? "Made an invite to a team"
+            : "Asked you to change a team";
+    case "buffalo.share":
+      return detail.kind === "off"
+        ? `Turned off a note shared from ${p}`
+        : detail.kind === "note"
+          ? `Shared a note about ${p} by link`
+          : `Read the notes shared from ${p}`;
     case "buffalo.week":
       return "Read your week";
     case "buffalo.now":

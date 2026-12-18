@@ -173,7 +173,9 @@ export async function joinOrganizationTeam(
 
 /* People and the ways in (docs/product.md, 12/8 and 12/14): an invite the
  * person accepts, or the join link an owner can turn off. Every one of these
- * is a signed-in person's act; the routes refuse keys before reaching here. */
+ * is a signed-in person's act; the routes refuse keys before reaching here,
+ * except `makeInvite`, which a team owner's agent also reaches through
+ * buffalo.team_ask (asks.ts). */
 
 /** A person's place on a team, or null. */
 export async function membershipOf(

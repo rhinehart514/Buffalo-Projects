@@ -2,6 +2,11 @@ import "server-only";
 
 import { randomBytes } from "crypto";
 
+import {
+  handoffArtifactSchema,
+  SHARED_NOTE_LIMITS,
+  type SharedNoteInput,
+} from "@buffalo/schema";
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
@@ -12,6 +17,14 @@ import { loadProject } from "./store";
 // A share link is how a Project leaves its owner: an unlisted address they
 // send to someone, read-only, never listed or indexed. Turning it off deletes
 // the link, and the address stops working at once.
+//
+// A shared note (12/18) is a link that opens one note about a project and
+// never the project. It lives in the same collection, so deleting the
+// account or the project takes it too, under `result` (which every release
+// since 12/12 refuses to open as a project):
+//
+// recordShareLinks/{token}  { projectId, ownerUid, createdAt,
+//                             result: { kind: "note", text, links, by } }
 
 const linkSchema = z.object({
   projectId: z.string().min(1),
@@ -167,4 +180,166 @@ export async function recordShareLinkOpen(
     });
     return true;
   });
+}
+
+/* Shared notes (12/18): one note about a project, without the project. */
+
+const noteSchema = z.object({
+  projectId: z.string().min(1),
+  ownerUid: z.string().min(1),
+  createdAt: z.string(),
+  result: z.object({
+    kind: z.literal("note"),
+    text: z.string().min(1),
+    links: z.array(handoffArtifactSchema).default([]),
+    /** A person, or an agent by the label its person gave it. */
+    by: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("person") }),
+      z.object({ kind: z.literal("agent"), label: z.string() }),
+    ]),
+  }),
+});
+type StoredNote = z.infer<typeof noteSchema>;
+
+/** One shared note, as its project's owners see it. */
+export interface SharedNoteRead {
+  readonly token: string;
+  readonly text: string;
+  readonly links: StoredNote["result"]["links"];
+  readonly by: StoredNote["result"]["by"];
+  readonly createdAt: string;
+}
+
+/** What someone with a note's link sees: the note and the project's name, nothing else. */
+export interface SharedNotePage extends Omit<SharedNoteRead, "token"> {
+  readonly projectName: string;
+}
+
+const noteOf = (doc: DocumentSnapshot) =>
+  noteSchema.safeParse(doc.data()).data ?? null;
+
+/**
+ * Share a note about a project by link. An owner, or their agent with the
+ * record scope, shares one; the link is shown to them to send themselves.
+ */
+export async function shareNote(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  input: SharedNoteInput,
+  now: Date,
+): Promise<SharedNoteRead> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "record");
+  if (project.members[grant.principalId] !== "owner") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      `Only an owner of ${project.name} shares a note about it; ask them`,
+    );
+  }
+  const held = await links(db).where("projectId", "==", projectId).get();
+  if (
+    held.docs.filter((doc) => noteOf(doc)).length >=
+    SHARED_NOTE_LIMITS.perProject
+  ) {
+    throw new RecordRuleBroken(
+      "invalid",
+      `${project.name} has ${SHARED_NOTE_LIMITS.perProject} shared notes; turn some off first`,
+    );
+  }
+  const token = randomBytes(24).toString("base64url");
+  const by: StoredNote["result"]["by"] =
+    grant.actor.kind === "agent"
+      ? { kind: "agent", label: grant.actor.label }
+      : { kind: "person" };
+  const createdAt = now.toISOString();
+  await links(db)
+    .doc(token)
+    .set({
+      projectId,
+      ownerUid: grant.principalId,
+      createdAt,
+      result: { kind: "note", text: input.text, links: input.links, by },
+    } satisfies StoredNote);
+  return { token, text: input.text, links: input.links, by, createdAt };
+}
+
+/** A project's shared notes, newest first, for its owners and their agents. */
+export async function sharedNotesOf(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+): Promise<SharedNoteRead[]> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "read");
+  if (project.members[grant.principalId] !== "owner") {
+    return [];
+  }
+  const held = await links(db).where("projectId", "==", projectId).get();
+  return held.docs
+    .flatMap((doc) => {
+      const note = noteOf(doc);
+      return note
+        ? [
+            {
+              token: doc.id,
+              text: note.result.text,
+              links: note.result.links,
+              by: note.result.by,
+              createdAt: note.createdAt,
+            },
+          ]
+        : [];
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Turn one shared note off: its link stops opening at once. */
+export async function turnOffSharedNote(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  token: string,
+): Promise<void> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "record");
+  if (project.members[grant.principalId] !== "owner") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      `Only an owner of ${project.name} turns its shared notes off`,
+    );
+  }
+  if (!tokenSchema.safeParse(token).success) {
+    return;
+  }
+  const ref = links(db).doc(token);
+  const note = noteOf(await ref.get());
+  if (note?.projectId === projectId) {
+    await ref.delete();
+  }
+}
+
+/** What a note's link opens, or null when it is off or its project is gone. */
+export async function noteForShareLink(
+  db: Firestore,
+  token: string,
+): Promise<SharedNotePage | null> {
+  if (!tokenSchema.safeParse(token).success) {
+    return null;
+  }
+  const note = noteOf(await links(db).doc(token).get());
+  if (!note) {
+    return null;
+  }
+  const project = await loadProject(db, note.projectId).catch(() => null);
+  if (!project) {
+    return null;
+  }
+  return {
+    projectName: project.name,
+    text: note.result.text,
+    links: note.result.links,
+    by: note.result.by,
+    createdAt: note.createdAt,
+  };
 }

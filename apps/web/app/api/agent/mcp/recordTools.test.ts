@@ -38,7 +38,7 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list seven record tools plus funding, the three team tools, handoffs, handoff rules and the week, with honest annotations", async () => {
+  it("list eight record tools plus funding, the three team tools, handoffs, handoff rules and the week, with honest annotations", async () => {
     // The composed server also lists every public tool; these are the record's.
     const tools = await withClient(async (client) =>
       (await client.listTools()).tools.filter((tool) =>
@@ -59,8 +59,8 @@ describe("project record tools", () => {
       ].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
-    expect(record).toHaveLength(7);
-    expect(tools).toHaveLength(17);
+    expect(record).toHaveLength(8);
+    expect(tools).toHaveLength(18);
     expect(
       tools.find((t) => t.name === "buffalo.week")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -697,6 +697,78 @@ describe("a new agent's first calls", () => {
         }
       }
     }
+  });
+});
+
+describe("buffalo.share", () => {
+  function connected(fetchMock: ReturnType<typeof vi.fn>) {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_koda01.secretsecretsecretsecret");
+    vi.stubEnv("BUFFALO_BASE_URL", "https://buffaloprojects.com");
+    vi.stubGlobal("fetch", fetchMock);
+  }
+
+  it("shares a note, lists them and turns one off, each at the project's shared notes", async () => {
+    const sent: { path: string; method: string; body: unknown }[] = [];
+    connected(
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = new Request(input, init);
+        const url = new URL(request.url);
+        sent.push({
+          path: `${url.pathname}${url.search}`,
+          method: request.method,
+          body: request.method === "POST" ? await request.json() : null,
+        });
+        return Response.json({ ok: true });
+      }),
+    );
+    const token = "t".repeat(32);
+    await withClient(async (client) => {
+      await client.callTool({
+        name: "buffalo.share",
+        arguments: {
+          projectId: "p1",
+          text: "Shipped booking.",
+          links: [{ url: "https://glaze.example" }],
+        },
+      });
+      await client.callTool({
+        name: "buffalo.share",
+        arguments: { projectId: "p1" },
+      });
+      await client.callTool({
+        name: "buffalo.share",
+        arguments: { projectId: "p1", off: token },
+      });
+    });
+    expect(sent).toEqual([
+      {
+        path: "/api/projects/p1/shared-notes",
+        method: "POST",
+        body: {
+          text: "Shipped booking.",
+          links: [{ url: "https://glaze.example" }],
+        },
+      },
+      { path: "/api/projects/p1/shared-notes", method: "GET", body: null },
+      {
+        path: `/api/projects/p1/shared-notes?token=${token}`,
+        method: "DELETE",
+        body: null,
+      },
+    ]);
+  });
+
+  it("refuses text and off together before anything leaves the machine", async () => {
+    const fetchMock = vi.fn();
+    connected(fetchMock);
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.share",
+        arguments: { projectId: "p1", text: "Hi", off: "t".repeat(32) },
+      }),
+    );
+    expect(result.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

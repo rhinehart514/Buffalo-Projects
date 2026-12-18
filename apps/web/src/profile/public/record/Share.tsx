@@ -6,6 +6,7 @@ import {
   answerJoinAsk,
   readYourSharing,
   setProjectShareLink,
+  turnOffNote,
   type YourSharing,
 } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
@@ -18,7 +19,9 @@ import { Popover } from "@/components/ui/Popover";
 import { Check, Link2, Lock } from "@/icons";
 import { useOwnerRead, writeOwner } from "@/profile/ownerReads";
 import type { JoinAsk } from "@/projectRecord/joins";
+import type { SharedNoteRead } from "@/projectRecord/shareLinks";
 import { useAuthStore } from "@/stores/authStore";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /*
  * A project leaves only by a link its owner sends, and whoever asked to join
@@ -80,9 +83,13 @@ export function sharingWords(entry: YourSharing | undefined): {
   readonly detail: string | null;
 } {
   const asking = entry?.asks.length ?? 0;
-  const state = entry?.link ? "Link on" : "Only you";
+  const notes = entry?.notes.length ?? 0;
+  const state = entry?.link ? "Link on" : notes ? "Notes shared" : "Only you";
   if (asking) {
     return { state, detail: `${asking} asking to join` };
+  }
+  if (!entry?.link && notes) {
+    return { state, detail: `${notes} by link` };
   }
   return { state, detail: entry?.link ? "anyone with it can read" : null };
 }
@@ -234,6 +241,9 @@ export function SharePanel({
         </>
       )}
       <p className={styles["note"]}>{THEY_SEE}</p>
+      {entry?.notes.length ? (
+        <SharedNotes projectId={projectId} notes={entry.notes} />
+      ) : null}
       {entry?.asks.length ? (
         <ul className={styles["asks"]} aria-label="Asking to join">
           {entry.asks.map((ask) => (
@@ -256,6 +266,84 @@ export function SharePanel({
         </ul>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Notes shared by link without the project (12/18), usually by an agent
+ * (buffalo.share): each with Copy and Turn off.
+ */
+function SharedNotes({
+  projectId,
+  notes,
+}: {
+  projectId: string;
+  notes: readonly SharedNoteRead[];
+}) {
+  const { change } = useSharing();
+
+  async function off(note: SharedNoteRead) {
+    const before = notes;
+    change(projectId, {
+      notes: notes.filter((each) => each.token !== note.token),
+    });
+    const result = await turnOffNote(
+      await ownerToken(),
+      projectId,
+      note.token,
+    ).catch(() => ({ ok: false as const, error: "Couldn’t turn it off." }));
+    if (!result.ok) {
+      change(projectId, { notes: before });
+      failed(result.error);
+      return;
+    }
+    say({
+      look: "toast",
+      tone: "done",
+      text: "Note link off",
+      irreversible: true,
+    });
+  }
+
+  return (
+    <ul className={styles["asks"]} aria-label="Notes shared by link">
+      {notes.map((note) => (
+        <li key={note.token}>
+          <span className={styles["noteLine"]}>
+            <span className={styles["noteText"]}>{note.text}</span>
+            <span className={styles["note"]}>
+              {note.by.kind === "agent" ? `${note.by.label} · ` : ""}
+              {formatBuffaloDate(note.createdAt, {
+                month: "short",
+                year: undefined,
+              })}
+            </span>
+          </span>
+          <span className={styles["row"]}>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() =>
+                void copy(linkUrl(note.token)).then((done) =>
+                  done
+                    ? say({
+                        look: "toast",
+                        text: "Link copied",
+                        irreversible: true,
+                      })
+                    : failed("Copy didn’t work here"),
+                )
+              }
+            >
+              Copy
+            </Button>
+            <Button variant="ghost" size="xs" onClick={() => void off(note)}>
+              Turn off
+            </Button>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -350,11 +438,12 @@ export function SharingChip({
     return null;
   }
   const words = sharingWords(entry);
-  const shared = Boolean(entry.link) || entry.asks.length > 0;
+  const shared =
+    Boolean(entry.link) || entry.asks.length > 0 || entry.notes.length > 0;
   if (onlyShared && !shared) {
     return null;
   }
-  const Glyph = entry.link ? Link2 : Lock;
+  const Glyph = entry.link || entry.notes.length ? Link2 : Lock;
   return (
     <SharePopover
       projectId={projectId}

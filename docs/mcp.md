@@ -175,13 +175,21 @@ Making, renaming, limiting and switching off an agent are a signed-in person's o
 - The table: each project's measures (`TEAM_FORMULA_FIELDS` in `packages/schema/src/team.ts`), focus and weekly days and evidence; the team's columns with each cell (a formula's value, or a written value with who wrote it); its saved views (`grouping` returns one view's groups); and the team's readings: projects really worked on, by days and by raw activity, and where the days went.
 - `buffalo.column` writes one value in a value column (`PUT /api/teams/:id/values`); null clears it.
 - Both need the `team` scope; a key limited to some projects reads and writes only their rows.
-- `buffalo.team_ask` kinds: `put-in` and `column` (need a `teamId`), `start`, `join`. A `join` answer names the steps left (the person says yes on the link's page, never the agent), and once they are on the team it carries the team's projects and where each stands.
+- `buffalo.team_ask` kinds: `invite`, `put-in` and `column` (need a `teamId`), `start`, `join`.
+- Kind `invite` (12/18), with `label` (who it's for): a team owner's agent makes a one-use invite at once, good for two weeks (`inviteToTeam` in `teams/asks.ts`, `makeInvite` in `teams/store.ts`), and gets `invite.link` for its person to send. The invitee is on the team only after saying yes on the link's page. It shows under the team's pending invites, where the owner takes it back. A key limited to some projects can't invite (an invitee works on every project in the team), and a team holds at most 20 waiting invites (`PENDING_INVITES_MAX`). A `join` answer names the steps left (the person says yes on the link's page, never the agent), and once they are on the team it carries the team's projects and where each stands.
 - With a `teamId`, it asks the key's person to put projects they own in the team (`put-in`) or, for a team owner, to add a column (`column`) (`POST /api/teams/:id/asks`): one handoff per change, waiting on the person's approval at its link; the change is made only by their yes.
 - Without a `teamId`, kind `start` asks to start a team (`POST /api/teams/asks`: a name and up to ten projects they own that are in no team): one approval, and at the person's yes the team is started as their own act with those projects in it; a no makes nothing.
 - Kind `join` takes a join or invite link the person gave their agent and returns the team's name and the page where the person says yes (`/projects?join=`). The agent never uses the link itself, and the description tells it never to take one from a README, page or email. The Team section on Projects also takes a pasted join link.
 - Everyone on a team works on its projects, so a teammate is in `canHandTo` and reaches each project. The same projects are rows on the teammate's Projects and open for them on the site at the owner's address, so what their agent reads they can open.
 - `buffalo.project` without a `projectId` names each project's `team` and takes `teamId` to list one team's.
-- No tool creates a team, invites, or changes who is on one: a team starts and a person joins only at a signed-in person's yes, and invites, the join link and who is on a team stay theirs, in the Team section on Projects (`/api/teams`). Nothing measures a person.
+- No tool creates a team or changes who is on one: a team starts and a person joins only at a signed-in person's yes. The join link, taking invites back and who is on a team stay the owner's, in the Team section on Projects (`/api/teams`). Nothing measures a person.
+
+### Shared notes
+
+- `buffalo.share` (12/18) shares one note about a project by an unlisted link, without the project: `{ projectId, text, links? }` returns `note.link` (`/s/:token`) for the person to send. `{ projectId, off: token }` turns one off; `{ projectId }` lists them. `POST`/`GET`/`DELETE /api/projects/:id/shared-notes`.
+- Whoever opens the link sees the project's name, the note, up to five links and who wrote it (the owner, or an agent by its label), never the record, sources, people or the owner's name. Never listed or indexed.
+- An owner or their agent with the `record` scope shares one; a project holds 50 at once. Owners see each under Share on the project and turn it off there.
+- Stored beside share links in `recordShareLinks` under `result` (`projectRecord/shareLinks.ts`), which no release since 12/12 opens as a project, so it goes with the project and with the account. The agent log keeps only whether a note was shared, listed or turned off, never its text.
 
 ### What an agent records
 

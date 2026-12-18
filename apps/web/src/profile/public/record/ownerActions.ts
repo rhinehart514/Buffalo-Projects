@@ -51,8 +51,11 @@ import {
 } from "@/projectRecord/readings";
 import {
   shareLinkOf,
+  sharedNotesOf,
+  turnOffSharedNote,
   turnOffShareLink,
   turnOnShareLink,
+  type SharedNoteRead,
 } from "@/projectRecord/shareLinks";
 import {
   attachSource,
@@ -210,12 +213,31 @@ export async function setProjectShareLink(
   });
 }
 
-/** One project you own: whether its link is on, and who asked to join from it. */
+/** Turn off one note shared from a project you own: its link stops opening at once. */
+export async function turnOffNote(
+  token: string,
+  projectId: string,
+  noteToken: string,
+): Promise<OwnerResult<{ readonly off: true }>> {
+  return asOwner(token, "turn the note off", async (subject) => {
+    await turnOffSharedNote(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      noteToken,
+    );
+    return { off: true as const };
+  });
+}
+
+/** One project you own: whether its link is on, who asked to join from it, and the notes shared from it. */
 export interface YourSharing {
   readonly projectId: string;
   readonly name: string;
   readonly link: string | null;
   readonly asks: readonly JoinAsk[];
+  /** Notes shared by link without the project (12/18), newest first. */
+  readonly notes: readonly SharedNoteRead[];
 }
 
 /**
@@ -233,15 +255,17 @@ export async function readYourSharing(
     );
     return Promise.all(
       owned.map(async (project) => {
-        const [link, people] = await Promise.all([
+        const [link, people, notes] = await Promise.all([
           shareLinkOf(adminDb, grant, project.id),
           readJoinAsks(adminDb, grant, project.id),
+          sharedNotesOf(adminDb, grant, project.id),
         ]);
         return {
           projectId: project.id,
           name: project.name,
           link,
           asks: people.asks,
+          notes,
         };
       }),
     );
