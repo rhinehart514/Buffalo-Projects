@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import {
+  cardsSummary,
   hereOf,
   goalsSummary,
   nowAnswer,
@@ -386,5 +387,88 @@ describe("buffalo.now", () => {
     });
     expect(answer.goals).toHaveLength(7);
     expect(answer.next).toMatch(/^3 more goals are in play/u);
+  });
+
+  it("carries the cards their Projects screen shows, in its order, each with the call that acts on it", () => {
+    const answer = nowAnswer({
+      site: SITE,
+      at: AT,
+      portfolio,
+      handoffs: null,
+      week: null,
+      focus: null,
+      queue: {
+        items: [
+          {
+            key: "handoff:h1",
+            projectId: "p1",
+            projectName: "Koda",
+            holder: { kind: "you" },
+            fact: "Approve: publish the pricing page",
+            ageDays: 2,
+            button: "Approve",
+            link: `${SITE}/h/h1`,
+            closesOn: null,
+            act: { kind: "handoff", handoffId: "h1" },
+          },
+          {
+            key: "need:p2",
+            projectId: "p2",
+            projectName: "Lathe",
+            holder: { kind: "you" },
+            fact: "Quiet 16 days",
+            ageDays: 16,
+            button: "Look",
+            link: `${SITE}/b/ada/p2`,
+            closesOn: "progress read from one of its sources",
+            act: { kind: "look" },
+          },
+          {
+            key: "source:p2:usage",
+            projectId: "p2",
+            projectName: "Lathe",
+            holder: { kind: "agent", label: "Claude", whose: "you" },
+            fact: "Nothing counts who uses it",
+            ageDays: null,
+            button: "Connect Plausible",
+            link: `${SITE}/sources`,
+            closesOn: "that source connected and read",
+            act: { kind: "source", fills: ["analytics"] },
+          },
+          { key: "broken" },
+        ],
+      },
+    });
+    expect(answer.cards?.cards.map((card) => card.key)).toEqual([
+      "handoff:h1",
+      "need:p2",
+      "source:p2:usage",
+    ]);
+    expect(answer.cards?.cards.map((card) => card.turn)).toEqual([
+      "your-person",
+      "your-person",
+      "an-agent",
+    ]);
+    expect(answer.cards?.cards.map((card) => card.call)).toEqual([
+      'buffalo.handoffs { handoffId: "h1" }',
+      'buffalo.project { projectId: "p2" }',
+      'buffalo.connect { projectId: "p2", connector: "plausible" }',
+    ]);
+    const said = cardsSummary(answer.cards) ?? "";
+    expect(said).toContain("in the order they see them");
+    expect(said).toContain(
+      '1. Koda: Approve: publish the pricing page (your person\'s move, 2 days; their button says "Approve": https://buffaloprojects.com/h/h1).',
+    );
+    expect(said).toContain("Leaves on progress read from one of its sources.");
+  });
+
+  it("leaves the cards out when they could not be read, and says so when there are none", () => {
+    const base = { site: SITE, at: AT, portfolio, handoffs: null, week: null };
+    expect(nowAnswer({ ...base, focus: null }).cards).toBeNull();
+    expect(
+      cardsSummary(
+        nowAnswer({ ...base, focus: null, queue: { items: [] } }).cards,
+      ),
+    ).toBe("Their Projects screen shows no card: nothing needs them there.");
   });
 });

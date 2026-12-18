@@ -39,6 +39,18 @@ export interface QueueMove {
   readonly peek?: string;
 }
 
+/**
+ * What acting on an item takes, apart from the page it opens: a person
+ * follows `move`, their agent makes the call this names over MCP. The same
+ * item, two readers.
+ */
+export type QueueAct =
+  | { readonly kind: "handoff"; readonly handoffId: string }
+  /** A project to look at: its record says what slowed or went quiet. */
+  | { readonly kind: "look" }
+  /** A source to connect or fix: the kinds of evidence that would fill it. */
+  | { readonly kind: "source"; readonly fills: readonly SourceKind[] };
+
 export interface QueueItem {
   /** Stable across reads: the same item keeps its key while it is open. */
   readonly key: string;
@@ -60,6 +72,7 @@ export interface QueueItem {
    */
   readonly tier: 0 | 1 | 2 | 3;
   readonly move: QueueMove;
+  readonly act: QueueAct;
   /**
    * The evidence that closes it by itself, in words, when one does: such an
    * item in someone else's court needs nothing from you and leaves on its own.
@@ -102,6 +115,9 @@ const CONNECTOR: Partial<
   analytics: { service: "plausible", name: "Plausible" },
   payments: { service: "stripe", name: "Stripe" },
 };
+
+/** What takes a missing or broken source off the list. */
+const SOURCE_CLOSES = "that source connected and read";
 
 function ageOf(at: string, now: Date): number {
   return Math.max(0, Math.floor((now.getTime() - Date.parse(at)) / DAY_MS));
@@ -172,6 +188,7 @@ function handoffItems(
       overdue: false,
       tier: 0,
       move: { label: yourMoveOn(handoff), href: `/h/${handoff.id}` },
+      act: { kind: "handoff", handoffId: handoff.id },
       closesOn: closesOn(handoff),
     };
   });
@@ -192,6 +209,7 @@ function handoffItems(
         overdue,
         tier: overdue ? 0 : 3,
         move: { label: "Open", href: `/h/${handoff.id}` },
+        act: { kind: "handoff", handoffId: handoff.id },
         closesOn: closesOn(handoff),
       };
     });
@@ -220,6 +238,8 @@ function projectItems(
       overdue: false,
       tier: 1,
       move: { label: "Look", href: project.href, peek: project.id },
+      act: { kind: "look" },
+      closesOn: "progress read from one of its sources",
     });
   }
   // Quiet and slowing are the need above; a source is the other kind of move.
@@ -243,6 +263,8 @@ function projectItems(
         overdue: false,
         tier: 3,
         move: { label: "Look", href: project.href, peek: project.id },
+        act: { kind: "source", fills: gap.fills },
+        closesOn: SOURCE_CLOSES,
       });
       return items;
     }
@@ -262,6 +284,8 @@ function projectItems(
             href: `/sources?connect=${connector.service}&project=${encodeURIComponent(project.id)}`,
           }
         : { label: "Add it", href: project.href },
+      act: { kind: "source", fills: gap.fills },
+      closesOn: SOURCE_CLOSES,
     });
   }
   return items;
