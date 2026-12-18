@@ -113,7 +113,7 @@ export function registerProjectCheckMcpTool(
             .min(1)
             .max(500)
             .describe(
-              "The address: a site (example.com), https://github.com/owner/repo, a channel (youtube.com/@name), a feed, a package page (npmjs.com/package/name) or a shop",
+              'The address: a site (example.com), https://github.com/owner/repo, a channel (youtube.com/@name), a feed, a package (its registry page, or "npm zod", "pypi requests") or a shop',
             ),
         })
         .strict(),

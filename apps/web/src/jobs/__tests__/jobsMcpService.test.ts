@@ -267,6 +267,13 @@ describe("jobs MCP output contract", () => {
     );
     expect(result.jobs).toEqual([]);
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
+    // An empty answer names the filter that emptied it and what dropping it leaves.
+    expect(result.noMatch?.without).toEqual([
+      { filter: "sector", matching: expect.any(Number) },
+    ]);
+    expect(result.noMatch?.note).toMatch(
+      /^No posting matches every filter\. Dropping one leaves: sector \d+\.$/u,
+    );
   });
 
   it("says a named employer was not read instead of reporting no openings", async () => {

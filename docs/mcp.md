@@ -58,6 +58,8 @@ Names, arguments and limits: the tool list above and each tool's schema in `tool
 - Funding: `search_funding`, `check_funding_fit`, `get_funding_program`, `find_funding_calls`, `list_federal_buyers`.
 - Also `find_what_matters`, `check_project_address` and `show_buffalo_opportunities`.
 
+An answer never ends in a dead end (12/17, from a first-time agent's run). `search_jobs` with no results returns `noMatch`: each filter that, dropped by itself, leaves postings, with how many (`jobsMcpService.ts`). With `coverageDetail: "compact"` it names five unread sources and counts the rest in `unreadSourcesMore`. `check_project_address` reads a package named the way people say it ("npm zod", "pypi requests") as its registry page.
+
 `search_jobs` with `coverageDetail: "compact"` leaves out what comes after the jobs that an agent rarely needs: the failed-read reasons, the always-zero fields and `expiredPostingCount`; `list_job_sources` still has the reasons.
 
 `search_jobs` takes `employmentType`, the filter `/jobs/full-time` and `/jobs/part-time` read. `search_events` takes `newSince`: events first listed after it, from the first-seen ledger `/new-this-week` reads. `get_organization` carries what the Organization page shows beyond its sources: `offerings` it published, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`, read by `organizations/pageReads.ts` for both. `get_occupation_figures` is `/data/jobs/cite/{soc}`: the state's Western New York employment, wages and outlook for one occupation beside our posting counts, with each source's citation.
