@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createRollout, holdSeconds, planRollout, runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
+import { createRollout, planRollout, runSmoke, waitForRollout, waitForSha } from "./verify-live.mjs";
 
 const BASE = "https://example.test";
 
@@ -195,7 +195,7 @@ test("waits for App Hosting's rollout of the commit and reports how it ended", a
   assert.equal(await waitForRollout({ ...quiet, sha: "abc", fetcher: failed }), "FAILED");
 });
 
-test("the hourly deploy rolls out main once: skips what's live, waits on a build, never rebuilds a failure", async () => {
+test("the deploy rolls out main once: skips what's live, waits on a build, never rebuilds a failure", async () => {
   const site = (live, builds) => async (url) =>
     url.includes("/api/health")
       ? new Response(JSON.stringify({ status: "ok", sha: live }))
@@ -220,42 +220,6 @@ test("the hourly deploy rolls out main once: skips what's live, waits on a build
     return new Response(JSON.stringify({ builds: [] }));
   };
   assert.equal(await plan(down), "create");
-});
-
-test("a merge waits out the hour since the last build, then goes; nothing to roll out never waits", async () => {
-  const now = new Date("2026-12-15T12:00:00Z");
-  const site = (live, builds) => async (url) =>
-    url.includes("/api/health")
-      ? new Response(JSON.stringify({ status: "ok", sha: live }))
-      : new Response(JSON.stringify({ builds }));
-  const hold = (fetcher) =>
-    holdSeconds({ base: "https://example.test", sha: "abc", token: "t", fetcher, now });
-  const build = (hash, createTime) => ({
-    name: `b-${hash}`,
-    state: "READY",
-    createTime,
-    source: { codebase: { hash } },
-  });
-
-  // Already live, or a build of it exists: nothing to hold.
-  assert.equal(await hold(site("abc", [])), 0);
-  assert.equal(await hold(site("old", [build("abc", "2026-12-15T11:50:00Z")])), 0);
-  // The last build (a merge or the daily refresh) was 20 minutes ago: 40 to go.
-  assert.equal(
-    await hold(
-      site("old", [build("old", "2026-12-15T09:00:00Z"), build("ref", "2026-12-15T11:40:00Z")]),
-    ),
-    40 * 60,
-  );
-  // An hour or more since the last build, or none at all: go now.
-  assert.equal(await hold(site("old", [build("old", "2026-12-15T10:59:00Z")])), 0);
-  assert.equal(await hold(site("old", [])), 0);
-  // A build list the API refuses fails loudly rather than rolling out blind.
-  const refused = async (url) =>
-    url.includes("/api/health")
-      ? new Response(JSON.stringify({ sha: "old" }))
-      : new Response("no", { status: 403 });
-  await assert.rejects(hold(refused), /answered 403/u);
 });
 
 test("starts a build of the commit, then a rollout of that build, with an id App Hosting accepts", async () => {
