@@ -1504,8 +1504,8 @@
 
 /* BuffaloMark */
 /*
- * The rocket in dots (BuffaloMark.tsx). On its tile it is the brand and the
- * face of every agent; bare it is the rocket beside text. Sizes are the
+ * The rocket in dots (BuffaloMark.tsx). On its tile it is the face of every
+ * agent; bare it is the rocket beside text. Sizes are the
  * control (32px), the small control (20px) and the large mark (64px).
  */
 [data-slot="buffalo-mark"] {

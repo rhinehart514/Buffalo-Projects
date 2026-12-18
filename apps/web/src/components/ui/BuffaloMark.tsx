@@ -1,7 +1,8 @@
 /**
  * BuffaloMark - the Buffalo Projects rocket drawn in dots, traced from
  * public/brand/buffalo-projects-rocket.svg (see buffaloMarkDots.ts). On its
- * blue tile it is the brand in every top bar and the face of every agent.
+ * blue tile it is the face of every agent; the brand in a top bar is the 3D
+ * rocket, `BuffaloProjectsMark`.
  * `state` says what an agent is doing: `working` fires the three flames in
  * turn, `waiting` turns the tile amber (it needs a person), `done` adds a dot.
  * Bare (`tile={false}`) it is the rocket alone, in blue dots, beside text.
