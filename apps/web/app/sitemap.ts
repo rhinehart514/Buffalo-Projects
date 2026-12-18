@@ -31,6 +31,7 @@ import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { listIndexableJobFacetPages } from "@/queries/jobFacets";
 import { jobsByRolePath, listJobRoles, payByRole } from "@/queries/jobRoles";
+import { liveReleases } from "@/releases/releases";
 import { reportPublicPages } from "@/reports/publicPages";
 
 export const revalidate = 3600;
@@ -45,7 +46,12 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     newThisWeekPage(),
     organizationIndexPage(),
     tuesdaysPage,
-    releasesPage,
+    // A door opens each day of the run, so the page changed on the newest one.
+    {
+      ...releasesPage,
+      lastModified:
+        liveReleases(context.today)[0]?.date ?? releasesPage.lastModified,
+    },
     // The builder door, Your projects: it takes an idea or an address from
     // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
     { path: "/projects", changeFrequency: "daily", priority: 0.7 },

@@ -6,6 +6,7 @@ import { SeasonPage } from "./SeasonPage";
 
 import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   liveReleases,
   RELEASES_FEED_PATH,
@@ -13,13 +14,21 @@ import {
 } from "@/releases/releases";
 import { todayIso } from "@/time/buffaloDate";
 
+const RELEASES_TITLE = "Season's Launchings · Releases | Buffalo Projects";
 const RELEASES_DESCRIPTION =
   "Something new for Buffalo builders and their agents every day from December 18 to January 1, listed once it is live.";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: { absolute: "Season's Launchings · Releases | Buffalo Projects" },
+  title: { absolute: RELEASES_TITLE },
   description: RELEASES_DESCRIPTION,
   path: publicPage.path,
+  // Without its own preview a shared door shows the home page's title and URL.
+  share: {
+    title: RELEASES_TITLE,
+    description: RELEASES_DESCRIPTION,
+    image: SITE_SHARE_IMAGE,
+    locale: "en_US",
+  },
   alternates: {
     types: {
       "application/rss+xml": `${RELEASES_FEED_PATH}.xml`,
@@ -56,7 +65,7 @@ export default async function ReleasesPage({
     "@type": "CollectionPage",
     "@id": `${url}#webpage`,
     url,
-    name: "Releases",
+    name: "Season's Launchings",
     description: RELEASES_DESCRIPTION,
     inLanguage: "en-US",
     publisher: BUFFALO_PROJECTS_ORGANIZATION,
