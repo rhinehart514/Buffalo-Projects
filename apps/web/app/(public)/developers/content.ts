@@ -208,6 +208,10 @@ export const BUILDER_TOOLS: readonly {
     does: "The first call of a session: the goals in play across every project, whose turn each is and what closes it, what got done lately, and what is new in their week. Read only.",
   },
   {
+    name: "buffalo.account",
+    does: "What Buffalo Projects holds about you, counted, with who can see it and the page where you remove it. Read only.",
+  },
+  {
     name: "buffalo.onboard",
     does: "Before anything is written: which of your repositories and sites are new, already yours, or on someone else’s project, with your projects, teams and the calls that come next. Writes nothing.",
   },

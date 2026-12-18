@@ -7,6 +7,7 @@ import { z } from "zod";
 import {
   FUNDING_TOOL_NAMES,
   HANDOFF_TOOL_NAMES,
+  ACCOUNT_TOOL_NAMES,
   NOW_TOOL_NAMES,
   RECORD_TOOL_NAMES,
   TEAM_TOOL_NAMES,
@@ -54,11 +55,12 @@ describe("project record tools", () => {
         ...HANDOFF_TOOL_NAMES,
         ...WEEK_TOOL_NAMES,
         ...NOW_TOOL_NAMES,
+        ...ACCOUNT_TOOL_NAMES,
       ].sort(),
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(7);
-    expect(tools).toHaveLength(17);
+    expect(tools).toHaveLength(18);
     expect(
       tools.find((t) => t.name === "buffalo.week")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
