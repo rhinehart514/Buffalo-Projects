@@ -78,7 +78,8 @@ const CONFETTI: readonly (readonly [
 
 /**
  * 5 · Behind the last door (from Jan 5): the early builder pass and the
- * weekly doors from here. The person, number and perks are sample content.
+ * weekly doors from here. The pass names nobody: it carries no number or
+ * name until a real one can be read for the person looking at it.
  */
 export function EarlyBuilderPass({ today }: { today: string }) {
   const weeks = weeklyDoors(today);
@@ -107,17 +108,7 @@ export function EarlyBuilderPass({ today }: { today: string }) {
           <span className={styles["perforation"]} aria-hidden="true" />
           <div className={styles["passMain"]}>
             <p className={styles["kicker"]}>Early builder</p>
-            <p className={styles["number"]}>No. 0042</p>
-            <p className={styles["name"]}>Dana Okafor</p>
             <dl className={styles["meta"]}>
-              <div>
-                <dt>Joined</dt>
-                <dd>Dec 16</dd>
-              </div>
-              <div>
-                <dt>Doors opened</dt>
-                <dd>12 of 19</dd>
-              </div>
               <div>
                 <dt>Rollouts</dt>
                 <dd>First in line</dd>
