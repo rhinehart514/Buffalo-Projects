@@ -319,7 +319,24 @@
   max-width: calc(var(--spacing) * 60);
 }
 
-.checkedCell {
+/* The newest thing a source wrote: its title, cut at the cell, then when. */
+.latestCell {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  min-width: 0;
+  max-width: calc(var(--spacing) * 90);
+}
+
+.latestTitle {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.latestWhen {
+  flex: none;
   color: var(--color-ink-3);
   font-size: var(--text-meta);
   white-space: nowrap;
@@ -390,13 +407,6 @@ td .rowNote > span {
 /* A board cell: one value or one small chart, at the cell's start. */
 .cell {
   vertical-align: middle;
-}
-
-.nextCell {
-  display: inline-flex;
-  gap: calc(var(--spacing) * 2.5);
-  align-items: baseline;
-  min-width: 0;
 }
 
 /* The board by person. */
