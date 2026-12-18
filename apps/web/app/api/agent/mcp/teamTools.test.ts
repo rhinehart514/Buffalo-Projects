@@ -148,7 +148,7 @@ describe("team tools", () => {
       connected: ["repo"],
       lastEvidenceAt: readings.lastEvidenceAt,
       stage: "live",
-      health: { score: 41, urgent: readings.health.urgent },
+      holding: ["Its site failed its latest check"],
       measures: { daysWorked: 5, pace: null },
       weekDays: readings.measures.weekDays,
       weekEvents: readings.weekEvents,

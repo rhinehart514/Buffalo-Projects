@@ -60,7 +60,7 @@ const oneProject = {
       call: null,
       link: "https://buffaloprojects.com/h/abc",
     },
-    { kind: "urgent", what: "No site connected", points: 12, call: null },
+    { kind: "urgent", what: "No site connected", call: null },
   ],
   brief: "",
   record: {
@@ -76,7 +76,6 @@ const oneProject = {
     measures: {
       focus: "Worked 6 of the last 14 days.",
       weekEvents: [0, 0, 1, 2, 3, 0, 0, 1, 4, 2, 5, 7],
-      health: { score: 41.6, weeks: [null, null, 20, 30, 41] },
     },
   },
 };
@@ -85,14 +84,13 @@ const teamRow = (
   id: string,
   name: string,
   quiet: boolean,
-  score: number,
   owner: string | null,
 ) => ({
   project: { id, name, line: "", status: "active" },
   focus: quiet ? "No progress in 30 days." : "Worked 5 of the last 28 days.",
   quiet,
   stage: "building",
-  health: { score, urgent: [{ fact: `${name} has no site`, points: 20 }] },
+  holding: [`${name} has no site`],
   weekDays: [0, 1, 2, 0, 3, 4, 0, 0, 1, 2, 5, 3],
   cells: {
     owner: owner
@@ -116,8 +114,8 @@ const team = {
   ],
   groupings: [{ id: "g1", name: "By owner" }],
   rows: [
-    teamRow("busy-one", "Busy one", false, 42, "Maya"),
-    teamRow("quiet-one", "Quiet one", true, 8, null),
+    teamRow("busy-one", "Busy one", false, "Maya"),
+    teamRow("quiet-one", "Quiet one", true, null),
   ],
   readings: {
     reallyWorkedOn: 1.4,
@@ -307,10 +305,10 @@ describe("Your projects card through the standard host bridge", () => {
       name: "buffalo.project",
       arguments: { projectId: "busy-one" },
     });
-    expect(textOf(dom)).toContain("42");
     expect(textOf(dom)).toContain("Worked 6 of the last 14 days.");
     expect(textOf(dom)).toContain("To reach used");
-    expect(textOf(dom)).toContain("−12 health");
+    expect(textOf(dom)).toContain("No site connected");
+    expect(textOf(dom)).not.toMatch(/health/iu);
     dom.window.document.querySelector<HTMLButtonElement>(".back")!.click();
     expect(dom.window.document.querySelectorAll(".row")).toHaveLength(2);
   });
@@ -357,7 +355,7 @@ describe("Your projects card through the standard host bridge", () => {
     expect(textOf(dom)).toContain("1.4");
     const rows = [...dom.window.document.querySelectorAll(".item")];
     expect(rows[0]!.textContent).toContain("Busy one has no site");
-    expect(rows[0]!.textContent).toContain("42health");
+    expect(rows[0]!.textContent).not.toMatch(/health/iu);
     expect(textOf(dom)).toContain("Seen only by this team.");
     expect(rows[0]!.textContent).toContain("OwnerMaya");
     expect(rows[0]!.textContent).toContain("Days12");
@@ -376,10 +374,7 @@ describe("Your projects card through the standard host bridge", () => {
       if (name === "buffalo.team") {
         return asText({
           ...team,
-          rows: [
-            teamRow("busy-one", "Busy one", false, 42, "Sam"),
-            team.rows[1],
-          ],
+          rows: [teamRow("busy-one", "Busy one", false, "Sam"), team.rows[1]],
         });
       }
       return asText({ counts: {} });
