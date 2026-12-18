@@ -142,6 +142,7 @@
 }
 
 /* What they want from Buffalo, asked once above the table. */
+/* What follows it brings its own space above: one section gap, not two. */
 .wants {
-  margin-block: var(--page-section);
+  margin-top: var(--page-section);
 }
