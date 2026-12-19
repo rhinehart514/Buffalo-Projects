@@ -290,3 +290,60 @@ test("feed reads are counted as their own readers, by feed and by where the link
   // Feed reads never count as MCP callers.
   assert.equal(summary.others.callers, 0);
 });
+
+test("outcomes, refusals and account steps are counted apart from callers", () => {
+  const call = (day, extra) => ({
+    ...base,
+    method: "tools/call",
+    tool: "search_jobs",
+    caller: "net-1",
+    account: "acct-1",
+    ok: true,
+    results: 3,
+    ms: 120,
+    timestamp: `2026-12-${day}T12:00:00.000Z`,
+    ...extra,
+  });
+  const summary = summarize([
+    { method: "account/created", account: "acct-1", how: null },
+    { method: "account/key-created", account: "acct-1", how: "app" },
+    {
+      ...base,
+      method: "refused",
+      reason: "no-key",
+      caller: "net-1",
+      timestamp: "2026-12-19T11:00:00.000Z",
+    },
+    {
+      ...base,
+      method: "refused",
+      reason: "no-key",
+      caller: "net-2",
+      timestamp: "2026-12-19T11:00:00.000Z",
+    },
+    call("19"),
+    call("20", { results: 0, ms: 80 }),
+    call("20", { ok: false, results: null, ms: 900 }),
+    call("20", { caller: "bot", account: "acct-ours", firstParty: "slack" }),
+  ]);
+  assert.deepEqual(summary.accounts, {
+    created: 1,
+    gotKey: 1,
+    keysBy: { app: 1 },
+    called: 1,
+    readers: 1,
+    returningReaders: 1,
+  });
+  assert.deepEqual(summary.refusals, {
+    refused: 2,
+    callers: 2,
+    callersSignedIn: 1,
+    byReason: { "no-key": 2 },
+  });
+  assert.deepEqual(summary.outcomes, {
+    search_jobs: { calls: 3, errors: 1, empty: 1, ms: 120 },
+  });
+  // A refused call or an account step is nobody's connection or tool call.
+  assert.equal(summary.others.callers, 1);
+  assert.equal(summary.others.toolCalls, 3);
+});

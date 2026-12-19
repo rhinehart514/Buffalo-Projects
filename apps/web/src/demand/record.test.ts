@@ -70,8 +70,8 @@ beforeEach(() => {
   warn.mockClear();
 });
 
-it("writes the typed signal after the response, without the raw query", async () => {
-  recorder()(request(), search);
+it("writes the typed signal, without the raw query", async () => {
+  void recorder()(request(), search);
   expect(tasks).toHaveLength(1);
   expect(signals).toHaveLength(0);
 
@@ -87,7 +87,7 @@ it("writes the typed signal after the response, without the raw query", async ()
 });
 
 it("records a miss's redacted words, marked with where the search came from", async () => {
-  recorder()(
+  void recorder()(
     request(),
     observePublicMapSearch(
       { ...response, query: "Welding near 14201", results: [] },
@@ -105,17 +105,28 @@ it("records a miss's redacted words, marked with where the search came from", as
 
 it("records nothing under GPC, DNT, a declined analytics choice, for bots, or without Firestore", () => {
   const record = recorder();
-  record(request({ "user-agent": FIREFOX, "Sec-GPC": "1" }), search);
-  record(request({ "user-agent": FIREFOX, DNT: "1" }), search);
-  record(
+  void record(request({ "user-agent": FIREFOX, "Sec-GPC": "1" }), search);
+  void record(request({ "user-agent": FIREFOX, DNT: "1" }), search);
+  void record(
     request({ "user-agent": FIREFOX, "x-analytics-consent": "denied" }),
     search,
   );
-  record(request({ "user-agent": "Googlebot/2.1" }), search);
-  record(request({}), search);
+  void record(request({ "user-agent": "Googlebot/2.1" }), search);
+  void record(request({}), search);
   configured = false;
-  record(request(), search);
+  void record(request(), search);
   expect(tasks).toHaveLength(0);
+});
+
+it('counts a browser on App Hosting, where every user agent is "Google", by its fetch metadata', () => {
+  const record = recorder();
+  void record(request({ "user-agent": "Google" }), search);
+  expect(tasks).toHaveLength(0);
+  void record(
+    request({ "user-agent": "Google", "sec-fetch-mode": "cors" }),
+    search,
+  );
+  expect(tasks).toHaveLength(1);
 });
 
 it("never throws into the search", () => {

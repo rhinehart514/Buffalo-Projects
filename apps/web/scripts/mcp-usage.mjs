@@ -21,6 +21,11 @@
  * the vision tool, which directories call on connect. `via` is the listing a
  * caller came from (`/mcp?via=<listing>`).
  *
+ * From 2026-12-19 a line also says what a tool call came to (ok, results,
+ * ms), a refused call is a line of its own, and every line carries `account`,
+ * a keyed hash of the signed-in person. Accounts are the better count of
+ * people; callers stay for the lines before that date.
+ *
  * Reads Cloud Logging for the App Hosting service: the `mcp-usage` log bucket
  * (kept ten years, see docs/operations.md) plus the default bucket (30 days),
  * deduplicated. Needs gcloud, logged in.
@@ -42,8 +47,14 @@ const SITE = "https://buffaloprojects.com";
 export const USAGE_BUCKET = "mcp-usage";
 /** Called by directories on connect, so it isn't evidence of use. */
 export const CONNECT_TOOLS = new Set(["get_buffalo_projects_vision"]);
-/** Feed and calendar reads (`logFeedRead`), counted apart from MCP calls. */
+/** Feed, calendar and JSON API reads (`logFeedRead`), counted apart from MCP calls. */
 export const FEED_READ_METHOD = "feed/read";
+/** A call turned away before it reached a tool (`logMcpRefusal`). */
+export const REFUSED_METHOD = "refused";
+/** Account steps (`logAccountStep`): no caller, only the account's hash. */
+export const ACCOUNT_CREATED = "account/created";
+export const KEY_CREATED = "account/key-created";
+const isAccountStep = (event) => String(event.method).startsWith("account/");
 const PROBE_METHODS = new Set([
   "initialize",
   "server/discover",
@@ -160,9 +171,114 @@ export function summarizeFeeds(events, self = new Set()) {
   };
 }
 
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor((sorted.length - 1) / 2)];
+}
+
+/** What outside tool calls came to, per tool: errors, empty answers, median time. */
+export function summarizeOutcomes(events, self = new Set()) {
+  const byTool = {};
+  for (const event of events) {
+    if (
+      event.method !== "tools/call" ||
+      event.ok === undefined ||
+      event.firstParty ||
+      self.has(event.caller)
+    )
+      continue;
+    const row = (byTool[event.tool ?? "unknown"] ??= {
+      calls: 0,
+      errors: 0,
+      empty: 0,
+      ms: [],
+    });
+    row.calls += 1;
+    if (!event.ok) row.errors += 1;
+    if (event.results === 0) row.empty += 1;
+    if (Number.isFinite(event.ms)) row.ms.push(event.ms);
+  }
+  return Object.fromEntries(
+    Object.entries(byTool)
+      .sort(([, a], [, b]) => b.calls - a.calls)
+      .map(([tool, row]) => [tool, { ...row, ms: median(row.ms) }]),
+  );
+}
+
+/** Calls turned away, and how many of those networks signed in afterwards. */
+export function summarizeRefusals(events, self = new Set()) {
+  const outside = (event) => !event.firstParty && !self.has(event.caller);
+  const refused = events.filter(
+    (event) => event.method === REFUSED_METHOD && outside(event),
+  );
+  const callers = new Set(refused.map((event) => event.caller));
+  const signedIn = new Set(
+    events
+      .filter((event) => event.account && callers.has(event.caller))
+      .map((event) => event.caller),
+  );
+  const byReason = {};
+  for (const event of refused) bump(byReason, event.reason ?? "unknown");
+  return {
+    refused: refused.length,
+    callers: callers.size,
+    callersSignedIn: signedIn.size,
+    byReason,
+  };
+}
+
+/**
+ * Accounts on their way to using an agent: made, got a key, called a tool,
+ * made a real read, read on another day. Accounts our own tools use are left
+ * out of the last three.
+ */
+export function summarizeAccounts(events, self = new Set()) {
+  const created = new Set();
+  const keyed = new Set();
+  const keysBy = {};
+  const ours = new Set();
+  const called = new Set();
+  const readDays = {};
+  for (const event of events) {
+    if (!event.account) continue;
+    if (event.method === ACCOUNT_CREATED) created.add(event.account);
+    if (event.method === KEY_CREATED) {
+      keyed.add(event.account);
+      bump(keysBy, event.how ?? "unknown");
+    }
+    if (event.firstParty || self.has(event.caller)) ours.add(event.account);
+  }
+  for (const event of events) {
+    if (
+      !event.account ||
+      ours.has(event.account) ||
+      event.method !== "tools/call"
+    )
+      continue;
+    called.add(event.account);
+    if (!CONNECT_TOOLS.has(event.tool))
+      (readDays[event.account] ??= new Set()).add(event.timestamp.slice(0, 10));
+  }
+  return {
+    created: created.size,
+    gotKey: keyed.size,
+    keysBy,
+    called: called.size,
+    readers: Object.keys(readDays).length,
+    returningReaders: Object.values(readDays).filter((days) => days.size > 1)
+      .length,
+  };
+}
+
 export function summarize(allEvents, selfCallers = []) {
   const self = new Set(selfCallers);
-  const events = allEvents.filter((event) => event.method !== FEED_READ_METHOD);
+  const events = allEvents.filter(
+    (event) =>
+      event.method !== FEED_READ_METHOD &&
+      event.method !== REFUSED_METHOD &&
+      !isAccountStep(event),
+  );
   const callers = {};
   for (const event of events) {
     if (event.client === SELF_CHECK_CLIENT || event.firstParty)
@@ -262,6 +378,9 @@ export function summarize(allEvents, selfCallers = []) {
   return {
     events: events.length,
     feeds: summarizeFeeds(allEvents, self),
+    outcomes: summarizeOutcomes(events, self),
+    refusals: summarizeRefusals(allEvents, self),
+    accounts: summarizeAccounts(allEvents, self),
     firstEvent: stamps[0] ?? null,
     lastEvent: stamps.at(-1) ?? null,
     others: side(others),
@@ -408,8 +527,35 @@ function print(summary, since) {
       `  ${week}  ${String(row.readers).padStart(7)}  ${String(row.realReads).padStart(10)}`,
     );
   }
+  const { accounts, refusals } = summary;
+  console.log(
+    "\nAccounts (lines from 2026-12-19; ours left out after the key)",
+  );
+  console.log(`  made                             ${accounts.created}`);
+  console.log(
+    `  got an agent key                 ${accounts.gotKey} (${list(accounts.keysBy)})`,
+  );
+  console.log(`  called a tool                    ${accounts.called}`);
+  console.log(`  made a real read                 ${accounts.readers}`);
+  console.log(
+    `  read on another day              ${accounts.returningReaders}`,
+  );
+  console.log("\nTurned away before a tool");
+  console.log(
+    `  calls ${refusals.refused} from ${refusals.callers} networks (${list(refusals.byReason)}); ${refusals.callersSignedIn} of those networks signed in`,
+  );
+  const outcomes = Object.entries(summary.outcomes);
+  console.log("\nWhat tool calls came to   calls  errors  empty  median ms");
+  if (!outcomes.length) console.log("  none");
+  for (const [tool, row] of outcomes) {
+    console.log(
+      `  ${tool.padEnd(24)}${String(row.calls).padStart(5)}  ${String(row.errors).padStart(6)}  ${String(row.empty).padStart(5)}  ${String(row.ms ?? "-").padStart(9)}`,
+    );
+  }
   const { feeds } = summary;
-  console.log("\nFeeds and calendars (agents, feed apps and calendar apps)");
+  console.log(
+    "\nFeeds, calendars and JSON APIs (reads that reached the server)",
+  );
   console.log(`  readers                          ${feeds.readers}`);
   console.log(`  readers back another day         ${feeds.returningReaders}`);
   console.log(`  reads                            ${feeds.reads}`);

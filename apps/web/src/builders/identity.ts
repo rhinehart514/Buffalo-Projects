@@ -10,6 +10,7 @@ import {
 } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { suggestHandle, validateHandle } from "@/lib/handle";
+import { logAccountStep } from "@/ops/mcpUsage";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const BUILDER_HANDLE_CHANGE_LIMIT = 3;
@@ -121,6 +122,8 @@ export async function createBuilderWithReservedHandle(
       tx.update(relatedUpdate.ref, relatedUpdate.data);
     }
   });
+  // Every sign-in door makes its account here: one step line, no name.
+  logAccountStep("created", uid);
 }
 
 /**

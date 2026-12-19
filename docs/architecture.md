@@ -23,7 +23,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 - **Interest**: owns `interest/`. Rules: One person's "tell me", expires in 90 days.
 - **Email door**: owns `emailDoor/`. Rules: The only way in: one email, intents in `emailDoor/intents.ts`.
 - **Alerts**: owns `alerts/`, `searchNotifications/`, `services/mailer.ts`. Rules: Saved searches and the daily digest.
-- **Search demand**: owns `demand/`, `/api/admin/search-demand`. Rules: What people searched for and how many results came back; logged after the response, never blocks a search.
+- **Search demand**: owns `demand/`, `/api/admin/search-demand`. Rules: What people searched for and how many results came back; recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
 - **Next steps**: owns `next-steps/`, `/api/builder/next-steps`. Rules: Jobs and Events a signed-in person saved from the Map, with the public facts copied at save time and the few it compares against later (an event's when and where, an organization's roles and closing dates; `next-steps/changedSinceSaved.ts`), so Saved says what changed since; older saves remembered none and say nothing. Undoing a remove puts the same record back.
 - **Your week**: owns `week/`, `profile/week/`, `/api/week`, `/week`. Rules: A signed-in person's new matches, saved-item changes and applications, read from listings and the jobs record.
 - **Citation kit**: owns `citations/`. Rules: One occupation as a pasteable paragraph.

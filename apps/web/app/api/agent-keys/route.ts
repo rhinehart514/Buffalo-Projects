@@ -1,6 +1,7 @@
 import { agentKeyInputSchema, recordIdSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
+import { logAccountStep } from "@/ops/mcpUsage";
 import { changeAgentKey } from "@/projectRecord/agents";
 import { agentKeyPatchSchema } from "@/projectRecord/agentsContract";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
@@ -30,10 +31,14 @@ export function POST(request: Request) {
     request,
     async (grant) => {
       const input = await readRecordBody(request, agentKeyInputSchema);
-      return buildJson(
-        await mintAgentKey(adminDb, grant.principalId, input, new Date()),
-        201,
+      const minted = await mintAgentKey(
+        adminDb,
+        grant.principalId,
+        input,
+        new Date(),
       );
+      logAccountStep("keyCreated", grant.principalId, "page");
+      return buildJson(minted, 201);
     },
     { personOnly: true },
   );

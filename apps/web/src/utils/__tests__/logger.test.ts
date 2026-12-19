@@ -102,10 +102,10 @@ describe("logger", () => {
       expect(consoleSpy.log).not.toHaveBeenCalled();
     });
 
-    it("logger.warn does NOT call console.warn", async () => {
+    it("logger.warn calls console.warn, so a production warning can be read", async () => {
       const { logger } = await getProdLogger();
-      logger.warn("hidden");
-      expect(consoleSpy.warn).not.toHaveBeenCalled();
+      logger.warn("shown");
+      expect(consoleSpy.warn).toHaveBeenCalledWith("shown");
     });
 
     it("logger.info does NOT call console.info", async () => {
