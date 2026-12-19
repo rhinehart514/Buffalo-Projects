@@ -106,11 +106,17 @@ test("the checked-in files the mirror exports pass the scan", () => {
 test("the mirror installs as a Claude Code marketplace and a Gemini CLI extension", () => {
   const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
   const files = rootFiles("HEAD", repoRoot);
-  const plugin = JSON.parse(readFileSync(join(repoRoot, "plugins/buffalo-discovery/plugin.json"), "utf8"));
+  const pluginRoot = join(repoRoot, "plugins/buffalo-discovery");
+  const plugin = JSON.parse(readFileSync(join(pluginRoot, ".claude-plugin/plugin.json"), "utf8"));
   const [entry] = JSON.parse(files[".claude-plugin/marketplace.json"]).plugins;
   assert.equal(entry.source, "./plugins/buffalo-discovery");
+  assert.equal(entry.name, plugin.name);
   assert.equal(entry.version, plugin.version);
-  assert.ok(entry.mcpServers.buffalo.url.startsWith(`${MCP_URL}?`));
+  // The plugin's own .mcp.json names the server, so the marketplace entry doesn't repeat it.
+  assert.equal(entry.mcpServers, undefined);
+  const mcp = JSON.parse(readFileSync(join(pluginRoot, ".mcp.json"), "utf8"));
+  assert.equal(mcp.mcpServers.buffalo.type, "http");
+  assert.ok(mcp.mcpServers.buffalo.url.startsWith(`${MCP_URL}?`));
   const gemini = JSON.parse(files["gemini-extension.json"]);
   assert.equal(gemini.version, plugin.version);
   assert.ok(gemini.mcpServers.buffalo.httpUrl.startsWith(`${MCP_URL}?`));
