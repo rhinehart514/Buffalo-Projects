@@ -137,6 +137,23 @@ export function isLikelyBot(userAgent: string | null | undefined): boolean {
   return BOT_USER_AGENT.test(userAgent) || !BROWSER_ENGINE.test(userAgent);
 }
 
+/** What App Hosting hands the app in place of every caller's user agent. */
+const HOSTED_USER_AGENT = "Google";
+
+/**
+ * `isLikelyBot` for a request on the server. Behind App Hosting the user
+ * agent is always "Google", which names nobody, so there the fetch-metadata
+ * header decides: every current browser sends Sec-Fetch-Mode on every
+ * request, and crawlers and HTTP libraries don't. Anywhere the real user
+ * agent arrives, it decides as before.
+ */
+export function isLikelyBotRequest(headers: Headers): boolean {
+  const userAgent = headers.get("user-agent");
+  return userAgent === HOSTED_USER_AGENT
+    ? !headers.has("sec-fetch-mode")
+    : isLikelyBot(userAgent);
+}
+
 /**
  * Speculative loads: Next.js router prefetches, `<link rel=prefetch>`,
  * Chrome prerender and Speculation Rules, Firefox prefetch, and Safari's

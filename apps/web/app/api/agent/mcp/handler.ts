@@ -17,7 +17,7 @@ import {
 import { ipIdentifier } from "@/lib/http/rateLimit";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
-import { logMcpUsage } from "@/ops/mcpUsage";
+import { logMcpRefusal, logMcpUsage } from "@/ops/mcpUsage";
 import {
   callArgsSchema,
   recordAgentCalls,
@@ -222,8 +222,11 @@ export function createAgentMcpPostHandler(
       }
       throw error;
     }
+    const started = Date.now();
+    const endpoint = new URL(incoming.url).pathname;
     const ipLimit = await dependencies.limitIp(incoming);
     if (!ipLimit.allowed) {
+      logMcpRefusal(incoming, endpoint, "rate-limit");
       return ipLimit.response ?? failure(429, -32029, "Rate limit exceeded");
     }
     // The key is checked before the body is read.
@@ -232,6 +235,7 @@ export function createAgentMcpPostHandler(
       ? await dependencies.authenticate(incoming).catch(() => null)
       : null;
     if (!token || !grant || grant.actor.kind !== "agent") {
+      logMcpRefusal(incoming, endpoint, token ? "bad-key" : "no-key");
       return signInRequired(dependencies.baseUrl(), mcpPathOf(incoming.url));
     }
     const keyLimit = await dependencies.limit(
@@ -240,6 +244,7 @@ export function createAgentMcpPostHandler(
       { limit: KEY_BUDGET },
     );
     if (!keyLimit.allowed) {
+      logMcpRefusal(incoming, endpoint, "rate-limit");
       return keyLimit.response ?? failure(429, -32029, "Rate limit exceeded");
     }
     const request = await boundedJsonRequest(incoming);
@@ -247,7 +252,6 @@ export function createAgentMcpPostHandler(
       return request;
     }
 
-    await logMcpUsage(request, new URL(request.url).pathname);
     // Only signed-in requests pay for the live events and Organizations load.
     await syncLiveEvents();
     const body = await request
@@ -259,6 +263,8 @@ export function createAgentMcpPostHandler(
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
+    // What the usage line says the call came to; null if it never answered.
+    let answered: string | null = null;
     try {
       await server.connect(transport);
       const response = await withHostedRequestContext(
@@ -270,6 +276,7 @@ export function createAgentMcpPostHandler(
         headers.set(name, value);
       }
       const raw = await response.text();
+      answered = raw;
       // A lean tool list: agents pay for it every turn.
       const answer =
         response.ok && asksForToolList(body) ? leanToolListBody(raw) : raw;
@@ -285,6 +292,12 @@ export function createAgentMcpPostHandler(
         headers,
       });
     } finally {
+      await logMcpUsage(request, endpoint, {
+        principalId: grant.principalId,
+        body,
+        answer: answered,
+        ms: Date.now() - started,
+      });
       await server.close();
     }
   };

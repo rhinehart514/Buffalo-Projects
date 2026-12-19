@@ -1,8 +1,13 @@
-import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
+import {
+  DEMAND_BUDGET_MS,
+  recordSearchDemand,
+  type RecordSearchDemand,
+} from "@/demand/record";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { jsonResponse } from "@/lib/http/response";
+import { within } from "@/lib/within";
 import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
 import { PublicSearchRequestSchema } from "@/map/searchContract";
 import { observePublicMapSearch } from "@/map/searchObservation";
@@ -59,7 +64,10 @@ export function createPublicMapSearchHandler({
     }
     const items = await getItems();
     const response = await searchPublicMap(parsed.data, items, jev(request));
-    record(request, observePublicMapSearch(response, items, "ask"));
+    await within(
+      record(request, observePublicMapSearch(response, items, "ask")),
+      DEMAND_BUDGET_MS,
+    );
     const headers = new Headers({
       "Cache-Control": CACHE_CONTROL.privateNoStore,
       "X-Content-Type-Options": "nosniff",

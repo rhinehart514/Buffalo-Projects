@@ -171,6 +171,10 @@ describe("/mcp", () => {
         endpoint: "/mcp",
         method: "tools/call",
         tool: "find_what_matters",
+        ok: true,
+        account: expect.stringMatching(/^[0-9a-f]{12}$/u),
+        results: expect.any(Number),
+        ms: expect.any(Number),
       });
       expect(String(lines[0]?.[1])).not.toContain("private words");
     } finally {
@@ -193,7 +197,14 @@ describe("/mcp", () => {
         if (authorization) {
           request.headers.set("Authorization", authorization);
         }
+        const info = vi.spyOn(console, "info").mockImplementation(() => {});
         const response = await handlePublicMcpRequest(request, noKeyDeps);
+        // A call turned away is still counted, with why.
+        expect(JSON.parse(String(info.mock.calls[0]?.[1]))).toMatchObject({
+          method: "refused",
+          reason: authorization ? "bad-key" : "no-key",
+        });
+        info.mockRestore();
         expect(response.status).toBe(401);
         expect(response.headers.get("WWW-Authenticate")).toMatch(
           /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/u,

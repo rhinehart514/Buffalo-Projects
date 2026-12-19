@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  answeredToolCalls,
+  countResults,
   describeMcpMessages,
   hashMcpCaller,
+  logAccountStep,
+  logMcpRefusal,
   logMcpUsage,
   MCP_USAGE_LOG_PREFIX,
   mcpUsageVia,
+  type AnsweredToolCall,
 } from "./mcpUsage";
 
 describe("mcpUsageVia", () => {
@@ -175,5 +180,112 @@ describe("logMcpUsage", () => {
     });
     await expect(logMcpUsage(request, "/mcp")).resolves.toBeUndefined();
     expect(info).not.toHaveBeenCalled();
+  });
+});
+
+describe("what a call came to", () => {
+  const body = JSON.stringify([
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "search_jobs", arguments: { query: "welder" } },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: { name: "get_job", arguments: { id: "gone" } },
+    },
+    { jsonrpc: "2.0", id: 3, method: "tools/list" },
+  ]);
+  const answer = JSON.stringify([
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      result: {
+        structuredContent: {
+          jobs: [{}, {}],
+          pagination: { totalMatching: 14 },
+        },
+      },
+    },
+    { jsonrpc: "2.0", id: 2, result: { isError: true } },
+    { jsonrpc: "2.0", id: 3, result: { tools: [] } },
+  ]);
+
+  it("puts ok and the result count on tool calls only, never the arguments", () => {
+    const events = describeMcpMessages(
+      body,
+      { ...context, account: "acct", ms: 40 },
+      answer,
+    );
+    expect(
+      events.map(({ tool, ok, results }) => ({ tool, ok, results })),
+    ).toEqual([
+      { tool: "search_jobs", ok: true, results: 14 },
+      { tool: "get_job", ok: false, results: null },
+      { tool: null, ok: undefined, results: undefined },
+    ]);
+    expect(events.every((event) => event.account === "acct")).toBe(true);
+    expect(JSON.stringify(events)).not.toContain("welder");
+  });
+
+  it("counts a stated total first, then the first list, else nothing", () => {
+    const counted = (structured: AnsweredToolCall["structured"]) =>
+      countResults({ ok: true, structured });
+    expect(counted({ programs: [{}], total: 0 })).toBe(0);
+    expect(counted({ query: "x", results: [{}, {}, {}] })).toBe(3);
+    expect(counted({ job: { title: "Welder" } })).toBeNull();
+    expect(counted(undefined)).toBeNull();
+    expect(countResults({ ok: false, structured: { total: 4 } })).toBeNull();
+  });
+
+  it("matches each tool call to its answer", () => {
+    expect(answeredToolCalls(body, answer)).toMatchObject([
+      { tool: "search_jobs", ok: true },
+      { tool: "get_job", ok: false },
+    ]);
+  });
+});
+
+describe("refusals and account steps", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("logs why a call was turned away, without reading its body", () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    logMcpRefusal(
+      new Request("https://buffaloprojects.com/mcp?via=registry", {
+        method: "POST",
+        body: JSON.stringify({ method: "tools/call" }),
+      }),
+      "/mcp",
+      "no-key",
+    );
+    expect(JSON.parse(String(info.mock.calls[0]?.[1]))).toMatchObject({
+      method: "refused",
+      reason: "no-key",
+      via: "registry",
+      tool: null,
+    });
+  });
+
+  it("logs an account step under the same hash as the account's calls", () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    logAccountStep("keyCreated", "uid-1", "app");
+    logAccountStep("created", "uid-1");
+    const [key, made] = info.mock.calls.map((call) => String(call[1]));
+    expect(JSON.parse(key ?? "")).toMatchObject({
+      method: "account/key-created",
+      how: "app",
+    });
+    expect(JSON.parse(made ?? "")).toMatchObject({
+      method: "account/created",
+      how: null,
+    });
+    const account = /"account":"[0-9a-f]{12}"/u.exec(key ?? "")?.[0];
+    expect(account).toBeDefined();
+    expect(made).toContain(account);
+    expect(`${key}${made}`).not.toContain("uid-1");
   });
 });

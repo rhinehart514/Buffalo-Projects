@@ -135,6 +135,13 @@ describe("GET /go/[kind]/[id]", () => {
     expect(record).not.toHaveBeenCalled();
   });
 
+  it('counts a person\'s click on App Hosting, where every user agent is "Google"', async () => {
+    job = jobWith("https://jobs.acme.example/apply/1");
+    const response = await call("job", "acme-1", "", "Google");
+    expect(response.status).toBe(302);
+    expect(record).toHaveBeenCalledTimes(1);
+  });
+
   it("waits for the count, but never longer than its budget", async () => {
     job = jobWith("https://jobs.acme.example/apply/1");
     let finished = false;

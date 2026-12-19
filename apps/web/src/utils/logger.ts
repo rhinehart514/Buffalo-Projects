@@ -14,10 +14,10 @@ export const logger = {
     console.error(...args);
   },
 
+  // Printed in production too: a warning nobody can read explains nothing.
+  // Pass no secret, sign-in link or email address to it.
   warn: (...args: unknown[]) => {
-    if (isDev) {
-      console.warn(...args);
-    }
+    console.warn(...args);
   },
 
   info: (...args: unknown[]) => {

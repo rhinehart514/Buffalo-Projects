@@ -16,6 +16,8 @@ import {
 } from "./oauth";
 import { mintAgentKey } from "./store";
 
+import { logAccountStep } from "@/ops/mcpUsage";
+
 /*
  * Storage for signing in from an agent. A client is public (no secret) and
  * holds only its name and redirects. A code is stored by its hash, belongs
@@ -183,5 +185,6 @@ export async function exchangeAuthorizationCode(
     },
     now,
   );
+  logAccountStep("keyCreated", stored.holderId, "app");
   return { token, scope: OAUTH_SCOPES.join(" ") };
 }

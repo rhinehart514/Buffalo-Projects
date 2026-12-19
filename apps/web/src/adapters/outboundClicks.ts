@@ -4,7 +4,11 @@ import { findPublicEvent } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { findPublicJob } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { isBrowserNavigation, isLikelyBot } from "@/lib/botTraffic";
+import {
+  isBrowserNavigation,
+  isLikelyBot,
+  isLikelyBotRequest,
+} from "@/lib/botTraffic";
 import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
 import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 import {
@@ -13,6 +17,7 @@ import {
   type OutboundRequest,
   type OutboundTarget,
 } from "@/lib/outboundLinks";
+import { within } from "@/lib/within";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -101,13 +106,15 @@ export { isLikelyBot };
  * A counted click must carry `Sec-Fetch-Mode: navigate`. Every current browser
  * sends it when a person follows a link; crawlers and HTTP libraries don't.
  * The user agent alone can't decide this on App Hosting, which hands the app
- * "Google" as every request's user agent.
+ * "Google" as every request's user agent: `isLikelyBotRequest` reads the user
+ * agent only where the real one arrives. (Reading "Google" as a crawler
+ * counted no click from 2026-11-30 to 2026-12-19.)
  */
 export function isCountableClick(request: Request): boolean {
   return (
     request.headers.get("sec-fetch-mode") === "navigate" &&
     isBrowserNavigation(request) &&
-    !isLikelyBot(request.headers.get("user-agent"))
+    !isLikelyBotRequest(request.headers)
   );
 }
 
@@ -258,7 +265,7 @@ export const recordOutboundClick = createOutboundClickRecorder({
   identify: ipIdentifier,
   admit: admitOutboundClick,
   write: writeOutboundClick,
-  // logger.warn is silent in production; a lost count must reach the logs.
+  // A tagged line, so a lost count can be found in the logs.
   warn: (message) => console.warn(`[outbound-click] not counted: ${message}`),
   // Production audit line; logger.info is dev-only.
   // eslint-disable-next-line no-console
@@ -284,20 +291,6 @@ interface RedirectDependencies {
 
 /** A slow limiter or Firestore write costs the count, never the redirect. */
 const COUNT_BUDGET_MS = 1500;
-
-async function within(work: Promise<void> | void, ms: number): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    await Promise.race([
-      work,
-      new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, ms);
-      }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 /**
  * The `/go/[kind]/[id]` handler. The destination comes only from published

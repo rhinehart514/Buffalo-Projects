@@ -24,6 +24,13 @@ const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
  * `firstParty` is the name our own tools send in FIRST_PARTY_CLIENT_HEADER,
  * so their traffic is never read as outside usage. App Hosting replaces every user agent with "Google", so the
  * user agent can't tell callers apart there.
+ *
+ * Every call is signed in, so a line also carries `account`: a keyed hash of
+ * the person the key belongs to, which counts one person across networks and
+ * never names them. A tool call carries what it came to: `ok`, `results`
+ * (how many records it returned, when the tool returns a list) and `ms` for
+ * the whole request. A call turned away before it reached a tool is one line
+ * with method `refused` and why (`logMcpRefusal`).
  */
 export const MCP_USAGE_LOG_PREFIX = "[mcp-usage]";
 
@@ -37,12 +44,25 @@ export interface McpUsageEvent {
   caller: string;
   firstParty: string | null;
   via: string | null;
+  /** Keyed hash of the signed-in person; absent on a refused call or a feed read. */
+  account?: string | null | undefined;
+  /** Tool calls only: whether the tool answered without an error. */
+  ok?: boolean | undefined;
+  /** Tool calls only: records returned, or null when the tool returns no list. */
+  results?: number | null | undefined;
+  /** Milliseconds the whole request took. */
+  ms?: number | undefined;
+  /** Method `refused` only. */
+  reason?: McpRefusal;
 }
 
-type McpUsageContext = Omit<
+type McpUsageContext = Pick<
   McpUsageEvent,
-  "method" | "tool" | "client" | "clientVersion"
+  "endpoint" | "userAgent" | "caller" | "firstParty" | "via" | "account" | "ms"
 >;
+
+/** Why a call never reached a tool. */
+export type McpRefusal = "no-key" | "bad-key" | "rate-limit";
 
 const clipped = (max: number) =>
   z
@@ -93,24 +113,127 @@ export function hashMcpCaller(identifier: string, salt: string): string {
     .slice(0, 12);
 }
 
-/** Requests in a raw JSON-RPC body; unparseable bodies describe nothing. */
-export function describeMcpMessages(
-  raw: string,
-  context: McpUsageContext,
-): McpUsageEvent[] {
-  let parsed;
+/** The same hash, for the person a key belongs to: one account across networks. */
+export function hashMcpAccount(principalId: string, salt: string): string {
+  return createHmac("sha256", salt)
+    .update(`mcp-account:${principalId}`)
+    .digest("hex")
+    .slice(0, 12);
+}
+
+function messagesIn(raw: string): unknown[] {
   try {
-    parsed = BodySchema.parse(JSON.parse(raw));
+    const parsed = BodySchema.parse(JSON.parse(raw));
+    return Array.isArray(parsed) ? parsed : [parsed];
   } catch {
     return [];
   }
-  const messages = Array.isArray(parsed) ? parsed : [parsed];
-  return messages.flatMap((message) => {
+}
+
+const ToolCallSchema = z.object({
+  id: z.union([z.string(), z.number()]),
+  method: z.literal("tools/call"),
+  params: z.object({ name: clipped(80) }),
+});
+/** A tool's structured answer: any shape, read only for how much it holds. */
+const StructuredAnswerSchema = z.looseObject({
+  total: z.number().int().min(0).optional(),
+  pagination: z
+    .looseObject({ totalMatching: z.number().int().min(0).optional() })
+    .optional(),
+});
+const ToolAnswerSchema = z.object({
+  id: z.union([z.string(), z.number()]),
+  error: z.unknown().optional(),
+  result: z
+    .object({
+      isError: z.boolean().optional(),
+      structuredContent: StructuredAnswerSchema.optional().catch(undefined),
+    })
+    .optional(),
+});
+
+/** One tool call matched to its answer. `structured` is read for a count, never logged. */
+export interface AnsweredToolCall {
+  id: string | number;
+  tool: string;
+  ok: boolean;
+  structured: z.infer<typeof StructuredAnswerSchema> | undefined;
+}
+
+/** The tool calls in a request body, each with what the server answered. */
+export function answeredToolCalls(
+  body: string,
+  answer: string,
+): AnsweredToolCall[] {
+  const answers = new Map<string | number, z.infer<typeof ToolAnswerSchema>>();
+  for (const message of messagesIn(answer)) {
+    const parsed = ToolAnswerSchema.safeParse(message);
+    if (parsed.success) {
+      answers.set(parsed.data.id, parsed.data);
+    }
+  }
+  return messagesIn(body).flatMap((message) => {
+    const call = ToolCallSchema.safeParse(message);
+    if (!call.success) {
+      return [];
+    }
+    const reply = answers.get(call.data.id);
+    return [
+      {
+        id: call.data.id,
+        tool: call.data.params.name,
+        ok: Boolean(
+          reply && reply.error === undefined && !reply.result?.isError,
+        ),
+        structured: reply?.result?.structuredContent,
+      },
+    ];
+  });
+}
+
+/**
+ * How many records an answered call returned: its stated total when it gives
+ * one (`pagination.totalMatching`, `total`), else the length of its first
+ * list. Null for a failed call or an answer with no list, such as one job or
+ * a report.
+ */
+export function countResults({
+  ok,
+  structured,
+}: Pick<AnsweredToolCall, "ok" | "structured">): number | null {
+  if (!ok || !structured) {
+    return null;
+  }
+  const stated = structured.pagination?.totalMatching ?? structured.total;
+  if (stated !== undefined) {
+    return stated;
+  }
+  const list = Object.values(structured).find((value) => Array.isArray(value));
+  return Array.isArray(list) ? list.length : null;
+}
+
+/**
+ * Requests in a raw JSON-RPC body; unparseable bodies describe nothing. With
+ * the server's `answer`, each tool call also says what it came to.
+ */
+export function describeMcpMessages(
+  raw: string,
+  context: McpUsageContext,
+  answer: string | null = null,
+): McpUsageEvent[] {
+  const outcomes = new Map(
+    answer === null
+      ? []
+      : answeredToolCalls(raw, answer).map((call) => [call.id, call]),
+  );
+  return messagesIn(raw).flatMap((message) => {
     const request = RequestMessageSchema.safeParse(message);
     if (!request.success) {
       return [];
     }
-    const { method, params } = request.data;
+    const { id, method, params } = request.data;
+    const outcome = id === null ? undefined : outcomes.get(id);
     return [
       {
         ...context,
@@ -118,31 +241,124 @@ export function describeMcpMessages(
         tool: method === "tools/call" ? (params?.name ?? null) : null,
         client: params?.clientInfo?.name ?? null,
         clientVersion: params?.clientInfo?.version ?? null,
+        // Absent (and so unwritten) on anything but an answered tool call.
+        ok: outcome?.ok,
+        results: outcome && countResults(outcome),
       },
     ];
   });
+}
+
+function requestContext(request: Request, endpoint: string) {
+  return {
+    endpoint,
+    userAgent: clip(request.headers.get("user-agent"), 120),
+    caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
+    firstParty: clip(request.headers.get(FIRST_PARTY_CLIENT_HEADER), 40),
+    via: mcpUsageVia(request.url),
+  };
+}
+
+/** An account step has no request behind it: only the account and the door. */
+interface AccountStepEvent {
+  method: (typeof ACCOUNT_STEP_METHODS)[AccountStep];
+  account: string;
+  how: "app" | "page" | null;
+}
+
+function writeUsage(event: McpUsageEvent | AccountStepEvent): void {
+  // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.
+  // eslint-disable-next-line no-console
+  console.info(MCP_USAGE_LOG_PREFIX, JSON.stringify(event));
+}
+
+/** What a signed-in request came to, known once the server has answered. */
+export interface McpUsageOutcome {
+  /** The person the key belongs to; logged only as a keyed hash. */
+  principalId: string;
+  /** The request's JSON body, read before the transport consumed it. */
+  body: string;
+  /** The server's JSON answer, or null when it failed before answering. */
+  answer: string | null;
+  ms: number;
 }
 
 /** Never throws; usage logging must not break a request. */
 export async function logMcpUsage(
   request: Request,
   endpoint: string,
+  outcome: McpUsageOutcome | null = null,
 ): Promise<void> {
   try {
-    const events = describeMcpMessages(await request.clone().text(), {
-      endpoint,
-      userAgent: clip(request.headers.get("user-agent"), 120),
-      caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
-      firstParty: clip(request.headers.get(FIRST_PARTY_CLIENT_HEADER), 40),
-      via: mcpUsageVia(request.url),
-    });
-    for (const event of events) {
-      // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.
-      // eslint-disable-next-line no-console
-      console.info(MCP_USAGE_LOG_PREFIX, JSON.stringify(event));
-    }
+    const events = describeMcpMessages(
+      outcome?.body ?? (await request.clone().text()),
+      {
+        ...requestContext(request, endpoint),
+        account: outcome && hashMcpAccount(outcome.principalId, mcpUsageSalt()),
+        ms: outcome?.ms,
+      },
+      outcome?.answer ?? null,
+    );
+    events.forEach(writeUsage);
   } catch {
     // A body that cannot be read is rejected by the transport; nothing to record.
+  }
+}
+
+export const MCP_REFUSED_METHOD = "refused";
+
+/**
+ * One line for a call turned away before it reached a tool: no key, a key
+ * that no longer works, or over a rate limit. The body is never read, so the
+ * line says who (by network) and why, not what they asked. Never throws.
+ */
+export function logMcpRefusal(
+  request: Request,
+  endpoint: string,
+  reason: McpRefusal,
+): void {
+  try {
+    const event: McpUsageEvent = {
+      ...requestContext(request, endpoint),
+      method: MCP_REFUSED_METHOD,
+      tool: null,
+      client: null,
+      clientVersion: null,
+      reason,
+    };
+    writeUsage(event);
+  } catch {
+    // Counting a refusal must never change it.
+  }
+}
+
+/** Steps an account takes on its way to using an agent, in the usage log. */
+export const ACCOUNT_STEP_METHODS = {
+  created: "account/created",
+  keyCreated: "account/key-created",
+} as const;
+export type AccountStep = keyof typeof ACCOUNT_STEP_METHODS;
+
+/**
+ * One line when an account is made or gets an agent key, carrying the same
+ * `account` hash as its later calls, so `pnpm mcp:usage` can follow accounts
+ * from sign-up to a key to a first read to coming back. `how` says where a
+ * key came from: `app` (an agent app signed in) or `page` (made on the
+ * Agents page). Never throws.
+ */
+export function logAccountStep(
+  step: AccountStep,
+  principalId: string,
+  how: "app" | "page" | null = null,
+): void {
+  try {
+    writeUsage({
+      method: ACCOUNT_STEP_METHODS[step],
+      account: hashMcpAccount(principalId, mcpUsageSalt()),
+      how,
+    });
+  } catch {
+    // Counting a step must never fail it.
   }
 }
 
@@ -150,8 +366,10 @@ export async function logMcpUsage(
 export const FEED_READ_METHOD = "feed/read";
 
 /**
- * One usage line per read of a public feed or calendar, so agents and feed
- * apps that follow Buffalo Projects are counted beside MCP callers. App
+ * One usage line per read of a public feed, calendar or JSON API (jobs,
+ * events, job sources, an organization), so agents and feed apps that follow
+ * Buffalo Projects are counted beside MCP callers. The CDN answers a cached
+ * read itself, so this counts reads that reached the server: a floor. App
  * Hosting hides user agents, so `?via=` on the feed URL (the place the link
  * was handed out, such as chatgpt or claude) is what says who sent the reader.
  * Never throws.
@@ -159,19 +377,13 @@ export const FEED_READ_METHOD = "feed/read";
 export function logFeedRead(request: Request, endpoint: string): void {
   try {
     const event: McpUsageEvent = {
-      endpoint,
+      ...requestContext(request, endpoint),
       method: FEED_READ_METHOD,
       tool: null,
       client: null,
       clientVersion: null,
-      userAgent: clip(request.headers.get("user-agent"), 120),
-      caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
-      firstParty: clip(request.headers.get(FIRST_PARTY_CLIENT_HEADER), 40),
-      via: mcpUsageVia(request.url),
     };
-    // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.
-    // eslint-disable-next-line no-console
-    console.info(MCP_USAGE_LOG_PREFIX, JSON.stringify(event));
+    writeUsage(event);
   } catch {
     // Counting a read must never fail it.
   }

@@ -1,5 +1,3 @@
-import { after } from "next/server";
-
 import { type SearchDemandSignal } from "./contracts";
 import {
   demandSignal,
@@ -7,13 +5,14 @@ import {
   SEARCH_DEMAND_COLLECTION,
 } from "./signal";
 
-import { isLikelyBot } from "@/lib/botTraffic";
+import { isLikelyBotRequest } from "@/lib/botTraffic";
 import { ipIdentifier } from "@/lib/http/rateLimit";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
 
 interface RecorderDependencies {
   configured: () => boolean;
-  schedule: (task: () => Promise<void>) => void;
+  /** Runs the write; a returned promise is awaited by the caller, bounded. */
+  schedule: (task: () => Promise<void>) => Promise<void> | void;
   write: (signal: SearchDemandSignal) => Promise<void>;
   warn: (message: string) => void;
 }
@@ -32,11 +31,15 @@ export type SearchDemandInput = Pick<
 export type RecordSearchDemand = (
   request: Request,
   search: SearchDemandInput,
-) => void;
+) => Promise<void> | void;
+
+/** The longest a search waits on its demand record. */
+export const DEMAND_BUDGET_MS = 1500;
 
 /**
- * Logs one public search's typed interpretation and result count after the
- * response is sent. Never blocks or fails a search.
+ * Logs one public search's typed interpretation and result count. Never
+ * fails a search; the caller waits on the returned promise at most
+ * DEMAND_BUDGET_MS (`within`).
  */
 export function createDemandRecorder({
   configured,
@@ -48,7 +51,7 @@ export function createDemandRecorder({
     if (
       !search.query ||
       !mayRecordDemand(request.headers) ||
-      isLikelyBot(request.headers.get("user-agent")) ||
+      isLikelyBotRequest(request.headers) ||
       !configured()
     ) {
       return;
@@ -65,7 +68,7 @@ export function createDemandRecorder({
         surface: search.surface,
         query: search.query,
       });
-      schedule(async () => {
+      return schedule(async () => {
         try {
           await write(signal);
         } catch (error) {
@@ -80,10 +83,12 @@ export function createDemandRecorder({
 
 export const recordSearchDemand = createDemandRecorder({
   configured: isFirebaseAdminConfigured,
-  schedule: after,
+  // Before the response: work left for `after()` never finishes on App
+  // Hosting, which recorded no search from 2026-11-30 to 2026-12-19.
+  schedule: (task) => task(),
   write: async (signal) => {
     await adminDb.collection(SEARCH_DEMAND_COLLECTION).add(signal);
   },
-  // logger.warn is silent in production; a lost record must reach the logs.
+  // A tagged line, so a lost record can be found in the logs.
   warn: (message) => console.warn(`[search-demand] not recorded: ${message}`),
 });
