@@ -33,6 +33,16 @@ export const packageFiles = Object.freeze([
   "skills/buffalo-seeker/SKILL.md",
   "skills/buffalo-seeker/agents/openai.yaml",
 ]);
+/**
+ * Claude Code reads these from the same folder (the public mirror's marketplace
+ * and Claude's plugin directory install it), so they may sit here but never
+ * enter the ChatGPT package.
+ */
+export const claudeOnlyFiles = Object.freeze([
+  ".claude-plugin/plugin.json",
+  ".mcp.json",
+  "skills/buffalo-builder/SKILL.md",
+]);
 /** Each skill ships its SKILL.md and an agents/openai.yaml naming the one MCP dependency. */
 export const packageSkills = Object.freeze(["buffalo-founder", "buffalo-seeker"]);
 const maxFileBytes = 5 * 1024 * 1024;
@@ -112,7 +122,9 @@ export async function validatePackage(
       assert(!stat.isSymbolicLink(), `Symlinks forbidden: ${name}`);
       if (stat.isDirectory()) {
         assert(
-          packageFiles.some((file) => file.startsWith(`${name}/`)),
+          [...packageFiles, ...claudeOnlyFiles].some((file) =>
+            file.startsWith(`${name}/`),
+          ),
           `Unexpected directory: ${name}`,
         );
         await walk(name);
@@ -121,6 +133,7 @@ export async function validatePackage(
           stat.isFile() && stat.nlink === 1,
           `Requires single-link regular file: ${name}`,
         );
+        if (claudeOnlyFiles.includes(name)) continue;
         assert(packageFiles.includes(name), `Unexpected file: ${name}`);
         assert(
           stat.size > 0 && stat.size <= maxFileBytes,

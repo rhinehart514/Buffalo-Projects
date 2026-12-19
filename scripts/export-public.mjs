@@ -95,8 +95,14 @@ function walk(dir) {
 
 export function rootFiles(ref, repoRoot) {
   const rootPackage = JSON.parse(git(["show", `${ref}:package.json`], repoRoot));
+  // Claude Code and Gemini CLI install the mirror, so both carry the Claude
+  // plugin's manifest; plugins/buffalo-discovery/plugin.json versions the
+  // ChatGPT package on its own.
   const plugin = JSON.parse(
-    git(["show", `${ref}:plugins/buffalo-discovery/plugin.json`], repoRoot),
+    git(
+      ["show", `${ref}:plugins/buffalo-discovery/.claude-plugin/plugin.json`],
+      repoRoot,
+    ),
   );
   return {
     "package.json": `${JSON.stringify(
@@ -149,10 +155,9 @@ jobs:
             source: "./plugins/buffalo-discovery",
             description: plugin.description,
             version: plugin.version,
-            homepage: "https://buffaloprojects.com/developers",
+            homepage: plugin.homepage,
             license: plugin.license,
             keywords: plugin.keywords,
-            mcpServers: { buffalo: { type: "http", url: `${MCP_URL}?via=claude-plugin` } },
           },
         ],
       },
@@ -188,7 +193,7 @@ The JSON API and open data files need no key: see [the developer docs](https://b
 - \`apps/mcp\`: the project record tools the server runs.
 - \`apps/cli\`: the \`buffalo\` command.
 - \`packages/*\`: the shared schema and HTTP client both use.
-- \`plugins/buffalo-discovery\`: the plugin for finding Buffalo jobs, events and open startup funding from an AI assistant (Claude Code, Codex, ChatGPT).
+- \`plugins/buffalo-discovery\`: the plugin. In Claude Code it reads and keeps your own projects, teams and handoffs, and finds Buffalo jobs, events and open startup funding; in ChatGPT and Codex it finds jobs, events and funding.
 - \`tools/oxlint\`: lint rules we use to keep agent-written TypeScript honest.
 
 ## Develop

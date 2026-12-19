@@ -21,6 +21,7 @@ import {
   validatePackage,
   createZip,
   crc32,
+  claudeOnlyFiles,
   packageFiles,
   pluginRoot,
   readPublicMcpTools,
@@ -126,6 +127,11 @@ test("ZIP bytes ignore source mtimes, permissions and input enumeration order", 
   assert.equal(crc32(Buffer.from("123456789")), 0xcbf43926);
 });
 
+test("Claude Code's manifest, server config and builder skill stay out of the ChatGPT package", async () => {
+  const { files } = await validatePackage(pluginRoot);
+  const names = files.map((file) => file.name);
+  for (const name of claudeOnlyFiles) assert.ok(!names.includes(name), name);
+});
 test("secret-like unallowlisted files cause failure rather than entering the archive", async (t) => {
   const { root } = await fixture(t);
   await writeFile(
