@@ -269,7 +269,8 @@ export interface GoogleBatchInput {
  *
  * 1. Up to `reserve` of the refresh's changes and of pending deletions
  *    (pages Google was told exist that are no longer indexable at all),
- *    deletions first.
+ *    deletions first, then pages Google does not hold as live (newest
+ *    posting first), then re-sends of changed pages.
  * 2. Never-sent job pages in URL-hash order, up to the limit.
  * 3. Any quota left goes to the remaining changes.
  *
@@ -306,10 +307,25 @@ export function scheduleGoogleBatch(
 
   const seen = new Set<string>();
   const isDeletion = (item: GoogleNotification) => item.type === "URL_DELETED";
+  // Of the pages to announce, one Google does not hold as live (never sent,
+  // or last told it was gone) comes before a re-send of a page it already
+  // has, newest posting first: the quota is a tenth of the queue, so a
+  // changed page must not hold a new one out of the index.
+  const updates = changes
+    .filter((item) => !isDeletion(item))
+    .map((item, index) => ({ item, index }))
+    .sort(
+      (left, right) =>
+        Number(last.get(left.item.url) === "URL_UPDATED") -
+          Number(last.get(right.item.url) === "URL_UPDATED") ||
+        (right.item.postedAt ?? "").localeCompare(left.item.postedAt ?? "") ||
+        left.index - right.index,
+    )
+    .map(({ item }) => item);
   const priority = [
     ...changes.filter(isDeletion),
     ...pendingDeletions,
-    ...changes.filter((item) => !isDeletion(item)),
+    ...updates,
   ].filter((item) => {
     const key = `${item.type} ${item.url}`;
     const previous = last.get(item.url);

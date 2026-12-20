@@ -329,6 +329,12 @@ const THEME_QUESTIONS: Record<HolidayThemeSlug, readonly NamedQuestion[]> = {
       pattern: /./u,
     },
   ],
+  "noon-years-eve": [
+    {
+      question: "Where are the Noon Year's Eve parties in Buffalo?",
+      pattern: /./u,
+    },
+  ],
   hanukkah: [
     {
       question: "Where are the Hanukkah events in Buffalo?",
@@ -540,6 +546,7 @@ export function buildHolidayThemePage(
  */
 const HUB_ORDER: readonly HolidayThemeSlug[] = [
   "thanksgiving",
+  "noon-years-eve",
   "new-years-eve",
   "hanukkah",
   "kwanzaa",

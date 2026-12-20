@@ -123,6 +123,7 @@ describe("holiday theme pages", () => {
       "santa-and-kids": [1, false],
       "free-holiday-events": [1, false],
       "new-years-eve": [0, false],
+      "noon-years-eve": [0, false],
       hanukkah: [0, false],
       kwanzaa: [0, false],
     });

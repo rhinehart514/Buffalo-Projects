@@ -25,6 +25,7 @@ export const HOLIDAY_THEME_SLUGS = [
   "santa-and-kids",
   "nutcracker-and-holiday-shows",
   "new-years-eve",
+  "noon-years-eve",
   "hanukkah",
   "kwanzaa",
   "free-holiday-events",
@@ -106,7 +107,9 @@ const PERFORMANCE =
   /\b(?:concerts?|shows?|performances?|musicals?|theat(?:re|er)|plays?|ballet|dance performance|symphony|orchestra|pops|choirs?|chorus|chorale|comedy|recitals?|sing-?alongs?|films?|movies?|screenings?|special)\b/iu;
 
 const NEW_YEARS_EVE =
-  /\b(?:new year[’']?s[’']? eve|noon year[’']?s[’']? eve|nye|new year[’']?s[’']? (?:day|party|bash|celebration|countdown|gala)|ring in the new year|ball drop|first night)\b/iu;
+  /\b(?:new year[’']?s[’']? eve|nye|new year[’']?s[’']? (?:day|party|bash|celebration|countdown|gala)|ring in the new year|ball drop|first night)\b/iu;
+/** The daytime countdown for children; hosts often quote the "Noon". */
+const NOON_YEARS_EVE = /\bnoon["“”'’]? year(?:[’']?s)?\b/iu;
 const OTHER_NEW_YEAR =
   /\b(?:lunar|chinese|jewish|persian|tibetan|vietnamese) new year\b|\brosh hashanah\b|\bnowruz\b|\btet\b/iu;
 
@@ -139,6 +142,13 @@ function isChristmasSeason(event: HolidayEventInput): boolean {
     anyField(SANTA, event) ||
     titleOrType(HOLIDAY_GENERIC, event) ||
     anyField(HOLIDAY_ACTIVITY, event)
+  );
+}
+
+function isNewYearsEve(event: HolidayEventInput): boolean {
+  return (
+    (anyField(NEW_YEARS_EVE, event) || anyField(NOON_YEARS_EVE, event)) &&
+    !anyField(OTHER_NEW_YEAR, event)
   );
 }
 
@@ -267,8 +277,24 @@ export const HOLIDAY_THEMES: readonly HolidayTheme[] = [
       start: { year: 0, month: 12, day: 26 },
       end: { year: 1, month: 1, day: 1 },
     },
+    matches: isNewYearsEve,
+  },
+  {
+    slug: "noon-years-eve",
+    label: "Noon Year's Eve & kids",
+    heading: "Noon Year's Eve and kids’ New Year's events",
+    noun: "Noon Year's Eve or kids’ New Year's event",
+    pluralNoun: "Noon Year's Eve and kids’ New Year's events",
+    searchTitle: "Noon Year's Eve & Kids’ Events in Buffalo",
+    summary:
+      "Noon Year's Eve countdowns and New Year's Eve programs described as being for children or families.",
+    window: {
+      start: { year: 0, month: 12, day: 26 },
+      end: { year: 1, month: 1, day: 1 },
+    },
     matches: (event) =>
-      anyField(NEW_YEARS_EVE, event) && !anyField(OTHER_NEW_YEAR, event),
+      anyField(NOON_YEARS_EVE, event) ||
+      (isNewYearsEve(event) && anyField(KIDS, event)),
   },
   {
     slug: "hanukkah",
@@ -315,7 +341,7 @@ export const HOLIDAY_THEMES: readonly HolidayTheme[] = [
         titleOrType(SHOW_TITLE, event) ||
         anyField(HANUKKAH, event) ||
         anyField(KWANZAA, event) ||
-        (anyField(NEW_YEARS_EVE, event) && !anyField(OTHER_NEW_YEAR, event))),
+        isNewYearsEve(event)),
   },
 ];
 
