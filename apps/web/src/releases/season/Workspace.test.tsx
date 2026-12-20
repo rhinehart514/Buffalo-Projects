@@ -27,7 +27,9 @@ describe("the card in the What's new pop-up", () => {
     ).toHaveAttribute("href", "/projects");
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("+ 5 more behind the door")).toBeInTheDocument();
-    expect(screen.getByText(/Door 19 opens tonight\./u)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Door 21 opens on Mon Dec 21\./u),
+    ).toBeInTheDocument();
   });
 
   it("lists no titles before a door opens", () => {
@@ -90,7 +92,7 @@ describe("the card after it folds", () => {
     );
     expect(
       screen.getByRole("button", {
-        name: "Season’s Launchings, Door 19 opens tonight",
+        name: "Season’s Launchings, Door 21 opens Mon Dec 21",
       }),
     ).toBeInTheDocument();
   });
@@ -99,7 +101,7 @@ describe("the card after it folds", () => {
     const onReopen = vi.fn();
     render(<SeasonToast now={seasonNow("2026-12-19")} onReopen={onReopen} />);
     expect(screen.getByRole("status")).toHaveTextContent(
-      /^The card is in your sidebar\s*menu\. Door 19 opens tonight\.Reopen$/u,
+      /^The card is in your sidebar\s*menu\. Door 21 opens on Mon Dec 21\.Reopen$/u,
     );
     fireEvent.click(screen.getByRole("button", { name: "Reopen" }));
     expect(onReopen).toHaveBeenCalledTimes(1);

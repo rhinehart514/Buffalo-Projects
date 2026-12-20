@@ -5,14 +5,15 @@ import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
- * A release a day from December 18, 2026 to January 1, 2027. A release is
+ * A release every weekday from December 18, 2026 to January 1, 2027. A release is
  * added here the day it is live, never before: the page lists only what
  * shipped, so it promises nothing that isn't built.
  */
 export const RELEASE_RUN = {
   from: "2026-12-18",
   to: "2027-01-01",
-  days: 15,
+  /** Weekdays in the run: Dec 18, Dec 21 to 25, Dec 28 to Jan 1. */
+  days: 11,
 } as const;
 
 export const RELEASES_PATH = "/releases";
@@ -40,7 +41,7 @@ export interface ReleaseItem {
 export interface Release {
   /** Buffalo date it went live, YYYY-MM-DD. */
   date: string;
-  /** 1 to RELEASE_RUN.days. */
+  /** 1 to RELEASE_RUN.days, counting weekdays only (Mon Dec 21 is Day 2). */
   day: number;
   /** The day's name on its door's tag: "The builder release". */
   name?: string;
@@ -151,7 +152,7 @@ export function releasePrUrl(pr: number): string {
 export const RELEASES_FEED_META: FeedMeta = {
   title: "Buffalo Projects releases",
   description:
-    "Buffalo, a better place to build with your agents: a release a day from Dec 18, 2026 to Jan 1, 2027, each listed once it is live.",
+    "Buffalo, a better place to build with your agents: a release every weekday from Dec 18, 2026 to Jan 1, 2027, each listed once it is live.",
   homePageUrl: `${PUBLIC_SITE_URL}${RELEASES_PATH}`,
   feedPath: RELEASES_FEED_PATH,
 };

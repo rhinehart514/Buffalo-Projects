@@ -16,7 +16,13 @@ function addDays(day: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Every door's date, Dec 18 to Jan 1, then Jan 5. */
+/** Releases ship Monday to Friday; a weekend door stays shut. */
+export function isWeekend(date: string): boolean {
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return day === 0 || day === 6;
+}
+
+/** Every door's date on the calendar, Dec 18 to Jan 1, then Jan 5. Weekends included: they are drawn, and marked off. */
 export function seasonDoorDates(): string[] {
   const dates: string[] = [];
   for (
@@ -71,7 +77,8 @@ export function seasonNow(today: string): SeasonNow {
   const open = live[0] ?? null;
   const shipped = new Set(live.map((release) => release.date));
   const nextDate = seasonDoorDates().find(
-    (date) => !shipped.has(date) && date >= (open?.date ?? ""),
+    (date) =>
+      !isWeekend(date) && !shipped.has(date) && date >= (open?.date ?? ""),
   );
   return {
     open,

@@ -28,8 +28,11 @@ describe("the card in the workspace", () => {
     const now = seasonNow("2026-12-19");
     expect(now.open?.day).toBe(1);
     expect(insideLabel(now)).toBe("Behind Door 18 · Open now");
-    expect(now.next?.number).toBe(19);
-    expect(nextDoorSentence(now)).toBe("Door 19 opens tonight.");
+    expect(now.next?.number).toBe(21);
+    expect(nextDoorSentence(now)).toBe("Door 21 opens on Mon Dec 21.");
+    expect(nextDoorSentence(seasonNow("2026-12-20"))).toBe(
+      "Door 21 opens tomorrow.",
+    );
   });
 
   it("stays offered through Jan 5 and not after", () => {

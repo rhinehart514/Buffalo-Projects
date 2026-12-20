@@ -8,6 +8,7 @@ import {
   releasesForAgents,
   type Release,
 } from "./releases";
+import { isWeekend, seasonDoorDates } from "./season/handoff";
 
 const item = {
   says: "s",
@@ -45,13 +46,13 @@ describe("liveReleases", () => {
 });
 
 describe("the release list", () => {
-  it("numbers each day from the run's first date and stays inside the run", () => {
+  it("numbers each weekday from the run's first date and stays inside the run", () => {
+    const weekdays = seasonDoorDates().filter(
+      (date) => date <= RELEASE_RUN.to && !isWeekend(date),
+    );
+    expect(weekdays).toHaveLength(RELEASE_RUN.days);
     for (const release of RELEASES) {
-      const offset =
-        (Date.parse(`${release.date}T12:00:00Z`) -
-          Date.parse(`${RELEASE_RUN.from}T12:00:00Z`)) /
-        86_400_000;
-      expect(release.day).toBe(offset + 1);
+      expect(release.day).toBe(weekdays.indexOf(release.date) + 1);
       expect(release.date <= RELEASE_RUN.to).toBe(true);
       expect(release.items.length).toBeGreaterThan(0);
       for (const entry of release.items) {
@@ -70,7 +71,7 @@ describe("the release list", () => {
     expect(feeds?.agents).toMatch(/Subscribes/u);
     expect(feeds?.prs[0]).toMatch(/\/pull\/443$/u);
     const [entry] = releaseFeedItems(liveReleases("2026-12-18"));
-    expect(entry?.title).toBe("Day 1 of 15: The board");
+    expect(entry?.title).toBe("Day 1 of 11: The board");
     expect(entry?.text).toMatch(/For agents: /u);
   });
 });
