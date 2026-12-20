@@ -16,7 +16,7 @@ import { todayIso } from "@/time/buffaloDate";
 
 const RELEASES_TITLE = "Season's Launchings · Releases | Buffalo Projects";
 const RELEASES_DESCRIPTION =
-  "Something new for Buffalo builders and their agents every day from December 18 to January 1, listed once it is live.";
+  "Something new for Buffalo builders and their agents every weekday from December 18 to January 1, listed once it is live.";
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: RELEASES_TITLE },

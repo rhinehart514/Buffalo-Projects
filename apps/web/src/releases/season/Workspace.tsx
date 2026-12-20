@@ -167,7 +167,7 @@ export function SeasonPanel({
           <span className={styles["bannerKicker"]}>Season’s</span>
           <span className={styles["bannerTitle"]}>Launchings</span>
           <p className={styles["bannerSub"]}>
-            A door a release day until Jan 5. {nextDoorSentence(now)}
+            A door every weekday until Jan 5. {nextDoorSentence(now)}
           </p>
         </div>
         <div ref={envelope} className={styles["bannerEnvelope"]}>

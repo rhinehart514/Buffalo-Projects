@@ -1,4 +1,9 @@
-import { doorNumber, SEASON_LAST_DOOR, seasonDoorDates } from "./handoff";
+import {
+  doorNumber,
+  isWeekend,
+  SEASON_LAST_DOOR,
+  seasonDoorDates,
+} from "./handoff";
 
 import { counted } from "@/lib/counted";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -6,7 +11,8 @@ import { liveReleases, RELEASES_PATH, type Release } from "@/releases/releases";
 
 /*
  * Season's Launchings (canvas: Explore · Holiday card + advent calendar).
- * One door per release day, Dec 18 to Jan 1, plus the last door on Jan 5.
+ * One door per day, Dec 18 to Jan 1, plus the last door on Jan 5. Releases
+ * ship on weekdays; a weekend door is drawn but marked off and never opens.
  * A door opens only once its day is in the release log, so the calendar
  * never shows a title that hasn't shipped.
  */
@@ -18,8 +24,12 @@ export interface SeasonDoor {
   date: string;
   /** Its day of the month: Door 18, Door 1, Door 5. */
   number: number;
-  /** Day of the run, 1 to 15; null for the last door. */
+  /** Release day of the run, 1 to 11; null for a weekend and the last door. */
   day: number | null;
+  /** Saturday or Sunday: no release, the door stays shut. */
+  weekend: boolean;
+  /** Jan 5. */
+  last: boolean;
   /** "Tue". */
   weekday: string;
   state: DoorState;
@@ -54,8 +64,6 @@ const DRAWN = new Map<number, Drawn>([
   [5, { area: [5, 3, 1, 2], tone: "green" }],
 ]);
 
-const ALL_DOORS = DRAWN.size;
-
 function at(date: string): Date {
   return new Date(`${date}T12:00:00Z`);
 }
@@ -74,18 +82,25 @@ export function isPassDay(today: string): boolean {
 
 export function seasonDoors(today: string): SeasonDoor[] {
   const live = new Map(liveReleases(today).map((r) => [r.date, r]));
-  return seasonDoorDates().map((date, index) => {
+  let releaseDay = 0;
+  return seasonDoorDates().map((date) => {
     const number = doorNumber(date);
     const release = live.get(date) ?? null;
     const last = date === SEASON_LAST_DOOR;
+    const weekend = isWeekend(date);
+    if (!last && !weekend) {
+      releaseDay += 1;
+    }
     const open = last ? isPassDay(today) : release !== null;
     const drawn = DRAWN.get(number) ?? { area: [1, 1, 1, 1], tone: "green" };
     return {
       date,
       number,
-      day: last ? null : index + 1,
+      day: last || weekend ? null : releaseDay,
+      weekend,
+      last,
       weekday: format(date, { weekday: "short" }),
-      state: open ? "open" : date === today ? "tonight" : "sealed",
+      state: open ? "open" : date === today && !weekend ? "tonight" : "sealed",
       release,
       tone: drawn.tone,
       area: drawn.area,
@@ -93,23 +108,28 @@ export function seasonDoors(today: string): SeasonDoor[] {
   });
 }
 
-/** "Dec 18 – Jan 5 · 1 open, 15 to go". */
+/** The doors that open: every weekday's and Jan 5's. */
+export function releaseDoors(doors: readonly SeasonDoor[]): SeasonDoor[] {
+  return doors.filter((door) => !door.weekend);
+}
+
+/** "Dec 18 – Jan 5 · 1 open, 11 to go". Weekends don't count. */
 export function countLine(doors: readonly SeasonDoor[]): string {
+  const all = releaseDoors(doors).length;
   const open = doors.filter((door) => door.state === "open").length;
-  const togo = ALL_DOORS - open;
-  const tail =
-    togo === 0 ? `all ${ALL_DOORS} open` : `${open} open, ${togo} to go`;
+  const togo = all - open;
+  const tail = togo === 0 ? `all ${all} open` : `${open} open, ${togo} to go`;
   return `Dec 18 – Jan 5 · ${tail}`;
 }
 
-/** The door a returning visitor wants: today's, else the newest open, else the first. */
+/** The door a returning visitor wants: today's on a weekday, else the newest open, else the first. */
 export function todaysDoor(
   doors: readonly SeasonDoor[],
   today: string,
 ): SeasonDoor {
   const first = doors[0] as SeasonDoor;
   return (
-    doors.find((door) => door.date === today) ??
+    doors.find((door) => door.date === today && !door.weekend) ??
     doors
       .filter((door) => door.state === "open" && door.date <= today)
       .at(-1) ??
@@ -117,7 +137,7 @@ export function todaysDoor(
   );
 }
 
-/** "Day 2, Sat Dec 19" or, for the last door, "Tue Jan 5". */
+/** "Day 2, Mon Dec 21" or, for a weekend and the last door, "Sat Dec 19". */
 export function doorName(door: SeasonDoor): string {
   const when = format(door.date, {
     weekday: "short",
@@ -130,6 +150,14 @@ export function doorName(door: SeasonDoor): string {
 /** "Saturday, Dec 20". */
 export function longWhen(date: string): string {
   return format(date, { weekday: "long", month: "short", day: "numeric" });
+}
+
+/** On a weekend door: "The next door opens Monday, Dec 21." (after Jan 1 it's Jan 5). */
+export function weekendNote(date: string): string {
+  const next = seasonDoorDates().find((day) => day > date && !isWeekend(day));
+  return next
+    ? `The next door opens ${longWhen(next)}.`
+    : "Every door is open.";
 }
 
 /** "Door 18 · Day 1 · Friday, December 18". */
@@ -175,7 +203,7 @@ export function insideLine(release: Release | null): string {
 
 /** "Next door: Wed 16, opens tonight". */
 export function nextDoorLine(door: SeasonDoor, today: string): string {
-  const name = door.day
+  const name = !door.last
     ? `${door.weekday} ${door.number}`
     : format(door.date, {
         weekday: "short",
@@ -210,7 +238,9 @@ export function nextDoor(
   doors: readonly SeasonDoor[],
   door: SeasonDoor,
 ): SeasonDoor | null {
-  return doors[doors.indexOf(door) + 1] ?? null;
+  return (
+    doors.slice(doors.indexOf(door) + 1).find((next) => !next.weekend) ?? null
+  );
 }
 
 /** Where a door's .ics lives: "Nudge me when it opens" and "Add to calendar". */
@@ -222,12 +252,12 @@ function icsText(value: string): string {
   return value.replace(/[\\;,]/gu, (match) => `\\${match}`);
 }
 
-/** An all-day event for the day a door opens, or null for a date with no door. */
+/** An all-day event for the day a door opens, or null for a date with no door or a weekend. */
 export function doorCalendar(
   date: string,
   stamp: Date = new Date(),
 ): string | null {
-  if (!seasonDoorDates().includes(date)) {
+  if (!seasonDoorDates().includes(date) || isWeekend(date)) {
     return null;
   }
   const number = doorNumber(date);

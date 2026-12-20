@@ -40,7 +40,7 @@ describe("buffalo://releases on the public MCP", () => {
           ),
         })
         .parse(JSON.parse(content.text));
-      expect(body.run.days).toBe(15);
+      expect(body.run.days).toBe(11);
       expect(body.releases.map((release) => release.day)).toEqual([1]);
     } finally {
       await client.close();

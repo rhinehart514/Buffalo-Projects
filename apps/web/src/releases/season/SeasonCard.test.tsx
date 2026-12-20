@@ -16,16 +16,16 @@ describe("SeasonCard", () => {
     expect(onView).toHaveBeenLastCalledWith("spread", null);
     fireEvent.click(
       screen.getByRole("button", {
-        name: /Skip to today.s door: Day 2, Sat Dec 19/u,
+        name: /Skip to today.s door: Day 1, Fri Dec 18/u,
       }),
     );
-    expect(onView).toHaveBeenLastCalledWith("spread", 19);
+    expect(onView).toHaveBeenLastCalledWith("spread", 18);
   });
 
-  it("opens on the calendar: 16 doors, one open, tonight's glowing, the rest sealed", () => {
+  it("opens on the calendar: 16 doors, one open, weekends off, the rest sealed", () => {
     render(<SeasonCard today="2026-12-19" view="spread" />);
     expect(
-      screen.getByText("Dec 18 – Jan 5 · 1 open, 15 to go"),
+      screen.getByText("Dec 18 – Jan 5 · 1 open, 11 to go"),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^Door \d+/u })).toHaveLength(
       16,
@@ -36,7 +36,9 @@ describe("SeasonCard", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /^Door 19, .*: opens tonight/u }),
+      screen.getByRole("button", {
+        name: /^Door 19, .*: weekend, no release/u,
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /^Door 23, .*: sealed/u }),
@@ -61,7 +63,7 @@ describe("SeasonCard", () => {
     ).toHaveAttribute("href", "/projects");
     expect(
       within(tag).getByRole("button", {
-        name: /Next door: Sat 19, opens tonight/u,
+        name: /Next door: Mon 21, opens the day it ships/u,
       }),
     ).toBeInTheDocument();
   });
@@ -77,6 +79,14 @@ describe("SeasonCard", () => {
     expect(
       within(popover).getByRole("link", { name: "Nudge me when it opens" }),
     ).toHaveAttribute("href", "/releases/door.ics?date=2026-12-23");
+  });
+
+  it("a weekend door says there's no release and when the next one opens", () => {
+    render(<SeasonCard today="2026-12-19" view="spread" door={19} />);
+    const popover = screen.getByRole("dialog", { name: "Weekends off" });
+    expect(
+      within(popover).getByText("The next door opens Monday, Dec 21."),
+    ).toBeInTheDocument();
   });
 
   it("the Jan 5 door hints at what's behind it", () => {

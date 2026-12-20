@@ -13,11 +13,13 @@ import {
   longWhen,
   nextDoor,
   nextDoorLine,
+  releaseDoors,
   SEASON_JOIN_PATH,
   seasonDoors,
   tagKicker,
   tagSubline,
   todaysDoor,
+  weekendNote,
   type SeasonDoor,
 } from "./season";
 import styles from "./SeasonCard.module.css";
@@ -98,7 +100,7 @@ export function SeasonCard({
       {state.view === "front" ? (
         <Front
           target={todaysDoor(doors, today)}
-          doorCount={doors.length}
+          doorCount={releaseDoors(doors).length}
           onOpen={() => go("spread", null)}
           onSkip={(number) => go("spread", number)}
         />
@@ -151,7 +153,7 @@ function Front({
             <span className={styles["coverWord"]}>Launchings</span>
           </h2>
           <p className={styles["coverLine"]}>
-            {doorCount} doors. Each opens when it ships.
+            {doorCount} doors, one each weekday. Each opens when it ships.
           </p>
         </div>
       </div>
@@ -225,8 +227,8 @@ function Spread({
           <p className={styles["dear"]}>Dear Buffalo,</p>
           <p className={styles["note"]}>
             About 3,800 jobs came through Buffalo Projects this year. Next
-            we&rsquo;re building for the people who make them. A release a day,
-            each behind a door.
+            we&rsquo;re building for the people who make them. A release every
+            weekday, each behind a door.
           </p>
           <p className={styles["signoff"]}>the Buffalo Projects team</p>
           <hr className={styles["divider"]} />
@@ -327,6 +329,9 @@ function doorLabel(door: SeasonDoor): string {
       ? `Door ${door.number}, ${when}: open, ${insideLine(door.release)}`
       : `Door ${door.number}, ${when}: open`;
   }
+  if (door.weekend) {
+    return `Door ${door.number}, ${when}: weekend, no release`;
+  }
   return door.state === "tonight"
     ? `Door ${door.number}, ${when}: opens tonight`
     : `Door ${door.number}, ${when}: sealed`;
@@ -356,7 +361,7 @@ function DoorCell({
   const popoverId = useId();
   const open = door.state === "open";
   const big = rows > 1;
-  const last = door.day === null;
+  const last = door.last;
   return (
     <li
       className={styles["cell"]}
@@ -402,7 +407,9 @@ function DoorCell({
         ) : (
           <>
             <span className={styles["doorTop"]}>
-              <span className={styles["doorDay"]}>{door.weekday}</span>
+              <span className={styles["doorDay"]}>
+                {door.weekend ? `${door.weekday} · Off` : door.weekday}
+              </span>
               {door.state === "tonight" ? (
                 <span className={styles["tonight"]}>Tonight</span>
               ) : null}
@@ -463,8 +470,7 @@ function Popover({
   useEffect(() => {
     ref.current?.focus();
   }, []);
-  const last = door.day === null;
-  if (last) {
+  if (door.last) {
     return (
       <Panel
         ref={ref}
@@ -489,6 +495,35 @@ function Popover({
           <CalendarPlus size={14} aria-hidden />
           Add to calendar
         </a>
+        <Button
+          variant="surface"
+          type="button"
+          className={styles["srClose"]}
+          onClick={onClose}
+        >
+          Close
+        </Button>
+      </Panel>
+    );
+  }
+  if (door.weekend) {
+    return (
+      <Panel
+        ref={ref}
+        id={id}
+        returnFocus={false}
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={styles["popover"]}
+      >
+        <p className={styles["popoverKicker"]}>
+          <Lock size={16} aria-hidden />
+          {longWhen(door.date)} · weekend
+        </p>
+        <p id={titleId} className={styles["popoverTitle"]}>
+          Weekends off
+        </p>
+        <p className={styles["popoverSays"]}>{weekendNote(door.date)}</p>
         <Button
           variant="surface"
           type="button"

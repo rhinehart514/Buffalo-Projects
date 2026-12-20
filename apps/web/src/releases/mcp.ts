@@ -6,7 +6,7 @@ export const RELEASES_RESOURCE = {
   metadata: {
     title: "Buffalo Projects releases",
     description:
-      "One release a day from Dec 18, 2026 to Jan 1, 2027: each day's release, what it does and its links, listed only once it is live. The same list as buffaloprojects.com/releases.",
+      "One release every weekday from Dec 18, 2026 to Jan 1, 2027: each day's release, what it does and its links, listed only once it is live. The same list as buffaloprojects.com/releases.",
     mimeType: "application/json",
   },
 } as const;
