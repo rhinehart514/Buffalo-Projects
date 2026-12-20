@@ -86,7 +86,17 @@ describe("holiday theme rules", () => {
       ["christmas", "nutcracker-and-holiday-shows"],
     ],
     ["New Year's Eve Gala", "party", ["new-years-eve"]],
-    ["Noon Year's Eve", "family event", ["new-years-eve"]],
+    ["Noon Year's Eve", "family event", ["new-years-eve", "noon-years-eve"]],
+    [
+      '"Noon" Year\'s Eve Family Dance Party',
+      "library program",
+      ["new-years-eve", "noon-years-eve"],
+    ],
+    [
+      "New Years Eve Baby Rave",
+      "library storytime",
+      ["new-years-eve", "noon-years-eve"],
+    ],
     ["NYE at Canalside", "party", ["new-years-eve"]],
     ["Community Menorah Lighting", "community event", ["hanukkah"]],
     ["Chanukah Celebration", "community event", ["hanukkah"]],

@@ -86,6 +86,29 @@ describe("scheduleGoogleBatch", () => {
     expect(batch.notifications).toHaveLength(6);
   });
 
+  it("announces pages Google does not hold before re-sends, newest first", () => {
+    const changes: GoogleNotification[] = [
+      page("resend", "URL_UPDATED", "changed"),
+      { ...page("older", "URL_UPDATED", "new"), postedAt: "2026-10-01" },
+      { ...page("newer", "URL_UPDATED", "new"), postedAt: "2026-10-25" },
+      page("reopened", "URL_UPDATED", "new"),
+      page("closed", "URL_DELETED", "gone"),
+    ];
+    const batch = schedule(
+      changes,
+      [],
+      [sent("resend"), sent("closed"), sent("reopened", "URL_DELETED")],
+      { limit: 4, reserve: 4 },
+      changes.map((item) => item.url),
+    );
+    expect(
+      batch.notifications.map((item) => item.url.split("/").at(-1)),
+    ).toEqual(["closed", "newer", "reopened", "older"]);
+    expect(batch.deferred.map((item) => item.url.split("/").at(-1))).toEqual([
+      "resend",
+    ]);
+  });
+
   it("does not resend a 'new' page Google already has", () => {
     const changes = [page("job-1", "URL_UPDATED", "new")];
     const batch = schedule(changes, ELIGIBLE, [sent("job-1")], {

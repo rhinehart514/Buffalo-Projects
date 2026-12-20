@@ -153,7 +153,7 @@ A token is made per read, for that one repository, and kept nowhere. It is made 
 
 After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify`, against the snapshot production served before (`--base-dir` in storage mode, `--base=HEAD~1` when bundled). It diffs previous and new data the way the sitemap does.
 
-- Google's Indexing API gets `URL_UPDATED` for new or changed job pages with JobPosting data (newest first), then `URL_DELETED` for closed ones, at most 200 per run. It is never sent other page types.
+- Google's Indexing API gets `URL_DELETED` for closed job pages, then `URL_UPDATED` for job pages with JobPosting data: pages Google has not been told are live first (newest posting first), re-sends of changed pages last. At most 200 per run; the rest wait in the queue. It is never sent other page types.
 - IndexNow (Bing, Yandex, others) gets one batch of every changed job, collection and event page.
 - A missing credential skips that engine. A failed notification never fails the refresh.
 - `--dry-run` prints what would be sent. `--backfill` announces every current page once; run it on consecutive days to work through the Google quota.
