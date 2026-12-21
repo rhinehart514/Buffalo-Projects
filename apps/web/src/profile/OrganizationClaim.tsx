@@ -112,7 +112,7 @@ export function ClaimPrompt({
   organizationId: string;
   slug: string;
   name: string;
-  /** The Organization's own website domain, when we know it. */
+  /** The domain whose addresses take the page at once; null when every claim is reviewed. */
   domain: string | null;
   /** How many public listings the page is built from. */
   listings: number;

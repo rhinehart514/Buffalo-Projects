@@ -560,7 +560,9 @@ export function PublicShell({
       {/* Signed out, the card is offered once, on home and Projects only:
           a job or event opened from search is never behind a pop-up. */}
       {session === "in" ? (
-        <SeasonHost />
+        // Never over an organization's page: a claim link lands its new
+        // keeper there, on the controls they came for.
+        <SeasonHost greet={!pathname.startsWith("/organizations/")} />
       ) : session === "out" ? (
         <SeasonHost
           visitor

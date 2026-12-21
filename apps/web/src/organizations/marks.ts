@@ -76,3 +76,72 @@ export function organizationMark(
   }
   return null;
 }
+
+/**
+ * Homepages of organizations based in the eight WNY counties. A verified email
+ * on one of these takes that organization's page with no review
+ * (claimDoor.ts). Everyone else is reviewed: a chain's domain covers thousands
+ * of people elsewhere, even one based here (Tops, Delaware North), and a name
+ * can mislead (Buffalo Construction is in Louisville). Add a site only once
+ * its own pages say it is based here.
+ */
+const LOCAL_HOMEPAGES: ReadonlySet<string> = new Set([
+  "43north.org",
+  "716coffee.club",
+  "aspirewny.org",
+  "bnmc.org",
+  "buffalocitymission.org",
+  "buffalogamespace.com",
+  "buffaloprojects.com",
+  "buffalopumps.com",
+  "calspan.com",
+  "centivo.com",
+  "chsbuffalo.org",
+  "cubrc.org",
+  "feedmorewny.org",
+  "gateway-longview.org",
+  "graham-mfg.com",
+  "holimont.com",
+  "independenthealth.com",
+  "infotechwny.com",
+  "kaleidahealth.org",
+  "launchny.org",
+  "legalaidbuffalo.org",
+  "people-inc.org",
+  "perrysicecream.com",
+  "senecacasinos.com",
+  "staffbuffalo.com",
+  "stbcbeer.com",
+  "takeform.net",
+  "tapecon.com",
+  "techbuffalo.org",
+  "thepartnership.org",
+  "tronconisegarra.com",
+  "uwbec.org",
+  "wkbw.com",
+  "wny48.com",
+  "wnylc.com",
+]);
+
+/**
+ * A local organization's own homepage, or null. Only a page that said it is
+ * this organization is held (scripts/fetch-organization-marks.ts), so a
+ * careers page, job board or logo source never stands in for it.
+ */
+export function organizationHomepage(names: readonly string[]): string | null {
+  if (names.some((each) => isEmployerNameOptedOut(each))) {
+    return null;
+  }
+  for (const each of names) {
+    const mark = HOMEPAGE_MARK_BY_ORGANIZATION.get(
+      jobImageOrganizationKey(each),
+    );
+    if (mark) {
+      const homepage = new URL("/", mark.sourceUrl);
+      return LOCAL_HOMEPAGES.has(homepage.hostname.replace(/^www\./u, ""))
+        ? homepage.href
+        : null;
+    }
+  }
+  return null;
+}

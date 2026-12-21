@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
-import { websiteDomain } from "@/organizations/employerRead";
+import { instantClaimDomain } from "@/organizations/employerRead";
 import { organizationMark } from "@/organizations/marks";
 import {
   offeringKindLabels,
@@ -484,7 +484,7 @@ export function OrganizationPublicView({
             organizationId={organization.id}
             slug={organization.slug}
             name={organization.displayName}
-            domain={websiteDomain(organization.canonicalWebsite)}
+            domain={instantClaimDomain(organization.canonicalWebsite)}
             listings={jobs.length + events.length}
           />
         ) : (
