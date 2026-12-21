@@ -1,6 +1,5 @@
 import "server-only";
 
-
 import type {
   CollectionReference,
   DocumentData,

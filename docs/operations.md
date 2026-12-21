@@ -75,12 +75,13 @@ Record the SHA you verified and whether it was preview or production. A release 
 
 Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (none has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
 
-| Env name                    | What it sends                                                                                                                                                   | Default |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `EMPLOYER_REPLY_EMAILS`     | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies" | off     |
-| `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                       | off     |
-| `RECORD_NOTICES`            | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                        | off     |
-| `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                        | off     |
+| Env name                    | What it sends                                                                                                                                                           | Default |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `EMPLOYER_REPLY_EMAILS`     | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies"         | off     |
+| `EMPLOYER_MONTHLY_EMAILS`   | Asks each employer who keeps a page what is still open, once a month at most (`/api/cron/employer-questions`, daily). Off, nobody is asked and no posted job comes down | off     |
+| `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                               | off     |
+| `RECORD_NOTICES`            | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                                | off     |
+| `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                                | off     |
 
 ## Refresh
 

@@ -13,6 +13,7 @@ import {
   type FirstAskDependencies,
 } from "./employerReadComposition";
 import { createOrganizationAdjustments } from "./adjustments";
+import { createEmployerEmailStore } from "./employerEmailStore";
 import { createEmployerReadStore } from "./employerReadStore";
 import { readRoleAnswers } from "./roleAnswersRead";
 import { organizationRecordFixture } from "./testFixtures";
@@ -120,6 +121,7 @@ function setup() {
       Promise.resolve(slug === "acme-health" ? projection : null),
     history: () => history,
     jobs: () => [],
+    posted: () => Promise.resolve([]),
     pooled: (slug) => listPooledAsks(db, slug),
     tellAskers: (askIds, note, at) =>
       answerPooledAsks(askIds, note, { db, now: at }),
@@ -373,6 +375,7 @@ describe("the first ask about a role", () => {
         return Promise.resolve("sent");
       },
       sending: () => sending,
+      emails: createEmployerEmailStore(base.db),
     };
     return { ...base, dependencies, sent };
   }

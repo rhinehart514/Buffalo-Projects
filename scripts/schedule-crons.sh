@@ -14,7 +14,8 @@
 # A failed attempt (any non-2xx, or no answer) is retried with backoff until
 # the retries run out or the next scheduled run, whichever comes first. Every
 # route is safe to call twice: record-read resumes from its cursor,
-# record-notices remembers what it last told each person, and data-freshness
+# record-notices remembers what it last told each person, employer-questions
+# takes an employer's one turn a month before asking, and data-freshness
 # throttles its alert emails.
 # A job that still fails, or never ran, turns the cron alarm red
 # (.github/workflows/crons.yml, scripts/check-crons.mjs).
@@ -34,6 +35,7 @@ HOURLY_RETRY="2|120s|600s|2"
 # scripts/check-crons.mjs reads these rows: they are the one list of jobs.
 JOBS=(
   "data-freshness|0 15 * * *|/api/cron/data-freshness|60s|$NIGHTLY_RETRY"
+  "employer-questions|0 14 * * *|/api/cron/employer-questions|240s|$NIGHTLY_RETRY"
   "record-notices|7 * * * *|/api/cron/record-notices|140s|$HOURLY_RETRY"
   "record-read|30 9 * * *|/api/cron/record-read|240s|$NIGHTLY_RETRY"
 )

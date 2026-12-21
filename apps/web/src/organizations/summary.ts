@@ -2,7 +2,11 @@ import type { OrganizationPublicProjectionV1 } from "./contracts";
 
 import { todayIso } from "@/time/buffaloDate";
 
-export function countLabel(count: number, singular: string, plural = `${singular}s`) {
+export function countLabel(
+  count: number,
+  singular: string,
+  plural = `${singular}s`,
+) {
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
 }
 

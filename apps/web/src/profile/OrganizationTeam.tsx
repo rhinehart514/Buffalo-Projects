@@ -46,6 +46,7 @@ import {
 } from "@/organizations/employerAnswer";
 import type { OrganizationOffering } from "@/organizations/offeringContracts";
 import type { OpenRole } from "@/organizations/openRolesRead";
+import { standingLine } from "@/organizations/postedJobStanding";
 import { teamOnPageClient } from "@/organizations/teamOnPageClient";
 import type {
   TeamOnPageCommand,
@@ -299,6 +300,31 @@ export interface TeamEvent {
   readonly where: string;
 }
 
+/** Saves a role's one answer and says what it did. */
+async function answerRole(
+  { act }: TeamOnPage,
+  recordId: string,
+  label: string,
+  answer: EmployerAnswer,
+): Promise<void> {
+  try {
+    await act({ do: "answer", answer: { recordId, label, answer } });
+    say({
+      irreversible: true,
+      text:
+        answer === "filled"
+          ? `${label} is filled. It leaves Buffalo’s listings.`
+          : `${label}: ${ANSWER_LABELS[answer].toLowerCase()}. It shows on its job page.`,
+    });
+  } catch (failure) {
+    say({
+      irreversible: true,
+      text: problemWords(failure instanceof Error ? failure : String(failure)),
+      keep: true,
+    });
+  }
+}
+
 /**
  * "Roles we read": each role a source lists, with its one answer beside it
  * and a way to correct what the source got wrong; the team's own roles,
@@ -335,7 +361,11 @@ export function TeamRoles({
       (adjustment) =>
         adjustment.recordType === "jobs.opening" && adjustment.recordId === id,
     ) ?? null;
-  const shown = new Set(roles.map((role) => role.id));
+  // Shown elsewhere: as a listed role, or under "Posted by your team".
+  const shown = new Set([
+    ...roles.map((role) => role.id),
+    ...Object.values(record.posted).map((job) => job.recordId),
+  ]);
   // A role the team posted is under "Posted by your team", with its edit.
   const readRoles = roles.filter((role) => !postedJobKeyIn(role.jobId));
   // Filled roles leave the listings; they stay here so the answer can change.
@@ -348,31 +378,6 @@ export function TeamRoles({
       (one, other) =>
         Number(one.state === "closed") - Number(other.state === "closed"),
     );
-  const answer =
-    (recordId: string, label: string) => async (choice: EmployerAnswer) => {
-      try {
-        await act({
-          do: "answer",
-          answer: { recordId, label, answer: choice },
-        });
-        say({
-          irreversible: true,
-          text:
-            choice === "filled"
-              ? `${label} is filled. It leaves Buffalo’s listings.`
-              : `${label}: ${ANSWER_LABELS[choice].toLowerCase()}. It shows on its job page.`,
-        });
-      } catch (failure) {
-        say({
-          irreversible: true,
-          text: problemWords(
-            failure instanceof Error ? failure : String(failure),
-          ),
-          keep: true,
-        });
-      }
-    };
-
   return (
     <Layer as="section" aria-labelledby={headingId} className={t["plate"]}>
       <div className={t["plateHead"]}>
@@ -415,7 +420,9 @@ export function TeamRoles({
                   <RoleAnswer
                     title={role.title}
                     value={answered?.answer ?? null}
-                    onAnswer={answer(role.id, role.title)}
+                    onAnswer={(choice) =>
+                      answerRole(team, role.id, role.title, choice)
+                    }
                   />
                   <Button
                     variant="move-quiet"
@@ -441,7 +448,9 @@ export function TeamRoles({
                 <RoleAnswer
                   title={answered.title}
                   value="filled"
-                  onAnswer={answer(id, answered.title)}
+                  onAnswer={(choice) =>
+                    answerRole(team, id, answered.title, choice)
+                  }
                 />
               </div>
             </li>
@@ -525,7 +534,14 @@ function OwnRow({
   if (!team) {
     return null;
   }
-  const state =
+  const posted = team.record.posted[offering.id];
+  const standing = posted?.standing;
+  // Down, or asked and not answered: no choice is pressed, so any one answers.
+  const answered =
+    posted && (standing?.state === "live" || standing?.state === "filled")
+      ? team.record.answers[posted.recordId]
+      : undefined;
+  const opens =
     offering.state === "published"
       ? offering.clicks > 0
         ? `${offering.clicks.toLocaleString("en-US")} opened the link`
@@ -533,13 +549,19 @@ function OwnRow({
       : offering.state === "closed"
         ? "closed"
         : "not posted yet";
+  const state = !standing
+    ? opens
+    : offering.clicks > 0
+      ? `${standingLine(standing)} · ${opens}`
+      : standingLine(standing);
+  const off =
+    offering.state === "closed" ||
+    standing?.state === "down" ||
+    standing?.state === "filled";
   const send = async (command: Parameters<typeof teamOnPageClient.act>[1]) =>
     teamOnPageClient.act(team.organizationId, command);
   return (
-    <li
-      className={t["row"]}
-      data-closed={offering.state === "closed" ? "" : undefined}
-    >
+    <li className={t["row"]} data-closed={off ? "" : undefined}>
       <div className={t["rowText"]}>
         <a
           className={t["rowName"]}
@@ -567,7 +589,15 @@ function OwnRow({
         </p>
       </div>
       <div className={t["rowMoves"]}>
-        {offering.state === "published" ? (
+        {posted ? (
+          <RoleAnswer
+            title={offering.title}
+            value={answered?.answer ?? null}
+            onAnswer={(choice) =>
+              answerRole(team, posted.recordId, offering.title, choice)
+            }
+          />
+        ) : offering.state === "published" ? (
           <Button
             variant="move-quiet"
             size="sm"

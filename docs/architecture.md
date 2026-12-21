@@ -59,6 +59,8 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 - The record is edited where it is read: the public page stays cached and identical for everyone, and a signed-in grant holder's browser asks `GET /api/organizations/[idOrSlug]/team` for controls (ADR, 11/18).
 - One answer per role, stored on its Adjustment and read only through `organizations/roleAnswers.ts`. A correction never closes a role; only an answer does.
 - Reply links (`/ask/[token]`) are keyed by the token's SHA-256. Nothing is public until the employer presses Publish; answers show for 30 days. Answering is the claim: auto-granted only to a verified address on the Organization's own website domain, otherwise reviewed.
+- Whether a posted job is still open is worked out on each read, never stored (`organizations/postedJobs.ts`): from when it was published, when we last asked (`askedAt`) and the latest answer. Filled takes it down at once, with the source copy it replaced. No answer takes it down a week after we ask, and any later answer puts it back. A job read from an employer's own site follows that site; only its old answer stops showing.
+- `/api/cron/employer-questions` (`organizations/monthlyQuestion.ts`) asks each kept Organization at most once every 30 days, sharing one count (`organizations/employerEmailStore.ts`) with the first-ask email. "Stop these emails" (`/api/ask/[token]/stop`) ends both, and the question then waits on the page. A job nobody was asked about never comes down.
 - A signed-in person can host an event; it goes through the Inbox as a `person` message and publishes only when an admin approves it, as "Hosted by <name>". Their uid never reaches the record (ADR, 11/18).
 
 ### Record, Profile

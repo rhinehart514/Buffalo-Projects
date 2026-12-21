@@ -1,9 +1,17 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 
-import type { Firestore } from "firebase-admin/firestore";
+import type {
+  Firestore,
+  QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
 import type { z } from "zod";
 
+import {
+  adjustmentDocumentId,
+  adjustmentSchema,
+  type OrganizationAdjustment,
+} from "./adjustmentContracts";
 import { invalidateOrganizationProjection } from "./invalidation";
 import {
   offeringIsPublishable,
@@ -12,6 +20,12 @@ import {
   type offeringCommandSchema,
 } from "./offeringContracts";
 import { isOrganizationGrantActive, isPublicOrganization } from "./policy";
+import {
+  isListed,
+  postedJobRecordId,
+  postedJobs,
+  type PostedJob,
+} from "./postedJobs";
 import {
   publishedOffering,
   offeringDeadlinePassed,
@@ -35,6 +49,40 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
       throw new OrganizationTeamError("Organization unavailable.", 404);
     }
     return db.collection(ORGANIZATIONS_COLLECTION).doc(id);
+  }
+  function adjustmentsIn(docs: readonly QueryDocumentSnapshot[]) {
+    return docs.flatMap((doc): OrganizationAdjustment[] => {
+      const parsed = adjustmentSchema.safeParse(doc.data());
+      return parsed.success ? [parsed.data] : [];
+    });
+  }
+  /** Every job the Organization has published here, and where each stands. */
+  async function posted(id: string, now = new Date()): Promise<PostedJob[]> {
+    const root = ref(id);
+    const [offerings, adjustments] = await Promise.all([
+      root.collection("offerings").get(),
+      root.collection("adjustments").get(),
+    ]);
+    return postedJobs(
+      id,
+      offerings.docs.map((doc) => offeringSchema.parse(doc.data())),
+      adjustmentsIn(adjustments.docs),
+      now.getTime(),
+    );
+  }
+  /** Notes that its team was asked about these jobs: a week to say. */
+  async function markAsked(
+    id: string,
+    offeringIds: readonly string[],
+    now = new Date(),
+  ): Promise<void> {
+    const batch = db.batch();
+    for (const offeringId of offeringIds) {
+      batch.update(ref(id).collection("offerings").doc(offeringId), {
+        askedAt: now.toISOString(),
+      });
+    }
+    await batch.commit();
   }
   async function list(id: string, subject?: NetworkSubject) {
     const root = ref(id);
@@ -64,7 +112,23 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
         const offerings = (await tx.get(root.collection("offerings"))).docs.map(
           (s) => offeringSchema.parse(s.data()),
         );
+        // Filled, or nobody answered for it: gone here as from Jobs.
+        const off = subject
+          ? new Set<string>()
+          : new Set(
+              postedJobs(
+                id,
+                offerings,
+                adjustmentsIn(
+                  (await tx.get(root.collection("adjustments"))).docs,
+                ),
+                Date.now(),
+              )
+                .filter((job) => !isListed(job))
+                .map((job) => job.offering.id),
+            );
         return offerings
+          .filter((offering) => !off.has(offering.id))
           .flatMap((offering) => {
             if (subject) {
               return [offering];
@@ -189,8 +253,23 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
               }
             : (current?.publishedFields ?? null),
         clicks: current?.clicks ?? 0,
+        askedAt:
+          command.action === "publish" ? null : (current?.askedAt ?? null),
       });
       tx.set(target, offering);
+      if (command.action === "publish" && offering.kind === "job") {
+        // Posting it again takes back an old "Filled".
+        tx.delete(
+          root
+            .collection("adjustments")
+            .doc(
+              adjustmentDocumentId(
+                "jobs.opening",
+                postedJobRecordId(id, offeringId),
+              ),
+            ),
+        );
+      }
       return { organization, offering };
     });
     invalidateOrganizationProjection(result.organization);
@@ -238,7 +317,17 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
       }
       const stored = offeringSchema.parse(snapshot.data());
       const offering = publishedOffering(stored);
-      if (!offering || offeringDeadlinePassed(offering, Date.now())) {
+      const [job] = postedJobs(
+        id,
+        [stored],
+        adjustmentsIn((await tx.get(root.collection("adjustments"))).docs),
+        Date.now(),
+      );
+      if (
+        !offering ||
+        offeringDeadlinePassed(offering, Date.now()) ||
+        (job && !isListed(job))
+      ) {
         throw new OrganizationTeamError(
           "This offering is no longer available.",
           410,
@@ -254,5 +343,5 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
       );
     });
   }
-  return { list, mutate, post, follow };
+  return { list, mutate, post, posted, markAsked, follow };
 }

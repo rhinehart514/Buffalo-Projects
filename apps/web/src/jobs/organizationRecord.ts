@@ -15,6 +15,7 @@ import type { JobOrganizationRecord, JobSourceRun } from "./schema";
 import { findWnyMunicipality } from "./wnyMunicipalities";
 
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { isFreshAnswer } from "@/organizations/employerAnswer";
 import { organizationIdentity } from "@/publicData/identity";
 
 /**
@@ -53,6 +54,11 @@ export interface OrganizationPostedJob {
   readonly location: string | null;
   readonly publishedAt: string | null;
   readonly updatedAt: string;
+  /** Set once it is no longer open: filled, or its team never answered. */
+  readonly off?: {
+    readonly at: string;
+    readonly why: "filled" | "unanswered";
+  } | null;
 }
 
 /** An Organization's correction to a role a source listed. */
@@ -87,6 +93,8 @@ export interface ClosedJob {
   readonly job: PublishedJob;
   readonly closedAt: string;
   readonly organizationName: string;
+  /** It came down because nobody said it was still open. */
+  readonly unanswered?: boolean;
 }
 
 export interface ComposedJobs {
@@ -255,6 +263,10 @@ function adjustedJob(
  *   Organization, same normalized title) when exactly one source row matches:
  *   the Organization's fields win and the source's link stays as a fallback.
  *   With several matches it cannot say which is the same role, so all stay.
+ * - A posted opening that is filled leaves with the copy it replaced, unless
+ *   the source listed that copy afterwards, or gives it no date and the
+ *   answer has gone stale. One nobody answered for leaves
+ *   alone: what the employer's own site lists still stands.
  */
 export function composeOrganizationJobs(
   base: PublishedJobsSnapshot,
@@ -331,6 +343,27 @@ export function composeOrganizationJobs(
           normalizedRoleTitle(job.title) === title,
       );
       const source = same.length === 1 ? same[0] : undefined;
+      if (posting.off) {
+        const { at, why } = posting.off;
+        const closing = {
+          closedAt: at,
+          organizationName: party.name,
+          unanswered: why === "unanswered",
+        };
+        const job = postedJob(party, posting, record);
+        closed.set(jobSlug(job), { job, ...closing });
+        if (
+          source &&
+          why === "filled" &&
+          (source.postedAt
+            ? Date.parse(source.postedAt) <= Date.parse(at)
+            : isFreshAnswer(at, Date.parse(record.readAt)))
+        ) {
+          replaced.add(source);
+          closed.set(jobSlug(source), { job: source, ...closing });
+        }
+        continue;
+      }
       if (source) {
         replaced.add(source);
       }
@@ -343,6 +376,10 @@ export function composeOrganizationJobs(
         ),
       );
     }
+    const listed = own.filter((posting) => !posting.off).length;
+    if (listed === 0) {
+      continue;
+    }
     sourceRuns.push({
       sourceId: `${ORGANIZATION_SOURCE_PREFIX}${party.id}`,
       organization: party.name,
@@ -350,8 +387,8 @@ export function composeOrganizationJobs(
       status: "healthy",
       attemptedAt: record.readAt,
       lastSuccessfulAt: record.readAt,
-      observed: own.length,
-      published: own.length,
+      observed: listed,
+      published: listed,
       previous: 0,
       reason: null,
     });

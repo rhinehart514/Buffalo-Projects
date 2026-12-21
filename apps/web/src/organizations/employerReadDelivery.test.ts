@@ -100,6 +100,33 @@ describe("the reply link email", () => {
     expect(sent[0]?.text).toContain("Nobody who asked is named");
   });
 
+  it("asks what is still open, says what comes down when, and can be stopped", async () => {
+    const sent: OutgoingEmail[] = [];
+    await sendEmployerReadEmail(
+      {
+        to: "olive@one.org",
+        organizationName: "One & Co",
+        path: `/ask/${"a".repeat(43)}`,
+        expiresAt: "2027-02-19T12:00:00.000Z",
+        monthly: {
+          roles: 3,
+          comingDown: ["Line Cook", "Host", "Baker"],
+          on: "2027-01-27T15:00:00.000Z",
+        },
+      },
+      { send: (email) => Promise.resolve(void sent.push(email)) },
+    );
+    const [email] = sent;
+    expect(email?.subject).toBe("Are these One & Co jobs still open?");
+    expect(email?.text).toContain(
+      "Line Cook, Host and 1 more come down on January 27, 2027 if we don't hear from you.",
+    );
+    expect(email?.html).toContain("One &amp; Co");
+    const stop = `/api/ask/${"a".repeat(43)}/stop`;
+    expect(email?.text).toContain(stop);
+    expect(email?.headers?.["List-Unsubscribe"]).toContain(stop);
+  });
+
   it("says when no mail provider is set up, and when sending fails", async () => {
     const input = {
       to: "olive@one.org",

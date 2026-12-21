@@ -17,6 +17,7 @@ import {
 } from "@/organizations/adjustmentContracts";
 import { offeringSchema } from "@/organizations/offeringContracts";
 import { isPublicOrganization } from "@/organizations/policy";
+import { postedJobs } from "@/organizations/postedJobs";
 import {
   offeringDeadlinePassed,
   publishedOffering,
@@ -71,6 +72,11 @@ export interface OrganizationRecordRead {
     readonly venue: string | null;
     readonly publishedAt: string | null;
     readonly updatedAt: string;
+    /** A job no longer open: its team said so, or never answered for it. */
+    readonly off: {
+      readonly at: string;
+      readonly why: "filled" | "unanswered";
+    } | null;
   }[];
   readonly adjustments: readonly OrganizationAdjustment[];
 }
@@ -107,6 +113,13 @@ export async function readOrganizationRecord(
     db.collectionGroup("offerings").get(),
     db.collectionGroup("adjustments").get(),
   ]);
+  const adjustments = adjustmentDocs.docs.flatMap((doc) => {
+    const owner = ownerOf(doc.ref.path, "adjustments");
+    const parsed = adjustmentSchema.safeParse(doc.data());
+    return owner && parsed.success && parsed.data.organizationId === owner
+      ? [parsed.data]
+      : [];
+  });
   const offerings = offeringDocs.docs.flatMap((doc) => {
     const owner = ownerOf(doc.ref.path, "offerings");
     const parsed = offeringSchema.safeParse(doc.data());
@@ -121,14 +134,19 @@ export async function readOrganizationRecord(
     ) {
       return [];
     }
-    return [{ owner, kind: published.kind, published }];
-  });
-  const adjustments = adjustmentDocs.docs.flatMap((doc) => {
-    const owner = ownerOf(doc.ref.path, "adjustments");
-    const parsed = adjustmentSchema.safeParse(doc.data());
-    return owner && parsed.success && parsed.data.organizationId === owner
-      ? [parsed.data]
-      : [];
+    const standing = postedJobs(
+      owner,
+      [parsed.data],
+      adjustments.filter((entry) => entry.organizationId === owner),
+      now.getTime(),
+    )[0]?.standing;
+    const off =
+      standing?.state === "filled"
+        ? { at: standing.at, why: "filled" as const }
+        : standing?.state === "down"
+          ? { at: standing.at, why: "unanswered" as const }
+          : null;
+    return [{ owner, kind: published.kind, published, off }];
   });
 
   const owners = [
@@ -170,7 +188,7 @@ export async function readOrganizationRecord(
     })),
     offerings: offerings
       .filter(({ owner }) => publicIds.has(owner))
-      .map(({ owner, kind, published }) => ({
+      .map(({ owner, kind, published, off }) => ({
         organizationId: owner,
         id: published.id,
         kind,
@@ -188,6 +206,7 @@ export async function readOrganizationRecord(
         venue: published.venue ?? null,
         publishedAt: published.publishedAt,
         updatedAt: published.updatedAt,
+        off,
       })),
     adjustments: adjustments.filter(({ organizationId }) =>
       publicIds.has(organizationId),
@@ -219,6 +238,7 @@ export function organizationJobRecord(
               location: offering.location,
               publishedAt: offering.publishedAt,
               updatedAt: offering.updatedAt,
+              off: offering.off,
             },
           ]
         : [],
