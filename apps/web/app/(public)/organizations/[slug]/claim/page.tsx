@@ -12,6 +12,7 @@ import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { loadOrganizationPage } from "@/organizations/pageRead";
+import { organizationDomains } from "@/organizations/workEmail";
 import { BetaScreen } from "@/profile/BetaScreen";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +69,9 @@ export default async function ClaimOrganizationPage({ params }: Props) {
           </Link>
           <ClaimOrganizationScreen
             organization={{
+              id: organization.id,
               displayName: organization.displayName,
+              domain: organizationDomains(organization)[0] ?? null,
               revision: organization.revision,
               slug: organization.slug,
             }}

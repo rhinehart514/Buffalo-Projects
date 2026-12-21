@@ -1,5 +1,6 @@
 import type { NextResponse } from "next/server";
 
+import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import { readJsonBody } from "@/lib/http/body";
 import {
   verifyNetworkSubject,
@@ -12,6 +13,7 @@ import {
   type FindOrganizationInput,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
+import { approveWorkEmail } from "@/organizations/claimDoor";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
@@ -19,6 +21,8 @@ import {
   type OrganizationClaimRequestInput,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
+import { claimsAtOnce } from "@/organizations/workEmail";
+import { joinOrganizationTeam } from "@/teams/store";
 
 interface ClaimRouteDependencies {
   readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
@@ -28,6 +32,13 @@ interface ClaimRouteDependencies {
   readonly store: OrganizationClaimRequestStore;
   readonly rateLimit: typeof enforceApiRateLimit;
   readonly now: () => Date;
+  /** Keeping a page leads into its Team, which is in beta. */
+  readonly admitted: (email: string) => boolean;
+  readonly joinTeam: (input: {
+    organizationId: string;
+    name: string;
+    uid: string;
+  }) => Promise<object | void>;
 }
 
 type ClaimErrorResponse = {
@@ -45,6 +56,8 @@ type ClaimStatusResponse = {
     | "withdrawn"
     | "unavailable";
   requestId?: string;
+  /** This account's verified email is on the Organization's own domain. */
+  workEmail?: true;
 };
 
 function normalizedIdentifier(value: string): string | null {
@@ -104,6 +117,9 @@ function resolveDependencies(
     store: createOrganizationClaimRequestStore(),
     rateLimit: enforceApiRateLimit,
     now: () => new Date(),
+    admitted: (email) =>
+      admittedToProfilesBeta({ email, emailVerified: true, isAdmin: false }),
+    joinTeam: (input) => joinOrganizationTeam(input),
     ...dependencies,
   };
 }
@@ -111,7 +127,7 @@ function resolveDependencies(
 /**
  * Build the claim handler with injectable seams. The production route supplies
  * the real Firebase verifier, public capability, limiter, and store; the
- * seams make the no-auto-grant boundary directly testable.
+ * seams make who is granted at once, and who waits for a person, testable.
  */
 export function createOrganizationClaimHandler(
   dependencies: Partial<ClaimRouteDependencies> = {},
@@ -209,6 +225,28 @@ export function createOrganizationClaimHandler(
         evidenceUrls: command.evidenceUrls,
         now: resolved.now(),
       });
+      if (
+        resolved.admitted(subject.email) &&
+        claimsAtOnce(subject.email, organization)
+      ) {
+        await approveWorkEmail(
+          resolved.store,
+          created.request.id,
+          resolved.now(),
+        );
+        // A failure here never takes the grant back; the page's grant decides.
+        await resolved
+          .joinTeam({
+            organizationId: organization.id,
+            name: organization.displayName,
+            uid: subject.uid,
+          })
+          .catch(() => undefined);
+        return privateJson(
+          { ok: true, status: "approved", requestId: created.request.id },
+          201,
+        );
+      }
       return privateJson(
         {
           ok: true,
@@ -287,6 +325,15 @@ export function createOrganizationClaimStatusHandler(
             ? "available"
             : "unavailable"),
       };
+      if (
+        body.status === "available" &&
+        subject.email &&
+        subject.emailVerified &&
+        resolved.admitted(subject.email) &&
+        claimsAtOnce(subject.email, result.projection.organization)
+      ) {
+        body.workEmail = true;
+      }
       if (claimRequest) {
         body.requestId = claimRequest.id;
       }

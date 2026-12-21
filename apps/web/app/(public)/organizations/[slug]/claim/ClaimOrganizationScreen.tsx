@@ -34,13 +34,17 @@ type ClaimStatus = Exclude<
 interface ClaimApiResponse {
   readonly ok?: boolean;
   readonly status?: ClaimStatus;
+  readonly workEmail?: boolean;
   readonly message?: string;
   readonly error?: string;
 }
 
 interface Props {
   readonly organization: {
+    readonly id: string;
     readonly displayName: string;
+    /** Where a work email takes the page at once; null when a person reviews. */
+    readonly domain: string | null;
     readonly revision: number;
     readonly slug: string;
   };
@@ -166,9 +170,9 @@ export function ClaimOrganizationFlow({
   const [problems, setProblems] = useState<ClaimProblems>(NO_PROBLEMS);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [sentNow, setSentNow] = useState(false);
+  const [workEmail, setWorkEmail] = useState(false);
   const name = organization.displayName;
   const recordHref = `/organizations/${encodeURIComponent(organization.slug)}`;
-  const claimHref = `${recordHref}/claim`;
   const manageTitle = `Manage ${name}’s page`;
 
   useEffect(() => {
@@ -208,6 +212,7 @@ export function ClaimOrganizationFlow({
           setClaimState("error");
           return;
         }
+        setWorkEmail(payload.workEmail === true);
         setClaimState(payload.status);
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
@@ -255,7 +260,7 @@ export function ClaimOrganizationFlow({
     }
   }
 
-  async function submitClaim(event: FormEvent<HTMLFormElement>) {
+  function submitClaim(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const found = claimProblems(reason, evidenceUrl);
     setProblems(found);
@@ -263,7 +268,11 @@ export function ClaimOrganizationFlow({
     if (found.reason || found.evidenceUrl) {
       return;
     }
+    void sendClaim(reason.trim());
+  }
 
+  async function sendClaim(why: string) {
+    setFeedback(null);
     setClaimState("submitting");
     try {
       const token = await getToken();
@@ -282,7 +291,7 @@ export function ClaimOrganizationFlow({
           body: JSON.stringify({
             schemaVersion: 1,
             expectedRevision: organization.revision,
-            reason: reason.trim(),
+            reason: why,
             evidenceUrls: evidenceUrl.trim() ? [evidenceUrl.trim()] : [],
           }),
         },
@@ -326,20 +335,29 @@ export function ClaimOrganizationFlow({
       <>
         <Head
           title={manageTitle}
-          lede={`Sign in with your email first. Then you’ll say how you’re connected to ${name}.`}
+          lede={
+            organization.domain
+              ? `An @${organization.domain} email takes the page over as soon as you open the link.`
+              : "Use your work email. A person checks it, usually within a day."
+          }
         />
         <section className={styles["plate"]}>
           <div className={styles["section"]}>
-            <h2>Start with your email</h2>
+            <h2>Your work email</h2>
             <p>
-              We’ll send you a link that brings you back to this page. It
-              doesn’t make a public profile or give you access to this
-              organization’s page.
+              We’ll send you a link that finishes this.
+              {organization.domain
+                ? " Any other address goes to a person here, usually answered within a day."
+                : " Nothing changes on the page until we confirm you."}
             </p>
           </div>
           <EmailDoorField
-            returnTo={claimHref}
-            actionLabel="Continue with email"
+            startOpen
+            intent={{
+              kind: "organizationClaim",
+              payload: { organizationId: organization.id },
+            }}
+            returnTo={recordHref}
           />
         </section>
       </>
@@ -395,8 +413,7 @@ export function ClaimOrganizationFlow({
             <h2>Your team</h2>
             <p>
               Post roles and events and change the page right on it. Only your
-              team sees the controls, and they open once your access is switched
-              on.
+              team sees the controls.
             </p>
           </div>
           <div className={styles["actions"]}>
@@ -502,17 +519,53 @@ export function ClaimOrganizationFlow({
     );
   }
 
+  // The account's own verified address already proves it: one tap, no form.
+  if (workEmail) {
+    return (
+      <>
+        <Head
+          title={manageTitle}
+          lede={`Your email is on ${name}’s own domain, so you don’t need a review.`}
+        />
+        <section className={styles["plate"]}>
+          <div className={styles["section"]}>
+            <h2>Take over the page</h2>
+            <p>
+              You can post roles and events, fix what listings get wrong, and
+              add the rest of your team.
+            </p>
+          </div>
+          {feedback ? (
+            <div className={styles["alert"]} role="alert">
+              {feedback}
+            </div>
+          ) : null}
+          <div className={styles["actions"]}>
+            <Button
+              type="button"
+              status={claimState === "submitting" ? "pending" : undefined}
+              onClick={() =>
+                void sendClaim(`Verified work email on ${name}’s own domain.`)
+              }
+            >
+              Take over this page
+            </Button>
+            <Link className={styles["textLink"]} href={recordHref}>
+              Cancel
+            </Link>
+          </div>
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
       <Head
         title={manageTitle}
         lede="Tell us how you’re connected. Once we confirm it, you and your team can post roles and events and fix what listings get wrong."
       />
-      <form
-        noValidate
-        className={styles["plate"]}
-        onSubmit={(event) => void submitClaim(event)}
-      >
+      <form noValidate className={styles["plate"]} onSubmit={submitClaim}>
         <div className={styles["fields"]}>
           <Field.Root className={styles["field"]}>
             <Field.Label className={styles["label"]}>

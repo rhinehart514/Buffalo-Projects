@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
-import { websiteDomain } from "@/organizations/employerRead";
 import { organizationMark } from "@/organizations/marks";
 import {
   offeringKindLabels,
@@ -38,6 +37,7 @@ import {
 } from "@/organizations/summary";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { StewardshipPrompt } from "@/organizations/ui/StewardshipPrompt";
+import { organizationDomains } from "@/organizations/workEmail";
 import { placePhoto, type PlacePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import { ClaimPrompt } from "@/profile/OrganizationClaim";
@@ -458,7 +458,7 @@ export function OrganizationPublicView({
             organizationId={organization.id}
             slug={organization.slug}
             name={organization.displayName}
-            domain={websiteDomain(organization.canonicalWebsite)}
+            domain={organizationDomains(organization)[0] ?? null}
             listings={jobs.length + events.length}
           />
         ) : (
