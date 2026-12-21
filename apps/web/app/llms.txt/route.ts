@@ -45,7 +45,7 @@ function factSheet(counts: PublicCounts, today: string): string {
   // A failed read counts zero; say nothing rather than publish a wrong zero.
   const coverage =
     counts.jobs.count > 0
-      ? `- Coverage: ${counts.jobs.count.toLocaleString("en-US")} open jobs and ${counts.eventsUpcoming.count.toLocaleString("en-US")} upcoming events in Buffalo and Western New York, refreshed daily from public sources (employer career sites, job boards, venue and organizer calendars).`
+      ? `- Coverage: ${counts.jobs.count.toLocaleString("en-US")} open jobs and ${counts.eventsThisWeek.count.toLocaleString("en-US")} event dates in the next seven days in Buffalo and Western New York, refreshed daily from public sources (employer career sites, job boards, venue and organizer calendars).`
       : "- Coverage: jobs and events in Buffalo and Western New York, refreshed daily from public sources (employer career sites, job boards, venue and organizer calendars).";
   return `Facts (as of ${asOf}):
 
