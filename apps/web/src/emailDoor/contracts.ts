@@ -80,9 +80,10 @@ export interface DoorIntentContext {
 /**
  * What finishing one intent does, run server-side by the registry in
  * `intents.ts`. Validate `payload` with the owning module's schema, then act.
- * Idempotent.
+ * Idempotent. `returnTo` lands the person somewhere other than the page the
+ * link was asked for on, once what they asked for has an address of its own.
  */
 export type DoorIntentHandler = (
   payload: DoorIntent["payload"],
   context: DoorIntentContext,
-) => Promise<{ said: string } | void>;
+) => Promise<{ said: string; returnTo?: string } | void>;

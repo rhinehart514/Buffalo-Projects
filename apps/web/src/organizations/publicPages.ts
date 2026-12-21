@@ -21,6 +21,23 @@ export function organizationIndexPage(): PublicPageDescriptor {
   };
 }
 
+export function employersPage(): PublicPageDescriptor {
+  return {
+    path: "/employers",
+    lastModified: "2026-12-21",
+    changeFrequency: "monthly",
+    priority: 0.7,
+    discovery: {
+      llms: {
+        label: "Post a job",
+        description:
+          "Where a Buffalo or Western New York employer posts a job, free: paste a link or the posting's words, check what was read, and confirm by email. It goes live at once for an email on the employer's own website domain; otherwise a person checks first. Applications go to the employer's own link, email or phone, never through Buffalo Projects.",
+      },
+      agents: { label: "Post a job" },
+    },
+  };
+}
+
 export async function organizationPublicPages(): Promise<
   PublicPageDescriptor[]
 > {

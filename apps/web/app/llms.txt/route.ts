@@ -23,7 +23,10 @@ import {
   SITE_DISAMBIGUATION,
   SITE_STATEMENT,
 } from "@/lib/siteIdentity";
-import { organizationIndexPage } from "@/organizations/publicPages";
+import {
+  employersPage,
+  organizationIndexPage,
+} from "@/organizations/publicPages";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import type { PublicCounts } from "@/queries/publicCounts";
 import { readPublicCounts } from "@/queries/readPublicCounts";
@@ -110,7 +113,7 @@ ${feedLinksMarkdown("llms-txt")}
 
 ## Organizations
 
-${llmsPageLinks([organizationIndexPage()])}
+${llmsPageLinks([organizationIndexPage(), employersPage()])}
 
 ## Guides
 

@@ -9,9 +9,9 @@ import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
 } from "@/organizations/claimRequests";
-import { parseOrganizationRecord } from "@/organizations/contracts";
 import { createOrganizationRepository } from "@/organizations/repository";
 import {
+  requestedOrganization,
   requestedOrganizationKey,
   requestedOrganizationIdentity,
 } from "@/organizations/requestIdentity";
@@ -132,23 +132,11 @@ export function createOrganizationRequestHandler(
           409,
         );
       }
-      const now = new Date().toISOString();
-      const organization = parseOrganizationRecord({
-        schemaVersion: 1,
-        id,
-        slug,
-        displayName: input.name,
-        aliases: [],
-        identityState: "provisional",
-        lifecycle: "inactive",
-        stewardship: "unclaimed",
-        canonicalWebsite: input.website,
-        authoredDescription: null,
-        authoredLinks: [],
-        createdAt: now,
-        updatedAt: now,
-        revision: 0,
-      });
+      const organization = requestedOrganization(
+        input.name,
+        input.website,
+        new Date().toISOString(),
+      );
       const result = await deps.store.createPending({
         organizationId: id,
         organizationSlug: slug,

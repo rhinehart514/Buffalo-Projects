@@ -24,6 +24,15 @@ const claimSchema = z.object({
   evidenceUrls: z.array(z.string()),
   status: z.literal("pending"),
   createdAt: z.string(),
+  postings: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      pay: z.string().nullable(),
+      location: z.string().nullable(),
+      description: z.string(),
+    }),
+  ),
 });
 
 const claimsResponseSchema = z.object({
@@ -126,6 +135,31 @@ function ClaimRow({
             </li>
           ))}
         </ul>
+      ) : null}
+      {claim.postings.length > 0 ? (
+        <div className="mt-3 max-w-(--page-measure) text-body">
+          <p className="font-medium text-ink">
+            {claim.postings.length === 1
+              ? "Approving posts this job"
+              : "Approving posts these jobs"}
+          </p>
+          {claim.postings.map((posting) => (
+            <details key={posting.id} className="mt-2">
+              <summary>
+                {[
+                  posting.title,
+                  posting.pay ?? "No pay stated",
+                  posting.location,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </summary>
+              <p className="mt-2 whitespace-pre-line text-ink-2">
+                {posting.description}
+              </p>
+            </details>
+          ))}
+        </div>
       ) : null}
       <Field.Root className="mt-3 max-w-(--page-measure)">
         <Field.Label>Review reason</Field.Label>

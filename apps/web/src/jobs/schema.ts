@@ -436,6 +436,9 @@ export const JobOrganizationRecordSchema = z.strictObject({
   closedAt: z.string().nullable(),
   /** A source also lists this role; its link, kept as a fallback. */
   alsoListedAt: z.string().nullable(),
+  /** Where applications go when the Organization takes them by email or phone. */
+  applyEmail: z.string().nullable(),
+  applyPhone: z.string().nullable(),
 });
 export type JobOrganizationRecord = z.infer<typeof JobOrganizationRecordSchema>;
 

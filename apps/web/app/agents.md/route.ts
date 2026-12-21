@@ -18,7 +18,10 @@ import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { jobIndexPage } from "@/jobs/publicPages";
 import { PUBLIC_SITE_URL, agentPageLinks } from "@/lib/publicPages";
 import { SITE_STATEMENT } from "@/lib/siteIdentity";
-import { organizationIndexPage } from "@/organizations/publicPages";
+import {
+  employersPage,
+  organizationIndexPage,
+} from "@/organizations/publicPages";
 
 /**
  * Plain-markdown discovery entry point for agents.
@@ -39,7 +42,7 @@ The Map, Jobs, and Events are the current public releases. Source-backed Organiz
 
 Public Organization pages are source-backed read projections:
 
-${agentPageLinks([organizationIndexPage()])}
+${agentPageLinks([organizationIndexPage(), employersPage()])}
 - Organization page: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 
@@ -70,7 +73,7 @@ ${AGENT_SUBSCRIBE_PROMPTS.map((prompt) => `- "${prompt}"`).join("\n")}
 
 ## Public discovery
 
-${agentPageLinks([organizationIndexPage()])}
+${agentPageLinks([organizationIndexPage(), employersPage()])}
 - Organization records: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 ${agentPageLinks([tuesdaysPage])}

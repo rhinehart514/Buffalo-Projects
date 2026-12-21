@@ -30,6 +30,9 @@ import {
   searchJobs,
   type JobSearchQuery,
 } from "@/jobs/jobSearchService";
+import { postedJobKeyIn, postedJobPath } from "@/jobs/jobSlugs";
+import { findKnownJob } from "@/jobs/publicIndex";
+import { retiredJobDestination } from "@/jobs/retiredJobRedirects";
 import { getPublicJobs, readPublicJobs } from "@/jobs/read";
 import { jobSlug, publicLocationName } from "@/jobs/publicPresentation";
 import { employerStatedPay } from "@/jobs/trust";
@@ -119,6 +122,55 @@ describe("with nothing from Organizations", () => {
 });
 
 describe("a job Offering posted by an Organization", () => {
+  it("applied to by email opens its own page, which outlives the email", () => {
+    const [byEmail, byPhone] = [
+      { applyEmail: "jobs@fixture.example" },
+      { applyPhone: "(716) 555-0142" },
+    ].map(
+      (contact) =>
+        composeOrganizationJobs(
+          publicSnapshotFixture([]),
+          record({ postings: [posting({ url: null, ...contact })] }),
+        ).snapshot.jobs[0]!,
+    );
+    const path = postedJobPath(
+      { id: fixtureId, displayName: fixtureParty.name },
+      { id: "offering-1", title: "Welding Apprentice" },
+    );
+    expect(byEmail?.applicationUrl).toBe(`https://buffaloprojects.com${path}`);
+    expect(byEmail?.organizationRecord?.applyEmail).toBe(
+      "jobs@fixture.example",
+    );
+    expect(`/jobs/${jobSlug(byEmail!)}`).toBe(path);
+    expect(`/jobs/${jobSlug(byPhone!)}`).toBe(path);
+  });
+
+  it("keeps its page: the closed-job redirect passes it, a new title finds it", () => {
+    const { snapshot } = composeOrganizationJobs(
+      publicSnapshotFixture([]),
+      record({ postings: [posting()] }),
+    );
+    const slug = jobSlug(snapshot.jobs[0]!);
+    const employer = "fixture-employer";
+    const closedJobs = {
+      snapshotGeneratedAt: base.generatedAt,
+      live: [],
+      retired: {},
+      targets: [],
+      employers: [employer],
+    };
+    // A job read from a source, gone from the snapshot, goes to its employer.
+    expect(retiredJobDestination(`${employer}-welder-abc12`, closedJobs)).toBe(
+      `/jobs/employer/${employer}`,
+    );
+    expect(retiredJobDestination(slug, closedJobs)).toBeNull();
+
+    adoptOrganizationJobRecord(record({ postings: [posting()] }));
+    const reworded = `${employer}-welder-${postedJobKeyIn(slug)!}`;
+    expect(findKnownJob(reworded, NOW)?.title).toBe("Welding Apprentice");
+    expect(findKnownJob(`${employer}-welder-p0000000`, NOW)).toBeNull();
+  });
+
   it("becomes an opening attributed to it, applied for at its own link", () => {
     const { snapshot } = composeOrganizationJobs(
       base,

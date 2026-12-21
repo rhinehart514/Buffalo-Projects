@@ -324,6 +324,8 @@ export function toPublicJob(
           location: posting.organizationRecord.location,
           note: posting.organizationRecord.note,
           alsoListedAt: posting.organizationRecord.alsoListedAt,
+          applyEmail: posting.organizationRecord.applyEmail,
+          applyPhone: posting.organizationRecord.applyPhone,
         }
       : undefined,
     source: {

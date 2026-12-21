@@ -14,6 +14,7 @@ import {
 
 import { sheet as c } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
+import { Toggle } from "@/components/ui/toggle";
 
 /**
  * The controls a role or an event is posted with. Each one is a line of the
@@ -351,6 +352,27 @@ export function PayField({
           Write it your way
         </button>
       )}
+    </div>
+  );
+}
+
+/** The one reason a job may state no pay: New York's rule starts at four people. */
+export function FewPeople({
+  pressed,
+  onChange,
+}: {
+  pressed: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <div className={c["offers"]}>
+      <Toggle
+        className={c["chip"]}
+        pressed={pressed}
+        onPressedChange={onChange}
+      >
+        No pay to state: fewer than four of us work here
+      </Toggle>
     </div>
   );
 }

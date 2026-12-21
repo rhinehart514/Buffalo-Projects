@@ -1,19 +1,20 @@
 import { publishedJob } from "./facts";
+import { ORGANIZATION_SOURCE_PREFIX } from "./jobSlugs";
 import {
   normalizeCompensation,
   normalizeJobPosting,
   normalizeLocation,
 } from "./normalize";
-import { jobSlug, publicCityName } from "./publicPresentation";
+import { jobPath, jobSlug, publicCityName } from "./publicPresentation";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "./publishedSnapshot";
 import type { JobOrganizationRecord, JobSourceRun } from "./schema";
-import { ORGANIZATION_SOURCE_PREFIX } from "./sourceRegistry";
 import { findWnyMunicipality } from "./wnyMunicipalities";
 
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { organizationIdentity } from "@/publicData/identity";
 
 /**
@@ -42,8 +43,10 @@ export interface OrganizationPostedJob {
   readonly offeringId: string;
   readonly title: string;
   readonly description: string;
-  /** Where to apply. */
-  readonly url: string;
+  /** Where to apply; null when people apply by email or phone instead. */
+  readonly url: string | null;
+  readonly applyEmail?: string | null;
+  readonly applyPhone?: string | null;
   readonly deadline: string | null;
   /** Pay exactly as the Organization typed it. */
   readonly pay: string | null;
@@ -137,12 +140,16 @@ export function postedJob(
   alsoListedAt: string | null = null,
 ): PublishedJob {
   const sourceId = `${ORGANIZATION_SOURCE_PREFIX}${party.id}`;
+  const contact = {
+    applyEmail: posting.applyEmail ?? null,
+    applyPhone: posting.applyPhone ?? null,
+  };
   const base = publishedJob(
     normalizeJobPosting({
       source: {
         sourceId,
         organization: party.name,
-        sourceUrl: posting.url,
+        sourceUrl: posting.url ?? undefined,
         sourceTier: "organization-posted",
         sector: "unknown",
         verifiedAt: record.readAt,
@@ -163,7 +170,7 @@ export function postedJob(
     "source-reported",
   );
   const pay = posting.pay ? statedCompensation(posting.pay) : null;
-  return {
+  const job: PublishedJob = {
     ...base,
     compensation: pay,
     organizationRecord: {
@@ -176,7 +183,20 @@ export function postedJob(
       note: null,
       closedAt: null,
       alsoListedAt,
+      ...contact,
     },
+  };
+  if (posting.url) {
+    return job;
+  }
+  // With no link to send people to, the job's own page is where they learn
+  // how to apply, so every reader still gets one address that works.
+  const page = `${PUBLIC_SITE_URL}${jobPath(job)}`;
+  return {
+    ...job,
+    url: page,
+    applicationUrl: page,
+    source: { ...job.source, sourceUrl: page },
   };
 }
 
@@ -210,6 +230,8 @@ function adjustedJob(
     note: adjustment.note,
     closedAt: adjustment.closed ? adjustment.updatedAt : null,
     alsoListedAt: null,
+    applyEmail: null,
+    applyPhone: null,
   };
   return {
     ...job,

@@ -12,6 +12,7 @@ import {
   type OrganizationClaimRequestStore,
 } from "./claimRequests";
 import { grantsOnDomain, websiteDomain } from "./employerRead";
+import type { JobPosting } from "./offeringContracts";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import type {
@@ -112,6 +113,8 @@ export async function claimFromPage(
   payload: z.output<typeof claimDoorPayloadSchema>,
   { uid, email }: DoorIntentContext,
   dependencies: ClaimDoorDependencies,
+  /** A job to publish once the page is theirs. */
+  posting?: JobPosting,
 ): Promise<ClaimDoorOutcome> {
   // Outside the beta the request is still kept for a person to review, but
   // nothing is granted at once: a grant leads into the Team, which is in beta.
@@ -145,6 +148,7 @@ export async function claimFromPage(
       claimantEmail: email,
       reason: `Asked on ${name}'s page with the verified work email ${email}.`,
       evidenceUrls: [],
+      posting,
       now,
     });
     if (!admitted) {

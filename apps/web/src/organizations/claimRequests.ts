@@ -20,6 +20,8 @@ import {
   type OrganizationRevisionV1,
 } from "./contracts";
 import { invalidateOrganizationPublicReads } from "./invalidation";
+import { jobPostingSchema, type JobPosting } from "./offeringContracts";
+import { createOrganizationOfferings } from "./offerings";
 import { isOrganizationGrantActive } from "./policy";
 import {
   organizationDocumentData,
@@ -34,6 +36,7 @@ import {
   ORGANIZATION_SLUG_CLAIMS_COLLECTION,
 } from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 /** Claims change public stewardship; refresh the public read model on commit. */
 async function afterOrganizationWrite<T>(write: Promise<T>): Promise<T> {
@@ -81,6 +84,9 @@ const organizationSlugReservationSchema = z
   .object({ organizationId: z.string().trim().min(1).max(200) })
   .passthrough();
 
+/** Jobs one request may hold while it waits. */
+export const MAX_CLAIM_POSTINGS = 10;
+
 /** Persisted review record. It can never itself grant Organization access. */
 export const organizationClaimRequestSchema = z
   .object({
@@ -101,6 +107,8 @@ export const organizationClaimRequestSchema = z
     reviewedBy: z.string().trim().min(1).max(200).nullable(),
     reviewReason: z.string().trim().min(1).max(1_000).nullable().default(null),
     revision: z.number().int().positive(),
+    /** Jobs written with the request. They go live when it is approved. */
+    postings: z.array(jobPostingSchema).max(MAX_CLAIM_POSTINGS).default([]),
   })
   .strict();
 
@@ -120,6 +128,8 @@ export interface CreatePendingOrganizationClaimRequestInput {
   readonly claimantEmail: string;
   readonly reason: string;
   readonly evidenceUrls: readonly string[];
+  /** A job to publish once the request is approved. */
+  readonly posting?: JobPosting | undefined;
   readonly now?: Date | string;
 }
 
@@ -276,7 +286,31 @@ function normalizedInput(
     claimantEmail,
     reason: parsed.reason,
     evidenceUrls: parsed.evidenceUrls,
+    posting: input.posting && jobPostingSchema.parse(input.posting),
     now: input.now,
+  };
+}
+
+/** The waiting request with one more job on it; itself when it holds it. */
+function withPosting(
+  request: OrganizationClaimRequest,
+  posting: JobPosting | undefined,
+  now: string,
+): OrganizationClaimRequest {
+  if (!posting || request.postings.some(({ id }) => id === posting.id)) {
+    return request;
+  }
+  if (request.postings.length >= MAX_CLAIM_POSTINGS) {
+    throw new OrganizationClaimRequestError(
+      "conflict",
+      "This request already holds as many jobs as it can",
+    );
+  }
+  return {
+    ...request,
+    postings: [...request.postings, posting],
+    updatedAt: now,
+    revision: request.revision + 1,
   };
 }
 
@@ -439,6 +473,36 @@ async function forgetRequest(
 export function createOrganizationClaimRequestStore(
   db: Firestore = adminDb,
 ): OrganizationClaimRequestStore {
+  /**
+   * Whoever approves a request, the jobs written with it go live as the
+   * claimant's. One that can't be published stays on the request and never
+   * takes the approval back.
+   */
+  async function publishPostings(
+    request: OrganizationClaimRequest,
+  ): Promise<void> {
+    const offerings = createOrganizationOfferings(db);
+    for (const posting of request.postings) {
+      await offerings
+        .post(
+          request.organizationId,
+          {
+            uid: request.claimantSubjectId,
+            email: request.claimantEmail,
+            emailVerified: true,
+            isAdmin: false,
+          },
+          posting,
+        )
+        .catch(() =>
+          logger.error("A job on an approved claim could not be published", {
+            organizationId: request.organizationId,
+            postingId: posting.id,
+          }),
+        );
+    }
+  }
+
   return {
     async createPending(
       rawInput: CreatePendingOrganizationClaimRequestInput,
@@ -478,7 +542,11 @@ export function createOrganizationClaimRequestStore(
             const existing = requestFromSnapshot(claimSnapshot);
             if (existing) {
               if (existing.status === "pending") {
-                return { request: existing, created: false };
+                const request = withPosting(existing, input.posting, now);
+                if (request !== existing) {
+                  transaction.set(ref, requestDocumentData(request));
+                }
+                return { request, created: false };
               }
               throw new OrganizationClaimRequestError(
                 "already_exists",
@@ -540,6 +608,7 @@ export function createOrganizationClaimRequestStore(
               reviewedBy: null,
               reviewReason: null,
               revision: 1,
+              postings: input.posting ? [input.posting] : [],
             });
             const pendingOrganization = freezeOrganizationRecord(
               parseOrganizationRecord({
@@ -792,7 +861,7 @@ export function createOrganizationClaimRequestStore(
         .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
         .doc(input.requestId);
       try {
-        return await afterOrganizationWrite(
+        const reviewed = await afterOrganizationWrite(
           db.runTransaction(async (transaction) => {
             const requestSnapshot = await transaction.get(requestRef);
             const currentRequest = requestFromSnapshot(requestSnapshot);
@@ -994,6 +1063,10 @@ export function createOrganizationClaimRequestStore(
             };
           }),
         );
+        if (reviewed.request.status === "approved") {
+          await publishPostings(reviewed.request);
+        }
+        return reviewed;
       } catch (error) {
         if (error instanceof OrganizationClaimRequestError) {
           throw error;

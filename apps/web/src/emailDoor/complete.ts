@@ -94,7 +94,7 @@ export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
       return json(
         {
           status: "done",
-          returnTo: safeReturn(door.returnTo),
+          returnTo: safeReturn(outcome?.returnTo ?? door.returnTo),
           said: outcome?.said ?? null,
         },
         200,

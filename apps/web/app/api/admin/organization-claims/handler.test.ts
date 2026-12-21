@@ -29,6 +29,7 @@ const claim = {
   reviewedBy: null,
   reviewReason: null,
   revision: 1,
+  postings: [],
 };
 
 function store(): OrganizationClaimRequestStore {

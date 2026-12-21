@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
 
+import {
+  parseOrganizationRecord,
+  type OrganizationRecordV1,
+} from "./contracts";
+
 export const requestedOrganizationKey = (value: string) =>
   value
     .normalize("NFKD")
@@ -15,4 +20,29 @@ export function requestedOrganizationIdentity(name: string) {
     id: `requested-${createHash("sha256").update(key).digest("hex").slice(0, 24)}`,
     slug: key.replaceAll(" ", "-").slice(0, 100),
   };
+}
+
+/** An Organization asked for by name: nothing is public until it is approved. */
+export function requestedOrganization(
+  name: string,
+  website: string | null,
+  now: string,
+): OrganizationRecordV1 {
+  const { id, slug } = requestedOrganizationIdentity(name);
+  return parseOrganizationRecord({
+    schemaVersion: 1,
+    id,
+    slug,
+    displayName: name,
+    aliases: [],
+    identityState: "provisional",
+    lifecycle: "inactive",
+    stewardship: "unclaimed",
+    canonicalWebsite: website,
+    authoredDescription: null,
+    authoredLinks: [],
+    createdAt: now,
+    updatedAt: now,
+    revision: 0,
+  });
 }

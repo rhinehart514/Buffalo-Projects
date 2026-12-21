@@ -20,7 +20,7 @@ const SETTINGS_HREF = "/app/settings";
 const SIGNED_OUT_PLACES = [
   { href: "/map?saved=1", label: "Saved", icon: BookmarkSimple },
   { href: "/organizations", label: "Organizations", icon: Users },
-  { href: "/organizations/add", label: "Register an organization", icon: Plus },
+  { href: "/employers", label: "Post a job", icon: Plus },
 ] as const;
 
 // Signed in, Projects, Sources, Agents and Saved lead the sidebar (12/14);

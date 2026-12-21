@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { postedEventId } from "@/events/organizationRecord";
+import { postedJobKeyIn, postedJobPath } from "@/jobs/jobSlugs";
 import { cn } from "@/lib/utils";
 import type {
   AdjustedRecordType,
@@ -335,6 +336,8 @@ export function TeamRoles({
         adjustment.recordType === "jobs.opening" && adjustment.recordId === id,
     ) ?? null;
   const shown = new Set(roles.map((role) => role.id));
+  // A role the team posted is under "Posted by your team", with its edit.
+  const readRoles = roles.filter((role) => !postedJobKeyIn(role.jobId));
   // Filled roles leave the listings; they stay here so the answer can change.
   const filled = Object.entries(record.answers).filter(
     ([id, answer]) => answer.answer === "filled" && !shown.has(id),
@@ -378,14 +381,14 @@ export function TeamRoles({
         </h2>
         <p className={t["plateNote"]}>Your answer shows on each job page</p>
       </div>
-      {roles.length + filled.length === 0 ? (
+      {readRoles.length + filled.length === 0 ? (
         <p className={t["empty"]}>
-          No roles are listed for {team.organizationName} right now. A role you
-          add shows wherever Buffalo jobs do.
+          We read no roles from {team.organizationName}’s own site right now. A
+          role you add shows wherever Buffalo jobs do.
         </p>
       ) : (
         <ul className={t["rows"]}>
-          {roles.map((role) => {
+          {readRoles.map((role) => {
             const adjustment = adjustmentOf(role.id);
             const said = teamSaid(adjustment);
             const answered = record.answers[role.id];
@@ -540,7 +543,17 @@ function OwnRow({
       <div className={t["rowText"]}>
         <a
           className={t["rowName"]}
-          href={offering.url ?? `/events/${postedEventId(offering.id)}`}
+          href={
+            offering.kind === "job"
+              ? postedJobPath(
+                  {
+                    id: team.organizationId,
+                    displayName: team.organizationName,
+                  },
+                  offering,
+                )
+              : (offering.url ?? `/events/${postedEventId(offering.id)}`)
+          }
         >
           {offering.title}
         </a>

@@ -1,5 +1,6 @@
 import { createPublicOrganizationHandler } from "./handler";
 
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { logFeedRead } from "@/ops/mcpUsage";
 import { findPublicOrganization } from "@/organizations/capabilities";
 
@@ -21,6 +22,9 @@ export async function GET(
 ): Promise<Response> {
   // One endpoint name for every organization, so the count is of the API.
   logFeedRead(request, "/api/organizations");
-  const { idOrSlug } = await params;
+  const [, { idOrSlug }] = await Promise.all([
+    ensureOrganizationRecord(),
+    params,
+  ]);
   return getOrganization(idOrSlug);
 }

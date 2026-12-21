@@ -26,7 +26,6 @@ const event = {
 
 describe("an Offering's fields", () => {
   it("accepts an Offering written before pay, place and time existed", () => {
-    expect(offeringFieldsSchema.safeParse(job).success).toBe(true);
     expect(offeringFieldsSchema.safeParse(event).success).toBe(true);
     expect(
       offeringSchema.safeParse({
@@ -42,6 +41,46 @@ describe("an Offering's fields", () => {
         clicks: 0,
       }).success,
     ).toBe(true);
+  });
+
+  it("asks a job for its pay, or the one reason it states none", () => {
+    expect(offeringFieldsSchema.safeParse(job).success).toBe(false);
+    expect(
+      offeringFieldsSchema.safeParse({
+        ...job,
+        payException: "under_four_employees",
+      }).success,
+    ).toBe(true);
+    expect(
+      offeringFieldsSchema.safeParse({ ...job, pay: "Paid by commission" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("lets a job, and only a job, take applications by email or phone", () => {
+    const paid = { ...job, pay: "$20 an hour", url: null };
+    expect(offeringFieldsSchema.safeParse(paid).success).toBe(false);
+    expect(
+      offeringFieldsSchema.safeParse({
+        ...paid,
+        applyEmail: "Jobs@shop.example",
+      }).data?.applyEmail,
+    ).toBe("jobs@shop.example");
+    expect(
+      offeringFieldsSchema.safeParse({ ...paid, applyPhone: "(716) 555-0142" })
+        .success,
+    ).toBe(true);
+    expect(
+      offeringFieldsSchema.safeParse({ ...paid, applyPhone: "555-0142" })
+        .success,
+    ).toBe(false);
+    expect(
+      offeringFieldsSchema.safeParse({
+        ...event,
+        url: null,
+        applyEmail: "jobs@shop.example",
+      }).success,
+    ).toBe(false);
   });
 
   it("keeps pay exactly as typed, trimmed, and only for a job", () => {
