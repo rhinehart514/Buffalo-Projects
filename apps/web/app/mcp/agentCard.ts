@@ -33,7 +33,7 @@ export function publicAgentCard() {
         id: "find-jobs",
         name: "Find Buffalo jobs",
         description:
-          "Open jobs in Buffalo and Western New York from employers' own pages, with posted pay where stated, filters and coverage. MCP tools: search_jobs, get_job, get_pay_by_role, get_jobs_report.",
+          "Open jobs in Buffalo and Western New York from employers' own pages, with posted pay where stated, filters and coverage. MCP tools: search_jobs, get_job, get_pay_by_role, get_jobs_report, get_industry_employment (jobs held by industry and county, from the Bureau of Labor Statistics).",
         tags: ["jobs", "buffalo", "western-new-york", "hiring", "pay"],
         examples: [
           "Which tech companies are hiring in Buffalo right now?",

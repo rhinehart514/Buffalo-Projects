@@ -46,6 +46,7 @@ export const PUBLIC_MCP_TOOLS = [
   "report_job_issue",
   "get_jobs_report",
   "get_pay_by_role",
+  "get_industry_employment",
   "search_events",
   "get_event",
   "list_event_sources",

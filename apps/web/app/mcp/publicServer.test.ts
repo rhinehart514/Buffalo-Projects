@@ -15,7 +15,10 @@ import type { PublicMapItem } from "@/map/types";
 import type { JobsMcpReporting } from "@/jobs/jobsMcpService";
 import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
-import { readPayByRole } from "@/adapters/mcp/reportsMcp";
+import {
+  readIndustryEmployment,
+  readPayByRole,
+} from "@/adapters/mcp/reportsMcp";
 import { citationOccupations } from "@/citations/live";
 import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
 import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
@@ -1017,6 +1020,45 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
     expect(everything.result.structuredContent.events.length).toBeGreaterThan(
       0,
     );
+  });
+
+  it("returns the bureau's jobs by industry, with withheld counties named and never filled in", async () => {
+    const body = await call("get_industry_employment", {});
+    expect(body.result.isError).not.toBe(true);
+    const result = body.result.structuredContent;
+    expect(JSON.parse(body.result.content[0].text)).toEqual(result);
+    expect(result).toEqual({
+      ...readIndustryEmployment({ limit: 25, offset: 0 }),
+      credit: resultCredit("get_industry_employment"),
+    });
+    expect(result.counties).toHaveLength(8);
+    expect(result.totals.avgWeeklyWage).toBeNull();
+    expect(result.source.citation).toContain("Bureau of Labor Statistics");
+    for (const row of result.rows) {
+      expect(row.digits).toBe(2);
+      expect(row.avgWeeklyWage).toBeNull();
+      expect(row.employmentIsFloor).toBe(
+        row.employment !== null && row.withheldIn.length > 0,
+      );
+    }
+    const erie = (
+      await call("get_industry_employment", {
+        county: "Erie",
+        industry: "62",
+        digits: 3,
+      })
+    ).result.structuredContent;
+    expect(erie.area).toBe("Erie County, New York");
+    expect(erie.rows.length).toBeGreaterThan(0);
+    for (const row of erie.rows) {
+      expect(row.naics.startsWith("62")).toBe(true);
+      expect(row.digits).toBe(3);
+      expect(row.withheldIn).toEqual(row.employment === null ? ["Erie"] : []);
+    }
+    const none = (
+      await call("get_industry_employment", { industry: "zzzz not one" })
+    ).result.structuredContent;
+    expect(none.rows).toEqual([]);
   });
 
   it("returns an occupation's state figures and citations, as /data/jobs/cite/{soc} shows them", async () => {

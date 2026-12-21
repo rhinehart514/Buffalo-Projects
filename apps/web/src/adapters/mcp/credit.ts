@@ -24,6 +24,7 @@ const CREDITED_TOOLS = {
   list_job_sources: "/jobs",
   get_jobs_report: "/reports",
   get_pay_by_role: "/data/jobs",
+  get_industry_employment: "/data/jobs",
   search_events: "/events",
   get_event: "/events",
   list_event_sources: "/events",

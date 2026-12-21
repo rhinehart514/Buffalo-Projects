@@ -190,7 +190,8 @@ describe("the keyed tools/list", () => {
     expect(Object.keys(search.outputSchema!.properties ?? {})).toContain(
       "jobs",
     );
-    expect(text.length).toBeLessThan(90_000);
+    // 92K since 12/21: get_industry_employment adds 1.9K to a list that sat at 89.5K.
+    expect(text.length).toBeLessThan(92_000);
     const call = await signedInMcp(
       new Request("https://buffaloprojects.com/mcp", {
         method: "POST",
