@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as addable from "./addable";
-import { type AroundItem, picksOf, withPicks } from "./added";
+import { ADDED_MAX, type AroundItem, picksOf, withPicks } from "./added";
 import {
   addedNow,
   addToProject,
@@ -107,6 +107,27 @@ describe("what a project's people add to it", () => {
     await expect(
       addToProject(db, ana, id, "/jobs/closed", NOW),
     ).rejects.toThrow("no longer listed");
+  });
+
+  it("makes room from things whose day has passed, and only those", async () => {
+    const { db, id, ana } = await project();
+    const rows = projectRef(db, id).collection(RECORD_COLLECTIONS.added);
+    const fill = (date: string) =>
+      Promise.all(
+        Array.from({ length: ADDED_MAX }, (_, n) =>
+          rows.doc(`old-${n}`).set({
+            ...item({ path: `/events/old-${n}`, kind: "event", date }),
+            addedAt: NOW.toISOString(),
+          }),
+        ),
+      );
+    await fill("2027-01-02");
+    await expect(
+      addToProject(db, ana, id, "/funding/reach", NOW),
+    ).rejects.toThrow("Take one off first");
+    await fill("2026-12-20");
+    await addToProject(db, ana, id, "/funding/reach", NOW);
+    expect((await rows.get()).docs).toHaveLength(1);
   });
 
   it("goes when it is taken off, and with the project", async () => {

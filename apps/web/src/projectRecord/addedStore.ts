@@ -1,6 +1,9 @@
 import "server-only";
 
-import type { Firestore } from "firebase-admin/firestore";
+import type {
+  Firestore,
+  QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { resolveAdded } from "./addable";
@@ -93,6 +96,25 @@ export async function readAdded(
     );
 }
 
+/** The rows `readAdded` no longer shows, so nobody could take them off by hand. */
+async function pastRows(
+  docs: readonly QueryDocumentSnapshot[],
+  now: Date,
+): Promise<QueryDocumentSnapshot[]> {
+  const rows = docs.flatMap((doc) => {
+    const row = storedSchema.safeParse(doc.data()).data;
+    return row ? [{ doc, row }] : [];
+  });
+  const current = await resolveAdded(
+    rows.map(({ row }) => row.path),
+    now,
+  );
+  const today = todayIso(now);
+  return rows
+    .filter(({ row }) => !addedNow(row, current.get(row.path) ?? null, today))
+    .map(({ doc }) => doc);
+}
+
 /** Add what is on a page. Adding it twice keeps the first; a viewer can't. */
 export async function addToProject(
   db: Firestore,
@@ -116,12 +138,15 @@ export async function addToProject(
     if (held.docs.some((doc) => doc.id === ref.id)) {
       return;
     }
-    if (held.docs.length >= ADDED_MAX) {
+    const past =
+      held.docs.length >= ADDED_MAX ? await pastRows(held.docs, now) : [];
+    if (held.docs.length - past.length >= ADDED_MAX) {
       throw new RecordRuleBroken(
         "invalid",
         `A project holds ${ADDED_MAX} things. Take one off first.`,
       );
     }
+    past.forEach((doc) => tx.delete(doc.ref));
     tx.set(ref, {
       ...aroundItemSchema.parse(item),
       addedAt: now.toISOString(),
