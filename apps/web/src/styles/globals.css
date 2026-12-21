@@ -175,6 +175,16 @@
       --text-meta: var(--text-field-touch);
       --text-control: var(--text-field-touch);
       --text-body: var(--text-field-touch);
+      --text-read: var(--text-field-touch);
+      --text-lede: var(--text-field-touch);
+    }
+
+    /* A field with no size of its own (the ⌘K field) takes the type around
+       it, 13px, which no token floors: it keeps that size only from 16px. */
+    input,
+    textarea,
+    select {
+      font-size: max(1em, var(--text-field-touch));
     }
   }
 

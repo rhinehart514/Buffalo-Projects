@@ -305,6 +305,11 @@
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
 }
+/* A posting's own bold is the medium weight, the heaviest the product
+   sets: at the browser's 700 a pasted line outweighed the role's title. */
+.description :is(strong, b) {
+  font-weight: var(--font-weight-medium);
+}
 .description :is(p, ul, ol) {
   margin: 0 0 calc(var(--spacing) * 3);
 }

@@ -138,6 +138,15 @@
   }
 }
 
+/* Opened from the keyboard (Sheet's `instant`, the ⌘K menu): nothing
+   animates in or out, because a shortcut pressed all day must answer in the
+   same frame. */
+.modal[data-instant],
+.backdrop[data-instant],
+.modal[data-instant] :is(.body > *, .foot) {
+  animation: none;
+}
+
 .modalHead {
   display: flex;
   flex: none;
@@ -624,11 +633,13 @@
 
 /* A phone: the sheet rises from the foot, and typing is 16 px. */
 @media (max-width: 639px) {
+  /* It stands on the consent strip while that shows, so the strip never
+     covers the sheet's last row or its foot. */
   .modal {
-    inset: auto 0 0;
+    inset: auto 0 var(--bp-consent-offset);
     box-sizing: border-box;
     width: 100vw;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px - var(--bp-consent-offset));
     margin: 0;
     border-radius: var(--radius-card) var(--radius-card) 0 0;
   }

@@ -103,7 +103,7 @@ const JOB_COLUMNS: readonly GridColumn<JobColumn>[] = [
   {
     key: "posted",
     header: "Posted",
-    width: "xs",
+    width: "sm",
     numeric: true,
     sortable: true,
     sortFirst: "desc",
