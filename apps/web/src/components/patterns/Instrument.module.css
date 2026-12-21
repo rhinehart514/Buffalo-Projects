@@ -957,6 +957,22 @@ a.evidenceTitle {
   font-size: var(--text-page);
 }
 
+/* A phone's half is too narrow for a figure with its chart: one a line. */
+@media (max-width: 639px) {
+  .figures[data-columns="2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figures[data-columns="2"] > .figure {
+    padding-inline: 0;
+    border-left: 0;
+  }
+
+  .figures[data-columns="2"] > .figure + .figure {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
 @media (max-width: 1023px) {
   .figures:not([data-columns="2"]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));

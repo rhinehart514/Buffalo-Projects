@@ -263,25 +263,6 @@
   min-width: calc(var(--spacing) * 60);
 }
 
-.menuLabel {
-  display: flex;
-  gap: calc(var(--spacing) * 2);
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* For beta users only: drawn, blurred, and not there to press. */
-.menuLocked {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  filter: blur(3px);
-  pointer-events: none;
-  user-select: none;
-}
-
 .menuSees {
   margin: 0;
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3)

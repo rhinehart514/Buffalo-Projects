@@ -582,7 +582,7 @@ function SignInCard() {
   const [open, setOpen] = useState(false);
   return (
     <section aria-label="Sign in" className={styles["signIn"]}>
-      <p>Sign in to put your projects on this board.</p>
+      <p>Sign in to start a project and add what it needs.</p>
       <YouMenu
         open={open}
         onOpenChange={setOpen}

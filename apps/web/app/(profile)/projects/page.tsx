@@ -7,6 +7,8 @@ import { headingOf, readFacts } from "@/funding/routeLink";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { aroundBuffalo } from "@/profile/projects/around";
+import { resolveAdded } from "@/projectRecord/addable";
+import { picksOf } from "@/projectRecord/added";
 import { bringList } from "@/projectRecord/repoName";
 import { readPublicCounts } from "@/queries/readPublicCounts";
 import { todayIso } from "@/time/buffaloDate";
@@ -48,7 +50,9 @@ async function hintedSignedIn(): Promise<boolean> {
  * repositories, kept only when the person chooses; with `idea=<words>`, a
  * sentence at where it's going; `heading` and `facts`
  * carry where they said it's going and what they answered, so the route
- * survives sign-in and an agent's link opens the same one.
+ * survives sign-in and an agent's link opens the same one. `with=/jobs/a`
+ * carries the pages picked on the way in, read again here so the door names
+ * only what its source still lists.
  */
 export default async function ProjectsPage({
   searchParams,
@@ -58,9 +62,15 @@ export default async function ProjectsPage({
   const params = await searchParams;
   const first = (value: string | string[] | undefined) =>
     (Array.isArray(value) ? value[0] : value)?.trim().slice(0, 500) ?? "";
+  const picked = picksOf(
+    // Past `first`'s 500 characters: twelve addresses run longer.
+    [params["with"]].flat()[0]?.slice(0, 4000) ?? "",
+  );
+  const listed = await resolveAdded(picked, new Date());
   return (
     <div>
       <Projects
+        picks={picked.flatMap((path) => listed.get(path) ?? [])}
         hinted={await hintedSignedIn()}
         bring={bringList(first(params["bring"]))}
         idea={first(params["idea"])}

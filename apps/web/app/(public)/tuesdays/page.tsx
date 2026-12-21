@@ -10,6 +10,7 @@ import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { AddToProject } from "@/profile/projects/AddToProject";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const PATH = WEEKLY_COHORT_NIGHT.path;
@@ -112,6 +113,10 @@ export default async function TuesdayNightsPage({
           <NextNightDate />
           <a href={WEEKLY_COHORT_NIGHT.calendarPath}>Add to calendar</a>
         </p>
+        <AddToProject
+          className={styles["add"]}
+          path={WEEKLY_COHORT_NIGHT.path}
+        />
         <section
           id="interest"
           className={styles["signup"]}

@@ -1,14 +1,16 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { nextForBuilders } from "./nextUp";
 import { buildHomeWeek, selectWorthLeaving } from "./weekSelection";
 import { HomeWeek } from "./HomeWeek";
 
 import type { WeekCard, WeekDay } from "@/events/week";
 import { countFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
-import type { Around } from "@/profile/projects/around";
-import { NextRouterFrame } from "@/test/NextRouterFrame";
+import { fundingItem } from "@/projectRecord/addable";
+import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
 const TODAY = "2026-12-10";
 
@@ -165,31 +167,8 @@ const newJobs = [
     firstSeenAt: "2026-12-09T12:00:00Z",
   },
 ];
-const NEW_SINCE = "2026-12-03T12:00:00Z";
 
-const around: Around = {
-  night: {
-    date: "2026-12-15",
-    day: "Tuesday, December 15",
-    phase: "ahead",
-    hours: "6–9 pm",
-    place: "469 Franklin",
-    href: "/tuesdays",
-  },
-  deadlines: [
-    {
-      id: "soon",
-      name: "Soon Grant",
-      organizer: "Fixture Fund",
-      amount: "$100,000",
-      daysLeft: 13,
-      href: "/funding/soon",
-    },
-  ],
-  openPrograms: 5,
-  mentors: [],
-  jobs: null,
-};
+const next = programs.slice(0, 1).map(fundingItem);
 
 describe("the week's selection", () => {
   it("picks one event per day with a cover first, each event once, in date order", () => {
@@ -202,12 +181,11 @@ describe("the week's selection", () => {
       "Late Show",
     ]);
     expect(picked[0]).toMatchObject({
-      when: "Today · 7:00 PM",
+      day: "Today",
       today: true,
       place: "Fountain Plaza",
-      imagePath: "/events/holiday-loop.jpg",
     });
-    expect(picked[1]?.when).toBe("Fri · 7:30 PM");
+    expect(picked[1]?.day).toBe("Fri");
   });
 
   it("shows a run listed as one event per day once", () => {
@@ -229,35 +207,43 @@ describe("the week's selection", () => {
   });
 });
 
+describe("next up for builders", () => {
+  it("holds the next Tuesday night and deadlines inside five weeks, in date order", () => {
+    const items = nextForBuilders({
+      events: [],
+      programs,
+      today: TODAY,
+      now: new Date(`${TODAY}T15:00:00Z`),
+    });
+    expect(items.map((item) => [item.path, item.date])).toEqual([
+      ["/funding/today", TODAY],
+      ["/tuesdays", "2026-12-15"],
+      ["/funding/soon", "2026-12-23"],
+    ]);
+  });
+});
+
 describe("HomeWeek", () => {
   afterEach(() => {
     window.localStorage.clear();
-    window.sessionStorage.clear();
   });
 
-  function renderHome(jobs = newJobs) {
-    const home = buildHomeWeek({
-      week,
-      newJobs: jobs,
-      newSince: NEW_SINCE,
-      programs,
-    });
+  function renderHome(jobs = newJobs, router = recordingRouter()) {
     return render(
-      <NextRouterFrame pathname="/">
-        <HomeWeek week={home} around={around} />
+      <NextRouterFrame pathname="/" router={router}>
+        <HomeWeek
+          week={buildHomeWeek({ week, newJobs: jobs, programs })}
+          next={next}
+        />
       </NextRouterFrame>,
     );
   }
 
   it("leads with the title and the week's three numbers, each opening its list", () => {
     renderHome();
-    const title = screen.getByRole("heading", {
-      level: 1,
-      name: "Buffalo, this week",
-    });
-    expect(title).toBeVisible();
-    // The numbers are said once, large under the title, not again in the bar.
-    expect(title.parentElement).not.toHaveTextContent(/new jobs/u);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Build it in Buffalo." }),
+    ).toBeVisible();
     const figures = screen.getByRole("list", {
       name: "This week, counted today",
     });
@@ -266,8 +252,8 @@ describe("HomeWeek", () => {
         .getAllByRole("link")
         .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
-      ["2 new jobs", "/new-this-week"],
-      ["6 events", "/events"],
+      ["2 new jobs this week", "/new-this-week"],
+      ["6 events this week", "/events"],
       ["5 programs open", "/funding"],
     ]);
     expect(screen.getByRole("img", { name: /grain elevators/u })).toBeVisible();
@@ -282,142 +268,72 @@ describe("HomeWeek", () => {
     expect(within(figures).getAllByRole("link")).toHaveLength(2);
   });
 
-  it("renders the sections in order: coming up, events, new jobs", () => {
-    renderHome();
-    const headings = screen
-      .getAllByRole("heading", { level: 2 })
-      .map((heading) => heading.textContent);
-    expect(headings.slice(0, 3)).toEqual([
-      "Coming up in Buffalo",
-      "Worth leaving the house for",
-      "New jobs this week",
-    ]);
-  });
-
-  it("asks a builder to start a project, under the title", () => {
-    renderHome();
-    expect(
-      screen.getByText(/Building something\? See your last twelve weeks/u),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("link", { name: "Start a project" }),
-    ).toHaveAttribute("href", "/projects");
-  });
-
-  it("links each event, with the host's cover or else its day", () => {
-    renderHome();
-    const events = screen
-      .getByRole("heading", { name: "Worth leaving the house for" })
-      .closest("section")!;
-    const links = within(events).getAllByRole("link", {
-      name: /Today|Fri|Sat|Mon/u,
+  it("carries what was picked into the project it starts", async () => {
+    const user = userEvent.setup();
+    const router = recordingRouter();
+    renderHome(newJobs, router);
+    const add = screen.getByRole("button", {
+      name: "Add Soon Grant to your project",
     });
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/events/holiday-loop",
-      "/events/plain-talk",
-      "/events/frozen",
-      "/events/coffee-club",
-      "/events/late-show",
-    ]);
-    expect(links[0]!.querySelector("img")).not.toBeNull();
-    expect(links[3]!.querySelector("img")).toBeNull();
-    expect(links[3]).toHaveTextContent(/Dec\s*12/u);
-    // A cover that never draws gives way to the event's day.
-    fireEvent.error(links[0]!.querySelector("img")!);
-    expect(links[0]!.querySelector("img")).toBeNull();
-    expect(links[0]).toHaveTextContent(/Dec\s*10/u);
-    expect(
-      within(events).getByRole("link", { name: "All events" }),
-    ).toHaveAttribute("href", "/events");
-  });
-
-  it("shows pay only when the employer posted it", () => {
-    renderHome();
-    const jobs = screen.getByRole("list", {
-      name: "New jobs this week, newest first",
-    });
-    expect(
-      within(jobs).getByText("Fixture Cheese · $27.90–34.60/hr"),
-    ).toBeVisible();
-    expect(within(jobs).getByText("Fixture Telecom")).toBeVisible();
-  });
-
-  it("lists the week's new jobs on one plate, newest day first, each saying its day", () => {
-    renderHome();
-    expect(screen.queryAllByRole("heading", { level: 3 })).toEqual([]);
-    const rows = within(
-      screen.getByRole("list", { name: "New jobs this week, newest first" }),
-    ).getAllByRole("listitem");
-    expect(
-      rows.map((row) => within(row).getByRole("link").textContent),
-    ).toEqual(["Night Shift Maintenance Technician", "Sales Executive"]);
-    expect(rows[0]).toHaveTextContent(/Today$/u);
-    expect(rows[1]).toHaveTextContent(/Yesterday$/u);
-  });
-
-  it("marks what is new since this browser last looked, and says how many", async () => {
-    window.localStorage.setItem(
-      "bp:since:jobs",
-      String(Date.parse("2026-12-10T00:00:00Z")),
+    await user.click(add);
+    expect(add).toHaveAttribute("aria-pressed", "true");
+    await user.type(
+      screen.getByRole("textbox", { name: /What you are making/u }),
+      "A bakery app",
     );
-    await act(async () => {
-      renderHome();
-    });
-    expect(screen.getByRole("status")).toHaveTextContent(
-      /^1 new since you looked on /u,
+    await user.click(screen.getByRole("button", { name: "Start with 1" }));
+    expect(router.visits.at(-1)).toBe(
+      "/projects?idea=A%20bakery%20app&with=%2Ffunding%2Fsoon",
     );
-    expect(screen.getAllByText("New since you looked")).toHaveLength(1);
-    const [today] = within(
-      screen.getByRole("list", { name: "New jobs this week, newest first" }),
-    ).getAllByRole("listitem");
-    expect(
-      within(today!).getByText("New since you looked"),
-    ).toBeInTheDocument();
+    // Repositories open their reading instead, and nothing typed opens the door.
+    await user.click(add);
+    await user.clear(screen.getByRole("textbox"));
+    await user.type(screen.getByRole("textbox"), "ada/engine");
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    expect(router.visits.at(-1)).toBe("/projects?bring=ada%2Fengine");
+    await user.clear(screen.getByRole("textbox"));
+    fireEvent.submit(screen.getByRole("textbox").closest("form")!);
+    expect(router.visits.at(-1)).toBe("/projects");
   });
 
-  it("says nothing about a last visit on a first visit", async () => {
-    await act(async () => {
-      renderHome();
-    });
-    expect(screen.queryByRole("status")).toBeNull();
-    expect(screen.queryByText("New since you looked")).toBeNull();
-  });
-
-  it("puts the next Tuesday night first, then deadlines, on the rows Projects uses", () => {
+  it("lists the week's events and newest jobs, with pay only when the employer posted it", () => {
     renderHome();
-    const coming = screen
-      .getByRole("heading", { name: "Coming up in Buffalo" })
-      .closest("section")!;
-    expect(
-      within(coming).getByRole("link", { name: "All 5 open programs" }),
-    ).toHaveAttribute("href", "/funding");
-    const rows = within(coming)
-      .getAllByRole("listitem")
-      .map((item) => within(item).getByRole("link"));
-    expect(rows.map((row) => row.getAttribute("href"))).toEqual([
-      "/tuesdays",
-      "/funding/soon",
+    const list = (name: string) =>
+      within(screen.getByRole("heading", { name }).closest("section")!)
+        .getAllByRole("listitem")
+        .map((row) => {
+          const link = within(row).getByRole("link");
+          return [link.textContent, link.getAttribute("href")];
+        });
+    expect(list("Out in Buffalo this week")).toEqual([
+      ["TodayHoliday LoopFountain Plaza", "/events/holiday-loop"],
+      ["TodayPlain TalkFixture Hall", "/events/plain-talk"],
+      ["FriFrozenFixture Hall", "/events/frozen"],
+      ["SatCoffee ClubFixture Hall", "/events/coffee-club"],
+      ["MonLate ShowFixture Hall", "/events/late-show"],
     ]);
-    expect(rows[1]).toHaveTextContent(
-      "13 daysSoon Grant$100,000 · Fixture Fund",
-    );
+    expect(list("New jobs this week")).toEqual([
+      [
+        "Night Shift Maintenance TechnicianFixture Cheese$27.90–34.60/hr",
+        "/jobs/night-shift",
+      ],
+      ["Sales ExecutiveFixture Telecom", "/jobs/sales"],
+    ]);
   });
 
   it("leaves out a section with nothing in it", () => {
-    const home = buildHomeWeek({
-      week: { today: TODAY, days: [], count: 0 },
-      newJobs: [],
-      newSince: NEW_SINCE,
-      programs: [],
-    });
     render(
       <NextRouterFrame pathname="/">
-        <HomeWeek week={home} around={around} />
+        <HomeWeek
+          week={buildHomeWeek({
+            week: { today: TODAY, days: [], count: 0 },
+            newJobs: [],
+            programs: [],
+          })}
+          next={[]}
+        />
       </NextRouterFrame>,
     );
-    expect(screen.queryByRole("heading", { name: /New jobs/u })).toBeNull();
-    expect(
-      screen.queryByRole("navigation", { name: "Everything in Buffalo" }),
-    ).toBeNull();
+    expect(screen.queryAllByRole("heading", { level: 2 })).toEqual([]);
   });
 });

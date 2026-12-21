@@ -11,6 +11,7 @@ import {
 } from "react";
 import { z } from "zod";
 
+import { addPath } from "./addedClient";
 import { AGENT_LINE, agentLine } from "./agentLine";
 import { markKeepHandoff, takeKeepHandoff } from "./keepHandoff";
 import { CrosshairProvider, measureViews } from "./measures/charts";
@@ -45,6 +46,7 @@ import {
 import { bringHref, companyLinesOf, ideaHref } from "@/funding/routeLink";
 import { Github } from "@/icons";
 import { cn } from "@/lib/utils";
+import { fetchYourProjects } from "@/profile/ownerData";
 import type { Around } from "@/profile/projects/around";
 import {
   addRepository,
@@ -54,6 +56,7 @@ import {
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { weekApi } from "@/profile/week/weekApi";
+import { type AroundItem, withPicks } from "@/projectRecord/added";
 import type { RepoPreview } from "@/projectRecord/read/preview";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
@@ -152,7 +155,7 @@ export function pastedRepos(value: string): string[] {
 
 /**
  * Where this start lives as a link: the repositories or the sentence, with
- * what they want and what they answered. Also the handoff marker's words, so
+ * what they want, what they answered and what they picked. Also the handoff marker's words, so
  * a GitHub sign-in keeps it on the way back only if they match.
  */
 function startHref(
@@ -161,10 +164,14 @@ function startHref(
   heading: Heading | null,
   answers: FundingAnswers,
   wants: readonly Want[],
+  picks: readonly AroundItem[],
 ): string {
-  return said
-    ? ideaHref(said, heading, answers, wants)
-    : bringHref(repos, heading, answers, wants);
+  return withPicks(
+    said
+      ? ideaHref(said, heading, answers, wants)
+      : bringHref(repos, heading, answers, wants),
+    picks.map((item) => item.path),
+  );
 }
 
 export function Onboarding({
@@ -174,6 +181,7 @@ export function Onboarding({
   heading: givenHeading = null,
   facts = {},
   wants: givenWants = [],
+  picks = NO_PICKS,
   around,
   today,
   onClose,
@@ -187,11 +195,13 @@ export function Onboarding({
   facts?: FundingAnswers;
   /** What they said they want from Buffalo, on the door or in the link. */
   wants?: readonly Want[];
+  /** Jobs, events and funding picked on the way in, added once it is kept. */
+  picks?: readonly AroundItem[];
   around: Around;
   /** Buffalo's day, from the server, so the route counts days as the catalog does. */
   today: string;
-  /** Closed; `kept` when projects were kept and Projects should read again. */
-  onClose: (kept: boolean) => void;
+  /** Closed; `kept` when projects were kept and Projects should read again, at the one project when it was one. */
+  onClose: (kept: boolean, path?: string) => void;
 }) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
@@ -263,6 +273,7 @@ export function Onboarding({
     }
     setKeeping(true);
     let count = 0;
+    let first: string | null = null;
     const missed: string[] = [];
     const lines = companyLinesOf(answers);
     const starts = said
@@ -280,6 +291,14 @@ export function Onboarding({
         count += 1;
         // Their own note and their own answers, kept with each project.
         const { projectId } = added.value;
+        if (first === null) {
+          first = projectId;
+          for (const item of picks) {
+            await addPath(projectId, item.path).catch(() =>
+              missed.push(item.title),
+            );
+          }
+        }
         if (note) {
           await setProjectHeading(token, projectId, note).catch(() => null);
         }
@@ -314,8 +333,16 @@ export function Onboarding({
       irreversible: true,
     });
     kept.current = true;
-    onClose(true);
-  }, [said, read, onClose, note, answers, wants]);
+    // One project with something in it opens there; the rest is the list.
+    const one =
+      count === 1 && picks.length
+        ? await fetchYourProjects().catch(() => null)
+        : null;
+    onClose(
+      true,
+      one?.projects.find((each) => each.project.id === first)?.project.path,
+    );
+  }, [said, read, onClose, note, answers, wants, picks]);
 
   // Back from signing in with "Keep with GitHub": keep once every read lands.
   useEffect(() => {
@@ -323,7 +350,7 @@ export function Onboarding({
       return;
     }
     autoKeep.current ??= takeKeepHandoff(
-      startHref(said, repos, heading, answers, wants),
+      startHref(said, repos, heading, answers, wants, picks),
     );
     if (autoKeep.current) {
       setStep("keep");
@@ -332,9 +359,9 @@ export function Onboarding({
         void keep();
       }
     }
-  }, [said, signedIn, repos, settled, keep, heading, answers, wants]);
+  }, [said, signedIn, repos, settled, keep, heading, answers, wants, picks]);
 
-  const here = startHref(said, repos, heading, answers, wants);
+  const here = startHref(said, repos, heading, answers, wants, picks);
   const github = `/api/auth/github?redirect=${encodeURIComponent(here)}`;
   const pastedList = pastedRepos(pasted);
   // Says what is kept: every repository asked for until the reads land.
@@ -365,6 +392,7 @@ export function Onboarding({
       // Left out of the JSON when unset.
       heading: note ?? undefined,
       lines: companyLinesOf(answers),
+      picks: picks.length ? picks.map((item) => item.path) : undefined,
     },
   };
   const isAre = keeping_n === 1 ? "it’s" : "they’re";
@@ -416,6 +444,14 @@ export function Onboarding({
                   today={today}
                   around={around}
                 />
+                {picks.length ? (
+                  <p className={styles["sentence"]}>
+                    {keeping_n > 1
+                      ? `${read[0]?.name ?? "The first"} starts with`
+                      : "It starts with"}{" "}
+                    {picksWords(picks)}.
+                  </p>
+                ) : null}
                 {email && !signedIn ? (
                   <div ref={emailRef} className={styles["email"]}>
                     <EmailDoorField
@@ -496,6 +532,18 @@ export function Onboarding({
         </div>
       </Sheet>
     </div>
+  );
+}
+
+const NO_PICKS: readonly AroundItem[] = [];
+
+/** "Soon Grant, Portfolio Breakfast and 2 more": what it starts with, in one line. */
+function picksWords(picks: readonly AroundItem[]): string {
+  const names = picks.map((item) => item.title);
+  const said = names.length > 3 ? names.slice(0, 2) : names;
+  const more = names.length - said.length;
+  return new Intl.ListFormat("en-US").format(
+    more ? [...said, `${more} more`] : said,
   );
 }
 

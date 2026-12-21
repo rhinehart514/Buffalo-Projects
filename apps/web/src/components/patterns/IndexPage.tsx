@@ -80,7 +80,7 @@ export function IndexPage({
    */
   bar?: ReactNode;
   /** A page's own head in place of the page bar and summary: home's
-   * "Buffalo, this week" headline with its numbers. Must hold the h1. */
+   * "Build it in Buffalo." headline with its numbers. Must hold the h1. */
   head?: ReactNode;
   /** Up to three counts beside the title in the page bar, each counted today. */
   figures?: readonly PageFigure[];

@@ -85,3 +85,33 @@ describe("quoted", () => {
     expect(long.endsWith("…”")).toBe(true);
   });
 });
+
+it("says what was picked, and carries it through a GitHub sign-in", () => {
+  render(
+    <Onboarding
+      start="keep"
+      repos={[]}
+      said={SAID}
+      picks={[
+        {
+          path: "/funding/soon",
+          kind: "funding",
+          title: "Soon Grant",
+          organization: "Fixture Fund",
+          date: null,
+          detail: null,
+        },
+      ]}
+      around={around}
+      today="2026-12-15"
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("It starts with Soon Grant.")).toBeInTheDocument();
+  const href = screen
+    .getByRole("link", { name: "Keep with GitHub" })
+    .getAttribute("href");
+  expect(new URLSearchParams(href?.split("?")[1]).get("redirect")).toContain(
+    "&with=%2Ffunding%2Fsoon",
+  );
+});

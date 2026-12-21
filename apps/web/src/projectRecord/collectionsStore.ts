@@ -42,6 +42,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   outsideBudget: "recordOutsideBudget",
   /** Someone asking to work on a project, until an owner answers. */
   joins: "recordJoins",
+  /** Jobs, events and funding its people added, under the project; names nobody (12/21). */
+  added: "recordAdded",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
   oauthClients: "recordOAuthClients",
   /** One-time sign-in codes, stored by hash, deleted when traded. */

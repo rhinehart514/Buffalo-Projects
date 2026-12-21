@@ -1,0 +1,175 @@
+/* A column a week on hairlines, this week's in blue; each thing a small card. */
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  min-height: calc(var(--spacing) * 28);
+  padding-inline: calc(var(--spacing) * 2);
+  border-left: 1px solid var(--color-line);
+}
+
+.week[data-now] {
+  border-left-color: var(--color-live);
+}
+
+.when {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+}
+
+.week[data-now] .when {
+  color: var(--color-link);
+}
+
+.cards {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-well);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.card[data-ask] {
+  gap: calc(var(--spacing) * 2);
+  box-shadow: 0 0 0 1px var(--color-action);
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.open:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  min-width: 0;
+  font-size: var(--text-meta);
+  line-height: var(--leading-snug);
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  color: var(--color-ink-2);
+}
+
+.news {
+  color: var(--color-link);
+}
+
+/* A quiet move lies over the card's corner, so it takes no width from the name. */
+@media (hover: hover) {
+  .end[data-quiet] {
+    position: absolute;
+    top: calc(var(--spacing) * 1);
+    right: calc(var(--spacing) * 1);
+    border-radius: var(--radius-control);
+    background: var(--color-card);
+    opacity: 0;
+  }
+
+  .card:hover .end[data-quiet],
+  .card:focus-within .end[data-quiet] {
+    opacity: 1;
+  }
+}
+
+.more {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+/* Narrower than a week needs: the weeks stack, and an empty one goes. */
+@media (max-width: 1023px) {
+  .weeks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .week {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .week[data-empty] {
+    display: none;
+  }
+
+  .card {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .open {
+    align-items: center;
+  }
+}

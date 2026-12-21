@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 const PUBLIC_FACTS = {
   name: "Buffalo Projects",
-  description: `${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, source-backed Organization pages, and checking a project by its address are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.`,
+  description: `${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Jobs, Events, Funding, source-backed Organization pages, and checking a project by its address are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.`,
   version: "9",
   site: PUBLIC_SITE_URL,
   current_status: {

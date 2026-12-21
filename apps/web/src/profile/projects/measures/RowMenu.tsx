@@ -16,23 +16,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-import { Tag } from "@/components/ui/Tag";
-import { Ellipsis, Lock } from "@/icons";
+import { Ellipsis } from "@/icons";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { failed } from "@/profile/projects/frame";
 import {
   HandOffSheet,
   type HandoffsRead,
 } from "@/profile/projects/HandOffSheet";
+import { FromBuffaloItems } from "@/profile/projects/ProjectAhead";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import type { MyTeam } from "@/teams/client";
 
 /*
  * A row's own actions (12/18), from the button at its end. What works today
- * comes first. "Around it" reaches the rest of the product from one project
- * (funding to apply to, events, jobs, programs that offer mentors): it is
- * for beta users only, so it is drawn blurred and holds no data until it
- * opens to someone.
+ * comes first; "Add from Buffalo" opens the lists with this project as the
+ * one their pages add to.
  */
 
 /** The page puts a project in a team (`inTeam`) or takes it out, with Undo. */
@@ -41,9 +39,6 @@ export type TeamMove = (
   team: { readonly id: string; readonly name: string },
   inTeam: boolean,
 ) => void;
-
-/** What "Around it" will reach; drawn, never read, until it opens. */
-const AROUND = ["Funding to apply to", "Events", "Jobs", "Mentors"] as const;
 
 export function RowMenu({
   item,
@@ -116,22 +111,15 @@ export function RowMenu({
             )}
           </>
         ) : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuGroupLabel className={styles["menuLabel"]}>
-            Around {name}
-            <Tag tone="muted" size="sm">
-              <Lock size={12} aria-hidden="true" />
-              Beta users only
-            </Tag>
-          </DropdownMenuGroupLabel>
-          {/* Placeholders: drawn blurred, read by nobody, backed by no data. */}
-          <div className={styles["menuLocked"]} aria-hidden="true">
-            {AROUND.map((words) => (
-              <span key={words}>{words}</span>
-            ))}
-          </div>
-        </DropdownMenuGroup>
+        {item.role === "viewer" ? null : (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuGroupLabel>Add from Buffalo</DropdownMenuGroupLabel>
+              <FromBuffaloItems projectId={item.project.id} />
+            </DropdownMenuGroup>
+          </>
+        )}
         <DropdownMenuSeparator />
         <p className={styles["menuSees"]}>
           Who sees it:{" "}

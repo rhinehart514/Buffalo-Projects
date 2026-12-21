@@ -2,7 +2,7 @@ import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 import { MAP_PATH } from "@/map/view";
 
-/** The home: "Buffalo, this week" (12/10). */
+/** The home: "Build it in Buffalo." (12/21). */
 export function mapIndexPage(): PublicPageDescriptor {
   return {
     path: "/",
@@ -13,7 +13,7 @@ export function mapIndexPage(): PublicPageDescriptor {
       llms: {
         label: "Homepage",
         description:
-          "Buffalo, this week: new jobs, this week's events and programs closing soon in Buffalo and WNY.",
+          "Build it in Buffalo: start a project and add the jobs, events and funding open in Buffalo and WNY.",
       },
       agents: { label: "Homepage" },
     },
