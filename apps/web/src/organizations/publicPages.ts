@@ -14,7 +14,7 @@ export function organizationIndexPage(): PublicPageDescriptor {
       llms: {
         label: "Organization index",
         description:
-          "Source-backed Organization pages at /organizations/{slug}, with JSON at /api/organizations/{idOrSlug}. Stewardship requests at /organizations/{slug}/claim are reviewed and never grant access automatically.",
+          "Source-backed Organization pages at /organizations/{slug}, with JSON at /api/organizations/{idOrSlug}. Stewardship requests at /organizations/{slug}/claim are reviewed by a person, except where the page says a verified email on the organization's own website domain is approved at once.",
       },
       agents: { label: "Organization index" },
     },

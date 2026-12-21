@@ -43,7 +43,7 @@ ${agentPageLinks([organizationIndexPage()])}
 - Organization page: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 
-These pages compile published Jobs and Events without replacing the credited source. An Organization page does not imply a partnership, customer relationship, endorsement, legal verification, or authority to edit a source-owned Job or Event. A signed-in person with a verified email may request stewardship at /organizations/{slug}/claim. Requests are reviewed and never grant access automatically.
+These pages compile published Jobs and Events without replacing the credited source. An Organization page does not imply a partnership, customer relationship, endorsement, legal verification, or authority to edit a source-owned Job or Event. A signed-in person with a verified email may request stewardship at /organizations/{slug}/claim. Where the page says so, a verified email on the organization's own website domain is approved at once; every other request is reviewed by a person.
 
 Organizations can keep their own websites and participation routes. Buffalo Projects provides discovery, related public activity, and optional technology; listing an Organization does not transfer its operations to Buffalo Projects.
 

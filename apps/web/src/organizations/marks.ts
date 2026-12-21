@@ -76,3 +76,104 @@ export function organizationMark(
   }
   return null;
 }
+
+/**
+ * Homepages of organizations based in the eight WNY counties. A verified email
+ * on one of these takes that organization's page with no review
+ * (claimDoor.ts). Everyone else is reviewed: a chain's domain covers thousands
+ * of people elsewhere, even one based here (Tops, Delaware North), and a name
+ * can mislead (Buffalo Construction is in Louisville). Add a site only once
+ * its own pages say it is based here.
+ */
+const LOCAL_HOMEPAGES: ReadonlySet<string> = new Set([
+  "43north.org",
+  "716coffee.club",
+  "aspirewny.org",
+  "bnmc.org",
+  "buffalocitymission.org",
+  "buffalogamespace.com",
+  "buffaloprojects.com",
+  "buffalopumps.com",
+  "calspan.com",
+  "centivo.com",
+  "chsbuffalo.org",
+  "cubrc.org",
+  "feedmorewny.org",
+  "gateway-longview.org",
+  "graham-mfg.com",
+  "holimont.com",
+  "independenthealth.com",
+  "infotechwny.com",
+  "kaleidahealth.org",
+  "launchny.org",
+  "legalaidbuffalo.org",
+  "people-inc.org",
+  "perrysicecream.com",
+  "senecacasinos.com",
+  "staffbuffalo.com",
+  "stbcbeer.com",
+  "takeform.net",
+  "tapecon.com",
+  "techbuffalo.org",
+  "thepartnership.org",
+  "tronconisegarra.com",
+  "uwbec.org",
+  "wkbw.com",
+  "wny48.com",
+  "wnylc.com",
+]);
+
+/**
+ * The same, for local employers whose homepage gave us no logo, by the name we
+ * list them under. Checked by hand on 2026-12-21: each site says its main
+ * office is in the eight counties.
+ */
+const LOCAL_HOMEPAGE_BY_NAME = new Map(
+  Object.entries({
+    "Buffalo Toronto Public Media": "https://www.btpm.org/",
+    "Catholic Charities of Buffalo": "https://ccwny.org/",
+    "Dimar Manufacturing": "https://www.dimarmfg.com/",
+    "Ferguson Electric": "https://www.fergusonelectric.com/",
+    "GTI Fabrication": "https://www.gtifabrication.com/",
+    "Hospice & Palliative Care Buffalo": "https://www.hospicebuffalo.com/",
+    "Jericho Road Community Health Center": "https://jrchc.org/",
+    "Medical Health Associates of Western New York": "https://mhawny.com/",
+    "New Directions Youth & Family Services": "https://www.fosteringgood.org/",
+    "New View Alliance": "https://www.newviewalliance.org/",
+    Ognomy: "https://www.ognomy.com/",
+    "P&A Administrative Services": "https://www.padmin.com/",
+    Peeva: "https://peeva.co/",
+    "Resurgence Brewing Company": "https://www.resurgencebrewing.com/",
+    "Sonwil Distribution Center": "https://www.sonwil.com/",
+    Strayos: "https://www.strayos.com/",
+    "TCC Health": "https://www.tcchealth.org/",
+    Viridi: "https://viridiparente.com/",
+    Woodmark: "https://www.woodmarkpharmacy.com/",
+  }).map(([name, homepage]) => [jobImageOrganizationKey(name), homepage]),
+);
+
+/**
+ * A local organization's own homepage, or null. Only a page that said it is
+ * this organization is held (scripts/fetch-organization-marks.ts), so a
+ * careers page, job board or logo source never stands in for it.
+ */
+export function organizationHomepage(names: readonly string[]): string | null {
+  if (names.some((each) => isEmployerNameOptedOut(each))) {
+    return null;
+  }
+  for (const each of names) {
+    const key = jobImageOrganizationKey(each);
+    const checked = LOCAL_HOMEPAGE_BY_NAME.get(key);
+    if (checked) {
+      return checked;
+    }
+    const mark = HOMEPAGE_MARK_BY_ORGANIZATION.get(key);
+    if (mark) {
+      const homepage = new URL("/", mark.sourceUrl);
+      return LOCAL_HOMEPAGES.has(homepage.hostname.replace(/^www\./u, ""))
+        ? homepage.href
+        : null;
+    }
+  }
+  return null;
+}

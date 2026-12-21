@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { organizationMark } from "./marks";
+import { claimsAtOnce } from "./claimDoor";
+import { instantClaimDomain } from "./employerRead";
+import { organizationHomepage, organizationMark } from "./marks";
 
 import { ORGANIZATION_MARKS } from "@/data/organizationMarks";
 
@@ -57,5 +59,55 @@ describe("organizationMark", () => {
     expect(organizationMark("Floe")).toBeNull();
     expect(organizationMark("Wegmans Food Markets", ["Floe"])).toBeNull();
     expect(organizationMark("Floe", ["Tapecon"])).toBeNull();
+  });
+});
+
+describe("organizationHomepage", () => {
+  it("is the homepage that said it is this organization, at its root", () => {
+    expect(organizationHomepage(["Tapecon, Inc."])).toBe(
+      "https://www.tapecon.com/",
+    );
+  });
+
+  it("leaves chains and organizations based elsewhere to a person's review", () => {
+    for (const name of [
+      "Target",
+      "Wegmans Food Markets",
+      "Ryder System",
+      "Tops Friendly Markets",
+      "Buffalo Construction",
+    ]) {
+      expect(ORGANIZATION_MARKS).toHaveProperty([name]);
+      expect(organizationHomepage([name])).toBeNull();
+    }
+  });
+
+  it("is the checked homepage of a local employer we hold no logo for", () => {
+    expect(organizationHomepage(["Dimar Manufacturing"])).toBe(
+      "https://www.dimarmfg.com/",
+    );
+  });
+
+  it("is never a careers page's address", () => {
+    // Moog's logo came from its careers pages, so it has a mark, no homepage.
+    expect(organizationMark("Moog")).not.toBeNull();
+    expect(organizationHomepage(["Moog"])).toBeNull();
+  });
+
+  it("gives an employer who opted out none", () => {
+    expect(organizationHomepage(["Floe", "Tapecon"])).toBeNull();
+  });
+
+  it("lets a work email take the page at once, and still reviews schools and governments", () => {
+    const tapecon = organizationHomepage(["Tapecon"]);
+    expect(claimsAtOnce("maria@tapecon.com", tapecon)).toBe(true);
+    expect(claimsAtOnce("maria@gmail.com", tapecon)).toBe(false);
+    expect(claimsAtOnce("a@canisius.edu", "https://www.canisius.edu/")).toBe(
+      false,
+    );
+    expect(claimsAtOnce("a@erie.gov", "https://www3.erie.gov/")).toBe(false);
+    // The page only promises "right away" where that is true.
+    expect(instantClaimDomain(tapecon)).toBe("tapecon.com");
+    expect(instantClaimDomain("https://www.canisius.edu/")).toBeNull();
   });
 });

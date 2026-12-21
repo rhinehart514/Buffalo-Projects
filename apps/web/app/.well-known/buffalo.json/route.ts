@@ -18,7 +18,7 @@ const PUBLIC_FACTS = {
   site: PUBLIC_SITE_URL,
   current_status: {
     organizations:
-      "A public index, source-backed Organization pages, and an API compile published Jobs and Events without replacing the credited source. A signed-in person with a verified email may request stewardship; review never grants access automatically.",
+      "A public index, source-backed Organization pages, and an API compile published Jobs and Events without replacing the credited source. A signed-in person with a verified email may request stewardship; where the page says so, one on the organization's own website domain is approved at once; every other request is reviewed by a person.",
     tuesday_nights:
       "Startup people and business leaders meet in person every Tuesday, 6–9 pm, at 469 Franklin Makerspace. 469 Franklin is independently operated; Buffalo Projects does not own or run it. Free; no registration is needed to attend. The /tuesdays form records interest for updates; it does not create a membership, application, selection decision, or confirmed seat.",
     accounts_and_management:

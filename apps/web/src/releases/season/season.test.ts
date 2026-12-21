@@ -35,6 +35,10 @@ describe("season doors", () => {
     expect(countLine(doors)).toBe("Dec 18 – Jan 5 · 1 open, 11 to go");
     expect(
       seasonDoors("2026-12-21").find((door) => door.number === 21)?.state,
+    ).toBe("open");
+    // The run's last weekday: its door is the last to be written.
+    expect(
+      seasonDoors("2027-01-01").find((door) => door.number === 1)?.state,
     ).toBe("tonight");
   });
 

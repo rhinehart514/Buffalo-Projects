@@ -11,8 +11,8 @@ import { FormPage } from "@/components/patterns/FormPage";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
+import { instantClaimDomain } from "@/organizations/employerRead";
 import { loadOrganizationPage } from "@/organizations/pageRead";
-import { organizationDomains } from "@/organizations/workEmail";
 import { BetaScreen } from "@/profile/BetaScreen";
 
 export const dynamic = "force-dynamic";
@@ -71,7 +71,7 @@ export default async function ClaimOrganizationPage({ params }: Props) {
             organization={{
               id: organization.id,
               displayName: organization.displayName,
-              domain: organizationDomains(organization)[0] ?? null,
+              domain: instantClaimDomain(organization.canonicalWebsite),
               revision: organization.revision,
               slug: organization.slug,
             }}

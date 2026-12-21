@@ -5,6 +5,7 @@ import type { FindOrganizationResult } from "./capabilities";
 import {
   claimDoorSaid,
   claimFromPage,
+  claimsAtOnce,
   WORK_EMAIL_REVIEWER,
   type ClaimDoorDependencies,
 } from "./claimDoor";
@@ -144,5 +145,32 @@ describe("claiming an Organization's page on the page", () => {
     expect(calls.reviews).toEqual([]);
     expect(calls.joined).toEqual([]);
     expect(claimDoorSaid(outcome)).toMatch(/saved for review/u);
+  });
+});
+
+describe("claimsAtOnce", () => {
+  it("takes the Organization's domain and its subdomains", () => {
+    expect(
+      claimsAtOnce("a@lakesiderobotics.com", "https://lakesiderobotics.com"),
+    ).toBe(true);
+    expect(
+      claimsAtOnce(
+        "a@hr.lakesiderobotics.com",
+        "https://www.lakesiderobotics.com",
+      ),
+    ).toBe(true);
+  });
+
+  it("never takes a shared mailbox, even when the website sits on it", () => {
+    expect(claimsAtOnce("a@gmail.com", "https://lakesiderobotics.com")).toBe(
+      false,
+    );
+    expect(claimsAtOnce("a@gmail.com", "https://gmail.com")).toBe(false);
+  });
+
+  it("never takes a lookalike domain", () => {
+    expect(
+      claimsAtOnce("a@notlakesiderobotics.com", "https://lakesiderobotics.com"),
+    ).toBe(false);
   });
 });

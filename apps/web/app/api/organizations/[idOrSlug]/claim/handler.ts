@@ -13,7 +13,7 @@ import {
   type FindOrganizationInput,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
-import { approveWorkEmail } from "@/organizations/claimDoor";
+import { approveWorkEmail, claimsAtOnce } from "@/organizations/claimDoor";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
@@ -21,7 +21,6 @@ import {
   type OrganizationClaimRequestInput,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
-import { claimsAtOnce } from "@/organizations/workEmail";
 import { joinOrganizationTeam } from "@/teams/store";
 
 interface ClaimRouteDependencies {
@@ -227,7 +226,7 @@ export function createOrganizationClaimHandler(
       });
       if (
         resolved.admitted(subject.email) &&
-        claimsAtOnce(subject.email, organization)
+        claimsAtOnce(subject.email, organization.canonicalWebsite)
       ) {
         await approveWorkEmail(
           resolved.store,
@@ -330,7 +329,10 @@ export function createOrganizationClaimStatusHandler(
         subject.email &&
         subject.emailVerified &&
         resolved.admitted(subject.email) &&
-        claimsAtOnce(subject.email, result.projection.organization)
+        claimsAtOnce(
+          subject.email,
+          result.projection.organization.canonicalWebsite,
+        )
       ) {
         body.workEmail = true;
       }

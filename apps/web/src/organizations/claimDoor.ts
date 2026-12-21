@@ -11,7 +11,7 @@ import {
   OrganizationClaimRequestError,
   type OrganizationClaimRequestStore,
 } from "./claimRequests";
-import { claimsAtOnce } from "./workEmail";
+import { grantsOnDomain, websiteDomain } from "./employerRead";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import type {
@@ -35,6 +35,37 @@ export const claimDoorPayloadSchema = z.object({
 
 /** The reviewer recorded on a grant that a work email on the domain earned. */
 export const WORK_EMAIL_REVIEWER = "work-email";
+
+/**
+ * Addresses anyone can have. A page whose website sits on one of these is
+ * never taken over by an address there.
+ */
+const SHARED_MAILBOXES = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "aol.com",
+  "proton.me",
+  "protonmail.com",
+]);
+
+/** Whether this verified address may take the page without a person reviewing it. */
+export function claimsAtOnce(
+  email: string,
+  canonicalWebsite: string | null,
+): boolean {
+  const domain = email.split("@").at(-1)?.trim().toLowerCase() ?? "";
+  return (
+    !SHARED_MAILBOXES.has(domain) &&
+    grantsOnDomain(email, websiteDomain(canonicalWebsite))
+  );
+}
 
 export type ClaimDoorOutcome =
   | { readonly kind: "granted"; readonly organizationName: string }
@@ -98,7 +129,7 @@ export async function claimFromPage(
     return { kind: "held", organizationName: name };
   }
   const now = dependencies.now();
-  const atOnce = admitted && claimsAtOnce(email, organization);
+  const atOnce = admitted && claimsAtOnce(email, organization.canonicalWebsite);
   try {
     const { request } = await dependencies.store.createPending({
       organizationId: organization.id,

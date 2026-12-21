@@ -7,6 +7,7 @@ import {
   employerReadView,
   QUESTIONS_PER_READ,
   selectQuestions,
+  websiteDomain,
   type EmployerReadLink,
   type EmployerReadView,
 } from "./employerRead";
@@ -20,7 +21,6 @@ import { loadOrganizationPage } from "./pageRead";
 import type { RoleAnswers } from "./roleAnswers";
 import { readRoleAnswers } from "./roleAnswersRead";
 import { roleTitleKey } from "./roles";
-import { organizationDomains } from "./workEmail";
 
 import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
@@ -137,7 +137,7 @@ export async function createEmployerRead(
     organizationId: organization.id,
     organizationSlug: organization.slug,
     organizationName: organization.displayName,
-    siteDomain: organizationDomains(organization)[0] ?? null,
+    siteDomain: websiteDomain(organization.canonicalWebsite),
     recipientEmail: input.recipientEmail,
     createdBy: input.createdBy,
     questions,
