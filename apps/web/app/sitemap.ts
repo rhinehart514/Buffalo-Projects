@@ -23,6 +23,7 @@ import { jobIndexPage, jobPublicPages } from "@/jobs/publicPages";
 import { getPublicJobs } from "@/jobs/read";
 import { sitemapEntries, type PublicPageDescriptor } from "@/lib/publicPages";
 import {
+  employersPage,
   organizationIndexPage,
   organizationPublicPages,
 } from "@/organizations/publicPages";
@@ -45,6 +46,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     jobIndexPage(),
     newThisWeekPage(),
     organizationIndexPage(),
+    employersPage(),
     tuesdaysPage,
     // A door opens each day of the run, so the page changed on the newest one.
     {

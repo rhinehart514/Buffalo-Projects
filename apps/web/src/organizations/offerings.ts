@@ -8,6 +8,7 @@ import { invalidateOrganizationProjection } from "./invalidation";
 import {
   offeringIsPublishable,
   offeringSchema,
+  type JobPosting,
   type offeringCommandSchema,
 } from "./offeringContracts";
 import { isOrganizationGrantActive, isPublicOrganization } from "./policy";
@@ -18,7 +19,9 @@ import {
 import { organizationFromSnapshot } from "./repository";
 import { readOrganizationAuthority } from "./transactionAuthority";
 
+import { postedJobPath } from "@/jobs/jobSlugs";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { publicPageUrl } from "@/lib/publicPages";
 import {
   OrganizationTeamError,
   requireVerified,
@@ -176,6 +179,9 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
                 deadline: current.deadline,
                 maintainerId: current.maintainerId,
                 pay: current.pay ?? null,
+                payException: current.payException ?? null,
+                applyEmail: current.applyEmail ?? null,
+                applyPhone: current.applyPhone ?? null,
                 location: current.location ?? null,
                 startsAt: current.startsAt ?? null,
                 endsAt: current.endsAt ?? null,
@@ -189,6 +195,30 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
     });
     invalidateOrganizationProjection(result.organization);
     return result.offering;
+  }
+  /**
+   * Publishes a job written elsewhere, once: a repeat finishes a draft an
+   * earlier try left, and never reopens one the team has since changed.
+   */
+  async function post(id: string, subject: NetworkSubject, job: JobPosting) {
+    const stored = await ref(id).collection("offerings").doc(job.id).get();
+    const existing = stored.exists ? offeringSchema.parse(stored.data()) : null;
+    if (existing && (existing.publishedAt || existing.state !== "draft")) {
+      return;
+    }
+    const saved =
+      existing ??
+      (await mutate(id, subject, {
+        action: "save",
+        id: job.id,
+        expectedRevision: 0,
+        fields: job.fields,
+      }));
+    await mutate(id, subject, {
+      action: "publish",
+      id: job.id,
+      expectedRevision: saved.revision,
+    });
   }
   async function follow(id: string, offeringId: string) {
     if (!/^[a-zA-Z0-9-]+$/.test(offeringId)) {
@@ -215,8 +245,14 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
         );
       }
       tx.update(target, { clicks: offering.clicks + 1 });
-      return offering.url;
+      // People apply to a job with no link by email or phone; its page says how.
+      return (
+        offering.url ??
+        (offering.kind === "job"
+          ? publicPageUrl(postedJobPath(organization, offering))
+          : null)
+      );
     });
   }
-  return { list, mutate, follow };
+  return { list, mutate, post, follow };
 }

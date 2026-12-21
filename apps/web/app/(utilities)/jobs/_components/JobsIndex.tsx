@@ -330,6 +330,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
             >
               Map
             </Link>
+            <Link href="/employers">Post a job</Link>
           </>
         }
         filters={filters}
@@ -348,8 +349,8 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
             />
             <IndexAnswers title="Questions" answers={questions} />
             <IndexNote>
-              You apply on the site that posted the job, never here. Check there
-              that it is still open.
+              You apply with the employer, never here. Check there that the job
+              is still open.
             </IndexNote>
           </>
         }

@@ -1,7 +1,7 @@
 import { jobDeadline } from "./facts";
 import { isUsCountry, isStandaloneWnyPlace, usStateCode } from "./geography";
 import { jobScope } from "./jobScope";
-import { readableJobSlug, slugify, stableHash } from "./jobSlugs";
+import { postedJobKey, readableJobSlug, slugify, stableHash } from "./jobSlugs";
 import type { PublishedJob } from "./publishedSnapshot";
 import { findWnyMunicipality } from "./wnyMunicipalities";
 
@@ -20,7 +20,12 @@ function stableIdentity(job: PublishedJob): string {
 export function jobSlug(job: PublishedJob): string {
   const employer = job.employer ?? job.source.organization ?? "buffalo";
   const title = job.title ?? "opening";
-  return `${readableJobSlug(employer, title)}-${stableHash(stableIdentity(job))}`;
+  // A job its employer posted keeps its address when they change how to apply.
+  const key =
+    job.organizationRecord?.posted && job.externalId
+      ? postedJobKey(job.sourceId, job.externalId)
+      : stableHash(stableIdentity(job));
+  return `${readableJobSlug(employer, title)}-${key}`;
 }
 
 export function jobPath(job: PublishedJob): string {

@@ -35,6 +35,8 @@ export type RateLimitClass =
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
+  | "api.employer-read-public" // 60/hour per IP (each paste may open one page elsewhere)
+  | "api.employer-context-public" // 300/hour per IP (asked again as a name or title is typed)
   | "api.project-check-public" // 60/hour per IP (each check or repository reading reads a few pages elsewhere)
   | "api.project-paste" // 30/hour per uid (each paste or attach reads a few pages elsewhere)
   | "api.email-door-public" // 10/hour per IP (sign-in links to unproven addresses)
@@ -190,6 +192,18 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.job-report-public": {
     backend: "firestore",
     limit: 20,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.employer-read-public": {
+    backend: "redis",
+    limit: 60,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.employer-context-public": {
+    backend: "redis",
+    limit: 300,
     window: "3600 s",
     windowSeconds: 3600,
   },

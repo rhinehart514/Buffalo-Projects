@@ -58,10 +58,13 @@ export interface OrganizationRecordRead {
     readonly title: string;
     readonly description: string;
     readonly audience: string;
-    /** Null only for an older event hosted on its own page. */
+    /** Null for an older event hosted here, or a job applied to another way. */
     readonly url: string | null;
     readonly deadline: string | null;
     readonly pay: string | null;
+    /** Where a job's applications go when it has no link. */
+    readonly applyEmail: string | null;
+    readonly applyPhone: string | null;
     readonly location: string | null;
     readonly startsAt: string | null;
     readonly endsAt: string | null;
@@ -177,6 +180,8 @@ export async function readOrganizationRecord(
         url: published.url,
         deadline: published.deadline,
         pay: published.pay ?? null,
+        applyEmail: published.applyEmail ?? null,
+        applyPhone: published.applyPhone ?? null,
         location: published.location ?? null,
         startsAt: published.startsAt ?? null,
         endsAt: published.endsAt ?? null,
@@ -198,7 +203,8 @@ export function organizationJobRecord(
     readAt: read.readAt,
     organizations: read.organizations,
     postings: read.offerings.flatMap((offering) =>
-      offering.kind === "job" && offering.url
+      offering.kind === "job" &&
+      (offering.url || offering.applyEmail || offering.applyPhone)
         ? [
             {
               organizationId: offering.organizationId,
@@ -208,6 +214,8 @@ export function organizationJobRecord(
               url: offering.url,
               deadline: offering.deadline,
               pay: offering.pay,
+              applyEmail: offering.applyEmail,
+              applyPhone: offering.applyPhone,
               location: offering.location,
               publishedAt: offering.publishedAt,
               updatedAt: offering.updatedAt,

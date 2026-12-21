@@ -5,9 +5,9 @@ import {
   usStateCode,
   type ListingPlace,
 } from "./geography";
+import { ORGANIZATION_SOURCE_PREFIX } from "./jobSlugs";
 import {
   isRegisteredWnyCompany,
-  ORGANIZATION_SOURCE_PREFIX,
   WNY_PORTFOLIO_BOARD_PREFIX,
 } from "./sourceRegistry";
 

@@ -471,7 +471,10 @@ export default async function JobDetailPage({ params }: Props) {
       console.error("[jobs] employer answer unavailable", error);
     }
   }
-  const applyAt = compiledJob.continuationUrl;
+  // An employer who takes applications by email or phone has no page to open.
+  const applyEmail = composed.record.organizationRecord?.applyEmail ?? null;
+  const applyPhone = composed.record.organizationRecord?.applyPhone ?? null;
+  const applyAt = applyEmail || applyPhone ? null : compiledJob.continuationUrl;
   const pageUrl = `${SITE_URL}${compiledJob.detailPath}`;
   const employerCollection = readJobCollections().indexableEmployers.find(
     (collection) =>
@@ -771,6 +774,23 @@ export default async function JobDetailPage({ params }: Props) {
             deadline={compiledJob.deadline}
             closesAt={applyAt ? hostname(applyAt) : null}
           />
+          {applyEmail || applyPhone ? (
+            <>
+              <ButtonLink
+                className="mt-3"
+                href={
+                  applyEmail
+                    ? `mailto:${applyEmail}?subject=${encodeURIComponent(compiledJob.title)}`
+                    : `tel:${applyPhone?.replace(/[^\d+]/gu, "")}`
+                }
+              >
+                {applyEmail ? "Email to apply" : "Call to apply"}
+              </ButtonLink>
+              <p className={styles["destination"]}>
+                {applyEmail ?? applyPhone}. It goes straight to {employer}.
+              </p>
+            </>
+          ) : null}
           {applyAt ? (
             <>
               <ButtonLink
@@ -828,6 +848,9 @@ export default async function JobDetailPage({ params }: Props) {
           />
           {/* The employer's own jobs are the link under the title. */}
           <nav className={styles["links"]} aria-label="Related jobs">
+            <Link href="/employers" className="focus-blue">
+              Hiring? Post a job
+            </Link>
             {organization ? (
               <Link
                 href={`/organizations/${encodeURIComponent(organization.slug)}`}

@@ -16,6 +16,7 @@ import { Mark } from "@/components/ui/Mark";
 import type { EventMonth } from "@/events/hostHistory";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
+import { postedJobPath } from "@/jobs/jobSlugs";
 import { cn } from "@/lib/utils";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
@@ -426,6 +427,13 @@ export function OrganizationPublicView({
   const sites = sourceSites(sources);
   const checked = lastChecked(sources);
   const rolesRead = openRoles ?? undatedOpenRoles(projection);
+  // A posted job is read once, among the roles, with its pay and its page.
+  const listedRoles = new Set(rolesRead.roles.map((role) => role.href));
+  const shownOfferings = offerings.filter(
+    (offering) =>
+      offering.kind !== "job" ||
+      !listedRoles.has(postedJobPath(organization, offering)),
+  );
   const datedEvents = [...events]
     .map((event) => ({ event, date: nextOccurrence(event) }))
     .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
@@ -585,10 +593,10 @@ export function OrganizationPublicView({
           name={organization.displayName}
         />
       ) : null}
-      {offerings.length > 0 && (
+      {shownOfferings.length > 0 && (
         <DetailSection id="organization-offerings" title="Offerings">
           <ul className={styles["relationList"]}>
-            {offerings.map((offering) => (
+            {shownOfferings.map((offering) => (
               <li key={offering.id} className={styles["offeringRow"]}>
                 <p className={styles["relationMeta"]}>
                   {offeringKindLabels[offering.kind]}
@@ -614,9 +622,15 @@ export function OrganizationPublicView({
                 ) : (
                   <a
                     className={styles["relationLink"]}
-                    href={`/events/${postedEventId(offering.id)}`}
+                    href={
+                      offering.kind === "job"
+                        ? postedJobPath(organization, offering)
+                        : `/events/${postedEventId(offering.id)}`
+                    }
                   >
-                    Open its page →
+                    {offering.kind === "job"
+                      ? "See how to apply →"
+                      : "Open its page →"}
                   </a>
                 )}
               </li>

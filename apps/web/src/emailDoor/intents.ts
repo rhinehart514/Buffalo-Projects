@@ -10,6 +10,7 @@ import { cohortDoor } from "@/incubator/doorIntent";
 import { interestDoor } from "@/interest/doorIntent";
 import { organizationClaimDoor } from "@/organizations/claimDoor";
 import { jobAskDoor } from "@/organizations/doorIntent";
+import { jobPostDoor } from "@/organizations/employerPost";
 import { keepProjectDoor } from "@/projectRecord/keep";
 import { joinOrganizationTeam } from "@/teams/store";
 
@@ -23,6 +24,7 @@ export const DOOR_INTENT_HANDLERS = {
   organizationClaim: organizationClaimDoor((input) =>
     joinOrganizationTeam(input),
   ),
+  jobPost: jobPostDoor((input) => joinOrganizationTeam(input)),
 } satisfies Record<string, DoorIntentHandler>;
 
 export function handlerFor(intent: DoorIntent): DoorIntentHandler | null {
@@ -42,6 +44,7 @@ const DOOR_INTENT_PHRASES = new Map([
   ["alert", "get new matches by email"],
   ["cohortInterest", "hear about Tuesday nights"],
   ["organizationClaim", "keep your organization's page"],
+  ["jobPost", "post your job"],
   ["keepProject", "keep your project"],
 ]);
 

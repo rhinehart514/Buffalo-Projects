@@ -183,6 +183,16 @@ export const PublicJobOrganizationRecordSchema = z
       .string()
       .nullable()
       .describe("A source also lists this role; its link, kept as a fallback."),
+    applyEmail: z
+      .string()
+      .nullable()
+      .describe(
+        "The address the employer takes applications at. Buffalo Projects never receives them.",
+      ),
+    applyPhone: z
+      .string()
+      .nullable()
+      .describe("The number the employer asks applicants to call."),
   })
   .describe(
     "What the employer itself said about this opening on Buffalo Projects: it posted the role, or corrected its pay or place, or added a note. Absent when only a source speaks.",

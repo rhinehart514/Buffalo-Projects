@@ -98,6 +98,7 @@ const publicSurfaces = [
   "/new-this-week",
   "/organizations",
   "/organizations/add",
+  "/employers",
   "/reports/buffalo-jobs",
   "/reports/buffalo-jobs/2026-09",
   "/signin",

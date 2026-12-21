@@ -3,8 +3,13 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import type { z } from "zod";
 
-import { Line, PayField, PlaceField, WhenPicker } from "./OfferingComposer";
-import { tidyLink } from "./offeringInput";
+import {
+  FewPeople,
+  Line,
+  PayField,
+  PlaceField,
+  WhenPicker,
+} from "./OfferingComposer";
 
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet as composer } from "@/components/patterns/Sheet";
@@ -14,10 +19,12 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { ClientRequestError } from "@/lib/http/clientRequest";
 import { listedMatches } from "@/organizations/listedRole";
-import type {
-  OrganizationOffering,
-  offeringCommandSchema,
+import {
+  OFFERING_DESCRIPTION_MAX,
+  type OrganizationOffering,
+  type offeringCommandSchema,
 } from "@/organizations/offeringContracts";
+import { readApply, tidyLink } from "@/organizations/offeringInput";
 
 /** What a team posts from its page: a role, an event or a program. */
 export type PostKind = "job" | "event" | "program";
@@ -114,7 +121,12 @@ export function OfferingEditor({
   const event = kind === "event";
   const words = KIND_WORDS[kind];
   const [title, setTitle] = useState(offering?.title ?? started ?? "");
-  const [url, setUrl] = useState(offering?.url ?? "");
+  const [url, setUrl] = useState(
+    offering?.url ?? offering?.applyEmail ?? offering?.applyPhone ?? "",
+  );
+  const [fewPeople, setFewPeople] = useState(
+    offering?.payException === "under_four_employees",
+  );
   const [description, setDescription] = useState(offering?.description ?? "");
   // null: figures that can't be read as pay yet.
   const [pay, setPay] = useState<string | null>(offering?.pay ?? "");
@@ -146,7 +158,12 @@ export function OfferingEditor({
 
   async function post(form: FormEvent<HTMLFormElement>) {
     form.preventDefault();
-    const link = tidyLink(url);
+    const linked = tidyLink(url);
+    const apply = job
+      ? readApply(url)
+      : linked
+        ? { url: linked, applyEmail: null, applyPhone: null }
+        : null;
     const found: Gaps = {
       name: title.trim() ? null : `${words.name}.`,
       about: description.trim()
@@ -158,20 +175,24 @@ export function OfferingEditor({
       pay:
         job && pay === null
           ? "Use figures, like 19 to 21. A higher figure goes second."
-          : null,
-      link: link
+          : job && !pay?.trim() && !fewPeople
+            ? "Say what it pays. New York requires it from employers with four or more people."
+            : null,
+      link: apply
         ? null
         : url.trim()
-          ? "That isn’t a web link. Paste the page’s address."
+          ? job
+            ? "That isn’t a link, an email or a phone number."
+            : "That isn’t a web link. Paste the page’s address."
           : job
-            ? "Paste the page people apply on."
+            ? "Say where people apply: a link, an email or a phone number."
             : "Paste the page people sign up on.",
     };
     setGaps(found);
     const first = (["name", "about", "when", "pay", "link"] as const).find(
       (key) => found[key],
     );
-    if (first || !link) {
+    if (first || !apply) {
       form.currentTarget
         .querySelector<HTMLElement>(`[data-part="${first ?? "link"}"]`)
         ?.focus();
@@ -196,11 +217,18 @@ export function OfferingEditor({
           description,
           audience: offering?.audience ?? "",
           action: job ? "Apply" : "Register",
-          url: link,
+          url: apply.url,
           deadline: offering?.deadline ?? null,
           maintainerId: offering?.maintainerId ?? null,
           ...(job
-            ? { pay: pay?.trim() || null, location: place.trim() || null }
+            ? {
+                pay: pay?.trim() || null,
+                payException:
+                  fewPeople && !pay?.trim() ? "under_four_employees" : null,
+                applyEmail: apply.applyEmail,
+                applyPhone: apply.applyPhone,
+                location: place.trim() || null,
+              }
             : event
               ? {
                   startsAt: starts ? new Date(starts).toISOString() : null,
@@ -335,7 +363,7 @@ export function OfferingEditor({
               aria-label="What it is"
               aria-invalid={Boolean(gaps.about)}
               rows={2}
-              maxLength={2000}
+              maxLength={OFFERING_DESCRIPTION_MAX}
               placeholder={
                 job
                   ? "What the person will do, and who you hope applies"
@@ -363,6 +391,9 @@ export function OfferingEditor({
                   setGaps((now) => ({ ...now, pay: null }));
                 }}
               />
+              {pay?.trim() ? null : (
+                <FewPeople pressed={fewPeople} onChange={setFewPeople} />
+              )}
             </Line>
           ) : event ? (
             <WhenPicker
@@ -397,12 +428,14 @@ export function OfferingEditor({
               data-part="link"
               aria-label={job ? "Where to apply" : "Where to sign up"}
               aria-invalid={Boolean(gaps.link)}
-              inputMode="url"
+              inputMode={job ? "email" : "url"}
               autoCapitalize="none"
               spellCheck={false}
               maxLength={2000}
               autoComplete="off"
-              placeholder="Paste a link"
+              placeholder={
+                job ? "A link, an email or a phone number" : "Paste a link"
+              }
               value={url}
               onChange={(change) => {
                 setUrl(change.target.value);

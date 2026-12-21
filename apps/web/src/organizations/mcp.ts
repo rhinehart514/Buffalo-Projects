@@ -20,6 +20,8 @@ import type { OrganizationPageReads } from "./pageReads";
 import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
 import { postedEventId } from "@/events/organizationRecord";
+import { postedJobPath } from "@/jobs/jobSlugs";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
@@ -435,11 +437,13 @@ const readPageForMcp: OrganizationPageReader = async (projection) => {
 };
 
 function publicPageReads(
-  slug: string,
-  organizationId: string,
+  organization: Pick<
+    OrganizationPublicProjectionV1["organization"],
+    "id" | "slug" | "displayName"
+  >,
   reads: Awaited<ReturnType<OrganizationPageReader>>,
 ): Pick<PublicOrganization, "offerings" | "openRoles" | "pulse"> {
-  const page = `/organizations/${slug}`;
+  const page = `/organizations/${organization.slug}`;
   return {
     offerings: reads.offerings.map((offering) => ({
       id: offering.id,
@@ -452,8 +456,10 @@ function publicPageReads(
       url: absoluteUrl(offering.url),
       detailsUrl: requiredAbsoluteUrl(
         offering.url
-          ? `/api/organizations/${encodeURIComponent(organizationId)}/offerings/${offering.id}/go`
-          : `/events/${postedEventId(offering.id)}`,
+          ? `/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`
+          : offering.kind === "job"
+            ? postedJobPath(organization, offering)
+            : `/events/${postedEventId(offering.id)}`,
         page,
       ),
       deadline: timestamp(offering.deadline),
@@ -712,14 +718,20 @@ function createOrganizationMcpReader(
   } = {},
 ): PublicOrganizationMcpReader {
   const readPage = options.readPage ?? readPageForMcp;
+  // Roles include the ones a team posted. A caller's own repository is read
+  // as given.
+  const ready = () =>
+    options.organizationRepository
+      ? Promise.resolve()
+      : ensureOrganizationRecord();
   let publicOrganizationsPromise:
     | Promise<readonly OrganizationPublicProjectionV1[]>
     | undefined;
   const getOrganizations = (): Promise<
     readonly OrganizationPublicProjectionV1[]
   > => {
-    publicOrganizationsPromise ??= listPublicOrganizationProjections(
-      options.organizationRepository,
+    publicOrganizationsPromise ??= ready().then(() =>
+      listPublicOrganizationProjections(options.organizationRepository),
     );
     return publicOrganizationsPromise;
   };
@@ -727,6 +739,7 @@ function createOrganizationMcpReader(
   const getPublicOrganizationProjection = async (
     idOrSlug: string,
   ): Promise<OrganizationPublicProjectionV1 | null> => {
+    await ready();
     const result = await findPublicOrganization(
       { idOrSlug },
       options.organizationRepository,
@@ -798,11 +811,7 @@ function createOrganizationMcpReader(
       }
       const extended = publicOrganizationSchema.safeParse({
         ...organization,
-        ...publicPageReads(
-          projection.organization.slug,
-          projection.organization.id,
-          reads,
-        ),
+        ...publicPageReads(projection.organization, reads),
       });
       return extended.success ? extended.data : organization;
     },

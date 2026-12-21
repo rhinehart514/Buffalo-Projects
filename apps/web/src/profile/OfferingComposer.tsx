@@ -2,6 +2,9 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 
+import { sheet as c } from "@/components/patterns/Sheet";
+import { Input } from "@/components/ui/Input";
+import { Toggle } from "@/components/ui/toggle";
 import {
   parseTime,
   payText,
@@ -10,10 +13,7 @@ import {
   timeValue,
   upcomingDays,
   type PayUnit,
-} from "./offeringInput";
-
-import { sheet as c } from "@/components/patterns/Sheet";
-import { Input } from "@/components/ui/Input";
+} from "@/organizations/offeringInput";
 
 /**
  * The controls a role or an event is posted with. Each one is a line of the
@@ -351,6 +351,27 @@ export function PayField({
           Write it your way
         </button>
       )}
+    </div>
+  );
+}
+
+/** The one reason a job may state no pay: New York's rule starts at four people. */
+export function FewPeople({
+  pressed,
+  onChange,
+}: {
+  pressed: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <div className={c["offers"]}>
+      <Toggle
+        className={c["chip"]}
+        pressed={pressed}
+        onPressedChange={onChange}
+      >
+        No pay to state: fewer than four of us work here
+      </Toggle>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { isJobEvidenceCurrent } from "./activeEvidence";
+import { postedJobKeyIn } from "./jobSlugs";
 import { currentJobsSnapshot } from "./organizationRecord";
 import {
   buildJobCollections,
@@ -32,7 +33,20 @@ function jobsBySlug(): ReadonlyMap<string, PublishedJob> {
   if (slugIndex?.snapshot !== snapshot) {
     slugIndex = {
       snapshot,
-      bySlug: new Map(snapshot.jobs.map((job) => [jobSlug(job), job])),
+      bySlug: new Map(
+        snapshot.jobs.flatMap((job) => {
+          const slug = jobSlug(job);
+          const key = postedJobKeyIn(slug);
+          // A posted job also answers to its key, so a link its employer
+          // shared still opens after they reword the title.
+          return key && job.organizationRecord?.posted
+            ? [
+                [slug, job],
+                [key, job],
+              ]
+            : [[slug, job]];
+        }),
+      ),
     };
   }
   return slugIndex.bySlug;
@@ -43,7 +57,8 @@ export function findKnownJob(
   slug: string,
   now: Date | string = new Date(),
 ): PublishedJob | null {
-  const job = jobsBySlug().get(slug);
+  const job =
+    jobsBySlug().get(slug) ?? jobsBySlug().get(postedJobKeyIn(slug) ?? slug);
   return job && isKnownPublicJob(job, now) ? job : null;
 }
 

@@ -6,6 +6,7 @@
   "/app/settings": "Form",
   "/ask/[token]": "Form",
   "/changelog": "Read",
+  "/employers": "Form",
   "/h/[handoffId]": "Form",
   "/o/[token]": "Form",
   "/b/[handle]": "Detail",

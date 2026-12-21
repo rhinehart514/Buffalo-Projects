@@ -13,7 +13,8 @@ import { jsonResponse } from "@/lib/http/response";
 import type { Mailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
-const MAX_BODY_BYTES = 4_000;
+/** Room for a whole job posting, the longest thing a link can finish. */
+const MAX_BODY_BYTES = 24_000;
 
 /** A body that filled the hidden field: only a bot does. */
 const honeypotSchema = z.object({

@@ -6,6 +6,9 @@
  * the posting's source identity: `tops-markets-cashier-1x2y3z`.
  */
 
+/** Source ids of openings an Organization's own team posted on Buffalo Projects. */
+export const ORGANIZATION_SOURCE_PREFIX = "organization:";
+
 const SLUG_LIMIT = 72;
 
 export function slugify(value: string): string {
@@ -33,6 +36,36 @@ export function stableHash(value: string): string {
 /** The readable part of a job slug, before the identity hash. */
 export function readableJobSlug(employer: string, title: string): string {
   return slugify(`${employer}-${title}`) || "opening";
+}
+
+/**
+ * The end of a posted job's address: `p` and a seven-character hash. It is one
+ * character longer than any hash of a job we read, so `parseJobSlug` refuses
+ * it and the middleware, whose table of closed jobs is built once a day, never
+ * sends a job posted a minute ago to its employer's page.
+ */
+export function postedJobKey(sourceId: string, postingId: string): string {
+  return `p${stableHash(`${sourceId}:${postingId}`).padStart(7, "0")}`;
+}
+
+/** The posted job's key at the end of an address, or null when it has none. */
+export function postedJobKeyIn(slug: string): string | null {
+  return /-(p[a-z0-9]{7})$/u.exec(slug)?.[1] ?? null;
+}
+
+/**
+ * The page of a job its employer posted here. It is named by the posting, not
+ * by where people apply, so it keeps its address when that changes.
+ */
+export function postedJobPath(
+  organization: { readonly id: string; readonly displayName: string },
+  posting: { readonly id: string; readonly title: string },
+): string {
+  const key = postedJobKey(
+    `${ORGANIZATION_SOURCE_PREFIX}${organization.id}`,
+    posting.id,
+  );
+  return `/jobs/${readableJobSlug(organization.displayName, posting.title)}-${key}`;
 }
 
 /**

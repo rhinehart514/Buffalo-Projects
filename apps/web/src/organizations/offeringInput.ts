@@ -124,6 +124,28 @@ export function readPay(text: string): PayParts | null {
   };
 }
 
+/** Where a job's applications go: one of a page, an address or a number. */
+export type ApplyTo = {
+  readonly url: string | null;
+  readonly applyEmail: string | null;
+  readonly applyPhone: string | null;
+};
+
+/** A link, an email or a phone number, whichever was typed; null when none is. */
+export function readApply(text: string): ApplyTo | null {
+  const said = text.trim().replace(/^(?:mailto|tel):/iu, "");
+  const nowhere = { url: null, applyEmail: null, applyPhone: null };
+  if (/^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/u.test(said)) {
+    return { ...nowhere, applyEmail: said.toLowerCase() };
+  }
+  if (/^[\d\s().+-]+$/u.test(said)) {
+    const digits = said.replace(/\D/gu, "").replace(/^1(?=\d{10}$)/u, "");
+    return digits.length === 10 ? { ...nowhere, applyPhone: said } : null;
+  }
+  const url = said.includes("@") ? null : tidyLink(said);
+  return url ? { ...nowhere, url } : null;
+}
+
 /** A pasted or typed link with its scheme; null when it isn't one. */
 export function tidyLink(text: string): string | null {
   const said = text.trim();

@@ -81,6 +81,13 @@ function safeClaim(
     reviewedBy: request.reviewedBy,
     reviewReason: request.reviewReason,
     revision: request.revision,
+    postings: request.postings.map(({ id, fields }) => ({
+      id,
+      title: fields.title,
+      pay: fields.pay ?? null,
+      location: fields.location ?? null,
+      description: fields.description,
+    })),
   };
 }
 
