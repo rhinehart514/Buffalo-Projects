@@ -93,6 +93,21 @@ export interface ClaimDoorDependencies {
   readonly now: () => Date;
 }
 
+/** Grants a request whose verified email is on the Organization's own domain. */
+export async function approveWorkEmail(
+  store: Pick<OrganizationClaimRequestStore, "review">,
+  requestId: string,
+  now: Date,
+): Promise<void> {
+  await store.review({
+    requestId,
+    reviewerId: WORK_EMAIL_REVIEWER,
+    decision: "approve",
+    reason: "A verified email on the organization's own website domain.",
+    now,
+  });
+}
+
 export async function claimFromPage(
   payload: z.output<typeof claimDoorPayloadSchema>,
   { uid, email }: DoorIntentContext,
@@ -138,14 +153,7 @@ export async function claimFromPage(
     if (!atOnce) {
       return { kind: "pending", organizationName: name };
     }
-    await dependencies.store.review({
-      requestId: request.id,
-      reviewerId: WORK_EMAIL_REVIEWER,
-      decision: "approve",
-      reason:
-        "A verified email on the organization's own website domain, opened from the page's link.",
-      now,
-    });
+    await approveWorkEmail(dependencies.store, request.id, now);
   } catch (error) {
     if (
       error instanceof OrganizationClaimRequestError &&

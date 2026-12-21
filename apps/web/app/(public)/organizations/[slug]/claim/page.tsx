@@ -11,6 +11,7 @@ import { FormPage } from "@/components/patterns/FormPage";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
+import { instantClaimDomain } from "@/organizations/employerRead";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import { BetaScreen } from "@/profile/BetaScreen";
 
@@ -68,7 +69,9 @@ export default async function ClaimOrganizationPage({ params }: Props) {
           </Link>
           <ClaimOrganizationScreen
             organization={{
+              id: organization.id,
               displayName: organization.displayName,
+              domain: instantClaimDomain(organization.canonicalWebsite),
               revision: organization.revision,
               slug: organization.slug,
             }}

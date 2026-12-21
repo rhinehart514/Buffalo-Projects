@@ -82,6 +82,12 @@ describe("organizationHomepage", () => {
     }
   });
 
+  it("is the checked homepage of a local employer we hold no logo for", () => {
+    expect(organizationHomepage(["Dimar Manufacturing"])).toBe(
+      "https://www.dimarmfg.com/",
+    );
+  });
+
   it("is never a careers page's address", () => {
     // Moog's logo came from its careers pages, so it has a mark, no homepage.
     expect(organizationMark("Moog")).not.toBeNull();

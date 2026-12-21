@@ -149,7 +149,7 @@ A page for each named body we know through evidence: employers, nonprofits, prog
 - A page reads only what its sources and its Team said. Never add a description, size or category we inferred.
 - An Organization speaks through a Team and takes part in projects through the same confirmed roles as a person ([rules](architecture.md)).
 - Opt-outs hold on every surface, MCP included.
-- **12/21: a work email takes a local organization's page at once.** Jacob approved it for organizations based in WNY; the list is `LOCAL_HOMEPAGES` in `organizations/marks.ts`. Chains, organizations based elsewhere, schools, governments and any other address are reviewed by a person.
+- **12/21: a work email takes a local organization's page at once.** Jacob approved it for organizations based in WNY; the lists are `LOCAL_HOMEPAGES` and `LOCAL_HOMEPAGE_BY_NAME` in `organizations/marks.ts`. The page, its claim screen and an account already signed in all follow the same rule. Chains, organizations based elsewhere, schools, governments and any other address are reviewed by a person.
 - Claim and employer-reply emails are off by default; send switches are in [operations.md](operations.md).
 - A person can withdraw their own pending request to keep a page, on the page or its claim screen; it is deleted, not kept as withdrawn, and the page opens to requests again.
 

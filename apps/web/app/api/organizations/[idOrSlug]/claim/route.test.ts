@@ -187,6 +187,30 @@ describe("POST /api/organizations/[idOrSlug]/claim", () => {
     );
   });
 
+  it.each([
+    ["person@example.org", "approved", 1],
+    ["person@example.net", "pending", 0],
+  ])("answers %s with %s", async (email, status, reviews) => {
+    const store = storeMock();
+    const joinTeam = vi.fn().mockResolvedValue(undefined);
+    const post = createOrganizationClaimHandler({
+      authenticate: vi.fn().mockResolvedValue({ ...subject, email }),
+      findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
+      rateLimit: async () => ({ allowed: true }),
+      store,
+      admitted: () => true,
+      joinTeam,
+      now: () => new Date("2026-09-02T12:30:00.000Z"),
+    });
+    const response = await post(
+      request({ schemaVersion: 1, expectedRevision: 0, reason: "I work here" }),
+      "test-organization",
+    );
+    expect(await response.json()).toMatchObject({ ok: true, status });
+    expect(store.review).toHaveBeenCalledTimes(reviews);
+    expect(joinTeam).toHaveBeenCalledTimes(reviews);
+  });
+
   it("collapses a repeated pending submission into an idempotent response", async () => {
     const store = storeMock();
     store.createPending.mockResolvedValue({

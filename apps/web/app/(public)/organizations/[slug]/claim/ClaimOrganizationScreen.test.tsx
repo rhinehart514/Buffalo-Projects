@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 const organization = {
+  id: "organization:test",
+  domain: null,
   displayName: "Test Organization",
   revision: 4,
   slug: "test-organization",
@@ -37,14 +39,45 @@ describe("ClaimOrganizationScreen", () => {
     );
 
     expect(
-      await screen.findByRole("button", { name: "Continue with email" }),
+      await screen.findByRole("button", { name: "Send link" }),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        /Then you’ll say how you’re connected to Test Organization/,
-      ),
+      screen.getByText(/A person checks it, usually within a day/),
     ).toBeVisible();
-    expect(screen.getByText(/doesn’t make a public profile/i)).toBeVisible();
+    expect(
+      screen.queryByLabelText(/How you’re connected/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("hands the page over in one tap when the account's email proves it", async () => {
+    const user = userEvent.setup();
+    mocks.fetch
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ ok: true, status: "available", workEmail: true }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, status: "approved" }), {
+          status: 201,
+        }),
+      );
+    render(
+      <ClaimOrganizationFlow
+        organization={{ ...organization, domain: "example.org" }}
+        authLoading={false}
+        getToken={mocks.getIdToken}
+        initialize={mocks.initialize}
+        initialized
+        userAvailable
+      />,
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Take over this page" }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "You’re approved" }),
+    ).toBeVisible();
     expect(
       screen.queryByLabelText(/How you’re connected/),
     ).not.toBeInTheDocument();

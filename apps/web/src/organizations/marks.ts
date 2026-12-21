@@ -124,6 +124,35 @@ const LOCAL_HOMEPAGES: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * The same, for local employers whose homepage gave us no logo, by the name we
+ * list them under. Checked by hand on 2026-12-21: each site says its main
+ * office is in the eight counties.
+ */
+const LOCAL_HOMEPAGE_BY_NAME = new Map(
+  Object.entries({
+    "Buffalo Toronto Public Media": "https://www.btpm.org/",
+    "Catholic Charities of Buffalo": "https://ccwny.org/",
+    "Dimar Manufacturing": "https://www.dimarmfg.com/",
+    "Ferguson Electric": "https://www.fergusonelectric.com/",
+    "GTI Fabrication": "https://www.gtifabrication.com/",
+    "Hospice & Palliative Care Buffalo": "https://www.hospicebuffalo.com/",
+    "Jericho Road Community Health Center": "https://jrchc.org/",
+    "Medical Health Associates of Western New York": "https://mhawny.com/",
+    "New Directions Youth & Family Services": "https://www.fosteringgood.org/",
+    "New View Alliance": "https://www.newviewalliance.org/",
+    Ognomy: "https://www.ognomy.com/",
+    "P&A Administrative Services": "https://www.padmin.com/",
+    Peeva: "https://peeva.co/",
+    "Resurgence Brewing Company": "https://www.resurgencebrewing.com/",
+    "Sonwil Distribution Center": "https://www.sonwil.com/",
+    Strayos: "https://www.strayos.com/",
+    "TCC Health": "https://www.tcchealth.org/",
+    Viridi: "https://viridiparente.com/",
+    Woodmark: "https://www.woodmarkpharmacy.com/",
+  }).map(([name, homepage]) => [jobImageOrganizationKey(name), homepage]),
+);
+
+/**
  * A local organization's own homepage, or null. Only a page that said it is
  * this organization is held (scripts/fetch-organization-marks.ts), so a
  * careers page, job board or logo source never stands in for it.
@@ -133,9 +162,12 @@ export function organizationHomepage(names: readonly string[]): string | null {
     return null;
   }
   for (const each of names) {
-    const mark = HOMEPAGE_MARK_BY_ORGANIZATION.get(
-      jobImageOrganizationKey(each),
-    );
+    const key = jobImageOrganizationKey(each);
+    const checked = LOCAL_HOMEPAGE_BY_NAME.get(key);
+    if (checked) {
+      return checked;
+    }
+    const mark = HOMEPAGE_MARK_BY_ORGANIZATION.get(key);
     if (mark) {
       const homepage = new URL("/", mark.sourceUrl);
       return LOCAL_HOMEPAGES.has(homepage.hostname.replace(/^www\./u, ""))
