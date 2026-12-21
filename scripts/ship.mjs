@@ -99,12 +99,18 @@ function main() {
   }
 
   let branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
-  if (branch === "main") {
-    if (!options.message) {
+  // A worktree made from origin/main is detached and reads as "HEAD". Pushing
+  // that made a branch named HEAD, and `gh pr merge HEAD` found the old PR
+  // #366 instead of opening one (12/11, 12/21), so it gets a branch too.
+  if (branch === "main" || branch === "HEAD") {
+    const subject =
+      options.message ??
+      (branch === "HEAD" ? git(["log", "-1", "--format=%s"]) : undefined);
+    if (!subject) {
       process.stderr.write("ship: on main with nothing named to ship. Pass -m and the paths.\n");
       process.exit(1);
     }
-    branch = branchName(options.message);
+    branch = branchName(subject);
     run("git", ["switch", "-c", branch]);
   }
 
