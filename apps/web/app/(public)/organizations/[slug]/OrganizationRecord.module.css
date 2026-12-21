@@ -75,26 +75,6 @@
   background: var(--color-link);
 }
 
-.liveDot[data-fresh="true"]::after {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--color-link);
-  animation: live-pulse var(--duration-ambient) var(--ease-settle) infinite;
-  content: "";
-}
-
-@keyframes live-pulse {
-  from {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.8);
-  }
-}
-
 .since {
   margin: calc(var(--spacing) * 1) 0 0;
   padding-inline-start: calc(var(--spacing) * 3);
@@ -583,9 +563,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .liveDot[data-fresh="true"]::after {
-    animation: none;
-  }
   .pulseLead,
   .relationLink,
   .sourceLink {

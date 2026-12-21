@@ -212,7 +212,12 @@ export function CommandMenu() {
   return (
     // Sheets mount inside the nearest [data-instrument].
     <div data-instrument="" className={styles["holder"]}>
-      <Sheet title="Go to" initialFocus={field} onClose={() => setOpen(false)}>
+      <Sheet
+        title="Go to"
+        instant
+        initialFocus={field}
+        onClose={() => setOpen(false)}
+      >
         <CommandList
           field={field}
           onGo={(href) => {

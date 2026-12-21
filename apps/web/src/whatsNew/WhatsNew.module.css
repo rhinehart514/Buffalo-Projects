@@ -38,6 +38,13 @@
   transform: translate(-50%, calc(-50% + 3px)) scale(0.985);
 }
 
+/* Leaving is shorter than arriving. */
+.scrim[data-ending-style],
+.modal[data-ending-style] {
+  transition-duration: var(--duration-exit);
+  transition-timing-function: var(--ease-exit);
+}
+
 /* The pop-up is its tabs and its card; the shared dialog plane stays off. */
 .modal[data-slot="dialog-popup"] {
   overflow: visible;

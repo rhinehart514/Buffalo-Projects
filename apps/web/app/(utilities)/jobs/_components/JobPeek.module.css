@@ -30,3 +30,9 @@
 .town {
   max-width: 240px;
 }
+/* The posting sits straight under its section title here; the gap above
+   it on the full page (PublicDetail `.description`) is for a page. Doubled so
+   it wins whichever sheet loads last. */
+.posting.posting {
+  margin-top: 0;
+}

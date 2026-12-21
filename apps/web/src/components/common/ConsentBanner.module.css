@@ -66,9 +66,12 @@
   gap: calc(var(--spacing) * 1);
 }
 
-/* On a phone the row is the screen's last strip, flush and edged by a
-   hairline like the search bar it carries, and only the question shows. */
-@media (max-width: 639px) {
+/* Under 1024px, where the tab bar is (PhoneBar), the row is the screen's
+   last strip, flush and edged by a hairline, and the tab bar, the search
+   dock and a sheet held at the foot stand on top of it: as a floating card
+   it lay over the tabs and over a menu's last button. On a phone only the
+   question shows. */
+@media (max-width: 1023px) {
   .card {
     right: 0;
     bottom: 0;
@@ -87,6 +90,15 @@
     flex: 1;
   }
 
+  /* The strip already clears the home indicator, so the tab bar standing
+     on it doesn't clear it twice. */
+  :global(html:not([data-analytics-consent])):has(.card)
+    :global([data-phone-bar]) {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 639px) {
   .ask span {
     display: none;
   }
@@ -97,8 +109,13 @@
     min-height: 44px;
   }
 
+  /* As tall as the strip really is: its 44px buttons, its padding and
+     edge, and the home indicator's room under them. */
   :global(html:not([data-analytics-consent])):has(.card) {
-    --bp-consent-offset: 64px;
+    --bp-consent-offset: max(
+      64px,
+      calc(53px + env(safe-area-inset-bottom, 0px))
+    );
   }
 }
 

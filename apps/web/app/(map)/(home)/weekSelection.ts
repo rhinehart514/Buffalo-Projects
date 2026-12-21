@@ -113,14 +113,21 @@ export function selectWorthLeaving(
   );
   const picked: WeekCard[] = [];
   const seen = new Set<string>();
+  // A host that lists each day of a run as its own event (a library's
+  // puzzle table, Tuesday to Saturday) gives every day its own page, so the
+  // same name at the same place counts as the one event too.
+  const run = (card: WeekCard) =>
+    `${card.name.toLowerCase()}|${(card.venue ?? card.host).toLowerCase()}`;
+  const fresh = (card: WeekCard) =>
+    !seen.has(card.path) && !seen.has(run(card));
   const take = (card: WeekCard | undefined) => {
-    if (!card || picked.length >= limit || seen.has(card.path)) {
+    if (!card || picked.length >= limit || !fresh(card)) {
       return;
     }
     seen.add(card.path);
+    seen.add(run(card));
     picked.push(card);
   };
-  const fresh = (card: WeekCard) => !seen.has(card.path);
   // One a day, a cover first, so the week reads as a week.
   const covered = new Set<number>();
   byDay.forEach((cards, index) => {

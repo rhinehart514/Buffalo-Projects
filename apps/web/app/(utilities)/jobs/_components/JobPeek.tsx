@@ -23,6 +23,7 @@ import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import { jobDescriptionHtml } from "@/jobs/publishedDescriptions";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import { cn } from "@/lib/utils";
 import { organizationMark } from "@/organizations/marks";
 import { placePhoto } from "@/places/photos";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
@@ -133,7 +134,7 @@ export function JobPeek({ jobId }: { jobId: string }) {
       {descriptionHtml ? (
         <PeekSection title="From the posting">
           <div
-            className={detail["description"]}
+            className={cn(detail["description"], styles["posting"])}
             dangerouslySetInnerHTML={{ __html: descriptionHtml }}
           />
         </PeekSection>

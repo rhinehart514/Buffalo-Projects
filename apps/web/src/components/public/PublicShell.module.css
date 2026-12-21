@@ -407,7 +407,10 @@
 
 @media (max-width: 1023px) {
   .searchDock {
-    bottom: calc(var(--phone-bar) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(
+      var(--phone-bar) + env(safe-area-inset-bottom, 0px) +
+        var(--bp-consent-offset)
+    );
     padding-bottom: calc(var(--spacing) * 2);
   }
 }

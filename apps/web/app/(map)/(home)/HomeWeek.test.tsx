@@ -210,6 +210,20 @@ describe("the week's selection", () => {
     expect(picked[1]?.when).toBe("Fri · 7:30 PM");
   });
 
+  it("shows a run listed as one event per day once", () => {
+    const run = ["2026-12-10", "2026-12-11", "2026-12-12"].map((date) =>
+      day(date, [
+        card({
+          name: "Community Puzzle",
+          date,
+          path: `/events/puzzle-${date}`,
+        }),
+      ]),
+    );
+    const picked = selectWorthLeaving({ today: TODAY, days: run });
+    expect(picked.map((event) => event.date)).toEqual(["2026-12-10"]);
+  });
+
   it("counts a program open when its deadline is ahead or it is rolling", () => {
     expect(countFunding(TODAY, programs).open).toBe(5);
   });

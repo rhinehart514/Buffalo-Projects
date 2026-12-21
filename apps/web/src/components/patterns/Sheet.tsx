@@ -81,6 +81,7 @@ export function Sheet({
   width = "default",
   onClose,
   locked = false,
+  instant = false,
   initialFocus,
   children,
 }: {
@@ -95,6 +96,12 @@ export function Sheet({
   onClose: () => void;
   /** Something is saving: the sheet stays until it finishes. */
   locked?: boolean;
+  /**
+   * Opened from the keyboard many times a day (⌘K): on a desktop it is there
+   * at once and gone at once, with no travel, fade or stagger. A phone still
+   * draws the drawer rising, because there a finger opened it.
+   */
+  instant?: boolean;
   /** What takes the cursor when it opens; the first control when unset. */
   initialFocus?: RefObject<HTMLElement | null> | undefined;
   children: ReactNode;
@@ -146,8 +153,12 @@ export function Sheet({
       <span ref={holdAnchor} hidden />
       {screen ? (
         <Parts.Portal container={screen}>
-          <Parts.Backdrop className={sheet["backdrop"]} />
+          <Parts.Backdrop
+            className={sheet["backdrop"]}
+            data-instant={instant && !phone ? "" : undefined}
+          />
           <Parts.Popup
+            data-instant={instant && !phone ? "" : undefined}
             className={[
               sheet["modal"],
               phone ? sheet["held"] : null,
