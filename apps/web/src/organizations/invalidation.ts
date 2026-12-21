@@ -18,7 +18,6 @@ export function organizationProjectionPaths(
     [`/organizations/${organization.slug}`],
     [`/api/organizations/${organization.slug}`],
     [`/api/organizations/${organization.id}`],
-    [`/embed/organizations/${organization.id}`],
     // Cache tags carry the route group: "/jobs/[jobId]" matched no page.
     ["/(utilities)/jobs", "layout"],
   ];

@@ -5,6 +5,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { createOrganizationAdjustments } from "./adjustments";
 import { findPublicOrganization } from "./capabilities";
 import type { OrganizationLinkV1 } from "./contracts";
+import { createEmployerReadStore } from "./employerReadStore";
 import { createOrganizationOfferings } from "./offerings";
 import { isOrganizationGrantActive } from "./policy";
 import { postedJobs } from "./postedJobs";
@@ -57,6 +58,11 @@ export async function readTeamOnPage(
         readRoleAnswers(
           organizationId,
           read?.found && read.projection ? read.projection.jobs : [],
+          {
+            adjustments: createOrganizationAdjustments(db),
+            reads: createEmployerReadStore(db),
+            now: () => now,
+          },
         ),
       ),
   ]);

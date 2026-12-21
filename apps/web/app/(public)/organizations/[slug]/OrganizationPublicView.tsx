@@ -837,6 +837,7 @@ export function OrganizationPublicView({
     <OrganizationTeamProvider
       organizationId={organization.id}
       organizationName={organization.displayName}
+      organizationSlug={organization.slug}
     >
       {page}
     </OrganizationTeamProvider>

@@ -5,6 +5,7 @@ import {
   ACCOUNT_TOOL_NAMES,
   NOW_TOOL_NAMES,
   TEAM_TOOL_NAMES,
+  ROLE_TOOL_NAMES,
   WEEK_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
 import { describe, expect, it } from "vitest";
@@ -238,6 +239,7 @@ describe("DevelopersScreen", () => {
         "buffalo.funding",
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
+        ...ROLE_TOOL_NAMES,
         ...WEEK_TOOL_NAMES,
         ...NOW_TOOL_NAMES,
         ...ACCOUNT_TOOL_NAMES,

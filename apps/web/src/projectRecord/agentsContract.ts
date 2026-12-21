@@ -156,6 +156,7 @@ const READ_TOOLS: ReadonlySet<string> = new Set([
   "buffalo.funding",
   "buffalo.handoffs",
   "buffalo.team",
+  "buffalo.roles",
   "buffalo.week",
   "buffalo.now",
   "buffalo.account",
@@ -197,6 +198,7 @@ const BASE_VERB: readonly (readonly [string, string])[] = [
   ["Handed off ", "hand off "],
   ["Moved ", "move "],
   ["Filled in ", "fill in "],
+  ["Drafted ", "draft "],
   ["Used ", "use "],
 ];
 
@@ -271,6 +273,10 @@ export function callWords(
         : detail.kind === "note"
           ? `Shared a note about ${p} by link`
           : `Read the notes shared from ${p}`;
+    case "buffalo.roles":
+      return "Read your organization’s jobs";
+    case "buffalo.role_draft":
+      return "Drafted a job for your organization";
     case "buffalo.week":
       return "Read your week";
     case "buffalo.now":

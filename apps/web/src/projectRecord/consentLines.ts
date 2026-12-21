@@ -37,7 +37,7 @@ const SCOPE_LINE: Readonly<
   record:
     "Add notes, checks and measures to your projects, start new ones, and hand off work on them",
   sources: "Attach repos and sites, and connect Stripe or Plausible",
-  team: "Read your teams and fill in their columns",
+  team: "Read your teams, fill in their columns, and draft jobs for your organization that only its team sees",
 };
 
 function scopeLines(scopes: readonly AgentScope[]): ConsentLine[] {

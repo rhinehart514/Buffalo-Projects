@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { renderFundingWidget, widgetRows, widgetVia } from "./openWidgets";
+import {
+  renderFundingWidget,
+  renderJobsWidget,
+  widgetRows,
+  widgetVia,
+} from "./openWidgets";
 
 import type { FundingProgram } from "@/funding/contracts";
+import { undatedOpenRoles } from "@/organizations/openRolesRead";
 
 const PROGRAM: FundingProgram = {
   id: "winter-pitch",
@@ -36,6 +42,43 @@ describe("open widgets", () => {
     expect(html).toContain(
       "https://buffaloprojects.com/funding/winter-pitch?via=embed",
     );
+  });
+
+  it("lists one organization's jobs with only the pay it stated", () => {
+    const openRoles = undatedOpenRoles({
+      organization: { slug: "tapecon", displayName: "Tapecon" },
+      jobs: ["Press <Operator>", "Packer"].map((title, index) => ({
+        recordType: "jobs.opening",
+        recordId: `job-${index}`,
+        title,
+        href: `/jobs/job-${index}`,
+        locationLabel: "Buffalo, NY",
+        sourceId: "s",
+        sourceUrl: null,
+        observedAt: "2026-12-21T00:00:00.000Z",
+      })),
+    });
+    const [operator, packer] = openRoles.roles;
+    const html = renderJobsWidget({
+      via: "tapecon",
+      rows: 8,
+      openRoles: {
+        ...openRoles,
+        roles: [
+          { ...operator!, pay: "$22 an hour", days: 3 },
+          { ...packer!, days: 0 },
+        ],
+      },
+    });
+    expect(html).toContain("Jobs at Tapecon");
+    expect(html).toContain("2 open");
+    expect(html).toContain("Press &lt;Operator&gt;");
+    expect(html).toContain("$22 an hour");
+    expect(html).toContain("Up 3 days");
+    expect(html).toContain("New today");
+    expect(html).toContain("/jobs/job-0?via=tapecon");
+    expect(html).toContain("/organizations/tapecon?via=tapecon");
+    expect(html).not.toContain("null");
   });
 
   it("clamps rows and keeps only slug-shaped via values", () => {

@@ -60,7 +60,7 @@ People authenticate individually when they need account recovery, repeated priva
 
 The /mcp endpoint (Streamable HTTP) is mainly for a person's own projects and account, and every call needs a free Buffalo Projects account: an MCP client opens sign-in (OAuth 2.1 with PKCE) when it connects, or a client sends an agent key from ${SITE_URL}/agents. It is rate-limited, and beside the person's own buffalo.* tools it serves jobs, events, organizations, funding and project checks. Every one of those reads except report_job_issue, which files a report that a listing looks wrong for maintainers to review and never changes the listing. Its ${PUBLIC_MCP_TOOLS.length} tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
 
-Read-only Organization embeds exist at /embed/organizations/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable. Two widgets are open to any site with no configuration: ${SITE_URL}/embed/funding (open startup funding, soonest deadline first) and ${SITE_URL}/embed/events?topic=startups (upcoming events for one topic). Both are plain HTML for an iframe, run no script, show only what /funding and /events publish, and take ?rows= (up to 30) and ?via=<site>. Snippets: ${SITE_URL}/developers#widgets.
+Three widgets are open to any site: ${SITE_URL}/embed/funding (open startup funding, soonest deadline first), ${SITE_URL}/embed/events?topic=startups (upcoming events for one topic) and ${SITE_URL}/embed/jobs?org={slug} (one organization's open jobs). All are plain HTML for an iframe, run no script, show only what the site already publishes, and take ?rows= (up to 30) and ?via=<site>. Snippets: ${SITE_URL}/developers#widgets.
 
 ## Feeds and calendars
 
@@ -84,7 +84,7 @@ ${agentPageLinks(fundingPublicPages().slice(0, 1))}
 - Markdown copy of any job or event page: add .md to its address (${SITE_URL}/jobs/{slug}.md, ${SITE_URL}/events/{id}.md). Noindex; cite the HTML page.
 - Public MCP: ${SITE_URL}/mcp
 - Your projects: ${SITE_URL}/projects
-- Embed client loader: ${SITE_URL}/embed/client.js
+- Jobs widget: ${SITE_URL}/embed/jobs?org={slug}
 ${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}
 ${agentPageLinks([methodologyPage])}
 ${agentPageLinks([aboutPage])}

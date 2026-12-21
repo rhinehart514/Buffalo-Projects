@@ -9,20 +9,22 @@ import {
 } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS, type FundingProgram } from "@/funding/contracts";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import type { OpenRolesRead } from "@/organizations/openRolesRead";
 import { escapeHtml } from "@/services/emailHtml";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
 /**
- * Widgets any website may frame: open startup funding, and upcoming events
- * for one topic. Unlike the Organization embed (exact-origin allowlist in
- * ./origins.ts), these show only what /funding and /events already publish,
- * so `frame-ancestors *`. No script runs, nothing is read from the host page,
+ * Widgets any website may frame: open startup funding, upcoming events for
+ * one topic, and one Organization's open jobs. They show only what /funding,
+ * /events and the Organization's page already publish, so
+ * `frame-ancestors *`. No script runs, nothing is read from the host page,
  * and every row links back to its Buffalo Projects page with `?via=`.
  */
 
 export const OPEN_WIDGET_PATHS = {
   funding: "/embed/funding",
   events: "/embed/events",
+  jobs: "/embed/jobs",
 } as const;
 
 /** Rows a widget lists by default, and the most a host may ask for. */
@@ -235,6 +237,45 @@ export function renderEventsWidget(input: {
     empty: "Nothing is listed for the coming weeks yet.",
     allHref: tracked(listPath, input.via),
     allLabel: "See every upcoming event",
+    via: input.via,
+  });
+}
+
+function upFor({ days, floor }: OpenRolesRead["roles"][number]): string {
+  if (days === null) {
+    return "Open";
+  }
+  return days === 0
+    ? "New today"
+    : `Up ${days}${floor ? "+" : ""} ${days === 1 ? "day" : "days"}`;
+}
+
+/** One Organization's open jobs, in the order its page lists them. */
+export function renderJobsWidget(input: {
+  via: string;
+  rows: number;
+  openRoles: Pick<
+    OpenRolesRead,
+    "organizationName" | "organizationSlug" | "roles"
+  >;
+}): string {
+  const { organizationName, organizationSlug, roles } = input.openRoles;
+  return renderWidget({
+    title: `Jobs at ${organizationName}`,
+    subtitle: `${roles.length} open`,
+    rows: roles.slice(0, input.rows).map((role) => ({
+      href: tracked(role.href, input.via),
+      name: role.title,
+      when: upFor(role),
+      soon: false,
+      details: [role.pay, role.place].flatMap((detail) => detail || []),
+    })),
+    empty: "Nothing is open right now.",
+    allHref: tracked(
+      `/organizations/${encodeURIComponent(organizationSlug)}`,
+      input.via,
+    ),
+    allLabel: "See every open job",
     via: input.via,
   });
 }

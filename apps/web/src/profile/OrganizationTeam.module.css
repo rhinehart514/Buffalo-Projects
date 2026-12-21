@@ -138,13 +138,14 @@
   gap: calc(var(--spacing) * 2);
 }
 
-/* Role answer: three words on one sunk track; the pressed one is a raised
-   white thumb. The state is the word, never a colour. */
+/* Role answer: three words inside one line; the pressed one is in ink with a
+   line of its own. The state is never a colour. */
 .answer {
   display: inline-flex;
   padding: calc(var(--spacing) * 1);
   border-radius: var(--radius-well);
   background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .answerChoice.answerChoice {
@@ -154,6 +155,7 @@
   border: 0;
   border-radius: var(--radius-tag);
   background: transparent;
+  box-shadow: none;
   color: var(--color-ink-2);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
@@ -174,7 +176,7 @@
 .answerChoice.answerChoice[aria-pressed="true"] {
   background: var(--color-card);
   color: var(--color-ink);
-  box-shadow: 0 0 transparent;
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
 }
 
 .answerChoice:active {

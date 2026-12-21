@@ -19,9 +19,7 @@ describe("proxy", () => {
   it("sets security headers but leaves the embed policy to its handler", () => {
     expect(proxy(request("/")).headers.get("x-frame-options")).toBe("DENY");
     expect(
-      proxy(request("/embed/organizations/example")).headers.has(
-        "x-frame-options",
-      ),
+      proxy(request("/embed/jobs?org=example")).headers.has("x-frame-options"),
     ).toBe(false);
   });
   it.each([

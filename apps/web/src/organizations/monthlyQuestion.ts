@@ -1,7 +1,5 @@
 import "server-only";
 
-import type { Firestore } from "firebase-admin/firestore";
-
 import type { OrganizationRecordV1 } from "./contracts";
 import { QUESTIONS_PER_READ } from "./employerRead";
 import {
@@ -11,17 +9,11 @@ import {
 import { firstAskDependencies } from "./employerReadDelivery";
 import { employerReadPath } from "./employerReadStore";
 import { invalidateOrganizationProjection } from "./invalidation";
+import { keptOrganizations } from "./keptOrganizations";
 import { createOrganizationOfferings } from "./offerings";
-import { isOrganizationGrantActive, isPublicOrganization } from "./policy";
 import { DOWN_AFTER_DAYS, isDue } from "./postedJobs";
-import { organizationFromSnapshot, parseGrantSnapshot } from "./repository";
 import { roleTitleKey } from "./roles";
-import {
-  ORGANIZATION_GRANTS_SUBCOLLECTION,
-  ORGANIZATIONS_COLLECTION,
-} from "./storagePaths";
 
-import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 const DAY_MS = 86_400_000;
@@ -48,47 +40,6 @@ export interface MonthlyQuestionDependencies extends Omit<
     now: Date,
   ) => Promise<void>;
   readonly refresh: (organization: OrganizationRecordV1) => void;
-}
-
-/** Every public Organization with a person's active grant on it. */
-export async function keptOrganizations(
-  db: Firestore = adminDb,
-): Promise<OrganizationRecordV1[]> {
-  const grants = await db
-    .collectionGroup(ORGANIZATION_GRANTS_SUBCOLLECTION)
-    .get();
-  const ids = new Set(
-    grants.docs.flatMap((document) => {
-      const [root, id] = document.ref.path.split("/");
-      if (root !== ORGANIZATIONS_COLLECTION || !id) {
-        return [];
-      }
-      try {
-        const grant = parseGrantSnapshot(document, id);
-        return grant?.subjectKind === "person" &&
-          grant.role !== "viewer" &&
-          isOrganizationGrantActive(grant)
-          ? [id]
-          : [];
-      } catch {
-        return [];
-      }
-    }),
-  );
-  const records = await Promise.all(
-    [...ids].map(async (id) => {
-      try {
-        return organizationFromSnapshot(
-          await db.collection(ORGANIZATIONS_COLLECTION).doc(id).get(),
-        );
-      } catch {
-        return null;
-      }
-    }),
-  );
-  return records.flatMap((record) =>
-    record && isPublicOrganization(record) ? [record] : [],
-  );
 }
 
 const defaults = (): MonthlyQuestionDependencies => {

@@ -11,6 +11,7 @@ import {
   NOW_TOOL_NAMES,
   RECORD_TOOL_NAMES,
   TEAM_TOOL_NAMES,
+  ROLE_TOOL_NAMES,
   WEEK_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
 
@@ -38,7 +39,7 @@ async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
 }
 
 describe("project record tools", () => {
-  it("list eight record tools plus funding, the three team tools, handoffs, handoff rules and the week, with honest annotations", async () => {
+  it("list eight record tools plus funding, the three team tools, handoffs, handoff rules, the week and an employer's jobs, with honest annotations", async () => {
     // The composed server also lists every public tool; these are the record's.
     const tools = await withClient(async (client) =>
       (await client.listTools()).tools.filter((tool) =>
@@ -53,6 +54,7 @@ describe("project record tools", () => {
         ...FUNDING_TOOL_NAMES,
         ...TEAM_TOOL_NAMES,
         ...HANDOFF_TOOL_NAMES,
+        ...ROLE_TOOL_NAMES,
         ...WEEK_TOOL_NAMES,
         ...NOW_TOOL_NAMES,
         ...ACCOUNT_TOOL_NAMES,
@@ -60,7 +62,7 @@ describe("project record tools", () => {
     );
     const record = tools.filter((tool) => names.includes(tool.name));
     expect(record).toHaveLength(8);
-    expect(tools).toHaveLength(18);
+    expect(tools).toHaveLength(20);
     expect(
       tools.find((t) => t.name === "buffalo.week")?.annotations,
     ).toMatchObject({ readOnlyHint: true });
@@ -205,6 +207,37 @@ describe("project record tools", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain("recorded");
+  });
+
+  it("read an employer's jobs and draft one, and offer no way to post it", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_roles.secret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    const fetcher = vi
+      .fn()
+      .mockImplementation(async () => Response.json({ drafted: true }));
+    vi.stubGlobal("fetch", fetcher);
+
+    await withClient(async (client) => {
+      await client.callTool({ name: "buffalo.roles", arguments: {} });
+      await client.callTool({
+        name: "buffalo.role_draft",
+        arguments: { title: "Line Cook", preview: true },
+      });
+      await client.callTool({
+        name: "buffalo.role_draft",
+        arguments: { title: "Line Cook", publish: true },
+      });
+    });
+
+    const sent = fetcher.mock.calls.map(
+      ([input, init]: [string | URL | Request, RequestInit | undefined]) =>
+        new Request(input, init),
+    );
+    expect(sent.map(({ method, url }) => `${method} ${url}`)).toEqual([
+      "GET https://buffaloprojects.com/api/agents/roles",
+      "POST https://buffaloprojects.com/api/agents/roles",
+    ]);
+    expect(await sent[1]?.json()).toEqual({ title: "Line Cook" });
   });
 
   it("read the person's week with their key, and never write it", async () => {
