@@ -78,6 +78,7 @@ ${agentPageLinks([releasesPage])}
 ${agentPageLinks([eventIndexPage()])}
 ${agentPageLinks([jobIndexPage()])}
 ${agentPageLinks(fundingPublicPages().slice(0, 1))}
+- Markdown copy of any job or event page: add .md to its address (${SITE_URL}/jobs/{slug}.md, ${SITE_URL}/events/{id}.md). Noindex; cite the HTML page.
 - Public MCP: ${SITE_URL}/mcp
 - Your projects: ${SITE_URL}/projects
 - Embed client loader: ${SITE_URL}/embed/client.js

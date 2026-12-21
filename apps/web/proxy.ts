@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
+import { markdownTwinRoute } from "@/composition/markdownTwin";
 import { jobsRoute } from "@/jobs/jobsAddress";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
@@ -111,6 +112,16 @@ export function proxy(request: NextRequest) {
   // ============================================
   // CURRENT PRODUCT ENTRY ROUTES
   // ============================================
+
+  // A job or event page's Markdown twin for agents: /jobs/<slug>.md and
+  // /events/<id>.md answer from app/md/*. Its own URL, so the CDN never
+  // serves Markdown at the HTML address.
+  const twin = markdownTwinRoute(pathname);
+  if (twin) {
+    return applySecurityHeaders(
+      NextResponse.rewrite(new URL(twin, request.url)),
+    );
+  }
 
   // The home is the week and the map lives at /map (12/10). A map address
   // made before (a search from results, a shared search, Saved) keeps

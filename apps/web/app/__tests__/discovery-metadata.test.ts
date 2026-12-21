@@ -26,7 +26,7 @@ import PublicMapPageRoute from "../(map)/map/page";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import sitemap from "../sitemap";
 
-const llmsText = await getLlmsText().text();
+const llmsText = await (await getLlmsText()).text();
 // SAFETY: the route serializes its own PUBLIC_FACTS literal, and the assertions
 // below fail if any of these fields are missing.
 const machineManifest = (await getPublicFacts().json()) as {

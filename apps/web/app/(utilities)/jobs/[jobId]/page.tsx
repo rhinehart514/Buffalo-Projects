@@ -29,6 +29,7 @@ import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
+import { markdownTwinPath } from "@/composition/markdownTwin";
 import {
   findComposedJob,
   findComposedOrganization,
@@ -262,7 +263,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return publicPageMetadata({
     title: { absolute: title },
     description,
-    alternates: { canonical: url },
+    // The Markdown twin is for agents fetching the page; it is noindex.
+    alternates: {
+      canonical: url,
+      types: { "text/markdown": markdownTwinPath(url) },
+    },
     // Without the posting's text the page is a list of facts Google for Jobs
     // rejects; the sitemap leaves the same postings out.
     robots: {
