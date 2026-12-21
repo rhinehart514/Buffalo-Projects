@@ -17,6 +17,11 @@ import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
  * drift. The closing notes are written for the agent reading it.
  */
 
+/** A source's name or title as plain text: stray `*` or `_` would turn bold. */
+function plain(text: string): string {
+  return text.replace(/[*_]/gu, (mark) => `\\${mark}`);
+}
+
 function day(value: string | null): string | null {
   return value ? formatBuffaloDate(value) : null;
 }
@@ -64,7 +69,7 @@ export function jobMarkdown({ record, view }: ComposedJobObject): string {
       `${view.sourceLabel}${view.sourceUrl ? ` (${view.sourceUrl})` : ""}, checked ${checked ?? "recently"}`,
     ],
   ]);
-  return `# ${view.title} at ${view.employer}
+  return `# ${plain(view.title)} at ${plain(view.employer)}
 
 ${view.employer} is hiring: ${view.title}, ${view.location}. Buffalo Projects lists this opening from ${view.sourceLabel} and last checked it on ${checked ?? "a recent scan"}. Apply through the original listing; the employer is the final word on every detail.
 
@@ -113,9 +118,9 @@ export function eventMarkdown(
       `${view.sourceLabel}${view.sourceUrl ? ` (${view.sourceUrl})` : ""}, checked ${checked ?? "recently"}`,
     ],
   ]);
-  return `# ${view.name}
+  return `# ${plain(view.name)}
 
-${view.name}${view.venue ? ` at ${view.venue}` : ""}, hosted by ${view.host}${
+${plain(view.name)}${view.venue ? ` at ${view.venue}` : ""}, hosted by ${view.host}${
     next ? `, next on ${formatBuffaloDate(next, { weekday: "long" })}` : ""
   }. Buffalo Projects lists it from ${view.sourceLabel} and last checked it on ${checked ?? "a recent scan"}. The host is the final word on dates, prices and tickets; Buffalo Projects does not run this event.
 
