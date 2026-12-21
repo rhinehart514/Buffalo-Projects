@@ -139,7 +139,7 @@ ${llmsPageLinks([aboutPage])}
 ${llmsPageLinks([mapIndexPage()])}
 - [Funding widget](${SITE_URL}/embed/funding): Open startup funding, soonest deadline first, as HTML any site may iframe (no script). ?rows= up to 30, ?via=<site> to be credited.
 - [Events widget](${SITE_URL}/embed/events?topic=startups): Upcoming events for one topic (default startups, or all) as HTML any site may iframe. Same ?rows= and ?via=.
-- [Embed client loader](${SITE_URL}/embed/client.js): Read-only Organization embeds at /embed/organizations/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
+- [Jobs widget](${SITE_URL}/embed/jobs?org=tapecon): One organization's open jobs, by its page's slug, as HTML any site may iframe. Same ?rows= and ?via=.
 `;
 
 export async function GET() {

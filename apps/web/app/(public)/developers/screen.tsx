@@ -6,6 +6,7 @@ import {
   EVENTS_CURL,
   EVENTS_WIDGET_SNIPPET,
   FUNDING_WIDGET_SNIPPET,
+  JOBS_WIDGET_SNIPPET,
   JOBS_CURL,
   JOBS_NEXT_PAGE_CURL,
   MCP_CURL,
@@ -417,7 +418,7 @@ function Widgets() {
     <DocSection
       id="widgets"
       eyebrow="Widgets"
-      title="Put Buffalo funding and events on your site."
+      title="Put Buffalo funding, events or your own jobs on your site."
     >
       <p className={cn("mt-5", prose)}>
         Paste one iframe. It stays current on its own, runs no script on your
@@ -456,6 +457,19 @@ function Widgets() {
             title="Startup events in Buffalo, as the widget shows it"
             loading="lazy"
           />
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-read font-medium text-ink">
+            One organization’s open jobs
+          </h3>
+          <p className={cn("mt-2", prose)}>
+            <Code>org</Code> is the end of its page address,{" "}
+            <Code>/organizations/tapecon</Code>. If the page is yours, it copies
+            this line for you.
+          </p>
+          <div className="mt-4">
+            <CodeBlock label="Jobs widget">{JOBS_WIDGET_SNIPPET}</CodeBlock>
+          </div>
         </div>
       </div>
       <p className={cn("mt-6", prose)}>

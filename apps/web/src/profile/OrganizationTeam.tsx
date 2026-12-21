@@ -23,6 +23,7 @@ import {
 } from "./OfferingEditor";
 import t from "./OrganizationTeam.module.css";
 
+import { useClipboard } from "@/components/common/useClipboard";
 import { say } from "@/components/patterns/Say/say";
 import { SayCapsule } from "@/components/patterns/Say/SayCapsule";
 import { Sheet, sheet as composer } from "@/components/patterns/Sheet";
@@ -31,6 +32,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
+import { jobsWidgetSnippet } from "@/embeds/jobsSnippet";
 import { postedEventId } from "@/events/organizationRecord";
 import { postedJobKeyIn, postedJobPath } from "@/jobs/jobSlugs";
 import { cn } from "@/lib/utils";
@@ -68,6 +70,7 @@ interface TeamOnPage {
   readonly refresh: () => Promise<void>;
   readonly organizationId: string;
   readonly organizationName: string;
+  readonly organizationSlug: string;
 }
 
 const TeamContext = createContext<TeamOnPage | null>(null);
@@ -105,10 +108,12 @@ function Layer({
 export function OrganizationTeamProvider({
   organizationId,
   organizationName,
+  organizationSlug,
   children,
 }: {
   organizationId: string;
   organizationName: string;
+  organizationSlug: string;
   children: ReactNode;
 }) {
   // Public pages don't fill the signed-in store; ask Firebase directly.
@@ -138,6 +143,7 @@ export function OrganizationTeamProvider({
             record,
             organizationId,
             organizationName,
+            organizationSlug,
             refresh: read,
             act: async (command) => {
               await teamOnPageClient.act(organizationId, command);
@@ -145,7 +151,7 @@ export function OrganizationTeamProvider({
             },
           }
         : null,
-    [record, organizationId, organizationName, read],
+    [record, organizationId, organizationName, organizationSlug, read],
   );
 
   return (
@@ -476,6 +482,7 @@ export function TeamRoles({
           We’ll check it isn’t already listed first.
         </span>
       </div>
+      <OnYourSite slug={team.organizationSlug} />
       {adding ? (
         <OfferingEditor
           kind="job"
@@ -521,6 +528,26 @@ export function TeamRoles({
 }
 
 /** A role, event or program the team posted itself. */
+/** The same open jobs, for the Organization's own website. */
+function OnYourSite({ slug }: { slug: string }) {
+  const { copied, copy } = useClipboard();
+  return (
+    <div className={t["addLine"]}>
+      <Button
+        variant="move-quiet"
+        onClick={() => void copy(jobsWidgetSnippet(slug))}
+      >
+        <span aria-live="polite">
+          {copied ? "Copied" : "Copy these jobs for your own site"}
+        </span>
+      </Button>
+      <span className={t["plateNote"]}>
+        One line of HTML. It changes when your jobs do.
+      </span>
+    </div>
+  );
+}
+
 function OwnRow({
   offering,
   listed,
@@ -560,25 +587,58 @@ function OwnRow({
     standing?.state === "filled";
   const send = async (command: Parameters<typeof teamOnPageClient.act>[1]) =>
     teamOnPageClient.act(team.organizationId, command);
+  const move = async (
+    action: "publish" | "close",
+    doing: string,
+    done: string,
+  ) => {
+    setWorking(doing);
+    try {
+      await team.act({
+        do: "offering",
+        offering: {
+          action,
+          id: offering.id,
+          expectedRevision: offering.revision,
+        },
+      });
+      say({ irreversible: true, text: done });
+    } catch (failure) {
+      say({
+        irreversible: true,
+        text: problemWords(
+          failure instanceof Error ? failure : String(failure),
+        ),
+        keep: true,
+      });
+    } finally {
+      setWorking(undefined);
+    }
+  };
   return (
     <li className={t["row"]} data-closed={off ? "" : undefined}>
       <div className={t["rowText"]}>
-        <a
-          className={t["rowName"]}
-          href={
-            offering.kind === "job"
-              ? postedJobPath(
-                  {
-                    id: team.organizationId,
-                    displayName: team.organizationName,
-                  },
-                  offering,
-                )
-              : (offering.url ?? `/events/${postedEventId(offering.id)}`)
-          }
-        >
-          {offering.title}
-        </a>
+        {offering.state === "draft" ? (
+          // A draft has no page until it is posted.
+          <span className={t["rowName"]}>{offering.title}</span>
+        ) : (
+          <a
+            className={t["rowName"]}
+            href={
+              offering.kind === "job"
+                ? postedJobPath(
+                    {
+                      id: team.organizationId,
+                      displayName: team.organizationName,
+                    },
+                    offering,
+                  )
+                : (offering.url ?? `/events/${postedEventId(offering.id)}`)
+            }
+          >
+            {offering.title}
+          </a>
+        )}
         <p className={t["rowSource"]}>
           {offering.kind === "job"
             ? "Role"
@@ -603,36 +663,22 @@ function OwnRow({
             size="sm"
             working={working}
             onClick={() =>
-              void (async () => {
-                setWorking("Closing");
-                try {
-                  await team.act({
-                    do: "offering",
-                    offering: {
-                      action: "close",
-                      id: offering.id,
-                      expectedRevision: offering.revision,
-                    },
-                  });
-                  say({
-                    irreversible: true,
-                    text: `${offering.title} is closed.`,
-                  });
-                } catch (failure) {
-                  say({
-                    irreversible: true,
-                    text: problemWords(
-                      failure instanceof Error ? failure : String(failure),
-                    ),
-                    keep: true,
-                  });
-                } finally {
-                  setWorking(undefined);
-                }
-              })()
+              void move("close", "Closing", `${offering.title} is closed.`)
             }
           >
             Close it
+          </Button>
+        ) : offering.state === "draft" ? (
+          <Button
+            variant="move-quiet"
+            size="sm"
+            aria-label={`Post ${offering.title}`}
+            working={working}
+            onClick={() =>
+              void move("publish", "Posting", `${offering.title} is posted.`)
+            }
+          >
+            Post it
           </Button>
         ) : null}
         <Button

@@ -191,7 +191,8 @@ describe("the keyed tools/list", () => {
       "jobs",
     );
     // 92K since 12/21: get_industry_employment adds 1.9K to a list that sat at 89.5K.
-    expect(text.length).toBeLessThan(92_000);
+    // 94K since 12/21: buffalo.roles and buffalo.role_draft add 2.3K to 91.2K.
+    expect(text.length).toBeLessThan(94_000);
     const call = await signedInMcp(
       new Request("https://buffaloprojects.com/mcp", {
         method: "POST",

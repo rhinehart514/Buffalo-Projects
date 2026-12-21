@@ -54,7 +54,6 @@ const PUBLIC_FACTS = {
     events_mcp: publicPageUrl("/mcp"),
     jobs_api: publicPageUrl("/api/jobs"),
     developer_docs: publicPageUrl("/developers"),
-    embed_client: publicPageUrl("/embed/client.js"),
     read_about: publicPageUrl("/about"),
     check_a_project: publicPageUrl("/projects"),
     connect_a_project: publicPageUrl("/projects"),

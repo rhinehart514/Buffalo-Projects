@@ -1,3 +1,4 @@
+import { jobsWidgetSnippet } from "@/embeds/jobsSnippet";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 /**
  * Copy-paste examples for /developers. Each one was run against production
@@ -66,16 +67,18 @@ export const SURFACES: readonly Surface[] = [
   },
   {
     name: "Widgets for your site",
-    endpoint: "/embed/funding, /embed/events",
+    endpoint: "/embed/funding, /embed/events, /embed/jobs",
     href: "#widgets",
     summary:
-      "Open startup funding or upcoming events as one iframe on any site, live, each row linked to its source page.",
+      "Open startup funding, upcoming events or one organization’s jobs as one iframe on any site, live, each row linked to its source page.",
   },
 ];
 
 export const FUNDING_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/funding?rows=6" title="Startup funding open in Buffalo & WNY" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
 
 export const EVENTS_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/events?topic=startups&rows=6" title="Startup events in Buffalo" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
+
+export const JOBS_WIDGET_SNIPPET = jobsWidgetSnippet("tapecon");
 
 export const JOBS_CURL = `curl 'https://buffaloprojects.com/api/jobs?q=nurse&payDisclosed=true&limit=10'`;
 
@@ -266,6 +269,14 @@ export const BUILDER_TOOLS: readonly {
   {
     name: "buffalo.week",
     does: "Your person’s week: what is new for their saved jobs and events searches since they last looked, what changed on what they saved, and whether each job they applied to is still listed, came down, was reposted or posted pay. Read only.",
+  },
+  {
+    name: "buffalo.roles",
+    does: "For a person who hires: the jobs at the organizations whose page they keep, and where each stands: live, waiting for an answer, down, filled or a draft. Read only.",
+  },
+  {
+    name: "buffalo.role_draft",
+    does: "Draft a job from a posting’s words or link. Only the organization’s team sees it until a person presses Post it; anything the posting doesn’t say comes back as a question.",
   },
   {
     name: "buffalo.column",

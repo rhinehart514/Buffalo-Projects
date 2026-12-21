@@ -79,9 +79,9 @@ A second first-time run (12/17) found four more, each fixed where it was read. `
 
 ## Project record tools
 
-`apps/mcp` holds seventeen `buffalo.*` tools over a person's own projects, teams, handoffs and week, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`.
+`apps/mcp` holds twenty `buffalo.*` tools over a person's own projects, teams, handoffs, week and the jobs at organizations they keep, plus the source of the public opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities` on `/mcp`.
 
-- One server: `createPublicMcpServer({ record: true })` answers at `/mcp` and at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) alike, with every public tool plus these eighteen. A token is good at either address (`sameResource`).
+- One server: `createPublicMcpServer({ record: true })` answers at `/mcp` and at `https://buffaloprojects.com/api/agent/mcp` (`apps/web/app/api/agent/mcp`) alike, with every public tool plus these twenty. A token is good at either address (`sameResource`).
 - A call with no key or a revoked one, `initialize` included, answers HTTP 401 with the sign-in for the address it came to (`/.well-known/oauth-protected-resource/mcp` on `/mcp`). The MCP client opens the browser when it connects, the person says yes once, and the client retries with the key it was given. There is no accountless server and no `sign_in` tool.
 - Only signed-in calls pay for loading the live events and Organizations, which happens before the call runs.
 - `logMcpUsage` logs each call under the path it came in on, once it is answered: the tool, `ok`, `results` (records returned, when the tool returns a list), `ms`, and `account`, a keyed hash of the person the key belongs to. Never the arguments or the answer. A call turned away before a tool (no key, a dead key, a rate limit) is one `refused` line with the reason (`logMcpRefusal`); its body is never read.
@@ -259,6 +259,12 @@ An agent also reads its person, not only their projects (12/17). `GET /api/agent
 A goal also comes from what an agent said it is on (`from: "focus"`, `turn: "an-agent"`): the newest focus line per agent in the last half hour on that project, so a person's other agents don't start the same thing. It carries no call and lapses on its own.
 
 `buffalo.week` (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/week` page shows: each saved search's rows from the last two weeks (rows they marked not for them left out), their last look as `since`, new matches a day for twelve weeks, things they saved whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), the site it was read from, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking one and forgetting one are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#your-week).
+
+### Jobs, for a person who hires
+
+`buffalo.roles` (`GET /api/agents/roles`) reads the organizations whose page the person keeps, each with its jobs and where each stands in the words its team sees: listed, posted, down, filled, closed or a draft (`organizations/agentRoles.ts`). It needs a key that may read and isn't limited to some projects.
+
+`buffalo.role_draft` (`POST /api/agents/roles`, `team` scope as well) drafts one job from a posting's words or link, or from fields, which win over what the posting says. Anything neither said comes back in `missing` and nothing is saved. The same title drafts the same job again. Only the organization's team sees a draft. Posting it and answering whether a job is still open stay the person's, on the page (12/21), because sign-in promises an agent can't publish.
 
 ### Handoffs
 

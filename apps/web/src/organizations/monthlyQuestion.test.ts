@@ -10,9 +10,9 @@ import {
   type FirstAskDependencies,
 } from "./employerReadComposition";
 import { createEmployerReadStore } from "./employerReadStore";
+import { keptOrganizations } from "./keptOrganizations";
 import {
   askEmployers,
-  keptOrganizations,
   monthlyQuestionSending,
   type MonthlyQuestionDependencies,
 } from "./monthlyQuestion";

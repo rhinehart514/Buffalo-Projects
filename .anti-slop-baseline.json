@@ -2987,66 +2987,6 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/embeds/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This parser validates an adapter projection before rendering.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates an adapter projection before rendering.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/embeds/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This parser validates repository data before rendering.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates repository data before rendering.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/embeds/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-returns"
-      ],
-      "reason": "Adapter projections remain untrusted until the embed schema parses them.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-returns -- Adapter projections remain untrusted until the embed schema parses them.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/embeds/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-returns"
-      ],
-      "reason": "Repository data remains untrusted until the embed schema parses it.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-returns -- Repository data remains untrusted until the embed schema parses it.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/embeds/embeds.test.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "The test dependency intentionally exercises malformed projection data.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The test dependency intentionally exercises malformed projection data.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/embeds/embeds.test.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "The test dependency intentionally exercises malformed repository data.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The test dependency intentionally exercises malformed repository data.",
-      "count": 1
-    },
-    {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
