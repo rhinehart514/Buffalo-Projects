@@ -45,6 +45,8 @@
   padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
   border-radius: var(--radius-well);
   background: var(--color-well);
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .text {
@@ -57,7 +59,9 @@
   user-select: all;
 }
 
+/* Pulled out by the first button's padding, so its label sits on the edge. */
 .foot {
+  margin-inline-start: calc(var(--spacing) * -3.25);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

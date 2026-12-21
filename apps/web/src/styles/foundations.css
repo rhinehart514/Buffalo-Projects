@@ -413,7 +413,7 @@
   --duration-ambient: 2s;
 
   --size-tag: 24px;
-  --leading-action: 24px; /* a button's line: with its padding it sets the height */
+  --leading-action: 1.5rem; /* a button's line: with its padding it sets the height */
   --size-control: 32px;
   --size-input: 36px;
   --size-cta: 40px;
@@ -517,5 +517,5 @@
   --size-control: 28px;
   --size-input: 32px;
   --size-cta: 36px;
-  --leading-action: 20px;
+  --leading-action: 1.25rem;
 }

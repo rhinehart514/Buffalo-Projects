@@ -16,17 +16,21 @@ const TURN = "/brand/buffalo-projects-rocket-3d-turn.webp";
  * once when its link is hovered. With `signal`, it is the one loading signal
  * at the top of the shell: while a link's page is on the way it keeps turning
  * (after a beat, so a quick move shows nothing) and rests when the page
- * lands. An agent's face is still the dot rocket, `BuffaloMark`.
+ * lands. With `working`, it turns for as long as it is shown: the loader's
+ * mark (`RocketLoader`). An agent's face is still the dot rocket,
+ * `BuffaloMark`.
  */
 export function BuffaloProjectsMark({
   className,
   signal = false,
+  working = false,
 }: {
   className?: string;
   signal?: boolean;
+  working?: boolean;
 }) {
   const pending = useNavigationPending();
-  const loading = signal && pending;
+  const loading = working || (signal && pending);
 
   // Fetch the turn after the page has painted, so a first hover has frames.
   useEffect(() => {

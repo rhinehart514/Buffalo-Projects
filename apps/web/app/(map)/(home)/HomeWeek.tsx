@@ -71,13 +71,18 @@ export function HomeWeek({ week, around }: { week: Week; around: Around }) {
               {
                 href: "/new-this-week",
                 value: figures.newJobs,
-                label: "new jobs",
+                label: figures.newJobs === 1 ? "new job" : "new jobs",
               },
-              { href: "/events", value: figures.events, label: "events" },
+              {
+                href: "/events",
+                value: figures.events,
+                label: figures.events === 1 ? "event" : "events",
+              },
               {
                 href: "/funding",
                 value: figures.programsOpen,
-                label: "programs open",
+                label:
+                  figures.programsOpen === 1 ? "program open" : "programs open",
               },
             ]
               // A count shows only when it isn't zero (DESIGN, Layouts).

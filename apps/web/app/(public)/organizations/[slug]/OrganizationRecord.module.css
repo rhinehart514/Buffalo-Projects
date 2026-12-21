@@ -282,8 +282,17 @@
   align-items: start;
   gap: calc(var(--spacing) * 3);
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
-  border-bottom: 1px solid var(--color-line);
   border-radius: var(--radius-control);
+}
+
+/* The row's hairline starts and ends on the gutter with its tile and words.
+   The row itself reaches 8px past both for its hover ground, and a border
+   on that box ran off the page's edge and curled at the corners. */
+.eventRow::after {
+  position: absolute;
+  inset: auto calc(var(--spacing) * 2) 0;
+  border-bottom: 1px solid var(--color-line);
+  content: "";
 }
 
 .dayTile {

@@ -99,6 +99,9 @@ export function SeasonPage({
       <h1 className="sr-only">
         Season&rsquo;s Launchings: Buffalo Projects releases
       </h1>
+      <a href="#season-card" className={styles["skip"]}>
+        Skip to the card
+      </a>
       <nav className={styles["nav"]} aria-label="Buffalo Projects">
         <Link href="/" className={styles["brand"]}>
           <span className={styles["tile"]}>
@@ -125,7 +128,7 @@ export function SeasonPage({
           ))}
         </ul>
       </nav>
-      <div className={styles["stage"]}>
+      <div id="season-card" tabIndex={-1} className={styles["stage"]}>
         {pass ? (
           <EarlyBuilderPass today={today} />
         ) : (

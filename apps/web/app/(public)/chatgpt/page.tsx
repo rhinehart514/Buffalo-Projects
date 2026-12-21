@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 
 import { AddSteps } from "./AddSteps";
 import styles from "./ChatGPT.module.css";
@@ -10,6 +9,7 @@ import {
   DetailPage,
   DetailSection,
 } from "@/components/patterns/Detail";
+import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 
@@ -45,13 +45,7 @@ export default function ChatGPTPage() {
       />
       <article>
         <div className={styles["brand"]}>
-          <Image
-            src="/brand/buffalo-projects-rocket.svg"
-            alt=""
-            width={72}
-            height={77}
-            priority
-          />
+          <BuffaloProjectsMark className={styles["mark"]} />
           <p className="eyebrow">Buffalo Projects for ChatGPT</p>
         </div>
         <DetailHead

@@ -524,6 +524,8 @@
   border-radius: var(--radius-mark);
   background: var(--color-well);
   overflow: hidden;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .shiftTrack > span {
@@ -837,6 +839,14 @@
   color: var(--color-inverse);
   white-space: nowrap;
   overflow: hidden;
+  container-type: inline-size;
+}
+
+/* A segment too narrow for its figure shows none; the legend above has it. */
+@container (max-width: 2.75rem) {
+  .stackLabel {
+    display: none;
+  }
 }
 
 /* ---- Tables ------------------------------------------------------------ */
@@ -942,6 +952,8 @@
   line-height: var(--leading-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .footnotes {

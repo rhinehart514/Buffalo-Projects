@@ -102,6 +102,8 @@
   font-size: var(--text-meta);
   overflow-wrap: anywhere;
   user-select: all;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 /* ── Connecting an agent ─────────────────────────────── */

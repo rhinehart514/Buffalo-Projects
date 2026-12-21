@@ -23,7 +23,8 @@
     calc(var(--spacing) * 7);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .plateHead {
@@ -144,7 +145,7 @@
   display: inline-flex;
   padding: calc(var(--spacing) * 1);
   border-radius: var(--radius-well);
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 
 .answerChoice.answerChoice {
@@ -174,7 +175,8 @@
 .answerChoice.answerChoice[aria-pressed="true"] {
   background: var(--color-card);
   color: var(--color-ink);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .answerChoice:active {
@@ -213,7 +215,8 @@
   padding: calc(var(--spacing) * 6);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .sideTitle {
@@ -266,7 +269,8 @@
   padding: calc(var(--spacing) * 5);
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  border: 1px solid transparent; /* the edge forced colours keep */
+  box-shadow: var(--shadow-card);
 }
 
 .fieldLabel {

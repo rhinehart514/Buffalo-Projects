@@ -589,7 +589,7 @@ h1.statement {
 .row[data-lift]::before {
   border: 1px solid transparent; /* the edge forced colours keep */
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
   opacity: 1;
 }
 
@@ -1024,10 +1024,10 @@ a.name:focus-visible,
   align-items: center;
   gap: calc(var(--spacing) * 2);
   padding: 0 calc(var(--spacing) * 3);
-  border: 0;
+  border: 1px solid transparent; /* the edge forced colours keep */
   border-radius: var(--radius-control);
   background: var(--color-well);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -1145,7 +1145,7 @@ a.name:focus-visible,
 
 .choice[aria-pressed="true"] {
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
 }
 
 .states {
@@ -1748,7 +1748,7 @@ a.name:focus-visible,
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2)
     calc(var(--spacing) * 1) calc(var(--spacing) * 1);
   border-radius: var(--radius-well);
-  background: var(--color-well);
+  background: var(--color-hover);
 }
 
 .segment {
@@ -1764,7 +1764,7 @@ a.name:focus-visible,
 
 .segment[aria-pressed="true"] {
   background: var(--color-card);
-  box-shadow: 0 0 transparent;
+  box-shadow: var(--shadow-card);
   color: var(--color-ink);
   font-weight: var(--font-weight-medium);
 }
@@ -2372,7 +2372,7 @@ a.name:focus-visible,
     padding: calc(var(--spacing) * 3) 0 0;
     color: var(--color-ink);
     font-size: var(--text-body);
-    line-height: 20px;
+    line-height: calc(var(--spacing) * 5);
   }
 
   /* Shares the label's cell, under it: the content beside can be any height. */

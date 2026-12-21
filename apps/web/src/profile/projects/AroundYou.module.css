@@ -8,6 +8,9 @@
 
 /* "See all" reads as a link, the same on home and Projects. */
 .all {
+  /* A 24px target without moving the line. */
+  margin-block: calc(var(--spacing) * -1);
+  padding-block: calc(var(--spacing) * 1);
   color: var(--color-link);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
