@@ -2,6 +2,7 @@ import {
   ORGANIZATION_CONTRACT_VERSION,
   type OrganizationRecordV1,
 } from "./contracts";
+import { organizationHomepage } from "./marks";
 
 import { isReviewedOrganizationIdentity } from "@/publicData/identity";
 import {
@@ -48,7 +49,7 @@ function derivedRecord(
     identityState: reviewed ? "reviewed" : "provisional",
     lifecycle: "active",
     stewardship: "unclaimed",
-    canonicalWebsite: null,
+    canonicalWebsite: organizationHomepage(names),
     authoredDescription: null,
     authoredLinks: [],
     createdAt: candidate.firstSeenAt,

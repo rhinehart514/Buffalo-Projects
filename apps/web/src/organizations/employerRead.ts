@@ -355,6 +355,15 @@ export function grantsOnDomain(
   return domain === site || domain.endsWith(`.${site}`);
 }
 
+/**
+ * The domain whose addresses take this page at once, to say so on the page.
+ * Null when we hold no website or its addresses are always reviewed.
+ */
+export function instantClaimDomain(website: string | null): string | null {
+  const domain = websiteDomain(website);
+  return domain && grantsOnDomain(`anyone@${domain}`, domain) ? domain : null;
+}
+
 export type RecipientDomain = "same" | "different" | "unknown";
 
 /**

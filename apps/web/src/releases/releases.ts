@@ -133,6 +133,37 @@ export const RELEASES: readonly Release[] = [
       },
     ],
   },
+  {
+    date: "2026-12-21",
+    day: 2,
+    name: "The organization release",
+    items: [
+      {
+        id: "keep-your-page",
+        title: "Your organization's page is yours",
+        says: "Find it, put in your work email and open the link. If the page lists your email's domain, you can edit right away. Otherwise a person checks first.",
+        agents: "Finds an organization's page and links you to it.",
+        links: [{ label: "Find your page", href: "/organizations" }],
+        prs: [],
+      },
+      {
+        id: "fix-your-jobs",
+        title: "Speak for your own jobs",
+        says: "Mark a job filled and it leaves the listings. Put the right pay beside one, signed by your team.",
+        agents: "Reads your answer on each open role.",
+        links: [{ label: "Find your page", href: "/organizations" }],
+        prs: [],
+      },
+      {
+        id: "post-from-your-page",
+        title: "Post jobs and events from your page",
+        says: "Add a role, event or program we don't have yet.",
+        agents: "Reads what you post with the rest of your page.",
+        links: [{ label: "Find your page", href: "/organizations" }],
+        prs: [],
+      },
+    ],
+  },
 ];
 
 /** Releases live on `today` (Buffalo time), newest first. */
