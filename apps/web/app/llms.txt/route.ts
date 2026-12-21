@@ -18,9 +18,16 @@ import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { jobIndexPage } from "@/jobs/publicPages";
 import { PUBLIC_SITE_URL, llmsPageLinks } from "@/lib/publicPages";
-import { SITE_STATEMENT } from "@/lib/siteIdentity";
+import {
+  SITE_CONTACT_EMAIL,
+  SITE_DISAMBIGUATION,
+  SITE_STATEMENT,
+} from "@/lib/siteIdentity";
 import { organizationIndexPage } from "@/organizations/publicPages";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
+import type { PublicCounts } from "@/queries/publicCounts";
+import { readPublicCounts } from "@/queries/readPublicCounts";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 /** Plain-text discovery entry point for language models. */
 
@@ -29,12 +36,38 @@ export const revalidate = 3600;
 const SITE_URL = PUBLIC_SITE_URL;
 
 /**
+ * The fact sheet an engine quotes: who, what, what it costs, today's counts
+ * with their date, and how to cite. Counts come from the same read as the
+ * sidebar, so they match the site on the day they say.
+ */
+function factSheet(counts: PublicCounts, today: string): string {
+  const asOf = formatBuffaloDate(today);
+  // A failed read counts zero; say nothing rather than publish a wrong zero.
+  const coverage =
+    counts.jobs.count > 0
+      ? `- Coverage: ${counts.jobs.count.toLocaleString("en-US")} open jobs and ${counts.eventsUpcoming.count.toLocaleString("en-US")} upcoming events in Buffalo and Western New York, refreshed daily from public sources (employer career sites, job boards, venue and organizer calendars).`
+      : "- Coverage: jobs and events in Buffalo and Western New York, refreshed daily from public sources (employer career sites, job boards, venue and organizer calendars).";
+  return `Facts (as of ${asOf}):
+
+- ${SITE_DISAMBIGUATION}
+- Price: free for every individual. Jobs, events, organizations, funding, the jobs data and the JSON APIs need no account; the MCP server needs a free one.
+${coverage}
+- Every job and event names its source and links the original listing; the source is the final word.
+- Each job and event page has a Markdown copy at the same address plus .md (for example ${SITE_URL}/jobs/<slug>.md), for agents. It is noindex; cite the HTML page.
+- Contact and corrections: ${SITE_CONTACT_EMAIL}.
+
+How to cite: name Buffalo Projects and link the page you used, with the date it was checked and the employer's or organizer's own link, as "Source: [Buffalo Projects](${SITE_URL}/jobs), checked ${asOf}." Counts change daily, so quote them with their date.`;
+}
+
+/**
  * Follows https://llmstxt.org: H1, blockquote summary, unheaded context, then
  * H2 sections that contain only `- [name](url): notes` link lists.
  */
-const LLMS_TXT = `# Buffalo Projects
+const llmsText = (facts: string) => `# Buffalo Projects
 
 > ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, Events and source-backed Organization pages. Public discovery is free and does not require an account.
+
+${facts}
 
 Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. For builders it is a private connector: they sign in with GitHub, their public repositories come in already read, and only they see their Projects. A Project leaves only by a link its owner sends and can turn off. Nothing about a builder is public. This does not provide autonomous work execution or open-ended project support.
 
@@ -106,8 +139,10 @@ ${llmsPageLinks([mapIndexPage()])}
 - [Embed client loader](${SITE_URL}/embed/client.js): Read-only Organization embeds at /embed/organizations/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
 `;
 
-export function GET() {
-  return new Response(LLMS_TXT, {
+export async function GET() {
+  const today = todayIso();
+  const counts = await readPublicCounts();
+  return new Response(llmsText(factSheet(counts, today)), {
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",

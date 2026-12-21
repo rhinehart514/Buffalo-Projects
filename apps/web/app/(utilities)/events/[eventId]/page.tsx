@@ -21,6 +21,7 @@ import { SendLink } from "@/components/common/SendLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { ResolvingImage } from "@/components/ui/ResolvingImage";
+import { markdownTwinPath } from "@/composition/markdownTwin";
 import {
   type ComposedEventObject,
   findComposedOrganization,
@@ -68,6 +69,7 @@ import { outboundPathForDetail } from "@/lib/outboundLinks";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
+  publicPageUrl,
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import {
@@ -243,6 +245,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = eventDescription(composed, today);
   return publicPageMetadata({
     path: view.detailPath,
+    // The Markdown twin is for agents fetching the page; it is noindex.
+    alternates: {
+      types: {
+        "text/markdown": publicPageUrl(markdownTwinPath(view.detailPath)),
+      },
+    },
     title: { absolute: title },
     description,
     robots: {
