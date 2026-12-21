@@ -79,7 +79,6 @@ const input = (
   projection: projection(),
   offerings: [],
   changes,
-  pay: { listed: 4, total: 5, othersShare: 0.93 },
   newRoleCount: 0,
   nowMs: NOW,
   ...overrides,
@@ -94,7 +93,7 @@ describe("organizationPulse", () => {
       href: "#organization-jobs",
     });
     expect(hiring?.detail).toBe(
-      "18 opened and 6 closed in the week to Oct 23. Pay posted on 4 of 5 roles; other Buffalo employers post it on 93% of theirs. Postings stay up a median of 36 days.",
+      "18 opened and 6 closed in the week to Oct 23. Postings stay up a median of 36 days.",
     );
   });
 
@@ -102,7 +101,6 @@ describe("organizationPulse", () => {
     const [hiring] = organizationPulse(
       input({
         changes: { ...changes, week: null, daysListed: null },
-        pay: null,
       }),
     ).lines;
     expect(hiring?.detail).toBe("");
@@ -116,7 +114,6 @@ describe("organizationPulse", () => {
           week: { ...changes.week!, opened: 0, closed: 0, reopened: 0 },
           daysListed: null,
         },
-        pay: null,
       }),
     ).lines;
     expect(hiring?.detail).toBe("Nothing opened or closed in the last week.");
@@ -124,7 +121,7 @@ describe("organizationPulse", () => {
 
   it("falls back to the first-seen ledger when the history is silent", () => {
     const [hiring] = organizationPulse(
-      input({ changes: null, pay: null, newRoleCount: 3 }),
+      input({ changes: null, newRoleCount: 3 }),
     ).lines;
     expect(hiring?.detail).toBe("3 roles new this week.");
   });

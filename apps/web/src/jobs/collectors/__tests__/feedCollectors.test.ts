@@ -555,6 +555,30 @@ describe("WordPress REST collector", () => {
     });
   });
 
+  it.each([
+    ["$16.50 Per Hour Starting", { min: 16.5, max: null, period: "hour" }],
+    [
+      "Starting wage $20.00 and increasing based on role, experience, education, etc.",
+      { min: 20, max: null, period: "hour" },
+    ],
+    ["$21-29 Hourly", { min: 21, max: 29, period: "hour" }],
+  ])("reads HoliMont's Salary heading: %s", (stated, expected) => {
+    // holimont.com/careers/general-maintenance/, read 2026-12-21.
+    const heading = (tag: string, text: string) =>
+      `<div class="elementor-widget-container"><${tag} class="elementor-heading-title elementor-size-default">${text}</${tag}></div>`;
+    const { pay } = postingPageDetail(
+      [
+        heading("h4", "Job Duration:"),
+        heading("p", "Seasonal"),
+        heading("h4", "Salary:"),
+        heading("p", stated),
+        heading("h2", "Qualifications"),
+      ].join("\n"),
+    );
+    expect(pay).toBe(stated);
+    expect(normalizeCompensation(pay)).toMatchObject(expected);
+  });
+
   it("publishes no pay when the page states none", () => {
     expect(
       postingPageDetail(westHerrPositionPage("Porter", "", "")).pay,

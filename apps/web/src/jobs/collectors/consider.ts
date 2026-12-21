@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import {
   FORTY_THREE_NORTH_ACCESS,
   FORTY_THREE_NORTH_SOURCE,
@@ -81,6 +83,8 @@ interface ConsiderPage {
 interface CanonicalDetailEvidence {
   verified: boolean;
   status: number;
+  /** Pay the employer's own page states in its fields; null when none. */
+  pay: RawCompensation | null;
 }
 
 interface ConsiderSession {
@@ -493,6 +497,48 @@ function normalizedSearchText(value: string): string {
     .toLowerCase();
 }
 
+const DAYFORCE_ATTRIBUTES = /"jobPostingAttributes":(\[[^\]]*\])/u;
+const dayforceAttributesSchema = z.array(
+  z.object({ name: z.string(), value: z.unknown() }),
+);
+
+/**
+ * Pay from a Dayforce posting page (ACV). The page keeps it in fields its
+ * script renders ("PayType": "Hourly", "HiringMinRate": 22.6), and the board
+ * passes none of it on. A lone minimum stays a minimum.
+ */
+export function dayforceStatedPay(html: string): RawCompensation | null {
+  const source = DAYFORCE_ATTRIBUTES.exec(html)?.[1];
+  if (!source) {
+    return null;
+  }
+  let payload: unknown;
+  try {
+    payload = JSON.parse(source);
+  } catch {
+    return null;
+  }
+  const parsed = dayforceAttributesSchema.safeParse(payload);
+  if (!parsed.success) {
+    return null;
+  }
+  const fields = new Map(parsed.data.map(({ name, value }) => [name, value]));
+  const rate = (name: string) => {
+    const value = z.number().positive().safeParse(fields.get(name));
+    return value.success ? value.data : null;
+  };
+  const payType = fields.get("PayType");
+  const period =
+    payType === "Hourly" ? "hour" : payType === "Salary" ? "year" : null;
+  const amount = rate("HiringRate");
+  const min = rate("HiringMinRate");
+  const max = rate("HiringMaxRate");
+  if (!period || (amount === null && min === null && max === null)) {
+    return null;
+  }
+  return { amount, min, max, currency: "USD", period, provenance: "disclosed" };
+}
+
 async function verifyCanonicalDetail(
   url: string,
   title: string,
@@ -516,7 +562,11 @@ async function verifyCanonicalDetail(
       response.status,
     );
   }
-  return { verified: true, status: response.status };
+  return {
+    verified: true,
+    status: response.status,
+    pay: dayforceStatedPay(response.text),
+  };
 }
 
 function olderThan(
@@ -768,12 +818,13 @@ export async function collectConsiderJobsResult(
         posting.title
       ) {
         try {
-          await verifyCanonicalDetail(
+          const detail = await verifyCanonicalDetail(
             posting.applicationUrl,
             posting.title,
             options,
           );
           posting.freshness = "current";
+          posting.pay ??= detail.pay;
           canonicalDetailVerifiedCount += 1;
         } catch (error) {
           const failure = collectorFailure(
@@ -865,7 +916,7 @@ export async function collectConsiderJobsResult(
     partialReasons: [],
     notes: [
       "Consider applicationWindow.status=accepting is retained as source evidence but is not sufficient to mark a posting current.",
-      "Salary is published only when Consider flags it isOriginal=true (employer-posted, provenance disclosed); estimated or unflagged ranges are dropped. Canonical ATS salary is not merged automatically.",
+      "Salary is published only when Consider flags it isOriginal=true (employer-posted, provenance disclosed); estimated or unflagged ranges are dropped. When the board gives none, pay comes from the salary fields on the employer's own Dayforce page.",
       `Listings older than ${STALE_TIMESTAMP_MS / DAY_MS} days, or older than ${UNVERIFIED_STALE_MS / DAY_MS} days with a failed detail check, are not published; a repost keeps only its newest copy.`,
     ],
   };

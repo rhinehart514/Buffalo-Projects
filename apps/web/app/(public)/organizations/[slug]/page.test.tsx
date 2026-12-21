@@ -302,7 +302,6 @@ describe("OrganizationPage", () => {
       <OrganizationPublicView
         projection={projection}
         benchmarks={{
-          pay: { listed: 2, total: 3, othersShare: 0.25 },
           clashes: { shared: 1, total: 4, othersShare: 0.35 },
         }}
       />,
@@ -310,20 +309,12 @@ describe("OrganizationPage", () => {
     expect(
       screen.getByRole("heading", { name: "How Test Organization compares" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Pay posted on 2 of 3 open roles. Other Buffalo employers post it on 25% of theirs.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText("67%", { selector: "strong" })).toBeInTheDocument();
-    // The same share stands beside the name as a figure.
-    expect(screen.getByText("67%", { selector: "dd" })).toBeInTheDocument();
     expect(screen.getByText("25%", { selector: "strong" })).toBeInTheDocument();
 
     rerender(
       <OrganizationPublicView
         projection={projection}
-        benchmarks={{ pay: null, clashes: null }}
+        benchmarks={{ clashes: null }}
       />,
     );
     expect(
@@ -479,25 +470,12 @@ describe("OrganizationPage", () => {
     expect(organizationTownPhoto([])).toBeNull();
   });
 
-  it("says open roles, new this week and the share that post pay", () => {
-    expect(
-      organizationFigures({
-        openRoles: 4,
-        newThisWeek: 1,
-        pay: { listed: 3, total: 4, othersShare: 0.5 },
-      }),
-    ).toEqual([
+  it("says open roles and new this week", () => {
+    expect(organizationFigures({ openRoles: 4, newThisWeek: 1 })).toEqual([
       { value: "4", label: "open roles" },
       { value: "1", label: "new this week" },
-      { value: "75%", label: "post pay" },
     ]);
-    // Too few read postings to say a share: no pay figure at all.
-    expect(
-      organizationFigures({ openRoles: 2, newThisWeek: 0, pay: null }),
-    ).toHaveLength(2);
     // Nothing open, nothing to count beside the name.
-    expect(
-      organizationFigures({ openRoles: 0, newThisWeek: 0, pay: null }),
-    ).toEqual([]);
+    expect(organizationFigures({ openRoles: 0, newThisWeek: 0 })).toEqual([]);
   });
 });

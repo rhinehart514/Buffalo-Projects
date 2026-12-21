@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   collectIsolvedHireJobsResult,
   isolvedSitemapJobUrls,
+  isolvedStatedPay,
   type IsolvedHireCollectorConfig,
 } from "../isolved";
+import { normalizeCompensation } from "../../normalize";
 import type { CollectorResponse } from "@/lib/http/collectionTypes";
 import { allowAllRobots } from "@/lib/http/robots";
 
@@ -127,6 +129,31 @@ describe("isolved Hire / ApplicantPro sitemap boards", () => {
     expect(collected.jobs[1]?.pay ?? null).toBeNull();
     expect(collected.evidence?.sourceTotal).toBe(2);
   });
+
+  it.each([
+    // Niagara University and Trocaire College postings, read 2026-12-21.
+    ["YEAR", "80,000", "85,000", { min: 80000, max: 85000, period: "year" }],
+    ["", "65,000", "70,000", { min: 65000, max: 70000, period: "year" }],
+    // Per course: no rate we can name, so only the amounts stand.
+    ["OTHER", "927.00", "927.00", { original: "$927", min: null, max: null }],
+    [
+      "OTHER",
+      "1600",
+      "1800",
+      { original: "$1,600 - $1,800", min: null, max: null },
+    ],
+  ])(
+    "reads baseSalary in %s from %s to %s",
+    (unitText, minValue, maxValue, expected) => {
+      const pay = isolvedStatedPay(
+        postingPage("1", "Buffalo", {
+          currency: "USD",
+          value: { unitText, minValue, maxValue },
+        }),
+      );
+      expect(normalizeCompensation(pay)).toMatchObject(expected);
+    },
+  );
 
   it("drops closed sitemap entries and postings outside WNY", async () => {
     const { result } = collect({

@@ -94,6 +94,16 @@ const FACT_ROW =
   /<li[^>]*>\s*<strong[^>]*>([^<]+?):?\s*<\/strong>([^<]*)<\/li>/gu;
 const HEADING_ONLY = /^\s*<h2[^>]*>([\s\S]*?)<\/h2>\s*$/u;
 
+/** An Elementor heading reading "Salary:", then the next heading's text. */
+const ELEMENTOR_SALARY =
+  /elementor-heading-title[^>]*>\s*Salary:\s*<[\s\S]*?elementor-heading-title[^>]*>([\s\S]*?)<\/(?:h[1-6]|p|span|div)>/u;
+
+/** Pay from an Elementor posting page (HoliMont): "$16.50 Per Hour Starting". */
+export function elementorStatedPay(html: string): string | null {
+  const value = stringValue(htmlText(ELEMENTOR_SALARY.exec(html)?.[1] ?? ""));
+  return value && /\$\s?\d/u.test(value) ? value : null;
+}
+
 /**
  * Description and pay from a Divi theme-builder posting page (West Herr):
  * the fact list under the title, then each `<h2>` section and its body. The
@@ -127,7 +137,10 @@ export function postingPageDetail(html: string): PostingPageDetail {
     afterHeading = heading !== undefined;
   }
   const description = kept.join("\n").trim();
-  return { description: htmlText(description) ? description : null, pay };
+  return {
+    description: htmlText(description) ? description : null,
+    pay: pay ?? elementorStatedPay(html),
+  };
 }
 
 function wordPressRawPosting(

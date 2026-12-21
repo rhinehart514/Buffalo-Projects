@@ -78,7 +78,6 @@ export async function readOrganizationPageReads(
     ),
   ]);
   const benchmarks = organizationBenchmarks(projection, {
-    jobs: getPublicJobs(),
     events: getIndexableEvents(),
     today: todayIso(),
   });
@@ -111,7 +110,6 @@ export async function readOrganizationPageReads(
       projection,
       offerings: publicOfferings,
       changes,
-      pay: benchmarks.pay ?? null,
       newRoleCount: new Set(newRecordIds).size,
       nowMs,
     }),

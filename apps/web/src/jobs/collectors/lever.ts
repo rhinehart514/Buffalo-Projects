@@ -1,4 +1,6 @@
-import type { RawJobPosting } from "../types";
+import { z } from "zod";
+
+import type { RawCompensation, RawJobPosting } from "../types";
 
 import { opportunityKindFromEmployment } from "./employment";
 import {
@@ -93,6 +95,31 @@ function timestampValue(value: unknown): string | null {
   return Number.isNaN(date.valueOf()) ? null : date.toISOString();
 }
 
+/**
+ * Lever's own salary range. It wins over `salaryDescription`, which is usually
+ * fine print about how pay is set: reading that first showed no pay on 30
+ * roles that state it (12/21).
+ */
+const salaryRangeSchema = z
+  .object({
+    min: z.number().positive().nullish().catch(null),
+    max: z.number().positive().nullish().catch(null),
+    currency: z.string().nullish(),
+    /** "per-hour-wage", "per-year-salary"; "one-time" names no rate. */
+    interval: z
+      .string()
+      .transform((value) => /^per-(\w+)-/u.exec(value)?.[1])
+      .pipe(z.enum(["hour", "day", "week", "month", "year"])),
+  })
+  .refine(({ min, max }) => min || max)
+  .transform(
+    ({ interval, ...range }): RawCompensation => ({
+      ...range,
+      period: interval,
+      provenance: "disclosed",
+    }),
+  );
+
 function leverRawPosting(
   config: LeverCollectorConfig,
   source: ReturnType<typeof buildSource>,
@@ -121,7 +148,9 @@ function leverRawPosting(
     image,
     description: stringField(posting, "descriptionPlain", "description"),
     location,
-    pay: stringField(posting, "salaryDescription", "salaryRange", "pay"),
+    pay:
+      salaryRangeSchema.safeParse(posting["salaryRange"]).data ??
+      stringField(posting, "salaryDescription", "salaryRange", "pay"),
     opportunityKind:
       config.opportunityKind ?? opportunityKindFromEmployment(type),
     sector: source.sector,

@@ -32,21 +32,13 @@ export interface OrganizationPulseInput {
     "kind" | "title"
   >[];
   readonly changes: OrganizationChanges | null;
-  /** Share of read roles that state pay, and the same across other employers. */
-  readonly pay: {
-    readonly listed: number;
-    readonly total: number;
-    readonly othersShare: number;
-  } | null;
   /** Roles first listed inside the last week, by the first-seen ledger. */
   readonly newRoleCount: number;
   readonly nowMs: number;
 }
 
-const percent = (share: number) => `${Math.round(share * 100)}%`;
-
 function hiringLine(input: OrganizationPulseInput): PulseLine {
-  const { projection, changes, pay, newRoleCount, nowMs } = input;
+  const { projection, changes, newRoleCount, nowMs } = input;
   const roles = projection.jobs.length;
   const parts: string[] = [];
   const week = changes?.week ?? null;
@@ -62,11 +54,6 @@ function hiringLine(input: OrganizationPulseInput): PulseLine {
     parts.push(`${countLabel(newRoleCount, "role")} new this week.`);
   } else if (week) {
     parts.push("Nothing opened or closed in the last week.");
-  }
-  if (pay && pay.total >= 3) {
-    parts.push(
-      `Pay posted on ${pay.listed.toLocaleString("en-US")} of ${countLabel(pay.total, "role")}; other Buffalo employers post it on ${percent(pay.othersShare)} of theirs.`,
-    );
   }
   if (changes?.daysListed) {
     parts.push(
