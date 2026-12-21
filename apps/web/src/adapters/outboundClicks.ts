@@ -109,10 +109,16 @@ export { isLikelyBot };
  * "Google" as every request's user agent: `isLikelyBotRequest` reads the user
  * agent only where the real one arrives. (Reading "Google" as a crawler
  * counted no click from 2026-11-30 to 2026-12-19.)
+ *
+ * It must also start on one of our own pages (`Sec-Fetch-Site: same-origin`).
+ * On 2026-12-21 crawlers behaving as browsers asked for these addresses
+ * directly, from thousands of connections, and 2,278 clicks were counted. A
+ * person sent straight to a `/go/` address is redirected and not counted.
  */
 export function isCountableClick(request: Request): boolean {
   return (
     request.headers.get("sec-fetch-mode") === "navigate" &&
+    request.headers.get("sec-fetch-site") === "same-origin" &&
     isBrowserNavigation(request) &&
     !isLikelyBotRequest(request.headers)
   );

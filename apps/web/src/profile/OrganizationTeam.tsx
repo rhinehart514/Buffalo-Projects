@@ -576,11 +576,8 @@ function OwnRow({
       : offering.state === "closed"
         ? "closed"
         : "not posted yet";
-  const state = !standing
-    ? opens
-    : offering.clicks > 0
-      ? `${standingLine(standing)} · ${opens}`
-      : standingLine(standing);
+  // A job's apply link is counted elsewhere (`outboundClicks`), so no count here.
+  const state = standing ? standingLine(standing) : opens;
   const off =
     offering.state === "closed" ||
     standing?.state === "down" ||

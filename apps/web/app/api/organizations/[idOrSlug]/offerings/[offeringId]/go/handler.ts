@@ -5,17 +5,24 @@ import { OrganizationTeamError } from "@/organizations/managementErrors";
 interface OfferingGoDependencies {
   /** Null when allowed; otherwise the limiter's refusal. */
   readonly limit: (request: Request) => Promise<Response | null>;
-  /** Counts the click and returns the offering's destination URL. */
-  readonly follow: (idOrSlug: string, offeringId: string) => Promise<string>;
+  /** Returns the offering's destination URL, counting the click when `counted`. */
+  readonly follow: (
+    idOrSlug: string,
+    offeringId: string,
+    counted: boolean,
+  ) => Promise<string>;
+  /** Whether this is a person following a link, not a crawler or a prefetch. */
+  readonly isPerson: (request: Request) => boolean;
 }
 
 /**
- * Each follow is a Firestore transaction that bumps a public click count, so
+ * Each follow is a Firestore transaction that may bump a click count, so
  * the per-IP budget is spent before it runs.
  */
 export function createOfferingGoHandler({
   limit,
   follow,
+  isPerson,
 }: OfferingGoDependencies) {
   return async function GET(
     request: Request,
@@ -33,14 +40,17 @@ export function createOfferingGoHandler({
     }
     try {
       const { idOrSlug, offeringId } = await params;
-      return redirectResponse(await follow(idOrSlug, offeringId), {
-        status: 303,
-        headers: {
-          "Cache-Control": CACHE_CONTROL.noStore,
-          "Referrer-Policy": "no-referrer",
-          "X-Robots-Tag": "noindex",
+      return redirectResponse(
+        await follow(idOrSlug, offeringId, isPerson(request)),
+        {
+          status: 303,
+          headers: {
+            "Cache-Control": CACHE_CONTROL.noStore,
+            "Referrer-Policy": "no-referrer",
+            "X-Robots-Tag": "noindex",
+          },
         },
-      });
+      );
     } catch (error) {
       return httpResponse(
         error instanceof OrganizationTeamError

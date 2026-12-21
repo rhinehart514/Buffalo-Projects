@@ -299,7 +299,8 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
       expectedRevision: saved.revision,
     });
   }
-  async function follow(id: string, offeringId: string) {
+  /** Where an offering sends people. Only a person's click is `counted`. */
+  async function follow(id: string, offeringId: string, counted: boolean) {
     if (!/^[a-zA-Z0-9-]+$/.test(offeringId)) {
       throw new OrganizationTeamError("Offering unavailable.", 404);
     }
@@ -333,7 +334,9 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
           410,
         );
       }
-      tx.update(target, { clicks: offering.clicks + 1 });
+      if (counted) {
+        tx.update(target, { clicks: offering.clicks + 1 });
+      }
       // People apply to a job with no link by email or phone; its page says how.
       return (
         offering.url ??
