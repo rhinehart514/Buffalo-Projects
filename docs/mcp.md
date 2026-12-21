@@ -52,7 +52,7 @@ The public mirror (`rhinehart514/buffalo-projects-mcp`, written by `scripts/expo
 
 Names, arguments and limits: the tool list above and each tool's schema in `tools/list`.
 
-- Jobs: `search_jobs`, `get_job`, `list_job_sources`, `report_job_issue`, `get_jobs_report`, `get_pay_by_role` (with an occupation, also the state's wages, employment and outlook; `get_occupation_figures` until 12/17).
+- Jobs: `search_jobs`, `get_job`, `list_job_sources`, `report_job_issue`, `get_jobs_report`, `get_pay_by_role` (with an occupation, also the state's wages, employment and outlook; `get_occupation_figures` until 12/17). `get_industry_employment` returns the Bureau of Labor Statistics' jobs, establishments and weekly pay by NAICS industry for each of the eight counties or all eight summed (`pnpm --filter @buffalo/web jobs:industries` reloads `src/data/industry-employment.json`, by hand, when the bureau publishes a quarter).
 - Events: `search_events`, `get_event` (`history: true` adds the host's record of past dates; `get_event_history` until 12/17), `list_event_sources`.
 - Organizations: `find_organizations`, `get_organization` (`activity: true` adds its current Jobs and Events; `list_organization_activity` until 12/17).
 - Funding: `search_funding` (`programId` reads one program; `get_funding_program` until 12/17), `check_funding_fit`, `find_funding_calls` (`buyers: true` lists the federal buyers; `list_federal_buyers` until 12/17).
@@ -71,7 +71,7 @@ A second first-time run (12/17) found four more, each fixed where it was read. `
 - Each output schema keeps only its top-level fields (`shallowOutputSchema`): nested result shape was most of the list, and every answer still carries every field.
 - `search_funding` returns 10 programs by default, 50 at most; `total` says how many matched.
 
-`get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows; the CSV stays a link. Tech group medians are withheld below five disclosed postings and rounded to $100, as on the page. Pay by role is employer-posted only and appears at five postings with pay. `noEquityStated` is true only when the program's page says it takes no equity.
+`get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows; the CSV stays a link. `get_industry_employment` never fills in a figure the bureau withholds: the row is null for one county, and a sum across counties names the counties it leaves out and is marked a floor. Tech group medians are withheld below five disclosed postings and rounded to $100, as on the page. Pay by role is employer-posted only and appears at five postings with pay. `noEquityStated` is true only when the program's page says it takes no equity.
 
 ## Contracts worth knowing
 
