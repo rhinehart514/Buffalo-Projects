@@ -2,7 +2,12 @@ import "server-only";
 
 import { createOrganizationAdjustments } from "./adjustments";
 import type { OrganizationPublicProjectionV1 } from "./contracts";
-import { ANSWER_FOR_ASKER, type EmployerAnswer } from "./employerAnswer";
+import {
+  ANSWER_FOR_ASKER,
+  shortDay,
+  type EmployerAnswer,
+} from "./employerAnswer";
+import type { EmployerEmailStore } from "./employerEmailStore";
 import {
   employerReadView,
   QUESTIONS_PER_READ,
@@ -16,8 +21,10 @@ import {
   employerReadPath,
   type EmployerReadStore,
 } from "./employerReadStore";
+import { createOrganizationOfferings } from "./offerings";
 import { organizationOpenRoles, type OpenRoleJob } from "./openRoles";
 import { loadOrganizationPage } from "./pageRead";
+import type { PostedJob } from "./postedJobs";
 import type { RoleAnswers } from "./roleAnswers";
 import { readRoleAnswers } from "./roleAnswersRead";
 import { roleTitleKey } from "./roles";
@@ -42,6 +49,8 @@ export interface EmployerReadDependencies {
     now: Date,
   ) => Promise<void>;
   readonly now: () => Date;
+  /** The jobs its team posted here, the ones that came down included. */
+  readonly posted: (organizationId: string) => Promise<readonly PostedJob[]>;
   /** The one answer each role carries, wherever it was given. */
   readonly roleAnswers: (
     organizationId: string,
@@ -73,6 +82,8 @@ export const employerReadDefaults = (): EmployerReadDependencies => ({
     );
   },
   store: createEmployerReadStore(),
+  posted: (organizationId) =>
+    createOrganizationOfferings().posted(organizationId),
   loadPage: loadOrganizationPage,
   history: jobHistory,
   jobs: getPublicJobs,
@@ -102,6 +113,8 @@ export async function createEmployerRead(
     readonly organizationSlug: string;
     readonly recipientEmail: string;
     readonly createdBy: string;
+    /** `roleTitleKey`s of posted jobs whose month is up. */
+    readonly due?: readonly string[];
   },
   dependencies: EmployerReadDependencies = employerReadDefaults(),
 ): Promise<CreateOutcome> {
@@ -129,6 +142,7 @@ export async function createEmployerRead(
         answer.fresh ? [key] : [],
       ),
     ),
+    due: input.due ?? [],
   });
   if (questions.length === 0) {
     return { kind: "nothing-to-ask" };
@@ -172,10 +186,10 @@ async function viewOf(
     jobs: dependencies.jobs(),
     answers: new Map(),
   });
-  const answers = await dependencies.roleAnswers(
-    link.organizationId,
-    projection.jobs,
-  );
+  const [answers, posted] = await Promise.all([
+    dependencies.roleAnswers(link.organizationId, projection.jobs),
+    dependencies.posted(link.organizationId),
+  ]);
   const published = Object.fromEntries(
     link.questions.flatMap((question) => {
       const answer = answers.byKey.get(question.key);
@@ -187,14 +201,27 @@ async function viewOf(
   // A role answered Filled leaves the listings; its question stays on the
   // screen, named as it was, so the answer can still be changed.
   const listed = new Set(read.roles.map((role) => role.key));
-  const filled = link.questions.flatMap((question) => {
+  // So does one that came down while nobody answered: one tap puts it back.
+  const down = new Map(
+    posted.flatMap(({ offering, standing }) => {
+      const key = roleTitleKey(offering.title);
+      return standing.state === "down" && !listed.has(key)
+        ? [[key, { title: offering.title, at: standing.at }] as const]
+        : [];
+    }),
+  );
+  const unlisted = link.questions.flatMap((question) => {
     const answer = answers.byKey.get(question.key);
-    return answer?.answer === "filled" && !listed.has(question.key)
+    const title =
+      answer?.answer === "filled" && !listed.has(question.key)
+        ? answer.title
+        : down.get(question.key)?.title;
+    return title
       ? [
           {
-            id: `filled:${question.key}`,
+            id: `unlisted:${question.key}`,
             key: question.key,
-            title: answer.title,
+            title,
             href: "",
             jobId: "",
             place: "",
@@ -210,8 +237,27 @@ async function viewOf(
   });
   return employerReadView(
     { ...link, published },
-    [...read.roles, ...filled],
+    [...read.roles, ...unlisted],
     read.historyStart,
+    new Map([
+      ...posted.flatMap(({ offering, standing }) =>
+        standing.state === "asked"
+          ? [
+              [
+                roleTitleKey(offering.title),
+                `Comes down ${shortDay(standing.downAt)} unless you say it’s still open.`,
+              ] as const,
+            ]
+          : [],
+      ),
+      ...[...down].map(
+        ([key, { at }]) =>
+          [
+            key,
+            `Came down ${shortDay(at)}. Still hiring puts it back.`,
+          ] as const,
+      ),
+    ]),
   );
 }
 
@@ -255,16 +301,18 @@ export async function publishEmployerRead(
     const asked = new Set(
       outcome.link.questions.map((question) => question.key),
     );
-    const entries = projection.jobs.flatMap((job) => {
-      const key = roleTitleKey(job.title);
+    const posted = await dependencies.posted(outcome.link.organizationId);
+    // What the page lists, and what was posted here and has left it.
+    const roles = new Map([
+      ...posted.map(
+        ({ recordId, offering }) => [recordId, offering.title] as const,
+      ),
+      ...projection.jobs.map((job) => [job.recordId, job.title] as const),
+    ]);
+    const entries = [...roles].flatMap(([recordId, title]) => {
+      const key = roleTitleKey(title);
       return asked.has(key) && Object.hasOwn(answers, key)
-        ? [
-            {
-              recordId: job.recordId,
-              label: job.title,
-              answer: answers[key] ?? null,
-            },
-          ]
+        ? [{ recordId, label: title, answer: answers[key] ?? null }]
         : [];
     });
     if (entries.length > 0) {
@@ -300,7 +348,15 @@ export interface FirstAskDependencies extends EmployerReadDependencies {
     readonly organizationName: string;
     readonly path: string;
     readonly expiresAt: string;
+    /** Set on the monthly question: how many roles, and which come down when. */
+    readonly monthly?: {
+      readonly roles: number;
+      readonly comingDown: readonly string[];
+      readonly on: string;
+    };
   }) => Promise<"sent" | "failed" | "not_configured">;
+  /** One email a month at most, and none once they say stop. */
+  readonly emails: EmployerEmailStore;
   /** EMPLOYER_REPLY_EMAILS=1. Off by default: nothing is sent. */
   readonly sending: () => boolean;
 }
@@ -316,7 +372,8 @@ export type FirstAskOutcome =
   | {
       readonly kind: "made";
       readonly recipientEmail: string;
-      readonly delivery: "sent" | "failed" | "not_configured" | "off";
+      /** `held`: they had this month's email, or asked for none. */
+      readonly delivery: "sent" | "failed" | "not_configured" | "off" | "held";
     };
 
 /** Whether a role's posting is listed on the Organization's page now. */
@@ -388,14 +445,22 @@ export async function startEmployerReadOnAsk(
       ? { kind: "no-organization" }
       : { kind: "already-asked" };
   }
-  const delivery = dependencies.sending()
-    ? await dependencies.deliver({
-        to: recipient,
-        organizationName: organization.displayName,
-        path: employerReadPath(made.token),
-        expiresAt: made.link.expiresAt,
-      })
-    : "off";
+  if (!dependencies.sending()) {
+    return { kind: "made", recipientEmail: recipient, delivery: "off" };
+  }
+  const turn = await dependencies.emails.take(organization.id, now);
+  if (!turn) {
+    return { kind: "made", recipientEmail: recipient, delivery: "held" };
+  }
+  const delivery = await dependencies.deliver({
+    to: recipient,
+    organizationName: organization.displayName,
+    path: employerReadPath(made.token),
+    expiresAt: made.link.expiresAt,
+  });
+  if (delivery !== "sent") {
+    await turn.release();
+  }
   return { kind: "made", recipientEmail: recipient, delivery };
 }
 

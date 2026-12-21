@@ -235,7 +235,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const closed = findClosedJob(jobId);
     if (closed) {
       return publicPageMetadata({
-        title: `${closed.job.title ?? "Job listing"}, closed by ${closed.organizationName}`,
+        title: closed.unanswered
+          ? `${closed.job.title ?? "Job listing"}, no longer listed`
+          : `${closed.job.title ?? "Job listing"}, closed by ${closed.organizationName}`,
         robots: { index: false, follow: true },
       });
     }
@@ -297,7 +299,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** An opening its employer closed: say so, dated, never offer apply. */
 function ClosedJobListing({ closed }: { closed: ClosedJob }) {
-  const { job, closedAt, organizationName } = closed;
+  const { job, closedAt, organizationName, unanswered } = closed;
   const closedOn = formatDate(closedAt);
   const note = organizationNote(job);
   return (
@@ -306,16 +308,22 @@ function ClosedJobListing({ closed }: { closed: ClosedJob }) {
       backHref="/jobs"
       kind="job"
       backLabel="Jobs"
-      eyebrow="Closed by the employer"
+      eyebrow={unanswered ? "No longer listed" : "Closed by the employer"}
       title={job.title ?? "Job listing"}
       subtitle={employerName(job)}
-      summary={`${organizationName} closed this opening on ${closedOn}.`}
+      summary={
+        unanswered
+          ? `This opening came down on ${closedOn}.`
+          : `${organizationName} closed this opening on ${closedOn}.`
+      }
       media={{ monogram: employerName(job).slice(0, 2).toUpperCase() }}
       section={{
         id: "listing-status",
         title: "No longer open",
-        lead: `${organizationName} told Buffalo Projects this role is filled or withdrawn.`,
-        facts: [["Closed", closedOn]],
+        lead: unanswered
+          ? `We asked ${organizationName} whether it is still open and haven’t heard back.`
+          : `${organizationName} told Buffalo Projects this role is filled or withdrawn.`,
+        facts: [[unanswered ? "Came down" : "Closed", closedOn]],
         notices: note
           ? [
               <span key="note">

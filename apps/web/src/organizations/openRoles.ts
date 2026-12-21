@@ -7,6 +7,7 @@ import { jobRecordId } from "./projections";
 
 import type { JobHistory } from "@/changes/jobHistory";
 import { openPostingAges, type OpenPostingAge } from "@/changes/reposts";
+import { ORGANIZATION_SOURCE_PREFIX } from "@/jobs/jobSlugs";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
@@ -23,7 +24,13 @@ const DAY_MS = 86_400_000;
 
 export type OpenRoleJob = Pick<
   PublishedJob,
-  "id" | "externalId" | "applicationUrl" | "url" | "compensation" | "facts"
+  | "id"
+  | "externalId"
+  | "applicationUrl"
+  | "url"
+  | "compensation"
+  | "facts"
+  | "postedAt"
 >;
 
 /**
@@ -91,6 +98,16 @@ export function organizationOpenRoles(
       .map((job) => [jobRecordId(job), job]),
   );
 
+  const asOf = context.history?.updatedAt ?? null;
+  // A job posted here was never read from a source, so its age is its own date.
+  const postedDays = (sourceId: string, postedAt?: string | null) =>
+    asOf && postedAt && sourceId.startsWith(ORGANIZATION_SOURCE_PREFIX)
+      ? Math.max(
+          0,
+          Math.floor((Date.parse(asOf) - Date.parse(postedAt)) / DAY_MS),
+        )
+      : null;
+
   const roles = projection.jobs.map((job): OpenRole => {
     const age = own.get(job.recordId);
     const base = baseRole(job);
@@ -98,7 +115,7 @@ export function organizationOpenRoles(
     const answer = context.answers.get(job.recordId);
     return {
       ...base,
-      days: age?.days ?? null,
+      days: age?.days ?? postedDays(job.sourceId, posting?.postedAt),
       floor: age?.ageIsFloor ?? false,
       returns: age?.returns ?? 0,
       pay: posting ? employerStatedPay(posting) : null,
@@ -109,7 +126,6 @@ export function organizationOpenRoles(
     };
   });
 
-  const asOf = context.history?.updatedAt ?? null;
   return {
     organizationName: organization.displayName,
     organizationSlug: organization.slug,

@@ -146,6 +146,8 @@ export const offeringSchema = offeringBaseFields.extend({
   publishedAt: z.string().nullable(),
   publishedFields: offeringBaseFields.nullable().default(null),
   clicks: z.number().int().nonnegative(),
+  /** Job: when we last asked its team whether it is still open. */
+  askedAt: z.string().datetime().nullable().default(null),
 });
 export type OrganizationOffering = z.infer<typeof offeringSchema>;
 export const offeringCommandSchema = z.discriminatedUnion("action", [

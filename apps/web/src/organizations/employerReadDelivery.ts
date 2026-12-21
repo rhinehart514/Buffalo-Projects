@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Firestore } from "firebase-admin/firestore";
 
+import { createEmployerEmailStore } from "./employerEmailStore";
 import {
   employerReadDefaults,
   type FirstAskDependencies,
@@ -15,7 +16,11 @@ import {
 
 import { escapeHtml } from "@/services/emailHtml";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
-import { configuredMailer, type Mailer } from "@/services/mailer";
+import {
+  configuredMailer,
+  oneClickUnsubscribeHeaders,
+  type Mailer,
+} from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -72,14 +77,55 @@ export async function organizationContacts(
   return [...new Set(emails.filter((email): email is string => !!email))];
 }
 
+/** "Line Cook", "Line Cook and Host", "Line Cook, Host and 2 more". */
+function named(titles: readonly string[]): string {
+  const [first, second, ...rest] = titles;
+  return rest.length > 0
+    ? `${first}, ${second} and ${rest.length} more`
+    : [first, second].filter(Boolean).join(" and ");
+}
+
+const longDay = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", {
+    timeZone: "America/New_York",
+    dateStyle: "long",
+  });
+
+/** What each email says before its link: the monthly question, or that people are asking. */
+function opening(input: Parameters<FirstAskDependencies["deliver"]>[0]): {
+  subject: string;
+  lines: string[];
+} {
+  const { organizationName, monthly } = input;
+  if (!monthly) {
+    return {
+      subject: "People in Buffalo are asking about your openings",
+      lines: [
+        `People in Buffalo are asking whether one of ${organizationName}'s openings is still open.`,
+        "One tap per role answers all of them, and the answer shows on your job pages with today's date.",
+      ],
+    };
+  }
+  const { roles, comingDown, on } = monthly;
+  return {
+    subject:
+      roles === 1
+        ? `Is this ${organizationName} job still open?`
+        : `Are these ${organizationName} jobs still open?`,
+    lines: [
+      `Tell people in Buffalo what ${organizationName} still has open. It's one tap per role: still hiring, filled or always hiring. Your answer shows on each job with today's date.`,
+      ...(comingDown.length > 0
+        ? [
+            `${named(comingDown)} ${comingDown.length === 1 ? "comes" : "come"} down on ${longDay(on)} if we don't hear from you. One tap puts ${comingDown.length === 1 ? "it" : "them"} back.`,
+          ]
+        : []),
+    ],
+  };
+}
+
 /** The email that carries a reply link. The link is the whole secret, so it is never logged. */
 export async function sendEmployerReadEmail(
-  input: {
-    readonly to: string;
-    readonly organizationName: string;
-    readonly path: string;
-    readonly expiresAt: string;
-  },
+  input: Parameters<FirstAskDependencies["deliver"]>[0],
   mailer?: Mailer | null,
 ): Promise<"sent" | "failed" | "not_configured"> {
   try {
@@ -87,28 +133,33 @@ export async function sendEmployerReadEmail(
     if (!transport) {
       return "not_configured";
     }
-    const url = new URL(input.path, getSiteUrl()).href;
-    const until = new Date(input.expiresAt).toLocaleDateString("en-US", {
-      timeZone: "America/New_York",
-      dateStyle: "long",
-    });
-    const paragraphs = [
-      `People in Buffalo are asking whether one of ${input.organizationName}'s openings is still open.`,
-      "One tap per role answers all of them, and the answer shows on your job pages with today's date.",
-      `Answer: ${url}`,
-      `The link works until ${until}. Nobody who asked is named, and no account is needed.`,
-    ];
+    const answer = new URL(input.path, getSiteUrl()).href;
+    const stop = new URL(`/api${input.path}/stop`, getSiteUrl()).href;
+    const { subject, lines } = opening(input);
+    const until = `The link works until ${longDay(input.expiresAt)}. ${
+      input.monthly ? "No" : "Nobody who asked is named, and no"
+    } account is needed.`;
+    const rule = "We email about your jobs once a month at most.";
+    const link = (url: string, label: string) =>
+      `<a href="${escapeHtml(url)}">${label}</a>`;
     await transport.send({
       to: input.to,
-      subject: `People in Buffalo are asking about your openings`,
-      text: paragraphs.join("\n\n"),
-      html: paragraphs
-        .map((text, index) =>
-          index === 2
-            ? `<p><a href="${escapeHtml(url)}">Answer</a></p>`
-            : `<p>${escapeHtml(text)}</p>`,
-        )
+      subject,
+      text: [
+        ...lines,
+        `Answer: ${answer}`,
+        until,
+        `${rule} Stop these emails: ${stop}`,
+      ].join("\n\n"),
+      html: [
+        ...lines.map(escapeHtml),
+        link(answer, "Answer"),
+        escapeHtml(until),
+        `${escapeHtml(rule)} ${link(stop, "Stop these emails")}`,
+      ]
+        .map((html) => `<p>${html}</p>`)
         .join("\n"),
+      headers: oneClickUnsubscribeHeaders(stop),
     });
     return "sent";
   } catch {
@@ -124,4 +175,5 @@ export const firstAskDependencies = (): FirstAskDependencies => ({
   contacts: (organizationId) => organizationContacts(organizationId),
   deliver: (input) => sendEmployerReadEmail(input),
   sending: () => employerReplySending(),
+  emails: createEmployerEmailStore(),
 });

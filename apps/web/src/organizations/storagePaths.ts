@@ -9,3 +9,5 @@ export const ORGANIZATION_SLUG_CLAIMS_COLLECTION =
   "organizationSlugClaims" as const;
 /** Private links an employer replies from, keyed by the SHA-256 of the link token. */
 export const EMPLOYER_READS_COLLECTION = "employerReads" as const;
+/** When an Organization's people were last emailed about its jobs, and whether they said stop. */
+export const EMPLOYER_EMAILS_COLLECTION = "employerEmails" as const;

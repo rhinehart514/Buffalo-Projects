@@ -120,6 +120,8 @@ export function selectQuestions(input: {
   readonly roles: readonly OpenRole[];
   readonly pooled: readonly PooledAsk[];
   readonly freshKeys: ReadonlySet<string>;
+  /** Jobs posted here whose month is up; asked right after what people ask. */
+  readonly due?: readonly string[];
 }): ReadQuestion[] {
   const summaries = summarizeRoles(input.roles);
   const keyOfJob = new Map(
@@ -162,10 +164,12 @@ export function selectQuestions(input: {
         askers: item.askers.size,
       }),
     );
+  const due = new Set(input.due?.filter((key) => !waiting.has(key)));
   const unsure = summaries
     .filter(
       (role) =>
         !waiting.has(role.key) &&
+        !due.has(role.key) &&
         !input.freshKeys.has(role.key) &&
         isUncertain(role),
     )
@@ -176,7 +180,10 @@ export function selectQuestions(input: {
         left.title.localeCompare(right.title),
     )
     .map((role): ReadQuestion => ({ key: role.key, askIds: [], askers: 0 }));
-  return [...asked, ...unsure].slice(
+  const timely = [...due].map(
+    (key): ReadQuestion => ({ key, askIds: [], askers: 0 }),
+  );
+  return [...asked, ...timely, ...unsure].slice(
     0,
     QUESTIONS_PER_READ + OPTIONAL_QUESTIONS,
   );
@@ -247,6 +254,8 @@ export function employerReadView(
   link: EmployerReadLink,
   roles: readonly OpenRole[],
   historyStart: string | null,
+  /** Said in place of the usual facts, by role key: when it came down. */
+  whys: ReadonlyMap<string, string> = new Map(),
 ): EmployerReadView {
   const byKey = new Map(summarizeRoles(roles).map((role) => [role.key, role]));
   const questions = link.questions.flatMap((question) => {
@@ -259,7 +268,9 @@ export function employerReadView(
       {
         key: question.key,
         title: role.title,
-        why: whyLine(role, question.askers, historyStart),
+        why:
+          whys.get(question.key) ??
+          whyLine(role, question.askers, historyStart),
         answer: published?.answer ?? null,
         answeredAt: published?.at ?? null,
       },

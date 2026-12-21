@@ -26,6 +26,7 @@ const record: TeamOnPageRecord = {
   authored: { revision: 4, description: null, website: null, links: [] },
   adjustments: [],
   offerings: [],
+  posted: {},
   answers: {},
 };
 

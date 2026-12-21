@@ -11,6 +11,7 @@ import {
 } from "./adjustmentContracts";
 import { EMPLOYER_ANSWERS } from "./employerAnswer";
 import { offeringCommandSchema, offeringSchema } from "./offeringContracts";
+import { postedJobStandingSchema } from "./postedJobStanding";
 
 export const teamOnPageRecordSchema = z.object({
   organizationId: z.string().min(1),
@@ -27,6 +28,11 @@ export const teamOnPageRecordSchema = z.object({
   }),
   adjustments: z.array(adjustmentSchema),
   offerings: z.array(offeringSchema),
+  /** Each published job, by offering id: where it stands and the id its answer is kept under. */
+  posted: z.record(
+    z.string(),
+    z.object({ recordId: z.string(), standing: postedJobStandingSchema }),
+  ),
   /** Each role's one answer, by record id, wherever it was given. */
   answers: z.record(
     z.string(),

@@ -7,6 +7,7 @@ import { findPublicOrganization } from "./capabilities";
 import type { OrganizationLinkV1 } from "./contracts";
 import { createOrganizationOfferings } from "./offerings";
 import { isOrganizationGrantActive } from "./policy";
+import { postedJobs } from "./postedJobs";
 import { readRoleAnswers } from "./roleAnswersRead";
 import type { TeamOnPageRecord } from "./teamOnPageContracts";
 import { readOrganizationAuthority } from "./transactionAuthority";
@@ -87,6 +88,14 @@ export async function readTeamOnPage(
     },
     adjustments,
     offerings,
+    posted: Object.fromEntries(
+      postedJobs(organizationId, offerings, adjustments, now.getTime()).map(
+        ({ offering, recordId, standing }) => [
+          offering.id,
+          { recordId, standing },
+        ],
+      ),
+    ),
     answers: Object.fromEntries(answers.byRecord),
   };
 }

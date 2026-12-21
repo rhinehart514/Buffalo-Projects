@@ -513,3 +513,45 @@ describe("an Adjustment to a role a source listed", () => {
     ).toMatchObject({ posted: false, note: "Hiring two" });
   });
 });
+
+describe("a posted opening that is no longer open", () => {
+  const same = (why: "filled" | "unanswered", at = READ_AT) =>
+    record({
+      postings: [posting({ title: sourceJob.title, off: { at, why } })],
+    });
+
+  it("leaves with the copy it replaced once it is filled", () => {
+    const { snapshot, closed } = composeOrganizationJobs(base, same("filled"));
+    expect(snapshot.jobs).toEqual([]);
+    expect(closed.get(jobSlug(sourceJob))).toMatchObject({
+      closedAt: READ_AT,
+      unanswered: false,
+    });
+    expect(closed.size).toBe(2);
+  });
+
+  it("leaves alone when nobody answered: the employer's own listing stands", () => {
+    const { snapshot, closed } = composeOrganizationJobs(
+      base,
+      same("unanswered"),
+    );
+    expect(snapshot.jobs.map((job) => job.id)).toEqual([sourceJob.id]);
+    expect([...closed.values()]).toMatchObject([{ unanswered: true }]);
+    expect(snapshot.sourceRuns).toHaveLength(base.sourceRuns.length);
+  });
+
+  it("keeps a listing the source posted after it was filled", () => {
+    const ids = (postedAt: string | null, filledAt: string) =>
+      composeOrganizationJobs(
+        publicSnapshotFixture([{ ...sourceJob, postedAt }]),
+        same("filled", filledAt),
+      ).snapshot.jobs.map((job) => job.id);
+    const daysAgo = (days: number) =>
+      new Date(NOW.getTime() - days * 86_400_000).toISOString();
+    expect(ids(daysAgo(5), daysAgo(10))).toEqual([sourceJob.id]);
+    expect(ids(daysAgo(10), daysAgo(5))).toEqual([]);
+    // With no date from the source, the answer counts for as long as it is fresh.
+    expect(ids(null, daysAgo(5))).toEqual([]);
+    expect(ids(null, daysAgo(40))).toEqual([sourceJob.id]);
+  });
+});

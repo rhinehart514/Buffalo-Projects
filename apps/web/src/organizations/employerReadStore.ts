@@ -92,6 +92,10 @@ export interface EmployerReadStore {
     organizationId: string,
     now?: Date,
   ): Promise<ReadonlyMap<string, PublishedAnswer>>;
+  /** Whose jobs a link was about, open or not: "stop" works on an old email. */
+  about(
+    token: string,
+  ): Promise<{ organizationId: string; organizationName: string } | null>;
   /** The newest links across every Organization, for the operator. */
   recent(limit?: number): Promise<readonly StoredEmployerRead[]>;
   /** One Organization's links that still open: not revoked, not expired. */
@@ -163,6 +167,20 @@ export function createEmployerReadStore(
         return opened;
       }
       return link;
+    },
+
+    async about(token) {
+      if (!isEmployerReadToken(token)) {
+        return null;
+      }
+      const snapshot = await ref(token).get();
+      const link = snapshot.exists ? parseLink(snapshot.data()) : null;
+      return (
+        link && {
+          organizationId: link.organizationId,
+          organizationName: link.organizationName,
+        }
+      );
     },
 
     async publish(token, answers, now = new Date()) {
