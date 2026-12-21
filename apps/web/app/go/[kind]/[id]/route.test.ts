@@ -25,6 +25,7 @@ const handler = createOutboundRedirect({
 // What a browser sends when a person follows a link.
 const NAVIGATION = {
   "sec-fetch-mode": "navigate",
+  "sec-fetch-site": "same-origin",
   "sec-fetch-dest": "document",
   "sec-fetch-user": "?1",
 };
@@ -198,6 +199,8 @@ describe("GET /go/[kind]/[id]", () => {
       { headers: { "sec-purpose": "prefetch;prerender" } },
       { headers: { "next-router-prefetch": "1", rsc: "1" } },
       { headers: { "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" } },
+      // A crawler that behaves as a browser, asking for the address directly.
+      { headers: { ...NAVIGATION, "sec-fetch-site": "none" } },
       { headers: { "sec-fetch-mode": "no-cors", "sec-fetch-dest": "image" } },
     ] satisfies RequestInit[]) {
       const response = await sends(init);
@@ -211,6 +214,7 @@ describe("GET /go/[kind]/[id]", () => {
     const clicked = await sends({
       headers: {
         "sec-fetch-mode": "navigate",
+        "sec-fetch-site": "same-origin",
         "sec-fetch-dest": "document",
         "sec-fetch-user": "?1",
       },

@@ -77,7 +77,8 @@ describe("organization offerings", () => {
       },
     });
     expect((await offerings.list(id))[0]?.title).toBe("Workshop");
-    expect(await offerings.follow(id, draft.id)).toBe(fields.url);
+    expect(await offerings.follow(id, draft.id, false)).toBe(fields.url);
+    expect(await offerings.follow(id, draft.id, true)).toBe(fields.url);
     expect((await offerings.list(id, owner))[0]?.clicks).toBe(1);
     await offerings.mutate(id, owner, {
       action: "publish",
@@ -91,7 +92,7 @@ describe("organization offerings", () => {
       expectedRevision: 4,
     });
     expect(await offerings.list(id)).toEqual([]);
-    await expect(offerings.follow(id, draft.id)).rejects.toMatchObject({
+    await expect(offerings.follow(id, draft.id, true)).rejects.toMatchObject({
       status: 410,
     });
     const corrected = await offerings.mutate(id, owner, {
@@ -102,7 +103,7 @@ describe("organization offerings", () => {
     });
     expect(corrected.state).toBe("closed");
     expect(await offerings.list(id)).toEqual([]);
-    await expect(offerings.follow(id, draft.id)).rejects.toMatchObject({
+    await expect(offerings.follow(id, draft.id, true)).rejects.toMatchObject({
       status: 410,
     });
   });
