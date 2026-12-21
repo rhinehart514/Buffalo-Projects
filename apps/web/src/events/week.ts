@@ -39,6 +39,11 @@ const BUILDER_TOPICS = new Set([
   "maker",
 ]);
 
+/** Whether an event is on a topic for people making things, as the week marks it. */
+export function isForBuilders(event: PublishedEvent): boolean {
+  return eventTopicsFor(event).some((topic) => BUILDER_TOPICS.has(topic.slug));
+}
+
 /** What the week shows of a topic; its longer heading stays on the server. */
 export interface WeekTopic {
   readonly slug: string;

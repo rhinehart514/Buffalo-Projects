@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "Buffalo Projects helps people build more in Buffalo and Western New York. Explore local Organizations, Jobs, and Events.",
+      "Build it in Buffalo. Keep your project next to the jobs, events and funding open in Buffalo and Western New York.",
     start_url: "/",
     display: "standalone",
     background_color: FOUNDATIONS.canvas,

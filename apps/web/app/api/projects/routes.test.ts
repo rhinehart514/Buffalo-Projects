@@ -2,6 +2,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordRuleBroken } from "@/projectRecord/core";
+import * as addedStore from "@/projectRecord/addedStore";
 import * as joins from "@/projectRecord/joins";
 import * as lineage from "@/projectRecord/lineage";
 import * as people from "@/projectRecord/people";
@@ -45,6 +46,17 @@ const state = {
 };
 const person = { kind: "person", id: "builder-1" };
 
+const addedItem = {
+  path: "/funding/soon",
+  kind: "funding" as const,
+  title: "Soon Grant",
+  organization: "Fixture Fund",
+  date: "2026-12-23",
+  detail: "$100,000",
+  addedAt: "2026-12-10T00:00:00.000Z",
+  state: "open" as const,
+};
+
 const spies = {
   inTeam: vi
     .spyOn(teamLinks, "teamOfProjects")
@@ -67,6 +79,7 @@ const spies = {
     .spyOn(store, "readPortfolio")
     .mockResolvedValue([{ project, state }]),
   create: vi.spyOn(store, "createProject").mockResolvedValue(project),
+  added: vi.spyOn(addedStore, "readAdded").mockResolvedValue([addedItem]),
   brief: vi.spyOn(store, "readBrief").mockResolvedValue({
     project,
     sources: [],
@@ -219,6 +232,8 @@ describe("project record routes", () => {
     expect(spies.people).toHaveBeenCalledWith(["builder-1"]);
     // The measures ride with the record, so buffalo.project carries them.
     expect(await read.json()).toMatchObject({
+      // What its people added from Buffalo, so an agent reads it too.
+      added: [addedItem],
       joinAsks: [],
       measures: {
         connected: [],

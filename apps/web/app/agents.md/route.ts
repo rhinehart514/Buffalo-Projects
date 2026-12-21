@@ -36,7 +36,7 @@ const AGENTS_MD = `# Buffalo Projects
 
 ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices.
 
-The Map, Jobs, and Events are the current public releases. Source-backed Organization pages are also available. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. Signed-in builders keep private Projects at /projects and choose what to share, by a link they send. This does not provide autonomous work execution or open-ended project support.
+Jobs, Events, Funding and source-backed Organization pages are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. Signed-in builders keep private Projects at /projects and choose what to share, by a link they send. This does not provide autonomous work execution or open-ended project support.
 
 ## Organizations
 

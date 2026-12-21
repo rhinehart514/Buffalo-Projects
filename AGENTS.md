@@ -1,6 +1,6 @@
 # Buffalo Projects
 
-The live, verified record of every startup, builder and opportunity in Buffalo and WNY. Open to people, open to any agent, every fact sourced. Decisions live in [product](docs/product.md); who owns which code in [architecture](docs/architecture.md); running things in [operations](docs/operations.md).
+Build it in Buffalo: a builder's projects, private to them, next to the jobs, events, organizations and funding open in Buffalo and WNY. Open to people and to any agent, every fact sourced. Decisions live in [product](docs/product.md); who owns which code in [architecture](docs/architecture.md); running things in [operations](docs/operations.md).
 
 ## Convictions (Jacob's)
 

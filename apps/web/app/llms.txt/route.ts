@@ -68,7 +68,7 @@ How to cite: name Buffalo Projects and link the page you used, with the date it 
  */
 const llmsText = (facts: string) => `# Buffalo Projects
 
-> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, Events and source-backed Organization pages. Public discovery is free and does not require an account.
+> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are Jobs, Events, Funding and source-backed Organization pages; signed-in people keep private Projects. Public discovery is free and does not require an account.
 
 ${facts}
 

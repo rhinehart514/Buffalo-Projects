@@ -43,6 +43,7 @@ import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { organizationEntityId } from "@/organizations/search";
 import { landmarkPhoto, placePhoto, type PlacePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
+import { AddToProject } from "@/profile/projects/AddToProject";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
@@ -215,6 +216,7 @@ export default async function FundingProgramPage({
             />
           )}
           <FundingActions {...fundingActionProps(program)} />
+          <AddToProject path={fundingProgramPath(program.id)} />
           <p className={styles["sourceLine"]}>
             From{" "}
             <a href={program.sourceUrl} target="_blank" rel="noreferrer">

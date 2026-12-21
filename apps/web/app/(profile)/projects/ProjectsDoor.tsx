@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, type ComponentProps, type FormEvent } from "react";
+import {
+  useCallback,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+} from "react";
 
 import styles from "./ProjectsDoor.module.css";
 
@@ -9,12 +14,14 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
+import { X } from "@/icons";
 import { AgentWay } from "@/profile/projects/AgentWay";
 import type { Around } from "@/profile/projects/around";
 import { AroundYou } from "@/profile/projects/AroundYou";
 import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import { stashWants } from "@/profile/projects/Wants";
+import { type AroundItem, withPicks } from "@/projectRecord/added";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
 import type { Want } from "@/week/wants";
@@ -57,6 +64,7 @@ export function Projects({
   around,
   today,
   wants: givenWants = [],
+  picks: givenPicks = [],
   ...home
 }: {
   hinted: boolean;
@@ -69,10 +77,28 @@ export function Projects({
   today: string;
   /** What the link says they want from Buffalo (`want=funding,jobs`). */
   wants?: readonly Want[];
+  /** What was picked on the way in (`with=`): the start opens with it in it. */
+  picks?: readonly AroundItem[];
 } & Omit<ComponentProps<typeof ProjectsHome>, "around" | "wants" | "onWants">) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const [wants, setWants] = useState<readonly Want[]>(givenWants);
+  const [picks, setPicks] = useState(givenPicks);
+  const unpick = useCallback((path: string) => {
+    setPicks((current) => {
+      const left = current.filter((each) => each.path !== path);
+      // The address keeps step, so signing in from here carries the same ones.
+      window.history.replaceState(
+        null,
+        "",
+        withPicks(
+          "/projects",
+          left.map((each) => each.path),
+        ),
+      );
+      return left;
+    });
+  }, []);
   const pick = (next: Want[]) => {
     setWants(next);
     // Kept in this browser so every way of signing in carries it.
@@ -87,20 +113,30 @@ export function Projects({
   );
   const startSaid = (said: string) =>
     setOpened({ start: "keep", repos: [], said });
-  const close = (kept: boolean) => {
+  const close = (kept: boolean, path = "/projects") => {
     setOpened(null);
     if (kept) {
-      // Kept: Projects reads again with them in it.
-      window.location.assign("/projects");
+      // Kept: Projects, or the one project, reads again with them in it.
+      window.location.assign(path);
     } else if (bring.length || idea) {
-      window.history.replaceState(null, "", "/projects");
+      window.history.replaceState(
+        null,
+        "",
+        withPicks(
+          "/projects",
+          picks.map((each) => each.path),
+        ),
+      );
     }
   };
   return (
     <>
-      {showsDoor({ initialized, uid, hinted }) ? (
+      {/* Picked something: the door, signed in or not, until it is started. */}
+      {picks.length || showsDoor({ initialized, uid, hinted }) ? (
         <ProjectsDoor
           said={home.start || home.keep}
+          picks={picks}
+          onUnpick={unpick}
           around={around}
           wants={wants}
           onWants={pick}
@@ -127,6 +163,7 @@ export function Projects({
           heading={heading}
           facts={facts}
           wants={wants}
+          picks={picks}
           around={around}
           today={today}
           onClose={close}
@@ -138,6 +175,8 @@ export function Projects({
 
 export function ProjectsDoor({
   said: first = "",
+  picks = [],
+  onUnpick = () => undefined,
   around,
   wants = [],
   onWants = () => undefined,
@@ -145,6 +184,9 @@ export function ProjectsDoor({
   onSaid,
 }: {
   said?: string;
+  /** What the new project starts with, each taken off here. */
+  picks?: readonly AroundItem[];
+  onUnpick?: (path: string) => void;
   /** What they want from Buffalo, picked under the question. */
   wants?: readonly Want[];
   onWants?: (wants: Want[]) => void;
@@ -206,8 +248,34 @@ export function ProjectsDoor({
             {repos.length ? "Check" : "Start"}
           </Button>
         </form>
+        {picks.length ? (
+          <section
+            aria-labelledby="starts-with"
+            className={styles["startsWith"]}
+          >
+            <h2 id="starts-with">Starts with</h2>
+            <ul>
+              {picks.map((item) => (
+                <li key={item.path}>
+                  <span className={styles["pick"]}>
+                    <b>{item.title}</b>
+                    <span>{item.organization}</span>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Take off ${item.title}`}
+                    onClick={() => onUnpick(item.path)}
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <AgentWay wants={wants} onWants={onWants} onPaste={() => onBring([])} />
-        {around ? (
+        {around && !picks.length ? (
           <AroundYou around={around} className={styles["around"]} />
         ) : null}
       </div>

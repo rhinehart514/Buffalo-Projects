@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HandOffSheet, type HandoffsRead } from "./HandOffSheet";
 import styles from "./ProjectHandoffs.module.css";
 
 import { Link } from "@/components/common/Link";
+import { SectionHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { CheckCircle, UserCheck } from "@/icons";
 import { clientRequest } from "@/lib/http/clientRequest";
@@ -31,23 +32,16 @@ import type { HandoffRead } from "@/projectRecord/handoffStore";
  */
 
 const SHOWN = 6;
+const NONE: readonly HandoffRead[] = [];
 
 type Read =
   | { readonly status: "loading" }
   | { readonly status: "failed" }
   | { readonly status: "ready"; readonly value: HandoffsRead };
 
-export function ProjectHandoffs({
-  projectId,
-  canHand,
-}: {
-  projectId: string;
-  /** Owners and contributors hand work off; a viewer only reads. */
-  canHand: boolean;
-}) {
+/** A project's handoffs, read once for the page: Ahead shows what waits on you, the list the rest. */
+export function useHandoffs(projectId: string) {
   const [read, setRead] = useState<Read>({ status: "loading" });
-  const [handing, setHanding] = useState(false);
-  const [all, setAll] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -67,35 +61,59 @@ export function ProjectHandoffs({
     void load();
   }, [load]);
 
-  const value = read.status === "ready" ? read.value : null;
-  const handoffs = value?.handoffs ?? [];
+  const handoffs =
+    (read.status === "ready" ? read.value : null)?.handoffs ?? NONE;
   // While one is open that a source can close, it may close on screen.
   useReadWhileOpen(
     load,
     handoffs.some((h) => h.turn !== "done" && h.closesWhen),
   );
+  const yours = useMemo(
+    () => handoffs.filter((h) => h.turn === "yours"),
+    [handoffs],
+  );
+  return { read, load, yours };
+}
+
+export function ProjectHandoffs({
+  projectId,
+  canHand,
+  held,
+}: {
+  projectId: string;
+  /** Owners and contributors hand work off; a viewer only reads. */
+  canHand: boolean;
+  held: ReturnType<typeof useHandoffs>;
+}) {
+  const { read, load, yours } = held;
+  const [handing, setHanding] = useState(false);
+  const [all, setAll] = useState(false);
+  const value = read.status === "ready" ? read.value : null;
+  // What waits on you is a card in Ahead, not said twice.
+  const handoffs = (value?.handoffs ?? []).filter((h) => h.turn !== "yours");
   const open = handoffs.filter((h) => h.turn !== "done").length;
   const shown = all ? handoffs : handoffs.slice(0, SHOWN);
   const now = new Date();
 
   return (
     <section className={styles["part"]} aria-labelledby="handoffs-head">
-      <h2 id="handoffs-head" className={styles["head"]}>
-        <span>
-          Handoffs
-          {open ? <span className={styles["count"]}>{open} open</span> : null}
-        </span>
-        {canHand ? (
-          <Button
-            variant="secondary"
-            size="xs"
-            disabled={!value}
-            onClick={() => setHanding(true)}
-          >
-            Hand off
-          </Button>
-        ) : null}
-      </h2>
+      <SectionHead
+        id="handoffs-head"
+        title="Handoffs"
+        count={open || undefined}
+        aside={
+          canHand ? (
+            <Button
+              variant="secondary"
+              size="xs"
+              disabled={!value}
+              onClick={() => setHanding(true)}
+            >
+              Hand off
+            </Button>
+          ) : null
+        }
+      />
       {read.status === "failed" ? (
         <p className={styles["none"]} role="status">
           Handoffs didn’t load.{" "}
@@ -103,10 +121,10 @@ export function ProjectHandoffs({
             Try again
           </Button>
         </p>
-      ) : value && !handoffs.length ? (
+      ) : value && !handoffs.length && !yours.length ? (
         <p className={styles["none"]}>
-          Nothing handed off yet. Hand work to a teammate, your agent, or anyone
-          by link; it closes itself when a source shows it done.
+          Hand work to a teammate, your agent, or anyone by link. It closes
+          itself when a source shows it done.
         </p>
       ) : (
         <ol className={styles["rows"]}>

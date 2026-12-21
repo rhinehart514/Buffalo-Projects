@@ -317,7 +317,7 @@ it("folds a Stage's rows away and takes them out of the keyboard's walk", async 
   expect(screen.getByRole("link", { name: "Koda" })).toBeInTheDocument();
 });
 
-it("opens a row's actions: its owner's moves, and the beta block that holds no data", async () => {
+it("opens a row's actions: its owner's moves, and where to add from in Buffalo", async () => {
   const user = userEvent.setup();
   const moved: string[] = [];
   render(
@@ -331,9 +331,9 @@ it("opens a row's actions: its owner's moves, and the beta block that holds no d
     </AppRouterContext.Provider>,
   );
   await user.click(screen.getByRole("button", { name: "Actions for Koda" }));
-  expect(await screen.findByText("Beta users only")).toBeInTheDocument();
-  // What it will reach is drawn, never offered as something to press.
-  expect(screen.queryByRole("menuitem", { name: /Funding/u })).toBeNull();
+  expect(
+    await screen.findByRole("menuitem", { name: "Funding" }),
+  ).toHaveAttribute("href", "/funding");
   expect(screen.getByText(/Who sees it: only you/u)).toBeInTheDocument();
   await user.click(
     screen.getByRole("menuitem", { name: "Move to the back burner" }),

@@ -1,6 +1,7 @@
 import { projectPatchSchema, recordIdSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
+import { readAdded } from "@/projectRecord/addedStore";
 import { projectCardsOpen, readOwnCard } from "@/projectRecord/cards";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
@@ -22,20 +23,22 @@ interface RouteContext {
  * GET /api/projects/:id: the record (state, sources, recent events, people,
  * who asked to join), its measures over twelve weeks and skeleton slots, read
  * only from evidence its connected sources wrote, and its lineage (what it
- * was forked from, what was forked from it). With PROJECT_CARDS_OPEN=1 only,
+ * was forked from, what was forked from it), and the jobs, events and funding
+ * its people added. With PROJECT_CARDS_OPEN=1 only,
  * its card.
  */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
     const now = new Date();
-    const [brief, measures, lineage, card] = await Promise.all([
+    const [brief, measures, lineage, added, card] = await Promise.all([
       readBrief(adminDb, grant, projectId, now),
       // The project's people and their agents: private sources count.
       readProjectReadings(adminDb, grant, projectId, now, {
         privateSources: true,
       }),
       readLineage(adminDb, grant, projectId),
+      readAdded(adminDb, grant, projectId, now),
       projectCardsOpen() ? readOwnCard(adminDb, grant, projectId) : undefined,
     ]);
     const people = await readPeople([
@@ -54,7 +57,7 @@ export function GET(request: Request, context: RouteContext) {
         throw error;
       },
     );
-    const read = { ...brief, people, joinAsks, measures, lineage };
+    const read = { ...brief, people, joinAsks, measures, lineage, added };
     // Off, the key is absent: nothing says cards exist.
     return buildJson(card === undefined ? read : { ...read, card });
   });

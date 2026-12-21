@@ -105,6 +105,7 @@ import {
 } from "@/organizations/search";
 import { placePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
+import { AddToProject } from "@/profile/projects/AddToProject";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
@@ -832,6 +833,7 @@ export default async function JobDetailPage({ params }: Props) {
               },
             ]}
           />
+          <AddToProject className="mt-3" path={compiledJob.detailPath} />
           <SendLink
             className="mt-3 min-h-11"
             kind="job"

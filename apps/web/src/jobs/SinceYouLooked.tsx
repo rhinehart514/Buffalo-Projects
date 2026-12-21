@@ -100,16 +100,3 @@ export function JobsSinceYouLooked({
     </p>
   );
 }
-
-/** A blue dot on an opening first seen after this browser last looked. */
-export function NewSinceDot({ at }: { at: number }) {
-  const since = useJobsLastLooked();
-  if (since === undefined || since === null || at <= since) {
-    return null;
-  }
-  return (
-    <span className={styles["dot"]}>
-      <span className="sr-only">New since you looked</span>
-    </span>
-  );
-}
