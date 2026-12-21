@@ -17,10 +17,10 @@
   background: var(--color-canvas);
   object-fit: cover;
 }
-/* Home's photo: tall enough that the elevators stand whole, the sky above
-   them included, rather than a strip cut at their tops. */
+/* Home's photo: the elevators stand whole, low enough that the start and
+   what is next up share the first screen with it. */
 .band[data-size="hero"] > img {
-  height: clamp(168px, 20vw, 320px);
+  height: clamp(132px, 15vw, 280px);
 }
 .band[data-size="cover"] > img {
   height: clamp(160px, 18vw, 260px);

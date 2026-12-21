@@ -6,6 +6,8 @@ import { PROJECT_HEADINGS, RECORD_LIMITS } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { addedPathSchema, PICKS_MAX } from "./added";
+import { addToProject } from "./addedStore";
 import { ideaName, isAddress } from "./keepWords";
 import { addAddressProject } from "./read/claim";
 import { repoFullName } from "./repoName";
@@ -65,6 +67,8 @@ export const keepDoorPayloadSchema = z
     repos: z.array(z.string().trim().min(3).max(200)).max(10).optional(),
     heading: z.enum(PROJECT_HEADINGS).optional(),
     lines: z.array(z.string().trim().min(1).max(400)).max(6).optional(),
+    /** Pages picked on the way in, added to the first project kept. */
+    picks: z.array(addedPathSchema).max(PICKS_MAX).optional(),
   })
   .refine((p) => Boolean(p.said) || Boolean(p.repos?.length), {
     message: "Nothing to keep.",
@@ -80,6 +84,7 @@ export const keepProjectDoor: DoorIntentHandler = async (
     repos = [],
     heading,
     lines = [],
+    picks = [],
   } = keepDoorPayloadSchema.parse(payload);
   const now = new Date();
   const grant = personGrant(uid);
@@ -92,6 +97,14 @@ export const keepProjectDoor: DoorIntentHandler = async (
   let kept = 0;
   for (const text of words) {
     const { projectId } = await keepProject(adminDb, uid, text, now);
+    if (kept === 0) {
+      for (const path of picks) {
+        // One taken down since it was picked never stops the project.
+        await addToProject(adminDb, grant, projectId, path, now).catch(
+          () => undefined,
+        );
+      }
+    }
     kept += 1;
     if (heading) {
       await changeBrief(

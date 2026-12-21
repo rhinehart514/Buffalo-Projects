@@ -1,0 +1,168 @@
+"use client";
+
+import { rememberTarget, useAdded } from "./addedClient";
+import styles from "./ProjectAhead.module.css";
+import { AheadAsk, type AheadItem, WeekAhead } from "./WeekAhead";
+
+import { Link } from "@/components/common/Link";
+import { SectionHead } from "@/components/patterns/PageHead";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
+import { Icon } from "@/components/ui/Icon";
+import { X } from "@/icons";
+import { daysSince, partyName } from "@/profile/public/record/handoffWords";
+import type { ProgramOpenToIt } from "@/profile/public/record/ownerActions";
+import type { AddedItem } from "@/projectRecord/added";
+import type { People } from "@/projectRecord/contracts";
+import type { HandoffRead } from "@/projectRecord/handoffStore";
+import { todayIso } from "@/time/buffaloDate";
+
+const WEEKS = 4;
+
+/** Where the things a project can hold are listed. */
+const FROM_BUFFALO = [
+  ["Events", "/events"],
+  ["Jobs", "/jobs"],
+  ["Funding", "/funding"],
+] as const;
+
+/** The lists to add from, with this project as the one their pages offer. */
+export function FromBuffaloItems({ projectId }: { projectId: string }) {
+  return FROM_BUFFALO.map(([word, href]) => (
+    <DropdownMenuItem
+      key={href}
+      onSelect={() => rememberTarget(projectId)}
+      render={<Link href={href} />}
+    >
+      {word}
+    </DropdownMenuItem>
+  ));
+}
+
+/** The project's one blue move: go find what it needs. On a phone, its icon. */
+export function AddFromBuffalo({ projectId }: { projectId: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm">
+          <Icon name="plus" size={16} />
+          <span className={styles["word"]}>Add from Buffalo</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <FromBuffaloItems projectId={projectId} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+const newsOf = (item: AddedItem): string | null =>
+  item.state === "moved"
+    ? "New date"
+    : item.state === "gone"
+      ? "No longer listed"
+      : null;
+
+/**
+ * What is ahead for a project: the jobs, events and money its people added,
+ * in the week each happens or closes, after whatever waits on you. Everyone
+ * on it sees the same cards; a viewer has no way to take one off.
+ */
+export function ProjectAhead({
+  projectId,
+  name,
+  canAdd,
+  yours,
+  people,
+  programs,
+  fitWord,
+}: {
+  projectId: string;
+  name: string;
+  canAdd: boolean;
+  /** Handoffs whose next move is yours. */
+  yours: readonly HandoffRead[];
+  people: People;
+  /** Open programs with what their stated rules say of this project, once read. */
+  programs: readonly ProgramOpenToIt[];
+  fitWord: (program: ProgramOpenToIt) => string;
+}) {
+  const { items, failed, change } = useAdded(projectId);
+  const now = new Date();
+  const cards: AheadItem[] = (items ?? []).map((item) => {
+    const program = programs.find((each) => each.path === item.path);
+    return {
+      ...item,
+      news: newsOf(item),
+      note: program ? fitWord(program) : null,
+    };
+  });
+  const nothing = items !== null && !items.length && !yours.length;
+  return (
+    <section className={styles["ahead"]} aria-labelledby="ahead-head">
+      <SectionHead id="ahead-head" title="Ahead" />
+      {failed ? (
+        <p className={styles["none"]} role="status">
+          What you added didn’t load. Reload to try again.
+        </p>
+      ) : nothing ? (
+        <p className={styles["none"]}>
+          Nothing added yet.
+          {canAdd
+            ? ` Open an event, a job or a program and press “Add to ${name}”.`
+            : ""}
+        </p>
+      ) : (
+        <WeekAhead
+          label={`What is ahead for ${name}, by week`}
+          today={todayIso(now)}
+          weeks={WEEKS}
+          items={cards}
+          quietEnd
+          first={
+            yours.length
+              ? yours.map((handoff) => (
+                  <AheadAsk
+                    key={handoff.id}
+                    title={handoff.ask}
+                    facts={`${partyName(handoff.from, people)} asked, ${agoWords(daysSince(handoff.updatedAt, now))}`}
+                    move={
+                      <ButtonLink
+                        size="sm"
+                        className={styles["take"]}
+                        href={`/h/${handoff.id}`}
+                        render={<Link href={`/h/${handoff.id}`} />}
+                      >
+                        Open it
+                      </ButtonLink>
+                    }
+                  />
+                ))
+              : null
+          }
+          end={(item) =>
+            canAdd ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Take ${item.title} off ${name}`}
+                onClick={() => void change(item.path, false, name)}
+              >
+                <X size={14} aria-hidden="true" />
+              </Button>
+            ) : null
+          }
+        />
+      )}
+    </section>
+  );
+}
+
+function agoWords(days: number): string {
+  return days < 1 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+}

@@ -1,23 +1,15 @@
-import { HomeCover } from "./HomeCover";
+import { HomeNext, HomePicks, HomeStart } from "./HomeStart";
 import styles from "./HomeWeek.module.css";
+import { NEXT_UP } from "./limits";
 import type { HomeWeek as Week } from "./weekSelection";
 
 import { Link } from "@/components/common/Link";
-import {
-  IndexPage,
-  IndexRow,
-  IndexRows,
-} from "@/components/patterns/IndexPage";
+import { IndexPage } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
-import { PROJECTS_PATH } from "@/components/public/publicNavigation";
-import { Mark } from "@/components/ui/Mark";
-import { JobsSinceYouLooked, NewSinceDot } from "@/jobs/SinceYouLooked";
 import { compactPay } from "@/map/compactPay";
-import { organizationMark } from "@/organizations/marks";
 import { landmarkPhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
-import type { Around } from "@/profile/projects/around";
-import { AroundYou } from "@/profile/projects/AroundYou";
+import type { AroundItem } from "@/projectRecord/added";
 
 const number = (value: number) => value.toLocaleString("en-US");
 
@@ -30,140 +22,152 @@ function AllLink({ href, children }: { href: string; children: string }) {
 }
 
 /**
- * "Buffalo, this week": the week in Buffalo and WNY on one page, built from
- * the same parts as every list. The grain elevators across the top,
- * the week's three numbers large under the title, each opening its list,
- * then what is coming up in Buffalo (the next Tuesday night, then the
- * soonest funding deadlines, the same rows Projects shows), the events
- * worth leaving the house for (each with its host's own cover) and
- * the jobs that are new this week.
- * Nothing is said twice: the counts live in the head, the way around lives
- * in the sidebar.
+ * Home, "Build it in Buffalo." (12/21): say what you're making, with what is
+ * coming up for builders to put in it, then the week in Buffalo for everyone
+ * else, a few events and the newest jobs. The grain elevators run across the
+ * top and the week's three numbers each open their list. Nothing is said
+ * twice: the counts live in the head, the way around lives in the sidebar.
  */
-export function HomeWeek({ week, around }: { week: Week; around: Around }) {
-  const { figures, events, jobDays } = week;
-  const jobs = jobDays.flatMap((day) =>
-    day.jobs.map((job) => ({ ...job, day: day.label })),
-  );
+export function HomeWeek({
+  week,
+  next,
+}: {
+  week: Week;
+  next: readonly AroundItem[];
+}) {
+  const { figures, events, jobs } = week;
   return (
-    <IndexPage
-      crumbs={[]}
-      title="Buffalo, this week"
-      summary={null}
-      band={<PlaceBand photo={landmarkPhoto("grain-elevators")} size="hero" />}
-      head={
-        <header className={styles["hero"]} data-fill-pane="">
-          <div className={styles["heroCopy"]}>
-            <h1 className={styles["heroTitle"]}>Buffalo, this week</h1>
-            <p className={styles["heroLine"]}>
-              Building something? See your last twelve weeks next to
-              what&rsquo;s open.{" "}
-              <Link href={PROJECTS_PATH} className={styles["all"]}>
-                Start a project
-              </Link>
-            </p>
-          </div>
-          <ul
-            aria-label="This week, counted today"
-            className={styles["figures"]}
-          >
-            {[
-              {
-                href: "/new-this-week",
-                value: figures.newJobs,
-                label: "new jobs",
-              },
-              { href: "/events", value: figures.events, label: "events" },
-              {
-                href: "/funding",
-                value: figures.programsOpen,
-                label: "programs open",
-              },
-            ]
-              // A count shows only when it isn't zero (DESIGN, Layouts).
-              .filter((figure) => figure.value > 0)
-              .map((figure) => (
-                <li key={figure.label}>
-                  <Link href={figure.href} className={styles["figure"]}>
-                    <span className={styles["figureValue"]}>
-                      {number(figure.value)}
-                    </span>{" "}
-                    <span className={styles["figureLabel"]}>
-                      {figure.label}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </header>
-      }
-    >
-      <AroundYou around={around} className={styles["section"]} />
-      {events.length > 0 ? (
-        <section aria-labelledby="home-events" className={styles["section"]}>
-          <SectionHead
-            id="home-events"
-            title="Worth leaving the house for"
-            aside={<AllLink href="/events">All events</AllLink>}
+    <HomePicks>
+      <IndexPage
+        crumbs={[]}
+        title="Build it in Buffalo."
+        summary={null}
+        band={
+          <PlaceBand photo={landmarkPhoto("grain-elevators")} size="hero" />
+        }
+        head={
+          <header className={styles["hero"]} data-fill-pane="">
+            <div className={styles["heroCopy"]}>
+              <h1 className={styles["heroTitle"]}>Build it in Buffalo.</h1>
+              <p className={styles["heroLine"]}>
+                Start a project, then add the jobs, money and events it needs.
+              </p>
+              <HomeStart />
+              <p className={styles["heroNote"]}>
+                Only you see it. Looking around needs no account.
+              </p>
+            </div>
+            <ul
+              aria-label="This week, counted today"
+              className={styles["figures"]}
+            >
+              {[
+                {
+                  href: "/new-this-week",
+                  value: figures.newJobs,
+                  label:
+                    figures.newJobs === 1
+                      ? "new job this week"
+                      : "new jobs this week",
+                },
+                {
+                  href: "/events",
+                  value: figures.events,
+                  label:
+                    figures.events === 1
+                      ? "event this week"
+                      : "events this week",
+                },
+                {
+                  href: "/funding",
+                  value: figures.programsOpen,
+                  label:
+                    figures.programsOpen === 1
+                      ? "program open"
+                      : "programs open",
+                },
+              ]
+                // A count shows only when it isn't zero (DESIGN, Layouts).
+                .filter((figure) => figure.value > 0)
+                .map((figure) => (
+                  <li key={figure.label}>
+                    <Link href={figure.href} className={styles["figure"]}>
+                      <span className={styles["figureValue"]}>
+                        {number(figure.value)}
+                      </span>{" "}
+                      <span className={styles["figureLabel"]}>
+                        {figure.label}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </header>
+        }
+      >
+        {next.length > 0 ? (
+          <HomeNext
+            items={next}
+            today={week.today}
+            weeks={NEXT_UP.weeks}
+            perWeek={NEXT_UP.perWeek}
           />
-          <ul className={styles["events"]}>
-            {events.map((event) => (
-              <li key={event.key}>
-                <Link href={event.path} className={styles["event"]}>
-                  <HomeCover src={event.imagePath} date={event.date} />
-                  <span className={styles["eventCopy"]}>
-                    <span
-                      className={styles["when"]}
-                      data-today={event.today ? "" : undefined}
-                    >
-                      {event.when}
-                    </span>
-                    <span className={styles["eventName"]}>{event.name}</span>
-                    <span className={styles["place"]}>{event.place}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {jobDays.length > 0 ? (
-        <section aria-labelledby="home-jobs" className={styles["section"]}>
-          <SectionHead
-            id="home-jobs"
-            title="New jobs this week"
-            aside={<AllLink href="/new-this-week">All new jobs</AllLink>}
-          />
-          <JobsSinceYouLooked
-            firstSeen={week.firstSeen}
-            windowStart={week.newSince}
-          />
-          <IndexRows label="New jobs this week, newest first">
-            {jobs.map((job) => (
-              <IndexRow
-                key={job.id}
-                href={job.path}
-                mark={
-                  <Mark
-                    name={job.employer}
-                    src={organizationMark(job.employer)?.src}
-                  />
-                }
-                title={job.title}
-                meta={[job.employer, job.pay ? compactPay(job.pay) : null]
-                  .filter(Boolean)
-                  .join(" · ")}
-                side={
-                  <span className={styles["jobDay"]}>
-                    <NewSinceDot at={job.firstSeen} />
-                    {job.day}
-                  </span>
-                }
+        ) : null}
+        <div className={styles["two"]}>
+          {events.length > 0 ? (
+            <section
+              aria-labelledby="home-events"
+              className={styles["section"]}
+            >
+              <SectionHead
+                id="home-events"
+                title="Out in Buffalo this week"
+                aside={<AllLink href="/events">All events</AllLink>}
               />
-            ))}
-          </IndexRows>
-        </section>
-      ) : null}
-    </IndexPage>
+              <ul className={styles["rows"]}>
+                {events.map((event) => (
+                  <li key={event.key}>
+                    <Link href={event.path} className={styles["row"]}>
+                      <span
+                        className={styles["day"]}
+                        data-today={event.today ? "" : undefined}
+                      >
+                        {event.day}
+                      </span>
+                      <span className={styles["name"]}>{event.name}</span>
+                      <span className={styles["place"]}>{event.place}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {jobs.length > 0 ? (
+            <section aria-labelledby="home-jobs" className={styles["section"]}>
+              <SectionHead
+                id="home-jobs"
+                title="New jobs this week"
+                aside={<AllLink href="/new-this-week">All new jobs</AllLink>}
+              />
+              <ul className={styles["rows"]}>
+                {jobs.map((job) => (
+                  <li key={job.id}>
+                    <Link href={job.path} className={styles["row"]}>
+                      <span className={styles["name"]}>{job.title}</span>
+                      <span className={styles["place"]}>{job.employer}</span>
+                      {job.pay ? (
+                        <span className={styles["pay"]}>
+                          {compactPay(job.pay)}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+      </IndexPage>
+    </HomePicks>
   );
 }

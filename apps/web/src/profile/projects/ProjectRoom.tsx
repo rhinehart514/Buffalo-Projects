@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { FirstStep } from "./FirstStep";
 import { EditableName, projectFrame, whoseWords } from "./frame";
@@ -17,25 +23,27 @@ import {
   SOURCES_HREF,
   useProjectReadings,
 } from "./measures/MeasuresOpen";
+import { times, weekWord } from "./measures/words";
 import { ProjectInspector } from "./panes";
-import { ProjectHandoffs } from "./ProjectHandoffs";
+import { AddFromBuffalo, ProjectAhead } from "./ProjectAhead";
+import { ProjectHandoffs, useHandoffs } from "./ProjectHandoffs";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
+import { WeekBars } from "@/components/patterns/Chart";
 import {
   BrandMark,
-  Figure,
   FigureGrid,
-  LeadRow,
   PageBar,
   RecordRows,
   type RecordRowItem,
   type StageName,
 } from "@/components/patterns/Instrument";
+import { SectionHead } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
-import { Sheet } from "@/components/patterns/Sheet";
+import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -70,6 +78,7 @@ import {
 } from "@/profile/public/record/Share";
 import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
+import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -83,12 +92,12 @@ function failed(text: string) {
 }
 
 /**
- * One of your projects (12/14, the Instrument frame): the bar with the one
- * move that fills its next Stage rung, four figures, the Stage ladder dated
- * from evidence (rungs not reached name the source that fills them), twelve
- * weeks a lane per kind of evidence, the rest of its measures, then five
- * rows of its record and its sources. Peek draws the same pieces smaller.
- * Settings (name, sources, people, sharing, facts, delete) open in a sheet.
+ * One of your projects (12/21): the Stage ladder dated from evidence, then
+ * one line through today, its last twelve weeks on the left and what is ahead
+ * on the right (the jobs, events and money its people added, after what waits
+ * on you), then handoffs and its five latest facts. The bar's blue move adds
+ * from Buffalo; every measure, and Health, is one press away in a sheet.
+ * Settings (name, sources, people, sharing, facts, delete) open in another.
  * Someone on it who doesn't own it (its team, or its owners added them)
  * reads the same record with one quiet line of whose it is, and none of the
  * owner's controls: no settings, sharing, sources to add or lines to show.
@@ -141,6 +150,7 @@ export function ProjectRoom({
   const [stepping, setStepping] = useState(
     () => mine && page.project.sources.every(waitsUnread),
   );
+  const [measures, setMeasures] = useState(false);
   const [allLines, setAllLines] = useState(false);
 
   const frame = useMemo(
@@ -235,6 +245,7 @@ export function ProjectRoom({
 
   const { programs, read: readFunding } = useFundingOpen(project.id);
   const readings = useProjectReadings(project.id);
+  const handoffs = useHandoffs(project.id);
 
   const own = (
     <>
@@ -298,6 +309,11 @@ export function ProjectRoom({
   const leadKeys = counts
     ? LEAD_KEYS
     : LEAD_KEYS.filter((key) => key === "health");
+  const healthView = view("health");
+  // Nothing counts its work: what is known is whether it is up.
+  const health = healthView ? (
+    <MeasureFigure view={healthView} height={40} title={project.name} />
+  ) : null;
   const records = recordRows(project.lines);
   const again = () => {
     reload();
@@ -337,6 +353,20 @@ export function ProjectRoom({
   );
 
   // Share sits beside the gear; the chip by the name opens the same panel.
+  const canAdd = mine || page.role === "contributor";
+  const ahead = (
+    <ProjectAhead
+      projectId={project.id}
+      name={project.name}
+      canAdd={canAdd}
+      yours={handoffs.yours}
+      people={
+        handoffs.read.status === "ready" ? handoffs.read.value.people : {}
+      }
+      programs={Array.isArray(programs) ? programs : []}
+      fitWord={fitWord}
+    />
+  );
   const tools = mine ? (
     <>
       {gear}
@@ -363,6 +393,7 @@ export function ProjectRoom({
           title={project.name}
           purpose=""
           tools={tools}
+          action={canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
         />
         {item ? (
           <FirstStep
@@ -371,19 +402,44 @@ export function ProjectRoom({
             onDone={() => setStepping(false)}
           />
         ) : null}
+        <div className={room["stepAhead"]}>{ahead}</div>
         {settingsSheet}
       </div>
     );
   }
+
+  const past =
+    readings.read.status === "loading" ? (
+      <Past>
+        <Skeleton variant="block" className={room["pastLoading"]} />
+      </Past>
+    ) : readings.read.status === "failed" ? (
+      <Past>
+        <p className={room["note"]} role="status">
+          The measures didn’t load.{" "}
+          <Button variant="link" size="xs" onClick={readings.again}>
+            Try again
+          </Button>
+        </p>
+      </Past>
+    ) : r && measured ? (
+      <Past
+        aside={
+          <Button variant="ghost" size="xs" onClick={() => setMeasures(true)}>
+            All measures
+          </Button>
+        }
+      >
+        {counts ? <PastWeeks r={r} /> : health}
+      </Past>
+    ) : null;
 
   return (
     <div className={room["page"]}>
       <PageBar
         crumbs={[{ label: "Projects", href: "/projects" }]}
         title={project.name}
-        purpose={
-          measured && mine ? "Where it stands, from what it’s connected to" : ""
-        }
+        purpose=""
         stamp={stamp}
         beside={
           mine ? (
@@ -394,75 +450,86 @@ export function ProjectRoom({
           )
         }
         tools={tools}
-        action={
-          mine ? (
-            <NextRung stage={stage} onAttach={() => openSettings(true)} />
-          ) : null
-        }
+        action={canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
       />
       <CrosshairProvider>
         <div className={room["stack"]}>
-          {readings.read.status === "loading" ? (
-            <LeadRow label="This project" busy>
-              {LEAD_KEYS.map((key) => (
-                <Figure
-                  key={key}
-                  label={nameOf(key)}
-                  empty={<Skeleton variant="block" />}
-                />
-              ))}
-            </LeadRow>
-          ) : readings.read.status === "failed" ? (
-            <p className={room["note"]} role="status">
-              The measures didn’t load.{" "}
-              <Button variant="link" size="xs" onClick={readings.again}>
-                Try again
-              </Button>
-            </p>
-          ) : r && measured ? (
-            <LeadRow label="This project">
-              {leadKeys.map((key) => {
-                const each = view(key);
-                return each ? (
-                  <MeasureFigure
-                    key={key}
-                    view={each}
-                    height={40}
-                    title={project.name}
-                  />
-                ) : null;
-              })}
-            </LeadRow>
-          ) : null}
-          <section
-            className={cn(room["band"], room["ladder"])}
-            aria-label="Stage"
-          >
-            <ProjectLadder stage={stage} r={r ?? undefined} />
+          <section aria-label="Stage">
+            <ProjectLadder
+              stage={stage}
+              r={r ?? undefined}
+              next={
+                mine ? (
+                  <NextRung stage={stage} onAttach={() => openSettings(true)} />
+                ) : null
+              }
+            />
           </section>
-          <div className={room["body"]}>
-            {r && measured ? (
-              <>
-                <section className={room["band"]}>
-                  <HealthOpen
-                    health={r.health}
-                    fixes={
-                      mine
-                        ? {
-                            projectId: project.id,
-                            onAdded: again,
-                            onConnect: () => openSettings(true),
-                          }
-                        : null
-                    }
-                  />
-                </section>
-                <section className={room["band"]} aria-label="Twelve weeks">
-                  <ProjectTimeline r={r} height={20} title={project.name} />
-                </section>
-                {counts ? (
-                  <FigureGrid label="More measures">
-                    {REST_KEYS.map((key) => {
+          <div className={room["line"]} data-past={past ? "" : undefined}>
+            {past}
+            {ahead}
+          </div>
+          <ProjectHandoffs
+            projectId={project.id}
+            canHand={canAdd}
+            held={handoffs}
+          />
+          <section className={room["part"]} aria-labelledby="facts-head">
+            <SectionHead
+              id="facts-head"
+              title="Facts"
+              aside={
+                project.lines.length > records.length ||
+                project.lines.some((line) => line.publishable) ? (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    aria-expanded={allLines}
+                    onClick={() => setAllLines(!allLines)}
+                  >
+                    {allLines
+                      ? "Latest five"
+                      : `All ${project.lines.length.toLocaleString("en-US")}`}
+                  </Button>
+                ) : null
+              }
+            />
+            {project.lines.length === 0 ? (
+              <p className={room["none"]}>
+                <span aria-hidden="true">–</span>
+                <span className="sr-only">Nothing yet</span>
+              </p>
+            ) : allLines ? (
+              <AllLines
+                lines={project.lines}
+                onShow={mine ? (line, to) => void show(line, to) : null}
+              />
+            ) : (
+              <RecordRows label="Latest facts" rows={records} />
+            )}
+          </section>
+          {mine ? (
+            <WaitingSources
+              projectId={project.id}
+              sources={project.sources}
+              onChecked={again}
+              onRemove={(source) => void unlink(source)}
+            />
+          ) : null}
+        </div>
+      </CrosshairProvider>
+      {measures && r ? (
+        <div data-instrument="">
+          <Sheet
+            title="All measures"
+            width="wide"
+            onClose={() => setMeasures(false)}
+          >
+            <CrosshairProvider>
+              <div className={cn(sheet["body"], room["measures"])}>
+                <FigureGrid label="Measures" columns={2}>
+                  {(counts ? [...leadKeys, ...REST_KEYS] : leadKeys).map(
+                    (key) => {
                       const each = view(key);
                       return each ? (
                         <MeasureFigure
@@ -472,100 +539,104 @@ export function ProjectRoom({
                           title={project.name}
                         />
                       ) : null;
-                    })}
-                  </FigureGrid>
-                ) : null}
-              </>
-            ) : null}
-            <ProjectHandoffs
-              projectId={project.id}
-              canHand={mine || page.role === "contributor"}
-            />
-            <div className={room["split"]}>
-              <section className={room["part"]} aria-labelledby="facts-head">
-                <h2 id="facts-head" className={room["partHead"]}>
-                  <span>Facts</span>
-                  {project.lines.length > records.length ||
-                  project.lines.some((line) => line.publishable) ? (
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      aria-expanded={allLines}
-                      onClick={() => setAllLines(!allLines)}
-                    >
-                      {allLines
-                        ? "Latest five"
-                        : `All ${project.lines.length.toLocaleString("en-US")}`}
-                    </Button>
-                  ) : null}
-                </h2>
-                {project.lines.length === 0 ? (
-                  <p className={room["none"]}>
-                    <span aria-hidden="true">–</span>
-                    <span className="sr-only">Nothing yet</span>
-                  </p>
-                ) : allLines ? (
-                  <AllLines
-                    lines={project.lines}
-                    onShow={mine ? (line, to) => void show(line, to) : null}
+                    },
+                  )}
+                </FigureGrid>
+                <section>
+                  <HealthOpen
+                    health={r.health}
+                    fixes={
+                      mine
+                        ? {
+                            projectId: project.id,
+                            onAdded: again,
+                            onConnect: () => {
+                              setMeasures(false);
+                              openSettings(true);
+                            },
+                          }
+                        : null
+                    }
                   />
-                ) : (
-                  <RecordRows label="Latest facts" rows={records} />
-                )}
-              </section>
-              <section className={room["part"]} aria-labelledby="sources-head">
-                <h2 id="sources-head" className={room["partHead"]}>
-                  <span>Sources</span>
-                </h2>
-                <ul className={room["sources"]}>
-                  {project.sources
-                    .filter((source) => !source.confirm)
-                    .map((source) => {
-                      const mark = kindMark(source.kind);
-                      return (
-                        <li key={`${source.kind}-${source.label}`}>
-                          <BrandMark name={mark.name} label={mark.label} />
-                          {source.url ? (
-                            <a
-                              href={source.url}
-                              rel="nofollow noopener noreferrer"
-                              target="_blank"
-                            >
-                              {source.label}
-                            </a>
-                          ) : (
-                            <span>{source.label}</span>
-                          )}
-                        </li>
-                      );
-                    })}
-                </ul>
-                {mine ? (
-                  <WaitingSources
-                    projectId={project.id}
-                    sources={project.sources}
-                    onChecked={again}
-                    onRemove={(source) => void unlink(source)}
-                  />
-                ) : null}
-              </section>
-            </div>
-          </div>
+                </section>
+                <section aria-label="Twelve weeks">
+                  <ProjectTimeline r={r} height={20} title={project.name} />
+                </section>
+                <section
+                  className={room["part"]}
+                  aria-labelledby="sources-head"
+                >
+                  <SectionHead id="sources-head" title="Sources" />
+                  <ul className={room["sources"]}>
+                    {project.sources
+                      .filter((source) => !source.confirm)
+                      .map((source) => {
+                        const mark = kindMark(source.kind);
+                        return (
+                          <li key={`${source.kind}-${source.label}`}>
+                            <BrandMark name={mark.name} label={mark.label} />
+                            {source.url ? (
+                              <a
+                                href={source.url}
+                                rel="nofollow noopener noreferrer"
+                                target="_blank"
+                              >
+                                {source.label}
+                              </a>
+                            ) : (
+                              <span>{source.label}</span>
+                            )}
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </section>
+              </div>
+            </CrosshairProvider>
+          </Sheet>
         </div>
-      </CrosshairProvider>
+      ) : null}
       {settingsSheet}
     </div>
   );
 }
 
-function nameOf(key: string): string {
-  return key === "days"
-    ? "Days worked"
-    : key === "pace"
-      ? "Pace"
-      : key === "happened"
-        ? "Went live"
-        : "Agent help";
+function Past({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section className={room["past"]} aria-labelledby="past-head">
+      <SectionHead id="past-head" title="Last 12 weeks" aside={aside} />
+      {children}
+    </section>
+  );
+}
+
+/** Days worked a week, with the days something went live in blue in front. */
+function PastWeeks({ r }: { r: ProjectReadings }) {
+  const worked = r.measures.weekDays;
+  const live = r.measures.happened.map((week) => week.live);
+  const sum = (days: readonly number[]) => days.reduce((a, b) => a + b, 0);
+  const said = [
+    `${times(sum(worked), "day")} worked`,
+    `live on ${times(sum(live), "day")}`,
+  ];
+  return (
+    <div>
+      <WeekBars
+        label={`${said.join(", ")}, by week.`}
+        values={live}
+        behind={worked}
+        height={104}
+        tip={(week) => ({
+          when: weekWord(r.from, week),
+          value: `${times(worked[week] ?? 0, "day")} worked${live[week] ? `, live on ${times(live[week] ?? 0, "day")}` : ""}`,
+        })}
+      />
+      <p className={room["key"]}>
+        <span>{said[0]}</span>
+        {sum(live) ? <span data-live="">{said[1]}</span> : null}
+      </p>
+    </div>
+  );
 }
 
 function markWordsOf(kinds: Parameters<typeof kindMarks>[0]): string {
@@ -576,10 +647,9 @@ function markWordsOf(kinds: Parameters<typeof kindMarks>[0]): string {
 }
 
 /**
- * The bar's one blue move, and the only place the page asks for a source:
- * the one that fills the next Stage rung. A repo or a site is added here;
- * people using it and payments connect on Sources. On a phone it is its
- * icon, so the name keeps the bar.
+ * In the ladder's next rung, the only place the page asks for a source: the one that
+ * fills the next rung. A repo or a site is added here; people using it and
+ * payments connect on Sources.
  */
 function NextRung({
   stage,
@@ -603,19 +673,26 @@ function NextRung({
   }
   const inner = (
     <>
-      <Icon name="plus" size={16} />
-      <span className={room["actWord"]}>{word}</span>
+      <Icon name="plus" size={12} />
+      <span className={room["nextWord"]}>{word}</span>
     </>
   );
   return stage === "idea" || stage === "building" ? (
-    <Button size="sm" onClick={onAttach}>
+    <Button
+      variant="ghost"
+      size="xs"
+      className={room["next"]}
+      onClick={onAttach}
+    >
       {inner}
     </Button>
   ) : (
     <ButtonLink
       href={SOURCES_HREF}
       render={<Link href={SOURCES_HREF} />}
-      size="sm"
+      variant="ghost"
+      size="xs"
+      className={room["next"]}
     >
       {inner}
     </ButtonLink>
@@ -724,6 +801,9 @@ const FIT_WORDS: Readonly<Record<FundingFitState, string>> = {
   "not-for-you": "Doesn't meet a stated rule",
 };
 
+const fitWord = (program: ProgramOpenToIt) =>
+  program.submitted ? "Applied" : FIT_WORDS[program.fit];
+
 /**
  * The programs open on Funding today that this project's company facts
  * don't rule out: the same read its agents get. Held by the room, so it
@@ -782,9 +862,7 @@ function FundingOpen({
                 </Link>
                 <small>{program.organizer}</small>
               </span>
-              <span className={styles["figure"]}>
-                {program.submitted ? "Applied" : FIT_WORDS[program.fit]}
-              </span>
+              <span className={styles["figure"]}>{fitWord(program)}</span>
             </li>
           ))}
         </ul>

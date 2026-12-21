@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as addedStore from "@/projectRecord/addedStore";
 import * as cards from "@/projectRecord/cards";
 import * as joins from "@/projectRecord/joins";
 import * as lineage from "@/projectRecord/lineage";
@@ -54,6 +55,7 @@ const card = {
 };
 
 const spies = {
+  added: vi.spyOn(addedStore, "readAdded").mockResolvedValue([]),
   brief: vi.spyOn(store, "readBrief").mockResolvedValue({
     project,
     sources: [],

@@ -1,6 +1,5 @@
-/* One of your projects (12/14, the Instrument frame): the bar, four
-   figures edge to edge, then bands on the lead row's hairlines: the Stage
-   ladder, twelve weeks, the other figures, then record and sources. */
+/* One of your projects (12/21): the Stage ladder, then one line through
+   today: the last twelve weeks on the left, what is ahead on the right. */
 
 .page {
   min-height: calc(100svh - var(--layout-nav-offset));
@@ -9,20 +8,75 @@
   background: var(--color-canvas);
 }
 
-.body {
+.stack {
   display: grid;
-}
-
-.band {
-  padding-block: calc(var(--spacing) * 5);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: calc(var(--spacing) * 10);
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 8);
   padding-top: calc(var(--spacing) * 5);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+}
+
+@media (min-width: 1024px) {
+  .line[data-past] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr);
+  }
+}
+
+.past {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.pastLoading {
+  height: 104px;
+}
+
+/* What the two bars are, under them. */
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.key span::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-mark);
+  background: var(--color-ink-3);
+  opacity: 0.35;
+  content: "";
+}
+
+.key [data-live]::before {
+  background: var(--color-live);
+  opacity: 1;
+}
+
+/* Its words, not its padding, stand on the rung's edge. */
+.next {
+  justify-self: start;
+  margin-left: calc(var(--spacing) * -2);
+}
+
+.stepAhead {
+  padding-top: calc(var(--spacing) * 8);
+}
+
+.measures {
+  gap: calc(var(--spacing) * 6);
 }
 
 .part {
@@ -32,19 +86,7 @@
   min-width: 0;
 }
 
-.partHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: calc(var(--spacing) * 7);
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-micro);
-  font-weight: var(--font-weight-medium);
-}
-
 .sources {
-  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -54,25 +96,10 @@
   display: flex;
   gap: calc(var(--spacing) * 3);
   align-items: center;
-  min-width: 0;
   min-height: var(--size-row);
-  border-bottom: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-line);
   font-size: var(--text-meta);
-}
-
-.sources a,
-.sources span:last-child {
-  overflow: hidden;
-  color: var(--color-ink);
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  .sources a:hover {
-    text-decoration: underline;
-  }
+  overflow-wrap: anywhere;
 }
 
 /* Whose a project you are on is, and its team, quiet beside its name. */
@@ -97,20 +124,6 @@
   gap: calc(var(--spacing) * 2);
 }
 
-@media (max-width: 1023px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(var(--spacing) * 6);
-  }
-}
-
-/* The figures, the Stage ladder, then everything else; on a phone the
-   ladder leads, so where it stands is the first thing read. */
-.stack {
-  display: flex;
-  flex-direction: column;
-}
-
 /* Nothing yet: a muted dash, never a second ask for a source. */
 .none {
   margin: 0;
@@ -119,13 +132,9 @@
   font-size: var(--text-meta);
 }
 
+/* A rung is narrow on a phone: its move is the plus, still named. */
 @media (max-width: 639px) {
-  .ladder {
-    order: -1;
-  }
-
-  /* The bar's blue move is its icon on a phone; the name keeps the bar. */
-  .actWord {
+  .nextWord {
     position: absolute;
     overflow: hidden;
     width: 1px;

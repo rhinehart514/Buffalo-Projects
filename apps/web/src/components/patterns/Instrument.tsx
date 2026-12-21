@@ -1114,12 +1114,14 @@ export interface Marked {
  * Where a record stands on the five Stage rungs: done in ink, the current
  * rung in blue, each rung not reached yet a dashed slot with the marks of
  * the sources that would fill it. `reached` dates a rung from the evidence
- * that filled it. `compact` (Peek) keeps the marks and drops the words.
+ * that filled it, and `next` is the move that fills the first one ahead,
+ * standing in that rung. `compact` (Peek) keeps the marks and drops the words.
  */
 export function StageLadder({
   stage,
   reached = {},
   fills = {},
+  next = null,
   compact = false,
 }: {
   stage: StageName;
@@ -1127,6 +1129,7 @@ export function StageLadder({
     Record<StageName, { readonly at: string; readonly mark: Marked }>
   >;
   fills?: Partial<Record<StageName, readonly Marked[]>>;
+  next?: ReactNode;
   compact?: boolean;
 }) {
   const at = STAGES.indexOf(stage);
@@ -1181,6 +1184,7 @@ export function StageLadder({
                 )}
               </span>
             ) : null}
+            {index === at + 1 ? next : null}
           </li>
         );
       })}

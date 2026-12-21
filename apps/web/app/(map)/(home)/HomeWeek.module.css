@@ -1,7 +1,6 @@
-/* The page's head (Jacob, 2026-12-10: "Buffalo, this week" over the grain
-   elevators, with the week's numbers). The title and its one line on the
-   left, the three numbers on the right on the title's line, so the head is
-   one band of type under the picture instead of a label in a bar. */
+/* The page's head (12/21, "Build it in Buffalo." over the grain elevators):
+   the title, its one line and the start on the left, the week's three
+   numbers on the right, standing on the same floor. */
 .hero {
   display: flex;
   flex-wrap: wrap;
@@ -13,8 +12,10 @@
 
 .heroCopy {
   display: grid;
+  flex: 1 1 420px;
   gap: calc(var(--spacing) * 2);
   min-width: 0;
+  max-width: 600px;
 }
 
 .heroTitle {
@@ -92,13 +93,42 @@
   }
 }
 
-/* The week's sections: a heading with its "All" link, then events as cards
-   (the host's cover on top when there is one) and jobs as rows. Coming up
-   in Buffalo brings its own rows (AroundYou). */
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 2);
+}
+
+.heroNote {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
 .section {
   display: grid;
-  gap: calc(var(--spacing) * 4);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: calc(var(--spacing) * 3);
   min-width: 0;
+}
+
+/* Who + adds for, beside the heading. */
+.adds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: calc(var(--spacing) * 8);
 }
 
 .all {
@@ -116,171 +146,70 @@
   }
 }
 
-.events {
-  display: grid;
-  gap: calc(var(--spacing) * 4);
+.rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Empty tracks stay, so a week with one event keeps a card-sized cover
-   instead of one photo stretched across the page. */
-.events {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-}
-
-.events li {
-  display: grid;
-  min-width: 0;
-}
-
-/* On a phone the events run sideways, one and a bit in view, so the week
-   keeps its order without a long column of pictures. */
-@media (max-width: 639px) {
-  .events {
-    grid-auto-columns: 82%;
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding: calc(var(--spacing) * 1) var(--page-gutter)
-      calc(var(--spacing) * 2);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--page-gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .events::-webkit-scrollbar {
-    display: none;
-  }
-  .events li {
-    scroll-snap-align: start;
-  }
-}
-
-.event {
+.row {
   display: flex;
-  min-width: 0;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
+  gap: calc(var(--spacing) * 2.5);
+  align-items: center;
+  min-height: calc(var(--spacing) * 11);
+  border-top: 1px solid var(--color-line);
   color: var(--color-ink);
+  font-size: var(--text-body);
   text-decoration: none;
-  transition: box-shadow var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
-  .event:hover {
-    box-shadow: var(--shadow-card-hover);
+  .row:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 
-.event:focus-visible,
+.row:focus-visible,
 .figure:focus-visible,
 .all:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 2px;
 }
 
-/* The host's cover, cropped to one shape so a row of cards lines up; the
-   event's day holds the frame until the picture has drawn. */
-.cover {
-  position: relative;
-  display: grid;
-  aspect-ratio: 16 / 9;
-  place-items: center;
-  overflow: hidden;
-  background: var(--color-well);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-}
-
-.cover img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-}
-
-.cover img[data-shown] {
-  opacity: 1;
-}
-
-.dateTile {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--spacing) * 1);
-  color: var(--color-ink);
-}
-
-.dateMonth {
+.day {
+  flex: none;
+  min-width: 5ch;
   color: var(--color-ink-2);
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: var(--text-meta);
 }
 
-.dateDay {
-  font-family: var(--font-display);
-  font-size: var(--text-hero);
-  font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--text-hero--letter-spacing);
-  line-height: var(--text-hero--line-height);
-}
-
-.eventCopy {
-  display: grid;
-  gap: calc(var(--spacing) * 1);
-  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4)
-    calc(var(--spacing) * 4);
-}
-
-.when {
-  color: var(--color-ink-2);
-  font-family: var(--font-sans);
-  font-size: var(--text-micro);
-  line-height: var(--leading-ui);
-}
-
-.when[data-today] {
+.day[data-today] {
   color: var(--color-link);
 }
 
-.eventName {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-snug);
-  overflow-wrap: anywhere;
-}
-
+/* The name gives way last; the place beside it takes what is left. */
+.name,
 .place {
   overflow: hidden;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
+  min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .event {
-    transition: none;
-  }
+.name {
+  flex: 0 1 auto;
+  font-weight: var(--font-weight-medium);
 }
 
-/* The day a job first appeared, at the row's end, after its new dot. */
-.jobDay {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-  color: var(--color-ink-3);
+.place {
+  flex: 1 1000 0;
+  color: var(--color-ink-2);
+}
+
+.pay {
+  flex: none;
+  font-family: var(--font-mono);
   font-size: var(--text-meta);
-  white-space: nowrap;
 }

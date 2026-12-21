@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { LaneChart, type MeasureView } from "./charts";
 import styles from "./MeasuresOpen.module.css";
@@ -143,10 +143,13 @@ const RUNG_SLOTS: Readonly<Partial<Record<StageName, readonly string[]>>> = {
 export function ProjectLadder({
   stage,
   r,
+  next,
   compact = false,
 }: {
   stage: StageName;
   r: ProjectReadings | undefined;
+  /** The owner's move that fills the next rung. */
+  next?: ReactNode;
   compact?: boolean;
 }) {
   const reached: Partial<
@@ -166,8 +169,13 @@ export function ProjectLadder({
     }
   }
   return (
-    // Rungs ahead stay blank: the page's one button asks for their source.
-    <StageLadder stage={stage} reached={reached} compact={compact} />
+    // Rungs ahead stay blank but the next, whose one move asks for its source.
+    <StageLadder
+      stage={stage}
+      reached={reached}
+      next={next}
+      compact={compact}
+    />
   );
 }
 

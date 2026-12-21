@@ -157,6 +157,8 @@ Who may start one (`assertCanStart` in `projectRecord/store.ts`): a person, a ke
 
 What moves a project's Stage next lists only the evidence Stage counts, never a line a person writes.
 
+`buffalo.project` with a projectId returns `record.added`: the jobs, events and funding its people added from Buffalo's pages, each with its address, date, stated amount or pay, and whether it is `open`, `moved` (its date changed) or `gone` from its source. Reading only; a person adds them on the site.
+
 `buffalo.project` with a projectId also returns `agentHelp`: of the commits the project's repositories recorded in the last twelve weeks, the share an AI agent co-wrote, week by week, from `/api/projects/:id/agent-help`. A failed read of it is `null`, never a failed call.
 
 ### What an agent sees of other agents

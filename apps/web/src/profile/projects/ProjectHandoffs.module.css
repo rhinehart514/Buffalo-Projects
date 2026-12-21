@@ -1,42 +1,24 @@
 /* A project's handoffs: rows on hairlines, whose move and how long at the
    end, what closed a finished one under its ask. */
 
-/* Capped so on a wide screen whose move stays beside the ask: a row reads
-   as one line, not an ask at one edge and its owner at the other. */
 .part {
   display: grid;
   align-content: start;
   gap: calc(var(--spacing) * 2);
   min-width: 0;
-  max-width: calc(var(--spacing) * 256);
-  padding-top: calc(var(--spacing) * 5);
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: calc(var(--spacing) * 7);
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-micro);
-  font-weight: var(--font-weight-medium);
-}
-
-.count {
-  margin-left: calc(var(--spacing) * 2);
-  color: var(--color-ink-3);
 }
 
 .none {
   max-width: var(--page-measure);
   margin: 0;
-  padding-block: calc(var(--spacing) * 2);
   color: var(--color-ink-2);
   font-size: var(--text-body);
 }
 
+/* Capped so on a wide screen whose move stays beside the ask: a row reads
+   as one line, not an ask at one edge and its owner at the other. */
 .rows {
+  max-width: calc(var(--spacing) * 256);
   display: grid;
   margin: 0;
   padding: 0;

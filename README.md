@@ -1,5 +1,7 @@
 # Buffalo Projects
 
+Build it in Buffalo. Keep your project in one place, private to you, next to the jobs, events and funding open in Buffalo and Western New York.
+
 [**3,826 active job openings**](https://buffaloprojects.com/api/jobs?limit=1) across Western New York on December 15, 2026. We refresh the listings daily and link each one to its source.
 
 Anyone can use the [open data](https://buffaloprojects.com/data/jobs) and public API. From November 30 through December 15, 2026, our [MCP server](docs/mcp.md) recorded **186 reads from 36 outside clients**, including automated checks. **17** returned to read again on another day.
@@ -44,7 +46,7 @@ Never point local work at production credentials.
 
 ## Start here
 
-- People see five nouns: Builder, Organization, Project, Job, Event, plus Stage, which is computed. Every other noun stays in code ([nouns](docs/product.md#nouns)).
+- People see six nouns: Builder, Organization, Project, Team, Job, Event, plus Stage, which is computed. Every other noun stays in code ([nouns](docs/product.md#nouns)).
 - `apps/web/src` is split by domain; [architecture](docs/architecture.md) names the owner of every folder. Find it before adding a file.
 - Pages and HTTP routes live in `apps/web/app`; a route file binds a handler from its domain, tested without a server.
 - Anything a person can read is reachable by an agent through [MCP](docs/mcp.md).

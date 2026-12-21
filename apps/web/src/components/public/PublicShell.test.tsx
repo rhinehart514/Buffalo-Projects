@@ -437,7 +437,9 @@ describe("PublicShell", () => {
     renderShell("/jobs");
     const card = sidebar().getByRole("region", { name: "Sign in" });
     expect(
-      within(card).getByText("Sign in to put your projects on this board."),
+      within(card).getByText(
+        "Sign in to start a project and add what it needs.",
+      ),
     ).toBeTruthy();
     expect(within(card).getByRole("button", { name: "Sign in" })).toBeTruthy();
   });

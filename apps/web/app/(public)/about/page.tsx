@@ -21,7 +21,7 @@ const ABOUT_DESCRIPTION = SITE_SUMMARY;
 
 export const metadata: Metadata = publicPageMetadata({
   title: {
-    absolute: "About Buffalo Projects | Free Buffalo Jobs & Events Map",
+    absolute: "About Buffalo Projects | Build It in Buffalo",
   },
   description: ABOUT_DESCRIPTION,
   path: publicPage.path,
@@ -63,7 +63,7 @@ export default function AboutPage() {
       <article>
         <DetailHead
           title="About Buffalo Projects"
-          lede="Buffalo Projects is a free list of every job, event, organization and funding program in Buffalo and WNY, checked daily against each one’s own page. Builders keep their projects here privately, checked every night. Every Tuesday, people building things meet at 469 Franklin, which is independently operated."
+          lede="Buffalo Projects is for building things in Buffalo. Keep your project here, private to you and checked every night, next to the jobs, events, organizations and funding open in Buffalo and WNY. Every listing links to its source. On Tuesday nights, people building things meet at 469 Franklin, which is independently operated."
         />
 
         <div className={styles["story"]}>

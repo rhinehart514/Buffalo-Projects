@@ -77,6 +77,7 @@ import {
   organizationPageUrl,
 } from "@/organizations/search";
 import { GoingPanel } from "@/presence/GoingPanel";
+import { AddToProject } from "@/profile/projects/AddToProject";
 import { eventView } from "@/surfaces/events";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -761,13 +762,16 @@ export default async function EventDetailPage({ params }: Props) {
             />
           )}
           {upcomingDate ? (
-            <SendLink
-              className="mb-5 min-h-11"
-              kind="event"
-              path={view.detailPath}
-              title={view.name}
-              label="Send to someone going"
-            />
+            <>
+              <AddToProject className="mb-3" path={view.detailPath} />
+              <SendLink
+                className="mb-5 min-h-11"
+                kind="event"
+                path={view.detailPath}
+                title={view.name}
+                label="Send to someone going"
+              />
+            </>
           ) : null}
           {/* One action above; everything else is a way to keep looking,
               read as links rather than a stack of equal buttons. */}

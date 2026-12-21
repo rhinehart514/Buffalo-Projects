@@ -91,3 +91,50 @@
   gap: calc(var(--spacing) * 1);
   margin-inline-start: calc(var(--spacing) * -2);
 }
+
+/* What was picked on the way in, on the list's own hairlines. */
+.startsWith {
+  margin-top: calc(var(--spacing) * 6);
+}
+
+.startsWith h2 {
+  margin: 0 0 calc(var(--spacing) * 1);
+  font-size: var(--text-lede);
+}
+
+.startsWith ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.startsWith li {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: calc(var(--spacing) * 11);
+  border-top: 1px solid var(--color-line);
+}
+
+.pick {
+  display: flex;
+  flex: 1;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  font-size: var(--text-body);
+}
+
+.pick > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick > b {
+  font-weight: var(--font-weight-medium);
+}
+
+.pick > span {
+  flex: 1 1000 0;
+  color: var(--color-ink-2);
+}
