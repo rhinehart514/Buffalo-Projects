@@ -640,7 +640,10 @@ export function normalizeCompensation(
   const upTo = /\b(?:up\s+to|max(?:imum)?|no\s+more\s+than)\b/i.test(
     sourceText,
   );
-  const from = /\b(?:from|starting\s+at|minimum(?:\s+of)?)\b/i.test(sourceText);
+  // "starting range" names a range; every other "starting" names its floor.
+  const from = /\b(?:from|starting(?!\s+range)|minimum(?:\s+of)?)\b/i.test(
+    sourceText,
+  );
 
   let min = suppliedMin;
   let max = suppliedMax;

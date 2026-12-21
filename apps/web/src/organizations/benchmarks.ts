@@ -1,20 +1,8 @@
-import { jobRecordId } from "./projections";
-
 import type { PublishedEvent } from "@/events/schema";
-import type { PublishedJob } from "@/jobs/publishedSnapshot";
 
 /** Below these counts a share says more about chance than about practice. */
-export const MIN_ORGANIZATION_ROLES = 3;
 export const MIN_ORGANIZATION_NIGHTS = 2;
 export const MIN_COMPARISON_ORGANIZATIONS = 5;
-
-export interface PayTransparencyBenchmark {
-  /** This organization's read postings that state pay. */
-  readonly listed: number;
-  readonly total: number;
-  /** Share of every other employer's read postings that state pay. */
-  readonly othersShare: number;
-}
 
 export interface EventClashBenchmark {
   /** Upcoming in-person nights shared with another host's event. */
@@ -26,7 +14,6 @@ export interface EventClashBenchmark {
 
 /** The records an Organization page already lists, by projection reference. */
 export interface ListedRecords {
-  readonly jobs: readonly { readonly recordId: string }[];
   readonly events: readonly { readonly recordId: string }[];
 }
 
@@ -35,47 +22,13 @@ export type BenchmarkEvent = Pick<
   "id" | "place" | "occurrenceDates" | "organization"
 >;
 
-export interface OrganizationBenchmarks {
-  readonly pay: PayTransparencyBenchmark | null;
-  readonly clashes: EventClashBenchmark | null;
-}
-
 /**
- * Only postings whose full text was read count. A missing pay field is not
- * evidence of missing pay: New York requires a range in the posting itself,
- * so an unread description could still state one.
+ * Never how much of its pay an organization posts against other employers: a
+ * posting our reader misread would accuse the employer in public (five pages
+ * did, 12/21).
  */
-export function payTransparency(
-  projection: ListedRecords,
-  jobs: readonly PublishedJob[],
-): PayTransparencyBenchmark | null {
-  const own = new Set(projection.jobs.map((job) => job.recordId));
-  let listed = 0;
-  let total = 0;
-  let othersListed = 0;
-  let othersTotal = 0;
-  const others = new Set<string>();
-  for (const job of jobs) {
-    if (job.facts.descriptionHash === null) {
-      continue;
-    }
-    const statesPay = job.facts.pay !== null;
-    if (own.has(jobRecordId(job))) {
-      total += 1;
-      listed += statesPay ? 1 : 0;
-    } else {
-      othersTotal += 1;
-      othersListed += statesPay ? 1 : 0;
-      others.add(job.employer?.trim() ?? "");
-    }
-  }
-  if (
-    total < MIN_ORGANIZATION_ROLES ||
-    others.size < MIN_COMPARISON_ORGANIZATIONS
-  ) {
-    return null;
-  }
-  return { listed, total, othersShare: othersListed / othersTotal };
+export interface OrganizationBenchmarks {
+  readonly clashes: EventClashBenchmark | null;
 }
 
 /**
@@ -145,13 +98,11 @@ export function eventClashes(
 export function organizationBenchmarks(
   projection: ListedRecords,
   records: {
-    readonly jobs: readonly PublishedJob[];
     readonly events: readonly BenchmarkEvent[];
     readonly today: string;
   },
 ): OrganizationBenchmarks {
   return {
-    pay: payTransparency(projection, records.jobs),
     clashes: eventClashes(projection, records.events, records.today),
   };
 }

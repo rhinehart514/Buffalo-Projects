@@ -17,6 +17,7 @@ import { collectLeverJobsResult } from "../lever";
 import {
   collectConsiderJobsResult,
   considerScanCompleteness,
+  dayforceStatedPay,
 } from "../consider";
 import { collectWorkdayJobsResult } from "../workday";
 import { mayBeWnyListing } from "../../geography";
@@ -249,6 +250,77 @@ describe("public jobs collectors", () => {
         "https://jobs.lever.co/example/4961d0fe-1a29-44bd-83d3-acf84c39664d",
     });
     expect(jobs[0]?.applicationUrl).not.toContain("/apply");
+  });
+
+  it("reads Lever's salary range before its fine print", async () => {
+    const posting = {
+      ...leverPage[0],
+      salaryDescription: "Pay depends on experience and location.",
+    };
+    const paid = async (salaryRange: {
+      min: number;
+      max: number;
+      currency?: string;
+      interval: string;
+    }) => {
+      const { jobs } = await collectLeverJobsResult(
+        {
+          companySlug: "example",
+          sourceId: "example-lever",
+          organization: "Example Company",
+        },
+        { fetcher: async () => jsonResponse([{ ...posting, salaryRange }]) },
+      );
+      return jobs[0]?.pay;
+    };
+    expect(
+      await paid({
+        min: 27,
+        max: 32,
+        currency: "USD",
+        interval: "per-hour-wage",
+      }),
+    ).toEqual({
+      min: 27,
+      max: 32,
+      currency: "USD",
+      period: "hour",
+      provenance: "disclosed",
+    });
+    // A one-time payment names no rate.
+    expect(await paid({ min: 500, max: 500, interval: "one-time" })).toBe(
+      posting.salaryDescription,
+    );
+  });
+
+  it("reads pay from a Dayforce page's own fields", () => {
+    const page = (fields: {
+      PayType: string;
+      HiringRate?: number;
+      HiringMinRate?: number;
+      HiringMaxRate?: number;
+    }) =>
+      `<script id="__NEXT_DATA__" type="application/json">{"jobPostingAttributes":${JSON.stringify(
+        Object.entries(fields).map(([name, value]) => ({ name, value })),
+      )},"id":1}</script>`;
+    // ACV Auctions reqs 41456, 40183 and 41390, read 2026-12-21.
+    expect(
+      dayforceStatedPay(
+        page({
+          PayType: "Salary",
+          HiringMinRate: 115000,
+          HiringMaxRate: 150000,
+        }),
+      ),
+    ).toMatchObject({ min: 115000, max: 150000, period: "year" });
+    expect(
+      dayforceStatedPay(page({ PayType: "Hourly", HiringRate: 21 })),
+    ).toMatchObject({ amount: 21, period: "hour" });
+    expect(
+      dayforceStatedPay(page({ PayType: "Hourly", HiringMinRate: 22.6 })),
+    ).toMatchObject({ min: 22.6, max: null, period: "hour" });
+    expect(dayforceStatedPay(page({ PayType: "Hourly" }))).toBeNull();
+    expect(dayforceStatedPay("<html></html>")).toBeNull();
   });
 
   it.each(["TEMPORARY", "SEASONAL"])(

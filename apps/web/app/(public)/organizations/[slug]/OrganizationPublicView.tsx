@@ -243,8 +243,8 @@ function BenchmarkSection({
   readonly name: string;
   readonly benchmarks: OrganizationBenchmarks;
 }) {
-  const { pay, clashes } = benchmarks;
-  if (!pay && !clashes) {
+  const { clashes } = benchmarks;
+  if (!clashes) {
     return null;
   }
   return (
@@ -254,41 +254,22 @@ function BenchmarkSection({
         current public listings.
       </p>
       <dl className={styles["benchmarkList"]}>
-        {pay ? (
-          <div className={styles["benchmark"]}>
-            <dt>Pay listed</dt>
-            <dd>
-              <strong>{percent(pay.listed / pay.total)}</strong>
-              <ShareBars
-                share={pay.listed / pay.total}
-                othersShare={pay.othersShare}
-              />
-              <span>
-                Pay posted on {pay.listed.toLocaleString("en-US")} of{" "}
-                {countLabel(pay.total, "open role")}. Other Buffalo employers
-                post it on {percent(pay.othersShare)} of theirs.
-              </span>
-            </dd>
-          </div>
-        ) : null}
-        {clashes ? (
-          <div className={styles["benchmark"]}>
-            <dt>Shared event nights</dt>
-            <dd>
-              <strong>{percent(clashes.shared / clashes.total)}</strong>
-              <ShareBars
-                share={clashes.shared / clashes.total}
-                othersShare={clashes.othersShare}
-              />
-              <span>
-                {clashes.shared.toLocaleString("en-US")} of{" "}
-                {countLabel(clashes.total, "upcoming in-person night")} overlap
-                another host’s event. Across other hosts,{" "}
-                {percent(clashes.othersShare)} do.
-              </span>
-            </dd>
-          </div>
-        ) : null}
+        <div className={styles["benchmark"]}>
+          <dt>Shared event nights</dt>
+          <dd>
+            <strong>{percent(clashes.shared / clashes.total)}</strong>
+            <ShareBars
+              share={clashes.shared / clashes.total}
+              othersShare={clashes.othersShare}
+            />
+            <span>
+              {clashes.shared.toLocaleString("en-US")} of{" "}
+              {countLabel(clashes.total, "upcoming in-person night")} overlap
+              another host’s event. Across other hosts,{" "}
+              {percent(clashes.othersShare)} do.
+            </span>
+          </dd>
+        </div>
       </dl>
     </DetailSection>
   );
@@ -319,18 +300,16 @@ export function organizationTownPhoto(
 }
 
 /**
- * Up to three numbers beside its name, from its own listings today: open
- * roles, how many of them were first listed this week, and the share that
- * post pay. None for an organization with no open roles.
+ * Two numbers beside its name, from its own listings today: open roles, and
+ * how many of them were first listed this week. None for an organization with
+ * no open roles.
  */
 export function organizationFigures({
   openRoles,
   newThisWeek,
-  pay,
 }: {
   readonly openRoles: number;
   readonly newThisWeek: number;
-  readonly pay: OrganizationBenchmarks["pay"] | null;
 }): PageFigure[] {
   if (openRoles === 0) {
     return [];
@@ -338,9 +317,6 @@ export function organizationFigures({
   return [
     { value: openRoles.toLocaleString("en-US"), label: "open roles" },
     { value: newThisWeek.toLocaleString("en-US"), label: "new this week" },
-    ...(pay && pay.total > 0
-      ? [{ value: percent(pay.listed / pay.total), label: "post pay" }]
-      : []),
   ];
 }
 
@@ -422,8 +398,6 @@ export function OrganizationPublicView({
     projection,
     offerings,
     changes,
-    // Pay share already has its own section on this page; agents read it here.
-    pay: null,
     newRoleCount: newIds.size,
     nowMs,
   });
@@ -566,7 +540,6 @@ export function OrganizationPublicView({
         figures={organizationFigures({
           openRoles: jobs.length,
           newThisWeek: jobs.filter((job) => newIds.has(job.recordId)).length,
-          pay: benchmarks?.pay ?? null,
         })}
       >
         <TeamAbout>{lede}</TeamAbout>

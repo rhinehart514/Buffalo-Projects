@@ -57,8 +57,18 @@ const locationSchema = z.object({
   region: z.string().nullish(),
 });
 
-/** isolved writes amounts as strings ("40.00"); a blank or zero is not pay. */
-const amount = z.coerce.number().positive().finite().nullish().catch(null);
+/**
+ * isolved writes amounts as strings, some with separators ("40.00",
+ * "80,000"); a blank or zero is not pay.
+ */
+const amount = z
+  .union([
+    z.string().transform((value) => Number(value.replaceAll(",", ""))),
+    z.number(),
+  ])
+  .pipe(z.number().positive().finite())
+  .nullish()
+  .catch(null);
 const salarySchema = z.object({
   "@type": z.literal("JobPosting"),
   baseSalary: z.object({
@@ -80,10 +90,17 @@ const PERIODS: [RegExp, RawCompensation["period"]][] = [
   [/year|annual/iu, "year"],
 ];
 
+const dollars = (rate: number) =>
+  `$${rate.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(rate) ? 0 : 2,
+  })}`;
+
 /**
  * The pay a posting's JobPosting states in baseSalary, as the page wrote it;
  * null when it states none. A unit that cannot be a rate for the amount
- * ("40.00 per YEAR") is caught by pay plausibility downstream.
+ * ("40.00 per YEAR") is caught by pay plausibility downstream. Without a unit
+ * we know ("" or "OTHER"), the amounts also stay as wording: "$927" for a
+ * course is still the employer's pay.
  */
 export function isolvedStatedPay(html: string): RawCompensation | null {
   for (const payload of parseJsonScriptPayloads(html)) {
@@ -99,12 +116,17 @@ export function isolvedStatedPay(html: string): RawCompensation | null {
       return null;
     }
     const unit = value.unitText ?? "";
+    const period = PERIODS.find(([pattern]) => pattern.test(unit))?.[1];
+    const stated = new Set(
+      [min ?? single, max].filter((rate) => rate !== null).map(dollars),
+    );
     return {
+      original: period ? null : [...stated].join(" - "),
       min,
       max,
       amount: single,
       currency: currency ?? null,
-      period: PERIODS.find(([pattern]) => pattern.test(unit))?.[1] ?? "unknown",
+      period: period ?? "unknown",
       provenance: "disclosed",
     };
   }
