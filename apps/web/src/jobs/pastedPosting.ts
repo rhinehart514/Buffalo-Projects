@@ -1,6 +1,10 @@
 import "server-only";
 
-import { JSDOM, VirtualConsole } from "jsdom";
+import {
+  defaultTreeAdapter,
+  parse,
+  type DefaultTreeAdapterTypes,
+} from "parse5";
 
 import { extractJsonLdJobPostingsWithEvidence } from "./collectors/jsonld";
 import { normalizeCompensation, normalizeLocation } from "./normalize";
@@ -16,7 +20,7 @@ import type {
   ReadField,
 } from "@/organizations/employerPostContracts";
 import { OFFERING_DESCRIPTION_MAX } from "@/organizations/offeringContracts";
-import { payText, readPay, tidyLink } from "@/profile/offeringInput";
+import { payText, readPay, tidyLink } from "@/organizations/offeringInput";
 import { moneyCandidates } from "@/services/propose";
 
 /**
@@ -266,36 +270,68 @@ export function readPostingText(text: string): PostingRead {
   };
 }
 
-const NOISE =
-  "script, style, noscript, svg, iframe, nav, header, footer, form, [aria-hidden='true']";
-const BLOCKS =
-  "p, div, li, ul, ol, h1, h2, h3, h4, h5, h6, section, article, tr, dt, dd, table";
+type HtmlNode = DefaultTreeAdapterTypes.Node;
+type HtmlElement = DefaultTreeAdapterTypes.Element;
 
-/** Parses without running scripts, and without logging a page's own faults. */
-function documentOf(html: string): Document {
-  return new JSDOM(html, { virtualConsole: new VirtualConsole() }).window
-    .document;
+const NOISE: ReadonlySet<string> = new Set(
+  "script style noscript svg iframe nav header footer form".split(" "),
+);
+const BLOCKS: ReadonlySet<string> = new Set(
+  "p div li ul ol h1 h2 h3 h4 h5 h6 section article tr dt dd table".split(" "),
+);
+
+/** Every element under `node` with this tag, in page order. */
+function elementsNamed(node: HtmlNode, tag: string): HtmlElement[] {
+  if (!("childNodes" in node)) {
+    return [];
+  }
+  return node.childNodes.flatMap((child) =>
+    defaultTreeAdapter.isElementNode(child) && child.tagName === tag
+      ? [child, ...elementsNamed(child, tag)]
+      : elementsNamed(child, tag),
+  );
 }
 
-/** Page text with its line breaks kept, so a line still reads as one. */
+function allText(node: HtmlNode): string {
+  if (defaultTreeAdapter.isTextNode(node)) {
+    return node.value;
+  }
+  return "childNodes" in node ? node.childNodes.map(allText).join("") : "";
+}
+
+/** What a reader sees: no menus or scripts, a line break wherever one shows. */
+function shownText(node: HtmlNode): string {
+  if (!defaultTreeAdapter.isElementNode(node)) {
+    return defaultTreeAdapter.isTextNode(node) ? node.value : "";
+  }
+  if (
+    NOISE.has(node.tagName) ||
+    node.attrs.some(
+      ({ name, value }) => name === "aria-hidden" && value === "true",
+    )
+  ) {
+    return "";
+  }
+  if (node.tagName === "br") {
+    return "\n";
+  }
+  const inside = node.childNodes.map(shownText).join("");
+  return BLOCKS.has(node.tagName)
+    ? `\n${node.tagName === "li" ? "• " : ""}${inside}\n`
+    : inside;
+}
+
+/**
+ * Page text with its line breaks kept, so a line still reads as one. parse5
+ * reads it, not jsdom: this runs on a request, where jsdom cannot load.
+ */
 function blockText(html: string): string {
-  const document = documentOf(html);
-  for (const node of document.querySelectorAll(NOISE)) {
-    node.remove();
-  }
-  for (const node of document.querySelectorAll("br")) {
-    node.replaceWith("\n");
-  }
-  for (const node of document.querySelectorAll("li")) {
-    node.prepend("• ");
-  }
-  for (const node of document.querySelectorAll(BLOCKS)) {
-    node.prepend("\n");
-    node.append("\n");
-  }
-  return descriptionOf(
-    (document.querySelector("main") ?? document.body).textContent ?? "",
-  );
+  const page = parse(html);
+  const [root] = [
+    ...elementsNamed(page, "main"),
+    ...elementsNamed(page, "body"),
+  ];
+  return descriptionOf(root ? shownText(root) : "");
 }
 
 /** Less text than this is a shell that a script fills in later. */
@@ -343,8 +379,8 @@ export function readPostingPage(html: string, url: string): PastedPosting {
       },
     };
   }
-  const headings = [...documentOf(html).querySelectorAll("h1")]
-    .map((node) => (node.textContent ?? "").replace(/\s+/gu, " ").trim())
+  const headings = elementsNamed(parse(html), "h1")
+    .map((node) => allText(node).replace(/\s+/gu, " ").trim())
     .filter((text) => text && text.length <= 90 && !HEADING_ONLY.test(text));
   const [heading] = headings;
   if (heading && BOARD_HEADING.test(heading)) {

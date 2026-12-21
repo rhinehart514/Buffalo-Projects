@@ -2,6 +2,9 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 
+import { sheet as c } from "@/components/patterns/Sheet";
+import { Input } from "@/components/ui/Input";
+import { Toggle } from "@/components/ui/toggle";
 import {
   parseTime,
   payText,
@@ -10,11 +13,7 @@ import {
   timeValue,
   upcomingDays,
   type PayUnit,
-} from "./offeringInput";
-
-import { sheet as c } from "@/components/patterns/Sheet";
-import { Input } from "@/components/ui/Input";
-import { Toggle } from "@/components/ui/toggle";
+} from "@/organizations/offeringInput";
 
 /**
  * The controls a role or an event is posted with. Each one is a line of the

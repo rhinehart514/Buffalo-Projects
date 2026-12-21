@@ -10,7 +10,6 @@ import {
   PlaceField,
   WhenPicker,
 } from "./OfferingComposer";
-import { readApply, tidyLink } from "./offeringInput";
 
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet as composer } from "@/components/patterns/Sheet";
@@ -25,6 +24,7 @@ import {
   type OrganizationOffering,
   type offeringCommandSchema,
 } from "@/organizations/offeringContracts";
+import { readApply, tidyLink } from "@/organizations/offeringInput";
 
 /** What a team posts from its page: a role, an event or a program. */
 export type PostKind = "job" | "event" | "program";

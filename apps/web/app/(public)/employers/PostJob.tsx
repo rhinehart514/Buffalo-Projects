@@ -35,8 +35,8 @@ import {
   type ReadField,
 } from "@/organizations/employerPostContracts";
 import { OFFERING_DESCRIPTION_MAX } from "@/organizations/offeringContracts";
+import { readApply, tidyLink } from "@/organizations/offeringInput";
 import { FewPeople, PayField } from "@/profile/OfferingComposer";
-import { readApply, tidyLink } from "@/profile/offeringInput";
 import { useAuthStore } from "@/stores/authStore";
 
 const LEDE =
