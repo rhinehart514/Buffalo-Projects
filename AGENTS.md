@@ -1,15 +1,16 @@
 # Buffalo Projects
 
-Build it in Buffalo: a builder's projects, private to them, next to the jobs, events, organizations and funding open in Buffalo and WNY. Open to people and to any agent, every fact sourced. Decisions live in [product](docs/product.md); who owns which code in [architecture](docs/architecture.md); running things in [operations](docs/operations.md).
+Build it in Buffalo: a builder's projects, private to them, next to the jobs, events, organizations and funding open in Buffalo and WNY. Open to people and to any agent, every fact sourced. What it is, what we are trying and the hard limits are in [product](docs/product.md); who owns which code in [architecture](docs/architecture.md); running things in [operations](docs/operations.md).
 
 ## Convictions (Jacob's)
 
 - **The mission isn't a bet.** Help more people in Buffalo build things, and help them get further. What we are trying now is a bet and can fail; never write one into the [mission or vision](docs/product.md#mission-and-vision).
 - **Build for every builder,** not work done for one. Worth it to one person on day one; there is no network yet.
-- **Agents are real users.** Anything a person can read on the site, a signed-in agent can reach through [MCP](docs/mcp.md); every MCP call needs an account (12/15).
+- **Agents are real users.** Anything a person can read on the site, a signed-in agent can reach through [MCP](docs/mcp.md).
 - **Trust is the whole asset.** Publish only what a source said. Owners stay in control. Our agents never generate ideas, hunt leads or consult. Discovery is free.
 - **Modality is friction.** One object in many places, edited where you see it. Consent and publishing stay explicit.
-- **Simple.** People see six nouns: Builder, Organization, Project, Team, Job, Event (plus Stage, computed). A new noun reaches the UI only if a non-technical Buffalo builder gets it in two seconds and a real workflow is blocked without it: [nouns](docs/product.md#nouns).
+- **Simple.** Few words, plain ones. A new noun reaches the UI only if a Buffalo builder who doesn't code gets it in two seconds: [today's nouns](docs/product.md#nouns).
+- **Old decisions are background.** They say why something exists, not what comes next. Don't shrink an idea to fit one. Only the [hard limits](docs/product.md#hard-limits) and the safeguards below hold.
 
 ## Safeguards
 
@@ -23,9 +24,9 @@ Every one of these happened.
 6. **Never type into Jacob's logged-in apps.** No keystrokes or clicks in his browser tabs; never press Enter in a messaging app.
 7. **The checkout is shared.** Stage and commit by path, never `git add -A`. Give a local server its own build folder (`NEXT_DIST_DIR=node_modules/.cache/next-<name> pnpm dev:emulator -p <port>`). Don't make full clones: a throwaway copy is `git worktree add`, and you stop its servers and remove it when done (about 50 forgotten clones filled the disk on 12/13). Old branch tips and stashes are under `refs/archive/`.
 8. **Never edit a lint baseline to get green.**
-9. **Gates open when Jacob sets them.** Never flip or revert a gate variable. Nothing about a builder is public, and there is no gate to open it.
+9. **Gates open when Jacob sets them.** Never flip or revert a gate variable. What [product](docs/product.md#open) lists as open can be argued and mocked up, but the code stays as it is until Jacob picks the change: today nothing about a builder is public.
 10. **469 Franklin is independently operated.** Never say we own or run it. Public copy never names or positions against other Buffalo programs.
-11. **Notes aren't decisions.** `founder/` (untracked) is research; a decision exists once it's in [product](docs/product.md).
+11. **Notes aren't decisions.** `founder/` (untracked) is research; a direction exists once it's in [product](docs/product.md).
 
 ## Done means
 
