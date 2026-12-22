@@ -3,7 +3,7 @@ import { AGENT_MCP_URL } from "@/projectRecord/connect";
 /**
  * How an agent app reaches Buffalo Projects: one address and a sign-in
  * from the app, no key to paste. Every
- * setup list on the site (/developers, /chatgpt, Agents, a project's
+ * setup list on the site (/developers, Agents, a project's
  * agent pane) renders from here, so the steps and the server name
  * (`buffalo`) never drift apart.
  */

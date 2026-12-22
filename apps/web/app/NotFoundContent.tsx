@@ -35,12 +35,12 @@ export function NotFoundContent() {
           </g>
         </svg>
         <p className={styles["eyebrow"]}>404 · Page not found</p>
-        <h1>This one’s off the map.</h1>
+        <h1>This page isn’t here.</h1>
         <p className={styles["description"]}>
           The page may have moved, or the link may be incorrect.
         </p>
-        <ButtonLink render={<Link href="/map" />}>
-          Back to the map <ArrowRight size={16} aria-hidden />
+        <ButtonLink render={<Link href="/" />}>
+          Back to home <ArrowRight size={16} aria-hidden />
         </ButtonLink>
       </div>
     </div>

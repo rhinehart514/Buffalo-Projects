@@ -7,6 +7,7 @@ import * as runtime from "@/composition/objects";
 import * as eventRead from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
 import { getPublicEvents } from "@/events/publicIndex";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 let eventId: string;
 let fixtureRecord: PublishedEvent;
@@ -53,7 +54,11 @@ function pageHead(): HTMLElement {
 }
 
 async function renderPage() {
-  render(await EventDetailPage({ params: Promise.resolve({ eventId }) }));
+  render(
+    <NextRouterFrame pathname={`/events/${eventId}`}>
+      {await EventDetailPage({ params: Promise.resolve({ eventId }) })}
+    </NextRouterFrame>,
+  );
 }
 
 describe("event detail page", () => {
@@ -104,8 +109,10 @@ describe("event detail page", () => {
     relevance = undefined;
     withVenue("Zoom", "Security meetup");
     await renderPage();
-    expect(document.body).toHaveTextContent(/\. Online\./u);
-    expect(document.body).not.toHaveTextContent("At Zoom");
+    expect(
+      screen.getByText("Venue", { selector: "dt" }).nextElementSibling,
+    ).toHaveTextContent("Online");
+    expect(document.body).not.toHaveTextContent("Zoom");
   });
 
   it("says who hosts it once, under the title", async () => {
@@ -123,38 +130,39 @@ describe("event detail page", () => {
     fixtureRecord = { ...fixtureRecord, ...fields };
   }
 
-  function lastChecked() {
-    return screen.getByText("Last checked").nextElementSibling?.textContent;
-  }
-
-  it("shows when the organizer's feed was last read", async () => {
+  it("says whose page it is and when we last read it, once", async () => {
     relevance = undefined;
+    const site = new URL(fixtureRecord.sourceUrl).hostname.replace(
+      /^www\./u,
+      "",
+    );
     withRecord({ sourceCheckedAt: "2026-09-24T15:05:00.000Z", feedId: "feed" });
     await renderPage();
-    expect(lastChecked()).toBe(
-      "September 24, 2026 at 11:05 AM, from the organizer’s feed",
-    );
-  });
-
-  it("shows when a hand-entered row's page was last read", async () => {
-    relevance = undefined;
-    withRecord({ sourceCheckedAt: "2026-10-18T15:05:00.000Z", feedId: null });
-    await renderPage();
-    expect(lastChecked()).toBe(
-      "October 18, 2026 at 11:05 AM, from the organizer’s page",
-    );
-  });
-
-  it("says plainly when no check is recorded", async () => {
-    relevance = undefined;
-    withRecord({ sourceCheckedAt: undefined, feedId: null });
-    await renderPage();
-    expect(lastChecked()).toMatch(/^Not recorded yet\. Entered by hand/);
+    expect(
+      screen.getAllByText(`From ${site} · checked Sep 24, 11:05 AM`),
+    ).toHaveLength(1);
 
     cleanup();
-    withRecord({ sourceCheckedAt: undefined, feedId: "feed" });
+    withRecord({ sourceCheckedAt: undefined, feedId: null });
     await renderPage();
-    expect(lastChecked()).toMatch(/^Not recorded yet\./);
+    expect(
+      screen.getByText(`From ${site} · no check recorded yet`),
+    ).toBeInTheDocument();
+  });
+
+  it("says the venue and its address once, and no status", async () => {
+    relevance = undefined;
+    withVenue(
+      "Kenmore Branch, 160 Delaware Rd., Kenmore, NY 14217",
+      "Demo day",
+    );
+    await renderPage();
+    const read = [...document.querySelectorAll("dd, p, h1, blockquote")]
+      .map((element) => element.textContent)
+      .join(" ");
+    expect(read.match(/160 Delaware Rd/gu)).toHaveLength(1);
+    expect(screen.queryByText("Status")).not.toBeInTheDocument();
+    expect(screen.queryByText(/past events on record/u)).toBeNull();
   });
 
   it("shows the organizer's description as the body when the record has one", async () => {
@@ -172,9 +180,7 @@ describe("event detail page", () => {
         "Build anything you can imagine with LEGO bricks.",
       ),
     ).toBeInTheDocument();
-    expect(
-      within(says).getByText(`“${fixtureRecord.name}”`),
-    ).toBeInTheDocument();
+    expect(within(says).queryByText(fixtureRecord.name)).toBeNull();
   });
 
   it("quotes no description when the record has none", async () => {
@@ -253,20 +259,31 @@ describe("event detail page", () => {
     );
   });
 
-  it("offers one action to the organizer, with whose page and when we read it", async () => {
+  it("offers one way to register, then save, send and the project", async () => {
     relevance = undefined;
-    withRecord({ sourceCheckedAt: "2026-09-24T15:05:00.000Z", feedId: "feed" });
+    fixtureRecord = {
+      ...fixtureRecord,
+      occurrenceDates: ["2026-10-02"],
+      rangeEndDate: null,
+    };
     await renderPage();
+    const actions = document.querySelector<HTMLElement>(
+      "[data-record-actions]",
+    )!;
     expect(
       screen.getAllByRole("link", { name: /Register with the organizer/u }),
     ).toHaveLength(1);
-    const site = new URL(fixtureRecord.sourceUrl).hostname.replace(
-      /^www\./u,
-      "",
-    );
     expect(
-      screen.getAllByText(`from ${site} · checked Sep 24, 11:05 AM`).length,
-    ).toBeGreaterThan(0);
+      within(actions).getByRole("button", {
+        name: `Save ${fixtureRecord.name}`,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(actions).getByRole("button", { name: /Send/u }),
+    ).toBeInTheDocument();
+    expect(
+      within(actions).getByRole("link", { name: /Add to a project/u }),
+    ).toBeInTheDocument();
   });
 
   it("shows a known venue's address with a map link", async () => {

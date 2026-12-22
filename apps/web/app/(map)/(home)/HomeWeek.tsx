@@ -6,10 +6,10 @@ import type { HomeWeek as Week } from "./weekSelection";
 import { Link } from "@/components/common/Link";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
-import { compactPay } from "@/map/compactPay";
+import { shortPay } from "@/jobs/shortPay";
+import type { AroundItem } from "@/listings/item";
 import { landmarkPhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
-import type { AroundItem } from "@/projectRecord/added";
 
 const number = (value: number) => value.toLocaleString("en-US");
 
@@ -63,7 +63,7 @@ export function HomeWeek({
             >
               {[
                 {
-                  href: "/new-this-week",
+                  href: "/jobs?show=new",
                   value: figures.newJobs,
                   label:
                     figures.newJobs === 1
@@ -147,7 +147,7 @@ export function HomeWeek({
               <SectionHead
                 id="home-jobs"
                 title="New jobs this week"
-                aside={<AllLink href="/new-this-week">All new jobs</AllLink>}
+                aside={<AllLink href="/jobs?show=new">All new jobs</AllLink>}
               />
               <ul className={styles["rows"]}>
                 {jobs.map((job) => (
@@ -157,7 +157,7 @@ export function HomeWeek({
                       <span className={styles["place"]}>{job.employer}</span>
                       {job.pay ? (
                         <span className={styles["pay"]}>
-                          {compactPay(job.pay)}
+                          {shortPay(job.pay)}
                         </span>
                       ) : null}
                     </Link>

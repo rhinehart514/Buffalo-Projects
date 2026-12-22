@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
 
+import { listOrder } from "../_components/JobCollectionPage";
+
 import { ENTRY_LEVEL_IT_PATH, EntryLevelItView } from "./EntryLevelItView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
+import { readPage } from "@/jobs/jobsAddress";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 interface Props {
-  searchParams: Promise<{ credential?: string | string[] }>;
+  searchParams: Promise<{
+    credential?: string | string[];
+    page?: string | string[];
+  }>;
 }
 
 const TITLE = "Entry-Level IT Jobs in Buffalo & WNY | Buffalo Projects";
@@ -54,21 +61,27 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function EntryLevelItJobsPage({ searchParams }: Props) {
-  const [, { credential }] = await Promise.all([
+  const [, { credential, page }] = await Promise.all([
     ensureOrganizationRecord(),
     searchParams,
   ]);
   // A repeated parameter joins to a slug that matches nothing.
   const selected = credential ? findCredential(String(credential)) : null;
+  const data = getEntryLevelItJobs(
+    getPublicJobs(),
+    FIRST_SEEN_LEDGER.jobs,
+    selected,
+  );
+  const listed = new Set(data.openings.map((opening) => opening.detailPath));
   return (
     <EntryLevelItView
       title={HEADING}
       description={DESCRIPTION}
-      data={getEntryLevelItJobs(
-        getPublicJobs(),
-        FIRST_SEEN_LEDGER.jobs,
-        selected,
-      )}
+      data={data}
+      jobs={getBuffaloNowProjection()
+        .data.jobs.filter((job) => listed.has(job.detailPath))
+        .sort(listOrder)}
+      page={readPage(String(page ?? ""))}
       checkedAt={PUBLISHED_JOBS_SNAPSHOT.generatedAt}
     />
   );

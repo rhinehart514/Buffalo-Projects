@@ -20,7 +20,6 @@ export const DEFAULT_ROUTES = [
   "/signin",
   "/about",
   "/methodology/jobs-and-events",
-  "/new-this-week",
 ];
 
 export const DEFAULT_WIDTHS = [390, 1440];
@@ -32,7 +31,7 @@ export const DEFAULT_BASE_URL = "http://localhost:3000";
  * posting from hubs such as /jobs/pay; /jobs itself links only hubs.
  */
 export const DETAIL_ROUTES = {
-  ":job": { listing: "/new-this-week", prefix: "/jobs/", endsInId: true },
+  ":job": { listing: "/jobs", prefix: "/jobs/", endsInId: true },
   ":event": { listing: "/events", prefix: "/events/" },
   ":org": { listing: "/organizations", prefix: "/organizations/" },
 };

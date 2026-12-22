@@ -36,10 +36,14 @@ function ledeOf(project: SharedProject): string | null {
 
 /**
  * With no line shown, say what its Stage rests on instead of a zero: an
- * idea no source has checked, or when and where it was last checked.
+ * idea no source has checked, one whose owner hasn't confirmed its source,
+ * or when and where it was last checked.
  */
 export function nothingShownLine(project: SharedProject): string {
   const source = project.sources[0];
+  if (project.unconfirmed && !project.lastSourcedAt) {
+    return "Its owner hasn’t confirmed that its source is theirs yet, so nothing read from it shows here.";
+  }
   if (!source || !project.lastSourcedAt) {
     return "An idea, not yet checked against a source. Stage moves only when a repo, site or payment says so.";
   }
@@ -106,6 +110,8 @@ export interface SharedProject {
   readonly sources: ProjectPage["project"]["sources"];
   readonly facts: ProjectPage["project"]["facts"];
   readonly lines: ProjectPage["project"]["lines"];
+  /** A source on it is left out until its owner confirms it is theirs. */
+  readonly unconfirmed: boolean;
 }
 
 /**
@@ -136,7 +142,11 @@ export function ProjectView({
               <Audience kind="link" />
             </DetailProperty>
             <DetailProperty label="Stage">
-              <StatusWord status={stage.tone}>{stage.word}</StatusWord>
+              {project.unconfirmed && !project.lastSourcedAt ? (
+                "Not confirmed yet"
+              ) : (
+                <StatusWord status={stage.tone}>{stage.word}</StatusWord>
+              )}
             </DetailProperty>
             {project.lastSourcedAt ? (
               <DetailProperty label="Last change">

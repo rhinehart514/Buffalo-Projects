@@ -112,6 +112,26 @@ describe("ProjectView", () => {
   });
 });
 
+it("says a shared project's source isn't confirmed instead of calling it an unchecked idea", () => {
+  frame(
+    <ProjectView
+      project={{
+        ...projectPage(false).project,
+        stage: "idea",
+        sources: [],
+        lastSourcedAt: null,
+        lines: [],
+        unconfirmed: true,
+      }}
+      link={"a".repeat(32)}
+    />,
+  );
+  expect(screen.getByText("Not confirmed yet")).toBeVisible();
+  expect(screen.getByText(/hasn’t confirmed that its source/u)).toBeVisible();
+  expect(screen.queryByText(/An idea/u)).toBeNull();
+  expect(screen.queryByText("Idea")).toBeNull();
+});
+
 const nothing = { ok: false, error: "not in this test" };
 
 /** Opens the room and waits for the canvas's read of the project to land. */

@@ -1,0 +1,41 @@
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: var(--size-row);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  list-style: none;
+  cursor: pointer;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary > span {
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+.fold summary > svg {
+  flex: none;
+  color: var(--color-ink-3);
+}
+.fold[open] > summary > svg {
+  rotate: 90deg;
+}
+.fold summary:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .fold summary:hover {
+    color: var(--color-link);
+  }
+}
+@media (pointer: coarse) {
+  .fold summary {
+    min-height: var(--size-touch);
+  }
+}

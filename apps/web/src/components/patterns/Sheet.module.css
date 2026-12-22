@@ -18,13 +18,14 @@
 .modal {
   position: fixed;
   z-index: 51;
-  inset: 0;
+  /* Centered in the room above the consent strip, which never covers it. */
+  inset: 0 0 var(--bp-consent-offset);
   display: flex;
   overflow: hidden;
   width: min(520px, calc(100vw - 24px));
   max-width: none;
   height: fit-content;
-  max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh - 48px - var(--bp-consent-offset));
   flex-direction: column;
   margin: auto;
   padding: 0;

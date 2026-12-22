@@ -15,6 +15,7 @@ import { Link } from "@/components/common/Link";
 import { WatchWithAI } from "@/components/common/WatchWithAI";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
+import { SectionHead } from "@/components/patterns/PageHead";
 import { FUNDING_WATCH, agentWatchHosts } from "@/composition/agentWatch";
 import {
   countFunding,
@@ -41,7 +42,6 @@ import {
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Funding for builders in Buffalo and WNY";
@@ -84,7 +84,6 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
     name: program.name,
     organizer: organizerShortName(program.organizer.name),
     place: fundingTown(program)?.name ?? null,
-    mark: organizationMark(program.organizer.name)?.src ?? null,
     kind: FUNDING_KIND_LABELS[program.kind],
     group: GROUPS[program.kind],
     // The stated amount when its page gives one ("Up to $5,000"), so the
@@ -170,7 +169,7 @@ export default function FundingPage() {
             <FederalFunding pageUrl={pageUrl} />
           </Suspense>
           <section className={styles["how"]} aria-labelledby="funding-how">
-            <h2 id="funding-how">How this list works</h2>
+            <SectionHead id="funding-how" title="How this list works" />
             <p>
               We check each program&rsquo;s own page and keep only what it says:
               the amount, the deadline, who can apply and whether it takes

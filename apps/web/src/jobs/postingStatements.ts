@@ -88,6 +88,13 @@ export const BENEFIT_LABELS: Record<Benefit, string> = {
   parental_leave: "Parental leave",
 };
 
+/** What a posting states, and the words it was read from. */
+export type StatementRow = readonly [
+  label: string,
+  value: string,
+  quotes: readonly (string | null)[],
+];
+
 /**
  * The published statements as job-page rows, only the ones the posting
  * makes. `shown` holds the kinds a labelled posting line already shows
@@ -104,12 +111,13 @@ export function statementRows(
     | "signOnBonus"
   >,
   shown: ReadonlySet<string> = new Set(),
-): (readonly [string, string])[] {
-  const rows: (readonly [string, string])[] = [];
+): StatementRow[] {
+  const rows: StatementRow[] = [];
   if (facts.shifts.length && !shown.has("shift")) {
     rows.push([
       "Shift",
       facts.shifts.map((shift) => SHIFT_LABELS[shift.value]).join(", "),
+      facts.shifts.map((shift) => shift.quote),
     ]);
   }
   const hours = facts.hoursPerWeek?.value;
@@ -117,21 +125,24 @@ export function statementRows(
     rows.push([
       "Weekly hours",
       hours.min === hours.max ? `${hours.min}` : `${hours.min}–${hours.max}`,
+      [facts.hoursPerWeek?.quote ?? null],
     ]);
   }
   if (facts.entryLevel) {
-    rows.push(["Entry level", "Yes, as the posting states"]);
+    rows.push(["Entry level", "Yes", [facts.entryLevel.quote]]);
   }
   if (facts.licenses.length) {
     rows.push([
       "Required license",
       facts.licenses.map((license) => LICENSE_LABELS[license.value]).join(", "),
+      facts.licenses.map((license) => license.quote),
     ]);
   }
   if (facts.benefits.length) {
     rows.push([
       "Benefits listed",
       facts.benefits.map((benefit) => BENEFIT_LABELS[benefit.value]).join(", "),
+      facts.benefits.map((benefit) => benefit.quote),
     ]);
   }
   const bonus = facts.signOnBonus?.value;
@@ -139,6 +150,7 @@ export function statementRows(
     rows.push([
       "Sign-on bonus",
       `${bonus.upTo ? "Up to " : ""}$${bonus.amount.toLocaleString("en-US")}`,
+      [facts.signOnBonus?.quote ?? null],
     ]);
   }
   return rows;

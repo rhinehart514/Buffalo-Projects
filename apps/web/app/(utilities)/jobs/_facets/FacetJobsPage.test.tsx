@@ -158,13 +158,13 @@ describe("head hub rendering and metadata", () => {
         screen.getByText(/postings? (?:is|are) dated in the last 7 days/u),
       ).toBeInTheDocument();
       const employers = screen.getByRole("navigation", {
-        name: "Employers with the most openings",
+        name: "Employers hiring",
       });
       expect(
         within(employers)
           .getAllByRole("link")
           .every((link) =>
-            link.getAttribute("href")?.startsWith("/jobs/employer/"),
+            link.getAttribute("href")?.startsWith("/organizations/"),
           ),
       ).toBe(true);
       const graph = graphSchema.parse(

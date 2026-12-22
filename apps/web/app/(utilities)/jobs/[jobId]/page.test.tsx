@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderPage, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { quoteWords } from "./postingSays";
+import { payQuote, quoteWords } from "./postingSays";
 import JobDetailPage, {
   dynamicParams,
   generateMetadata,
@@ -22,7 +23,17 @@ import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { organizationMark } from "@/organizations/marks";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPartTimeTownPage } from "@/queries/jobFacets";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+
+/** Save opens /saved from its toast, so the page renders under a router. */
+function render(page: ReactElement) {
+  return renderPage(page, {
+    wrapper: ({ children }) => (
+      <NextRouterFrame pathname="/jobs">{children}</NextRouterFrame>
+    ),
+  });
+}
 
 /** Job pages state their whole title, not a template. */
 const AbsoluteTitleSchema = z.object({ absolute: z.string() });
@@ -158,8 +169,15 @@ describe("Job detail evidence", () => {
       expect(confirmationLine).toHaveTextContent(/^Last confirmed /);
     }
     const summary = container.querySelector("header p:last-of-type");
-    const careers = summary?.querySelector('a[href^="/jobs/employer/"]');
-    expect(careers).toHaveTextContent(`${job.employer} careers`);
+    // The employer's name is the one link to its page.
+    const employer = summary?.querySelector("a");
+    expect(employer?.getAttribute("href")).toMatch(
+      /^\/(organizations|jobs\/employer)\//u,
+    );
+    expect(employer).toHaveTextContent(job.employer!);
+    expect(
+      screen.queryByRole("link", { name: /^About |careers/u }),
+    ).not.toBeInTheDocument();
     const sourceLink = provenance?.querySelector("a");
     expect(sourceLink?.getAttribute("href")).toBe(`/go/job/${slug}?to=source`);
     expect(sourceLink).toHaveAttribute(
@@ -271,15 +289,13 @@ describe("Job detail evidence", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Occupation (O*NET)")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        `${job.classified.occupation!.value!.title} (read by model)`,
-      ),
+      screen.getByText(job.classified.occupation!.value!.title),
     ).toBeInTheDocument();
+    // What we read, rather than found stated, says so in plain words.
     expect(
-      screen.getByText(
-        /read from the posting by a model and shown only when it is confident/,
-      ),
+      screen.getByText(/They’re our automated reading of it/),
     ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/classified|by model|A model/);
     expect(
       screen.getByText(/Includes information from the O\*NET/),
     ).toBeInTheDocument();
@@ -333,9 +349,11 @@ describe("Job detail evidence", () => {
     );
 
     const section = screen
-      .getByRole("heading", { name: "What the posting says" })
+      .getByRole("heading", { name: "About this role" })
       .closest("section");
-    expect(section).toHaveTextContent(`“${quoteWords(job.facts.pay!.quote!)}”`);
+    expect(section).toHaveTextContent(
+      `“${quoteWords(payQuote(job.facts.pay!.quote)!)}”`,
+    );
     expect(
       container.querySelector('img[src="/places/buffalo.jpg"]'),
     ).not.toBeNull();

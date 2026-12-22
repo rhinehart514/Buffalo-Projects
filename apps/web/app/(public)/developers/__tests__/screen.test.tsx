@@ -75,7 +75,7 @@ describe("DevelopersScreen", () => {
     );
     expect(
       screen.getByRole("link", { name: "Step-by-step ChatGPT setup" }),
-    ).toHaveAttribute("href", "/chatgpt");
+    ).toHaveAttribute("href", "#chatgpt");
     expect(screen.queryByText(/\/api\/(?:jobs|events)\/mcp/)).toBeNull();
     for (const tool of [
       "search_jobs",

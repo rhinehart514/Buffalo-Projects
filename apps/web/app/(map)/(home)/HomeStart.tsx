@@ -19,8 +19,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { Input } from "@/components/ui/Input";
+import { eventsHref } from "@/events/eventsAddress";
 import { bringHref, ideaHref } from "@/funding/routeLink";
 import { Check, ChevronDown, Plus } from "@/icons";
+import type { AroundItem } from "@/listings/item";
 import {
   useAdded,
   useAddTarget,
@@ -28,7 +30,7 @@ import {
 } from "@/profile/projects/addedClient";
 import { ProjectMenu } from "@/profile/projects/AddToProject";
 import { WeekAhead } from "@/profile/projects/WeekAhead";
-import { type AroundItem, PICKS_MAX, withPicks } from "@/projectRecord/added";
+import { PICKS_MAX, withPicks } from "@/projectRecord/added";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 
 /*
@@ -160,7 +162,12 @@ export function HomeNext({
         weeks={weeks}
         perWeek={perWeek}
         items={items}
-        more={{ href: "/events" }}
+        more={(start) =>
+          eventsHref({
+            week: start > today ? start : null,
+            only: "builders",
+          })
+        }
         end={(item) => {
           const on = isOn(item.path);
           return (

@@ -3,17 +3,20 @@ import { describe, expect, it } from "vitest";
 import {
   changedSinceSaved,
   type SavedWatch,
-  type WatchedItem,
+  watchListing,
+  watchOf,
 } from "./changedSinceSaved";
 
-function event(when: string, venue: string): WatchedItem {
-  return { kind: "event", locationLabel: venue, facts: [when, venue] };
+function event(when: string, venue: string) {
+  return watchOf({
+    kind: "event",
+    locationLabel: venue,
+    facts: [when, venue],
+  });
 }
 
-function organization(
-  openings: { id: string; deadline: string | null }[],
-): WatchedItem {
-  return { kind: "job", locationLabel: "", facts: [], openings };
+function organization(openings: { id: string; deadline: string | null }[]) {
+  return watchOf({ kind: "job", locationLabel: "", facts: [], openings });
 }
 
 describe("changedSinceSaved", () => {
@@ -72,6 +75,17 @@ describe("changedSinceSaved", () => {
         organization([{ id: "a", deadline: "2027-01-10" }]),
       ),
     ).toEqual([]);
+  });
+
+  it("says when one job or program closes sooner, or states a new figure", () => {
+    const saved = watchListing("job", { date: "2027-01-31", detail: null });
+    expect(
+      changedSinceSaved(
+        saved,
+        watchListing("job", { date: "2027-01-10", detail: "$24/hr" }),
+      ),
+    ).toEqual(["closes sooner", "new pay"]);
+    expect(changedSinceSaved(saved, saved)).toEqual([]);
   });
 
   it("never compares a save with a record of another kind", () => {

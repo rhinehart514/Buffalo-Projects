@@ -79,7 +79,6 @@ const input = (
   projection: projection(),
   offerings: [],
   changes,
-  newRoleCount: 0,
   nowMs: NOW,
   ...overrides,
 });
@@ -92,8 +91,9 @@ describe("organizationPulse", () => {
       lead: "Hiring for 5 roles.",
       href: "#organization-jobs",
     });
+    // 18 opened is not said here: new roles are counted once, beside the name.
     expect(hiring?.detail).toBe(
-      "18 opened and 6 closed in the week to Oct 23. Postings stay up a median of 36 days.",
+      "6 closed in the week to Oct 23. Postings stay up a median of 36 days.",
     );
   });
 
@@ -104,26 +104,6 @@ describe("organizationPulse", () => {
       }),
     ).lines;
     expect(hiring?.detail).toBe("");
-  });
-
-  it("says a quiet week was quiet", () => {
-    const [hiring] = organizationPulse(
-      input({
-        changes: {
-          ...changes,
-          week: { ...changes.week!, opened: 0, closed: 0, reopened: 0 },
-          daysListed: null,
-        },
-      }),
-    ).lines;
-    expect(hiring?.detail).toBe("Nothing opened or closed in the last week.");
-  });
-
-  it("falls back to the first-seen ledger when the history is silent", () => {
-    const [hiring] = organizationPulse(
-      input({ changes: null, newRoleCount: 3 }),
-    ).lines;
-    expect(hiring?.detail).toBe("3 roles new this week.");
   });
 
   it("names events and what the organization is asking for", () => {

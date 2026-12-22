@@ -1,0 +1,6 @@
+/* The pay unit's segmented control sits in the pay row beside its figures at
+   its own width, instead of filling the row. */
+[data-slot="segmented-control"].unit {
+  width: 156px;
+  flex: none;
+}

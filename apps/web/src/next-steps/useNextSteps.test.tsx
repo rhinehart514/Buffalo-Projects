@@ -4,6 +4,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { loadNextStepsRequest } from "./client";
 import { useNextSteps } from "./useNextSteps";
 
+import { forgetOwnerReads } from "@/profile/ownerReads";
+
 const auth = vi.hoisted(() => ({ user: { uid: "first" }, loading: true }));
 vi.mock("@/stores/authStore", () => ({
   useAuthStore: (selector: (s: typeof auth) => unknown) => selector(auth),
@@ -11,6 +13,7 @@ vi.mock("@/stores/authStore", () => ({
 vi.mock("./client", () => ({ loadNextStepsRequest: vi.fn() }));
 beforeEach(() => {
   vi.clearAllMocks();
+  forgetOwnerReads();
   auth.user = { uid: "first" };
   auth.loading = true;
 });
@@ -74,7 +77,7 @@ it("does not expose the previous account after the next account load fails", asy
   rerender();
 
   await waitFor(() =>
-    expect(result.current.error).toBe("Could not load your next steps."),
+    expect(result.current.error).toBe("Could not load what you saved."),
   );
   expect(result.current.loading).toBe(false);
   expect(result.current.data).toEqual({

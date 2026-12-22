@@ -56,6 +56,25 @@ describe("jobsRoute", () => {
     expect(at("/jobs/search")?.url.href).toBe("https://example.test/jobs");
   });
 
+  it("serves a later page of any list from /jobs/search", () => {
+    const later = at("/jobs?page=2&in=tech");
+    expect(later?.kind).toBe("rewrite");
+    expect(later?.url.href).toBe("https://example.test/jobs/search?page=2");
+    expect(at("/jobs?show=new&page=3")?.url.pathname).toBe("/jobs/search");
+    const town = at("/jobs/location/buffalo?page=2");
+    expect(town?.kind).toBe("rewrite");
+    expect(town?.url.pathname).toBe("/jobs/search");
+    expect(town?.url.searchParams.get("in")).toBe("location/buffalo");
+  });
+
+  it("sends a first or unreadable page back to the list itself", () => {
+    expect(at("/jobs?page=1")?.url.href).toBe("https://example.test/jobs");
+    expect(at("/jobs?page=x")?.url.href).toBe("https://example.test/jobs");
+    expect(at("/jobs?show=pay&page=1")?.url.pathname).toBe("/jobs/show/pay");
+    expect(at("/jobs/tech?page=1")).toBeNull();
+    expect(at("/jobs/acme-engineer-1abc?page=2")).toBeNull();
+  });
+
   it("ignores job records", () => {
     expect(at("/jobs/acme-engineer-1abc?q=x")).toBeNull();
   });

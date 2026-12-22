@@ -30,7 +30,7 @@ export default function FullTimeJobsPage() {
       linksTitle="More ways to browse Buffalo jobs"
       links={[
         ...indexableFacetLinks("full-time"),
-        { href: "/new-this-week", label: "New jobs this week" },
+        { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />
   );

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
+  collectionHeading,
   getJobCollection,
   jobCollectionMetadata,
 } from "../../_lib/collections";
@@ -102,7 +103,7 @@ export default async function EmployerJobsPage({ params }: Props) {
   const stores = storeBreakdown(projection.data.jobs);
   return (
     <JobCollectionPage
-      title={`${collection.label} careers`}
+      title={collectionHeading(projection)}
       description={`${counted(facts.count, `current ${collection.label} opening`)} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
       projection={projection}
       canonicalPath={canonicalPath}

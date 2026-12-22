@@ -78,6 +78,33 @@ export function namesSmallBusiness(call: Pick<OpenCall, "title">): boolean {
   return SMALL_BUSINESS_TITLE.test(call.title);
 }
 
+/** Making and selling things, in a call's own title. */
+const BUILDING_TITLE =
+  /\b(?:technolog(?:y|ies)|manufacturing|robotics|software|semiconductors?|entrepreneurs?|startups?|commercialization)\b/iu;
+/** A grant to a research lab names its NIH mechanism: "(R01 Clinical Trial Optional)". */
+const LAB_GRANT_TITLE = /\b(?:[A-Z]{1,2}\d{1,2}|clinical trials?)\b/u;
+
+/**
+ * The calls a builder here would open, by title alone: the ones written for
+ * small businesses (SBIR, STTR), then technology and manufacturing calls that
+ * aren't lab grants, each with the soonest deadline first.
+ */
+export function callsForBuilders(calls: readonly OpenCall[]): OpenCall[] {
+  return calls
+    .filter(
+      (call) =>
+        namesSmallBusiness(call) ||
+        (BUILDING_TITLE.test(call.title) && !LAB_GRANT_TITLE.test(call.title)),
+    )
+    .sort(
+      (a, b) =>
+        Number(namesSmallBusiness(b)) - Number(namesSmallBusiness(a)) ||
+        (a.closeDate ?? "9999-12-31").localeCompare(
+          b.closeDate ?? "9999-12-31",
+        ),
+    );
+}
+
 /** Small-business wins first, then any WNY wins; within each, calls titled for small businesses, then the deadline that comes first, posted before forecast. */
 export function rankCalls(calls: readonly OpenCall[]): OpenCall[] {
   return [...calls].sort((a, b) => {
@@ -122,7 +149,10 @@ function words(value: string): string[] {
     .filter((word) => word.length > 1);
 }
 
-function matchesWords(haystack: string, query: string | undefined): boolean {
+export function matchesWords(
+  haystack: string,
+  query: string | undefined,
+): boolean {
   if (!query?.trim()) {
     return true;
   }

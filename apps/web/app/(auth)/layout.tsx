@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <AuthProviders>
       <div className="bp-system flex min-h-dvh flex-col bg-canvas text-ink selection:bg-action/20">
         <PublicShell>
-          <main id="main-content" className="relative z-10 flex-1">
+          <main id="main-content" className="relative flex-1">
             {children}
           </main>
         </PublicShell>

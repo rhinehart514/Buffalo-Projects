@@ -67,10 +67,12 @@
   background: var(--color-card);
   box-shadow: 0 0 transparent;
 }
+/* A section's title is larger than the sentence under it (15), never a
+   caption above it. */
 .plate h2 {
   margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-ui);
+  font-size: var(--text-heading);
+  line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
 }
@@ -83,10 +85,6 @@
 .section {
   display: grid;
   gap: calc(var(--spacing) * 2);
-}
-.section h2 {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
 }
 .fields {
   display: grid;

@@ -231,7 +231,7 @@ export function connectLink(
   projectId: string,
   connector: string,
 ): string {
-  const url = new URL("/sources", origin);
+  const url = new URL("/projects?view=sources", origin);
   url.searchParams.set("connect", connector);
   url.searchParams.set("project", projectId);
   return url.toString();

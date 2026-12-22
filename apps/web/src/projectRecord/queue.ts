@@ -4,6 +4,7 @@ import type { People } from "./contracts";
 import type { HandoffRead } from "./handoffStore";
 import { needOf, needWords } from "./needs";
 import type { ProjectReadings } from "./readings";
+import { repoFullName } from "./repoName";
 
 // The action queue (12/16, Jacob: "Projects is my action queue"): one list
 // across every project of what needs a move, each with whose court it is in,
@@ -37,6 +38,11 @@ export interface QueueMove {
   readonly label: string;
   readonly href: string;
   readonly peek?: string;
+  /**
+   * Where the work itself is, off this site: a screen opens it in one press.
+   * Left out where the caller didn't say what the project is connected to.
+   */
+  readonly work?: { readonly label: string; readonly url: string };
 }
 
 /**
@@ -90,6 +96,12 @@ export interface QueueProject {
    * its owners added them to): its sources are the owner's to connect.
    */
   readonly owner?: string | null;
+  /** What it is connected to, so a move can open its repository or site. */
+  readonly sources?: readonly {
+    readonly kind: SourceKind;
+    readonly label: string;
+    readonly url: string | null;
+  }[];
 }
 
 export type QueueReading = Pick<
@@ -216,6 +228,19 @@ function handoffItems(
   return [...yours, ...theirs];
 }
 
+/** The project's repository, else its site: where its next move is made. */
+function workOf(sources: QueueProject["sources"]): Pick<QueueMove, "work"> {
+  const repo = sources?.find((source) => source.kind === "repo");
+  const name = repo && repoFullName(repo.url ?? repo.label);
+  if (name) {
+    return {
+      work: { label: "Open repository", url: `https://github.com/${name}` },
+    };
+  }
+  const url = sources?.find((source) => source.kind === "site")?.url;
+  return url ? { work: { label: "Open site", url } } : {};
+}
+
 /** A project's own needs: its pace or quiet, and one source broken or missing. */
 function projectItems(
   project: QueueProject,
@@ -237,7 +262,12 @@ function projectItems(
       ageDays: reading.sinceEvidence,
       overdue: false,
       tier: 1,
-      move: { label: "Look", href: project.href, peek: project.id },
+      move: {
+        label: "Look",
+        href: project.href,
+        peek: project.id,
+        ...workOf(project.sources),
+      },
       act: { kind: "look" },
       closesOn: "progress read from one of its sources",
     });
@@ -281,7 +311,7 @@ function projectItems(
       move: connector
         ? {
             label: `Connect ${connector.name}`,
-            href: `/sources?connect=${connector.service}&project=${encodeURIComponent(project.id)}`,
+            href: `/projects?view=sources&connect=${connector.service}&project=${encodeURIComponent(project.id)}`,
           }
         : { label: "Add it", href: project.href },
       act: { kind: "source", fills: gap.fills },

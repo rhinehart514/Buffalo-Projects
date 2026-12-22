@@ -4,7 +4,7 @@ import styles from "./WeekAhead.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Briefcase, CalendarDots, CurrencyDollar } from "@/icons";
-import type { AroundItem } from "@/projectRecord/added";
+import type { AroundItem } from "@/listings/item";
 import { addDays, formatBuffaloDate, weekStart } from "@/time/buffaloDate";
 
 /*
@@ -107,9 +107,10 @@ export function WeekAhead({
   weeks: number;
   /** Soonest first; undated ones and ones past the last week stand at the end. */
   items: readonly AheadItem[];
-  /** At most this many cards a week; `more` links the rest. */
+  /** At most this many cards a week; `more` links the rest of that week. */
   perWeek?: number;
-  more?: { readonly href: string };
+  /** Where the rest of the week starting on this day is listed. */
+  more?: (start: string) => string;
   /** Cards that come before this week's own: what waits on you. */
   first?: ReactNode;
   end?: (item: AheadItem) => ReactNode;
@@ -175,7 +176,7 @@ export function WeekAhead({
               ))}
             </ul>
             {over > 0 && more ? (
-              <Link href={more.href} className={styles["more"]}>
+              <Link href={more(column.key)} className={styles["more"]}>
                 {over} more
               </Link>
             ) : null}

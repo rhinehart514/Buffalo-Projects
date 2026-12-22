@@ -16,7 +16,7 @@ const ROUTES = [
   "/organizations",
   "/funding",
   "/projects",
-  "/new-this-week",
+  "/jobs?show=new",
   "/reports",
   "/about",
 ] as const;

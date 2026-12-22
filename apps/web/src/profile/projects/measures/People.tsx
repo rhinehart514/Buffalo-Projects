@@ -178,7 +178,7 @@ export function PeopleBoard({
   if (!lanes.length) {
     return (
       <p className={styles["note"]} role="status">
-        Nobody holds an open move on these projects.
+        Nothing is handed off on these projects right now.
       </p>
     );
   }

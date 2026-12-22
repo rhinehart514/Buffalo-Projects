@@ -120,7 +120,8 @@
   }
 }
 
-.filter[aria-pressed="true"] {
+.filter[aria-pressed="true"],
+.filter[aria-current] {
   border-color: var(--color-line-strong);
   background: var(--color-hover);
   color: var(--color-ink);
@@ -492,18 +493,8 @@
 
 .empty {
   margin: 0;
-  padding: calc(var(--spacing) * 8) var(--ruler);
+  padding: calc(var(--spacing) * 8) 0;
   color: var(--color-ink-2);
-}
-
-.textButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-link);
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
 }
 
 /* ── The pick, in a floating inspector ───────────────────────────────── */
@@ -720,7 +711,6 @@
   }
 
   .facts a:hover,
-  .textButton:hover,
   .inspectName a:hover,
   .questions a:hover {
     text-decoration: underline;
@@ -762,6 +752,12 @@
   .chips {
     width: 100%;
     margin-left: 0;
+  }
+
+  /* The groups stack here, so nothing stands between them. */
+  .chips .chips + .chips {
+    padding-left: 0;
+    border-left: 0;
   }
 
   .scroller,
@@ -857,10 +853,6 @@
 
   .listItems .cardName {
     font-size: var(--text-body);
-  }
-
-  .empty {
-    padding: calc(var(--spacing) * 8) 0;
   }
 }
 

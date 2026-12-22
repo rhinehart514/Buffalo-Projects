@@ -4,11 +4,6 @@
   position: relative;
   margin: 0 0 calc(var(--spacing) * 6);
 }
-/* A logo on the edge needs its overhang cleared before the crumbs. */
-/* A logo on the edge takes room under the picture; an empty Mark takes none. */
-.band:has(.mark > :not([data-empty])) {
-  margin-bottom: calc(var(--spacing) * 12);
-}
 /* Only the picture itself: a logo in `.mark` keeps its own size and fit. */
 .band > img {
   display: block;
@@ -27,9 +22,17 @@
   background: var(--color-well);
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
-/* The logo stands on the picture's lower edge, half over it. */
+/* The logo sits wholly on the picture's lower left, so no band is left under
+   the picture for it. A white tile with its own hairline and a white ring
+   reads as an object on the photo, not a hole in it. */
 .mark {
   position: absolute;
   left: var(--page-gutter);
-  bottom: calc(var(--spacing) * -8);
+  bottom: calc(var(--spacing) * 4);
+}
+.mark [data-slot="mark"] {
+  background: var(--color-card);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    0 0 0 3px var(--color-canvas);
 }

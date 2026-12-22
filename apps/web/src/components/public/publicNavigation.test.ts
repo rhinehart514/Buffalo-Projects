@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   isShellPlaceCurrent,
+  PUBLIC_FOOTER_GROUPS,
   PUBLIC_FOOTER_LINKS,
   shellPlaces,
   type ShellPlace,
@@ -32,6 +33,19 @@ describe("public navigation", () => {
       PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/reports"),
     ).toEqual([{ href: "/reports", label: "Reports" }]);
     expect(PUBLIC_FOOTER_LINKS.some(({ href }) => href === "/map")).toBe(true);
+  });
+
+  it("groups the footer in three, with each door a person builds through first", () => {
+    expect(PUBLIC_FOOTER_GROUPS.map(({ name }) => name)).toEqual([
+      "Build",
+      "Buffalo",
+      "About",
+    ]);
+    expect(PUBLIC_FOOTER_GROUPS[0].links.slice(0, 3)).toEqual([
+      { href: "/projects", label: "Start a project" },
+      { href: "/employers", label: "Post a job" },
+      { href: "/events/host", label: "Host an event" },
+    ]);
   });
 
   it("marks the place that holds a page, its detail pages included", () => {

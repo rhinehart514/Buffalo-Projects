@@ -5,15 +5,21 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import TuesdayNightsPage from "./page";
 
 import { tuesdayNightsPayload } from "@/components/public/cohort/TuesdayNightsSignup";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
+
+const renderPage = async () =>
+  render(
+    <NextRouterFrame pathname="/tuesdays">
+      {await TuesdayNightsPage({ searchParams: Promise.resolve({}) })}
+    </NextRouterFrame>,
+  );
 
 describe("Tuesday nights", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("says when, where and that nobody needs to sign up, once", async () => {
     vi.stubEnv("COHORT_INTEREST_ENABLED", "true");
-    const { container } = render(
-      await TuesdayNightsPage({ searchParams: Promise.resolve({}) }),
-    );
+    const { container } = await renderPage();
 
     expect(
       screen.getByRole("heading", {
@@ -35,7 +41,7 @@ describe("Tuesday nights", () => {
 
   it("asks only for an email, on one line", async () => {
     vi.stubEnv("COHORT_INTEREST_ENABLED", "true");
-    render(await TuesdayNightsPage({ searchParams: Promise.resolve({}) }));
+    await renderPage();
 
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
@@ -46,7 +52,7 @@ describe("Tuesday nights", () => {
 
   it("says sign-up is paused and asks for nothing when intake is off", async () => {
     vi.stubEnv("COHORT_INTEREST_ENABLED", "false");
-    render(await TuesdayNightsPage({ searchParams: Promise.resolve({}) }));
+    await renderPage();
 
     expect(screen.getByText(/Email sign-up is paused/u)).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();

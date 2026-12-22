@@ -107,7 +107,8 @@ export function BoardBar({
   people,
 }: {
   lens: "projects" | "people";
-  onLens: (lens: "projects" | "people") => void;
+  /** Left out while nobody else is on these projects: there is one view. */
+  onLens: ((lens: "projects" | "people") => void) | undefined;
   scope: Scope;
   onScope: (scope: Scope) => void;
   teams: readonly MyTeam[];
@@ -123,16 +124,18 @@ export function BoardBar({
   ];
   return (
     <div className={styles["boardBar"]}>
-      <SegmentedControl
-        label="Show"
-        className={styles["boardSegment"]}
-        options={[
-          { value: "projects", label: "Projects" },
-          { value: "people", label: "People" },
-        ]}
-        value={lens}
-        onValueChange={onLens}
-      />
+      {onLens ? (
+        <SegmentedControl
+          label="Show"
+          className={styles["boardSegment"]}
+          options={[
+            { value: "projects", label: "Projects" },
+            { value: "people", label: "People" },
+          ]}
+          value={lens}
+          onValueChange={onLens}
+        />
+      ) : null}
       {teams.length === 0 ? null : options.length <= 4 ? (
         <SegmentedControl
           label="Whose"

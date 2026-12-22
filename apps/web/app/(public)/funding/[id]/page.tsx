@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import styles from "../Funding.module.css";
-import { FundingActions } from "../FundingActions";
+import { ApplyWithAI } from "../FundingActions";
 
 import { Link } from "@/components/common/Link";
+import { SendLink } from "@/components/common/SendLink";
 import {
   DetailHead,
   DetailPage,
@@ -14,6 +15,8 @@ import {
   DetailWord,
 } from "@/components/patterns/Detail";
 import type { PageFigure } from "@/components/patterns/PageHead";
+import { RecordActions } from "@/components/patterns/RecordActions";
+import { ButtonLink } from "@/components/ui/Button";
 import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import {
   fundingProgramPath,
@@ -44,6 +47,7 @@ import { organizationEntityId } from "@/organizations/search";
 import { landmarkPhoto, placePhoto, type PlacePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import { AddToProject } from "@/profile/projects/AddToProject";
+import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
@@ -120,6 +124,9 @@ export default async function FundingProgramPage({
   const organization = await organizerPage(program);
   const daysLeft = fundingDaysLeft(program, today);
   const cover = coverPhoto(program);
+  const path = fundingProgramPath(program.id);
+  const { applyUrl, applyHost, calendarHref, calendarLabel, agentPrompt } =
+    fundingActionProps(program);
   const inTheirWords = fundingEligibilityQuotes(program);
   const quoted = new Set(inTheirWords);
   const otherFacts = program.facts.filter((fact) => !quoted.has(fact.quote));
@@ -165,41 +172,71 @@ export default async function FundingProgramPage({
           { label: "Funding", href: FUNDING_PATH },
           { label: program.name },
         ]}
+        sideFirst
         side={
-          <DetailProperties>
-            <DetailProperty label="Run by">
-              {organization ? (
-                <>
-                  <Link href={organization.href}>{program.organizer.name}</Link>{" "}
-                  ·{" "}
+          <>
+            <RecordActions
+              primary={
+                <ButtonLink href={applyUrl} target="_blank" rel="noreferrer">
+                  Apply
+                </ButtonLink>
+              }
+              note={`Opens ${applyHost}`}
+              save={<SaveButton path={path} title={program.name} />}
+              send={
+                <SendLink
+                  kind="funding"
+                  path={path}
+                  title={program.name}
+                  label="Send"
+                />
+              }
+              project={<AddToProject path={path} />}
+            >
+              <ApplyWithAI prompt={agentPrompt} />
+              {calendarHref ? (
+                <ButtonLink variant="ghost" href={calendarHref} download>
+                  {calendarLabel}
+                </ButtonLink>
+              ) : null}
+            </RecordActions>
+            <DetailProperties>
+              <DetailProperty label="Run by">
+                {organization ? (
+                  <>
+                    <Link href={organization.href}>
+                      {program.organizer.name}
+                    </Link>{" "}
+                    ·{" "}
+                    <a
+                      href={program.organizer.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {sourceHost(program.organizer.url)}{" "}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </>
+                ) : (
                   <a
                     href={program.organizer.url}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    {sourceHost(program.organizer.url)}{" "}
-                    <span aria-hidden="true">↗</span>
+                    {program.organizer.name}
                   </a>
-                </>
-              ) : (
-                <a
-                  href={program.organizer.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {program.organizer.name}
-                </a>
-              )}
-            </DetailProperty>
-            <DetailProperty label="Kind">
-              {FUNDING_KIND_LABELS[program.kind]}
-            </DetailProperty>
-            {program.status === "deadline" ? null : (
-              <DetailProperty label="Deadline">
-                <DetailWord>{fundingWhen(program)}</DetailWord>
+                )}
               </DetailProperty>
-            )}
-          </DetailProperties>
+              <DetailProperty label="Kind">
+                {FUNDING_KIND_LABELS[program.kind]}
+              </DetailProperty>
+              {program.status === "deadline" ? null : (
+                <DetailProperty label="Deadline">
+                  <DetailWord>{fundingWhen(program)}</DetailWord>
+                </DetailProperty>
+              )}
+            </DetailProperties>
+          </>
         }
       >
         <DetailHead
@@ -215,8 +252,6 @@ export default async function FundingProgramPage({
               detail={`On ${sourceHost(program.applyUrl ?? program.sourceUrl)}`}
             />
           )}
-          <FundingActions {...fundingActionProps(program)} />
-          <AddToProject path={fundingProgramPath(program.id)} />
           <p className={styles["sourceLine"]}>
             From{" "}
             <a href={program.sourceUrl} target="_blank" rel="noreferrer">

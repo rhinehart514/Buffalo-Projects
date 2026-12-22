@@ -186,7 +186,7 @@ test.describe("Searchable public inventory", () => {
       waitUntil: "domcontentloaded",
     });
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "beginners",
+      "Learn AI in Buffalo",
     );
     await expect(
       page.getByText(`We meet ${WEEKLY_MEETING_TIME}`).first(),
@@ -217,7 +217,7 @@ test.describe("Searchable public inventory", () => {
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "This one’s off the map.",
+          name: "This page isn’t here.",
         }),
       ).toBeVisible();
       const robotsDirectives = await page
@@ -255,20 +255,27 @@ test.describe("Searchable public inventory", () => {
       page.getByRole("heading", { level: 1, name: /^Jobs in / }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "What the current sources show" }),
+      page.getByText(/\d+ current openings? · \d+ employers?/).first(),
     ).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `https://buffaloprojects.com${locationPath}`,
     );
 
-    const collection = page.getByRole("list", { name: /^Jobs in / });
+    const collection = page.getByRole("table", { name: /^Jobs in / });
     const firstJob = collection.locator('a[href^="/jobs/"]').first();
     await expect(firstJob).toBeVisible();
     const detailPath = await firstJob.getAttribute("href");
     expect(detailPath).toMatch(/^\/jobs\/[a-z0-9-]+$/);
+    // A row opens the job beside the list, at the job's own address.
     await firstJob.click();
     await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
+    await expect(
+      page.getByRole("dialog").getByRole("heading").first(),
+    ).toBeVisible();
+
+    // The same address opened fresh is the job's own page.
+    await page.goto(detailPath!, { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", { name: "About this role" }),
     ).toBeVisible();
@@ -282,7 +289,7 @@ test.describe("Searchable public inventory on mobile", () => {
     page,
   }) => {
     for (const path of [
-      "/guides/wny-ai-resources",
+      "/guides/learn-ai-buffalo",
       "/jobs/sector/technology",
     ]) {
       await page.goto(path, { waitUntil: "domcontentloaded" });

@@ -23,7 +23,7 @@ The tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked
 
 Use a client's remote Streamable HTTP option. Not stdio, not SSE.
 
-Every setup list on the site (`/developers`, `/chatgpt`, Agents) renders from `agentClients` in `apps/web/src/profile/public/record/agentClients.ts`: one server name, `buffalo`, and one ChatGPT path (Plugins, then Add custom MCP server). Every list signs in; `/chatgpt` gives everyone `/mcp`.
+Every setup list on the site (`/developers`, with ChatGPT step by step at `/developers#chatgpt`, and Agents) renders from `agentClients` in `apps/web/src/profile/public/record/agentClients.ts`: one server name, `buffalo`, and one ChatGPT path (Plugins, then Add custom MCP server). Every list signs in.
 
 ```json
 {
@@ -65,7 +65,7 @@ A second first-time run (12/17) found four more, each fixed where it was read. `
 
 `search_jobs` with `coverageDetail: "compact"` leaves out what comes after the jobs that an agent rarely needs: the failed-read reasons, the always-zero fields and `expiredPostingCount`; `list_job_sources` still has the reasons.
 
-`search_jobs` takes `employmentType`, the filter `/jobs/full-time` and `/jobs/part-time` read. `search_events` takes `newSince`: events first listed after it, from the first-seen ledger `/new-this-week` reads. `get_organization` carries what the Organization page shows beyond its sources: `offerings` it published, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`, read by `organizations/pageReads.ts` for both. `get_occupation_figures` is `/data/jobs/cite/{soc}`: the state's Western New York employment, wages and outlook for one occupation beside our posting counts, with each source's citation.
+`search_jobs` takes `employmentType`, the filter `/jobs/full-time` and `/jobs/part-time` read. `search_events` takes `newSince`: events first listed after it, from the first-seen ledger `/events?new=1` reads. `get_organization` carries what the Organization page shows beyond its sources: `offerings` it published, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`, read by `organizations/pageReads.ts` for both. `get_occupation_figures` is `/data/jobs/cite/{soc}`: the state's Western New York employment, wages and outlook for one occupation beside our posting counts, with each source's citation.
 
 - `tools/list` is leaned (`app/mcp/leanToolList.ts`, applied in `app/api/agent/mcp/handler.ts`): no `$schema`, titles, date regexes or safe-integer bounds. Output schemas drop checks that only validate our own answer, and write each repeated shape once under `$defs`.
 - Each output schema keeps only its top-level fields (`shallowOutputSchema`): nested result shape was most of the list, and every answer still carries every field.
@@ -225,7 +225,7 @@ Each project has a brief: short notes its owners write, in sections that follow 
 
 ### Connecting a source
 
-`buffalo.connect` (`POST /api/projects/:id/connections`) connects a source Buffalo Projects then reads itself every night: Stripe (a restricted key with Read on Charges and Customers: paid charges become orders, the customer count a measure) or Plausible (a Stats API key and the site: each finished day becomes a "people reached" measure). It needs the sources scope and a project the key's person owns. The key is checked before anything is stored, an `sk_` secret key is refused, and it is kept sealed (`recordSourceSecrets`, envelope encryption, `projectRecord/connectors/seal.ts`); no answer ever carries more than its last four characters. Without a key the tool returns `connectLink`, `/sources?connect=<connector>&project=<id>`, which the person opens to paste it themselves.
+`buffalo.connect` (`POST /api/projects/:id/connections`) connects a source Buffalo Projects then reads itself every night: Stripe (a restricted key with Read on Charges and Customers: paid charges become orders, the customer count a measure) or Plausible (a Stats API key and the site: each finished day becomes a "people reached" measure). It needs the sources scope and a project the key's person owns. The key is checked before anything is stored, an `sk_` secret key is refused, and it is kept sealed (`recordSourceSecrets`, envelope encryption, `projectRecord/connectors/seal.ts`); no answer ever carries more than its last four characters. Without a key the tool returns `connectLink`, `/projects?view=sources&connect=<connector>&project=<id>`, which the person opens to paste it themselves.
 
 What the source says is written by the source's own adapter, so the charts count it (`readBySource` in `core.ts`); a number an agent records with `buffalo.record` for a source we read is its claim and is never charted. On a source no reader of ours has ever written for, a commit, release, deploy or measure a person or their agent records counts for the project's own people only (`isReported` in `projectRecord/readings.ts`), `record.measures.reported { events, sourceIds }` says how much, and the `unread` item in `now` carries the `buffalo.record` call that reports a repository's commits. A key is deleted when its source is removed, when the project is deleted, when the person who brought it leaves the project, and with their account. With no server secret to seal with, connecting refuses and nothing is stored.
 
@@ -237,7 +237,7 @@ Company facts are the brief's `company` section. People write them on the projec
 
 `buffalo.funding` (`GET /api/projects/:id/funding?program=`) is read-only and needs a key that reaches the project; no key reads another person's record. The agent drafts from the packet, a person sends the application, and the agent then records `kind: submission` with `data { programId, receiptUrl }`. Nothing here applies for anyone.
 
-### Your week
+### Now, and what is saved
 
 `buffalo.now` (`apps/mcp/src/nowTool.ts`) is the first call of a session and reads only. It composes reads the other tools make (`/api/projects`, `/api/handoffs`, `/api/week`, then one project's record and its funding) into one short answer, also sent as text.
 
@@ -258,7 +258,7 @@ An agent also reads its person, not only their projects (12/17). `GET /api/agent
 
 A goal also comes from what an agent said it is on (`from: "focus"`, `turn: "an-agent"`): the newest focus line per agent in the last half hour on that project, so a person's other agents don't start the same thing. It carries no call and lapses on its own.
 
-`buffalo.week` (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/week` page shows: each saved search's rows from the last two weeks (rows they marked not for them left out), their last look as `since`, new matches a day for twelve weeks, things they saved whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), the site it was read from, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking one and forgetting one are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#your-week).
+`buffalo.week` (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/saved` page shows: each saved search's rows from the last two weeks (rows they marked not for them left out), their last look as `since`, new matches a day for twelve weeks, things they saved whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), the site it was read from, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking one and forgetting one are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#saved).
 
 ### Jobs, for a person who hires
 

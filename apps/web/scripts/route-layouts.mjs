@@ -77,10 +77,10 @@ export const EXEMPT = [
   "/releases", // Season's Launchings, the holiday card with a door a day (through Jan 5)
   "/events", // the full-screen map; its list lives in the map's own panel
   "/projects", // Projects, the signed-in home: a table of charts filling the pane (12/14)
-  "/sources", // Sources, the coverage map: the same table seen from below (12/14)
   "/agents", // Agents: the same Instrument frame, a table of charts filling the pane (12/14)
+  "/saved", // Saved: the same Instrument frame, what you kept and what is new for it (12/21)
+  "/events/week/[start]", // /events?week=…: a later week on /events' own map and list (12/21)
   "/map", // the full-screen map, moved from / on 12/10
-  "/week", // Your week: the same Instrument frame, what is new for what you follow (12/14)
 ];
 
 /**

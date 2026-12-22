@@ -8,6 +8,7 @@ import { useYourProjects } from "@/profile/ownerData";
 import {
   readOwner,
   useOwnerRead,
+  useOwnerReads,
   writeOwner,
   peekOwnerRead,
 } from "@/profile/ownerReads";
@@ -90,6 +91,34 @@ export function useAddTarget() {
     setChosen(projectId);
   }, []);
   return { projects, target, choose };
+}
+
+/**
+ * What is on each of these projects, by project: null until every one has
+ * answered. One that didn't load is left out rather than holding the rest.
+ */
+export function useAddedAcross(
+  uid: string | null,
+  projectIds: readonly string[] | null,
+): Readonly<Record<string, readonly AddedItem[]>> | null {
+  useOwnerReads();
+  useEffect(() => {
+    if (uid) {
+      for (const id of projectIds ?? []) {
+        void readOwner(uid, addedKey(id), () => fetchAdded(id));
+      }
+    }
+  }, [uid, projectIds]);
+  if (!uid || !projectIds) {
+    return null;
+  }
+  const reads = projectIds.map(
+    (id) =>
+      [id, peekOwnerRead<readonly AddedItem[]>(uid, addedKey(id))] as const,
+  );
+  return reads.every(([, read]) => read.at || read.error)
+    ? Object.fromEntries(reads.map(([id, read]) => [id, read.value ?? []]))
+    : null;
 }
 
 /** What is on one project, and the moves that change it: each at once, with an Undo. */

@@ -1,4 +1,4 @@
-/* The phone's bottom tab bar (the canvas's PhoneBar, 12/17). */
+/* The phone's bottom tab bar (the canvas's PhoneBar, 12/17; five tabs, 12/21). */
 
 .bar {
   position: fixed;
@@ -12,7 +12,8 @@
 
 .bar ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Even, except that Organizations keeps its whole word at 360. */
+  grid-template-columns: repeat(5, minmax(max-content, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;

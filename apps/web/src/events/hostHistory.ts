@@ -211,32 +211,6 @@ export function hostHistory(
 }
 
 /**
- * What an event page says about the record behind it: its series' past
- * dates, and its host's past events when the host has run more than this
- * one series. Null where nothing is past.
- */
-export function eventHistoryLines(
-  event: PublishedEvent,
-  events: readonly PublishedEvent[],
-  today: string,
-  past: readonly PastEventEntry[],
-): { series: string | null; host: string | null } {
-  const all = listEventSeries(events, today);
-  const group = all.find((series) =>
-    series.members.some((member) => member.id === event.id),
-  );
-  const seriesRecord = group ? seriesHistory(group, all, past) : null;
-  const hostRecord = hostHistory(event.host, events, today, past);
-  return {
-    series: seriesRecord ? historySentence(seriesRecord, "date", today) : null,
-    host:
-      hostRecord && hostRecord.pastCount > (seriesRecord?.pastCount ?? 0)
-        ? historySentence(hostRecord, "event", today)
-        : null,
-  };
-}
-
-/**
  * The record line for an Organization's page: the host its listed events name
  * with the most past events on record. Null when nothing is past.
  */

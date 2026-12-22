@@ -2,8 +2,11 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 
+import styles from "./OfferingComposer.module.css";
+
 import { sheet as c } from "@/components/patterns/Sheet";
 import { Input } from "@/components/ui/Input";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Toggle } from "@/components/ui/toggle";
 import {
   parseTime,
@@ -243,6 +246,11 @@ export function PlaceField({
   );
 }
 
+const PAY_UNITS: readonly { value: PayUnit; label: string }[] = [
+  { value: "hour", label: "an hour" },
+  { value: "year", label: "a year" },
+];
+
 /**
  * Pay exactly as the Organization states it: a figure or a range, by the
  * hour or the year, shown back as the posting will read. Wording this can't
@@ -324,19 +332,13 @@ export function PayField({
           onChange={(event) => figures({ low, high: event.target.value, unit })}
         />
       </span>
-      <span className={c["units"]} role="group" aria-label="Paid by">
-        {(["hour", "year"] as const).map((each) => (
-          <button
-            key={each}
-            type="button"
-            className={c["unit"]}
-            aria-pressed={unit === each}
-            onClick={() => figures({ low, high, unit: each })}
-          >
-            {each === "hour" ? "an hour" : "a year"}
-          </button>
-        ))}
-      </span>
+      <SegmentedControl
+        label="Paid by"
+        className={styles["unit"] ?? ""}
+        options={PAY_UNITS}
+        value={unit}
+        onValueChange={(next) => figures({ low, high, unit: next })}
+      />
       {said ? (
         <span className={c["readBack"]}>Reads “{said}”</span>
       ) : (

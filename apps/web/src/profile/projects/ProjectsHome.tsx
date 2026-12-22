@@ -13,6 +13,7 @@ import {
 import { AgentWay } from "./AgentWay";
 import type { Around } from "./around";
 import { AroundYou } from "./AroundYou";
+import { Delivered } from "./Delivered";
 import { FirstStep } from "./FirstStep";
 import { failed } from "./frame";
 import { suggest, type Suggestion } from "./intent";
@@ -23,24 +24,31 @@ import {
   stampOf,
   type Readings,
   type TableHandle,
+  usePhone,
 } from "./measures/ProjectsTable";
 import { Queue } from "./measures/Queue";
 import type { TeamMove } from "./measures/RowMenu";
 import { shownName, type RowView } from "./measures/rows";
 import { ImportPanel, WAYS, type Candidates, type Way } from "./panes";
 import styles from "./ProjectsHome.module.css";
+import { ProjectsTabs, SOURCES_TAB } from "./ProjectsTabs";
 import { RepoPicker, type Adding } from "./RepoPicker";
-import { useWaitingOnYou } from "./useYourQueue";
+import { useWaitingOnYou } from "./useWaitingOnYou";
 import { useYourWants, WantsAsk, WantsRoute } from "./Wants";
+import { YourAhead } from "./YourAhead";
 
 import { Link } from "@/components/common/Link";
 import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { CaretRight } from "@/icons";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { whyFailed } from "@/lib/http/whyFailed";
 import {
   fetchLookedAt,
   fetchYourProjects,
@@ -95,6 +103,39 @@ type Yours =
   | { readonly status: "ready"; readonly value: YourProjects | null }
   | { readonly status: "failed"; readonly error: string };
 
+/** A phone's bar has no room for the filter: past this many, it leads the page. */
+const PHONE_FILTER_FROM = 6;
+/** Rows held while your projects are first read, when the count isn't known. */
+const ROWS_HELD = 3;
+
+/**
+ * The board before your projects are read, holding its room: Needs you, then
+ * a line per project the sidebar last knew of.
+ */
+function BoardWaiting({ uid }: { uid: string | null }) {
+  const known = useShellYoursStore((state) => state.yours?.projects.length);
+  if (known === 0) {
+    return (
+      <p className={styles["note"]} role="status">
+        Opening your projects…
+      </p>
+    );
+  }
+  return (
+    <>
+      <Queue uid={uid} items={null} />
+      <div className={styles["held"]} aria-busy="true">
+        <span className="sr-only" role="status">
+          Opening your projects…
+        </span>
+        {Array.from({ length: known ?? ROWS_HELD }, (_, i) => (
+          <Skeleton key={i} variant="text" />
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function ProjectsHome({
   start,
   keep,
@@ -122,6 +163,7 @@ export function ProjectsHome({
   keep: string;
 }) {
   const router = useRouter();
+  const phone = usePhone();
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const [said, setSaid] = useState(start);
@@ -527,7 +569,7 @@ export function ProjectsHome({
         case "connect":
           setTyped("");
           router.push(
-            `/sources?connect=${intent.service}&project=${encodeURIComponent(intent.project.id)}`,
+            `${SOURCES_TAB}&connect=${intent.service}&project=${encodeURIComponent(intent.project.id)}`,
           );
           return;
         case "backBurner":
@@ -603,6 +645,14 @@ export function ProjectsHome({
     () => all.filter((item) => item.project.status === "paused"),
     [all],
   );
+  const aheadProjects = useMemo(
+    () =>
+      projects.map((item) => ({
+        id: item.project.id,
+        name: shownName(item.project.name),
+      })),
+    [projects],
+  );
   const reading = yours.status === "loading";
   const empty = yours.status === "ready" && all.length === 0;
 
@@ -644,6 +694,7 @@ export function ProjectsHome({
             name: item.project.name,
             href: item.project.path,
             owner: item.ownerName,
+            sources: item.project.sources,
           })),
           readings: readings.value,
           waiting,
@@ -652,6 +703,27 @@ export function ProjectsHome({
         })
       : null;
 
+  // The dates coming up across them, between Needs you and the board.
+  const ahead = <YourAhead uid={uid} projects={aheadProjects} today={today} />;
+
+  const filter = (
+    <CommandField
+      value={typed}
+      onChange={(next) => {
+        setTyped(next);
+        if (!next.trim() && view.kind === "filter") {
+          setView({ kind: "all" });
+        }
+      }}
+      suggestions={suggestions.map((item, index) => ({
+        key: `${index}:${item.label}`,
+        label: item.label,
+      }))}
+      onRun={(index) => run(suggestions[index])}
+      label="Filter projects, or type what to do"
+      placeholder="Filter projects"
+    />
+  );
   const open = adding || empty;
   // A first sitting with GitHub connected (nothing yet, or just back from
   // GitHub): your repositories lead, every one shown already ticked, and
@@ -693,27 +765,9 @@ export function ProjectsHome({
         purpose={
           empty ? "" : "Where each project stands, from what it’s connected to"
         }
+        beside={empty ? null : <ProjectsTabs current="board" />}
         stamp={stamp}
-        tools={
-          all.length ? (
-            <CommandField
-              value={typed}
-              onChange={(next) => {
-                setTyped(next);
-                if (!next.trim() && view.kind === "filter") {
-                  setView({ kind: "all" });
-                }
-              }}
-              suggestions={suggestions.map((item, index) => ({
-                key: `${index}:${item.label}`,
-                label: item.label,
-              }))}
-              onRun={(index) => run(suggestions[index])}
-              label="Filter projects, or type what to do"
-              placeholder="Filter projects"
-            />
-          ) : null
-        }
+        tools={all.length && !phone ? filter : null}
         action={
           empty ? null : (
             <Button
@@ -737,6 +791,7 @@ export function ProjectsHome({
       />
       <div className={styles["body"]}>
         {uid ? <TeamJoin /> : null}
+        {phone && all.length > PHONE_FILTER_FROM ? filter : null}
         {deciding ? (
           <p className={styles["note"]} role="status">
             Opening your projects…
@@ -870,20 +925,20 @@ export function ProjectsHome({
 
         {yours.status === "failed" ? (
           <p className={styles["note"]} role="status">
-            {yours.error}{" "}
+            {whyFailed(yours.error)}{" "}
             <Button variant="link" size="xs" onClick={() => void load()}>
               Try again
             </Button>
           </p>
         ) : null}
-        {reading ? (
-          <p className={styles["note"]} role="status">
-            Opening your projects…
-          </p>
-        ) : null}
+        {reading ? <BoardWaiting uid={uid} /> : null}
         <JoinRequests />
         {first && !adding && projects.length === 1 ? (
-          <Queue uid={uid} items={queue} />
+          <>
+            {/* With nothing waiting, its one step below is the move. */}
+            {queue?.length ? <Queue uid={uid} items={queue} /> : null}
+            {ahead}
+          </>
         ) : null}
         {first && !adding ? (
           <FirstStep
@@ -901,6 +956,7 @@ export function ProjectsHome({
             handle={table}
             uid={uid}
             queue={queue}
+            ahead={ahead}
             view={view}
             narrowed={
               view.kind === "quiet" || view.kind === "moving" ? (
@@ -933,6 +989,11 @@ export function ProjectsHome({
             }
           />
         ) : null}
+        {askingWants ? (
+          <div className={styles["wants"]}>
+            <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
+          </div>
+        ) : null}
         {backBurner.length ? (
           <p className={styles["note"]}>
             Back burner:{" "}
@@ -943,23 +1004,6 @@ export function ProjectsHome({
               </span>
             ))}
           </p>
-        ) : null}
-        {uid && !reading ? (
-          <TeamPanel
-            key={teamMoves}
-            // Only an owner puts a project in a team.
-            projects={all
-              .filter((item) => item.role === "owner")
-              .map((item) => ({
-                id: item.project.id,
-                name: item.project.name,
-              }))}
-          />
-        ) : null}
-        {askingWants ? (
-          <div className={styles["wants"]}>
-            <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
-          </div>
         ) : null}
         {all.length && !askingWants && yourWants.wants?.length ? (
           <div className={styles["around"]}>
@@ -972,6 +1016,34 @@ export function ProjectsHome({
           </div>
         ) : all.length || starting ? (
           <AroundYou around={around} className={styles["around"]} />
+        ) : null}
+        <Delivered lines={waiting?.delivered ?? []} />
+        {uid && !reading ? (
+          <Collapsible.Root className={styles["team"]}>
+            <Collapsible.Trigger
+              render={
+                <Button variant="ghost" className={styles["teamLine"]}>
+                  <CaretRight size={12} aria-hidden="true" />
+                  Teams
+                  <span className={styles["teamNote"]}>
+                    Start one, invite people, choose which projects they see
+                  </span>
+                </Button>
+              }
+            />
+            <Collapsible.Panel>
+              <TeamPanel
+                key={teamMoves}
+                // Only an owner puts a project in a team.
+                projects={all
+                  .filter((item) => item.role === "owner")
+                  .map((item) => ({
+                    id: item.project.id,
+                    name: item.project.name,
+                  }))}
+              />
+            </Collapsible.Panel>
+          </Collapsible.Root>
         ) : null}
       </div>
     </div>

@@ -7,6 +7,7 @@ import {
   OnetAttribution,
 } from "../../_facets/FacetJobsPage";
 import {
+  collectionHeading,
   getJobCollection,
   jobCollectionMetadata,
 } from "../../_lib/collections";
@@ -25,7 +26,6 @@ import {
 } from "@/queries/buffaloNow";
 import {
   collectionAnswers,
-  collectionEmployerLinks,
   collectionSummary,
 } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
@@ -93,7 +93,7 @@ export default async function LocationJobsPage({ params }: Props) {
   });
   return (
     <JobCollectionPage
-      title={`Jobs in ${place}`}
+      title={collectionHeading(projection)}
       description={`${collectionSummary(projection)} Listed where the posting's location names ${collection.label}.`}
       projection={projection}
       canonicalPath={canonicalPath}
@@ -103,10 +103,6 @@ export default async function LocationJobsPage({ params }: Props) {
           <IndexAnswers
             title={`Jobs in ${place}: common questions`}
             answers={answers}
-          />
-          <IndexLinks
-            title="Employers with the most openings"
-            links={collectionEmployerLinks(projection.data.jobs)}
           />
           <IndexLinks
             title={`Hiring in ${collection.label}`}

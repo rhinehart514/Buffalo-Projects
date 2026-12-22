@@ -7,7 +7,7 @@ import {
   venuePhoto,
 } from "./venuePhoto";
 
-import { landmarkPhoto, placePhoto } from "@/places/photos";
+import { landmarkPhoto } from "@/places/photos";
 
 function at(venue: string, host = "A host", place: string | null = null) {
   return venuePhoto({
@@ -36,42 +36,22 @@ describe("venuePhoto", () => {
     );
   });
 
-  it("shows Fountain Plaza for downtown", () => {
+  it("shows Fountain Plaza for Fountain Plaza", () => {
     expect(at("Fountain Plaza, Buffalo")).toBe(landmarkPhoto("fountain-plaza"));
-    expect(at("Buffalo Place Rooftop, 671 Main Street")).toBe(
-      landmarkPhoto("fountain-plaza"),
-    );
-    expect(at("Seneca One lobby, 1 Main Street Buffalo")).toBe(
-      landmarkPhoto("fountain-plaza"),
-    );
   });
 
-  it("keeps Main Street outside downtown on the town's photo", () => {
-    expect(at("Tri-Main Center, 2495 Main Street, Buffalo, NY")).toBe(
-      placePhoto("buffalo"),
-    );
-    expect(at("87 Main Street, Hamburg, NY 14075")).toBe(placePhoto("hamburg"));
-  });
-
-  it("falls back to the town the address names", () => {
+  it("never stands a town in for the venue", () => {
+    expect(at("Seneca One lobby, 1 Main Street Buffalo")).toBeNull();
     expect(
-      at(
-        "The Exchange at Beverly Gray, 334 East Utica Street, Buffalo, NY 14208",
-      ),
-    ).toBe(placePhoto("buffalo"));
-    expect(at("Village Hall, 50 Main Street, East Aurora, NY 14052")).toBe(
-      placePhoto("east-aurora"),
-    );
+      at("Village Hall, 50 Main Street, East Aurora, NY 14052"),
+    ).toBeNull();
   });
 
-  it("shows none online, with no venue, or in a town without a photo", () => {
+  it("shows none online or with no venue", () => {
     expect(at("Online")).toBeNull();
     expect(at("Zoom")).toBeNull();
     expect(at("")).toBeNull();
     expect(at("Venue on Meetup")).toBeNull();
-    expect(
-      at("Angola Public Library, 34 N Main St, Angola, NY 14006"),
-    ).toBeNull();
   });
 });
 

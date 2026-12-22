@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { whyFailed } from "@/lib/http/whyFailed";
 
 /*
  * The Team on Projects (docs/product.md, 12/14: "Team is a switcher on
@@ -39,9 +40,9 @@ type Load<T> =
 
 /** What a failed call says; the request helper always rejects with an Error. */
 function message(error: Error | null): string {
-  return (
+  return whyFailed(
     error?.message ||
-    "Couldn’t reach the team. Check your connection and try again."
+      "Couldn’t reach the team. Check your connection and try again.",
   );
 }
 

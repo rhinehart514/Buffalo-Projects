@@ -18,6 +18,18 @@
   line-height: var(--leading-ui);
 }
 
+/* With no photo the logo stands alone on white: a hairline gives it an edge,
+   as a row's small logo has. */
+.kind [data-slot="mark"]:not([data-empty]) {
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+/* The page's own top padding is the room under the photo. */
+.banner > figure {
+  margin-bottom: 0;
+}
+
 .lede {
   max-width: calc(60 * var(--ch));
   margin: 0;

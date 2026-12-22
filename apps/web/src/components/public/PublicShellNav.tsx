@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import { isShellPlaceCurrent } from "./publicNavigation";
+import { isShellPlaceCurrent, SAVED_PATH } from "./publicNavigation";
 import styles from "./PublicShellNav.module.css";
 import { useHomeHref, useShellPlaces } from "./useShellPlaces";
 import { YouMenu, YouTrigger } from "./YouMenu";
@@ -64,11 +64,11 @@ function SiteSearch() {
   );
 }
 
-/** Off the Map, Saved opens the Map with only what you saved. */
+/** What you saved, on every page. */
 function SavedLink() {
   return (
     <ButtonLink
-      render={<Link href={`${MAP_PATH}?saved=1`} />}
+      render={<Link href={SAVED_PATH} />}
       variant="ghost"
       size="content"
       data-nav-control
@@ -82,8 +82,7 @@ function SavedLink() {
 /**
  * The top bar on the art-directed pages (Tuesday nights, Vision, an event's
  * stage): brand, the same places as the sidebar, search, Saved and You,
- * always in that order. Search opens the Map's results; Saved opens the Map
- * with only what you saved.
+ * always in that order. Search opens the Map's results.
  */
 export function PublicShellNav({
   position = "fixed",

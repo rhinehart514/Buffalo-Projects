@@ -861,7 +861,7 @@ describe("buffalo.connect", () => {
         connections: [],
         connectLinks: {
           plausible:
-            "https://buffaloprojects.com/sources?connect=plausible&project=p1",
+            "https://buffaloprojects.com/projects?view=sources&connect=plausible&project=p1",
         },
       }),
     );
@@ -874,7 +874,7 @@ describe("buffalo.connect", () => {
     );
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain(
-      "sources?connect=plausible&project=p1",
+      "projects?view=sources&connect=plausible&project=p1",
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

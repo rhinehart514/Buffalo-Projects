@@ -13,6 +13,7 @@ import { fundingProgramPath, getOpenFunding } from "@/funding/catalog";
 import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
 import { fundingActionProps, fundingWhen, sourceHost } from "@/funding/display";
 import { organizationMark } from "@/organizations/marks";
+import { AddToProject } from "@/profile/projects/AddToProject";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** A program as it opens beside the list: what it gives, who can apply, where to apply. */
@@ -41,6 +42,7 @@ export function FundingPeek({ id }: { id: string }) {
         </PeekAction>
       }
     >
+      <AddToProject path={fundingProgramPath(program.id)} />
       <PeekFacts
         facts={[
           { label: "Run by", value: program.organizer.name },

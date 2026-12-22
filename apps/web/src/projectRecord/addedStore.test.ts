@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as addable from "./addable";
-import { ADDED_MAX, type AroundItem, picksOf, withPicks } from "./added";
+import * as addable from "@/listings/resolve";
+import type { AroundItem } from "@/listings/item";
+import { ADDED_MAX, picksOf, withPicks } from "./added";
 import {
   addedNow,
   addToProject,
@@ -39,7 +40,7 @@ afterEach(() => vi.restoreAllMocks());
 async function project(listed: readonly AroundItem[] = [item(), night]) {
   const { db } = createFirestoreFixture();
   const resolve = vi
-    .spyOn(addable, "resolveAdded")
+    .spyOn(addable, "resolveListing")
     .mockImplementation(
       async (paths) =>
         new Map(

@@ -94,7 +94,7 @@ const WEEKS = 12;
 const WEEK_MS = 7 * 86_400_000;
 const DAY_MS = 86_400_000;
 const ROW_CHART = 28;
-const LEAD_CHART = 40;
+const LEAD_CHART = 22;
 const PEEK_CHART = 36;
 /** Help is news once a project has this many commits in twelve weeks. */
 const NEWS_COMMITS = 20;

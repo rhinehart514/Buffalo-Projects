@@ -45,9 +45,9 @@ export function useShellSession(): "pending" | "in" | "out" {
 }
 
 /**
- * Where the Buffalo Projects mark goes: the map for a visitor, Your projects
+ * Where the Buffalo Projects mark goes: home for a visitor, Your projects
  * for someone signed in, so the home gesture never takes a builder out of
- * their work. The map stays one click away under Jobs and Events.
+ * their work.
  */
 export function useHomeHref(): string {
   const uid = useAuthStore((state) => state.user?.uid ?? null);

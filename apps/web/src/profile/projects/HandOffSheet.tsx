@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Bot, Copy, Link2, UserRound } from "@/icons";
 import { clientRequest } from "@/lib/http/clientRequest";
+import { whyFailed } from "@/lib/http/whyFailed";
 import { capital, doneWhenShort } from "@/profile/public/record/handoffWords";
 import type { People } from "@/projectRecord/contracts";
 import type { Closer } from "@/projectRecord/doneWhen";
@@ -24,6 +25,7 @@ import type {
   HandoffRead,
   HandoffTarget,
 } from "@/projectRecord/handoffStore";
+import { useAuthStore } from "@/stores/authStore";
 
 /** What GET /api/projects/:id/handoffs answers. */
 export interface HandoffsRead {
@@ -34,9 +36,9 @@ export interface HandoffsRead {
 }
 
 /*
- * Hand work off from a project (12/17): who takes it (a teammate, an agent
- * with what it has closed here, a Buffalo handle, or anyone by a private
- * link), the ask in a line, and what closes it: evidence one of the
+ * Hand work off from a project (12/17): who takes it (your own agent with
+ * what it has closed here, anyone by a private link, someone else on the
+ * project, or a Buffalo handle), the ask in a line, and what closes it: evidence one of the
  * project's own sources can show, or the asker's own word. Nothing is sent.
  */
 
@@ -58,12 +60,11 @@ function closedWords(closed: ClosedHistory): string {
   return `closed ${closed.total} here${byEvidence ? `, ${byEvidence} by evidence` : ""}`;
 }
 
-function targetNote(target: HandoffTarget): string {
-  if (target.to.kind === "agent" && "holder" in target) {
-    return `${target.you ? "This agent" : `${target.holder}’s agent`} · ${closedWords(target.closed)}`;
+function targetNote(target: HandoffTarget, yours: boolean): string {
+  if ("holder" in target) {
+    return `${yours ? "Your" : `${target.holder}’s`} agent · ${closedWords(target.closed)}`;
   }
-  const role = "role" in target && target.role === "owner" ? "Owner" : "On it";
-  return `${target.you ? "You" : role} · ${closedWords(target.closed)}`;
+  return `${target.role === "owner" ? "Owner" : "On it"} · ${closedWords(target.closed)}`;
 }
 
 /** The done-when to send, from the chosen closer and what the asker typed. */
@@ -114,19 +115,22 @@ export function HandOffSheet({
   onClose: () => void;
   onMade: () => void;
 }) {
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  // Your own agents, then everyone else on it. Never you: it is already yours.
   const targets = useMemo(
     () =>
-      // Teammates first, then agents (yours first), then you.
-      read.canHandTo
-        .map((target, index) => ({ target, index }))
-        .sort(
-          (a, b) =>
-            Number(a.target.to.kind === "agent") -
-              Number(b.target.to.kind === "agent") ||
-            Number(a.target.you && a.target.to.kind === "person") -
-              Number(b.target.you && b.target.to.kind === "person"),
-        ),
-    [read.canHandTo],
+      read.canHandTo.flatMap((target, index) =>
+        target.you
+          ? []
+          : [
+              {
+                target,
+                index,
+                yours: "holderId" in target && target.holderId === uid,
+              },
+            ],
+      ),
+    [read.canHandTo, uid],
   );
   const [who, setWho] = useState<Who | null>(null);
   const [handle, setHandle] = useState("");
@@ -199,7 +203,9 @@ export function HandOffSheet({
       onClose();
     } catch (error) {
       setProblem(
-        error instanceof Error ? error.message : "Couldn’t hand it off.",
+        error instanceof Error
+          ? whyFailed(error.message)
+          : "Couldn’t hand it off.",
       );
     } finally {
       setBusy(false);
@@ -252,6 +258,31 @@ export function HandOffSheet({
     );
   }
 
+  const targetRow = ({ target, index, yours }: (typeof targets)[number]) => {
+    const on = who?.kind === "target" && who.index === index;
+    return (
+      <li key={`${target.to.kind}-${index}`}>
+        <Button
+          variant="surface"
+          className={styles["pick"]}
+          role="radio"
+          aria-checked={on}
+          onClick={() => setWho({ kind: "target", index })}
+        >
+          <span className={styles["glyph"]} aria-hidden="true">
+            {target.to.kind === "agent" ? (
+              <Bot size={16} />
+            ) : (
+              <UserRound size={16} />
+            )}
+          </span>
+          <span className={styles["name"]}>{target.name}</span>
+          <span className={styles["note"]}>{targetNote(target, yours)}</span>
+        </Button>
+      </li>
+    );
+  };
+
   return (
     <Sheet title="Hand off" onClose={onClose} locked={busy}>
       <form
@@ -275,58 +306,7 @@ export function HandOffSheet({
           <div className={styles["line"]} role="radiogroup" aria-label="Who">
             <span className={styles["label"]}>Who</span>
             <ul className={styles["who"]}>
-              {targets.map(({ target, index }) => {
-                const on = who?.kind === "target" && who.index === index;
-                return (
-                  <li key={`${target.to.kind}-${index}`}>
-                    <Button
-                      variant="surface"
-                      className={styles["pick"]}
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => setWho({ kind: "target", index })}
-                    >
-                      <span className={styles["glyph"]} aria-hidden="true">
-                        {target.to.kind === "agent" ? (
-                          <Bot size={16} />
-                        ) : (
-                          <UserRound size={16} />
-                        )}
-                      </span>
-                      <span className={styles["name"]}>{target.name}</span>
-                      <span className={styles["note"]}>
-                        {targetNote(target)}
-                      </span>
-                    </Button>
-                  </li>
-                );
-              })}
-              <li>
-                <Button
-                  variant="surface"
-                  className={styles["pick"]}
-                  role="radio"
-                  aria-checked={who?.kind === "handle"}
-                  onClick={() => setWho({ kind: "handle" })}
-                >
-                  <span className={styles["glyph"]} aria-hidden="true">
-                    @
-                  </span>
-                  <span className={styles["name"]}>A Buffalo handle</span>
-                  <span className={styles["note"]}>
-                    Someone outside this project
-                  </span>
-                </Button>
-                {who?.kind === "handle" ? (
-                  <Input
-                    className={styles["under"]}
-                    aria-label="Handle"
-                    placeholder="@ana-ruiz"
-                    value={handle}
-                    onChange={(event) => setHandle(event.target.value)}
-                  />
-                ) : null}
-              </li>
+              {targets.filter((each) => each.yours).map(targetRow)}
               <li>
                 <Button
                   variant="surface"
@@ -351,6 +331,33 @@ export function HandOffSheet({
                     maxLength={80}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
+                  />
+                ) : null}
+              </li>
+              {targets.filter((each) => !each.yours).map(targetRow)}
+              <li>
+                <Button
+                  variant="surface"
+                  className={styles["pick"]}
+                  role="radio"
+                  aria-checked={who?.kind === "handle"}
+                  onClick={() => setWho({ kind: "handle" })}
+                >
+                  <span className={styles["glyph"]} aria-hidden="true">
+                    @
+                  </span>
+                  <span className={styles["name"]}>A Buffalo handle</span>
+                  <span className={styles["note"]}>
+                    Someone outside this project
+                  </span>
+                </Button>
+                {who?.kind === "handle" ? (
+                  <Input
+                    className={styles["under"]}
+                    aria-label="Handle"
+                    placeholder="@ana-ruiz"
+                    value={handle}
+                    onChange={(event) => setHandle(event.target.value)}
                   />
                 ) : null}
               </li>

@@ -1,0 +1,136 @@
+import "server-only";
+
+import type { AroundItem } from "./item";
+
+import {
+  eventPath,
+  eventUpcomingDate,
+  findPublicEvent,
+} from "@/events/publicIndex";
+import type { PublishedEvent } from "@/events/schema";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
+import {
+  fundingProgramPath,
+  isFundingOpen,
+  listOpenFunding,
+} from "@/funding/catalog";
+import type { FundingProgram } from "@/funding/contracts";
+import { fundingAmount } from "@/funding/display";
+import { nextNight } from "@/incubator/night";
+import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import { jobDeadline } from "@/jobs/facts";
+import { findPublicJob } from "@/jobs/publicIndex";
+import { employerName, jobPath } from "@/jobs/publicPresentation";
+import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { shortPay } from "@/jobs/shortPay";
+import { employerStatedPay } from "@/jobs/trust";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { organizationMark } from "@/organizations/marks";
+import { todayIso } from "@/time/buffaloDate";
+
+/*
+ * A page's address as the thing on it, read from the same public record its
+ * page renders. Null once the source no longer lists it. Every field is what
+ * the source said; an amount or a date it doesn't state is null.
+ */
+
+const markOf = (name: string) => organizationMark(name)?.src ?? null;
+
+export function eventItem(
+  event: PublishedEvent,
+  today: string,
+): AroundItem | null {
+  const date = eventUpcomingDate(event, today);
+  return date
+    ? {
+        path: eventPath(event),
+        kind: "event",
+        title: event.name,
+        organization: event.host,
+        date,
+        detail: null,
+        mark: markOf(event.host),
+      }
+    : null;
+}
+
+export function fundingItem(program: FundingProgram): AroundItem {
+  return {
+    path: fundingProgramPath(program.id),
+    kind: "funding",
+    title: program.name,
+    organization: program.organizer.name,
+    date: program.deadline,
+    detail: fundingAmount(program),
+    mark: markOf(program.organizer.name),
+  };
+}
+
+export function jobItem(job: PublishedJob): AroundItem {
+  const employer = employerName(job);
+  const pay = employerStatedPay(job);
+  return {
+    path: jobPath(job),
+    kind: "job",
+    title: job.title ?? "Untitled opening",
+    organization: employer,
+    date: jobDeadline(job),
+    detail: pay ? shortPay(pay) : null,
+    mark: markOf(employer),
+  };
+}
+
+export function nightItem(now: Date): AroundItem {
+  return {
+    path: WEEKLY_COHORT_NIGHT.path,
+    kind: "event",
+    title: "Tuesday night",
+    organization: WEEKLY_COHORT_NIGHT.place,
+    date: nextNight(now.getTime()).date,
+    detail: null,
+    mark: "/brand/buffalo-projects-rocket.svg",
+  };
+}
+
+function resolveOne(path: string, now: Date): AroundItem | null {
+  if (path === WEEKLY_COHORT_NIGHT.path) {
+    return nightItem(now);
+  }
+  const today = todayIso(now);
+  const [, section, id = ""] = path.split("/");
+  switch (section) {
+    case "jobs": {
+      const job = findPublicJob(id, now);
+      return job ? jobItem(job) : null;
+    }
+    case "events": {
+      const event = findPublicEvent(id);
+      return event ? eventItem(event, today) : null;
+    }
+    case "funding": {
+      const program = listOpenFunding(today).find((each) => each.id === id);
+      return program && isFundingOpen(program, today)
+        ? fundingItem(program)
+        : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** What is on each of these pages now; a page whose source took it down is absent. */
+export async function resolveListing(
+  paths: readonly string[],
+  now: Date,
+): Promise<ReadonlyMap<string, AroundItem>> {
+  if (!paths.length) {
+    return new Map();
+  }
+  await Promise.all([ensureOrganizationRecord(), syncLiveEvents()]);
+  return new Map(
+    paths.flatMap((path) => {
+      const item = resolveOne(path, now);
+      return item ? [[path, item] as const] : [];
+    }),
+  );
+}

@@ -107,7 +107,7 @@ test.describe("Public Pages — About", () => {
       page.getByRole("heading", { level: 1, name: "About Buffalo Projects" }),
     ).toBeVisible();
     await expect(
-      page.getByText(/checked daily against each one’s own page/),
+      page.getByText(/Every listing links to its source/),
     ).toBeVisible();
     await expect(
       page.getByText(/469 Franklin, which is independently operated/),

@@ -26,7 +26,6 @@ describe("proxy", () => {
     ["/?q=nurse", "/map?q=nurse"],
     ["/?layers=job&q=civic", "/map?layers=job&q=civic"],
     ["/?layers=event", "/map?layers=event"],
-    ["/?saved=1", "/map?saved=1"],
     ["/?item=event%3A1", "/map?item=event%3A1"],
   ])("lands the old map address %s on the map at %s", (path, to) => {
     const response = proxy(request(path));
@@ -167,12 +166,15 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe(location);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
-  it("sends /saved to the map's Saved view", () => {
-    const response = proxy(request("/saved"));
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(
-      "https://buffaloprojects.com/map?saved=1",
-    );
+  it("opens /saved itself, and sends the map's old Saved view there in one hop", () => {
+    expect(proxy(request("/saved")).headers.has("location")).toBe(false);
+    for (const path of ["/?saved=1", "/map?saved=1", "/week"]) {
+      const response = proxy(request(path));
+      expect(response.status).toBe(301);
+      expect(response.headers.get("location")).toBe(
+        "https://buffaloprojects.com/saved",
+      );
+    }
   });
   it("keeps shared views where they are", () => {
     expect(proxy(request("/grid/share-token")).headers.has("location")).toBe(

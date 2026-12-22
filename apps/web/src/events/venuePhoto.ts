@@ -1,7 +1,7 @@
 import { parseLocalEventTiming } from "./eventTiming";
-import { eventVenueLabel, findKnownVenue, venueAddress } from "./venues";
+import { eventVenueLabel, findKnownVenue } from "./venues";
 
-import { landmarkPhoto, type PlacePhoto, placePhoto } from "@/places/photos";
+import { landmarkPhoto, type PlacePhoto } from "@/places/photos";
 
 /** The venue fields an event really carries, as its source stated them. */
 export interface VenueFacts {
@@ -13,24 +13,12 @@ export interface VenueFacts {
 }
 
 const ZOO = /\bbuffalo zoo\b|\b300 parkside ave(?:nue)?\b/iu;
-const DOWNTOWN = /\bfountain plaza\b|\bbuffalo place\b/iu;
-const MAIN_STREET = /^(\d{1,4})\s+main\s+st(?:reet|\.)?\b/iu;
-/** Main Street from the waterfront up through the theater district. */
-const DOWNTOWN_MAIN_LAST = 699;
-
-function slug(town: string): string {
-  return town
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/gu, "-")
-    .replace(/^-|-$/gu, "");
-}
+const FOUNTAIN_PLAZA = /\bfountain plaza\b/iu;
 
 /**
  * The photo of where an event happens, matched only on the venue its source
- * named: Shea's Buffalo, the Buffalo Zoo, or downtown (Fountain Plaza, Buffalo
- * Place, Main Street below 700); otherwise the town the address names;
- * otherwise none. Online and undisclosed venues get none.
+ * named: Shea's Buffalo, the Buffalo Zoo or Fountain Plaza. Any other venue
+ * gets none, since a picture of its town isn't a picture of the event.
  */
 export function venuePhoto(event: VenueFacts): PlacePhoto | null {
   const label = eventVenueLabel(event.venue, event.name);
@@ -47,23 +35,10 @@ export function venuePhoto(event: VenueFacts): PlacePhoto | null {
   if (texts.some((text) => ZOO.test(text))) {
     return landmarkPhoto("buffalo-zoo");
   }
-  if (texts.some((text) => DOWNTOWN.test(text))) {
+  if (texts.some((text) => FOUNTAIN_PLAZA.test(text))) {
     return landmarkPhoto("fountain-plaza");
   }
-  const address = venueAddress(label, event.host);
-  const main = address.streetAddress
-    ? MAIN_STREET.exec(address.streetAddress)
-    : null;
-  if (
-    main &&
-    address.addressLocality === "Buffalo" &&
-    Number(main[1]) <= DOWNTOWN_MAIN_LAST
-  ) {
-    return landmarkPhoto("fountain-plaza");
-  }
-  return address.addressLocality
-    ? placePhoto(slug(address.addressLocality))
-    : null;
+  return null;
 }
 
 /** "Fri, Dec 11", or "Fri, Dec 11, 2027" outside today's year. */

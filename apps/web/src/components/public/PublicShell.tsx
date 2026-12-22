@@ -15,6 +15,7 @@ import { CommandMenu, openCommandMenu } from "./CommandMenu";
 import { PhoneBar } from "./PhoneBar";
 import {
   isShellPlaceCurrent,
+  isSavedPage,
   isYourPlaceCurrent,
   SAVED_PATH,
   yourPlaces,
@@ -38,13 +39,11 @@ import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Key } from "@/components/ui/Key";
 import {
-  Activity,
   BookmarkSimple,
   Bot,
   Briefcase,
   Buildings,
   Calendar,
-  CalendarDots,
   CurrencyDollar,
   GridFour,
   MagnifyingGlass,
@@ -126,14 +125,18 @@ function PlaceLink({
   );
 }
 
-/**
- * The jobs and events you kept, for everyone, signed in or not. It sits under
- * Projects (Your projects, signed in): yours, not one of Buffalo's places.
- */
-function SavedLink({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
+/** What a signed-out visitor kept on this device, under Start a project. */
+function SavedLink({
+  current,
+  onNavigate,
+}: {
+  current: boolean;
+  onNavigate?: (() => void) | undefined;
+}) {
   return (
     <Link
       href={SAVED_PATH}
+      aria-current={current ? "page" : undefined}
       className={styles["place"]}
       data-saved-link
       onClick={onNavigate}
@@ -148,9 +151,7 @@ const YOUR_ICONS: Record<
   YourPlace["key"],
   ComponentType<{ size?: number; "aria-hidden"?: boolean }>
 > = {
-  week: CalendarDots,
   projects: GridFour,
-  sources: Activity,
   agents: Bot,
   saved: BookmarkSimple,
   start: Plus,
@@ -258,7 +259,10 @@ function PlaceList({
               </li>
             ) : null}
             <li>
-              <SavedLink onNavigate={onNavigate} />
+              <SavedLink
+                current={isSavedPage(pathname)}
+                onNavigate={onNavigate}
+              />
             </li>
           </>
         )}
@@ -548,17 +552,18 @@ export function PublicShell({
               </div>
             ) : null}
             {session === "in" ? (
+              // What these rows open replaces the menu, never opens behind it.
               <SidebarShipped
-                extra={<SeasonSidebarItem />}
+                extra={<SeasonSidebarItem onOpen={() => setMenu(false)} />}
                 hideNew={seasonReplacesNew}
+                onOpen={() => setMenu(false)}
               />
             ) : null}
           </Sheet>
         ) : null}
       </div>
       <CommandMenu />
-      {/* Signed out, the card is offered once, on home and Projects only:
-          a job or event opened from search is never behind a pop-up. */}
+      {/* Signed in only: a visitor is never met by a pop-up (12/21). */}
       {session === "in" ? (
         // Never over an organization's page, nor the sign-in link on the way
         // there: a claim link lands its new keeper on the controls they came
@@ -569,11 +574,6 @@ export function PublicShell({
             !pathname.startsWith("/signin") &&
             pathname !== "/employers"
           }
-        />
-      ) : session === "out" ? (
-        <SeasonHost
-          visitor
-          greet={pathname === "/" || pathname === "/projects"}
         />
       ) : null}
     </div>

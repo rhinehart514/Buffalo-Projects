@@ -137,20 +137,12 @@
   line-height: var(--leading-snug);
   cursor: pointer;
 }
-.viewControls {
-  display: flex;
+/* Desktop only (a phone has the one view button); the shared segmented
+   control, at its own width at the toolbar's far end. */
+.viewControls[data-slot="segmented-control"] {
+  width: 168px;
   flex: none;
-  gap: calc(var(--spacing) * 1);
   margin-left: auto;
-}
-.viewControls button {
-  min-height: 32px;
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
-  font-size: var(--text-meta);
-}
-.viewControls button[aria-pressed="true"] {
-  color: var(--color-ink);
-  background: var(--color-hover);
 }
 .resultsList {
   flex: 1;
@@ -318,7 +310,7 @@
   display: grid;
   width: 100%;
   min-height: 96px;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: start;
   justify-content: start;
   gap: calc(var(--spacing) * 4);
@@ -333,9 +325,6 @@
   white-space: normal;
   box-shadow: none;
   transform: none;
-}
-.resultSelect[data-has-image="false"] {
-  grid-template-columns: minmax(0, 1fr);
 }
 /* The list scrolls, so a ring drawn outside the row was sliced off at its
    top and bottom. The row's own ground carries the ring instead: inside the
@@ -355,15 +344,15 @@
 .resultIdentity {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: var(--radius-well);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
-.resultIdentity[data-letters] {
+.resultIdentity[data-calendar] {
   border-color: transparent;
   background: var(--color-well);
   box-shadow: none;
@@ -371,7 +360,7 @@
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
 }
-.resultIdentity[data-letters] svg {
+.resultIdentity[data-calendar] svg {
   width: 20px;
   height: 20px;
 }
@@ -919,44 +908,6 @@
   line-height: var(--leading-body);
   animation: inspectorIn var(--duration-snap) var(--ease-out);
 }
-.saveImportNotice {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 3);
-}
-.saveImportNotice > strong {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-.saveImportNotice > p,
-.saveImportUnavailable p {
-  margin: 0;
-  color: var(--color-ink-2);
-}
-.saveImportNotice > p[role="status"] {
-  color: var(--color-ink);
-}
-.saveImportActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-}
-.saveImportNotice .saveImportActions button {
-  min-height: 44px;
-}
-.saveImportUnavailable {
-  padding-top: calc(var(--spacing) * 3);
-  border-top: 1px solid var(--color-line);
-}
-.saveImportNotice .saveImportUnavailable button {
-  justify-content: flex-start;
-  width: 100%;
-  min-height: 44px;
-  margin-top: calc(var(--spacing) * 2);
-}
-.saveImportResult {
-  color: var(--color-ink);
-}
 .mobileViewToggle {
   border: 1px solid transparent;
   display: none;
@@ -1121,8 +1072,9 @@
   .shell[data-display="map"] .mobileViewToggle {
     position: absolute;
     z-index: 30;
-    /* Above the site's search bar at the foot. */
-    bottom: calc(78px + env(safe-area-inset-bottom));
+    /* Wholly above the site's search bar: the tab bar, the bar itself (56)
+       and a gap, so no part of the button is under it. */
+    bottom: calc(var(--phone-bar) + 68px + env(safe-area-inset-bottom));
     left: 50%;
     display: flex;
     gap: calc(var(--spacing) * 2);
@@ -1151,16 +1103,8 @@
     display: none;
   }
   .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
-    grid-template-columns: 40px minmax(0, 1fr);
     gap: calc(var(--spacing) * 3);
     padding-block: calc(var(--spacing) * 3);
-  }
-  .resultSelect[data-has-image="false"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .resultIdentity {
-    width: 40px;
-    height: 40px;
   }
   .resultItem {
     contain-intrinsic-size: auto 111px;
@@ -1518,6 +1462,10 @@
   .shell[data-display="split"] .mapContext {
     left: calc(var(--map-workspace-width) + 24px);
   }
+  /* The loader waits in the part of the map the panel leaves open. */
+  .shell[data-display="split"] .mapStatus {
+    left: calc(var(--map-workspace-width) + 24px);
+  }
   .mapContext,
   .mapCanvas :global(.maplibregl-ctrl-group) {
     border-color: var(--map-glass-edge);
@@ -1597,11 +1545,4 @@
     font-size: var(--text-body);
     line-height: var(--leading-ui);
   }
-}
-
-/* Saved view: what changed since the item was saved. */
-.resultCopy .resultChanged {
-  margin-top: calc(var(--spacing) * 1);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
 }

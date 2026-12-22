@@ -82,8 +82,42 @@
 
 .phoneFoldStrips {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 3);
+  gap: calc(var(--spacing) * 2);
+}
+
+/* A phone's Stage heading over its rows, as the table's group row is. */
+.phoneRows > .phoneStage {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  padding-block: calc(var(--spacing) * 1.5);
+  background: var(--color-well);
+  color: var(--color-ink);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.phoneStageCount {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-normal);
+}
+
+/* A folded project: its name, then its twelve weeks. */
+.foldStrip {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(calc(var(--spacing) * 16), 1fr);
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.foldName {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Peek beside the table, as beside every list. */
@@ -361,8 +395,8 @@ td .rowNote > span {
    the next column. */
 .headNote {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 calc(var(--spacing) * 2);
+  flex: none;
+  gap: calc(var(--spacing) * 2);
   align-items: center;
   min-width: 0;
 }
@@ -421,8 +455,7 @@ td .rowNote > span {
 /* Whose a project you are on is, and its team: quiet, like the Stage word. */
 .headWhose {
   overflow: hidden;
-  flex: none;
-  max-width: 10rem;
+  max-width: calc(var(--spacing) * 24);
   color: var(--color-ink-3);
   text-overflow: ellipsis;
   white-space: nowrap;

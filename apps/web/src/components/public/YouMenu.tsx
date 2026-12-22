@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 
+import { SAVED_PATH } from "./publicNavigation";
 import styles from "./YouMenu.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -18,12 +19,12 @@ const SETTINGS_HREF = "/app/settings";
 // Signed out the menu is the door, what you saved and the two organization
 // doors; signed in it is your projects and settings, then sign out.
 const SIGNED_OUT_PLACES = [
-  { href: "/map?saved=1", label: "Saved", icon: BookmarkSimple },
+  { href: SAVED_PATH, label: "Saved", icon: BookmarkSimple },
   { href: "/organizations", label: "Organizations", icon: Users },
   { href: "/employers", label: "Post a job", icon: Plus },
 ] as const;
 
-// Signed in, Projects, Sources, Agents and Saved lead the sidebar (12/14);
+// Signed in, Projects, Agents and Saved lead the sidebar (12/14);
 // the menu keeps your settings.
 const OWN_PLACES = [
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },

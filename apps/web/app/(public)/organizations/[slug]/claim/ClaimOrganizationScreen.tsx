@@ -417,7 +417,16 @@ export function ClaimOrganizationFlow({
             </p>
           </div>
           <div className={styles["actions"]}>
-            <ButtonLink render={<Link href={recordHref} />}>
+            <ButtonLink
+              render={
+                <Link
+                  href={`/employers?employer=${encodeURIComponent(name)}`}
+                />
+              }
+            >
+              Post a job
+            </ButtonLink>
+            <ButtonLink variant="secondary" render={<Link href={recordHref} />}>
               Open {name}’s page
             </ButtonLink>
           </div>

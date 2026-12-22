@@ -1,21 +1,3 @@
-/* An event's cover in its grid row, when the host published a picture. */
-.cover {
-  position: relative;
-  display: inline-grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  overflow: hidden;
-  border-radius: var(--radius-tag);
-  background: var(--color-well);
-  color: var(--color-ink-2);
-  font-size: var(--text-micro);
-  font-weight: var(--font-weight-medium);
-}
-.cover img {
-  object-fit: cover;
-}
-
 /* What the source left out, and how many more branches a row folds. */
 .quiet {
   color: var(--color-ink-3);

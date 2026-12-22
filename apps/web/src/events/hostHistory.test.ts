@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { collectPastEventEntries } from "./history";
 import {
-  eventHistoryLines,
   historySentence,
   hostHistory,
   observedDates,
@@ -216,19 +215,6 @@ describe("host and series history", () => {
 
   it("has no record for a host it never saw", () => {
     expect(hostHistory("Nobody", events, today, past)).toBeNull();
-  });
-
-  it("gives an event page its series line, and the host line only when it adds more", () => {
-    expect(eventHistoryLines(events[0]!, events, today, past)).toEqual({
-      series:
-        "2 past dates on record since September 2026, with a listed date in every month from September 2026 to December 2026. Next on Nov 19.",
-      host: "4 past events on record since March 2026. Next on Nov 19.",
-    });
-    // The library has one program, so its host line would repeat the series.
-    expect(eventHistoryLines(events[3]!, events, today, past)).toEqual({
-      series: "1 past date on record since October 2026. Next on Nov 20.",
-      host: null,
-    });
   });
 
   it("gives an Organization page the record of the host its events name", () => {

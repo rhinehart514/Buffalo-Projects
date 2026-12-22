@@ -4,6 +4,8 @@
 .panel {
   display: flex;
   flex-direction: column;
+  /* Clear of the pop-up's title, whose descenders the banner cut off. */
+  margin-top: calc(var(--spacing) * 5);
 }
 
 .banner {

@@ -153,6 +153,10 @@ describe("OrganizationPage", () => {
       screen.getByRole("heading", { name: /^Is this .+\?$/u }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+    // An employer can start from the name, beside Follow.
+    expect(
+      screen.getByRole("link", { name: "Is this yours?" }),
+    ).toHaveAttribute("href", "/organizations/test-organization/claim");
     // A visitor sees none of a team's controls.
     expect(screen.queryByText("Roles we read")).not.toBeInTheDocument();
     expect(
@@ -468,6 +472,64 @@ describe("OrganizationPage", () => {
       "/places/east-aurora.jpg",
     );
     expect(organizationTownPhoto([])).toBeNull();
+  });
+
+  it("says what is new this week once, from one count, where three sources used to disagree", () => {
+    // The first-seen ledger says one role is new; the job history says two
+    // opened, and two roles are under a week old. Only the ledger is said.
+    const jobs = ["a", "b", "c"].map((id) => ({
+      ...projection.jobs[0],
+      recordId: id,
+      title: `Role ${id}`,
+      href: `/jobs/${id}`,
+    }));
+    const role = (id: string, days: number) => ({
+      id,
+      key: id,
+      title: `Role ${id}`,
+      href: `/jobs/${id}`,
+      jobId: id,
+      place: "Buffalo, NY",
+      days,
+      floor: false,
+      returns: 0,
+      pay: null,
+      postedAt: null,
+      applyHref: null,
+      said: null,
+    });
+    const { container } = render(
+      <OrganizationPublicView
+        projection={{ ...projection, jobs }}
+        newRecordIds={["a"]}
+        changes={{
+          asOf: "2026-09-02T12:00:00.000Z",
+          week: {
+            days: 7,
+            from: "2026-08-27",
+            to: "2026-09-02",
+            opened: 2,
+            reopened: 0,
+            closed: 1,
+          },
+          month: null,
+          activeDays: [],
+          daysListed: null,
+        }}
+        openRoles={{
+          organizationName: "Test Organization",
+          organizationSlug: "test-organization",
+          asOf: "2026-09-02T12:00:00.000Z",
+          historyStart: "2026-06-01T12:00:00.000Z",
+          closedMedian: null,
+          unreadDays: [],
+          roles: [role("a", 1), role("b", 3), role("c", 40)],
+        }}
+      />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toMatch(/new this week1(?!\d)/u);
+    expect(text).not.toMatch(/opened|up this week/u);
   });
 
   it("says open roles and new this week", () => {

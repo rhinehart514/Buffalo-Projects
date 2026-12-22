@@ -20,7 +20,6 @@ import {
   ProjectLadder,
   ProjectTimeline,
   REST_KEYS,
-  SOURCES_HREF,
   useProjectReadings,
 } from "./measures/MeasuresOpen";
 import { times, weekWord } from "./measures/words";
@@ -29,6 +28,7 @@ import { AddFromBuffalo, ProjectAhead } from "./ProjectAhead";
 import { ProjectHandoffs, useHandoffs } from "./ProjectHandoffs";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
+import { SOURCES_TAB } from "./ProjectsTabs";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
@@ -688,8 +688,8 @@ function NextRung({
     </Button>
   ) : (
     <ButtonLink
-      href={SOURCES_HREF}
-      render={<Link href={SOURCES_HREF} />}
+      href={SOURCES_TAB}
+      render={<Link href={SOURCES_TAB} />}
       variant="ghost"
       size="xs"
       className={room["next"]}

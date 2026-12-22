@@ -27,6 +27,8 @@ export interface OpenRole {
   readonly returns: number;
   /** Pay as the employer posted it; null when it did not. */
   readonly pay: string | null;
+  /** The day the posting says it went up, as /jobs rows show it; null when it does not say. */
+  readonly postedAt: string | null;
   /** Where applying goes (counted), or null. */
   readonly applyHref: string | null;
   /** "Moog said Nov 10: still hiring." while the employer's answer is fresh. */
@@ -85,6 +87,7 @@ export function undatedOpenRoles(projection: {
       floor: false,
       returns: 0,
       pay: null,
+      postedAt: null,
       applyHref: null,
       said: null,
     })),
@@ -93,24 +96,17 @@ export function undatedOpenRoles(projection: {
 
 /**
  * The sentence that leads the section, in the numbers we have: how many
- * roles, how many went up this week, and how many were already up when
- * reading began. Pay is said once, in the page's first lines, so it is not
- * repeated here. Clauses we cannot support are left out.
+ * roles, and how many were already up when reading began. What went up this
+ * week is the page's one "new this week" figure beside the name, so it isn't
+ * counted again here. Pay is said once, in the page's first lines. Clauses we
+ * cannot support are left out.
  */
 export function rolesSentence(read: OpenRolesRead): string {
   const { roles } = read;
   const noun = (count: number) => (count === 1 ? "role" : "roles");
-  const clauses: string[] = [];
-  const fresh = roles.filter(
-    (role) => !role.floor && role.days !== null && role.days < 7,
-  ).length;
-  if (fresh > 0) {
-    clauses.push(`${fresh} up this week`);
-  }
   const floor = roles.filter((role) => role.floor).length;
-  if (floor > 0 && read.historyStart) {
-    clauses.push(`${floor} up since before ${shortDay(read.historyStart)}`);
-  }
   const head = `${roles.length.toLocaleString("en-US")} open ${noun(roles.length)}`;
-  return clauses.length > 0 ? `${head}: ${clauses.join(", ")}.` : `${head}.`;
+  return floor > 0 && read.historyStart
+    ? `${head}: ${floor} up since before ${shortDay(read.historyStart)}.`
+    : `${head}.`;
 }

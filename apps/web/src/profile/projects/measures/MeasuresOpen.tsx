@@ -65,9 +65,6 @@ export function useProjectReadings(projectId: string) {
   };
 }
 
-/** Where sources are connected: the Sources page. */
-export const SOURCES_HREF = "/sources";
-
 /** The four that lead a project, then the rest, in the table's order. */
 export const LEAD_KEYS: readonly MeasureKey[] = [
   "health",

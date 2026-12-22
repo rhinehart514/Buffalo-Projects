@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import AiEventsBuffaloGuide from "../ai-events-buffalo/page";
+import LearnAiBuffaloGuide from "../learn-ai-buffalo/page";
 
 import {
   guideModifiedAt,
@@ -31,7 +31,7 @@ describe("AI guide dates", () => {
 
   it("lists upcoming tech events and dates the article by them", async () => {
     const upcoming = upcomingTechEvents();
-    render(await AiEventsBuffaloGuide());
+    render(await LearnAiBuffaloGuide());
 
     const script = document.querySelector('script[type="application/ld+json"]');
     // SAFETY: GuidePage serializes its own graph; the assertion fails if absent.
@@ -41,7 +41,7 @@ describe("AI guide dates", () => {
     const article = graph["@graph"].find((node) => node["@type"] === "Article");
     expect(article?.dateModified).toBe(
       guideModifiedAt(
-        AI_GUIDE_TEXT_REVIEWED_AT["/guides/ai-events-buffalo"],
+        AI_GUIDE_TEXT_REVIEWED_AT["/guides/learn-ai-buffalo"],
         upcoming.checkedAt,
       ),
     );

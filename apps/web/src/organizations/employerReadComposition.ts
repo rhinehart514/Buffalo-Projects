@@ -229,6 +229,7 @@ async function viewOf(
             floor: false,
             returns: 0,
             pay: null,
+            postedAt: null,
             applyHref: null,
             said: null,
           },

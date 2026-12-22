@@ -51,6 +51,24 @@ describe("the ship log", () => {
     expect(missedDays(log, "2026-12-18")).toBe(2);
   });
 
+  it("steps over a weekend, so Friday then Monday is two days, none missed", () => {
+    const run: Release[] = [
+      { date: "2026-12-18", day: 1, items: [item("a")] },
+      { date: "2026-12-21", day: 2, items: [item("b")] },
+    ];
+    const log = shipLog("2026-12-22", run);
+    expect(shippedStreak(log, "2026-12-21")).toEqual({
+      days: 2,
+      since: "2026-12-18",
+      changes: 2,
+      shippedToday: true,
+    });
+    expect(shippedStreak(shipLog("2026-12-20", run), "2026-12-20").days).toBe(
+      1,
+    );
+    expect(missedDays(log, "2026-12-22")).toBe(0);
+  });
+
   it("shows what shipped since the day you last looked", () => {
     const log = shipLog("2026-12-17", releases);
     expect(newSince(log, "2026-12-15").map((e) => e.key)).toEqual([

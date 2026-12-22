@@ -3,14 +3,18 @@ import type { Metadata } from "next";
 
 import styles from "./Tuesdays.module.css";
 
+import { SendLink } from "@/components/common/SendLink";
 import { ReadPage } from "@/components/patterns/ReadPage";
+import { RecordActions } from "@/components/patterns/RecordActions";
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { TuesdayNightsSignup } from "@/components/public/cohort/TuesdayNightsSignup";
+import { ButtonLink } from "@/components/ui/Button";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { AddToProject } from "@/profile/projects/AddToProject";
+import { SaveButton } from "@/saved/SaveButton";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const PATH = WEEKLY_COHORT_NIGHT.path;
@@ -73,7 +77,7 @@ const jsonLd = {
 
 /**
  * Tuesday nights, in the sidebar frame like every page: when and where in
- * one sentence, the next night with its calendar link, one line to get the
+ * one sentence, the next night with what to do about it, one line to get the
  * emails, then what happens there.
  */
 export default async function TuesdayNightsPage({
@@ -111,11 +115,19 @@ export default async function TuesdayNightsPage({
       >
         <p className={styles["next"]}>
           <NextNightDate />
-          <a href={WEEKLY_COHORT_NIGHT.calendarPath}>Add to calendar</a>
+          {WEEKLY_COHORT_NIGHT.address}
         </p>
-        <AddToProject
-          className={styles["add"]}
-          path={WEEKLY_COHORT_NIGHT.path}
+        <RecordActions
+          primary={
+            <ButtonLink href={WEEKLY_COHORT_NIGHT.calendarPath}>
+              Add to calendar
+            </ButtonLink>
+          }
+          save={<SaveButton path={PATH} title={HEADING} />}
+          send={
+            <SendLink kind="event" path={PATH} title={HEADING} label="Send" />
+          }
+          project={<AddToProject path={PATH} />}
         />
         <section
           id="interest"

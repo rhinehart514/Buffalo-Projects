@@ -31,7 +31,7 @@ export default function TechJobsPage() {
         { href: "/jobs/entry-level-it", label: "Entry-level IT jobs" },
         { href: "/reports/tech-hiring-pulse", label: "WNY tech hiring report" },
         ...indexableFacetLinks("tech"),
-        { href: "/new-this-week", label: "New jobs this week" },
+        { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />
   );

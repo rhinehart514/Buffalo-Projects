@@ -19,6 +19,7 @@ import {
 import styles from "./Funding.module.css";
 
 import { Link } from "@/components/common/Link";
+import { Empty } from "@/components/patterns/Empty";
 import {
   Grid,
   type GridColumn,
@@ -29,7 +30,6 @@ import { Button } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { Mark } from "@/components/ui/Mark";
 import { NativeSelect } from "@/components/ui/Select";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
 import { FUNDING_SECTORS, type FundingRule } from "@/funding/contracts";
@@ -61,8 +61,6 @@ export interface FundingIndexItem {
   readonly organizer: string;
   /** The town its own page puts it in, when that isn't Buffalo ("Rochester"). */
   readonly place: string | null;
-  /** Our own path to the organizer's logo; null shows nothing. */
-  readonly mark?: string | null;
   readonly kind: string;
   readonly group: Group;
   readonly award: string | null;
@@ -96,7 +94,7 @@ const FILTERS: readonly (readonly [Filter, string])[] = [
   ["no-equity", "No equity"],
 ];
 
-type Column = "name" | "organizer" | "award" | "fit" | "when";
+type Column = "name" | "when" | "organizer" | "kind" | "award" | "fit";
 
 const FIT_TONE: Record<FundingFitState, TelemetryTone> = {
   open: "done",
@@ -225,16 +223,10 @@ function writeAnswers(answers: FundingAnswers): void {
 }
 
 function columns(personal: boolean): readonly GridColumn<Column>[] {
-  // The deadline leads, as a mono figure in its own column, the way every
-  // deadline row on the site reads (home, Projects, the start flow).
+  // The name leads, since a row opens on it. On a phone the amount sits at its
+  // right and the rest is one line under it, the deadline first so it is
+  // never the part cut off.
   return [
-    {
-      key: "when",
-      header: "Deadline",
-      width: "sm",
-      sortable: true,
-      ...(personal ? { hideBelow: "md" as const } : { phone: "side" as const }),
-    },
     {
       key: "name",
       header: "Program",
@@ -242,14 +234,7 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
       sortable: true,
       phone: "title",
     },
-    {
-      key: "organizer",
-      header: "Run by",
-      width: "lg",
-      sortable: true,
-      hideBelow: "lg",
-    },
-    { key: "award", header: "What it gives", width: "lg", hideBelow: "md" },
+    { key: "when", header: "Deadline", width: "sm", sortable: true },
     ...(personal
       ? [
           {
@@ -257,10 +242,31 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
             header: "Your fit",
             width: "md" as const,
             sortable: true,
-            phone: "side" as const,
           },
         ]
       : []),
+    {
+      key: "organizer",
+      header: "Run by",
+      width: "lg",
+      sortable: true,
+      hideBelow: "lg",
+      phone: "meta",
+    },
+    {
+      key: "kind",
+      header: "Kind",
+      width: "sm",
+      sortable: true,
+      hideBelow: "md",
+      phone: "meta",
+    },
+    {
+      key: "award",
+      header: "What it gives",
+      width: "lg",
+      phone: "side",
+    },
   ];
 }
 
@@ -272,9 +278,6 @@ function fundingRow(
     id: item.id,
     label: `${item.name}, ${item.organizer}`,
     href: item.href,
-    pictures: {
-      name: <Mark name={item.organizer} src={item.mark} size="sm" />,
-    },
     cells: {
       name: (
         <>
@@ -284,7 +287,8 @@ function fundingRow(
           ) : null}
         </>
       ),
-      organizer: item.organizer,
+      organizer: <span className={styles["runBy"]}>{item.organizer}</span>,
+      kind: item.kind,
       award: item.award ?? (
         <span className={styles["unstated"]}>Not stated</span>
       ),
@@ -310,6 +314,7 @@ function fundingRow(
     sort: {
       name: item.name,
       organizer: item.organizer,
+      kind: item.kind,
       award: item.award,
       fit: fit ? FIT_ORDER[fit] : null,
       when: item.whenSort,
@@ -654,22 +659,27 @@ function FundingIndexBody({
           peek={peek}
         />
       ) : (
-        <div className={styles["empty"]} role="status">
-          <h2>Nothing open matches that</h2>
-          <p>
-            Try fewer words or show everything. Programs leave this list the day
-            their deadline passes.
-          </p>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setQuery("");
-              setFilter("all");
-            }}
-          >
-            Show everything
-          </Button>
-        </div>
+        <Empty
+          headingAs="h2"
+          title={
+            query.trim()
+              ? `Nothing open matches “${query.trim()}”`
+              : "Nothing open matches that"
+          }
+          description="Programs leave this list the day their deadline passes."
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setQuery("");
+                setFilter("all");
+              }}
+            >
+              Show everything
+            </Button>
+          }
+        />
       )}
     </>
   );

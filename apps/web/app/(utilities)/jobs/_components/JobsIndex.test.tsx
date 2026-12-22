@@ -49,7 +49,7 @@ describe("the jobs list", () => {
   it("says what was searched, links back to every job and drops empty chips", async () => {
     render(await JobsIndex({ params: { q: "zzqx-nothing-matches" } }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Jobs matching “zzqx-nothing-matches”",
+      "Jobs for “zzqx-nothing-matches”",
     );
     expect(screen.getByRole("link", { name: "All jobs" })).toHaveAttribute(
       "href",
@@ -70,6 +70,38 @@ describe("the jobs list", () => {
     expect(
       screen.getByRole("button", { name: /Save this search/u }),
     ).toBeVisible();
+  });
+
+  it("lists what is new this week as a chip, in the same rows", async () => {
+    render(await JobsIndex({ params: { show: "new" } }));
+    const chip = screen
+      .getAllByRole("link")
+      .find((link) => link.getAttribute("href") === "/jobs?show=new");
+    const count = Number(
+      /([\d,]+)$/u.exec(chip?.textContent ?? "")?.[1]?.replace(",", ""),
+    );
+    // The chip's count is the bar's Open for the list it opens.
+    expect(bar()[0]).toBe(count.toLocaleString("en-US"));
+    expect(bar()[1]).toBe(bar()[0]);
+  });
+
+  it("reaches the jobs after the first page through the address, keeping the search", async () => {
+    render(await JobsIndex({ params: { q: "buffalo" } }));
+    const href = screen
+      .getByRole("link", { name: "Show more" })
+      .getAttribute("href");
+    expect(href).toBe("/jobs?q=buffalo&page=2");
+  });
+
+  it("folds the links to every field, town, employer and role closed", async () => {
+    render(await JobsIndex({ params: { q: "zzqx-nothing-matches" } }));
+    const browse = screen.getByRole("region", { name: "Browse Buffalo jobs" });
+    const folds = [...browse.querySelectorAll("details")];
+    expect(folds.length).toBeGreaterThan(1);
+    expect(folds.every((fold) => !fold.open)).toBe(true);
+    expect(
+      browse.querySelectorAll('a[href^="/jobs/employer/"]').length,
+    ).toBeGreaterThan(0);
   });
 
   it("keeps the chip that is on even when it lists nothing", async () => {

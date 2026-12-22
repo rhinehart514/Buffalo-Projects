@@ -16,6 +16,7 @@ const role = (id: string, over: Partial<OpenRole> = {}): OpenRole => ({
   floor: false,
   returns: 0,
   pay: null,
+  postedAt: null,
   applyHref: `/go/job/${id}`,
   said: null,
   ...over,
@@ -39,7 +40,7 @@ const roles = [
   role("a", {
     title: "Controls Engineer",
     days: 0,
-    pay: "$80,000–$120,000 per year",
+    pay: "$80,000–$120,000 a year",
   }),
   role("b", {
     title: "Cook",
@@ -48,6 +49,8 @@ const roles = [
     said: "Moog said Nov 8: filled.",
   }),
   role("c", { title: "Welder", days: 90, floor: true }),
+  role("d", { title: "Machinist", days: 40, postedAt: "2026-10-01" }),
+  role("e", { title: "Planner", days: 60 }),
 ];
 
 describe("the open roles", () => {
@@ -56,7 +59,7 @@ describe("the open roles", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: /^3 open roles: 1 up this week/u,
+        name: /^5 open roles: 1 up since before/u,
       }),
     ).toBeInTheDocument();
     const list = screen.getByRole("list");
@@ -64,11 +67,13 @@ describe("the open roles", () => {
       within(list)
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/jobs/a", "/jobs/b", "/jobs/c"]);
+    ).toEqual(["/jobs/a", "/jobs/b", "/jobs/d", "/jobs/e", "/jobs/c"]);
     expect(
       within(list).getByText("Moog said Nov 8: filled."),
     ).toBeInTheDocument();
-    expect(within(list).getByText("90+ days")).toBeInTheDocument();
+    // A row writes pay and date the way a /jobs row does.
+    expect(within(list).getByText("$80–120K/yr")).toBeInTheDocument();
+    expect(within(list).getByText("Oct 1")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Pay and locations for jobs at Moog/u }),
     ).toHaveAttribute("href", "/jobs/employer/moog");
@@ -81,6 +86,12 @@ describe("the open roles", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Median 16 days up")).toBeInTheDocument();
     expect(screen.getByText("from 184 closed postings")).toBeInTheDocument();
+  });
+
+  it("draws no field for a handful of roles", () => {
+    render(<OpenRoles read={read(roles.slice(0, 4))} />);
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(4);
   });
 
   it("says which weeks we did not read", () => {
@@ -104,7 +115,7 @@ describe("the open roles", () => {
       />,
     );
     expect(screen.queryByRole("slider")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(screen.getAllByRole("link")).toHaveLength(5);
   });
 
   it("filters the list to a stretch picked with the keyboard, and clears it", () => {
@@ -121,7 +132,7 @@ describe("the open roles", () => {
     fireEvent.keyDown(field, { key: "ArrowRight", shiftKey: true });
     fireEvent.keyDown(field, { key: "End", shiftKey: true });
     expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "3 roles up 0+ days",
+      "5 roles up 0+ days",
     );
 
     fireEvent.keyDown(field, { key: "End" });
@@ -130,12 +141,12 @@ describe("the open roles", () => {
     );
     fireEvent.keyDown(field, { key: "Escape" });
     expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "All 3 roles",
+      "All 5 roles",
     );
     fireEvent.keyDown(field, { key: "Home" });
     fireEvent.click(screen.getByRole("button", { name: "Show all" }));
     expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "All 3 roles",
+      "All 5 roles",
     );
   });
 
@@ -145,7 +156,7 @@ describe("the open roles", () => {
     fireEvent.click(screen.getByRole("link", { name: /Controls Engineer/u }));
     const sheet = screen.getByRole("dialog", { name: "Controls Engineer" });
     expect(
-      within(sheet).getByText("$80,000–$120,000 per year"),
+      within(sheet).getByText("$80,000–$120,000 a year"),
     ).toBeInTheDocument();
     expect(within(sheet).getByText("Up today")).toBeInTheDocument();
     expect(

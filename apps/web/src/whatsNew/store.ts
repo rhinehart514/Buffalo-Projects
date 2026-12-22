@@ -6,9 +6,6 @@ import type { FeedbackNote } from "./feedback";
 
 export type WhatsNewTab = "new" | "feedback";
 
-/** Stands in for an account while nobody is signed in: this browser. */
-export const VISITOR = "visitor";
-
 /** Last ship day this person has seen, per account, in this browser. */
 export function seenKey(uid: string): string {
   return `bp.whatsNew.seen.${uid}`;

@@ -6,7 +6,7 @@ import { PROJECT_HEADINGS, RECORD_LIMITS } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { addedPathSchema, PICKS_MAX } from "./added";
+import { PICKS_MAX } from "./added";
 import { addToProject } from "./addedStore";
 import { ideaName, isAddress } from "./keepWords";
 import { addAddressProject } from "./read/claim";
@@ -17,6 +17,7 @@ import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
+import { addedPathSchema } from "@/listings/item";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**

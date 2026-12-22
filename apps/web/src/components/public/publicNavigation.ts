@@ -54,40 +54,39 @@ export function shellPlaces(): ShellPlace[] {
 
 /** A place that is the signed-in person's own, above Buffalo's places. */
 export interface YourPlace {
-  readonly key: "week" | "projects" | "start" | "sources" | "agents" | "saved";
+  readonly key: "projects" | "start" | "agents" | "saved";
   readonly href: string;
   readonly label: string;
 }
 
-export const WEEK_PATH = "/week";
-/** What you saved: the jobs and events you kept, on the map. */
-export const SAVED_PATH = `${MAP_PATH}?saved=1`;
+/** What you saved, what is new for it, and where you applied (12/21). */
+export const SAVED_PATH = "/saved";
 
-const WEEK: YourPlace = { key: "week", href: WEEK_PATH, label: "Your week" };
 const SAVED: YourPlace = { key: "saved", href: SAVED_PATH, label: "Saved" };
 
 /**
  * Signed in, your own places lead the sidebar (12/14). With no project yet
- * they are Your week, Saved and Start a project: nothing about building
- * until something is being built. From the first project: Your week,
- * Projects, Sources (what each project's charts check), Agents (who works on
- * your projects), then Saved. Settings stay in the account menu.
+ * they are Start a project and Saved; from the first, Projects, Agents (who
+ * works on your projects) and Saved. What needs you and the sources are on
+ * Projects (12/21). Settings stay in the account menu.
  */
 export function yourPlaces(projects: number): readonly YourPlace[] {
   if (projects === 0) {
     return [
-      WEEK,
-      SAVED,
       { key: "start", href: PROJECTS_PATH, label: "Start a project" },
+      SAVED,
     ];
   }
   return [
-    WEEK,
     { key: "projects", href: PROJECTS_PATH, label: "Projects" },
-    { key: "sources", href: "/sources", label: "Sources" },
     { key: "agents", href: "/agents", label: "Agents" },
     SAVED,
   ];
+}
+
+/** Whether the page at `pathname` is Saved. */
+export function isSavedPage(pathname: string): boolean {
+  return /^\/saved(?:\/|$)/u.test(pathname);
 }
 
 /** Whether your place holds the page at `pathname`. */
@@ -95,11 +94,8 @@ export function isYourPlaceCurrent(
   place: YourPlace,
   pathname: string,
 ): boolean {
-  if (place.key === "week") {
-    return /^\/week(?:\/|$)/u.test(pathname);
-  }
-  if (place.key === "sources") {
-    return /^\/sources(?:\/|$)/u.test(pathname);
+  if (place.key === "saved") {
+    return isSavedPage(pathname);
   }
   if (place.key === "agents") {
     return /^\/agents(?:\/|$)/u.test(pathname);
@@ -111,7 +107,7 @@ export function isYourPlaceCurrent(
 }
 
 const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
-  jobs: (pathname) => /^\/(?:jobs|new-this-week)(?:\/|$)/u.test(pathname),
+  jobs: (pathname) => /^\/jobs(?:\/|$)/u.test(pathname),
   events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
   organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
   funding: (pathname) => /^\/funding(?:\/|$)/u.test(pathname),
@@ -135,34 +131,62 @@ export function keepsOwnChrome(pathname: string): boolean {
   return OWN_CHROME.some((page) => page.test(pathname));
 }
 
-// Every sitemap page needs an inbound link, or search engines treat it as an
-// orphan and leave it unindexed. These links are the only path to several.
-export const PUBLIC_FOOTER_LINKS = [
-  { href: "/organizations", label: "Organizations" },
-  { href: "/funding", label: "Funding" },
-  { href: WEEKLY_COHORT_NIGHT.path, label: "Tuesday nights" },
-  { href: "/events", label: "Buffalo calendar" },
-  { href: "/events?when=weekend", label: "This weekend in Buffalo" },
-  { href: "/events/topic/tech", label: "Tech & AI events" },
-  { href: "/jobs", label: "Buffalo jobs" },
-  { href: "/new-this-week", label: "New this week" },
-  { href: MAP_PATH, label: "Map of jobs and events" },
-  { href: "/guides/buffalo-jobs", label: "Buffalo jobs guide" },
-  { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },
-  { href: "/guides/ai-events-buffalo", label: "AI events guide" },
-  { href: "/guides/wny-ai-resources", label: "WNY AI resources" },
-  { href: "/data/jobs", label: "Jobs data" },
-  { href: JOBS_EDITIONS_PATH, label: "Jobs report" },
-  { href: "/reports", label: "Reports" },
-  { href: "/chatgpt", label: "Use in ChatGPT" },
-  { href: "/developers", label: "For developers and agents" },
-  { href: "/methodology/jobs-and-events", label: "Methodology" },
-  { href: "/about", label: "About" },
-  { href: "/legal/privacy", label: "Privacy" },
-  { href: "/legal/terms", label: "Terms" },
-  { href: "/legal/credits", label: "Photo credits" },
-  { href: "/support", label: "Support" },
-] as const;
+/** A named column of the footer. */
+export interface FooterGroup {
+  readonly name: string;
+  readonly links: readonly { readonly href: string; readonly label: string }[];
+}
+
+/**
+ * The footer in the sidebar's words: what you do here, what is in Buffalo,
+ * and who we are. Every sitemap page needs an inbound link, or search engines
+ * treat it as an orphan and leave it unindexed; for several of these the
+ * footer is the only one.
+ */
+export const PUBLIC_FOOTER_GROUPS = [
+  {
+    name: "Build",
+    links: [
+      { href: PROJECTS_PATH, label: "Start a project" },
+      { href: "/employers", label: "Post a job" },
+      { href: "/events/host", label: "Host an event" },
+      { href: WEEKLY_COHORT_NIGHT.path, label: "Tuesday nights" },
+      { href: "/guides/learn-ai-buffalo", label: "Learn AI in Buffalo" },
+      { href: "/developers", label: "Developers and agents" },
+    ],
+  },
+  {
+    name: "Buffalo",
+    links: [
+      { href: "/jobs", label: "Jobs" },
+      { href: "/events", label: "Events" },
+      { href: "/organizations", label: "Organizations" },
+      { href: "/funding", label: "Funding" },
+      { href: MAP_PATH, label: "Map" },
+      { href: "/guides/buffalo-jobs", label: "Jobs guide" },
+      { href: "/data/jobs", label: "Jobs data" },
+      { href: JOBS_EDITIONS_PATH, label: "Jobs report" },
+      { href: "/reports", label: "Reports" },
+    ],
+  },
+  {
+    name: "About",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/changelog", label: "What’s new" },
+      { href: "/methodology/jobs-and-events", label: "Methodology" },
+      { href: "/support", label: "Support" },
+      { href: "/legal/privacy", label: "Privacy" },
+      { href: "/legal/terms", label: "Terms" },
+      { href: "/legal/credits", label: "Photo credits" },
+    ],
+  },
+] as const satisfies readonly FooterGroup[];
+
+/** Every footer link, in order. */
+export const PUBLIC_FOOTER_LINKS = PUBLIC_FOOTER_GROUPS.flatMap(
+  (group): FooterGroup["links"] => group.links,
+);
 
 // The Map has no footer (it fills the window), so its results end with the
 // pages a visitor or a crawler otherwise reaches only from deeper pages.
@@ -211,9 +235,9 @@ function counted(noun: string, count: ShellCount | undefined): string {
 }
 
 // Signed-in and sign-in screens carry no search: nothing on them is a list.
-// Sources and Agents are signed-in places like Projects.
+// Agents is a signed-in place like Projects; Saved is a list of its own.
 const NO_SITE_SEARCH =
-  /^\/(?:admin|app|signin|github-complete|claude-complete|linkedin-complete|oauth|cli|sources|agents)(?:\/|$)/u;
+  /^\/(?:admin|app|signin|github-complete|claude-complete|linkedin-complete|oauth|cli|saved|agents)(?:\/|$)/u;
 
 // Lists that filter as you type in a field of their own: the bar would be a
 // second box searching the same thing, so it steps aside there. Their

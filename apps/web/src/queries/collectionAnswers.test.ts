@@ -8,7 +8,6 @@ import {
   collectionPayAnswer,
   collectionRecentPostings,
   collectionSummary,
-  collectionEmployerLinks,
 } from "./collectionAnswers";
 
 import {
@@ -222,17 +221,5 @@ describe("dated collection summaries", () => {
     );
     expect(summary).toContain("Employer posting dates are not available.");
     expect(summary).not.toContain("0 postings");
-  });
-
-  it("links the employers hiring most to their hubs using only this collection's counts", () => {
-    const jobs = [
-      posting("a", { employer: "A", employerPath: "/jobs/employer/a" }),
-      posting("b", { employer: "B", employerPath: "/jobs/employer/b" }),
-      posting("c", { employer: "B", employerPath: "/jobs/employer/b" }),
-    ];
-    expect(collectionEmployerLinks(jobs)).toEqual([
-      { href: "/jobs/employer/b", label: "B", count: 2 },
-      { href: "/jobs/employer/a", label: "A", count: 1 },
-    ]);
   });
 });

@@ -1,5 +1,7 @@
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 
+import { FederalCalls } from "./FederalCalls";
 import styles from "./Funding.module.css";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
@@ -7,8 +9,8 @@ import {
   DetailRow,
   DetailRows,
   DetailSection,
-  DetailWord,
 } from "@/components/patterns/Detail";
+import { SectionHead } from "@/components/patterns/PageHead";
 import { formatDollars } from "@/funding/display";
 import { readFundingSnapshot } from "@/funding/federal/cachedRead";
 import {
@@ -16,7 +18,12 @@ import {
   type Buyer,
   type OpenCall,
 } from "@/funding/federal/contracts";
-import { callTier, filterCalls, summarize } from "@/funding/federal/model";
+import {
+  callsForBuilders,
+  callTier,
+  filterCalls,
+  summarize,
+} from "@/funding/federal/model";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const TITLE = "Federal grants and contracts in Western New York";
@@ -32,14 +39,6 @@ function dateLabel(iso: string): string {
   return day.format(new Date(`${iso}T00:00:00Z`));
 }
 
-function deadline(call: OpenCall) {
-  return call.closeDate ? (
-    <span>Closes {dateLabel(call.closeDate)}</span>
-  ) : (
-    <DetailWord tone="quiet">No deadline given</DetailWord>
-  );
-}
-
 function trackRecord(call: OpenCall): string {
   const program = call.wny.programs[0];
   const through = program
@@ -49,23 +48,6 @@ function trackRecord(call: OpenCall): string {
     return `Its programs paid WNY recipients ${formatDollars(call.wny.anyRecipientUsd)}, ${formatDollars(call.wny.smallBusinessUsd)} of it to small businesses${through}.`;
   }
   return `Its programs paid WNY recipients ${formatDollars(call.wny.anyRecipientUsd)}${through}.`;
-}
-
-function CallRow({ call }: { call: OpenCall }) {
-  return (
-    <DetailRow
-      title={
-        <OutboundLink url={call.url} goPath={null}>
-          {call.title}
-        </OutboundLink>
-      }
-      meta={deadline(call)}
-    >
-      <p className="text-meta text-ink-2">
-        {call.agency} · {call.number}. {trackRecord(call)}
-      </p>
-    </DetailRow>
-  );
 }
 
 function BuyerRow({ buyer }: { buyer: Buyer }) {
@@ -98,9 +80,7 @@ function Frame({ children }: { children: ReactNode }) {
       className={styles["federal"]}
       aria-labelledby="federal-title"
     >
-      <h2 id="federal-title" className={styles["federalTitle"]}>
-        {TITLE}
-      </h2>
+      <SectionHead id="federal-title" title={TITLE} />
       {children}
     </section>
   );
@@ -119,8 +99,7 @@ export function FederalFundingLoading() {
 }
 
 /**
- * Federal calls open to small businesses, ranked by whether their programs
- * already paid WNY, and the industries that buy from WNY small businesses.
+ * Federal calls for builders whose programs already paid WNY, and the industries that buy from WNY small businesses.
  * Read live from Grants.gov and USAspending, cached twice a day.
  */
 export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
@@ -142,14 +121,16 @@ export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
 
   const today = snapshot.checkedAt.slice(0, 10);
   const counts = summarize(snapshot, today);
-  // Open calls only (a forecast isn't open yet), the soonest deadline first.
-  const wnyCalls = filterCalls(
-    snapshot.calls,
-    { tier: "wny-wins", status: "posted" },
-    today,
-  ).sort((a, b) =>
-    (a.closeDate ?? "9999-12-31").localeCompare(b.closeDate ?? "9999-12-31"),
-  );
+  // Open calls only: a forecast isn't open yet.
+  const calls = callsForBuilders(
+    filterCalls(snapshot.calls, { tier: "wny-wins", status: "posted" }, today),
+  ).map((call) => ({
+    id: call.id,
+    title: call.title,
+    url: call.url,
+    closes: call.closeDate ? `Closes ${dateLabel(call.closeDate)}` : null,
+    detail: `${call.agency} · ${call.number}. ${trackRecord(call)}`,
+  }));
   const industries = [...snapshot.industries]
     .sort((a, b) => b.amountUsd - a.amountUsd)
     .slice(0, 10);
@@ -197,23 +178,9 @@ export async function FederalFunding({ pageUrl }: { pageUrl: string }) {
           Empty here doesn&rsquo;t mean none.
         </p>
       ) : null}
-      <DetailSection
-        id="federal-calls"
-        title="Open calls in programs WNY already wins"
-        count={wnyCalls.length}
-      >
-        {wnyCalls.length > 0 ? (
-          <DetailRows>
-            {wnyCalls.slice(0, 20).map((call) => (
-              <CallRow key={call.id} call={call} />
-            ))}
-          </DetailRows>
-        ) : (
-          <p className="text-meta text-ink-2">
-            No open call names a program that paid WNY in this window.
-          </p>
-        )}
-      </DetailSection>
+      <NuqsAdapter>
+        <FederalCalls calls={calls} />
+      </NuqsAdapter>
       {industries.length > 0 ? (
         <DetailSection
           id="federal-buyers"

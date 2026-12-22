@@ -150,10 +150,15 @@ describe("the week", () => {
   it("says when a search finds nothing and lets it go", async () => {
     renderWeek("?q=zzqx");
     expect(
-      screen.getAllByText(/Nothing this week matches/u).length,
-    ).toBeGreaterThan(0);
+      screen.getByRole("heading", { name: "Nothing this week matches “zzqx”" }),
+    ).toBeInTheDocument();
+    // One answer in place of seven empty days.
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Search every date" }),
+    ).toHaveAttribute("href", "/?layers=event&q=zzqx");
     await userEvent.click(
-      screen.getAllByRole("button", { name: "Show everything" })[0]!,
+      screen.getByRole("button", { name: "Show everything" }),
     );
     expect(
       await screen.findByRole("heading", {
@@ -184,6 +189,40 @@ describe("the week", () => {
     expect(figure("This week")).toBe("6");
     expect(figure("Today")).toBe("4");
     expect(figure("This weekend")).toBe("1");
+  });
+
+  it("opens a later week with no today in it", () => {
+    render(
+      <EventWeek
+        later
+        week={buildEventWeek(
+          [event("demo", "2027-01-05", "Infosec 716", "org-infosec")],
+          "2027-01-04",
+          () => null,
+        )}
+        calendarPath="/c.ics"
+        mapPath="/m"
+      />,
+      {
+        wrapper: ({ children }) => (
+          <NuqsTestingAdapter searchParams="?week=2027-01-04&only=free">
+            {children}
+          </NuqsTestingAdapter>
+        ),
+      },
+    );
+    expect(screen.getByRole("link", { name: "Week of Jan 4" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "This week" })).toHaveAttribute(
+      "href",
+      "/events?only=free",
+    );
+    expect(screen.queryByText("Today")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("0 of 1 in the week of Jan 4 · Mon 4–Sun 10"),
+    ).toBeInTheDocument();
   });
 
   it("counts the figures through the filter", async () => {

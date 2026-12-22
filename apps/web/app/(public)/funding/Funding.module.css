@@ -47,7 +47,7 @@
 .unstated {
   color: var(--color-ink-3);
 }
-/* The deadline column: a mono figure, as every deadline row on the site. */
+/* A deadline is a mono figure, as every deadline row on the site. */
 .whenCell {
   font-family: var(--font-mono);
   font-size: var(--text-meta);
@@ -66,13 +66,6 @@
   color: var(--color-ink);
   font-weight: var(--font-weight-medium);
 }
-.empty {
-  display: grid;
-  justify-items: start;
-  gap: calc(var(--spacing) * 2);
-  padding-block: calc(var(--spacing) * 6);
-}
-.empty p,
 .how p {
   max-width: var(--page-measure);
   margin: 0;
@@ -80,7 +73,7 @@
   font-size: var(--text-read);
   line-height: var(--text-read--line-height);
 }
-/* Sections part by room, not by a rule: each opens on a Cal Sans title. */
+/* Sections part by room, not by a rule: each opens on the shared SectionHead. */
 .federal {
   display: grid;
   gap: calc(var(--spacing) * 6);
@@ -89,9 +82,6 @@
   display: grid;
   gap: calc(var(--spacing) * 3);
 }
-.empty h2,
-.federalTitle,
-.how h2,
 .how a {
   color: var(--color-ink);
   text-decoration: underline;
@@ -187,15 +177,12 @@
   }
 }
 
-/* A program's page: its countdown sits right over the way to apply. */
+/* A program's page: its countdown under the name. */
 .programDeadline {
   max-width: var(--page-measure);
   margin-top: calc(var(--spacing) * 4);
 }
-.programDeadline + .actions {
-  margin-top: calc(var(--spacing) * 3);
-}
-/* Who said it and when, under the one blue action. */
+/* Who said it and when, under the name. */
 .sourceLine {
   margin: calc(var(--spacing) * 3) 0 0;
   color: var(--color-ink-2);
@@ -233,6 +220,18 @@
   font-size: var(--text-read);
   line-height: var(--text-read--line-height);
   text-wrap: pretty;
+}
+
+/* On a phone a long organizer gives way, so its row's second line stays one
+   line and still says the kind. */
+@media (max-width: 639px) {
+  .runBy {
+    display: block;
+    max-width: calc(var(--spacing) * 38);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 /* On a phone the toolbar stacks, and the chip starts the line like the

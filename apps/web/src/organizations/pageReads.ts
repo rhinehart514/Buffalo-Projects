@@ -110,7 +110,6 @@ export async function readOrganizationPageReads(
       projection,
       offerings: publicOfferings,
       changes,
-      newRoleCount: new Set(newRecordIds).size,
       nowMs,
     }),
   };

@@ -150,6 +150,11 @@ export interface ProjectView extends ProjectCard {
   readonly facts: readonly PublicFact[];
   /** Newest first. */
   readonly lines: readonly PublicLine[];
+  /**
+   * Read by link: a source on it isn't confirmed as its owner's, so it is
+   * left out here. Says that much and never which one.
+   */
+  readonly unconfirmed?: true;
 }
 
 export interface BuilderPage {
@@ -589,6 +594,10 @@ function compose(
       a.name.localeCompare(b.name),
     ),
     lines: lines.slice(0, LINES),
+    unconfirmed:
+      viaLink && !owner && parts.sources.some((s) => s.proof)
+        ? true
+        : undefined,
   };
 }
 

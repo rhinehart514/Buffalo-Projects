@@ -1,10 +1,6 @@
 /* The event's own parts on top of the shared Detail and PublicDetail ones:
    the source's words and who said them. */
 
-.said {
-  font-weight: var(--font-weight-normal);
-}
-
 .quote {
   border: 1px solid transparent;
   max-width: var(--page-measure);
@@ -24,8 +20,8 @@
   white-space: pre-line;
 }
 
-/* Under the one blue action: who said it and when we last read them. */
-.checked {
+/* Under the source's words: who said them and when we last read them. */
+.credit {
   margin: calc(var(--spacing) * 2) 0 0;
   color: var(--color-ink-2);
   font-family: var(--font-sans);

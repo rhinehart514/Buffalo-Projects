@@ -463,7 +463,7 @@ export function CoverageList({
       </ul>
       {projects.length > shown.length ? (
         <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
-          {projects.length - shown.length} more projects
+          {times(projects.length - shown.length, "more project")}
         </Button>
       ) : null}
     </div>

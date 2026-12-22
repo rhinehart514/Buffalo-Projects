@@ -51,7 +51,11 @@ const WEB_APPLICATION_LAYERS = new Set([
   "citations",
   // Search demand records what the Map's search was asked.
   "demand",
-  // Your week reads saved searches, saves, the change ledger and jobs.
+  // One job, event or funding program read by its page's address.
+  "listings",
+  // Saved composes saves, saved searches' new matches and applications.
+  "saved",
+  // A person's week reads saved searches, saves, the change ledger and jobs.
   "week",
   // The release log links each day's release to the feeds it shipped.
   "releases",
@@ -593,6 +597,7 @@ function isQueryLayerFile(path) {
 const MAP_PURE_DOMAIN_IMPORTS = new Set([
   "apps/web/src/incubator/openCohort",
   "apps/web/src/incubator/weeklyNight",
+  "apps/web/src/jobs/shortPay",
   "apps/web/src/publicData/organizationIdentity",
   "apps/web/src/publicData/placeResolver",
 ]);

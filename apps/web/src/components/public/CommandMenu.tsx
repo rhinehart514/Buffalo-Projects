@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   useEffect,
   useRef,
@@ -12,11 +12,11 @@ import {
 
 import styles from "./CommandMenu.module.css";
 import {
+  SAVED_PATH,
   yourPlaces,
   type ShellPlaceKey,
   type YourPlace,
 } from "./publicNavigation";
-import { useYourProjectCount } from "./ShellYours";
 import { useShellPlaces, useSignedIn } from "./useShellPlaces";
 
 import { useReportPending } from "@/components/common/navigationPending";
@@ -25,13 +25,11 @@ import { Autocomplete } from "@/components/ui/Autocomplete";
 import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
 import {
-  Activity,
   BookmarkSimple,
   Bot,
   Briefcase,
   Buildings,
   Calendar,
-  CalendarDots,
   CurrencyDollar,
   GridFour,
   MagnifyingGlass,
@@ -39,6 +37,7 @@ import {
   Plus,
 } from "@/icons";
 import { MAP_PATH } from "@/map/view";
+import { useShellYours } from "@/profile/shellYoursStore";
 
 type IconType = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
 
@@ -79,21 +78,29 @@ const PLACE_ICONS = {
   organizations: Buildings,
   funding: CurrencyDollar,
   projects: GridFour,
-  week: CalendarDots,
-  sources: Activity,
   agents: Bot,
   saved: BookmarkSimple,
   start: Plus,
 } satisfies Record<ShellPlaceKey | YourPlace["key"], IconType>;
 
-/** The places, in the sidebar's order: yours, then Buffalo's, then the map. */
+/** Your own projects, each at its room; none signed out. */
+function useProjects(): CommandItem[] {
+  return (useShellYours()?.projects ?? []).map((project) => ({
+    key: `project-${project.id}`,
+    label: project.name,
+    href: project.path,
+    icon: GridFour,
+  }));
+}
+
+/** The places: Buffalo's, then the map, then yours. */
 function usePlaces(): CommandItem[] {
   const signedIn = useSignedIn();
   const places = useShellPlaces();
   const start = places.find((place) => place.key === "projects");
-  const projects = useYourProjectCount();
+  const projects = useShellYours()?.projects.length ?? 0;
   const yours: CommandItem[] = signedIn
-    ? yourPlaces(projects ?? 0).map((place) => ({
+    ? yourPlaces(projects).map((place) => ({
         key: `go-${place.key}`,
         label: place.label,
         href: place.href,
@@ -113,7 +120,7 @@ function usePlaces(): CommandItem[] {
         {
           key: "go-saved",
           label: "Saved",
-          href: `${MAP_PATH}?saved=1`,
+          href: SAVED_PATH,
           icon: BookmarkSimple,
         },
       ];
@@ -134,27 +141,34 @@ function usePlaces(): CommandItem[] {
 
 /**
  * What the menu lists for the words typed: with none, every place; with
- * some, a search of each list for them, then the places whose names match.
+ * some, your projects and then the places whose names match, then a search
+ * of each list for them, the list you are on first.
  */
 export function commandItems(
   query: string,
   places: readonly CommandItem[],
+  projects: readonly CommandItem[] = [],
+  pathname = "",
 ): CommandItem[] {
   const words = query.trim();
   if (!words) {
     return [...places];
   }
-  const searches = SEARCHES.map((search) => ({
+  const here = SEARCHES.filter((search) => pathname.startsWith(search.action));
+  const searches = [
+    ...here,
+    ...SEARCHES.filter((search) => !here.includes(search)),
+  ].map((search) => ({
     key: `search-${search.key}`,
     label: `Search ${search.noun} for “${words}”`,
     href: `${search.action}?q=${encodeURIComponent(words)}`,
     icon: MagnifyingGlass,
   }));
   const lower = words.toLowerCase();
-  const matching = places.filter((place) =>
-    place.label.toLowerCase().includes(lower),
+  // What is named by the words typed is where they meant to go: it leads.
+  const matching = [...projects, ...places].filter((item) =>
+    item.label.toLowerCase().includes(lower),
   );
-  // A place named by what was typed is where they meant to go: it leads.
   return [...matching, ...searches];
 }
 
@@ -239,7 +253,7 @@ function CommandList({
 }) {
   const [query, setQuery] = useState("");
   const places = usePlaces();
-  const items = commandItems(query, places);
+  const items = commandItems(query, places, useProjects(), usePathname() ?? "");
   return (
     <div className={styles["menu"]}>
       <Autocomplete.Root
@@ -261,7 +275,7 @@ function CommandList({
           <MagnifyingGlass size={16} aria-hidden />
           <Autocomplete.Input
             ref={field}
-            aria-label="Go to a place, or search jobs, events, organizations and funding"
+            aria-label="Go to a place or a project, or search jobs, events, organizations and funding"
             placeholder="Go to, or search Buffalo…"
             render={<Input variant="surface" />}
             spellCheck={false}

@@ -69,6 +69,7 @@
   font-size: var(--text-micro);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-micro);
+  white-space: nowrap;
 }
 
 .grid {

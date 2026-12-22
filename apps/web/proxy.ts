@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
 import { markdownTwinRoute } from "@/composition/markdownTwin";
+import { eventsRoute } from "@/events/eventsAddress";
 import { jobsRoute } from "@/jobs/jobsAddress";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
@@ -123,8 +124,15 @@ export function proxy(request: NextRequest) {
     );
   }
 
+  // Pages folded into another page answer 301, query kept. Before the map
+  // move, so `/?saved=1` reaches /saved in one hop.
+  const folded = foldedPageRedirect(request.nextUrl);
+  if (folded) {
+    return applySecurityHeaders(NextResponse.redirect(folded, 301));
+  }
+
   // The home is the week and the map lives at /map (12/10). A map address
-  // made before (a search from results, a shared search, Saved) keeps
+  // made before (a search from results, a shared search) keeps
   // working: `/?q=…` lands on the map's results, query intact.
   const mapMove = mapMoveRedirect(request.nextUrl);
   if (mapMove) {
@@ -139,6 +147,15 @@ export function proxy(request: NextRequest) {
       jobs.kind === "rewrite"
         ? NextResponse.rewrite(jobs.url)
         : NextResponse.redirect(jobs.url, 307),
+    );
+  }
+
+  const events = eventsRoute(request.nextUrl);
+  if (events) {
+    return applySecurityHeaders(
+      events.kind === "rewrite"
+        ? NextResponse.rewrite(events.url)
+        : NextResponse.redirect(events.url, 307),
     );
   }
 
@@ -180,14 +197,6 @@ export function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(signInFor(request)));
   }
 
-  // Saved is the map showing only what you saved; /saved typed by hand
-  // lands there.
-  if (pathname === "/saved" || pathname === "/saved/") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/map?saved=1", request.url), 307),
-    );
-  }
-
   // The page that sold the project import folded into Your projects.
   if (pathname === "/grid" || pathname === "/grid/") {
     return applySecurityHeaders(
@@ -203,13 +212,6 @@ export function proxy(request: NextRequest) {
   const retiredNoun = retiredNounRedirect(request.nextUrl);
   if (retiredNoun) {
     return applySecurityHeaders(cachedRedirect(retiredNoun));
-  }
-
-  // Pages folded into another page on December 10, 2026 (the week's views,
-  // /check, /field) answer 301 here for the same reason.
-  const folded = foldedPageRedirect(request.nextUrl);
-  if (folded) {
-    return applySecurityHeaders(NextResponse.redirect(folded, 301));
   }
 
   // A closed posting's page is not rebuilt, so its URL would 404. Send it,
