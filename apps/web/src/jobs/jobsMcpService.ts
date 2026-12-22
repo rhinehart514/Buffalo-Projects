@@ -869,7 +869,7 @@ export function registerJobsMcpTools(
               "summary (default) lists each source compactly; full adds each source's quality breakdown and is several times larger.",
             ),
           limit: cappedLimit(150, 50).describe(
-            "Sources per page, default 50, at most 150; a larger number returns 150.",
+            "Sources per page: default 50, most 150.",
           ),
           cursor: SourcePageCursorSchema.optional(),
         })

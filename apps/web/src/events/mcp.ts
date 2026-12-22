@@ -53,7 +53,7 @@ const getEventMcpInputSchema = z
       .boolean()
       .optional()
       .describe(
-        "With true, the answer also carries `history`: what the event's host has listed over time (past and upcoming date counts, the first date on record, each recurring series), counted only from dates Buffalo Projects saw in the host's sources. Never a stated or predicted cadence.",
+        "Adds `history`: the host's past and upcoming dates on record.",
       ),
     host: z
       .string()
@@ -61,7 +61,7 @@ const getEventMcpInputSchema = z
       .max(120)
       .optional()
       .describe(
-        "Only with history: the host to read instead of the event's own, exactly as search_events returns it in `host`, such as a meetup or venue name. Case does not matter.",
+        "Only with history: another host to read, as search_events returns it in `host`.",
       ),
   })
   .strict();
@@ -365,7 +365,7 @@ const listEventSourcesMcpInputSchema = z
         "summary (default) gives each source's health, check times and published count; full adds its collector and observed and previous counts.",
       ),
     limit: cappedLimit(200, 50).describe(
-      "Sources per page, default 50, at most 200; a larger number returns 200.",
+      "Sources per page: default 50, most 200.",
     ),
     cursor: SourcePageCursorSchema.optional(),
   })

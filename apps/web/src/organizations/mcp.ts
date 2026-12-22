@@ -339,7 +339,7 @@ const getOrganizationInputSchema = z
       .boolean()
       .optional()
       .describe(
-        "With true, the answer also carries `activity`: the Organization's current source-backed Jobs and Events as a short list, capped by limit.",
+        "Adds `activity`, its current Jobs and Events as a short list.",
       ),
     include: z
       .array(z.enum(["jobs", "events"]))
@@ -975,7 +975,7 @@ export function registerOrganizationMcpTools(
     {
       title: "Get an Organization",
       description:
-        "Get one public Organization with its sources and the current Jobs and Events those sources state, plus what its page shows: the offerings it published, its open roles with days up and employer-posted pay, and the pulse lines on top. With activity true, the answer also carries `activity`: the Organization's current source-backed Jobs and Events as a short list (include picks jobs, events or both; limit caps each).",
+        "Get one public Organization with its sources and the current Jobs and Events those sources state, plus what its page shows: the offerings it published, its open roles with days up and employer-posted pay, and the pulse lines on top. With activity true, also its current Jobs and Events as a short list.",
       inputSchema: getOrganizationInputSchema,
       outputSchema: getOrganizationOutputSchema,
       annotations: {
