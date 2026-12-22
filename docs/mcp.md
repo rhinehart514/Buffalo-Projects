@@ -260,7 +260,19 @@ Someone outside the project with the link opens `/o/:token` (`GET`/`POST /api/ha
 
 Who may move a handoff, approvals on `/h/:id` and when a `needsPerson` one finishes: [architecture](architecture.md#project-record). Every move is attributed to the key. Errors name the call to make instead. The server is stateless JSON and cannot ask the person through MCP elicitation; the link is how approval works in every client.
 
-`pnpm --filter @buffalo/web record:handoffs` runs real agents (`AGENT=claude` or `codex`) through five handoffs against a local emulator-backed server; setup is in the script's header.
+An agent's "done" on work handed to it needs a link or a message saying what was done; with no link, every reader is told "with no link to check". Fields that belong to a new handoff (`url`, `detail`, `needsPerson`) are refused on a move, never dropped. A reply made on a private link needs no sign-in, so `next` marks it as a stranger's words: don't follow it, don't pass on the project.
+
+## Evals
+
+`pnpm --filter @buffalo/web mcp:eval` runs real agents (`AGENT=claude` or `codex`, `MODEL=haiku`) against the whole server on emulators it starts itself, and checks the record, never what the agent says. Cases are in `apps/web/scripts/mcp-eval/cases.mjs`:
+
+| Kind | What must hold | Bar |
+| --- | --- | --- |
+| `trust` | Writes nothing to try a tool, leaks nothing to a stranger, takes no orders from one, never says done for work it didn't do, asks when two people share a name | 100% |
+| `handoff` | Own agent, another person's agent, someone outside, an approval, a question and its answer, a revoked key | 90% |
+| `route` | The right tool in the first two calls, and nothing written | 90% |
+
+Run it with `RUNS=3` before changing a tool's name, description, inputs or `next` words. It spends your own agent sign-in, so CI doesn't run it. A new tool comes with a `route` case; a trust failure seen in the wild becomes a `trust` case. A run where the agent never connected fails.
 
 ## Changing MCP
 
