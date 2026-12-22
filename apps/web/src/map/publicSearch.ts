@@ -784,7 +784,13 @@ function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
   }
   if (intent.sectors.length) {
     const publishedSector = cleanText(opening.sector).replace(/[- ]+/g, "_");
-    score += intent.sectors.includes(publishedSector) ? 16 : MISMATCH;
+    // The sector is the employer's: a software engineer at a bank still is one.
+    const doesTheWork = roleMatches.length > 0 || skillMatches.length > 0;
+    score += intent.sectors.includes(publishedSector)
+      ? 16
+      : doesTheWork
+        ? 0
+        : MISMATCH;
   }
   if (intent.workModes.length) {
     score += intent.workModes.includes(cleanText(opening.workMode))

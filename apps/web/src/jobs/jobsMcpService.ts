@@ -54,6 +54,7 @@ export const InterpretedJobFiltersSchema = searchJobsMcpInputSchema
     location: true,
     sector: true,
     workMode: true,
+    techOnly: true,
     opportunityKind: true,
     employmentType: true,
     minAnnualPay: true,
@@ -347,6 +348,8 @@ function isJobWorkMode(
   return (JOB_WORK_MODES as readonly string[]).includes(value);
 }
 
+const TECH_WORDS = new Set(["tech", "technology"]);
+
 /**
  * The job filters an interpreted request maps onto. Only what a filter can
  * express is kept, so `interpreted.filters` is exactly what was applied:
@@ -361,12 +364,19 @@ export function interpretedJobFilters(
 ): InterpretedJobFilters {
   const typed = new Set(query.toLocaleLowerCase("en-US").split(/[^a-z0-9+#]+/));
   const schedule = only(intent.employmentTypes);
+  const typedRoles = intent.roleTerms.filter((term) => typed.has(term));
+  // "tech jobs" asks for tech work, wherever it is; no title says "tech".
+  const tech = typedRoles.some((term) => TECH_WORDS.has(term));
   const words = [
-    ...intent.roleTerms.filter((term) => typed.has(term)),
+    ...typedRoles.filter((term) => !TECH_WORDS.has(term)),
     // No source files its openings under apprenticeship; the title says it.
     ...(schedule === "apprenticeship" ? ["apprentice"] : []),
   ].join(" ");
-  const sector = only(intent.sectors.filter(isJobSector));
+  // A sector is the employer's. Beside words for the work it only hides jobs:
+  // "software" read as the technology sector left 1 of 40 software postings
+  // with pay, since most are at a bank (12/22).
+  const sector =
+    words || tech ? undefined : only(intent.sectors.filter(isJobSector));
   const workMode = only(intent.workModes.filter(isJobWorkMode));
   const filters: InterpretedJobFilters = {};
   if (words) {
@@ -377,6 +387,9 @@ export function interpretedJobFilters(
   }
   if (sector) {
     filters.sector = sector;
+  }
+  if (tech) {
+    filters.techOnly = true;
   }
   if (workMode) {
     filters.workMode = workMode;
@@ -426,7 +439,7 @@ function toSearchQuery(
     seniority: input.seniority ?? null,
     skill: input.skill?.trim() || null,
     occupation: input.occupation ?? null,
-    techOnly: input.techOnly ?? false,
+    techOnly: input.techOnly ?? interpreted.techOnly ?? false,
     license: input.license ?? null,
     shift: input.shift ?? null,
     entryLevel: input.entryLevel ?? false,

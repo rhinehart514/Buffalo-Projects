@@ -168,6 +168,11 @@ describe("findWhatMatters", () => {
     ).toEqual(["Example Health"]);
     expect(await find("jobs at F&T Bank")).toEqual(["F&T Bank"]);
     expect(await find("jobs at F&T")).toEqual(["F&T Bank"]);
+    // The posting's employer is in healthcare; the work is still software.
+    bank.openings = [
+      { ...health!.openings![0]!, id: "dev", title: "Software engineer" },
+    ];
+    expect(await find("software jobs")).toEqual(["F&T Bank"]);
   });
 
   describe("time words and event topics", () => {
@@ -366,6 +371,32 @@ describe("findWhatMatters", () => {
       expect(result.results).toMatchObject([
         { id: "event:jan-1", date: "2027-01-05" },
       ]);
+    });
+
+    it("leaves out an event that already ended today", async () => {
+      const talk: PublicMapItem = {
+        ...event("talk", "Founder talk", "2026-12-22", ["startups"]),
+        eventTiming: {
+          startDate: "2026-12-22",
+          endDate: "2026-12-22",
+          startMinutes: 12 * 60,
+          endMinutes: 13 * 60,
+        },
+      };
+      const at = async (now: string) =>
+        (
+          await findWhatMatters(
+            { request: "startup events today" },
+            {
+              getItems: () => [talk],
+              jev: localOnly,
+              today: () => "2026-12-22",
+              now: new Date(now),
+            },
+          )
+        ).results.length;
+      expect(await at("2026-12-22T10:00:00-05:00")).toBe(1);
+      expect(await at("2026-12-22T16:40:00-05:00")).toBe(0);
     });
 
     it("takes either topic when a request joins two", async () => {
