@@ -18,9 +18,6 @@ describe("env utilities", () => {
     delete process.env["NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"];
     delete process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"];
     delete process.env["VITE_FIREBASE_API_KEY"];
-    delete process.env["UPSTASH_REDIS_REST_URL"];
-    delete process.env["UPSTASH_REDIS_REST_TOKEN"];
-    delete process.env["RATE_LIMIT_PREFIX"];
     delete process.env["RATE_LIMIT_WINDOW"];
     delete process.env["RATE_LIMIT_MAX_REQUESTS"];
     delete process.env["NEXT_PUBLIC_SITE_URL"];
@@ -125,9 +122,6 @@ describe("env utilities", () => {
     it("returns defaults when no env vars set", async () => {
       const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       const config = getRateLimitConfig();
-      expect(config.enabled).toBe(false);
-      expect(config.prefix).toBe("bp::rl");
-      expect(config.window).toBe("1m");
       expect(config.windowMs).toBe(60000);
       expect(config.limit).toBe(10);
     });
@@ -160,13 +154,6 @@ describe("env utilities", () => {
       process.env["RATE_LIMIT_WINDOW"] = "invalid";
       const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().windowMs).toBe(60000);
-    });
-
-    it("enabled when both redis url and token present", async () => {
-      process.env["UPSTASH_REDIS_REST_URL"] = "https://redis.example.com";
-      process.env["UPSTASH_REDIS_REST_TOKEN"] = "token123";
-      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
-      expect(getRateLimitConfig().enabled).toBe(true);
     });
 
     it("respects RATE_LIMIT_MAX_REQUESTS", async () => {

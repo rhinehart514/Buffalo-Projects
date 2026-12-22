@@ -1,24 +1,17 @@
-import type { Ratelimit, Duration } from "@upstash/ratelimit";
 import { NextResponse } from "next/server";
 
 import { createMemoryLimiter } from "./memoryLimit";
 import { proxyAddress } from "./proxyAddress";
-import { distributedLimiter } from "./rateLimitBackend";
 
-import {
-  isRedisCoolingDown,
-  recordRedisFailure,
-  recordRedisSuccess,
-  REDIS_OUTAGE_WARNING,
-} from "@/lib/http/redisOutage";
 import { ipBucket } from "@/lib/ipBucket";
 import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "@/lib/publicSearchPolicy";
 import { logger } from "@/utils/logger";
 
 /**
  * Per-endpoint budgets complement the middleware limiter in requestRateLimit.ts.
- * Each class selects Firestore or Upstash; Redis failures fall back to a local
- * budget for writes while plain reads retain the middleware budget.
+ * Each class says where it counts. "firestore" is shared by every server and
+ * survives a restart; "local" is this server's memory, so each running server
+ * has its own budget; "open" is bounded by the middleware limiter alone.
  */
 
 export type RateLimitClass =
@@ -105,9 +98,8 @@ export const OUTBOUND_CLICKS_PER_VISITOR_DAY = envLimit(
 );
 
 interface ClassConfig {
-  backend: "firestore" | "open" | "redis";
+  backend: "firestore" | "local" | "open";
   limit: number;
-  window: Duration;
   windowSeconds: number;
 }
 
@@ -115,61 +107,51 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.read": {
     backend: "open",
     limit: 120,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.organization-invite": {
     backend: "firestore",
     limit: 10,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.write": {
-    backend: "redis",
+    backend: "local",
     limit: 30,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.agent": {
     backend: "firestore",
     limit: 10,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.oauth-callback": {
-    backend: "redis",
+    backend: "local",
     limit: 5,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.exchange-link-read": {
     backend: "open",
     limit: 120,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.exchange-link-move": {
     backend: "firestore",
     limit: 20,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.handle-check-public": {
     backend: "open",
     limit: 90,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.map-search-public": {
     backend: "firestore",
     limit: 60,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.map-search-ai-day": {
     backend: "firestore",
     limit: PUBLIC_SEARCH_AI_DAILY_LIMIT,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   // Sized for a shared campus NAT: a roomful of people registering from one IP
@@ -178,39 +160,33 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.cohort-interest-public": {
     backend: "firestore",
     limit: 60,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   // A room posting from one makerspace network shares an IP.
   "api.shipped-public": {
     backend: "firestore",
     limit: 60,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   // Reports are rare; a shared office IP flagging a few listings stays under it.
   "api.job-report-public": {
     backend: "firestore",
     limit: 20,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.employer-read-public": {
-    backend: "redis",
+    backend: "local",
     limit: 60,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.employer-context-public": {
-    backend: "redis",
+    backend: "local",
     limit: 300,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.project-check-public": {
-    backend: "redis",
+    backend: "local",
     limit: 60,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   // Each paste reads a service's pages (or GitHub) for the person; a busy
@@ -218,139 +194,109 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.project-paste": {
     backend: "firestore",
     limit: 30,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.email-door-public": {
     backend: "firestore",
     limit: 10,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.email-door-address": {
     backend: "firestore",
     limit: 5,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.cli-exchange": {
     backend: "firestore",
     limit: 10,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.webhook-inbound": {
     backend: "firestore",
     limit: 60,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.admin": {
-    backend: "redis",
+    backend: "local",
     limit: 60,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.map-search-ai-global-day": {
     backend: "firestore",
     limit: PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   "api.shipped-global-week": {
-    backend: "redis",
+    backend: "local",
     limit: SHIP_LOG_GLOBAL_WEEKLY_LIMIT,
-    window: "604800 s",
     windowSeconds: 604800,
   },
   "api.shipped-feedback-global-week": {
-    backend: "redis",
+    backend: "local",
     limit: SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT,
-    window: "604800 s",
     windowSeconds: 604800,
   },
   "api.email-door-global-day": {
     backend: "firestore",
     limit: EMAIL_DOOR_GLOBAL_DAILY_LIMIT,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   "api.cohort-create": {
-    backend: "redis",
+    backend: "local",
     limit: 10,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   "api.offering-click": {
-    backend: "redis",
+    backend: "local",
     limit: 60,
-    window: "3600 s",
     windowSeconds: 3600,
   },
   "api.event-host-request": {
     backend: "firestore",
     limit: 5,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   "api.mcp-ip": {
-    backend: "redis",
+    backend: "local",
     limit: MCP_IP_RATE_LIMIT_PER_MINUTE,
-    window: "60 s",
     windowSeconds: 60,
   },
   "api.outbound-click-listing": {
     backend: "firestore",
     limit: 1,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   "api.outbound-click-visitor-day": {
     backend: "firestore",
     limit: OUTBOUND_CLICKS_PER_VISITOR_DAY,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   "census.visitor-day": {
     backend: "firestore",
     limit: 1,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   // A few browsers in one home; past this, someone is clearing storage to inflate it.
   "census.visitor-week": {
     backend: "firestore",
     limit: 3,
-    window: "86400 s",
     windowSeconds: 86400,
   },
   // A person reads a few dozen pages a day; past this a connection is a script.
   "census.visitor-day-views": {
     backend: "firestore",
     limit: 300,
-    window: "86400 s",
     windowSeconds: 86400,
   },
 };
 
 /**
  * Email invitations, paid model calls, and public routes that create state
- * cannot become unlimited just because the distributed limiter is
- * unavailable. In production these always meter through Firestore.
+ * need one budget across servers. In production they always meter through
+ * Firestore, and are refused when it can't be reached.
  */
-
-/** Redis-backed writes use a local fallback; plain reads retain the middleware budget. */
-
-const warnedUnconfigured = new Set<RateLimitClass>();
-
-/**
- * logger.warn is silent in production; a limiter outage must reach the logs,
- * so the fallback paths below call console.warn directly.
- */
-const FALLBACK_WARNING = "[rate-limit]";
-
 const memoryLimit = createMemoryLimiter();
-function localFallback(
+function checkLocalLimit(
   cls: RateLimitClass,
   identifier: string,
   now = Date.now(),
@@ -376,15 +322,6 @@ function localFallback(
   };
 }
 
-export function getLimiter(cls: RateLimitClass): Ratelimit | null {
-  const cfg = CLASS_CONFIG[cls];
-  return distributedLimiter({
-    limit: cfg.limit,
-    window: cfg.window,
-    prefix: `bp::rl::${cls}`,
-  });
-}
-
 export interface RateLimitOutcome {
   allowed: boolean;
   limit: number;
@@ -406,10 +343,8 @@ function unavailableOutcome(cfg: ClassConfig): RateLimitOutcome {
 }
 
 /**
- * Check the limiter for a class + identifier. Ordinary authenticated reads
- * and writes keep their middleware safety net when Upstash is absent. Public
- * paid or side-effecting work uses Firestore in production and a bounded
- * process-local budget in development. A failed production transaction fails closed.
+ * Check the limiter for a class + identifier. Development counts "firestore"
+ * classes in memory; a failed production transaction fails closed.
  */
 export async function checkRateLimit(
   cls: RateLimitClass,
@@ -431,45 +366,9 @@ export async function checkRateLimit(
       return unavailableOutcome(cfg);
     }
   }
-  const limiter = getLimiter(cls);
-  if (!limiter) {
-    if (cfg.backend !== "open") {
-      if (
-        process.env.NODE_ENV === "production" &&
-        !warnedUnconfigured.has(cls)
-      ) {
-        warnedUnconfigured.add(cls);
-        console.warn(
-          `${FALLBACK_WARNING} ${cls} has no Redis limiter; using local budget`,
-        );
-      }
-      return localFallback(cls, identifier);
-    }
-    return openOutcome(cfg);
-  }
-  // A recent failure means Redis is down; skip the slow round trip.
-  if (isRedisCoolingDown()) {
-    return redisUnavailableOutcome(cls, identifier, cfg);
-  }
-  try {
-    const result = await limiter.limit(identifier);
-    recordRedisSuccess();
-    return {
-      allowed: result.success,
-      limit: result.limit,
-      remaining: result.remaining,
-      resetEpochMs: result.reset,
-      retryAfterSeconds: Math.max(
-        0,
-        Math.ceil((result.reset - Date.now()) / 1000),
-      ),
-    };
-  } catch (err) {
-    if (recordRedisFailure()) {
-      console.warn(REDIS_OUTAGE_WARNING, err);
-    }
-    return redisUnavailableOutcome(cls, identifier, cfg);
-  }
+  return cfg.backend === "open"
+    ? openOutcome(cfg)
+    : checkLocalLimit(cls, identifier);
 }
 
 function openOutcome(cfg: ClassConfig): RateLimitOutcome {
@@ -480,20 +379,6 @@ function openOutcome(cfg: ClassConfig): RateLimitOutcome {
     resetEpochMs: Date.now() + cfg.windowSeconds * 1000,
     retryAfterSeconds: 0,
   };
-}
-
-/**
- * Redis is configured but failing: plain reads stay open (the middleware
- * limiter still bounds them); everything else uses the process-local budget.
- */
-function redisUnavailableOutcome(
-  cls: RateLimitClass,
-  identifier: string,
-  cfg: ClassConfig,
-): RateLimitOutcome {
-  return cfg.backend === "open"
-    ? openOutcome(cfg)
-    : localFallback(cls, identifier);
 }
 
 /**

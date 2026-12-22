@@ -17,8 +17,6 @@ const fixture = {
       private_key: "-----BEGIN PRIVATE KEY-----test-only",
     }),
   ).toString("base64"),
-  UPSTASH_REDIS_REST_URL: "https://example.upstash.io",
-  UPSTASH_REDIS_REST_TOKEN: "x".repeat(32),
   ADMIN_EMAILS: "test@example.com",
   SESSION_SECRET: "s".repeat(32),
   OAUTH_ENCRYPTION_KEY: "e".repeat(32),

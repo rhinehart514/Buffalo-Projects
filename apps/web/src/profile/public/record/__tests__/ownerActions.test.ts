@@ -73,10 +73,6 @@ const store = vi.hoisted(() => ({
 // oxlint-disable-next-line anti-slop/no-module-mocking -- record writes run Firestore transactions; tests/projectRecord covers them on the emulator
 vi.mock("@/projectRecord/store", () => store);
 
-// No Redis in tests: the paste budget meters locally, as it does when Redis is down.
-vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-
 const actions = await import("../ownerActions");
 const TOKEN = "a-firebase-id-token-for-ada";
 const ada = {

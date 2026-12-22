@@ -268,14 +268,6 @@ function runVerification() {
         warning: "Server-side Firebase routes may fail.",
       },
       {
-        name: "UPSTASH_REDIS_REST_URL",
-        warning: "Rate limiting and caching will be unavailable.",
-      },
-      {
-        name: "UPSTASH_REDIS_REST_TOKEN",
-        warning: "Rate limiting and caching will be unavailable.",
-      },
-      {
         name: "ADMIN_EMAILS",
         warning: "Admin routes will be inaccessible.",
       },
@@ -328,14 +320,11 @@ function runVerification() {
         const validationError =
           name === "FIREBASE_SERVICE_ACCOUNT_BASE64"
             ? validateFirebaseServiceAccount(value)
-            : name === "UPSTASH_REDIS_REST_URL" && !isHttpUrl(value)
-              ? "must be a valid HTTP(S) URL"
-              : name === "ADMIN_EMAILS"
-                ? validateAdminEmails(value)
-                : null;
+            : name === "ADMIN_EMAILS"
+              ? validateAdminEmails(value)
+              : null;
 
         const secretFormattingError = [
-          "UPSTASH_REDIS_REST_TOKEN",
           "SESSION_SECRET",
           "OAUTH_ENCRYPTION_KEY",
           "OAUTH_STATE_SECRET",
@@ -352,7 +341,6 @@ function runVerification() {
           reportProductionError(secretFormattingError);
         } else if (
           [
-            "UPSTASH_REDIS_REST_TOKEN",
             "SESSION_SECRET",
             "OAUTH_ENCRYPTION_KEY",
             "OAUTH_STATE_SECRET",

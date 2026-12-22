@@ -1,9 +1,6 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-vi.hoisted(() => {
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-});
+vi.hoisted(() => {});
 
 import { handleCohortRoom, type CohortRoomDependencies } from "../handler";
 import { GET } from "../route";

@@ -39,8 +39,8 @@ const withBundleAnalyzer = bundleAnalyzer({
  *   usual HTML-injection payload, never run. React never emits them.
  * - script-src lists only origins the browser loads code from: gtag.js
  *   (googletagmanager).
- * - connect-src lists only origins the browser calls. Upstash, Resend,
- *   Gemini, and GitHub are reached from the server only.
+ * - connect-src lists only origins the browser calls. Resend, Gemini, and
+ *   GitHub are reached from the server only.
  * - frame-src 'self': the only iframe is the 469 Franklin model.
  *
  * JSON-LD blocks (type="application/ld+json") are data, not script, and are

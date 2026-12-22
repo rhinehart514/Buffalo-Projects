@@ -1,12 +1,8 @@
 // @vitest-environment node
-import { afterEach, beforeEach, vi, expect, it } from "vitest";
+import { afterEach, vi, expect, it } from "vitest";
 
 import { POST } from "./route";
 
-beforeEach(() => {
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-});
 afterEach(() => vi.unstubAllEnvs());
 
 it("rejects malformed public search and preserves the real limiter headers", async () => {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, vi, expect, it } from "vitest";
+import { afterEach, vi, expect, it } from "vitest";
 
 import { GET } from "./route";
 
@@ -9,10 +9,6 @@ import {
 } from "@/test/adminNetworkFixture";
 
 afterEach(() => restoreAdminNetworkFixture());
-beforeEach(() => {
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-});
 afterEach(() => vi.unstubAllEnvs());
 
 it("does not redirect or count clicks for unavailable organizations", async () => {

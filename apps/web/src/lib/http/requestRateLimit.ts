@@ -1,18 +1,8 @@
-import type { Ratelimit } from "@upstash/ratelimit";
-
 import { createMemoryLimiter } from "./memoryLimit";
 import { proxyAddress } from "./proxyAddress";
-import { distributedLimiter } from "./rateLimitBackend";
 
-import {
-  isRedisCoolingDown,
-  recordRedisFailure,
-  recordRedisSuccess,
-  REDIS_OUTAGE_WARNING,
-} from "@/lib/http/redisOutage";
 import { ipBucket } from "@/lib/ipBucket";
 import { getRateLimitConfig } from "@/services/rateLimitConfig";
-import { logger } from "@/utils/logger";
 
 export type RateLimitResult = {
   limit?: number;
@@ -30,16 +20,6 @@ const getClientIdentifier = (request: Request): string => {
   const address = proxyAddress(request, "legacy-request");
   return address === "anonymous" ? address : ipBucket(address);
 };
-
-/** `limit` replaces the configured budget for routes an app polls and clicks through. */
-function getLimiter(limit?: number): Ratelimit | null {
-  const config = getRateLimitConfig();
-  return distributedLimiter({
-    limit: limit ?? config.limit,
-    window: `${config.windowMs} ms`,
-    prefix: limit ? `${config.prefix}:n${limit}` : config.prefix,
-  });
-}
 
 const formatRetryAfter = (msUntilReset: number): string => {
   const seconds = Math.ceil(msUntilReset / 1000);
@@ -92,46 +72,21 @@ function enforceMemoryLimit(key: string, limit?: number): RateLimitResult {
 const getScopedRateLimitKey = (request: Request, identifier: string): string =>
   `${new URL(request.url).pathname}:${identifier}`;
 
-export const enforceApiRateLimit = async (
+/**
+ * Counted in this server's memory. `limit` replaces the configured budget for
+ * routes an app polls and clicks through.
+ */
+export const enforceApiRateLimit = (
   request: Request,
   identifier?: string,
   options: { limit?: number } = {},
-): Promise<RateLimitResult> => {
-  try {
-    const key = identifier ?? getClientIdentifier(request);
-    const scopedKey = getScopedRateLimitKey(request, key);
-    const limiter = getLimiter(options.limit);
-    if (!limiter || isRedisCoolingDown()) {
-      return enforceMemoryLimit(scopedKey, options.limit);
-    }
-
-    let result: Awaited<ReturnType<Ratelimit["limit"]>>;
-    try {
-      result = await limiter.limit(scopedKey);
-    } catch (error) {
-      if (recordRedisFailure()) {
-        console.warn(REDIS_OUTAGE_WARNING, error);
-      }
-      return enforceMemoryLimit(scopedKey, options.limit);
-    }
-    recordRedisSuccess();
-
-    if (result.success) {
-      return {
-        allowed: true,
-        limit: result.limit,
-        remaining: result.remaining,
-        reset: result.reset,
-      };
-    }
-
-    return limitedResult(result.reset, result.limit);
-  } catch (error) {
-    logger.warn("Rate limiter failed; using the in-memory fallback.", error);
-    const key = identifier ?? getClientIdentifier(request);
-    return enforceMemoryLimit(
-      getScopedRateLimitKey(request, key),
+): Promise<RateLimitResult> =>
+  Promise.resolve(
+    enforceMemoryLimit(
+      getScopedRateLimitKey(
+        request,
+        identifier ?? getClientIdentifier(request),
+      ),
       options.limit,
-    );
-  }
-};
+    ),
+  );

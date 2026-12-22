@@ -27,9 +27,6 @@ function report(body: ReportBody, headers: Record<string, string> = {}) {
 }
 
 beforeEach(() => {
-  // The per-IP limit uses its process-local budget, not .env.test's Redis.
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   vi.stubEnv("JOB_REPORT_IP_SALT", "test-salt");
 });
 

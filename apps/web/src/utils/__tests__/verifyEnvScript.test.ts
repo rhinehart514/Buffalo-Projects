@@ -26,8 +26,6 @@ const secretValues = {
   SESSION_SECRET: "session-secret-that-is-at-least-32-characters",
   SMTP_PASS: "smtp-password-that-is-long-enough",
   SMTP_USER: "smtp-user@example.com",
-  UPSTASH_REDIS_REST_TOKEN: "upstash-token-that-is-at-least-32-characters",
-  UPSTASH_REDIS_REST_URL: "https://example.upstash.io",
 };
 
 const publicValues = {
