@@ -1,6 +1,6 @@
 # Buffalo Projects
 
-Build it in Buffalo. Keep your project in one place, private to you, next to the jobs, events and funding open in Buffalo and Western New York.
+**Build it in Buffalo.** We help more people in Buffalo build things, and help them get further. Keep your project in one place, private to you, next to the jobs, events and funding open in Buffalo and Western New York.
 
 [**3,826 active job openings**](https://buffaloprojects.com/api/jobs?limit=1) across Western New York on December 15, 2026. We refresh the listings daily and link each one to its source.
 

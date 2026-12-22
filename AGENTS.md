@@ -4,6 +4,7 @@ Build it in Buffalo: a builder's projects, private to them, next to the jobs, ev
 
 ## Convictions (Jacob's)
 
+- **The mission isn't a bet.** Help more people in Buffalo build things, and help them get further. What we are trying now is a bet and can fail; never write one into the [mission or vision](docs/product.md#mission-and-vision).
 - **Build for every builder,** not work done for one. Worth it to one person on day one; there is no network yet.
 - **Agents are real users.** Anything a person can read on the site, a signed-in agent can reach through [MCP](docs/mcp.md); every MCP call needs an account (12/15).
 - **Trust is the whole asset.** Publish only what a source said. Owners stay in control. Our agents never generate ideas, hunt leads or consult. Discovery is free.
