@@ -111,7 +111,7 @@ export function PublicShellFooter() {
                 aria-label={group.name}
                 className="max-sm:last:col-span-2 max-sm:last:[&_ul]:columns-2 max-sm:last:[&_ul]:gap-x-6"
               >
-                <h2 className="text-control font-medium text-ink">
+                <h2 className="font-sans text-control font-medium text-ink">
                   {group.name}
                 </h2>
                 <ul className="mt-1">

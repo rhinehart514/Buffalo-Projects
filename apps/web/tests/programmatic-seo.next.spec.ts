@@ -30,7 +30,7 @@ test.describe("Buffalo jobs programmatic search pages", () => {
       "https://buffaloprojects.com/jobs/sector/manufacturing",
     );
     await expect(
-      page.getByRole("heading", { name: "What the current sources show" }),
+      page.getByText(/\d+ current openings? · \d+ employers?/).first(),
     ).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Employers hiring" }),
