@@ -78,7 +78,7 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 - `get_organization` carries `offerings`, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`.
 - `get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows. `get_pay_by_role` is employer-posted pay only, and a role appears at five postings with pay; with an occupation it also returns the state's Western New York wages, employment and outlook under `occupation`, with each source's citation, apart from posted pay (the figures at `/data/jobs/cite/{soc}`). Tech group medians are withheld below five disclosed postings and rounded to $100.
 - `get_industry_employment` returns the Bureau of Labor Statistics' jobs, establishments and weekly pay by NAICS industry for each of the eight counties or all eight summed. It never fills in a figure the bureau withholds: the row is null for one county, and a sum names the counties it leaves out and is marked a floor. `pnpm --filter @buffalo/web jobs:industries` reloads `src/data/industry-employment.json`, by hand, when the bureau publishes a quarter.
-- `tools/list` is lean (`app/mcp/leanToolList.ts`): no `$schema`, titles, date regexes or safe-integer bounds; repeated shapes written once under `$defs`; each output schema keeps only its top-level fields.
+- `tools/list` is lean (`app/mcp/leanToolList.ts`): no `$schema`, titles, date regexes or safe-integer bounds; repeated shapes written once under `$defs`; each output schema keeps only its top-level fields and says nothing about which are required; inputs leave out record-id patterns, which the server still checks. A test holds the list under 80,000 characters.
 
 ## Contracts worth knowing
 

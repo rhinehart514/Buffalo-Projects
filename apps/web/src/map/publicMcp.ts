@@ -41,13 +41,13 @@ export const findWhatMattersInputSchema = z
       .transform((kinds) => [...new Set(kinds)])
       .optional()
       .describe(
-        "Optional result kinds when the person explicitly asks for jobs, events, or locations connected to those records. Buffalo Projects does not publish a standalone places directory.",
+        "Only when the person asks for just jobs, events, or the places connected to them.",
       ),
     clarified: ClarificationAnswersSchema.optional().describe(
       'Answers to an earlier clarification, keyed by its id, such as {"workMode": "remote"}. Each is applied as an explicit filter.',
     ),
     limit: cappedLimit(12, 6).describe(
-      "Maximum number of organizations, events, and places: default 6, at most 12; a larger number returns 12.",
+      "Organizations, events and places: default 6, most 12.",
     ),
   })
   .strict();

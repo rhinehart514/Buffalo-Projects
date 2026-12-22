@@ -100,7 +100,7 @@ export const searchFundingMcpInputSchema = z
       .max(200)
       .optional()
       .describe(
-        "Load one program instead of searching: an id from a result here or from check_funding_fit, or a buffaloprojects.com/funding/{id} URL. The other inputs are ignored.",
+        "Load one program instead of searching: its id or page URL. The other inputs are ignored.",
       ),
   })
   .strict();

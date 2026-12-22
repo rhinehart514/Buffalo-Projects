@@ -11,7 +11,12 @@
  * at with `$ref`, so the same object is never spelled out twice. Output
  * schemas also drop what only checks the server's own answer and tells an
  * agent nothing: `additionalProperties: false`, string lengths and patterns,
- * and defaults (an answer always carries its value).
+ * which fields are required, and defaults (an answer always carries its value).
+ *
+ * Inputs drop two checks the server still makes and an agent can't act on:
+ * that a string isn't empty, and the shape of a record id, which is copied
+ * from an earlier answer. A tool also drops `execution` when it only repeats
+ * the protocol's default, that the tool doesn't run as a task.
  */
 
 const FORMATS_THAT_SAY_IT = new Set([
@@ -23,6 +28,8 @@ const FORMATS_THAT_SAY_IT = new Set([
   "uuid",
 ]);
 const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
+/** RecordIdSchema's pattern. */
+const RECORD_ID_PATTERN = "^[A-Za-z0-9_-]+$";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -66,6 +73,15 @@ export function leanSchema(schema: Json, underProperties = false): Json {
         continue;
       }
       if (isSafeIntegerBound(key, value)) {
+        continue;
+      }
+      if (key === "minLength" && value === 1) {
+        continue;
+      }
+      if (
+        schema["pattern"] === RECORD_ID_PATTERN &&
+        (key === "pattern" || key === "maxLength")
+      ) {
         continue;
       }
     }
@@ -116,7 +132,13 @@ function subschemas(
   }
 }
 
-const OUTPUT_CHECKS_ONLY = ["minLength", "maxLength", "pattern", "default"];
+const OUTPUT_CHECKS_ONLY = [
+  "minLength",
+  "maxLength",
+  "pattern",
+  "default",
+  "required",
+];
 
 /** Drops what only validates the server's own answer from every output subschema. */
 function withoutOutputChecks(schema: Json): void {
@@ -254,6 +276,9 @@ export function leanToolListBody(body: string): string {
       return tool;
     }
     const lean = { ...tool };
+    if (JSON.stringify(tool["execution"]) === '{"taskSupport":"forbidden"}') {
+      delete lean["execution"];
+    }
     for (const key of ["inputSchema", "outputSchema"]) {
       const schema = tool[key];
       if (schema === undefined) {

@@ -626,7 +626,7 @@ export const getPayByRoleInputSchema = z
       .max(120)
       .optional()
       .describe(
-        'Also return the state\'s own figures for one occupation under occupation: a 2018 SOC code ("29-1141"), an O*NET-SOC code ("29-1141.00"), or words from its title ("registered nurses"). Every word must match. Unless role is set, rows narrow to the same occupation.',
+        'Also return the state\'s own figures for one occupation: a SOC code ("29-1141") or words from its title ("registered nurses"). Every word must match. Unless role is set, rows narrow to the same occupation.',
       ),
     occupationLimit: z
       .number()
@@ -638,7 +638,7 @@ export const getPayByRoleInputSchema = z
         "Occupations to return when words match several, default 5, at most 10.",
       ),
     limit: cappedLimit(100, 25).describe(
-      "Rows per page, default 25, at most 100; a larger number returns 100.",
+      "Rows per page: default 25, most 100.",
     ),
     offset: z
       .number()
@@ -1010,7 +1010,7 @@ export function registerReportsMcpTools(server: McpServer): void {
     {
       title: "Get posted pay by role in Buffalo",
       description:
-        "Pay Buffalo and WNY employers posted in current openings, by role: for each role and pay period (hourly or yearly, never mixed), the postings and employers behind it, the lowest and highest posted amounts and the typical range, as of the date checked. The same table as buffaloprojects.com/jobs/pay. Only employer-posted pay, never estimated; a role appears only with at least five postings that state pay. Filter with role (title words or SOC code) and period. Pass occupation (a SOC code or title words) to also get what New York State publishes for that occupation in its Western New York region (employment, median, entry and experienced wages, the ten-year outlook and openings a year), with a citation for each source, under occupation: kept apart from the posted pay, never blended with it, and the same figures as buffaloprojects.com/data/jobs/cite/{soc}.",
+        "Pay Buffalo and WNY employers posted in current openings, by role: for each role and pay period (hourly or yearly, never mixed), the postings and employers behind it, the lowest and highest posted amounts and the typical range, as of the date checked. The same table as buffaloprojects.com/jobs/pay. Only employer-posted pay, never estimated; a role appears only with at least five postings that state pay. Pass occupation to also get what New York State publishes for that occupation in its Western New York region (employment, median, entry and experienced wages, the ten-year outlook and openings a year), with a citation for each source, under occupation: kept apart from the posted pay, never blended with it, and the same figures as buffaloprojects.com/data/jobs/cite/{soc}.",
       inputSchema: getPayByRoleInputSchema,
       outputSchema: getPayByRoleOutputSchema,
       annotations: READ_ONLY,
