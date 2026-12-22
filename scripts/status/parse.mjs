@@ -174,6 +174,27 @@ export function liveSnapshotAlert(ageHours, { warnAfterHours, staleAfterHours })
   return null;
 }
 
+/** "gs://.../20261221T121714989Z-mac-20261221T121701Z/" -> { version, at } */
+function parseSnapshotVersion(line) {
+  const version = line.trim().replace(/\/$/, "").split("/").at(-1) ?? "";
+  const match = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})\d*Z-/.exec(version);
+  if (!match) return null;
+  const [, year, month, day, hour, minute, second] = match;
+  return { version, at: `${year}-${month}-${day}T${hour}:${minute}:${second}Z` };
+}
+
+/**
+ * Published versions the archive should hold by now and doesn't. The publish
+ * keeps only its newest 30, so each of these is on its way to being lost.
+ */
+export function unarchivedVersions(publishedList, archivedList, now, graceHours) {
+  const parse = (list) => list.split("\n").map(parseSnapshotVersion).filter(Boolean);
+  const archived = new Set(parse(archivedList).map((entry) => entry.version));
+  return parse(publishedList)
+    .filter((entry) => !archived.has(entry.version) && hoursBetween(entry.at, now) > graceHours)
+    .map((entry) => entry.version);
+}
+
 /** "refresh-2026-10-19-0717.log" -> { date: "2026-10-19", time: "0717" } */
 export function refreshLogDate(fileName) {
   const match = /^refresh-(\d{4}-\d{2}-\d{2})-(\d{4})\.log$/.exec(fileName);

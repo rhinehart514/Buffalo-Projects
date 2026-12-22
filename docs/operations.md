@@ -118,6 +118,10 @@ pnpm --filter @buffalo/web data:triage                          # what needs att
 
 `--accept-growth` and `--accept-drop` on the local wrapper override the snapshot size guards. Do not use them to make a failing run pass.
 
+### Snapshot archive
+
+A publish keeps its newest 30 versions and deletes older ones. Every version since 11/16/2026 is also kept in a private bucket, `gs://buffalo-projects-4ca32-snapshot-archive/versions/`, because the full text of past postings can't be collected again. A Storage Transfer job, `snapshot-archive-daily`, copies new versions at 15:00 UTC and never deletes or overwrites. It doesn't depend on the refresh. `pnpm status` is red when a version older than 36 hours isn't archived; copy by hand with `gcloud transfer jobs run transferJobs/snapshot-archive-daily`. Before 11/16, job text exists only in git history, for some days.
+
 ### Records and alerts
 
 - Every run writes `refreshRuns/<run id>` (status, summary, last 20 KB of log) and emails `ADMIN_EMAILS` on failure, or when it finds an earlier run that never finished.

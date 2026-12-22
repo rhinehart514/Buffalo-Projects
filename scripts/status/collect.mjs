@@ -22,6 +22,7 @@ import {
   parseAuditHeadline,
   parseRefreshLog,
   parseWorktreePorcelain,
+  unarchivedVersions,
 } from "./parse.mjs";
 
 const HOME = homedir();
@@ -37,6 +38,10 @@ const SITE = process.env["BUFFALO_STATUS_SITE"] ?? "https://buffaloprojects.com"
 const STALE_AFTER_HOURS = 36;
 // A daily refresh publishes by about 08:00, so a snapshot past this missed a day.
 const LIVE_SNAPSHOT_WARN_AFTER_HOURS = 26;
+// The archive copy runs daily at 15:00 UTC, so a version older than this missed one.
+const ARCHIVE_GRACE_HOURS = 36;
+const PUBLISHED_VERSIONS = "gs://buffalo-projects-4ca32.firebasestorage.app/public-data/snapshots/versions/";
+const ARCHIVED_VERSIONS = "gs://buffalo-projects-4ca32-snapshot-archive/versions/";
 // The refresh runs at 07:17 daily; a log older than this means a missed day.
 const REFRESH_MISSED_AFTER_HOURS = 30;
 // Steps print as they go; a log this fresh belongs to a run still in progress.
@@ -450,6 +455,26 @@ function collectWaiting(now, repo) {
   return result;
 }
 
+/** Is every published data version also in the archive? */
+function collectArchive(now) {
+  const [published, archived] = [PUBLISHED_VERSIONS, ARCHIVED_VERSIONS].map((url) => {
+    const listed = run("gcloud", ["storage", "ls", url], { timeout: 30_000 });
+    if (!listed.ok) throw new Error(listed.reason);
+    return listed.stdout;
+  });
+  const missing = unarchivedVersions(published, archived, now, ARCHIVE_GRACE_HOURS);
+  const alerts =
+    missing.length > 0
+      ? [
+          {
+            level: "red",
+            text: `${missing.length} published data versions aren't archived; run: gcloud transfer jobs run transferJobs/snapshot-archive-daily`,
+          },
+        ]
+      : [];
+  return { missing, alerts };
+}
+
 function collectSetup() {
   if (!existsSync(ENV_FILE)) {
     return { state: "red", alerts: [{ level: "red", text: `Refresh env file missing: ${ENV_FILE}` }] };
@@ -550,10 +575,11 @@ export async function collectStatus({ now = new Date(), fetchRemote = true } = {
   ]);
   const refresh = await section("refresh", () => collectRefresh(now, repo));
   const waiting = await section("waiting", () => collectWaiting(now, repo));
+  const archive = await section("archive", () => collectArchive(now));
   const setup = await section("setup", () => collectSetup());
   const trust = await section("trust", () => collectTrust(now, repo));
   const usage = await section("usage", () => collectUsage());
-  const sections = { refresh, freshness, crons, waiting, setup, trust, usage };
+  const sections = { refresh, freshness, crons, archive, waiting, setup, trust, usage };
   const alerts = Object.entries(sections).flatMap(([name, value]) =>
     (value.alerts ?? []).map((alert) => ({ section: name, ...alert })),
   );
