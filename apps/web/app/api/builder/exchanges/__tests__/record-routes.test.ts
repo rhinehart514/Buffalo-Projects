@@ -71,8 +71,6 @@ beforeEach(() => {
     createdAt: "2026-11-01T00:00:00.000Z",
     lastActiveAt: "2026-11-01T00:00:00.000Z",
   });
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE);
   vi.stubEnv("CRON_SECRET", "cron-secret");
 });

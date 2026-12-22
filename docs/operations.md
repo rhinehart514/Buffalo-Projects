@@ -29,7 +29,14 @@ Production is Firebase App Hosting (`apphosting.yaml`, `.firebaserc`). DNS is on
 - The App Hosting build runs no tests; the PR's CI already did. A small-tier PR skips the production build in CI, so a build break would first show as a failed App Hosting build: the previous rollout stays live and that `deploy.yml` run goes red.
 - Crons are Cloud Scheduler jobs, defined in `scripts/schedule-crons.sh`. Every cron route is safe to call twice. The [cron alarm](#cron-alarm) catches what retries don't.
 - Google costs stay near the free tier on purpose. The server is billed per second it is awake, so public reads are answered by App Hosting's CDN (see [CDN](#cdn)) and share images are cached like their pages. App Hosting's image repository (`firebaseapphosting-images`) keeps the five newest builds and deletes anything older than six hours, so rolling back further means rebuilding from the commit. Budget alerts on the billing account email at $1 and at $10 for this project; nothing caps spend automatically.
-- Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`).
+- Rate limits read the client from `x-fah-client-ip` on App Hosting (`proxyAddress.ts`). Each class in `rateLimit.ts` says where it counts: Firestore for anything that sends email, costs money or must hold across servers, this server's memory for the rest.
+
+### Firestore
+
+- **Reading and writing it.** `.firebaserc` defaults to the emulator project, so a Firebase command without `--project production` reads `demo-buffalo`, not production. The CLI is a dev dependency: `mise exec -- pnpm --filter @buffalo/web exec firebase <command> --project production`. For agents, run the same package's MCP server (`firebase mcp --dir <folder> --tools <list>`) from a folder whose own `.firebaserc` defaults to production, and list the tools by name: the full set can delete a database or its backups. It uses the owner's login, so a write is live at once and skips the app's checks. Read the document first, and ask before changing or deleting one.
+- **Expiry.** `requestLimits` and `recordSignals` delete themselves by a TTL policy on `expiresAt`, recorded in `firestore.indexes.json`. A new collection that writes an expiry needs its own policy, and the field must be a Timestamp: a string never expires. `requestLimits` had none until 12/22/2026 and had kept 218,000 expired rows.
+- **Backups.** Daily, kept 7 days, with delete protection on (12/22/2026). List them with `gcloud firestore backups list`; a restore (`gcloud firestore databases restore`) always goes into a new database.
+- `firestore.indexes.json` and `firestore.rules` don't deploy on merge: `firebase deploy --only firestore --project production`, after asking.
 
 ### CDN
 
@@ -44,7 +51,7 @@ DNS for `buffaloprojects.com` points straight at App Hosting, with nothing in fr
 `.github/workflows/crons.yml` runs `scripts/check-crons.mjs`, which says what fails it.
 
 - Run it by hand: `node scripts/check-crons.mjs` (local gcloud login). Rerun a failed job: `gcloud scheduler jobs run <name> --location=us-central1 --project=buffalo-projects-4ca32`.
-- The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Without the grant the workflow fails with a 403 that names it.
+- The workflow signs in like `deploy.yml`, as `github-deploy@`, which needs `cloudscheduler.jobs.list` and nothing more. The one-time grant is a custom role, `cronAlarmReader`, holding `cloudscheduler.jobs.list` and `cloudscheduler.jobs.get` (not `roles/cloudscheduler.viewer`, whose full view includes the job's bearer header). Without the grant the workflow fails with a 403 that names it.
 
 ### Mail alarm
 

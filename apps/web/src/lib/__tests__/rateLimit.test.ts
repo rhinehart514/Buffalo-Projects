@@ -9,8 +9,6 @@ import {
 } from "@/lib/http/rateLimit";
 
 beforeEach(() => {
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_BASE64", "");
   vi.stubEnv("COHORT_INTEREST_ID_SECRET", "");
   vi.spyOn(logger, "error").mockImplementation(() => {});
@@ -21,7 +19,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("checkRateLimit (fail-open when Upstash absent)", () => {
+describe("checkRateLimit (local budgets)", () => {
   it("allows every request and reports the class limit", async () => {
     const out = await checkRateLimit("api.read", "uid-1");
     expect(out.allowed).toBe(true);
@@ -72,7 +70,7 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
     ).resolves.toMatchObject({ allowed: true, limit: 100 });
   });
 
-  it("bounds a costly public endpoint locally when Upstash is unavailable in development", async () => {
+  it("bounds a costly public endpoint locally in development", async () => {
     const identifier = "ip:bounded-development";
 
     for (let request = 0; request < 10; request += 1) {
@@ -134,7 +132,7 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
 });
 
 describe("organization invitation rate limit", () => {
-  it("allows ten attempts per owner and organization, then blocks without Upstash", async () => {
+  it("allows ten attempts per owner and organization, then blocks", async () => {
     for (let request = 0; request < 10; request += 1) {
       await expect(
         checkRateLimit("api.organization-invite", "owner:one:org:one"),

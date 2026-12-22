@@ -38,8 +38,6 @@ function request(body = JSON.stringify(valid)) {
 }
 beforeEach(() => {
   fixture = installAdminNetworkFixture("owner", "owner@example.org");
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
 });
 afterEach(() => {
   restoreAdminNetworkFixture();

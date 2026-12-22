@@ -8,8 +8,6 @@ const signedIn = (url: string) =>
   new Request(url, { headers: { Authorization: "Bearer a-test-id-token" } });
 let fixture: ReturnType<typeof installAdminNetworkFixture>;
 beforeEach(() => {
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   fixture = installAdminNetworkFixture("owner", "owner@example.org");
 });
 afterEach(() => {

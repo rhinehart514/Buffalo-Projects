@@ -54,8 +54,6 @@ env:
     value: "true"
   - variable: RATE_LIMIT_MAX_REQUESTS
     value: "10"
-  - variable: RATE_LIMIT_PREFIX
-    value: "bp::rl"
   - variable: RATE_LIMIT_WINDOW
     value: "1 m"
   - variable: SNAPSHOT_SOURCE
@@ -123,7 +121,3 @@ env:
     secret: TYPESAFE_API_KEY
   - variable: UNSUBSCRIBE_SECRET
     secret: UNSUBSCRIBE_SECRET
-  - variable: UPSTASH_REDIS_REST_TOKEN
-    secret: UPSTASH_REDIS_REST_TOKEN
-  - variable: UPSTASH_REDIS_REST_URL
-    secret: UPSTASH_REDIS_REST_URL

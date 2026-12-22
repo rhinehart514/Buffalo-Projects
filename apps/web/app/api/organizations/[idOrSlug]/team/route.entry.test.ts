@@ -9,8 +9,6 @@ import {
 } from "@/test/adminNetworkFixture";
 
 beforeEach(() => {
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   installAdminNetworkFixture("person:stranger", "stranger@example.org");
 });
 afterEach(() => {

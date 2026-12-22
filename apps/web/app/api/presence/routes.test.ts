@@ -51,8 +51,6 @@ function mark(owner: string, visible: boolean) {
   };
 }
 beforeEach(() => {
-  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
-  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   fixture = installAdminNetworkFixture(uid, "owner@example.org");
   for (const key of ["batch", "getAll"] as const) {
     Object.defineProperty(adminDb, key, {

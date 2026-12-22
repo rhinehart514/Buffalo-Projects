@@ -4,9 +4,6 @@ export function getRateLimitConfig(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ) {
   const readEnv = (key: string) => env[key];
-  const redisUrl = readEnv("UPSTASH_REDIS_REST_URL") || "";
-  const redisToken = readEnv("UPSTASH_REDIS_REST_TOKEN") || "";
-  const prefix = readEnv("RATE_LIMIT_PREFIX") || "bp::rl";
   const windowRaw = readEnv("RATE_LIMIT_WINDOW") || "1m";
 
   const parseWindowToMs = (
@@ -65,11 +62,6 @@ export function getRateLimitConfig(
     Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 10;
 
   return {
-    enabled: Boolean(redisUrl && redisToken),
-    redisUrl,
-    redisToken,
-    prefix,
-    window: windowRaw,
     windowMs,
     limit,
   };
