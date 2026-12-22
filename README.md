@@ -46,7 +46,7 @@ Never point local work at production credentials.
 
 ## Start here
 
-- People see six nouns: Builder, Organization, Project, Team, Job, Event, plus Stage, which is computed. Every other noun stays in code ([nouns](docs/product.md#nouns)).
+- Screens use few, plain words ([nouns](docs/product.md#nouns)). Every other noun stays in code.
 - `apps/web/src` is split by domain; [architecture](docs/architecture.md) names the owner of every folder. Find it before adding a file.
 - Pages and HTTP routes live in `apps/web/app`; a route file binds a handler from its domain, tested without a server.
 - Anything a person can read is reachable by an agent through [MCP](docs/mcp.md).
@@ -64,7 +64,7 @@ Never point local work at production credentials.
 
 ## Docs
 
-- [Product](docs/product.md): decisions, boundaries, the nouns
+- [Product](docs/product.md): what this is, what we are trying, the hard limits
 - [Architecture](docs/architecture.md): who owns what, and the rules each domain keeps
 - [Operations](docs/operations.md): release, the daily refresh, sources, audits
 - [MCP](docs/mcp.md): endpoints and tools
