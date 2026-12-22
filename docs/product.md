@@ -2,6 +2,17 @@
 
 Buffalo Projects is where a builder keeps their projects, private to them, next to the jobs, events, organizations and funding open in Buffalo and Western New York. It is open to people and to any agent, and every fact is sourced. Convictions and safeguards live in [AGENTS.md](../AGENTS.md). Code ownership is in [architecture.md](architecture.md), running things in [operations.md](operations.md), endpoints in [mcp.md](mcp.md).
 
+## Mission and vision
+
+**Build it in Buffalo.**
+
+- **Mission:** help more people in Buffalo build things, and help them get further.
+- **Vision:** anyone in Buffalo with something to build can get what an incubator gives the few it picks: a next step, people, money and a place to show the work.
+
+These last. The frame below is how we work toward them, and a bet is something we are trying now.
+
+**A bet is not the mission.** A bet names what we expect, how we will know and the day we decide. It can fail without changing anything above. Its wording stays on the screen where it is being tried, never in the mission, the vision or the line that says what Buffalo Projects is. A bet that isn't built stays out of these docs. The one running here is [the builder bet](#the-builder-bet).
+
 ## The frame (decided November 17, 2026)
 
 Buffalo Projects is **startup ecosystem infrastructure**: the foundation that makes Buffalo a better place to start, operate and grow a company. It is not a startup studio, a founder copilot or a set of services for individual builders. Where an earlier decision conflicts, this one wins.
@@ -16,6 +27,7 @@ Buffalo Projects is **startup ecosystem infrastructure**: the foundation that ma
 
 Newest first. Strategy notes in the untracked `founder/` folder are not commitments until recorded here. Decisions a later one fully undid are removed; git history keeps them.
 
+- **12/21: the mission and vision stand apart from bets.** Jacob decided (12/21, picking "Build it in Buffalo" as the message: "A but to be clear don't mix a bet with our mission and vision"). They have [their own section](#mission-and-vision), and the February 28 builder test is named as a bet. The vision is what an incubator gives, open to anyone; it doesn't make us one. We still pick nobody, take no stake and match no one (11/24, 12/8).
 - **12/21: fewer places, one home for each thing.** Follows the same day's "getting builders and discovery be one product". Pages that showed one thing twice are merged, and every old address answers with a redirect that keeps its query:
   - **Saved** (`/saved`) holds what a person kept, what changed on it, what is new for their saved searches, and where they applied. Signed out, it lists what this device kept. It takes in Your week (`/week`) and the map's Saved view. What needs you is on Projects alone.
   - **Sources** is a view of Projects (`/projects?view=sources`), not a page of its own.
@@ -150,7 +162,11 @@ Not signups, waitlist size or page views.
 
 **What stops.** No cold-start participation features (the 11/29 public asks board, credits, vouches; a Handoff's ask is not one) and no public pages. Teams came back on 12/14 (above); they are private to their people. No page about a person who hasn't confirmed it. No matching, ranking, leaderboards or counts of people.
 
-**When to re-decide.** If by February 28, 2027 fewer than ten non-admin builders keep a record current for four straight weeks, the builder side is re-decided: fold it into organizations and discovery, or keep it as the builder tools alone.
+#### The builder bet
+
+We expect builders to keep coming back to a record that is kept true for them. If by February 28, 2027 fewer than ten non-admin builders keep a record current for four straight weeks, the builder side is re-decided: fold it into organizations and discovery, or keep it as the builder tools alone. Either way the mission stays.
+
+#### Rules
 
 - Stage is computed from evidence that was read, never typed.
 - One Project, one place. The owner edits it on their own page; a shared link shows the same object read-only, never a copy.
