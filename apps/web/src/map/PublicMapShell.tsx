@@ -201,6 +201,22 @@ function groupMixedResults(
   return groups.filter((group) => group.items.length > 0);
 }
 
+/**
+ * Event rows sent as HTML; the rest render once the page is live. Five
+ * hundred rows doubled the download, and /events and the sitemap already link
+ * every event. Job rows all stay: they are the crawlable links to employers.
+ */
+const FIRST_PAINT_EVENT_ROWS = 40;
+
+function firstPaintRows(
+  items: readonly PublicMapFieldItem[],
+): PublicMapFieldItem[] {
+  let events = 0;
+  return items.filter(
+    (item) => item.kind !== "event" || (events += 1) <= FIRST_PAINT_EVENT_ROWS,
+  );
+}
+
 function mapSectionKey(item: PublicMapFieldItem): string {
   const geometries = itemGeometries(item);
   return geometries.length === 1
@@ -1579,6 +1595,8 @@ export function PublicMapShell({
       onHover={hoverRow}
     />
   );
+  const renderResultRows = (items: readonly PublicMapFieldItem[]) =>
+    (hydrated ? items : firstPaintRows(items)).map(renderResultRow);
   // The canvas diffs markers by identity; hovering must not hand it new props.
   const canvasItems = useMemo(
     () =>
@@ -1772,7 +1790,7 @@ export function PublicMapShell({
                         <h2 id={`event-time-${group.id}`}>{group.label}</h2>
                         {group.detail ? <span>{group.detail}</span> : null}
                       </header>
-                      <ol>{group.items.map(renderResultRow)}</ol>
+                      <ol>{renderResultRows(group.items)}</ol>
                     </section>
                   ))
                 ) : layers.length === LAYERS.length ? (
@@ -1788,11 +1806,11 @@ export function PublicMapShell({
                           {group.items.length.toLocaleString("en-US")}
                         </span>
                       </header>
-                      <ol>{group.items.map(renderResultRow)}</ol>
+                      <ol>{renderResultRows(group.items)}</ol>
                     </section>
                   ))
                 ) : (
-                  <ol>{visibleResults.map(renderResultRow)}</ol>
+                  <ol>{renderResultRows(visibleResults)}</ol>
                 )}
                 {browseLinks.length > 0 ? (
                   <nav aria-label={browseLabel} className={styles["siteLinks"]}>

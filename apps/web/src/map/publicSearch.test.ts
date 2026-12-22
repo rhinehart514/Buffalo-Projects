@@ -519,6 +519,32 @@ describe("public search", () => {
     ).toBe("find");
   });
 
+  it("asks a posting to do the work named, not just its employer's sector", () => {
+    const lab = items[0]!;
+    const engineer = openingOf(lab, "engineer");
+    const employer: PublicMapItem = {
+      ...lab,
+      openings: [
+        engineer,
+        {
+          ...engineer,
+          id: "hr",
+          title: "HR Assistant",
+          description: "Keeps records in our HR software.",
+        },
+        { ...engineer, id: "nurse", title: "Registered Nurse" },
+      ],
+    };
+    const found = (query: string) =>
+      rankPublicMapItems([employer], buildLocalSearchIntent(query), [
+        "job",
+      ]).map((hit) => hit.postingId);
+
+    expect(found("software jobs that list pay")).toEqual(["engineer"]);
+    expect(found("nursing jobs")).toEqual(["nurse"]);
+    expect(found("technology jobs")).toHaveLength(3);
+  });
+
   it("matches complete words and phrases instead of substrings", () => {
     const partnerEvent: PublicMapItem = {
       ...items[1]!,

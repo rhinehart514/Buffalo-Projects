@@ -34,6 +34,31 @@ export function eventSeriesId(record: EventSourceRecord): string {
   );
 }
 
+/** Series whose dates are one event, though each is named or placed differently. */
+const ONE_EVENT_SERIES: ReadonlySet<string> = new Set([
+  "wnyva-company-presentation-forum",
+  "infosec-716-meetup",
+  "bnmc-campus-connect-happy-hour",
+]);
+
+/**
+ * One event across its dates, wherever events are listed or counted once. A
+ * series id can be a venue's whole calendar, and a library runs the same club
+ * at many branches, so the name and the venue are part of it. Not the place
+ * id: a source that gives each date its own page gives each its own place.
+ */
+export function recurringEventKey(
+  event: Pick<PublishedEvent, "seriesId" | "name" | "venue">,
+): string {
+  return ONE_EVENT_SERIES.has(event.seriesId)
+    ? event.seriesId
+    : [
+        event.seriesId,
+        normalizedName(event.name),
+        normalizedName(event.venue),
+      ].join("|");
+}
+
 /** Existing adapters have different published collision suffixes. Keep them stable. */
 export function occurrenceId(input: {
   name: string;

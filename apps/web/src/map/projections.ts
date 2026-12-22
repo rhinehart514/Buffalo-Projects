@@ -55,7 +55,27 @@ function fieldSearchText(item: PublicMapItem): string {
       opening.compensation ?? "",
     ]) ?? []),
   ].join(" ");
-  return [...new Set(searchTerms(text))].join(" ");
+  const shown = new Set(
+    shownTerms(item, item.kind === "event" ? item.facts[0] : null),
+  );
+  return [...new Set(searchTerms(text))]
+    .filter((term) => !shown.has(term))
+    .join(" ");
+}
+
+/** The words a row already carries in its own fields. */
+function shownTerms(
+  item: Pick<PublicMapItem, "title" | "organization" | "locationLabel">,
+  eventDateLabel?: string | null,
+): string[] {
+  return searchTerms(
+    [
+      item.title,
+      item.organization,
+      item.locationLabel,
+      eventDateLabel ?? "",
+    ].join(" "),
+  );
 }
 
 export function searchTerms(value: string): string[] {
@@ -149,10 +169,13 @@ export function filterPublicMapFieldItems(
     if (!publicMapItemLayers(item).some((layer) => layers.has(layer))) {
       return [];
     }
-    return query.length === 0 ||
-      query.every((term) => item.searchText.includes(term))
-      ? [projectFieldItemForLayers(item, layers)]
-      : [];
+    if (query.length > 0) {
+      const text = `${item.searchText} ${shownTerms(item, item.eventDateLabel).join(" ")}`;
+      if (!query.every((term) => text.includes(term))) {
+        return [];
+      }
+    }
+    return [projectFieldItemForLayers(item, layers)];
   });
 }
 

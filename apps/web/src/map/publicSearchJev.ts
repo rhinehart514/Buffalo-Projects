@@ -77,8 +77,12 @@ export const RERANK = {
   jevWeight: 0.6,
   /** On relevance 0..1: 0.25 is rubric level 1, 0.5 level 2, 0.75 level 3. */
   relevance: { accept: 0.6, reject: 0.25 },
-  /** A broad-recall candidate must at least partly fit (rubric level 2). */
-  widenedMinimum: 0.5,
+  /**
+   * A broad-recall event must at least partly fit (rubric level 2). A posting
+   * must fit better than that: live, "software jobs" scored a contracts
+   * administrator 0.54.
+   */
+  widenedMinimum: { listing: 0.5, posting: 0.6 },
   /** Soft criteria (entry-level, beginner-friendly, topic) judged per result. */
   softCriterion: { accept: 0.7, reject: 0.3 },
 } as const satisfies {
@@ -86,7 +90,7 @@ export const RERANK = {
   perOrganization: number;
   jevWeight: number;
   relevance: ConfidenceGate;
-  widenedMinimum: number;
+  widenedMinimum: Record<"listing" | "posting", number>;
   softCriterion: ConfidenceGate;
 };
 
@@ -438,7 +442,8 @@ export async function rerankPublicSearchHits(
     .filter(({ outcome, precise, hit }) =>
       precise
         ? outcome !== "reject"
-        : hit.relevance.score >= RERANK.widenedMinimum,
+        : hit.relevance.score >=
+          RERANK.widenedMinimum[hit.postingId === null ? "listing" : "posting"],
     )
     .sort(
       (left, right) =>
