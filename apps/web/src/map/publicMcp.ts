@@ -4,6 +4,7 @@ import { cappedLimit } from "@buffalo/schema";
 import { z } from "zod";
 
 import { publicSearchItems } from "./data";
+import { eventTimePresentation } from "./eventPresentation";
 import {
   publicSearchJev,
   searchPublicMap,
@@ -543,6 +544,8 @@ export interface FindWhatMattersDependencies {
   siteUrl?: string;
   /** Today in Buffalo; tests pin it. */
   today?: () => string;
+  /** The moment asked, so an event that already ended today is left out. */
+  now?: Date;
 }
 
 function absoluteUrl(value: string | null, siteUrl: string): string | null {
@@ -591,7 +594,10 @@ export async function findWhatMatters(
   let parsed = parseRequest(input.request, input.kinds, today);
   const layers: PublicMapLayer[] =
     input.kinds ?? (parsed.eventsOnly ? ["event"] : ["job", "event", "place"]);
-  const everything = getItems();
+  const now = dependencies.now ?? new Date();
+  const everything = getItems().filter(
+    (item) => eventTimePresentation(item, now)?.state !== "earlier",
+  );
   // Parsing drops the response's own query and layers for the output shape.
   const search = (request: ParsedRequest, jev: PublicSearchJev) =>
     searchPublicMap(
@@ -604,6 +610,7 @@ export async function findWhatMatters(
       },
       nextOfEach(everything.filter((item) => eventFits(item, request))),
       jev,
+      now,
     );
   let response = await search(
     parsed,

@@ -351,7 +351,7 @@ describe("plain-language search_jobs", () => {
 
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({
-        query: "hospital jobs with no degree",
+        query: "healthcare jobs with no degree",
         limit: 50,
       }),
       { run, spendBudget },
@@ -361,7 +361,6 @@ describe("plain-language search_jobs", () => {
     expect(result.interpreted).toMatchObject({
       mode: "jev",
       filters: {
-        words: "hospital",
         sector: "healthcare",
         noDegreeRequired: true,
       },
@@ -509,7 +508,6 @@ describe("plain-language search_jobs", () => {
         interpretedJobFilters(query, buildLocalSearchIntent(query)),
       ).toEqual({
         words: "software",
-        sector: "technology",
         payDisclosed: true,
       });
     }
@@ -523,7 +521,17 @@ describe("plain-language search_jobs", () => {
     const query = "entry level software jobs";
 
     expect(interpretedJobFilters(query, buildLocalSearchIntent(query))).toEqual(
-      { words: "software", sector: "technology" },
+      { words: "software" },
     );
+  });
+
+  it("reads a sector only when no word names the work, so a bank's engineers stay in", () => {
+    const read = (query: string) =>
+      interpretedJobFilters(query, buildLocalSearchIntent(query));
+    expect(read("healthcare jobs")).toEqual({ sector: "healthcare" });
+    expect(read("tech jobs in Amherst")).toEqual({
+      location: "amherst",
+      techOnly: true,
+    });
   });
 });
