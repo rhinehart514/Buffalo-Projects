@@ -344,6 +344,29 @@ describe("handoff tools", () => {
     expect(seen).toEqual([]);
   });
 
+  it("refuse a link sent as url on a move, and a rule named without on, instead of dropping or writing", async () => {
+    const seen = recordFetch();
+    const base = { projectId: "p1" };
+    const answers = await withClient(async (client) => [
+      await client.callTool({
+        name: "buffalo.handoff",
+        arguments: {
+          ...base,
+          handoffId: "h1",
+          state: "completed",
+          message: "Done",
+          url: "https://example.com/proof",
+        },
+      }),
+      await client.callTool({
+        name: "buffalo.handoff_rules",
+        arguments: { ...base, rule: "quiet" },
+      }),
+    ]);
+    expect(answers.map((answer) => answer.isError)).toEqual([true, true]);
+    expect(seen).toEqual([]);
+  });
+
   it("refuse a move back to submitted before anything leaves the machine", async () => {
     const seen = recordFetch();
     const result = await withClient((client) =>
