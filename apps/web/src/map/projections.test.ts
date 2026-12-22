@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { narrowFieldItemToOpenings } from "./projections";
-import type { PublicMapFieldItem } from "./types";
+import {
+  filterPublicMapFieldItems,
+  narrowFieldItemToOpenings,
+  projectPublicMapFieldItem,
+} from "./projections";
+import type { PublicMapFieldItem, PublicMapItem } from "./types";
 
 const geometry = {
   coordinates: [-78.87, 42.88] as [number, number],
@@ -52,5 +56,35 @@ describe("narrowFieldItemToOpenings", () => {
     expect(narrowFieldItemToOpenings(item, 0)).toBe(item);
     const event = job({ kind: "event" });
     expect(narrowFieldItemToOpenings(event, 2)).toBe(event);
+  });
+});
+
+describe("filterPublicMapFieldItems", () => {
+  it("finds an event by words its row shows and words only its summary has", () => {
+    const event: PublicMapItem = {
+      id: "event:lego",
+      kind: "event",
+      title: "Lego Club",
+      organization: "Hosted by Crane Library",
+      summary: "Children's program. For families.",
+      locationLabel: "Crane Branch",
+      facts: ["2026-12-28 4:00 PM", "Crane Branch"],
+      sourceName: "Crane Library",
+      sourceUrl: null,
+      detailPath: "/events/lego",
+      image: null,
+      markerImage: null,
+      date: "2026-12-28",
+      freshnessLabel: "Host-published event",
+      geometry: null,
+    };
+    const field = [projectPublicMapFieldItem(event)];
+    const found = (query: string) =>
+      filterPublicMapFieldItems(field, { query, layers: ["event"] }).length;
+
+    expect(field[0]!.searchText).not.toContain("lego");
+    expect(found("lego families")).toBe(1);
+    expect(found("crane 2026")).toBe(1);
+    expect(found("lego robots")).toBe(0);
   });
 });

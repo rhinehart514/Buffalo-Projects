@@ -131,6 +131,23 @@ const SECTOR_TERMS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ],
 ];
 
+/**
+ * The sector words that name work rather than an employer, with how titles
+ * write them. A technology company's machinist is not a software job, and a
+ * "Registered Nurse" answers "nursing".
+ */
+const WORK_WORDS: ReadonlyMap<string, readonly string[]> = new Map([
+  ["software", ["software", "developer", "programmer", "full stack", "devops"]],
+  ["developer", ["developer", "software", "programmer", "full stack"]],
+  ["engineering", ["engineering", "engineer"]],
+  ["nursing", ["nursing", "nurse", "rn", "lpn", "cna"]],
+  ["teaching", ["teaching", "teacher", "instructor"]],
+  ["teacher", ["teacher", "teaching"]],
+  ["electrician", ["electrician", "electrical"]],
+  ["plumbing", ["plumbing", "plumber", "pipefitter"]],
+  ["production", ["production", "assembler", "assembly", "machine operator"]],
+]);
+
 const EMPLOYMENT_TERMS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["part_time", ["part time", "part-time"]],
   ["full_time", ["full time", "full-time"]],
@@ -244,6 +261,14 @@ function containsSearchTerm(value: string, rawTerm: string): boolean {
 
 function includesAny(value: string, terms: readonly string[]): string[] {
   return terms.filter((term) => containsSearchTerm(value, term));
+}
+
+/** Like `includesAny`, reading a word for work as titles write it. */
+function rolesIn(value: string, terms: readonly string[]): string[] {
+  return terms.filter(
+    (term) =>
+      includesAny(value, WORK_WORDS.get(cleanText(term)) ?? [term]).length > 0,
+  );
 }
 
 function firstMatchingValue(
@@ -761,7 +786,7 @@ function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
   const text = openingText(opening);
   const title = cleanText(opening.title);
   let score = 0;
-  const roleMatches = includesAny(title, intent.roleTerms);
+  const roleMatches = rolesIn(title, intent.roleTerms);
   const skillMatches = intent.roleTerms.filter((term) =>
     opening.skills.includes(cleanText(term)),
   );
@@ -831,19 +856,27 @@ function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
 /**
  * "nurse jobs near Amherst paying $35": place and pay alone clear the bar, so
  * a posting must also hold one of the role words. A word that only names the
- * sector ("tech") is met by the sector itself.
+ * sector ("tech") is met by the sector itself. One that names the work
+ * ("software") must be in the title or skills: descriptions mention software
+ * for every desk job.
  */
 function holdsRole(
   item: PublicMapItem,
   opening: PublicMapOpening,
   intent: PublicSearchIntent,
 ): boolean {
-  const roles = intent.roleTerms.filter(
-    (term) => !firstMatchingValue(cleanText(term), SECTOR_TERMS).length,
+  const work = intent.roleTerms.filter((term) =>
+    WORK_WORDS.has(cleanText(term)),
+  );
+  const other = intent.roleTerms.filter(
+    (term) =>
+      !work.includes(term) &&
+      !firstMatchingValue(cleanText(term), SECTOR_TERMS).length,
   );
   return (
-    roles.length === 0 ||
-    includesAny(`${openingText(opening)} ${cleanText(item.title)}`, roles)
+    work.length + other.length === 0 ||
+    rolesIn([opening.title, ...opening.skills].join(" "), work).length > 0 ||
+    includesAny(`${openingText(opening)} ${cleanText(item.title)}`, other)
       .length > 0
   );
 }
@@ -888,7 +921,7 @@ function scoreItem(
   }
 
   if (item.openings?.length) {
-    const roleEvidence = includesAny(
+    const roleEvidence = rolesIn(
       [text, ...item.openings.map(openingText)].join(" "),
       intent.roleTerms,
     );

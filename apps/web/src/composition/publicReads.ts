@@ -2,6 +2,7 @@ import {
   parseLocalEventTiming,
   type LocalEventTiming,
 } from "@/events/eventTiming";
+import { recurringEventKey } from "@/events/identity";
 import {
   getPublicEvents,
   eventPath,
@@ -87,7 +88,7 @@ function publishedEvent(
   const upcomingDate = eventUpcomingDate(event, today);
   return {
     id: event.id,
-    seriesKey: event.seriesId,
+    seriesKey: recurringEventKey(event),
     name: event.name,
     host: event.organization.name,
     organizationId: event.organization.id,

@@ -87,7 +87,7 @@ export interface PublicMapFieldItem {
    * field's openings. Orders results; absent when unknown.
    */
   builderFit?: number;
-  /** Precompiled public facts used by accountless field filtering. */
+  /** Public words for field filtering that the fields above don't already carry. */
   searchText: string;
 }
 
