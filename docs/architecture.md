@@ -4,46 +4,111 @@ Who owns what in `apps/web/src`, and the rules that keep data true, private and 
 
 Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `scripts/`.
 
+## Areas and priorities
+
+Pick one lead area by the outcome that changes. The entries below locate the code. A shared dependency can help several areas without taking over the work.
+
+1. **P0 · Protect people and the public record.** Interrupt other work for exposed private data, lost records, ignored opt-outs, unsupported published facts or an outage of a core path. Contain the harm and verify recovery.
+2. **P1 · Test the current [product bet](product.md#bets).** Builders leads while the question is whether people keep projects current for four straight weeks. Work in another area takes the same priority when it directly blocks that outcome.
+3. **P2 · Remove a measured bottleneck.** Name the failed task, recurring manual work or rising cost and the measure that should improve. Recheck it after the change.
+4. **P3 · Defer expansion.** Revisit a new channel, service or workflow when demand or a repeated constraint justifies it.
+
+Builders leads P1 for the current bet. Across the other nine areas, start measured improvements at P2 and new bets at P3. Impact overrides these defaults in every area.
+
+For example, if a connected source stops updating private projects, Builders leads the repair across the reader, site and agent. If the reader exposes another person's data, the same work becomes P0. A request for another connector starts at P3.
+
 ## Domains
 
-- **Jobs**: owns `jobs/` (`sourceDefinitions.json`, `collectorAdapters.ts`, `refreshJobs.ts`, `publicRead.ts`), `queries/jobCollections.ts`. Rules: Source-backed openings. Pay only if the employer posted it. Opt-outs in `jobs/employerOptOuts.ts`.
-- **Events**: owns `events/` (`sourceAdapters.ts`, `readContext.ts`, `refreshEvents.ts`, `occurrence.ts`). Rules: One engine, one search path. Reviewed records with explicit occurrences.
-- **Change history**: owns `changes/`, `reports/`. Rules: First-seen ledger, reposts, frozen monthly editions, accuracy audits.
-- **Organizations**: owns `organizations/`, `publicData/`, `packages/schema/src/organization.ts`. Rules: Pages from job and event sources, plus claims, Offerings, Adjustments, reply links and a team. A job posted at `/employers` (`organizations/employerPost.ts`) waits on its claim and publishes when it is approved; `jobs/pastedPosting.ts` reads pasted words or a link and stores nothing.
-- **Tuesday nights**: owns `incubator/`. Rules: The schedule (`weeklyNight.ts`), calendar feed and interest sign-ups.
-- **Presence**: owns `presence/`, `/api/presence`. Rules: Who is going to a Tuesday night or an Event, and the project they bring. Counted in public, never named.
+Four product areas own the work people come here to do. Six [shared responsibilities](#shared-responsibilities) support them.
+
+### Builders
+
+Keep a private project current and share it by choice. Check weekly evidence updates and share links opened by someone other than the owner.
+
 - **Builders**: owns `builders/`, `domain/` (builder contract, privacy, status, URL safety, `authUser.ts`). Rules: Name, handle, picture, one line, account lifecycle and deletion. `builders/deletionPreview.ts` counts what deleting would remove, by the same rules. `builders/personRead.ts` and `GET /api/agents/person` are what a person's own agent reads about them: an allowlist, for the person or a key that reads all their projects, never public.
 - **Profile**: owns `profile/`, `profile/projects/`, `profile/public/`. Rules: Composes, stores nothing. `profile/projects/` is Your projects at `/projects`; `profile/public/` is what a share link shows at `/s/[token]`. `profile/ownerReads.ts` is the one in-browser cache the signed-in pages and the sidebar share; no screen makes a read of its own.
 - **Record**: owns `record/`. Rules: Freshness and since-visit for what a page shows; stores nothing.
 - **Builder MCP record tools**: owns `apps/mcp`, `/api/agent/mcp`, `projectRecord/`, `/api/projects`, `/api/agent-keys`, `/api/agents`, `/agents` (`profile/agents/`). Rules: See [Project record](#project-record).
 - **Sources**: owns `projectRecord/connectors/` (Stripe and Plausible readers, `seal.ts`, `connect.ts`), `projectRecord/sourceSecretStore.ts`, `/api/projects/:id/connections`, `profile/sources/` (`coverage.ts` says which source fills each column). Rules: Sources read with a read-only key a person or their agent brings. The key is sealed, opened only by the reader, never returned past its last four characters, and deleted with its source, its project and the person who brought it. What a source says is written by its own adapter. A number an agent reports for a source we read is never charted; one reported on a source no reader has read counts only in the project's private readings, marked `reported` (`projectRecord/readings.ts`).
-- **Exchanges**: owns `exchanges/`. Rules: Job Questions, their pools and their `/x/[token]` links. Stored shares and ask responses are kept, closed, and read by nothing but deletion.
-- **Notices**: owns `notices/`, `/api/cron/record-notices`. Rules: One message per person: record signals plus job-question answers.
 - **Teams**: owns `teams/` (`store.ts`, `tableStore.ts`, `formula.ts`, `table.ts`, `access.ts`, `TeamPanel.tsx`), `/api/teams`, `projectRecord/teamLinksStore.ts`, `packages/schema/src/team.ts`. Rules: A few people running Projects together, or speaking for an Organization. See [Teams](#teams-interest).
-- **Interest**: owns `interest/`. Rules: One person's "tell me", expires in 90 days.
 - **Email door**: owns `emailDoor/`. Rules: The only way in: one email, intents in `emailDoor/intents.ts`.
-- **Alerts**: owns `alerts/`, `searchNotifications/`, `services/mailer.ts`. Rules: Saved searches and the daily digest.
-- **Search demand**: owns `demand/`, `/api/admin/search-demand`. Rules: What people searched for and how many results came back; recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
-- **Next steps**: owns `next-steps/`, `/api/builder/next-steps`. Rules: Jobs, events and funding a signed-in person saved, with the public facts copied at save time and the few it compares against later (`next-steps/changedSinceSaved.ts`), so Saved says what changed. Older saves remembered none and say nothing.
-- **Listings**: owns `listings/`. Rules: One job, event or funding program read by its page's address; what a project adds and what a person saves both go through it.
-- **Saved**: owns `saved/`, `week/`, `profile/week/`, `/saved`, `/api/saved`, `/api/week`. Rules: See [Saved](#saved). Signed out, what this device kept.
-- **Citation kit**: owns `citations/`. Rules: One occupation as a pasteable paragraph.
+
+### Discovery
+
+Find and save a local opportunity. Check searches with no results against source coverage before changing search.
+
+- **Jobs**: owns `jobs/` (`sourceDefinitions.json`, `collectorAdapters.ts`, `refreshJobs.ts`, `publicRead.ts`), `queries/jobCollections.ts`. Rules: Source-backed openings. Pay only if the employer posted it. Opt-outs in `jobs/employerOptOuts.ts`.
+- **Events**: owns `events/` (`sourceAdapters.ts`, `readContext.ts`, `refreshEvents.ts`, `occurrence.ts`). Rules: One engine, one search path. Reviewed records with explicit occurrences.
 - **Funding**: owns `funding/` (`catalog.json`, `fit.ts`, `naturalAnswers.ts`, `projectPacket.ts`, `sourceCheck.ts`, `mcp.ts`), `/funding`, `projectRecord/funding.ts`, `/api/projects/:id/funding`, `apps/web/scripts/check-funding-sources.ts`. Rules: Reviewed programs for founders; every fact and eligibility rule is a verbatim quote from the organizer's page, re-read by `pnpm --filter @buffalo/web funding:check`. Fit answers stay in the browser and the page address; a Project's packet reads its confirmed company facts, private to its people and their agents; nothing applies for anyone.
 - **Federal money**: owns `funding/federal/`, the federal section of `/funding`. Rules: See [Federal money](#federal-money).
-- **Releases**: owns `releases/` (`releases/season/`), `whatsNew/` (What's new, `/api/feedback`, `/changelog`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
-- **Places**: owns `places/`, `apps/web/public/places/`. Rules: One licensed photo per town, credit always shown.
-- **Marks**: owns `organizations/marks.ts`, `organizations/markPicker.ts`, `apps/web/scripts/fetch-organization-marks.ts`, `apps/web/public/marks/`. Rules: A logo from the organization's own homepage, fetched by hand; never an opted-out employer's.
-- **Public records**: owns `publicRecords/`. Rules: Records that precede listings, counts only.
-- **Inbox**: owns `inbox/`. Rules: Forwarded newsletters and person-hosted events into one review queue.
+- **Listings**: owns `listings/`. Rules: One job, event or funding program read by its page's address; what a project adds and what a person saves both go through it.
 - **Public composition**: owns `composition/`, `queries/` (job collections, facets, public counts, search judgment), `map/`, `adapters/outboundClicks.ts` (the `/go/` count), `apps/web/app/mcp`. Rules: Read projections, never a canonical store.
+- **Places**: owns `places/`, `apps/web/public/places/`. Rules: One licensed photo per town, credit always shown.
+- **Next steps**: owns `next-steps/`, `/api/builder/next-steps`. Rules: Jobs, events and funding a signed-in person saved, with the public facts copied at save time and the few it compares against later (`next-steps/changedSinceSaved.ts`), so Saved says what changed. Older saves remembered none and say nothing.
+- **Saved**: owns `saved/`, `week/`, `profile/week/`, `/saved`, `/api/saved`, `/api/week`. Rules: See [Saved](#saved). Signed out, what this device kept.
+- **Exchanges**: owns `exchanges/`. Rules: Job Questions, their pools and their `/x/[token]` links. Stored shares and ask responses are kept, closed, and read by nothing but deletion.
+- **Alerts**: owns `alerts/`, `searchNotifications/`, `services/mailer.ts`. Rules: Saved searches and the daily digest.
+- **Interest**: owns `interest/`. Rules: One person's "tell me", expires in 90 days.
+- **Notices**: owns `notices/`, `/api/cron/record-notices`. Rules: One message per person: record signals plus job-question answers.
+- **Citation kit**: owns `citations/`. Rules: One occupation as a pasteable paragraph.
+
+### Organization claims and corrections
+
+Let an organization claim and correct its record. Check how long the oldest unresolved claim or correction has waited.
+
+- **Organizations**: owns `organizations/`, `publicData/`, `packages/schema/src/organization.ts`. Rules: Pages from job and event sources, plus claims, Offerings, Adjustments, reply links and a team. A job posted at `/employers` (`organizations/employerPost.ts`) waits on its claim and publishes when it is approved; `jobs/pastedPosting.ts` reads pasted words or a link and stores nothing.
+- **Marks**: owns `organizations/marks.ts`, `organizations/markPicker.ts`, `apps/web/scripts/fetch-organization-marks.ts`, `apps/web/public/marks/`. Rules: A logo from the organization's own homepage, fetched by hand; never an opted-out employer's.
+
+### Community
+
+Help people take part on Tuesday nights. Check the calendar and sign-up path before each night. A response does not prove attendance.
+
+- **Tuesday nights**: owns `incubator/`. Rules: The schedule (`weeklyNight.ts`), calendar feed and interest sign-ups.
+- **Presence**: owns `presence/`, `/api/presence`. Rules: Who is going to a Tuesday night or an Event, and the project they bring. Counted in public, never named.
+
+## Shared responsibilities
+
+### Data
+
+Keep published facts traceable. Check source failures, held drops and the age of the last successful refresh in [operations](operations.md#refresh).
+
+- **Change history**: owns `changes/`, `reports/`. Rules: First-seen ledger, reposts, frozen monthly editions, accuracy audits.
+- **Public records**: owns `publicRecords/`. Rules: Records that precede listings, counts only.
+- **Data triage**: owns `triage/`, `pnpm --filter @buffalo/web data:triage`. Rules: Names the cause of a failed source read for the daily refresh; read-only.
+
+### Agents and API
+
+Keep the same facts and permissions across the web, API, CLI, embeds and [MCP](mcp.md). Check protocol tests against the domain read. The domain owns what a tool can say or change.
+
 - **Agent reads**: owns `organizations/mcp.ts`, `jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `map/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
 - **Surfaces and embeds**: owns `surfaces/`, `embeds/`, `/embed`. Rules: Compiled read surfaces over published Jobs, Events and Organizations, and three widgets any site may frame (`/embed/funding`, `/embed/events`, `/embed/jobs?org=`), which show only what a public page already does.
-- **Visitor census**: owns `census/`, `/api/census`, `pnpm --filter @buffalo/web census`. Rules: Every human page view, counted with no cookie: a daily total per section and referring site, one visitor per connection per day. GA4 (`services/analyticsService.ts`, events fixed by `services/trackingPlan.ts`) is the consent-gated sample beside it.
-- **Operations**: owns `ops/`. Rules: Refresh runner, lease, freshness and deploy-lag checks.
-- **Data triage**: owns `triage/`, `pnpm --filter @buffalo/web data:triage`. Rules: Names the cause of a failed source read for the daily refresh; read-only.
-- **Web UI**: owns `components/ui/`, `components/patterns/`, `components/public/` (the public shell), `components/common/`, `components/auth/`, `components/composition/`, `components/motion/`, `components/status/`, `tokens/`, `styles/`, `cosmos/`. Rules: Rules in the `design-system` skill and [DESIGN.md](../DESIGN.md), index in `components/INDEX.md`. Patterns import only `components/`, `icons/`, `lib/`, `styles/`, `tokens/` and `utils/`, never a domain folder.
 - **Contracts**: owns `packages/schema`, `packages/project-client`. Rules: Wire contracts shared by web, CLI and MCP.
+
+### Growth
+
+See where people arrive and where searches fail. Use those signals to investigate a product outcome. The daily census cannot establish weekly retention.
+
+- **Visitor census**: owns `census/`, `/api/census`, `pnpm --filter @buffalo/web census`. Rules: Every human page view, counted with no cookie: a daily total per section and referring site, one visitor per connection per day. GA4 (`services/analyticsService.ts`, events fixed by `services/trackingPlan.ts`) is the consent-gated sample beside it.
+- **Search demand**: owns `demand/`, `/api/admin/search-demand`. Rules: What people searched for and how many results came back; recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
+- **Releases**: owns `releases/` (`releases/season/`), `whatsNew/` (What's new, `/api/feedback`, `/changelog`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
+
+### Business
+
+Keep offers, pricing evidence and partner discussions in Tract. Check for an explicit commitment before treating interest as demand. [Discovery stays free](product.md#hard-limits).
+
+### Platform
+
+Keep shared components and delivery reliable. Check deploy lag and missed runs against the [release and refresh alarms](operations.md#release).
+
+- **Web UI**: owns `components/ui/`, `components/patterns/`, `components/public/` (the public shell), `components/common/`, `components/auth/`, `components/composition/`, `components/motion/`, `components/status/`, `tokens/`, `styles/`, `cosmos/`. Rules: Rules in the `design-system` skill and [DESIGN.md](../DESIGN.md), index in `components/INDEX.md`. Patterns import only `components/`, `icons/`, `lib/`, `styles/`, `tokens/` and `utils/`, never a domain folder.
 - **Infrastructure**: owns `lib/`, `services/`, `utils/`, `stores/`, `types/`, `fonts/`, `icons/`, `time/`, `middleware/` (tests for `apps/web/proxy.ts`), `test/` (fixtures), `data/` (bundled snapshots; production reads Cloud Storage). Rules: Shared plumbing with no domain of its own. Not a junk drawer: domain logic belongs to its domain.
+- **Operations**: owns `ops/`. Rules: Refresh runner, lease, freshness and deploy-lag checks.
+
+### Trust and operations
+
+Review submissions and handle reports. Check the oldest pending item in the [Inbox](operations.md#inbox). Each domain enforces its own consent, deletion and opt-out rules.
+
+- **Inbox**: owns `inbox/`. Rules: Forwarded newsletters and person-hosted events into one review queue.
 
 ## Domain rules
 
