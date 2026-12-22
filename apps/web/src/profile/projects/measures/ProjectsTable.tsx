@@ -18,14 +18,13 @@ import {
 } from "react";
 
 import { BoardCell, boardColumns, type BoardColumn } from "./BoardCells";
-import { CrosshairProvider, measureViews, ProjectSeal } from "./charts";
+import { CrosshairProvider, measureViews } from "./charts";
 import {
   LEAD_KEYS,
   MeasureFigure,
   ProjectLadder,
   ProjectTimeline,
   REST_KEYS,
-  SOURCES_HREF,
 } from "./MeasuresOpen";
 import { PeopleBoard } from "./People";
 import styles from "./ProjectsTable.module.css";
@@ -33,11 +32,10 @@ import { Queue, QueueList } from "./Queue";
 import { Room } from "./Room";
 import { RowHandOff, RowMenu, type TeamMove } from "./RowMenu";
 import {
-  arrangeRows,
-  bareRows,
   foldLabel,
   shownName,
   sinceWord,
+  stageRows,
   type RowView,
 } from "./rows";
 import { BoardBar, useMyTeams, useTeamView, type Scope } from "./Scope";
@@ -62,7 +60,6 @@ import {
   StageGlyph,
   StageIcon,
   STAGES,
-  StageWord,
   stageWord,
   type StageName,
 } from "@/components/patterns/Instrument";
@@ -83,6 +80,7 @@ import {
 } from "@/profile/marks";
 import type { Around } from "@/profile/projects/around";
 import { whoseWords } from "@/profile/projects/frame";
+import { SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { SharingChip } from "@/profile/public/record/Share";
 import { PRESENCE_MINUTES } from "@/projectRecord/glance";
@@ -277,6 +275,7 @@ export function ProjectsTable({
   narrowed,
   uid = null,
   queue = null,
+  ahead = null,
   around,
   onBackBurner,
   onHandedOff,
@@ -297,6 +296,8 @@ export function ProjectsTable({
   uid?: string | null;
   /** The action queue across every project; null while it reads. */
   queue?: readonly QueueItem[] | null;
+  /** What comes between Needs you and the board: the dates coming up. */
+  ahead?: ReactNode;
   /** Says how the rows are narrowed, with the way back; under the lead row. */
   narrowed?: ReactNode;
   /** What the command field narrowed the rows to. */
@@ -323,6 +324,7 @@ export function ProjectsTable({
         narrowed={narrowed}
         uid={uid}
         queue={queue}
+        ahead={ahead}
         around={around}
         onBackBurner={onBackBurner}
         onHandedOff={onHandedOff}
@@ -333,6 +335,15 @@ export function ProjectsTable({
 }
 
 const ALL: RowView = { kind: "all" };
+
+/** The set with `key` in it if it wasn't, without it if it was. */
+function toggled<T>(held: ReadonlySet<T>, key: T): ReadonlySet<T> {
+  const next = new Set(held);
+  if (!next.delete(key)) {
+    next.add(key);
+  }
+  return next;
+}
 
 function Table({
   projects,
@@ -346,6 +357,7 @@ function Table({
   narrowed,
   uid,
   queue,
+  ahead,
   around,
   onBackBurner,
   onHandedOff,
@@ -357,6 +369,7 @@ function Table({
   onTeam: TeamMove | undefined;
   uid: string | null;
   queue: readonly QueueItem[] | null;
+  ahead: ReactNode;
   around: Around | undefined;
   onBackBurner: ((item: YourProject) => void) | undefined;
   onHandedOff: (() => void) | undefined;
@@ -371,10 +384,9 @@ function Table({
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
-  const [unfolded, setUnfolded] = useState(false);
-  const [bareOpen, setBareOpen] = useState(false);
-  // The Stages whose rows are folded away, and the project a task is being
-  // handed off on from its row's menu.
+  // The folds opened ("live:quiet"), the Stages whose rows are folded away,
+  // and the project a task is being handed off on from its row's menu.
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set());
   const [shut, setShut] = useState<ReadonlySet<StageName>>(new Set());
   const [handing, setHanding] = useState<string | null>(null);
   const stopHanding = useCallback(() => setHanding(null), []);
@@ -384,7 +396,7 @@ function Table({
     readings.status === "ready" ? readings.value : NONE;
   const loading = readings.status === "loading";
   useClockKeys(!phone);
-  const [lens, setLens] = useState<"projects" | "people">("projects");
+  const [asked, setAsked] = useState<"projects" | "people">("projects");
   const [scope, setScope] = useState<Scope>({ kind: "me" });
   const teams = useMyTeams(uid);
   const team = teams.find((t) => scope.kind === "team" && t.id === scope.id);
@@ -473,32 +485,21 @@ function Table({
           : projects,
     [projects, team, teamReady],
   );
-  const arranged = useMemo(
+  // The rows under their Stage, each Stage folding its own quiet and bare ones.
+  const groups = useMemo(
     () =>
-      arrangeRows(
+      stageRows(
         inScope.map((item) => ({
           id: item.project.id,
           name: item.project.name,
+          stage: item.project.stage,
           item,
         })),
         read,
         view,
+        GROUP_ORDER,
       ),
     [inScope, read, view],
-  );
-  const folded = arranged.folded.map((row) => row.item);
-  // Projects with no source fold into one row of their own, unless asked for.
-  const bare = useMemo(
-    () =>
-      view.kind === "all"
-        ? bareRows(arranged.shown, read).map((row) => row.item)
-        : [],
-    [arranged, read, view],
-  );
-  const shown = useMemo(
-    () =>
-      arranged.shown.map((row) => row.item).filter((i) => !bare.includes(i)),
-    [arranged, bare],
   );
   // A column a source feeds is drawn once a project in view has that source.
   const columns = useMemo(
@@ -509,28 +510,30 @@ function Table({
       ),
     [team, inScope, read],
   );
-  // The table's rows under their Stage, each group in the order arranged.
-  const groups = useMemo(
-    () =>
-      GROUP_ORDER.map((stage) => ({
-        stage,
-        items: shown.filter((item) => item.project.stage === stage),
-      })).filter((group) => group.items.length),
-    [shown],
-  );
-  // The rows the keyboard walks, in the order drawn: a phone's list is flat.
+  // The rows the keyboard walks, in the order drawn.
   const order = useMemo(
-    () => [
-      ...(phone
-        ? shown
-        : groups.flatMap((group) =>
-            shut.has(group.stage) ? [] : group.items,
-          )),
-      ...(unfolded ? folded : []),
-      ...(bareOpen ? bare : []),
-    ],
-    [phone, shown, groups, shut, folded, unfolded, bare, bareOpen],
+    () =>
+      groups.flatMap((group) =>
+        shut.has(group.stage)
+          ? []
+          : [
+              ...group.shown,
+              ...(unfolded.has(`${group.stage}:quiet`) ? group.folded : []),
+              ...(unfolded.has(`${group.stage}:bare`) ? group.bare : []),
+            ].map((row) => row.item),
+      ),
+    [groups, shut, unfolded],
   );
+  // By person only once someone else is on a project here or holds a move:
+  // alone, it would say nothing the projects don't.
+  const others =
+    inScope.some((item) => item.people.length > 1) ||
+    (queue ?? []).some(
+      (item) =>
+        item.holder.kind !== "you" &&
+        inScope.some((each) => each.project.id === item.projectId),
+    );
+  const lens = others ? asked : "projects";
 
   // J and K move the keyboard's row, Space opens it in Peek, Enter opens
   // its page, A adds a project. Peek follows the row while it is open.
@@ -613,33 +616,153 @@ function Table({
     />
   );
 
-  const foldStrips = folded.map((item) => {
-    const r = read[item.project.id];
-    return r ? (
-      <ProjectSeal
+  const toggleStage = (stage: StageName) =>
+    setShut((held) => toggled(held, stage));
+  const rowOfItem = (item: YourProject, folded: boolean) => {
+    const shared = {
+      item,
+      r: read[item.project.id],
+      loading,
+      mark: folded ? null : markOf(read[item.project.id]),
+      columns,
+      onOpen: () => show(item),
+      menu: menuOf(item),
+    };
+    return phone ? (
+      <PhoneRow key={item.project.id} {...shared} />
+    ) : (
+      <Row
         key={item.project.id}
-        r={r}
-        name={item.project.name}
-        size={24}
+        {...shared}
+        index={order.indexOf(item)}
+        selected={item.project.id === open}
+        active={item.project.id === active}
       />
-    ) : null;
+    );
+  };
+  /** Rows folded into one line inside their Stage, opened in place. */
+  const foldOf = (
+    key: string,
+    label: string,
+    rows: readonly { readonly item: YourProject }[],
+    strips: ReactNode,
+  ) => {
+    if (!rows.length) {
+      return null;
+    }
+    const isOpen = unfolded.has(key);
+    const toggle = () => setUnfolded((held) => toggled(held, key));
+    return (
+      <>
+        {phone ? (
+          <li className={styles["phoneFold"]}>
+            <Button
+              variant="ghost"
+              size="lg"
+              className={styles["phoneFoldButton"]}
+              aria-expanded={isOpen}
+              onClick={toggle}
+            >
+              {label}
+            </Button>
+            {isOpen || !strips ? null : (
+              <div className={styles["phoneFoldStrips"]}>{strips}</div>
+            )}
+          </li>
+        ) : (
+          <ChartFold
+            label={label}
+            span={columns.length + 1}
+            open={isOpen}
+            onToggle={toggle}
+            strips={strips}
+          />
+        )}
+        {isOpen ? rows.map((row) => rowOfItem(row.item, true)) : null}
+      </>
+    );
+  };
+  /** Each folded project's name over its own twelve weeks. */
+  const stripsOf = (rows: readonly { readonly item: YourProject }[]) =>
+    rows.map(({ item }) => {
+      const r = read[item.project.id];
+      return r ? (
+        <span key={item.project.id} className={styles["foldStrip"]}>
+          <span className={styles["foldName"]}>
+            {shownName(item.project.name)}
+          </span>
+          <BoardCell column="weeks" item={item} r={r} />
+        </span>
+      ) : null;
+    });
+  const stages = groups.map((group) => {
+    const isOpen = !shut.has(group.stage);
+    const word = stageWord(group.stage);
+    const glyph = <StageIcon stage={group.stage} size={14} />;
+    return (
+      <Fragment key={group.stage}>
+        {phone ? (
+          <li className={styles["phoneStage"]}>
+            {glyph}
+            <span>{word}</span>
+            <span className={styles["phoneStageCount"]}>{group.count}</span>
+          </li>
+        ) : (
+          <ChartGroup
+            label={word}
+            glyph={glyph}
+            count={group.count}
+            span={columns.length + 2}
+            open={isOpen}
+            onToggle={() => toggleStage(group.stage)}
+          />
+        )}
+        {isOpen ? (
+          <>
+            {group.shown.map((row) => rowOfItem(row.item, false))}
+            {foldOf(
+              `${group.stage}:quiet`,
+              foldLabel(group.folded, read),
+              group.folded,
+              stripsOf(group.folded),
+            )}
+            {foldOf(
+              `${group.stage}:bare`,
+              bareLabel(group.bare.length),
+              group.bare,
+              null,
+            )}
+          </>
+        ) : null}
+      </Fragment>
+    );
   });
 
   return (
     <>
-      <Queue
-        uid={uid}
-        items={queue}
-        onPeek={(projectId) => {
-          const item = projects.find((p) => p.project.id === projectId);
-          if (item) {
-            show(item);
-          }
-        }}
-      />
+      {/* Measures that failed say so below; nothing is still being read. */}
+      {queue === null && readings.status === "failed" ? null : (
+        <Queue
+          uid={uid}
+          items={queue}
+          onPeek={(projectId) => {
+            const item = projects.find((p) => p.project.id === projectId);
+            if (item) {
+              show(item);
+            }
+          }}
+          onBackBurner={(projectId) => {
+            const item = projects.find((p) => p.project.id === projectId);
+            return item?.role === "owner" && onBackBurner
+              ? () => onBackBurner(item)
+              : undefined;
+          }}
+        />
+      )}
+      {ahead}
       <BoardBar
         lens={lens}
-        onLens={setLens}
+        onLens={others ? setAsked : undefined}
         scope={team ? { kind: "team", id: team.id } : { kind: "me" }}
         onScope={setScope}
         teams={teams}
@@ -648,10 +771,14 @@ function Table({
       {/* Across one project the room says nothing its row doesn't. */}
       {inScope.length > 1 && lens === "projects" ? (
         <Room
-          projects={inScope}
+          // The rows drawn, so the Stage bar and the groups always agree.
+          projects={groups.flatMap((group) =>
+            [...group.shown, ...group.folded, ...group.bare].map(
+              (row) => row.item,
+            ),
+          )}
           read={read}
           loading={loading}
-          queue={queue}
           around={around}
         />
       ) : null}
@@ -681,7 +808,7 @@ function Table({
           </Button>
         </p>
       ) : null}
-      {view.kind !== "all" && !shown.length ? (
+      {view.kind !== "all" && !groups.length ? (
         <p className={styles["note"]} role="status">
           No project matches.
         </p>
@@ -704,77 +831,7 @@ function Table({
         )
       ) : phone ? (
         <ul className={styles["phoneRows"]} aria-label="Your projects">
-          {shown.map((item) => (
-            <PhoneRow
-              key={item.project.id}
-              item={item}
-              r={read[item.project.id]}
-              loading={loading}
-              mark={markOf(read[item.project.id])}
-              columns={columns}
-              onOpen={() => show(item)}
-              menu={menuOf(item)}
-            />
-          ))}
-          {folded.length ? (
-            <li className={styles["phoneFold"]}>
-              <Button
-                variant="ghost"
-                size="lg"
-                className={styles["phoneFoldButton"]}
-                aria-expanded={unfolded}
-                onClick={() => setUnfolded(!unfolded)}
-              >
-                {foldLabel(arranged.folded, read)}
-              </Button>
-              {unfolded ? null : (
-                <div className={styles["phoneFoldStrips"]} aria-hidden="true">
-                  {foldStrips}
-                </div>
-              )}
-            </li>
-          ) : null}
-          {unfolded
-            ? folded.map((item) => (
-                <PhoneRow
-                  key={item.project.id}
-                  item={item}
-                  r={read[item.project.id]}
-                  loading={loading}
-                  mark={null}
-                  columns={columns}
-                  onOpen={() => show(item)}
-                  menu={menuOf(item)}
-                />
-              ))
-            : null}
-          {bare.length ? (
-            <li className={styles["phoneFold"]}>
-              <Button
-                variant="ghost"
-                size="lg"
-                className={styles["phoneFoldButton"]}
-                aria-expanded={bareOpen}
-                onClick={() => setBareOpen(!bareOpen)}
-              >
-                {bareLabel(bare.length)}
-              </Button>
-            </li>
-          ) : null}
-          {bareOpen
-            ? bare.map((item) => (
-                <PhoneRow
-                  key={item.project.id}
-                  item={item}
-                  r={read[item.project.id]}
-                  loading={loading}
-                  mark={null}
-                  columns={columns}
-                  onOpen={() => show(item)}
-                  menu={menuOf(item)}
-                />
-              ))
-            : null}
+          {stages}
         </ul>
       ) : (
         <ChartTable
@@ -784,100 +841,7 @@ function Table({
           dense
           actions
         >
-          {groups.map((group, at) => {
-            const unfoldedGroup = !shut.has(group.stage);
-            // A row's place among every row drawn, for its charts' beat.
-            const before = groups
-              .slice(0, at)
-              .reduce((n, earlier) => n + earlier.items.length, 0);
-            return (
-              <Fragment key={group.stage}>
-                <ChartGroup
-                  label={stageWord(group.stage)}
-                  glyph={<StageIcon stage={group.stage} size={14} />}
-                  count={group.items.length}
-                  span={columns.length + 2}
-                  open={unfoldedGroup}
-                  onToggle={() =>
-                    setShut((held) => {
-                      const next = new Set(held);
-                      if (!next.delete(group.stage)) {
-                        next.add(group.stage);
-                      }
-                      return next;
-                    })
-                  }
-                />
-                {unfoldedGroup
-                  ? group.items.map((item, index) => (
-                      <Row
-                        key={item.project.id}
-                        index={before + index}
-                        item={item}
-                        r={read[item.project.id]}
-                        loading={loading}
-                        mark={markOf(read[item.project.id])}
-                        columns={columns}
-                        selected={item.project.id === open}
-                        active={item.project.id === active}
-                        onOpen={() => show(item)}
-                        menu={menuOf(item)}
-                      />
-                    ))
-                  : null}
-              </Fragment>
-            );
-          })}
-          {folded.length ? (
-            <ChartFold
-              label={foldLabel(arranged.folded, read)}
-              span={columns.length + 1}
-              open={unfolded}
-              onToggle={() => setUnfolded(!unfolded)}
-              strips={foldStrips}
-            />
-          ) : null}
-          {unfolded
-            ? folded.map((item) => (
-                <Row
-                  key={item.project.id}
-                  item={item}
-                  r={read[item.project.id]}
-                  loading={loading}
-                  mark={null}
-                  columns={columns}
-                  selected={item.project.id === open}
-                  active={item.project.id === active}
-                  onOpen={() => show(item)}
-                  menu={menuOf(item)}
-                />
-              ))
-            : null}
-          {bare.length ? (
-            <ChartFold
-              label={bareLabel(bare.length)}
-              span={columns.length + 1}
-              open={bareOpen}
-              onToggle={() => setBareOpen(!bareOpen)}
-              strips={null}
-            />
-          ) : null}
-          {bareOpen
-            ? bare.map((item) => (
-                <Row
-                  key={item.project.id}
-                  item={item}
-                  r={read[item.project.id]}
-                  loading={loading}
-                  mark={null}
-                  columns={columns}
-                  selected={item.project.id === open}
-                  active={item.project.id === active}
-                  onOpen={() => show(item)}
-                  menu={menuOf(item)}
-                />
-              ))
-            : null}
+          {stages}
         </ChartTable>
       )}
       {handing ? (
@@ -1008,8 +972,8 @@ function RowNote({ words, owned }: { words: string; owned: boolean }) {
       <span>{words}</span>
       {owned ? (
         <ButtonLink
-          href={SOURCES_HREF}
-          render={<Link href={SOURCES_HREF} />}
+          href={SOURCES_TAB}
+          render={<Link href={SOURCES_TAB} />}
           variant="secondary"
           size="xs"
         >
@@ -1085,8 +1049,6 @@ function ProjectHead({
       name={name}
       note={
         <span className={styles["headNote"]}>
-          {/* In the table its Stage is the group it sits under. */}
-          {link ? null : <StageWord stage={item.project.stage} />}
           {whose ? <span className={styles["headWhose"]}>{whose}</span> : null}
           {item.people.length > 1 ? (
             // Who else is on it: you are on every row, so your face says nothing.
@@ -1288,8 +1250,8 @@ function ProjectPeek({
             action={
               item.role !== "owner" ? null : (
                 <ButtonLink
-                  href={SOURCES_HREF}
-                  render={<Link href={SOURCES_HREF} />}
+                  href={SOURCES_TAB}
+                  render={<Link href={SOURCES_TAB} />}
                   variant="secondary"
                   size="xs"
                 >

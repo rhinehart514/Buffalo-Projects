@@ -196,13 +196,13 @@ describe("SignInScreen", () => {
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
   });
 
-  it.each(["/week", "/map?saved=1"])(
-    "speaks to keeping your week when it returns to %s, email first",
+  it.each(["/saved", "/week", "/map?saved=1"])(
+    "speaks to what you saved when it returns to %s, email first",
     (redirect) => {
       navigationMocks.query = `redirect=${encodeURIComponent(redirect)}`;
       render(<SignInScreen />);
       expect(
-        screen.getByRole("heading", { name: "Sign in to keep your week." }),
+        screen.getByRole("heading", { name: "Sign in to keep what you save." }),
       ).toBeInTheDocument();
       expect(
         screen.getByText(/Save jobs and events and see what’s new for them/u),

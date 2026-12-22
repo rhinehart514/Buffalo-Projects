@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { EventWeek } from "./_components/EventWeek";
 import styles from "./_components/EventWeek.module.css";
+import { newEventsOf } from "./_components/newEventsOf";
 import { hostSlugLookup } from "./_components/topicData";
 
 import { Link } from "@/components/common/Link";
@@ -173,6 +174,7 @@ export default async function EventsPage() {
         week={week}
         calendarPath="/events/calendar.ics"
         mapPath="/map?layers=event"
+        newCount={newEventsOf(eventContext).length}
         stamp={{
           from: organizersLine(projection.data.events),
           checkedAt: eventContext.snapshot.generatedAt,

@@ -1,10 +1,10 @@
-import { render as renderPage, screen } from "@testing-library/react";
+import { render as renderPage, screen, within } from "@testing-library/react";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { JobCollectionPage, jobFreshness } from "./JobCollectionPage";
+import { isStale, JobCollectionPage, PAGE_ROWS } from "./JobCollectionPage";
 
 import type { DaysListed } from "@/changes/listingTenure";
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
@@ -162,10 +162,11 @@ describe("JobCollectionPage", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("heading", { name: "What the current sources show" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Current openings")).toBeInTheDocument();
+    // The header counts once; no rail says it again.
+    expect(container.querySelector("header")).toHaveTextContent(
+      "3 current openings · 2 employers · 1 with pay",
+    );
+    expect(container.querySelector("aside")).toBeNull();
     expect(
       screen.getByRole("navigation", { name: "Employers hiring here" }),
     ).toBeInTheDocument();
@@ -369,7 +370,7 @@ describe("JobCollectionPage", () => {
     ]);
   });
 
-  it("groups identical requisitions, lists always-hiring roles apart, and counts apply clicks", () => {
+  it("groups identical requisitions, puts always-hiring roles last in the same rows, and counts apply clicks", () => {
     const nurse = {
       ...baseJob,
       title: "General Duty Nurse",
@@ -434,7 +435,11 @@ describe("JobCollectionPage", () => {
 
     const fresh = screen.getByRole("table", { name: "Lakeside Health jobs" });
     expect(fresh).toHaveTextContent("General Duty Nurse2 openings");
-    expect(fresh).not.toHaveTextContent("Lecturer Pool");
+    const pool = screen.getByRole("row", {
+      name: "Lecturer Pool at Lakeside Health",
+    });
+    expect(pool).toHaveTextContent("Always hiring");
+    expect(within(fresh).getAllByRole("row").at(-1)).toBe(pool);
     expect(
       screen.getByRole("link", {
         name: "Opening posted October 2",
@@ -450,14 +455,14 @@ describe("JobCollectionPage", () => {
     // One opening posted pay and one didn't: the shared row gives the posted
     // pay and how many posted it, never spreading it to the other.
     expect(fresh).toHaveTextContent("$40/hr (1 of 2)");
-    const first = foldedRow("General Duty Nurse at Lakeside Health, opening 1");
-    expect(first).toHaveTextContent("No pay listed");
+    const older = foldedRow("General Duty Nurse at Lakeside Health, opening 2");
+    expect(older).toHaveTextContent("No pay listed");
     // The row says when it was posted; a fresh opening carries no mark, only a
     // stale one does.
-    expect(first).toHaveTextContent("Oct 2");
-    expect(first.querySelector('[data-slot="freshness"]')).toBeNull();
+    expect(older).toHaveTextContent("Oct 2");
+    expect(older.querySelector('[data-slot="freshness"]')).toBeNull();
     expect(
-      foldedRow("General Duty Nurse at Lakeside Health, opening 2"),
+      foldedRow("General Duty Nurse at Lakeside Health, opening 1"),
     ).toHaveTextContent("$40/hr");
 
     const apply = screen.getByRole("link", {
@@ -470,13 +475,6 @@ describe("JobCollectionPage", () => {
       "https://lakeside.example/apply/1",
     );
 
-    expect(
-      screen.getByRole("heading", { name: /^Always hiring/u }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("list", { name: "Lakeside Health jobs: always hiring" }),
-    ).toHaveTextContent("Lecturer Pool");
-
     const itemList = itemListSchema.parse(
       JSON.parse(
         container.querySelector('script[type="application/ld+json"]')
@@ -484,8 +482,8 @@ describe("JobCollectionPage", () => {
       ),
     )["@graph"][1];
     expect(itemList.itemListElement.map((item) => item.url)).toEqual([
-      "https://buffaloprojects.com/jobs/nurse-1",
       "https://buffaloprojects.com/jobs/nurse-2",
+      "https://buffaloprojects.com/jobs/nurse-1",
       "https://buffaloprojects.com/jobs/pool",
     ]);
   });
@@ -526,7 +524,7 @@ describe("JobCollectionPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("caps a large hub's list, keeps every opening counted, and links narrower lists for the rest", () => {
+  it("shows a large hub a page at a time, until every opening has been a row", () => {
     const many: BuffaloNowJob[] = Array.from({ length: 400 }, (_, index) => ({
       ...JOBS[0]!,
       id: `opening-${index}`,
@@ -543,34 +541,35 @@ describe("JobCollectionPage", () => {
     if (!projection) {
       throw new Error("Expected the Buffalo collection projection");
     }
-    const { container } = render(
+    const view = (page?: number) => (
       <JobCollectionPage
         title="Jobs in Buffalo"
         description="Openings."
         projection={projection}
         canonicalPath="/jobs/location/buffalo"
-      />,
+        page={page}
+      />
     );
+    const { container, rerender } = render(view());
 
     // The counts lead the page, straight under the heading.
     expect(container.querySelector("header")).toHaveTextContent(
       "400 current openings",
     );
-    const jobLinks = container.querySelectorAll(
-      'section a[href^="/jobs/opening-"]',
+    const rows = () =>
+      [
+        ...container.querySelectorAll("tbody tr td a[href^='/jobs/opening-']"),
+      ].map((link) => link.getAttribute("href"));
+    expect(rows()).toHaveLength(PAGE_ROWS);
+    expect(container).toHaveTextContent("1–40 of 400 openings");
+    expect(screen.getByRole("link", { name: "Show more" })).toHaveAttribute(
+      "href",
+      "/jobs/location/buffalo?page=2",
     );
-    // 25 full rows, each one link, then 100 compact rows.
-    expect(
-      new Set([...jobLinks].map((link) => link.getAttribute("href"))).size,
-    ).toBe(125);
-    expect(container).toHaveTextContent(
-      "275 more openings are not listed here.",
-    );
-    const compact = screen.getByRole("list", {
-      name: "Jobs in Buffalo: 375 more",
-    });
-    expect(compact.querySelector("li a")?.textContent).toMatch(/^Role /);
-    expect(compact).toHaveTextContent("Role 391");
+    // The next openings stay in the HTML as links, folded closed.
+    const fold = container.querySelector("details");
+    expect(fold).not.toHaveAttribute("open");
+    expect(fold?.querySelectorAll("a")).toHaveLength(100);
 
     const structuredData = structuredDataSchema.parse(
       JSON.parse(
@@ -587,6 +586,18 @@ describe("JobCollectionPage", () => {
         ),
       )["@graph"][1].itemListElement,
     ).toHaveLength(50);
+
+    // Show more adds rows under the ones there; page 6 starts over, and by
+    // the last page every opening has been a row once.
+    rerender(view(2));
+    expect(rows()).toHaveLength(2 * PAGE_ROWS);
+    rerender(view(5));
+    const upToFive = rows();
+    expect(screen.getByRole("link", { name: "Next page" })).toBeVisible();
+    rerender(view(99));
+    expect(container).toHaveTextContent("201–400 of 400 openings");
+    expect(screen.queryByRole("link", { name: "Show more" })).toBeNull();
+    expect(new Set([...upToFive, ...rows()]).size).toBe(400);
   });
 
   it("links every opening on a role page, so each posting keeps one hub link", () => {
@@ -625,43 +636,26 @@ describe("JobCollectionPage", () => {
     expect(
       new Set([...jobLinks].map((link) => link.getAttribute("href"))).size,
     ).toBe(300);
-    expect(container).not.toHaveTextContent("not listed here");
   });
 });
 
-describe("jobFreshness", () => {
-  const confirmation: NonNullable<BuffaloNowJob["sourceConfirmation"]> = {
-    state: "current",
-    at: "2026-10-05T11:00:00Z",
-    sourceName: "Lakeside Health",
-    sourceIsEmployer: true,
-    sourceUrl: "https://lakeside.example/jobs",
-  };
-  const base: Pick<BuffaloNowJob, "postedAt" | "sourceConfirmation"> = {
-    postedAt: "2026-10-05T08:00:00Z",
-    sourceConfirmation: confirmation,
-  };
-
-  it("calls a role new when this run's check finds it within a day of posting", () => {
-    expect(jobFreshness(base)).toBe("new");
+describe("isStale", () => {
+  const at = "2026-10-05T11:00:00Z";
+  const job = (state: "current" | "last") => ({
+    sourceConfirmation: {
+      state,
+      at,
+      sourceName: "Lakeside Health",
+      sourceIsEmployer: true,
+      sourceUrl: "https://lakeside.example/jobs",
+    },
   });
+  const hoursAfter = (hours: number) => Date.parse(at) + hours * 3_600_000;
 
-  it("calls an older role confirmed when this run's check still lists it", () => {
-    expect(jobFreshness({ ...base, postedAt: "2026-09-20T08:00:00Z" })).toBe(
-      "current",
-    );
-  });
-
-  it("calls a role carried from an earlier check stale, never new", () => {
-    expect(
-      jobFreshness({
-        ...base,
-        sourceConfirmation: { ...confirmation, state: "last" },
-      }),
-    ).toBe("stale");
-  });
-
-  it("says nothing without a source check", () => {
-    expect(jobFreshness({ ...base, sourceConfirmation: null })).toBeNull();
+  it("marks a job only when nothing has confirmed it for longer than a refresh may take", () => {
+    expect(isStale(job("last"), hoursAfter(35))).toBe(false);
+    expect(isStale(job("last"), hoursAfter(37))).toBe(true);
+    expect(isStale(job("current"), hoursAfter(37))).toBe(false);
+    expect(isStale({ sourceConfirmation: null }, hoursAfter(37))).toBe(false);
   });
 });

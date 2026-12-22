@@ -65,7 +65,7 @@ function useSeason() {
 }
 
 /** In the sidebar's shipped-daily rail, once the card has been opened. */
-export function SeasonSidebarItem() {
+export function SeasonSidebarItem({ onOpen }: { onOpen?: () => void }) {
   const { now, folded } = useSeason();
   const lift = useSeasonStore((state) => state.lift);
   if (!now.showing || !folded) {
@@ -73,7 +73,13 @@ export function SeasonSidebarItem() {
   }
   return (
     <div data-season-item="">
-      <SeasonNavItem now={now} onOpen={() => lift(foldTarget())} />
+      <SeasonNavItem
+        now={now}
+        onOpen={() => {
+          lift(foldTarget());
+          onOpen?.();
+        }}
+      />
     </div>
   );
 }
@@ -86,11 +92,8 @@ export function useSeasonReplacesNew(): boolean {
 
 /** The pop-up (carrying the card until it is opened), the card, the toast. */
 export function SeasonHost({
-  visitor = false,
   greet = true,
 }: {
-  /** Nobody is signed in: the card is offered once to this browser. */
-  visitor?: boolean;
   /** Whether the pop-up may open by itself on this page. */
   greet?: boolean;
 }) {
@@ -116,9 +119,7 @@ export function SeasonHost({
   return (
     <>
       <WhatsNewHost
-        visitor={visitor}
-        // Signed out there is only the card to offer, never the ship log.
-        greet={greet && (!visitor || offering)}
+        greet={greet}
         {...(offering
           ? {
               title: "A card came for you",
@@ -141,7 +142,6 @@ export function SeasonHost({
           from={open.from}
           foldTo={foldTarget}
           onFolded={onFolded}
-          {...(visitor ? { backLabel: "Back" } : {})}
         />
       ) : null}
       {toast && !open ? (

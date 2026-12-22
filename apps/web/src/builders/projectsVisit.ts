@@ -34,7 +34,7 @@ export function lookAtProjects(
 
 /**
  * Records a look at one place, kept in `ref`, and returns the end of the
- * sitting before (null on the first look ever). Your week keeps its own.
+ * sitting before (null on the first look ever). Saved keeps its own.
  */
 export function lookAt(
   db: Firestore,

@@ -5,61 +5,55 @@ import {
   ApplyByTile,
   daysUntil,
   deadlineDay,
-  PostingSays,
-  postingQuotes,
+  factRows,
+  payQuote,
   quoteWords,
+  skillsBeyondLicenses,
 } from "./postingSays";
 
-import type { JobFacts } from "@/jobs/schema";
+import type { JobSkill } from "@/jobs/schema";
 
-type QuotedFacts = Pick<JobFacts, "pay" | "workMode" | "licenses" | "benefits">;
+const LICENSE_QUOTE = "Current NYS RN license required";
 
-const PAY_QUOTE = "Pay: $21.50 - $24.00 per hour";
-const BENEFITS_QUOTE = "We offer medical, dental and vision coverage";
+function rows(facts: Parameters<typeof factRows>[0]) {
+  return render(
+    <dl>
+      {factRows(facts).map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>,
+  );
+}
 
-const FACTS: QuotedFacts = {
-  pay: {
-    value: { min: 21.5, max: 24, period: "hour", currency: "USD" },
-    quote: PAY_QUOTE,
-    origin: "description",
-  },
-  workMode: {
-    value: "hybrid",
-    quote: "Hybrid: 3 days in the office",
-    origin: "description",
-  },
-  licenses: [
-    {
-      value: "rn",
-      quote: "Current NYS RN license required",
-      origin: "description",
-    },
-  ],
-  benefits: [
-    { value: "health", quote: BENEFITS_QUOTE, origin: "description" },
-    { value: "dental", quote: BENEFITS_QUOTE, origin: "description" },
-    { value: "vision", quote: BENEFITS_QUOTE, origin: "description" },
-  ],
-};
-
-const NO_FACTS: QuotedFacts = {
-  pay: null,
-  workMode: null,
-  licenses: [],
-  benefits: [],
-};
-
-describe("What the posting says", () => {
-  it("quotes each line once, verbatim, under what it states", () => {
-    expect(postingQuotes(FACTS, true)).toEqual([
-      { labels: ["Pay"], quote: PAY_QUOTE },
-      { labels: ["Work mode"], quote: "Hybrid: 3 days in the office" },
-      { labels: ["RN license"], quote: "Current NYS RN license required" },
+describe("the facts table", () => {
+  it("quotes each line once, under the first fact it states", () => {
+    rows([
       {
-        labels: ["Health insurance", "Dental", "Vision"],
-        quote: BENEFITS_QUOTE,
+        label: "Benefits",
+        value: "Dental, Vision",
+        quotes: ["Dental and vision", "Dental and vision"],
       },
+      {
+        label: "Work mode",
+        value: "Hybrid",
+        quotes: ["dental and vision", null],
+      },
+      { label: "Shift", value: "Nights", quotes: ["Nights"] },
     ]);
+    expect(screen.getAllByText("“Dental and vision”")).toHaveLength(1);
+    expect(screen.getAllByRole("blockquote")).toHaveLength(1);
+  });
+
+  it("lets the words stand alone, and drops a fact with neither", () => {
+    rows([
+      { label: "Pay", value: null, quotes: ["$21.50 an hour"] },
+      { label: "Education", value: null, quotes: [null] },
+    ]);
+    expect(screen.getByText("“$21.50 an hour”")).toBeInTheDocument();
+    expect(screen.queryByText("Education")).not.toBeInTheDocument();
   });
 
   it("keeps the words and drops the Markdown around them", () => {
@@ -70,38 +64,31 @@ describe("What the posting says", () => {
     ).toBe("Compensation and perks: Hourly wage of $19.00 - 21.00 + equity");
   });
 
-  it("never quotes pay the page does not show as the employer's", () => {
-    expect(
-      postingQuotes(FACTS, false).some(({ labels }) => labels.includes("Pay")),
-    ).toBe(false);
-  });
-
-  it("skips a fact that came from a hiring-system field without words", () => {
-    expect(
-      postingQuotes(
-        {
-          ...NO_FACTS,
-          workMode: { value: "remote", quote: null, origin: "source-field" },
-        },
-        true,
-      ),
-    ).toEqual([]);
-  });
-
-  it("renders the quotes in a section, and nothing when there are none", () => {
-    const { container, rerender } = render(
-      <PostingSays quotes={postingQuotes(FACTS, true)} />,
+  it("quotes only the lines of a pay passage that carry an amount", () => {
+    expect(payQuote("Our team is growing\nPay: $21.50 per hour")).toBe(
+      "Pay: $21.50 per hour",
     );
-    expect(
-      screen.getByRole("heading", { name: "What the posting says" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(`“${PAY_QUOTE}”`)).toBeInTheDocument();
-    expect(
-      screen.getByText("Health insurance, Dental, Vision"),
-    ).toBeInTheDocument();
+    expect(payQuote("Competitive pay")).toBe("Competitive pay");
+    expect(payQuote(null)).toBeNull();
+  });
 
-    rerender(<PostingSays quotes={[]} />);
-    expect(container).toBeEmptyDOMElement();
+  it("leaves out skills that only echo the required license", () => {
+    const skill = (value: string, quote: string): JobSkill => ({
+      value,
+      requirement: "required",
+      quote,
+    });
+    expect(
+      skillsBeyondLicenses({
+        licenses: [
+          { value: "rn", quote: LICENSE_QUOTE, origin: "description" },
+        ],
+        skills: [
+          skill("nursing", `* ${LICENSE_QUOTE}`),
+          skill("excel", "Comfortable in Excel"),
+        ],
+      }).map(({ value }) => value),
+    ).toEqual(["excel"]);
   });
 });
 

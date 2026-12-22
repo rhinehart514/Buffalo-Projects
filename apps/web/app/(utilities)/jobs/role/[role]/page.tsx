@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import { RoleFindings } from "../../_components/RoleFindings";
 import {
+  collectionHeading,
   getJobCollection,
   jobCollectionMetadata,
 } from "../../_lib/collections";
@@ -91,7 +92,6 @@ export default async function RoleJobsPage({ params }: Props) {
   }
   const { roles, checkedAt } = getJobRoles();
   const related = relatedRoleLinks(role, roles);
-  const searchName = roleSearchName(role);
   const withRelated = related.length
     ? {
         ...projection,
@@ -109,11 +109,7 @@ export default async function RoleJobsPage({ params }: Props) {
     : projection;
   return (
     <JobCollectionPage
-      title={
-        searchName
-          ? `${searchName} (${role.name}) jobs in Buffalo and WNY`
-          : `${role.name} jobs in Buffalo and WNY`
-      }
+      title={collectionHeading(projection)}
       description={`Current openings coded as ${role.title} (SOC ${role.socCode}), from credited employer, public, and local sources.`}
       projection={withRelated}
       canonicalPath={role.path}

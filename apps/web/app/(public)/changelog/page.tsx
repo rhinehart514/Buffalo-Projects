@@ -5,9 +5,9 @@ import { todayIso } from "@/time/buffaloDate";
 import { Changelog } from "@/whatsNew/Changelog";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: { absolute: "Changelog | Buffalo Projects" },
+  title: { absolute: "What’s new | Buffalo Projects" },
   description:
-    "Every change that went live on Buffalo Projects, newest first, with the run of days shipped in a row.",
+    "Every change that went live on Buffalo Projects, newest first, with the run of weekdays shipped in a row.",
   path: "/changelog",
 });
 

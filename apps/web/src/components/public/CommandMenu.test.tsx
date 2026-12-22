@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { commandItems, type CommandItem } from "./CommandMenu";
 
-import { Briefcase, Calendar } from "@/icons";
+import { Briefcase, Calendar, GridFour } from "@/icons";
 
 const places: CommandItem[] = [
   { key: "go-jobs", label: "Jobs", href: "/jobs", icon: Briefcase },
@@ -28,6 +28,19 @@ describe("commandItems", () => {
       "/funding?q=data%20engineer",
       "/map?q=data%20engineer",
     ]);
+  });
+
+  it("puts your own project named by the words before the places", () => {
+    const projects: CommandItem[] = [
+      { key: "project-1", label: "Eventide", href: "/b/a/1", icon: GridFour },
+      { key: "project-2", label: "Tract", href: "/b/a/2", icon: GridFour },
+    ];
+    expect(
+      commandItems("event", places, projects)
+        .slice(0, 3)
+        .map((item) => item.href),
+    ).toEqual(["/b/a/1", "/events", "/jobs?q=event"]);
+    expect(commandItems("", places, projects)).toEqual(places);
   });
 
   it("puts a place named by the words first", () => {

@@ -64,15 +64,15 @@ describe("needsOf", () => {
 });
 
 describe("needWords", () => {
-  it("says the fact and what happens next", () => {
+  it("says the days since anything new, never when it went quiet", () => {
     expect(needWords({ kind: "slow", id: "a", pace: 0.38 })).toBe(
-      "is at 0.38× its usual pace this week",
+      "Going at 38% of its usual pace this week",
     );
     expect(needWords({ kind: "nearly", id: "a", inDays: 1 })).toBe(
-      "goes quiet tomorrow unless progress lands",
+      "Nothing new in 13 days",
     );
     expect(needWords({ kind: "quiet", id: "a", days: 18 })).toBe(
-      "went quiet 18 days ago",
+      "Nothing new in 18 days",
     );
   });
 });

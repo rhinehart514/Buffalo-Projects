@@ -24,10 +24,12 @@ export default async function PublicLayout({
       {/* The shell clears its own bar at every width. Pages that want full-bleed
           under the bar opt out locally with -mt-[var(--layout-nav-offset)]. */}
       <PublicShell counts={await shellCounts()}>
+        {/* No z-index: it would hold every sheet a page opens under the
+            phone's tab bar and top bar, whatever the sheet's own. */}
         <main
           id="main-content"
           data-public-layout-main
-          className="relative z-10 flex-1 overflow-x-clip"
+          className="relative flex-1 overflow-x-clip"
         >
           {children}
         </main>

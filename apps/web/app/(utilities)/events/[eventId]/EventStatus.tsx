@@ -7,7 +7,7 @@ import {
 } from "@/events/useBuffaloClock";
 
 /**
- * The listing's status, except while the reader's clock sits inside the
+ * The line above the name, except while the reader's clock sits inside the
  * published start and end: then it is happening now. Read on the client,
  * because the page is cached and the server's hour is not the reader's.
  */

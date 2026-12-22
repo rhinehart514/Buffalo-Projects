@@ -58,6 +58,7 @@ function sharedProject({ project }: ProjectPage): SharedProject {
     sources: project.sources,
     facts: project.facts,
     lines: project.lines.filter((line) => line.published),
+    unconfirmed: project.unconfirmed ?? false,
   };
 }
 

@@ -7,7 +7,7 @@ import { EventPeek } from "./EventPeek";
 import { readEventContext } from "@/events/readContext";
 
 /** The event hubs that share the `/events/<segment>` shape with an event. */
-const HUBS = new Set(["holidays", "host", "this-week", "this-weekend"]);
+const HUBS = new Set(["holidays", "host", "new", "this-week", "this-weekend"]);
 
 /** Only an event's own page: `/events/<id>`, never a hub or another site. */
 const EVENT_PAGE = /^\/events\/([a-z0-9][a-z0-9-]{0,200})$/u;

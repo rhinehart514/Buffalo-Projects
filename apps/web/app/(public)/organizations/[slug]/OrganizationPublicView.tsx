@@ -399,7 +399,6 @@ export function OrganizationPublicView({
     projection,
     offerings,
     changes,
-    newRoleCount: newIds.size,
     nowMs,
   });
   const officialWebsite =
@@ -505,6 +504,15 @@ export function OrganizationPublicView({
         href={`/organizations/${encodeURIComponent(organization.slug)}`}
         choices={[{ level: "follow", label: "Follow", pressed: "Following" }]}
       />
+      {/* An employer starts here: claim the page, then post a job on it. */}
+      {claimable ? (
+        <Link
+          className={styles["outLink"]}
+          href={`/organizations/${encodeURIComponent(organization.slug)}/claim`}
+        >
+          Is this yours?
+        </Link>
+      ) : null}
       {officialWebsite ? (
         <a
           className={styles["outLink"]}
@@ -536,11 +544,6 @@ export function OrganizationPublicView({
         { label: organization.displayName },
       ]}
       side={side}
-      cover={
-        townPhoto ? (
-          <PlaceBand photo={townPhoto} size="cover" mark={mark} />
-        ) : null
-      }
     >
       {townPhoto ? null : <p className={styles["kind"]}>{mark}</p>}
       <DetailHead
@@ -831,6 +834,19 @@ export function OrganizationPublicView({
     </DetailPage>
   );
 
+  // The photo runs across the whole pane, so it sits outside the record's
+  // own column, which stops growing at the page width.
+  const record = (
+    <>
+      {townPhoto ? (
+        <div className={styles["banner"]}>
+          <PlaceBand photo={townPhoto} size="cover" mark={mark} />
+        </div>
+      ) : null}
+      {page}
+    </>
+  );
+
   // Only the live page asks whether the reader works on it; a draft preview
   // is what visitors see.
   return aroundTheReader ? (
@@ -839,9 +855,9 @@ export function OrganizationPublicView({
       organizationName={organization.displayName}
       organizationSlug={organization.slug}
     >
-      {page}
+      {record}
     </OrganizationTeamProvider>
   ) : (
-    page
+    record
   );
 }

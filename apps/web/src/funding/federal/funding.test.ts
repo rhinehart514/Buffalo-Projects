@@ -12,7 +12,13 @@ import {
   type FundingFetch,
 } from "./fetchers";
 import { registerFederalFundingMcpTools } from "./mcp";
-import { callTier, filterCalls, joinCalls, summarize } from "./model";
+import {
+  callsForBuilders,
+  callTier,
+  filterCalls,
+  joinCalls,
+  summarize,
+} from "./model";
 import { loadFundingSnapshot } from "./read";
 
 function answering(
@@ -185,6 +191,36 @@ describe("the join", () => {
       "2026-12-06",
     );
     expect(ranked.map((call) => call.id)).toEqual(["sbir", "r01"]);
+  });
+
+  it("keeps calls for builders by title, small business ones first", () => {
+    const [base] = FIXTURE_FUNDING_SNAPSHOT.calls;
+    const titled = (title: string, closeDate: string) => ({
+      ...base!,
+      title,
+      closeDate,
+    });
+    expect(
+      callsForBuilders([
+        titled(
+          "Residential Services for Unaccompanied Alien Children",
+          "2027-01-04",
+        ),
+        titled(
+          "Focused Technology Research and Development (R01 Clinical Trial Not Allowed)",
+          "2027-01-07",
+        ),
+        titled("Foundational Research in Robotics (FRR)", "2027-01-10"),
+        titled(
+          "Frontier Advancement in Scalable Technologies for Energy Resilience (FASTER)",
+          "2027-01-08",
+        ),
+        titled(
+          "NIH Small Business Technology Transfer Grant (Parent STTR [R41/R42] Clinical Trial Optional)",
+          "2027-04-05",
+        ),
+      ]).map((call) => call.title.slice(0, 12)),
+    ).toEqual(["NIH Small Bu", "Frontier Adv", "Foundational"]);
   });
 
   it("matches every word of a query", () => {

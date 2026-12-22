@@ -32,3 +32,46 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+/* The job shown back as it will read: hairlines above and below, no box. */
+.asRead {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  margin-bottom: calc(var(--spacing) * 5);
+  padding-block: calc(var(--spacing) * 5);
+  border-block: 1px solid var(--color-line);
+}
+.asRead h2 {
+  margin: 0;
+  font-size: var(--text-heading);
+  line-height: var(--leading-snug);
+  font-weight: var(--font-weight-medium);
+}
+.asReadMeta {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+.asReadWords {
+  display: -webkit-box;
+  margin: calc(var(--spacing) * 2) 0 0;
+  overflow: hidden;
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.change {
+  margin: 0 0 calc(var(--spacing) * 5);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+.change a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

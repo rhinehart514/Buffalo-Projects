@@ -3,11 +3,17 @@ import "server-only";
 import type { Metadata } from "next";
 import { cache } from "react";
 
+import { getJobRoles, roleSearchName } from "./roles";
+
 import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  type BuffaloNowJob,
+  getBuffaloNowProjection,
+} from "@/queries/buffaloNow";
+import { placeName } from "@/queries/employerCareers";
 import {
   getJobCollectionProjection,
   type JobCollectionKind,
@@ -18,6 +24,27 @@ import {
 export const getJobCollection = cache((kind: JobCollectionKind, slug: string) =>
   getJobCollectionProjection(kind, slug, getBuffaloNowProjection()),
 );
+
+/** A collection's h1, the same on its own page and on the pages after it. */
+export function collectionHeading(projection: JobCollectionProjection): string {
+  const { collection, jobs } = projection.data;
+  switch (collection.kind) {
+    case "location":
+      return `Jobs in ${placeName(collection.label, jobs)}`;
+    case "employer":
+      return `${collection.label} careers`;
+    case "sector":
+      return `${collection.label} jobs in Buffalo and WNY`;
+    case "role": {
+      const role = getJobRoles().roles.find(
+        ({ slug }) => slug === collection.slug,
+      );
+      const name = role?.name ?? collection.label;
+      const searched = role ? roleSearchName(role) : null;
+      return `${searched ? `${searched} (${name})` : name} jobs in Buffalo and WNY`;
+    }
+  }
+}
 
 export function jobCollectionMetadata(
   projection: JobCollectionProjection,
@@ -59,6 +86,23 @@ export function jobCollectionMetadata(
       images: [SITE_SHARE_IMAGE.url],
     },
   };
+}
+
+/**
+ * Links to employers' job lists, pointed at each one's Organization page
+ * instead: one page per employer for a reader. The /jobs/employer pages stay
+ * for searches, linked from the folded lists on /jobs.
+ */
+export function toOrganizationPages<
+  T extends { readonly href?: string | null },
+>(links: readonly T[], jobs: readonly BuffaloNowJob[]): readonly T[] {
+  const pages = new Map(
+    jobs.map((job) => [job.employerPath, job.organizationPath]),
+  );
+  return links.map((link) => ({
+    ...link,
+    href: (link.href && pages.get(link.href)) || link.href,
+  }));
 }
 
 /** The employers with the most openings in a collection, most first. */

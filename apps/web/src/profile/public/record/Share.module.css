@@ -25,7 +25,7 @@
   color: var(--color-link);
 }
 
-/* In a table row's head (Projects): the state alone, unless someone asks. */
+/* In a table row's head (Projects): the mark alone, unless someone asks. */
 .chip[data-brief]:not([data-asking]) .detail {
   display: none;
 }
@@ -65,6 +65,14 @@
   display: grid;
   justify-items: start;
   gap: calc(var(--spacing) * 2.5);
+}
+
+/* A source not confirmed yet: what stays hidden, then the step that shows it. */
+.unconfirmed {
+  display: grid;
+  gap: calc(var(--spacing) * 2.5);
+  width: 100%;
+  min-width: 0;
 }
 
 .state {

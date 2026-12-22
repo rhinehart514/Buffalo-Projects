@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { SOURCES_HREF } from "./MeasuresOpen";
 import styles from "./ProjectsTable.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -24,6 +23,7 @@ import {
   type HandoffsRead,
 } from "@/profile/projects/HandOffSheet";
 import { FromBuffaloItems } from "@/profile/projects/ProjectAhead";
+import { SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import type { MyTeam } from "@/teams/client";
 
@@ -88,7 +88,7 @@ export function RowMenu({
           </DropdownMenuItem>
         ) : null}
         {item.role === "owner" ? (
-          <DropdownMenuItem render={<Link href={SOURCES_HREF} />}>
+          <DropdownMenuItem render={<Link href={SOURCES_TAB} />}>
             Connect a source
           </DropdownMenuItem>
         ) : null}

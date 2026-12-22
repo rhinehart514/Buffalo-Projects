@@ -7,7 +7,7 @@ import { SayToaster } from "@/components/patterns/Say/SayToaster";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useApplyOpened } from "@/week/useApplyOpened";
 
-/** Signed in, an apply link opened lands on Your week; signed out, nothing. */
+/** Signed in, an apply link opened lands on Saved; signed out, nothing. */
 function ApplyOpened() {
   useApplyOpened();
   return null;

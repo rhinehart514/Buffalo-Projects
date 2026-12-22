@@ -17,9 +17,25 @@ export const savedContextSchema = z.object({
   projectId,
   note: z.string().max(4000),
 });
+const savedKind = z.enum(["job", "event", "venue", "funding"]);
+/** What a saved thing's source says of it on this read. */
+export const savedNowSchema = z.object({
+  id: z.string(),
+  kind: savedKind,
+  title: z.string(),
+  organization: z.string(),
+  /** Its page here. */
+  path: z.string(),
+  /** The day it happens or closes, YYYY-MM-DD; null when the source gives none. */
+  date: z.string().nullable(),
+  /** The pay, amount or open roles its source states; null when none. */
+  detail: z.string().nullable(),
+  facts: z.array(z.string()),
+});
+export type SavedNow = z.infer<typeof savedNowSchema>;
 export const savedOpportunitySchema = z.object({
   id: z.string(),
-  kind: z.enum(["job", "event", "venue"]),
+  kind: savedKind,
   title: z.string(),
   organization: z.string(),
   summary: z.string(),
@@ -29,10 +45,15 @@ export const savedOpportunitySchema = z.object({
   savedAt: z.string(),
   projectId: z.string().nullable(),
   note: z.string(),
+  /** Its day and what it paid when saved; absent on saves from before 12/21. */
+  date: z.string().nullable().optional(),
+  detail: z.string().nullable().optional(),
   /** The facts this save remembers to compare against; absent on older saves. */
   watched: savedWatchSchema.optional(),
   /** What differs now from when it was saved, worked out on read. */
   changed: z.array(z.string()).optional(),
+  /** As its source has it now, worked out on read; null once it is gone. */
+  now: savedNowSchema.nullable().optional(),
 });
 export const nextStepMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("intention"), ...intentionSchema.shape }),
@@ -53,7 +74,7 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
   // note and remembered facts come back with it.
   z.object({
     action: z.literal("restore"),
-    item: savedOpportunitySchema.omit({ changed: true }).extend({
+    item: savedOpportunitySchema.omit({ changed: true, now: true }).extend({
       id: mapIdentity,
       title: z.string().max(400),
       summary: z.string().max(4000),
@@ -65,6 +86,13 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
     ...savedContextSchema.shape,
   }),
 ]);
+/** Ids kept on a device, asked of the public record without an account. */
+export const savedLookupSchema = z.object({
+  ids: z.array(mapIdentity).max(100),
+});
+export const savedLookupResultSchema = z.object({
+  items: z.array(savedNowSchema),
+});
 export const savedOpportunityImportResultSchema = z.object({
   imported: z.array(z.string()),
   alreadySaved: z.array(z.string()),

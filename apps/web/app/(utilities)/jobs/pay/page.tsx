@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 
-import styles from "../_components/RoleFindings.module.css";
 import { getJobRoles, monthLabel, PAY_CSV_PATH } from "../_lib/roles";
 
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
-import { IndexTableScroller } from "@/components/patterns/IndexPage";
+import {
+  Grid,
+  type GridColumn,
+  type GridRow,
+} from "@/components/patterns/Grid";
+import { SectionHead } from "@/components/patterns/PageHead";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { counted } from "@/lib/counted";
 import {
@@ -84,6 +88,81 @@ export function generateMetadata(): Metadata {
   });
 }
 
+type PayColumn = "role" | "postings" | "low" | "typical" | "high";
+
+const PAY_COLUMNS: readonly GridColumn<PayColumn>[] = [
+  {
+    key: "role",
+    header: "Role",
+    width: "fill",
+    sortable: true,
+    phone: "title",
+  },
+  {
+    key: "postings",
+    header: "With pay",
+    width: "sm",
+    numeric: true,
+    sortable: true,
+    sortFirst: "desc",
+    phone: "meta",
+  },
+  {
+    key: "low",
+    header: "Lowest",
+    width: "sm",
+    numeric: true,
+    sortable: true,
+    phone: "hide",
+  },
+  {
+    key: "typical",
+    header: "Typical range",
+    width: "lg",
+    numeric: true,
+    sortable: true,
+    sortFirst: "desc",
+    phone: "side",
+  },
+  {
+    key: "high",
+    header: "Highest",
+    width: "sm",
+    numeric: true,
+    sortable: true,
+    sortFirst: "desc",
+    phone: "hide",
+  },
+];
+
+function payRow(
+  { role, pay }: PayByRoleRow,
+  period: SummarizedPayPeriod,
+): GridRow<PayColumn> {
+  const [low, high] = [pay.medianLow, pay.medianHigh].map((amount) =>
+    formatPostedAmount(amount, period),
+  );
+  return {
+    id: `${period}-${role.slug}`,
+    label: role.name,
+    href: role.path,
+    cells: {
+      role: <Link href={role.path}>{role.name}</Link>,
+      postings: counted(pay.postings, "posting"),
+      low: formatPostedAmount(pay.low, period),
+      typical: low === high ? low : `${low}–${high}`,
+      high: formatPostedAmount(pay.high, period),
+    },
+    sort: {
+      role: role.name,
+      postings: pay.postings,
+      low: pay.low,
+      typical: pay.medianLow,
+      high: pay.high,
+    },
+  };
+}
+
 function PayTable({
   period,
   rows,
@@ -92,51 +171,17 @@ function PayTable({
   rows: readonly PayByRoleRow[];
 }) {
   return (
-    <section aria-labelledby={`pay-${period}`} className={styles["findings"]}>
-      <h2 id={`pay-${period}`}>{PERIOD_HEADINGS[period]}</h2>
-      <IndexTableScroller label={PERIOD_HEADINGS[period]}>
-        <table className={styles["table"]}>
-          <thead>
-            <tr>
-              <th scope="col">Role</th>
-              <th scope="col" className={styles["number"]}>
-                Postings with pay
-              </th>
-              <th scope="col" className={styles["number"]}>
-                Lowest posted
-              </th>
-              <th scope="col" className={styles["number"]}>
-                Typical posted range
-              </th>
-              <th scope="col" className={styles["number"]}>
-                Highest posted
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ role, pay }) => (
-              <tr key={role.slug}>
-                <th scope="row">
-                  <Link href={role.path}>{role.title}</Link>
-                </th>
-                <td className={styles["number"]}>
-                  {pay.postings} from {counted(pay.employers, "employer")}
-                </td>
-                <td className={styles["number"]}>
-                  {formatPostedAmount(pay.low, period)}
-                </td>
-                <td className={styles["number"]}>
-                  {formatPostedAmount(pay.medianLow, period)}–
-                  {formatPostedAmount(pay.medianHigh, period)}
-                </td>
-                <td className={styles["number"]}>
-                  {formatPostedAmount(pay.high, period)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </IndexTableScroller>
+    <section className="grid min-w-0 gap-3">
+      <SectionHead
+        id={`pay-${period}`}
+        title={PERIOD_HEADINGS[period]}
+        count={rows.length}
+      />
+      <Grid
+        label={PERIOD_HEADINGS[period]}
+        columns={PAY_COLUMNS}
+        rows={rows.map((row) => payRow(row, period))}
+      />
     </section>
   );
 }
@@ -234,8 +279,8 @@ export default function PostedPayPage() {
             median of its high end. Each posting counts once, so an employer
             with many openings for the same role weighs more. Postings that
             state no pay, or state it by the day, week, month, or course, are
-            left out. Roles come from the O*NET-SOC occupation a model coded
-            from each posting, and only part of the index is coded.{" "}
+            left out. Roles are our automated reading of each posting into
+            O*NET-SOC occupations, and only part of the index is read so far.{" "}
             <Link
               className="text-link underline underline-offset-4"
               href="/methodology/jobs-and-events"

@@ -9,7 +9,7 @@ import { useAuthStore } from "@/stores/authStore";
 export const APPLY_JOB_ATTRIBUTE = "data-apply-job";
 
 /**
- * Signed in, opening a job's apply link puts it on Your week, to ask once
+ * Signed in, opening a job's apply link puts it on Saved, to ask once
  * whether they applied. Listens on the document, so every apply link that
  * carries `data-apply-job` counts, server-rendered or not. Signed out it does
  * nothing: no one is followed, and the /go/ count stays anonymous.

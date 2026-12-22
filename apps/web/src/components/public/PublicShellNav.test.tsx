@@ -193,7 +193,7 @@ describe("PublicShellNav bar", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  it("searches into the Map and opens Saved on the Map", () => {
+  it("searches into the Map and opens Saved", () => {
     renderNavigation();
     const search = screen.getByRole("search");
     expect(search).toHaveAttribute("action", "/map");
@@ -205,7 +205,7 @@ describe("PublicShellNav bar", () => {
     ).toHaveAttribute("name", "q");
     expect(screen.getByRole("link", { name: "Saved" })).toHaveAttribute(
       "href",
-      "/map?saved=1",
+      "/saved",
     );
   });
 

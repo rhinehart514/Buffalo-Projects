@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import type * as NextDynamic from "next/dynamic";
 import type { ReactElement } from "react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { forgetOwnerReads } from "@/profile/ownerReads";
 import { useAuthStore } from "@/stores/authStore";
 import { mockUser } from "@/test/setup/firebase-mocks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -238,6 +239,26 @@ describe("PublicMapShell", () => {
     );
   });
 
+  it("lays out both, the list or the map from one segmented control, with no letter tiles", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />,
+    );
+    const shell = container.querySelector("[data-bp-map-shell]");
+    expect(shell).toHaveAttribute("data-display", "split");
+    await user.click(screen.getByRole("radio", { name: "List" }));
+    expect(shell).toHaveAttribute("data-display", "list");
+    await user.click(screen.getByRole("radio", { name: "Both" }));
+    expect(shell).toHaveAttribute("data-display", "split");
+    // A row with no logo leaves the shared Mark's empty slot, not letters.
+    expect(
+      container.querySelector("[data-map-item-id] [data-letters]"),
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-slot="mark"][data-empty]'),
+    ).not.toBeNull();
+  });
+
   it("refreshes a live surface from its server clock seed immediately", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-08-20T15:45:00.000Z"));
@@ -302,26 +323,6 @@ describe("PublicMapShell", () => {
     expect(
       screen.queryByRole("radio", { name: "Tuesday nights" }),
     ).not.toBeInTheDocument();
-  });
-
-  it("restores Saved from its URL and leaves it with Show everything", async () => {
-    window.history.replaceState(null, "", "/map?saved=1");
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    const user = userEvent.setup();
-    expect(
-      screen.getByRole("heading", { name: "Saved jobs & events" }),
-    ).toBeInTheDocument();
-    // Nothing saved: one way back, in the empty list, not twice.
-    expect(
-      screen.getAllByRole("button", { name: "Show everything" }),
-    ).toHaveLength(1);
-    await user.click(screen.getByRole("button", { name: "Show everything" }));
-    expect(new URLSearchParams(window.location.search).has("saved")).toBe(
-      false,
-    );
-    expect(
-      screen.getByRole("heading", { name: "Explore Buffalo" }),
-    ).toBeInTheDocument();
   });
 
   it("says what the map's counts count", () => {
@@ -733,22 +734,6 @@ describe("PublicMapShell", () => {
     expect(screen.getByRole("radio", { name: "Jobs" })).toBeChecked();
   });
 
-  it("explains an empty Saved event view without inventing a search", async () => {
-    window.history.replaceState(null, "", "/map?layers=event&saved=1");
-    const user = userEvent.setup();
-    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    expect(screen.getByText("No saved events in this view.")).toBeVisible();
-    expect(
-      screen.getByText(
-        "Save a job or event from the list or the map to keep it here.",
-      ),
-    ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Show everything" }));
-    expect(
-      screen.queryByText("No saved events in this view."),
-    ).not.toBeInTheDocument();
-  });
-
   it("opens the jobs lens from its address and treats categories as lenses", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "/map?layers=job");
@@ -867,7 +852,7 @@ describe("PublicMapShell", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("completes the save and return loop without an account", async () => {
+  it("saves from a row without an account, on this device", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
@@ -878,26 +863,12 @@ describe("PublicMapShell", () => {
     await user.click(
       screen.getByRole("button", { name: "Save Civic designer" }),
     );
-    // The sidebar's Saved link opens the map at ?saved=1.
-    act(() => {
-      window.history.pushState(null, "", "/map?saved=1");
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
     expect(
-      screen.getByRole("heading", { name: "Saved jobs & events" }),
-    ).toBeInTheDocument();
-    expect(document.querySelector('[data-map-item-id="job:1"]')).toBeVisible();
+      screen.getByRole("button", { name: "Remove Civic designer from saved" }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(
-      document.querySelector('[data-map-item-id="event:1"]'),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", {
-        name: "Explore Spaces in Buffalo",
-      }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Choose map layers" }),
-    ).not.toBeInTheDocument();
+      window.localStorage.getItem("buffalo-projects:public-map:saved:v1"),
+    ).toContain("job:1");
   });
 
   it("asks the map, groups postings, removes a filter, and answers a clarification", async () => {
@@ -1214,6 +1185,7 @@ describe("PublicMapShell", () => {
     }
 
     function signInWithBrowserSaves(ids: readonly string[]) {
+      forgetOwnerReads();
       window.localStorage.setItem(
         SAVED_KEY,
         JSON.stringify({ version: 1, ids }),
@@ -1293,7 +1265,7 @@ describe("PublicMapShell", () => {
       );
       expect(
         await within(notice).findByText(
-          /1 saved item cannot be added from the current map/,
+          /1 saved item kept in this browser because the listing is gone/,
         ),
       ).toBeInTheDocument();
 

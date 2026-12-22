@@ -1,4 +1,4 @@
-/* A builder's first sitting: one column in the middle of the pane, the
+/* A builder's first sitting: one column on the gutter, the
    project set large, its Stage as a track of five lines that fill as
    sources prove them, and one question under it. */
 
@@ -7,8 +7,7 @@
   gap: calc(var(--spacing) * 6);
   width: 100%;
   max-width: var(--container-modal);
-  margin-inline: auto;
-  padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 10);
+  padding-block: calc(var(--spacing) * 10) 0;
 }
 
 .kept {
@@ -150,6 +149,6 @@
 
 @media (max-width: 639px) {
   .step {
-    padding-top: calc(var(--spacing) * 8);
+    padding-top: calc(var(--spacing) * 6);
   }
 }

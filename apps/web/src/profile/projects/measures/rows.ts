@@ -130,7 +130,7 @@ export function foldLabel(
 
 /**
  * Rows whose project has no source at all, once its readings are in. Two or
- * more fold into one row under the table; one stays a row, as a quiet one does.
+ * more fold into one row; one stays a row, as a quiet one does.
  */
 export function bareRows<T extends Rowish>(
   rows: readonly T[],
@@ -138,6 +138,56 @@ export function bareRows<T extends Rowish>(
 ): readonly T[] {
   const bare = rows.filter((row) => read[row.id]?.connected.length === 0);
   return bare.length < 2 ? [] : bare;
+}
+
+/** One Stage's rows, and the ones folded inside it. */
+export interface StageRows<T, S> {
+  readonly stage: S;
+  readonly shown: readonly T[];
+  /** Quiet ones, folded into one row. */
+  readonly folded: readonly T[];
+  /** Ones with no source, folded into one row. */
+  readonly bare: readonly T[];
+  /** Every row of the Stage, folded ones included. */
+  readonly count: number;
+}
+
+/**
+ * The rows under their Stage, in the order the Stages are given. A Stage
+ * folds its own quiet rows, so its count is every project at that Stage and
+ * agrees with the Stage bar above. A Stage with no row is left out.
+ */
+export function stageRows<
+  S extends string,
+  T extends Rowish & { readonly stage: S },
+>(
+  rows: readonly T[],
+  read: Readonly<
+    Record<string, RowReading & Pick<ProjectReadings, "connected">>
+  >,
+  view: RowView,
+  stages: readonly S[],
+): readonly StageRows<T, S>[] {
+  return stages.flatMap((stage) => {
+    const { shown, folded } = arrangeRows(
+      rows.filter((row) => row.stage === stage),
+      read,
+      view,
+    );
+    const bare = view.kind === "all" ? bareRows(shown, read) : [];
+    const count = shown.length + folded.length;
+    return count
+      ? [
+          {
+            stage,
+            shown: shown.filter((row) => !bare.includes(row)),
+            folded,
+            bare,
+            count,
+          },
+        ]
+      : [];
+  });
 }
 
 const REPO_ADDRESS = /^(?:https?:\/\/)?github\.com\/[^/\s]+\/([^/\s]+?)\/?$/iu;

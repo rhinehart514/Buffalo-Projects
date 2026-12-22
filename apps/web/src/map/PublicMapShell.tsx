@@ -52,7 +52,6 @@ import type {
 import { useMapMountWhenIdle } from "./useMapMountWhenIdle";
 import { useMapSearch } from "./useMapSearch";
 import { usePublicMapUrl } from "./usePublicMapUrl";
-import { useSavedMapItems } from "./useSavedMapItems";
 import { MAP_PATH, publicMapItemLayers, readPublicMapView } from "./view";
 
 import { Link } from "@/components/common/Link";
@@ -61,14 +60,12 @@ import {
   Frame,
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
-import { say } from "@/components/patterns/Say/say";
 import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { monogram } from "@/components/ui/Mark";
+import { Mark } from "@/components/ui/Mark";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { NativeSelect } from "@/components/ui/Select";
-import { StatusWord } from "@/components/ui/StatusWord";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
   ArrowRight,
@@ -85,6 +82,8 @@ import {
 } from "@/icons";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { cn } from "@/lib/utils";
+import { DeviceSavesOffer } from "@/saved/DeviceSavesOffer";
+import { useSaved } from "@/saved/useSaved";
 import { DURATION, EASE } from "@/tokens/foundations";
 
 const PublicMapCanvas = dynamic(
@@ -101,6 +100,13 @@ const LAYERS: ReadonlyArray<{
   { id: "place", label: "Places" },
 ];
 
+/** Desktop only: both at once, the list across the page, or the map alone. */
+const DISPLAY_MODES = [
+  { value: "split", label: "Both" },
+  { value: "list", label: "List" },
+  { value: "map", label: "Map" },
+] as const;
+
 const MAP_LENSES = [
   { value: "all", label: "All" },
   ...LAYERS.filter(({ id }) => id !== "place").map(({ id, label }) => ({
@@ -109,13 +115,6 @@ const MAP_LENSES = [
   })),
 ] as const;
 
-interface GuestImportOutcome {
-  imported: number;
-  alreadySaved: number;
-  unavailable: number;
-  failed: number;
-}
-
 /** "1 event", "1,284 events": every count on the Map reads through this. */
 function countLabel(
   count: number,
@@ -123,31 +122,6 @@ function countLabel(
   plural = `${singular}s`,
 ): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
-}
-
-function guestImportOutcomeCopy(outcome: GuestImportOutcome): string {
-  const copy: string[] = [];
-  if (outcome.imported > 0) {
-    copy.push(
-      `${countLabel(outcome.imported, "saved item")} added to your account`,
-    );
-  }
-  if (outcome.alreadySaved > 0) {
-    copy.push(
-      `${countLabel(outcome.alreadySaved, "saved item")} already in your account`,
-    );
-  }
-  if (outcome.unavailable > 0) {
-    copy.push(
-      `${countLabel(outcome.unavailable, "saved item")} kept in this browser because current details are unavailable`,
-    );
-  }
-  if (outcome.failed > 0) {
-    copy.push(
-      `${countLabel(outcome.failed, "saved item")} could not be added. Try again`,
-    );
-  }
-  return copy.length ? `${copy.join(". ")}.` : "No saved items were added.";
 }
 
 const EVENT_TIME_SCOPES: ReadonlyArray<{
@@ -317,16 +291,6 @@ function pausedJobsCopy(checkedAt: string | null): string {
   return `We paused these listings until the sources are checked again.${lastCheck ? ` Last checked ${lastCheck}.` : ""}`;
 }
 
-function savedEmptyCopy(layers: readonly PublicMapLayer[]): string {
-  if (layers.length === 1 && layers[0] === "job") {
-    return "No saved openings in this view.";
-  }
-  if (layers.length === 1 && layers[0] === "event") {
-    return "No saved events in this view.";
-  }
-  return "Nothing saved yet.";
-}
-
 function eventScopeEmptyCopy(scope: EventTimeScope, query: string) {
   switch (scope) {
     case "now":
@@ -488,7 +452,6 @@ const ResultRow = memo(function ResultRow({
   timePresentation,
   active,
   saved,
-  changed,
   hovered,
   hydrated,
   onSelect: selectId,
@@ -500,8 +463,6 @@ const ResultRow = memo(function ResultRow({
   timePresentation: EventTimePresentation | null;
   active: boolean;
   saved: boolean;
-  /** Saved view: what changed since it was saved, when something did. */
-  changed?: readonly string[] | undefined;
   hovered: boolean;
   hydrated: boolean;
   onSelect: (id: string) => void;
@@ -523,10 +484,11 @@ const ResultRow = memo(function ResultRow({
     item.markerImage && item.markerImage.src !== failedImage
       ? item.markerImage
       : null;
-  // A row without a logo or flyer keeps the column with its host's letters,
-  // so every title in the list starts on one edge, and a row whose image
-  // failed never slides its text 64px left after it had painted.
-  const lettered = !markerImage;
+  // An event shows its own flyer, or a calendar. Everything else shows its
+  // organization's logo in the shared Mark, whose empty slot (no letters, no
+  // tile) keeps every title on one edge when there is none.
+  const eventCover =
+    item.kind === "event" && item.objectType !== "organization";
   const geometries = itemGeometries(item);
   const hasAddress = geometries.some(
     (geometry) => geometry.precision === "address",
@@ -546,41 +508,36 @@ const ResultRow = memo(function ResultRow({
     },
     onBlur: () => onHover(false),
     "data-map-item-id": item.id,
-    "data-has-image": Boolean(markerImage) || lettered,
     "aria-current": active ? ("true" as const) : undefined,
   };
   const rowContent = (
     <>
-      {markerImage ? (
+      {eventCover ? (
         <span
           className={styles["resultIdentity"]}
           data-kind={item.kind}
+          data-calendar={markerImage ? undefined : ""}
           aria-hidden="true"
         >
-          <Image
-            src={markerImage.src}
-            alt=""
-            width={42}
-            height={42}
-            onError={() => setFailedImage(markerImage.src)}
-          />
-        </span>
-      ) : lettered ? (
-        <span
-          className={styles["resultIdentity"]}
-          data-kind={item.kind}
-          data-letters
-          aria-hidden="true"
-        >
-          {/* An event's host line reads "Hosted by …", so its letters would
-              say nothing; it takes the calendar mark instead. */}
-          {item.kind === "event" && item.objectType !== "organization" ? (
-            <Calendar />
+          {markerImage ? (
+            <Image
+              src={markerImage.src}
+              alt=""
+              width={42}
+              height={42}
+              onError={() => setFailedImage(markerImage.src)}
+            />
           ) : (
-            monogram(item.title)
+            <Calendar />
           )}
         </span>
-      ) : null}
+      ) : (
+        <Mark
+          name={item.organization || item.title}
+          src={item.markerImage?.src}
+          size="md"
+        />
+      )}
       <span className={styles["resultCopy"]}>
         {/* Only the row a person is pointing at or has open can morph into
             the inspector, so only that row is a Motion element. Every row
@@ -625,13 +582,6 @@ const ResultRow = memo(function ResultRow({
               {item.locationLabel}
               {hasOnlyAreaGeography ? <small> Approximate</small> : null}
             </span>
-          </span>
-        ) : null}
-        {changed?.length ? (
-          <span className={styles["resultChanged"]}>
-            <StatusWord status="building">Changed since you saved</StatusWord>
-            {" · "}
-            {changed.join(", ")}
           </span>
         ) : null}
       </span>
@@ -1024,31 +974,13 @@ export function PublicMapShell({
   const items = field.data.items;
   const pathname = usePathname();
   const mapUrl = usePublicMapUrl(pathname);
-  const { view, params, write: writeMapUrl } = mapUrl;
+  const { view, write: writeMapUrl } = mapUrl;
   const [hydrated, setHydrated] = useState(false);
   const layers = view.layers;
   const query = view.query;
   const selectedId = view.selectedId;
   const deferredQuery = useDeferredValue(query);
   const search = useMapSearch();
-  // Saved (?saved=1) is reached from the sidebar on every page.
-  const savedOnly = params.has("saved");
-
-  function setSavedOnly(on: boolean) {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("saved");
-    if (on) {
-      url.searchParams.set("saved", "1");
-    }
-    setDetailsOpen(false);
-    const destination = `${url.pathname}${url.search}${url.hash}`;
-    if (
-      destination !==
-      `${window.location.pathname}${window.location.search}${window.location.hash}`
-    ) {
-      writeMapUrl(url, "push");
-    }
-  }
   const workspaceRef = useRef<HTMLElement>(null);
   const occludedLeft = useMapOcclusion(workspaceRef);
   const [displayMode, setDisplayMode] = useState<"split" | "list" | "map">(
@@ -1136,61 +1068,19 @@ export function PublicMapShell({
   );
   const inspectorRef = useRef<HTMLElement>(null);
   const selectionOriginRef = useRef<HTMLElement | null>(null);
-  const {
-    saved,
-    changes: savedChanges,
-    toggle: toggleSaved,
-    unsave,
-    guestImport,
-  } = useSavedMapItems();
+  const saves = useSaved();
+  const { saved, press: pressSave } = saves;
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  const [guestImportMessage, setGuestImportMessage] = useState<string | null>(
-    null,
-  );
   const saveExplainedRef = useRef(false);
   async function saveItem(id: string) {
-    if (saved.has(id)) {
-      // Unsaving happens at once; the toast offers it back while it counts down.
-      const title = items.find((item) => item.id === id)?.title ?? "It";
-      const undo = await unsave(id);
-      if (!undo) {
-        say({
-          look: "toast",
-          tone: "failed",
-          text: "Could not remove it from Saved. Try again.",
-          irreversible: true,
-        });
-        return;
-      }
-      say({
-        look: "toast",
-        tone: "done",
-        text: `${title} removed from Saved`,
-        countdown: true,
-        undo: () => {
-          void undo().then((restored) => {
-            if (!restored) {
-              say({
-                look: "toast",
-                tone: "failed",
-                text: "Could not put it back. Save it again from the map.",
-                irreversible: true,
-              });
-            }
-          });
-        },
-      });
-      return;
-    }
-    const result = await toggleSaved(id);
-    if (result === "account") {
-      setSaveNotice("Saved to your collection.");
-    } else if (result === "error") {
-      setSaveNotice("Could not save to your account. Try again.");
-    } else if (result === "session") {
+    const title = items.find((item) => item.id === id)?.title ?? "It";
+    const outcome = await pressSave(id, title);
+    if (outcome === "account") {
+      setSaveNotice("Saved to your account.");
+    } else if (outcome === "session") {
       setSaveNotice("Saved for this visit. Browser storage is unavailable.");
     } else if (
-      result === "saved" &&
+      outcome === "device" &&
       saved.size === 0 &&
       !saveExplainedRef.current
     ) {
@@ -1205,39 +1095,6 @@ export function PublicMapShell({
     const timer = window.setTimeout(() => setSaveNotice(null), 6500);
     return () => window.clearTimeout(timer);
   }, [saveNotice]);
-  useEffect(() => {
-    if (!guestImportMessage) {
-      return;
-    }
-    const timer = window.setTimeout(() => setGuestImportMessage(null), 6500);
-    return () => window.clearTimeout(timer);
-  }, [guestImportMessage]);
-
-  async function importGuestSaves() {
-    if (!guestImport) {
-      return;
-    }
-    setSaveNotice(null);
-    setGuestImportMessage(null);
-    const outcome = await guestImport.importAll();
-    setGuestImportMessage(guestImportOutcomeCopy(outcome));
-  }
-
-  function keepGuestSavesOnDevice() {
-    guestImport?.keepOnDevice();
-    setGuestImportMessage(null);
-  }
-
-  function forgetUnavailableGuestSaves() {
-    if (!guestImport || guestImport.unavailableCount === 0) {
-      return;
-    }
-    const count = guestImport.unavailableCount;
-    guestImport.forgetUnavailable();
-    setGuestImportMessage(
-      `${countLabel(count, "saved item")} removed from this browser.`,
-    );
-  }
   const handleMapReady = useCallback(() => setMapState("ready"), []);
   const handleMapUnavailable = useCallback(
     () => setMapState("unavailable"),
@@ -1257,7 +1114,7 @@ export function PublicMapShell({
   const searchAsk = search.ask;
   const searchClear = search.clear;
   useEffect(() => {
-    const text = savedOnly ? "" : query.trim();
+    const text = query.trim();
     if (!hydrated || askedQueryRef.current === text) {
       return;
     }
@@ -1267,7 +1124,7 @@ export function PublicMapShell({
     } else {
       searchClear();
     }
-  }, [hydrated, layers, query, savedOnly, searchAsk, searchClear]);
+  }, [hydrated, layers, query, searchAsk, searchClear]);
 
   useEffect(() => {
     let interval: number | undefined;
@@ -1335,9 +1192,7 @@ export function PublicMapShell({
 
   // An answer stays while the next one loads; an empty search shows the map.
   const answer =
-    search.state.status === "idle" || savedOnly || !query.trim()
-      ? null
-      : search.state;
+    search.state.status === "idle" || !query.trim() ? null : search.state;
   // Each new answer starts at its filters, not wherever the last one was read.
   const answerListRef = useRef<HTMLDivElement>(null);
   const answerStatus = answer?.status;
@@ -1382,8 +1237,8 @@ export function PublicMapShell({
           narrowFieldItemToOpenings(item, answeredIds.get(item.id) ?? 0),
         );
     }
-    return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
-  }, [answeredIds, deferredQuery, items, layers, saved, savedOnly]);
+    return matches;
+  }, [answeredIds, deferredQuery, items, layers]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
   const jobOnly = layers.length === 1 && layers[0] === "job";
   const jobsEvidenceExpired =
@@ -1500,9 +1355,6 @@ export function PublicMapShell({
     () => groupMixedResults(visibleResults),
     [visibleResults],
   );
-  const changedCount = savedOnly
-    ? visibleResults.filter((item) => savedChanges.has(item.id)).length
-    : 0;
   const resultCountLabel =
     answer?.status === "ready"
       ? answeredCountLabel(answer.response.results)
@@ -1719,7 +1571,6 @@ export function PublicMapShell({
       }
       active={item.id === selectedId}
       saved={saved.has(item.id)}
-      changed={savedOnly ? savedChanges.get(item.id) : undefined}
       hovered={hoveredId === item.id}
       hydrated={hydrated}
       onSelect={selectRow}
@@ -1777,102 +1628,11 @@ export function PublicMapShell({
           aria-label="Local results"
           data-result-state={visibleResults.length ? "ready" : "empty"}
           data-answered={answer ? "true" : undefined}
-          data-saved-only={savedOnly ? "true" : undefined}
           tabIndex={-1}
         >
           <>
             <div className={styles["panelNotices"]}>
-              {guestImport && !saveNotice ? (
-                <div
-                  className={[
-                    styles["saveNotice"],
-                    styles["saveImportNotice"],
-                  ].join(" ")}
-                  role="region"
-                  aria-label="Browser saved items"
-                  data-import-status={guestImport.status}
-                >
-                  <strong>
-                    {guestImport.count.toLocaleString("en-US")} saved on this
-                    browser
-                  </strong>
-                  <p>
-                    Add them to your account so they are available wherever you
-                    sign in.
-                  </p>
-                  {guestImportMessage ? (
-                    <p role="status" aria-live="polite">
-                      {guestImportMessage}
-                    </p>
-                  ) : guestImport.status === "importing" ? (
-                    <p role="status" aria-live="polite">
-                      Adding saved items to your account…
-                    </p>
-                  ) : null}
-                  <div className={styles["saveImportActions"]}>
-                    {guestImport.unavailableCount < guestImport.count ||
-                    guestImport.status === "error" ? (
-                      <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        status={
-                          guestImport.status === "importing"
-                            ? "pending"
-                            : undefined
-                        }
-                        disabled={guestImport.status === "importing"}
-                        onClick={() => void importGuestSaves()}
-                      >
-                        {guestImport.status === "error"
-                          ? "Try again"
-                          : "Add to my account"}
-                      </Button>
-                    ) : null}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={guestImport.status === "importing"}
-                      onClick={keepGuestSavesOnDevice}
-                    >
-                      Not now
-                    </Button>
-                  </div>
-                  {guestImport.unavailableCount > 0 ? (
-                    <div className={styles["saveImportUnavailable"]}>
-                      <p>
-                        {countLabel(guestImport.unavailableCount, "saved item")}{" "}
-                        cannot be added from the current map.{" "}
-                        {guestImport.unavailableCount === 1
-                          ? "It remains saved in this browser."
-                          : "They remain saved in this browser."}
-                      </p>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={forgetUnavailableGuestSaves}
-                      >
-                        Remove from browser
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-              {!guestImport && guestImportMessage && !saveNotice ? (
-                <div
-                  className={[
-                    styles["saveNotice"],
-                    styles["saveImportResult"],
-                  ].join(" ")}
-                  role="status"
-                  aria-live="polite"
-                  aria-label="Save import result"
-                >
-                  {guestImportMessage}
-                </div>
-              ) : null}
+              {saveNotice ? null : <DeviceSavesOffer saves={saves} />}
               {saveNotice ? (
                 <div
                   className={styles["saveNotice"]}
@@ -1885,25 +1645,18 @@ export function PublicMapShell({
             </div>
             <header className={styles["discoveryHeading"]}>
               <h1>
-                {savedOnly
-                  ? "Saved jobs & events"
-                  : activeLens === "job"
-                    ? "Jobs in Buffalo"
-                    : activeLens === "event"
-                      ? "Events in Buffalo"
-                      : activeLens === "place"
-                        ? "Places to go"
-                        : "Explore Buffalo"}
+                {activeLens === "job"
+                  ? "Jobs in Buffalo"
+                  : activeLens === "event"
+                    ? "Events in Buffalo"
+                    : activeLens === "place"
+                      ? "Places to go"
+                      : "Explore Buffalo"}
               </h1>
               {/* The live count is the title's summary, as on every Index
                     page; an empty list says why below instead. */}
               {visibleResults.length && !answer ? (
-                <p>
-                  {resultCountLabel}
-                  {savedOnly && changedCount > 0
-                    ? ` · ${changedCount.toLocaleString("en-US")} changed since you saved`
-                    : null}
-                </p>
+                <p>{resultCountLabel}</p>
               ) : null}
             </header>
             <p className={styles["srOnly"]} aria-live="polite">
@@ -1986,41 +1739,13 @@ export function PublicMapShell({
                   ))}
                 </NativeSelect>
               ) : null}
-              {savedOnly && visibleResults.length > 0 ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSavedOnly(false)}
-                >
-                  Show everything
-                </Button>
-              ) : null}
-              <div
-                className={styles["viewControls"]}
-                role="group"
-                aria-label="Discovery layout"
-              >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-pressed={displayMode === "list"}
-                  onClick={() =>
-                    setDisplayMode(displayMode === "list" ? "split" : "list")
-                  }
-                >
-                  List
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-pressed={displayMode === "map"}
-                  onClick={() =>
-                    setDisplayMode(displayMode === "map" ? "split" : "map")
-                  }
-                >
-                  Map
-                </Button>
-              </div>
+              <SegmentedControl
+                label="Discovery layout"
+                className={styles["viewControls"] ?? ""}
+                options={DISPLAY_MODES}
+                value={displayMode}
+                onValueChange={setDisplayMode}
+              />
             </div>
             {answer ? (
               <div className={styles["resultsList"]} ref={answerListRef}>
@@ -2113,36 +1838,23 @@ export function PublicMapShell({
               >
                 <Compass aria-hidden />
                 <strong>
-                  {savedOnly
-                    ? savedEmptyCopy(layers)
-                    : jobsEvidenceExpired
-                      ? "Job source checks are out of date."
-                      : eventOnly
-                        ? eventScopeEmptyCopy(eventTimeScope, query).title
-                        : emptyCopy(layers, query)}
+                  {jobsEvidenceExpired
+                    ? "Job source checks are out of date."
+                    : eventOnly
+                      ? eventScopeEmptyCopy(eventTimeScope, query).title
+                      : emptyCopy(layers, query)}
                 </strong>
                 <p>
-                  {savedOnly
-                    ? "Save a job or event from the list or the map to keep it here."
-                    : jobsEvidenceExpired
-                      ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
-                      : eventOnly
-                        ? eventScopeEmptyCopy(eventTimeScope, query).detail
-                        : query.trim()
-                          ? "Try a shorter phrase or clear the search."
-                          : "Sources are checked every day."}
+                  {jobsEvidenceExpired
+                    ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
+                    : eventOnly
+                      ? eventScopeEmptyCopy(eventTimeScope, query).detail
+                      : query.trim()
+                        ? "Try a shorter phrase or clear the search."
+                        : "Sources are checked every day."}
                 </p>
                 {/* One way forward from an empty list, never a dead end. */}
-                {savedOnly ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setSavedOnly(false)}
-                  >
-                    Show everything
-                  </Button>
-                ) : query.trim() ? (
+                {query.trim() ? (
                   <Button
                     type="button"
                     variant="secondary"
@@ -2151,7 +1863,7 @@ export function PublicMapShell({
                   >
                     Clear the search
                   </Button>
-                ) : !savedOnly && eventOnly && eventTimeScope !== "upcoming" ? (
+                ) : eventOnly && eventTimeScope !== "upcoming" ? (
                   <Button
                     type="button"
                     variant="secondary"
@@ -2160,7 +1872,7 @@ export function PublicMapShell({
                   >
                     Show upcoming events
                   </Button>
-                ) : !savedOnly && jobOnly ? (
+                ) : jobOnly ? (
                   <Button
                     type="button"
                     variant="secondary"

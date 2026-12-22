@@ -217,7 +217,7 @@ test.describe("Searchable public inventory", () => {
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "This one’s off the map.",
+          name: "This page isn’t here.",
         }),
       ).toBeVisible();
       const robotsDirectives = await page
@@ -282,7 +282,7 @@ test.describe("Searchable public inventory on mobile", () => {
     page,
   }) => {
     for (const path of [
-      "/guides/wny-ai-resources",
+      "/guides/learn-ai-buffalo",
       "/jobs/sector/technology",
     ]) {
       await page.goto(path, { waitUntil: "domcontentloaded" });

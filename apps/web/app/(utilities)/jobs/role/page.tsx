@@ -126,9 +126,10 @@ export default function JobRolesPage() {
         <>
           <IndexNote>
             Each role page lists the openings, the employers hiring, and the pay
-            they posted. Roles come from the O*NET-SOC occupation a model coded
-            from each posting. Only part of the jobs index is coded, and a role
-            with fewer than five current openings is left off this list.{" "}
+            they posted. Roles are our automated reading of each posting into
+            O*NET-SOC occupations. Only part of the jobs index is read so far,
+            and a role with fewer than five current openings is left off this
+            list.{" "}
             <Link href="/methodology/jobs-and-events">How the index works</Link>
           </IndexNote>
           <IndexNote>{ONET_ATTRIBUTION}</IndexNote>

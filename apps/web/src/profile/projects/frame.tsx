@@ -9,6 +9,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { PenLine } from "@/icons";
+import { whyFailed } from "@/lib/http/whyFailed";
 import { looksLikeAddress } from "@/profile/projectsHomeContracts";
 import { timeAgo } from "@/profile/public/components/checkedAgo";
 import type {
@@ -106,7 +107,12 @@ export function whoseWords(
 }
 
 export function failed(text: string) {
-  say({ look: "toast", tone: "failed", text, irreversible: true });
+  say({
+    look: "toast",
+    tone: "failed",
+    text: whyFailed(text),
+    irreversible: true,
+  });
 }
 
 /**

@@ -317,9 +317,9 @@ function JobsPart({ around }: { around: Around }) {
           </Link>
         </li>
         <li>
-          <Link href="/week" className={routeStyles["row"]}>
-            <span className={routeStyles["figure"]}>Weekly</span>
-            <span className={routeStyles["name"]}>Your week</span>
+          <Link href="/saved" className={routeStyles["row"]}>
+            <span className={routeStyles["figure"]}>Saved</span>
+            <span className={routeStyles["name"]}>Your searches</span>
             <span className={routeStyles["quiet"]}>
               Save a search and see what’s new each time you look
             </span>

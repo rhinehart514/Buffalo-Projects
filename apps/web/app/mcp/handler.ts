@@ -71,7 +71,7 @@ export function getPublicMcpResponse(request?: Request): Response {
         ...RESPONSE_HEADERS,
         // Relative: behind App Hosting, request.url carries the container's
         // internal host (0.0.0.0:8080), not the public one.
-        Location: "/chatgpt",
+        Location: "/developers#chatgpt",
       },
     });
   }

@@ -32,28 +32,22 @@ export interface OrganizationPulseInput {
     "kind" | "title"
   >[];
   readonly changes: OrganizationChanges | null;
-  /** Roles first listed inside the last week, by the first-seen ledger. */
-  readonly newRoleCount: number;
   readonly nowMs: number;
 }
 
+/**
+ * Roles opened this week are the figure beside the name (counted once, from
+ * the first-seen ledger), so this line adds only what that figure doesn't say.
+ */
 function hiringLine(input: OrganizationPulseInput): PulseLine {
-  const { projection, changes, newRoleCount, nowMs } = input;
+  const { projection, changes, nowMs } = input;
   const roles = projection.jobs.length;
   const parts: string[] = [];
   const week = changes?.week ?? null;
-  if (week && (week.opened > 0 || week.closed > 0)) {
-    const moved = [
-      week.opened > 0 ? `${week.opened.toLocaleString("en-US")} opened` : null,
-      week.closed > 0 ? `${week.closed.toLocaleString("en-US")} closed` : null,
-    ].filter(Boolean);
+  if (week && week.closed > 0) {
     parts.push(
-      `${moved.join(" and ")} in the week to ${dayLabel(Date.parse(`${week.to}T12:00:00Z`), nowMs)}.`,
+      `${week.closed.toLocaleString("en-US")} closed in the week to ${dayLabel(Date.parse(`${week.to}T12:00:00Z`), nowMs)}.`,
     );
-  } else if (newRoleCount > 0) {
-    parts.push(`${countLabel(newRoleCount, "role")} new this week.`);
-  } else if (week) {
-    parts.push("Nothing opened or closed in the last week.");
   }
   if (changes?.daysListed) {
     parts.push(

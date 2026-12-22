@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Check, Share2 } from "@/icons";
 import AnalyticsService from "@/services/analyticsService";
 
-export type SendLinkKind = "job" | "event" | "list";
+export type SendLinkKind = "job" | "event" | "funding" | "list";
 
 /** The page's address with `via=share`, keeping any query the page needs. */
 export function sendLinkUrl(href: string): string {

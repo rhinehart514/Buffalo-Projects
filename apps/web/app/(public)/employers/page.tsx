@@ -17,7 +17,18 @@ export const metadata = publicPageMetadata({
 export default async function EmployersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sent?: string | string[] }>;
+  searchParams: Promise<{
+    sent?: string | string[];
+    employer?: string | string[];
+  }>;
 }) {
-  return <PostJob waiting={(await searchParams).sent === "review"} />;
+  const { sent, employer } = await searchParams;
+  const [named = ""] = [employer].flat();
+  return (
+    <PostJob
+      waiting={sent === "review"}
+      // An employer's own page sends people here by name.
+      employer={named.slice(0, 240)}
+    />
+  );
 }

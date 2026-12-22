@@ -46,6 +46,7 @@ const roles = (moog.roles as FrozenRole[]).map(
     floor: role.floor,
     returns: role.cameBack,
     pay: payWords(role),
+    postedAt: null,
     applyHref: "#apply",
     said: null,
   }),

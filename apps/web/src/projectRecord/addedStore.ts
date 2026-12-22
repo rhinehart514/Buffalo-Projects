@@ -6,19 +6,18 @@ import type {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { resolveAdded } from "./addable";
-import {
-  ADDED_MAX,
-  addedPathSchema,
-  aroundItemSchema,
-  type AddedItem,
-  type AroundItem,
-} from "./added";
+import { ADDED_MAX, type AddedItem } from "./added";
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import { child, loadProject, projectRef } from "./store";
 
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import {
+  addedPathSchema,
+  aroundItemSchema,
+  type AroundItem,
+} from "@/listings/item";
+import { resolveListing } from "@/listings/resolve";
 import { todayIso } from "@/time/buffaloDate";
 
 /*
@@ -79,7 +78,7 @@ export async function readAdded(
     const row = storedSchema.safeParse(doc.data()).data;
     return row ? [row] : [];
   });
-  const current = await resolveAdded(
+  const current = await resolveListing(
     stored.map((row) => row.path),
     now,
   );
@@ -105,7 +104,7 @@ async function pastRows(
     const row = storedSchema.safeParse(doc.data()).data;
     return row ? [{ doc, row }] : [];
   });
-  const current = await resolveAdded(
+  const current = await resolveListing(
     rows.map(({ row }) => row.path),
     now,
   );
@@ -124,7 +123,7 @@ export async function addToProject(
   now: Date,
 ): Promise<void> {
   const ref = refOf(db, projectId, path);
-  const item = (await resolveAdded([path], now)).get(path);
+  const item = (await resolveListing([path], now)).get(path);
   await db.runTransaction(async (tx) => {
     authorize(grant, await loadProject(db, projectId, tx), "record");
     if (!item) {

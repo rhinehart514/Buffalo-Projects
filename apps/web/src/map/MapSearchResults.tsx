@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 
-import { compactPay } from "./compactPay";
 import styles from "./MapSearchResults.module.css";
 import {
   criterionLabel,
@@ -25,9 +24,10 @@ import { Link } from "@/components/common/Link";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
 import { LinkPending } from "@/components/ui/LinkPending";
-import { monogram } from "@/components/ui/Mark";
+import { Mark } from "@/components/ui/Mark";
 import { Toggle } from "@/components/ui/toggle";
 import { ArrowRight, X } from "@/icons";
+import { shortPay } from "@/jobs/shortPay";
 import { groupRequisitions } from "@/queries/jobListingPresentation";
 
 /** Rows (or employers) a group shows before "Show all". */
@@ -83,28 +83,6 @@ function DateTile({
         </>
       ) : (
         <small>Ongoing</small>
-      )}
-    </span>
-  );
-}
-
-function Mark({ image, name }: { image: SearchImage | null; name: string }) {
-  // A logo that fails to load leaves the letters, never a broken image.
-  const [failed, setFailed] = useState<string | null>(null);
-  const logo = image && image.src !== failed ? image : null;
-  return (
-    <span className={styles["mark"]} data-logo={Boolean(logo) || undefined}>
-      {logo ? (
-        <Image
-          src={logo.src}
-          alt=""
-          width={36}
-          height={36}
-          sizes="36px"
-          onError={() => setFailed(logo.src)}
-        />
-      ) : (
-        monogram(name)
       )}
     </span>
   );
@@ -412,7 +390,7 @@ function rowPay(postings: JobRowData["postings"]): string | null {
     return null;
   }
   return rest.every((posting) => posting.pay === first.pay)
-    ? compactPay(first.pay)
+    ? shortPay(first.pay)
     : null;
 }
 
@@ -432,7 +410,7 @@ function JobRow({
         data-selected={employer.id === selectedId || undefined}
         style={{ "--index": index } as CSSProperties}
       >
-        <Mark image={employer.logo} name={employer.title} />
+        <Mark name={employer.title} src={employer.logo?.src} size="md" />
         <span className={styles["body"]}>
           <Button
             type="button"
@@ -465,7 +443,7 @@ function JobRow({
       data-selected={employer.id === selectedId || undefined}
       style={{ "--index": index } as CSSProperties}
     >
-      <Mark image={employer.logo} name={employer.title} />
+      <Mark name={employer.title} src={employer.logo?.src} size="md" />
       <span className={styles["body"]}>
         <Link
           href={first.detailPath}

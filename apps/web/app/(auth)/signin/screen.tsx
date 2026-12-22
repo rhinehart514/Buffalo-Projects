@@ -203,9 +203,9 @@ export function SignInScreen({
   const redirect = authReturnPath(searchParams.get("redirect"));
   const isManagementAccess = isResourceAccessRedirect(redirect);
   const context = authContext(redirect);
-  // Coming back to Your week or Saved: someone keeping jobs and events, so the
-  // door speaks to that and leads with email.
-  const forWeek = keepsYourWeek(redirect);
+  // Coming back to Saved: someone keeping jobs and events, so the door speaks
+  // to that and leads with email.
+  const forSaved = returnsToSaved(redirect);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
   const linkedInHref = redirect
@@ -255,8 +255,8 @@ export function SignInScreen({
           ? context.title
           : passwordOpen && !linkSent
             ? "Sign in with your password."
-            : forWeek
-              ? "Sign in to keep your week."
+            : forSaved
+              ? "Sign in to keep what you save."
               : "Sign in or start a project."
       }
       lead={
@@ -264,7 +264,7 @@ export function SignInScreen({
           ? context.description
           : passwordOpen && !linkSent
             ? null
-            : forWeek
+            : forSaved
               ? "Save jobs and events and see what’s new for them. One email link, no password."
               : claudeLeads
                 ? "Use your Claude account and you’re back in Claude in a moment. Or use your email: one link, no password."
@@ -273,7 +273,7 @@ export function SignInScreen({
       aside={
         linkSent ? null : (
           <>
-            {forWeek || claudeLeads ? (
+            {forSaved || claudeLeads ? (
               <DoorTextAction href={gitHubHref}>
                 Continue with GitHub
               </DoorTextAction>
@@ -386,16 +386,16 @@ export function SignInScreen({
                 .
               </p>
             </>
-          ) : isManagementAccess || linkSent || forWeek ? null : (
+          ) : isManagementAccess || linkSent || forSaved ? null : (
             <ButtonLink href={gitHubHref}>
               <Github aria-hidden="true" />
               Continue with GitHub
             </ButtonLink>
           )}
           <EmailDoorField
-            startOpen={isManagementAccess || forWeek}
+            startOpen={isManagementAccess || forSaved}
             showLabel={isManagementAccess}
-            quiet={!isManagementAccess && !forWeek}
+            quiet={!isManagementAccess && !forSaved}
             returnTo={redirect ?? "/app"}
             actionLabel="Continue with email"
             onSent={() => setLinkSent(true)}
@@ -406,14 +406,14 @@ export function SignInScreen({
   );
 }
 
-/** Whether sign-in returns to Your week or Saved (the map's saved view). */
-function keepsYourWeek(redirect: string | null): boolean {
+/** Whether sign-in returns to Saved, by its address or one it had before. */
+function returnsToSaved(redirect: string | null): boolean {
   if (!redirect) {
     return false;
   }
   const url = new URL(redirect, "https://buffaloprojects.com");
   return (
-    /^\/week(?:\/|$)/u.test(url.pathname) ||
+    /^\/(?:saved|week)(?:\/|$)/u.test(url.pathname) ||
     (url.pathname === "/map" && url.searchParams.get("saved") === "1")
   );
 }

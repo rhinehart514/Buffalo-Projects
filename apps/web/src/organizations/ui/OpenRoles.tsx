@@ -32,6 +32,8 @@ import styles from "./OpenRoles.module.css";
 import { RoleSheet } from "./RoleSheet";
 
 import { Button } from "@/components/ui/Button";
+import { shortPay } from "@/jobs/shortPay";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** One cell of the field, in the drawing's own units. */
 const STEP = 14;
@@ -44,7 +46,11 @@ const MAX_CELL_PX = 24;
  * scattering one square a day across months.
  */
 const DAYS_PER_COLUMN = 7;
-/** Narrow screens keep axis labels further apart. */
+/** About how wide one character of an axis label draws, a little generous. */
+const AXIS_CHARACTER_PX = 7;
+/** The least width the field draws at, and what a phone is assumed to give. */
+const NARROW_FIELD_PX = 320;
+/** Narrow screens fit fewer axis labels. */
 const NARROW = "(max-width: 1023px)";
 
 function subscribeNarrow(notify: () => void): () => void {
@@ -68,6 +74,18 @@ const noop = (): (() => void) => () => undefined;
 export function placeLabel(place: string): string {
   return place.replace(/,\s*(USA|United States)(?=\s*(;|$))/gu, "");
 }
+
+/**
+ * Under this many roles the field is a few squares in a wide empty band, so
+ * the list stands alone.
+ */
+const MIN_ROLES_FOR_FIELD = 5;
+
+/** The day a posting says it went up, as /jobs rows write it ("Dec 20"). */
+const postedLabel = (role: OpenRole): string =>
+  role.postedAt
+    ? formatBuffaloDate(role.postedAt, { month: "short", year: undefined })
+    : "—";
 
 /** A record id as an id attribute: no whitespace. */
 const rowId = (role: OpenRole): string => role.id.replace(/\s+/gu, "_");
@@ -121,7 +139,7 @@ interface AxisLabel {
 function axisLabels(
   field: RoleField,
   historyStart: string | null,
-  gap: number,
+  widthPx: number,
 ): AxisLabel[] {
   const labels: AxisLabel[] = [];
   const candidates: [number, string][] = [
@@ -145,16 +163,21 @@ function axisLabels(
       end: true,
     });
   }
+  const room = (label: AxisLabel) => label.words.length * AXIS_CHARACTER_PX;
+  const left = (label: AxisLabel) =>
+    label.end ? widthPx - room(label) : label.at * widthPx;
   const kept: AxisLabel[] = [];
   for (const label of labels) {
-    const previous = kept.at(-1);
-    if (previous && label.at - previous.at < gap) {
-      // The later label is the more specific: the floor block beats a week mark.
-      if (label.end) {
+    const runsInto = (previous: AxisLabel | undefined) =>
+      previous !== undefined &&
+      left(previous) + room(previous) + AXIS_CHARACTER_PX > left(label);
+    if (label.end) {
+      // The end label is the more specific: it beats the week marks under it.
+      while (runsInto(kept.at(-1))) {
         kept.pop();
-      } else {
-        continue;
       }
+    } else if (runsInto(kept.at(-1))) {
+      continue;
     }
     kept.push(label);
   }
@@ -206,7 +229,11 @@ export function OpenRoles({
     [read.roles],
   );
   const field = useMemo(() => {
-    if (dated.length === 0 || !read.asOf || !read.historyStart) {
+    if (
+      dated.length < MIN_ROLES_FOR_FIELD ||
+      !read.asOf ||
+      !read.historyStart
+    ) {
       return null;
     }
     const spanDays = Math.max(
@@ -221,6 +248,12 @@ export function OpenRoles({
       preferredDaysPerColumn: DAYS_PER_COLUMN,
     });
   }, [dated, read.asOf, read.historyStart, read.unreadDays]);
+
+  const fieldMaxPx = Math.max(
+    (field?.columns ?? 0) * MAX_CELL_PX,
+    NARROW_FIELD_PX,
+  );
+  const fieldPx = narrow ? NARROW_FIELD_PX : fieldMaxPx;
 
   const [band, setBand] = useState<Band | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -358,7 +391,7 @@ export function OpenRoles({
         <div
           className={styles["fieldWrap"]}
           style={{
-            maxWidth: `${Math.max(field.columns * MAX_CELL_PX, 320)}px`,
+            maxWidth: `${fieldMaxPx}px`,
           }}
         >
           {median ? (
@@ -456,17 +489,15 @@ export function OpenRoles({
             </svg>
           </div>
           <div className={styles["axis"]} aria-hidden="true">
-            {axisLabels(field, read.historyStart, narrow ? 0.2 : 0.11).map(
-              (label) => (
-                <span
-                  key={label.words}
-                  data-end={label.end}
-                  style={label.end ? undefined : { left: `${label.at * 100}%` }}
-                >
-                  {label.words}
-                </span>
-              ),
-            )}
+            {axisLabels(field, read.historyStart, fieldPx).map((label) => (
+              <span
+                key={label.words}
+                data-end={label.end}
+                style={label.end ? undefined : { left: `${label.at * 100}%` }}
+              >
+                {label.words}
+              </span>
+            ))}
           </div>
           {field.unreadColumns.length > 0 ? (
             <p className={styles["note"]}>
@@ -520,7 +551,12 @@ export function OpenRoles({
                 {role.title}
               </span>
               <span id={`${ids}-${rowId(role)}-detail`} hidden>
-                {[role.place, role.pay, role.said, ageWords(role)]
+                {[
+                  role.place,
+                  role.pay,
+                  role.said,
+                  role.postedAt ? `Posted ${postedLabel(role)}` : null,
+                ]
                   .filter(Boolean)
                   .join(". ")}
               </span>
@@ -528,8 +564,10 @@ export function OpenRoles({
               {role.said ? (
                 <span className={styles["said"]}>{role.said}</span>
               ) : null}
-              <span className={styles["pay"]}>{role.pay}</span>
-              <span className={styles["age"]}>{ageWords(role)}</span>
+              <span className={styles["pay"]}>
+                {role.pay ? shortPay(role.pay) : null}
+              </span>
+              <span className={styles["age"]}>{postedLabel(role)}</span>
             </a>
           </li>
         ))}

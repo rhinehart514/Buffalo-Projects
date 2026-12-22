@@ -281,9 +281,7 @@ export function planSearchNotifications(
     eventPages(after.events, siteUrl),
   );
   const hubs = [
-    ...(jobUrls.length > 0
-      ? [`${siteUrl}/jobs`, `${siteUrl}/new-this-week`]
-      : []),
+    ...(jobUrls.length > 0 ? [`${siteUrl}/jobs`] : []),
     ...(eventUrls.length > 0 ? [`${siteUrl}/events`] : []),
   ];
 

@@ -111,7 +111,8 @@
   padding: 3px var(--action-pad);
   font-size: var(--text-control);
 }
-.ui-action.ui-size-md:not(.ui-action-icon, .ui-action-content) {
+/* `:where` keeps this at two classes, so the 44px touch floor below wins. */
+.ui-action.ui-size-md:not(:where(.ui-action-icon, .ui-action-content)) {
   --action-pad: 16px;
   min-height: var(--size-input);
 }
@@ -988,6 +989,7 @@
   .ui-action.ui-size-xs,
   .ui-action.ui-size-sm,
   .ui-action.ui-size-md,
+  .ui-action.ui-size-lg,
   .ui-action-icon,
   .ui-selection,
   .ui-input,

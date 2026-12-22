@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { describe, expect, it } from "vitest";
 
@@ -20,7 +20,6 @@ const base: EventListRow = {
   admission: null,
   organizerUrl: "https://infotech.example/betas",
   source: "infotech.example",
-  imagePath: null,
 };
 
 function renderGrid(rows: readonly EventListRow[]) {
@@ -40,15 +39,29 @@ describe("EventGrid", () => {
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
     expect(headers).toEqual([
+      "Event",
       "Date",
       "Time",
-      "Event",
       "Venue",
       "Host",
       "Admission",
       "Source",
       "Actions",
     ]);
+  });
+
+  it("keeps a long list to its first rows until asked", () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({
+      ...base,
+      id: `night-${i}`,
+      name: `Night ${i}`,
+    }));
+    render(<EventGrid label="This week" rows={rows} visible={8} />, {
+      wrapper: NuqsTestingAdapter,
+    });
+    expect(screen.queryByRole("link", { name: "Night 8" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show 4 more" }));
+    expect(screen.getByRole("link", { name: "Night 11" })).toBeInTheDocument();
   });
 
   it("lists what the source said, and says when it gave no time", () => {
@@ -98,21 +111,6 @@ describe("EventGrid", () => {
     expect(
       screen.getByRole("link", { name: "InfoTech WNY BETAS 2026" }),
     ).toHaveAttribute("href", "/events/betas");
-  });
-
-  it("shows the host's picture beside the title, and no stand-in letter", () => {
-    renderGrid([
-      { ...base, imagePath: "/events/43north-finals-2026.jpg" },
-      { ...base, id: "night:2026-10-29", name: "Open shop night" },
-    ]);
-    const betas = row("InfoTech WNY BETAS 2026, Wed, Oct 28");
-    const cover = betas.querySelector('[data-col="event"] img');
-    expect(cover?.getAttribute("src")).toContain("43north-finals-2026.jpg");
-    const night = row("Open shop night, Wed, Oct 28");
-    expect(night.querySelector('[data-col="event"] img')).toBeNull();
-    expect(night.querySelector('[data-col="event"]')).toHaveTextContent(
-      /^Open shop night$/u,
-    );
   });
 
   it("under a day's heading drops the date and leads with the event", () => {

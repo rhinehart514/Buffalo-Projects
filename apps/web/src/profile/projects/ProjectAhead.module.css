@@ -5,6 +5,11 @@
   min-width: 0;
 }
 
+/* On the board, between what needs you and the projects. */
+.ahead[data-across] {
+  padding-block-end: calc(var(--spacing) * 8);
+}
+
 .none {
   margin: 0;
   color: var(--color-ink-2);

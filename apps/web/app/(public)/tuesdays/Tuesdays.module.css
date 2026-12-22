@@ -1,20 +1,8 @@
 /* Tuesday nights in the Read frame: the next night, one email line, then
    two short answers, each to the reading measure. */
 .next {
+  margin-bottom: calc(var(--spacing) * 4);
   color: var(--color-ink-2);
-}
-
-/* Underlined at rest: it follows the date in one sentence. */
-.next a {
-  color: var(--color-link);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 0.25em;
-}
-@media (hover: hover) {
-  .next a:hover {
-    text-decoration-color: currentColor;
-  }
 }
 
 .signup,
@@ -33,8 +21,4 @@
 
 .question p {
   color: var(--color-ink-2);
-}
-
-.add {
-  margin-top: calc(var(--spacing) * 4);
 }

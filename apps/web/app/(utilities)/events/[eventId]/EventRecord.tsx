@@ -36,7 +36,7 @@ export function EventRecord({
   children,
 }: {
   structuredData: readonly unknown[];
-  eyebrow: string;
+  eyebrow: ReactNode;
   title: string;
   subtitle: string;
   summary: ReactNode;
@@ -90,26 +90,25 @@ export function EventRecord({
 /** The record's facts as one table, with where they came from above them. */
 export function EventFacts({
   title,
-  lead,
   facts,
   notices = [],
 }: {
   title: string;
-  lead?: string;
   facts: readonly (readonly [string, ReactNode])[];
   notices?: readonly ReactNode[];
 }) {
   return (
     <DetailSection id="event-details" title={title}>
-      {lead ? <p className={styles["sectionLead"]}>{lead}</p> : null}
-      <dl className={styles["facts"]}>
-        {facts.map(([label, value]) => (
-          <div key={label} className={styles["fact"]}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {facts.length ? (
+        <dl className={styles["facts"]}>
+          {facts.map(([label, value]) => (
+            <div key={label} className={styles["fact"]}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {notices.map((notice, index) => (
         <div key={index} className={styles["notice"]}>
           {notice}
@@ -120,44 +119,35 @@ export function EventFacts({
 }
 
 /**
- * What the host's own listing said, word for word: each field it stated in
- * quotes, the cost only as stated, and its description as written.
+ * What the host's own listing says that the page hasn't: the cost, as
+ * stated, and its description as written.
  */
 export function SourceSays({
   title,
-  quotes,
   cost,
   description,
   credit,
 }: {
   title: string;
-  /** Label and the source's exact words; empty words are left out. */
-  quotes: readonly (readonly [string, string | null | undefined])[];
   /** The cost in plain words, or what the source left unsaid. */
   cost: string | null;
   description: string | null;
   /** Where the words come from, under them. */
   credit: ReactNode;
 }) {
-  const said = quotes.filter((entry): entry is readonly [string, string] =>
-    Boolean(entry[1]?.trim()),
-  );
+  if (!cost && !description) {
+    return null;
+  }
   return (
     <DetailSection id="source-says" title={title}>
-      <dl className={styles["facts"]}>
-        {said.map(([label, words]) => (
-          <div key={label} className={styles["fact"]}>
-            <dt>{label}</dt>
-            <dd className={own["said"]}>“{words.trim()}”</dd>
-          </div>
-        ))}
-        {cost ? (
+      {cost ? (
+        <dl className={styles["facts"]}>
           <div className={styles["fact"]}>
             <dt>Cost</dt>
             <dd>{cost}</dd>
           </div>
-        ) : null}
-      </dl>
+        </dl>
+      ) : null}
       {description ? (
         <blockquote className={own["quote"]}>
           <p>{description}</p>

@@ -1,14 +1,10 @@
 import styles from "./EventGrid.module.css";
 import { eventRowAction } from "./eventRowAction";
+import { FoldedGrid } from "./FoldedGrid";
 import { peekEvent } from "./peekEvent";
 
 import { Link } from "@/components/common/Link";
-import {
-  Grid,
-  type GridColumn,
-  type GridRow,
-} from "@/components/patterns/Grid";
-import { CoverImage } from "@/components/ui/CoverImage";
+import type { GridColumn, GridRow } from "@/components/patterns/Grid";
 import type { EventListRow } from "@/events/topicPages";
 
 type EventColumn =
@@ -22,6 +18,13 @@ type EventColumn =
 
 const EVENT_COLUMNS: readonly GridColumn<EventColumn>[] = [
   {
+    key: "event",
+    header: "Event",
+    width: "fill",
+    sortable: true,
+    phone: "title",
+  },
+  {
     key: "date",
     header: "Date",
     width: "sm",
@@ -29,13 +32,6 @@ const EVENT_COLUMNS: readonly GridColumn<EventColumn>[] = [
     phone: "side",
   },
   { key: "time", header: "Time", width: "md" },
-  {
-    key: "event",
-    header: "Event",
-    width: "fill",
-    sortable: true,
-    phone: "title",
-  },
   { key: "venue", header: "Venue", width: "md", sortable: true },
   {
     key: "host",
@@ -54,18 +50,10 @@ const EVENT_COLUMNS: readonly GridColumn<EventColumn>[] = [
   },
 ];
 
-/**
- * Under a day's heading the date is said once, above, and the first column
- * names the row: the event, then when it starts.
- */
-const DAY_COLUMNS: readonly GridColumn<EventColumn>[] = [
-  "event",
-  "time",
-  "venue",
-  "host",
-  "admission",
-  "source",
-].map((key) => EVENT_COLUMNS.find((column) => column.key === key)!);
+/** Under a day's heading the date is said once, above. */
+const DAY_COLUMNS: readonly GridColumn<EventColumn>[] = EVENT_COLUMNS.filter(
+  (column) => column.key !== "date",
+);
 
 const ADMISSION = { free: "Free", paid: "Paid" } as const;
 
@@ -107,16 +95,6 @@ function eventRow(
       venue: row.venue,
       host: row.host,
     },
-    // The host's own picture when it published one; no stand-in letter.
-    pictures: row.imagePath
-      ? {
-          event: (
-            <span className={styles["cover"]} aria-hidden="true">
-              <CoverImage src={row.imagePath} host={row.host} sizes="24px" />
-            </span>
-          ),
-        }
-      : {},
     actions: action ? [action] : [],
     rows: repeats.map((repeat) => eventRow(repeat)),
   };
@@ -147,16 +125,20 @@ export function EventGrid({
   label,
   rows,
   oneDay = false,
+  visible = Infinity,
   empty,
 }: {
   label: string;
   rows: readonly EventListRow[];
   /** Every row is on one day the heading names: no Date column. */
   oneDay?: boolean;
+  /** How many rows show before the rest wait behind "Show more". */
+  visible?: number;
   empty?: { readonly title: string; readonly description?: string };
 }) {
   return (
-    <Grid
+    <FoldedGrid
+      visible={visible}
       label={label}
       columns={oneDay ? DAY_COLUMNS : EVENT_COLUMNS}
       rows={foldRepeats(rows)}

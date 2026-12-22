@@ -119,6 +119,7 @@ export function organizationOpenRoles(
       floor: age?.ageIsFloor ?? false,
       returns: age?.returns ?? 0,
       pay: posting ? employerStatedPay(posting) : null,
+      postedAt: posting?.postedAt ?? null,
       applyHref: outboundPathForDetail(job.href),
       said: answer
         ? answerLine(organization.displayName, answer.answer, answer.at)

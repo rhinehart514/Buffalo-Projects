@@ -6,10 +6,12 @@ import { nextForBuilders } from "./nextUp";
 import { buildHomeWeek, selectWorthLeaving } from "./weekSelection";
 import { HomeWeek } from "./HomeWeek";
 
+import { getPublicEvents } from "@/events/publicIndex";
+import type { PublishedEvent } from "@/events/schema";
 import type { WeekCard, WeekDay } from "@/events/week";
 import { countFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
-import { fundingItem } from "@/projectRecord/addable";
+import { fundingItem } from "@/listings/resolve";
 import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
 const TODAY = "2026-12-10";
@@ -221,6 +223,40 @@ describe("next up for builders", () => {
       ["/funding/soon", "2026-12-23"],
     ]);
   });
+
+  it("leads a full week with deadlines and startup nights, then the rest", () => {
+    const base = getPublicEvents()[0]!;
+    const event = (name: string, date: string): PublishedEvent => ({
+      ...base,
+      id: name.toLowerCase().replaceAll(" ", "-"),
+      name,
+      host: "Fixture Host",
+      type: "event",
+      audience: "public",
+      relevance: undefined,
+      dateOrCadence: `${date} 6:00 PM`,
+      occurrenceDates: [date],
+      rangeEndDate: null,
+    });
+    const items = nextForBuilders({
+      events: [
+        event("Woodworking Open Shop", "2026-12-14"),
+        event("Knit & Crochet Club", "2026-12-14"),
+        event("Startup Pitch Night", "2026-12-17"),
+      ],
+      programs: programs
+        .slice(0, 1)
+        .map((program) => ({ ...program, deadline: "2026-12-18" })),
+      today: TODAY,
+      now: new Date(`${TODAY}T15:00:00Z`),
+    });
+    expect(items.map((item) => item.date)).toEqual([
+      "2026-12-15",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-14",
+    ]);
+  });
 });
 
 describe("HomeWeek", () => {
@@ -252,7 +288,7 @@ describe("HomeWeek", () => {
         .getAllByRole("link")
         .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
-      ["2 new jobs this week", "/new-this-week"],
+      ["2 new jobs this week", "/jobs?show=new"],
       ["6 events this week", "/events"],
       ["5 programs open", "/funding"],
     ]);

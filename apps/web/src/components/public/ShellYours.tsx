@@ -59,7 +59,7 @@ export function YoursStrip() {
   let says: ReactNode = null;
   if (yours && !yours.sourced) {
     says = (
-      <Link href="/sources" className={styles["ask"]}>
+      <Link href="/projects?view=sources" className={styles["ask"]}>
         Connect GitHub or your site to count your days
       </Link>
     );

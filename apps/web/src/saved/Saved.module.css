@@ -1,0 +1,317 @@
+/* Saved: what changed or is new, what is kept, and what was applied to. */
+
+.page {
+  min-height: calc(100svh - var(--layout-nav-offset));
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.section {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  /* A row's title and its Save sit within one reach on a wide screen. */
+  width: 100%;
+  max-width: var(--container-reading);
+  padding-top: calc(var(--spacing) * 6);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-body);
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+/* ---------- a row that swipes ---------- */
+
+.swipe {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* What letting go would do, under the row: save on the left, not for me
+   on the right. It shows only while the row is dragged. */
+.under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: calc(var(--spacing) * 4);
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.under > span {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  visibility: hidden;
+}
+
+.swipe[data-side="save"] .under > span:first-child,
+.swipe[data-side="hide"] .under > span:last-child {
+  visibility: visible;
+}
+
+.under[data-armed] {
+  color: var(--color-ink);
+}
+
+.swipe[data-side="save"] .under[data-armed] {
+  background: var(--color-live-tint);
+  color: var(--color-link);
+}
+
+.row,
+.line,
+.ask {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-height: var(--size-touch);
+  padding-block: calc(var(--spacing) * 2);
+  background: var(--color-canvas);
+}
+
+.row {
+  position: relative;
+  touch-action: pan-y;
+  transition: transform var(--duration-settle) var(--ease-settle);
+  user-select: none;
+}
+
+.row[data-dragging] {
+  transition: none;
+}
+
+.line {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Applied: the role, what its listing says today, then the person's marks. */
+.line[data-applied] {
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.said {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  justify-items: start;
+  min-width: 0;
+}
+
+.ask {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.mark {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.text {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.meta {
+  overflow: hidden;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.actions,
+.choices {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+}
+
+.choices {
+  gap: calc(var(--spacing) * 2);
+}
+
+.state {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.state[data-changed] {
+  color: var(--color-link);
+}
+
+/* ---------- a saved thing ---------- */
+
+/* Its name, the day it happens or closes, and the way to take it off. On a
+   phone the day falls under the name. */
+.saved {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 calc(var(--spacing) * 3);
+  align-items: center;
+  min-height: var(--size-touch);
+  padding-block: calc(var(--spacing) * 2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.day {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.news {
+  color: var(--color-link);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.news[data-gone] {
+  color: var(--color-ink-2);
+}
+
+/* ---------- where it is kept ---------- */
+
+.kept {
+  margin: 0;
+  padding-top: calc(var(--spacing) * 6);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.offer {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  justify-items: start;
+  width: 100%;
+  max-width: var(--container-reading);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.offer > strong {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.offer p {
+  margin: 0;
+}
+
+/* A phone: the row's day moves under its words; the buttons stay. */
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+
+  .when {
+    display: none;
+  }
+
+  .saved {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .saved .day {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .saved .day:empty {
+    display: none;
+  }
+
+  .saved > button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .line {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+
+  .line .state {
+    grid-column: 2;
+    white-space: normal;
+  }
+
+  .line[data-applied] {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+
+  .line[data-applied] .said,
+  .line[data-applied] .choices {
+    grid-column: 2;
+  }
+
+  .line[data-applied] .said .meta {
+    white-space: normal;
+  }
+
+  .line[data-applied] .said .state {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

@@ -11,15 +11,16 @@ import {
   sourceDescription,
 } from "./eventPageMeta";
 import { EventFacts, EventRecord, SourceSays } from "./EventRecord";
-import own from "./EventRecord.module.css";
 import { EventStatus } from "./EventStatus";
 import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
+import { RecordActions } from "@/components/patterns/RecordActions";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
+import { ButtonLink } from "@/components/ui/Button";
 import { ResolvingImage } from "@/components/ui/ResolvingImage";
 import { markdownTwinPath } from "@/composition/markdownTwin";
 import {
@@ -37,11 +38,6 @@ import {
   statesEndTime,
 } from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
-import {
-  eventHistoryLines,
-  historySentence,
-  hostHistory,
-} from "@/events/hostHistory";
 import { findClosedEventRecord } from "@/events/liveRecords";
 import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
@@ -61,7 +57,7 @@ import {
   eventStartLabel,
   venuePhoto,
 } from "@/events/venuePhoto";
-import { eventVenueLabel, isVenuePlaceholder } from "@/events/venues";
+import { eventVenueLabel } from "@/events/venues";
 import { targetIdFromHref } from "@/interest/contracts";
 import { InterestControl } from "@/interest/InterestControl";
 import { breadcrumbList } from "@/lib/jsonLd";
@@ -78,6 +74,7 @@ import {
 } from "@/organizations/search";
 import { GoingPanel } from "@/presence/GoingPanel";
 import { AddToProject } from "@/profile/projects/AddToProject";
+import { SaveButton } from "@/saved/SaveButton";
 import { eventView } from "@/surfaces/events";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -110,15 +107,6 @@ function eventDescription({ record, view }: ComposedEvent, today: string) {
   });
 }
 
-/** "At X." for a place, "Online." for virtual, nothing when unknown. */
-function venueSentence(venue: string | null): string {
-  if (!venue) {
-    return "";
-  }
-  // "Hosted by" is said once, in the line under the title.
-  return venue === "Online" ? " Online." : ` At ${venue}.`;
-}
-
 function readableSchedule(value: string): string {
   const range = eventDateRange(value);
   if (range) {
@@ -140,26 +128,6 @@ function readableSchedule(value: string): string {
   return time ? `${label} · ${time}` : label;
 }
 
-/**
- * When Buffalo Projects last successfully read the event's source (its
- * organizer's feed, or the cited page of a hand-entered row), or a plain
- * statement that it does not know. The snapshot's own time is never used: a
- * row kept after a failed read was not read then.
- */
-function lastCheckedLabel(record: {
-  sourceCheckedAt?: string | undefined;
-  feedId: string | null;
-}): string {
-  const where =
-    record.feedId === null ? "the organizer’s page" : "the organizer’s feed";
-  if (record.sourceCheckedAt) {
-    return `${formatBuffaloDate(record.sourceCheckedAt, { hour: "numeric", minute: "2-digit" })}, from ${where}`;
-  }
-  return record.feedId === null
-    ? "Not recorded yet. Entered by hand from the organizer’s page; confirm the details with the organizer."
-    : "Not recorded yet. Confirm the details with the organizer.";
-}
-
 /** "sheas.org", the organizer's site as its link names it. */
 function sourceSite(url: string): string {
   try {
@@ -169,7 +137,7 @@ function sourceSite(url: string): string {
   }
 }
 
-/** "from sheas.org · checked Dec 10, 11:05 AM", under the one action. */
+/** "From sheas.org · checked Dec 10, 11:05 AM", under the source's words. */
 function checkedLine(record: {
   sourceCheckedAt?: string | undefined;
   sourceUrl: string;
@@ -177,7 +145,7 @@ function checkedLine(record: {
   const checked = record.sourceCheckedAt
     ? `checked ${formatBuffaloDate(record.sourceCheckedAt, { year: undefined, month: "short", hour: "numeric", minute: "2-digit" })}`
     : "no check recorded yet";
-  return `from ${sourceSite(record.sourceUrl)} · ${checked}`;
+  return `From ${sourceSite(record.sourceUrl)} · ${checked}`;
 }
 
 /** The page's few figures: the date, the stated start, the stated cost. */
@@ -320,7 +288,6 @@ function EndedEventListing({
     context.firstSeen,
   );
   const links = endedEventLinks(ended, context.events, today, past);
-  const hostRecord = hostHistory(ended.host, context.events, today, past);
   const dateLabel = longEventDate(ended.date);
   const eventSchema = endedEventStructuredData({
     pageUrl,
@@ -348,19 +315,8 @@ function EndedEventListing({
     ],
   };
   const facts = [
-    ["Host", ended.host],
-    ["Date", dateLabel],
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
-      : []),
-    ["Status", "This event has already happened"],
-    ...(hostRecord && hostRecord.pastCount > 0
-      ? ([
-          [
-            "Past events from this host",
-            historySentence(hostRecord, "event", today),
-          ],
-        ] as const)
       : []),
     ...(ended.sourceUrl
       ? ([
@@ -377,13 +333,19 @@ function EndedEventListing({
         ] as const)
       : []),
   ] as const;
+  // The one way on, said short: its own next dates, else its topic.
+  const next = links.series
+    ? { href: links.series.path, label: "See next dates" }
+    : links.topic
+      ? { href: links.topic.path, label: `See ${links.topic.heading}` }
+      : { href: "/events", label: "See all events" };
   return (
     <EventRecord
       structuredData={[schema]}
       eyebrow="Past event"
       title={ended.name}
       subtitle={`Hosted by ${ended.host} · ${dateLabel}`}
-      summary={`Took place on ${dateLabel}.${venueSentence(place?.label ?? null)}`}
+      summary="This event has already happened."
       host={ended.host}
       photo={venuePhoto({
         name: ended.name,
@@ -392,38 +354,25 @@ function EndedEventListing({
       })}
       aside={
         <div className={styles["aside"]}>
-          <h2 className={styles["asideTitle"]}>What’s next</h2>
-          {links.series ? (
-            <Link href={links.series.path} className={styles["primary"]}>
-              All dates: {links.series.name}
-            </Link>
-          ) : null}
-          {links.topic ? (
-            <Link
-              href={links.topic.path}
-              className={links.series ? styles["secondary"] : styles["primary"]}
-            >
-              {links.topic.heading}
-            </Link>
-          ) : null}
-          <Link
-            href="/events"
-            className={
-              links.series || links.topic
-                ? styles["secondary"]
-                : styles["primary"]
+          <RecordActions
+            primary={
+              <ButtonLink render={<Link href={next.href} />}>
+                {next.label}
+              </ButtonLink>
             }
-          >
-            Browse all events
-          </Link>
+          />
+          <nav className={styles["links"]} aria-label="More events">
+            {links.series && links.topic ? (
+              <Link href={links.topic.path}>{links.topic.heading}</Link>
+            ) : null}
+            {next.href === "/events" ? null : (
+              <Link href="/events">All Buffalo and WNY events</Link>
+            )}
+          </nav>
         </div>
       }
     >
-      <EventFacts
-        title="Event details"
-        lead="What the organizer’s listing said before the event happened."
-        facts={facts}
-      />
+      <EventFacts title="Event details" facts={facts} />
       <RelatedList
         title="Next dates"
         label={`Next dates of ${ended.name}`}
@@ -546,12 +495,6 @@ export default async function EventDetailPage({ params }: Props) {
   const publicEvents = context.events;
   const related = relatedEvents(record, publicEvents, today);
   const series = seriesForEvent(record, publicEvents, today);
-  const onRecord = eventHistoryLines(
-    record,
-    publicEvents,
-    today,
-    collectPastEventEntries(today, context.records, context.firstSeen),
-  );
   const venuePage = venueForEvent(record, publicEvents, today);
   const eventSchema = eventStructuredData({
     pageUrl,
@@ -602,34 +545,17 @@ export default async function EventDetailPage({ params }: Props) {
     ...(upcomingDate
       ? ([
           ...(time?.includes(" to ") ? ([["Time", time]] as const) : []),
-          ...(record.isRecurring || record.occurrenceDates.length > 1
+          // One date written out is the figure above, said again.
+          ...((record.isRecurring || record.occurrenceDates.length > 1) &&
+          (eventDateRange(view.dateOrCadence) ||
+            !/^\d{4}-\d{2}-\d{2}/u.test(view.dateOrCadence))
             ? ([["Schedule", readableSchedule(view.dateOrCadence)]] as const)
             : []),
         ] as const)
       : ([["Date or cadence", readableSchedule(view.dateOrCadence)]] as const)),
-    // Counted from dates Buffalo Projects saw listed, never a stated cadence.
-    ...(onRecord.series
-      ? ([["Past dates in this series", onRecord.series]] as const)
-      : []),
-    ...(onRecord.host
-      ? ([["Past events from this host", onRecord.host]] as const)
-      : []),
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),
-    // What it is and who it's for are the sentence under the title.
-    ...(record.admission
-      ? ([
-          [
-            "Admission",
-            record.admission === "free"
-              ? "Free, according to the organizer"
-              : "Paid, according to the organizer",
-          ],
-        ] as const)
-      : []),
-    ["Status", <EventStatus key="status" status={view.status} span={span} />],
-    ["Last checked", lastCheckedLabel(record)],
     // Jev decides whether a broad-calendar event is listed; the reason is
     // shown only when the listing's own words back it, checked by code.
     ...(record.relevance?.quote
@@ -661,6 +587,15 @@ export default async function EventDetailPage({ params }: Props) {
       </div>
     </figure>
   ) : null;
+  const going =
+    upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
+      <GoingPanel
+        eventId={record.id}
+        date={upcomingDate}
+        dateLabel={longEventDate(upcomingDate)}
+        secondary={!native}
+      />
+    ) : null;
   // A feed is the host's calendar; a hand-entered row cites one page.
   const sourceWord = record.feedId === null ? "page" : "calendar";
   const saysTitle = native
@@ -671,9 +606,14 @@ export default async function EventDetailPage({ params }: Props) {
     <EventRecord
       structuredData={[schema]}
       eyebrow={
-        record.organizationRecord?.posted
-          ? `Posted by ${record.organizationRecord.organizationName}`
-          : "Independently hosted event"
+        <EventStatus
+          status={
+            record.organizationRecord?.posted
+              ? `Posted by ${record.organizationRecord.organizationName}`
+              : "Independently hosted event"
+          }
+          span={span}
+        />
       }
       title={view.name}
       // With a date, the figures beside the name carry when.
@@ -682,7 +622,7 @@ export default async function EventDetailPage({ params }: Props) {
           ? `Hosted by ${view.host}`
           : `Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`
       }
-      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)}${view.audience.trim() ? ` for ${view.audience}` : ""}.${venueSentence(venue)}`}
+      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)}${view.audience.trim() ? ` for ${view.audience}` : ""}.`}
       host={host?.displayName ?? view.host}
       photo={hostPicture ? null : venuePhoto(record)}
       picture={hostPicture}
@@ -696,83 +636,68 @@ export default async function EventDetailPage({ params }: Props) {
         <div className={styles["aside"]}>
           {/* The one primary action: the organizer's registration, or, for
               an event hosted here, saying you're going. */}
-          {native ? null : (
-            <div className="mb-5">
-              <h2 className={styles["asideTitle"]}>Plan your visit</h2>
-              <p className={styles["trust"]}>
-                The organizer’s page has registration and the latest details.
-              </p>
-              <OutboundLink
-                url={sourceContinuationUrl}
-                goPath={outboundPathForDetail(view.detailPath)}
-                className={styles["primary"]}
-              >
-                Register with the organizer ↗
-              </OutboundLink>
-              <p className={own["checked"]}>{checkedLine(record)}</p>
-            </div>
-          )}
-          {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
-            <GoingPanel
-              eventId={record.id}
-              date={upcomingDate}
-              dateLabel={longEventDate(upcomingDate)}
-              secondary={!native}
-            />
-          ) : null}
-          {/* A native event asks once, through Going. A series also offers
-              word of the next one. */}
-          {native && !(series && series.upcoming.length >= 2) ? null : (
-            <InterestControl
-              className="pt-2 pb-5"
-              target={{
-                kind: "event",
-                id: targetIdFromHref(view.detailPath),
-                organizationId: record.organization.id,
-              }}
-              label={view.name}
-              href={view.detailPath}
-              organizationName={host?.displayName ?? view.host}
-              signedOutDoor={{
-                level: "notify",
-                sentNote: `Open the link and we’ll let you know on This week when the next one is listed. We keep asking for 90 days. ${host?.displayName ?? view.host} sees a count of people, never your name.`,
-              }}
-              choices={
-                upcomingDate
-                  ? [
-                      {
-                        level: "interested",
-                        label: "I’d come",
-                        pressed: "Coming",
-                      },
-                      {
-                        level: "notify",
-                        label: "Tell me about the next one",
-                        pressed: "Telling you",
-                      },
-                    ]
-                  : [
-                      {
-                        level: "notify",
-                        label: "Tell me about the next one",
-                        pressed: "Telling you",
-                      },
-                    ]
-              }
-            />
-          )}
-          {upcomingDate ? (
-            <>
-              <AddToProject className="mb-3" path={view.detailPath} />
-              <SendLink
-                className="mb-5 min-h-11"
-                kind="event"
-                path={view.detailPath}
-                title={view.name}
-                label="Send to someone going"
+          <RecordActions
+            primary={
+              native ? (
+                going
+              ) : (
+                <ButtonLink
+                  render={
+                    <OutboundLink
+                      url={sourceContinuationUrl}
+                      goPath={outboundPathForDetail(view.detailPath)}
+                    >
+                      Register with the organizer
+                    </OutboundLink>
+                  }
+                >
+                  Register with the organizer
+                </ButtonLink>
+              )
+            }
+            note={native ? null : `Opens ${sourceSite(sourceContinuationUrl)}`}
+            save={<SaveButton path={view.detailPath} title={view.name} />}
+            send={
+              upcomingDate ? (
+                <SendLink
+                  kind="event"
+                  path={view.detailPath}
+                  title={view.name}
+                  label="Send"
+                />
+              ) : null
+            }
+            project={
+              upcomingDate ? <AddToProject path={view.detailPath} /> : null
+            }
+          >
+            {native ? null : going}
+            {/* A native event asks once, through Going. A series also offers
+                word of the next one. */}
+            {native && !(series && series.upcoming.length >= 2) ? null : (
+              <InterestControl
+                target={{
+                  kind: "event",
+                  id: targetIdFromHref(view.detailPath),
+                  organizationId: record.organization.id,
+                }}
+                label={view.name}
+                href={view.detailPath}
+                organizationName={host?.displayName ?? view.host}
+                signedOutDoor={{
+                  level: "notify",
+                  sentNote: `Open the link and we’ll let you know when the next one is listed. We keep asking for 90 days. ${host?.displayName ?? view.host} sees a count of people, never your name.`,
+                }}
+                choices={[
+                  {
+                    level: "notify",
+                    label: "Tell me about the next one",
+                    pressed: "Telling you",
+                  },
+                ]}
               />
-            </>
-          ) : null}
+            )}
+          </RecordActions>
           {/* One action above; everything else is a way to keep looking,
               read as links rather than a stack of equal buttons. */}
           <nav className={styles["links"]} aria-label="More events">
@@ -845,18 +770,6 @@ export default async function EventDetailPage({ params }: Props) {
       />
       <SourceSays
         title={saysTitle}
-        quotes={[
-          ["Title", record.name],
-          ["Where", isVenuePlaceholder(record.venue) ? null : record.venue],
-          // A date the source wrote as a cadence is its own words; a dated
-          // listing is already in the figures above.
-          [
-            "When",
-            /^\d{4}-\d{2}-\d{2}/u.test(record.dateOrCadence)
-              ? null
-              : record.dateOrCadence,
-          ],
-        ]}
         cost={
           native
             ? null
@@ -867,7 +780,7 @@ export default async function EventDetailPage({ params }: Props) {
                 : `The ${sourceWord} doesn’t say`
         }
         description={ownDescription}
-        credit={native ? null : `F${checkedLine(record).slice(1)}`}
+        credit={native ? null : checkedLine(record)}
       />
       <RelatedList
         title="Next dates"

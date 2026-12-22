@@ -1,3 +1,4 @@
+import { isForBuilders } from "./builderEvents";
 import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
 import { eventPath } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
@@ -29,20 +30,6 @@ export {
  * occurrence placed at its hour, a host's busy day folded into one stack.
  * This module only shapes published facts; nothing here is estimated.
  */
-
-/** Topics a Buffalo builder looks for first; the "For builders" filter. */
-const BUILDER_TOPICS = new Set([
-  "tech",
-  "startups",
-  "networking",
-  "meetups",
-  "maker",
-]);
-
-/** Whether an event is on a topic for people making things, as the week marks it. */
-export function isForBuilders(event: PublishedEvent): boolean {
-  return eventTopicsFor(event).some((topic) => BUILDER_TOPICS.has(topic.slug));
-}
 
 /** What the week shows of a topic; its longer heading stays on the server. */
 export interface WeekTopic {
@@ -170,7 +157,7 @@ function cardOf(
     checkedAt: event.checkedAt,
     imagePath: event.imagePath,
     topics,
-    forBuilders: topics.some((slug) => BUILDER_TOPICS.has(slug)),
+    forBuilders: isForBuilders(event),
   };
 }
 
@@ -219,7 +206,10 @@ export function itemCards(item: WeekItem): readonly WeekCard[] {
   return item.kind === "card" ? [item.card] : item.stack.cards;
 }
 
-/** Seven days from today, every occurrence placed on its day and hour. */
+/**
+ * Seven days from `today`, every occurrence placed on its day and hour. A
+ * later week is the same thing built from its Monday.
+ */
 export function buildEventWeek(
   events: readonly PublishedEvent[],
   today: string,

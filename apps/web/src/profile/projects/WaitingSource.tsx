@@ -153,7 +153,7 @@ function WaitingSource({
               <code className={styles["code"]}>{ask.code}</code> to {ask.place}{" "}
               on {ask.service}
               {repo
-                ? ", or sign in with the GitHub account it sits under. It’s read for you now; it counts on your public page and for your team once it’s yours."
+                ? ", or sign in with the GitHub account it sits under. Only you see what it shows until then."
                 : ". Nothing is read until it’s there."}
             </>
           )}

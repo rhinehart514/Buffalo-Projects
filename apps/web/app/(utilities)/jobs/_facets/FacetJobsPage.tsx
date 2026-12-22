@@ -17,7 +17,6 @@ import type { BreadcrumbStep } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { PlacePhoto } from "@/places/PlacePhoto";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import { collectionEmployerLinks } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   getJobFacetPage,
@@ -114,10 +113,6 @@ export function FacetJobsPage({
           <IndexAnswers
             title={`${heading}: common questions`}
             answers={answers}
-          />
-          <IndexLinks
-            title="Employers with the most openings"
-            links={collectionEmployerLinks(page.projection.data.jobs)}
           />
           <IndexLinks title={linksTitle} links={links} />
           {namesRoles ? <OnetAttribution /> : null}

@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { matchesJobsQuery, readJobsQuery } from "../_lib/jobsQuery";
 import styles from "../Jobs.module.css";
 
-import { JobList, newestFirst } from "./JobCollectionPage";
+import { JobList, listOrder } from "./JobCollectionPage";
 import { JOB_SHOWS } from "./jobShows";
+import { LinkFold } from "./LinkFold";
 
 import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
@@ -16,6 +17,7 @@ import {
   IndexPage,
 } from "@/components/patterns/IndexPage";
 import { type CountFigures, RollingCount } from "@/components/ui/RollingNumber";
+import { isJobsShow, type JobsShow, readPage } from "@/jobs/jobsAddress";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
 import { counted } from "@/lib/counted";
@@ -95,24 +97,13 @@ const DATASET = {
   },
 };
 
-const SHOWS = JOB_SHOWS;
-type Show = (typeof SHOWS)[number][0];
-
-// Full rows carry pay, the source check and Apply; past them each opening is
-// a plain link, so the page stays small enough for search engines to read.
-const FULL_ROWS = 60;
-const MORE_LINKS = 140;
 const MAX_QUERY = 120;
 
-function first(value: string | string[] | undefined): string {
+export function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
 }
 
-function readShow(value: string): Show | null {
-  return SHOWS.find(([key]) => key === value)?.[0] ?? null;
-}
-
-function jobsHref(query: string, show: Show | null): string {
+function jobsHref(query: string, show: JobsShow | null): string {
   const params = new URLSearchParams();
   if (query) {
     params.set("q", query);
@@ -171,26 +162,30 @@ export type JobsAddress = Readonly<
 export async function JobsIndex({ params }: { params: JobsAddress }) {
   await ensureOrganizationRecord();
   const query = first(params["q"]).trim().slice(0, MAX_QUERY);
-  const show = readShow(first(params["show"]));
+  const asksFor = first(params["show"]);
+  const show = isJobsShow(asksFor) ? asksFor : null;
+  const page = readPage(first(params["page"]));
   const projection = getBuffaloNowProjection();
   const allJobs = projection.data.jobs;
   // "full time $25/hr" is a job type and a least pay, not three words.
   const asked = readJobsQuery(query);
   const found = allJobs.filter((job) => matchesJobsQuery(job, asked));
-  const predicate = SHOWS.find(([key]) => key === show)?.[2];
-  // Fresh postings first, newest first; ones up over 180 days go last.
-  const jobs = (predicate ? found.filter(predicate) : found)
-    .slice()
-    .sort(
-      (left, right) =>
-        Number(Boolean(left.alwaysHiring)) -
-          Number(Boolean(right.alwaysHiring)) || newestFirst(left, right),
-    );
-  // The same week /new-this-week lists: first seen in the last seven days,
-  // not counting a board's first read.
+  // First seen in the last seven days, not counting a board's first read.
   const update = selectNewThisWeek(projection);
   const firstSeen = new Map(
     update.jobs.map((job) => [job.id, Date.parse(job.firstSeenAt)]),
+  );
+  const shows: readonly (readonly [
+    JobsShow,
+    string,
+    (job: BuffaloNowJob) => boolean,
+  ])[] = [
+    ["new", "New this week", (job) => firstSeen.has(job.id)],
+    ...JOB_SHOWS,
+  ];
+  const predicate = shows.find(([key]) => key === show)?.[2];
+  const jobs = (predicate ? found.filter(predicate) : [...found]).sort(
+    listOrder,
   );
   // When each opening in this list that is new this week was first seen, so
   // a returning reader's browser can count what came since they looked.
@@ -214,32 +209,41 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const filters: IndexFilter[] = [
     chip(jobsHref(query, null), "All", found),
     // A chip that would list nothing is left out, unless it is the one on.
-    ...SHOWS.map(([key, label, matches]) => ({
-      key,
-      ...chip(jobsHref(query, key), label, found.filter(matches)),
-    }))
+    ...shows
+      .map(([key, label, matches]) => ({
+        key,
+        ...chip(jobsHref(query, key), label, found.filter(matches)),
+      }))
       .filter((filter) => filter.count > 0 || filter.key === show)
       .map(({ key, ...filter }) => ({ ...filter, tag: key })),
   ];
 
   const questions = jobsQuestions(projection);
-  const browseLinks = [
-    { href: "/new-this-week", label: "New jobs this week" },
-    { href: "/jobs/pay", label: "Pay by role" },
-    ...listIndexableJobFacetPages(projection).map((page) => ({
-      href: page.path,
-      label: jobFacetHeading(page),
-    })),
-    ...listJobBrowseLinks(projection),
+  const facets = listIndexableJobFacetPages(projection).map((facet) => ({
+    href: facet.path,
+    label: jobFacetHeading(facet),
+    inTown: facet.town !== null,
+  }));
+  // Every field, town, employer and role page, each group folded closed.
+  const collections = listJobBrowseLinks(projection);
+  const under = (prefix: string) =>
+    collections.filter(({ href }) => href.startsWith(prefix));
+  const browse = [
+    { title: "Jobs by field", links: under("/jobs/sector/") },
+    {
+      title: "Jobs by town",
+      links: [
+        ...under("/jobs/location/"),
+        ...facets.filter(({ inTown }) => inTown),
+      ],
+    },
+    { title: "Jobs by employer", links: under("/jobs/employer/") },
+    { title: "Jobs by role", links: under("/jobs/role/") },
   ];
-
-  const narrower = listIndexableJobFacetPages(projection)
-    .filter((page) => page.town === null)
-    .map((page) => ({
-      href: page.path,
-      label: jobFacetHeading(page),
-      count: page.projection.data.jobs.length,
-    }));
+  const kinds = [
+    { href: "/jobs/pay", label: "Pay by role" },
+    ...facets.filter(({ inTown }) => !inTown),
+  ];
 
   const itemList = {
     "@type": "ItemList",
@@ -318,7 +322,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
       />
       <IndexPage
         crumbs={[{ label: "Buffalo Projects", href: "/" }]}
-        title={query ? `Jobs matching “${query}”` : "Jobs"}
+        title={query ? `Jobs for “${query}”` : "Jobs"}
         figures={figures}
         summary={summary}
         stamp={stamp}
@@ -330,23 +334,23 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
             >
               Map
             </Link>
-            <Link href="/employers">Post a job</Link>
+            {query ? null : <Link href="/employers">Post a job</Link>}
           </>
         }
         filters={filters}
         filtersLabel="Show"
         currentFilter={jobsHref(query, show)}
-        filtersEnd={
-          query ? (
-            <SaveSearchButton worded query={query} layers={JOB_LAYER} />
-          ) : null
-        }
         more={
           <>
-            <IndexLinks
-              title="Browse Buffalo jobs by field, town, employer and role"
-              links={browseLinks}
-            />
+            <section
+              aria-label="Browse Buffalo jobs"
+              className={styles["browse"]}
+            >
+              <IndexLinks title="Browse Buffalo jobs" links={kinds} />
+              {browse.map((group) => (
+                <LinkFold key={group.title} {...group} />
+              ))}
+            </section>
             <IndexAnswers title="Questions" answers={questions} />
             <IndexNote>
               You apply with the employer, never here. Check there that the job
@@ -356,6 +360,11 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         }
       >
         <div className={styles["list"]}>
+          {query ? (
+            <div>
+              <SaveSearchButton worded query={query} layers={JOB_LAYER} />
+            </div>
+          ) : null}
           <JobsSinceYouLooked
             firstSeen={newInList}
             windowStart={Date.parse(update.since)}
@@ -365,9 +374,8 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
               <JobList
                 jobs={jobs}
                 label="Jobs"
-                fullRows={FULL_ROWS}
-                moreLinks={MORE_LINKS}
-                narrower={[{ title: "Narrower lists", links: narrower }]}
+                path={jobsHref(query, show)}
+                page={page}
                 firstSeen={firstSeen}
               />
             ) : (

@@ -8,12 +8,17 @@ import {
   type nextStepMutationSchema,
   savedOpportunityImportResultSchema,
 } from "./contracts";
-import { notifyNextStepsChanged } from "./subscription";
 
 import { authenticatedFetch } from "@/lib/http/clientFetch";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 
 type NextStepMutation = z.infer<typeof nextStepMutationSchema>;
+/** Every change but the import, which has its own request and answer. */
+export type NextStepChange = Exclude<
+  NextStepMutation,
+  { action: "import-saves" }
+>;
 
 const errorBodySchema = z.object({ error: z.string() });
 
@@ -31,15 +36,21 @@ async function authenticatedRequest(
   if (!token) {
     throw new Error("Sign in to keep your next steps.");
   }
-  const response = await authenticatedFetch(
-    "/api/builder/next-steps",
-    {
-      method: mutation ? "PUT" : "GET",
-      body: mutation ? JSON.stringify(mutation) : null,
-      signal: AbortSignal.timeout(20000),
-    },
-    { token, json: true },
-  );
+  const ask = () =>
+    authenticatedFetch(
+      "/api/builder/next-steps",
+      {
+        method: mutation ? "PUT" : "GET",
+        body: mutation ? JSON.stringify(mutation) : null,
+        signal: AbortSignal.timeout(20000),
+      },
+      { token, json: true },
+    );
+  let response = await ask();
+  // A new account's record is made on the way, as Projects does.
+  if (response?.status === 401 && (await ensureOwnBuilder())) {
+    response = await ask();
+  }
   if (!response) {
     throw new Error("Sign in to keep your next steps.");
   }
@@ -60,7 +71,7 @@ export async function loadNextStepsRequest(): Promise<NextStepsData> {
   return nextStepsDataSchema.parse(body);
 }
 
-export async function nextStepsRequest(mutation: NextStepMutation) {
+export async function nextStepsRequest(mutation: NextStepChange) {
   const response = await authenticatedRequest(mutation);
   const body: unknown = await response.json();
   if (!response.ok) {
@@ -71,12 +82,7 @@ export async function nextStepsRequest(mutation: NextStepMutation) {
         : "Could not save your changes. Try again.",
     );
   }
-  const data =
-    mutation.action === "import-saves"
-      ? savedOpportunityImportResultSchema.parse(body)
-      : nextStepsAcknowledgementSchema.parse(body);
-  notifyNextStepsChanged();
-  return data;
+  return nextStepsAcknowledgementSchema.parse(body);
 }
 
 export async function importGuestSavesRequest(
@@ -96,7 +102,5 @@ export async function importGuestSavesRequest(
         : "Could not add these saves to your account.",
     );
   }
-  const result = savedOpportunityImportResultSchema.parse(body);
-  notifyNextStepsChanged();
-  return result;
+  return savedOpportunityImportResultSchema.parse(body);
 }

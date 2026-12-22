@@ -61,7 +61,8 @@ export function AddFromBuffalo({ projectId }: { projectId: string }) {
   );
 }
 
-const newsOf = (item: AddedItem): string | null =>
+/** What changed about an added thing since it was added, said in blue. */
+export const newsOf = (item: AddedItem): string | null =>
   item.state === "moved"
     ? "New date"
     : item.state === "gone"

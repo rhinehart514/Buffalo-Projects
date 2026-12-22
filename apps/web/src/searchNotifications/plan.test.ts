@@ -106,7 +106,6 @@ describe("planSearchNotifications", () => {
         url(edited),
         url(closed),
         `${SITE}/jobs`,
-        `${SITE}/new-this-week`,
       ]),
     );
     expect(plan.indexNow).not.toContain(url(kept));

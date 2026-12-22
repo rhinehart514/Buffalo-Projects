@@ -28,9 +28,28 @@ describe("foldedPageRedirect", () => {
       "https://buffaloprojects.com/projects?start=example.com",
     );
     expect(at("/check")).toBe("https://buffaloprojects.com/projects");
-    expect(at("/check/badge.svg?address=x")).toBe(
-      "https://buffaloprojects.com/projects",
+    expect(at("/check/badge.svg")).toBe("https://buffaloprojects.com/projects");
+  });
+
+  it("sends the pages merged on December 21 to their one page, query kept", () => {
+    const site = "https://buffaloprojects.com";
+    expect(at("/week")).toBe(`${site}/saved`);
+    expect(at("/week?utm_source=email")).toBe(`${site}/saved?utm_source=email`);
+    expect(at("/map?saved=1")).toBe(`${site}/saved`);
+    expect(at("/?saved=1&utm_source=x")).toBe(`${site}/saved?utm_source=x`);
+    expect(at("/sources?connect=github&project=tract")).toBe(
+      `${site}/projects?view=sources&connect=github&project=tract`,
     );
+    expect(at("/new-this-week/")).toBe(`${site}/jobs?show=new`);
+    expect(at("/guides/ai-events-buffalo")).toBe(
+      `${site}/guides/learn-ai-buffalo`,
+    );
+    expect(at("/guides/wny-ai-resources")).toBe(
+      `${site}/guides/learn-ai-buffalo`,
+    );
+    expect(at("/chatgpt?ref=x")).toBe(`${site}/developers?ref=x#chatgpt`);
+    expect(at("/map?q=welder")).toBeUndefined();
+    expect(at("/guides/learn-ai-buffalo")).toBeUndefined();
   });
 
   it("sends the retired vision and Build Season pages home", () => {

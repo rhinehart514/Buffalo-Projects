@@ -42,6 +42,7 @@ import {
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { whyFailed } from "@/lib/http/whyFailed";
 import { kindMarks, markWords } from "@/profile/marks";
 import {
   fetchYourProjects,
@@ -56,6 +57,7 @@ import {
 } from "@/profile/ownerData";
 import { readOwner } from "@/profile/ownerReads";
 import { dayWord, times, weekWord } from "@/profile/projects/measures/words";
+import { ProjectsTabs, SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
@@ -64,8 +66,8 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
- * Sources, signed in (12/14, the coverage map on the Instrument frame): the
- * bar with one blue Connect a source, four figures (charts filled, what
+ * Sources, a tab of Projects (12/14, the coverage map on the Instrument
+ * frame; a tab since 12/21): the bar with one blue Connect a source, four figures (charts filled, what
  * needs you, sold, people reached), the map of every project's charts
  * filled or waiting on a source, then every source read nightly. A cell or
  * row opens the project's panel with the key field in place. A key is
@@ -73,7 +75,8 @@ import { useAuthStore } from "@/stores/authStore";
  */
 
 const PHONE = "(max-width: 639px)";
-const LEAD_CHART = 40;
+/** The figure line's own height, so a chart never reaches the label above. */
+const LEAD_CHART = 22;
 const DAY_MS = 86_400_000;
 
 function subscribePhone(onChange: () => void): () => void {
@@ -217,7 +220,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   if (initialized && !uid) {
     return (
       <div className={styles["page"]}>
-        <PageBar title="Sources" purpose="What we check for each project" />
+        <PageBar title="Projects" purpose="What we check for each project" />
         <Empty
           variant="gated"
           title="Sign in to see your sources"
@@ -225,8 +228,8 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
           action={{
             href: `/signin?redirect=${encodeURIComponent(
               ask
-                ? `/sources?connect=${ask.connector}&project=${ask.projectId}`
-                : "/sources",
+                ? `${SOURCES_TAB}&connect=${ask.connector}&project=${ask.projectId}`
+                : SOURCES_TAB,
             )}`,
             label: "Sign in",
           }}
@@ -300,8 +303,9 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
     <CrosshairProvider>
       <div className={styles["page"]}>
         <PageBar
-          title="Sources"
+          title="Projects"
           purpose="What we check for each project"
+          beside={<ProjectsTabs current="sources" />}
           stamp={stamp}
           action={connectAction}
         />
@@ -309,7 +313,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
           <Empty
             variant="error"
             title="Your sources didn’t load"
-            description={loaded.error}
+            description={whyFailed(loaded.error)}
             action={
               <Button variant="secondary" size="sm" onClick={() => void load()}>
                 Try again

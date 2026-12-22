@@ -41,7 +41,7 @@ test.describe("Auth guard — middleware redirects", () => {
     });
     expect(response?.status()).toBe(404);
     await expect(
-      page.getByRole("heading", { name: "This one’s off the map." }),
+      page.getByRole("heading", { name: "This page isn’t here." }),
     ).toBeVisible();
   });
 
@@ -49,7 +49,7 @@ test.describe("Auth guard — middleware redirects", () => {
     const response = await page.goto("/pod", { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(404);
     await expect(
-      page.getByRole("heading", { name: "This one’s off the map." }),
+      page.getByRole("heading", { name: "This page isn’t here." }),
     ).toBeVisible();
   });
 });

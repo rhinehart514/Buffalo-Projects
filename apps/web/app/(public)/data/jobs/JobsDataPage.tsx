@@ -92,9 +92,10 @@ function Figures({ summary }: { summary: OpenJobsSummary }) {
       note: `${live.healthySources} of ${live.sources} career sites read on the last run`,
     },
     {
-      label: "State the pay",
+      label: "WNY jobs that state the pay",
       value: percent(live.payPosted.count, live.payPosted.of),
-      note: `${number(live.payPosted.count)} of ${number(live.payPosted.of)} WNY postings`,
+      // /jobs counts its share over every job, so say which ones aren't here.
+      note: `${number(live.payPosted.count)} of ${number(live.payPosted.of)}${live.jobs > live.wnyJobs ? ". The share on Jobs includes the remote ones" : ""}`,
     },
   ];
   if (daysListed.all) {
@@ -301,8 +302,8 @@ function Findings({ summary }: { summary: OpenJobsSummary }) {
       <div className={cn("mt-4 space-y-5", prose)}>
         <p>
           <span className={strong}>
-            {percent(live.payPosted.count, live.payPosted.of)} of postings state
-            the pay.
+            {percent(live.payPosted.count, live.payPosted.of)} of WNY postings
+            state the pay.
           </span>{" "}
           That is {number(live.payPosted.count)} of the{" "}
           {number(live.payPosted.of)} WNY jobs listed today. New York has
@@ -658,7 +659,7 @@ function Access({ summary }: { summary: OpenJobsSummary }) {
             Schema
           </a>{" "}
           ·{" "}
-          <Link className={underline} href="/chatgpt">
+          <Link className={underline} href="/developers#chatgpt">
             Use in ChatGPT or Claude
           </Link>
         </p>

@@ -14,6 +14,10 @@ import type { YourProject } from "@/profile/public/record/ownerActions";
 import { readingsFrom, type ProjectReadings } from "@/projectRecord/readings";
 
 const NOW = new Date("2026-12-15T04:30:00Z");
+const PEOPLE = [
+  { uid: "ada", name: "Ada", photo: null },
+  { uid: "sam", name: "Sam", photo: null },
+];
 
 // The keyboard's row scrolls itself into view; jsdom has no layout.
 Element.prototype.scrollIntoView ??= () => undefined;
@@ -112,7 +116,7 @@ it("sends Connect a source to Sources, and says where the room stands by Stage",
   for (const link of screen.getAllByRole("link", {
     name: "Connect a source",
   })) {
-    expect(link).toHaveAttribute("href", "/sources");
+    expect(link).toHaveAttribute("href", "/projects?view=sources");
   }
   expect(
     screen.getByRole("img", { name: "By Stage: 2 Building" }),
@@ -253,7 +257,8 @@ it("reads as a dense board that says who sees it", () => {
   // A repo is linked; a commit read from it is the step still open.
   expect(screen.getByLabelText("0 of 2 toward Live")).toBeInTheDocument();
   expect(screen.getByText(/Only you/u)).toBeInTheDocument();
-  expect(screen.getByRole("radio", { name: "People" })).toBeInTheDocument();
+  // Nobody else is on it or holds a move, so there is no view by person.
+  expect(screen.queryByRole("radio", { name: "People" })).toBeNull();
 });
 
 it("adds Sales once a project in view has a payments source, and folds the ones with no source", async () => {
@@ -298,6 +303,59 @@ it("adds Sales once a project in view has a payments source, and folds the ones 
   expect(screen.queryByRole("link", { name: "An idea" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "2 with no source" }));
   expect(screen.getByRole("link", { name: "An idea" })).toBeInTheDocument();
+});
+
+it("folds quiet projects inside their own Stage, whose count still includes them", async () => {
+  const user = userEvent.setup();
+  const live = (id: string, name: string): YourProject => {
+    const item = project(id, name);
+    return { ...item, project: { ...item.project, stage: "live" } };
+  };
+  const quiet = (sinceEvidence: number): ProjectReadings => ({
+    ...readings(0, 4),
+    sinceEvidence,
+    quiet: true,
+  });
+  render(
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={[
+          live("p1", "Moving"),
+          live("p2", "Resting"),
+          live("p3", "Asleep"),
+          { ...project("p4", "Later"), people: PEOPLE },
+        ]}
+        readings={{
+          status: "ready",
+          value: {
+            p1: readings(0, 4),
+            p2: quiet(19),
+            p3: quiet(66),
+            p4: readings(0, 4),
+          },
+        }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>,
+  );
+  expect(
+    screen.getByRole("img", { name: "By Stage: 1 Building, 3 Live" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Live\s*3/u })).toBeInTheDocument();
+  const fold = screen.getByRole("button", { name: "2 quiet · 19 to 66 days" });
+  // Under Live, before the next Stage starts.
+  expect(
+    fold.compareDocumentPosition(
+      screen.getByRole("button", { name: /Building\s*1/u }),
+    ) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("img", { name: /^Resting: days with progress/u }),
+  ).toBeInTheDocument();
+  await user.click(fold);
+  expect(screen.getByRole("link", { name: "Resting" })).toBeInTheDocument();
+  // Someone else is on one of them now.
+  expect(screen.getByRole("radio", { name: "People" })).toBeInTheDocument();
 });
 
 it("folds a Stage's rows away and takes them out of the keyboard's walk", async () => {

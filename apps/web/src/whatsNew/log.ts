@@ -4,6 +4,7 @@ import {
   type Release,
   type ReleaseLink,
 } from "@/releases/releases";
+import { isWeekend } from "@/releases/season/handoff";
 import { addDays, todayIso } from "@/time/buffaloDate";
 
 /**
@@ -25,7 +26,11 @@ export interface ShipEntry {
 }
 
 export interface Streak {
-  /** Days in a row with a ship, ending today or, before today's ship, yesterday. */
+  /**
+   * Weekdays in a row with a ship, ending today or, before today's ship, the
+   * weekday before. Nothing ships on a weekend, so one never breaks the run:
+   * the same count /releases numbers its days by.
+   */
   days: number;
   /** First day of the run, YYYY-MM-DD; null with no ships. */
   since: string | null;
@@ -59,20 +64,29 @@ function areaOf(href: string | undefined): string {
   return segment ? segment.toUpperCase() : "BUFFALO";
 }
 
-/** Days shipped in a row, counted from the log alone. */
+function weekdayBefore(day: string): string {
+  let before = addDays(day, -1);
+  while (isWeekend(before)) {
+    before = addDays(before, -1);
+  }
+  return before;
+}
+
+/** Weekdays shipped in a row, counted from the log alone. */
 export function shippedStreak(
   log: readonly ShipEntry[],
   today: string = todayIso(),
 ): Streak {
   const days = new Set(log.map((entry) => entry.date));
   const shippedToday = days.has(today);
-  let cursor = shippedToday ? today : addDays(today, -1);
+  let cursor = shippedToday && !isWeekend(today) ? today : weekdayBefore(today);
+  let since: string | null = null;
   let count = 0;
   while (days.has(cursor)) {
     count += 1;
-    cursor = addDays(cursor, -1);
+    since = cursor;
+    cursor = weekdayBefore(cursor);
   }
-  const since = count ? addDays(cursor, 1) : null;
   return {
     days: count,
     since,
@@ -128,7 +142,7 @@ export function stampParts(day: string): { day: string; month: string } {
   };
 }
 
-/** Days since the first ship, before today, with nothing shipped. */
+/** Weekdays since the first ship, before today, with nothing shipped. */
 export function missedDays(
   log: readonly ShipEntry[],
   today: string = todayIso(),
@@ -137,7 +151,7 @@ export function missedDays(
   const first = log[log.length - 1]?.date;
   let missed = 0;
   for (let day = first; day && day < today; day = addDays(day, 1)) {
-    if (!days.has(day)) {
+    if (!days.has(day) && !isWeekend(day)) {
       missed += 1;
     }
   }

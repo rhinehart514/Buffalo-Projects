@@ -13,9 +13,11 @@ import {
   ApplyByTile,
   daysUntil,
   deadlineDay,
-  PostingSays,
-  postingQuotes,
+  factRows,
+  payQuote,
   shortDay,
+  skillsBeyondLicenses,
+  type StatedFact,
 } from "./postingSays";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
@@ -24,7 +26,9 @@ import { buffaloDaysSince } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
+import { DetailSection } from "@/components/patterns/Detail";
 import type { PageFigure } from "@/components/patterns/PageHead";
+import { RecordActions } from "@/components/patterns/RecordActions";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { ButtonLink } from "@/components/ui/Button";
@@ -60,7 +64,6 @@ import {
   type ClosedJob,
 } from "@/jobs/organizationRecord";
 import {
-  distinctionPhrase,
   distinctionSentence,
   type PostingDistinction,
 } from "@/jobs/postingDistinctions";
@@ -83,6 +86,7 @@ import {
 import { nextInRing } from "@/jobs/relatedJobs";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
 import { rolePath } from "@/jobs/roles";
+import { employerPayWords, shortPay } from "@/jobs/shortPay";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { counted } from "@/lib/counted";
 import { breadcrumbList } from "@/lib/jsonLd";
@@ -94,7 +98,6 @@ import {
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { cn } from "@/lib/utils";
-import { compactPay } from "@/map/compactPay";
 import { answerLine } from "@/organizations/employerAnswer";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import { organizationMark } from "@/organizations/marks";
@@ -109,6 +112,7 @@ import { AddToProject } from "@/profile/projects/AddToProject";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
+import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 // Job pages render on first request; prebuilding all of them (3,178 on 11/8)
@@ -142,7 +146,7 @@ const FROM_THE_POSTING = /\s*\(from the posting\)$/u;
 /**
  * A value the posting states, without its "(from the posting)" tag; null for
  * one a model classified or one nobody listed. A classified value is never
- * shown beside what the posting said: it sits under "How we know" with its tag.
+ * shown beside what the posting said: it sits under "How we know".
  */
 function postingValue(value: string): string | null {
   return FROM_THE_POSTING.test(value)
@@ -150,9 +154,7 @@ function postingValue(value: string): string | null {
     : null;
 }
 
-function isClassified(value: string): boolean {
-  return value.endsWith("(classified)");
-}
+const CLASSIFIED = /\s*\(classified\)$/u;
 
 const REQUIREMENT_HEADINGS: Record<SkillRequirement, string> = {
   required: "Required",
@@ -174,8 +176,8 @@ function PostingSkills({
     <div className={styles["description"]}>
       <h3 className={styles["descriptionTitle"]}>Skills in the posting</h3>
       <p className={styles["skillsLead"]}>
-        Each skill is quoted from the posting. A model sorted them into
-        required, preferred, and mentioned; the quote is the evidence.
+        In the posting’s own words. Required, preferred or mentioned is our
+        reading of them.
       </p>
       {groups.map((group) => (
         <section key={group.requirement} className={styles["skillGroup"]}>
@@ -191,6 +193,23 @@ function PostingSkills({
         </section>
       ))}
     </div>
+  );
+}
+
+function Facts({
+  rows,
+}: {
+  rows: readonly (readonly [label: string, value: string])[];
+}) {
+  return (
+    <dl className={styles["facts"]}>
+      {rows.map(([label, value]) => (
+        <div key={label} className={styles["fact"]}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -404,7 +423,7 @@ function PausedJobListing({
             organizationName={employerName(job)}
             signedOutDoor={{
               level: "notify",
-              sentNote: `Open the link and we’ll let you know on This week when ${employerName(job)} posts it again. We keep asking for 90 days. ${employerName(job)} sees a count of people, never your name.`,
+              sentNote: `Open the link and we’ll let you know when ${employerName(job)} posts it again. We keep asking for 90 days. ${employerName(job)} sees a count of people, never your name.`,
             }}
             choices={[
               {
@@ -543,63 +562,82 @@ export default async function JobDetailPage({ params }: Props) {
   const alwaysHiring = isAlwaysHiring(record.postedAt, generatedAt);
   const occupation = jobOccupation(record);
   const sourceStart = jobListedAtSourceStart(record);
-  const distinctions = jobDistinctions(record).facts;
   const statedLines = jobStatedDistinctions(record);
+  const applyBy = deadlineDay(compiledJob.deadline);
+  const applyByShown = applyBy !== null && daysUntil(applyBy) !== null;
   const workMode = postingValue(compiledJob.workMode);
   const education = postingValue(compiledJob.education);
   const seniority = postingValue(compiledJob.seniority);
-  // What a person decides on, all of it the posting's own: pay, place,
-  // schedule and dates. Nothing a model decided sits in this table.
-  // Posted pay stands beside the title as a figure and the location is in
-  // the line under it, so the table only repeats pay when it adds something:
-  // that it was never posted, or the day the employer itself stated it.
+  const read = record.facts;
+  // What a person decides on, all of it the posting's own, each once and over
+  // the words it came from. Posted pay stands beside the title as a figure, so
+  // its row holds only what the figure leaves out: the employer's words, the
+  // day the employer itself stated it, or that there is none.
   const payStatedByEmployer = Boolean(record.organizationRecord?.payStated);
-  const facts = [
-    ...(pay && !payStatedByEmployer
-      ? []
-      : ([
-          [
-            payLabel(record),
-            pay ? payWithDate(record, pay, formatDate) : PAY_NOT_POSTED,
-          ],
-        ] as const)),
-    ...(workMode ? ([["Work mode", workMode]] as const) : []),
+  const payWords = pay ? employerPayWords(pay) : null;
+  const stated: StatedFact[] = [
+    {
+      label: payLabel(record),
+      value: !pay
+        ? PAY_NOT_POSTED
+        : payStatedByEmployer
+          ? payWithDate(record, pay, formatDate)
+          : null,
+      quotes:
+        pay && !payStatedByEmployer
+          ? [payWords ?? payQuote(read.pay?.quote)]
+          : [],
+    },
+    { label: "Work mode", value: workMode, quotes: [read.workMode?.quote] },
     // Unit, site, shift and hours as the posting labels them.
-    ...statedLines.map((fact) => [fact.label, fact.value] as const),
-    // Shift, hours, licenses, benefits and a bonus the posting states, each
-    // quoted in the jobs API; a shift or hours line shown above is not repeated.
-    ...statementRows(
-      record.facts,
-      new Set(statedLines.map((fact) => fact.kind)),
+    ...statedLines.map(({ label, value }) => ({ label, value })),
+    // A shift or hours line shown above is not repeated.
+    ...statementRows(read, new Set(statedLines.map((fact) => fact.kind))).map(
+      ([label, value, quotes]) => ({ label, value, quotes }),
     ),
-    ...(compiledJob.employmentType === "Unknown"
-      ? []
-      : ([["Employment type", compiledJob.employmentType]] as const)),
-    ...(education ? ([["Education", education]] as const) : []),
-    ...(seniority ? ([["Level", seniority]] as const) : []),
-    ["Posted by employer", formatDate(record.postedAt)],
-    ...(compiledJob.deadline
-      ? ([["Deadline", formatDate(compiledJob.deadline)]] as const)
-      : []),
-  ] as const;
-  // How we know: the source, our first sighting, and every value a model
-  // decided, each still tagged as the model's.
+    {
+      label: "Employment type",
+      value:
+        compiledJob.employmentType === "Unknown"
+          ? null
+          : compiledJob.employmentType,
+    },
+    { label: "Education", value: education },
+    { label: "Level", value: seniority },
+    { label: "Posted by employer", value: formatDate(record.postedAt) },
+    // A day to apply by is the figure and the countdown; only a passed date or
+    // wording such as "Rolling" needs a row.
+    {
+      label: "Deadline",
+      value:
+        compiledJob.deadline && !applyByShown
+          ? formatDate(compiledJob.deadline)
+          : null,
+    },
+  ];
+  const facts = factRows(stated);
+  // How we know: the source, our first sighting, and what we read from the
+  // posting rather than found stated in it, which the lead-in says.
   const classified = (
     [
       ["Work mode", compiledJob.workMode],
       ["Education", compiledJob.education],
       ["Level", compiledJob.seniority],
     ] as const
-  ).filter(([, value]) => isClassified(value));
+  ).flatMap(([label, value]) =>
+    CLASSIFIED.test(value)
+      ? [[label, value.replace(CLASSIFIED, "")] as const]
+      : [],
+  );
+  const ourReading = [
+    ...classified,
+    ...(occupation
+      ? ([["Occupation (O*NET)", occupation.title]] as const)
+      : []),
+  ];
   const knownBy = [
     ["First seen on Buffalo Projects", firstSeenLabel(firstSeenAt)],
     ["Sector", compiledJob.sector],
-    ...classified,
-    ...(occupation
-      ? ([
-          ["Occupation (O*NET)", `${occupation.title} (read by model)`],
-        ] as const)
-      : []),
   ] as const;
   const missingFacts = [
     compiledJob.employmentType === "Unknown" ? "employment type" : null,
@@ -623,37 +661,32 @@ export default async function JobDetailPage({ params }: Props) {
       mark={<Mark name={employer} src={mark?.src} size="lg" />}
     />
   ) : null;
-  // Only what the source gave: posted pay, a stated work mode, its deadline.
-  const applyBy = deadlineDay(compiledJob.deadline);
+  // Work mode is a row with its words, so it isn't a figure too.
   const figures: PageFigure[] = [
-    ...(pay ? [{ value: compactPay(pay), label: "Posted pay" }] : []),
-    ...(workMode ? [{ value: workMode, label: "Work mode" }] : []),
-    ...(applyBy && daysUntil(applyBy) !== null
+    ...(pay ? [{ value: shortPay(pay), label: "Posted pay" }] : []),
+    ...(applyBy && applyByShown
       ? [{ value: shortDay(applyBy), label: "Apply by" }]
       : []),
   ];
-  const skillGroups = postingSkillGroups(record.facts.skills);
+  const skills = skillsBeyondLicenses(read);
+  const openings = employerCollection?.jobs.length ?? 0;
 
   return (
     <PublicDetail
       cover={cover}
       figures={figures}
       after={
-        <PostingSays quotes={postingQuotes(record.facts, Boolean(pay))}>
-          {skillGroups.length > 0 || descriptionHtml ? (
-            <>
-              <PostingSkills skills={record.facts.skills} />
-              {descriptionHtml ? (
-                <div className={styles["description"]}>
-                  <h3 className={styles["descriptionTitle"]}>
-                    Full description
-                  </h3>
-                  <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
-                </div>
-              ) : null}
-            </>
-          ) : null}
-        </PostingSays>
+        skills.length > 0 || descriptionHtml ? (
+          <DetailSection id="posting-says" title="What the posting says">
+            <PostingSkills skills={skills} />
+            {descriptionHtml ? (
+              <div className={styles["description"]}>
+                <h3 className={styles["descriptionTitle"]}>Full description</h3>
+                <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+              </div>
+            ) : null}
+          </DetailSection>
+        ) : null
       }
       structuredData={[
         breadcrumbSchema,
@@ -662,28 +695,21 @@ export default async function JobDetailPage({ params }: Props) {
       backHref="/jobs"
       backLabel="Jobs"
       title={compiledJob.title}
-      subtitle={[
-        employer,
-        compiledJob.location.replace(/, US$/u, ""),
-        // Posted pay stands beside the title as a figure.
-        ...(distinctions.length ? [distinctionPhrase(distinctions)] : []),
-      ].join(" · ")}
+      subtitle={compiledJob.location.replace(/, US$/u, "")}
       summary={
-        <>
-          <Link
-            href={
-              employerCollection
+        <Link
+          href={
+            organization
+              ? `/organizations/${encodeURIComponent(organization.slug)}`
+              : employerCollection
                 ? `/jobs/employer/${employerCollection.slug}`
                 : compiledJob.employerPath
-            }
-            className={cn(styles["employerLink"], "focus-blue")}
-          >
-            {employer} careers
-            {employerCollection
-              ? ` · ${employerCollection.jobs.length.toLocaleString("en-US")} ${employerCollection.jobs.length === 1 ? "opening" : "openings"}`
-              : ""}
-          </Link>
-        </>
+          }
+          className={cn(styles["employerLink"], "focus-blue")}
+        >
+          {employer}
+          {openings ? ` · ${counted(openings, "opening")}` : ""}
+        </Link>
       }
       media={{
         src: mark?.src,
@@ -705,20 +731,16 @@ export default async function JobDetailPage({ params }: Props) {
                 employer={employer}
               />
             </p>
-            <p>
-              Every value above is the listing’s own.
-              {classified.length || occupation
-                ? " A value marked classified or read by model was read from the posting by a model and shown only when it is confident."
-                : ""}
-            </p>
-            <dl className={styles["facts"]}>
-              {knownBy.map(([label, value]) => (
-                <div key={label} className={styles["fact"]}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <Facts rows={knownBy} />
+            {ourReading.length ? (
+              <>
+                <p>
+                  The posting doesn’t state these outright. They’re our
+                  automated reading of it.
+                </p>
+                <Facts rows={ourReading} />
+              </>
+            ) : null}
             {alsoListedAt ? (
               <p>
                 A source also lists this role:{" "}
@@ -782,91 +804,90 @@ export default async function JobDetailPage({ params }: Props) {
             deadline={compiledJob.deadline}
             closesAt={applyAt ? hostname(applyAt) : null}
           />
-          {applyEmail || applyPhone ? (
-            <>
-              <ButtonLink
-                className="mt-3"
-                href={
-                  applyEmail
-                    ? `mailto:${applyEmail}?subject=${encodeURIComponent(compiledJob.title)}`
-                    : `tel:${applyPhone?.replace(/[^\d+]/gu, "")}`
-                }
-              >
-                {applyEmail ? "Email to apply" : "Call to apply"}
-              </ButtonLink>
-              <p className={styles["destination"]}>
-                {applyEmail ?? applyPhone}. It goes straight to {employer}.
-              </p>
-            </>
-          ) : null}
-          {applyAt ? (
-            <>
-              <ButtonLink
-                className="mt-3"
-                render={
-                  <OutboundLink
-                    url={applyAt}
-                    goPath={outboundPathForDetail(compiledJob.detailPath)}
-                    data-apply-job={composed.record.id}
-                  >
-                    {applyLabel(confirmation.sourceIsEmployer)}
-                  </OutboundLink>
-                }
-              >
-                {applyLabel(confirmation.sourceIsEmployer)}
-              </ButtonLink>
-              <p className={styles["destination"]}>
-                Opens {applyDestination(applyAt, confirmation)}
-              </p>
-            </>
-          ) : null}
-          {employerSaid ? (
-            <p className={styles["destination"]}>{employerSaid}</p>
-          ) : null}
-          <InterestControl
-            target={{
-              kind: "job",
-              id: targetIdFromHref(compiledJob.detailPath),
-              organizationId: organization?.id ?? jobOrganizationId(employer),
-            }}
-            label={`${compiledJob.title} at ${employer}`}
-            href={compiledJob.detailPath}
-            organizationName={organization?.displayName ?? employer}
-            signedOutDoor={null}
-            choices={[
-              {
-                level: "interested",
-                label: "I’m interested",
-                pressed: "Interested",
-              },
-            ]}
-          />
-          <AddToProject className="mt-3" path={compiledJob.detailPath} />
-          <SendLink
-            className="mt-3 min-h-11"
-            kind="job"
-            path={compiledJob.detailPath}
-            title={`${compiledJob.title} at ${employer}`}
-          />
-          <AskAboutJob
-            jobId={jobId}
-            title={compiledJob.title}
-            employer={employer}
-            organizationSlug={organization?.slug}
-          />
-          {/* The employer's own jobs are the link under the title. */}
+          <RecordActions
+            primary={
+              applyEmail || applyPhone ? (
+                <ButtonLink
+                  href={
+                    applyEmail
+                      ? `mailto:${applyEmail}?subject=${encodeURIComponent(compiledJob.title)}`
+                      : `tel:${applyPhone?.replace(/[^\d+]/gu, "")}`
+                  }
+                >
+                  {applyEmail ? "Email to apply" : "Call to apply"}
+                </ButtonLink>
+              ) : applyAt ? (
+                <ButtonLink
+                  render={
+                    <OutboundLink
+                      url={applyAt}
+                      goPath={outboundPathForDetail(compiledJob.detailPath)}
+                      data-apply-job={composed.record.id}
+                    >
+                      {applyLabel(confirmation.sourceIsEmployer)}
+                    </OutboundLink>
+                  }
+                >
+                  {applyLabel(confirmation.sourceIsEmployer)}
+                </ButtonLink>
+              ) : null
+            }
+            note={
+              applyEmail || applyPhone
+                ? `${applyEmail ?? applyPhone}. It goes straight to ${employer}.`
+                : applyAt
+                  ? `Opens ${applyDestination(applyAt, confirmation)}`
+                  : null
+            }
+            save={
+              <SaveButton
+                path={compiledJob.detailPath}
+                title={`${compiledJob.title} at ${employer}`}
+              />
+            }
+            send={
+              <SendLink
+                kind="job"
+                label="Send"
+                path={compiledJob.detailPath}
+                title={`${compiledJob.title} at ${employer}`}
+              />
+            }
+            project={<AddToProject path={compiledJob.detailPath} />}
+          >
+            {employerSaid ? (
+              <p className={styles["destination"]}>{employerSaid}</p>
+            ) : null}
+            <InterestControl
+              target={{
+                kind: "job",
+                id: targetIdFromHref(compiledJob.detailPath),
+                organizationId: organization?.id ?? jobOrganizationId(employer),
+              }}
+              label={`${compiledJob.title} at ${employer}`}
+              href={compiledJob.detailPath}
+              organizationName={organization?.displayName ?? employer}
+              signedOutDoor={null}
+              choices={[
+                {
+                  level: "interested",
+                  label: "I’m interested",
+                  pressed: "Interested",
+                },
+              ]}
+            />
+            <AskAboutJob
+              jobId={jobId}
+              title={compiledJob.title}
+              employer={employer}
+              organizationSlug={organization?.slug}
+            />
+          </RecordActions>
+          {/* The employer's own page is the link under the title. */}
           <nav className={styles["links"]} aria-label="Related jobs">
             <Link href="/employers" className="focus-blue">
               Hiring? Post a job
             </Link>
-            {organization ? (
-              <Link
-                href={`/organizations/${encodeURIComponent(organization.slug)}`}
-                className="focus-blue"
-              >
-                About {organization.displayName}
-              </Link>
-            ) : null}
             {sectorCollectionValue(composed.record.sector) ? (
               <Link href={compiledJob.sectorPath} className="focus-blue">
                 {compiledJob.sector} jobs

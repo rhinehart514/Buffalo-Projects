@@ -438,7 +438,7 @@ function eventsReaders(options: EventsMcpServerOptions) {
     options.snapshot ??
     (await (await import("./readContext")).readEventContext()).snapshot;
   const today = options.today ?? utcToday;
-  /** Events first listed after `since`, by the ledger /new-this-week reads. */
+  /** Events first listed after `since`, by the ledger /events?new=1 reads. */
   const listedAfter = async <T extends { id: string }>(
     events: readonly T[],
     since: string,

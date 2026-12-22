@@ -14,7 +14,35 @@ import { stripUnsafeHastUrls } from "@/lib/safeLinkUrl";
 interface HastNode {
   type: string;
   tagName?: string;
+  value?: string;
   children?: HastNode[];
+}
+
+function isBlank(node: HastNode): boolean {
+  return node.children
+    ? node.children.every(isBlank)
+    : node.type === "text" && !node.value?.trim();
+}
+
+/**
+ * A posting's images (logos, banners, tracking pixels) sit on the employer's
+ * own host and mostly load broken here, so they go, with any paragraph or
+ * link that held nothing else.
+ */
+function dropImages(node: HastNode): void {
+  if (!node.children) {
+    return;
+  }
+  node.children = node.children.filter((child) => {
+    if (child.tagName === "img") {
+      return false;
+    }
+    dropImages(child);
+    return !(
+      (child.tagName === "p" || child.tagName === "a") &&
+      isBlank(child)
+    );
+  });
 }
 
 /**
@@ -56,6 +84,7 @@ function demoteHeadings(tree: HastNode): void {
 const markdownToHtml = unified()
   .use(remarkParse)
   .use(remarkRehype)
+  .use(() => dropImages)
   .use(() => demoteHeadings)
   .use(() => stripUnsafeHastUrls)
   .use(rehypeStringify);

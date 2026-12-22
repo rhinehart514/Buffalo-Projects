@@ -11,7 +11,7 @@ import {
 } from "@/week/contracts";
 import { type Want, wantsOf } from "@/week/wants";
 
-/** What Your week asks of the server. Tests hand it a fake. */
+/** What Saved, and Projects for what they want, ask of the server. Tests hand it a fake. */
 export interface WeekApi {
   read(): Promise<WeekView>;
   /** Just what they want from Buffalo. */
@@ -19,19 +19,14 @@ export interface WeekApi {
   /** Records this look and answers the one it compares against. */
   look(): Promise<string | null>;
   change(mutation: Exclude<WeekMutation, { action: "look" }>): Promise<void>;
-  /** Saves a map item, the same Saved the map keeps. */
-  save(itemId: string): Promise<void>;
-  unsave(itemId: string): Promise<void>;
 }
 
-/** Where Your week is held in the shared signed-in cache. */
+/** Where the week is held in the shared signed-in cache. */
 export function weekKey(api: WeekApi): string {
   return `week:${sourceOf(api)}`;
 }
 
-const put = (
-  body: WeekMutation | { action: "save" | "remove"; id: string },
-) => ({
+const put = (body: WeekMutation) => ({
   method: "PUT",
   headers: { "content-type": "application/json" },
   body: JSON.stringify(body),
@@ -42,7 +37,7 @@ const readWeek = async () =>
     await clientRequest<unknown>(
       "/api/week",
       { cache: "no-store" },
-      "Your week didn’t load.",
+      "What’s new for you didn’t load.",
     ),
   );
 
@@ -84,20 +79,6 @@ export const weekApi: WeekApi = {
     await clientRequest<unknown>(
       "/api/week",
       put(mutation),
-      "That didn’t save. Try again.",
-    );
-  },
-  async save(itemId) {
-    await clientRequest<unknown>(
-      "/api/builder/next-steps",
-      put({ action: "save", id: itemId }),
-      "That didn’t save. Try again.",
-    );
-  },
-  async unsave(itemId) {
-    await clientRequest<unknown>(
-      "/api/builder/next-steps",
-      put({ action: "remove", id: itemId }),
       "That didn’t save. Try again.",
     );
   },

@@ -2,7 +2,7 @@ import { recordIdSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { buildJson } from "@/lib/http/response";
-import { addedPathSchema } from "@/projectRecord/added";
+import { addedPathSchema } from "@/listings/item";
 import {
   addToProject,
   readAdded,

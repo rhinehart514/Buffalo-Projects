@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { stashDoorSaid } from "@/emailDoor/client";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { shortPay } from "@/jobs/shortPay";
 import { getIdToken } from "@/lib/http/getIdToken";
 import {
   employerContextSchema,
@@ -59,6 +60,12 @@ const NOTHING_READ: PostingRead = {
   description: "",
 };
 
+/**
+ * How long reading may take before we go on with the words as pasted. A slow
+ * read must never leave someone watching a spinner with nothing to do.
+ */
+const READ_LIMIT_MS = 12_000;
+
 const errorSchema = z.object({ error: z.string() });
 
 async function errorOf(response: Response, fallback: string): Promise<string> {
@@ -71,43 +78,106 @@ async function errorOf(response: Response, fallback: string): Promise<string> {
  * post it (signed in) or confirm it by email. Nothing is stored until the
  * person asks for it to be posted.
  */
-export function PostJob({ waiting }: { readonly waiting: boolean }) {
+export function PostJob({
+  waiting,
+  employer = "",
+}: {
+  readonly waiting: boolean;
+  /** An employer to start from, when arriving from its page. */
+  readonly employer?: string;
+}) {
   const [read, setRead] = useState<PostingRead | null>(null);
+  // A job sent for a person to check, kept to show back what was sent.
+  const [sent, setSent] = useState<SentJob | null>(null);
 
-  if (waiting) {
-    return (
-      <FormPage
-        align="top"
-        title="We have your job"
-        lede="A person checks that you’re with the employer, usually within a day. Then it goes live."
-      >
-        <div className={styles["moves"]}>
-          <ButtonLink href="/jobs">See Buffalo jobs</ButtonLink>
-          <ButtonLink variant="secondary" href="/employers">
-            Post another
-          </ButtonLink>
-        </div>
-      </FormPage>
-    );
+  if (waiting || sent) {
+    return <Waiting job={sent} />;
   }
   return (
     <FormPage
       align="top"
       title={read ? "Check your job" : "Post a job"}
-      lede={
-        read
-          ? "We filled in what your posting says. Anything it didn’t say is yours to add."
-          : LEDE
-      }
+      lede={read ? checkLede(read) : LEDE}
     >
       {read ? (
-        <JobForm read={read} onBack={() => setRead(null)} />
+        <JobForm
+          read={read}
+          employer={employer}
+          onBack={() => setRead(null)}
+          onSent={setSent}
+        />
       ) : (
         <Paste onRead={setRead} />
       )}
       <p className={styles["host"]}>
         Hosting an event instead? <Link href="/events/host">List it here</Link>
       </p>
+    </FormPage>
+  );
+}
+
+/** What the person has been told is on the form, said only when it is true. */
+function checkLede(read: PostingRead): string {
+  if (read.title || read.employer || read.pay || read.location || read.apply) {
+    return "We filled in what your posting says. Anything it didn’t say is yours to add.";
+  }
+  return read.description
+    ? "We kept your words as the job. Fill in the rest below."
+    : "Fill in the job below. People apply straight to you.";
+}
+
+/** The job as it was sent, for the page that says where it stands. */
+export interface SentJob {
+  readonly title: string;
+  readonly employer: string;
+  readonly pay: string | null;
+  readonly location: string | null;
+  readonly apply: string;
+  readonly description: string;
+}
+
+/**
+ * Where a job stands once a person has to check it. With the job in hand it
+ * is shown as it will read; opened from the email link on another device it
+ * is not known, and the page says only what it can.
+ */
+export function Waiting({ job }: { readonly job: SentJob | null }) {
+  return (
+    <FormPage
+      align="top"
+      title="We have your job"
+      lede={
+        job
+          ? `A person checks that you’re with ${job.employer}, usually within a day. Then it goes live.`
+          : "A person checks that you’re with the employer, usually within a day. Then it goes live."
+      }
+    >
+      {job ? (
+        <article
+          className={styles["asRead"]}
+          aria-label="Your job as it will read"
+        >
+          <h2>{job.title}</h2>
+          <p className={styles["asReadMeta"]}>
+            {[job.employer, job.location].filter(Boolean).join(" · ")}
+          </p>
+          <p className={styles["asReadMeta"]}>
+            {job.pay ? shortPay(job.pay) : "No pay stated"}
+          </p>
+          <p className={styles["asReadMeta"]}>Apply: {job.apply}</p>
+          <p className={styles["asReadWords"]}>{job.description}</p>
+        </article>
+      ) : null}
+      <p className={styles["change"]}>
+        To change it or take it back, <Link href="/support">write to us</Link>.
+        Until a person has checked it, nothing is public.
+      </p>
+      <div className={styles["moves"]}>
+        <ButtonLink href="/jobs">See Buffalo jobs</ButtonLink>
+        <ButtonLink variant="secondary" href="/employers">
+          Post another
+        </ButtonLink>
+      </div>
     </FormPage>
   );
 }
@@ -132,6 +202,7 @@ function Paste({ onRead }: { readonly onRead: (read: PostingRead) => void }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pasted }),
+        signal: AbortSignal.timeout(READ_LIMIT_MS),
       });
       if (!response.ok) {
         setProblem(await errorOf(response, "That didn’t read. Try again."));
@@ -328,10 +399,14 @@ function useEmployerContext(
 
 function JobForm({
   read,
+  employer,
   onBack,
+  onSent,
 }: {
   readonly read: PostingRead;
+  readonly employer: string;
   readonly onBack: () => void;
+  readonly onSent: (job: SentJob) => void;
 }) {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
@@ -340,7 +415,7 @@ function JobForm({
   const [postId] = useState(() => globalThis.crypto.randomUUID());
   const [draft, setDraft] = useState<Draft>({
     title: read.title?.value ?? "",
-    employer: read.employer?.value ?? "",
+    employer: read.employer?.value ?? employer,
     website: "",
     pay: read.pay?.value ?? "",
     fewPeople: false,
@@ -419,6 +494,19 @@ function JobForm({
       const result = employerPostResultSchema.parse(await response.json());
       if (result.status === "held") {
         setError(result.said);
+        return;
+      }
+      // A job waiting on a person stays here, shown back as it will read; a
+      // live one goes to its page, which says how to change or close it.
+      if (result.status === "review") {
+        onSent({
+          title: draft.title.trim(),
+          employer: draft.employer.trim(),
+          pay: draft.pay?.trim() || null,
+          location: draft.location.trim() || null,
+          apply: draft.apply.trim(),
+          description: draft.description.trim(),
+        });
         return;
       }
       stashDoorSaid(result.said);

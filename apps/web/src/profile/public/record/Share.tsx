@@ -17,7 +17,15 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Popover } from "@/components/ui/Popover";
 import { Check, Link2, Lock } from "@/icons";
-import { useOwnerRead, writeOwner } from "@/profile/ownerReads";
+import {
+  fetchOwnProject,
+  fetchYourProjects,
+  projectKey,
+  PROJECTS,
+  useYourProjects,
+} from "@/profile/ownerData";
+import { readOwner, useOwnerRead, writeOwner } from "@/profile/ownerReads";
+import { WaitingSources } from "@/profile/projects/WaitingSource";
 import type { JoinAsk } from "@/projectRecord/joins";
 import type { SharedNoteRead } from "@/projectRecord/shareLinks";
 import { useAuthStore } from "@/stores/authStore";
@@ -103,8 +111,59 @@ function askedLine(ask: JoinAsk): string {
  * What the link shows and what it never does. Kept in step with
  * `sharedProject` in app/(link)/s/[token]/page.tsx.
  */
-export const THEY_SEE =
-  "They see its name, Stage, sources, what its sources report and the lines you choose to show. Never your name, email, company facts or funding.";
+const THEY_SEE =
+  "They see its name, Stage, sources, what its sources report and the lines you choose to show.";
+const NEVER = "Never your name, email, company facts or funding.";
+
+/**
+ * What the link shows, and while a source isn't confirmed as theirs, what it
+ * leaves out with the step that confirms it beside it.
+ */
+function WhatTheySee({ projectId }: { projectId: string }) {
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const yours = useYourProjects(uid).value;
+  const sources =
+    yours?.projects.find((item) => item.project.id === projectId)?.project
+      .sources ?? [];
+  const waiting = sources.filter((source) => source.confirm);
+  if (!uid || !yours || !waiting.length) {
+    return (
+      <p className={styles["note"]}>
+        {THEY_SEE} {NEVER}
+      </p>
+    );
+  }
+  const names = waiting.map((source) => source.label).join(" and ");
+  const alone = waiting.length === sources.length;
+  return (
+    <>
+      <div className={styles["unconfirmed"]}>
+        <p className={styles["state"]}>
+          {alone
+            ? `For now they see its name and description only. ${names} stays hidden, and its Stage reads “Not confirmed yet”, until you show it’s yours.`
+            : `They won’t see ${names}, or anything read from it, until you show it’s yours.`}
+        </p>
+        <WaitingSources
+          projectId={projectId}
+          sources={waiting}
+          onChecked={() => {
+            void readOwner(uid, PROJECTS, fetchYourProjects, { force: true });
+            void readOwner(
+              uid,
+              projectKey(yours.handle, projectId),
+              () => fetchOwnProject(yours.handle, projectId),
+              { force: true },
+            );
+          }}
+        />
+      </div>
+      <p className={styles["note"]}>
+        {alone ? null : `${THEY_SEE} `}
+        {NEVER}
+      </p>
+    </>
+  );
+}
 
 function stop(event: { stopPropagation: () => void }) {
   event.stopPropagation();
@@ -240,7 +299,7 @@ export function SharePanel({
           </Button>
         </>
       )}
-      <p className={styles["note"]}>{THEY_SEE}</p>
+      <WhatTheySee projectId={projectId} />
       {entry?.notes.length ? (
         <SharedNotes projectId={projectId} notes={entry.notes} />
       ) : null}
@@ -428,7 +487,7 @@ export function SharingChip({
   projectId: string;
   name: string;
   onlyShared?: boolean;
-  /** In a narrow table cell: the state alone, its detail said aloud only. */
+  /** In a narrow table cell: the mark alone, its words on hover and aloud. */
   brief?: boolean;
 }) {
   const { all } = useSharing();
@@ -458,12 +517,13 @@ export function SharingChip({
           data-brief={brief ? "" : undefined}
           onClick={stop}
           onKeyDown={stop}
+          title={brief ? words.state : undefined}
           aria-label={`Sharing: ${words.state}${words.detail ? `, ${words.detail}` : ""}`}
         />
       }
     >
       <Glyph size={14} aria-hidden="true" />
-      <span>{words.state}</span>
+      {brief && !entry.asks.length ? null : <span>{words.state}</span>}
       {words.detail ? (
         <span className={styles["detail"]}>· {words.detail}</span>
       ) : null}

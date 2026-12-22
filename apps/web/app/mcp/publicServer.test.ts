@@ -991,7 +991,7 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
     expect(Boolean(wrong.error) || wrong.result?.isError === true).toBe(true);
   });
 
-  it("lists only events first listed after newSince, as /new-this-week does", async () => {
+  it("lists only events first listed after newSince, as /events?new=1 does", async () => {
     const id = snapshot.events[0]!.id;
     const listed = { firstSeenAt: "2026-10-10T12:00:00.000Z", removedAt: null };
     const after = await call(

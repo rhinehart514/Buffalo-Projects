@@ -61,8 +61,6 @@ export interface EventListRow {
   readonly organizerUrl: string | null;
   /** Where the listing was read, as a host name ("eventbrite.com"); null if unreadable. */
   readonly source: string | null;
-  /** The picture the host published for it, cached on our origin; null if none. */
-  readonly imagePath: string | null;
 }
 
 /**
@@ -141,7 +139,6 @@ export function toRow(
     admission: event.admission ?? null,
     organizerUrl: eventOrganizerUrl(event),
     source: hostName(event.source.canonicalUrl),
-    imagePath: event.imagePath,
   };
 }
 

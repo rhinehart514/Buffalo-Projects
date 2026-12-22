@@ -40,7 +40,7 @@ export type WeekSearch = z.infer<typeof weekSearchSchema>;
 /** Something saved that its source has changed or taken down since. */
 export const weekSavedChangeSchema = z.object({
   id: z.string(),
-  kind: z.enum(["job", "event", "venue"]),
+  kind: z.enum(["job", "event", "venue", "funding"]),
   title: z.string(),
   organization: z.string(),
   href: z.string(),

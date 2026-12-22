@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
+  collectionHeading,
   getJobCollection,
   jobCollectionMetadata,
   topEmployers,
@@ -73,7 +74,7 @@ export default async function SectorJobsPage({ params }: Props) {
   );
   return (
     <JobCollectionPage
-      title={`${label} jobs in Buffalo and WNY`}
+      title={collectionHeading(projection)}
       description={`Current ${label.toLowerCase()} openings collected from credited employer, public, and local sources.`}
       projection={projection}
       canonicalPath={canonicalPath}

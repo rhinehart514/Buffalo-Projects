@@ -78,6 +78,11 @@ describe("ClaimOrganizationScreen", () => {
     expect(
       await screen.findByRole("heading", { name: "You’re approved" }),
     ).toBeVisible();
+    // Claiming leads on to posting a job, as this employer.
+    expect(screen.getByRole("link", { name: "Post a job" })).toHaveAttribute(
+      "href",
+      "/employers?employer=Test%20Organization",
+    );
     expect(
       screen.queryByLabelText(/How you’re connected/),
     ).not.toBeInTheDocument();

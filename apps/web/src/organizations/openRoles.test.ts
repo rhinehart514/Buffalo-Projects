@@ -38,6 +38,7 @@ function record(
     degree: null,
     occupation: null,
     pay: null,
+    postedAt: null,
     intervals: [{ listedAt, removedAt: null }],
     ...overrides,
   };
@@ -229,6 +230,7 @@ describe("rolesSentence", () => {
     floor: false,
     returns: 0,
     pay: "$30",
+    postedAt: null,
     applyHref: null,
     said: null,
     ...over,
@@ -243,7 +245,7 @@ describe("rolesSentence", () => {
     roles,
   });
 
-  it("leads with the numbers it can support", () => {
+  it("leads with the numbers it can support, and leaves this week to the figure beside the name", () => {
     expect(
       rolesSentence(
         read([
@@ -252,7 +254,7 @@ describe("rolesSentence", () => {
           role({ id: "c" }),
         ]),
       ),
-    ).toBe("3 open roles: 1 up this week, 1 up since before Aug 1.");
+    ).toBe("3 open roles: 1 up since before Aug 1.");
   });
 
   it("leaves pay to the page's first lines, so it is said once", () => {

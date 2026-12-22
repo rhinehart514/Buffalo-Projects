@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 
+import { toOrganizationPages } from "../_lib/collections";
+
 import styles from "./JobCollectionPage.module.css";
 import { jobShowTags } from "./jobShows";
+import { LinkFold } from "./LinkFold";
 import { peekJob } from "./peekJob";
+import { ShowMore } from "./ShowMore";
 
 import type { DaysListed } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
@@ -15,25 +19,22 @@ import {
 } from "@/components/patterns/Grid";
 import {
   IndexFacts,
-  IndexGroup,
   IndexLinks,
   IndexNote,
   IndexPage,
 } from "@/components/patterns/IndexPage";
-import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
+import { Freshness } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
+import { shortPay } from "@/jobs/shortPay";
 import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
-import { compactPay } from "@/map/compactPay";
+import { STALE_AFTER_HOURS } from "@/ops/dataFreshness";
 import { organizationMark } from "@/organizations/marks";
 import { organizationEntityId } from "@/organizations/search";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
-import type {
-  JobCollectionProjection,
-  JobCollectionRelatedGroup,
-} from "@/queries/jobCollections";
+import type { JobCollectionProjection } from "@/queries/jobCollections";
 import {
   groupRoles,
   placeCount,
@@ -43,27 +44,25 @@ import {
 } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 
 /**
- * New when this run's check of the source still lists it and it was posted
- * within a day of that check; confirmed when this run's check lists it;
- * stale when it is carried from an earlier check (the source was not read
- * cleanly this run, which is not the same as the source dropping it).
+ * Stale when the latest run could not confirm the job at its source and the
+ * last check that did is older than the refresh is allowed to be
+ * (`STALE_AFTER_HOURS`). One missed read inside that window is not a mark
+ * against the job, so its row says nothing.
  */
-export function jobFreshness(
-  job: Pick<BuffaloNowJob, "postedAt" | "sourceConfirmation">,
-): FreshnessState | null {
+export function isStale(
+  job: Pick<BuffaloNowJob, "sourceConfirmation">,
+  now = Date.now(),
+): boolean {
   const confirmation = job.sourceConfirmation;
-  if (!confirmation) {
-    return null;
-  }
-  if (confirmation.state !== "current") {
-    return "stale";
-  }
-  const posted = job.postedAt ? Date.parse(job.postedAt) : Number.NaN;
-  const checked = Date.parse(confirmation.at);
-  return checked - posted < DAY_MS ? "new" : "current";
+  return (
+    confirmation !== undefined &&
+    confirmation !== null &&
+    confirmation.state !== "current" &&
+    now - Date.parse(confirmation.at) > STALE_AFTER_HOURS * HOUR_MS
+  );
 }
 
 type JobColumn = "role" | "employer" | "where" | "pay" | "posted";
@@ -124,21 +123,22 @@ function Pay({ job }: { job: BuffaloNowJob }) {
   // Shortened to one line ("$56–76K/yr"); the full wording is the tooltip
   // and stays on the job's own page.
   return job.pay ? (
-    <span title={job.pay}>{compactPay(job.pay)}</span>
+    <span>{shortPay(job.pay)}</span>
   ) : (
     <span className={styles["unstated"]}>No pay listed</span>
   );
 }
 
 /**
- * When it was posted. The page bar says every row was checked today, so a
- * row only marks the exception: one carried from an earlier check.
+ * When it was posted, or that it is always hiring (up more than 180 days,
+ * where a date a year old would read as a mistake). A row marks only the
+ * exception: a job we haven't been able to confirm lately.
  */
 function Posted({ job }: { job: BuffaloNowJob }) {
   const confirmation = job.sourceConfirmation;
-  const date = shortDate(job.postedAt);
-  if (!confirmation || jobFreshness(job) !== "stale") {
-    return <>{date}</>;
+  const posted = job.alwaysHiring ? "Always hiring" : shortDate(job.postedAt);
+  if (!confirmation || !isStale(job)) {
+    return <>{posted}</>;
   }
   return (
     <span className={styles["confirmed"]}>
@@ -147,7 +147,7 @@ function Posted({ job }: { job: BuffaloNowJob }) {
         size="sm"
         label={`Last confirmed ${formatBuffaloDate(confirmation.at, { year: undefined })}`}
       />
-      {date}
+      {posted}
     </span>
   );
 }
@@ -183,6 +183,11 @@ function jobSort(job: BuffaloNowJob): GridRow<JobColumn>["sort"] {
   };
 }
 
+/** An employer or a town: cut short on a phone, so the date keeps its line. */
+function Named({ children }: { children: string }) {
+  return <span className={styles["named"]}>{children}</span>;
+}
+
 /** One opening: the role opens its page; Apply goes straight to the source. */
 function jobRow(job: BuffaloNowJob): GridRow<JobColumn> {
   return {
@@ -191,9 +196,13 @@ function jobRow(job: BuffaloNowJob): GridRow<JobColumn> {
     title: job.title,
     href: job.detailPath,
     cells: {
-      role: <Link href={job.detailPath}>{job.title}</Link>,
-      employer: job.employer,
-      where: job.city ?? job.location ?? "—",
+      role: (
+        <span className={styles["role"]}>
+          <Link href={job.detailPath}>{job.title}</Link>
+        </span>
+      ),
+      employer: <Named>{job.employer}</Named>,
+      where: <Named>{job.city ?? job.location ?? "—"}</Named>,
       pay: <Pay job={job} />,
       posted: <Posted job={job} />,
     },
@@ -225,7 +234,7 @@ function requisitionRow(
           </span>
         </span>
       ),
-      employer: first.employer,
+      employer: <Named>{first.employer}</Named>,
       where: first.city ?? first.location ?? "—",
       pay: sharedPay(group.jobs),
       posted: <Posted job={newest} />,
@@ -273,7 +282,7 @@ function storeOf(job: BuffaloNowJob): string {
  */
 function sharedPay(jobs: readonly BuffaloNowJob[]): ReactNode {
   const posted = jobs.filter((job) => job.pay);
-  const pays = new Set(posted.map((job) => compactPay(job.pay!)));
+  const pays = new Set(posted.map((job) => shortPay(job.pay!)));
   if (pays.size !== 1) {
     return posted.length ? "Varies" : <Pay job={jobs[0]!} />;
   }
@@ -317,7 +326,7 @@ function placesRow(group: RequisitionGroup<BuffaloNowJob>): GridRow<JobColumn> {
           <span className={styles["foldCount"]}>{places} locations</span>
         </span>
       ),
-      employer: first.employer,
+      employer: <Named>{first.employer}</Named>,
       where: towns === 1 ? place(first) : `${towns} towns`,
       pay: sharedPay(group.jobs),
       posted: <Posted job={newest} />,
@@ -378,7 +387,7 @@ function marked(
     );
     const tags = jobShowTags(members);
     return Number.isFinite(seen)
-      ? { tags, "first-seen": String(seen) }
+      ? { tags: `new ${tags}`.trim(), "first-seen": String(seen) }
       : { tags };
   };
   const children = row.rows?.map((child) => {
@@ -390,15 +399,16 @@ function marked(
     : { ...row, data: data(jobs) };
 }
 
-// Full rows carry pay, the source check, and an apply link. Past FULL_ROWS,
-// openings are listed as plain links, and past MORE_LINKS of those the list
-// stops: Next sends the rendered tree twice (HTML plus the RSC payload), so
-// Buffalo's town page, listing every opening, ran past a megabyte and Google
-// left the large hubs unindexed. Every opening keeps its own page in the
-// sitemap, and the tail links the narrower collections that list it.
-const FULL_ROWS = 25;
+// A list opens with PAGE_ROWS rows and "Show more" asks the server for the
+// rest, PAGE_ROWS at a time. Next sends the rendered tree twice (HTML plus the
+// RSC payload), so Buffalo's town page, listing every opening, ran past a
+// megabyte and Google left the large hubs unindexed. For the same reason a
+// long list starts over at the top after PAGES_TOGETHER pages.
+export const PAGE_ROWS = 40;
+const PAGES_TOGETHER = 5;
+// The openings after the first page also stand as plain links, folded closed,
+// so a hub still links them for a search engine that never presses Show more.
 const MORE_LINKS = 100;
-const ALWAYS_HIRING_LINKS = 40;
 // A role page links every opening it lists, so each classified posting keeps
 // one hub link however the town, field and employer pages are capped.
 const ROLE_LINKS = Number.POSITIVE_INFINITY;
@@ -415,82 +425,99 @@ export function newestFirst(
   );
 }
 
+/** The one order every jobs list keeps: newest first, then the postings up
+ * more than 180 days. */
+export function listOrder(left: BuffaloNowJob, right: BuffaloNowJob): number {
+  return (
+    Number(Boolean(left.alwaysHiring)) - Number(Boolean(right.alwaysHiring)) ||
+    newestFirst(left, right)
+  );
+}
+
+function openingsIn(
+  groups: readonly RequisitionGroup<BuffaloNowJob>[],
+): number {
+  return groups.reduce((sum, group) => sum + group.jobs.length, 0);
+}
+
+/**
+ * Openings in the order given, one row a role, `page` pages down. Every jobs
+ * list on the site is this one, so a row reads the same wherever it stands.
+ */
 export function JobList({
   jobs,
   label,
-  fullRows = FULL_ROWS,
+  path,
+  page = 1,
   moreLinks = MORE_LINKS,
-  narrower = [],
   firstSeen,
 }: {
   jobs: readonly BuffaloNowJob[];
   label: string;
-  fullRows?: number;
+  /** This list's own address, with its search or chip: later pages add `page`. */
+  path: string;
+  /** How far down the reader has asked to go; past the end is the last page. */
+  page?: number;
   moreLinks?: number;
-  /** Narrower collections that list the openings this page leaves out. */
-  narrower?: readonly JobCollectionRelatedGroup[];
   /** When each opening new this week was first seen, in ms, by job id. */
   firstSeen?: ReadonlyMap<string, number>;
 }) {
   const groups = spreadEmployers(groupRoles(jobs));
-  const full = groups.slice(0, fullRows);
-  const rest = groups
-    .slice(fullRows)
-    .flatMap((group) => group.jobs)
-    .sort(newestFirst);
-  const inGrid = full.reduce((sum, group) => sum + group.jobs.length, 0);
-  const linked = rest.slice(0, moreLinks);
-  const unlisted = rest.length - linked.length;
-  const narrowerLinks = narrower.flatMap((group) => group.links).slice(0, 12);
+  const pages = Math.max(1, Math.ceil(groups.length / PAGE_ROWS));
+  const current = Math.min(page, pages);
+  const skippedPages =
+    Math.floor((current - 1) / PAGES_TOGETHER) * PAGES_TOGETHER;
+  const start = skippedPages * PAGE_ROWS;
+  const end = current * PAGE_ROWS;
+  const shown = groups.slice(start, end);
+  const rest = groups.slice(end);
+  const before = openingsIn(groups.slice(0, start));
+  const pageHref = (number: number) =>
+    number === 1
+      ? path
+      : `${path}${path.includes("?") ? "&" : "?"}page=${number}`;
+  const startsOver = current % PAGES_TOGETHER === 0;
+  const linked =
+    current === 1
+      ? rest.flatMap((group) => group.jobs).slice(0, moreLinks)
+      : [];
   return (
-    <>
-      {full.length ? (
+    <div className={styles["jobList"]}>
+      {skippedPages ? (
+        <ShowMore
+          href={pageHref(skippedPages)}
+          label="Earlier in this list"
+          inPlace={false}
+        />
+      ) : null}
+      {shown.length ? (
         <Grid
           label={label}
           columns={JOB_COLUMNS}
-          rows={full.map((group) =>
+          rows={shown.map((group) =>
             marked(roleRow(group), group.jobs, firstSeen),
           )}
           bulk={BULK}
           peek={peekJob}
           actionsOnPhone={false}
-          summary={`${inGrid.toLocaleString("en-US")} of ${counted(jobs.length, "opening")} in full`}
+          summary={`${(before + 1).toLocaleString("en-US")}–${(before + openingsIn(shown)).toLocaleString("en-US")} of ${counted(jobs.length, "opening")}`}
         />
       ) : null}
-      {linked.length ? (
-        <ol
-          className={styles["compactJobs"]}
-          aria-label={
-            full.length
-              ? `${label}: ${rest.length.toLocaleString("en-US")} more`
-              : label
-          }
-        >
-          {linked.map((job) => (
-            <li
-              key={job.detailPath}
-              data-listing=""
-              data-tags={jobShowTags([job])}
-            >
-              <Link href={job.detailPath}>
-                <span>{job.title}</span>
-                <span>{job.employer}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+      {rest.length ? (
+        <ShowMore
+          href={pageHref(current + 1)}
+          label={startsOver ? "Next page" : "Show more"}
+          inPlace={!startsOver}
+        />
       ) : null}
-      {unlisted > 0 ? (
-        <div className={styles["unlisted"]}>
-          <p className={styles["groupNote"]}>
-            {unlisted.toLocaleString("en-US")} more opening
-            {unlisted === 1 ? " is" : "s are"} not listed here.
-            {narrowerLinks.length ? " Narrow the list to find them:" : ""}
-          </p>
-          <IndexLinks title="Narrower lists" hideTitle links={narrowerLinks} />
-        </div>
-      ) : null}
-    </>
+      <LinkFold
+        title="More openings, as links"
+        links={linked.map((job) => ({
+          href: job.detailPath,
+          label: `${job.title}, ${job.employer}`,
+        }))}
+      />
+    </div>
   );
 }
 
@@ -505,9 +532,11 @@ export function JobCollectionPage({
   photo = null,
   trail = [],
   structuredData: extraStructuredData = [],
+  page = 1,
 }: {
   title: string;
-  description: string;
+  /** What the list holds, in a sentence; a later page leaves it out. */
+  description?: string;
   projection: JobCollectionProjection;
   canonicalPath: string;
   /** The organization profile these openings belong to, for employer pages. */
@@ -522,35 +551,12 @@ export function JobCollectionPage({
   trail?: readonly BreadcrumbStep[];
   /** More schema.org nodes for the page graph, describing visible content. */
   structuredData?: readonly object[];
+  /** How far down the list the reader has asked to go. */
+  page?: number;
 }) {
   const { jobs, facts, relatedGroups: groups } = projection.data;
-  const sortedJobs = [...jobs].sort(
-    (left, right) =>
-      left.employer.localeCompare(right.employer) ||
-      left.title.localeCompare(right.title),
-  );
-  // Postings over 180 days old are listed apart, after the fresh ones.
-  const fresh = sortedJobs.filter((job) => !job.alwaysHiring);
-  const alwaysHiring = sortedJobs.filter((job) => job.alwaysHiring);
-  const orderedJobs = [...fresh, ...alwaysHiring];
+  const orderedJobs = [...jobs].sort(listOrder);
   const kind = projection.data.collection.kind;
-  const scopeFacts =
-    kind === "employer"
-      ? [
-          ["Published locations", facts.locations],
-          ["Fields represented", facts.sectors],
-        ]
-      : kind === "location"
-        ? [
-            ["Employers hiring", facts.employers],
-            ["Full-time", facts.fullTime],
-            ["Part-time", facts.partTime],
-            ["Fields represented", facts.sectors],
-          ]
-        : [
-            ["Employers hiring", facts.employers],
-            ["Published locations", facts.locations],
-          ];
   const pageUrl = `${SITE_URL}${canonicalPath}`;
   const structuredData = {
     "@context": "https://schema.org",
@@ -615,27 +621,16 @@ export function JobCollectionPage({
         ) : null
       }
       structuredData={structuredData}
-      aside={
+      more={
         <>
-          <p>{description}</p>
-          <IndexFacts
-            title="What the current sources show"
-            facts={[
-              ["Current openings", jobs.length],
-              ...scopeFacts,
-              ["Openings with pay", facts.listingsWithPay],
-            ].map(([label, value]) => [
-              String(label),
-              Number(value).toLocaleString("en-US"),
-            ])}
-          >
-            <p>
-              {counted(facts.sources, "credited source")}
-              {facts.latestCheck
-                ? ` · Most recently checked ${formatBuffaloDate(facts.latestCheck)}`
-                : ""}
-            </p>
-          </IndexFacts>
+          {more}
+          {groups.map((group) => (
+            <IndexLinks
+              key={group.title}
+              title={group.title}
+              links={toOrganizationPages(group.links, jobs)}
+            />
+          ))}
           {daysListed ? (
             <IndexFacts
               title="How long postings stay up"
@@ -653,53 +648,22 @@ export function JobCollectionPage({
               </p>
             </IndexFacts>
           ) : null}
-          {groups.map((group) => (
-            <IndexLinks
-              key={group.title}
-              title={group.title}
-              links={group.links}
-            />
-          ))}
-        </>
-      }
-      more={
-        <>
-          {more}
           <IndexNote>
-            You apply on the site that posted the job, never here. Check there
-            that it is still open.
+            {description ? `${description} ` : ""}You apply on the site that
+            posted the job, never here. Check there that it is still open.
           </IndexNote>
         </>
       }
     >
       <section aria-label="Current openings" className={styles["openings"]}>
         <JobList
-          jobs={fresh}
+          jobs={orderedJobs}
           label={title}
+          path={canonicalPath}
+          page={page}
           moreLinks={kind === "role" ? ROLE_LINKS : MORE_LINKS}
-          narrower={groups}
         />
       </section>
-      {alwaysHiring.length ? (
-        <IndexGroup
-          id="always-hiring"
-          title="Always hiring"
-          count={alwaysHiring.length}
-          rows={[]}
-        >
-          <p className={styles["groupNote"]}>
-            The employer posted these more than 180 days ago and still lists
-            them. Some roles stay open year-round.
-          </p>
-          <JobList
-            jobs={alwaysHiring}
-            label={`${title}: always hiring`}
-            fullRows={0}
-            moreLinks={kind === "role" ? ROLE_LINKS : ALWAYS_HIRING_LINKS}
-            narrower={groups}
-          />
-        </IndexGroup>
-      ) : null}
     </IndexPage>
   );
 }

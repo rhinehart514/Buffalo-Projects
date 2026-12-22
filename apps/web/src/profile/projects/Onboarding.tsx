@@ -46,6 +46,7 @@ import {
 import { bringHref, companyLinesOf, ideaHref } from "@/funding/routeLink";
 import { Github } from "@/icons";
 import { cn } from "@/lib/utils";
+import type { AroundItem } from "@/listings/item";
 import { fetchYourProjects } from "@/profile/ownerData";
 import type { Around } from "@/profile/projects/around";
 import {
@@ -56,7 +57,7 @@ import {
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { weekApi } from "@/profile/week/weekApi";
-import { type AroundItem, withPicks } from "@/projectRecord/added";
+import { withPicks } from "@/projectRecord/added";
 import type { RepoPreview } from "@/projectRecord/read/preview";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { bringList, repoFullName } from "@/projectRecord/repoName";

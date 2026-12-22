@@ -21,9 +21,9 @@ import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import type { ShellYours } from "@/profile/shellYours";
 import { useShellYoursStore } from "@/profile/shellYoursStore";
 import type { User } from "@/services/firebaseAuth";
-import { VISITOR, writeSeen } from "@/whatsNew/store";
 import { useAuthStore } from "@/stores/authStore";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
+import { readSeen, useWhatsNewStore, writeSeen } from "@/whatsNew/store";
 
 /** What the sidebar reads for someone with `count` projects. */
 function yoursWith(count: number): ShellYours {
@@ -50,18 +50,24 @@ function renderShell(
   {
     user = null,
     projects = 2,
-  }: { user?: Partial<User> | null; projects?: number | null } = {},
+    seen = "9999-12-31",
+  }: {
+    user?: Partial<User> | null;
+    projects?: number | null;
+    /** The last ship day this browser remembers; null for one it never met. */
+    seen?: string | null;
+  } = {},
 ) {
   // The sidebar's read, as the server would answer it; no request goes out.
   useShellYoursStore.setState({
     yours: user && projects !== null ? yoursWith(projects) : null,
     refresh: async () => undefined,
   });
-  // Every ship day already seen, so the What's new pop-up stays shut, signed
-  // out too.
-  writeSeen(VISITOR, "9999-12-31", window.localStorage);
-  if (user?.uid) {
-    writeSeen(user.uid, "9999-12-31", window.localStorage);
+  // Every ship day already seen, so the What's new pop-up stays shut.
+  window.localStorage.clear();
+  useWhatsNewStore.setState({ open: false, seen: undefined });
+  if (user?.uid && seen) {
+    writeSeen(user.uid, seen, window.localStorage);
   }
   useAuthStore.setState({
     // SAFETY: tests describe only the User fields the shell reads.
@@ -184,7 +190,7 @@ describe("PublicShell", () => {
     expect(names.indexOf("Jobs")).toBeGreaterThan(names.indexOf("Saved"));
     expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
       "href",
-      "/map?saved=1",
+      "/saved",
     );
   });
 
@@ -197,18 +203,14 @@ describe("PublicShell", () => {
       .getAllByRole("link")
       .filter((link) => !link.getAttribute("href")?.startsWith("/b/"));
     expect(yours.map((link) => link.textContent)).toEqual([
-      "Your week",
       "Projects2 projects",
-      "Sources",
       "Agents",
       "Saved",
     ]);
-    expect(yours[0]).toHaveAttribute("href", "/week");
-    expect(yours[1]).toHaveAttribute("href", "/projects");
-    expect(yours[1]).toHaveAttribute("aria-current", "page");
-    expect(yours[2]).toHaveAttribute("href", "/sources");
-    expect(yours[3]).toHaveAttribute("href", "/agents");
-    expect(yours[4]).toHaveAttribute("href", "/map?saved=1");
+    expect(yours[0]).toHaveAttribute("href", "/projects");
+    expect(yours[0]).toHaveAttribute("aria-current", "page");
+    expect(yours[1]).toHaveAttribute("href", "/agents");
+    expect(yours[2]).toHaveAttribute("href", "/saved");
     // Projects is listed once, as yours; Buffalo's places follow it.
     expect(
       within(nav).queryByRole("link", { name: "Start a project" }),
@@ -223,19 +225,19 @@ describe("PublicShell", () => {
     }
   });
 
-  it("gives someone with no project Your week, Saved and Start a project, and nothing about building", () => {
-    renderShell("/week", { user: { uid: "u1" }, projects: 0 });
+  it("gives someone with no project Start a project and Saved, and nothing about building", () => {
+    renderShell("/saved", { user: { uid: "u1" }, projects: 0 });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     const yours = within(within(nav).getAllByRole("list")[0]!).getAllByRole(
       "link",
     );
     expect(yours.map((link) => link.textContent)).toEqual([
-      "Your week",
-      "Saved",
       "Start a project",
+      "Saved",
     ]);
-    expect(yours[2]).toHaveAttribute("href", "/projects");
-    for (const name of [/^Sources/u, /^Agents/u, /^Projects/u]) {
+    expect(yours[0]).toHaveAttribute("href", "/projects");
+    expect(yours[1]).toHaveAttribute("aria-current", "page");
+    for (const name of [/^Agents/u, /^Projects/u]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
     // No days to count yet: the card is just who you are.
@@ -247,7 +249,7 @@ describe("PublicShell", () => {
   });
 
   it("holds the room, never the signed-out places, while your projects load", () => {
-    renderShell("/week", { user: { uid: "u1" }, projects: null });
+    renderShell("/saved", { user: { uid: "u1" }, projects: null });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     expect(
       within(nav).queryByRole("link", { name: "Start a project" }),
@@ -324,7 +326,7 @@ describe("PublicShell", () => {
     });
     const menu = await screen.findByRole("dialog", { name: "Go to" });
     const field = within(menu).getByRole("combobox", {
-      name: /Go to a place, or search/u,
+      name: /Go to a place or a project, or search/u,
     });
     await waitFor(() => expect(field).toHaveFocus());
     expect(within(menu).getByRole("option", { name: /Jobs/u })).toBeVisible();
@@ -411,11 +413,12 @@ describe("PublicShell", () => {
     ).toBeNull();
   });
 
-  it("gives a phone a tab bar of Buffalo's four places, the current one marked", () => {
+  it("gives a phone a tab bar: yours, then Buffalo's four places, the current one marked", () => {
     renderShell("/events/holidays");
-    const tabs = screen.getByRole("navigation", { name: "Buffalo" });
+    const tabs = screen.getByRole("navigation", { name: "Places" });
     const links = within(tabs).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
+      "Start",
       "Jobs",
       "Events",
       "Organizations",
@@ -426,6 +429,41 @@ describe("PublicShell", () => {
       "page",
     );
     expect(screen.getByRole("button", { name: "Search Buffalo" })).toBeTruthy();
+  });
+
+  it("calls the phone's first tab Projects once you have one", () => {
+    renderShell("/projects", { user: { uid: "u1" } });
+    const tabs = screen.getByRole("navigation", { name: "Places" });
+    expect(within(tabs).getAllByRole("link")).toHaveLength(5);
+    expect(
+      within(tabs).getByRole("link", { name: "Projects" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("closes the phone menu as Feedback opens from it", async () => {
+    const user = userEvent.setup();
+    renderShell("/jobs", { user: { uid: "u1" } });
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    const sheet = await screen.findByRole("dialog", { name: "Menu" });
+    await user.click(within(sheet).getByRole("button", { name: /Feedback/u }));
+    expect(useWhatsNewStore.getState()).toMatchObject({
+      open: true,
+      tab: "feedback",
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull(),
+    );
+  });
+
+  it("never opens What's new by itself for a visitor or an account it has not met", async () => {
+    renderShell("/projects");
+    await act(async () => undefined);
+    expect(useWhatsNewStore.getState().open).toBe(false);
+    renderShell("/projects", { user: { uid: "new" }, seen: null });
+    await waitFor(() =>
+      expect(readSeen("new", window.localStorage)).not.toBeNull(),
+    );
+    expect(useWhatsNewStore.getState().open).toBe(false);
   });
 
   it("keeps the map's search at a phone's foot, and no other page's", () => {
@@ -470,7 +508,6 @@ describe("the search bar's target", () => {
   it.each([
     ["/jobs", "/jobs", {}, "Search 3,723 jobs"],
     ["/jobs/role/nurse", "/jobs", {}, "Search 3,723 jobs"],
-    ["/new-this-week", "/jobs", {}, "Search 3,723 jobs"],
     ["/events", "/events", {}, "Search events"],
     ["/events/abc", "/events", {}, "Search events"],
     ["/organizations/x", "/organizations", {}, "Search organizations"],
@@ -497,7 +534,7 @@ describe("the search bar's target", () => {
     "/signin",
     "/projects",
     "/b/ada/x",
-    "/sources",
+    "/saved",
     "/agents",
     // These lists filter as you type in a field of their own.
     "/organizations",

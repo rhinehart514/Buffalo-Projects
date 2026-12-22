@@ -23,7 +23,7 @@ export interface Subscriber {
   searches: SavedSearch[];
   /** Saved map ids (`event:<id>`) that have an alert in this run. */
   savedEventIds: string[];
-  /** Rows they marked "not for me" on Your week: never emailed either. */
+  /** Rows they marked "not for me" on Saved: never emailed either. */
   hiddenKeys?: readonly string[];
 }
 
@@ -56,7 +56,7 @@ export interface AlertsStore {
 
 const GET_USERS_LIMIT = 100;
 
-/** A row marked "not for me" on Your week (builders/{uid}/weekHidden). */
+/** A row marked "not for me" on Saved (builders/{uid}/weekHidden). */
 const HiddenRowSchema = z.object({ key: z.string() });
 
 function chunks<T>(values: readonly T[], size: number): T[][] {

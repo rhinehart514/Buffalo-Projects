@@ -29,7 +29,7 @@ export default function RemoteJobsPage() {
       linksTitle="More ways to browse Buffalo jobs"
       links={[
         ...indexableFacetLinks("remote"),
-        { href: "/new-this-week", label: "New jobs this week" },
+        { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />
   );

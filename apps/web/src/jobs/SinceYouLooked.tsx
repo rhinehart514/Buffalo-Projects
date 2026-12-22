@@ -58,7 +58,7 @@ export function lookedLabel(since: number, now: number): string {
 export function JobsSinceYouLooked({
   firstSeen,
   windowStart,
-  href = "/new-this-week#new-jobs",
+  href = "/jobs?show=new",
 }: {
   /** When each opening new this week was first seen, in ms. */
   firstSeen: readonly number[];

@@ -24,6 +24,7 @@ import {
 } from "@/events/topicPages";
 import { eventTimeLabel } from "@/events/topics";
 import { eventVenueLabel } from "@/events/venues";
+import { AddToProject } from "@/profile/projects/AddToProject";
 
 const NOT_LISTED = "Not listed";
 
@@ -130,6 +131,7 @@ export function EventPeek({
         ) : null
       }
     >
+      {date ? <AddToProject path={eventPath(event)} /> : null}
       <PeekFacts facts={facts} />
       {description ? (
         <PeekSection title="From the organizer">

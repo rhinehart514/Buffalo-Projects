@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
-import { DetailSection } from "@/components/patterns/Detail";
-import styles from "@/components/public/PublicDetail.module.css";
+import styles from "./postingSays.module.css";
+
 import { DeadlineTile } from "@/components/ui/DeadlineTile";
 import { parseActiveDeadline } from "@/jobs/activeEvidence";
-import { BENEFIT_LABELS, LICENSE_LABELS } from "@/jobs/postingStatements";
-import type { JobFacts } from "@/jobs/schema";
+import { skillSentence } from "@/jobs/postingSkills";
+import type { JobFacts, JobSkill } from "@/jobs/schema";
 import { plainText } from "@/jobs/statedEmploymentType";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -25,80 +25,74 @@ export function quoteWords(quote: string): string {
     .trim();
 }
 
-/** One line the posting wrote, and what it states, in plain words. */
-export interface PostingQuote {
-  readonly labels: readonly string[];
-  readonly quote: string;
-}
-
-/**
- * The posting's own words behind the facts on the page: pay, work mode,
- * licenses and benefits, each only when its quote exists. Pay is quoted only
- * when the page shows the employer's pay (`payShown`), so a bonus or an
- * estimate is never offered as what the job pays. One line that states
- * several things (dental, vision) is quoted once with every label.
- */
-export function postingQuotes(
-  facts: Pick<JobFacts, "pay" | "workMode" | "licenses" | "benefits">,
-  payShown: boolean,
-): PostingQuote[] {
-  const byQuote = new Map<string, string[]>();
-  const add = (label: string, quote: string | null | undefined) => {
-    const words = quote ? quoteWords(quote) : "";
-    if (!words) {
-      return;
-    }
-    const labels = byQuote.get(words) ?? [];
-    if (!labels.includes(label)) {
-      labels.push(label);
-    }
-    byQuote.set(words, labels);
-  };
-  if (payShown) {
-    add("Pay", facts.pay?.quote);
-  }
-  add("Work mode", facts.workMode?.quote);
-  for (const license of facts.licenses) {
-    add(LICENSE_LABELS[license.value], license.quote);
-  }
-  for (const benefit of facts.benefits) {
-    add(BENEFIT_LABELS[benefit.value], benefit.quote);
-  }
-  return [...byQuote].map(([quote, labels]) => ({ labels, quote }));
-}
-
-/**
- * "What the posting says": each quote verbatim under what it states, then
- * the rest of the posting's own words (its skills, its full text).
- */
-export function PostingSays({
-  quotes,
-  children = null,
-}: {
-  quotes: readonly PostingQuote[];
-  /** More of the posting itself; null when there is none. */
-  children?: ReactNode;
-}) {
-  if (quotes.length === 0 && !children) {
+/** The lines of a pay quote that carry an amount; all of it when none does. */
+export function payQuote(quote: string | null | undefined): string | null {
+  if (!quote) {
     return null;
   }
-  return (
-    <DetailSection id="posting-says" title="What the posting says">
-      {quotes.length > 0 ? (
-        <div className={styles["skillGroup"]}>
-          <ul>
-            {quotes.map(({ quote, labels }) => (
-              <li key={quote}>
-                <strong>{labels.join(", ")}</strong>
-                <blockquote>“{quote}”</blockquote>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {children}
-    </DetailSection>
-  );
+  const priced = quote.split("\n").filter((line) => /\$\s*\d/u.test(line));
+  return priced.length ? priced.join("\n") : quote;
+}
+
+/** One fact on the page. A null value lets the posting's words stand alone. */
+export interface StatedFact {
+  readonly label: string;
+  readonly value: string | null;
+  readonly quotes?: readonly (string | null | undefined)[];
+}
+
+/**
+ * The facts table: each fact once, over the posting's own words for it. A line
+ * that states several things is quoted under the first; one that only repeats
+ * the value is left out, and a fact with neither value nor words has no row.
+ */
+export function factRows(
+  facts: readonly StatedFact[],
+): (readonly [string, ReactNode])[] {
+  const shown = new Set<string>();
+  return facts.flatMap(({ label, value, quotes = [] }) => {
+    const words = quotes
+      .map((quote) => (quote ? quoteWords(quote) : ""))
+      .filter((quote) => {
+        const key = quote.toLowerCase();
+        if (!quote || key === value?.toLowerCase() || shown.has(key)) {
+          return false;
+        }
+        shown.add(key);
+        return true;
+      });
+    if (value === null && words.length === 0) {
+      return [];
+    }
+    return [
+      [
+        label,
+        <Fragment key={label}>
+          {value}
+          {words.map((quote) => (
+            <blockquote key={quote} className={styles["quote"]}>
+              “{quote}”
+            </blockquote>
+          ))}
+        </Fragment>,
+      ] as const,
+    ];
+  });
+}
+
+/** The skills whose words the required-license row does not already quote. */
+export function skillsBeyondLicenses(
+  facts: Pick<JobFacts, "skills" | "licenses">,
+): JobSkill[] {
+  const licenses = facts.licenses
+    .map((license) => quoteWords(license.quote ?? "").toLowerCase())
+    .filter(Boolean);
+  return facts.skills.filter((skill) => {
+    const words = quoteWords(skillSentence(skill)).toLowerCase();
+    return !licenses.some(
+      (license) => license.includes(words) || words.includes(license),
+    );
+  });
 }
 
 /** A deadline's calendar day in Buffalo, or null for rolling or unread wording. */

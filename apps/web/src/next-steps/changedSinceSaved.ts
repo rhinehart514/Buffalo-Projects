@@ -6,7 +6,7 @@ import type { PublicMapItem } from "@/map/types";
 /**
  * The few public facts a save remembers so the Saved view can say what
  * changed since: an event's when and where, an organization's open roles and
- * their closing dates. Copied from the record at save time, never guessed;
+ * their closing dates, one job's or program's closing date and pay or amount. Copied from the record at save time, never guessed;
  * a save from before this field has none and shows no change.
  */
 export const savedWatchSchema = z.discriminatedUnion("kind", [
@@ -25,6 +25,11 @@ export const savedWatchSchema = z.discriminatedUnion("kind", [
         }),
       )
       .max(1000),
+  }),
+  z.object({
+    kind: z.enum(["opening", "funding"]),
+    date: z.string().max(40).nullable(),
+    detail: z.string().max(400).nullable(),
   }),
 ]);
 export type SavedWatch = z.infer<typeof savedWatchSchema>;
@@ -57,15 +62,26 @@ export function watchOf(item: WatchedItem): SavedWatch | null {
   return null;
 }
 
+/** What a save of one job or one program remembers of it. */
+export function watchListing(
+  kind: "job" | "funding",
+  listing: { date: string | null; detail: string | null },
+): SavedWatch {
+  return {
+    kind: kind === "job" ? "opening" : "funding",
+    date: listing.date,
+    detail: listing.detail,
+  };
+}
+
 /**
  * What is different now from what was saved, in a few words each
  * ("new time", "2 new roles", "closes sooner"). Empty when nothing changed.
  */
 export function changedSinceSaved(
   saved: SavedWatch,
-  now: WatchedItem,
+  current: SavedWatch | null,
 ): string[] {
-  const current = watchOf(now);
   if (!current || current.kind !== saved.kind) {
     return [];
   }
@@ -73,6 +89,23 @@ export function changedSinceSaved(
     return [
       ...(saved.when !== current.when ? ["new time"] : []),
       ...(saved.venue !== current.venue ? ["new place"] : []),
+    ];
+  }
+  if (
+    (saved.kind === "opening" || saved.kind === "funding") &&
+    (current.kind === "opening" || current.kind === "funding")
+  ) {
+    return [
+      ...(current.date && current.date !== saved.date
+        ? [
+            !saved.date || current.date < saved.date
+              ? "closes sooner"
+              : "closes later",
+          ]
+        : []),
+      ...(current.detail && current.detail !== saved.detail
+        ? [saved.kind === "opening" ? "new pay" : "new amount"]
+        : []),
     ];
   }
   if (saved.kind !== "job" || current.kind !== "job") {

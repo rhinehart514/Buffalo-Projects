@@ -1,3 +1,5 @@
+import { JobList } from "../_components/JobCollectionPage";
+
 import local from "./EntryLevelItView.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -7,54 +9,35 @@ import {
   IndexLinks,
   IndexNote,
   IndexPage,
-  IndexRow,
-  IndexRows,
 } from "@/components/patterns/IndexPage";
 import { CREDENTIALS } from "@/jobs/credentials";
 import { formatPay } from "@/jobs/listingTrust";
 import { MAX_TRAINEE_EXPERIENCE_YEARS } from "@/jobs/traineeReady";
 import { counted } from "@/lib/counted";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
-import {
-  type EntryLevelItJobs,
-  type EntryLevelItOpening,
-} from "@/queries/entryLevelItJobs";
-import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
+import type { BuffaloNowJob } from "@/queries/buffaloNow";
+import type { EntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const ENTRY_LEVEL_IT_PATH = "/jobs/entry-level-it";
 /** Below this many openings the page says the list is thin. */
 const LOW_COUNT = 5;
 
-function listedAt(opening: EntryLevelItOpening): string | null {
-  if (!opening.listedAt) {
-    return null;
-  }
-  const date = formatBuffaloDate(opening.listedAt.date);
-  return opening.listedAt.basis === "posted"
-    ? `Posted ${date}`
-    : `First seen ${date}`;
-}
-
-function whyListed(opening: EntryLevelItOpening): string {
-  const reasons = [
-    ...(opening.supportTitle ? ["IT support title"] : []),
-    ...(opening.matchedSkills.length
-      ? [`asks for ${opening.matchedSkills.join(", ")}`]
-      : []),
-  ];
-  return `Listed for: ${reasons.join("; ")}`;
-}
-
 export function EntryLevelItView({
   title,
   description,
   data,
+  jobs,
+  page = 1,
   checkedAt,
 }: {
   title: string;
   description: string;
   data: EntryLevelItJobs;
+  /** The same openings as every jobs list shows them, in its order. */
+  jobs: readonly BuffaloNowJob[];
+  /** How far down the list the reader has asked to go. */
+  page?: number;
   /** The published snapshot's refresh time. */
   checkedAt: string;
 }) {
@@ -120,8 +103,8 @@ export function EntryLevelItView({
               </li>
             </ul>
             <p>
-              Levels, degrees, and skills are read from each posting by a model
-              and shown only when it is confident. Last refreshed{" "}
+              Levels, degrees and skills are our automated reading of each
+              posting, used only when it is clear. Last refreshed{" "}
               {formatBuffaloDate(checkedAt)}.
             </p>
           </IndexFacts>
@@ -233,7 +216,7 @@ export function EntryLevelItView({
             No current opening in the index fits
             {credential ? ` ${credential.label}` : " these credentials"} right
             now. Browse <Link href="/jobs/tech">all tech jobs</Link> or{" "}
-            <Link href="/new-this-week">what is new this week</Link>.
+            <Link href="/jobs?show=new">what is new this week</Link>.
           </p>
         ) : (
           <>
@@ -244,35 +227,16 @@ export function EntryLevelItView({
                 every local employer.
               </p>
             ) : null}
-            <IndexRows label="Openings">
-              {openings.map((opening) => (
-                <IndexRow
-                  key={opening.id}
-                  href={opening.detailPath}
-                  meta={[opening.employer, listedAt(opening)]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  title={opening.title}
-                  detail={`${opening.location} · ${whyListed(opening)}`}
-                  side={
-                    <>
-                      <span>
-                        {opening.pay ? formatPay(opening.pay) : PAY_NOT_POSTED}
-                      </span>
-                      {opening.applicationUrl ? (
-                        <a
-                          href={opening.applicationUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Apply at employer ↗
-                        </a>
-                      ) : null}
-                    </>
-                  }
-                />
-              ))}
-            </IndexRows>
+            <JobList
+              jobs={jobs}
+              label="Openings"
+              path={
+                credential
+                  ? `${ENTRY_LEVEL_IT_PATH}?credential=${credential.slug}`
+                  : ENTRY_LEVEL_IT_PATH
+              }
+              page={page}
+            />
           </>
         )}
       </IndexGroup>

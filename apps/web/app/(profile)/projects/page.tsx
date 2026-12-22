@@ -6,8 +6,9 @@ import { Projects } from "./ProjectsDoor";
 import { headingOf, readFacts } from "@/funding/routeLink";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { resolveListing } from "@/listings/resolve";
 import { aroundBuffalo } from "@/profile/projects/around";
-import { resolveAdded } from "@/projectRecord/addable";
+import { SourcesHome } from "@/profile/sources/SourcesHome";
 import { picksOf } from "@/projectRecord/added";
 import { bringList } from "@/projectRecord/repoName";
 import { readPublicCounts } from "@/queries/readPublicCounts";
@@ -52,7 +53,9 @@ async function hintedSignedIn(): Promise<boolean> {
  * carry where they said it's going and what they answered, so the route
  * survives sign-in and an agent's link opens the same one. `with=/jobs/a`
  * carries the pages picked on the way in, read again here so the door names
- * only what its source still lists.
+ * only what its source still lists. `view=sources` is the Sources tab: what
+ * each project reads; `connect=stripe&project=<id>` on it is the link an
+ * agent hands its person to finish connecting a source.
  */
 export default async function ProjectsPage({
   searchParams,
@@ -62,11 +65,24 @@ export default async function ProjectsPage({
   const params = await searchParams;
   const first = (value: string | string[] | undefined) =>
     (Array.isArray(value) ? value[0] : value)?.trim().slice(0, 500) ?? "";
+  if (first(params["view"]) === "sources") {
+    const connector = first(params["connect"]);
+    const projectId = first(params["project"]);
+    return (
+      <SourcesHome
+        ask={
+          connector && /^[A-Za-z0-9_-]{1,128}$/u.test(projectId)
+            ? { connector, projectId }
+            : null
+        }
+      />
+    );
+  }
   const picked = picksOf(
     // Past `first`'s 500 characters: twelve addresses run longer.
     [params["with"]].flat()[0]?.slice(0, 4000) ?? "",
   );
-  const listed = await resolveAdded(picked, new Date());
+  const listed = await resolveListing(picked, new Date());
   return (
     <div>
       <Projects

@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
-import { publicPage as chatgptPage } from "./(public)/chatgpt/publicPage";
 import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
 import { dataPublicPage } from "./(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "./(public)/developers/publicPage";
@@ -13,7 +12,6 @@ import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-e
 import { publicPage as releasesPage } from "./(public)/releases/publicPage";
 import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
-import { newThisWeekPage } from "./(utilities)/new-this-week/publicPage";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { mapIndexPage, mapPage } from "@/composition/publicMapPages";
@@ -44,7 +42,6 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     mapPage(),
     eventIndexPage(context),
     jobIndexPage(),
-    newThisWeekPage(),
     organizationIndexPage(),
     employersPage(),
     tuesdaysPage,
@@ -60,7 +57,6 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
     aboutPage,
-    chatgptPage,
     methodologyPage,
     dataPublicPage(),
     ...citationKitPublicPages(),

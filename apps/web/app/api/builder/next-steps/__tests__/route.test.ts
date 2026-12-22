@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => {
   return {
     verifyBuilderSubject: vi.fn(),
     projection: vi.fn(),
+    page: vi.fn(),
     ref,
     transaction,
     collection: vi.fn(),
@@ -38,7 +39,19 @@ const req = (body: unknown) =>
     method: "PUT",
     body: JSON.stringify(body),
   });
+import type { AroundItem } from "@/listings/item";
+import * as listings from "@/listings/resolve";
 beforeEach(() => {
+  vi.spyOn(listings, "resolveListing").mockImplementation(async (paths) => {
+    const pages = new Map<string, AroundItem>();
+    for (const path of paths) {
+      const page = mocks.page(path);
+      if (page) {
+        pages.set(path, page);
+      }
+    }
+    return pages;
+  });
   vi.clearAllMocks();
   mocks.verifyBuilderSubject.mockResolvedValue({ uid: "viewer" });
   mocks.collection.mockReturnValue({ doc: mocks.doc });
@@ -324,5 +337,57 @@ it("reads what changed since each save, and nothing for saves that remembered no
     { id: "event:one", changed: ["new time", "new place"] },
     { id: "event:old", changed: [] },
   ]);
-  expect(mocks.projection).toHaveBeenCalledTimes(1);
+});
+const role = {
+  path: "/jobs/hodgson-russ-paralegal-1abc",
+  kind: "job",
+  title: "Paralegal",
+  organization: "Hodgson Russ",
+  date: "2027-01-31",
+  detail: "$24/hr",
+};
+it("saves one job by its page, without asking the map for it", async () => {
+  mocks.page.mockReturnValue(role);
+  const id = "job:hodgson-russ-paralegal-1abc";
+  expect((await PUT(req({ action: "save", id }))).status).toBe(200);
+  expect(mocks.projection).not.toHaveBeenCalled();
+  expect(mocks.transaction.set).toHaveBeenCalledWith(
+    mocks.ref,
+    expect.objectContaining({
+      id,
+      kind: "job",
+      title: "Paralegal",
+      href: role.path,
+      date: "2027-01-31",
+      watched: { kind: "opening", date: "2027-01-31", detail: "$24/hr" },
+    }),
+  );
+});
+it("still lists a saved job after its source took it down", async () => {
+  mocks.page.mockReturnValue(null);
+  const { path, ...facts } = role;
+  const kept = {
+    ...facts,
+    id: "job:hodgson-russ-paralegal-1abc",
+    summary: "",
+    location: "",
+    facts: [],
+    href: path,
+    savedAt: "2026-12-01T00:00:00.000Z",
+    projectId: null,
+    note: "",
+  };
+  mocks.collection.mockImplementation((name: string) =>
+    name === "savedOpportunities"
+      ? {
+          orderBy: () => ({
+            get: async () => ({ docs: [{ id: kept.id, data: () => kept }] }),
+          }),
+        }
+      : { doc: mocks.doc },
+  );
+  const response = await GET(new Request("http://localhost"));
+  expect(await response.json()).toMatchObject({
+    items: [{ title: "Paralegal", now: null, changed: [] }],
+  });
 });

@@ -5,10 +5,7 @@ import {
   type HiringAnswer,
   type PostedPayRange,
 } from "@/queries/employerCareers";
-import type {
-  JobCollectionLink,
-  JobCollectionProjection,
-} from "@/queries/jobCollections";
+import type { JobCollectionProjection } from "@/queries/jobCollections";
 import { MIN_PAY_SAMPLE } from "@/queries/jobRoles";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -53,24 +50,6 @@ export function collectionSummary(projection: JobCollectionProjection): string {
     : "Employer posting dates are not available.";
   const missing = jobs.length - recent.dated;
   return `${count(jobs.length, "current opening")} from ${count(facts.employers, "employer")}. ${dates}${recent.dated && missing ? ` ${count(missing, "listing has", "listings have")} no current posting date.` : ""}`;
-}
-
-/** Counts in this collection, with links to each employer's regional hiring hub. */
-export function collectionEmployerLinks(
-  jobs: readonly BuffaloNowJob[],
-): readonly JobCollectionLink[] {
-  const employers = new Map<string, JobCollectionLink>();
-  for (const job of jobs) {
-    const current = employers.get(job.employerPath);
-    employers.set(job.employerPath, {
-      href: job.employerPath,
-      label: job.employer,
-      count: (current?.count ?? 0) + 1,
-    });
-  }
-  return [...employers.values()]
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
-    .slice(0, 5);
 }
 
 export interface CollectionRolePay extends PostedPayRange {

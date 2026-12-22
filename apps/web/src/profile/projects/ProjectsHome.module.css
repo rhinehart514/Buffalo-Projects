@@ -10,6 +10,7 @@
 
 .body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 
@@ -141,7 +142,43 @@
   display: none;
 }
 
-/* What they want from Buffalo, asked once above the table. */
+/* The board before it is read: a line a project, at a row's height. */
+.held {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+}
+
+/* Teams, last: one line until it is opened. */
+.team {
+  margin-top: var(--page-section);
+  border-top: 1px solid var(--color-line);
+}
+
+.teamLine {
+  width: 100%;
+  min-height: var(--size-touch);
+  justify-content: flex-start;
+}
+
+.teamLine svg {
+  transition: rotate var(--duration-snap) var(--ease-snap);
+}
+
+.teamLine[data-panel-open] svg {
+  rotate: 90deg;
+}
+
+.teamNote {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-normal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What they want from Buffalo, asked once under the projects. */
 /* What follows it brings its own space above: one section gap, not two. */
 .wants {
   margin-top: var(--page-section);

@@ -28,8 +28,6 @@ export interface WhatsNewDialogProps {
   newPanel?: ReactNode;
   /** Replaces "New since <day>". */
   title?: string;
-  /** False drops the Feedback tab: nobody is signed in to answer. */
-  feedback?: boolean;
   /** Sends a note; resolves once it is stored. */
   onSend?: (kind: FeedbackKind, text: string) => Promise<FeedbackNote>;
 }
@@ -48,7 +46,6 @@ export function WhatsNewDialog({
   since = "",
   newPanel,
   title,
-  feedback = true,
   onSend,
 }: WhatsNewDialogProps) {
   const [ownTab, setOwnTab] = useState<WhatsNewTab>("new");
@@ -77,17 +74,15 @@ export function WhatsNewDialog({
             <TabButton active={tab === "new"} onClick={() => choose("new")}>
               What&apos;s new
             </TabButton>
-            {feedback ? (
-              <TabButton
-                active={tab === "feedback"}
-                onClick={() => choose("feedback")}
-              >
-                Feedback
-              </TabButton>
-            ) : null}
+            <TabButton
+              active={tab === "feedback"}
+              onClick={() => choose("feedback")}
+            >
+              Feedback
+            </TabButton>
           </div>
           <div className={styles["card"]} role="tabpanel">
-            {tab === "new" || !feedback ? (
+            {tab === "new" ? (
               <NewTab
                 entries={entries}
                 title={title ?? `New since ${since}`}

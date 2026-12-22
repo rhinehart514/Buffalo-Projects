@@ -15,6 +15,10 @@ import {
 import type { EventListGroup, HostLink, TopicLink } from "@/events/topicPages";
 import { CalendarPlus } from "@/icons";
 
+/** A page listing more than this shows each week's first few, then the rest on ask. */
+const LONG_PAGE = 60;
+const WEEK_VISIBLE = 8;
+
 export interface EventListViewProps {
   readonly title: string;
   /** One short line of counts under the heading. */
@@ -68,6 +72,7 @@ export function EventListView({
   structuredData = null,
   share = null,
 }: EventListViewProps) {
+  const total = groups.reduce((sum, group) => sum + group.rows.length, 0);
   const topicFilters = topics.map((topic) => ({
     href: topic.path,
     label: topic.label,
@@ -157,6 +162,7 @@ export function EventListView({
               label={group.label}
               rows={group.rows}
               oneDay={group.day !== undefined}
+              visible={total > LONG_PAGE ? WEEK_VISIBLE : undefined}
             />
           </IndexGroup>
         ))

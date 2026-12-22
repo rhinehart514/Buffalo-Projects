@@ -1,4 +1,7 @@
+import "@/test/pinJobsSnapshotClock";
+
 import { render, screen, within } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -8,6 +11,7 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
 import { getPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 const structuredDataSchema = z.object({
@@ -19,13 +23,18 @@ const structuredDataSchema = z.object({
 const SNAPSHOT_JOBS = getPublicJobs(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
 
 function renderView(data: ReturnType<typeof getEntryLevelItJobs>) {
+  const listed = new Set(data.openings.map((opening) => opening.detailPath));
   return render(
     <EntryLevelItView
       title="Entry-level IT jobs"
       description="First IT jobs."
       data={data}
+      jobs={getBuffaloNowProjection().data.jobs.filter((job) =>
+        listed.has(job.detailPath),
+      )}
       checkedAt={PUBLISHED_JOBS_SNAPSHOT.generatedAt}
     />,
+    { wrapper: NuqsTestingAdapter },
   );
 }
 
@@ -45,7 +54,7 @@ describe("EntryLevelItView", () => {
     ).toBeInTheDocument();
     const accessible = (text: string) => text.replace(/\s+/gu, " ").trim();
     expect(
-      within(screen.getByRole("list", { name: "Openings" })).getAllByRole(
+      within(screen.getByRole("table", { name: "Openings" })).getAllByRole(
         "link",
         { name: accessible(opening.title) },
       )[0],
@@ -58,7 +67,9 @@ describe("EntryLevelItView", () => {
       within(filters).getByRole("link", { current: "page" }),
     ).toHaveAttribute("href", "/jobs/entry-level-it");
 
-    const table = screen.getByRole("table");
+    const table = screen.getByRole("table", {
+      name: "Employers with entry-level IT openings",
+    });
     expect(within(table).getAllByRole("row")).toHaveLength(
       data.employers.length + 1,
     );

@@ -10,8 +10,8 @@ import { useAuthStore } from "@/stores/authStore";
 
 /*
  * Makes the signed-in pages open at once from anywhere in the shell. Once
- * someone is signed in it reads, in the background, what Projects, Sources
- * and a project read (into the one cache in profile/ownerReads) and fetches
+ * someone is signed in it reads, in the background, what Projects and
+ * a project read (into the one cache in profile/ownerReads) and fetches
  * those pages, and the sidebar's places, ahead. Pointing at a project anywhere fetches that project's
  * page and its record before the click lands. After a move, focus that the
  * move threw away goes back to the link you used, or to the new page's title.
@@ -19,7 +19,7 @@ import { useAuthStore } from "@/stores/authStore";
  */
 
 /** Your own pages: dynamic, so Next fetches them ahead only when asked. */
-const YOURS = ["/projects", "/sources", "/agents"] as const;
+const YOURS = ["/projects", "/saved", "/agents"] as const;
 /**
  * Buffalo's places in the sidebar. Links prefetch on intent only (server
  * cost, 12/04); for someone signed in, who moves between them all day, the

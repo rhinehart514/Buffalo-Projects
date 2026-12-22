@@ -2,7 +2,7 @@ import { QUIET_DAYS } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 // What needs the person (12/16): the few projects whose own sources say
-// something changed for the worse, said as a fact and what happens next.
+// something changed for the worse, said as a fact.
 // Management by exception: a project going at its usual pace says nothing.
 // Every line is computed from sourced readings by fixed rules; no advice.
 
@@ -75,16 +75,14 @@ export function needsOf(
     );
 }
 
-/** What a need says after the project's name. */
+/** What a need says beside the project's name. A gap carries its own days. */
 export function needWords(need: Need): string {
   switch (need.kind) {
     case "slow":
-      return `is at ${need.pace.toFixed(2)}× its usual pace this week`;
+      return `Going at ${Math.round(need.pace * 100)}% of its usual pace this week`;
     case "nearly":
-      return need.inDays === 1
-        ? "goes quiet tomorrow unless progress lands"
-        : `goes quiet in ${need.inDays} days unless progress lands`;
+      return `Nothing new in ${QUIET_DAYS - need.inDays} days`;
     case "quiet":
-      return `went quiet ${need.days} days ago`;
+      return `Nothing new in ${need.days} days`;
   }
 }

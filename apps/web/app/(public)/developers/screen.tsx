@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ChatGptSetup } from "./ChatGptSetup";
 import {
   BUILDER_TOOLS,
   EVENTS_CALENDAR_URL,
@@ -75,7 +76,7 @@ function Limit({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Every client's setup, from the one list Agents and /chatgpt use too. */
+/** Every client's setup, from the one list Agents uses too. */
 function ClientSteps({ url, label }: { url: string; label?: string }) {
   return (
     <div className="mt-8 grid gap-8 md:grid-cols-2">
@@ -202,9 +203,9 @@ function McpSetup() {
       </dl>
       <ClientSteps url={PUBLIC_MCP_URL} label="public" />
       <p className={cn("mt-4", prose)}>
-        <Link className={inlineLink} href="/chatgpt">
+        <a className={inlineLink} href="#chatgpt">
           Step-by-step ChatGPT setup
-        </Link>
+        </a>
       </p>
       <p className={cn("mt-4", prose)}>
         Also listed in the{" "}
@@ -769,6 +770,7 @@ export function DevelopersScreen() {
       <Surfaces />
       <Quickstart />
       <McpSetup />
+      <ChatGptSetup />
       <JobsApiReference />
       <EventsApiReference />
       <ReportListing />

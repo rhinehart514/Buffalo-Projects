@@ -29,7 +29,7 @@ export default function InternshipsPage() {
       linksTitle="More ways to browse Buffalo jobs"
       links={[
         ...indexableFacetLinks("internships"),
-        { href: "/new-this-week", label: "New jobs this week" },
+        { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />
   );

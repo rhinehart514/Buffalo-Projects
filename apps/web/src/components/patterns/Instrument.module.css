@@ -291,6 +291,13 @@
     white-space: normal;
   }
 
+  /* The chart takes its own line at its own height, never over the number. */
+  .figureChart {
+    width: 100%;
+    height: auto;
+    padding-top: calc(var(--spacing) * 2);
+  }
+
   .sentence[data-chart] {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -703,9 +710,9 @@ a.evidenceTitle {
   align-items: center;
 }
 
+/* The name gives way, so what follows it stays inside the head. */
 .table[data-dense] .headName {
-  flex: none;
-  max-width: 100%;
+  flex: 0 1 auto;
 }
 
 /* The actions column takes the page gutter the last column otherwise does. */

@@ -114,7 +114,7 @@ describe("queueOf", () => {
     });
     expect(queue[1]).toMatchObject({
       key: "need:p1",
-      fact: "goes quiet in 4 days unless progress lands",
+      fact: "Nothing new in 10 days",
       move: { label: "Look", href: "/b/me/p1", peek: "p1" },
     });
   });
@@ -180,7 +180,7 @@ describe("queueOf", () => {
         tier: 2,
         move: {
           label: "Connect Plausible",
-          href: "/sources?connect=plausible&project=p2",
+          href: "/projects?view=sources&connect=plausible&project=p2",
         },
       }),
     ]);
@@ -235,6 +235,32 @@ describe("queueOf", () => {
     });
     expect(before).toHaveLength(1);
     expect(after).toEqual([]);
+  });
+
+  it("opens a quiet project's repository, else its site, in one press", () => {
+    const workOf = (
+      sources: { kind: "repo" | "site"; label: string; url: string | null }[],
+    ) =>
+      queueOf({
+        projects: [{ id: "p1", name: "Rink", href: "/b/me/p1", sources }],
+        readings: { p1: reading({ sinceEvidence: 19 }) },
+        waiting: null,
+        viewerUid: "me",
+        now: NOW,
+      })[0]?.move.work;
+    const site = {
+      kind: "site" as const,
+      label: "rink.example",
+      url: "https://rink.example/",
+    };
+    expect(
+      workOf([site, { kind: "repo", label: "ada/rink", url: null }]),
+    ).toEqual({
+      label: "Open repository",
+      url: "https://github.com/ada/rink",
+    });
+    expect(workOf([site])).toEqual({ label: "Open site", url: site.url });
+    expect(workOf([])).toBeUndefined();
   });
 
   it("leaves back-burner projects out", () => {

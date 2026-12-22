@@ -44,6 +44,17 @@ describe("job descriptions", () => {
     ).toBe("*   Lift 50 lb");
   });
 
+  it("drops images, with the paragraph or link that held only them", () => {
+    expect(
+      descriptionHtml(
+        "[![Logo](https://example.com/logo.png)](https://example.com)\n\nRun the ![](https://example.com/x.gif) line.",
+      ),
+    ).not.toMatch(/<img|<a|<p>\s*<\/p>/u);
+    expect(descriptionHtml("Run the [line](https://example.com).")).toContain(
+      'href="https://example.com"',
+    );
+  });
+
   it("keeps earlier text only for jobs still published without new text", () => {
     const previous = [
       { id: "kept", text: "Earlier text." },

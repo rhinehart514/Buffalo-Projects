@@ -14,6 +14,7 @@ import styles from "./Queue.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { ChevronLeft, ChevronRight } from "@/icons";
 import {
   ageWords,
@@ -58,6 +59,14 @@ function readKept(uid: string): Kept {
   } catch {
     return EMPTY;
   }
+}
+
+/** How many showed when this browser last looked; null when it never has. */
+function lastOpen(uid: string): number | null {
+  const kept = readKept(uid);
+  return kept === EMPTY
+    ? null
+    : kept.seen.filter((key) => !kept.snoozed[key]).length;
 }
 
 function writeKept(uid: string, kept: Kept): void {
@@ -152,14 +161,19 @@ function selfClosing(item: QueueItem): boolean {
   return Boolean(item.closesOn) && item.holder.kind !== "you";
 }
 
-/** Under the fact: what closes it. */
+/**
+ * Under the fact: what a handoff waits for. A project's own needs say
+ * nothing here; the fact and its button already do.
+ */
 function contextWords(item: QueueItem): string | null {
-  if (!item.closesOn) {
-    return null;
-  }
-  return selfClosing(item)
-    ? `Leaves by itself on ${item.closesOn}`
-    : `Closes on ${item.closesOn}`;
+  return item.act.kind === "handoff" && item.closesOn
+    ? `Waiting for ${item.closesOn}`
+    : null;
+}
+
+/** How long it has sat, unless the fact already says ("Nothing new in 19 days"). */
+function ageOf(item: QueueItem): string {
+  return item.act.kind === "look" ? "" : ageWords(item.ageDays);
 }
 
 function MoveButton({
@@ -172,10 +186,23 @@ function MoveButton({
   /** The deck's front card: the one blue action, a size up. */
   lead?: boolean;
 }) {
-  const { label, href, peek } = item.move;
+  const { label, href, peek, work } = item.move;
   // It closes on evidence in someone else's court: nothing for you to do.
   const variant = lead && !selfClosing(item) ? "primary" : "secondary";
   const size = lead ? "sm" : "xs";
+  if (work) {
+    return (
+      <ButtonLink
+        href={work.url}
+        target="_blank"
+        rel="noreferrer"
+        variant={variant}
+        size={size}
+      >
+        {work.label}
+      </ButtonLink>
+    );
+  }
   if (peek && onPeek) {
     return (
       <Button variant={variant} size={size} onClick={() => onPeek(peek)}>
@@ -195,19 +222,9 @@ function MoveButton({
   );
 }
 
-/** One item: whose court, the project and its fact, how long, the move. */
-export function QueueRow({
-  item,
-  showProject = true,
-  onPeek,
-  onSnooze,
-}: {
-  item: QueueItem;
-  showProject?: boolean;
-  onPeek?: ((projectId: string) => void) | undefined;
-  onSnooze?: ((item: QueueItem) => void) | undefined;
-}) {
-  const age = ageWords(item.ageDays);
+/** One item of a project's own: whose court, the fact, how long, the move. */
+function QueueRow({ item }: { item: QueueItem }) {
+  const age = ageOf(item);
   return (
     <li
       className={styles["row"]}
@@ -221,9 +238,6 @@ export function QueueRow({
         {holderWords(item.holder)}
       </span>
       <span className={styles["what"]}>
-        {showProject ? (
-          <span className={styles["project"]}>{item.projectName}</span>
-        ) : null}
         <span className={styles["fact"]}>{item.fact}</span>
         {contextWords(item) ? (
           <span className={styles["context"]}>{contextWords(item)}</span>
@@ -238,17 +252,7 @@ export function QueueRow({
         ) : null}
       </span>
       <span className={styles["moves"]}>
-        <MoveButton item={item} onPeek={onPeek} />
-        {onSnooze ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => onSnooze(item)}
-            aria-label={`Snooze for a week, or until it changes: ${item.projectName}, ${item.fact}`}
-          >
-            Snooze
-          </Button>
-        ) : null}
+        <MoveButton item={item} />
       </span>
     </li>
   );
@@ -259,16 +263,12 @@ export function QueueList({ items }: { items: readonly QueueItem[] }) {
   return (
     <ol className={styles["list"]}>
       {items.map((item) => (
-        <QueueRow key={item.key} item={item} showProject={false} />
+        <QueueRow key={item.key} item={item} />
       ))}
     </ol>
   );
 }
 
-/**
- * What needs a move across every project, before any figure. Their move
- * and anything overdue first; what waits calmly on someone else last.
- */
 /** Whose move, said on the card: "Your move", "Sam's move", "Waiting on Sam". */
 function turnWords(item: QueueItem): string {
   if (item.holder.kind === "you") {
@@ -286,6 +286,48 @@ const DECK_DEPTH = 3;
 const LEAVE_MS = 200;
 
 /**
+ * Needs you while it reads: the room it took when this person last looked,
+ * so the projects under it don't jump. Calm last time holds one line.
+ */
+function QueueWaiting({ uid }: { uid: string | null }) {
+  const last = useMemo(() => (uid ? lastOpen(uid) : null), [uid]);
+  return (
+    <section
+      className={styles["queue"]}
+      aria-label="Needs you"
+      aria-busy="true"
+      data-calm={last === 0 ? "" : undefined}
+    >
+      {last === 0 ? (
+        <div className={styles["calm"]}>
+          <Skeleton variant="text" className="w-40" />
+        </div>
+      ) : (
+        <div className={styles["layout"]}>
+          <div className={styles["summary"]}>
+            <p className={styles["eyebrow"]}>Needs you</p>
+            <Skeleton variant="title" className="mt-3 w-40" />
+            <ol className={styles["index"]}>
+              {Array.from(
+                { length: Math.min(last ?? 3, QUEUE_SHOWN) },
+                (_, i) => (
+                  <li key={i} className={styles["lineWaiting"]}>
+                    <Skeleton variant="text" />
+                  </li>
+                ),
+              )}
+            </ol>
+          </div>
+          <div className={styles["deck"]}>
+            <div className={styles["card"]} data-front="" />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
  * Needs you (12/16, redrawn 12/16 without borders): on the left, how much is
  * yours and every item as a quiet line; on the right, a deck. The item in
  * hand is the front card with its one move; the next ones sit behind it,
@@ -296,11 +338,14 @@ export function Queue({
   uid,
   items,
   onPeek,
+  onBackBurner,
 }: {
   uid: string | null;
   /** Null while it reads. */
   items: readonly QueueItem[] | null;
   onPeek?: ((projectId: string) => void) | undefined;
+  /** Put a project down, from its card; left out for one that isn't theirs. */
+  onBackBurner?: ((projectId: string) => (() => void) | undefined) | undefined;
 }) {
   const { open, snoozedCount, cleared, snooze } = useQueue(uid, items);
   const [all, setAll] = useState(false);
@@ -316,7 +361,7 @@ export function Queue({
     [],
   );
   if (items === null) {
-    return null;
+    return <QueueWaiting uid={uid} />;
   }
   const notes = [
     cleared ? `${cleared} cleared on their own since you last looked` : null,
@@ -385,7 +430,7 @@ export function Queue({
           ) : null}
           <ol className={styles["index"]}>
             {shown.map((item) => {
-              const age = ageWords(item.ageDays);
+              const age = ageOf(item);
               return (
                 <li key={item.key}>
                   <Button
@@ -429,8 +474,12 @@ export function Queue({
         >
           {deck
             .map((item, depth) => {
-              const age = ageWords(item.ageDays);
+              const age = ageOf(item);
               const front = depth === 0;
+              const putDown =
+                item.act.kind === "look"
+                  ? onBackBurner?.(item.projectId)
+                  : undefined;
               return (
                 <article
                   key={item.key}
@@ -459,24 +508,6 @@ export function Queue({
                         {item.overdue ? `waiting ${age}` : age}
                       </span>
                     ) : null}
-                  </div>
-                  <p className={styles["cardProject"]}>{item.projectName}</p>
-                  <p className={styles["cardFact"]}>{item.fact}</p>
-                  {contextWords(item) ? (
-                    <p className={styles["cardContext"]}>
-                      {contextWords(item)}
-                    </p>
-                  ) : null}
-                  <div className={styles["cardFoot"]}>
-                    <MoveButton item={item} onPeek={onPeek} lead />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => sendOff(item)}
-                      aria-label={`Snooze for a week, or until it changes: ${item.projectName}, ${item.fact}`}
-                    >
-                      Snooze
-                    </Button>
                     {open.length > 1 ? (
                       <span className={styles["pager"]}>
                         <span className={styles["pagerCount"]}>
@@ -499,6 +530,34 @@ export function Queue({
                           <ChevronRight aria-hidden />
                         </Button>
                       </span>
+                    ) : null}
+                  </div>
+                  <p className={styles["cardProject"]}>{item.projectName}</p>
+                  <p className={styles["cardFact"]}>{item.fact}</p>
+                  {contextWords(item) ? (
+                    <p className={styles["cardContext"]}>
+                      {contextWords(item)}
+                    </p>
+                  ) : null}
+                  <div className={styles["cardFoot"]}>
+                    <MoveButton item={item} onPeek={onPeek} lead />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => sendOff(item)}
+                      aria-label={`Snooze for a week, or until it changes: ${item.projectName}, ${item.fact}`}
+                    >
+                      Snooze
+                    </Button>
+                    {putDown ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={putDown}
+                        aria-label={`Move ${item.projectName} to the back burner`}
+                      >
+                        Back burner
+                      </Button>
                     ) : null}
                   </div>
                 </article>
