@@ -69,9 +69,11 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 
 **Search behaviour**
 
-- `search_jobs` with no results returns `noMatch`: each filter that, dropped by itself, leaves postings, with how many. It takes `employmentType`. When "entry-level" in a query is read as a preference, `interpreted.notApplied` names the filter that applies it (`seniority: "entry"`) and how many postings it keeps.
+- `search_jobs` with no results returns `noMatch`: each filter that, dropped by itself, leaves postings, with how many. It takes `employmentType`. When "entry-level" in a query is read as a preference, `interpreted.notApplied` names the filter that applies it (`seniority: "entry"`) and how many postings it keeps. When only the words found nothing, it keeps the ones that do match and says which (`relaxed.keptWords`, `droppedWords`). "That list pay", "part-time" and "internship" become filters. Each job has `url`, its Buffalo Projects page.
 - `coverageDetail: "compact"` leaves out failed-read reasons, always-zero fields and `expiredPostingCount`, and names five unread sources (the rest counted in `unreadSourcesMore`). `list_job_sources` still has the reasons.
-- `search_events` takes `newSince`: events first listed after it. `find_what_matters` reads a counted span ("the next two weeks") as a date window from today.
+- `search_events` takes `newSince`: events first listed after it. With no match, `events` is empty and `noMatch.closest` holds the nearest topic's events, labeled as not what was asked for.
+- `find_what_matters` searches every dated event, not the map's one item per venue calendar (`publicSearchItems` in `apps/web/src/map/data.ts`), and shows a repeating event once, on its first date that fits. It reads spans, months, days and holidays as dates. When nothing fits, it tries an easier request and `relaxed` says what it let go.
+- Server instructions stay under 4,500 characters, because Claude Code cuts the rest. What a tool does goes in its description.
 - `search_funding` returns 10 programs by default, 50 at most; `total` says how many matched. `noEquityStated` is true only when the program's page says it takes no equity.
 - `get_organization` carries `offerings`, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`.
 - `get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows. `get_pay_by_role` is employer-posted pay only, and a role appears at five postings with pay; with an occupation it also returns the state's Western New York wages, employment and outlook under `occupation`, with each source's citation, apart from posted pay (the figures at `/data/jobs/cite/{soc}`). Tech group medians are withheld below five disclosed postings and rounded to $100.
@@ -227,6 +229,8 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 - `week` counts saved searches, new rows, saved things that changed and applications (null when the key may not read the week).
 - `cards`: Needs you from `GET /api/queue`, the same items and order as the top of Projects, each with `turn`, `days` waited, `button`, `link`, what `closes` it, and the `call` that acts on it. A key limited to some projects gets the cards on those projects; a key without `read` is refused.
 - `person`: the nights they said they're going to and what they follow (`GET /api/agents/person`). A key limited to some projects gets none of it and is told so (`notRead`).
+
+**A check-in** (`buffalo.now { brief: true }`, `apps/mcp/src/briefing.ts`) is for a morning brief or a scheduled run, where an assistant reads on its person's own plan. It answers in up to four lines of text and no JSON: the project that moved most, its newest release, deploy, finished handoff or commit from the last seven days, the next funding deadline within 30 days with its source, and one thing only the person can answer. It never lists a project for being quiet, and a part that failed to read says so.
 
 **`buffalo.account`** answers "what do you know about me?" and reads only: `holds` (each kind of thing kept, with the tool that reads it in full and the page where the person changes it), `wants`, `you`, `agents` (every connected agent, what it may do, when last used), `notRead` (parts this key may not read), `publicly` (nothing about a person is public) and `change` (only the person removes an agent, a project or their account). There is no export file: the tools named in `holds` return every part.
 

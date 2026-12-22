@@ -3,7 +3,7 @@ import "server-only";
 import { cappedLimit } from "@buffalo/schema";
 import { z } from "zod";
 
-import { createPublicMapContext } from "./data";
+import { publicSearchItems } from "./data";
 import {
   publicSearchJev,
   searchPublicMap,
@@ -17,6 +17,7 @@ import {
 } from "./searchContract";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
+import { EVENT_TOPIC_WORDS, topicsNamedIn } from "@/events/topicWords";
 import { noun } from "@/lib/counted";
 import { addDays, todayIso, weekStart } from "@/time/buffaloDate";
 
@@ -70,7 +71,14 @@ export const findWhatMattersOutputSchema = PublicSearchResponseSchema.omit({
     .array(z.string())
     .optional()
     .describe(
-      "Event topics read from the request, filed by the same rules as search_events topic; each event result is in every one.",
+      'Event topics read from the request, filed by the same rules as search_events topic. Each event result is in every one, or in any one when the request joined them ("startup or tech").',
+    ),
+  relaxed: z
+    .object({ dropped: z.string(), note: z.string() })
+    .nullable()
+    .optional()
+    .describe(
+      "Set when nothing matched the whole request and `results` answer an easier one: what was let go, and the sentence to tell the person.",
     ),
   boundaries: z.object({
     sourceOwnership: z.string(),
@@ -171,6 +179,14 @@ const TIME_PHRASES: ReadonlyArray<
     }),
   ],
   [
+    /\bnext\s+month\b/u,
+    "next month",
+    (today) => {
+      const [year = 0, month = 1] = today.split("-").map(Number);
+      return { from: isoDay(year, month, 1), to: isoDay(year, month + 1, 0) };
+    },
+  ],
+  [
     /\bthis\s+month\b/u,
     "this month",
     (today) => {
@@ -183,6 +199,138 @@ const TIME_PHRASES: ReadonlyArray<
   ],
 ];
 
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+] as const;
+
+/**
+ * "in January", "January 5", "Jan 5 to 8", "by March 1", "June 2027". "may"
+ * and "march" are also plain words, so those two need a word like "in" before
+ * them or a day after.
+ */
+const MONTH_PHRASE =
+  /\b(?:(in|on|during|for|by|before|until|this|next|early|late|mid|from|starting)[\s-]+)?(?:(?:early|late|mid)[\s-]+)?(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b\.?(?:\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:am|pm|:))(?:\s*(?:-|–|to|through)\s*(\d{1,2})(?:st|nd|rd|th)?\b)?)?(?:,?\s+(20\d{2})\b)?/u;
+const PLAIN_WORD_MONTHS = new Set(["may", "march", "mar"]);
+
+function isoDay(year: number, month: number, day: number): string {
+  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+}
+
+/** The next time that month (or day in it) comes round, unless a year is given. */
+function monthWindow(
+  text: string,
+  today: string,
+): { window: RequestWindow; words: string } | null {
+  const match = MONTH_PHRASE.exec(text);
+  const name = match?.[2];
+  if (!match || !name) {
+    return null;
+  }
+  const [words, lead, , firstDay, lastDay, statedYear] = match;
+  if (PLAIN_WORD_MONTHS.has(name) && !lead && !firstDay) {
+    return null;
+  }
+  const month = MONTHS.findIndex((full) => full.startsWith(name.slice(0, 3)));
+  const first = firstDay ? Number(firstDay) : 1;
+  const last = lastDay ? Number(lastDay) : firstDay ? first : null;
+  const span = (year: number) => ({
+    from: isoDay(year, month, first),
+    to: last === null ? isoDay(year, month + 1, 0) : isoDay(year, month, last),
+  });
+  const thisYear = Number(today.slice(0, 4));
+  let { from, to } = span(statedYear ? Number(statedYear) : thisYear);
+  if (!statedYear && to < today) {
+    ({ from, to } = span(thisYear + 1));
+  }
+  if (lead === "by" || lead === "before" || lead === "until") {
+    // "before January" ends the day before it starts; "by January 5" ends then.
+    to = lead === "before" || !firstDay ? addDays(from, -1) : from;
+    from = today;
+  } else if (lead === "from" || lead === "starting") {
+    to =
+      last !== null && lastDay
+        ? to
+        : isoDay(Number(to.slice(0, 4)), month + 1, 0);
+  }
+  from = from < today ? today : from;
+  const title = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+  return {
+    window: {
+      from,
+      to,
+      label: words.trim().replace(name, title),
+    },
+    words,
+  };
+}
+
+/** Holidays people name in place of a date. */
+const HOLIDAYS: ReadonlyArray<readonly [RegExp, string, number, number]> = [
+  [/\bnew year'?s eve\b|\bnye\b/u, "New Year's Eve", 11, 31],
+  [/\bnew year'?s(?: day)?\b/u, "New Year's Day", 0, 1],
+  [/\bchristmas eve\b/u, "Christmas Eve", 11, 24],
+  [/\bchristmas day\b/u, "Christmas Day", 11, 25],
+  [/\bhalloween\b/u, "Halloween", 9, 31],
+  [/\bvalentine'?s(?: day)?\b/u, "Valentine's Day", 1, 14],
+];
+
+function holidayWindow(
+  text: string,
+  today: string,
+): { window: RequestWindow; words: string } | null {
+  for (const [pattern, label, month, day] of HOLIDAYS) {
+    const words = pattern.exec(text)?.[0];
+    if (words) {
+      const year = Number(today.slice(0, 4));
+      const thisYears = isoDay(year, month, day);
+      const date = thisYears < today ? isoDay(year + 1, month, day) : thisYears;
+      return { window: { from: date, to: date, label }, words };
+    }
+  }
+  return null;
+}
+
+const WEEKDAYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+/** One coming day. "Fridays" and "First Friday" name a series, not a date. */
+const WEEKDAY =
+  /(?<!\b(?:first|second|third|last|good|black|every)\s)\b(?:(?:on|this|next)\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:\s+(?:morning|afternoon|evening|night))?\b/u;
+
+function weekdayWindow(
+  text: string,
+  today: string,
+): { window: RequestWindow; words: string } | null {
+  const match = WEEKDAY.exec(text);
+  const day = WEEKDAYS.findIndex((name) => name === match?.[1]);
+  if (!match || day < 0) {
+    return null;
+  }
+  const thisWeeks = addDays(weekStart(today), day);
+  const date = thisWeeks < today ? addDays(thisWeeks, 7) : thisWeeks;
+  return {
+    window: { from: date, to: date, label: match[0].trim() },
+    words: match[0],
+  };
+}
+
 /** Saturday and Sunday of this weekend; Sunday alone on a Sunday. */
 function weekendOf(today: string): { from: string; to: string } {
   const monday = weekStart(today);
@@ -190,38 +338,23 @@ function weekendOf(today: string): { from: string; to: string } {
   return { from: today > saturday ? today : saturday, to: addDays(monday, 6) };
 }
 
-/**
- * Event topic words, filed under the same /events/topic/{slug} rules
- * search_events uses. Only words with one clear topic are here.
- */
-const TOPIC_WORDS: ReadonlyArray<readonly [RegExp, string]> = [
-  [
-    /\b(?:tech|technology|ai|developers?|coding|software|hackathons?|programming)\b/u,
-    "tech",
-  ],
-  [
-    /\b(?:startups?|founders?|entrepreneurs?|entrepreneurship|pitch)\b/u,
-    "startups",
-  ],
-  [/\b(?:networking|mixers?)\b/u, "networking"],
-  [/\b(?:workshops?|classes)\b/u, "workshops"],
-  [/\b(?:maker|makers|makerspace)\b/u, "maker"],
-  [/\b(?:careers?|job fairs?|career fairs?)\b/u, "careers"],
-  [/\b(?:small business|small businesses)\b/u, "small-business"],
-  [/\b(?:music|concerts?|live music)\b/u, "music"],
-  [/\b(?:arts?|culture|cultural)\b/u, "arts-culture"],
-  [/\b(?:family|kids|children)\b/u, "family"],
-  [/\b(?:festivals?|fairs?)\b/u, "festivals"],
-  [/\b(?:food|drinks?)\b/u, "food-drink"],
-  [/\b(?:sports|outdoors?)\b/u, "sports"],
-  [/\b(?:talks?|lectures?)\b/u, "talks"],
-  [/\b(?:library|libraries)\b/u, "library"],
-  [/\bfree\b/u, "free"],
-];
-
 /** Words that ask for events in general, not a topic or a required term. */
 const EVENT_NOUNS =
   /\b(?:events?|meetups?|meet-ups?|happenings?|things to do|stuff to do|going on|happening)\b/gu;
+/** "where can I meet other founders" asks for events without saying so. */
+const MEET_WORDS = /\b(?:meet|meeting up|network with|hang ?out)\b/u;
+/** The words around such a request, none of which an event must contain. */
+const ASKING_WORDS =
+  /\b(?:where|what's|whats|what|who|which|how|can|could|do|is|are|there|i|we|my|me|to|go|going|attend|find|show|see|any|some|other|new|local|good|best|people|folks|meet|meeting up|network with|hang ?out|with|upcoming|about|for)\b/gu;
+/** Kinds of event: naming one asks for events, as "events" does. */
+const EVENT_KINDS =
+  /\b(?:hackathons?|workshops?|concerts?|festivals?|lectures?|mixers?|fairs?|activities|open mics?|pitch (?:nights?|competitions?|events?))\b/u;
+/**
+ * Words with a topic that still name something narrower. They stay required,
+ * so a request for a hackathon is not answered with any tech event as if it
+ * were one; when none is listed, `easier` offers the topic and says so.
+ */
+const NARROW_WORDS = /\b(?:hackathons?|pitch|makerspace|open mics?)\b/gu;
 const JOB_WORDS =
   /\b(?:jobs?|roles?|hiring|careers? at|positions?|openings?)\b/u;
 const REGION_WORDS =
@@ -233,6 +366,8 @@ export interface ParsedRequest {
   readonly window: RequestWindow | null;
   readonly topics: readonly string[];
   readonly eventsOnly: boolean;
+  /** "startup or tech": an event in one topic is enough. */
+  readonly anyTopic: boolean;
 }
 
 /**
@@ -245,7 +380,7 @@ export function parseRequest(
   kinds: readonly PublicMapLayer[] | undefined,
   today: string,
 ): ParsedRequest {
-  let rest = ` ${request.toLocaleLowerCase()} `;
+  let rest = ` ${request.toLocaleLowerCase().replaceAll("’", "'")} `;
   let window: RequestWindow | null = nextSpan(rest, today);
   rest = rest.replace(NEXT_SPAN, " ");
   for (const [pattern, label, range] of TIME_PHRASES) {
@@ -254,36 +389,45 @@ export function parseRequest(
       rest = rest.replace(pattern, " ");
     }
   }
-  rest = rest.replace(/\b(?:on|for|during|happening)\s+$/u, " ");
-  const asksForEvents = EVENT_NOUNS.test(rest);
+  for (const read of [holidayWindow, monthWindow, weekdayWindow]) {
+    const found = read(rest, today);
+    if (found) {
+      window ??= found.window;
+      rest = rest.replace(found.words, " ");
+    }
+  }
+  rest = rest.replace(/\b(?:in|on|for|during|happening)\s+$/u, " ");
+  const asksForEvents =
+    EVENT_NOUNS.test(rest) || EVENT_KINDS.test(rest) || MEET_WORDS.test(rest);
   EVENT_NOUNS.lastIndex = 0;
   const eventsOnly = kinds
     ? kinds.length === 1 && kinds[0] === "event"
     : !JOB_WORDS.test(rest) && (asksForEvents || window !== null);
-  const topics = eventsOnly
-    ? TOPIC_WORDS.flatMap(([pattern, slug]) =>
-        pattern.test(rest) ? [slug] : [],
-      )
-    : [];
+  const topics = eventsOnly ? topicsNamedIn(rest) : [];
+  const anyTopic = topics.length > 1 && /\b(?:or|and)\b|[,/&]/u.test(rest);
+  const narrow = topics.length ? (rest.match(NARROW_WORDS) ?? []) : [];
   if (topics.length) {
-    for (const [pattern] of TOPIC_WORDS) {
+    for (const [pattern] of EVENT_TOPIC_WORDS) {
       rest = rest.replace(new RegExp(pattern.source, "gu"), " ");
     }
     // "startup or maker events": the joining word is not a term to require.
-    rest = rest.replace(/\b(?:or|and)\b/gu, " ");
+    rest = rest.replace(/\b(?:or|and)\b|[,/&]/gu, " ");
   }
   if (eventsOnly) {
-    rest = rest.replace(EVENT_NOUNS, " ").replace(REGION_WORDS, " ");
+    rest = rest
+      .replace(EVENT_NOUNS, " ")
+      .replace(REGION_WORDS, " ")
+      .replace(ASKING_WORDS, " ")
+      .replace(/[?!.]+(?=\s|$)/gu, " ");
   }
-  rest = rest.replace(/\s+/gu, " ").trim();
+  rest = [...narrow, rest].join(" ").replace(/\s+/gu, " ").trim();
   const query = eventsOnly ? `events ${rest}`.trim() : rest || request.trim();
-  return { query, window, topics, eventsOnly };
+  return { query, window, topics, eventsOnly, anyTopic };
 }
 
 function eventFits(
   item: PublicMapItem,
-  window: RequestWindow | null,
-  topics: readonly string[],
+  { window, topics, anyTopic }: Omit<ParsedRequest, "query" | "eventsOnly">,
 ): boolean {
   if (item.kind !== "event") {
     return true;
@@ -295,7 +439,101 @@ function eventFits(
       return false;
     }
   }
-  return topics.every((topic) => item.topics?.includes(topic) ?? false);
+  const filed = (topic: string) => item.topics?.includes(topic) ?? false;
+  if (!anyTopic) {
+    return topics.every(filed);
+  }
+  // "free startup or tech events": free holds for all of them.
+  const subjects = topics.filter((topic) => topic !== "free");
+  return (
+    (!topics.includes("free") || filed("free")) &&
+    (subjects.length === 0 || subjects.some(filed))
+  );
+}
+
+/** One result per repeating event: its first date that fits the request. */
+function nextOfEach(items: readonly PublicMapItem[]): PublicMapItem[] {
+  const first = new Map<string, PublicMapItem>();
+  for (const item of items) {
+    const key =
+      item.kind === "event"
+        ? [item.title, item.organization, item.locationLabel]
+            .join("\u0000")
+            .toLocaleLowerCase()
+        : item.id;
+    const known = first.get(key);
+    if (!known || (item.date && (!known.date || item.date < known.date))) {
+      first.set(key, item);
+    }
+  }
+  return [...first.values()];
+}
+
+/**
+ * When an events request finds nothing: what to let go of, a step at a time,
+ * and how to say so. The words go first, then the topics a request may only
+ * partly mean, then the dates.
+ */
+function* easier(
+  parsed: ParsedRequest,
+  today: string,
+): Generator<{ parsed: ParsedRequest; dropped: string; note: string }> {
+  const words = parsed.query.replace(/^events\s*/u, "");
+  const when = parsed.window ? ` ${parsed.window.label}` : "";
+  const about = parsed.topics.length ? `${parsed.topics.join(", ")} ` : "";
+  const later: RequestWindow = {
+    from: today,
+    to: addDays(today, 366),
+    label: "from today on",
+  };
+  let current = parsed;
+  // What went in an earlier step is still missing from every later one.
+  let also = "";
+  if (words && parsed.window) {
+    yield {
+      parsed: { ...parsed, window: later },
+      dropped: parsed.window.label,
+      note: `No ${about}event${when} mentions "${words}", so these are ones that do on other dates. Say so: they fall outside the dates asked for.`,
+    };
+  }
+  if (words && (parsed.window || parsed.topics.length)) {
+    also = ` None mentions "${words}".`;
+    current = { ...current, query: "events" };
+    yield {
+      parsed: current,
+      dropped: words,
+      note: `No event${when} mentions "${words}", so these are the ${about}events${when} without it.`,
+    };
+  }
+  if (current.topics.length > 1 && current.topics.includes("free")) {
+    const topics = current.topics.filter((topic) => topic !== "free");
+    current = { ...current, topics };
+    yield {
+      parsed: current,
+      dropped: "free",
+      note: `No ${topics.join(", ")} event${when} says it is free, so these are the ones listed${when}. Say so: the organizer's page has the price.${also}`,
+    };
+    also = ` None says it is free.${also}`;
+  }
+  if (current.topics.length > 1 && !current.anyTopic) {
+    current = { ...current, anyTopic: true };
+    yield {
+      parsed: current,
+      dropped: "all topics at once",
+      note: `No event${when} is filed under all of ${current.topics.join(", ")}, so these are in any of them.${also}`,
+    };
+  }
+  if (current.topics.length && current.window) {
+    current = {
+      ...current,
+      window: later,
+    };
+    yield {
+      parsed: current,
+      dropped: parsed.window?.label ?? "",
+      note: `No ${about}event is listed${when}, so these are the next ones after today. Say so: they fall outside the dates asked for.${also}`,
+    };
+  }
 }
 export type FindWhatMattersOutput = z.infer<typeof findWhatMattersOutputSchema>;
 
@@ -337,40 +575,53 @@ function withAbsoluteUrls(
   };
 }
 
+const NO_JEV: PublicSearchJev = {
+  run: null,
+  spendBudget: () => Promise.resolve(false),
+};
+
 export async function findWhatMatters(
   rawInput: FindWhatMattersInput,
   dependencies: FindWhatMattersDependencies = {},
 ): Promise<FindWhatMattersOutput> {
   const input = findWhatMattersInputSchema.parse(rawInput);
-  const getItems =
-    dependencies.getItems ?? (() => createPublicMapContext().items);
+  const getItems = dependencies.getItems ?? (() => publicSearchItems());
   const siteUrl = dependencies.siteUrl ?? SITE_URL;
-  const parsed = parseRequest(
-    input.request,
-    input.kinds,
-    (dependencies.today ?? todayIso)(),
-  );
+  const today = (dependencies.today ?? todayIso)();
+  let parsed = parseRequest(input.request, input.kinds, today);
   const layers: PublicMapLayer[] =
     input.kinds ?? (parsed.eventsOnly ? ["event"] : ["job", "event", "place"]);
-  const items =
-    parsed.window || parsed.topics.length
-      ? getItems().filter((item) =>
-          eventFits(item, parsed.window, parsed.topics),
-        )
-      : getItems();
-
+  const everything = getItems();
   // Parsing drops the response's own query and layers for the output shape.
-  const response = await searchPublicMap(
-    {
-      query: parsed.query,
-      history: [],
-      layers,
-      limit: input.limit,
-      clarified: input.clarified ?? {},
-    },
-    items,
+  const search = (request: ParsedRequest, jev: PublicSearchJev) =>
+    searchPublicMap(
+      {
+        query: request.query,
+        history: [],
+        layers,
+        limit: input.limit,
+        clarified: input.clarified ?? {},
+      },
+      nextOfEach(everything.filter((item) => eventFits(item, request))),
+      jev,
+    );
+  let response = await search(
+    parsed,
     dependencies.jev ?? publicSearchJev("public-mcp-find"),
   );
+  let relaxed: { dropped: string; note: string } | null = null;
+  if (response.results.length === 0 && parsed.eventsOnly) {
+    for (const step of easier(parsed, today)) {
+      // Only dates and topics are left to apply, so no model reads it again.
+      const found = await search(step.parsed, NO_JEV);
+      if (found.results.length) {
+        response = found;
+        parsed = step.parsed;
+        relaxed = { dropped: step.dropped, note: step.note };
+        break;
+      }
+    }
+  }
 
   return findWhatMattersOutputSchema.parse({
     ...response,
@@ -386,6 +637,7 @@ export async function findWhatMatters(
     request: input.request,
     when: parsed.window,
     topics: parsed.topics,
+    relaxed,
     results: response.results.map((result) =>
       withAbsoluteUrls(result, siteUrl),
     ),

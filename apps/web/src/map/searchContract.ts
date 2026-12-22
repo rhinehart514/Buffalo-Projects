@@ -255,6 +255,8 @@ export const PublicSearchFiltersSchema = z.object({
   workModes: z.array(z.enum(SEARCH_WORK_MODES)),
   employmentTypes: z.array(z.string()),
   minimumAnnualPay: z.number().nullable(),
+  /** Only postings that state their pay; absent when nobody asked. */
+  payListed: z.boolean().optional(),
   noDegree: z.boolean(),
   entryLevel: z.boolean(),
   beginnerFriendly: z.boolean(),
@@ -334,6 +336,8 @@ export const PublicSearchIntentSchema = z.object({
   employmentTypes: z.array(z.string()),
   excludedTerms: z.array(z.string()),
   minimumAnnualPay: z.number().nullable(),
+  /** Only postings that state their pay; absent when nobody asked. */
+  payListed: z.boolean().optional(),
   entryLevel: z.boolean(),
   noDegree: z.boolean(),
   beginnerFriendly: z.boolean(),

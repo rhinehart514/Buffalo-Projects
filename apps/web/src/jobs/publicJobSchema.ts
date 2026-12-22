@@ -231,6 +231,9 @@ export const PublicJobSchema = z
       .string()
       .nullable()
       .describe("The employer's canonical application page."),
+    pagePath: z
+      .string()
+      .describe("The opening's page on buffaloprojects.com, as a path."),
     location: PublicJobLocationSchema,
     compensation: PublicCompensationSchema,
     facts: PublicJobFactsSchema,

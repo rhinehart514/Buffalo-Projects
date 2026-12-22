@@ -28,6 +28,8 @@ import {
 } from "@/jobs/reports/submit";
 import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
 import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { agentPageUrl } from "@/lib/publicPages";
+import { closestWords } from "@/lib/wordMatch";
 import { describeIntent } from "@/map/publicSearch";
 import {
   interpretPublicSearchQuery,
@@ -52,7 +54,10 @@ export const InterpretedJobFiltersSchema = searchJobsMcpInputSchema
     location: true,
     sector: true,
     workMode: true,
+    opportunityKind: true,
+    employmentType: true,
     minAnnualPay: true,
+    payDisclosed: true,
     noDegreeRequired: true,
   })
   .extend({
@@ -73,11 +78,12 @@ const interpretedQuerySchema = z
     relaxed: z
       .object({
         droppedWords: z.string(),
+        keptWords: z.string().optional(),
         note: z.string(),
       })
       .optional()
       .describe(
-        "Present when no posting contained `filters.words`: the search ran again without those words, keeping every other filter, and `jobs` are those results.",
+        "Present when no posting contained every one of `filters.words`: the search ran again without `droppedWords`, keeping `keptWords` and every other filter, and `jobs` are those results.",
       ),
     notApplied: z
       .array(
@@ -142,6 +148,11 @@ export const AgentJobSchema = PublicJobSchema.pick({
   freshness: true,
   applicationUrl: true,
 }).extend({
+  url: z
+    .url()
+    .describe(
+      "Buffalo Projects page for the opening, to link beside applicationUrl.",
+    ),
   compensation: AgentCompensationSchema,
   source: PublicJobSourceSchema.pick({
     organization: true,
@@ -349,7 +360,12 @@ export function interpretedJobFilters(
   intent: PublicSearchIntent,
 ): InterpretedJobFilters {
   const typed = new Set(query.toLocaleLowerCase("en-US").split(/[^a-z0-9+#]+/));
-  const words = intent.roleTerms.filter((term) => typed.has(term)).join(" ");
+  const schedule = only(intent.employmentTypes);
+  const words = [
+    ...intent.roleTerms.filter((term) => typed.has(term)),
+    // No source files its openings under apprenticeship; the title says it.
+    ...(schedule === "apprenticeship" ? ["apprentice"] : []),
+  ].join(" ");
   const sector = only(intent.sectors.filter(isJobSector));
   const workMode = only(intent.workModes.filter(isJobWorkMode));
   const filters: InterpretedJobFilters = {};
@@ -365,8 +381,21 @@ export function interpretedJobFilters(
   if (workMode) {
     filters.workMode = workMode;
   }
+  if (schedule === "internship") {
+    // The kind of opening says it; the schedule is usually part or full time.
+    filters.opportunityKind = schedule;
+  } else if (
+    schedule === "part_time" ||
+    schedule === "full_time" ||
+    schedule === "seasonal"
+  ) {
+    filters.employmentType = schedule;
+  }
   if (intent.minimumAnnualPay !== null) {
     filters.minAnnualPay = intent.minimumAnnualPay;
+  }
+  if (intent.payListed) {
+    filters.payDisclosed = true;
   }
   if (intent.noDegree) {
     filters.noDegreeRequired = true;
@@ -382,15 +411,16 @@ function toSearchQuery(
     search: interpreted.words ?? null,
     location: input.location?.trim() || interpreted.location || null,
     employer: input.employer?.trim() || null,
-    opportunityKind: input.opportunityKind ?? null,
+    opportunityKind:
+      input.opportunityKind ?? interpreted.opportunityKind ?? null,
     sector: input.sector ?? interpreted.sector ?? null,
     workMode: input.workMode ?? interpreted.workMode ?? null,
-    employmentType: input.employmentType ?? null,
+    employmentType: input.employmentType ?? interpreted.employmentType ?? null,
     sourceTier: input.sourceTier ?? null,
     minPay: input.minPay ?? null,
     compensationPeriod: input.compensationPeriod ?? null,
     minAnnualPay: input.minAnnualPay ?? interpreted.minAnnualPay ?? null,
-    payDisclosed: input.payDisclosed ?? false,
+    payDisclosed: input.payDisclosed ?? interpreted.payDisclosed ?? false,
     noDegreeRequired:
       input.noDegreeRequired ?? interpreted.noDegreeRequired ?? false,
     seniority: input.seniority ?? null,
@@ -441,6 +471,7 @@ export function toAgentJob(job: PublicJob): AgentJob {
     checkedAt: job.checkedAt,
     freshness: job.freshness,
     applicationUrl: job.applicationUrl,
+    url: agentPageUrl(job.pagePath),
     source: {
       organization: job.source.organization,
       sourceUrl: job.source.sourceUrl,
@@ -542,21 +573,36 @@ export async function searchJobsForMcp(
   let result = await search(searchQuery);
   // An agent's first query often repeats its filters in words ("tech jobs
   // with pay listed" plus techOnly and payDisclosed), and the leftover words
-  // match no title. Rather than an empty list, keep every filter, drop the
-  // words, and say so.
+  // match no title. Rather than an empty list, keep every filter and the
+  // words that do match something, drop the rest, and say so.
   if (
     interpreted &&
     result.jobs.length === 0 &&
     searchQuery.search &&
     !searchQuery.cursor
   ) {
-    const relaxed = await search({ ...searchQuery, search: null });
+    const closest = await closestWords(
+      searchQuery.search,
+      async (words) =>
+        (await search({ ...searchQuery, search: words, limit: 1 })).coverage
+          .matchingPostingCount,
+    );
+    const relaxed = await search({
+      ...searchQuery,
+      search: closest?.kept ?? null,
+    });
     if (relaxed.jobs.length > 0) {
       result = relaxed;
-      interpreted.relaxed = {
-        droppedWords: searchQuery.search,
-        note: `No posting contained "${searchQuery.search}", so these results keep every other filter without those words.`,
-      };
+      interpreted.relaxed = closest
+        ? {
+            droppedWords: closest.dropped,
+            keptWords: closest.kept,
+            note: `No posting contained all of "${searchQuery.search}", so these match "${closest.kept}" and every other filter, without "${closest.dropped}".`,
+          }
+        : {
+            droppedWords: searchQuery.search,
+            note: `No posting contained "${searchQuery.search}", so these results keep every other filter without those words.`,
+          };
     }
   }
   // "Entry-level" in words is a preference (see interpretedJobFilters), so
@@ -652,15 +698,7 @@ function compactCoverage({ coverage, unreadSources }: PublishedJobSearch) {
 
 /** What `/mcp`'s instructions say about the Jobs tools. */
 export const JOBS_MCP_INSTRUCTIONS = [
-  "Jobs: search_jobs, get_job and list_job_sources read current Western New York openings from public sources.",
-  "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
-  "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
-  "facts (pay, experience, workMode, deadline, skills, shifts, hoursPerWeek, licenses, entryLevel, benefits, signOnBonus) are read from the posting; each carries the exact posting text it was read from. licenses are only the ones the posting requires. Each skill says whether the posting requires it, prefers it, or only mentions it. A null fact means the posting does not say, not no.",
-  "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
-  'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
-  "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
-  "When search_jobs returns unreadSources, say that organization's openings could not be read and when they were last read; never report zero openings for it.",
-  "When a listing is closed or shows the wrong pay, location, or date compared with its posting, call report_job_issue with the job id. Describe the listing, never the job seeker.",
+  "Jobs: send only non-identifying criteria, never a resume, name, contact details, case notes, disability or immigration status. Give the application link and whether the pay is the employer's own. facts quote the posting; attributes marked classified are a model's reading, so say so when you rely on one. For unreadSources, say those openings could not be read and when they last were, never that there are none. Never imply that Buffalo Projects confirmed eligibility, ranked a candidate or submitted an application. A listing that is closed or wrong: report_job_issue.",
 ] as const;
 
 function toolError(text: string) {

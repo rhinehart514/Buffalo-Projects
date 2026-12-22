@@ -1,3 +1,4 @@
+import { searchEventsMcpInputSchema } from "@buffalo/schema";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -11,8 +12,10 @@ import {
   getEventMcpOutputSchema,
   registerEventsMcpTools,
   requestedVenueSlug,
+  searchAgentEvents,
   searchEventsMcpOutputSchema,
   type EventsMcpServerOptions,
+  type SearchEventsInput,
 } from "@/events/mcp";
 
 /** The Events tools alone, as /mcp registers them. */
@@ -61,6 +64,35 @@ describe("events MCP over the live snapshot", () => {
     }
     const dates = output.events.map((event) => event.nextDate ?? "");
     expect(dates).toEqual([...dates].sort());
+  });
+
+  it("says what to drop and shows the closest events when nothing matches", async () => {
+    const tech = {
+      ...getEventsSnapshot().events[0]!,
+      id: "rust-night",
+      name: "Rust Night",
+      type: "developer meetup",
+      occurrenceDates: ["2026-12-30"],
+    };
+    const snapshot = { ...getEventsSnapshot(), events: [tech] };
+    const find = async (args: Partial<SearchEventsInput>) =>
+      searchAgentEvents(
+        searchEventsMcpInputSchema.parse({ from: "2026-12-22", ...args }),
+        { snapshot },
+      );
+    const none = await find({ query: "hackathon for beginners" });
+    expect(none.events).toEqual([]);
+    expect(none.noMatch).toMatchObject({
+      without: [{ filter: "query", matching: 1 }],
+      closest: { search: { topic: ["tech"] }, matching: 1 },
+      note: expect.stringContaining("not what was asked for"),
+    });
+    expect(none.noMatch?.closest?.events[0]?.id).toBe("rust-night");
+    // Filler in the words is not a reason to find nothing.
+    expect(
+      (await find({ query: "the night for rust" })).noMatch?.closest?.search,
+    ).toEqual({ query: "night rust" });
+    expect((await find({ query: "rust" })).noMatch).toBeUndefined();
   });
 
   it("round-trips every searched id through get_event", async () => {

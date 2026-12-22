@@ -24,6 +24,12 @@ export interface PublicMapBuildInput {
   jobs: readonly PublicMapJobInput[];
   events: readonly PublicMapEventInput[];
   sourceIdsByItem?: Map<string, readonly string[]>;
+  /**
+   * Keep every dated event apart. The map draws one item per `seriesKey`,
+   * which for a venue's feed is its whole calendar, so a search over those
+   * items could only ever find a venue's next event.
+   */
+  eachDate?: boolean;
 }
 
 function formatCheckedAt(value: string): string {
@@ -278,6 +284,7 @@ function eventIdentity(event: PublicMapEventInput): string {
 function collapseEventOccurrences(
   events: readonly PublicMapEventInput[],
   sourceIdsByItem?: Map<string, readonly string[]>,
+  eachDate?: boolean,
 ): PublicMapItem[] {
   const eventSeries = new Map<string, PublicMapEventInput[]>();
   const sourceIdsById = new Map<string, string[]>();
@@ -291,7 +298,7 @@ function collapseEventOccurrences(
         sourceIdsById.set(event.id, [event.sourceId]);
       }
     }
-    const identity = eventIdentity(event) || event.id;
+    const identity = (!eachDate && eventIdentity(event)) || event.id;
     const occurrences = eventSeries.get(identity);
     if (occurrences) {
       occurrences.push(event);
@@ -347,9 +354,10 @@ export function buildPublicMapItems({
   jobs,
   events,
   sourceIdsByItem,
+  eachDate,
 }: PublicMapBuildInput): PublicMapItem[] {
   return [
-    ...collapseEventOccurrences(events, sourceIdsByItem),
+    ...collapseEventOccurrences(events, sourceIdsByItem, eachDate),
     ...collapseJobsByOrganization(jobs, sourceIdsByItem),
   ];
 }

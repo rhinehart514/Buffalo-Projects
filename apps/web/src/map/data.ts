@@ -24,6 +24,17 @@ export function renderBuffaloNowMap(
   });
 }
 
+/** Every published job and every dated event, for agents' plain-language search. */
+export function publicSearchItems(
+  projection: BuffaloNowProjection = getBuffaloNowProjection(),
+): PublicMapItem[] {
+  return buildPublicMapItems({
+    jobs: projection.data.jobs,
+    events: projection.data.events,
+    eachDate: true,
+  });
+}
+
 function projectMapField(context: PublicMapContext): PublicMapFieldProjection {
   const { sourceProjection: buffaloNow, items: mapItems } = context;
   const { generatedAt } = buffaloNow;

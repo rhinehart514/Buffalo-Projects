@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { matchesWords } from "./wordMatch";
+import { closestWords, matchesWords } from "./wordMatch";
 
 describe("matchesWords", () => {
   it("needs every query word to start a word in the fields", () => {
@@ -18,5 +18,34 @@ describe("matchesWords", () => {
     expect(matchesWords([null, "M&T Bank", undefined], "t bank")).toBe(true);
     expect(matchesWords(["Albany, NY"], "ny")).toBe(true);
     expect(matchesWords(["Albany"], "ny")).toBe(false);
+  });
+
+  it("finds one of a thing asked for in the plural, and no longer word", () => {
+    expect(matchesWords(["UB Hackathon"], "hackathons")).toBe(true);
+    expect(matchesWords(["Salem"], "sales")).toBe(false);
+  });
+});
+
+describe("closestWords", () => {
+  const titles = ["Rust workshop", "Pottery workshop", "Rust meetup"];
+  const count = (query: string) =>
+    titles.filter((title) => matchesWords([title], query)).length;
+
+  it("drops filler first, then as few words as it can", async () => {
+    expect(await closestWords("a workshop for rust", count)).toEqual({
+      kept: "workshop rust",
+      dropped: "",
+      matching: 1,
+    });
+    expect(await closestWords("rust workshop downtown", count)).toEqual({
+      kept: "rust workshop",
+      dropped: "downtown",
+      matching: 1,
+    });
+    expect(await closestWords("rust hackathon", count)).toMatchObject({
+      kept: "rust",
+      dropped: "hackathon",
+    });
+    expect(await closestWords("beekeeping", count)).toBeNull();
   });
 });

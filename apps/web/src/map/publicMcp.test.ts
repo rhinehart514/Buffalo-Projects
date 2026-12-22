@@ -146,6 +146,30 @@ describe("findWhatMatters", () => {
     expect(result.boundaries.freshness).toContain("do not present");
   });
 
+  it("answers a role near a place with that role only, and an employer by name", async () => {
+    const [health] = items;
+    const bank: PublicMapItem = {
+      ...health!,
+      id: "organization:first-bank",
+      title: "F&T Bank",
+      openings: [
+        { ...health!.openings![0]!, id: "analyst", title: "Risk analyst" },
+      ],
+    };
+    const find = async (request: string) =>
+      (
+        await findWhatMatters(
+          { request },
+          { getItems: () => [bank, health!], jev: localOnly },
+        )
+      ).results.map((result) => result.title);
+    expect(
+      await find("assistant jobs near Amherst paying $18 an hour"),
+    ).toEqual(["Example Health"]);
+    expect(await find("jobs at F&T Bank")).toEqual(["F&T Bank"]);
+    expect(await find("jobs at F&T")).toEqual(["F&T Bank"]);
+  });
+
   describe("time words and event topics", () => {
     const today = "2026-12-10"; // a Thursday
     const event = (
@@ -187,6 +211,7 @@ describe("findWhatMatters", () => {
         window: { from: "2026-12-10", to: "2026-12-16", label: "this week" },
         topics: ["tech"],
         eventsOnly: true,
+        anyTopic: false,
       });
       expect(
         parseRequest("concerts this weekend", undefined, today).window,
@@ -219,6 +244,7 @@ describe("findWhatMatters", () => {
         },
         topics: ["startups", "maker"],
         eventsOnly: true,
+        anyTopic: true,
       });
       expect(
         parseRequest("meetups over the next 10 days", undefined, today).window,
@@ -231,6 +257,124 @@ describe("findWhatMatters", () => {
       expect(
         parseRequest("events next week", undefined, today).window?.label,
       ).toBe("next week");
+    });
+
+    it("reads a month or a day as dates, never as a place", () => {
+      const read = (request: string) => {
+        const parsed = parseRequest(request, undefined, today);
+        return [parsed.window?.from, parsed.window?.to, parsed.query];
+      };
+      expect(read("startup events in January")).toEqual([
+        "2027-01-01",
+        "2027-01-31",
+        "events",
+      ]);
+      expect(read("events in December")).toEqual([
+        today,
+        "2026-12-31",
+        "events",
+      ]);
+      expect(read("tech events Jan 5 to 8")).toEqual([
+        "2027-01-05",
+        "2027-01-08",
+        "events",
+      ]);
+      expect(read("events before January 5")).toEqual([
+        today,
+        "2027-01-04",
+        "events",
+      ]);
+      expect(read("concerts on Saturday night")).toEqual([
+        "2026-12-12",
+        "2026-12-12",
+        "events",
+      ]);
+      expect(read("events next month")).toEqual([
+        "2027-01-01",
+        "2027-01-31",
+        "events",
+      ]);
+      // Plain words, and a series named for its day, are not dates.
+      expect(
+        parseRequest("jobs that may be remote", undefined, today).window,
+      ).toBeNull();
+      expect(
+        parseRequest("first friday events", undefined, today).window,
+      ).toBeNull();
+    });
+
+    it("hears a request to meet people as one for events", () => {
+      expect(
+        parseRequest(
+          "where can I meet other founders this month",
+          undefined,
+          today,
+        ),
+      ).toMatchObject({
+        query: "events",
+        topics: ["startups"],
+        eventsOnly: true,
+        window: { from: today, to: "2026-12-31" },
+      });
+    });
+
+    it("answers an easier request when nothing fits, and says what it let go", async () => {
+      const find = (request: string) =>
+        findWhatMatters(
+          { request, limit: 12 },
+          { getItems: () => events, jev: localOnly, today: () => today },
+        );
+      const words = await find("tech events about beekeeping this week");
+      expect(words.results.map((item) => item.id).sort()).toEqual([
+        "event:ai-night",
+        "event:rust",
+      ]);
+      expect(words.relaxed?.note).toContain('mentions "beekeeping"');
+
+      const dates = await find("concerts in January");
+      expect(dates.results.map((item) => item.id)).toEqual(["event:concert"]);
+      expect(dates.relaxed?.note).toContain("outside the dates asked for");
+      expect((await find("tech events this week")).relaxed).toBeNull();
+    });
+
+    it("reads a holiday as its date", () => {
+      expect(
+        parseRequest("live music on New Year’s Eve", undefined, "2026-12-22")
+          .window,
+      ).toEqual({
+        from: "2026-12-31",
+        to: "2026-12-31",
+        label: "New Year's Eve",
+      });
+    });
+
+    it("shows a repeating event once, on its first date that fits", async () => {
+      const night = (id: string, date: string) =>
+        event(id, "Founder Night", date, ["startups"]);
+      const result = await findWhatMatters(
+        { request: "startup events in January" },
+        {
+          jev: localOnly,
+          today: () => "2026-12-22",
+          getItems: () => [
+            night("dec", "2026-12-29"),
+            night("jan-2", "2027-01-12"),
+            night("jan-1", "2027-01-05"),
+          ],
+        },
+      );
+      expect(result.results).toMatchObject([
+        { id: "event:jan-1", date: "2027-01-05" },
+      ]);
+    });
+
+    it("takes either topic when a request joins two", async () => {
+      const result = await findWhatMatters(
+        { request: "tech or music events", limit: 12 },
+        { getItems: () => events, jev: localOnly, today: () => today },
+      );
+      expect(result.results).toHaveLength(4);
+      expect(result.relaxed).toBeNull();
     });
 
     it("finds every tech event in the window, as search_events topic tech does", async () => {

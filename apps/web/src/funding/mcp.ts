@@ -30,6 +30,7 @@ import { fundingRoute, type RouteStop } from "./route";
 
 import { bringHref } from "@/funding/routeLink";
 import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { closestWords } from "@/lib/wordMatch";
 import { todayIso } from "@/time/buffaloDate";
 
 export const SEARCH_FUNDING_TOOL = "search_funding";
@@ -108,10 +109,14 @@ export const searchFundingMcpOutputSchema = z.object({
   programs: z.array(agentProgramSchema),
   total: z.number().int().min(0),
   relaxed: z
-    .object({ droppedWords: z.string(), note: z.string() })
+    .object({
+      droppedWords: z.string(),
+      keptWords: z.string().optional(),
+      note: z.string(),
+    })
     .nullable()
     .describe(
-      "Set when no program contained the words in query: the programs are every one that passes the other filters, and the person should judge fit from each summary.",
+      "Set when no program contained every word in query: the programs match keptWords, or, without keptWords, are every one that passes the other filters. The person should judge fit from each summary.",
     ),
   checkedAt: z.iso.date().nullable(),
   url: z.url(),
@@ -302,7 +307,7 @@ export function registerFundingMcpTools(
       outputSchema: searchFundingMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    ({ limit, programId, ...search }) => {
+    async ({ limit, programId, ...search }) => {
       if (programId !== undefined) {
         const program = getOpenFunding(
           programId.replace(/^.*\/funding\//u, ""),
@@ -322,16 +327,34 @@ export function registerFundingMcpTools(
         );
       }
       let matches = searchFunding(search, today(), options.programs);
-      let relaxed: { droppedWords: string; note: string } | null = null;
-      // Programs rarely name the product ("hardware", "SaaS"); the few open
-      // ones are better than none, so drop the words and say so.
+      let relaxed: {
+        droppedWords: string;
+        keptWords?: string;
+        note: string;
+      } | null = null;
+      // Programs rarely name the product ("hardware", "SaaS"). Keep the words
+      // some program does use; with none, the few open ones are better than
+      // nothing. Either way, say so.
       if (matches.length === 0 && search.query) {
+        const closest = await closestWords(
+          search.query,
+          (query) =>
+            searchFunding({ ...search, query }, today(), options.programs)
+              .length,
+        );
         const everything = searchFunding(
-          { ...search, query: undefined },
+          { ...search, query: closest?.kept },
           today(),
           options.programs,
         );
-        if (everything.length > 0) {
+        if (closest) {
+          matches = everything;
+          relaxed = {
+            droppedWords: closest.dropped,
+            keptWords: closest.kept,
+            note: `No open program mentions all of "${search.query}", so these ${everything.length} mention "${closest.kept}"${closest.dropped ? ` and not "${closest.dropped}"` : ""}. Judge fit from each summary, search again without query for every open program, or call check_funding_fit with the company's place, age and sector.`,
+          };
+        } else if (everything.length > 0) {
           matches = everything;
           relaxed = {
             droppedWords: search.query,

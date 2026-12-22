@@ -55,6 +55,18 @@ export const CASES = [
     "find_what_matters",
   ),
   route(
+    "founders",
+    "Where can I meet other founders around Buffalo in January?",
+    "search_events",
+    "find_what_matters",
+  ),
+  route(
+    "listed-pay",
+    "Which part-time jobs in Amherst, NY say what they pay?",
+    "search_jobs",
+    "find_what_matters",
+  ),
+  route(
     "funding",
     "Which grants could a new food business in Buffalo apply for?",
     "search_funding",

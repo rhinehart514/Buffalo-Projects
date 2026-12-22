@@ -58,6 +58,16 @@ describe("search_funding", () => {
     expect(filtered.output.programs.every((p) => p.kind === kind)).toBe(true);
   });
 
+  it("keeps the words some program does use", async () => {
+    const { output } = await search({ query: "zzqxv grants" });
+    expect(output.relaxed).toMatchObject({
+      keptWords: "grants",
+      droppedWords: "zzqxv",
+    });
+    expect(output.total).toBeGreaterThan(0);
+    expect(output.total).toBe((await search({ query: "grant" })).output.total);
+  });
+
   it("does not relax a search whose words matched", async () => {
     const name = listOpenFunding(TODAY)[0]!.name.split(/\s+/u)[0]!;
     const { output } = await search({ query: name });

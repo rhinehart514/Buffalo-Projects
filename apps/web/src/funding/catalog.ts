@@ -156,7 +156,9 @@ export function searchFunding(
   return listOpenFunding(today, programs).filter((program) => {
     const text = searchText(program);
     return (
-      words.every((word) => text.includes(word)) &&
+      words.every((word) =>
+        text.includes(word.length > 4 ? word.replace(/s$/u, "") : word),
+      ) &&
       (!search.kind || program.kind === search.kind) &&
       (!search.deadlineBefore ||
         (program.deadline !== null &&

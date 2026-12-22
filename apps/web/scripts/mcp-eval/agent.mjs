@@ -42,6 +42,17 @@ export async function runAgent(agentKey, prompt) {
       `mcp_servers.bp.default_tools_approval_mode="approve"`,
       "-c",
       `approval_policy="never"`,
+      // The sign-in brings the operator's own ChatGPT apps (the live Buffalo
+      // Projects one among them) and web search. The server under test only.
+      ...[
+        "apps",
+        "plugins",
+        "remote_plugin",
+        "goals",
+        "image_generation",
+      ].flatMap((feature) => ["-c", `features.${feature}=false`]),
+      "-c",
+      `web_search="disabled"`,
       "-o",
       out,
       ...(MODEL ? ["-m", MODEL] : []),

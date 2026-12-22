@@ -109,6 +109,19 @@ describe("weekMatches", () => {
     expect(week.days.reduce((sum, count) => sum + count, 0)).toBe(3);
   });
 
+  it("matches openings by place when a place is all the search says", () => {
+    const rows = (query: string) =>
+      weekMatches({
+        items,
+        ledger,
+        searches: [{ ...search, query, intent: buildLocalSearchIntent(query) }],
+        hidden: new Set(),
+        asOf: AS_OF,
+      }).searches[0]?.rows.map((row) => row.jobId);
+    expect(rows("buffalo")).toEqual(["sous", "line"]);
+    expect(rows("amherst")).toEqual([]);
+  });
+
   it("leaves out a row the person hid, but still counts it on the strip", () => {
     const first = weekMatches({
       items,
