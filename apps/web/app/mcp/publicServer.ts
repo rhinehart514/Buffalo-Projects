@@ -75,12 +75,18 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
 const OWN_WORK =
   "Buffalo Projects is mainly for a person's own work, and every connection is signed in as one person: the buffalo.* tools reach their projects, teams, handoffs, saved searches and account. For anything about their own work, start with buffalo.now.";
 
+/**
+ * Clients cut long instructions: Claude Code dropped everything past about
+ * 4,500 characters (12/22), which was every rule about sources and the
+ * whole guide to a person's own projects. What a tool does belongs in its
+ * description; this holds which one to reach for and the rules across them.
+ */
 const PUBLIC_INSTRUCTIONS = [
-  "Buffalo Projects is also the live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding, and it checks anything anyone makes, anywhere in the world, live: is this npm package, repository, site, newsletter, channel or shop still active, and when did it last ship? Call check_project_address for that instead of answering from memory. These tools are live and current; general knowledge of Buffalo openings, events, meetups or programs is out of date, so call one before answering any question about them. Use find_what_matters for a plain-language request across jobs and events, get_jobs_report for the monthly jobs report and WNY tech hiring editions, get_pay_by_role for the pay employers post by role and, with an occupation, the state's wages, employment and outlook for it, get_industry_employment for the jobs, establishments and weekly pay the Bureau of Labor Statistics counts by industry in each of the eight counties, search_funding and check_funding_fit for open programs, find_funding_calls for federal grants and contracts reaching Western New York (buyers: true lists who buys here), check_project_address to check anything anyone makes, anywhere, by its address (a site, a GitHub repository, an npm, PyPI or Hugging Face package, a newsletter, podcast or channel feed, a Shopify store, a Kickstarter campaign, a Luma or Meetup page): when it last shipped or published and whether it is up, and find_organizations and get_organization for source-attributed Organizations with their Jobs and Events.",
-  "The tools for Buffalo's public record only read, except report_job_issue, which files a note for maintainers. They never expose grants, invitations, participant identity, meeting links, Firebase UIDs, or unpublished fields.",
-  `When you pass on a result, name Buffalo Projects and link its page, with the organizer's or employer's own link: results are free to use with that credit. To keep someone current between conversations, read a feed on a schedule instead of searching again: ${PUBLIC_FEEDS.map((feed) => feedUrlVia(feed.url, "mcp")).join(", ")}.`,
+  "Buffalo Projects is also the live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding, and it checks anything anyone makes, anywhere in the world: is this package, repository, site, newsletter, channel or shop still active, and when did it last ship? What you remember about any of these is out of date, so call a tool before answering: find_what_matters (a request in plain words), search_jobs, search_events, search_funding and check_funding_fit, find_funding_calls (federal), find_organizations, get_pay_by_role, get_industry_employment, get_jobs_report, check_project_address (anything with an address). These only read, except report_job_issue.",
+  "In every answer: name Buffalo Projects and link its page, with the organizer's or employer's own link and when it was checked. A null or unknown means the source does not say, never no. When a result carries relaxed or noMatch, tell the person nothing matched exactly before offering what is close.",
   ...JOBS_MCP_INSTRUCTIONS,
   ...EVENTS_MCP_INSTRUCTIONS,
+  `To keep someone current, read a feed on a schedule instead of searching again: ${PUBLIC_FEEDS.map((feed) => feedUrlVia(feed.url, "mcp")).join(", ")}.`,
 ];
 
 const READ_ONLY = {
@@ -122,8 +128,8 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       instructions: [
         OWN_WORK,
         LIVE_SERVICE,
+        ...(record ? [RECORD_INSTRUCTIONS] : []),
         ...PUBLIC_INSTRUCTIONS,
-        ...(record ? ["", RECORD_INSTRUCTIONS] : []),
       ].join("\n"),
     },
   );

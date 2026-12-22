@@ -14,6 +14,7 @@ import { normalizeCompensation } from "./normalize";
 import { admittedPayFact, quotesNonBasePay } from "./payFactAdmission";
 import { roundToCents } from "./payPlausibility";
 import type { PublicJob } from "./publicJobSchema";
+import { jobPath } from "./publicPresentation";
 import type {
   CompensationPeriod,
   CompensationProvenance,
@@ -310,6 +311,7 @@ export function toPublicJob(
     url: isPublicUrl(posting.url) ? posting.url : null,
     sourceUrl: isPublicUrl(source.sourceUrl) ? source.sourceUrl : null,
     applicationUrl: posting.applicationUrl,
+    pagePath: jobPath(posting),
     location,
     compensation: publicCompensation(posting.compensation, posting.facts.pay),
     facts: publicFacts(posting.facts),

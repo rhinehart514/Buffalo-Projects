@@ -18,12 +18,18 @@ import {
   type PublishedEvent,
   type PublishedEventsSnapshot,
 } from "@/events/schema";
-import { searchEvents } from "@/events/search";
+import {
+  searchEvents,
+  type EventSearchMatch,
+  type EventSearchQuery,
+} from "@/events/search";
 import type { PastEventEntry } from "@/events/series";
 import { eventTopicsFor } from "@/events/topics";
+import { topicsNamedIn } from "@/events/topicWords";
 import { eventVenue, venuePath, venueSlug } from "@/events/venuePages";
 import { findKnownVenue } from "@/events/venues";
 import { agentPageUrl } from "@/lib/publicPages";
+import { closestWords } from "@/lib/wordMatch";
 import {
   pageSourceRuns,
   SourceLedgerRunSchema,
@@ -221,8 +227,38 @@ const eventsGuidanceSchema = z.object({
   privacy: z.string(),
 });
 
+/** How many of the closest events a search that found nothing shows. */
+const CLOSEST_EVENTS = 5;
+
+const noMatchSchema = z.object({
+  without: z
+    .array(z.object({ filter: z.string(), matching: z.number().int().min(1) }))
+    .describe("Each filter that, dropped by itself, leaves events."),
+  closest: z
+    .object({
+      search: z
+        .object({
+          query: z.string().optional(),
+          topic: z.array(z.enum(EVENT_TOPIC_SLUGS)).optional(),
+        })
+        .describe(
+          "The arguments that find them all, beside your other filters.",
+        ),
+      matching: z.number().int().min(1),
+      events: z.array(AgentEventSummarySchema),
+    })
+    .nullable()
+    .describe("The nearest search that finds something, and its first events."),
+  note: z.string(),
+});
+
 export const searchEventsMcpOutputSchema = z.object({
   events: z.array(AgentEventSummarySchema),
+  noMatch: noMatchSchema
+    .optional()
+    .describe(
+      "Present when nothing matched: what to drop, and the closest events. Those did not match what was asked, so say that before offering one.",
+    ),
   pagination: z.object({
     offset: z.number().int().min(0),
     limit: z.number().int().min(1),
@@ -423,10 +459,7 @@ const READ_ONLY = {
 
 /** What `/mcp`'s instructions say about the Events tools. */
 export const EVENTS_MCP_INSTRUCTIONS = [
-  "Events: search_events, get_event and list_event_sources read independently organized Buffalo and Western New York events from public sources.",
-  "Every event matches the JSON Schema at https://buffaloprojects.com/schemas/event.json.",
-  "Present the organizer, date wording (dateOrCadence), checkedAt, and sourceUrl with every recommendation, and send people to the organizer to confirm details or register.",
-  "Never imply that Buffalo Projects runs, endorses, or confirmed an event, or registered anyone.",
+  "Events: give the organizer and the date as they wrote it (dateOrCadence), and send people to the organizer to confirm or register. Never imply that Buffalo Projects runs or endorses an event, or registered anyone.",
 ] as const;
 
 export type SearchEventsInput = z.output<typeof searchEventsMcpInputSchema>;
@@ -460,6 +493,81 @@ function eventsReaders(options: EventsMcpServerOptions) {
 }
 
 /**
+ * A way forward when no event matched. "hackathon" used to answer an empty
+ * list and nothing else (12/22); now it says which filter emptied it and
+ * shows the nearest events: the words without filler, then the topic they
+ * name, then whichever words some event does use.
+ */
+async function noEventsMatched(
+  events: readonly PublishedEvent[],
+  asked: EventSearchQuery,
+  summary: (match: EventSearchMatch) => z.infer<typeof AgentEventSummarySchema>,
+): Promise<z.infer<typeof noMatchSchema>> {
+  const run = (change: Partial<EventSearchQuery>) =>
+    searchEvents(events, {
+      ...asked,
+      ...change,
+      offset: 0,
+      limit: CLOSEST_EVENTS,
+    });
+  const filters: readonly [string, boolean, Partial<EventSearchQuery>][] = [
+    ["query", asked.text !== null, { text: null }],
+    ["host", asked.host !== null, { host: null }],
+    ["type", asked.type !== null, { type: null }],
+    ["topic", Boolean(asked.topics?.length), { topics: null }],
+    ["to", asked.to !== null, { to: null }],
+  ];
+  const without = filters
+    .filter(([, set]) => set)
+    .map(([filter, , off]) => ({ filter, matching: run(off).totalMatching }))
+    .filter(({ matching }) => matching > 0);
+
+  const words = [asked.text, asked.type].filter(Boolean).join(" ");
+  const topic = asked.topics?.length ? [] : topicsNamedIn(words);
+  const byTopic = topic.length
+    ? run({ text: null, type: null, topics: topic })
+    : null;
+  const byWords = byTopic?.totalMatching
+    ? null
+    : await closestWords(
+        words,
+        (text) => run({ text, type: null }).totalMatching,
+      );
+  const found = byTopic?.totalMatching
+    ? byTopic
+    : byWords
+      ? run({ text: byWords.kept, type: null })
+      : null;
+  const search = byWords ? { query: byWords.kept } : { topic };
+  const said = byWords ? `"${byWords.kept}"` : `the topic ${topic.join(", ")}`;
+  return {
+    without,
+    closest: found
+      ? {
+          search,
+          matching: found.totalMatching,
+          events: found.matches.map(summary),
+        }
+      : null,
+    note: [
+      words
+        ? `No listed event matches "${words}" with these filters.`
+        : "No listed event matches these filters.",
+      found
+        ? `The closest are ${found.totalMatching} under ${said}: say they are not what was asked for.`
+        : null,
+      without.length
+        ? `Dropping one filter leaves: ${without
+            .map(({ filter, matching }) => `${filter} ${matching}`)
+            .join(", ")}.`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
+/**
  * One search of published events: search_events answers with it on /mcp and
  * GET /api/events over HTTP, so the two can never disagree.
  */
@@ -483,7 +591,7 @@ export async function searchAgentEvents(
   const candidates = input.newSince
     ? await listedAfter(atVenue, input.newSince)
     : atVenue;
-  const result = searchEvents(candidates, {
+  const query: EventSearchQuery = {
     text: input.query?.trim() || null,
     from,
     to,
@@ -492,14 +600,20 @@ export async function searchAgentEvents(
     topics: input.topic ?? null,
     offset: input.offset,
     limit: input.limit,
-  });
+  };
+  const result = searchEvents(candidates, query);
+  const summary = (match: EventSearchMatch) =>
+    summarizeEvent(toAgentEvent(match.event, match.nextDate), from, series);
   return searchEventsMcpOutputSchema.parse({
-    events: result.matches.map((match) => {
-      const full = toAgentEvent(match.event, match.nextDate);
-      return input.detail === "full"
-        ? full
-        : summarizeEvent(full, from, series);
-    }),
+    events: result.matches.map((match) =>
+      input.detail === "full"
+        ? toAgentEvent(match.event, match.nextDate)
+        : summary(match),
+    ),
+    noMatch:
+      result.totalMatching === 0
+        ? await noEventsMatched(candidates, query, summary)
+        : undefined,
     pagination: {
       offset: input.offset,
       limit: input.limit,
@@ -565,7 +679,7 @@ export function registerEventsMcpTools(
     {
       title: "Search Buffalo and Western New York events",
       description:
-        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, venue, or type. Pass venue (a /events/venue/{slug} slug, URL, or the place's name) for what's on at one place. For startup, tech or maker events, pass topic instead of searching word by word. Returns events soonest first; get_event has one event in full, and with history true a host's past dates.",
+        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, venue, or type. Pass venue (a /events/venue/{slug} slug, URL, or the place's name) for what's on at one place. For startup or tech events, pass topic instead of searching word by word. Returns events soonest first, or with none, noMatch: the closest ones and which filter to drop; get_event has one event in full, and with history true a host's past dates.",
       inputSchema: searchEventsMcpInputSchema,
       outputSchema: searchEventsMcpOutputSchema,
       annotations: READ_ONLY,

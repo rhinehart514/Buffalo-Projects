@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
-import { createPublicMapContext, renderBuffaloNowMap } from "./data";
+import {
+  createPublicMapContext,
+  publicSearchItems,
+  renderBuffaloNowMap,
+} from "./data";
 
 import { getPublicJobs } from "@/jobs/read";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -36,6 +40,21 @@ describe("public map data freshness", () => {
 
     expect(renderBuffaloNowMap(projection)).toEqual(
       createPublicMapContext(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO).items,
+    );
+  });
+
+  it("lets an agent search a venue's whole calendar, not only its next event", () => {
+    const projection = getBuffaloNowProjection(
+      SNAPSHOT_READ_DATE,
+      SNAPSHOT_READ_ISO,
+    );
+    const events = publicSearchItems(projection).filter(
+      (item) => item.kind === "event",
+    );
+    expect(events.map((item) => item.id).sort()).toEqual(
+      [
+        ...new Set(projection.data.events.map((event) => `event:${event.id}`)),
+      ].sort(),
     );
   });
 

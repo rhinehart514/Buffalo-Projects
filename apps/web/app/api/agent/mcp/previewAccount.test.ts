@@ -61,6 +61,22 @@ function stubRecord() {
   return sent;
 }
 
+describe("tool annotations", () => {
+  it("state every hint on every tool, so no client has to assume the worst", async () => {
+    const tools = await withClient(
+      async (client) => (await client.listTools()).tools,
+    );
+    for (const { name, annotations } of tools) {
+      expect(annotations, name).toEqual({
+        readOnlyHint: expect.any(Boolean),
+        destructiveHint: false,
+        idempotentHint: expect.any(Boolean),
+        openWorldHint: expect.any(Boolean),
+      });
+    }
+  });
+});
+
 describe("preview on every write", () => {
   it("is offered by every buffalo tool that writes and by none that only reads", async () => {
     const tools = await withClient(async (client) =>
@@ -147,7 +163,14 @@ describe("buffalo.account", () => {
             you: true,
           },
         ],
-        calls: [{}, {}],
+        // As GET /api/agents answers it: a view, not a bare list.
+        calls: {
+          calls: [{}, {}],
+          hours: null,
+          hoursCapped: false,
+          hourAt: "2026-12-17T00:00:00.000Z",
+          at: "2026-12-17T00:00:00.000Z",
+        },
       },
       person: {
         profile: {
@@ -176,17 +199,19 @@ describe("buffalo.account", () => {
       [2, "buffalo.project { agents: true }"],
     ]);
     expect(answer.notRead).toEqual(["their week"]);
-    // A key that reaches some projects only is told what it didn't read.
-    expect(
-      accountAnswer({
-        site: "https://buffaloprojects.com",
-        portfolio: null,
-        teams: null,
-        handoffs: null,
-        week: null,
-        agents: null,
-      }).notRead,
-    ).toContain("their profile, nights and interests");
+    // A key that reaches some projects only is told what it didn't read,
+    // and what it didn't read is never counted as none.
+    const unread = accountAnswer({
+      site: "https://buffaloprojects.com",
+      portfolio: null,
+      teams: null,
+      handoffs: null,
+      week: null,
+      agents: null,
+    });
+    expect(unread.notRead).toContain("their profile, nights and interests");
+    expect(unread.agents).toBeNull();
+    expect(accountSummary(unread)).not.toContain("connected agent");
     expect(answer.agents).toEqual([
       {
         name: "Claude Code",

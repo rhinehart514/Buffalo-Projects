@@ -595,6 +595,7 @@ function isQueryLayerFile(path) {
 // Pure constants and identity functions (no storage, no imports beyond time/
 // and zod) the Map may read straight from a domain.
 const MAP_PURE_DOMAIN_IMPORTS = new Set([
+  "apps/web/src/events/topicWords",
   "apps/web/src/incubator/openCohort",
   "apps/web/src/incubator/weeklyNight",
   "apps/web/src/jobs/shortPay",

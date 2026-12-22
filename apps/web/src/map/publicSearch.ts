@@ -39,6 +39,7 @@ const MAX_LIST_VALUE_LENGTH = 48;
 const STOP_WORDS = new Set([
   "a",
   "about",
+  "above",
   "and",
   "are",
   "around",
@@ -66,6 +67,7 @@ const STOP_WORDS = new Set([
   "not",
   "of",
   "or",
+  "over",
   "please",
   "paid",
   "pay",
@@ -132,11 +134,14 @@ const SECTOR_TERMS: ReadonlyArray<readonly [string, readonly string[]]> = [
 const EMPLOYMENT_TERMS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["part_time", ["part time", "part-time"]],
   ["full_time", ["full time", "full-time"]],
-  ["internship", ["internship", "intern"]],
+  ["internship", ["internship", "internships", "intern", "interns"]],
   ["temporary", ["temporary", "temp"]],
   ["seasonal", ["seasonal"]],
   ["contract", ["contract", "freelance"]],
-  ["apprenticeship", ["apprenticeship", "apprentice"]],
+  [
+    "apprenticeship",
+    ["apprenticeship", "apprenticeships", "apprentice", "apprentices"],
+  ],
 ];
 
 const SEMANTIC_EXPANSIONS = {
@@ -300,6 +305,29 @@ export function readMinimumPay(
     : null;
 }
 
+const PAY_WORDS =
+  "(?:starting |base )?(?:pay|salary|salaries|wages?|compensation)(?: ranges?| rates?)?";
+const LISTED_PAY = new RegExp(
+  [
+    `(?:(?:that|which|who) )?(?:lists?|listing|shows?|showing|states?|stating|posts?|posting|discloses?|disclosing|includes?|including|publish(?:es)?) (?:the |their |its |an? )?${PAY_WORDS}`,
+    `(?:with |where )?(?:the |an? )?${PAY_WORDS} (?:is |are )?(?:listed|posted|shown|stated|disclosed|published|included)`,
+    `with (?:the |an? )?${PAY_WORDS}(?= |$)(?! (?:over|above|of|at|up|under|between|from|starting|[$0-9]))`,
+  ]
+    .map((pattern) => `\\b${pattern}\\b`)
+    .join("|"),
+  "g",
+);
+
+/**
+ * "jobs that list pay", "with salary posted": a wish for postings that state
+ * their pay, not a word a title must hold. `rest` is the query without it.
+ */
+export function readListedPay(query: string): { asked: boolean; rest: string } {
+  const text = cleanText(query);
+  const rest = text.replace(LISTED_PAY, " ").replace(/\s+/g, " ").trim();
+  return rest === text ? { asked: false, rest: query } : { asked: true, rest };
+}
+
 function parseMinimumAnnualPay(query: string): number | null {
   return readMinimumPay(query)?.annual ?? null;
 }
@@ -367,6 +395,8 @@ function buildCriteria(
       `$${intent.minimumAnnualPay.toLocaleString("en-US")}+ disclosed`,
       "required",
     );
+  } else if (intent.payListed) {
+    add("pay", "Pay", "Pay listed", "required");
   }
   if (intent.entryLevel) {
     add("entry-level", "Experience", "Entry-level or open to learners");
@@ -445,10 +475,17 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     );
   const rawLocation = locationMatch?.[1];
   const location = rawLocation?.startsWith("person") ? undefined : rawLocation;
-  const terms = queryTerms(query);
+  const listedPay = readListedPay(query);
+  const terms = queryTerms(listedPay.rest);
   const structuredNoise = new Set([
     ...workModes,
     ...employmentTypes.flatMap((value) => value.split("_")),
+    ...(employmentTypes.includes("internship")
+      ? ["internships", "intern", "interns"]
+      : []),
+    ...(employmentTypes.includes("apprenticeship")
+      ? ["apprenticeships", "apprentice", "apprentices"]
+      : []),
     ...sectors.flatMap((value) => value.split("_")),
     ...excludedTerms.flatMap((value) => value.split(/[ -]/)),
     ...(location?.split(" ") ?? []),
@@ -468,7 +505,7 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     roleTerms: terms
       .filter(
         (term) =>
-          !ROLE_NOISE.has(term) &&
+          (!ROLE_NOISE.has(term) || (term === "entry" && !entryLevel)) &&
           !structuredNoise.has(term) &&
           !/^\$?\d/.test(term),
       )
@@ -479,6 +516,7 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     employmentTypes,
     excludedTerms,
     minimumAnnualPay: parseMinimumAnnualPay(query),
+    payListed: listedPay.asked,
     entryLevel,
     noDegree,
     beginnerFriendly,
@@ -569,6 +607,7 @@ export function normalizePublicSearchIntent(
     employmentTypes: decideList(semantic.employmentTypes, raw.employmentTypes),
     excludedTerms: semantic.excludedTerms,
     minimumAnnualPay: semantic.minimumAnnualPay,
+    payListed: semantic.payListed ?? false,
     entryLevel: raw.entryLevel ?? semantic.entryLevel,
     noDegree: semantic.noDegree,
     beginnerFriendly: raw.beginnerFriendly ?? semantic.beginnerFriendly,
@@ -594,6 +633,7 @@ export function removeCriteria(
     employmentTypes: without.has("employment") ? [] : intent.employmentTypes,
     sectors: without.has("sector") ? [] : intent.sectors,
     minimumAnnualPay: without.has("pay") ? null : intent.minimumAnnualPay,
+    payListed: without.has("pay") ? false : (intent.payListed ?? false),
     entryLevel: without.has("entry-level") ? false : intent.entryLevel,
     noDegree: without.has("no-degree") ? false : intent.noDegree,
     beginnerFriendly: without.has("beginner") ? false : intent.beginnerFriendly,
@@ -651,6 +691,7 @@ export function intentFilters(intent: PublicSearchIntent): PublicSearchFilters {
     workModes: intent.workModes.filter(isSearchWorkMode),
     employmentTypes: intent.employmentTypes,
     minimumAnnualPay: intent.minimumAnnualPay,
+    payListed: intent.payListed ?? false,
     noDegree: intent.noDegree,
     entryLevel: intent.entryLevel,
     beginnerFriendly: intent.beginnerFriendly,
@@ -732,11 +773,14 @@ function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
   } else if (broaderMatches.length) {
     score += Math.min(24, broaderMatches.length * 6);
   }
-  if (
-    intent.locations.length &&
-    includesAny(cleanText(opening.locationLabel), intent.locations).length
-  ) {
-    score += 18;
+  const where = cleanText(opening.locationLabel);
+  if (intent.locations.length) {
+    score += includesAny(where, intent.locations).length ? 18 : 0;
+  } else if (includesAny(where, intent.terms).length) {
+    // A place typed on its own ("buffalo", "amherst nurse") is a term, and a
+    // term found only in the body is too weak to clear the bar: a saved
+    // search for "buffalo" matched none of its thousands of openings.
+    score += 12;
   }
   if (intent.sectors.length) {
     const publishedSector = cleanText(opening.sector).replace(/[- ]+/g, "_");
@@ -759,6 +803,11 @@ function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
         ? 22
         : MISMATCH;
   }
+  if (intent.payListed && opening.compensation === null) {
+    score += MISMATCH;
+  } else if (intent.payListed && !intent.terms.length) {
+    score += 10;
+  }
   if (intent.noDegree) {
     score += openingNeedsNoDegree(opening) ? 24 : MISMATCH;
   }
@@ -773,10 +822,59 @@ function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
   return score;
 }
 
+/**
+ * "nurse jobs near Amherst paying $35": place and pay alone clear the bar, so
+ * a posting must also hold one of the role words. A word that only names the
+ * sector ("tech") is met by the sector itself.
+ */
+function holdsRole(
+  item: PublicMapItem,
+  opening: PublicMapOpening,
+  intent: PublicSearchIntent,
+): boolean {
+  const roles = intent.roleTerms.filter(
+    (term) => !firstMatchingValue(cleanText(term), SECTOR_TERMS).length,
+  );
+  return (
+    roles.length === 0 ||
+    includesAny(`${openingText(opening)} ${cleanText(item.title)}`, roles)
+      .length > 0
+  );
+}
+
+/**
+ * The hiring organizations a request names, so "jobs at M&T Bank" is not
+ * answered with every posting that says bank. A short form counts after "at".
+ */
+function namedEmployers(
+  items: readonly PublicMapItem[],
+  query: string,
+): ReadonlySet<string> {
+  const text = ` ${cleanText(query)} `;
+  const after = /\bat ([a-z0-9][a-z0-9 .'-]*) $/.exec(text)?.[1];
+  const short =
+    after && !/^(?:the|a|an|buffalo|western|wny|least|night)\b/.test(after)
+      ? after
+      : null;
+  return new Set(
+    items.flatMap((item) => {
+      const name = cleanText(item.title);
+      const named =
+        item.openings?.length &&
+        ((name.includes(" ") && text.includes(` ${name} `)) ||
+          text.includes(` at ${name} `) ||
+          (short && name.startsWith(`${short} `)));
+      return named ? [item.id] : [];
+    }),
+  );
+}
+
 function scoreItem(
   item: PublicMapItem,
   intent: PublicSearchIntent,
   directTerms: readonly string[],
+  precise: boolean,
+  employerNamed: boolean,
 ): RankedHit[] {
   const text = itemText(item);
   if (intent.excludedTerms.some((term) => containsSearchTerm(text, term))) {
@@ -792,7 +890,10 @@ function scoreItem(
       return [];
     }
     return item.openings.flatMap((opening) => {
-      const score = scoreOpening(opening, intent);
+      const score =
+        precise && !holdsRole(item, opening, intent)
+          ? 0
+          : scoreOpening(opening, intent) + (employerNamed ? 20 : 0);
       return score > 0
         ? [
             {
@@ -867,6 +968,7 @@ export function rankPublicMapItems(
     intent.workModes.length ||
     intent.employmentTypes.length ||
     intent.minimumAnnualPay !== null ||
+    intent.payListed ||
     intent.entryLevel ||
     intent.noDegree,
   );
@@ -882,8 +984,24 @@ export function rankPublicMapItems(
   ) {
     return [];
   }
+  const employers = layerSet.has("job")
+    ? namedEmployers(items, intent.semanticQuery)
+    : new Set<string>();
+  if (employers.size) {
+    // "University at Buffalo" names an employer, not the education sector.
+    const names = items
+      .filter((item) => employers.has(item.id))
+      .map((item) => cleanText(item.title))
+      .join(" ");
+    const fromName = firstMatchingValue(names, SECTOR_TERMS);
+    intent = {
+      ...intent,
+      sectors: intent.sectors.filter((sector) => !fromName.includes(sector)),
+    };
+  }
   const candidates = items.filter(
     (item) =>
+      (employers.size === 0 || employers.has(item.id)) &&
       publicMapItemLayers(item).some((layer) => layerSet.has(layer)) &&
       (requestedLayerSet.size === 0 ||
         publicMapItemLayers(item).some((layer) =>
@@ -901,11 +1019,12 @@ export function rankPublicMapItems(
     intent.employmentTypes.length ||
     intent.excludedTerms.length ||
     intent.minimumAnnualPay !== null ||
+    intent.payListed ||
     intent.entryLevel ||
     intent.noDegree ||
     intent.beginnerFriendly,
   );
-  if (!hasContentConstraints) {
+  if (!hasContentConstraints && !employers.size) {
     if (requestedLayerSet.size === 0) {
       return [];
     }
@@ -919,7 +1038,7 @@ export function rankPublicMapItems(
     intent.locations.flatMap((location) => cleanText(location).split(" ")),
   );
   const directTerms = sanitizeSearchTerms(
-    cleanText(intent.semanticQuery).split(" "),
+    cleanText(readListedPay(intent.semanticQuery).rest).split(" "),
   ).filter(
     (term) =>
       !locationTerms.has(term) &&
@@ -934,7 +1053,13 @@ export function rankPublicMapItems(
     recall === "broad" ? 1 : requestedConceptCount > 1 ? 20 : 10;
   return candidates
     .flatMap((item) =>
-      scoreItem(item, intent, recall === "broad" ? [] : directTerms),
+      scoreItem(
+        item,
+        intent,
+        recall === "broad" ? [] : directTerms,
+        recall === "precise",
+        employers.size > 0,
+      ),
     )
     .map((hit, index) => ({ hit, index }))
     .filter(({ hit }) => hit.score >= minimumScore)

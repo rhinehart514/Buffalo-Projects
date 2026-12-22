@@ -160,6 +160,22 @@ export function postingChecks(
             basis: "posting",
           },
     );
+  } else if (intent.payListed) {
+    checks.push(
+      opening.compensation === null
+        ? {
+            criterion: "pay",
+            label: "Pay not stated",
+            status: "unknown",
+            basis: null,
+          }
+        : {
+            criterion: "pay",
+            label: "Pay listed",
+            status: "met",
+            basis: "posting",
+          },
+    );
   }
   return [...checks, ...locationCheck(opening.locationLabel, intent)];
 }

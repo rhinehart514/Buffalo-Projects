@@ -378,7 +378,7 @@ describe("plain-language search_jobs", () => {
     }
   });
 
-  it("drops typed words that match nothing, keeps the filters, and says so", async () => {
+  it("keeps the typed words some posting has, drops the rest, and says so", async () => {
     const run = fakeJevAnswers((request) =>
       "goal" in request.questions
         ? { sector_healthcare: 0.95, layer_job: 0.97 }
@@ -392,14 +392,27 @@ describe("plain-language search_jobs", () => {
       { run, spendBudget: async () => true },
       searchOptions,
     );
-    const words = result.interpreted?.filters.words;
-    expect(words).toBeTruthy();
-    expect(result.interpreted?.relaxed?.droppedWords).toBe(words);
+    expect(result.interpreted?.filters.words).toBe("hospital surgeon");
+    expect(result.interpreted?.relaxed).toMatchObject({
+      keptWords: "hospital",
+      droppedWords: "surgeon",
+    });
     expect(result.jobs.length).toBeGreaterThan(0);
     for (const job of result.jobs) {
       expect(job.sector).toBe("healthcare");
     }
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
+  });
+
+  it("links each job's Buffalo Projects page beside the employer's", async () => {
+    const result = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ limit: 1 }),
+      noKey,
+      searchOptions,
+    );
+    expect(result.jobs[0]?.url).toMatch(
+      /^https:\/\/buffaloprojects\.com\/jobs\/[a-z0-9-]+\?via=mcp$/u,
+    );
   });
 
   it("does not relax a search whose words matched", async () => {
@@ -483,6 +496,26 @@ describe("plain-language search_jobs", () => {
 
     expect(interpretedJobFilters(query, buildLocalSearchIntent(query))).toEqual(
       { location: "amherst", minAnnualPay: 60_000 },
+    );
+  });
+
+  it("reads a wish for listed pay as a filter, never as words to match", () => {
+    for (const query of [
+      "software jobs that list pay",
+      "software jobs with salary posted",
+      "software jobs with pay",
+    ]) {
+      expect(
+        interpretedJobFilters(query, buildLocalSearchIntent(query)),
+      ).toEqual({
+        words: "software",
+        sector: "technology",
+        payDisclosed: true,
+      });
+    }
+    const floor = "jobs with pay over $60k";
+    expect(interpretedJobFilters(floor, buildLocalSearchIntent(floor))).toEqual(
+      { minAnnualPay: 60_000 },
     );
   });
 

@@ -340,6 +340,8 @@ describe("/api/agent/mcp", () => {
     // 1. initialize: the instructions name the first three calls, in order.
     const init = await reply(await post(rpc("initialize", initialize, auth)));
     const instructions = init.result?.instructions ?? "";
+    // Claude Code cuts the rest, silently.
+    expect(instructions.length).toBeLessThan(4_500);
     expect(
       instructions.indexOf("buffalo.project with no projectId"),
     ).toBeLessThan(instructions.indexOf("buffalo.project {"));
