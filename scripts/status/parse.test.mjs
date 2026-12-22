@@ -10,6 +10,7 @@ import {
   parseAuditHeadline,
   parseRefreshLog,
   parseWorktreePorcelain,
+  unarchivedVersions,
 } from "./parse.mjs";
 
 // Shaped on the 2026-10-16 log: the digest failed, the run still said done.
@@ -318,6 +319,21 @@ describe("parseAuditHeadline", () => {
 
   it("returns nothing for an audit without a headline", () => {
     expect(parseAuditHeadline("# Notes\nnothing here")).toEqual({});
+  });
+});
+
+describe("unarchivedVersions", () => {
+  const now = new Date("2026-12-22T16:00:00Z");
+  const old = "20261220T121719116Z-mac-20261220T121705Z";
+  const fresh = "20261222T121714989Z-mac-20261222T121701Z";
+  const list = (...versions) => versions.map((version) => `gs://bucket/versions/${version}/`).join("\n");
+
+  it("names a version the archive missed", () => {
+    expect(unarchivedVersions(list(old, fresh), "", now, 36)).toEqual([old]);
+  });
+
+  it("is quiet when the archive holds it, or the copy hasn't run yet", () => {
+    expect(unarchivedVersions(list(old, fresh), list(old), now, 36)).toEqual([]);
   });
 });
 
