@@ -5,18 +5,21 @@ import { JOB_FACETS } from "@/queries/jobFacets";
 /**
  * What a search typed on /jobs asks for, read by fixed rules (no model):
  * a job type ("full time", "part-time", "internship"), the least pay
- * ("$25/hr", "$50k") and the words left, each of which must appear in the
- * title, employer, place or role. "full time $25/hr" is full-time jobs whose
+ * ("$25/hr", "$50k") and the words left, each of which must start a word in the
+ * title, employer, place or role, with filler and punctuation dropped. "full time $25/hr" is full-time jobs whose
  * posting states pay of at least $25 an hour, or the same a year.
  */
 export interface JobsQuery {
   readonly words: readonly string[];
   readonly kind: JobKind | null;
+  /** Facets read from "no degree" and "remote". */
+  readonly facets: readonly JobsFacet[];
   /** The least yearly pay asked for; an hour counts as 2,080 a year. */
   readonly minimumAnnualPay: number | null;
 }
 
 type JobKind = "full-time" | "part-time" | "internships";
+type JobsFacet = "no-degree" | "remote";
 
 const KINDS: readonly (readonly [JobKind, RegExp])[] = [
   ["full-time", /\bfull[\s-]?time\b/giu],
@@ -24,9 +27,35 @@ const KINDS: readonly (readonly [JobKind, RegExp])[] = [
   ["internships", /\binternships?\b|\binterns?\b/giu],
 ];
 
-/** Words that only join a type or pay to the search ("at least", "paying"). */
-const JOINING = new Set([
+/** Filler that never narrows a job search ("I'm looking for a warehouse job at least $20 near Tonawanda"). */
+const FILLER = new Set([
+  "i",
+  "im",
+  "am",
+  "id",
+  "ive",
+  "we",
+  "my",
+  "need",
+  "want",
+  "find",
+  "show",
+  "get",
+  "some",
+  "job",
+  "jobs",
+  "near",
+  "in",
   "at",
+  "a",
+  "an",
+  "the",
+  "looking",
+  "for",
+  "me",
+  "with",
+  "or",
+  "and",
   "least",
   "over",
   "above",
@@ -35,13 +64,14 @@ const JOINING = new Set([
   "pay",
   "pays",
   "paying",
-  "or",
   "more",
-  "+",
-  "with",
-  "job",
-  "jobs",
 ]);
+
+/** Words read as a facet that already exists on /jobs. */
+const FACET_PHRASES: readonly (readonly [JobsFacet, RegExp])[] = [
+  ["no-degree", /\bno[\s-]+degrees?(?:\s+(?:required|needed))?\b/giu],
+  ["remote", /\bremote\b/giu],
+];
 
 export function readJobsQuery(query: string): JobsQuery {
   let rest = query.toLocaleLowerCase();
@@ -57,12 +87,20 @@ export function readJobsQuery(query: string): JobsQuery {
     }
     pattern.lastIndex = 0;
   }
-  const structured = pay !== null || kind !== null;
+  const facets: JobsFacet[] = [];
+  for (const [key, pattern] of FACET_PHRASES) {
+    if (pattern.test(rest)) {
+      facets.push(key);
+      rest = rest.replace(pattern, " ");
+    }
+    pattern.lastIndex = 0;
+  }
   const words = rest
-    .split(/\s+/u)
+    .replace(/['\u2019]/gu, "")
+    .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
-    .filter((word) => !(structured && JOINING.has(word)));
-  return { words, kind, minimumAnnualPay: pay?.annual ?? null };
+    .filter((word) => !FILLER.has(word));
+  return { words, kind, facets, minimumAnnualPay: pay?.annual ?? null };
 }
 
 /**
@@ -71,9 +109,12 @@ export function readJobsQuery(query: string): JobsQuery {
  */
 export function matchesJobsQuery(
   job: BuffaloNowJob,
-  { words, kind, minimumAnnualPay }: JobsQuery,
+  { words, kind, facets, minimumAnnualPay }: JobsQuery,
 ): boolean {
   if (kind !== null && !JOB_FACETS[kind].matches(job)) {
+    return false;
+  }
+  if (facets.some((facet) => !JOB_FACETS[facet].matches(job))) {
     return false;
   }
   if (
@@ -86,6 +127,18 @@ export function matchesJobsQuery(
     return true;
   }
   const text =
-    `${job.title} ${job.employer} ${job.city ?? ""} ${job.location ?? ""} ${job.occupation?.title ?? ""}`.toLocaleLowerCase();
-  return words.every((word) => text.includes(word));
+    `${job.title} ${job.employer} ${job.city ?? ""} ${job.location ?? ""} ${job.occupation?.title ?? ""}`
+      .toLocaleLowerCase()
+      // As the search's own words lose them: "Lowe's" is one word in both.
+      .replace(/['\u2019]/gu, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ");
+  return words.every((word) => startsWord(text, word));
+}
+
+/** A word matches where a word starts; one of two letters or fewer matches whole words only ("it" is not "accounting"). */
+function startsWord(text: string, word: string): boolean {
+  const padded = ` ${text} `;
+  return word.length <= 2
+    ? padded.includes(` ${word} `)
+    : padded.includes(` ${word}`);
 }

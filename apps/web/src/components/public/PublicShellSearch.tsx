@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type Ref, useTransition } from "react";
 
 import page from "./IndexSearch.module.css";
-import type { SiteSearch } from "./publicNavigation";
+import { KEPT_FILTERS, type SiteSearch } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 
 import { useReportPending } from "@/components/common/navigationPending";
@@ -54,10 +54,12 @@ export function PublicShellSearch({
     pathname === `${search.action}/search` ||
     pathname.startsWith(`${search.action}/show/`);
   const query = here ? (params.get("q") ?? "") : "";
-  const show = here ? params.get("show") : null;
   const hidden = new Map(Object.entries(search.hidden));
-  if (show) {
-    hidden.set("show", show);
+  for (const name of here ? KEPT_FILTERS : []) {
+    const value = params.get(name);
+    if (value) {
+      hidden.set(name, value);
+    }
   }
   return (
     <div

@@ -104,6 +104,12 @@ export interface PublicSearchJev {
   spendBudget: () => Promise<boolean>;
 }
 
+/** Reads and ranks by the local rules alone, spending nothing. */
+export const NO_JEV: PublicSearchJev = {
+  run: null,
+  spendBudget: () => Promise.resolve(false),
+};
+
 /** Production Jev access for one visitor's daily budget. */
 export function publicSearchJev(usageIdentifier: string): PublicSearchJev {
   return {
@@ -140,14 +146,11 @@ export async function spendPublicSearchBudget(
 const FOLLOW_UP =
   /^(?:and\b|but\b|what about\b|how about\b|only\b|instead\b)|\b(?:ones|those|them|nearby|closer)\b/i;
 
-/**
- * Standalone meaning for a follow-up: the chain of earlier queries it refines
- * plus the new words. Built from what the person typed, never from a summary.
- */
-export function resolveFollowUp(
+/** A follow-up with the earlier queries it refines, oldest first; else null. */
+export function followUpChain(
   query: string,
   priorTurns: readonly PublicSearchConversationTurn[],
-): string | null {
+): string[] | null {
   if (!FOLLOW_UP.test(query.trim())) {
     return null;
   }
@@ -158,7 +161,18 @@ export function resolveFollowUp(
       break;
     }
   }
-  return chain.length ? [...chain, query.trim()].join(" ").slice(0, 240) : null;
+  return chain.length ? [...chain, query.trim()] : null;
+}
+
+/**
+ * Standalone meaning for a follow-up: the chain of earlier queries it refines
+ * plus the new words. Built from what the person typed, never from a summary.
+ */
+export function resolveFollowUp(
+  query: string,
+  priorTurns: readonly PublicSearchConversationTurn[],
+): string | null {
+  return followUpChain(query, priorTurns)?.join(" ").slice(0, 240) ?? null;
 }
 
 export interface InterpretedPublicSearch {
@@ -488,7 +502,7 @@ function isMaterial(
 }
 
 /** Enough to count what a removed filter would bring back. */
-const RELAXATION_LIMIT = 100;
+export const RELAXATION_LIMIT = 100;
 
 /** Filters that would bring results back, with how many each one hides. */
 function relaxations(
@@ -536,7 +550,8 @@ export async function searchPublicMap(
     interpreted.mode === "jev" && Boolean(jev.run),
   );
   let hits = precise;
-  if (interpreted.mode === "jev" && jev.run) {
+  // With every filter removed there is no request left to judge against.
+  if (interpreted.mode === "jev" && jev.run && intent.semanticQuery) {
     try {
       hits = await rerankPublicSearchHits(
         catalog,

@@ -8,9 +8,10 @@ import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { jsonResponse } from "@/lib/http/response";
 import { within } from "@/lib/within";
-import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
+import type { PublicSearchJev } from "@/map/publicSearchJev";
 import { PublicSearchRequestSchema } from "@/map/searchContract";
 import { observePublicMapSearch } from "@/map/searchObservation";
+import { searchPublicMapInTime } from "@/map/timedSearch";
 import type { PublicMapItem } from "@/map/types";
 
 const MAX_BODY_BYTES = 4_096;
@@ -29,6 +30,8 @@ interface PublicMapSearchDependencies {
   /** Jev access charged to the requesting visitor's daily budget. */
   jev: (request: Request) => PublicSearchJev;
   record?: RecordSearchDemand;
+  /** The moment asked; tests pin it. */
+  now?: () => Date;
 }
 
 export function createPublicMapSearchHandler({
@@ -36,6 +39,7 @@ export function createPublicMapSearchHandler({
   getItems,
   jev,
   record = recordSearchDemand,
+  now = () => new Date(),
 }: PublicMapSearchDependencies) {
   return async function handlePublicMapSearch(request: Request) {
     const contentLength = Number(request.headers.get("content-length") ?? 0);
@@ -63,7 +67,12 @@ export function createPublicMapSearchHandler({
       return jsonResponse({ error: "Invalid search request" }, { status: 400 });
     }
     const items = await getItems();
-    const response = await searchPublicMap(parsed.data, items, jev(request));
+    const response = await searchPublicMapInTime(
+      parsed.data,
+      items,
+      jev(request),
+      now(),
+    );
     await within(
       record(request, observePublicMapSearch(response, items, "ask")),
       DEMAND_BUDGET_MS,

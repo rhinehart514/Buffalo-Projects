@@ -4,7 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ProjectLadder } from "./measures/MeasuresOpen";
 import { times } from "./measures/words";
-import { dollarsWord, figureOf, RouteView } from "./Route";
+import {
+  amountWords,
+  dollars,
+  figureOf,
+  KIND_WORD,
+  RouteView,
+  statedByKind,
+} from "./Route";
 import routeStyles from "./Route.module.css";
 import styles from "./Wants.module.css";
 
@@ -219,16 +226,18 @@ function FundingPart({
     () => fundingRoute("all", answers, today),
     [answers, today],
   );
-  const total = route.totals.reduce((n, t) => n + t.amount, 0);
   const met = route.meets.length;
+  const amounts = amountWords(route.meets);
   return (
     <>
       <p className={styles["partLine"]}>
-        {total > 0
-          ? `Up to ${dollarsWord(total)} across ${times(met, "program")} whose stated rules you meet today, each amount the most its organizer’s own page states.`
-          : met
-            ? `${times(met, "program")} whose stated rules you meet today.`
-            : `${times(route.open.length, "program")} open now, each waiting on an answer its own page asks for.`}
+        {met
+          ? `${times(met, "program")} whose stated rules you meet today.${
+              amounts.length
+                ? ` ${met === 1 ? "Its amount is" : "Amounts are"} the most each organizer’s own page states. ${amounts.join(" ")}`
+                : ""
+            }`
+          : `${times(route.open.length, "program")} open now, each waiting on an answer its own page asks for.`}
         {route.next
           ? ` Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
           : ""}
@@ -400,10 +409,12 @@ export function routeLine(
         : [];
     }
     if (want === "funding" && route) {
-      const total = route.totals.reduce((n, t) => n + t.amount, 0);
+      const stated = statedByKind(route.meets).map(
+        (t) => `up to ${dollars(t.amount)} ${KIND_WORD[t.kind]}`,
+      );
       return [
-        total > 0
-          ? `up to ${dollarsWord(total)} in funding`
+        stated.length
+          ? stated.join(" and ")
           : `${times(route.open.length + route.meets.length, "funding program")}`,
       ];
     }
@@ -482,9 +493,12 @@ export function RouteRows({
             <span className={routeStyles["figure"]}>{figureOf(stop)}</span>
             <span className={routeStyles["name"]}>{stop.name}</span>
             <span className={routeStyles["quiet"]}>
-              {stop.fit === "unknown"
-                ? `Needs one answer · ${stop.organizer}`
-                : stop.organizer}
+              {[
+                stop.fit === "unknown" ? "Needs one answer" : null,
+                stop.organizer === stop.name ? null : stop.organizer,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </Link>
         </li>

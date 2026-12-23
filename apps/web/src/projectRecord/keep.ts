@@ -19,6 +19,8 @@ import type {
 } from "@/emailDoor/contracts";
 import { addedPathSchema } from "@/listings/item";
 import { adminDb } from "@/services/firebaseAdmin";
+import { readWants, mutateWeek } from "@/week/service";
+import { WANTS } from "@/week/wants";
 
 /**
  * What someone typed into "What are you building?": an address of something
@@ -70,6 +72,8 @@ export const keepDoorPayloadSchema = z
     lines: z.array(z.string().trim().min(1).max(400)).max(6).optional(),
     /** Pages picked on the way in, added to the first project kept. */
     picks: z.array(addedPathSchema).max(PICKS_MAX).optional(),
+    /** What they want from Buffalo; links sent before this have none. */
+    wants: z.array(z.enum(WANTS)).max(WANTS.length).optional(),
   })
   .refine((p) => Boolean(p.said) || Boolean(p.repos?.length), {
     message: "Nothing to keep.",
@@ -86,6 +90,7 @@ export const keepProjectDoor: DoorIntentHandler = async (
     heading,
     lines = [],
     picks = [],
+    wants = [],
   } = keepDoorPayloadSchema.parse(payload);
   const now = new Date();
   const grant = personGrant(uid);
@@ -125,6 +130,10 @@ export const keepProjectDoor: DoorIntentHandler = async (
         now,
       );
     }
+  }
+  // Theirs only, and never over what their account already holds.
+  if (kept && wants.length && !(await readWants(adminDb, uid)).length) {
+    await mutateWeek(adminDb, uid, { action: "wants", wants }, now);
   }
   return {
     said:

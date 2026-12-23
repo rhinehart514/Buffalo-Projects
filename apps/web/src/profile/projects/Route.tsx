@@ -21,7 +21,13 @@ import {
   FUNDING_TEAMS,
   type FundingAnswers,
 } from "@/funding/fit";
-import type { FundingRoute, RouteNextFact, RouteStop } from "@/funding/route";
+import {
+  type FundingRoute,
+  type MoneyKind,
+  moneyKind,
+  type RouteNextFact,
+  type RouteStop,
+} from "@/funding/route";
 import { readFacts } from "@/funding/routeLink";
 import type { Around } from "@/profile/projects/around";
 
@@ -116,6 +122,75 @@ function labelled<T extends { x: number }>(stops: readonly T[]): T[] {
   return shown;
 }
 
+/**
+ * The one question that decides the most open programs, under what has been
+ * answered so far, so a wrong tap can be seen and taken back.
+ */
+export function FundingAsk({
+  ask,
+  answers,
+  onAnswer,
+  asked = false,
+}: {
+  ask: RouteNextFact | null;
+  answers: FundingAnswers;
+  onAnswer: (next: FundingAnswers) => void;
+  /** The step's own headline is the question: show only its answers here. */
+  asked?: boolean;
+}) {
+  const choices = ask ? choicesFor(ask.key) : [];
+  const answered = answeredWords(answers);
+  const answeredLine = answered.length ? (
+    <p className={styles["answered"]}>
+      From your answers: {answered.join(" · ")}.{" "}
+      <Button variant="link" size="sm" onClick={() => onAnswer({})}>
+        Clear them
+      </Button>
+    </p>
+  ) : null;
+  const question =
+    ask && choices.length ? (
+      <div className={styles["ask"]}>
+        {asked ? null : (
+          <p className={styles["question"]}>
+            {ask.question}{" "}
+            <span className={styles["decides"]}>
+              It decides {ask.decides} more{" "}
+              {ask.decides === 1 ? "program" : "programs"}.
+            </span>
+          </p>
+        )}
+        <div
+          className={styles["choices"]}
+          role="group"
+          aria-label={ask.question}
+        >
+          {choices.map(([value, label]) => (
+            <Toggle
+              key={value}
+              variant="chip"
+              pressed={false}
+              onPressedChange={() =>
+                onAnswer({
+                  ...answers,
+                  ...readFacts(`${LINK_KEY[ask.key]}:${value}`),
+                })
+              }
+            >
+              {label}
+            </Toggle>
+          ))}
+        </div>
+      </div>
+    ) : null;
+  return (
+    <>
+      {answeredLine}
+      {question}
+    </>
+  );
+}
+
 /** Where a stop sits on the line, and how big its dot is. */
 function place(
   stops: readonly RouteStop[],
@@ -171,55 +246,16 @@ export function RouteView({
   const placed = place(stops);
   const dated = placed.filter((p) => p.stop.daysLeft !== null);
   const rolling = placed.length - dated.length;
-  const ask = route.nextFact;
-  const choices = ask ? choicesFor(ask.key) : [];
   const listed = [...route.meets, ...route.open.slice(0, 3)];
   const more = route.open.length - Math.min(3, route.open.length);
-  const answered = answeredWords(answers);
   return (
     <div className={styles["route"]}>
-      {answered.length ? (
-        <p className={styles["answered"]}>
-          From your answers: {answered.join(" · ")}.{" "}
-          <Button variant="link" size="sm" onClick={() => onAnswer({})}>
-            Clear them
-          </Button>
-        </p>
-      ) : null}
-      {ask && choices.length ? (
-        <div className={styles["ask"]}>
-          {asked ? null : (
-            <p className={styles["question"]}>
-              {ask.question}{" "}
-              <span className={styles["decides"]}>
-                It decides {ask.decides} more{" "}
-                {ask.decides === 1 ? "program" : "programs"}.
-              </span>
-            </p>
-          )}
-          <div
-            className={styles["choices"]}
-            role="group"
-            aria-label={ask.question}
-          >
-            {choices.map(([value, label]) => (
-              <Toggle
-                key={value}
-                variant="chip"
-                pressed={false}
-                onPressedChange={() =>
-                  onAnswer({
-                    ...answers,
-                    ...readFacts(`${LINK_KEY[ask.key]}:${value}`),
-                  })
-                }
-              >
-                {label}
-              </Toggle>
-            ))}
-          </div>
-        </div>
-      ) : null}
+      <FundingAsk
+        ask={route.nextFact}
+        answers={answers}
+        onAnswer={onAnswer}
+        asked={asked}
+      />
 
       <div
         className={styles["line"]}
@@ -273,9 +309,12 @@ export function RouteView({
               <span className={styles["figure"]}>{figureOf(stop)}</span>
               <span className={styles["name"]}>{stop.name}</span>
               <span className={styles["quiet"]}>
-                {stop.fit === "unknown"
-                  ? `Needs one answer · ${stop.organizer}`
-                  : stop.organizer}
+                {[
+                  stop.fit === "unknown" ? "Needs one answer" : null,
+                  stop.organizer === stop.name ? null : stop.organizer,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </Link>
           </li>
@@ -305,4 +344,95 @@ export function RouteView({
       </ul>
     </div>
   );
+}
+
+export const KIND_WORD: Readonly<Record<MoneyKind, string>> = {
+  grants: "in grants",
+  investment: "in investment",
+  loans: "in loans",
+  programs: "in program awards",
+};
+
+/** The kinds in the order totals are said. */
+const KIND_ORDER: readonly MoneyKind[] = [
+  "grants",
+  "investment",
+  "loans",
+  "programs",
+];
+
+const SMALL = [
+  "no",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+];
+
+/** "two", "12": small counts in words, as a person says them. */
+function countWord(n: number): string {
+  return SMALL[n] ?? String(n);
+}
+
+/** "$120,000": a stated amount in whole dollars, never shortened. */
+export function dollars(amount: number): string {
+  return `$${amount.toLocaleString("en-US")}`;
+}
+
+/** Stated amounts per kind over the programs that state one; never one sum across kinds. */
+export function statedByKind(
+  meets: readonly Pick<RouteStop, "kind" | "award">[],
+): { kind: MoneyKind; amount: number; programs: number }[] {
+  return KIND_ORDER.flatMap((kind) => {
+    const of = meets.filter(
+      (s) => moneyKind(s.kind) === kind && (s.award?.amount ?? 0) > 0,
+    );
+    return of.length
+      ? [
+          {
+            kind,
+            amount: of.reduce((n, s) => n + (s.award?.amount ?? 0), 0),
+            programs: of.length,
+          },
+        ]
+      : [];
+  });
+}
+
+/**
+ * The stated amounts of the programs whose rules fit, in plain words: "Up to
+ * $120,000 in loans across two of them. The other two state no amount."
+ * Counted only over programs whose own page states an amount. Nothing when
+ * none does.
+ */
+export function amountWords(
+  meets: readonly Pick<RouteStop, "kind" | "award">[],
+): string[] {
+  const met = meets.length;
+  const stated = statedByKind(meets);
+  if (!stated.length) {
+    return [];
+  }
+  const words = stated.map(
+    (t) =>
+      `Up to ${dollars(t.amount)} ${KIND_WORD[t.kind]}${
+        met === 1
+          ? ""
+          : t.programs === met
+            ? ` across all ${countWord(met)}`
+            : ` across ${countWord(t.programs)} of them`
+      }.`,
+  );
+  const rest = met - stated.reduce((n, t) => n + t.programs, 0);
+  return rest > 0
+    ? [
+        ...words,
+        `The other ${rest === 1 ? "one states" : `${countWord(rest)} state`} no amount.`,
+      ]
+    : words;
 }

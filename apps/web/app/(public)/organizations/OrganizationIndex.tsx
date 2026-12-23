@@ -264,9 +264,9 @@ function OrganizationIndexBody({
   );
   // What the search finds; each chip counts its share of it.
   const found = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase();
-    return organizations.filter(
-      (_, index) => !normalized || searchText[index]?.includes(normalized),
+    const words = query.toLocaleLowerCase().split(/\s+/u).filter(Boolean);
+    return organizations.filter((_, index) =>
+      words.every((word) => searchText[index]?.includes(word)),
     );
   }, [organizations, searchText, query]);
   const rows = useMemo(() => {
@@ -292,6 +292,8 @@ function OrganizationIndexBody({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Filter by name, place or website"
+            aria-keyshortcuts="/"
+            data-shell-bar=""
             autoComplete="off"
           />
         </Field.Root>

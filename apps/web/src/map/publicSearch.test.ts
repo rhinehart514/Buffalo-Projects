@@ -5,8 +5,11 @@ import {
   isLearningOrMakingRequest,
   normalizePublicSearchIntent,
   rankPublicMapItems,
+  readMinimumPay,
+  removeCriteria,
 } from "./publicSearch";
 import { listingChecks, postingChecks } from "./searchChecks";
+import type { RemovableCriterion } from "./searchContract";
 import type { PublicMapItem, PublicMapOpening } from "./types";
 
 function openingOf(
@@ -650,6 +653,189 @@ describe("public search", () => {
 
     expect(intent.sectors).not.toContain("arts_culture");
     expect(matches.map((match) => match.postingId)).not.toContain("designer");
+  });
+
+  it("finds part-time and full-time openings by the schedule they state", () => {
+    const lab = items[0]!;
+    const partTime: PublicMapItem = {
+      ...lab,
+      openings: [
+        openingOf(lab, "designer"),
+        {
+          ...openingOf(lab, "designer"),
+          id: "clerk",
+          employmentType: "part_time",
+        },
+      ],
+    };
+    const found = (query: string) =>
+      rankPublicMapItems([partTime], buildLocalSearchIntent(query), [
+        "job",
+      ]).map((hit) => hit.postingId);
+
+    expect(found("part-time jobs")).toEqual(["clerk"]);
+    expect(found("full time jobs")).toEqual(["designer"]);
+  });
+
+  it.each([
+    [
+      "warehouse job near Tonawanda, no degree, over $20 an hour",
+      ["tonawanda"],
+    ],
+    ["nurse near North Tonawanda no degree", ["north tonawanda"]],
+    ["jobs near Amherst nursing", ["amherst"]],
+    ["nursing jobs in the Buffalo area", ["buffalo"]],
+    ["jobs in Buffalo or Amherst", ["buffalo", "amherst"]],
+    // Not a listed place: taken as typed, up to the next criterion.
+    ["welding jobs near Ransom Creek, no degree", ["ransom creek"]],
+    ["jobs near Rochester no degree over $50k", ["rochester"]],
+    ["in person jobs", []],
+  ])("reads where in: %s", (query, locations) => {
+    expect(buildLocalSearchIntent(query).locations).toEqual(locations);
+  });
+
+  it.each([
+    ["I want a job in Buffalo.", "I want a job in Buffalo"],
+    [
+      "Jobs in Buffalo. No degree. Over $20/hr.",
+      "Jobs in Buffalo, no degree, over $20/hr",
+    ],
+    [
+      "Designer job. Part-time. Near Olean.",
+      "designer job part-time near Olean",
+    ],
+    ["jobs at Community Lab.", "jobs at Community Lab"],
+    ["Node.js jobs in Buffalo, N.Y.", "node.js jobs in Buffalo, NY"],
+  ])(
+    "reads a sentence as the same words without its periods (%#)",
+    (query, bare) => {
+      const read = (text: string) => {
+        const intent = buildLocalSearchIntent(text);
+        const { terms, roleTerms, locations, employmentTypes, noDegree } =
+          intent;
+        return {
+          filters: { terms, roleTerms, locations, employmentTypes, noDegree },
+          hits: rankPublicMapItems(items, intent, ["job"]),
+        };
+      };
+      expect(read(query)).toEqual(read(bare));
+    },
+  );
+
+  it("keeps the work named after a place as a search word", () => {
+    expect(
+      buildLocalSearchIntent("nursing jobs in the Buffalo area").roleTerms,
+    ).toEqual(["nursing"]);
+    expect(
+      buildLocalSearchIntent("jobs near Amherst warehouse, over $20 an hour")
+        .roleTerms,
+    ).toEqual(["warehouse"]);
+  });
+
+  it.each([
+    "jobs under $20 an hour",
+    "jobs paying less than $50,000",
+    "up to $25/hr",
+    "at most $60k",
+    "max $30 an hour",
+    "$50k or less",
+    "under about $20 an hour",
+    "capped at $30 an hour",
+    "as much as $50k",
+  ])("never reads a most as a least: %s", (query) => {
+    expect(readMinimumPay(query)).toBeNull();
+    const intent = buildLocalSearchIntent(query);
+    expect(intent.minimumAnnualPay).toBeNull();
+    expect(intent.roleTerms).toEqual([]);
+  });
+
+  it("still reads a least amount beside a most, or said with a negative", () => {
+    expect(
+      readMinimumPay("at least $20 an hour, up to $30 an hour")?.annual,
+    ).toBe(41_600);
+    expect(readMinimumPay("no less than $50,000")?.annual).toBe(50_000);
+    // Tops is a grocer here, not "at most".
+    const tops = "over $18 an hour Tops Friendly Markets";
+    expect(readMinimumPay(tops)?.annual).toBe(37_440);
+    expect(buildLocalSearchIntent(tops).roleTerms).toContain("tops");
+  });
+
+  it("matches an apprenticeship by its title, not by a schedule none has", () => {
+    const lab = items[0]!;
+    const apprentice: PublicMapItem = {
+      ...lab,
+      openings: [
+        openingOf(lab, "designer"),
+        {
+          ...openingOf(lab, "designer"),
+          id: "app",
+          title: "Apprentice Operator",
+        },
+      ],
+    };
+    const intent = buildLocalSearchIntent("apprenticeships near Buffalo");
+
+    expect(intent.employmentTypes).toEqual([]);
+    expect(
+      rankPublicMapItems([apprentice, items[1]!], intent, ["job", "event"]).map(
+        (hit) => hit.postingId,
+      ),
+    ).toEqual(["app"]);
+  });
+
+  it.each<[string, RemovableCriterion, string[]]>([
+    ["part-time designer jobs", "employment", ["designer"]],
+    ["hybrid designer jobs", "work-mode", ["designer"]],
+    ["designer jobs paying over $90 an hour", "pay", ["designer"]],
+    ["designer jobs near Olean", "location", ["designer"]],
+    ["healthcare jobs", "sector", ["designer", "engineer"]],
+    ["software engineer jobs with no degree", "no-degree", ["engineer"]],
+    ["designer but not onsite", "exclude", ["designer"]],
+  ])(
+    "brings results back when a filter goes: %s without %s",
+    (query, id, ids) => {
+      const intent = removeCriteria(buildLocalSearchIntent(query), [id]);
+      const lab = {
+        ...items[0]!,
+        openings: items[0]!.openings!.map((opening) => ({
+          ...opening,
+          skills: [],
+        })),
+      };
+
+      expect(intent.criteria.map((criterion) => criterion.id)).not.toContain(
+        id,
+      );
+      expect(
+        rankPublicMapItems([lab], intent, ["job"]).flatMap((hit) =>
+          hit.postingId === null
+            ? lab.openings.map((opening) => opening.id)
+            : [hit.postingId],
+        ),
+      ).toEqual(ids);
+    },
+  );
+
+  it("leaves none of a removed filter's words in the search", () => {
+    const intent = removeCriteria(
+      buildLocalSearchIntent(
+        "warehouse job near Tonawanda, no degree, over $20 an hour",
+      ),
+      ["location", "no-degree", "pay"],
+    );
+
+    expect(intent.terms).toEqual(["warehouse"]);
+    expect(intent.semanticQuery).toBe("warehouse job");
+    // Only "no degree" had asked for entry-level.
+    expect(intent.entryLevel).toBe(false);
+  });
+
+  it("browses once the only filter typed is removed", () => {
+    const intent = removeCriteria(buildLocalSearchIntent("remote"), [
+      "work-mode",
+    ]);
+
+    expect(rankPublicMapItems(items, intent, ["job", "event"])).toHaveLength(2);
   });
 
   it("treats a generic layer noun as browsing that visible layer", () => {

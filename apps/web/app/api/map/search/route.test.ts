@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
 
 import { createPublicMapSearchHandler } from "./handler";
-import { PublicSearchResponseSchema } from "@/map/searchContract";
+import {
+  PublicSearchResponseSchema,
+  type PublicSearchRequestSchema,
+} from "@/map/searchContract";
+import type { PublicMapItem } from "@/map/types";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 
 const enforceRateLimit = vi.fn().mockResolvedValue({ allowed: true });
@@ -205,5 +210,133 @@ describe("POST /api/map/search", () => {
 
     expect(response.status).toBe(413);
     expect(run).not.toHaveBeenCalled();
+  });
+
+  describe("time words and free events", () => {
+    const [template] = getItems();
+    const event = (
+      id: string,
+      date: string,
+      topics: string[],
+      more: Partial<PublicMapItem> = {},
+    ): PublicMapItem => ({
+      ...template!,
+      kind: "event",
+      id: `event:${id}`,
+      title: `${id} day`,
+      summary: "Open to all.",
+      date,
+      topics,
+      ...more,
+    });
+    // Wednesday; the weekend is December 26 and 27.
+    const ask = async (
+      body: z.input<typeof PublicSearchRequestSchema>,
+      items: PublicMapItem[],
+    ) => {
+      const response = await createPublicMapSearchHandler({
+        enforceRateLimit,
+        getItems: () => items,
+        jev: () => ({ run: null, spendBudget }),
+        record,
+        now: () => new Date("2026-12-23T12:00:00-05:00"),
+      })(
+        new Request("http://localhost/api/map/search", {
+          method: "POST",
+          body: JSON.stringify(body),
+        }),
+      );
+      return PublicSearchResponseSchema.parse(await response.json());
+    };
+    const ids = (body: { results: { id: string }[] }) =>
+      body.results.map((result) => result.id);
+    const query = "free with my kids this weekend";
+    const priced = event("museum", "2026-12-26", ["family"]);
+    const later = event("later", "2027-01-09", ["family", "free"]);
+
+    it("returns only events inside the weekend that say they are free", async () => {
+      const body = await ask({ query }, [
+        event("craft", "2026-12-26", ["family", "free"]),
+        priced,
+        later,
+      ]);
+
+      expect(ids(body)).toEqual(["event:craft"]);
+      expect(body.query).toBe(query);
+      expect(body.when).toEqual({
+        from: "2026-12-26",
+        to: "2026-12-27",
+        label: "this weekend",
+      });
+      expect(body.free).toContain("organizer says they are free");
+      expect(body.filters.words).not.toContain("weekend");
+      expect(body.interpretation).toContain(query);
+    });
+
+    it("says none is stated free, and offers the rest in one step", async () => {
+      const none = await ask({ query }, [priced, later]);
+
+      expect(none.results).toEqual([]);
+      expect(none.free).toContain("No matching event says it is free. 1 other");
+      expect(none.relaxations).toEqual([
+        { id: "when", label: "This weekend", count: 1 },
+        { id: "free", label: "Free", count: 1 },
+      ]);
+
+      const paid = await ask({ query, removed: ["free"] }, [priced, later]);
+      expect(ids(paid)).toEqual(["event:museum"]);
+      expect(paid.free).toBeUndefined();
+    });
+
+    it("moves the window when a follow-up names another time", async () => {
+      const body = await ask(
+        {
+          query: "what about next weekend?",
+          history: [
+            { query: "family events this weekend", interpretation: "" },
+          ],
+        },
+        [priced, event("sled", "2027-01-02", ["family"])],
+      );
+
+      expect(ids(body)).toEqual(["event:sled"]);
+    });
+
+    it("dates a series by the day that fits", async () => {
+      const body = await ask({ query: "events this weekend" }, [
+        event("yoga", "2026-12-24", [], {
+          occurrenceDates: ["2026-12-24", "2026-12-26"],
+        }),
+      ]);
+
+      expect(body.results).toMatchObject([
+        { id: "event:yoga", date: "2026-12-26", when: null },
+      ]);
+    });
+
+    it("matches topic words as text when nothing is filed under them", async () => {
+      const body = await ask({ query: "music this weekend" }, [
+        event("choir", "2026-12-27", [], {
+          summary: "Live music for everyone",
+        }),
+        priced,
+      ]);
+
+      expect(ids(body)).toEqual(["event:choir"]);
+    });
+
+    it("sets no window on a search for jobs, and keeps a shift as a word", async () => {
+      const dated = await ask({ query: "warehouse jobs this week" }, []);
+      expect(dated.when).toBeUndefined();
+      expect(dated.filters.words).toEqual(["warehouse"]);
+
+      const shift = await ask({ query: "weekend warehouse jobs" }, []);
+      expect(shift.filters.words).toContain("weekend");
+
+      // Naming the role is asking for the job, with no "job" said.
+      const role = await ask({ query: "software engineer today" }, []);
+      expect(role.when).toBeUndefined();
+      expect(role.criteria.map(({ value }) => value)).not.toContain("Events");
+    });
   });
 });

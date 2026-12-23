@@ -216,6 +216,23 @@ export interface ShellCount {
 }
 export type ShellCounts = Partial<Record<ShellPlaceKey, ShellCount>>;
 
+/**
+ * The filters a list keeps when it is searched again: jobs' `show`, events'
+ * `when` and `only`, funding's `show` and its answers. Searching another
+ * list starts clean.
+ */
+export const KEPT_FILTERS = [
+  "show",
+  "when",
+  "only",
+  "where",
+  "age",
+  "team",
+  "raised",
+  "does",
+  "mwbe",
+] as const;
+
 /** Where the bar at the foot of a page sends what is typed into it. */
 export interface SiteSearch {
   /** The list that answers `?q=`. */

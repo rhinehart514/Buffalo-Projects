@@ -15,6 +15,7 @@ import {
   SEARCH_WORK_MODES,
   type SearchEmploymentType,
 } from "./searchContract";
+import { readPlaces, segmentText } from "./searchPlaces";
 import type { PublicMapItem, PublicMapLayer, PublicMapOpening } from "./types";
 import { publicMapItemLayers } from "./view";
 
@@ -155,10 +156,6 @@ const EMPLOYMENT_TERMS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["temporary", ["temporary", "temp"]],
   ["seasonal", ["seasonal"]],
   ["contract", ["contract", "freelance"]],
-  [
-    "apprenticeship",
-    ["apprenticeship", "apprenticeships", "apprentice", "apprentices"],
-  ],
 ];
 
 const SEMANTIC_EXPANSIONS = {
@@ -168,6 +165,8 @@ const SEMANTIC_EXPANSIONS = {
   beginner: ["entry level", "junior", "assistant", "associate", "intern"],
   learn: ["training", "workshop", "class", "beginner", "education"],
   build: ["maker", "hackathon", "workshop", "project", "developer"],
+  // No posting is filed under this schedule; its title or text says it.
+  apprenticeship: ["apprenticeship", "apprentice"],
 } as const;
 
 const ROLE_NOISE = new Set([
@@ -197,6 +196,18 @@ function cleanText(value: string): string {
     .toLocaleLowerCase()
     .replace(/[_/]+/g, " ")
     .replace(/[^a-z0-9$+.#-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * A request's words, without the periods that end its sentences: "a job in
+ * Buffalo." asks for Buffalo. Periods inside a word ("node.js") stay.
+ */
+function requestText(value: string): string {
+  return cleanText(value)
+    .replace(/\.+(?= |$)/g, "")
+    .replace(/\bn\.y(?= |$)/g, "ny")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -233,13 +244,18 @@ function semanticExpansions(term: string): readonly string[] {
       return SEMANTIC_EXPANSIONS.learn;
     case "build":
       return SEMANTIC_EXPANSIONS.build;
+    case "apprenticeship":
+    case "apprenticeships":
+    case "apprentice":
+    case "apprentices":
+      return SEMANTIC_EXPANSIONS.apprenticeship;
     default:
       return [];
   }
 }
 
 function queryTerms(query: string): string[] {
-  const tokens = cleanText(query).split(" ").filter(Boolean);
+  const tokens = requestText(query).split(" ").filter(Boolean);
   const expanded = tokens.flatMap((term) => [
     term,
     ...semanticExpansions(term),
@@ -301,33 +317,95 @@ const ANNUAL_PAY =
 /** A year of full-time hours, as the jobs index annualizes posted pay. */
 const HOURS_A_YEAR = 2080;
 
+/** Words before or after an amount that make it the most, not the least. */
+const CEILING_BEFORE =
+  /\b(?:under|below|less than|lower than|up to|at (?:the )?most|no (?:more|higher) than|not (?:more than|over|above|exceeding)|capped at|as much as|max(?:imum)?(?: (?:pay|salary|wage|rate))?(?: (?:of|is))?)(?:\s+(?:about|around|roughly))?\s*$/i;
+const CEILING_AFTER =
+  /^\s*(?:or (?:less|under|below|lower)|max(?:imum)?|at (?:the )?most)\b/i;
+/** "no less than $20" is a least amount all the same. */
+const FLOOR_BEFORE =
+  /\b(?:no|not|nothing) (?:less than|lower than|under|below)\s*$/i;
+
+interface PayAsk {
+  index: number;
+  words: string;
+  /** Null when the amount is outside what a job pays. */
+  annual: number | null;
+  /** "under $20 an hour": the most, which no filter applies. */
+  ceiling: boolean;
+}
+
+/** Every amount a query names; yearly ones only when none is hourly. */
+function payAsks(query: string): PayAsk[] {
+  const read = (
+    pattern: RegExp,
+    annual: (match: RegExpExecArray) => number,
+    [least, most]: readonly [number, number],
+  ) =>
+    [...query.matchAll(new RegExp(pattern.source, "gi"))].map(
+      (match): PayAsk => {
+        const words = match[0];
+        const before = query.slice(0, match.index + words.search(/[$\d]/));
+        const after = query.slice(match.index + words.length);
+        const value = annual(match);
+        return {
+          index: match.index,
+          words,
+          annual: value >= least && value <= most ? value : null,
+          ceiling:
+            (CEILING_BEFORE.test(before) && !FLOOR_BEFORE.test(before)) ||
+            CEILING_AFTER.test(after),
+        };
+      },
+    );
+  const hourly = read(
+    HOURLY_PAY,
+    (match) => Math.round(Number(match[1] ?? match[2]) * HOURS_A_YEAR),
+    [5 * HOURS_A_YEAR, 500 * HOURS_A_YEAR],
+  );
+  return hourly.length
+    ? hourly
+    : read(
+        ANNUAL_PAY,
+        ([, thousands, rest]) =>
+          rest ? Number(`${thousands}${rest}`) : Number(thousands) * 1_000,
+        [10_000, 1_000_000],
+      );
+}
+
 /**
  * The least pay a query asks for, as a year's pay so hourly and yearly
  * postings compare on the same scale (an hour is 2,080 a year, as
  * `annualMinimumPay` counts it), with the words it was read from. Fixed
- * rules, no model; null when the query names no pay.
+ * rules, no model; null when the query names no least pay, as when it asks
+ * for pay "under $20 an hour".
  */
 export function readMinimumPay(
   query: string,
 ): { annual: number; words: string } | null {
-  const hourly = HOURLY_PAY.exec(query);
-  if (hourly) {
-    const rate = Number(hourly[1] ?? hourly[2]);
-    return Number.isFinite(rate) && rate >= 5 && rate <= 500
-      ? { annual: Math.round(rate * HOURS_A_YEAR), words: hourly[0] }
-      : null;
-  }
-  const annual = ANNUAL_PAY.exec(query);
-  if (!annual) {
-    return null;
-  }
-  const leading = Number(annual[1]);
-  const value = annual[2]
-    ? Number(`${annual[1]}${annual[2]}`)
-    : leading * 1_000;
-  return Number.isFinite(value) && value >= 10_000 && value <= 1_000_000
-    ? { annual: value, words: annual[0] }
+  const floor = payAsks(query).find((ask) => !ask.ceiling);
+  return floor && floor.annual !== null
+    ? { annual: floor.annual, words: floor.words }
     : null;
+}
+
+const PAY_LEAD =
+  /(?:\b(?:that|which|pays?|paying|paid|making|earning|salary|wages?|starting|at|the|least|over|above|more|higher|than|minimum|min|from|of|is|under|below|less|lower|up|to|most|max|maximum|no|not|nothing|exceeding|capped|as|much|about|around|roughly) )+$/i;
+const PAY_TRAIL =
+  /^\s*(?:\+|(?:or (?:more|higher|above|over|less|under|below|lower)|and (?:up|above)|plus|minimum|min|max(?:imum)?|at (?:the )?(?:least|most))\b)/i;
+
+/** The query without its amounts and the words that only frame them. */
+function withoutPayAsks(query: string): string {
+  return payAsks(query).reduceRight((text, { index, words }) => {
+    const before = text.slice(0, index).replace(PAY_LEAD, "");
+    const after = text.slice(index + words.length).replace(PAY_TRAIL, "");
+    return `${before} , ${after}`;
+  }, query);
+}
+
+/** What is left to match as words once pay is read. */
+function wordsBesidePay(query: string): string {
+  return readListedPay(withoutPayAsks(query)).rest;
 }
 
 const PAY_WORDS =
@@ -348,13 +426,9 @@ const LISTED_PAY = new RegExp(
  * their pay, not a word a title must hold. `rest` is the query without it.
  */
 export function readListedPay(query: string): { asked: boolean; rest: string } {
-  const text = cleanText(query);
+  const text = requestText(query);
   const rest = text.replace(LISTED_PAY, " ").replace(/\s+/g, " ").trim();
   return rest === text ? { asked: false, rest: query } : { asked: true, rest };
-}
-
-function parseMinimumAnnualPay(query: string): number | null {
-  return readMinimumPay(query)?.annual ?? null;
 }
 
 export function formatSearchValue(value: string): string {
@@ -439,11 +513,20 @@ function buildCriteria(
 }
 
 export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
+  return readLocalIntent(rawQuery, true);
+}
+
+function readLocalIntent(
+  rawQuery: string,
+  withPlaces: boolean,
+): PublicSearchIntent {
   const query = rawQuery.trim().slice(0, MAX_QUERY_LENGTH);
-  const normalized = cleanText(query);
+  const normalized = requestText(query);
   const excludedTerms = excludedSearchTerms(normalized);
   const requestedLayers: PublicMapLayer[] = [
-    ...(/\b(job|jobs|role|roles|hiring|apply)\b/.test(normalized)
+    ...(/\b(job|jobs|role|roles|hiring|apply|apprentices?|apprenticeships?)\b/.test(
+      normalized,
+    )
       ? (["job"] as const)
       : []),
     ...(/\b(event|events|workshop|workshops|meetup|meetups|class|classes)\b/.test(
@@ -494,26 +577,18 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     );
   const beginnerFriendly =
     /\b(beginner|new to|learn|learning|starting out)\b/.test(normalized);
-  const locationMatch =
-    /\b(?:in|near|around)\s+([a-z][a-z .'-]{1,32}?)(?=\s+(?:with|that|which|paying|for|remote|hybrid|onsite|full[- ]time|part[- ]time|\$)|$)/.exec(
-      normalized,
-    );
-  const rawLocation = locationMatch?.[1];
-  const location = rawLocation?.startsWith("person") ? undefined : rawLocation;
+  const places = withPlaces ? readPlaces(segmentText(query)) : null;
   const listedPay = readListedPay(query);
-  const terms = queryTerms(listedPay.rest);
+  const terms = queryTerms(wordsBesidePay(query));
   const structuredNoise = new Set([
     ...workModes,
     ...employmentTypes.flatMap((value) => value.split("_")),
     ...(employmentTypes.includes("internship")
       ? ["internships", "intern", "interns"]
       : []),
-    ...(employmentTypes.includes("apprenticeship")
-      ? ["apprenticeships", "apprentice", "apprentices"]
-      : []),
     ...sectors.flatMap((value) => value.split("_")),
     ...excludedTerms.flatMap((value) => value.split(/[ -]/)),
-    ...(location?.split(" ") ?? []),
+    ...(places?.words ?? []),
     ...(noDegree ? ["no", "degree", "required", "without", "college"] : []),
   ]);
   const base = {
@@ -535,12 +610,12 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
           !/^\$?\d/.test(term),
       )
       .slice(0, 8),
-    locations: location ? uniqueStrings([location]) : [],
+    locations: uniqueStrings(places?.locations ?? []),
     sectors,
     workModes,
     employmentTypes,
     excludedTerms,
-    minimumAnnualPay: parseMinimumAnnualPay(query),
+    minimumAnnualPay: readMinimumPay(query)?.annual ?? null,
     payListed: listedPay.asked,
     entryLevel,
     noDegree,
@@ -640,7 +715,78 @@ export function normalizePublicSearchIntent(
   return { ...base, criteria: buildCriteria(base) };
 }
 
-/** Drops the criteria a person removed, so the search runs without them. */
+const ENTRY_LEVEL_WORDS =
+  /\b(?:entry[ -]level|junior|no experience|starting out)\b/g;
+const NO_DEGREE_WORDS =
+  /\b(?:no (?:college )?degree(?: (?:required|needed|necessary))?|without a (?:college )?degree|degree not required|(?:do not|don't|dont) have a degree)\b/g;
+/** "workshop" and "class" stay: they say what the thing is, not only its kind. */
+const TYPE_WORDS =
+  /\b(?:jobs?|roles?|hiring|apply|events?|meetups?|places?|spaces?|venues?)\b/g;
+const WORK_MODE_WORDS =
+  /\b(?:remote|work from home|wfh|hybrid|in[ -]person|on-?site)\b/g;
+const EMPLOYMENT_WORDS =
+  /\b(?:(?:part|full)[ -]time|interns?(?:hips?)?|temp(?:orary)?|seasonal|contract|freelance)\b/g;
+const EXCLUSION_WORDS =
+  /\b(?:but )?(?:not|without|excluding|exclude|except) (?:remote|hybrid|on-?site|in[ -]person|(?:part|full)[ -]time|contract|temporary|seasonal|internship|senior)\b/g;
+const BEGINNER_WORDS = /\b(?:beginners?|new to|learn|learning|starting out)\b/g;
+
+/**
+ * Drops the words that named a sector. Words for the work itself ("nursing")
+ * stay, and so does an employer's name after "at".
+ */
+function withoutSectorWords(text: string, sectors: readonly string[]): string {
+  const aliases = SECTOR_TERMS.filter(([sector]) => sectors.includes(sector))
+    .flatMap(([, words]) => words)
+    .filter((word) => !WORK_WORDS.has(word));
+  if (!aliases.length) {
+    return text;
+  }
+  const employerAt = text.search(/\bat (?!least|most|home|night)/);
+  return text.replace(
+    new RegExp(`\\b(?:${aliases.join("|")})\\b(?! (?:at|of)\\b)`, "g"),
+    (word: string, index: number) =>
+      employerAt >= 0 && index > employerAt ? word : " , ",
+  );
+}
+
+/** The request without the words the removed criteria were read from. */
+function withoutCriteriaWords(
+  intent: PublicSearchIntent,
+  without: ReadonlySet<RemovableCriterion>,
+): string {
+  let text = segmentText(intent.semanticQuery);
+  if (without.has("location")) {
+    text = readPlaces(text).rest;
+  }
+  if (without.has("pay")) {
+    text = wordsBesidePay(text);
+  }
+  if (without.has("sector")) {
+    text = withoutSectorWords(text, intent.sectors);
+  }
+  // "but not remote" is one phrase, so it goes before "remote" does.
+  const phrases: readonly (readonly [RemovableCriterion, RegExp])[] = [
+    ["exclude", EXCLUSION_WORDS],
+    ["work-mode", WORK_MODE_WORDS],
+    ["employment", EMPLOYMENT_WORDS],
+    ["entry-level", ENTRY_LEVEL_WORDS],
+    ["no-degree", NO_DEGREE_WORDS],
+    ["beginner", BEGINNER_WORDS],
+    ["goal", MAKING_WORDS],
+    ["type", TYPE_WORDS],
+  ];
+  for (const [id, words] of phrases) {
+    if (without.has(id)) {
+      text = text.replace(words, " , ");
+    }
+  }
+  return segmentText(text);
+}
+
+/**
+ * Drops the criteria a person removed and the words they were read from, so
+ * the search runs as if those words were never typed.
+ */
 export function removeCriteria(
   intent: PublicSearchIntent,
   removed: readonly RemovableCriterion[],
@@ -649,8 +795,22 @@ export function removeCriteria(
     return intent;
   }
   const without = new Set(removed);
+  const text = withoutCriteriaWords(intent, without);
+  const left = readLocalIntent(text, !without.has("location"));
+  // "no degree" also reads as entry-level; without it, only other words do.
+  const entryFromDegree =
+    without.has("no-degree") &&
+    !left.entryLevel &&
+    buildLocalSearchIntent(intent.semanticQuery).entryLevel;
   const base: Omit<PublicSearchIntent, "criteria"> = {
     ...intent,
+    semanticQuery: cleanText(text)
+      .split(" ")
+      .every((word) => STOP_WORDS.has(word) || !word)
+      ? ""
+      : text,
+    terms: left.terms,
+    roleTerms: left.roleTerms,
     goal: without.has("goal") ? "find" : intent.goal,
     requestedLayers: without.has("type") ? [] : intent.requestedLayers,
     locations: without.has("location") ? [] : intent.locations,
@@ -659,7 +819,8 @@ export function removeCriteria(
     sectors: without.has("sector") ? [] : intent.sectors,
     minimumAnnualPay: without.has("pay") ? null : intent.minimumAnnualPay,
     payListed: without.has("pay") ? false : (intent.payListed ?? false),
-    entryLevel: without.has("entry-level") ? false : intent.entryLevel,
+    entryLevel:
+      without.has("entry-level") || entryFromDegree ? false : intent.entryLevel,
     noDegree: without.has("no-degree") ? false : intent.noDegree,
     beginnerFriendly: without.has("beginner") ? false : intent.beginnerFriendly,
     excludedTerms: without.has("exclude") ? [] : intent.excludedTerms,
@@ -818,12 +979,10 @@ function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
         : MISMATCH;
   }
   if (intent.workModes.length) {
-    score += intent.workModes.includes(cleanText(opening.workMode))
-      ? 18
-      : MISMATCH;
+    score += intent.workModes.includes(opening.workMode) ? 18 : MISMATCH;
   }
   if (intent.employmentTypes.length) {
-    score += intent.employmentTypes.includes(cleanText(opening.employmentType))
+    score += intent.employmentTypes.includes(opening.employmentType)
       ? 18
       : MISMATCH;
   }
@@ -889,7 +1048,7 @@ function namedEmployers(
   items: readonly PublicMapItem[],
   query: string,
 ): ReadonlySet<string> {
-  const text = ` ${cleanText(query)} `;
+  const text = ` ${requestText(query)} `;
   const after = /\bat ([a-z0-9][a-z0-9 .'-]*) $/.exec(text)?.[1];
   const short =
     after && !/^(?:the|a|an|buffalo|western|wny|least|night)\b/.test(after)
@@ -897,7 +1056,8 @@ function namedEmployers(
       : null;
   return new Set(
     items.flatMap((item) => {
-      const name = cleanText(item.title);
+      // "Acme Inc." loses its period here because the request did.
+      const name = requestText(item.title);
       const named =
         item.openings?.length &&
         ((name.includes(" ") && text.includes(` ${name} `)) ||
@@ -1064,7 +1224,8 @@ export function rankPublicMapItems(
     intent.beginnerFriendly,
   );
   if (!hasContentConstraints && !employers.size) {
-    if (requestedLayerSet.size === 0) {
+    // Empty once every filter typed was removed: browse, rather than nothing.
+    if (requestedLayerSet.size === 0 && intent.semanticQuery) {
       return [];
     }
     return candidates.map((item) => ({
@@ -1077,7 +1238,7 @@ export function rankPublicMapItems(
     intent.locations.flatMap((location) => cleanText(location).split(" ")),
   );
   const directTerms = sanitizeSearchTerms(
-    cleanText(readListedPay(intent.semanticQuery).rest).split(" "),
+    requestText(wordsBesidePay(intent.semanticQuery)).split(" "),
   ).filter(
     (term) =>
       !locationTerms.has(term) &&
@@ -1123,14 +1284,15 @@ export function describeIntent(intent: PublicSearchIntent): string {
     : `Searching published results for “${intent.query}”`;
 }
 
+const MAKING_WORDS =
+  /\b(?:idea|learn|learning|make|making|build|building|create|creating|prototype|question|start|starting|unfinished|solve|solving)\b/g;
+
 export function isLearningOrMakingRequest(rawQuery: string): boolean {
   const query = cleanText(rawQuery);
   if (/\b(job|jobs|role|roles|hiring|apply|salary)\b/.test(query)) {
     return false;
   }
-  return /\b(idea|learn|learning|make|making|build|building|create|creating|prototype|question|start|starting|unfinished|solve|solving)\b/.test(
-    query,
-  );
+  return query.search(MAKING_WORDS) >= 0;
 }
 
 export {

@@ -17,7 +17,7 @@ import { markKeepHandoff, takeKeepHandoff } from "./keepHandoff";
 import { CrosshairProvider, measureViews } from "./measures/charts";
 import { dateWord, dayWord, FORMULAS, hourWord, times } from "./measures/words";
 import styles from "./Onboarding.module.css";
-import { RouteView } from "./Route";
+import { amountWords, FundingAsk, RouteView } from "./Route";
 import {
   type RouteFrom,
   RouteRows,
@@ -37,12 +37,7 @@ import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
-import {
-  type Heading,
-  type MoneyKind,
-  moneyKind,
-  type RouteStop,
-} from "@/funding/route";
+import { type Heading } from "@/funding/route";
 import { bringHref, companyLinesOf, ideaHref } from "@/funding/routeLink";
 import { Github } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -182,6 +177,7 @@ export function Onboarding({
   heading: givenHeading = null,
   facts = {},
   wants: givenWants = [],
+  linkWants,
   picks = NO_PICKS,
   around,
   today,
@@ -196,6 +192,8 @@ export function Onboarding({
   facts?: FundingAnswers;
   /** What they said they want from Buffalo, on the door or in the link. */
   wants?: readonly Want[];
+  /** Only what the link itself said: the handoff marker was written from it, not from the account. */
+  linkWants?: readonly Want[];
   /** Jobs, events and funding picked on the way in, added once it is kept. */
   picks?: readonly AroundItem[];
   around: Around;
@@ -350,8 +348,16 @@ export function Onboarding({
     if (!signedIn || (!said && !repos.length)) {
       return;
     }
+    const linked = linkWants ?? givenWants;
     autoKeep.current ??= takeKeepHandoff(
-      startHref(said, repos, heading, answers, wants, picks),
+      startHref(
+        said,
+        repos,
+        heading,
+        answers,
+        linked.length ? linked : wantsOfHeading(heading),
+        picks,
+      ),
     );
     if (autoKeep.current) {
       setStep("keep");
@@ -360,7 +366,19 @@ export function Onboarding({
         void keep();
       }
     }
-  }, [said, signedIn, repos, settled, keep, heading, answers, wants, picks]);
+  }, [
+    said,
+    signedIn,
+    repos,
+    settled,
+    keep,
+    heading,
+    answers,
+    wants,
+    linkWants,
+    givenWants,
+    picks,
+  ]);
 
   const here = startHref(said, repos, heading, answers, wants, picks);
   const github = `/api/auth/github?redirect=${encodeURIComponent(here)}`;
@@ -394,6 +412,7 @@ export function Onboarding({
       heading: note ?? undefined,
       lines: companyLinesOf(answers),
       picks: picks.length ? picks.map((item) => item.path) : undefined,
+      wants: wants.length ? [...wants] : undefined,
     },
   };
   const isAre = keeping_n === 1 ? "it’s" : "they’re";
@@ -459,7 +478,7 @@ export function Onboarding({
                       intent={intent}
                       returnTo="/projects"
                       submitLabel="Send link"
-                      sentNote={`Open the link and ${isAre} kept, with what you want.`}
+                      sentNote={`Open the link and ${isAre} kept${wants.length ? ", with what you want" : ""}.`}
                       onSent={() => stashWants(wants)}
                       showLabel
                       startOpen
@@ -936,90 +955,6 @@ function WantsStep({
 
 /* ---------- 4. what's open, then keep ---------- */
 
-const KIND_WORD: Readonly<Record<MoneyKind, string>> = {
-  grants: "in grants",
-  investment: "in investment",
-  loans: "in loans",
-  programs: "in program awards",
-};
-
-/** The kinds in the order totals are said. */
-const KIND_ORDER: readonly MoneyKind[] = [
-  "grants",
-  "investment",
-  "loans",
-  "programs",
-];
-
-const SMALL = [
-  "no",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-];
-
-/** "two", "12": small counts in words, as a person says them. */
-function countWord(n: number): string {
-  return SMALL[n] ?? String(n);
-}
-
-/** "$120,000": a stated amount in whole dollars, never shortened. */
-function dollars(amount: number): string {
-  return `$${amount.toLocaleString("en-US")}`;
-}
-
-/**
- * The stated amounts of the programs whose rules fit, in plain words: "Up to
- * $120,000 in loans across two of them. The other two state no amount."
- * Counted only over programs whose own page states an amount. Nothing when
- * none does.
- */
-export function amountWords(
-  meets: readonly Pick<RouteStop, "kind" | "award">[],
-): string[] {
-  const met = meets.length;
-  const stated = KIND_ORDER.flatMap((kind) => {
-    const of = meets.filter(
-      (s) => moneyKind(s.kind) === kind && (s.award?.amount ?? 0) > 0,
-    );
-    return of.length
-      ? [
-          {
-            kind,
-            amount: of.reduce((n, s) => n + (s.award?.amount ?? 0), 0),
-            programs: of.length,
-          },
-        ]
-      : [];
-  });
-  if (!stated.length) {
-    return [];
-  }
-  const words = stated.map(
-    (t) =>
-      `Up to ${dollars(t.amount)} ${KIND_WORD[t.kind]}${
-        met === 1
-          ? ""
-          : t.programs === met
-            ? ` across all ${countWord(met)}`
-            : ` across ${countWord(t.programs)} of them`
-      }.`,
-  );
-  const rest = met - stated.reduce((n, t) => n + t.programs, 0);
-  return rest > 0
-    ? [
-        ...words,
-        `The other ${rest === 1 ? "one states" : `${countWord(rest)} state`} no amount.`,
-      ]
-    : words;
-}
-
 /** Their sentence, quoted back, short enough for one line. */
 export function quoted(said: string): string {
   const words = said.trim().replace(/\s+/gu, " ");
@@ -1139,6 +1074,14 @@ function KeepStep({
           .filter(Boolean)
           .join(" ")}
       />
+      {/* The same question the funding-only sheet asks, so no row waits on an answer nobody can give. */}
+      {route ? (
+        <FundingAsk
+          ask={route.nextFact}
+          answers={answers}
+          onAnswer={onAnswers}
+        />
+      ) : null}
       <RouteRows wants={wants} from={from} route={route} around={around} />
     </>
   );

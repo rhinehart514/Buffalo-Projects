@@ -19,11 +19,13 @@ describe("the /jobs search", () => {
     expect(readJobsQuery("full time $25/hr")).toEqual({
       words: [],
       kind: "full-time",
+      facets: [],
       minimumAnnualPay: 52_000,
     });
     expect(readJobsQuery("part-time nurse at least $18.50 an hour")).toEqual({
       words: ["nurse"],
       kind: "part-time",
+      facets: [],
       minimumAnnualPay: 38_480,
     });
     expect(readJobsQuery("software $90k")).toMatchObject({
@@ -34,9 +36,10 @@ describe("the /jobs search", () => {
   });
 
   it("leaves a search with no type or pay as words", () => {
-    expect(readJobsQuery("at the zoo")).toEqual({
-      words: ["at", "the", "zoo"],
+    expect(readJobsQuery("the zoo")).toEqual({
+      words: ["zoo"],
       kind: null,
+      facets: [],
       minimumAnnualPay: null,
     });
     expect(readJobsQuery("40 hours")).toMatchObject({
@@ -64,5 +67,52 @@ describe("the /jobs search", () => {
         asked,
       ),
     ).toBe(false);
+  });
+
+  it("keeps what was said: filler, punctuation, facets and word starts", () => {
+    expect(readJobsQuery("I'm looking for a nurse job").words).toEqual([
+      "nurse",
+    ]);
+    expect(readJobsQuery("nurse at ECMC").words).toEqual(["nurse", "ecmc"]);
+    expect(readJobsQuery("jobs with no degree")).toMatchObject({
+      words: [],
+      facets: ["no-degree"],
+    });
+    expect(readJobsQuery("warehouse job near Tonawanda,").words).toEqual([
+      "warehouse",
+      "tonawanda",
+    ]);
+    expect(readJobsQuery("no degree remote part time")).toMatchObject({
+      words: [],
+      kind: "part-time",
+      facets: ["no-degree", "remote"],
+    });
+    const remote = readJobsQuery("remote");
+    expect(matchesJobsQuery(job({ workMode: "remote" }), remote)).toBe(true);
+    expect(matchesJobsQuery(job({ workMode: "onsite" }), remote)).toBe(false);
+    const it = readJobsQuery("IT");
+    expect(matchesJobsQuery(job({ title: "Accounting Clerk" }), it)).toBe(
+      false,
+    );
+    expect(matchesJobsQuery(job({ title: "IT Support" }), it)).toBe(true);
+    expect(
+      matchesJobsQuery(job({ city: "Tonawanda" }), readJobsQuery("tonawanda,")),
+    ).toBe(true);
+    expect(
+      matchesJobsQuery(
+        job({ title: "Warehouse Associate" }),
+        readJobsQuery("ware job"),
+      ),
+    ).toBe(true);
+    // An apostrophe is typed or left out; the employer is the same.
+    for (const typed of ["Lowe's", "Lowe\u2019s", "lowes"]) {
+      expect(
+        matchesJobsQuery(
+          job({ employer: "Lowe\u2019s" }),
+          readJobsQuery(typed),
+        ),
+      ).toBe(true);
+    }
+    expect(readJobsQuery("no degree needed").facets).toEqual(["no-degree"]);
   });
 });
