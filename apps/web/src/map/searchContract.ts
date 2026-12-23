@@ -43,10 +43,20 @@ export const CRITERION_IDS = [
   "exclude",
 ] as const;
 export type CriterionId = (typeof CRITERION_IDS)[number];
-/** Criteria a person can remove; `role` is the query itself. */
-export const REMOVABLE_CRITERIA = CRITERION_IDS.filter(
+/** Criteria the ranker can drop; `role` is the query itself. */
+export const INTENT_REMOVABLE_CRITERIA = CRITERION_IDS.filter(
   (id): id is Exclude<CriterionId, "role"> => id !== "role",
 );
+/**
+ * Every criterion a person can remove from a map search: the ranker's, plus
+ * the date window, event topics and "free" read before it runs.
+ */
+export const REMOVABLE_CRITERIA = [
+  ...INTENT_REMOVABLE_CRITERIA,
+  "when",
+  "topic",
+  "free",
+] as const;
 export type RemovableCriterion = (typeof REMOVABLE_CRITERIA)[number];
 
 export function isRemovableCriterion(
@@ -244,6 +254,13 @@ export function clarification(id: ClarificationId): Clarification {
   };
 }
 
+/** Buffalo-local days, inclusive, read from words such as "this weekend". */
+export const SearchWindowSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  label: z.string(),
+});
+
 /** What the search understood, as typed filters an agent can read or reuse. */
 export const PublicSearchFiltersSchema = z.object({
   goal: z.enum(SEARCH_GOALS),
@@ -311,6 +328,10 @@ export const PublicSearchResponseSchema = z.object({
   /** One question when Jev was unsure about a decision that changes results. */
   clarification: ClarificationSchema.nullable(),
   results: z.array(PublicSearchResultSchema),
+  /** The days event results are held to; absent when the request named none. */
+  when: SearchWindowSchema.optional(),
+  /** How "free" was applied to events; absent when it was not asked for. */
+  free: z.string().optional(),
   /** When nothing matches: how many results each removable filter hides. */
   relaxations: z.array(
     z.object({

@@ -1,10 +1,12 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { Onboarding, quoted } from "./Onboarding";
 import { MOVES_TO } from "./Wants";
 
 import type { Around } from "@/profile/projects/around";
+import type { Want } from "@/week/wants";
 
 const around: Around = {
   night: {
@@ -23,7 +25,7 @@ const around: Around = {
 
 const SAID = "A delivery app for Buffalo bakeries";
 
-function start(wants: ("build" | "jobs")[]) {
+function start(wants: Want[]) {
   return render(
     <Onboarding
       start="keep"
@@ -75,6 +77,18 @@ describe("starting from a sentence, signed out", () => {
       screen.getByRole("link", { name: "Keep with GitHub" }),
     ).toBeInTheDocument();
   });
+});
+
+it("shows a tapped funding answer beside other wants, and takes it back", async () => {
+  const user = userEvent.setup();
+  start(["funding", "jobs"]);
+  const answer = () => screen.getByRole("button", { name: "Outside New York" });
+  await user.click(answer());
+  expect(
+    screen.getByText(/From your answers: Outside New York/u),
+  ).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Clear them" }));
+  expect(answer()).toBeInTheDocument();
 });
 
 describe("quoted", () => {

@@ -523,6 +523,8 @@ function FundingIndexBody({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Filter by name, who runs it or what it's for"
+              aria-keyshortcuts="/"
+              data-shell-bar=""
               autoComplete="off"
             />
           </div>

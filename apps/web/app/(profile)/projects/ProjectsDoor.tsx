@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useState,
   type ComponentProps,
   type FormEvent,
@@ -22,10 +23,11 @@ import { AroundYou } from "@/profile/projects/AroundYou";
 import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import { stashWants } from "@/profile/projects/Wants";
+import { weekApi } from "@/profile/week/weekApi";
 import { withPicks } from "@/projectRecord/added";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-import type { Want } from "@/week/wants";
+import { type Want, WANTS } from "@/week/wants";
 
 /**
  * Whether to show the door: once auth has read, whether anyone is signed in;
@@ -100,6 +102,40 @@ export function Projects({
       return left;
     });
   }, []);
+  // Signed in, what they already saved is where the start begins: it never
+  // asks again. The start waits for the read so it opens with them in it.
+  const [savedRead, setSavedRead] = useState(false);
+  useEffect(() => {
+    if (!uid) {
+      return;
+    }
+    let live = true;
+    void weekApi
+      .wants()
+      .catch(() => [] as Want[])
+      .then((saved) => {
+        if (live) {
+          // Added to what the link or the door said, so keeping never drops
+          // one they saved before.
+          setWants((current) =>
+            WANTS.filter((w) => current.includes(w) || saved.includes(w)),
+          );
+          setSavedRead(true);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [uid]);
+  // Nothing else on this page reads auth for a visitor with no session, so
+  // only a session's hint is worth waiting for, and it is read here.
+  const initialize = useAuthStore((state) => state.initialize);
+  useEffect(() => {
+    if (hinted && !initialized) {
+      void initialize();
+    }
+  }, [hinted, initialized, initialize]);
+  const ready = uid === null ? initialized || !hinted : savedRead;
   const pick = (next: Want[]) => {
     setWants(next);
     // Kept in this browser so every way of signing in carries it.
@@ -135,7 +171,7 @@ export function Projects({
       {/* Picked something: the door, signed in or not, until it is started. */}
       {picks.length || showsDoor({ initialized, uid, hinted }) ? (
         <ProjectsDoor
-          said={home.start || home.keep}
+          said={idea || bring.join(" ") || home.start || home.keep}
           picks={picks}
           onUnpick={unpick}
           around={around}
@@ -156,7 +192,7 @@ export function Projects({
           onBring={() => setOpened({ start: "agent", repos: [] })}
         />
       )}
-      {opened ? (
+      {opened && ready ? (
         <Onboarding
           start={opened.start}
           repos={opened.repos}
@@ -164,6 +200,7 @@ export function Projects({
           heading={heading}
           facts={facts}
           wants={wants}
+          linkWants={givenWants}
           picks={picks}
           around={around}
           today={today}

@@ -30,6 +30,31 @@ describe("commandItems", () => {
     ]);
   });
 
+  it("keeps the filters of the list you are on and drops them elsewhere", () => {
+    const hrefs = commandItems(
+      "band",
+      places,
+      [],
+      "/events",
+      new URLSearchParams("when=weekend&only=free&e=abc"),
+    ).map((item) => item.href);
+    expect(hrefs).toContain("/events?q=band&when=weekend&only=free");
+    expect(hrefs).toContain("/jobs?q=band");
+  });
+
+  it("keeps funding's answers with its filter when searching funding again", () => {
+    const hrefs = commandItems(
+      "grant",
+      places,
+      [],
+      "/funding",
+      new URLSearchParams("show=fits&where=buffalo&age=idea"),
+    ).map((item) => item.href);
+    expect(hrefs).toContain(
+      "/funding?q=grant&show=fits&where=buffalo&age=idea",
+    );
+  });
+
   it("puts your own project named by the words before the places", () => {
     const projects: CommandItem[] = [
       { key: "project-1", label: "Eventide", href: "/b/a/1", icon: GridFour },

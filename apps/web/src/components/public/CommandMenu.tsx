@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useEffect,
   useRef,
@@ -12,6 +12,7 @@ import {
 
 import styles from "./CommandMenu.module.css";
 import {
+  KEPT_FILTERS,
   SAVED_PATH,
   yourPlaces,
   type ShellPlaceKey,
@@ -149,6 +150,7 @@ export function commandItems(
   places: readonly CommandItem[],
   projects: readonly CommandItem[] = [],
   pathname = "",
+  current: URLSearchParams = new URLSearchParams(),
 ): CommandItem[] {
   const words = query.trim();
   if (!words) {
@@ -158,12 +160,22 @@ export function commandItems(
   const searches = [
     ...here,
     ...SEARCHES.filter((search) => !here.includes(search)),
-  ].map((search) => ({
-    key: `search-${search.key}`,
-    label: `Search ${search.noun} for “${words}”`,
-    href: `${search.action}?q=${encodeURIComponent(words)}`,
-    icon: MagnifyingGlass,
-  }));
+  ].map((search) => {
+    const next = new URLSearchParams({ q: words });
+    // The list you are on keeps its filters; another list starts clean.
+    for (const name of here.includes(search) ? KEPT_FILTERS : []) {
+      const value = current.get(name);
+      if (value) {
+        next.set(name, value);
+      }
+    }
+    return {
+      key: `search-${search.key}`,
+      label: `Search ${search.noun} for “${words}”`,
+      href: `${search.action}?${next.toString().replaceAll("+", "%20")}`,
+      icon: MagnifyingGlass,
+    };
+  });
   const lower = words.toLowerCase();
   // What is named by the words typed is where they meant to go: it leads.
   const matching = [...projects, ...places].filter((item) =>
@@ -253,7 +265,13 @@ function CommandList({
 }) {
   const [query, setQuery] = useState("");
   const places = usePlaces();
-  const items = commandItems(query, places, useProjects(), usePathname() ?? "");
+  const items = commandItems(
+    query,
+    places,
+    useProjects(),
+    usePathname() ?? "",
+    useSearchParams(),
+  );
   return (
     <div className={styles["menu"]}>
       <Autocomplete.Root
