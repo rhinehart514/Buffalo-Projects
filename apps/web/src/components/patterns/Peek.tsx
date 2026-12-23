@@ -77,6 +77,11 @@ export function PeekAction({
   );
 }
 
+/** The two ways to hold on to it, on one line: Save, then Add to a project. */
+export function PeekKeep({ children }: { children: ReactNode }) {
+  return <div className={styles["keep"]}>{children}</div>;
+}
+
 /** Label and value, one per line, between hairlines. */
 export function PeekFacts({ facts }: { facts: readonly PeekFact[] }) {
   return (

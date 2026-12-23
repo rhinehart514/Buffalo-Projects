@@ -38,6 +38,17 @@
   white-space: nowrap;
 }
 
+.door[data-fill] .rest {
+  right: 0;
+}
+
+/* The room of the button it stands under, so a stack keeps even gaps. */
+@media (pointer: fine) {
+  .door[data-fill] .stage {
+    height: var(--size-input);
+  }
+}
+
 .stage .field {
   right: 0;
   transform-origin: left center;

@@ -10,6 +10,7 @@ import {
   PeekAction,
   PeekCover,
   PeekFacts,
+  PeekKeep,
   PeekNote,
   PeekSection,
   type PeekFact,
@@ -25,6 +26,7 @@ import {
 import { eventTimeLabel } from "@/events/topics";
 import { eventVenueLabel } from "@/events/venues";
 import { AddToProject } from "@/profile/projects/AddToProject";
+import { SaveButton } from "@/saved/SaveButton";
 
 const NOT_LISTED = "Not listed";
 
@@ -131,7 +133,12 @@ export function EventPeek({
         ) : null
       }
     >
-      {date ? <AddToProject path={eventPath(event)} /> : null}
+      {date ? (
+        <PeekKeep>
+          <SaveButton path={eventPath(event)} title={event.name} />
+          <AddToProject path={eventPath(event)} />
+        </PeekKeep>
+      ) : null}
       <PeekFacts facts={facts} />
       {description ? (
         <PeekSection title="From the organizer">

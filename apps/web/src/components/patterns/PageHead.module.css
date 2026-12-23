@@ -75,7 +75,8 @@
   display: flex;
   min-width: 0;
   gap: calc(var(--spacing) * 2);
-  margin: 0 0 0 calc(var(--spacing) * 2);
+  margin: 0;
+  padding-left: calc(var(--spacing) * 2);
   overflow: hidden;
   color: var(--color-ink-3);
   font-size: var(--text-body);
@@ -106,15 +107,27 @@
    bar drops its trail and keeps the page's name and its first count: one
    line, never a clipped third figure. */
 @media (max-width: 639px) {
-  .trail {
+  /* A titled bar stays one 48px line: a count that doesn't fit beside the
+     title drops to a second line, which the trail's height hides whole. */
+  .trail:has(> .barTitle) {
     flex-wrap: wrap;
-    padding-block: calc(var(--spacing) * 2);
+    row-gap: 0;
+    height: var(--size-control);
+    overflow: hidden;
+  }
+  .trail > .barTitle,
+  .trail > .barFigures {
+    overflow: hidden;
+    line-height: var(--size-control);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .trail nav[data-titled] {
     display: none;
   }
   .barTitle {
     flex: 0 1 auto;
+    max-width: 100%;
   }
   .barFigures div + div {
     display: none;

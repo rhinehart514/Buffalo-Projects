@@ -23,9 +23,11 @@
 
 .when {
   margin: 0;
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
+  color: var(--color-ink-2);
   font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 .week[data-now] .when {
@@ -111,7 +113,7 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;

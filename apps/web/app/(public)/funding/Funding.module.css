@@ -19,43 +19,33 @@
 }
 .toolbar {
   display: flex;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   align-items: center;
+  margin-bottom: calc(var(--spacing) * 4);
 }
 .search {
   flex: 1;
   min-width: 0;
   max-width: 480px;
 }
-.search input {
-  height: var(--size-control);
-  background: var(--color-card);
-}
 .filters {
   min-width: 0;
-}
-/* Chips wrap rather than run off a phone's edge. */
-.filters ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 /* A value the source didn't state is quieter than one it did. */
 .unstated {
   color: var(--color-ink-3);
 }
-/* A deadline is a mono figure, as every deadline row on the site. */
+/* A deadline's count is a mono figure, as every deadline row on the site;
+   "days", like "Rolling", is a word. */
 .whenCell {
-  font-family: var(--font-mono);
   font-size: var(--text-meta);
+}
+.whenCount {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .whenWord {
   color: var(--color-ink-3);
-  font-family: var(--font-sans);
 }
 /* The town, when the page puts the program outside Buffalo. */
 .rowPlace {
@@ -94,13 +84,18 @@
   }
 }
 @media (max-width: 1023px) {
+  /* The field takes its own line; the chips scroll beside the one that
+     opens the questions. */
   .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: calc(var(--spacing) * 3);
+    flex-wrap: wrap;
+    column-gap: calc(var(--spacing) * 3);
   }
   .search {
+    flex-basis: 100%;
     max-width: none;
+  }
+  .filters {
+    flex: 1;
   }
 }
 
@@ -114,7 +109,7 @@
   display: grid;
   max-width: var(--page-max);
   gap: calc(var(--spacing) * 3);
-  margin-top: calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--spacing) * 4);
   padding: calc(var(--spacing) * 4);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-well);
@@ -231,14 +226,5 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-}
-
-/* On a phone the toolbar stacks, and the chip starts the line like the
-   others instead of hanging off the right edge. */
-@media (max-width: 639px) {
-  .fitTrigger {
-    align-self: flex-start;
-    margin-inline-start: 0;
   }
 }

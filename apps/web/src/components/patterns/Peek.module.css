@@ -61,6 +61,18 @@
   align-items: center;
   gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
 }
+/* As wide as a record's own rail, so the panel's moves match its page's. */
+.keep {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: calc(var(--spacing) * 2);
+}
+@media (min-width: 640px) {
+  .keep {
+    max-width: calc(var(--spacing) * 80);
+  }
+}
 .destination {
   color: var(--color-ink-2);
   font-size: var(--text-meta);

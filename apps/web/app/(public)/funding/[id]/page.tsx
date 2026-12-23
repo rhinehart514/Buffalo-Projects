@@ -105,8 +105,8 @@ function programFigures(program: FundingProgram): PageFigure[] {
   const amount = fundingAmount(program);
   const place = fundingPlace(program);
   return [
-    ...(amount ? [{ value: amount, label: "stated award" }] : []),
-    ...(place ? [{ value: place, label: "where" }] : []),
+    ...(amount ? [{ value: amount, label: "Stated award" }] : []),
+    ...(place ? [{ value: place, label: "Where" }] : []),
   ];
 }
 
@@ -261,11 +261,7 @@ export default async function FundingProgramPage({
           </p>
         </DetailHead>
         {inTheirWords.length ? (
-          <DetailSection
-            id="who"
-            title="Who it’s for, in their words"
-            count={inTheirWords.length}
-          >
+          <DetailSection id="who" title="Who it’s for, in their words">
             <ul className={styles["quotes"]}>
               {inTheirWords.map((quote) => (
                 <li key={quote}>
@@ -278,11 +274,7 @@ export default async function FundingProgramPage({
           </DetailSection>
         ) : null}
         {otherFacts.length ? (
-          <DetailSection
-            id="facts"
-            title="What their page says"
-            count={otherFacts.length}
-          >
+          <DetailSection id="facts" title="What their page says">
             <ul className={styles["quotes"]}>
               {otherFacts.map((fact) => (
                 <li key={`${fact.field}-${fact.quote}`}>

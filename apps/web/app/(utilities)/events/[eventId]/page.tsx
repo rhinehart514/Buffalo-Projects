@@ -807,10 +807,12 @@ function organizationPath(slug: string): string {
 }
 
 function VenueFact({ place }: { place: EventPlace }) {
+  // A label that already carries the street says the address once.
+  const street = place.address?.split(",")[0]?.trim();
   return (
     <>
       {place.label}
-      {place.address && !place.label.includes(place.address) ? (
+      {place.address && !(street && place.label.includes(street)) ? (
         <>
           <br />
           {place.address}

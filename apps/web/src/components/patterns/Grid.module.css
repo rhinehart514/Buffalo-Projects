@@ -509,6 +509,10 @@
     color: var(--color-ink-2);
     font-size: var(--text-meta);
   }
+  /* The fold is a fingertip tall; its row stays the height of the others. */
+  .fold {
+    margin-block: calc(var(--spacing) * -3);
+  }
   /* A blank cell takes no room and no separator on a phone. */
   .cell[data-phone="meta"][data-empty] {
     display: none;

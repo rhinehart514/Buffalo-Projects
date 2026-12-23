@@ -43,6 +43,8 @@ export interface EmailDoorFieldProps {
   defaultEmail?: string;
   /** A second way in beside the page's one blue action: a secondary button. */
   quiet?: boolean;
+  /** As wide as the column it stands in, like the moves above it. */
+  fill?: boolean;
   /** Show "Email address" above the field, where the field is the page's task.
    * Elsewhere the label is read by screen readers only. */
   showLabel?: boolean;
@@ -90,6 +92,7 @@ export function EmailDoorField({
   submitLabel = "Send link",
   defaultEmail,
   quiet = false,
+  fill = false,
   showLabel = false,
   size = "md",
 }: EmailDoorFieldProps) {
@@ -262,6 +265,7 @@ export function EmailDoorField({
     <form
       data-instrument
       data-size={size}
+      data-fill={fill ? "" : undefined}
       className={cn(styles["door"], className ?? "")}
       onSubmit={onSubmit}
       noValidate

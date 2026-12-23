@@ -326,7 +326,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2);
-  margin: calc(var(--spacing) * 3) 0 0;
+  /* The words start on the gutter; each link's hover ground reaches past. */
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * -3) 0;
   padding: 0;
   list-style: none;
 }
@@ -335,7 +336,7 @@
   align-items: center;
   gap: calc(var(--spacing) * 2);
   min-height: var(--size-control);
-  padding: 0 calc(var(--spacing) * 1);
+  padding: 0 calc(var(--spacing) * 3);
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
@@ -471,6 +472,32 @@
   margin-bottom: calc(var(--spacing) * 4);
 }
 
+/* One line of chips, the same on every list: it scrolls sideways when it
+   outruns its room, and never wraps. */
+.strip {
+  display: flex;
+  min-width: 0;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* The strip clips what it scrolls, so it holds the room a fingertip and the
+   focus ring need, and gives it back outside. */
+@media (pointer: coarse) {
+  .strip {
+    margin-block: calc(var(--spacing) * -1.5);
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+}
+
 /* Chips scroll; the control at the end stays put. */
 .toolbar[data-end] {
   display: flex;
@@ -483,27 +510,18 @@
   flex: 1;
 }
 
-.toolbar ul {
-  display: flex;
-  gap: calc(var(--spacing) * 2);
-  margin: 0;
-  padding: 0 0 calc(var(--spacing) / 2);
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-}
-
-.toolbar ul::-webkit-scrollbar {
-  display: none;
-}
-
 /* On a phone the chips run to the screen's edge, so the one cut off there
    says the row scrolls. */
 @media (max-width: 639px) {
-  .toolbar ul {
+  .strip {
     margin-inline: calc(var(--page-gutter) * -1);
     padding-inline: var(--page-gutter);
     scroll-padding-inline: var(--page-gutter);
+  }
+  /* A control stands at the strip's end, so only its start reaches the edge. */
+  [data-end] .strip {
+    margin-inline-end: 0;
+    padding-inline-end: 0;
   }
 }
 
@@ -524,6 +542,18 @@
   transition: border-color var(--duration-micro) var(--ease-out);
 }
 
+/* Drawn at 32, pressed at 44. */
+@media (pointer: coarse) {
+  .chip {
+    position: relative;
+  }
+  .chip::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing) * -1.5) calc(var(--spacing) * -1);
+  }
+}
+
 .chip span {
   color: var(--color-ink-3);
   font-weight: var(--font-weight-normal);
@@ -538,7 +568,7 @@
 }
 
 /* The current chip takes the sidebar's picked look: the well, no colour. */
-.chip[aria-current="page"] {
+.chip:is([aria-current="page"], [aria-pressed="true"]) {
   border-color: var(--color-line-strong);
   background: var(--color-hover);
   color: var(--color-ink);
@@ -549,7 +579,7 @@
    scrolled to its end, driven by the scroll itself. A strip that fits never
    fades; browsers without scroll timelines keep the plain strip. */
 @supports (animation-timeline: scroll()) {
-  .toolbar ul,
+  .strip,
   .jump ol {
     mask-image: linear-gradient(
       to right,

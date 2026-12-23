@@ -16,7 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-import { CalendarPlus, Sparkle } from "@/icons";
+import { BellSimple, CalendarPlus } from "@/icons";
 
 /** One assistant: its name, the link that opens it, and the line it opens with. */
 export interface WatchHost {
@@ -57,7 +57,7 @@ export function WatchWithAI({ hosts, calendarUrl = null, className }: Props) {
           />
         }
       >
-        <Sparkle aria-hidden="true" className="size-4 sm:mr-1.5" />
+        <BellSimple aria-hidden="true" className="size-4 sm:mr-1.5" />
         <span className="sr-only sm:not-sr-only">Have your AI watch this</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
