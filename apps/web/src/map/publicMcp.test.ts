@@ -208,6 +208,23 @@ describe("findWhatMatters", () => {
       event("concert", "Holiday concert", "2026-12-12", ["music"]),
     ];
 
+    it("reads two times joined by or as one span, and a restated date as one day", () => {
+      const read = (request: string) =>
+        parseRequest(request, undefined, "2026-12-23");
+      expect(read("tech events this weekend or next week").window).toEqual({
+        from: "2026-12-26",
+        to: "2027-01-03",
+        label: "this weekend or next week",
+      });
+      expect(read("tech events this weekend or next week").query).not.toMatch(
+        /\bor\b/u,
+      );
+      expect(read("events Saturday, January 2").window).toMatchObject({
+        from: "2027-01-02",
+        to: "2027-01-02",
+      });
+    });
+
     it("reads time words as a date window, never as terms or a place", () => {
       expect(
         parseRequest("tech meetups in buffalo this week", undefined, today),

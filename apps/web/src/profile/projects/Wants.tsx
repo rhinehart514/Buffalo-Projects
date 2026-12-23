@@ -388,8 +388,8 @@ export function useFundingRoute(
 }
 
 /**
- * The step's one line: each want's figure, in our order. "Up to $250K in
- * funding, 6 programs with mentors and 3,826 openings".
+ * The step's one line: each want's figure, in our order. "Loans up to
+ * $250,000, 6 programs with mentors and 3,826 openings".
  */
 export function routeLine(
   wants: readonly Want[],
@@ -410,13 +410,11 @@ export function routeLine(
     }
     if (want === "funding" && route) {
       const stated = statedByKind(route.meets).map(
-        (t) => `up to ${dollars(t.amount)} ${KIND_WORD[t.kind]}`,
+        (t) => `${KIND_WORD[t.kind]} up to ${dollars(t.amount)}`,
       );
-      return [
-        stated.length
-          ? stated.join(" and ")
-          : `${times(route.open.length + route.meets.length, "funding program")}`,
-      ];
+      return stated.length
+        ? stated
+        : [times(route.open.length + route.meets.length, "funding program")];
     }
     if (want === "mentors") {
       return around.mentors.length
