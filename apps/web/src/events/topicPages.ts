@@ -271,6 +271,7 @@ export function buildTopicPage(
 
 const ANSWER_EVENTS = 3;
 const ANSWER_HOSTS = 5;
+const JOB_FAIR = /\b(?:job|career|hiring) fairs?\b/iu;
 
 function listSentence(items: readonly string[]): string {
   if (items.length <= 1) {
@@ -285,6 +286,15 @@ function shortDate(date: string): string {
     month: "short",
     day: "numeric",
     year: undefined,
+  });
+}
+
+function longDate(date: string): string {
+  return formatBuffaloDate(date, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
   });
 }
 
@@ -309,6 +319,23 @@ export function topicAnswers(
     : topic.heading;
   const where = "in Buffalo and Western New York";
   const answers: TopicAnswer[] = [];
+
+  if (topic.slug === "careers") {
+    const fairs = dated.filter(({ event }) => JOB_FAIR.test(event.name));
+    if (fairs.length > 0) {
+      answers.push({
+        question: "When is the next job fair in Buffalo?",
+        answer: `${fairs
+          .slice(0, ANSWER_EVENTS)
+          .map(({ event, date }) => {
+            const time = eventTimeLabel(event.dateOrCadence, date);
+            const venue = eventVenueLabel(event.venue, event.name);
+            return `${event.name}: ${longDate(date)}${time ? `, ${time}` : ""}${venue ? `, at ${venue}` : ""} (${event.host})`;
+          })
+          .join("; ")}. Check with the host before you go.`,
+      });
+    }
+  }
 
   const thisWeek = dated.filter(
     ({ date }) => weekBucket(date, today) === "this-week",
@@ -345,7 +372,7 @@ export function topicAnswers(
             ?.replace(/\.$/u, "")
         : null;
       return history
-        ? `${host}: ${count} upcoming, ${history}`
+        ? `${host}: ${count} upcoming (across all its events, ${history})`
         : `${host}: ${count} upcoming`;
     });
   answers.push({

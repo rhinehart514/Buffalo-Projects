@@ -28,7 +28,7 @@ import { venueAddress } from "./venues";
 
 import { counted } from "@/lib/counted";
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
-import { addDays } from "@/time/buffaloDate";
+import { addDays, shortClockLabel } from "@/time/buffaloDate";
 import { thanksgivingDay } from "@/time/buffaloDate";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -231,7 +231,120 @@ function whenAndWhere(
   return `${parts.join("; ")}.`;
 }
 
-/** Fourth Thursday of November. */
+const BALL_DROP = /\bball ?drop\b/iu;
+const EVENING_STARTS = 17 * 60;
+
+interface TimedEvent {
+  readonly event: PublishedEvent;
+  readonly date: string;
+  readonly start: number | null;
+}
+
+/** New Year's Eve itself, in the order the day happens. */
+function newYearsEveDay(
+  rows: readonly DatedHolidayEvent[],
+  year: number,
+): TimedEvent[] {
+  return rows
+    .filter(({ date }) => date === `${year}-12-31`)
+    .map((row) => ({
+      ...row,
+      start: eventStartMinutes(row.event.dateOrCadence, row.date),
+    }))
+    .sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity));
+}
+
+/** "Noon Years Eve (10 am, The Buffalo History Museum)", one per place. */
+function timedList(events: readonly TimedEvent[], limit: number): string {
+  const places = new Set<string>();
+  const named: string[] = [];
+  for (const { event, start } of events) {
+    const place = venueAndTown(event);
+    // Two calendars can list one party; the place says it once.
+    if (place && places.has(place)) {
+      continue;
+    }
+    if (place) {
+      places.add(place);
+    }
+    const detail = [start === null ? null : shortClockLabel(start), place]
+      .filter(Boolean)
+      .join(", ");
+    named.push(`${event.name}${detail ? ` (${detail})` : ""}`);
+  }
+  return named.slice(0, limit).join("; ");
+}
+
+/** "Buffalo's ball drop celebration starts at 10 pm on Thursday, December 31, at Electric Tower, Buffalo." */
+function ballDropSentence(drop: TimedEvent): string {
+  const place = venueAndTown(drop.event);
+  return `Buffalo's ball drop celebration ${
+    drop.start === null ? "is" : `starts at ${shortClockLabel(drop.start)}`
+  } on ${longDay(drop.date)}${place ? `, at ${place}` : ""}.`;
+}
+
+function newYearsEveAnswers(
+  rows: readonly DatedHolidayEvent[],
+  year: number,
+): EventAnswer[] {
+  const day = newYearsEveDay(rows, year);
+  if (day.length === 0) {
+    return [];
+  }
+  const drop = day.find(({ event }) => BALL_DROP.test(event.name));
+  const parties = day.filter(
+    (row) => row !== drop && row.start !== null && row.start >= EVENING_STARTS,
+  );
+  const kidsTheme = HOLIDAY_THEMES.find(
+    (theme) => theme.slug === "noon-years-eve",
+  )!;
+  const kids = day.filter(
+    ({ event, start }) =>
+      start !== null &&
+      start < EVENING_STARTS &&
+      (kidsTheme.matches(event) ||
+        /\b(?:kids|children)\b/iu.test(event.audience)),
+  );
+  return [
+    {
+      question: "What is there to do on New Year's Eve in Buffalo?",
+      answer: [
+        drop
+          ? `${ballDropSentence(drop)} ${counted(day.length, "event is", "events are")} listed that day.`
+          : `${counted(day.length, "event is", "events are")} listed for ${longDay(day[0]!.date)}.`,
+        parties.length > 0 ? `At night: ${timedList(parties, 3)}.` : null,
+        kids.length > 0 ? `By day, for kids: ${timedList(kids, 3)}.` : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    },
+    ...(drop
+      ? [
+          {
+            question: "When and where is the Buffalo ball drop?",
+            answer: `${ballDropSentence(drop)} ${drop.event.host} lists it as “${drop.event.name}”.`,
+          },
+        ]
+      : []),
+    ...(parties.length > 0
+      ? [
+          {
+            question: "Where are the New Year's Eve parties in Buffalo?",
+            answer: `${timedList(parties, 6)}. Each listing links to the venue for tickets and age limits.`,
+          },
+        ]
+      : []),
+    ...(kids.length > 0
+      ? [
+          {
+            question: "What can kids do on New Year's Eve in Buffalo?",
+            answer: `${counted(kids.length, "daytime event is", "daytime events are")} listed for kids on ${longDay(day[0]!.date)}, including ${timedList(kids, 5)}.`,
+          },
+        ]
+      : []),
+  ];
+}
+
 function countAnswer(
   question: string,
   rows: readonly DatedHolidayEvent[],
@@ -323,12 +436,8 @@ const THEME_QUESTIONS: Record<HolidayThemeSlug, readonly NamedQuestion[]> = {
       pattern: /\bchristmas carol\b/iu,
     },
   ],
-  "new-years-eve": [
-    {
-      question: "What is there to do on New Year's Eve in Buffalo?",
-      pattern: /./u,
-    },
-  ],
+  // newYearsEveAnswers: these questions are about one day.
+  "new-years-eve": [],
   "noon-years-eve": [
     {
       question: "Where are the Noon Year's Eve parties in Buffalo?",
@@ -347,6 +456,36 @@ const THEME_QUESTIONS: Record<HolidayThemeSlug, readonly NamedQuestion[]> = {
       pattern: /./u,
     },
   ],
+  "mlk-day": [
+    {
+      question: "What is happening for MLK Day in Buffalo?",
+      pattern: /./u,
+    },
+  ],
+  "valentines-day": [
+    {
+      question: "What is there to do for Valentine's Day in Buffalo?",
+      pattern: /./u,
+    },
+  ],
+  "st-patricks-day": [
+    {
+      question: "When is the St. Patrick's Day parade in Buffalo?",
+      pattern: /\bparade\b/iu,
+    },
+  ],
+  easter: [
+    {
+      question: "Where are the Easter egg hunts in Buffalo?",
+      pattern: /\begg hunts?\b/iu,
+    },
+  ],
+  "dyngus-day": [
+    {
+      question: "When is the Dyngus Day parade in Buffalo?",
+      pattern: /\bparade\b/iu,
+    },
+  ],
 };
 
 function themeAnswers(
@@ -356,7 +495,8 @@ function themeAnswers(
   today: string,
   year: number,
 ): EventAnswer[] {
-  const answers: (EventAnswer | null)[] = [];
+  const answers: (EventAnswer | null)[] =
+    theme.slug === "new-years-eve" ? newYearsEveAnswers(rows, year) : [];
   for (const { question, pattern } of THEME_QUESTIONS[theme.slug]) {
     const answer = whenAndWhere(theme, pattern, events, today);
     if (answer) {
@@ -473,27 +613,34 @@ function holidayIntro(
   return `${counted(rows.length, `upcoming ${noun}`, `upcoming ${many}`)} in Buffalo and Western New York, ${dateRangeLabel(rows[0]!.date, last)}.${places}`;
 }
 
-/** In-season entry points share the same indexability rule as the sitemap. */
+/**
+ * Entry points share the sitemap's indexability rule. The hub and its themes
+ * link in season; a later holiday links whenever it has a page.
+ */
 export function holidayBrowseLinks(
   events: readonly PublishedEvent[],
   today: string,
 ): { href: string; label: string }[] {
-  if (!isHolidayBrowseSeason(today)) {
-    return [];
+  const inSeason = isHolidayBrowseSeason(today);
+  const themes = summarizeHolidayThemes(events, today)
+    .filter(
+      (theme) =>
+        theme.indexable && (inSeason || !HUB_ORDER.includes(theme.slug)),
+    )
+    .map((theme) => ({ href: theme.path, label: theme.label }));
+  if (!inSeason) {
+    return themes;
   }
-  const themes = summarizeHolidayThemes(events, today).filter(
-    (theme) => theme.indexable,
-  );
   const count = seasonalEvents(events, today).reduce(
     (total, section) => total + section.rows.length,
     0,
   );
   if (count === 0) {
-    return [];
+    return themes;
   }
   return [
     { href: HOLIDAYS_PATH, label: "Holiday events in Buffalo" },
-    ...themes.map((theme) => ({ href: theme.path, label: theme.label })),
+    ...themes,
   ];
 }
 
@@ -504,9 +651,22 @@ export function buildHolidayThemePage(
   updatedAt: string,
   hostSlug: HostSlugLookup,
 ): HolidayThemePageModel {
-  const { year } = holidaySeason(today);
   const dated = upcomingHolidayEvents(theme, events, today);
   const window = themeWindow(theme, today);
+  const year = Number(window.start.slice(0, 4));
+  const drop =
+    theme.slug === "new-years-eve"
+      ? newYearsEveDay(dated, year).find(({ event }) =>
+          BALL_DROP.test(event.name),
+        )
+      : undefined;
+  const intro = holidayIntro(
+    dated,
+    today,
+    window,
+    theme.noun,
+    theme.pluralNoun,
+  );
   const range =
     dated.length > 0
       ? dateRangeLabel(dated[0]!.date, dated.at(-1)!.date)
@@ -520,7 +680,7 @@ export function buildHolidayThemePage(
     indexable: dated.length >= MIN_INDEXABLE_HOLIDAY_EVENTS,
     title: holidayThemeTitle(theme, year, dated.length),
     heading,
-    intro: holidayIntro(dated, today, window, theme.noun, theme.pluralNoun),
+    intro: drop ? `${ballDropSentence(drop)} ${intro}` : intro,
     description: metaDescription(
       `${dated.length > 0 ? `${counted(dated.length, `upcoming ${theme.noun}`, `upcoming ${theme.pluralNoun ?? `${theme.noun}s`}`)} in Buffalo and WNY, ${range}` : `${theme.heading} in Buffalo and WNY`}. ${theme.summary} Dates, venues, and hosts.`,
     ),
@@ -542,7 +702,8 @@ export function buildHolidayThemePage(
 
 /**
  * Every seasonal event once, under the most specific theme it fits: a
- * Nutcracker is a show before it is a Christmas event.
+ * Nutcracker is a show before it is a Christmas event. Holidays after the
+ * November–January season have their own page and are not listed here.
  */
 const HUB_ORDER: readonly HolidayThemeSlug[] = [
   "thanksgiving",
@@ -626,7 +787,7 @@ export function buildHolidayHubPage(
     );
   const themes = summarizeHolidayThemes(events, today);
   const themeCounts = themes
-    .filter((theme) => theme.count > 0)
+    .filter((theme) => theme.count > 0 && HUB_ORDER.includes(theme.slug))
     .map((theme) => `${theme.label} (${theme.count})`);
   const answers = [
     today <= `${year}-11-30`

@@ -155,12 +155,32 @@ describe("topic answers", () => {
       "2 this week: Event a (Example Host, Thu, Oct 22); and Event b (Infosec Example, Sat, Oct 24). 1 more is listed after this week.",
     );
     expect(hosts!.answer).toBe(
-      "2 hosts have dates listed now. Example Host: 2 upcoming, 2 past events on record since August 2026, with a listed date in every month from August 2026 to November 2026; and Infosec Example: 1 upcoming.",
+      "2 hosts have dates listed now. Example Host: 2 upcoming (across all its events, 2 past events on record since August 2026, with a listed date in every month from August 2026 to November 2026); and Infosec Example: 1 upcoming.",
     );
     expect(cost!.answer).toBe(
       "Of 3 upcoming, 1 lists free admission and 1 lists a price; 1 doesn't say. Check with the host before you go.",
     );
     expect(follow!.answer).toContain("/events/calendar.ics?topic=tech");
+  });
+
+  it("answers when the next job fair is, and only from a job fair", () => {
+    const careers = findEventTopic("careers")!;
+    const resume = event("r", "career workshop", "2026-10-22");
+    const fair = event("f", "job fair", "2027-01-29", {
+      name: "Job Fair",
+      dateOrCadence: "2027-01-29 10:00 AM to 1:00 PM",
+      venue: "Central Library",
+    });
+    expect(
+      buildTopicPage(careers, [resume, fair], today, noHosts).answers[0],
+    ).toEqual({
+      question: "When is the next job fair in Buffalo?",
+      answer:
+        "Job Fair: Friday, January 29, 2027, 10:00 AM to 1:00 PM, at Central Library (Example Host). Check with the host before you go.",
+    });
+    expect(
+      buildTopicPage(careers, [resume], today, noHosts).answers[0]!.question,
+    ).not.toBe("When is the next job fair in Buffalo?");
   });
 
   it("names the next dates when nothing is on this week, and says nothing for an empty topic", () => {
