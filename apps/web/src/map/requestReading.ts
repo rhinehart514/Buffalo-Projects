@@ -275,6 +275,15 @@ export function readNextWeekend(
   };
 }
 
+function spanOf(one: RequestWindow, other: RequestWindow): RequestWindow {
+  const [sooner, later] = one.from <= other.from ? [one, other] : [other, one];
+  return {
+    from: sooner.from,
+    to: sooner.to > later.to ? sooner.to : later.to,
+    label: `${sooner.label} or ${later.label}`,
+  };
+}
+
 /** Words that ask for events in general, not a topic or a required term. */
 const EVENT_NOUNS =
   /\b(?:events?|meetups?|meet-ups?|happenings?|things to do|stuff to do|going on|happening)\b/gu;
@@ -307,27 +316,47 @@ export interface ParsedRequest {
   readonly anyTopic: boolean;
 }
 
-/** The date window a request names, and the request without those words. */
+/** Stands where a time phrase was, so two joined by "or" are seen as one ask. */
+const TIME_MARK = "\u0001";
+const JOINED_TIMES = new RegExp(
+  `${TIME_MARK}\\s*(?:or|and)\\s*${TIME_MARK}`,
+  "u",
+);
+
+/**
+ * The date window a request names, and the request without those words. Two
+ * joined by "or" ("this weekend or next week") run from the first to the last.
+ */
 export function readTime(
   request: string,
   today: string,
 ): { window: RequestWindow | null; rest: string } {
   let rest = ` ${request.toLocaleLowerCase().replaceAll("’", "'")} `;
-  let window: RequestWindow | null = nextSpan(rest, today);
-  rest = rest.replace(NEXT_SPAN, " ");
+  const windows: RequestWindow[] = [];
+  const span = nextSpan(rest, today);
+  if (span) {
+    windows.push(span);
+  }
+  rest = rest.replace(NEXT_SPAN, ` ${TIME_MARK} `);
   for (const [pattern, label, range] of TIME_PHRASES) {
     if (pattern.test(rest)) {
-      window ??= { ...range(today), label };
-      rest = rest.replace(pattern, " ");
+      windows.push({ ...range(today), label });
+      rest = rest.replace(pattern, ` ${TIME_MARK} `);
     }
   }
   for (const read of [holidayWindow, monthWindow, weekdayWindow]) {
     const found = read(rest, today);
     if (found) {
-      window ??= found.window;
-      rest = rest.replace(found.words, " ");
+      windows.push(found.window);
+      rest = rest.replace(found.words, ` ${TIME_MARK} `);
     }
   }
+  const [first = null, second] = windows;
+  const window =
+    first && second && windows.length === 2 && JOINED_TIMES.test(rest)
+      ? spanOf(first, second)
+      : first;
+  rest = rest.replace(JOINED_TIMES, " ").replaceAll(TIME_MARK, " ");
   return {
     window,
     rest: rest.replace(/\b(?:in|on|for|during|happening)\s+$/u, " "),

@@ -32,11 +32,11 @@ describe("bringing projects in", () => {
         { kind: "program", award: null },
       ]),
     ).toEqual([
-      "Up to $120,000 in loans across two of them.",
+      "Loans up to $100,000 from two programs.",
       "The other two state no amount.",
     ]);
     expect(amountWords([{ kind: "grant", award: award(5_000) }])).toEqual([
-      "Up to $5,000 in grants.",
+      "Grants up to $5,000.",
     ]);
     expect(amountWords([{ kind: "accelerator", award: null }])).toEqual([]);
   });

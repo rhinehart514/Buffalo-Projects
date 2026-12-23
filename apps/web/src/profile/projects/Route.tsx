@@ -347,10 +347,10 @@ export function RouteView({
 }
 
 export const KIND_WORD: Readonly<Record<MoneyKind, string>> = {
-  grants: "in grants",
-  investment: "in investment",
-  loans: "in loans",
-  programs: "in program awards",
+  grants: "grants",
+  investment: "investment",
+  loans: "loans",
+  programs: "program awards",
 };
 
 /** The kinds in the order totals are said. */
@@ -384,7 +384,7 @@ export function dollars(amount: number): string {
   return `$${amount.toLocaleString("en-US")}`;
 }
 
-/** Stated amounts per kind over the programs that state one; never one sum across kinds. */
+/** The most any one program states, per kind, and how many state one. Never a sum: nobody is offered every program's most at once. */
 export function statedByKind(
   meets: readonly Pick<RouteStop, "kind" | "award">[],
 ): { kind: MoneyKind; amount: number; programs: number }[] {
@@ -396,7 +396,7 @@ export function statedByKind(
       ? [
           {
             kind,
-            amount: of.reduce((n, s) => n + (s.award?.amount ?? 0), 0),
+            amount: Math.max(...of.map((s) => s.award?.amount ?? 0)),
             programs: of.length,
           },
         ]
@@ -405,8 +405,8 @@ export function statedByKind(
 }
 
 /**
- * The stated amounts of the programs whose rules fit, in plain words: "Up to
- * $120,000 in loans across two of them. The other two state no amount."
+ * The stated amounts of the programs whose rules fit, in plain words: "Loans up
+ * to $100,000 from two programs. The other two state no amount."
  * Counted only over programs whose own page states an amount. Nothing when
  * none does.
  */
@@ -418,16 +418,12 @@ export function amountWords(
   if (!stated.length) {
     return [];
   }
-  const words = stated.map(
-    (t) =>
-      `Up to ${dollars(t.amount)} ${KIND_WORD[t.kind]}${
-        met === 1
-          ? ""
-          : t.programs === met
-            ? ` across all ${countWord(met)}`
-            : ` across ${countWord(t.programs)} of them`
-      }.`,
-  );
+  const words = stated.map((t) => {
+    const kind = KIND_WORD[t.kind];
+    return `${kind.charAt(0).toUpperCase()}${kind.slice(1)} up to ${dollars(t.amount)}${
+      t.programs > 1 ? ` from ${countWord(t.programs)} programs` : ""
+    }.`;
+  });
   const rest = met - stated.reduce((n, t) => n + t.programs, 0);
   return rest > 0
     ? [
