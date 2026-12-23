@@ -6,6 +6,7 @@ import {
   holidayThemePath,
   isSeasonalThemeEvent,
   isHolidayBrowseSeason,
+  occurrenceWithin,
   themeWindow,
   upcomingHolidayEvents,
   type DatedHolidayEvent,
@@ -245,13 +246,31 @@ function newYearsEveDay(
   rows: readonly DatedHolidayEvent[],
   year: number,
 ): TimedEvent[] {
-  return rows
-    .filter(({ date }) => date === `${year}-12-31`)
-    .map((row) => ({
-      ...row,
-      start: eventStartMinutes(row.event.dateOrCadence, row.date),
-    }))
-    .sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity));
+  const eve = `${year}-12-31`;
+  return (
+    rows
+      // A row holds only an event's next date; one also on the 30th still counts.
+      .filter(
+        ({ event, date }) =>
+          date <= eve && occurrenceWithin(event, eve, eve) !== null,
+      )
+      .map(({ event }) => ({
+        event,
+        date: eve,
+        start: eventStartMinutes(event.dateOrCadence, eve),
+      }))
+      .sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity))
+  );
+}
+
+/** The city's ball drop at the Electric Tower, not a noon one or a watch party. */
+function findBallDrop(day: readonly TimedEvent[]): TimedEvent | undefined {
+  return day.find(
+    ({ event, start }) =>
+      BALL_DROP.test(event.name) &&
+      /\belectric tower\b/iu.test(`${event.name} ${event.venue}`) &&
+      (start === null || start >= EVENING_STARTS),
+  );
 }
 
 /** "Noon Years Eve (10 am, The Buffalo History Museum)", one per place. */
@@ -291,7 +310,7 @@ function newYearsEveAnswers(
   if (day.length === 0) {
     return [];
   }
-  const drop = day.find(({ event }) => BALL_DROP.test(event.name));
+  const drop = findBallDrop(day);
   const parties = day.filter(
     (row) => row !== drop && row.start !== null && row.start >= EVENING_STARTS,
   );
@@ -656,9 +675,7 @@ export function buildHolidayThemePage(
   const year = Number(window.start.slice(0, 4));
   const drop =
     theme.slug === "new-years-eve"
-      ? newYearsEveDay(dated, year).find(({ event }) =>
-          BALL_DROP.test(event.name),
-        )
+      ? findBallDrop(newYearsEveDay(dated, year))
       : undefined;
   const intro = holidayIntro(
     dated,
