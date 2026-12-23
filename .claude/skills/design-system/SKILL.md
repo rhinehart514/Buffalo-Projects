@@ -52,7 +52,7 @@ The Library is the only place a decision lives. Everything else is a question st
 
 1. **One question per Explore frame.** Name the frame `Explore · <topic>` and put the question in its header as a sentence ("What voice do record names speak in?"), with the token or atom it decides. Show two or three variants and today's version as the control, all on the same real content from the live site, all built from Library tokens and atoms. Change one variable; hold the rest fixed.
 2. **Decide at the lowest layer.** A pick lands in the lowest band it changes: a typeface or colour is a Foundations token, a row shape is an Atom or Molecule. Bands above inherit it. A Molecule, Organism or Page never introduces a value, face or shape its Atoms don't already have.
-3. **Jacob picks, and the pick is written down.** Add a line to the Decisions plate at the top of Foundations: date, question, answer, why, and what went to Archive. A decision that isn't on that plate hasn't been made.
+3. **Write the pick down.** Add a line to the Decisions plate at the top of Foundations: date, question, answer, why, and what went to Archive. A decision that isn't on that plate hasn't been made.
 4. **Close the loop the same day.** Move the winner into the Library, move every variant (the control included) to Archive, and delete the Explore frame. An Explore frame whose question is already answered is debt, and so is a second look on the Library's variables: the Library renders in one look.
 5. **Then code.** `foundations.css` (and its mirror in `src/tokens/foundations.ts` if the value is a color), then the primitive and its Cosmos fixture, then the atom's Coverage row.
 6. **Every Foundations plate says what is ours.** Next to `Borrowed:` (the convention we took from another product), an `Ours:` line names the trait that comes from this product: the record, its sources, the region. A plate with nothing under `Ours:` is the next thing to explore.
@@ -119,4 +119,4 @@ Restore `tsconfig.json` and `next-env.d.ts` after a `NEXT_DIST_DIR` build.
 - Values for people, read by `design-gate.json`: the root `DESIGN.md`.
 - Tokens: `src/styles/foundations.css`, mirrored in `src/tokens/foundations.ts`.
 
-When corrected on something this file does not cover, add the "not X, use Y" line here in the same change. A rule broken twice becomes a lint rule or an audit check whose message names the fix.
+A rule broken twice becomes a lint rule or an audit check whose message names the fix.
