@@ -234,7 +234,13 @@ describe("holiday theme pages", () => {
         event("disco-2", "Host Presents: NYE Silent Disco", "2026-12-31", {
           dateOrCadence: at("2026-12-31", "9:00 PM"),
         }),
-        event("drop", "39th Annual Buffalo BallDrop", "2026-12-31", {
+        event("noon-drop", "Noon Year's Eve Ball Drop", "2026-12-30", {
+          dateOrCadence: "2026-12-30 to 2026-12-31",
+          occurrenceDates: ["2026-12-30", "2026-12-31"],
+          venue: "Buffalo History Museum",
+          place: { ...base.place!, label: "Buffalo History Museum" },
+        }),
+        event("drop", "Buffalo BallDrop at the Electric Tower", "2026-12-31", {
           dateOrCadence: at("2026-12-31", "10:00 PM"),
           venue: "",
           place: null,
@@ -245,15 +251,15 @@ describe("holiday theme pages", () => {
       noHost,
     );
     expect(page.title).toBe(
-      "Things to Do on New Year's Eve in Buffalo 2026: 5 upcoming",
+      "Things to Do on New Year's Eve in Buffalo 2026: 6 upcoming",
     );
     expect(page.intro).toMatch(
-      /^Buffalo's ball drop celebration starts at 10 pm on Thursday, December 31\. 5 upcoming/u,
+      /^Buffalo's ball drop celebration starts at 10 pm on Thursday, December 31\. 6 upcoming/u,
     );
     expect(page.answers[0]).toEqual({
       question: "What is there to do on New Year's Eve in Buffalo?",
       answer:
-        "Buffalo's ball drop celebration starts at 10 pm on Thursday, December 31. 4 events are listed that day. At night: NYE Silent Disco (8:30 pm, Kleinhans Music Hall, Buffalo). By day, for kids: Noon Year's Eve (10 am, Buffalo Zoo).",
+        "Buffalo's ball drop celebration starts at 10 pm on Thursday, December 31. 5 events are listed that day. At night: NYE Silent Disco (8:30 pm, Kleinhans Music Hall, Buffalo). By day, for kids: Noon Year's Eve (10 am, Buffalo Zoo).",
     });
   });
 
