@@ -145,6 +145,8 @@ export function InterestControl({
   };
 
   const signInHref = `/signin?redirect=${encodeURIComponent(href)}`;
+  // In a record's rail the button is as wide as the moves above it.
+  const inRail = signedOutDoor !== undefined;
   const canAdd = Boolean(state) && target.kind !== "organization";
 
   if (signedIn === false && signedOutDoor !== undefined) {
@@ -153,6 +155,7 @@ export function InterestControl({
       <div className={className}>
         <EmailDoorField
           quiet
+          fill
           actionLabel={choice.label}
           intent={{
             kind: "interest",
@@ -174,7 +177,6 @@ export function InterestControl({
               key={choice.level}
               href={signInHref}
               variant="secondary"
-              className="min-h-11"
             >
               {choice.label}
             </ButtonLink>
@@ -182,14 +184,14 @@ export function InterestControl({
             <Button
               key={choice.level}
               variant="secondary"
-              className={on ? "min-h-11 font-medium" : "min-h-11"}
+              className={inRail ? "w-full" : undefined}
               aria-pressed={on}
               disabled={signedIn === null || busy !== null}
               onClick={() => void press(choice)}
             >
               {on ? (
                 <>
-                  <Check aria-hidden="true" className="mr-1.5 size-4" />
+                  <Check aria-hidden="true" className="size-4" />
                   {choice.pressed}
                 </>
               ) : (
@@ -199,11 +201,7 @@ export function InterestControl({
           );
         })}
         {canAdd && !adding ? (
-          <Button
-            variant="ghost"
-            className="min-h-11"
-            onClick={() => setAdding(true)}
-          >
+          <Button variant="ghost" onClick={() => setAdding(true)}>
             {state?.note || state?.shared ? "Edit note" : "Add a note"}
           </Button>
         ) : null}
@@ -247,14 +245,10 @@ export function InterestControl({
             />
           ) : null}
           <div className="flex gap-2">
-            <Button type="submit" variant="secondary" className="min-h-11">
+            <Button type="submit" variant="secondary">
               Save
             </Button>
-            <Button
-              variant="ghost"
-              className="min-h-11"
-              onClick={() => setAdding(false)}
-            >
+            <Button variant="ghost" onClick={() => setAdding(false)}>
               Cancel
             </Button>
           </div>

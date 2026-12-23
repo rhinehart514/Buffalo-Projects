@@ -243,6 +243,7 @@ export function GoingPanel({
         <EmailDoorField
           actionLabel="I’m going"
           quiet={secondary}
+          fill
           returnTo={goingPath}
           sentNote="Open the link and you’ll land back here to say what you’re bringing."
         />

@@ -19,6 +19,10 @@ import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import { Link } from "@/components/common/Link";
 import { Empty } from "@/components/patterns/Empty";
 import {
+  filterChipClass,
+  filterStripClass,
+} from "@/components/patterns/IndexFilters";
+import {
   PageCrumbs,
   SourceStamp,
   type SourceStampProps,
@@ -46,6 +50,7 @@ import {
   type WeekWhen,
   weekDatesFor,
 } from "@/events/weekView";
+import { cn } from "@/lib/utils";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** A search saved from Events watches events. */
@@ -782,16 +787,16 @@ function WeekBody({
           <p className={styles["voice"]}>Worth leaving the house for.</p>
           {stamp ? <SourceStamp {...stamp} /> : null}
         </div>
-        <div className={styles["chips"]}>
+        <div className={cn(filterStripClass, styles["show"])}>
           <div role="group" aria-label="When" className={styles["chips"]}>
             {later ? (
               <>
-                <Link href={eventsHref({ only })} className={styles["filter"]}>
+                <Link href={eventsHref({ only })} className={filterChipClass}>
                   This week
                 </Link>
                 <Link
                   href={eventsHref({ week: week.start, only })}
-                  className={styles["filter"]}
+                  className={filterChipClass}
                   aria-current="page"
                 >
                   {sentence(weekOf)}
@@ -809,7 +814,7 @@ function WeekBody({
                   variant="surface"
                   key={label}
                   type="button"
-                  className={styles["filter"]}
+                  className={filterChipClass}
                   aria-pressed={when === value}
                   onClick={() => setWhen(value)}
                 >
@@ -830,7 +835,7 @@ function WeekBody({
                 variant="surface"
                 key={label}
                 type="button"
-                className={styles["filter"]}
+                className={filterChipClass}
                 aria-pressed={only === value}
                 onClick={() => void setOnly(value)}
               >
@@ -838,8 +843,8 @@ function WeekBody({
               </Button>
             ))}
             {newCount > 0 ? (
-              <Link href="/events?new=1" className={styles["filter"]}>
-                New this week {newCount.toLocaleString("en-US")}
+              <Link href="/events?new=1" className={filterChipClass}>
+                New this week <span>{newCount.toLocaleString("en-US")}</span>
               </Link>
             ) : null}
           </div>

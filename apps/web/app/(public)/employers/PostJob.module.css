@@ -5,6 +5,11 @@
   line-height: var(--leading-ui);
   overflow-wrap: anywhere;
 }
+/* The page's own head already keeps the room above the task. Doubled so it
+   wins whichever sheet loads last. */
+.task.task {
+  margin-top: 0;
+}
 .paste {
   min-height: calc(var(--spacing) * 40);
 }

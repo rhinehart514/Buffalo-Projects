@@ -294,6 +294,10 @@
   line-height: var(--text-read--line-height);
   overflow-wrap: anywhere;
 }
+/* The first thing under a section's heading starts there. */
+section > .description:nth-child(2) {
+  margin-top: 0;
+}
 .description :is(h4, h5, h6) {
   margin: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 2);
   font-size: var(--text-read);

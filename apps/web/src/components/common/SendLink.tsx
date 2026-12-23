@@ -91,9 +91,9 @@ export function SendLink({
       aria-live="polite"
     >
       {done ? (
-        <Check aria-hidden="true" className="mr-1.5 size-4" />
+        <Check aria-hidden="true" className="size-4" />
       ) : (
-        <Share2 aria-hidden="true" className="mr-1.5 size-4" />
+        <Share2 aria-hidden="true" className="size-4" />
       )}
       {copied ? "Link copied" : shared ? "Sent" : label}
     </Button>

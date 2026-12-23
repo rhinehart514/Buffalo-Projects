@@ -21,6 +21,10 @@ import {
  * state (Organizations, Funding): the same chip as every Index list. */
 export const filterChipClass = styles["chip"] ?? "";
 
+/** The one line those chips stand on: it scrolls sideways, never wraps. Set
+ * `data-end` on its parent when a control stands after it. */
+export const filterStripClass = styles["strip"] ?? "";
+
 /** One filter chip in the toolbar: a link to the list narrowed to it. */
 export interface IndexFilter {
   readonly href: string;
@@ -164,7 +168,7 @@ export function IndexFilters({
       className={look === "bar" ? board["segment"] : styles["toolbar"]}
       data-end={end ? "" : undefined}
     >
-      <ul>
+      <ul className={look === "bar" ? undefined : styles["strip"]}>
         {filters.map((filter) => (
           <li key={filter.href}>
             <Link

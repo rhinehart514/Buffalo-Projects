@@ -25,6 +25,7 @@ import { stashDoorSaid } from "@/emailDoor/client";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { shortPay } from "@/jobs/shortPay";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { cn } from "@/lib/utils";
 import {
   employerContextSchema,
   employerPostResultSchema,
@@ -234,7 +235,7 @@ function Paste({ onRead }: { readonly onRead: (read: PostingRead) => void }) {
   return (
     <form
       noValidate
-      className={form["plate"]}
+      className={cn(form["plate"], styles["task"])}
       onSubmit={(event) => void submit(event)}
     >
       <Field.Root className={form["field"]}>
@@ -520,7 +521,7 @@ function JobForm({
 
   const same = organization?.listed.find((role) => role.same);
   return (
-    <div className={form["plate"]}>
+    <div className={cn(form["plate"], styles["task"])}>
       <form
         noValidate
         id="post-job"

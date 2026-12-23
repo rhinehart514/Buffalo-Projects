@@ -11,7 +11,10 @@ import {
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
-import { filterChipClass } from "@/components/patterns/IndexFilters";
+import {
+  filterChipClass,
+  filterStripClass,
+} from "@/components/patterns/IndexFilters";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -296,7 +299,7 @@ function OrganizationIndexBody({
         {/* The same chips as every Index list: links, sized to their words,
             each with how many it holds. */}
         <nav className={styles["filters"]} aria-label="Show">
-          <ul>
+          <ul className={filterStripClass}>
             {FILTERS.map(([value, label]) => (
               <li key={value}>
                 <Link

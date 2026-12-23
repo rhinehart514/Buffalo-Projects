@@ -24,7 +24,7 @@
 }
 
 /* A role posted at several places: the title, then how many, quieter. The
-   count gives way first, so a narrow row still shows the role. */
+   title gives way, never the count: half a count says nothing. */
 .fold {
   display: inline-flex;
   max-width: 100%;
@@ -42,7 +42,7 @@
   flex: 0 1 auto;
 }
 .foldCount {
-  flex: 0 1000 auto;
+  flex: none;
   color: var(--color-ink-3);
   font-size: var(--text-meta);
 }
@@ -68,8 +68,9 @@
     display: inline;
     white-space: normal;
   }
-  .foldCount {
+  .fold > .foldCount {
     margin-left: calc(var(--spacing) * 2);
+    white-space: nowrap;
   }
   .named {
     display: block;

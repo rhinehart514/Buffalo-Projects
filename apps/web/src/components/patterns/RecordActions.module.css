@@ -22,9 +22,7 @@
 
 .more {
   display: grid;
-  justify-items: start;
   gap: calc(var(--spacing) * 2);
-  padding-top: calc(var(--spacing) * 1);
 }
 
 .more:empty {

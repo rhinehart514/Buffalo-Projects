@@ -47,8 +47,8 @@
 .voice {
   margin: 0;
   color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
 }
 
 /* The count and what starts next, on one line at the far end of the
@@ -74,57 +74,21 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--spacing) * 1.5);
-}
-
-.chips .chips {
-  margin-left: 0;
+  gap: calc(var(--spacing) * 2);
 }
 
 /* Two questions, when and what: a hairline between the groups so each
    reads as its own pick, not two picks in one row. */
-.head > .chips {
+.show {
   column-gap: calc(var(--spacing) * 3);
 }
-.chips .chips + .chips {
+.show > .chips {
+  flex: none;
+  flex-wrap: nowrap;
+}
+.show > .chips + .chips {
   padding-left: calc(var(--spacing) * 3);
   border-left: 1px solid var(--color-line);
-}
-
-/* The jobs list's chips: a 32px outline, the current one on the well like
-   the sidebar's picked place. */
-.filter {
-  display: inline-flex;
-  align-items: center;
-  height: var(--size-control);
-  padding: 0 calc(var(--spacing) * 3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  box-shadow: none;
-  font: inherit;
-  font-size: var(--text-control);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-  color: var(--color-ink-2);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .filter:hover {
-    border-color: var(--color-ink-3);
-    color: var(--color-ink);
-  }
-}
-
-.filter[aria-pressed="true"],
-.filter[aria-current] {
-  border-color: var(--color-line-strong);
-  background: var(--color-hover);
-  color: var(--color-ink);
 }
 
 /* ── The week: a ruler and seven days ────────────────────────────────── */
@@ -748,16 +712,10 @@
 
 /* Phone: one day at a time, the days as a strip. */
 @media (max-width: 1023px) {
-  /* Every chip stays in view: the row wraps instead of scrolling off. */
-  .chips {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  /* The groups stack here, so nothing stands between them. */
-  .chips .chips + .chips {
-    padding-left: 0;
-    border-left: 0;
+  /* The chips are one line that scrolls, as every list's are; what the week
+     holds goes under them. */
+  .show {
+    flex: 1 1 100%;
   }
 
   .scroller,

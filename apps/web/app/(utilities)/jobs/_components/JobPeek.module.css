@@ -3,8 +3,6 @@
 .verdict {
   display: grid;
   gap: calc(var(--spacing) * 3);
-  padding-bottom: calc(var(--spacing) * 5);
-  border-bottom: 1px solid var(--color-line);
 }
 .check {
   color: var(--color-ink-2);

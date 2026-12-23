@@ -25,7 +25,10 @@ import {
   type GridColumn,
   type GridRow,
 } from "@/components/patterns/Grid";
-import { filterChipClass } from "@/components/patterns/IndexFilters";
+import {
+  filterChipClass,
+  filterStripClass,
+} from "@/components/patterns/IndexFilters";
 import { Button } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { Field } from "@/components/ui/Field";
@@ -274,6 +277,7 @@ function fundingRow(
   item: FundingIndexItem,
   fit: FundingFitState | null,
 ): GridRow<Column> {
+  const [, days, unit] = /^(\d+) (days?)$/u.exec(item.when) ?? [];
   return {
     id: item.id,
     label: `${item.name}, ${item.organizer}`,
@@ -303,11 +307,17 @@ function fundingRow(
             styles["whenCell"],
             // A count of days is a figure; "Rolling" and "Opens Jan 11" are
             // words, quiet, so the two real deadlines stand out.
-            !/^\d/u.test(item.when) && styles["whenWord"],
+            !days && styles["whenWord"],
             item.dueSoon && styles["soon"],
           )}
         >
-          {item.when}
+          {days ? (
+            <>
+              <span className={styles["whenCount"]}>{days}</span> {unit}
+            </>
+          ) : (
+            item.when
+          )}
         </span>
       ),
     },
@@ -503,9 +513,9 @@ function FundingIndexBody({
   }, [found, filter, fits, personal]);
 
   return (
-    <>
+    <div>
       <Collapsible.Root open={fitOpen} onOpenChange={setFitOpen}>
-        <div className={styles["toolbar"]}>
+        <div className={styles["toolbar"]} data-end="">
           <div className={styles["search"]}>
             <Input
               type="search"
@@ -517,9 +527,9 @@ function FundingIndexBody({
             />
           </div>
           {/* The same chips as every Index list: links, sized to their words,
-            each with how many it holds, wrapping on a phone. */}
+            each with how many it holds, scrolling when they run out of room. */}
           <nav className={styles["filters"]} aria-label="Show">
-            <ul>
+            <ul className={filterStripClass}>
               {filters.map(([value, label]) => (
                 <li key={value}>
                   <Link
@@ -681,6 +691,6 @@ function FundingIndexBody({
           }
         />
       )}
-    </>
+    </div>
   );
 }

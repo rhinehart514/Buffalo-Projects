@@ -8,6 +8,7 @@ import {
   PeekAction,
   PeekCover,
   PeekFacts,
+  PeekKeep,
   PeekNote,
   PeekSection,
 } from "@/components/patterns/Peek";
@@ -28,6 +29,7 @@ import { organizationMark } from "@/organizations/marks";
 import { placePhoto } from "@/places/photos";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
+import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function formatDate(value: string | null): string {
@@ -125,7 +127,10 @@ export function JobPeek({ jobId }: { jobId: string }) {
             </ButtonLink>
           </PeekAction>
         ) : null}
-        <AddToProject path={view.detailPath} />
+        <PeekKeep>
+          <SaveButton path={view.detailPath} title={view.title} />
+          <AddToProject path={view.detailPath} />
+        </PeekKeep>
       </div>
       {stated.length ? (
         <PeekFacts facts={stated.map(([label, value]) => ({ label, value }))} />

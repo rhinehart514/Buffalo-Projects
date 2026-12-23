@@ -2,7 +2,7 @@
    people who run them. IndexPage draws the frame and the heading. */
 .directory {
   display: grid;
-  gap: calc(var(--spacing) * 6);
+  gap: calc(var(--spacing) * 4);
   scroll-margin-top: 80px;
 }
 .toolbar {
@@ -15,21 +15,8 @@
   min-width: 0;
   max-width: 560px;
 }
-.search input {
-  height: var(--size-control);
-  background: var(--color-card);
-}
-.filters ul {
-  display: flex;
-  gap: calc(var(--spacing) * 2);
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-}
-.filters ul::-webkit-scrollbar {
-  display: none;
+.filters {
+  min-width: 0;
 }
 /* Nothing open reads as quiet, not as a figure; so does the day of the
    next event after the count. */
@@ -104,16 +91,16 @@
 }
 
 @media (max-width: 639px) {
-  .directory {
-    gap: calc(var(--spacing) * 4);
-  }
   .toolbar {
     flex-wrap: wrap;
-    gap: calc(var(--spacing) * 2);
+    gap: calc(var(--spacing) * 3);
   }
   .search {
     flex-basis: 100%;
     max-width: none;
+  }
+  .filters {
+    width: 100%;
   }
   /* On a phone what it has open goes under the name, one line, so the name
      reads on its own and the count ends the first line. */
