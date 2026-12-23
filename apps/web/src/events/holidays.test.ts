@@ -101,6 +101,16 @@ describe("holiday theme rules", () => {
     ["Community Menorah Lighting", "community event", ["hanukkah"]],
     ["Chanukah Celebration", "community event", ["hanukkah"]],
     ["Kwanzaa Celebration", "community event", ["kwanzaa"]],
+    [
+      "39th Annual Buffalo BallDrop at the Electric Tower",
+      "downtown Buffalo event",
+      ["new-years-eve"],
+    ],
+    ["MLK Day of Service & Celebration", "university event", ["mlk-day"]],
+    ["Galentine's Day Paint Night", "class", ["valentines-day"]],
+    ["St. Patrick’s Day Parade", "parade", ["st-patricks-day"]],
+    ["Easter Egg Hunt", "family event", ["easter"]],
+    ["Dyngus Day Polka Party", "party", ["dyngus-day"]],
   ])("files %s (%s)", (name, type, expected) => {
     expect(themesOf(name, type)).toEqual(expected);
   });
@@ -120,8 +130,28 @@ describe("holiday theme rules", () => {
     ["Conservation Conversation: Avian Adventures", "zoo event"],
     ["Lunar New Year Celebration", "community event"],
     ["Library closed: holiday hours", "closure"],
+    ["Mass at St. Patrick's Church", "community event"],
+    ["Easter Seals Fundraiser", "community event"],
   ])("leaves out %s (%s)", (name, type) => {
     expect(themesOf(name, type)).toEqual([]);
+  });
+
+  it("leaves out a craft table that only mentions New Year's Eve", () => {
+    expect(
+      themesOf(
+        "Drop In Craft Tables",
+        "library craft",
+        "For children: pinecone trees and New Year's Eve Party Crackers",
+      ),
+    ).toEqual([]);
+  });
+
+  it("keeps a later holiday's window until it ends", () => {
+    const mlk = findHolidayTheme("mlk-day")!;
+    const window = { start: "2027-01-02", end: "2027-01-31" };
+    expect(themeWindow(mlk, "2026-12-23")).toEqual(window);
+    expect(themeWindow(mlk, "2027-01-15")).toEqual(window);
+    expect(themeWindow(mlk, "2027-02-01").start).toBe("2028-01-02");
   });
 
   it("reads strong words in a description but not a passing 'holiday'", () => {
@@ -293,7 +323,7 @@ describe("holiday season windows", () => {
     expect(
       themeWindow(findHolidayTheme("new-years-eve")!, "2026-12-31"),
     ).toEqual({
-      start: "2026-12-26",
+      start: "2026-12-30",
       end: "2027-01-01",
     });
   });

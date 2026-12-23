@@ -15,6 +15,10 @@ import type { PublishedEvent } from "./schema";
  * holidayPages.ts shares the three-upcoming-event threshold between metadata,
  * sibling links and the sitemap. Empty pages name their next listing season;
  * browse links run October–January 6 so pages can be found before November.
+ *
+ * Winter and spring holidays (MLK Day through Dyngus Day) fall after that
+ * season. Each opens by itself once three events are posted, stays off the
+ * holiday-season hub list, and matches on title or source category only.
  */
 export const HOLIDAY_THEME_SLUGS = [
   "thanksgiving",
@@ -29,6 +33,11 @@ export const HOLIDAY_THEME_SLUGS = [
   "hanukkah",
   "kwanzaa",
   "free-holiday-events",
+  "mlk-day",
+  "valentines-day",
+  "st-patricks-day",
+  "easter",
+  "dyngus-day",
 ] as const;
 
 export type HolidayThemeSlug = (typeof HOLIDAY_THEME_SLUGS)[number];
@@ -107,11 +116,18 @@ const PERFORMANCE =
   /\b(?:concerts?|shows?|performances?|musicals?|theat(?:re|er)|plays?|ballet|dance performance|symphony|orchestra|pops|choirs?|chorus|chorale|comedy|recitals?|sing-?alongs?|films?|movies?|screenings?|special)\b/iu;
 
 const NEW_YEARS_EVE =
-  /\b(?:new year[’']?s[’']? eve|nye|new year[’']?s[’']? (?:day|party|bash|celebration|countdown|gala)|ring in the new year|ball drop|first night)\b/iu;
+  /\b(?:new year[’']?s[’']? eve|nye|new year[’']?s[’']? (?:day|party|bash|celebration|countdown|gala)|new year celebration|ring in the new year|ball ?drop|first night)\b/iu;
 /** The daytime countdown for children; hosts often quote the "Noon". */
 const NOON_YEARS_EVE = /\bnoon["“”'’]? year(?:[’']?s)?\b/iu;
 const OTHER_NEW_YEAR =
   /\b(?:lunar|chinese|jewish|persian|tibetan|vietnamese) new year\b|\brosh hashanah\b|\bnowruz\b|\btet\b/iu;
+
+const MLK_DAY = /\b(?:martin luther king|mlk)\b/iu;
+const VALENTINES = /\b(?:valentine|galentine)(?:[’']?s)?\b/iu;
+const ST_PATRICKS =
+  /\b(?:st\.?|saint) (?:patrick|patty|paddy)[’']?s (?:day|parade|party|weekend|celebration)\b|\bshamrock run\b/iu;
+const EASTER = /\beaster\b(?! seals)|\begg hunts?\b/iu;
+const DYNGUS = /\bdyngus\b/iu;
 
 const HANUKKAH =
   /\b(?:hanukk?ah|chanukk?ah|menorah lighting|latke (?:party|fest|festival))\b/iu;
@@ -147,7 +163,9 @@ function isChristmasSeason(event: HolidayEventInput): boolean {
 
 function isNewYearsEve(event: HolidayEventInput): boolean {
   return (
-    (anyField(NEW_YEARS_EVE, event) || anyField(NOON_YEARS_EVE, event)) &&
+    // A description can mention it in passing: "New Year's Eve party crackers"
+    // at a craft table, or a package for two nights listed on their own.
+    (titleOrType(NEW_YEARS_EVE, event) || titleOrType(NOON_YEARS_EVE, event)) &&
     !anyField(OTHER_NEW_YEAR, event)
   );
 }
@@ -270,11 +288,12 @@ export const HOLIDAY_THEMES: readonly HolidayTheme[] = [
     label: "New Year's Eve",
     heading: "New Year's Eve events",
     noun: "New Year's Eve event",
-    searchTitle: "New Year's Eve Events in Buffalo",
+    searchTitle: "Things to Do on New Year's Eve in Buffalo",
     summary:
-      "New Year's Eve parties, countdowns, family Noon Year's Eve events, and New Year's Day celebrations.",
+      "The ball drop, parties, concerts, and daytime Noon Year's Eve countdowns for kids.",
+    // Earlier "NYE run" concerts are not New Year's Eve plans.
     window: {
-      start: { year: 0, month: 12, day: 26 },
+      start: { year: 0, month: 12, day: 30 },
       end: { year: 1, month: 1, day: 1 },
     },
     matches: isNewYearsEve,
@@ -343,6 +362,73 @@ export const HOLIDAY_THEMES: readonly HolidayTheme[] = [
         anyField(KWANZAA, event) ||
         isNewYearsEve(event)),
   },
+  {
+    slug: "mlk-day",
+    label: "MLK Day",
+    heading: "MLK Day events",
+    noun: "MLK Day event",
+    searchTitle: "MLK Day Events in Buffalo",
+    summary:
+      "Martin Luther King Jr. Day celebrations, concerts, resource fairs, and days of service.",
+    window: {
+      start: { year: 1, month: 1, day: 2 },
+      end: { year: 1, month: 1, day: 31 },
+    },
+    matches: (event) => titleOrType(MLK_DAY, event),
+  },
+  {
+    slug: "valentines-day",
+    label: "Valentine's Day",
+    heading: "Valentine's Day events",
+    noun: "Valentine's Day event",
+    searchTitle: "Valentine's Day Events in Buffalo",
+    summary:
+      "Valentine's and Galentine's dinners, shows, classes, and family crafts.",
+    window: {
+      start: { year: 1, month: 2, day: 1 },
+      end: { year: 1, month: 2, day: 20 },
+    },
+    matches: (event) => titleOrType(VALENTINES, event),
+  },
+  {
+    slug: "st-patricks-day",
+    label: "St. Patrick's Day",
+    heading: "St. Patrick's Day events",
+    noun: "St. Patrick's Day event",
+    searchTitle: "St. Patrick's Day Events in Buffalo",
+    summary: "St. Patrick's Day parades, runs, parties, and family events.",
+    window: {
+      start: { year: 1, month: 3, day: 1 },
+      end: { year: 1, month: 3, day: 31 },
+    },
+    matches: (event) => titleOrType(ST_PATRICKS, event),
+  },
+  {
+    slug: "easter",
+    label: "Easter",
+    heading: "Easter events",
+    noun: "Easter event",
+    searchTitle: "Easter Events in Buffalo",
+    summary: "Egg hunts, Easter Bunny visits, brunches, and family events.",
+    window: {
+      start: { year: 1, month: 3, day: 1 },
+      end: { year: 1, month: 4, day: 30 },
+    },
+    matches: (event) => titleOrType(EASTER, event),
+  },
+  {
+    slug: "dyngus-day",
+    label: "Dyngus Day",
+    heading: "Dyngus Day events",
+    noun: "Dyngus Day event",
+    searchTitle: "Dyngus Day Events in Buffalo",
+    summary: "Dyngus Day parades, polka parties, and celebrations.",
+    window: {
+      start: { year: 1, month: 3, day: 1 },
+      end: { year: 1, month: 4, day: 30 },
+    },
+    matches: (event) => titleOrType(DYNGUS, event),
+  },
 ];
 
 export function findHolidayTheme(slug: string): HolidayTheme | null {
@@ -386,12 +472,19 @@ export function holidaySeason(today: string): {
   };
 }
 
-/** The theme's window in the season `today` belongs to. */
+/**
+ * The theme's window in the season `today` belongs to. A later holiday keeps
+ * its window until that window ends, past the season's January 6.
+ */
 export function themeWindow(
   theme: HolidayTheme,
   today: string,
 ): { start: string; end: string } {
-  const { year } = holidaySeason(today);
+  const lastYear = Number(today.slice(0, 4)) - 1;
+  const year =
+    today <= isoDay(lastYear + theme.window.end.year, theme.window.end)
+      ? lastYear
+      : holidaySeason(today).year;
   return {
     start: isoDay(year + theme.window.start.year, theme.window.start),
     end: isoDay(year + theme.window.end.year, theme.window.end),

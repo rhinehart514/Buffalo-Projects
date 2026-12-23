@@ -126,6 +126,11 @@ describe("holiday theme pages", () => {
       "noon-years-eve": [0, false],
       hanukkah: [0, false],
       kwanzaa: [0, false],
+      "mlk-day": [0, false],
+      "valentines-day": [0, false],
+      "st-patricks-day": [0, false],
+      easter: [0, false],
+      "dyngus-day": [0, false],
     });
   });
 
@@ -207,9 +212,68 @@ describe("holiday theme pages", () => {
     );
     expect(empty.answers).toEqual([]);
     expect(empty.indexable).toBe(false);
-    expect(empty.title).toBe(
-      "New Year's Eve Events in Buffalo 2026 | Buffalo Projects",
+    expect(empty.title).toBe("Things to Do on New Year's Eve in Buffalo 2026");
+  });
+
+  it("answers New Year's Eve with December 31, the ball drop first", () => {
+    const at = (date: string, time: string) => `${date} ${time}`;
+    const page = buildHolidayThemePage(
+      findHolidayTheme("new-years-eve")!,
+      [
+        event("run", "Tribute Band NYE Run", "2026-12-26"),
+        event("early", "New Year's Eve Party", "2026-12-30"),
+        event("noon", "Noon Year's Eve", "2026-12-31", {
+          dateOrCadence: at("2026-12-31", "10:00 AM to 2:00 PM"),
+          venue: "Buffalo Zoo",
+          place: { ...base.place!, label: "Buffalo Zoo" },
+        }),
+        event("disco", "NYE Silent Disco", "2026-12-31", {
+          dateOrCadence: at("2026-12-31", "8:30 PM"),
+        }),
+        // The venue's own calendar lists the same party.
+        event("disco-2", "Host Presents: NYE Silent Disco", "2026-12-31", {
+          dateOrCadence: at("2026-12-31", "9:00 PM"),
+        }),
+        event("drop", "39th Annual Buffalo BallDrop", "2026-12-31", {
+          dateOrCadence: at("2026-12-31", "10:00 PM"),
+          venue: "",
+          place: null,
+        }),
+      ],
+      TODAY,
+      UPDATED,
+      noHost,
     );
+    expect(page.title).toBe(
+      "Things to Do on New Year's Eve in Buffalo 2026: 5 upcoming",
+    );
+    expect(page.intro).toMatch(
+      /^Buffalo's ball drop celebration starts at 10 pm on Thursday, December 31\. 5 upcoming/u,
+    );
+    expect(page.answers[0]).toEqual({
+      question: "What is there to do on New Year's Eve in Buffalo?",
+      answer:
+        "Buffalo's ball drop celebration starts at 10 pm on Thursday, December 31. 4 events are listed that day. At night: NYE Silent Disco (8:30 pm, Kleinhans Music Hall, Buffalo). By day, for kids: Noon Year's Eve (10 am, Buffalo Zoo).",
+    });
+  });
+
+  it("opens a later holiday on its own year and links it past the season", () => {
+    const mlk = ["2027-01-14", "2027-01-17", "2027-01-23"].map((date) =>
+      event(`mlk-${date}`, "MLK Celebration", date),
+    );
+    expect(
+      buildHolidayThemePage(
+        findHolidayTheme("mlk-day")!,
+        mlk,
+        TODAY,
+        UPDATED,
+        noHost,
+      ).title,
+    ).toBe("MLK Day Events in Buffalo 2027: 3 upcoming");
+    expect(holidayBrowseLinks(mlk, "2027-01-10")).toEqual([
+      { href: "/events/holidays/mlk-day", label: "MLK Day" },
+    ]);
+    expect(buildHolidayHubPage(mlk, TODAY, UPDATED, noHost).count).toBe(0);
   });
 
   it("links only indexable sibling themes", () => {

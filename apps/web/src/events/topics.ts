@@ -211,10 +211,10 @@ export const EVENT_TOPICS: readonly EventTopic[] = [
   {
     slug: "careers",
     label: "Careers & job fairs",
-    heading: "Career fairs & career events",
-    searchTitle: "Career Fairs & Career Events in Buffalo",
+    heading: "Job fairs & career events",
+    searchTitle: "Job Fairs & Career Events in Buffalo, NY",
     summary:
-      "Job fairs, research and industry fairs, and career workshops for students and job seekers.",
+      "Job fairs, career fairs, resume help, and career workshops for job seekers and students.",
     matches: (event) =>
       event.relevance?.category === "careers" ||
       has(CAREER_TYPE, event.type) ||
