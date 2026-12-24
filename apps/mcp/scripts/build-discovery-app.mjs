@@ -1,4 +1,8 @@
-/** Bundle the public discovery view using installed MCP Apps + esbuild only. */
+/**
+ * Bundles a card's script and page into one self-contained HTML file. The web
+ * app owns the brand colors, pictures and output, so it runs this:
+ * apps/web/scripts/build-discovery-app.mjs (`pnpm mcp:build:discovery`).
+ */
 import { build } from "esbuild";
 import {
   mkdir,
@@ -173,21 +177,4 @@ export async function buildProjectsApp({ outputPath, tokenCss, formatSource }) {
     formatSource,
   });
   return html;
-}
-
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
-  import("../../web/scripts/build-discovery-app.mjs")
-    .then(async ({ buildWebDiscoveryApp, discoveryHtmlOutput }) => {
-      const html = await buildWebDiscoveryApp();
-      console.log(
-        `built discovery MCP App: ${discoveryHtmlOutput} (${(html.length / 1024).toFixed(1)} KiB)`,
-      );
-    })
-    .catch((error) => {
-      console.error(error);
-      process.exitCode = 1;
-    });
 }

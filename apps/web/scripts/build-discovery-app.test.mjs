@@ -6,7 +6,7 @@ import { test } from "node:test";
 import {
   buildWebDiscoveryApp,
   discoveryHtmlOutput,
-} from "../../web/scripts/build-discovery-app.mjs";
+} from "./build-discovery-app.mjs";
 
 test("discovery bundle is reproducible, self-contained, and retains dependency licenses", async () => {
   const temporary = await mkdtemp(join(tmpdir(), "buffalo-discovery-"));
@@ -18,11 +18,14 @@ test("discovery bundle is reproducible, self-contained, and retains dependency l
     // arm64 vs Linux x64 differ by a few bytes), so image bytes are compared
     // by presence and order, and everything else exactly.
     const withoutImageBytes = (source) =>
-      source.replaceAll(/data:image\/webp;base64,[A-Za-z0-9+/=]+/gu, "data:image/webp;base64,…");
+      source.replaceAll(
+        /data:image\/webp;base64,[A-Za-z0-9+/=]+/gu,
+        "data:image/webp;base64,…",
+      );
     assert.equal(
       withoutImageBytes(generated),
       withoutImageBytes(await readFile(discoveryHtmlOutput, "utf8")),
-      "Run build-discovery-app.mjs to refresh checked-in output.",
+      "Run pnpm mcp:build:discovery to refresh checked-in output.",
     );
     assert.ok(html.includes("data-buffalo-third-party-notices"));
     assert.ok(html.includes("@modelcontextprotocol/ext-apps@"));
