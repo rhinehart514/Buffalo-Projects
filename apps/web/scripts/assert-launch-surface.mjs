@@ -132,6 +132,13 @@ for (const path of forbiddenRouteRoots) {
 
 const nextConfig = readFileSync(join(appRoot, "next.config.mjs"), "utf8");
 const proxy = readFileSync(join(appRoot, "proxy.ts"), "utf8");
+// The one table of old addresses, so the only source that may spell them;
+// its test walks every row.
+const RETIRED_ADDRESSES_FILE = "src/lib/retiredAddresses.ts";
+const retiredAddresses = readFileSync(
+  join(appRoot, RETIRED_ADDRESSES_FILE),
+  "utf8",
+);
 const sitemapSource = readFileSync(join(appRoot, "app/sitemap.ts"), "utf8");
 // Deferred IA routes (/programs, /programs/[id], /app/programs/new, /in/buffalo,
 // /at/[school]) were deleted in commit f1081eff. They are now gone from the
@@ -211,9 +218,9 @@ for (const path of [
     failures.push(`The Build area is retired; remove ${path}`);
   }
 }
-if (!proxy.includes("retiredBuildAreaRedirect(request.nextUrl)")) {
+if (!proxy.includes("retiredAddress(request.nextUrl)")) {
   failures.push(
-    "Middleware must redirect retired Build-area URLs (retiredBuildAreaRedirect).",
+    `The proxy must redirect retired addresses (${RETIRED_ADDRESSES_FILE}).`,
   );
 }
 if (
@@ -228,23 +235,6 @@ for (const path of deferredRoutePaths) {
   if (existsSync(join(appRoot, path))) {
     failures.push(
       `Deferred IA route must stay removed (deleted in f1081eff): ${path}`,
-    );
-  }
-}
-
-for (const [file, contents] of []) {
-  if (!contents.includes("Programs are paused.")) {
-    failures.push(
-      `Deferred Programs API must return a paused response in ${file}.`,
-    );
-  }
-  if (
-    /createProgram|listPrograms|parseProgramFromUrl|getProgram|deleteProgram/.test(
-      contents,
-    )
-  ) {
-    failures.push(
-      `Deferred Programs API must not call active program work in ${file}.`,
     );
   }
 }
@@ -272,10 +262,7 @@ for (const path of [
     failures.push(`The beta door is retired; remove ${path}`);
   }
 }
-if (
-  !proxy.includes('pathname !== "/beta"') ||
-  !proxy.includes('new URL("/projects"')
-) {
+if (!retiredAddresses.includes('{ from: "/beta", to: PROJECTS')) {
   failures.push("The proxy must send /beta to /projects.");
 }
 if (/["'`]\/(?:signup|beta)["'`]/u.test(signInScreen)) {
@@ -322,7 +309,8 @@ for (const file of [...listFiles("app"), ...listFiles("src")]) {
   if (
     !/\.(ts|tsx|js|jsx|mjs|md)$/.test(file) ||
     file.includes("/__tests__/") ||
-    file.startsWith("src/test/")
+    file.startsWith("src/test/") ||
+    file === RETIRED_ADDRESSES_FILE
   ) {
     continue;
   }
