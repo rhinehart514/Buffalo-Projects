@@ -2,13 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { HandOffSheet, type HandoffsRead } from "./HandOffSheet";
+import { HandOffSheet } from "./HandOffSheet";
 import styles from "./ProjectHandoffs.module.css";
 
 import { Link } from "@/components/common/Link";
 import { SectionHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { CheckCircle, UserCheck } from "@/icons";
+import {
+  handoffsKey,
+  readHandoffs,
+  useHeldReads,
+  type HandoffsRead,
+} from "@/profile/ownerData";
 import {
   closedOf,
   daysSince,
@@ -22,7 +28,7 @@ import {
   whoseMove,
 } from "@/profile/public/record/handoffWords";
 import type { HandoffRead } from "@/projectRecord/handoffStore";
-import { clientRequest } from "@/services/http/clientRequest";
+import { peekOwnerRead } from "@/stores/ownerReads";
 
 /*
  * A project's handoffs (12/17, the switchboard): open ones first, each with
@@ -34,35 +40,23 @@ import { clientRequest } from "@/services/http/clientRequest";
 const SHOWN = 6;
 const NONE: readonly HandoffRead[] = [];
 
-type Read =
-  | { readonly status: "loading" }
-  | { readonly status: "failed" }
-  | { readonly status: "ready"; readonly value: HandoffsRead };
-
-/** A project's handoffs, read once for the page: Ahead shows what waits on you, the list the rest. */
-export function useHandoffs(projectId: string) {
-  const [read, setRead] = useState<Read>({ status: "loading" });
-
-  const load = useCallback(async () => {
-    try {
-      const value = await clientRequest<HandoffsRead>(
-        `/api/projects/${encodeURIComponent(projectId)}/handoffs?state=all`,
-        { cache: "no-store" },
-      );
-      setRead({ status: "ready", value });
-    } catch {
-      setRead((held) =>
-        held.status === "ready" ? held : { status: "failed" },
-      );
-    }
-  }, [projectId]);
+/** A project's handoffs, read again as the page opens: Ahead shows what waits on you, the list the rest. */
+export function useHandoffs(uid: string | null, projectId: string) {
+  useHeldReads();
+  const { value, error } = peekOwnerRead<HandoffsRead>(
+    uid,
+    handoffsKey(projectId, "all"),
+  );
+  const load = useCallback(
+    () => (uid ? readHandoffs(uid, projectId, "all") : Promise.resolve()),
+    [uid, projectId],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const handoffs =
-    (read.status === "ready" ? read.value : null)?.handoffs ?? NONE;
+  const handoffs = value?.handoffs ?? NONE;
   // While one is open that a source can close, it may close on screen.
   useReadWhileOpen(
     load,
@@ -72,7 +66,7 @@ export function useHandoffs(projectId: string) {
     () => handoffs.filter((h) => h.turn === "yours"),
     [handoffs],
   );
-  return { read, load, yours };
+  return { value, failed: !value && error !== null, load, yours };
 }
 
 export function ProjectHandoffs({
@@ -85,10 +79,9 @@ export function ProjectHandoffs({
   canHand: boolean;
   held: ReturnType<typeof useHandoffs>;
 }) {
-  const { read, load, yours } = held;
+  const { value, failed, load, yours } = held;
   const [handing, setHanding] = useState(false);
   const [all, setAll] = useState(false);
-  const value = read.status === "ready" ? read.value : null;
   // What waits on you is a card in Ahead, not said twice.
   const handoffs = (value?.handoffs ?? []).filter((h) => h.turn !== "yours");
   const open = handoffs.filter((h) => h.turn !== "done").length;
@@ -114,7 +107,7 @@ export function ProjectHandoffs({
           ) : null
         }
       />
-      {read.status === "failed" ? (
+      {failed ? (
         <p className={styles["none"]} role="status">
           Handoffs didn’t load.{" "}
           <Button variant="link" size="xs" onClick={() => void load()}>
