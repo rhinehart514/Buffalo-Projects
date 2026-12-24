@@ -4,10 +4,10 @@ import styles from "./AgentWay.module.css";
 import { agentLine } from "./Onboarding";
 import { WantChips } from "./Wants";
 
+import type { Want } from "@/builders/wants";
 import { CopyButton } from "@/components/common/CopyButton";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Bot, Github } from "@/icons";
-import type { Want } from "@/week/wants";
 
 const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
 

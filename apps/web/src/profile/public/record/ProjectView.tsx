@@ -18,9 +18,9 @@ import {
 } from "@/components/patterns/Detail";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Thumb } from "@/components/ui/Thumb";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import type { ProjectPage } from "@/projectRecord/publicRead";
+import { getIdToken } from "@/services/http/getIdToken";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function day(iso: string): string {

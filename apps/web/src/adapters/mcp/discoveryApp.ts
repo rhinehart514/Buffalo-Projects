@@ -9,10 +9,10 @@ import {
   type EventsMcpServerOptions,
 } from "@/events/mcp";
 import { searchEvents } from "@/events/search";
-import { getPublishedJobById } from "@/jobs/jobSearchService";
-import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
 import type { PublicJob } from "@/jobs/publicJobSchema";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
+import { getPublishedJobById } from "@/search/jobs/jobSearchService";
+import { AgentJobSchema, toAgentJob } from "@/search/jobs/jobsMcpService";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =

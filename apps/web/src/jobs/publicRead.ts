@@ -12,6 +12,7 @@ import {
   jobWorkMode,
   skillTags,
 } from "./facts";
+import { jobOrganizationId } from "./jobOrganizations";
 import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
 import { currentJobsSnapshot } from "./organizationRecord";
 import type { PublicJobAttributesSchema } from "./publicJobSchema";
@@ -32,8 +33,6 @@ import {
   employerStatedPay,
   jobSourceConfirmation,
 } from "./trust";
-
-import { jobOrganizationId } from "@/organizations/jobOrganizations";
 
 export type PublicOpeningAttributes = Omit<
   z.infer<typeof PublicJobAttributesSchema>,

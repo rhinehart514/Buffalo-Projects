@@ -5,7 +5,7 @@ import { z } from "zod";
 // that changed since then rise with a quiet "since Tue" mark. Their own,
 // never shared or read by anyone else: one document per account in
 // `projectsVisits`, read and written only by the server for that account,
-// and deleted with the account (builders/deletion.ts).
+// and deleted with the account (account/deletion.ts).
 
 export const PROJECTS_VISITS = "projectsVisits";
 

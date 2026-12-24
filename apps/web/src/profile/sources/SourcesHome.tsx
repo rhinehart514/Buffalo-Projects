@@ -55,7 +55,6 @@ import {
   useYourProjects,
   useYourSources,
 } from "@/profile/ownerData";
-import { readOwner } from "@/profile/ownerReads";
 import { dayWord, times, weekWord } from "@/profile/projects/measures/words";
 import { ProjectsTabs, SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
@@ -64,6 +63,7 @@ import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
+import { readOwner } from "@/stores/ownerReads";
 
 /*
  * Sources, a tab of Projects (12/14, the coverage map on the Instrument

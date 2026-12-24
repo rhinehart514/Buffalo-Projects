@@ -10,19 +10,19 @@ import {
   listPublicOrganizationProjections,
   type OrganizationPublicRepository,
 } from "./capabilities";
-import type {
-  OrganizationEventReferenceV1,
-  OrganizationPublicProjectionV1,
-} from "./contracts";
-import { offeringKindLabels } from "./offeringContracts";
 import type { OrganizationPageReads } from "./pageReads";
 
 import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
 import { postedEventId } from "@/events/organizationRecord";
 import { postedJobPath } from "@/jobs/jobSlugs";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import type {
+  OrganizationEventReferenceV1,
+  OrganizationPublicProjectionV1,
+} from "@/organizationRecord/contracts";
+import { offeringKindLabels } from "@/organizationRecord/offeringContracts";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 /**

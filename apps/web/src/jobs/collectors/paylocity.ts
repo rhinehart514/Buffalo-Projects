@@ -1,8 +1,6 @@
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting, RawLocation } from "../types";
-import { findWnyMunicipality } from "../wnyMunicipalities";
 
 import { jsonObjectAt } from "./embeddedJson";
 import {
@@ -23,6 +21,8 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
+import { findWnyMunicipality } from "@/places/wnyMunicipalities";
 
 const PAYLOCITY_ORIGIN = "https://recruiting.paylocity.com";
 

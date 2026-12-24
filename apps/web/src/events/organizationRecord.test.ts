@@ -9,12 +9,9 @@ import {
   type EventRecordsVersion,
 } from "./liveRecords";
 import {
-  adoptOrganizationEventRecord,
   composeOrganizationEvents,
-  EMPTY_ORGANIZATION_EVENT_RECORD,
   eventWording,
   postedEventId,
-  resetOrganizationEventRecordForTests,
   type OrganizationEventParty,
   type OrganizationEventRecord,
   type OrganizationPostedEvent,
@@ -25,6 +22,12 @@ import {
 } from "./pipeline";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 
+import { NO_ROLE_ANSWER } from "@/organizationRecord/adjustmentContracts";
+import {
+  adoptOrganizationRecord,
+  EMPTY_ORGANIZATION_RECORD_READ,
+  resetOrganizationRecordForTests,
+} from "@/organizationRecord/said";
 import { organizationIdentity } from "@/publicData/identity";
 
 const READ_AT = "2026-11-10T15:00:00.000Z";
@@ -112,7 +115,7 @@ function publishedNames(records: readonly EventSourceRecord[]) {
 }
 
 afterEach(() => {
-  resetOrganizationEventRecordForTests();
+  resetOrganizationRecordForTests();
   resetEventRecordsForTests();
 });
 
@@ -304,10 +307,39 @@ describe("an Adjustment to an event a feed listed", () => {
   });
 });
 
+/** Say `events` as Organizations would, through the one record both indexes read. */
+function organizationsSay(events: OrganizationEventRecord): void {
+  adoptOrganizationRecord({
+    readAt: events.readAt,
+    organizations: events.organizations,
+    offerings: events.postings.map(({ offeringId, name, ...posting }) => ({
+      ...posting,
+      id: offeringId,
+      kind: "event" as const,
+      title: name,
+      deadline: null,
+      pay: null,
+      applyEmail: null,
+      applyPhone: null,
+      location: null,
+      publishedAt: posting.updatedAt,
+      off: null,
+    })),
+    adjustments: events.adjustments.map((adjustment) => ({
+      ...NO_ROLE_ANSWER,
+      ...adjustment,
+      recordType: "events.event" as const,
+      pay: null,
+      updatedBy: "team:steward",
+      revision: 1,
+    })),
+  });
+}
+
 describe("what every reader of the events index receives", () => {
   it("reads exactly the feeds with nothing from Organizations", () => {
     expect(currentEventRecords()).toBe(BUNDLED_EVENT_RECORDS);
-    adoptOrganizationEventRecord(EMPTY_ORGANIZATION_EVENT_RECORD);
+    adoptOrganizationRecord(EMPTY_ORGANIZATION_RECORD_READ);
     expect(currentEventRecords()).toBe(BUNDLED_EVENT_RECORDS);
     expect(findClosedEventRecord("anything")).toBeNull();
   });
@@ -318,7 +350,7 @@ describe("what every reader of the events index receives", () => {
       generatedAt: "2099-01-01T00:00:00.000Z",
       records: [sourceEvent()],
     });
-    adoptOrganizationEventRecord(
+    organizationsSay(
       record({
         postings: [posting()],
         adjustments: [
@@ -340,7 +372,7 @@ describe("what every reader of the events index receives", () => {
       "Pitch Night",
     );
     // The feeds' own copy is untouched: closing is a layer, not an edit.
-    adoptOrganizationEventRecord(EMPTY_ORGANIZATION_EVENT_RECORD);
+    adoptOrganizationRecord(EMPTY_ORGANIZATION_RECORD_READ);
     expect(currentEventRecords().records.map((entry) => entry.name)).toEqual([
       "Pitch Night",
     ]);

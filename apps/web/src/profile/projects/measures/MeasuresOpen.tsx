@@ -21,9 +21,9 @@ import {
 } from "@/components/patterns/Instrument";
 import { kindMark, type Marked } from "@/profile/marks";
 import { readingsKey, readReadings, useHeldReads } from "@/profile/ownerData";
-import { peekOwnerRead } from "@/profile/ownerReads";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
+import { peekOwnerRead } from "@/stores/ownerReads";
 
 /*
  * One project's measures as the project page and its Peek both draw them:

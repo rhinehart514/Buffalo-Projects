@@ -4,6 +4,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import SettingsPage from "../page";
 
+import * as idToken from "@/services/http/getIdToken";
+
 const state = vi.hoisted(() => ({
   user: { uid: "owner", email: "owner@test.local" },
   loading: false,
@@ -15,7 +17,6 @@ vi.mock("@/stores/authStore", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: state.replace }),
 }));
-vi.mock("@/lib/http/getIdToken", () => ({ getIdToken: async () => "token" }));
 const builder = {
   uid: "owner",
   name: "Owner",
@@ -39,6 +40,7 @@ const preview = {
 };
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(idToken, "getIdToken").mockResolvedValue("token");
   // jsdom lays nothing out, so it has no scrolling to a section.
   Element.prototype.scrollIntoView = vi.fn();
   window.history.replaceState(null, "", "/app/settings");
@@ -148,9 +150,7 @@ it("only offers to pull back what is already let out", async () => {
     }),
   );
   render(<SettingsPage />);
-  expect(
-    await screen.findByRole("button", { name: "Turn off" }),
-  ).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Turn off" })).toBeVisible();
   // A stored page choice does nothing, so no line offers to clear it.
   expect(screen.queryByText("Your page")).toBeNull();
   expect(screen.queryByRole("button", { name: "Clear it" })).toBeNull();

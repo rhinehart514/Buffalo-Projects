@@ -1,5 +1,4 @@
 import { publishedJob } from "./facts";
-import { ORGANIZATION_SOURCE_PREFIX } from "./jobSlugs";
 import {
   normalizeCompensation,
   normalizeJobPosting,
@@ -12,11 +11,16 @@ import {
   type PublishedJobsSnapshot,
 } from "./publishedSnapshot";
 import type { JobOrganizationRecord, JobSourceRun } from "./schema";
-import { findWnyMunicipality } from "./wnyMunicipalities";
 
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { isFreshAnswer } from "@/organizations/employerAnswer";
+import { isFreshAnswer } from "@/organizationRecord/employerAnswer";
+import {
+  currentOrganizationRecord,
+  type OrganizationRecordRead,
+} from "@/organizationRecord/said";
+import { findWnyMunicipality } from "@/places/wnyMunicipalities";
 import { organizationIdentity } from "@/publicData/identity";
+import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
 
 /**
  * What Organizations say about jobs (ADR 0006), applied when the jobs index is
@@ -25,9 +29,8 @@ import { organizationIdentity } from "@/publicData/identity";
  * is ever copied into a source snapshot: the Organization stays the author and
  * the base snapshot stays exactly what the sources said.
  *
- * Organizations owns the records and Composition reads them, so this module
- * takes them as plain input (`OrganizationJobRecord`) and holds the one
- * version this instance serves, the way `events/liveRecords` does.
+ * The records come from `organizationRecord/said`, which holds the one version
+ * this instance serves.
  */
 
 /** An Organization whose record is being applied, as the jobs index knows it. */
@@ -80,13 +83,6 @@ export interface OrganizationJobRecord {
   readonly postings: readonly OrganizationPostedJob[];
   readonly adjustments: readonly OrganizationJobAdjustment[];
 }
-
-export const EMPTY_ORGANIZATION_JOB_RECORD: OrganizationJobRecord = {
-  readAt: "1970-01-01T00:00:00.000Z",
-  organizations: [],
-  postings: [],
-  adjustments: [],
-};
 
 export interface ClosedJob {
   /** The opening as its source listed it, marked closed by the Organization. */
@@ -415,34 +411,72 @@ export function composeOrganizationJobs(
   };
 }
 
-let current: OrganizationJobRecord = EMPTY_ORGANIZATION_JOB_RECORD;
 let composed: {
   base: PublishedJobsSnapshot;
-  record: OrganizationJobRecord;
-  value: ComposedJobs;
+  said: OrganizationRecordRead;
+  value: ComposedJobs | null;
 } | null = null;
 
-/** Serve `next` from now on. Called by Composition after it reads Organizations. */
-export function adoptOrganizationJobRecord(next: OrganizationJobRecord): void {
-  current = next;
-}
-
-export function resetOrganizationJobRecordForTests(): void {
-  current = EMPTY_ORGANIZATION_JOB_RECORD;
-  composed = null;
+/** The part of what Organizations say that Jobs applies. */
+export function organizationJobRecord(
+  read: OrganizationRecordRead,
+): OrganizationJobRecord {
+  return {
+    readAt: read.readAt,
+    organizations: read.organizations,
+    postings: read.offerings.flatMap((offering) =>
+      offering.kind === "job" &&
+      (offering.url || offering.applyEmail || offering.applyPhone)
+        ? [
+            {
+              organizationId: offering.organizationId,
+              offeringId: offering.id,
+              title: offering.title,
+              description: offering.description,
+              url: offering.url,
+              deadline: offering.deadline,
+              pay: offering.pay,
+              applyEmail: offering.applyEmail,
+              applyPhone: offering.applyPhone,
+              location: offering.location,
+              publishedAt: offering.publishedAt,
+              updatedAt: offering.updatedAt,
+              off: offering.off,
+            },
+          ]
+        : [],
+    ),
+    adjustments: read.adjustments.flatMap((adjustment) =>
+      adjustment.recordType === "jobs.opening"
+        ? [
+            {
+              organizationId: adjustment.organizationId,
+              recordId: adjustment.recordId,
+              closed: adjustment.closed,
+              pay: adjustment.pay,
+              location: adjustment.location,
+              note: adjustment.note,
+              updatedAt: adjustment.updatedAt,
+            },
+          ]
+        : [],
+    ),
+  };
 }
 
 function currentComposed(
   base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
 ): ComposedJobs | null {
-  if (current.postings.length === 0 && current.adjustments.length === 0) {
-    return null;
-  }
-  if (composed?.base !== base || composed.record !== current) {
+  const said = currentOrganizationRecord();
+  if (composed?.base !== base || composed.said !== said) {
+    const record = organizationJobRecord(said);
     composed = {
       base,
-      record: current,
-      value: composeOrganizationJobs(base, current),
+      said,
+      value:
+        record.postings.length === 0 && record.adjustments.length === 0
+          ? null
+          : composeOrganizationJobs(base, record),
     };
   }
   return composed.value;

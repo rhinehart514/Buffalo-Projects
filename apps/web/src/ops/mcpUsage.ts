@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { z } from "zod";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
-import { ipIdentifier } from "@/lib/http/rateLimit";
+import { ipIdentifier } from "@/services/http/rateLimit";
 
 const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
 

@@ -12,7 +12,10 @@ import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
+import {
+  ClientRequestError,
+  clientRequest,
+} from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 const listSchema = z.object({ exchanges: z.array(exchangeSchema) });

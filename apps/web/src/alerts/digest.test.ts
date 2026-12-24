@@ -16,10 +16,10 @@ import {
 } from "./digest";
 import type { Subscriber } from "./store";
 
-import type { SavedEventAlert } from "@/changes/alerts";
+import type { SavedEventAlert } from "@/events/changeAlerts";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
-import type { PublicMapItem, PublicMapOpening } from "@/map/types";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
+import type { PublicMapItem, PublicMapOpening } from "@/search/types";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";

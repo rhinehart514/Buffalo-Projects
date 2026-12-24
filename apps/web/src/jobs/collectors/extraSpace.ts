@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import {
@@ -18,6 +17,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 const listing = z.object({
   requisitionId: z.string().min(1),

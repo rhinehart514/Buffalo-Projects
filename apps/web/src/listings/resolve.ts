@@ -24,7 +24,7 @@ import { employerName, jobPath } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { shortPay } from "@/jobs/shortPay";
 import { employerStatedPay } from "@/jobs/trust";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
 

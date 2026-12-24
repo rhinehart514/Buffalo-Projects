@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   EVENT_SOURCE_RECORDS,
   EVENTS_SOURCE_GENERATED_AT,
-} from "@/data/buffalo-events";
+} from "@/events/bundledEvents";
 import { normalizeEventRecord } from "@/events/pipeline";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 
@@ -17,7 +17,7 @@ import {
   ORGANIZATION_NOW,
   organizationRecordFixture,
   organizationSourceFixture,
-} from "./testFixtures";
+} from "@/organizationRecord/testFixtures";
 import { getPublicOrganizations } from "./publicIndex";
 
 function organizationRepositoryFixture(

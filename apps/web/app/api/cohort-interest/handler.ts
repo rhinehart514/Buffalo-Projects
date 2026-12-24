@@ -18,8 +18,8 @@ import { sendCohortInterestVerification } from "@/incubator/interestEmail";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

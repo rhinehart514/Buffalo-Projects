@@ -3,7 +3,7 @@ import { findReportedJob } from "./published";
 import { jobReportSalt } from "./store";
 import type { JobReportSubmitDependencies } from "./submit";
 
-import { enforce } from "@/lib/http/rateLimit";
+import { enforce } from "@/services/http/rateLimit";
 
 export function publicJobReporting(): JobReportSubmitDependencies & {
   limit: (identifier: string) => Promise<Response | null>;

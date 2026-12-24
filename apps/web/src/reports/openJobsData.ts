@@ -1,12 +1,12 @@
 import { type JobPay } from "@buffalo/schema";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
-import { correctJobHistory } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
+import { correctJobHistory } from "@/jobs/history/jobHistory";
 import {
   sourceFirstCollected as sourceStarts,
   closedSpanDays as spanDays,
-} from "@/changes/listedSpans";
-import { MIN_DAYS_LISTED_SAMPLE } from "@/changes/listingTenure";
+} from "@/jobs/history/listedSpans";
+import { MIN_DAYS_LISTED_SAMPLE } from "@/jobs/history/listingTenure";
 import { admittedPayFact } from "@/jobs/payFactAdmission";
 import { isPlausibleJobPay } from "@/jobs/payPlausibility";
 import type { PublicJob } from "@/jobs/publicJobSchema";

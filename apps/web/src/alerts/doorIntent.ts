@@ -12,7 +12,7 @@ import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 /**

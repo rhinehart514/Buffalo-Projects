@@ -1,6 +1,6 @@
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
-import type { PublicMapObjectInspectorProjection } from "@/map/projections";
+import type { PublicMapObjectInspectorProjection } from "@/search/projections";
 
 const PUBLIC_MAP_ID = /^[a-z0-9][a-z0-9:.-]{1,180}$/u;
 

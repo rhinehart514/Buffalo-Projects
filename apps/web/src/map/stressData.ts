@@ -11,9 +11,8 @@ import {
   projectPublicMapFieldItem,
   type PublicMapFieldProjection,
   type PublicMapObjectInspectorProjection,
-} from "./projections";
-import type { PublicMapItem, PublicMapOpening } from "./types";
-
+} from "@/search/projections";
+import type { PublicMapItem, PublicMapOpening } from "@/search/types";
 import { addDays } from "@/time/buffaloDate";
 
 export const STRESS_DATASETS = ["worst", "empty", "one", "huge"] as const;

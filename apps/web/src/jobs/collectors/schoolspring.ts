@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type {
   RawCompensation,
   RawCompensationPeriod,
@@ -26,6 +25,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 /**
  * SchoolSpring (PowerSchool) job boards. Each district or regional board is

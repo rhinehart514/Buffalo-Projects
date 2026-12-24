@@ -10,8 +10,8 @@ import {
 } from "./diagramSeries";
 import { citationKitPath, composeCitationKit, type CitationKit } from "./kit";
 
-import { occupationDaysListed } from "@/changes/jobHistoryLedger";
 import occupationBenchmarks from "@/data/occupation-benchmarks.json";
+import { occupationDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { socCode } from "@/jobs/occupations";
 import {
   getBuffaloNowProjection,

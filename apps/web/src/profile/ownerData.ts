@@ -1,20 +1,12 @@
 "use client";
 
-import {
-  peekOwnerRead,
-  readOwner,
-  readOwnerMany,
-  useOwnerRead,
-  useOwnerReads,
-} from "./ownerReads";
-
+import { ensureOwnBuilder } from "@/builders/ensureBuilder";
 import {
   agentHelpKey,
   agentsApi,
   agentsViewKey,
   readAgentHelp,
 } from "@/profile/agents/agentsApi";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import {
   lookAtYourProjects,
   readOwnProject,
@@ -27,6 +19,13 @@ import { readYourSources, type YourSources } from "@/profile/sources/actions";
 import type { AgentsView } from "@/projectRecord/agentsContract";
 import type { ProjectPage } from "@/projectRecord/publicRead";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import {
+  peekOwnerRead,
+  readOwner,
+  readOwnerMany,
+  useOwnerRead,
+  useOwnerReads,
+} from "@/stores/ownerReads";
 
 /*
  * The reads every signed-in page shares, by name, on the one cache in

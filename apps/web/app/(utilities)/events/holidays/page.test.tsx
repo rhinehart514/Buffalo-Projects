@@ -12,7 +12,7 @@ import HolidayEventsPage, { generateMetadata } from "./page";
 import {
   EVENT_SOURCE_RECORDS,
   type EventSourceRecord,
-} from "@/data/buffalo-events";
+} from "@/events/bundledEvents";
 import { HOLIDAY_THEME_SLUGS } from "@/events/holidays";
 import {
   adoptEventRecords,

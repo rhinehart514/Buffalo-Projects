@@ -21,8 +21,6 @@ import {
 } from "./postingSays";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
-import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
-import { buffaloDaysSince } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
@@ -43,7 +41,10 @@ import { targetIdFromHref } from "@/interest/contracts";
 import { InterestControl } from "@/interest/InterestControl";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobOccupation } from "@/jobs/facts";
+import { jobListedAtSourceStart } from "@/jobs/history/jobHistoryLedger";
+import { buffaloDaysSince } from "@/jobs/history/listingTenure";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
+import { jobOrganizationId } from "@/jobs/jobOrganizations";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import {
@@ -90,7 +91,6 @@ import { employerPayWords, shortPay } from "@/jobs/shortPay";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { counted } from "@/lib/counted";
 import { breadcrumbList } from "@/lib/jsonLd";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import {
   PUBLIC_SITE_URL as SITE_URL,
@@ -98,17 +98,17 @@ import {
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { cn } from "@/lib/utils";
-import { answerLine } from "@/organizations/employerAnswer";
-import { jobOrganizationId } from "@/organizations/jobOrganizations";
+import { answerLine } from "@/organizationRecord/employerAnswer";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { organizationMark } from "@/organizations/marks";
 import { readRoleAnswers } from "@/organizations/roleAnswersRead";
-import {
-  organizationEntityId,
-  organizationPageUrl,
-} from "@/organizations/search";
 import { placePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import { AddToProject } from "@/profile/projects/AddToProject";
+import {
+  organizationEntityId,
+  organizationPageUrl,
+} from "@/publicData/organizationPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";

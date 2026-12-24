@@ -1,15 +1,22 @@
-import { isUsCountry } from "./geography";
-import {
-  hasRegionalEvidence,
-  isWnyLocationText,
-  usStateCode,
-  type ListingPlace,
-} from "./geography";
-import { ORGANIZATION_SOURCE_PREFIX } from "./jobSlugs";
 import {
   isRegisteredWnyCompany,
   WNY_PORTFOLIO_BOARD_PREFIX,
 } from "./sourceRegistry";
+
+import {
+  isOutsideNewYork,
+  isUsCountry,
+  isWnyLocationText,
+  usStateCode,
+} from "@/places/geography";
+import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
+
+interface ListingPlace {
+  original: string | null;
+  display: string | null;
+  city: string | null;
+  region: string | null;
+}
 
 /**
  * Which postings Buffalo Projects lists, and which of them count as Western
@@ -129,4 +136,22 @@ export function isInCoverage(listing: ScopedListing): boolean {
 /** Counted in WNY labor-market figures; remote roles are reported apart. */
 export function countsInWnyLaborMarket(listing: ScopedListing): boolean {
   return jobScope(listing) === "wny";
+}
+
+/**
+ * Several WNY town names recur in other states, so a posting placed only in
+ * another state is out of scope. The 43North board also lists portfolio
+ * openings worldwide, so its postings must name a WNY place.
+ */
+export function hasRegionalEvidence(
+  sourceId: string,
+  { original, display, city, region }: ListingPlace,
+): boolean {
+  const text = [original, display, [city, region].filter(Boolean).join(", ")]
+    .filter(Boolean)
+    .join("; ");
+  if (sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX)) {
+    return isWnyLocationText(text);
+  }
+  return !text || !isOutsideNewYork(text);
 }

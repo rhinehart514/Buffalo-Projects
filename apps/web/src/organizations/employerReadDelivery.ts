@@ -7,13 +7,13 @@ import {
   employerReadDefaults,
   type FirstAskDependencies,
 } from "./employerReadComposition";
-import { isOrganizationGrantActive } from "./policy";
-import { parseGrantSnapshot } from "./repository";
+
+import { isOrganizationGrantActive } from "@/organizationRecord/policy";
+import { parseGrantSnapshot } from "@/organizationRecord/repository";
 import {
   ORGANIZATION_GRANTS_SUBCOLLECTION,
   ORGANIZATIONS_COLLECTION,
-} from "./storagePaths";
-
+} from "@/organizationRecord/storagePaths";
 import { escapeHtml } from "@/services/emailHtml";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {

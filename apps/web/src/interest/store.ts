@@ -21,7 +21,7 @@ import { adminDb } from "@/services/firebaseAdmin";
 // interests/{kind}:{targetId}_{uid}   one document per person per target
 // Each document also carries `organizationId` at the top level so an
 // Organization's summary is one equality query. Account deletion removes a
-// person's interests by `uid` (builders/deletion.ts).
+// person's interests by `uid` (account/deletion.ts).
 //
 // Interest is only ever written by the person, from a button. A page view
 // never creates or changes one.

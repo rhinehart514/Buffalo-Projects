@@ -1,3 +1,8 @@
+import { eventPath, getIndexableEvents } from "@/events/publicIndex";
+import type { PublishedEvent } from "@/events/schema";
+import { jobPath, locationName } from "@/jobs/publicPresentation";
+import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { getPublicJobs } from "@/jobs/read";
 import {
   ORGANIZATION_CONTRACT_VERSION,
   type OrganizationEventReferenceV1,
@@ -7,14 +12,11 @@ import {
   type OrganizationRecordV1,
   type OrganizationSourceConnectionV1,
   type OrganizationSourceReferenceV1,
-} from "./contracts";
-import { isPublicOrganization, validateOrganizationPolicy } from "./policy";
-
-import { eventPath, getIndexableEvents } from "@/events/publicIndex";
-import type { PublishedEvent } from "@/events/schema";
-import { jobPath, locationName } from "@/jobs/publicPresentation";
-import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { getPublicJobs } from "@/jobs/read";
+} from "@/organizationRecord/contracts";
+import {
+  isPublicOrganization,
+  validateOrganizationPolicy,
+} from "@/organizationRecord/policy";
 import { organizationIdentity } from "@/publicData/identity";
 import { todayIso } from "@/time/buffaloDate";
 

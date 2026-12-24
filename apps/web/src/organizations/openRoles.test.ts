@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { OrganizationJobReferenceV1 } from "./contracts";
+import type { OrganizationJobReferenceV1 } from "@/organizationRecord/contracts";
 import {
   organizationOpenRoles,
   unreadDays,
@@ -13,7 +13,7 @@ import {
   type OpenRolesRead,
 } from "./openRolesRead";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import { organizationIdentity } from "@/publicData/identity";
 
 const START = "2026-08-01T15:00:00.000Z";

@@ -24,11 +24,11 @@ import {
   PROJECTS,
   useYourProjects,
 } from "@/profile/ownerData";
-import { readOwner, useOwnerRead, writeOwner } from "@/profile/ownerReads";
 import { WaitingSources } from "@/profile/projects/WaitingSource";
 import type { JoinAsk } from "@/projectRecord/joins";
 import type { SharedNoteRead } from "@/projectRecord/shareLinks";
 import { useAuthStore } from "@/stores/authStore";
+import { readOwner, useOwnerRead, writeOwner } from "@/stores/ownerReads";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /*

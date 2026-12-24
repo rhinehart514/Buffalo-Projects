@@ -13,7 +13,7 @@ import {
   type InterestTarget,
 } from "./contracts";
 
-import { clientRequest } from "@/lib/http/clientRequest";
+import { clientRequest } from "@/services/http/clientRequest";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 

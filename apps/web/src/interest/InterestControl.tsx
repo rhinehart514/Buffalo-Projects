@@ -23,7 +23,7 @@ import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { Check } from "@/icons";
-import { watchSignedIn } from "@/presence/clientAuth";
+import { watchSignedIn } from "@/services/http/clientAuth";
 
 export interface InterestChoice {
   level: InterestLevel;

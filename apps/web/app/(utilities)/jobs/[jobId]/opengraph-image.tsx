@@ -1,12 +1,12 @@
 import { findComposedJob } from "@/composition/objects";
 import { employerStatedPay } from "@/jobs/trust";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   SHARE_CARD_SIZE,
   SHARE_CARD_TYPE,
   shareCardImage,
   shortCardDate,
 } from "@/lib/shareCard";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 
 export const runtime = "nodejs";
 export const alt = "Job in Buffalo on Buffalo Projects";

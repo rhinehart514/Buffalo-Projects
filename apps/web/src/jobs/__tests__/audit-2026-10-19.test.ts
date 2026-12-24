@@ -34,7 +34,7 @@ import type { Compensation, PublishedJob } from "../schema";
 import { statedEmploymentType } from "../statedEmploymentType";
 import { employerStatedPay } from "../trust";
 
-import { compactPay } from "@/map/compactPay";
+import { compactPay } from "@/jobs/compactPay";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function textResponse(body: string) {

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { useDeviceImport, useSaved } from "./useSaved";
 
 import type { SavedOpportunity } from "@/next-steps/contracts";
-import { forgetOwnerReads } from "@/profile/ownerReads";
+import { forgetOwnerReads } from "@/stores/ownerReads";
 import { useAuthStore } from "@/stores/authStore";
 import { mockAuth, mockUser } from "@/test/setup/firebase-mocks";
 

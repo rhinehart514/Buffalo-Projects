@@ -11,8 +11,8 @@ import {
 import { continuedCollection } from "../_lib/continuedCollection";
 
 import { JOBS_COLLECTION_PARAM, readPage } from "@/jobs/jobsAddress";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { PlacePhoto } from "@/places/PlacePhoto";
 
 interface Props {

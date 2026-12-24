@@ -2,11 +2,11 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { readPublishedBuffalo } from "@/composition/publicReads";
 import { recordRequest } from "@/exchanges/http";
 import { matchInterests, type MatchInput } from "@/interest/matches";
 import { listInterests } from "@/interest/store";
 import { buildJson } from "@/lib/http/response";
+import { readPublishedBuffalo } from "@/queries/publicReads";
 import { adminDb } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
 

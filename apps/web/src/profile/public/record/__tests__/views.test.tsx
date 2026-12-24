@@ -43,7 +43,7 @@ vi.mock("@/components/patterns/Say/say", () => ({
 }));
 
 const { ProjectView } = await import("../ProjectView");
-const { forgetOwnerReads } = await import("@/profile/ownerReads");
+const { forgetOwnerReads } = await import("@/stores/ownerReads");
 const { useAuthStore } = await import("@/stores/authStore");
 const { ProjectRoom } = await import("@/profile/projects/ProjectRoom");
 

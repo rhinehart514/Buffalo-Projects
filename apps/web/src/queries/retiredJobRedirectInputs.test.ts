@@ -8,7 +8,7 @@ import {
   retiredPostings,
 } from "./retiredJobRedirectInputs";
 
-import { JobHistorySchema } from "@/changes/jobHistory";
+import { JobHistorySchema } from "@/jobs/history/jobHistory";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { getKnownJobSlugs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";

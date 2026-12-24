@@ -13,14 +13,17 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { correctJobHistory, JobHistorySchema } from "../src/changes/jobHistory";
+import {
+  correctJobHistory,
+  JobHistorySchema,
+} from "../src/jobs/history/jobHistory";
 import {
   LONG_RUNNING_DAYS,
   MIN_ABSENCE_DAYS,
   REPOST_LOOKBACK_DAYS,
   repostReport,
   type RepostSummary,
-} from "../src/changes/reposts";
+} from "../src/jobs/history/reposts";
 import type { Sector } from "../src/jobs/schema";
 import { readEmployerNames } from "../src/jobs/sourceRegistry";
 import { EmployerFilingsSchema } from "../src/organizations/employerFilings";

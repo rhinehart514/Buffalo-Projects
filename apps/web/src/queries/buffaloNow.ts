@@ -1,10 +1,10 @@
 import { type ProjectionEvidence, type QueryProjection } from "./projection";
-
 import {
   readPublishedBuffalo,
   type PublishedJobsEvidenceRead,
   type PublishedEventRead,
-} from "@/composition/publicReads";
+} from "./publicReads";
+
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import { VERIFIED_JOB_BRAND_BY_EMPLOYER } from "@/data/jobBrands";
 import { getPublicEvents } from "@/events/publicIndex";

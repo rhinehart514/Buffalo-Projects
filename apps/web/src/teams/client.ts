@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { teamRoleSchema, teamSchema } from "./contracts";
 
-import { clientRequest } from "@/lib/http/clientRequest";
+import { clientRequest } from "@/services/http/clientRequest";
 
 const myTeamsSchema = z.object({
   teams: z.array(teamSchema.extend({ role: teamRoleSchema })),

@@ -5,8 +5,8 @@ import { readJsonBody } from "@/lib/http/body";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import { hasRecentAuth } from "@/lib/http/recentAuth";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { adminAuth } from "@/services/firebaseAdmin";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { configuredMailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 

@@ -1,5 +1,5 @@
 import { RELEVANCE_CATEGORIES } from "@/events/schema";
-import { SEARCH_SECTORS, type SearchSector } from "@/map/publicSearch";
+import { SEARCH_SECTORS, type SearchSector } from "@/search/publicSearch";
 
 // A fixed ballot built from the record contracts: one job intent per search
 // sector, one event intent per event relevance category, plus places, making

@@ -7,7 +7,7 @@ import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 import { buildRetiredJobRedirectTable } from "./retiredJobRedirects";
 import { retiredJobRedirectTable } from "./retiredJobRedirectTable";
 
-import { JobHistorySchema } from "@/changes/jobHistory";
+import { JobHistorySchema } from "@/jobs/history/jobHistory";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { retiredJobRedirectInputs } from "@/queries/retiredJobRedirectInputs";
 

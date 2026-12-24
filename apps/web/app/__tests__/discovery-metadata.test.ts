@@ -4,10 +4,7 @@ import { Children, isValidElement } from "react";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  PUBLIC_FOOTER_LINKS,
-  shellPlaces,
-} from "@/components/public/publicNavigation";
+import { PUBLIC_FOOTER_LINKS, shellPlaces } from "@/shell/publicNavigation";
 import { adminDb } from "@/services/firebaseAdmin";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { readJobCollections } from "@/jobs/publicIndex";

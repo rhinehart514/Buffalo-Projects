@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { EventSourceRecord } from "@/data/buffalo-events";
+import type { EventSourceRecord } from "./bundledEvents";
 
 import {
   assertValidPublishedEventsSnapshot,

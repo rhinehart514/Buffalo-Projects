@@ -10,7 +10,6 @@
  */
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawCompensation, RawJobPosting } from "../types";
 
 import {
@@ -34,6 +33,7 @@ import {
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
+import { isWnyLocationText } from "@/places/geography";
 
 export interface IsolvedHireCollectorConfig extends CollectorSourceOptions {
   /** The tenant origin, e.g. `https://tcchealth.isolvedhire.com`. */

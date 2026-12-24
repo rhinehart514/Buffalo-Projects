@@ -2,14 +2,19 @@ import "server-only";
 
 import type { Firestore } from "firebase-admin/firestore";
 
-import type { OrganizationRecordV1 } from "./contracts";
-import { isOrganizationGrantActive, isPublicOrganization } from "./policy";
-import { organizationFromSnapshot, parseGrantSnapshot } from "./repository";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
+import {
+  isOrganizationGrantActive,
+  isPublicOrganization,
+} from "@/organizationRecord/policy";
+import {
+  organizationFromSnapshot,
+  parseGrantSnapshot,
+} from "@/organizationRecord/repository";
 import {
   ORGANIZATION_GRANTS_SUBCOLLECTION,
   ORGANIZATIONS_COLLECTION,
-} from "./storagePaths";
-
+} from "@/organizationRecord/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**

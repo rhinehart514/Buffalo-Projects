@@ -99,58 +99,35 @@ test("keeps domain modules away from distribution adapters", async () => {
   );
 });
 
-test("keeps domain modules away from app composition and authored surfaces", async () => {
+test("lets a folder import only from folders above it, never a route", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/jobs/inverted.ts":
-      'import { findComposedJob } from "@/composition/objects";\nimport { jobView } from "@/surfaces/jobs";\nexport { findComposedJob, jobView };\n',
+    "apps/web/src/jobs/inverted.ts": [
+      'import { projection } from "@/queries/buffaloNow";',
+      'import { view } from "@/surfaces/jobs";',
+      'import { tool } from "../adapters/mcp/tools";',
+      'import { page } from "../../app/(public)/page";',
+      'import { day } from "@/time/buffaloDate";',
+      'import { read } from "./read";',
+    ].join("\n"),
+    "apps/web/src/components/ui/Card.tsx": 'import { Link } from "@/jobs/JobRow";',
+    "apps/web/src/organizations/page.ts": 'import { read } from "@/jobs/read";',
+    "apps/web/src/jobs/__tests__/read.test.ts":
+      'import { profile } from "@/profile/owner";',
   });
-
-  const violations = await collectArchitectureViolations(root);
   assert.deepEqual(
-    violations
-      .filter((item) => item.file === "apps/web/src/jobs/inverted.ts")
-      .map((item) => item.code),
-    ["domain-authored-surface-import", "domain-composition-root-import"],
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "web-folder-order")
+      .map((item) => item.file),
+    [
+      "apps/web/src/components/ui/Card.tsx",
+      "apps/web/src/jobs/inverted.ts",
+      "apps/web/src/jobs/inverted.ts",
+      "apps/web/src/jobs/inverted.ts",
+      "apps/web/src/jobs/inverted.ts",
+    ],
   );
 });
-
-for (const owner of [
-  "projectRecord",
-  "changes",
-  "incubator",
-  "inbox",
-  "ops",
-  "presence",
-  "publicData",
-  "reports",
-  "searchNotifications",
-  "triage",
-]) {
-  test(`enforces every outward dependency boundary for ${owner}`, async () => {
-    const file = `apps/web/src/${owner}/inverted.ts`;
-    const root = await fixture({
-      "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-      [file]: [
-        'import "@/composition/objects";',
-        'import "@/queries/buffaloNow";',
-        'import "@/surfaces/jobs";',
-        'import "@/adapters/mcp/tools";',
-      ].join("\n"),
-    });
-    assert.deepEqual(
-      (await collectArchitectureViolations(root))
-        .filter((item) => item.file === file)
-        .map((item) => item.code),
-      [
-        "domain-authored-surface-import",
-        "domain-composition-root-import",
-        "domain-distribution-adapter-import",
-        "domain-query-layer-import",
-      ],
-    );
-  });
-}
 
 test("keeps composition and distribution adapters outside the domain classifier", async () => {
   const root = await fixture({
@@ -185,7 +162,7 @@ test("keeps production Job, Event, and Map surfaces on the composition path", as
       'import { findPublicJob } from "@/jobs/publicIndex";\nexport const page = findPublicJob("job");\n',
     "apps/web/app/(utilities)/events/[eventId]/page.tsx":
       'import { eventView } from "@/surfaces/events";\nimport { readEventContext } from "@/events/readContext";\nexport const page = eventView((await readEventContext()).events[0]);\n',
-    "apps/web/src/map/data.ts":
+    "apps/web/src/search/data.ts":
       'import { getPublicJobs } from "@/jobs/publicIndex";\nexport { getPublicJobs };\n',
   });
 
@@ -197,67 +174,31 @@ test("keeps production Job, Event, and Map surfaces on the composition path", as
     [
       "apps/web/app/(utilities)/jobs/[jobId]/page.tsx",
       "apps/web/app/(utilities)/jobs/[jobId]/page.tsx",
-      "apps/web/src/map/data.ts",
-      "apps/web/src/map/data.ts",
+      "apps/web/src/search/data.ts",
+      "apps/web/src/search/data.ts",
     ],
   );
 });
 
-test("keeps query projections above domains and below interface renderers", async () => {
+test("keeps query projections off private state and the Map behind queries", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/jobs/inverted.ts":
-      'import { projection } from "@/queries/projectField";\nexport { projection };\n',
     "apps/web/src/queries/projectField.ts":
-      'import { render } from "@/map/data";\nimport { save } from "@/stores/repository";\nexport { render, save };\n',
+      'import { save } from "@/stores/repository";\nexport { save };\n',
     "apps/web/src/map/data.ts":
       'import { getPublicJobs } from "@/jobs/publicIndex";\nexport { getPublicJobs };\n',
   });
 
   const violations = await collectArchitectureViolations(root);
-  assert.ok(
-    violations.some(
-      (item) =>
-        item.file === "apps/web/src/jobs/inverted.ts" &&
-        item.code === "domain-query-layer-import",
-    ),
-  );
-  assert.ok(
-    violations.some(
-      (item) =>
-        item.file === "apps/web/src/queries/projectField.ts" &&
-        item.code === "query-interface-import",
-    ),
-  );
-  assert.ok(
-    violations.some(
-      (item) =>
-        item.file === "apps/web/src/queries/projectField.ts" &&
-        item.code === "query-private-state-import",
-    ),
-  );
-  assert.ok(
-    violations.some(
-      (item) =>
-        item.file === "apps/web/src/map/data.ts" &&
-        item.code === "map-query-bypass",
-    ),
-  );
-});
-
-test("keeps query projections out of the interface composition runtime", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/queries/buffaloNow.ts":
-      'import { findComposedJob } from "@/composition/objects";\nexport { findComposedJob };\n',
-  });
-
-  assert.ok(
-    (await collectArchitectureViolations(root)).some(
-      (item) =>
-        item.file === "apps/web/src/queries/buffaloNow.ts" &&
-        item.code === "query-interface-import",
-    ),
+  assert.deepEqual(
+    violations.map(({ file, code }) => ({ file, code })),
+    [
+      { file: "apps/web/src/map/data.ts", code: "map-query-bypass" },
+      {
+        file: "apps/web/src/queries/projectField.ts",
+        code: "query-private-state-import",
+      },
+    ],
   );
 });
 
@@ -283,7 +224,7 @@ test("keeps Builder, Project, and Vouch hydration behind canonical record owners
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/domain/builderHydration.ts":
       "export const hydrate = (raw) => raw as Builder;\n",
-    "apps/web/src/builders/deletion.ts":
+    "apps/web/src/account/deletion.ts":
       "export const hydrate = (raw) => raw as Vouch;\n",
     "apps/web/src/services/raw-builder.ts":
       "export const builder = snapshot.data() as unknown as Builder;\n",
@@ -321,7 +262,7 @@ test("keeps Builder, Project, and Vouch hydration behind canonical record owners
 test("keeps Project and Vouch storage behind explicit aggregate owners", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/builders/deletion.ts":
+    "apps/web/src/account/deletion.ts":
       'export const projects = adminDb.collection("builders").doc(uid).collection("projects");\nexport const save = () => adminDb.collection("vouches").doc(id).set(data);\n',
     "apps/web/src/projectRecord/oldStore.ts":
       "export const save = () => projectCollection(uid).doc(id).set(data);\n",
@@ -362,7 +303,7 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
 test("keeps retired waitlist storage to account deletion", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/builders/deletion.ts":
+    "apps/web/src/account/deletion.ts":
       'export const LINKS = [{ collection: "waitlistEntries", fields: ["uid"] }];\n',
     "apps/web/app/api/unsafe-waitlist/route.ts":
       'export const POST = () => adminDb.collection("waitlistEntries").doc(id).set(data);\n',
@@ -564,7 +505,7 @@ test("keeps the retired proof-click ledger limited to deletion and retention wor
       "export const POST = () => new Response();\n",
     "apps/web/src/projects/clicks.ts":
       'export const endpoint = "/api/analytics/clicks";\nexport const collection = "proof_clicks";\n',
-    "apps/web/src/builders/deletion.ts":
+    "apps/web/src/account/deletion.ts":
       'export const retainedCollection = "proof_clicks";\n',
   });
 
@@ -593,7 +534,7 @@ test("keeps the retired proof-click ledger limited to deletion and retention wor
   assert.ok(
     !violations.some(
       (item) =>
-        item.file === "apps/web/src/builders/deletion.ts" &&
+        item.file === "apps/web/src/account/deletion.ts" &&
         item.code === "retired-storage-owner",
     ),
   );
@@ -608,7 +549,7 @@ test("keeps retired invite and discovery telemetry out of runtime code", async (
       'export const collection = "discoveryEvents";\n',
     "apps/web/src/projects/telemetry.ts":
       'export const collections = ["invite_events", "discoveryEvents"];\n',
-    "apps/web/src/builders/deletion.ts":
+    "apps/web/src/account/deletion.ts":
       'export const retainedCollections = ["invite_events", "discoveryEvents"];\n',
   });
 
@@ -634,7 +575,7 @@ test("keeps retired invite and discovery telemetry out of runtime code", async (
   assert.ok(
     !violations.some(
       (item) =>
-        item.file === "apps/web/src/builders/deletion.ts" &&
+        item.file === "apps/web/src/account/deletion.ts" &&
         item.code === "retired-storage-owner",
     ),
   );
@@ -757,29 +698,10 @@ test("keeps cached job collection pages and their loader on the query boundary",
   );
 });
 
-test("allows only compact pay to consume the pure Jobs wording policy", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/jobs/listingTrust.ts":
-      "export const isEmployerWording = () => true;",
-    "apps/web/src/jobs/read.ts": "export const readPublicJobs = () => [];",
-    "apps/web/src/map/compactPay.ts":
-      'import { isEmployerWording } from "@/jobs/listingTrust";\nimport { readPublicJobs } from "@/jobs/read";',
-    "apps/web/src/map/other.ts":
-      'import { isEmployerWording } from "@/jobs/listingTrust";',
-  });
-  assert.deepEqual(
-    (await collectArchitectureViolations(root))
-      .filter((item) => item.code === "map-query-bypass")
-      .map((item) => item.file),
-    ["apps/web/src/map/compactPay.ts", "apps/web/src/map/other.ts"],
-  );
-});
-
 test("requires captured Events and Map composition at the Events page boundary", async () => {
   const file = "apps/web/app/(map)/events/page.tsx";
   const composition =
-    'import { loadPublishedMapContext } from "@/composition/publicMap";\n';
+    'import { loadPublishedMapContext } from "@/search/publicMapRead";\n';
   const capture = 'import { readEventContext } from "@/events/readContext";\n';
   const cases = [
     { source: composition + capture, rejected: false },
@@ -810,44 +732,6 @@ test("requires captured Events and Map composition at the Events page boundary",
   }
 });
 
-test("keeps shared web components below every feature and domain", async () => {
-  const root = await fixture({
-    "apps/web/src/components/ui/Face.tsx":
-      'import { Arriving } from "./OwnPicture";\nimport { cn } from "@/lib/utils";\nexport const Face = () => null;\n',
-    "apps/web/src/components/patterns/Say/SayCapsule.tsx":
-      'import { Key } from "@/components/ui/Key";\nimport { shortcutAllowed } from "@/profile/keys";\nexport const SayCapsule = () => null;\n',
-    "apps/web/src/components/ui/Thumb.tsx":
-      'import type { Job } from "../../jobs/contracts";\nexport const Thumb = () => null;\n',
-  });
-
-  const violations = (await collectArchitectureViolations(root)).filter(
-    (item) => item.code === "shared-component-layer",
-  );
-  assert.deepEqual(
-    violations.map((item) => item.file),
-    [
-      "apps/web/src/components/patterns/Say/SayCapsule.tsx",
-      "apps/web/src/components/ui/Thumb.tsx",
-    ],
-  );
-});
-
-test("keeps every domain owner from importing the Profile", async () => {
-  const root = await fixture({
-    "apps/web/src/notices/send.ts":
-      'import { ProjectsHome } from "@/profile/projects/ProjectsHome";\nexport { ProjectsHome };\n',
-    "apps/web/app/(authenticated)/projects/page.tsx":
-      'import { ProjectsHome } from "@/profile/projects/ProjectsHome";\nexport default ProjectsHome;\n',
-  });
-
-  assert.deepEqual(
-    (await collectArchitectureViolations(root))
-      .filter((item) => item.code === "domain-profile-import")
-      .map((item) => item.file),
-    ["apps/web/src/notices/send.ts"],
-  );
-});
-
 test("keeps Exchanges, Presence and Next steps on the project record's read doors", async () => {
   const root = await fixture({
     "apps/web/src/presence/store.ts":
@@ -870,7 +754,7 @@ test("keeps Exchanges, Presence and Next steps on the project record's read door
 
 test("keeps stored ask responses to account deletion", async () => {
   const root = await fixture({
-    "apps/web/src/builders/deletion.ts":
+    "apps/web/src/account/deletion.ts":
       'export const links = [{ collection: "projectExchanges" }];\n',
     "apps/web/src/exchanges/responses.ts":
       'export const collection = "projectExchanges";\n',
@@ -914,7 +798,7 @@ test("holds docs/architecture.md and the layer lists to the real apps/web/src fo
     "apps/web/src/mystery/",
     "apps/web/src/stale/",
   ]);
-  assert.ok(found("web-folder-dead-entry").includes("WEB_DOMAIN_OWNERS"));
+  assert.ok(found("web-folder-dead-entry").includes("WEB_LAYERS"));
   assert.ok(
     !violations.some(
       (item) =>

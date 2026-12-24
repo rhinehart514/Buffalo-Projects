@@ -1,9 +1,14 @@
 import { jobDeadline } from "./facts";
-import { isUsCountry, isStandaloneWnyPlace, usStateCode } from "./geography";
 import { jobScope } from "./jobScope";
 import { postedJobKey, readableJobSlug, slugify, stableHash } from "./jobSlugs";
 import type { PublishedJob } from "./publishedSnapshot";
-import { findWnyMunicipality } from "./wnyMunicipalities";
+
+import {
+  isUsCountry,
+  isStandaloneWnyPlace,
+  usStateCode,
+} from "@/places/geography";
+import { findWnyMunicipality } from "@/places/wnyMunicipalities";
 
 function stableIdentity(job: PublishedJob): string {
   return [

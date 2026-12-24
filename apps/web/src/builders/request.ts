@@ -9,8 +9,8 @@ import {
   operationErrorResponse,
   type OperationErrorPolicy,
 } from "@/lib/http/operationError";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 /**
  * The signed-in app reads its shell (you, your teams, your access) on every

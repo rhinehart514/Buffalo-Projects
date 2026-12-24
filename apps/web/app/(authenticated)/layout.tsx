@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { Providers } from "../providers";
 
+import { ensureOwnBuilder } from "@/builders/ensureBuilder";
 import {
   type BuilderPresence,
   type OrganizationTeamAccess,
@@ -13,10 +14,9 @@ import {
   builderProfileNeedsMaking,
   requiresBuilderProfile,
 } from "@/lib/builderProfileGuard";
-import { getIdToken } from "@/lib/http/getIdToken";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/Standby";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient } from "@/teams/client";
 

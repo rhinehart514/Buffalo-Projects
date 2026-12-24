@@ -1,23 +1,13 @@
 import "server-only";
 
 import {
-  parseOrganizationAuthoredFields,
-  parseOrganizationGrant,
-  parseOrganizationIdentityResolution,
-  parseOrganizationSourceConnection,
-  type OrganizationGrantV1,
-  type OrganizationIdentityResolutionV1,
-  type OrganizationPublicProjectionV1,
-  type OrganizationRecordV1,
-  type OrganizationSourceConnectionV1,
-} from "./contracts";
+  organizationAuthoredFieldsSchema,
+  organizationGrantSchema,
+  organizationIdentityResolutionSchema,
+  organizationSourceConnectionSchema,
+} from "@buffalo/schema";
+
 import { organizationById, resolveOrganizationIdentifier } from "./identity";
-import {
-  authorizeOrganizationOperation,
-  canPublishOrganization,
-  type OrganizationActor,
-  type OrganizationOperation,
-} from "./policy";
 import {
   buildOrganizationPublicProjection,
   pinProjectionReaders,
@@ -31,6 +21,21 @@ import {
   findDerivedPublicOrganization,
 } from "./publicIndex";
 import { createPublicOrganizationRepository } from "./publicSnapshot";
+
+import { boundedRead } from "@/lib/boundedRead";
+import {
+  type OrganizationGrantV1,
+  type OrganizationIdentityResolutionV1,
+  type OrganizationPublicProjectionV1,
+  type OrganizationRecordV1,
+  type OrganizationSourceConnectionV1,
+} from "@/organizationRecord/contracts";
+import {
+  authorizeOrganizationOperation,
+  canPublishOrganization,
+  type OrganizationActor,
+  type OrganizationOperation,
+} from "@/organizationRecord/policy";
 import {
   createOrganizationRepository,
   OrganizationRepositoryError,
@@ -38,9 +43,7 @@ import {
   type OrganizationGrantMutationOptions,
   type OrganizationRepository,
   type OrganizationRepositoryMutationOptions,
-} from "./repository";
-
-import { boundedRead } from "@/lib/boundedRead";
+} from "@/organizationRecord/repository";
 
 export interface FindOrganizationInput {
   readonly idOrSlug: string;
@@ -660,7 +663,7 @@ export function createOrganizationCapabilities(
       command,
     ): Promise<OrganizationMutationResult> {
       try {
-        const parsedFields = parseOrganizationAuthoredFields(fields);
+        const parsedFields = organizationAuthoredFieldsSchema.parse(fields);
         const { organization } = await authorize(
           organizationId,
           actor,
@@ -690,7 +693,7 @@ export function createOrganizationCapabilities(
       command,
     ) {
       try {
-        const parsedSource = parseOrganizationSourceConnection(source);
+        const parsedSource = organizationSourceConnectionSchema.parse(source);
         const { organization } = await authorize(
           organizationId,
           actor,
@@ -755,7 +758,7 @@ export function createOrganizationCapabilities(
       command,
     ) {
       try {
-        const parsedGrant = parseOrganizationGrant(grant);
+        const parsedGrant = organizationGrantSchema.parse(grant);
         const { organization } = await authorize(
           organizationId,
           actor,
@@ -841,7 +844,7 @@ export function createOrganizationCapabilities(
       administrativeReason: string,
     ): Promise<OrganizationIdentityResolutionV1> {
       try {
-        const parsed = parseOrganizationIdentityResolution(resolution);
+        const parsed = organizationIdentityResolutionSchema.parse(resolution);
         const decision = authorizeOrganizationOperation({
           actor,
           organizationId: parsed.organizationId,

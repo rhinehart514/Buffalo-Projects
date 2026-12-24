@@ -8,10 +8,13 @@ import {
   adjustmentCommandSchema,
   adjustmentSchema,
   roleAnswerCommandSchema,
-} from "./adjustmentContracts";
-import { EMPLOYER_ANSWERS } from "./employerAnswer";
-import { offeringCommandSchema, offeringSchema } from "./offeringContracts";
-import { postedJobStandingSchema } from "./postedJobStanding";
+} from "@/organizationRecord/adjustmentContracts";
+import { EMPLOYER_ANSWERS } from "@/organizationRecord/employerAnswer";
+import {
+  offeringCommandSchema,
+  offeringSchema,
+} from "@/organizationRecord/offeringContracts";
+import { postedJobStandingSchema } from "@/organizationRecord/postedJobStanding";
 
 export const teamOnPageRecordSchema = z.object({
   organizationId: z.string().min(1),

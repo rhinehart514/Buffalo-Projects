@@ -1,7 +1,7 @@
 import { checkBuilderHandleAvailability } from "@/builders/identity";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";
 
 /**

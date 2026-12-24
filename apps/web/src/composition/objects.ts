@@ -2,9 +2,9 @@ import { findPublicEvent } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { findPublicJob } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { findPublicOrganization } from "@/organizations/capabilities";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { eventView, type EventObjectViewModel } from "@/surfaces/events";
 import { jobView, type JobObjectViewModel } from "@/surfaces/jobs";
 import {

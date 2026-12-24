@@ -9,7 +9,6 @@ import { Link } from "@/components/common/Link";
 import { SectionHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { CheckCircle, UserCheck } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
 import {
   closedOf,
   daysSince,
@@ -23,6 +22,7 @@ import {
   whoseMove,
 } from "@/profile/public/record/handoffWords";
 import type { HandoffRead } from "@/projectRecord/handoffStore";
+import { clientRequest } from "@/services/http/clientRequest";
 
 /*
  * A project's handoffs (12/17, the switchboard): open ones first, each with

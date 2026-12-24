@@ -10,7 +10,6 @@
  * the ATS requisition id (R0305196), so a source that used to read the same
  * employer's Workday board keeps its job ids.
  */
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import {
@@ -31,6 +30,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 export interface TalentBrewCollectorConfig extends CollectorSourceOptions {
   /** The career site origin, e.g. `https://www.att.jobs`. */

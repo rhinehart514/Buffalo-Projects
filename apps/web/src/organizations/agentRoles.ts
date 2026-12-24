@@ -2,23 +2,23 @@ import "server-only";
 
 import { z } from "zod";
 
-import type { OrganizationRecordV1 } from "./contracts";
-import { ANSWER_LABELS, shortDay } from "./employerAnswer";
 import { keptOrganizations } from "./keptOrganizations";
-import {
-  offeringFieldsSchema,
-  type OrganizationOffering,
-} from "./offeringContracts";
 import { readApply } from "./offeringInput";
 import { createOrganizationOfferings } from "./offerings";
 import { loadOrganizationPage } from "./pageRead";
-import { standingLine } from "./postedJobStanding";
+import { readPasted } from "./pastedPosting";
 import { readTeamOnPage } from "./teamOnPage";
 
 import { postedJobPath } from "@/jobs/jobSlugs";
-import { readPasted } from "@/jobs/pastedPosting";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { publicPageUrl } from "@/lib/publicPages";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
+import { ANSWER_LABELS, shortDay } from "@/organizationRecord/employerAnswer";
+import {
+  offeringFieldsSchema,
+  type OrganizationOffering,
+} from "@/organizationRecord/offeringContracts";
+import { standingLine } from "@/organizationRecord/postedJobStanding";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 
 /**
  * What a person's own agent reads and drafts about jobs at the Organizations

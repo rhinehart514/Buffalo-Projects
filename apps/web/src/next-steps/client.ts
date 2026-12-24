@@ -9,9 +9,9 @@ import {
   savedOpportunityImportResultSchema,
 } from "./contracts";
 
-import { authenticatedFetch } from "@/lib/http/clientFetch";
-import { getIdToken } from "@/lib/http/getIdToken";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
+import { ensureOwnBuilder } from "@/builders/ensureBuilder";
+import { authenticatedFetch } from "@/services/http/clientFetch";
+import { getIdToken } from "@/services/http/getIdToken";
 
 type NextStepMutation = z.infer<typeof nextStepMutationSchema>;
 /** Every change but the import, which has its own request and answer. */

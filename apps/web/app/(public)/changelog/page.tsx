@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { publicPageMetadata } from "@/lib/publicPages";
+import { Changelog } from "@/releases/whatsNew/Changelog";
 import { todayIso } from "@/time/buffaloDate";
-import { Changelog } from "@/whatsNew/Changelog";
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "What’s new | Buffalo Projects" },

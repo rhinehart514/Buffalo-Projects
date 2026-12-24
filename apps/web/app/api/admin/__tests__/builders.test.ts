@@ -1,23 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
-
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import * as builderService from "@/builders/service";
 import type { Builder } from "@/domain/builderContract";
+import { signInAsAdmin } from "@/test/adminNetworkFixture";
 import { GET } from "../../admin/builders/route";
-
-const mockAdmin: NonNullable<Awaited<ReturnType<typeof verifyAdmin>>> = {
-  aud: "test-project",
-  auth_time: 0,
-  email: "admin@test.com",
-  exp: 1,
-  firebase: { identities: {}, sign_in_provider: "password" },
-  iat: 0,
-  iss: "https://securetoken.google.com/test-project",
-  sub: "admin-1",
-  uid: "admin-1",
-};
 
 const mockBuilder: Builder = {
   createdAt: new Date(0),
@@ -33,23 +19,24 @@ const mockBuilder: Builder = {
   uid: "b-1",
 };
 
-function request(): Request {
+function request(token: string | null = "admin-token"): Request {
   return new Request("http://localhost/api/admin/builders", {
-    headers: { Authorization: "Bearer mock-token" },
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 }
 
 describe("GET /api/admin/builders", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    signInAsAdmin();
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it("requires admin authority", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(null);
-    expect((await GET(request())).status).toBe(401);
+    expect((await GET(request(null))).status).toBe(401);
   });
 
   it("returns the deliberate account-operations projection", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
     vi.spyOn(builderService, "listBuildersForAdmin").mockResolvedValue({
       builders: [
         { ...mockBuilder, apiKeyHash: "private-hash", shareToken: "secret" },
@@ -81,7 +68,6 @@ describe("GET /api/admin/builders", () => {
   });
 
   it("returns a bounded failure when persistence fails", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
     vi.spyOn(builderService, "listBuildersForAdmin").mockRejectedValue(
       new Error("DB error"),
     );

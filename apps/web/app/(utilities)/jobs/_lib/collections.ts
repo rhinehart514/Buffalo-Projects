@@ -5,7 +5,7 @@ import { cache } from "react";
 
 import { getJobRoles, roleSearchName } from "./roles";
 
-import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
+import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";

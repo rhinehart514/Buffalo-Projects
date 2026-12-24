@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { FindOrganizationResult } from "./capabilities";
 import type { OrganizationClaimRequestStore } from "./claimRequests";
-import type { OrganizationRecordV1 } from "./contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import type { EmployerReadLink } from "./employerRead";
 import {
   claimFromReply,

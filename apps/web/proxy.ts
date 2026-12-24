@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { retiredBuildAreaRedirect } from "@/components/public/retiredBuildArea";
 import { markdownTwinRoute } from "@/composition/markdownTwin";
 import { eventsRoute } from "@/events/eventsAddress";
 import { jobsRoute } from "@/jobs/jobsAddress";
@@ -10,6 +9,7 @@ import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { foldedPageRedirect } from "@/lib/foldedPageRedirects";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
+import { retiredBuildAreaRedirect } from "@/lib/retiredBuildArea";
 import { retiredNounRedirect } from "@/lib/retiredNounRedirects";
 import { mapMoveRedirect } from "@/map/mapMove";
 import { legacyAppRedirect } from "@/profile/legacyAppPaths";

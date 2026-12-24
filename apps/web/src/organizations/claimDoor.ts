@@ -12,13 +12,13 @@ import {
   type OrganizationClaimRequestStore,
 } from "./claimRequests";
 import { grantsOnDomain, websiteDomain } from "./employerRead";
-import type { JobPosting } from "./offeringContracts";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
+import type { JobPosting } from "@/organizationRecord/offeringContracts";
 
 /**
  * "Is this <Organization>?" answered on an unclaimed page with a work email.

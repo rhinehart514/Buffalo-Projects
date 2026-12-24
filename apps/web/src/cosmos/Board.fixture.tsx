@@ -29,11 +29,11 @@ import {
 } from "@/components/patterns/Instrument";
 import { Note, Notice } from "@/components/patterns/Note";
 import { Slot } from "@/components/patterns/Slot";
-import { PhoneBar } from "@/components/public/PhoneBar";
-import { IndexSearch } from "@/components/public/PublicShellSearch";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { BookmarkSimple, Briefcase, Globe, Plus } from "@/icons";
+import { PhoneBar } from "@/shell/PhoneBar";
+import { IndexSearch } from "@/shell/PublicShellSearch";
 
 /*
  * Fixture values only, from a fixed pattern so every capture matches. The

@@ -1,25 +1,28 @@
 import type { DigestFrequency, SavedSearch } from "./contracts";
 import type { Subscriber } from "./store";
 
-import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
+import type { SavedEventAlert } from "@/events/changeAlerts";
 import type { Interest, InterestMatch } from "@/interest/contracts";
 import { matchInterests } from "@/interest/matches";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   interpretPublicSearchQuery,
   RERANK,
   rerankPublicSearchHits,
-} from "@/map/publicSearchJev";
-import type { PublicSearchIntent } from "@/map/searchContract";
-import { matchPublicSearch, publicSearchInventory } from "@/map/searchMatching";
+} from "@/search/publicSearchJev";
+import type { PublicSearchIntent } from "@/search/searchContract";
+import {
+  matchPublicSearch,
+  publicSearchInventory,
+} from "@/search/searchMatching";
 import {
   hitKey,
   type PublicSearchHit,
   type SearchCatalog,
-} from "@/map/searchResults";
-import type { PublicMapItem } from "@/map/types";
-import type { BuffaloNowProjection } from "@/queries/buffaloNow";
+} from "@/search/searchResults";
+import type { PublicMapItem } from "@/search/types";
 import type { JevRunner } from "@/services/jev";
 import { logger } from "@/utils/logger";
 

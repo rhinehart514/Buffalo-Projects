@@ -9,8 +9,8 @@ import {
 } from "./oauthStore";
 
 import { builderAccountActive } from "@/builders/requestAuth";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { getSiteUrl } from "@/utils/env";
 
 /*

@@ -4,18 +4,6 @@ import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 
 import styles from "./MapSearchResults.module.css";
-import {
-  criterionLabel,
-  isRemovableCriterion,
-  type ClarificationAnswers,
-  type OrganizationResult,
-  type PublicSearchCriterion,
-  type PublicSearchResponse,
-  type PublicSearchResult,
-  type RemovableCriterion,
-  type SearchImage,
-} from "./searchContract";
-import type { PublicMapLayer } from "./types";
 import type { MapSearchState } from "./useMapSearch";
 
 import { SaveSearchButton } from "@/alerts/SaveSearchButton";
@@ -29,6 +17,18 @@ import { Toggle } from "@/components/ui/toggle";
 import { ArrowRight, X } from "@/icons";
 import { shortPay } from "@/jobs/shortPay";
 import { groupRequisitions } from "@/queries/jobListingPresentation";
+import {
+  criterionLabel,
+  isRemovableCriterion,
+  type ClarificationAnswers,
+  type OrganizationResult,
+  type PublicSearchCriterion,
+  type PublicSearchResponse,
+  type PublicSearchResult,
+  type RemovableCriterion,
+  type SearchImage,
+} from "@/search/searchContract";
+import type { PublicMapLayer } from "@/search/types";
 
 /** Rows (or employers) a group shows before "Show all". */
 const GROUP_ROWS = 5;

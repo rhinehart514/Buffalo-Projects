@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import type * as NextDynamic from "next/dynamic";
 import type { ReactElement } from "react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { forgetOwnerReads } from "@/profile/ownerReads";
+import { forgetOwnerReads } from "@/stores/ownerReads";
 import { useAuthStore } from "@/stores/authStore";
 import { mockUser } from "@/test/setup/firebase-mocks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,12 +19,12 @@ import {
   PublicSearchRequestSchema,
   type PublicSearchRequest,
   type PublicSearchResponse,
-} from "./searchContract";
-import type { PublicMapItem } from "./types";
+} from "@/search/searchContract";
+import type { PublicMapItem } from "@/search/types";
 import {
   projectPublicMapFieldItem,
   type PublicMapFieldProjection,
-} from "./projections";
+} from "@/search/projections";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 let pathname = "/map";
@@ -86,8 +86,8 @@ vi.mock("next/dynamic", async () => {
 
 import { PublicMapShell } from "./PublicMapShell";
 
-import { siteSearchFor } from "@/components/public/publicNavigation";
-import { PublicShellSearch } from "@/components/public/PublicShellSearch";
+import { siteSearchFor } from "@/shell/publicNavigation";
+import { PublicShellSearch } from "@/shell/PublicShellSearch";
 
 const items: PublicMapItem[] = [
   {

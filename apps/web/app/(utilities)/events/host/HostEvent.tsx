@@ -12,12 +12,12 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
 import { tidyLink } from "@/organizations/offeringInput";
-import { watchSignedIn } from "@/presence/clientAuth";
 import instrument from "@/profile/Instrument.module.css";
 import { Line, PlaceField, WhenPicker } from "@/profile/OfferingComposer";
+import { watchSignedIn } from "@/services/http/clientAuth";
+import { getIdToken } from "@/services/http/getIdToken";
 
 const requestsSchema = z.object({
   requests: z.array(

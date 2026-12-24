@@ -13,8 +13,8 @@ import {
 
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 
 const DESCRIPTION =

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import { buildSource, collectorFailure, collectorResult } from "./http";
@@ -13,6 +12,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 const searchPage = z.object({
   pagination: z.object({

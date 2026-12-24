@@ -12,9 +12,9 @@ import {
   useSeasonFolded,
 } from "./Workspace";
 
+import { useWhatsNewStore } from "@/releases/whatsNew/store";
+import { WhatsNewHost } from "@/releases/whatsNew/WhatsNew";
 import { todayIso } from "@/time/buffaloDate";
-import { useWhatsNewStore } from "@/whatsNew/store";
-import { WhatsNewHost } from "@/whatsNew/WhatsNew";
 
 /*
  * The holiday card wired into the workspace (canvas: Explore · Releases as

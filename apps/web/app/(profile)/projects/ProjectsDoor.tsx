@@ -10,6 +10,7 @@ import {
 
 import styles from "./ProjectsDoor.module.css";
 
+import { type Want, WANTS } from "@/builders/wants";
 import { PageHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -23,11 +24,10 @@ import { AroundYou } from "@/profile/projects/AroundYou";
 import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import { stashWants } from "@/profile/projects/Wants";
-import { weekApi } from "@/profile/week/weekApi";
 import { withPicks } from "@/projectRecord/added";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-import { type Want, WANTS } from "@/week/wants";
+import { weekApi } from "@/week/weekApi";
 
 /**
  * Whether to show the door: once auth has read, whether anyone is signed in;

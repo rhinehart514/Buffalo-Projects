@@ -2,10 +2,6 @@
 // they are acting (a role, an event, an alert, a cohort), we send one sign-in
 // link, and opening it signs them in, creates their account if it is new, and
 // finishes the thing they asked for. Client-safe; the store is server-only.
-//
-// STUB written before parallel work started. The door owner (src/emailDoor)
-// fills in behavior; other modules code against these shapes and the
-// EmailDoorField props. Change the shapes only in the door branch.
 
 import { z } from "zod";
 
@@ -25,8 +21,9 @@ export const doorPathSchema = z
 
 /**
  * What the person asked for when they typed their email. Each kind is owned
- * by its module, which validates `payload` with its own schema and registers a
- * handler in `intents.ts`. "account" means nothing beyond signing in.
+ * by its module, which validates `payload` with its own schema; the kinds are
+ * listed in `composition/emailDoor.ts`. "account" means nothing beyond
+ * signing in.
  */
 export const doorIntentSchema = z.object({
   kind: z.string().trim().min(1).max(40),
@@ -78,8 +75,7 @@ export interface DoorIntentContext {
 }
 
 /**
- * What finishing one intent does, run server-side by the registry in
- * `intents.ts`. Validate `payload` with the owning module's schema, then act.
+ * What finishing one intent does, run server-side. Validate `payload` with the owning module's schema, then act.
  * Idempotent. `returnTo` lands the person somewhere other than the page the
  * link was asked for on, once what they asked for has an address of its own.
  */
@@ -87,3 +83,16 @@ export type DoorIntentHandler = (
   payload: DoorIntent["payload"],
   context: DoorIntentContext,
 ) => Promise<{ said: string; returnTo?: string } | void>;
+
+export interface DoorIntentDefinition {
+  readonly finish: DoorIntentHandler;
+  /**
+   * A fixed phrase that finishes "Your link to ...", or null for the plain
+   * subject. Never built from visitor input: a stranger's words must not
+   * headline an inbox.
+   */
+  readonly phrase: string | null;
+}
+
+/** Every kind of intent the door finishes. */
+export type DoorIntents = ReadonlyMap<string, DoorIntentDefinition>;

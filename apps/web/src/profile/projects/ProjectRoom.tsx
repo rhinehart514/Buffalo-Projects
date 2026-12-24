@@ -58,7 +58,6 @@ import {
   PROJECTS,
   useYourProjects,
 } from "@/profile/ownerData";
-import { readOwner } from "@/profile/ownerReads";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
@@ -80,6 +79,7 @@ import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
+import { readOwner } from "@/stores/ownerReads";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OwnerControls {

@@ -8,9 +8,9 @@ import c from "./OrganizationClaim.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
-import { watchSignedIn } from "@/presence/clientAuth";
+import { watchSignedIn } from "@/services/http/clientAuth";
+import { clientRequest } from "@/services/http/clientRequest";
 
 const statusSchema = z.object({
   status: z.enum([

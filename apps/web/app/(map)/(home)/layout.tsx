@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 
 import { SurfaceProviders } from "../../surface-providers";
 
-import { PublicMeasurement } from "@/components/common/PublicMeasurement";
-import { PublicShell } from "@/components/public/PublicShell";
-import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { readPublicCounts } from "@/queries/readPublicCounts";
+import { PublicMeasurement } from "@/shell/PublicMeasurement";
+import { PublicShell } from "@/shell/PublicShell";
+import { PublicShellFooter } from "@/shell/PublicShellFooter";
 
 /**
  * Home is "Buffalo, this week" (12/10), inside the sidebar every public page

@@ -2,8 +2,8 @@ import "server-only";
 
 import { findComposedOrganization } from "./objects";
 
+import { jobOrganizationId } from "@/jobs/jobOrganizations";
 import { employerPageFolds } from "@/organizations/employerPage";
-import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 /** The openings an employer's jobs collection lists. */

@@ -1,5 +1,5 @@
+import { doorRequestDependencies } from "@/composition/emailDoor";
 import { createDoorRequestHandler } from "@/emailDoor/requestHandler";
-import { doorRequestDependencies } from "@/emailDoor/wiring";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

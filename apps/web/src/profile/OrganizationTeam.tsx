@@ -40,21 +40,21 @@ import type {
   AdjustedRecordType,
   AdjustmentFields,
   OrganizationAdjustment,
-} from "@/organizations/adjustmentContracts";
+} from "@/organizationRecord/adjustmentContracts";
 import {
   ANSWER_LABELS,
   EMPLOYER_ANSWERS,
   type EmployerAnswer,
-} from "@/organizations/employerAnswer";
-import type { OrganizationOffering } from "@/organizations/offeringContracts";
+} from "@/organizationRecord/employerAnswer";
+import type { OrganizationOffering } from "@/organizationRecord/offeringContracts";
+import { standingLine } from "@/organizationRecord/postedJobStanding";
 import type { OpenRole } from "@/organizations/openRolesRead";
-import { standingLine } from "@/organizations/postedJobStanding";
 import { teamOnPageClient } from "@/organizations/teamOnPageClient";
 import type {
   TeamOnPageCommand,
   TeamOnPageRecord,
 } from "@/organizations/teamOnPageContracts";
-import { watchSignedIn } from "@/presence/clientAuth";
+import { watchSignedIn } from "@/services/http/clientAuth";
 
 /**
  * The Organization's page as its own people see it. The page is cached for

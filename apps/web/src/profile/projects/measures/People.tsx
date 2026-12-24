@@ -18,7 +18,6 @@ import { Face, type FacePerson } from "@/components/ui/Face";
 import { initials } from "@/components/ui/initials";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Bot } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { peopleSchema, type People } from "@/projectRecord/contracts";
 import {
   laneName,
@@ -27,6 +26,7 @@ import {
   type LaneHandoff,
 } from "@/projectRecord/lanes";
 import { ESCALATE_DAYS } from "@/projectRecord/queue";
+import { clientRequest } from "@/services/http/clientRequest";
 
 // The board by person (12/16): a lane for each person and agent holding a
 // move on the projects in view, read from each project's open handoffs,

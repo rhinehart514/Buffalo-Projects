@@ -9,7 +9,7 @@ import {
   SEARCH_GOALS,
   SEARCH_SECTORS,
   SEARCH_WORK_MODES,
-} from "@/map/searchContract";
+} from "@/search/searchContract";
 
 export const MAX_TERMS = 8;
 export const MAX_LOCATIONS = 2;

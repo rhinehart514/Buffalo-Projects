@@ -1,7 +1,6 @@
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
@@ -12,6 +11,7 @@ import {
   OrganizationClaimRequestError,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { joinOrganizationTeam } from "@/teams/store";
 import { logger } from "@/utils/logger";
 

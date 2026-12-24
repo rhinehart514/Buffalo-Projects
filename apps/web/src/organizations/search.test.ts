@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { OrganizationPublicProjectionV1 } from "./contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import {
   isIndexableOrganization,
   organizationLastModified,

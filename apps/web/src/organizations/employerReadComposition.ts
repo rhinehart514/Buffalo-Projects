@@ -1,12 +1,6 @@
 import "server-only";
 
 import { createOrganizationAdjustments } from "./adjustments";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
-import {
-  ANSWER_FOR_ASKER,
-  shortDay,
-  type EmployerAnswer,
-} from "./employerAnswer";
 import type { EmployerEmailStore } from "./employerEmailStore";
 import {
   employerReadView,
@@ -24,16 +18,22 @@ import {
 import { createOrganizationOfferings } from "./offerings";
 import { organizationOpenRoles, type OpenRoleJob } from "./openRoles";
 import { loadOrganizationPage } from "./pageRead";
-import type { PostedJob } from "./postedJobs";
 import type { RoleAnswers } from "./roleAnswers";
 import { readRoleAnswers } from "./roleAnswersRead";
 import { roleTitleKey } from "./roles";
 
-import type { JobHistory } from "@/changes/jobHistory";
-import { jobHistory } from "@/changes/jobHistoryLedger";
 import type { PooledAsk } from "@/exchanges/pool";
 import { listPooledAsks, answerPooledAsks } from "@/exchanges/poolStore";
+import type { JobHistory } from "@/jobs/history/jobHistory";
+import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { getPublicJobs } from "@/jobs/read";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import {
+  ANSWER_FOR_ASKER,
+  shortDay,
+  type EmployerAnswer,
+} from "@/organizationRecord/employerAnswer";
+import type { PostedJob } from "@/organizationRecord/postedJobs";
 
 export interface EmployerReadDependencies {
   readonly store: EmployerReadStore;

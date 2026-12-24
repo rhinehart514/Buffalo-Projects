@@ -14,12 +14,11 @@ import {
 } from "../_components/EmployerHiring";
 import { UnreadEmployer } from "../_components/UnreadEmployer";
 
-import { employerDaysListed } from "@/changes/jobHistoryLedger";
 import { organizationPathForEmployer } from "@/composition/employerOrganization";
-import { unreadEmployerSource } from "@/jobs/jobSearchService";
+import { employerDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { counted } from "@/lib/counted";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import {
   employerCareersDescription,
   employerCareersTitle,
@@ -28,6 +27,7 @@ import {
   hiringFaqPage,
   storeBreakdown,
 } from "@/queries/employerCareers";
+import { unreadEmployerSource } from "@/search/jobs/jobSearchService";
 
 interface Props {
   params: Promise<{ employer: string }>;

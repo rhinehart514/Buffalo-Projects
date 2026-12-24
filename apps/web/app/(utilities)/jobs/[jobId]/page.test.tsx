@@ -11,9 +11,9 @@ import JobDetailPage, {
   revalidate,
 } from "./page";
 
-import { JobHistorySchema } from "@/changes/jobHistory";
-import { jobKey } from "@/changes/jobs";
-import { listedAtSourceStart } from "@/changes/listingTenure";
+import { JobHistorySchema } from "@/jobs/history/jobHistory";
+import { jobKey } from "@/publicData/jobIds";
+import { listedAtSourceStart } from "@/jobs/history/listingTenure";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";

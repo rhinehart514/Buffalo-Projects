@@ -1,20 +1,20 @@
 import { z } from "zod";
 
 import { readTextWithinLimit } from "@/lib/http/body";
-import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson as json } from "@/lib/http/noStoreJson";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { createOrganizationRepository } from "@/organizationRecord/repository";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
 } from "@/organizations/claimRequests";
-import { createOrganizationRepository } from "@/organizations/repository";
 import {
   requestedOrganization,
   requestedOrganizationKey,
   requestedOrganizationIdentity,
 } from "@/organizations/requestIdentity";
+import { verifyNetworkSubject } from "@/services/http/networkAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 const inputSchema = z
   .object({

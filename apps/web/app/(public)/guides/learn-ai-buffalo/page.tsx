@@ -2,14 +2,11 @@ import type { Metadata } from "next";
 
 import { GuidePage } from "../_components/GuidePage";
 import { UpcomingTechEvents } from "../_components/UpcomingTechEvents";
+import { formatGuideDate, upcomingTechEvents } from "../_lib/guideDates";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "../_lib/guideReviews";
 import { GUIDE_PATHS } from "../publicPages";
 
 import { Link } from "@/components/common/Link";
-import {
-  formatGuideDate,
-  upcomingTechEvents,
-} from "@/components/public/guides/guideDates";
-import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
 import { readEventContext } from "@/events/readContext";
 import { EVENT_TOPICS, eventTopicPath } from "@/events/topics";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";

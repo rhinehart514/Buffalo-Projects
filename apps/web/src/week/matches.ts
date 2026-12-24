@@ -2,10 +2,10 @@ import type { WeekRow, WeekSearch } from "./contracts";
 
 import type { SavedSearch } from "@/alerts/contracts";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
-import { matchPublicSearch } from "@/map/searchMatching";
-import { hitKey } from "@/map/searchResults";
-import type { PublicMapItem } from "@/map/types";
 import { roleKeyOf, roleTitle } from "@/queries/jobListingPresentation";
+import { matchPublicSearch } from "@/search/searchMatching";
+import { hitKey } from "@/search/searchResults";
+import type { PublicMapItem } from "@/search/types";
 import { dayNumber, todayIso } from "@/time/buffaloDate";
 
 /** The day strip's span: twelve weeks, a tick a day (Chart's CHART_DAYS). */

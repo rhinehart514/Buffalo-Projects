@@ -1,12 +1,12 @@
 import { ZodError } from "zod";
 
 import { selectBuilderIdentity } from "@/builders/requestIdentity";
-import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { feedbackInputSchema } from "@/releases/whatsNew/feedback";
+import { listFeedback, sendFeedback } from "@/releases/whatsNew/feedbackStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import { enforce } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";
-import { feedbackInputSchema } from "@/whatsNew/feedback";
-import { listFeedback, sendFeedback } from "@/whatsNew/feedbackStore";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

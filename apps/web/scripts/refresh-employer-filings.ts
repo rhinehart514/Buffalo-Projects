@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 import { parse } from "csv-parse";
 
-import { isWnyLocationText } from "../src/jobs/geography";
+import { isWnyLocationText } from "../src/places/geography";
 import {
   EmployerFilingsSchema,
   type EmployerFiling,

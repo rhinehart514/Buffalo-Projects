@@ -4,7 +4,7 @@ import {
   markdownResponse,
 } from "@/composition/agentMarkdown";
 import { findComposedJob } from "@/composition/objects";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 
 /** /jobs/<slug>.md, rewritten here by proxy.ts: the job page as Markdown. */
 

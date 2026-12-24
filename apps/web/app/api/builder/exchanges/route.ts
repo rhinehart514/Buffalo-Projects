@@ -1,10 +1,10 @@
+import { openExchangeAndAsk } from "@/composition/askAboutRole";
 import { openExchangeSchema } from "@/exchanges/contracts";
 import { recordRequest } from "@/exchanges/http";
 import { listExchanges } from "@/exchanges/store";
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
-import { openExchangeAndAsk } from "@/organizations/askAboutRole";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

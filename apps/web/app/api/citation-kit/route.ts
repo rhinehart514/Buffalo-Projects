@@ -3,8 +3,8 @@ import { createCitationKitHandlers } from "./handler";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { citationKit } from "@/citations/live";
 import { firestoreCitationKitStore } from "@/citations/store";
-import { enforce } from "@/lib/http/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
+import { enforce } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

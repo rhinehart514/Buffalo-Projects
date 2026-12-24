@@ -2,7 +2,6 @@ import { JSDOM } from "jsdom";
 
 import { normalizeLocation } from "../normalize";
 import type { RawJobPosting } from "../types";
-import { findWnyMunicipality } from "../wnyMunicipalities";
 
 import {
   boundedInteger,
@@ -20,6 +19,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { findWnyMunicipality } from "@/places/wnyMunicipalities";
 
 /**
  * RecruitFront, the applicant system many New York school districts and

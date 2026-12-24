@@ -1,7 +1,7 @@
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { presenceInputSchema } from "@/presence/model";
 import { eventPresence } from "@/presence/store";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";
 
 export const dynamic = "force-dynamic";

@@ -30,18 +30,7 @@ import {
   type FederalFundingMcpOptions,
 } from "@/funding/federal/mcp";
 import { registerFundingMcpTools } from "@/funding/mcp";
-import {
-  JOBS_MCP_INSTRUCTIONS,
-  registerJobsMcpTools,
-  type JobsMcpServerOptions,
-} from "@/jobs/jobsMcpService";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
-import {
-  findWhatMatters,
-  findWhatMattersInputSchema,
-  findWhatMattersOutputSchema,
-  type FindWhatMattersDependencies,
-} from "@/map/publicMcp";
 import {
   registerOrganizationMcpTools,
   type OrganizationMcpOptions,
@@ -49,6 +38,17 @@ import {
 import type { AddressCheckDeps } from "@/projectRecord/check/addressCheck";
 import { registerProjectCheckMcpTool } from "@/projectRecord/check/checkMcp";
 import { RELEASES_RESOURCE, readReleasesResource } from "@/releases/mcp";
+import {
+  JOBS_MCP_INSTRUCTIONS,
+  registerJobsMcpTools,
+  type JobsMcpServerOptions,
+} from "@/search/jobs/jobsMcpService";
+import {
+  findWhatMatters,
+  findWhatMattersInputSchema,
+  findWhatMattersOutputSchema,
+  type FindWhatMattersDependencies,
+} from "@/search/publicMcp";
 
 export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly discoveryDependencies?: FindWhatMattersDependencies;

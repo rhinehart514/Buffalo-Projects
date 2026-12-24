@@ -1,4 +1,4 @@
-import { personRead, personReadRefusal } from "@/builders/personRead";
+import { personRead, personReadRefusal } from "@/account/personRead";
 import { getBuilder } from "@/builders/service";
 import { listInterests } from "@/interest/store";
 import { buildJson } from "@/lib/http/response";

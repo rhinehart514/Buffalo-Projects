@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting, RawLocation } from "../types";
 
 import { opportunityKindFromEmployment } from "./employment";
@@ -22,6 +21,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 /**
  * ADP Workforce Now career centers. Each employer's public board

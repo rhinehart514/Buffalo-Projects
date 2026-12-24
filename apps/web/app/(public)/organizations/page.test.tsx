@@ -8,7 +8,7 @@ import { OrganizationIndex } from "./OrganizationIndex";
 import { metadata } from "./page";
 import { organizationsCollectionJsonLd } from "./structuredData";
 
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 
 /** The grid keeps its sort in the address, so it renders under nuqs. */
 function render(page: ReactElement) {

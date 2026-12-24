@@ -3,7 +3,7 @@ import "server-only";
 import { openJobsSummary, type OpenJobsSummary } from "./openJobsData";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
-import { jobHistory } from "@/changes/jobHistoryLedger";
+import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { jobScope } from "@/jobs/jobScope";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";

@@ -1,5 +1,4 @@
 import { hasUnparsedDeadline, isPostingActiveAtRead } from "../activeEvidence";
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting, RawLocation } from "../types";
 
 import {
@@ -27,6 +26,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 /** A location a source gave as one line of text rather than parts. */
 function isLocationText(location: string | RawLocation): location is string {

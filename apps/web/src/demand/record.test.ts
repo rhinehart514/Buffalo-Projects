@@ -1,11 +1,11 @@
-import { observePublicMapSearch } from "@/map/searchObservation";
+import { observePublicMapSearch } from "./searchObservation";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { createDemandRecorder } from "./record";
 import type { SearchDemandSignal } from "./contracts";
 
-import { buildLocalSearchIntent, intentFilters } from "@/map/publicSearch";
-import type { PublicSearchResponse } from "@/map/searchContract";
+import { buildLocalSearchIntent, intentFilters } from "@/search/publicSearch";
+import type { PublicSearchResponse } from "@/search/searchContract";
 
 const FIREFOX =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0";

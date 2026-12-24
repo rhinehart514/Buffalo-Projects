@@ -42,7 +42,7 @@ import { TITLE_LIMIT, metaDescription, pageTitle } from "@/lib/searchSnippet";
 import {
   organizationEntityId,
   organizationPageUrl,
-} from "@/organizations/search";
+} from "@/publicData/organizationPage";
 import { addDays } from "@/time/buffaloDate";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 

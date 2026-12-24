@@ -14,9 +14,6 @@ import {
   assertPublicMcpOrigin,
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
-import { ipIdentifier } from "@/lib/http/rateLimit";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
-import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { logMcpRefusal, logMcpUsage } from "@/ops/mcpUsage";
 import {
   callArgsSchema,
@@ -33,6 +30,12 @@ import {
   type McpPath,
 } from "@/projectRecord/oauth";
 import { adminDb } from "@/services/firebaseAdmin";
+import {
+  enforceMcpIpLimit,
+  type McpRateLimitResult,
+} from "@/services/http/mcpRateLimit";
+import { ipIdentifier } from "@/services/http/rateLimit";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { getSiteUrl } from "@/utils/env";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */

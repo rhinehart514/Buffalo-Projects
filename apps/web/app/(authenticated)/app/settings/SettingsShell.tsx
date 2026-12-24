@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { ProfileShell } from "@/profile/ProfileShell";
+import { ProfileShell } from "@/shell/ProfileShell";
 
 /** Settings sits in the profile's own shell: the site's sidebar around it. */
 export function SettingsShell({ children }: { children: ReactNode }) {

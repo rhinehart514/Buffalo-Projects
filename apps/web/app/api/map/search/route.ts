@@ -1,9 +1,9 @@
 import { createPublicMapSearchHandler } from "./handler";
 
-import { getPublicMapItems } from "@/composition/publicMap";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
-import { publicSearchJev } from "@/map/publicSearchJev";
+import { getPublicMapItems } from "@/search/publicMapRead";
+import { publicSearchJev } from "@/search/publicSearchJev";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { OrganizationPeek } from "./OrganizationPeek";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 
 /** The pages beside Organizations that share their `/organizations/<x>` shape. */
 const NOT_ORGANIZATIONS = new Set(["add"]);

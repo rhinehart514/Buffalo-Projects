@@ -1,4 +1,3 @@
-import { type OrganizationRecordV1 } from "./contracts";
 import {
   deriveOrganizationsFromEvidence,
   createOrganizationEvidenceLookup,
@@ -10,6 +9,7 @@ import { getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
+import { type OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import { organizationIdentity } from "@/publicData/identity";
 /**
  * A read-only bridge for the period before organizationsV2 is populated.

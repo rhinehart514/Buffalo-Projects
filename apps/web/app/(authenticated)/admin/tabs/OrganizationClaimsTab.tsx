@@ -14,7 +14,7 @@ import { Field } from "@/components/ui/Field";
 import { Mark } from "@/components/ui/Mark";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 
 const claimSchema = z.object({
   id: z.string(),

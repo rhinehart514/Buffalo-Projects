@@ -9,7 +9,6 @@ import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
 } from "./claimRequests";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
 import {
   employerPostSchema,
   type EmployerPost,
@@ -17,7 +16,6 @@ import {
 } from "./employerPostContracts";
 import { OrganizationTeamError } from "./managementErrors";
 import { createOrganizationOfferings } from "./offerings";
-import { createOrganizationRepository } from "./repository";
 import {
   requestedOrganization,
   requestedOrganizationIdentity,
@@ -29,6 +27,8 @@ import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import { createOrganizationRepository } from "@/organizationRecord/repository";
 
 /**
  * A job written at `/employers`, posted by someone whose email is proven.

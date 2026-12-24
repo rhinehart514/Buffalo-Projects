@@ -23,11 +23,9 @@ const DISCOVERY = {
     },
   },
 } as const;
-import {
-  guideModifiedAt,
-  upcomingTechEvents,
-} from "@/components/public/guides/guideDates";
-import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
+import { guideModifiedAt, upcomingTechEvents } from "./_lib/guideDates";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "./_lib/guideReviews";
+
 import type { EventReadContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type { PublicPageDescriptor } from "@/lib/publicPages";

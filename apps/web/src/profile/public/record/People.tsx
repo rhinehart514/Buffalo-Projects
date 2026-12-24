@@ -2,18 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-import {
-  askToJoinByLink,
-  joinState,
-  projectPeople,
-} from "./ownerActions";
+import { askToJoinByLink, joinState, projectPeople } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 import styles from "./Record.module.css";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { getIdToken } from "@/lib/http/getIdToken";
 import type { JoinState, ProjectPerson } from "@/projectRecord/joins";
+import { getIdToken } from "@/services/http/getIdToken";
 
 function failed(text: string) {
   say({ look: "toast", tone: "failed", text, irreversible: true });

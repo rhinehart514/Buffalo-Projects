@@ -1,6 +1,6 @@
 import type { OrganizationIndexItem } from "./OrganizationIndex";
 
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { organizationMark } from "@/organizations/marks";
 import { nextOccurrence } from "@/organizations/summary";
 import { todayIso } from "@/time/buffaloDate";

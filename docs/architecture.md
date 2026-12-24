@@ -25,13 +25,13 @@ Four product areas own the work people come here to do. Six [shared responsibili
 
 Keep a private project current and share it by choice. Check weekly evidence updates and share links opened by someone other than the owner.
 
-- **Builders**: owns `builders/`, `domain/` (builder contract, privacy, status, URL safety, `authUser.ts`). Rules: Name, handle, picture, one line, account lifecycle and deletion. `builders/deletionPreview.ts` counts what deleting would remove, by the same rules. `builders/personRead.ts` and `GET /api/agents/person` are what a person's own agent reads about them: an allowlist, for the person or a key that reads all their projects, never public.
-- **Profile**: owns `profile/`, `profile/projects/`, `profile/public/`. Rules: Composes, stores nothing. `profile/projects/` is Your projects at `/projects`; `profile/public/` is what a share link shows at `/s/[token]`. `profile/ownerReads.ts` is the one in-browser cache the signed-in pages and the sidebar share; no screen makes a read of its own.
+- **Builders**: owns `builders/`, `account/` (deletion, and what a person's own agent reads), `domain/` (builder contract, privacy, status, URL safety, `authUser.ts`). Rules: Name, handle, picture, one line, account lifecycle and deletion. `account/deletionPreview.ts` counts what deleting would remove, by the same rules. `account/personRead.ts` and `GET /api/agents/person` are what a person's own agent reads about them: an allowlist, for the person or a key that reads all their projects, never public.
+- **Profile**: owns `profile/`, `profile/projects/`, `profile/public/`. Rules: Composes, stores nothing. `profile/projects/` is Your projects at `/projects`; `profile/public/` is what a share link shows at `/s/[token]`. `stores/ownerReads.ts` is the one in-browser cache the signed-in pages and the sidebar share; no screen makes a read of its own.
 - **Record**: owns `record/`. Rules: Freshness and since-visit for what a page shows; stores nothing.
 - **Builder MCP record tools**: owns `apps/mcp`, `/api/agent/mcp`, `projectRecord/`, `/api/projects`, `/api/agent-keys`, `/api/agents`, `/agents` (`profile/agents/`). Rules: See [Project record](#project-record).
 - **Sources**: owns `projectRecord/connectors/` (Stripe and Plausible readers, `seal.ts`, `connect.ts`), `projectRecord/sourceSecretStore.ts`, `/api/projects/:id/connections`, `profile/sources/` (`coverage.ts` says which source fills each column). Rules: Sources read with a read-only key a person or their agent brings. The key is sealed, opened only by the reader, never returned past its last four characters, and deleted with its source, its project and the person who brought it. What a source says is written by its own adapter. A number an agent reports for a source we read is never charted; one reported on a source no reader has read counts only in the project's private readings, marked `reported` (`projectRecord/readings.ts`).
 - **Teams**: owns `teams/` (`store.ts`, `tableStore.ts`, `formula.ts`, `table.ts`, `access.ts`, `TeamPanel.tsx`), `/api/teams`, `projectRecord/teamLinksStore.ts`, `packages/schema/src/team.ts`. Rules: A few people running Projects together, or speaking for an Organization. See [Teams](#teams-interest).
-- **Email door**: owns `emailDoor/`. Rules: The only way in: one email, intents in `emailDoor/intents.ts`.
+- **Email door**: owns `emailDoor/`. Rules: The only way in: one email. Each kind of intent is finished by its own domain and listed once, in `composition/emailDoor.ts`.
 
 ### Discovery
 
@@ -42,8 +42,9 @@ Find and save a local opportunity. Check searches with no results against source
 - **Funding**: owns `funding/` (`catalog.json`, `fit.ts`, `naturalAnswers.ts`, `projectPacket.ts`, `sourceCheck.ts`, `mcp.ts`), `/funding`, `projectRecord/funding.ts`, `/api/projects/:id/funding`, `apps/web/scripts/check-funding-sources.ts`. Rules: Reviewed programs for founders; every fact and eligibility rule is a verbatim quote from the organizer's page, re-read by `pnpm --filter @buffalo/web funding:check`. Fit answers stay in the browser and the page address; a Project's packet reads its confirmed company facts, private to its people and their agents; nothing applies for anyone.
 - **Federal money**: owns `funding/federal/`, the federal section of `/funding`. Rules: See [Federal money](#federal-money).
 - **Listings**: owns `listings/`. Rules: One job, event or funding program read by its page's address; what a project adds and what a person saves both go through it.
-- **Public composition**: owns `composition/`, `queries/` (job collections, facets, public counts, search judgment), `map/`, `adapters/outboundClicks.ts` (the `/go/` count), `apps/web/app/mcp`. Rules: Read projections, never a canonical store.
-- **Places**: owns `places/`, `apps/web/public/places/`. Rules: One licensed photo per town, credit always shown.
+- **Search**: owns `search/` (the items the site and agents search, the plain-words engine, `search/jobs/`). Rules: Reads `queries/` projections. The Map, alerts, saved searches and MCP all call it, so they agree.
+- **Public composition**: owns `composition/`, `queries/` (job collections, facets, public counts, search judgment), `map/` (the Map screen), `adapters/outboundClicks.ts` (the `/go/` count), `apps/web/app/mcp`. Rules: Read projections, never a canonical store.
+- **Places**: owns `places/` (WNY towns, what counts as here, `placeResolver.ts`), `apps/web/public/places/`. Rules: One licensed photo per town, credit always shown.
 - **Next steps**: owns `next-steps/`, `/api/builder/next-steps`. Rules: Jobs, events and funding a signed-in person saved, with the public facts copied at save time and the few it compares against later (`next-steps/changedSinceSaved.ts`), so Saved says what changed. Older saves remembered none and say nothing.
 - **Saved**: owns `saved/`, `week/`, `profile/week/`, `/saved`, `/api/saved`, `/api/week`. Rules: See [Saved](#saved). Signed out, what this device kept.
 - **Exchanges**: owns `exchanges/`. Rules: Job Questions, their pools and their `/x/[token]` links. Stored shares and ask responses are kept, closed, and read by nothing but deletion.
@@ -56,7 +57,7 @@ Find and save a local opportunity. Check searches with no results against source
 
 Let an organization claim and correct its record. Check how long the oldest unresolved claim or correction has waited.
 
-- **Organizations**: owns `organizations/`, `publicData/`, `packages/schema/src/organization.ts`. Rules: Pages from job and event sources, plus claims, Offerings, Adjustments, reply links and a team. A job posted at `/employers` (`organizations/employerPost.ts`) waits on its claim and publishes when it is approved; `jobs/pastedPosting.ts` reads pasted words or a link and stores nothing.
+- **Organizations**: owns `organizations/`, `organizationRecord/` (what an Organization says: its record, Offerings, Adjustments and answers), `publicData/`, `packages/schema/src/organization.ts`. Rules: Pages from job and event sources, plus claims, Offerings, Adjustments, reply links and a team. A job posted at `/employers` (`organizations/employerPost.ts`) waits on its claim and publishes when it is approved; `organizations/pastedPosting.ts` reads pasted words or a link and stores nothing.
 - **Marks**: owns `organizations/marks.ts`, `organizations/markPicker.ts`, `apps/web/scripts/fetch-organization-marks.ts`, `apps/web/public/marks/`. Rules: A logo from the organization's own homepage, fetched by hand; never an opted-out employer's.
 
 ### Community
@@ -72,7 +73,7 @@ Help people take part on Tuesday nights. Check the calendar and sign-up path bef
 
 Keep published facts traceable. Check source failures, held drops and the age of the last successful refresh in [operations](operations.md#refresh).
 
-- **Change history**: owns `changes/`, `reports/`. Rules: First-seen ledger, reposts, frozen monthly editions, accuracy audits.
+- **Change history**: owns `changes/`, `reports/`. Rules: First-seen ledger, frozen monthly editions, accuracy audits. What each domain counts as a change is its own (`jobs/history/`, `events/eventChanges.ts`).
 - **Public records**: owns `publicRecords/`. Rules: Records that precede listings, counts only.
 - **Data triage**: owns `triage/`, `pnpm --filter @buffalo/web data:triage`. Rules: Names the cause of a failed source read for the daily refresh; read-only.
 
@@ -80,7 +81,7 @@ Keep published facts traceable. Check source failures, held drops and the age of
 
 Keep the same facts and permissions across the web, API, CLI, embeds and [MCP](mcp.md). Check protocol tests against the domain read. The domain owns what a tool can say or change.
 
-- **Agent reads**: owns `organizations/mcp.ts`, `jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `map/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
+- **Agent reads**: owns `organizations/mcp.ts`, `search/jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
 - **Surfaces and embeds**: owns `surfaces/`, `embeds/`, `/embed`. Rules: Compiled read surfaces over published Jobs, Events and Organizations, and three widgets any site may frame (`/embed/funding`, `/embed/events`, `/embed/jobs?org=`), which show only what a public page already does.
 - **Contracts**: owns `packages/schema`, `packages/project-client`. Rules: Wire contracts shared by web, CLI and MCP.
 
@@ -90,7 +91,7 @@ See where people arrive and where searches fail. Use those signals to investigat
 
 - **Visitor census**: owns `census/`, `/api/census`, `pnpm --filter @buffalo/web census`. Rules: Every human page view, counted with no cookie: a daily total per section and referring site, one visitor per connection per day. GA4 (`services/analyticsService.ts`, events fixed by `services/trackingPlan.ts`) is the consent-gated sample beside it.
 - **Search demand**: owns `demand/`, `/api/admin/search-demand`. Rules: What people searched for and how many results came back; recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
-- **Releases**: owns `releases/` (`releases/season/`), `whatsNew/` (What's new, `/api/feedback`, `/changelog`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
+- **Releases**: owns `releases/` (`releases/season/`, `releases/whatsNew/`: What's new, `/api/feedback`, `/changelog`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
 
 ### Business
 
@@ -100,7 +101,7 @@ Keep offers, pricing evidence and partner discussions in Tract. Check for an exp
 
 Keep shared components and delivery reliable. Check deploy lag and missed runs against the [release and refresh alarms](operations.md#release).
 
-- **Web UI**: owns `components/ui/`, `components/patterns/`, `components/public/` (the public shell), `components/common/`, `components/auth/`, `components/composition/`, `components/motion/`, `components/status/`, `tokens/`, `styles/`, `cosmos/`. Rules: Rules in the `design-system` skill and [DESIGN.md](../DESIGN.md), index in `components/INDEX.md`. Patterns import only `components/`, `icons/`, `lib/`, `styles/`, `tokens/` and `utils/`, never a domain folder.
+- **Web UI**: owns `components/ui/`, `components/patterns/`, `components/public/`, `shell/` (the public and signed-in frame: nav, search box, footer), `components/common/`, `components/auth/`, `components/composition/`, `components/motion/`, `components/status/`, `tokens/`, `styles/`, `cosmos/`. Rules: Rules in the `design-system` skill and [DESIGN.md](../DESIGN.md), index in `components/INDEX.md`. Patterns import only `components/`, `icons/`, `lib/`, `styles/`, `tokens/` and `utils/`, never a domain folder.
 - **Infrastructure**: owns `lib/`, `services/`, `utils/`, `stores/`, `types/`, `fonts/`, `icons/`, `time/`, `middleware/` (tests for `apps/web/proxy.ts`), `test/` (fixtures), `data/` (bundled snapshots; production reads Cloud Storage). Rules: Shared plumbing with no domain of its own. Not a junk drawer: domain logic belongs to its domain.
 - **Operations**: owns `ops/`. Rules: Refresh runner, lease, freshness and deploy-lag checks.
 
@@ -116,7 +117,7 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 
 - What a posting states is read by code, never a model: `jobs/postingStatements.ts` keeps each fact with its quote and drops any whose quote is not in the published text. A field publishes only above 95% held-out precision (`jobs/evalFloors.ts`).
 - A failed source request is not evidence a job closed. A source that suddenly drops is held for a person to review.
-- What an Organization says is applied at read time, never copied into a source snapshot: `jobs/organizationRecord.ts` and `events/organizationRecord.ts` read through `composition/organizationRecord.ts`. Its published job and event Offerings join as `organization-posted`; its Adjustments close, correct or annotate a source's record.
+- What an Organization says is applied at read time, never copied into a source snapshot: `jobs/organizationRecord.ts` and `events/organizationRecord.ts` read through `organizationRecord/said.ts`. Its published job and event Offerings join as `organization-posted`; its Adjustments close, correct or annotate a source's record.
 - A new public view reaches MCP, the API, the sitemap and JSON-LD in the same change and respects employer opt-outs. Report coverage or like-for-like sources, never a raw count read as hiring.
 - A job pasted at `/employers` needs pay, or the employer's word that fewer than four people work there. Each field is filled only from the posting's own words.
 - Event feeds are never edited. Readers capture one snapshot per operation (`readEventContext`, `jobs/publicRead.ts`).
@@ -128,7 +129,7 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 - A claim from a verified email on the website domain of an Organization based in WNY is granted at once (`LOCAL_HOMEPAGES` and `LOCAL_HOMEPAGE_BY_NAME` in `organizations/marks.ts`). Chains, organizations based elsewhere, schools, governments and any other address are reviewed by hand.
 - One answer per role, stored on its Adjustment and read only through `organizations/roleAnswers.ts`. A correction never closes a role; only an answer does.
 - Reply links (`/ask/[token]`) are keyed by the token's SHA-256. Nothing is public until the employer presses Publish; answers show for 30 days. Answering is the claim.
-- Whether a posted job is still open is worked out on each read, never stored (`organizations/postedJobs.ts`), from when it was published, when we last asked (`askedAt`) and the latest answer. Filled takes it down at once, with the source copy it replaced. No answer takes it down a week after we ask, and any later answer puts it back. A job read from an employer's own site follows that site. A job nobody was asked about never comes down.
+- Whether a posted job is still open is worked out on each read, never stored (`organizationRecord/postedJobs.ts`), from when it was published, when we last asked (`askedAt`) and the latest answer. Filled takes it down at once, with the source copy it replaced. No answer takes it down a week after we ask, and any later answer puts it back. A job read from an employer's own site follows that site. A job nobody was asked about never comes down.
 - `/api/cron/employer-questions` (`organizations/monthlyQuestion.ts`) asks each kept Organization at most once every 30 days, sharing one count (`organizations/employerEmailStore.ts`) with the first-ask email. "Stop these emails" (`/api/ask/[token]/stop`) ends both.
 - A signed-in person can host an event; it goes through the Inbox as a `person` message and publishes only when an admin approves it, as "Hosted by <name>". Their uid never reaches the record.
 
@@ -215,7 +216,7 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 
 - `/saved` (`saved/SavedScreen.tsx`) and `GET /api/week` (`week/service.ts`) read one person's week: saved searches run through the Map search ranker over what the first-seen ledger published in the last twelve weeks (`week/matches.ts`, no judge on a read); saved items (`savedOpportunities`) whose public facts differ from those copied at save time, or whose listing is gone; and the person's applications with what the jobs record says now (`week/posting.ts`, from `readPublishedJob` and `jobHistory()`).
 - The last look is the weekVisit document under the person, recorded only by `PUT /api/week { action: "look" }`, so an agent's read never moves it.
-- What a person wants from Buffalo (`week/wants.ts`) is one wants document in their private context, written by `PUT /api/week { action: "wants" }`, read with the week, and deleted with the account. It never moves Stage and nothing is matched or ranked from it.
+- What a person wants from Buffalo (`builders/wants.ts`) is one wants document in their private context, written by `PUT /api/week { action: "wants" }`, read with the week, and deleted with the account. It never moves Stage and nothing is matched or ranked from it.
 - A row marked "not for me" is a weekHidden document under the person, named by a hash of its key; the digest drops it too (`Subscriber.hiddenKeys`). An opened apply link is an applications document named by a hash of the job id, written by `PUT /api/week { action: "opened" }` while signed in (`week/useApplyOpened.ts`); it is written once, and keeps the person's own mark (`heard-back`, `closed`) from `{ action: "mark" }`. Signed out nothing is kept, and `/go/` stays an anonymous count.
 - Reads take the person or a key with `read`; every change is the person's own (`personOnly`). Everything lives under the person's builders document, so account deletion removes it with the root.
 
@@ -224,7 +225,8 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 - The project record owns Projects, their Sources, Stage and who is on them. Exchanges, Presence, Next steps and job reads keep no copy.
 - Exchanges owns every dated two-party move. Notices reads from Exchanges and the record.
 - Organizations owns Offerings and Adjustments; Jobs and Events read them. Teams links to an Organization but never writes its record.
-- Which folder may import which, and who may name which collection, is enforced by `scripts/check-architecture-boundaries.mjs`, with policy in `composition/architecturePolicy.json` and `packages/architecture-policy.json`.
+- Folders in `apps/web/src` stand in one order: plumbing, domains, then the reads and screens over them (`WEB_LAYERS` in `scripts/check-architecture-boundaries.mjs`). A file imports only its own folder and the ones listed before it, so two folders never need each other. When a folder needs something from one listed after it, move the shared part to an earlier folder or take it from the caller.
+- That order, and who may name which collection, is enforced by `scripts/check-architecture-boundaries.mjs`, with policy in `composition/architecturePolicy.json` and `packages/architecture-policy.json`.
 
 How data reaches production: [operations](operations.md#refresh).
 
@@ -247,9 +249,9 @@ How data reaches production: [operations](operations.md#refresh).
 ## Privacy and deletion
 
 - Public outputs need separate owner approval. Public reads re-check source publication and fingerprints; a source that turns private or changes suppresses the projection until reviewed. No CDN may cache private records.
-- Account deletion (`builders/deletion.ts`, `builders/deletionWorkflow.ts`) removes a stored ask response when its sender or the owner it was sent to deletes their account, plus interests, engagements and the builder root recursively. A deleting account blocks new writes and public projections immediately.
+- Account deletion (`account/deletion.ts`, `account/deletionWorkflow.ts`) removes a stored ask response when its sender or the owner it was sent to deletes their account, plus interests, engagements and the builder root recursively. A deleting account blocks new writes and public projections immediately.
 - It also deletes every handoff the account asked for or was handed (after its open work was handed on), and keeps its moves and approvals on anyone else's without it or its words (`forgetHandoffsOf()`, `forgetDeliveredOf()`). A handoff to its handle from outside a project stays the asker's, naming no account.
-- It deletes, rather than marks revoked: agent keys (`recordAgentKeys`), share links (`recordShareLinks`), every Organization, Space and Cohort grant and Cohort place it held (`publicData/networkIdentityDeletion.ts`), and every Organization request it made (`forgetSubject()` in `organizations/claimRequests.ts`; a pending one is withdrawn first). What stays on an Organization for others (change-log entries, invitations and grants the person issued) keeps its id replaced by `deleted-account` or `former-claimant`.
+- It deletes, rather than marks revoked: agent keys (`recordAgentKeys`), share links (`recordShareLinks`), every Organization, Space and Cohort grant and Cohort place it held (`account/networkIdentityDeletion.ts`), and every Organization request it made (`forgetSubject()` in `organizations/claimRequests.ts`; a pending one is withdrawn first). What stays on an Organization for others (change-log entries, invitations and grants the person issued) keeps its id replaced by `deleted-account` or `former-claimant`.
 - Before Firebase Auth forgets the address, `deleteEmailRecordsOf()` deletes what was kept by email: Tuesday night sign-ups (`cohortInterest`), old alert subscriptions (`alertEmailSubscriptions`) and sign-in links (`emailDoorRequests`). The deletion log line carries counts only.
 - Withdrawing a pending Organization request (`DELETE /api/organizations/[idOrSlug]/claim`, `withdraw()`) deletes it; its id is made from the Organization and the caller's own account, so only the claimant reaches it. A page that existed only because of the request goes with it.
 - A sign-in link (`emailDoorRequests`, `emailDoor/store.ts`) lives an hour. Once used, its address and the intent's answers are cleared at once. Expired links are deleted as new ones are made.

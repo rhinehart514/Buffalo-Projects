@@ -14,7 +14,6 @@ import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Bot, Copy, Link2, UserRound } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { capital, doneWhenShort } from "@/profile/public/record/handoffWords";
 import type { People } from "@/projectRecord/contracts";
@@ -25,6 +24,7 @@ import type {
   HandoffRead,
   HandoffTarget,
 } from "@/projectRecord/handoffStore";
+import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 /** What GET /api/projects/:id/handoffs answers. */

@@ -10,7 +10,7 @@ import {
 } from "../../_lib/collections";
 import { getJobRoles, roleSearchName, roleTitle } from "../../_lib/roles";
 
-import { roleDaysListed } from "@/changes/jobHistoryLedger";
+import { roleDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { counted } from "@/lib/counted";
 import { publicPageMetadata } from "@/lib/publicPages";
 import {

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { loadPublishedMapContext } from "@/composition/publicMap";
 import { holidayBrowseLinks } from "@/events/holidayPages";
 import { readEventContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -11,11 +10,12 @@ import {
 } from "@/lib/publicPages";
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
-import { MAP_PATH } from "@/map/view";
 import {
   jobFacetHeading,
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
+import { loadPublishedMapContext } from "@/search/publicMapRead";
+import { MAP_PATH } from "@/search/view";
 
 export const revalidate = 3600;
 const TITLE = "Map of Buffalo Jobs & Events | Buffalo Projects";

@@ -3,16 +3,16 @@ import {
   recordSearchDemand,
   type RecordSearchDemand,
 } from "@/demand/record";
+import { observePublicMapSearch } from "@/demand/searchObservation";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { jsonResponse } from "@/lib/http/response";
 import { within } from "@/lib/within";
-import type { PublicSearchJev } from "@/map/publicSearchJev";
-import { PublicSearchRequestSchema } from "@/map/searchContract";
-import { observePublicMapSearch } from "@/map/searchObservation";
-import { searchPublicMapInTime } from "@/map/timedSearch";
-import type { PublicMapItem } from "@/map/types";
+import type { PublicSearchJev } from "@/search/publicSearchJev";
+import { PublicSearchRequestSchema } from "@/search/searchContract";
+import { searchPublicMapInTime } from "@/search/timedSearch";
+import type { PublicMapItem } from "@/search/types";
 
 const MAX_BODY_BYTES = 4_096;
 

@@ -28,7 +28,6 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { FirstSeenLedgerSchema } from "@/changes/firstSeen";
-import { JobHistorySchema } from "@/changes/jobHistory";
 import snapshotFiles from "@/data/snapshotFiles.json";
 import {
   CURRENT_KEY,
@@ -39,6 +38,7 @@ import {
 } from "@/data/snapshotPointer";
 import { EventsArtifactSchema } from "@/events/schema";
 import { JobDescriptionsSchema } from "@/jobs/descriptionsSchema";
+import { JobHistorySchema } from "@/jobs/history/jobHistory";
 import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
 import { PublicRecordsSnapshotSchema } from "@/publicRecords/schema";
 

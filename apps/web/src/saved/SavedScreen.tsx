@@ -17,10 +17,10 @@ import { SectionHead } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { X } from "@/icons";
-import { useOwnerRead } from "@/profile/ownerReads";
-import { weekApi, type WeekApi, weekKey } from "@/profile/week/weekApi";
 import { useAuthStore } from "@/stores/authStore";
+import { useOwnerRead } from "@/stores/ownerReads";
 import { todayIso } from "@/time/buffaloDate";
+import { weekApi, type WeekApi, weekKey } from "@/week/weekApi";
 
 /*
  * Saved (12/21): everything a person kept from Buffalo's own pages, in one

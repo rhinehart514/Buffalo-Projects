@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { isStale, JobCollectionPage, PAGE_ROWS } from "./JobCollectionPage";
 
-import type { DaysListed } from "@/changes/listingTenure";
+import type { DaysListed } from "@/jobs/history/listingTenure";
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
 

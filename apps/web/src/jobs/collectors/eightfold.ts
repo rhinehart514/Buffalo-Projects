@@ -10,7 +10,6 @@
  */
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import { parsedJson } from "./embeddedJson";
@@ -32,6 +31,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 export interface EightfoldCollectorConfig extends CollectorSourceOptions {
   /** The career site origin, e.g. `https://jobs.northropgrumman.com`. */

@@ -37,6 +37,7 @@ import { useWaitingOnYou } from "./useWaitingOnYou";
 import { useYourWants, WantsAsk, WantsRoute } from "./Wants";
 import { YourAhead } from "./YourAhead";
 
+import type { Want } from "@/builders/wants";
 import { Link } from "@/components/common/Link";
 import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
@@ -47,7 +48,6 @@ import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CaretRight } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { whyFailed } from "@/lib/http/whyFailed";
 import {
   fetchLookedAt,
@@ -59,7 +59,6 @@ import {
   useHeldReads,
   useYourProjects,
 } from "@/profile/ownerData";
-import { peekOwnerRead, readOwner } from "@/profile/ownerReads";
 import {
   addRepository,
   keepYourProject,
@@ -70,12 +69,13 @@ import {
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { JoinRequests } from "@/profile/public/record/Share";
-import { useShellYoursStore } from "@/profile/shellYoursStore";
+import { useShellYoursStore } from "@/profile/yourProjectsStore";
 import { queueOf } from "@/projectRecord/queue";
 import { repoFullName } from "@/projectRecord/repoName";
+import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
+import { peekOwnerRead, readOwner } from "@/stores/ownerReads";
 import { TeamJoin, TeamPanel } from "@/teams/TeamPanel";
-import type { Want } from "@/week/wants";
 
 /*
  * Projects, the signed-in home (12/14, the Instrument frame): the bar with

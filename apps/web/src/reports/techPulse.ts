@@ -2,14 +2,14 @@ import { z } from "zod";
 
 import { jobsEditionMonthLabel as monthLabel } from "./jobsEditionPaths";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import {
   isTechRecord,
   jobTrends,
   type DateRange,
   type JobGroup,
   type JobTrends,
-} from "@/changes/jobTrends";
+} from "@/jobs/history/jobTrends";
 import { csvCell } from "@/lib/csvCell";
 import { todayIso } from "@/time/buffaloDate";
 

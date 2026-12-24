@@ -22,7 +22,7 @@ import {
   type DiscoveryAppOptions,
 } from "./discoveryApp";
 import { registerEventsMcpTools } from "@/events/mcp";
-import { registerJobsMcpTools } from "@/jobs/jobsMcpService";
+import { registerJobsMcpTools } from "@/search/jobs/jobsMcpService";
 
 const job = toPublicJob(
   publishedJob(

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { bareAddress, inboxLocalParts, routeRecipients } from "./routing";
 
-import type { OrganizationRecordV1 } from "@/organizations/contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 
 const lakeside: OrganizationRecordV1 = {
   schemaVersion: 1,

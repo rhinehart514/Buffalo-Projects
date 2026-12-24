@@ -11,8 +11,8 @@ import {
 
 import { IndexAnswers } from "@/components/patterns/IndexPage";
 import { counted } from "@/lib/counted";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { collectionAnswers } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";

@@ -15,8 +15,8 @@ import {
   type SnapshotPointer,
   type SnapshotSource,
 } from "@/data/snapshotPointer";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { isMissingCacheContext } from "@/lib/publicReadCache";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 
 /** Invalidated by POST /api/snapshots/revalidate after a store publish. */
 export const LIVE_EVENTS_TAG = "snapshots:events";

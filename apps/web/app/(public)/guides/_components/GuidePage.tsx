@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 
+import { formatGuideDate, guideModifiedAt } from "../_lib/guideDates";
+
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
-import {
-  formatGuideDate,
-  guideModifiedAt,
-} from "@/components/public/guides/guideDates";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,

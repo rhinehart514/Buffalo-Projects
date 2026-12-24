@@ -11,7 +11,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
 type ClaimState =

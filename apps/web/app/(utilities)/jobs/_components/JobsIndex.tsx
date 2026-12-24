@@ -27,13 +27,13 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
 } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { jobsQuestions, mapFaqPage } from "@/map/mapQuestions";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import {
   type BuffaloNowJob,
   getBuffaloNowProjection,

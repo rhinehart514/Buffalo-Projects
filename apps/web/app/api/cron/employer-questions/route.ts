@@ -1,6 +1,6 @@
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { askEmployers } from "@/organizations/monthlyQuestion";
 
 export const dynamic = "force-dynamic";

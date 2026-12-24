@@ -9,7 +9,6 @@ import { buildEventWeek } from "@/events/week";
 import { listOpenFunding } from "@/funding/catalog";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
@@ -22,9 +21,10 @@ import {
   SITE_STATEMENT,
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
-import { MAP_PATH } from "@/map/view";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
+import { MAP_PATH } from "@/search/view";
 
 /** The week is counted from today, so the page is rebuilt each hour. */
 export const revalidate = 3600;

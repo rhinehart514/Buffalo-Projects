@@ -1,5 +1,4 @@
 import { jobDeadline } from "./facts";
-import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
 import { isUsEligible } from "./jobScope";
 import { isPlausibleJobPay } from "./payPlausibility";
 import { jobPostalCode } from "./postalCodes";
@@ -9,6 +8,12 @@ import {
   SHIFT_LABELS,
 } from "./postingStatements";
 import type { EmploymentType, PublishedJob } from "./schema";
+
+import {
+  isWnyLocationText,
+  trailingWnyPlace,
+  usStateCode,
+} from "@/places/geography";
 
 /** Google's JobPosting employmentType values; unlisted types are omitted. */
 const EMPLOYMENT_TYPES: Partial<Record<EmploymentType, string>> = {

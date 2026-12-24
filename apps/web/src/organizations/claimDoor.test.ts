@@ -10,7 +10,7 @@ import {
   type ClaimDoorDependencies,
 } from "./claimDoor";
 import type { OrganizationClaimRequestStore } from "./claimRequests";
-import type { OrganizationRecordV1 } from "./contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 
 const NOW = new Date("2026-11-18T15:00:00.000Z");
 

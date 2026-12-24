@@ -68,12 +68,12 @@ import {
   publicPageUrl,
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { GoingPanel } from "@/presence/GoingPanel";
+import { AddToProject } from "@/profile/projects/AddToProject";
 import {
   organizationEntityId,
   organizationPageUrl,
-} from "@/organizations/search";
-import { GoingPanel } from "@/presence/GoingPanel";
-import { AddToProject } from "@/profile/projects/AddToProject";
+} from "@/publicData/organizationPage";
 import { SaveButton } from "@/saved/SaveButton";
 import { eventView } from "@/surfaces/events";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";

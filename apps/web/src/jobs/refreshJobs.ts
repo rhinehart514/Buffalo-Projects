@@ -5,7 +5,6 @@ import {
 } from "./sourceRegistry";
 
 import { type FirstSeenLedger } from "@/changes/firstSeen";
-import { jobKey } from "@/changes/jobs";
 import { collectConfiguredSource } from "@/jobs/acquisition";
 import {
   hasUnparsedDeadline,
@@ -37,14 +36,13 @@ import {
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { publishedJob } from "@/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "@/jobs/factsRefresh";
-import { isWnyLocationText, mayBeWnyListing } from "@/jobs/geography";
 import { isRemoteUsAtWnyCompany } from "@/jobs/jobScope";
 import {
   advanceLivenessStrikes,
   checkJobLiveness,
   type LivenessReport,
 } from "@/jobs/liveness";
-import { normalizeJobPosting, stableJobId } from "@/jobs/normalize";
+import { normalizeJobPosting } from "@/jobs/normalize";
 import {
   refreshJobOccupations,
   type JobOccupationReport,
@@ -79,6 +77,9 @@ import {
   CollectorError,
   isGoneHttpError,
 } from "@/lib/http/collectionTransport";
+import { isWnyLocationText, mayBeWnyListing } from "@/places/geography";
+import { stableJobId } from "@/publicData/jobIds";
+import { jobKey } from "@/publicData/jobIds";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import { mapLimited, type JevRunner } from "@/services/jev";
 

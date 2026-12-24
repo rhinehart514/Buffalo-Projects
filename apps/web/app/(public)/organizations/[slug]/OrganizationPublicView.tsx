@@ -18,15 +18,15 @@ import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import { postedJobPath } from "@/jobs/jobSlugs";
 import { cn } from "@/lib/utils";
-import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
-import type { OrganizationChanges } from "@/organizations/changes";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
-import { instantClaimDomain } from "@/organizations/employerRead";
-import { organizationMark } from "@/organizations/marks";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import {
   offeringKindLabels,
   type PublicOrganizationOffering,
-} from "@/organizations/offeringContracts";
+} from "@/organizationRecord/offeringContracts";
+import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
+import type { OrganizationChanges } from "@/organizations/changes";
+import { instantClaimDomain } from "@/organizations/employerRead";
+import { organizationMark } from "@/organizations/marks";
 import {
   undatedOpenRoles,
   type OpenRolesRead,

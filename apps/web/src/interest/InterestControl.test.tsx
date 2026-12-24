@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { InterestControl } from "./InterestControl";
 
-import type { watchSignedIn } from "@/presence/clientAuth";
+import type { watchSignedIn } from "@/services/http/clientAuth";
 
 /** Nobody is signed in. */
 const signedOut: typeof watchSignedIn = (callback) => {

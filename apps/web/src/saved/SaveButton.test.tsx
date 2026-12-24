@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { SaveButton } from "./SaveButton";
 
-import { forgetOwnerReads } from "@/profile/ownerReads";
+import { forgetOwnerReads } from "@/stores/ownerReads";
 import { useAuthStore } from "@/stores/authStore";
 import { mockAuth, mockUser } from "@/test/setup/firebase-mocks";
 

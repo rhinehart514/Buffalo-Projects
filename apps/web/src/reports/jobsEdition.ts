@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-import { payReadAfterFix, type JobHistory } from "@/changes/jobHistory";
-import { jobKey } from "@/changes/jobs";
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
+import { payReadAfterFix, type JobHistory } from "@/jobs/history/jobHistory";
 import { countsInWnyLaborMarket } from "@/jobs/jobScope";
 import { PAUSED_SOURCES } from "@/jobs/pausedSources";
 import {
@@ -13,6 +12,7 @@ import {
   WorkModeSchema,
 } from "@/jobs/schema";
 import { csvCell } from "@/lib/csvCell";
+import { jobKey } from "@/publicData/jobIds";
 
 /**
  * A monthly jobs report is frozen from one committed jobs snapshot. Snapshot

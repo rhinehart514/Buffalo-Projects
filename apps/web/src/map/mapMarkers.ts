@@ -3,7 +3,8 @@ import { getImageProps } from "next/image";
 
 import { mapGeometryLocationKey, markerInitials } from "./geometryValues";
 import styles from "./PublicMapCanvas.module.css";
-import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
+
+import type { PublicMapFieldItem, PublicMapGeometry } from "@/search/types";
 
 /**
  * Creates a map artwork image through the Next image optimizer. Markers are

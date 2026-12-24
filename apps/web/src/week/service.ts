@@ -16,13 +16,13 @@ import {
 } from "./contracts";
 import { WEEK_DAYS, weekMatches } from "./matches";
 import { postingNow } from "./posting";
-import { type Want, wantsOf } from "./wants";
 
 import { newMapItems } from "@/alerts/digest";
 import { firestoreAlertsStore } from "@/alerts/store";
 import { lastLook, lookAt } from "@/builders/projectsVisit";
+import { type Want, wantsOf } from "@/builders/wants";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { jobHistory } from "@/changes/jobHistoryLedger";
+import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import { readPublishedJob } from "@/jobs/publicRead";
 import { loadNextSteps } from "@/next-steps/service";

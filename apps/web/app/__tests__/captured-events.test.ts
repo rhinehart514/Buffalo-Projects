@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { guidePublicPages } from "../(public)/guides/publicPages";
 
-import { upcomingTechEvents } from "@/components/public/guides/guideDates";
-import { loadPublishedMapContext } from "@/composition/publicMap";
+import { upcomingTechEvents } from "../(public)/guides/_lib/guideDates";
+import { loadPublishedMapContext } from "@/search/publicMapRead";
 import {
   adoptEventRecords,
   BUNDLED_EVENT_RECORDS,
@@ -11,7 +11,7 @@ import {
 } from "@/events/liveRecords";
 import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
 import { eventContextFromSource } from "@/events/readContext";
-import { createPublicMapContext } from "@/map/data";
+import { createPublicMapContext } from "@/search/data";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 const today = "2026-11-05";

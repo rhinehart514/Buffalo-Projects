@@ -33,9 +33,9 @@ import { collectTalentBrewJobsResult } from "./collectors/talentbrew";
 import { collectUkgRecruitingJobsResult } from "./collectors/ukg";
 import { collectWordPressRestJobsResult } from "./collectors/wordpress";
 import { collectWorkdayJobsResult } from "./collectors/workday";
-import { isWnyLocationText } from "./geography";
 
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 export const JOB_COLLECTORS = {
   "pinpoint-postings-json": (

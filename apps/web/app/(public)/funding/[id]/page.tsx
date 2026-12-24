@@ -43,10 +43,11 @@ import {
   serializeJsonLd,
 } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { organizationEntityId } from "@/organizations/search";
+import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { landmarkPhoto, placePhoto, type PlacePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import { AddToProject } from "@/profile/projects/AddToProject";
+import { organizationEntityId } from "@/publicData/organizationPage";
 import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -121,7 +122,10 @@ export default async function FundingProgramPage({
     notFound();
   }
   const pageUrl = publicPageUrl(fundingProgramPath(program.id));
-  const organization = await organizerPage(program);
+  const organization = await organizerPage(
+    program,
+    listPublicOrganizationProjections,
+  );
   const daysLeft = fundingDaysLeft(program, today);
   const cover = coverPhoto(program);
   const path = fundingProgramPath(program.id);

@@ -18,15 +18,6 @@ const mocks = vi.hoisted(() => {
 vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: mocks.verifyBuilderSubject,
 }));
-vi.mock("@/composition/publicMap", () => ({
-  getPublicMapObjectInspector: mocks.projection,
-  getPublicMapObjectInspectors: async (ids: readonly string[]) =>
-    new Map(
-      await Promise.all(
-        ids.map(async (id) => [id, await mocks.projection(id)] as const),
-      ),
-    ),
-}));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: {
     collection: mocks.collection,
@@ -41,6 +32,7 @@ const req = (body: unknown) =>
   });
 import type { AroundItem } from "@/listings/item";
 import * as listings from "@/listings/resolve";
+import * as publicMap from "@/search/publicMapRead";
 beforeEach(() => {
   vi.spyOn(listings, "resolveListing").mockImplementation(async (paths) => {
     const pages = new Map<string, AroundItem>();
@@ -52,6 +44,17 @@ beforeEach(() => {
     }
     return pages;
   });
+  vi.spyOn(publicMap, "getPublicMapObjectInspector").mockImplementation(
+    mocks.projection,
+  );
+  vi.spyOn(publicMap, "getPublicMapObjectInspectors").mockImplementation(
+    async (ids: readonly string[]) =>
+      new Map(
+        await Promise.all(
+          ids.map(async (id) => [id, await mocks.projection(id)] as const),
+        ),
+      ),
+  );
   vi.clearAllMocks();
   mocks.verifyBuilderSubject.mockResolvedValue({ uid: "viewer" });
   mocks.collection.mockReturnValue({ doc: mocks.doc });

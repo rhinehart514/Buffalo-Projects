@@ -1,5 +1,5 @@
-import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 import { logger } from "@/utils/logger";
 
 export interface EnsureOwnBuilderDependencies {

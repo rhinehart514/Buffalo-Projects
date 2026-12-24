@@ -1,5 +1,4 @@
-import { personReadRefusal } from "@/builders/personRead";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { personReadRefusal } from "@/account/personRead";
 import { buildJson } from "@/lib/http/response";
 import {
   roleDraftSchema,
@@ -10,6 +9,7 @@ import {
 import { OrganizationTeamError } from "@/organizations/managementErrors";
 import type { ActorGrant } from "@/projectRecord/core";
 import { readRecordBody } from "@/projectRecord/http";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 
 export interface AgentRolesHandlers {
   /** The person a key acts for, as Organization grants know them. */

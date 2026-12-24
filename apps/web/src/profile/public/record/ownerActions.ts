@@ -15,8 +15,6 @@ import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import { fundingProgramPath } from "@/funding/catalog";
 import type { FundingFitState } from "@/funding/fit";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
-import { checkRateLimit } from "@/lib/http/rateLimit";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import { readProjectFunding } from "@/projectRecord/funding";
 import { readWaiting, type Waiting } from "@/projectRecord/handoffStore";
@@ -73,6 +71,8 @@ import {
 } from "@/projectRecord/store";
 import { teamOfProjects } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import type { NetworkSubject } from "@/services/http/networkAuth";
+import { checkRateLimit } from "@/services/http/rateLimit";
 import { readTeam, teamsOf } from "@/teams/store";
 import { calendarDay } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";

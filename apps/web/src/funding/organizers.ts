@@ -1,7 +1,5 @@
 import type { FundingProgram } from "./contracts";
 
-import { listPublicOrganizationProjections } from "@/organizations/capabilities";
-
 /**
  * Which Organization runs a program, by one key both records state: the
  * organizer's address in the catalog and the Organization's own website.
@@ -70,9 +68,7 @@ export function organizerOrganization<
  */
 export async function organizerPage(
   program: Pick<FundingProgram, "organizer">,
-  readOrganizations: () => Promise<
-    readonly OrganizationWithWebsite[]
-  > = listPublicOrganizationProjections,
+  readOrganizations: () => Promise<readonly OrganizationWithWebsite[]>,
 ): Promise<{ readonly slug: string; readonly href: string } | null> {
   try {
     const match = organizerOrganization(program, await readOrganizations());

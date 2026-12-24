@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { JobsIndex } from "./JobsIndex";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 // The organization record is read once and kept; a no-op read keeps the

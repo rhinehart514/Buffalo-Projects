@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { findJobsEdition } from "./editions";
-import type { JobHistory } from "@/changes/jobHistory";
+import type { JobHistory } from "@/jobs/history/jobHistory";
 
 import {
   buildJobsEdition,

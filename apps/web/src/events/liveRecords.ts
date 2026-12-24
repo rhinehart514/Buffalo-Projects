@@ -1,15 +1,15 @@
 import {
+  EVENTS_SOURCE_GENERATED_AT,
+  EVENT_SOURCE_RECORDS,
+  type EventSourceRecord,
+} from "./bundledEvents";
+import {
   findClosedEvent,
   withOrganizationEvents,
   type ClosedEvent,
 } from "./organizationRecord";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
-import {
-  EVENTS_SOURCE_GENERATED_AT,
-  EVENT_SOURCE_RECORDS,
-  type EventSourceRecord,
-} from "@/data/buffalo-events";
 
 /**
  * The event records this instance serves. They start as the copy bundled at

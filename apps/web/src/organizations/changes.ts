@@ -1,10 +1,13 @@
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import {
   jobTrends,
   type DailyJobActivity,
   type DateRange,
-} from "@/changes/jobTrends";
-import { medianDaysListed, type DaysListed } from "@/changes/listingTenure";
+} from "@/jobs/history/jobTrends";
+import {
+  medianDaysListed,
+  type DaysListed,
+} from "@/jobs/history/listingTenure";
 import { organizationIdentity } from "@/publicData/identity";
 import { todayIso } from "@/time/buffaloDate";
 

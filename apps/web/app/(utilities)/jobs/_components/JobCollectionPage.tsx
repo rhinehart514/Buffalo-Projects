@@ -8,7 +8,6 @@ import { LinkFold } from "./LinkFold";
 import { peekJob } from "./peekJob";
 import { ShowMore } from "./ShowMore";
 
-import type { DaysListed } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
 import {
   Grid,
@@ -25,6 +24,7 @@ import {
 } from "@/components/patterns/IndexPage";
 import { Freshness } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
+import type { DaysListed } from "@/jobs/history/listingTenure";
 import { shortPay } from "@/jobs/shortPay";
 import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
@@ -32,7 +32,7 @@ import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { STALE_AFTER_HOURS } from "@/ops/dataFreshness";
 import { organizationMark } from "@/organizations/marks";
-import { organizationEntityId } from "@/organizations/search";
+import { organizationEntityId } from "@/publicData/organizationPage";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
 import {

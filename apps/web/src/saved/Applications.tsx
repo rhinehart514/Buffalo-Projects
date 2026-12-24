@@ -11,8 +11,8 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { Check } from "@/icons";
-import type { WeekApi } from "@/profile/week/weekApi";
 import type { WeekApplication } from "@/week/contracts";
+import type { WeekApi } from "@/week/weekApi";
 
 const failed = () =>
   say({

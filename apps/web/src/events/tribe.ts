@@ -15,7 +15,7 @@ import type { EventFeed } from "./feeds";
 import { hostAllowed } from "./sourcePlatforms";
 import { cleanVenueText } from "./venues";
 
-import { isWnyLocationText } from "@/jobs/geography";
+import { isWnyLocationText } from "@/places/geography";
 import {
   BUFFALO_TIME_ZONE as EVENT_TIME_ZONE,
   todayIso as localDate,

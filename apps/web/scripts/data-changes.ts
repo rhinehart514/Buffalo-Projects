@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { atomicJsonWrite } from "./atomic-write";
 
-import { EventIdentityArtifactSchema } from "../src/changes/events";
+import { EventIdentityArtifactSchema } from "../src/events/eventChanges";
 import {
   assertFirstSeenStable,
   FirstSeenLedgerSchema,
@@ -42,19 +42,19 @@ import {
   JobHistorySchema,
   JobHistorySnapshotSchema,
   type JobHistory,
-} from "../src/changes/jobHistory";
+} from "../src/jobs/history/jobHistory";
 import {
   JobIdentitySnapshotSchema,
   JobRemovalSchema,
   parseJobsSnapshot,
   type JobRemovalReason,
-} from "../src/changes/jobs";
+} from "../src/jobs/history/jobChanges";
 import {
   advanceEvents,
   advanceJobs,
   computeDataChanges,
   type Snapshot,
-} from "../src/changes/snapshotChanges";
+} from "../src/reports/snapshotChanges";
 import { EventsArtifactSchema } from "../src/events/schema";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");

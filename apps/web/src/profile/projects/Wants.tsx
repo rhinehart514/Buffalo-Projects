@@ -15,6 +15,7 @@ import {
 import routeStyles from "./Route.module.css";
 import styles from "./Wants.module.css";
 
+import { type Want, WANT_WORDS, WANTS, wantsOf } from "@/builders/wants";
 import { Link } from "@/components/common/Link";
 import type { StageName } from "@/components/patterns/Instrument";
 import { StageGlyph } from "@/components/patterns/Instrument";
@@ -25,9 +26,8 @@ import { Toggle } from "@/components/ui/toggle";
 import type { FundingAnswers } from "@/funding/fit";
 import { type FundingRoute, fundingRoute } from "@/funding/route";
 import type { Around } from "@/profile/projects/around";
-import { weekApi } from "@/profile/week/weekApi";
 import type { ProjectReadings } from "@/projectRecord/readings";
-import { type Want, WANT_WORDS, WANTS, wantsOf } from "@/week/wants";
+import { weekApi } from "@/week/weekApi";
 
 /*
  * What a person wants from Buffalo (12/15), asked the same way everywhere a

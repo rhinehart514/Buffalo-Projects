@@ -17,9 +17,9 @@ import {
   isCliLoginState,
   safeCliCallbackUrl,
 } from "@/lib/cliLogin";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { ConsentCard } from "@/profile/agents/ConsentCard";
 import { CLI_CONSENT } from "@/projectRecord/consentLines";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
 async function withTimeout<T>(

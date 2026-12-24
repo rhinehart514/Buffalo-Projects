@@ -633,7 +633,7 @@ async function removeTeam(db: Firestore, teamId: string) {
  * An account being deleted leaves every team. A team it alone owned passes to
  * whoever joined it first; a team it was alone on is deleted. Its projects
  * that no one left on a team owns go back (to nobody else). Their place on
- * each team, invites and values then go with the account (builders/deletion.ts).
+ * each team, invites and values then go with the account (account/deletion.ts).
  */
 export async function departTeams(
   db: Firestore,

@@ -15,7 +15,7 @@ import {
   discoveryAppResourceUri,
 } from "@/adapters/mcp/discoveryApp";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { getPublishedJobById } from "@/jobs/jobSearchService";
+import { getPublishedJobById } from "@/search/jobs/jobSearchService";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";

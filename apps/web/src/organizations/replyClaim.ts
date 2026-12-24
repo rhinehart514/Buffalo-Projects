@@ -5,8 +5,9 @@ import {
   OrganizationClaimRequestError,
   type OrganizationClaimRequestStore,
 } from "./claimRequests";
-import { shortDay } from "./employerAnswer";
 import { grantsOnDomain, type EmployerReadLink } from "./employerRead";
+
+import { shortDay } from "@/organizationRecord/employerAnswer";
 
 /**
  * Answering an Organization's reply link is how it takes its page. The

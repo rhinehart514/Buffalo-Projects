@@ -1,13 +1,6 @@
 import { withoutDateZone } from "./activeEvidence";
 import { canonicalizeText, canonicalEmployer } from "./employerIdentity";
 import {
-  isStandaloneWnyPlace,
-  isWnyLocationText,
-  separateStateCode,
-  trailingWnyPlace,
-  usStateCode,
-} from "./geography";
-import {
   normalizeImageProvenance,
   normalizeImageReviewState,
 } from "./imageMetadata";
@@ -45,6 +38,14 @@ import type {
 import { normalizedLocationWorkMode } from "./workMode";
 
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
+import {
+  isStandaloneWnyPlace,
+  isWnyLocationText,
+  separateStateCode,
+  trailingWnyPlace,
+  usStateCode,
+} from "@/places/geography";
+import { stableJobId } from "@/publicData/jobIds";
 
 const UNKNOWN_SOURCE_ID = "unknown";
 
@@ -68,34 +69,6 @@ function readString(
   key: string,
 ): string | null {
   return record ? trimOrNull(record[key]) : null;
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector identifiers remain untrusted until normalized here.
-function normalizeIdPart(value: unknown): string | null {
-  const trimmed = trimOrNull(value);
-  if (!trimmed) {
-    return null;
-  }
-
-  return trimmed
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-/**
- * Create an ID that is stable across collection runs and independent of a
- * posting's title, pay, or current URL.
- */
-export function stableJobId(
-  sourceId: string | null | undefined,
-  externalId: string | null | undefined,
-): string | null {
-  const sourcePart = normalizeIdPart(sourceId);
-  const externalPart = normalizeIdPart(externalId);
-
-  return sourcePart && externalPart ? `${sourcePart}:${externalPart}` : null;
 }
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector titles remain untrusted until canonicalized here.

@@ -5,7 +5,7 @@ import type { OrganizationClaimRequestStore } from "@/organizations/claimRequest
 import {
   organizationGrantFixture,
   organizationRecordFixture,
-} from "@/organizations/testFixtures";
+} from "@/organizationRecord/testFixtures";
 import { adminAuth } from "@/services/firebaseAdmin";
 
 const claim = {

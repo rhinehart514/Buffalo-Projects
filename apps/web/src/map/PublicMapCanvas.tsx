@@ -27,12 +27,13 @@ import {
   tuneBasemap,
 } from "./mapPaint";
 import styles from "./PublicMapCanvas.module.css";
+import { useMapCanvasSelection } from "./useMapCanvasSelection";
+
 import type {
   PublicMapBounds,
   PublicMapFieldItem,
   PublicMapTemporalFocus,
-} from "./types";
-import { useMapCanvasSelection } from "./useMapCanvasSelection";
+} from "@/search/types";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 

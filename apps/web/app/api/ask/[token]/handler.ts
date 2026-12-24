@@ -2,17 +2,17 @@ import { z } from "zod";
 
 import { parseJsonBody } from "@/lib/http/body";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { buildJson } from "@/lib/http/response";
 import {
   EMPLOYER_ANSWERS,
   type EmployerAnswer,
-} from "@/organizations/employerAnswer";
+} from "@/organizationRecord/employerAnswer";
 import {
   QUESTIONS_PER_READ,
   OPTIONAL_QUESTIONS,
 } from "@/organizations/employerRead";
 import { publishEmployerRead } from "@/organizations/employerReadComposition";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 import { getSiteUrl } from "@/utils/env";
 
 export interface ReadHandlerDependencies {

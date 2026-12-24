@@ -3,18 +3,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { say } from "@/components/patterns/Say/say";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { useYourProjects } from "@/profile/ownerData";
+import type { YourProject } from "@/profile/public/record/ownerActions";
+import type { AddedItem, AddedRead } from "@/projectRecord/added";
+import { clientRequest } from "@/services/http/clientRequest";
+import { useAuthStore } from "@/stores/authStore";
 import {
   readOwner,
   useOwnerRead,
   useOwnerReads,
   writeOwner,
   peekOwnerRead,
-} from "@/profile/ownerReads";
-import type { YourProject } from "@/profile/public/record/ownerActions";
-import type { AddedItem, AddedRead } from "@/projectRecord/added";
-import { useAuthStore } from "@/stores/authStore";
+} from "@/stores/ownerReads";
 
 /*
  * Adding a job, an event or a funding program to one of your projects, from

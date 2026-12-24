@@ -10,11 +10,11 @@ import {
 } from "../../_components/EmployerHiring";
 
 import { possessive } from "@/jobs/listingTrust";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   PUBLIC_SITE_URL as SITE_URL,
   publicPageMetadata,
 } from "@/lib/publicPages";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   employerHiringFacts,

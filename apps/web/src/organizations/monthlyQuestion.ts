@@ -1,6 +1,5 @@
 import "server-only";
 
-import type { OrganizationRecordV1 } from "./contracts";
 import { QUESTIONS_PER_READ } from "./employerRead";
 import {
   createEmployerRead,
@@ -11,9 +10,10 @@ import { employerReadPath } from "./employerReadStore";
 import { invalidateOrganizationProjection } from "./invalidation";
 import { keptOrganizations } from "./keptOrganizations";
 import { createOrganizationOfferings } from "./offerings";
-import { DOWN_AFTER_DAYS, isDue } from "./postedJobs";
 import { roleTitleKey } from "./roles";
 
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
+import { DOWN_AFTER_DAYS, isDue } from "@/organizationRecord/postedJobs";
 import { logger } from "@/utils/logger";
 
 const DAY_MS = 86_400_000;

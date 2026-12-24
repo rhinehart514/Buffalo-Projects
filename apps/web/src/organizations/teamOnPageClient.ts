@@ -3,15 +3,18 @@
 
 import { z } from "zod";
 
-import { adjustmentSchema } from "./adjustmentContracts";
-import { offeringSchema } from "./offeringContracts";
 import {
   teamOnPageRecordSchema,
   type TeamOnPageCommand,
   type TeamOnPageRecord,
 } from "./teamOnPageContracts";
 
-import { clientRequest, ClientRequestError } from "@/lib/http/clientRequest";
+import { adjustmentSchema } from "@/organizationRecord/adjustmentContracts";
+import { offeringSchema } from "@/organizationRecord/offeringContracts";
+import {
+  clientRequest,
+  ClientRequestError,
+} from "@/services/http/clientRequest";
 
 const base = (organizationId: string) =>
   `/api/organizations/${encodeURIComponent(organizationId)}/team`;

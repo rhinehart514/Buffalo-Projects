@@ -1,9 +1,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 
-import type { OrganizationRecordV1 } from "./contracts";
-
-import { expireOrganizationRecordWindow } from "@/lib/organizationRecordSync";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
+import { expireOrganizationRecordWindow } from "@/organizationRecord/said";
 
 /**
  * The pages and reads that show an Organization. Every job page

@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { Projects } from "./ProjectsDoor";
 
 import type { Around } from "@/profile/projects/around";
-import { weekApi } from "@/profile/week/weekApi";
+import { weekApi } from "@/week/weekApi";
 import { useAuthStore } from "@/stores/authStore";
 
 const around: Around = {

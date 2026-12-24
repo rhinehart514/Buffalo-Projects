@@ -1,8 +1,8 @@
 import "server-only";
 
 import { normalizedRoleTitle } from "@/jobs/organizationRecord";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { organizationNamed } from "@/organizations/employerPost";
 import type { EmployerContext } from "@/organizations/employerPostContracts";
 import { instantClaimDomain } from "@/organizations/employerRead";

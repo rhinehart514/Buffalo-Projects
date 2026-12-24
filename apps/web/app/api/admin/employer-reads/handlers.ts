@@ -4,7 +4,6 @@ import type { PooledAsk } from "@/exchanges/pool";
 import { listPooledAsks } from "@/exchanges/poolStore";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { parseJsonBody } from "@/lib/http/body";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { createOrganizationAdjustments } from "@/organizations/adjustments";
 import {
@@ -22,6 +21,7 @@ import {
   employerReadPath,
   type EmployerReadStore,
 } from "@/organizations/employerReadStore";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 import { getSiteUrl } from "@/utils/env";
 
 /** What an operator sees of one link. The token is never stored, so it is never here. */

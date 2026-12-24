@@ -24,8 +24,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { stashDoorSaid } from "@/emailDoor/client";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { shortPay } from "@/jobs/shortPay";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
+import { OFFERING_DESCRIPTION_MAX } from "@/organizationRecord/offeringContracts";
 import {
   employerContextSchema,
   employerPostResultSchema,
@@ -36,9 +36,9 @@ import {
   type PostingRead,
   type ReadField,
 } from "@/organizations/employerPostContracts";
-import { OFFERING_DESCRIPTION_MAX } from "@/organizations/offeringContracts";
 import { readApply, tidyLink } from "@/organizations/offeringInput";
 import { FewPeople, PayField } from "@/profile/OfferingComposer";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
 const LEDE =

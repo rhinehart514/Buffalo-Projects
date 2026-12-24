@@ -14,7 +14,6 @@ import {
   type PointerEvent,
 } from "react";
 
-import { shortDay } from "../employerAnswer";
 import {
   rolesSentence,
   type OpenRole,
@@ -33,6 +32,7 @@ import { RoleSheet } from "./RoleSheet";
 
 import { Button } from "@/components/ui/Button";
 import { shortPay } from "@/jobs/shortPay";
+import { shortDay } from "@/organizationRecord/employerAnswer";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** One cell of the field, in the drawing's own units. */

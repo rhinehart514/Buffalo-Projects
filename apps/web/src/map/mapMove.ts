@@ -1,4 +1,4 @@
-import { MAP_PATH } from "./view";
+import { MAP_PATH } from "@/search/view";
 
 /**
  * The addresses the map answered at `/` before it moved to /map (12/10): a

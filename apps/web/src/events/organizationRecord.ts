@@ -6,6 +6,10 @@ import {
 } from "./schema";
 
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import {
+  currentOrganizationRecord,
+  type OrganizationRecordRead,
+} from "@/organizationRecord/said";
 import { organizationIdentity } from "@/publicData/identity";
 import { localTimeLabel, todayIso } from "@/time/buffaloDate";
 
@@ -16,9 +20,8 @@ import { localTimeLabel, todayIso } from "@/time/buffaloDate";
  * listed. Neither is copied into a feed's records: the Organization stays the
  * author and the feeds stay exactly what their sources said.
  *
- * Organizations owns the records and Composition reads them, so this module
- * takes them as plain input and holds the one version this instance serves,
- * the way `liveRecords` holds the feeds' version.
+ * The records come from `organizationRecord/said`, which holds the one version
+ * this instance serves.
  */
 
 export interface OrganizationEventParty {
@@ -63,13 +66,6 @@ export interface OrganizationEventRecord {
   readonly postings: readonly OrganizationPostedEvent[];
   readonly adjustments: readonly OrganizationEventAdjustment[];
 }
-
-export const EMPTY_ORGANIZATION_EVENT_RECORD: OrganizationEventRecord = {
-  readAt: "1970-01-01T00:00:00.000Z",
-  organizations: [],
-  postings: [],
-  adjustments: [],
-};
 
 export interface ClosedEvent {
   /** The event as its source listed it, marked closed by the Organization. */
@@ -310,39 +306,73 @@ export function composeOrganizationEvents<Source extends EventSourceVersion>(
   };
 }
 
-let current: OrganizationEventRecord = EMPTY_ORGANIZATION_EVENT_RECORD;
 let composed: {
   base: EventSourceVersion;
-  record: OrganizationEventRecord;
-  value: ComposedEvents<EventSourceVersion>;
+  said: OrganizationRecordRead;
+  value: ComposedEvents<EventSourceVersion> | null;
 } | null = null;
 
-/** Serve `next` from now on. Called by Composition after it reads Organizations. */
-export function adoptOrganizationEventRecord(
-  next: OrganizationEventRecord,
-): void {
-  current = next;
-}
-
-export function resetOrganizationEventRecordForTests(): void {
-  current = EMPTY_ORGANIZATION_EVENT_RECORD;
-  composed = null;
+/**
+ * The part of what Organizations say that Events applies. An Adjustment's pay means nothing
+ * for an event, so it is not carried.
+ */
+export function organizationEventRecord(
+  read: OrganizationRecordRead,
+): OrganizationEventRecord {
+  return {
+    readAt: read.readAt,
+    organizations: read.organizations,
+    postings: read.offerings.flatMap((offering) =>
+      offering.kind === "event" && offering.startsAt
+        ? [
+            {
+              organizationId: offering.organizationId,
+              offeringId: offering.id,
+              name: offering.title,
+              description: offering.description,
+              audience: offering.audience,
+              url: offering.url,
+              startsAt: offering.startsAt,
+              endsAt: offering.endsAt,
+              venue: offering.venue,
+              updatedAt: offering.updatedAt,
+            },
+          ]
+        : [],
+    ),
+    adjustments: read.adjustments.flatMap((adjustment) =>
+      adjustment.recordType === "events.event"
+        ? [
+            {
+              organizationId: adjustment.organizationId,
+              recordId: adjustment.recordId,
+              closed: adjustment.closed,
+              location: adjustment.location,
+              note: adjustment.note,
+              updatedAt: adjustment.updatedAt,
+            },
+          ]
+        : [],
+    ),
+  };
 }
 
 function currentComposed<Source extends EventSourceVersion>(
   base: Source,
 ): ComposedEvents<Source> | null {
-  if (current.postings.length === 0 && current.adjustments.length === 0) {
-    return null;
-  }
-  if (composed?.base !== base || composed.record !== current) {
+  const said = currentOrganizationRecord();
+  if (composed?.base !== base || composed.said !== said) {
+    const record = organizationEventRecord(said);
     composed = {
       base,
-      record: current,
-      value: composeOrganizationEvents(base, current),
+      said,
+      value:
+        record.postings.length === 0 && record.adjustments.length === 0
+          ? null
+          : composeOrganizationEvents(base, record),
     };
   }
-  return composed.value as ComposedEvents<Source>;
+  return composed.value as ComposedEvents<Source> | null;
 }
 
 /**

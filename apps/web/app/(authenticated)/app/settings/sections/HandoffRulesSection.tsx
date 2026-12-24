@@ -13,8 +13,8 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Switch } from "@/components/ui/Switch";
-import { clientRequest } from "@/lib/http/clientRequest";
 import type { RulesPlace } from "@/projectRecord/handoffRulesAsks";
+import { clientRequest } from "@/services/http/clientRequest";
 
 /**
  * Handoff rules and standing routes (12/17), where a person turns each rule

@@ -1,5 +1,4 @@
-import type { OrganizationPublicProjectionV1 } from "./contracts";
-
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { todayIso } from "@/time/buffaloDate";
 
 export function countLabel(

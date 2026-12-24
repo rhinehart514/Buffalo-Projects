@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { WANTS } from "./wants";
+import { WANTS } from "@/builders/wants";
 
 // Your week (docs/product.md, 12/14): what is new for a signed-in person's
 // saved searches since they last looked, what changed on what they saved,

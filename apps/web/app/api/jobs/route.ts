@@ -1,12 +1,12 @@
+import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
+import { logFeedRead } from "@/ops/mcpUsage";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import {
   InvalidJobsQueryError,
   parseJobsQuery,
   searchRestJobs,
-} from "@/jobs/restSearch";
-import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
-import { jsonResponse } from "@/lib/http/response";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import { logFeedRead } from "@/ops/mcpUsage";
+} from "@/search/jobs/restSearch";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

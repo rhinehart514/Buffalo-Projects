@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { JobHistorySchema, payReadAfterFix } from "../../changes/jobHistory";
+import { JobHistorySchema, payReadAfterFix } from "@/jobs/history/jobHistory";
 import { EMPLOYER_OPT_OUTS } from "../employerOptOuts";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");

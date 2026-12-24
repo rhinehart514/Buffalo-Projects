@@ -1,3 +1,4 @@
+import { stableJobId } from "@/publicData/jobIds";
 import "@/lib/http/testRobots";
 
 import {
@@ -7,7 +8,6 @@ import {
   normalizeJobPosting,
   normalizeLocation,
   postingText,
-  stableJobId,
   statedDeadline,
   trimOrNull,
 } from "../normalize";

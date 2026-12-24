@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { organizationChanges, organizationRecordMatcher } from "./changes";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import { organizationIdentity } from "@/publicData/identity";
 
 const day = (n: number) =>

@@ -4,7 +4,6 @@
 
 import { useCallback, useEffect, useState, useRef } from "react";
 
-import { currentIdToken, watchSignedIn } from "./clientAuth";
 import {
   type BringableProject,
   type EventPresence,
@@ -17,6 +16,7 @@ import styles from "@/components/public/PublicDetail.module.css";
 import { initials } from "@/components/ui/initials";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { cn } from "@/lib/utils";
+import { currentIdToken, watchSignedIn } from "@/services/http/clientAuth";
 
 const mineSchema = presenceOwnerSchema.pick({ upcoming: true, projects: true });
 

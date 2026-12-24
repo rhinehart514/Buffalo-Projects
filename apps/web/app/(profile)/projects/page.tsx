@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 import { Projects } from "./ProjectsDoor";
 
+import { wantsOf } from "@/builders/wants";
 import { headingOf, readFacts } from "@/funding/routeLink";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
@@ -13,7 +14,6 @@ import { picksOf } from "@/projectRecord/added";
 import { bringList } from "@/projectRecord/repoName";
 import { readPublicCounts } from "@/queries/readPublicCounts";
 import { todayIso } from "@/time/buffaloDate";
-import { wantsOf } from "@/week/wants";
 
 const DESCRIPTION =
   "One sentence starts a project, or your agent names your repositories and their last twelve weeks are checked on GitHub. Private until you share it.";

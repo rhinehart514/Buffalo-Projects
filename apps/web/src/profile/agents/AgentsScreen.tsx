@@ -64,7 +64,6 @@ import {
 } from "@/icons";
 import { counted } from "@/lib/counted";
 import { agentMarkOf } from "@/profile/marks";
-import { useOwnerRead } from "@/profile/ownerReads";
 import { usePhone } from "@/profile/projects/measures/ProjectsTable";
 import { percent } from "@/profile/projects/measures/words";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
@@ -76,6 +75,7 @@ import {
 } from "@/projectRecord/agentsContract";
 import { AGENT_MCP_URL, hostedSnippets } from "@/projectRecord/connect";
 import { useAuthStore } from "@/stores/authStore";
+import { useOwnerRead } from "@/stores/ownerReads";
 
 /*
  * Agents (12/14, the Instrument frame): the bar with one blue "Connect an

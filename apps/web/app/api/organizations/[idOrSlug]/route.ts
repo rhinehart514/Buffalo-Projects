@@ -1,7 +1,7 @@
 import { createPublicOrganizationHandler } from "./handler";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { logFeedRead } from "@/ops/mcpUsage";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { findPublicOrganization } from "@/organizations/capabilities";
 
 export const dynamic = "force-dynamic";

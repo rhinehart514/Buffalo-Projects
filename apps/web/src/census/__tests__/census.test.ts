@@ -20,7 +20,7 @@ import {
   type CensusFields,
 } from "../store";
 
-import type { RateLimitOutcome } from "@/lib/http/rateLimit";
+import type { RateLimitOutcome } from "@/services/http/rateLimit";
 
 const outcome = (allowed: boolean): RateLimitOutcome => ({
   allowed,

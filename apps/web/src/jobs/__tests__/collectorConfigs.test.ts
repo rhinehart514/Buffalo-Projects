@@ -7,7 +7,7 @@ import {
   JOB_COLLECTOR_CONFIGS,
 } from "../collectorConfigs";
 import type { RuntimeCollectorConfig } from "../collectorTypes";
-import { isWnyLocationText } from "../geography";
+import { isWnyLocationText } from "@/places/geography";
 import { normalizeLocation } from "../normalize";
 import { PAUSED_SOURCES } from "../pausedSources";
 

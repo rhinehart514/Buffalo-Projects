@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { JobPeek } from "./JobPeek";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 
 /** Only a role's own page: `/jobs/<slug>`, never a hub or another site. */
 const JOB_PAGE = /^\/jobs\/([a-z0-9][a-z0-9-]{0,200})$/u;

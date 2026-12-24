@@ -1,9 +1,4 @@
-import {
-  verifyNetworkSubject,
-  type NetworkSubject,
-} from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { createOrganizationClaimRequestStore } from "@/organizations/claimRequests";
 import { createEmployerReadStore } from "@/organizations/employerReadStore";
@@ -12,6 +7,11 @@ import {
   type ReplyClaimDependencies,
   type ReplyClaimOutcome,
 } from "@/organizations/replyClaim";
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/services/http/networkAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { joinOrganizationTeam } from "@/teams/store";
 import { logger } from "@/utils/logger";
 

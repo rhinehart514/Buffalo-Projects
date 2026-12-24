@@ -14,9 +14,9 @@ import { adminHref, type AdminPlace } from "../sections";
 import { Link } from "@/components/common/Link";
 import { Freshness } from "@/components/ui/Freshness";
 import { StatusWord } from "@/components/ui/StatusWord";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { OutboundClickReportSchema } from "@/lib/outboundClickReport";
 import { cn } from "@/lib/utils";
+import { getIdToken } from "@/services/http/getIdToken";
 
 /** A read that failed says so; it never stands in as a zero. */
 type Read<T> =

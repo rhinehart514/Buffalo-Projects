@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { loadNextStepsRequest } from "./client";
 import { useNextSteps } from "./useNextSteps";
 
-import { forgetOwnerReads } from "@/profile/ownerReads";
+import { forgetOwnerReads } from "@/stores/ownerReads";
 
 const auth = vi.hoisted(() => ({ user: { uid: "first" }, loading: true }));
 vi.mock("@/stores/authStore", () => ({

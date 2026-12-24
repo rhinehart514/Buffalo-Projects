@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 
-import {
-  parseOrganizationRecord,
-  type OrganizationRecordV1,
-} from "./contracts";
+import { organizationRecordSchema } from "@buffalo/schema";
+
+import { type OrganizationRecordV1 } from "@/organizationRecord/contracts";
 
 export const requestedOrganizationKey = (value: string) =>
   value
@@ -29,7 +28,7 @@ export function requestedOrganization(
   now: string,
 ): OrganizationRecordV1 {
   const { id, slug } = requestedOrganizationIdentity(name);
-  return parseOrganizationRecord({
+  return organizationRecordSchema.parse({
     schemaVersion: 1,
     id,
     slug,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { counted } from "@/lib/counted";
-import type { PublicMapItem } from "@/map/types";
+import type { PublicMapItem } from "@/search/types";
 
 /**
  * The few public facts a save remembers so the Saved view can say what

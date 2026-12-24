@@ -1,4 +1,3 @@
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import {
@@ -34,6 +33,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 function workdaySearchUrl(config: WorkdayCollectorConfig): string {
   return `${trimEndSlash(config.host)}/wday/cxs/${encodeURIComponent(

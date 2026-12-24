@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  verifyAdminMock,
   suspendBuilderAccountMock,
   reactivateBuilderAccountMock,
   LifecycleError,
 } = vi.hoisted(() => ({
-  verifyAdminMock: vi.fn(),
   suspendBuilderAccountMock: vi.fn(),
   reactivateBuilderAccountMock: vi.fn(),
   LifecycleError: class BuilderAccountLifecycleError extends Error {
@@ -19,7 +17,6 @@ const {
   },
 }));
 
-vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
 vi.mock("@/builders/accountLifecycle", () => ({
   BuilderAccountLifecycleError: LifecycleError,
   suspendBuilderAccount: suspendBuilderAccountMock,
@@ -28,13 +25,15 @@ vi.mock("@/builders/accountLifecycle", () => ({
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
 import { POST } from "./route";
-
-const admin = { uid: "admin-1" };
+import { signInAsAdmin } from "@/test/adminNetworkFixture";
 
 function request(suspend: boolean): Request {
   return new Request("http://localhost/api/admin/builders/builder-1/suspend", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      Authorization: "Bearer admin-token",
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({ suspend }),
   });
 }
@@ -42,7 +41,7 @@ function request(suspend: boolean): Request {
 describe("POST /api/admin/builders/[uid]/suspend", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAdminMock.mockResolvedValue(admin);
+    signInAsAdmin();
     suspendBuilderAccountMock.mockResolvedValue(undefined);
     reactivateBuilderAccountMock.mockResolvedValue(undefined);
   });
@@ -64,6 +63,7 @@ describe("POST /api/admin/builders/[uid]/suspend", () => {
     const response = await POST(
       new Request("http://localhost/api/admin/builders/builder-1/suspend", {
         method: "POST",
+        headers: { Authorization: "Bearer admin-token" },
         body: "{",
       }),
       {

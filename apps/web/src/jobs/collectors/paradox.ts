@@ -11,7 +11,6 @@
  */
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import { embeddedObject } from "./embeddedJson";
@@ -34,6 +33,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 export interface ParadoxCollectorConfig extends CollectorSourceOptions {
   /** The career site origin, e.g. `https://careers.highmarkhealth.org`. */

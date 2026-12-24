@@ -9,8 +9,8 @@ import {
 
 import { say } from "@/components/patterns/Say/say";
 import type { Builder } from "@/domain/builderContract";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
+import { clientRequest } from "@/services/http/clientRequest";
 
 /**
  * A choice an older version of the site let you make, with a way to clear

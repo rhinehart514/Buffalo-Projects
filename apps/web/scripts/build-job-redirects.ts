@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import { atomicJsonWrite } from "./atomic-write";
 
-import { JobHistorySchema } from "../src/changes/jobHistory";
+import { JobHistorySchema } from "../src/jobs/history/jobHistory";
 import { getKnownJobSlugs } from "../src/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "../src/jobs/publishedSnapshot";
 import { buildRetiredJobRedirectTable } from "../src/jobs/retiredJobRedirects";

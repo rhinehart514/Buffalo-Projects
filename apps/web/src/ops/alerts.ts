@@ -1,4 +1,4 @@
-import { adminEmails } from "@/lib/http/adminAuth";
+import { adminEmails } from "@/services/http/adminAuth";
 import { configuredMailer } from "@/services/mailer";
 
 export async function prepareOperationalAlert(

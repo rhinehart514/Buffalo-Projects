@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { format, resolveConfig } from "prettier";
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
-import { JobHistorySchema } from "../src/changes/jobHistory";
+import { JobHistorySchema } from "../src/jobs/history/jobHistory";
 import {
   buildJobsEdition,
   prepareJobsEditionSnapshot,

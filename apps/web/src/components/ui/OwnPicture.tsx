@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from "react";
 
-import { authorizedRequest } from "@/lib/http/clientRequest";
+import { authorizedRequest } from "@/services/http/clientRequest";
 
 /** Picture addresses already drawn once on this visit. */
 export const shownPictures = new Set<string>();

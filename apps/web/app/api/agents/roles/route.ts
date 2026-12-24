@@ -1,6 +1,6 @@
 import { draftRole, readRoles, type AgentRolesHandlers } from "./handler";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { draftAgentRole, readAgentRoles } from "@/organizations/agentRoles";
 import { recordRoute } from "@/projectRecord/http";
 import { adminAuth } from "@/services/firebaseAdmin";

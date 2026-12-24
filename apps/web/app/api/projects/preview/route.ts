@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { previewRepo } from "@/projectRecord/read/preview";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -11,8 +11,8 @@ import { CopyButton } from "@/components/common/CopyButton";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { whyFailed } from "@/lib/http/whyFailed";
+import { clientRequest } from "@/services/http/clientRequest";
 
 /*
  * The Team on Projects (docs/product.md, 12/14: "Team is a switcher on

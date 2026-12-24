@@ -19,7 +19,7 @@ import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
 import { say } from "@/components/patterns/Say/say";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
-import { clientRequest } from "@/lib/http/clientRequest";
+import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [

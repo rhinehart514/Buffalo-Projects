@@ -2,7 +2,7 @@ import { cache } from "react";
 
 import { findPublicOrganization } from "./capabilities";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 
 /** The Organization and its open roles, the ones its team posted included. */
 export const loadOrganizationPage = cache(async (slug: string) => {

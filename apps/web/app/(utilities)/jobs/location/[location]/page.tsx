@@ -17,8 +17,8 @@ import {
   type IndexLink,
   IndexLinks,
 } from "@/components/patterns/IndexPage";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { PlacePhoto } from "@/places/PlacePhoto";
 import {
   type BuffaloNowProjection,

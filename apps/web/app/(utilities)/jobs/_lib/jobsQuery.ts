@@ -1,6 +1,6 @@
-import { readMinimumPay } from "@/map/publicSearch";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import { JOB_FACETS } from "@/queries/jobFacets";
+import { readMinimumPay } from "@/search/publicSearch";
 
 /**
  * What a search typed on /jobs asks for, read by fixed rules (no model):

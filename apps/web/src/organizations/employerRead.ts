@@ -1,15 +1,15 @@
 import { z } from "zod";
 
+import type { OpenRole } from "./openRolesRead";
+
+import { shownAskers, type PooledAsk } from "@/exchanges/pool";
+import { LONG_RUNNING_DAYS } from "@/jobs/history/reposts";
 import {
   ANSWER_FRESH_DAYS,
   EMPLOYER_ANSWERS,
   shortDay,
   type EmployerAnswer,
-} from "./employerAnswer";
-import type { OpenRole } from "./openRolesRead";
-
-import { LONG_RUNNING_DAYS } from "@/changes/reposts";
-import { shownAskers, type PooledAsk } from "@/exchanges/pool";
+} from "@/organizationRecord/employerAnswer";
 
 /**
  * One private link puts a few questions about its roles to one employer. The

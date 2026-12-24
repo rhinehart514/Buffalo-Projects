@@ -4,11 +4,11 @@ import { watchListing, watchOf, type SavedWatch } from "./changedSinceSaved";
 import type { SavedNow } from "./contracts";
 import { onMap, savedPathOf } from "./savedId";
 
-import { getPublicMapObjectInspectors } from "@/composition/publicMap";
 import { findPublicEvent } from "@/events/publicIndex";
 import type { AroundItem } from "@/listings/item";
 import { resolveListing } from "@/listings/resolve";
-import type { PublicMapItem } from "@/map/types";
+import { getPublicMapObjectInspectors } from "@/search/publicMapRead";
+import type { PublicMapItem } from "@/search/types";
 
 /** What a saved id names, as its source has it now. */
 export interface SavedSource {

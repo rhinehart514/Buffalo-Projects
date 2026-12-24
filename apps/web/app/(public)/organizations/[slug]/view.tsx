@@ -25,8 +25,8 @@ import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { organizationRecordEvents } from "@/organizations/activity";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { employerPageFolds } from "@/organizations/employerPage";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import {
@@ -36,11 +36,13 @@ import {
 } from "@/organizations/pageReads";
 import {
   isIndexableOrganization,
-  organizationEntityId,
-  organizationPageUrl,
   organizationTitle,
 } from "@/organizations/search";
 import { organizationDescription } from "@/organizations/summary";
+import {
+  organizationEntityId,
+  organizationPageUrl,
+} from "@/publicData/organizationPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 interface Props {

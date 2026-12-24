@@ -20,39 +20,15 @@ import {
 } from "react";
 import type { RefObject } from "react";
 
-import {
-  eventTimePresentation,
-  groupEventResults,
-  matchesEventTimeScope,
-  type EventTimePresentation,
-  type EventOrder,
-  type EventTimeScope,
-} from "./eventPresentation";
 import { itemGeometries, mapGeometryLocationKey } from "./geometryValues";
 import type { MapQuestion } from "./mapQuestions";
 import { MapSearchResults } from "./MapSearchResults";
 import { OpeningPreview } from "./OpeningPreview";
-import {
-  filterPublicMapFieldItems,
-  isPublicMapObjectInspectorProjection,
-  narrowFieldItemToOpenings,
-  type PublicMapFieldProjection,
-  type PublicMapObjectInspectorProjection,
-} from "./projections";
 import styles from "./PublicMapShell.module.css";
-import type { PublicSearchResponse } from "./searchContract";
 import { stressField, stressInspector } from "./stressData";
 import { StressDataToggle, useStressDataset } from "./StressDataToggle";
-import type {
-  PublicMapBounds,
-  PublicMapFieldItem,
-  PublicMapItem,
-  PublicMapLayer,
-} from "./types";
 import { useMapMountWhenIdle } from "./useMapMountWhenIdle";
 import { useMapSearch } from "./useMapSearch";
-import { usePublicMapUrl } from "./usePublicMapUrl";
-import { MAP_PATH, publicMapItemLayers, readPublicMapView } from "./view";
 
 import { Link } from "@/components/common/Link";
 import {
@@ -60,7 +36,6 @@ import {
   Frame,
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
-import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
@@ -84,6 +59,35 @@ import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { cn } from "@/lib/utils";
 import { DeviceSavesOffer } from "@/saved/DeviceSavesOffer";
 import { useSaved } from "@/saved/useSaved";
+import {
+  eventTimePresentation,
+  groupEventResults,
+  matchesEventTimeScope,
+  type EventTimePresentation,
+  type EventOrder,
+  type EventTimeScope,
+} from "@/search/eventPresentation";
+import {
+  filterPublicMapFieldItems,
+  isPublicMapObjectInspectorProjection,
+  narrowFieldItemToOpenings,
+  type PublicMapFieldProjection,
+  type PublicMapObjectInspectorProjection,
+} from "@/search/projections";
+import type { PublicSearchResponse } from "@/search/searchContract";
+import type {
+  PublicMapBounds,
+  PublicMapFieldItem,
+  PublicMapItem,
+  PublicMapLayer,
+} from "@/search/types";
+import { usePublicMapUrl } from "@/search/usePublicMapUrl";
+import {
+  MAP_PATH,
+  publicMapItemLayers,
+  readPublicMapView,
+} from "@/search/view";
+import { MAP_SITE_LINKS } from "@/shell/publicNavigation";
 import { DURATION, EASE } from "@/tokens/foundations";
 
 const PublicMapCanvas = dynamic(

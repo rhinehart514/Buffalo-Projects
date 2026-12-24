@@ -17,8 +17,8 @@ import {
   type StatedLocation,
 } from "./venues";
 
-import { isWnyLocationText } from "@/jobs/geography";
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
+import { isWnyLocationText } from "@/places/geography";
 import { addDays, todayIso as localDate } from "@/time/buffaloDate";
 
 function dateOrCadence(start: ICAL.Time, stated: ICAL.Time | null): string {

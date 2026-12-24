@@ -9,7 +9,6 @@
  * can name postings that have closed, so a posting is published only when
  * its page still answers with a JobPosting; a 404 or 410 is a closed one.
  */
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import {
@@ -31,6 +30,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 export interface JsonLdSitemapCollectorConfig extends CollectorSourceOptions {
   /** The sitemap listing posting pages, on the employer's own site. */

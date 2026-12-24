@@ -4,7 +4,7 @@ import type { PublishedJob } from "../src/jobs/schema";
 import {
   buildJobOrganizationCatalog,
   JobOrganizationCatalogSchema,
-} from "../src/organizations/jobOrganizations";
+} from "../src/jobs/jobOrganizations";
 
 import { atomicJsonWrite } from "./atomic-write";
 

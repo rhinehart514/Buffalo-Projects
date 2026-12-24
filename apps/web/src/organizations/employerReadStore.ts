@@ -5,18 +5,18 @@ import { createHash, randomBytes } from "node:crypto";
 import type { DocumentData, Firestore } from "firebase-admin/firestore";
 
 import {
-  isFreshAnswer,
-  type EmployerAnswer,
-  type PublishedAnswer,
-} from "./employerAnswer";
-import {
   employerReadLinkSchema,
   READ_LINK_DAYS,
   type EmployerReadLink,
   type ReadQuestion,
 } from "./employerRead";
-import { EMPLOYER_READS_COLLECTION } from "./storagePaths";
 
+import {
+  isFreshAnswer,
+  type EmployerAnswer,
+  type PublishedAnswer,
+} from "@/organizationRecord/employerAnswer";
+import { EMPLOYER_READS_COLLECTION } from "@/organizationRecord/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 // employerReads/{sha256(token)}   one private link: who it went to, what it asks, what they published

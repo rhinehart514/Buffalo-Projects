@@ -11,8 +11,8 @@ import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
 import { isCreditedTool, resultCredit } from "@/adapters/mcp/credit";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import type { PublicMapItem } from "@/map/types";
-import type { JobsMcpReporting } from "@/jobs/jobsMcpService";
+import type { PublicMapItem } from "@/search/types";
+import type { JobsMcpReporting } from "@/search/jobs/jobsMcpService";
 import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
 import {

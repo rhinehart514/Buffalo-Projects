@@ -16,8 +16,8 @@ import {
   SEARCH_WORK_MODES,
   type PublicSearchFilters,
   type PublicSearchMode,
-} from "@/map/searchContract";
-import type { PublicMapLayer } from "@/map/types";
+} from "@/search/searchContract";
+import type { PublicMapLayer } from "@/search/types";
 
 // One public search, reduced to its typed interpretation and result count.
 // Never stored: the raw query, an IP address, a user agent, a cookie, or an

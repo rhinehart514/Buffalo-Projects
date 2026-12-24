@@ -11,12 +11,12 @@ import {
 import { personGrant, verifyAgentKey } from "./store";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
-import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 import { BodyReadError, parseJsonBody } from "@/lib/http/body";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
+import { verifyApiKey } from "@/services/http/apiKeyAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export { projectRecordEnabledFor } from "./core";
 

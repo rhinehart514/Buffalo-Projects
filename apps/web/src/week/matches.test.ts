@@ -5,8 +5,8 @@ import { WEEK_DAYS, weekMatches } from "./matches";
 import type { SavedSearch } from "@/alerts/contracts";
 import { CHART_DAYS } from "@/components/patterns/Chart";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
-import type { PublicMapItem, PublicMapOpening } from "@/map/types";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
+import type { PublicMapItem, PublicMapOpening } from "@/search/types";
 
 const AS_OF = new Date("2026-12-14T17:00:00.000Z");
 

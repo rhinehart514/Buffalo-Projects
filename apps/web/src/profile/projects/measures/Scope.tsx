@@ -8,7 +8,7 @@ import styles from "./ProjectsTable.module.css";
 import { Audience } from "@/components/patterns/Audience";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { NativeSelect } from "@/components/ui/Select";
-import { clientRequest } from "@/lib/http/clientRequest";
+import { clientRequest } from "@/services/http/clientRequest";
 import { teamClient, type MyTeam } from "@/teams/client";
 
 // Whose board this is (12/16): Mine, private to the person and computed in

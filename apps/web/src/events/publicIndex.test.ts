@@ -13,7 +13,7 @@ import { PublishedEventsSnapshotSchema } from "./schema";
 import {
   EVENTS_SOURCE_GENERATED_AT,
   EVENT_SOURCE_RECORDS,
-} from "@/data/buffalo-events";
+} from "./bundledEvents";
 
 describe("public events index", () => {
   it("satisfies the published events contract", () => {

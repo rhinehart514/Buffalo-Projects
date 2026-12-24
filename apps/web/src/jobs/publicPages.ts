@@ -6,7 +6,7 @@ import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 import { getPublicJobs } from "./read";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
-import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
+import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
 export function jobIndexPage(): PublicPageDescriptor {

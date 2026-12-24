@@ -1,12 +1,7 @@
 import { ZodError } from "zod";
 
 import { readJsonRecord } from "@/lib/http/body";
-import {
-  verifyNetworkSubject,
-  type NetworkSubject,
-} from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { createOrganizationAdjustments } from "@/organizations/adjustments";
 import {
   OrganizationCapabilityError,
@@ -20,6 +15,11 @@ import {
   teamOnPageCommandSchema,
   type DescribeCommand,
 } from "@/organizations/teamOnPageContracts";
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/services/http/networkAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 /** What the page's team routes read and write, so tests can stand in for storage. */
 export interface TeamOnPageDependencies {

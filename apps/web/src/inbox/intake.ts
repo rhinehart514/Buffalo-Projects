@@ -18,7 +18,7 @@ import type { InboxStore } from "./store";
 
 import type { EventSourceRecord } from "@/events/schema";
 import { noStoreJson } from "@/lib/http/noStoreJson";
-import type { OrganizationRecordV1 } from "@/organizations/contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import type { JevRunner } from "@/services/jev";
 
 /** Webhook metadata is small; anything larger is not from Resend. */

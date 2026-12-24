@@ -45,7 +45,7 @@ import { firestoreAlertsStore, type Subscriber } from "../src/alerts/store";
 import {
   SavedEventAlertSchema,
   type SavedEventAlert,
-} from "../src/changes/alerts";
+} from "../src/events/changeAlerts";
 import {
   listNotifyInterests,
   markInterestNotified,
@@ -53,7 +53,7 @@ import {
   type InterestNotified,
 } from "../src/interest/store";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
-import { buildLocalSearchIntent } from "../src/map/publicSearch";
+import { buildLocalSearchIntent } from "../src/search/publicSearch";
 import { getBuffaloNowProjection } from "../src/queries/buffaloNow";
 import {
   emptyJevStats,

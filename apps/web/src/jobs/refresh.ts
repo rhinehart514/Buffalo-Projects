@@ -14,9 +14,13 @@ import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
 import { isEmployerOwnTier } from "./sourceTier";
 import { canonicalListingKey } from "./urlIdentity";
 
-import { jobKey, type JobRemoval, type JobRemovalReason } from "@/changes/jobs";
+import {
+  type JobRemoval,
+  type JobRemovalReason,
+} from "@/jobs/history/jobChanges";
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
+import { jobKey } from "@/publicData/jobIds";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
 export interface CollectedSourcePartition {

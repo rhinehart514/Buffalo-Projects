@@ -3,7 +3,10 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { registerJobsMcpTools, type JobsMcpReporting } from "../jobsMcpService";
+import {
+  registerJobsMcpTools,
+  type JobsMcpReporting,
+} from "@/search/jobs/jobsMcpService";
 
 import {
   readPayByRole,

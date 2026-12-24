@@ -8,7 +8,7 @@ import {
   ORGANIZATION_NOW,
   organizationRecordFixture,
   organizationSourceFixture,
-} from "@/organizations/testFixtures";
+} from "@/organizationRecord/testFixtures";
 
 import { createPublicMcpServer } from "./publicServer";
 import { signedInMcp } from "@/test/signedInMcp";

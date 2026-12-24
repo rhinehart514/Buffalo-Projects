@@ -18,7 +18,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
-import { correctJobHistory, JobHistorySchema } from "../src/changes/jobHistory";
+import {
+  correctJobHistory,
+  JobHistorySchema,
+} from "../src/jobs/history/jobHistory";
 import {
   TechPulseEditionSchema,
   buildTechPulseEdition,

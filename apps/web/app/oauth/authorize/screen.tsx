@@ -10,9 +10,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { Loader2 } from "@/icons";
 import { SourceMark } from "@/icons/SourceMark";
-import { authenticatedFetch } from "@/lib/http/clientFetch";
 import { ConsentCard } from "@/profile/agents/ConsentCard";
 import { OAUTH_CONSENT } from "@/projectRecord/consentLines";
+import { authenticatedFetch } from "@/services/http/clientFetch";
 import { useAuthStore } from "@/stores/authStore";
 
 const decisionSchema = z.object({

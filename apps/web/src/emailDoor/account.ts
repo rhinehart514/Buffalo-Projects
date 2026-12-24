@@ -1,5 +1,5 @@
-import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 
 export interface DoorAccountDependencies {
   readonly hasBuilder: (uid: string) => Promise<boolean>;

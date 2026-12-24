@@ -39,7 +39,7 @@
     }
   ],
   [
-    "apps/web/src/map/data.ts",
+    "apps/web/src/search/data.ts",
     {
       "from": "@/queries/buffaloNow",
       "required": [
@@ -63,7 +63,7 @@
   [
     "apps/web/app/(map)/map/page.tsx",
     {
-      "from": "@/composition/publicMap",
+      "from": "@/search/publicMapRead",
       "required": [
         {
           "name": "loadPublishedMapContext"
@@ -75,7 +75,7 @@
   [
     "apps/web/app/(map)/events/page.tsx",
     {
-      "from": "@/composition/publicMap",
+      "from": "@/search/publicMapRead",
       "required": [
         {
           "name": "loadPublishedMapContext"

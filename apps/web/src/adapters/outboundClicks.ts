@@ -10,7 +10,6 @@ import {
   isLikelyBotRequest,
 } from "@/lib/botTraffic";
 import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
-import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 import {
   parseOutboundRequest,
   type OutboundKind,
@@ -19,6 +18,7 @@ import {
 } from "@/lib/outboundLinks";
 import { within } from "@/lib/within";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
+import { checkRateLimit, ipIdentifier } from "@/services/http/rateLimit";
 import { todayIso } from "@/time/buffaloDate";
 
 /** One aggregate document per listing per Buffalo calendar day. No personal data. */

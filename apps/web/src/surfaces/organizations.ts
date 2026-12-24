@@ -3,7 +3,7 @@ import type {
   OrganizationJobReferenceV1,
   OrganizationPublicProjectionV1,
   OrganizationSourceReferenceV1,
-} from "@/organizations/contracts";
+} from "@/organizationRecord/contracts";
 
 type OrganizationSummary = OrganizationPublicProjectionV1["organization"];
 

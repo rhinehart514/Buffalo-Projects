@@ -1,4 +1,4 @@
-import { compactPay } from "@/map/compactPay";
+import { compactPay } from "@/jobs/compactPay";
 
 /**
  * Pay on one line, the way every job row and headline shows it: the site's

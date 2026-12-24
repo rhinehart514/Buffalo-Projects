@@ -16,7 +16,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { Ellipsis } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { failed } from "@/profile/projects/frame";
 import {
   HandOffSheet,
@@ -25,6 +24,7 @@ import {
 import { FromBuffaloItems } from "@/profile/projects/ProjectAhead";
 import { SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
+import { clientRequest } from "@/services/http/clientRequest";
 import type { MyTeam } from "@/teams/client";
 
 /*

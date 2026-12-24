@@ -9,8 +9,8 @@ import {
   indexableFacetLinks,
 } from "../../_facets/FacetJobsPage";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
 interface Props {

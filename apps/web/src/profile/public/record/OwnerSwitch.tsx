@@ -19,15 +19,15 @@ import {
   type SubscribeToOwnerAuth,
 } from "@/profile/owner";
 import { projectKey } from "@/profile/ownerData";
+import { ProjectRoom } from "@/profile/projects/ProjectRoom";
+import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
+import { useAuthStore } from "@/stores/authStore";
 import {
   peekOwnerRead,
   sourceOf,
   useOwnerReads,
   writeOwner,
-} from "@/profile/ownerReads";
-import { ProjectRoom } from "@/profile/projects/ProjectRoom";
-import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
-import { useAuthStore } from "@/stores/authStore";
+} from "@/stores/ownerReads";
 
 export interface OwnerReads {
   readonly page: (

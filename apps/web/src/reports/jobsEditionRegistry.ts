@@ -56,5 +56,5 @@ export function renderJobsEditionIndex(
       openings,
     }),
   );
-  return `${HEADER}import type { JobsEditionIndexEntry } from "@/reports/jobsEditionRegistry";\n\n/** Oldest first. */\nexport const JOBS_EDITION_INDEX: readonly JobsEditionIndexEntry[] = ${JSON.stringify(entries, null, 2)};\n`;
+  return `${HEADER}/** Oldest first. */\nexport const JOBS_EDITION_INDEX = ${JSON.stringify(entries, null, 2)};\n`;
 }

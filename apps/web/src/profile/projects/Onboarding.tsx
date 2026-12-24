@@ -12,7 +12,6 @@ import {
 import { z } from "zod";
 
 import { addPath } from "./addedClient";
-import { AGENT_LINE, agentLine } from "./agentLine";
 import { markKeepHandoff, takeKeepHandoff } from "./keepHandoff";
 import { CrosshairProvider, measureViews } from "./measures/charts";
 import { dateWord, dayWord, FORMULAS, hourWord, times } from "./measures/words";
@@ -27,6 +26,8 @@ import {
   WantsChoice,
 } from "./Wants";
 
+import { AGENT_LINE, agentLine } from "@/builders/agentLine";
+import type { Want } from "@/builders/wants";
 import { CopyButton } from "@/components/common/CopyButton";
 import { HeatGrid } from "@/components/patterns/Chart";
 import { BrandMark, StageGlyph } from "@/components/patterns/Instrument";
@@ -51,13 +52,12 @@ import {
   setProjectHeading,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
-import { weekApi } from "@/profile/week/weekApi";
 import { withPicks } from "@/projectRecord/added";
 import type { RepoPreview } from "@/projectRecord/read/preview";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-import type { Want } from "@/week/wants";
+import { weekApi } from "@/week/weekApi";
 
 /*
  * Starting a project, in one modal (Jacob, 12/14: one flow), each step built

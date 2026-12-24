@@ -3,8 +3,7 @@ import "server-only";
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { EMPLOYER_EMAILS_COLLECTION } from "./storagePaths";
-
+import { EMPLOYER_EMAILS_COLLECTION } from "@/organizationRecord/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 // employerEmails/{organizationId}   when we last emailed its people, and whether they said stop

@@ -3,12 +3,12 @@ import { JOB_DECISION_GATES } from "./decisionGates";
 import type { PublishedJob } from "./schema";
 
 import type { LivenessStrikes } from "@/changes/firstSeen";
-import { jobKey } from "@/changes/jobs";
 import {
   CollectorError,
   fetchTextWithStatus,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { jobKey } from "@/publicData/jobIds";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import {
   decide,

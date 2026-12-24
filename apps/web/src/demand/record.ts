@@ -6,8 +6,8 @@ import {
 } from "./signal";
 
 import { isLikelyBotRequest } from "@/lib/botTraffic";
-import { ipIdentifier } from "@/lib/http/rateLimit";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
+import { ipIdentifier } from "@/services/http/rateLimit";
 
 interface RecorderDependencies {
   configured: () => boolean;

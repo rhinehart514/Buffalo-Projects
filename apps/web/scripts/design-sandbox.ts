@@ -1,11 +1,11 @@
 import {
-  parseOrganizationGrant,
-  parseOrganizationRecord,
-} from "../src/organizations/contracts";
+  organizationGrantSchema,
+  organizationRecordSchema,
+} from "@buffalo/schema";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
-} from "../src/organizations/testFixtures";
+} from "../src/organizationRecord/testFixtures";
 
 export const DESIGN_PROJECT = "demo-buffalo";
 export const DESIGN_EMAIL = "designer@example.com";
@@ -37,7 +37,7 @@ export function assertDesignEmulators(
 
 export function designRecords(subjectId: string) {
   const organizationId = "organization:jacob-design-sandbox";
-  const organization = parseOrganizationRecord(
+  const organization = organizationRecordSchema.parse(
     organizationRecordFixture({
       id: organizationId,
       slug: "jacob-design-sandbox",
@@ -51,7 +51,7 @@ export function designRecords(subjectId: string) {
       revision: 1,
     }),
   );
-  const organizationGrant = parseOrganizationGrant(
+  const organizationGrant = organizationGrantSchema.parse(
     organizationGrantFixture({
       id: "grant:design-owner",
       organizationId,
@@ -71,7 +71,7 @@ export function designRecords(subjectId: string) {
 /** Published examples exist only in demo-buffalo; they do not represent an operator. */
 export function publishedDesignRecords(subjectId: string) {
   const organizationId = "organization:integration-review";
-  const organization = parseOrganizationRecord(
+  const organization = organizationRecordSchema.parse(
     organizationRecordFixture({
       id: organizationId,
       slug: "integration-review-organization",
@@ -83,7 +83,7 @@ export function publishedDesignRecords(subjectId: string) {
       authoredLinks: [],
     }),
   );
-  const organizationGrant = parseOrganizationGrant(
+  const organizationGrant = organizationGrantSchema.parse(
     organizationGrantFixture({
       id: "grant:integration-owner",
       organizationId,

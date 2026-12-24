@@ -16,7 +16,7 @@ import {
 } from "./adoption";
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 
-import { adminEmails as parseAdminEmails } from "@/lib/http/adminAuth";
+import { adminEmails as parseAdminEmails } from "@/services/http/adminAuth";
 
 // Reads what adoption.ts counts. Read-only. Record events come from one
 // collection-group query on recordedAt (firestore.indexes.json carries the

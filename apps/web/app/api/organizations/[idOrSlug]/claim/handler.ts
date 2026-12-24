@@ -2,12 +2,7 @@ import type { NextResponse } from "next/server";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import { readJsonBody } from "@/lib/http/body";
-import {
-  verifyNetworkSubject,
-  type NetworkSubject,
-} from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import {
   findPublicOrganization,
   type FindOrganizationInput,
@@ -21,6 +16,11 @@ import {
   type OrganizationClaimRequestInput,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/services/http/networkAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { joinOrganizationTeam } from "@/teams/store";
 
 interface ClaimRouteDependencies {

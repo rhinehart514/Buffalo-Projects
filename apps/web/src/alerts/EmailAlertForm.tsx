@@ -7,7 +7,7 @@ import { alertLayers } from "./searchIdentity";
 
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import type { PublicMapLayer } from "@/map/types";
+import type { PublicMapLayer } from "@/search/types";
 
 type Frequency = "daily" | "weekly";
 

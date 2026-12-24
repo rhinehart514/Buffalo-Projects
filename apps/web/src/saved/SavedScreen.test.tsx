@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SavedScreen } from "./SavedScreen";
 
 import type { SavedNow, SavedOpportunity } from "@/next-steps/contracts";
-import { forgetOwnerReads } from "@/profile/ownerReads";
-import type { WeekApi } from "@/profile/week/weekApi";
+import { forgetOwnerReads } from "@/stores/ownerReads";
+import type { WeekApi } from "@/week/weekApi";
 import { useAuthStore } from "@/stores/authStore";
 import { mockAuth, mockUser } from "@/test/setup/firebase-mocks";
 import type { WeekView } from "@/week/contracts";

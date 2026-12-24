@@ -7,7 +7,7 @@ import {
   beginAccountDeletion,
   completeAccountDeletion,
   deleteAccountData,
-} from "@/builders/deletion";
+} from "@/account/deletion";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const prefix = `staged-delete-${randomUUID()}`;

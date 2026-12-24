@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
 import { createPublicMcpServer } from "./publicServer";
 
 import { DELETE, GET, OPTIONS } from "./route";

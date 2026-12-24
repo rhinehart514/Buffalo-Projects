@@ -6,13 +6,7 @@ import {
   type OrganizationBenchmarks,
 } from "./benchmarks";
 import { organizationChanges, type OrganizationChanges } from "./changes";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
-import type { PublishedAnswer } from "./employerAnswer";
 import { OrganizationTeamError } from "./managementErrors";
-import {
-  publicOrganizationOffering,
-  type PublicOrganizationOffering,
-} from "./offeringContracts";
 import { createOrganizationOfferings } from "./offerings";
 import { organizationOpenRoles } from "./openRoles";
 import type { OpenRolesRead } from "./openRolesRead";
@@ -21,10 +15,16 @@ import { publicRoleAnswers } from "./roleAnswers";
 import { readRoleAnswers } from "./roleAnswersRead";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import type { JobHistory } from "@/changes/jobHistory";
-import { jobHistory } from "@/changes/jobHistoryLedger";
 import { getIndexableEvents } from "@/events/publicIndex";
+import type { JobHistory } from "@/jobs/history/jobHistory";
+import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { getPublicJobs } from "@/jobs/read";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import type { PublishedAnswer } from "@/organizationRecord/employerAnswer";
+import {
+  publicOrganizationOffering,
+  type PublicOrganizationOffering,
+} from "@/organizationRecord/offeringContracts";
 import { todayIso } from "@/time/buffaloDate";
 
 export type ReadRoleAnswers = (
