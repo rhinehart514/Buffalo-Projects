@@ -1,7 +1,11 @@
 #!/usr/bin/env node
+// Holds the server and domain TypeScript a PR touches to a coverage floor.
+// `--run` first runs the tests that reach those files, measuring only them, and
+// runs nothing when the PR touches none. The suite-wide thresholds in
+// apps/web/vitest.config.ts need every test, so CI checks those nightly.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +44,30 @@ export function isCoverageCandidate(filePath) {
     EXECUTABLE_PATH.test(normalized) &&
     !COVERAGE_EXCEPTIONS.some((pattern) => pattern.test(normalized))
   );
+}
+
+/** Vitest arguments that measure `filePaths` with only the tests that import them. */
+export function coverageRunArgs(filePaths) {
+  const files = filePaths.map((filePath) =>
+    filePath.replace(/^apps\/web\//u, ""),
+  );
+  return [
+    "related",
+    ...files,
+    "--run",
+    "--passWithNoTests",
+    "--fileParallelism",
+    "--coverage",
+    "--coverage.reporter=json-summary",
+    // `[id]` and `(public)` folders would otherwise read as glob patterns.
+    ...files.map(
+      (file) => `--coverage.include=${file.replace(/[()[\]{}!*?]/gu, "\\$&")}`,
+    ),
+    // A slice of the suite can't meet floors set for all of it.
+    ...["lines", "statements", "branches", "functions"].map(
+      (metric) => `--coverage.thresholds.${metric}=0`,
+    ),
+  ];
 }
 
 export function assessChangedCoverage(changes, coverageByPath) {
@@ -96,6 +124,17 @@ function parseChanges(baseSha) {
     .filter((change) => existsSync(path.join(ROOT, change.path)));
 }
 
+function runRelatedTests(filePaths) {
+  rmSync(COVERAGE_PATH, { force: true });
+  const web = ["--filter", "@buffalo/web"];
+  for (const args of [
+    [...web, "mcp:build:discovery"],
+    [...web, "exec", "vitest", ...coverageRunArgs(filePaths)],
+  ]) {
+    execFileSync("pnpm", args, { cwd: ROOT, stdio: "inherit" });
+  }
+}
+
 function loadCoverage() {
   if (!existsSync(COVERAGE_PATH)) {
     throw new Error(
@@ -136,6 +175,10 @@ function main() {
   if (candidates.length === 0) {
     console.log("Changed-file coverage: no executable web TypeScript changed.");
     return;
+  }
+
+  if (process.argv.includes("--run")) {
+    runRelatedTests(candidates.map((change) => change.path));
   }
 
   const failures = assessChangedCoverage(candidates, loadCoverage());

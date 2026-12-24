@@ -3,12 +3,15 @@
 //   docs:  only prose changed. Nothing to build or test.
 //   small: app code only. Fast checks plus the tests that import what changed.
 //   full:  anything that can break the build, deploy, data or contracts.
+// Also says whether the change has any file changed-file coverage measures, so
+// CI skips that job when there is nothing to measure.
 // A wrong "small" is caught by the nightly full run and by App Hosting's own
 // build, which keeps the previous rollout live when a build fails.
 
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { isCoverageCandidate } from "./check-changed-coverage.mjs";
 
 /** Past this many files a change is big enough to deserve everything. */
 export const SMALL_LIMIT = 30;
@@ -62,6 +65,13 @@ export function ciTier(changes) {
   return "small";
 }
 
+/** Whether any added or edited file has a coverage floor to clear. */
+export function needsCoverage(changes) {
+  return changes.some(
+    ({ status, path }) => status !== "D" && isCoverageCandidate(path),
+  );
+}
+
 export function parseNameStatus(text) {
   return text
     .split("\n")
@@ -79,6 +89,7 @@ function main() {
   const [base, head = "HEAD"] = process.argv.slice(2);
   const forced = process.env.CI_TIER;
   let tier;
+  let coverage = true;
   if (forced === "full" || !base) {
     tier = "full";
   } else {
@@ -87,11 +98,16 @@ function main() {
       ["diff", "--name-status", "--find-renames", `${base}...${head}`],
       { encoding: "utf8" },
     );
-    tier = diff.status === 0 ? ciTier(parseNameStatus(diff.stdout)) : "full";
+    const changes = diff.status === 0 ? parseNameStatus(diff.stdout) : null;
+    tier = changes ? ciTier(changes) : "full";
+    coverage = changes ? needsCoverage(changes) : true;
   }
   process.stdout.write(`${tier}\n`);
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `tier=${tier}\n`);
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `tier=${tier}\ncoverage=${coverage}\n`,
+    );
   }
 }
 
