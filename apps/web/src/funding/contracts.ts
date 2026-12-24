@@ -145,6 +145,8 @@ export const fundingRuleSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   z.object({ kind: z.literal("mwbe"), ...ruleBase }).strict(),
+  /** Already in business: only where the page itself asks for it. */
+  z.object({ kind: z.literal("operating"), ...ruleBase }).strict(),
   z.object({ kind: z.literal("note"), ...ruleBase }).strict(),
 ]);
 export type FundingRule = z.infer<typeof fundingRuleSchema>;
@@ -162,7 +164,10 @@ export const fundingProgramSchema = z
     summary: z.string().trim().min(1).max(240),
     sourceUrl: httpsUrl,
     applyUrl: httpsUrl.nullable(),
-    /** `deadline`: one stated date. `rolling`: always open. `upcoming`: opens later. */
+    /**
+     * `deadline`: one stated date. `rolling`: always open. `upcoming`: opens
+     * later; with its closing date stated too, it opens and closes by date.
+     */
     status: z.enum(["deadline", "rolling", "upcoming"]),
     deadline: isoDay.nullable(),
     opensAt: isoDay.nullable(),
@@ -180,11 +185,23 @@ export const fundingProgramSchema = z
         message: "A program with a deadline states the date.",
       });
     }
-    if (program.status !== "deadline" && program.deadline) {
+    if (program.status === "rolling" && program.deadline) {
       context.addIssue({
         code: "custom",
         path: ["deadline"],
-        message: "Only status deadline carries a deadline.",
+        message: "A rolling program has no deadline.",
+      });
+    }
+    if (
+      program.status === "upcoming" &&
+      program.deadline &&
+      (!program.opensAt || program.opensAt > program.deadline)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["opensAt"],
+        message:
+          "An upcoming program with a closing date states the day it opens, on or before that date.",
       });
     }
     if (program.status !== "upcoming" && program.opensAt) {

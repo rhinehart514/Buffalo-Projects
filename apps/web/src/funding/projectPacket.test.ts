@@ -170,6 +170,22 @@ describe("a project's funding packet", () => {
       input(facts, {}, submissions),
     );
     expect(again.next).toMatch(/already sent this on 2026-12-08/u);
+    const noted = program("noted", [
+      teamRule,
+      { kind: "note", line: "Not for retail.", quote: QUOTE_PLACE },
+    ]);
+    const check = fundingPacket(noted, input(facts));
+    expect(check.fit).toBe("check");
+    expect(check.missing).toEqual([]);
+    expect(check.next).toContain(QUOTE_PLACE);
+    expect(check.next).toMatch(/before (?:you draft|drafting)/iu);
+    expect(
+      fundingOverview([noted, program("met", [teamRule])], input(facts))
+        .programs,
+    ).toMatchObject([
+      { id: "met", fit: "open", checkFirst: [] },
+      { id: "noted", fit: "check", checkFirst: ["Not for retail."] },
+    ]);
     const ruledOut = fundingPacket(program("one", [placeRule]), input(facts));
     expect(ruledOut.next).toMatch(/don't draft/u);
   });

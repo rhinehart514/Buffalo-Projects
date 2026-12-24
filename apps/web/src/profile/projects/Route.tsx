@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
+import { times } from "./measures/words";
 import styles from "./Route.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -20,6 +21,7 @@ import {
   FUNDING_TEAM_LABELS,
   FUNDING_TEAMS,
   type FundingAnswers,
+  fundingFitLabel,
 } from "@/funding/fit";
 import {
   type FundingRoute,
@@ -35,7 +37,7 @@ import type { Around } from "@/profile/projects/around";
  * The route: from where the project is now to where its owners said it is
  * going, with the open programs on the way placed by their own deadlines and
  * sized by the amount their own page states. Filled stops meet the stated
- * rules today; hollow ones wait on an answer. The one question that decides
+ * rules today; hollow ones wait on an answer or a look at their page. The one question that decides
  * the most sits on top, answered with a tap, and the route redraws.
  */
 
@@ -218,6 +220,40 @@ function place(
   ];
 }
 
+/** Rows listed of each kind before "More on Funding". */
+const CHECKS_SHOWN = 4;
+const ASKS_SHOWN = 3;
+
+/**
+ * What a row says beside a program's name: what its stated rules say of these
+ * answers, who runs it and, where its page comes first, what to look for.
+ */
+export function StopFit({
+  stop,
+  answers,
+}: {
+  stop: RouteStop;
+  answers: FundingAnswers;
+}) {
+  return (
+    <span className={styles["about"]}>
+      <span className={styles["quiet"]}>
+        {[
+          fundingFitLabel(stop.fit, answers),
+          stop.organizer === stop.name ? null : stop.organizer,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </span>
+      {stop.fit === "check" && stop.notes.length ? (
+        <span className={styles["notes"]}>
+          {stop.notes.map((note) => note.line).join(" ")}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 export function RouteView({
   route,
   now,
@@ -242,12 +278,16 @@ export function RouteView({
   /** Tuesday night, closing the list; null when the page shows it elsewhere. */
   night: Around["night"] | null;
 }) {
-  const stops = [...route.meets, ...route.open];
+  const stops = [...route.meets, ...route.check, ...route.open];
   const placed = place(stops);
   const dated = placed.filter((p) => p.stop.daysLeft !== null);
   const rolling = placed.length - dated.length;
-  const listed = [...route.meets, ...route.open.slice(0, 3)];
-  const more = route.open.length - Math.min(3, route.open.length);
+  const listed = [
+    ...route.meets,
+    ...route.check.slice(0, CHECKS_SHOWN),
+    ...route.open.slice(0, ASKS_SHOWN),
+  ];
+  const more = stops.length - listed.length;
   return (
     <div className={styles["route"]}>
       <FundingAsk
@@ -260,7 +300,7 @@ export function RouteView({
       <div
         className={styles["line"]}
         role="img"
-        aria-label={`From now (${nowWord}) to ${to}: ${route.meets.length} programs meet the stated rules, ${route.open.length} need one answer${route.next ? `, the next deadline in ${whenWord(route.next)}` : ""}.`}
+        aria-label={`From now (${nowWord}) to ${to}: ${times(route.meets.length, "program")} whose stated rules fit, ${route.check.length} to check on their page first, ${route.open.length} waiting on one answer${route.next ? `, the next deadline in ${whenWord(route.next)}` : ""}.`}
       >
         <span className={styles["track"]} />
         <span className={styles["end"]} data-at="start">
@@ -308,14 +348,7 @@ export function RouteView({
             >
               <span className={styles["figure"]}>{figureOf(stop)}</span>
               <span className={styles["name"]}>{stop.name}</span>
-              <span className={styles["quiet"]}>
-                {[
-                  stop.fit === "unknown" ? "Needs one answer" : null,
-                  stop.organizer === stop.name ? null : stop.organizer,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
+              <StopFit stop={stop} answers={answers} />
             </Link>
           </li>
         ))}
@@ -323,9 +356,9 @@ export function RouteView({
           <li>
             <Link href="/funding" className={styles["row"]} data-fit="unknown">
               <span className={styles["figure"]}>+{more}</span>
-              <span className={styles["name"]}>More to check</span>
+              <span className={styles["name"]}>More on Funding</span>
               <span className={styles["quiet"]}>
-                Each needs one answer its own page asks for
+                Each with the rules its own page states
               </span>
             </Link>
           </li>

@@ -140,7 +140,18 @@ export interface FundingCheck {
   readonly quote: string;
 }
 
-export type FundingFitState = "open" | "unknown" | "not-for-you";
+/**
+ * `open`: every stated rule was decided and passed. `check`: every rule we
+ * can decide passes, or none is stated, and the page says something only a
+ * person can judge. `unknown`: a rule waits on an answer.
+ */
+export const FUNDING_FIT_STATES = [
+  "open",
+  "check",
+  "unknown",
+  "not-for-you",
+] as const;
+export type FundingFitState = (typeof FUNDING_FIT_STATES)[number];
 
 export interface FundingFit {
   readonly state: FundingFitState;
@@ -222,6 +233,11 @@ export function checkFundingRule(
         return "unknown";
       }
       return answers.mwbeCertified ? "pass" : "fail";
+    case "operating":
+      if (!answers.age) {
+        return "unknown";
+      }
+      return answers.age === "not-started" ? "fail" : "pass";
     case "note":
       return "unknown";
   }
@@ -229,8 +245,9 @@ export function checkFundingRule(
 
 /**
  * Which of a program's stated rules these answers meet. A failed rule rules
- * it out; an unanswered one leaves it open to check; notes are shown, never
- * decided. With no rules stated, nothing rules a founder out.
+ * it out, then an unanswered one waits on its answer. A note is shown, never
+ * decided, so a program with one left over, or with no rule to decide, is for
+ * the founder to check on its page and never reads as met.
  */
 export function fundingFit(
   program: { readonly rules: readonly FundingRule[] },
@@ -243,22 +260,27 @@ export function fundingFit(
       line: rule.line,
       quote: rule.quote,
     }));
+  const notes = program.rules
+    .filter((rule) => rule.kind === "note")
+    .map((rule) => ({ line: rule.line, quote: rule.quote }));
   return {
     state: checks.some((check) => check.state === "fail")
       ? "not-for-you"
       : checks.some((check) => check.state === "unknown")
         ? "unknown"
-        : "open",
+        : notes.length || !checks.length
+          ? "check"
+          : "open",
     checks,
-    notes: program.rules
-      .filter((rule) => rule.kind === "note")
-      .map((rule) => ({ line: rule.line, quote: rule.quote })),
+    notes,
   };
 }
 
+/** The one set of words for the answer, on every screen and to every agent. */
 export const FUNDING_FIT_LABELS: Record<FundingFitState, string> = {
-  open: "Meets the stated rules",
-  unknown: "Needs an answer",
+  open: "Stated rules fit",
+  check: "Check their page first",
+  unknown: "Needs one answer",
   "not-for-you": "Doesn't meet a stated rule",
 };
 
@@ -267,15 +289,25 @@ export function hasFundingAnswers(answers: FundingAnswers): boolean {
   return Object.values(answers).some((value) => value !== undefined);
 }
 
-const FIT_ORDER: Record<FundingFitState, number> = {
+/** The answer said to a person; nothing until they have given a fact to go on. */
+export function fundingFitLabel(
+  fit: FundingFitState,
+  answers: FundingAnswers,
+): string | null {
+  return hasFundingAnswers(answers) ? FUNDING_FIT_LABELS[fit] : null;
+}
+
+/** What they should look at first, before what needs an answer, before the rest. */
+export const FUNDING_FIT_ORDER: Record<FundingFitState, number> = {
   open: 0,
-  unknown: 1,
-  "not-for-you": 2,
+  check: 1,
+  unknown: 2,
+  "not-for-you": 3,
 };
 
 /**
- * Programs in the order a founder should look at them: open to them first,
- * then those needing fewest answers, then the rest; each group keeps the
+ * Programs in the order a founder should look at them: rules met first, then
+ * a page to check, then those needing fewest answers, then the rest; each group keeps the
  * list's soonest-deadline order. Orders programs for one founder, never people.
  */
 export function sortFundingByFit<
@@ -292,7 +324,8 @@ export function sortFundingByFit<
     }))
     .sort(
       (left, right) =>
-        FIT_ORDER[left.fit.state] - FIT_ORDER[right.fit.state] ||
+        FUNDING_FIT_ORDER[left.fit.state] -
+          FUNDING_FIT_ORDER[right.fit.state] ||
         left.fit.checks.filter((check) => check.state === "unknown").length -
           right.fit.checks.filter((check) => check.state === "unknown")
             .length ||

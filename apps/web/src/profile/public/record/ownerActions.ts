@@ -538,7 +538,10 @@ export interface ProgramOpenToIt {
   readonly name: string;
   readonly organizer: string;
   readonly path: string;
-  readonly fit: Exclude<FundingFitState, "not-for-you">;
+  /** Null until the project has a company fact to go on. */
+  readonly fit: Exclude<FundingFitState, "not-for-you"> | null;
+  /** For fit "check": what to look for on its page first. */
+  readonly checkFirst?: readonly string[];
   readonly submitted: boolean;
 }
 
@@ -567,7 +570,8 @@ export async function fundingOpenTo(
               name: program.name,
               organizer: program.organizer,
               path: fundingProgramPath(program.id),
-              fit: program.fit,
+              fit: overview.company.length ? program.fit : null,
+              checkFirst: overview.company.length ? program.checkFirst : [],
               submitted: program.submitted,
             },
           ],

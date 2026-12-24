@@ -1,4 +1,4 @@
-import { fundingProgramPath } from "./catalog";
+import { fundingKeyDate, fundingProgramPath } from "./catalog";
 import type { FundingProgram } from "./contracts";
 
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
@@ -28,15 +28,6 @@ function nextDay(day: string): string {
   const date = new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);
-}
-
-/** The one date that matters: the deadline, or the day applications open. */
-function keyDate(program: FundingProgram): string | null {
-  return program.status === "deadline"
-    ? program.deadline
-    : program.status === "upcoming"
-      ? program.opensAt
-      : null;
 }
 
 /** One program's all-day event, with a reminder a week before. */
@@ -92,7 +83,7 @@ export function fundingCalendar(
   program: FundingProgram,
   now: Date = new Date(),
 ): string | null {
-  const day = keyDate(program);
+  const day = fundingKeyDate(program);
   return day
     ? calendar(null, [programEvent(program, day, stampOf(now))])
     : null;
@@ -107,7 +98,7 @@ export function fundingDeadlinesCalendar(
   return calendar(
     "Buffalo & WNY founder funding deadlines (Buffalo Projects)",
     programs.flatMap((program) => {
-      const day = keyDate(program);
+      const day = fundingKeyDate(program);
       return day ? [programEvent(program, day, stamp)] : [];
     }),
   );

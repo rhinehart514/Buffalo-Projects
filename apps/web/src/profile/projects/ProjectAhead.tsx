@@ -91,7 +91,7 @@ export function ProjectAhead({
   people: People;
   /** Open programs with what their stated rules say of this project, once read. */
   programs: readonly ProgramOpenToIt[];
-  fitWord: (program: ProgramOpenToIt) => string;
+  fitWord: (program: ProgramOpenToIt) => string | null;
 }) {
   const { items, failed, change } = useAdded(projectId);
   const now = new Date();

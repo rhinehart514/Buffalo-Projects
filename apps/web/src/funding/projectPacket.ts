@@ -6,7 +6,12 @@ import {
 } from "@buffalo/schema";
 
 import type { FundingProgram, FundingRule } from "./contracts";
-import { fundingFit, type FundingAnswers, type FundingFitState } from "./fit";
+import {
+  FUNDING_FIT_ORDER,
+  type FundingAnswers,
+  type FundingFit,
+  fundingFit,
+} from "./fit";
 
 /**
  * A Project's funding packet: one program's stated requirements, each
@@ -62,6 +67,7 @@ const RULE_KEY: Readonly<
   "max-raised": "raised",
   sector: "sector",
   mwbe: "certifications",
+  operating: "founded",
 };
 
 function monthsBetween(
@@ -192,18 +198,17 @@ export function fundingOverview(
   input: PacketInput,
 ) {
   const answers = fundingAnswersOf(input.company.facts, input.today);
-  const rank: Record<FundingFitState, number> = {
-    open: 0,
-    unknown: 1,
-    "not-for-you": 2,
-  };
   const rows = programs
     .map((program, index) => ({
       program,
       fit: fundingFit(program, answers),
       index,
     }))
-    .sort((a, b) => rank[a.fit.state] - rank[b.fit.state] || a.index - b.index);
+    .sort(
+      (a, b) =>
+        FUNDING_FIT_ORDER[a.fit.state] - FUNDING_FIT_ORDER[b.fit.state] ||
+        a.index - b.index,
+    );
   return {
     company: companyLines(input.company.lines),
     programs: rows.map(({ program, fit }) => ({
@@ -214,6 +219,9 @@ export function fundingOverview(
       deadline: program.deadline,
       status: program.status,
       fit: fit.state,
+      /** For fit "check": what to read on its page before calling it met. */
+      checkFirst:
+        fit.state === "check" ? fit.notes.map((note) => note.line) : [],
       sourceUrl: program.sourceUrl,
       checkedAt: program.checkedAt,
       submitted: input.submissions.some((s) => s.programId === program.id),
@@ -226,6 +234,14 @@ export function fundingOverview(
     ),
     next: "Pick one with buffalo.funding programId to get its packet. " + HOW,
   };
+}
+
+/** For fit "check": what to read before drafting, in the page's own words. */
+function readFirst(program: FundingProgram, notes: FundingFit["notes"]) {
+  const said = notes.map((note) => `"${note.quote}"`).join("; ");
+  return said
+    ? `Before you draft, read these conditions on ${program.sourceUrl} with a person, since we can't decide them: ${said}. If one rules the company out, stop there.`
+    : `Before you draft, read ${program.sourceUrl} with a person: it states no rule we can decide.`;
 }
 
 /** One program's packet: each requirement answered or asked, with evidence and prior submissions. */
@@ -289,6 +305,8 @@ export function fundingPacket(program: FundingProgram, input: PacketInput) {
         ? `Someone on this project already sent this on ${submitted[0]!.at.slice(0, 10)}. Don't send it again unless a person says to. ${HOW}`
         : fit.state === "not-for-you"
           ? "A stated rule rules this program out for the company as its facts stand. Tell a person which one; don't draft."
-          : HOW,
+          : fit.state === "check"
+            ? `${readFirst(program, fit.notes)} ${HOW}`
+            : HOW,
   };
 }

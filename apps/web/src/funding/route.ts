@@ -11,14 +11,19 @@ import {
   type FundingProgram,
 } from "./contracts";
 import { fundingDaysLeft, MONEY } from "./display";
-import { fundingFit, type FundingAnswers, type FundingFitState } from "./fit";
+import {
+  type FundingAnswers,
+  type FundingFit,
+  fundingFit,
+  type FundingFitState,
+} from "./fit";
 import { missingFor } from "./projectPacket";
 
 /*
  * The route: where a builder says a project is going (its heading), and the
  * open programs on the way there, from the catalog's own quotes. The builder
  * picks the heading; nothing here suggests one, ranks people or says
- * "eligible": a program's stated rules are met, unknown or not met. Amounts
+ * "eligible": a program's stated rules are met, to check, unknown or not met. Amounts
  * are only what the organizer's award quote states, added up per kind so a
  * loan ceiling never reads as grant money.
  */
@@ -138,7 +143,9 @@ export interface RouteStop {
   readonly path: string;
   readonly sourceUrl: string;
   /** Each stated rule, met or not or unanswered, with its quote. */
-  readonly checks: ReturnType<typeof fundingFit>["checks"];
+  readonly checks: FundingFit["checks"];
+  /** What its page also says, for the person to judge, with its quote. */
+  readonly notes: FundingFit["notes"];
 }
 
 export interface RouteTotal {
@@ -159,12 +166,14 @@ export interface FundingRoute {
   readonly heading: RouteCover;
   /** Programs whose stated rules this project meets today. */
   readonly meets: readonly RouteStop[];
+  /** Programs whose page says something the person has to judge first; never met. */
+  readonly check: readonly RouteStop[];
   /** Programs with a stated rule still unanswered. */
   readonly open: readonly RouteStop[];
   /** Programs a stated rule rules out; counted, never listed first. */
   readonly ruledOut: number;
   readonly totals: readonly RouteTotal[];
-  /** The soonest dated deadline among met and unanswered programs. */
+  /** The soonest dated deadline among every program not ruled out. */
   readonly next: RouteStop | null;
   /** The one answer that decides the most programs still open to check. */
   readonly nextFact: RouteNextFact | null;
@@ -174,7 +183,7 @@ export interface FundingRoute {
 
 function stopOf(
   program: FundingProgram,
-  fit: ReturnType<typeof fundingFit>,
+  fit: FundingFit,
   today: string,
 ): RouteStop {
   return {
@@ -189,6 +198,7 @@ function stopOf(
     path: fundingProgramPath(program.id),
     sourceUrl: program.sourceUrl,
     checks: fit.checks,
+    notes: fit.notes,
   };
 }
 
@@ -229,6 +239,7 @@ export function fundingRoute(
   }));
   const stops = fitted.map(({ program, fit }) => stopOf(program, fit, today));
   const meets = stops.filter((s) => s.fit === "open").sort(byDeadline);
+  const check = stops.filter((s) => s.fit === "check").sort(byDeadline);
   const open = stops.filter((s) => s.fit === "unknown").sort(byDeadline);
   const totals = TOTAL_ORDER.flatMap((kind) => {
     const of = meets.filter((s) => moneyKind(s.kind) === kind);
@@ -250,12 +261,14 @@ export function fundingRoute(
   return {
     heading,
     meets,
+    check,
     open,
     ruledOut: stops.filter((s) => s.fit === "not-for-you").length,
     totals,
     next:
-      [...meets, ...open].sort(byDeadline).find((s) => s.daysLeft !== null) ??
-      null,
+      [...meets, ...check, ...open]
+        .sort(byDeadline)
+        .find((s) => s.daysLeft !== null) ?? null,
     nextFact: first
       ? {
           key: first.key,

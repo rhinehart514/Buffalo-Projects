@@ -18,7 +18,9 @@ import {
 } from "./contracts";
 import {
   FUNDING_FIT_LABELS,
+  FUNDING_FIT_STATES,
   type FundingAnswers,
+  type FundingFitState,
   fundingAnswersSchema,
   sortFundingByFit,
 } from "./fit";
@@ -163,10 +165,20 @@ const routeStopSchema = z.object({
   url: z.url(),
 });
 
+/** What the program's page also says, for a person to judge. */
+const conditionSchema = z.object({ line: z.string(), quote: z.string() });
+
 const routeSchema = z
   .object({
     heading: z.enum(["money", "programs"]),
     meetsStatedRules: z.array(routeStopSchema),
+    checkFirst: z
+      .array(
+        routeStopSchema.extend({ alsoOnTheirPage: z.array(conditionSchema) }),
+      )
+      .describe(
+        "Not met: every rule we can decide passes, or none is stated, and the person has to read the page's own conditions first.",
+      ),
     toCheck: z
       .number()
       .int()
@@ -191,7 +203,7 @@ const routeSchema = z
     showThePerson: z.string(),
   })
   .describe(
-    "The route for the heading: programs whose stated rules the answers meet, stated award amounts added up per kind (never a loan ceiling as grant money), the soonest deadline, and the one question that decides the most programs still to check.",
+    "The route for the heading: programs whose stated rules the answers meet, the ones to check on their own page first, stated award amounts of the met ones added up per kind (never a loan ceiling as grant money), the soonest deadline, and the one question that decides the most programs still to check.",
   );
 
 const fitCheckSchema = z.object({
@@ -204,17 +216,20 @@ export const checkFundingFitMcpOutputSchema = z.object({
   programs: z.array(
     agentProgramSchema.extend({
       fit: z.object({
-        state: z.enum(["open", "unknown", "not-for-you"]),
+        state: z
+          .enum(FUNDING_FIT_STATES)
+          .describe(
+            "open: every stated rule is met. check: read alsoOnTheirPage with the person first; not met yet. unknown: a rule waits on an answer. not-for-you: a stated rule rules it out.",
+          ),
         label: z.string(),
         checks: z.array(fitCheckSchema),
-        alsoOnTheirPage: z.array(
-          z.object({ line: z.string(), quote: z.string() }),
-        ),
+        alsoOnTheirPage: z.array(conditionSchema),
       }),
     }),
   ),
   counts: z.object({
     open: z.number().int(),
+    check: z.number().int(),
     unknown: z.number().int(),
     notForYou: z.number().int(),
   }),
@@ -227,7 +242,7 @@ export const checkFundingFitMcpOutputSchema = z.object({
 });
 
 const FIT_GUIDANCE =
-  "Fit is decided only from rules each program's own page states, each with its quote; alsoOnTheirPage lists conditions to read but not decided here. Ask the founder for any answer a check marks unknown rather than guessing. To apply, open applyUrl with the founder; you may help them draft answers from facts they confirm, but never submit, sign or pay for them, and never claim they qualify beyond these checks. The organizer decides.";
+  "Fit is decided only from rules each program's own page states, each with its quote; alsoOnTheirPage lists conditions to read but not decided here. State check means those conditions, or a page that states no rule, still have to be read with the founder: never say it is met. Ask the founder for any answer a check marks unknown rather than guessing. To apply, open applyUrl with the founder; you may help them draft answers from facts they confirm, but never submit, sign or pay for them, and never claim they qualify beyond these checks. The organizer decides.";
 
 function toAgentProgram(program: FundingProgram) {
   return {
@@ -280,6 +295,10 @@ function agentRoute(
   return {
     heading,
     meetsStatedRules: route.meets.map(agentStop),
+    checkFirst: route.check.map((stop) => ({
+      ...agentStop(stop),
+      alsoOnTheirPage: stop.notes.map((note) => ({ ...note })),
+    })),
     toCheck: route.open.length,
     ruledOut: route.ruledOut,
     statedTotals: route.totals.map((t) => ({ ...t })),
@@ -287,7 +306,7 @@ function agentRoute(
     askNext: route.nextFact
       ? { question: route.nextFact.question, decides: route.nextFact.decides }
       : null,
-    showThePerson: `To see this route beside their own work and keep it, give the person ${PUBLIC_SITE_URL}${bringHref(["owner/name"], heading, answers).replace("owner%2Fname", "owner/name,owner/name")} with their public repositories in place of owner/name. Say "meets the stated rules", never "eligible"; the organizer decides. A stated total is the most each organizer's page states, added up: say so, and that one large ceiling can dominate it.`,
+    showThePerson: `To see this route beside their own work and keep it, give the person ${PUBLIC_SITE_URL}${bringHref(["owner/name"], heading, answers).replace("owner%2Fname", "owner/name,owner/name")} with their public repositories in place of owner/name. Say "stated rules fit" only for meetsStatedRules, "check their page first" for checkFirst, never "eligible"; the organizer decides. A stated total is the most each organizer's page states, added up: say so, and that one large ceiling can dominate it.`,
   };
 }
 
@@ -381,7 +400,7 @@ export function registerFundingMcpTools(
     {
       title: "Which Buffalo funding and programs fit this company",
       description:
-        "Check a company against every open program's stated eligibility (where it is, how long it has operated, team size, money raised, sector, New York MWBE certification). Every answer is optional and nothing identifies a person. Returns programs open to it first, each rule with the quote it comes from.",
+        "Check a company against every open program's stated eligibility (where it is, how long it has operated, team size, money raised, sector, New York MWBE certification). Every answer is optional and nothing identifies a person. Returns programs whose stated rules it meets first, then ones to check on their own page, each rule and condition with the quote it comes from.",
       inputSchema: checkFundingFitMcpInputSchema,
       outputSchema: checkFundingFitMcpOutputSchema,
       annotations: READ_ONLY,
@@ -399,7 +418,7 @@ export function registerFundingMcpTools(
         searchFunding({ kind }, today(), options.programs),
         answers,
       );
-      const count = (state: string) =>
+      const count = (state: FundingFitState) =>
         ranked.filter(({ fit }) => fit.state === state).length;
       return jsonResult(
         checkFundingFitMcpOutputSchema.parse({
@@ -419,6 +438,7 @@ export function registerFundingMcpTools(
             })),
           counts: {
             open: count("open"),
+            check: count("check"),
             unknown: count("unknown"),
             notForYou: count("not-for-you"),
           },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  answersOfCompanyLines,
   bringHref,
   companyLinesOf,
   factsWord,
@@ -51,5 +52,26 @@ describe("the bring link's heading and answers", () => {
       "certifications: mwbe",
     ]);
     expect(companyLinesOf({ raised: "under-2m" })).toEqual([]);
+    expect(companyLinesOf({ age: "under-6m" })).toEqual([]);
+  });
+
+  it("brings back every saved answer it could keep, 'not operating yet' included", () => {
+    const answers = {
+      place: "buffalo-city",
+      sector: "software",
+      age: "not-started",
+      raised: "none",
+      mwbeCertified: false,
+    } as const;
+    expect(
+      answersOfCompanyLines(companyLinesOf(answers), "2026-12-24"),
+    ).toEqual(answers);
+    // A later line wins, and a line that isn't a fact is passed over.
+    expect(
+      answersOfCompanyLines(
+        ["place: erie", "we moved", "place: buffalo-city"],
+        "2026-12-24",
+      ),
+    ).toEqual({ place: "buffalo-city" });
   });
 });
