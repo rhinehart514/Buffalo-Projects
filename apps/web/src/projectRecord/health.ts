@@ -6,16 +6,18 @@ import {
   type RecordEvent,
   type RecordSource,
   type SourceKind,
+  SOURCE_KIND_FACTS,
+  sourceKindsWhere,
 } from "@buffalo/schema";
 
-import { OUTSIDE_KINDS, releaseCounts, STAGE_ORDER, type Stage } from "./core";
+import { releaseCounts, STAGE_ORDER, type Stage } from "./core";
 import { QUIET_DAYS, type ProjectMeasures } from "./measures";
 import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
 
 import { counted } from "@/lib/counted";
 import { buffaloDayNumber } from "@/time/buffaloDate";
 
-// Health (docs/product.md, 12/14): our own score of a Project, private to its
+// Health (docs/product.md): our own score of a Project, private to its
 // people and their agents, read only from evidence a connected source wrote
 // itself (the caller hands in `sourced`). It is built from the same readings
 // as everything else (level, consistency, slope, freshness) and states facts,
@@ -178,32 +180,26 @@ const SPAN = 28;
 const WEEKS = 12;
 const WINDOW = WEEKS * 7;
 
+/** Sources whose writes are code being made: they say when it went live, too. */
+const CODE_KINDS = sourceKindsWhere(({ work }) => work === "code");
+/** The sources that would show progress: commits, or something made or sold. */
 const SHIP_KINDS: Readonly<Record<HealthTrack, readonly SourceKind[]>> = {
   software: ["repo"],
-  made: [
-    ...new Set<SourceKind>([
-      "store",
-      "business",
-      "device",
-      "payments",
-      ...OUTSIDE_KINDS,
-    ]),
-  ],
+  made: sourceKindsWhere(({ work }) => work === "made"),
 };
-/** Sources whose writes are code being made. */
-const CODE_KINDS: readonly SourceKind[] = ["repo", "deploy"];
 /** Any source that writes work done counts as Shipping, whatever the track. */
-const WORK_KINDS: readonly SourceKind[] = [
-  ...new Set([...SHIP_KINDS.software, ...SHIP_KINDS.made, ...CODE_KINDS]),
-];
-const LIVE_SOURCE_KINDS: readonly SourceKind[] = ["repo", "deploy"];
-const USAGE_KINDS: readonly SourceKind[] = [
-  "analytics",
-  "payments",
-  "tool",
-  "store",
-];
-const REVENUE_KINDS: readonly SourceKind[] = ["payments", "store", "business"];
+const WORK_KINDS: readonly SourceKind[] = [...CODE_KINDS, ...SHIP_KINDS.made];
+/** Sources read with a key come first: connecting one is a single step. */
+const keyedFirst = (kinds: readonly SourceKind[]): readonly SourceKind[] =>
+  [...kinds].sort(
+    (a, b) =>
+      Number(SOURCE_KIND_FACTS[b].readBy === "key") -
+      Number(SOURCE_KIND_FACTS[a].readBy === "key"),
+  );
+const USAGE_KINDS = keyedFirst(sourceKindsWhere(({ use }) => use));
+const REVENUE_KINDS = keyedFirst(
+  sourceKindsWhere(({ money }) => money !== null),
+);
 /** Usage counted per day (summed); anything else is a running total. */
 const FLOW_NAME = /^(visitors?|people reached)$/iu;
 
@@ -344,7 +340,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
     ];
     const recent = liveDays.filter((d) => d < SPAN).length;
     const weeks = weeksOf(liveDays);
-    const out: HealthCheck[] = has(LIVE_SOURCE_KINDS)
+    const out: HealthCheck[] = has(CODE_KINDS)
       ? [
           check({
             id: "production.live",
@@ -353,19 +349,19 @@ export function projectHealth(input: HealthInput): ProjectHealth {
             fact: recent
               ? `Went live on ${counted(recent, "day")} in the last 4 weeks`
               : "Nothing went live in the last 4 weeks",
-            fills: LIVE_SOURCE_KINDS,
+            fills: CODE_KINDS,
           }),
           check({
             id: "production.regular",
             label: label.regular,
             earned: weeks / WEEKS,
             fact: `Went live in ${weeks} of the last 12 weeks`,
-            fills: LIVE_SOURCE_KINDS,
+            fills: CODE_KINDS,
           }),
         ]
       : [
-          noSource("production.live", label.live, LIVE_SOURCE_KINDS),
-          noSource("production.regular", label.regular, LIVE_SOURCE_KINDS),
+          noSource("production.live", label.live, CODE_KINDS),
+          noSource("production.regular", label.regular, CODE_KINDS),
         ];
     const siteCheck = past
       .filter(

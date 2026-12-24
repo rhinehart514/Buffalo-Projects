@@ -121,7 +121,9 @@ describe("writes after 12/12", () => {
       scopes: ["read", "record", "loops"],
       projectIds: null,
     });
-    await expect(readBrief(db, old, id, later(1))).resolves.toBeTruthy();
+    await expect(readBrief(db, old, id, later(1))).resolves.toMatchObject({
+      project: { id, name: "Shop" },
+    });
     const [noted] = await recordEvents(
       db,
       old,

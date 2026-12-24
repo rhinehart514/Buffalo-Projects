@@ -13,7 +13,7 @@ import {
 } from "@buffalo/schema";
 
 /**
- * Rules and standing routes (12/17), pure. A rule opens an ask (or hands one
+ * Rules and standing routes, pure. A rule opens an ask (or hands one
  * back) from evidence alone, once a team's owner (or the owner of a project
  * in no team) turned it on; a route hands asks of one kind to one person or
  * agent, once a person confirmed it. Neither sends anything: the ask lands

@@ -1,3 +1,5 @@
+import type { AccountKept } from "@buffalo/schema";
+
 /**
  * What one owner keeps about a person. Each folder that stores personal data
  * says so in its own `personalData.ts`; account deletion and its preview read
@@ -18,6 +20,19 @@ export interface LinkedCollection {
   readonly collection: string;
   /** A document goes when any of these fields is the account's id. */
   readonly fields: readonly string[];
-  /** Which line of the deletion preview counts them; none are shown otherwise. */
-  readonly shownAs?: "follows" | "organizationRequests" | "shareLinks";
+  /**
+   * The line of `accountKeptSchema` that counts them. Without one,
+   * `personalData.test.ts` asks why the person isn't told.
+   */
+  readonly shownAs?: LinkedCount;
 }
+
+/** The lines counted from the lists here, by a field that holds the account's id. */
+export type LinkedCount = Extract<
+  keyof AccountKept,
+  | "follows"
+  | "organizationRequests"
+  | "shareLinks"
+  | "nights"
+  | "finishedHandoffs"
+>;

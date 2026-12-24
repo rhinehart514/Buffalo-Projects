@@ -24,7 +24,7 @@ import { resolveListing } from "@/listings/resolve";
 import { todayIso } from "@/time/buffaloDate";
 
 /*
- * What a project's people added to it (docs/product.md, 12/21). It sits under
+ * What a project's people added to it (docs/product.md). It sits under
  * the project, so everyone on the project reads it, nobody else can, and
  * deleting the project deletes it. Who added a thing is not kept: nothing
  * here names a person, so an account can leave without touching it.

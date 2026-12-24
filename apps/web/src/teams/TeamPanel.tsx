@@ -15,7 +15,7 @@ import { whyFailed } from "@/lib/http/whyFailed";
 import { clientRequest } from "@/services/http/clientRequest";
 
 /*
- * The Team on Projects (docs/product.md, 12/14: "Team is a switcher on
+ * The Team on Projects (docs/product.md: "Team is a switcher on
  * Projects, not a separate place"). A signed-in person starts a team, turns
  * on its join link, and puts their own projects in it; someone opening the
  * link (`/projects?join=<token>`) says yes here. Every call is the person's

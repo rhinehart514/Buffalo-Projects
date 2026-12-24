@@ -27,6 +27,8 @@ export const recordRoutes = {
     withQuery(PROJECTS, query),
   /** What bringing repos and sites in would do; writes nothing. */
   plan: () => `${PROJECTS}/plan`,
+  /** What is kept about the person, counted in full. */
+  kept: () => `${PROJECTS}/kept`,
   /** The project a source belongs to. */
   lookup: (query: { kind: string; ref: string }) =>
     withQuery(`${PROJECTS}/lookup`, query),

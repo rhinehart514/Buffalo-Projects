@@ -7,6 +7,7 @@ import {
   ACCOUNT_DOCUMENTS,
   ACCOUNT_LINKS,
   EMAIL_KEYED_COLLECTIONS,
+  LIVE_PERSONAL_DATA,
 } from "../deletion";
 
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
@@ -42,6 +43,31 @@ const HANDLED_ELSEWHERE: ReadonlyMap<string, string> = new Map([
   ["employerReads", "keeps the address an employer's link was sent to"],
   ["inboxMessages", "keeps the account that asked to host an event"],
   ["buildSeasonInterest", "the closed list, removed by its emailed link"],
+]);
+
+/** What is kept about a person without a line of its own in `accountKeptSchema`, and why. */
+const NOT_A_LINE: ReadonlyMap<string, string> = new Map([
+  ["users", "which account signs them in"],
+  ["projectsVisits", "when they last looked"],
+  ["exchangeAttention", "a dot on the page"],
+  ["exchangeLinks", "a question's own link"],
+  ["presenceCalendarOwners", "retired"],
+  ["presenceCalendars", "retired"],
+  ["feedbackNotes", "notes they sent us; who answers them is on the page"],
+  ["teamMembers", "counted as teams"],
+  ["teamInvites", "part of a team"],
+  ["teamValues", "part of a team"],
+  ["teamAsks", "part of a team"],
+  ["cohortInterest", "counted as email sign-ups"],
+  ["alertEmailSubscriptions", "counted as email sign-ups"],
+  ["emailDoorRequests", "counted as sign-in links"],
+  ["recordAgentKeys", "counted as agent keys"],
+  ["recordAgentCalls", "counted as agent calls"],
+  ["recordInbox", "copies of what waits on them"],
+  ["recordJoins", "how they came to a project"],
+  ["recordOAuthCodes", "minutes long"],
+  ["recordSourceSecrets", "part of a project's source"],
+  ["recordRepoCandidates", "repositories offered to them to add"],
 ]);
 
 function sources(folder: string): string[] {
@@ -103,6 +129,19 @@ describe("what is kept about a person", () => {
     expect(
       forgotten,
       "A collection account deletion doesn't know. If it holds an account id or an address, declare it in its folder's personalData.ts; if not, say so in HANDLED_ELSEWHERE here.",
+    ).toEqual([]);
+  });
+  it("tells the person about every collection, or says why not", () => {
+    const untold = LIVE_PERSONAL_DATA.flatMap(
+      ({ documents = [], linked = [], byEmail = [] }) => [
+        ...documents,
+        ...linked.flatMap((link) => (link.shownAs ? [] : [link.collection])),
+        ...byEmail,
+      ],
+    ).filter((name) => !NOT_A_LINE.has(name));
+    expect(
+      untold,
+      "Something kept about a person that settings and buffalo.account never count. Give it a line in accountKeptSchema (packages/schema) and `shownAs`, or say why it needs none in NOT_A_LINE here.",
     ).toEqual([]);
   });
 });

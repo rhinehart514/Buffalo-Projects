@@ -18,9 +18,12 @@ import {
   organizationRecordFixture,
   organizationSourceFixture,
 } from "@/organizationRecord/testFixtures";
-import { derivePublicOrganizations } from "./publicIndex";
-import { organizationReaders } from "./publicReaders";
-import { BUNDLED_JOBS, bundledEventContext } from "@/test/publishedReads";
+
+/** Named by the fixed sample of listings the tests read, and by no stored record. */
+const LISTED = {
+  slug: "buffalo-and-erie-county-public-library",
+  displayName: "Buffalo and Erie County Public Library",
+};
 
 function organizationRepositoryFixture(
   repository: OrganizationPublicRepository,
@@ -30,22 +33,13 @@ function organizationRepositoryFixture(
 
 describe("Organization public capability", () => {
   it("keeps source-backed Organizations readable after a successful canonical miss", async () => {
-    const expected = derivePublicOrganizations({
-      readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
-    })[0];
-    expect(expected).toBeDefined();
-    if (!expected) {
-      throw new Error(
-        "Expected current Jobs or Events to name an Organization",
-      );
-    }
     const repository: OrganizationPublicRepository = {
       get: async () => null,
       getBySlug: async () => null,
     };
 
     const result = await findPublicOrganization(
-      { idOrSlug: expected.slug },
+      { idOrSlug: LISTED.slug },
       repository,
       { generatedAt: ORGANIZATION_NOW },
     );
@@ -54,8 +48,8 @@ describe("Organization public capability", () => {
       found: true,
       projection: {
         organization: {
-          id: expected.id,
-          slug: expected.slug,
+          slug: LISTED.slug,
+          displayName: LISTED.displayName,
           stewardship: "unclaimed",
         },
       },
@@ -63,15 +57,6 @@ describe("Organization public capability", () => {
   });
 
   it("surfaces a canonical read failure instead of bypassing publication state", async () => {
-    const expected = derivePublicOrganizations({
-      readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
-    })[0];
-    expect(expected).toBeDefined();
-    if (!expected) {
-      throw new Error(
-        "Expected current Jobs or Events to name an Organization",
-      );
-    }
     const unavailableRepository = organizationRepositoryFixture({
       get: async () => {
         throw new Error("Firestore unavailable");
@@ -82,11 +67,9 @@ describe("Organization public capability", () => {
     });
 
     await expect(
-      findPublicOrganization(
-        { idOrSlug: expected.slug },
-        unavailableRepository,
-        { generatedAt: "2026-09-02T12:00:00.000Z" },
-      ),
+      findPublicOrganization({ idOrSlug: LISTED.slug }, unavailableRepository, {
+        generatedAt: "2026-09-02T12:00:00.000Z",
+      }),
     ).rejects.toMatchObject({
       code: "repository_error",
       details: { cause: "failed" },
@@ -95,13 +78,6 @@ describe("Organization public capability", () => {
   });
 
   it("surfaces a canonical read timeout instead of bypassing publication state", async () => {
-    const expected = derivePublicOrganizations({
-      readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
-    })[0];
-    expect(expected).toBeDefined();
-    if (!expected) {
-      throw new Error("Expected a source-backed Organization fixture");
-    }
     const never = new Promise<null>(() => undefined);
     const repository = organizationRepositoryFixture({
       get: () => never,
@@ -110,7 +86,7 @@ describe("Organization public capability", () => {
 
     await expect(
       findPublicOrganization(
-        { idOrSlug: expected.slug },
+        { idOrSlug: LISTED.slug },
         repository,
         { generatedAt: "2026-09-02T12:00:00.000Z" },
         5,

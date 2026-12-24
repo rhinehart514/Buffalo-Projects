@@ -2,7 +2,7 @@ import { commitDataSchema, type CommitAgent } from "@buffalo/schema";
 
 import { buffaloDayNumber } from "@/time/buffaloDate";
 
-// Agent help (docs/product.md, 12/14): of the commits a connected repository
+// Agent help (docs/product.md): of the commits a connected repository
 // itself recorded, the share whose message names an AI agent as co-author.
 // Pure, over the same twelve Buffalo-day weeks as measures.ts. The caller
 // hands it only events a source's own reader wrote (readBySource, or

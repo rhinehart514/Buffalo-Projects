@@ -2,9 +2,9 @@ import { displayHost } from "@/lib/displayHost";
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 
 /**
- * Who may take an Organization's page, and when no person has to review it.
- * The page, the email door, the reply link and the claim route all ask here.
- * Client-safe and pure.
+ * Who may take an Organization's page, and when no person has to review it:
+ * `grantAtOnce` is the whole answer, and every way in asks it. Client-safe
+ * and pure.
  */
 
 /**
@@ -66,11 +66,49 @@ export function grantsOnDomain(
   return domain === site || domain.endsWith(`.${site}`);
 }
 
-/** `grantsOnDomain`, for the website an Organization's record holds. */
-export const claimsAtOnce = (
-  email: string,
-  canonicalWebsite: string | null,
-): boolean => grantsOnDomain(email, displayHost(canonicalWebsite));
+/** How someone with a verified email asks for a page. */
+export type ClaimAsk =
+  /** From the page, the email door or the claim form. */
+  | {
+      readonly from: "work-email";
+      readonly email: string;
+      readonly website: string | null;
+      /** Keeping a page leads into its Team, which is in beta (`claimAdmitted`). */
+      readonly admitted: boolean;
+    }
+  /** By answering a link we sent, which is granted whether or not they are in the beta. */
+  | {
+      readonly from: "reply-link";
+      readonly email: string;
+      readonly sentTo: string;
+      readonly siteDomain: string | null;
+    };
+
+/** Who approves a claim with no person reviewing it, and why, as the record keeps it. */
+export interface ClaimGrant {
+  readonly reviewerId: string;
+  readonly reason: string;
+}
+
+/** The grant this ask earns at once, or null when a person has to review it. */
+export function grantAtOnce(ask: ClaimAsk): ClaimGrant | null {
+  if (ask.from === "work-email") {
+    return ask.admitted && grantsOnDomain(ask.email, displayHost(ask.website))
+      ? {
+          reviewerId: "work-email",
+          reason: "A verified email on the organization's own website domain.",
+        }
+      : null;
+  }
+  return ask.email.trim().toLowerCase() === ask.sentTo &&
+    grantsOnDomain(ask.email, ask.siteDomain)
+    ? {
+        reviewerId: "reply-link",
+        reason:
+          "Answered from the reply link sent to this verified address, on the organization's own website domain.",
+      }
+    : null;
+}
 
 /**
  * The domain whose addresses take this page at once, to say so on the page.

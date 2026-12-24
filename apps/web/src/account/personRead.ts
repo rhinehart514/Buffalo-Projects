@@ -3,7 +3,7 @@ import type { Interest } from "@/interest/contracts";
 import type { PresenceMark } from "@/presence/model";
 import type { ActorGrant } from "@/projectRecord/core";
 
-// What a person's own agent reads about the person (12/17): who they are on
+// What a person's own agent reads about the person: who they are on
 // Buffalo Projects, the nights they said they're going to, and what they
 // asked to be told about. Only their agent, with a key that reads everything
 // of theirs, gets it; none of it is public. An allowlist, so a new builder

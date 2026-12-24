@@ -5,7 +5,6 @@ import type { FindOrganizationResult } from "./capabilities";
 import {
   claimDoorSaid,
   claimFromPage,
-  WORK_EMAIL_GRANT,
   type ClaimDoorDependencies,
 } from "./claimDoor";
 import type { OrganizationClaimRequestStore } from "./claimRequests";
@@ -93,7 +92,7 @@ describe("claiming an Organization's page on the page", () => {
     expect(outcome.kind).toBe("granted");
     expect(calls.pending).toHaveLength(1);
     expect(calls.reviews).toMatchObject([
-      { decision: "approve", reviewerId: WORK_EMAIL_GRANT.reviewerId },
+      { decision: "approve", reviewerId: "work-email" },
     ]);
     expect(calls.joined).toEqual(["person:maria"]);
   });

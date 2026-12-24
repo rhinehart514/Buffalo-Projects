@@ -3,7 +3,7 @@ import { planAnswerSchema, RECORD_LIMITS } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { hintsFor } from "./annotations.js";
+import { cardMeta, hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call } from "./hosted.js";
 import { START_MAX, TAKEN_HINT } from "./startTool.js";
@@ -388,9 +388,7 @@ export function registerOnboardTool(server: McpServer, appUri?: string): void {
       description: `Read-only: writes nothing. Call it first when your person says to bring in a project or set up a team, and when you are working in a repo buffalo.now does not show. Send candidates your person really has (the repo you are in, ones they name, gh repo list; never a sample). Each comes back with status: new, yours (already a project: projectId), taken (someone else's; whose stays private) or invalid (note says why), and setAside when it looks like a fork, placeholder or second copy. Also their projects, leftovers (ones that look like placeholders), teams, wants, and steps in order: projects (buffalo.start with the one or two they are working on now, never the whole list; choices offers the ${PICK_NOW} newest), team, put-in. Each step has done, says and the exact call; next names the open one. Call it again whenever your person starts something new. You cannot publish or change a project's ownership or status.`,
       inputSchema,
       annotations: hintsFor("buffalo.onboard"),
-      _meta: appUri
-        ? { ui: { resourceUri: appUri, visibility: ["model", "app"] } }
-        : undefined,
+      _meta: cardMeta(appUri),
     },
     async (rawInput) => {
       const candidates: Candidate[] =

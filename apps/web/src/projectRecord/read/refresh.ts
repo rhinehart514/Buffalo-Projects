@@ -115,17 +115,6 @@ async function refreshOne(
   return { events, limited };
 }
 
-/** Read one project's repository and site again; returns how many new events it wrote. */
-export async function refreshProjectSources(
-  db: Firestore,
-  projectId: string,
-  now: Date,
-  deps: ReadDeps = {},
-): Promise<{ events: number }> {
-  const { events } = await refreshOne(db, projectId, now, deps);
-  return { events };
-}
-
 /**
  * Read up to `budget` projects, starting after where the last night stopped
  * and wrapping around. Stops early when GitHub says stop.
@@ -189,7 +178,7 @@ export interface HistoryBackfill {
 }
 
 /**
- * Read every attached repository's whole twelve weeks once (12/14), so charts
+ * Read every attached repository's whole twelve weeks once, so charts
  * start full and earlier commits gain their agent help. A dry run reads
  * GitHub and counts what a write would add, writing nothing. A write is
  * idempotent and resumable: it saves where it got to after each project and

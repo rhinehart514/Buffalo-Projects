@@ -14,17 +14,17 @@ import {
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { hintsFor } from "./annotations.js";
+import { cardMeta, hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
 
 /**
- * A person's Teams (docs/product.md, 12/14 and 12/15): read a team's table
+ * A person's Teams (docs/product.md): read a team's table
  * with what is open and what changed on its projects, write in its value
  * columns, and ask the person to put projects in it, add a column or start a
  * team (each one approval on a handoff's page), or read a join link they gave
  * it (the page where they say yes). A team owner's agent also makes one-use
- * invites for its person to send (12/18). Needs a key with the team scope
+ * invites for its person to send. Needs a key with the team scope
  * (signing in grants it). An agent never starts a team, joins one or changes
  * who is on one: an invitee is on the team only by their own yes, and nothing
  * else an agent asks changes until its person says yes.
@@ -228,9 +228,7 @@ With teamId: the team's table. rows: each project with focus (one fact), quiet (
           .optional(),
       },
       annotations: hintsFor("buffalo.team"),
-      _meta: appUri
-        ? { ui: { resourceUri: appUri, visibility: ["model", "app"] } }
-        : undefined,
+      _meta: cardMeta(appUri),
     },
     async ({ teamId, grouping, since }) => {
       if (!teamId) {

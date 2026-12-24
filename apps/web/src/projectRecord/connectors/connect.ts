@@ -6,7 +6,7 @@ import "server-only";
 // writes what the source says. Nothing a caller reports is written here.
 
 import {
-  KEY_CONNECTOR_KIND,
+  KEY_CONNECTORS as CONNECTOR_FACTS,
   keyConnectorSchema,
   type KeyConnector,
   type RecordSource,
@@ -80,7 +80,7 @@ export async function connectKeySource(
     grant,
     projectId,
     {
-      kind: KEY_CONNECTOR_KIND[input.connector],
+      kind: CONNECTOR_FACTS[input.connector].kind,
       ref: identity.ref,
       label: identity.label,
       countsPublicly: false,
@@ -272,9 +272,11 @@ const READ_FILLS: Partial<Record<RecordSource["kind"], readonly string[]>> = {
 };
 
 function connectorOf(source: RecordSource): KeyConnector | null {
-  const match = /^(?:payments|analytics):([a-z]+)\//u.exec(source.key);
-  const parsed = keyConnectorSchema.safeParse(match?.[1]);
-  return parsed.success ? parsed.data : null;
+  return (
+    keyConnectorSchema.options.find((connector) =>
+      source.key.startsWith(`${CONNECTOR_FACTS[connector].kind}:${connector}/`),
+    ) ?? null
+  );
 }
 
 /** Every source a person has brought across the projects they're on. */

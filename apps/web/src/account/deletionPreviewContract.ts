@@ -1,26 +1,15 @@
-import { z } from "zod";
+import { accountKeptSchema } from "@buffalo/schema";
+import type { z } from "zod";
 
 import { counted } from "@/lib/counted";
 
 /** What deleting an account removes, counted; read by settings before the delete. */
-export const accountDeletionPreviewSchema = z.object({
-  projectsDeleted: z.number().int().min(0),
-  projectsLeft: z.number().int().min(0),
-  agentKeys: z.number().int().min(0),
-  savedItems: z.number().int().min(0),
-  savedSearches: z.number().int().min(0),
-  follows: z.number().int().min(0),
-  teamsDeleted: z.number().int().min(0),
-  teamsLeft: z.number().int().min(0),
-  /** Requests to keep an Organization's page, pending or answered. */
-  organizationRequests: z.number().int().min(0),
-  shareLinks: z.number().int().min(0),
-  /** Tuesday night updates and old email alerts, kept by address. */
-  emailSignups: z.number().int().min(0),
-  /** Sign-in links sent to the address and not yet used. */
-  signInLinks: z.number().int().min(0),
+export const accountDeletionPreviewSchema = accountKeptSchema.omit({
+  agentCalls: true,
+  finishedHandoffs: true,
+  applications: true,
+  nights: true,
 });
-
 export type AccountDeletionPreview = z.infer<
   typeof accountDeletionPreviewSchema
 >;

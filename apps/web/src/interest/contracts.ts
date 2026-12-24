@@ -121,19 +121,6 @@ export const interestListSchema = z.object({
   interests: z.array(interestSchema),
 });
 
-/** What an Organization's team sees about one role or event. */
-export interface TargetInterest {
-  notify: number;
-  interested: number;
-  /** Only people who chose to share, still within their 90 days. */
-  named: { name: string; note: string }[];
-}
-
-export interface OrganizationInterest {
-  followers: number;
-  perTarget: Record<string, TargetInterest>;
-}
-
 export function interestExpired(
   interest: Pick<Interest, "expiresAt">,
   now: Date,

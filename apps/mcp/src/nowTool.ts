@@ -395,7 +395,7 @@ async function readBriefing(projectId: string | undefined): Promise<string> {
       ])
     : [null, null];
   return briefingText({
-    site: resolveBaseUrl().replace(/\/+$/u, ""),
+    site: resolveBaseUrl(),
     handoffs,
     focus: row ? { name: row.project.name, record, funding } : null,
     at: new Date(),
@@ -480,7 +480,7 @@ export function registerNowTool(server: McpServer): void {
           ])
         : [null, null];
       const answer = nowAnswer({
-        site: resolveBaseUrl().replace(/\/+$/u, ""),
+        site: resolveBaseUrl(),
         portfolio,
         handoffs,
         week,

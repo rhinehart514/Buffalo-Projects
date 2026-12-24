@@ -3,12 +3,14 @@ import {
   measureDataSchema,
   orderDataSchema,
   recordStageSchema,
+  SOURCE_KIND_FACTS,
   sourceKindSchema,
   type RecordEvent,
   type RecordProject,
   type RecordSource,
   type RecordStage,
   type SourceKind,
+  type SourceKindWith,
 } from "@buffalo/schema";
 
 // What moves a project's Stage, and what stands between it and the next one.
@@ -17,20 +19,6 @@ import {
 
 /** Stages in the order a project moves through them. */
 export const STAGE_ORDER = recordStageSchema.options;
-
-/**
- * Sources read from an outside service whose releases are people taking
- * part, not something shipped: a video, post or episode out, an event
- * hosted, a product listed, a campaign funded. They count toward Used, never
- * Live; Live stays a deploy, a site that answers, or a version you publish
- * (docs/product.md, 12/15). Stage, readings, the skeleton and health all ask this.
- */
-export const AUDIENCE_KINDS: ReadonlySet<SourceKind> = new Set([
-  "channel",
-  "events",
-  "campaign",
-  "store",
-]);
 
 /** What a source's own release or deploy counts toward: Used for an audience, else Live. */
 export function releaseCounts(
@@ -43,7 +31,9 @@ export function releaseCounts(
   if (event.kind !== "release") {
     return null;
   }
-  return source && AUDIENCE_KINDS.has(source.kind) ? "used" : "live";
+  return source && SOURCE_KIND_FACTS[source.kind].ships === "used"
+    ? "used"
+    : "live";
 }
 
 /** One kind of evidence that raises a project to a Stage. */
@@ -89,7 +79,14 @@ export const STAGE_RULES: readonly StageRule[] = [
   },
   {
     to: "live",
-    from: { repo: "a release", package: "a release" },
+    // Deploys are heard through the repository.
+    from: {
+      repo: "a release",
+      package: "a release",
+    } satisfies Record<
+      Exclude<SourceKindWith<"ships", "live">, "deploy">,
+      string
+    >,
     shows: "a deploy or release is read",
     counts: (event, source) => releaseCounts(event, source) === "live",
   },
@@ -122,7 +119,7 @@ export const STAGE_RULES: readonly StageRule[] = [
       channel: "a video, post or episode",
       events: "an event hosted",
       campaign: "a funded campaign",
-    },
+    } satisfies Record<SourceKindWith<"ships", "used">, string>,
     shows:
       "a video, episode, event, listing or funded campaign read from its own page",
     counts: (event, source) => releaseCounts(event, source) === "used",

@@ -1,4 +1,5 @@
 import {
+  connectorForKind,
   handoffsAnswerSchema,
   projectAnswerSchema,
   queueAnswerSchema,
@@ -42,19 +43,11 @@ export const nowItemSchema = z.object({
 });
 export type NowItem = z.infer<typeof nowItemSchema>;
 
-/** Sources read by a key the person pastes; the rest are attached by address. */
-function connectorFor(kind: string): "stripe" | "plausible" | null {
-  if (kind === "payments") {
-    return "stripe";
-  }
-  return kind === "analytics" ? "plausible" : null;
-}
-
 function connectCall(
   projectId: string,
   fills: readonly string[],
 ): string | null {
-  const connector = fills.map(connectorFor).find((c) => c !== null);
+  const connector = fills.map(connectorForKind).find((c) => c !== null);
   if (connector) {
     return `buffalo.connect { projectId: "${projectId}", connector: "${connector}" }`;
   }

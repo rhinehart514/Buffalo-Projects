@@ -82,15 +82,3 @@ export function describeAge(at: InstantInput, nowMs: number): Freshness | null {
     days <= 7 ? "live" : days <= 30 ? "recent" : days <= 90 ? "aging" : "stale";
   return { tone, days, ago: agoLabel(days), date: dayLabel(ms, nowMs) };
 }
-
-/** The newest of several instants; null when none is readable. */
-export function newestInstant(values: readonly InstantInput[]): number | null {
-  let newest: number | null = null;
-  for (const value of values) {
-    const ms = instantMs(value);
-    if (ms !== null && (newest === null || ms > newest)) {
-      newest = ms;
-    }
-  }
-  return newest;
-}

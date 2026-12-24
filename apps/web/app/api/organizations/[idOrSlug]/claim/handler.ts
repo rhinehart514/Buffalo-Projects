@@ -7,7 +7,6 @@ import {
   type FindOrganizationInput,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
-import { WORK_EMAIL_GRANT } from "@/organizations/claimDoor";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
@@ -15,7 +14,7 @@ import {
   type OrganizationClaimRequestInput,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
-import { claimsAtOnce, isClaimable } from "@/organizations/claimRules";
+import { grantAtOnce, isClaimable } from "@/organizations/claimRules";
 import { fileClaim, type JoinTeam } from "@/organizations/fileClaim";
 import { claimAdmitted } from "@/organizations/profilesBeta";
 import {
@@ -53,7 +52,7 @@ type ClaimStatusResponse = {
     | "withdrawn"
     | "unavailable";
   requestId?: string;
-  /** This account's verified email is on the Organization's own domain. */
+  /** This account's verified email takes the page at once. */
   workEmail?: true;
 };
 
@@ -208,11 +207,12 @@ export function createOrganizationClaimHandler(
           claimant: { uid: subject.uid, email: subject.email },
           reason: command.reason,
           evidenceUrls: command.evidenceUrls,
-          grant:
-            resolved.admitted(subject.email) &&
-            claimsAtOnce(subject.email, organization.canonicalWebsite)
-              ? WORK_EMAIL_GRANT
-              : null,
+          grant: grantAtOnce({
+            from: "work-email",
+            email: subject.email,
+            website: organization.canonicalWebsite,
+            admitted: resolved.admitted(subject.email),
+          }),
           now: resolved.now(),
         },
         resolved,
@@ -300,11 +300,12 @@ export function createOrganizationClaimStatusHandler(
         body.status === "available" &&
         subject.email &&
         subject.emailVerified &&
-        resolved.admitted(subject.email) &&
-        claimsAtOnce(
-          subject.email,
-          result.projection.organization.canonicalWebsite,
-        )
+        grantAtOnce({
+          from: "work-email",
+          email: subject.email,
+          website: result.projection.organization.canonicalWebsite,
+          admitted: resolved.admitted(subject.email),
+        })
       ) {
         body.workEmail = true;
       }

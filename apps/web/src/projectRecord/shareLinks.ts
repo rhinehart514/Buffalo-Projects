@@ -18,7 +18,7 @@ import { loadProject } from "./store";
 // send to someone, read-only, never listed or indexed. Turning it off deletes
 // the link, and the address stops working at once.
 //
-// A shared note (12/18) is a link that opens one note about a project and
+// A shared note is a link that opens one note about a project and
 // never the project. It lives in the same collection, so deleting the
 // account or the project takes it too, under `result` (which every release
 // since 12/12 refuses to open as a project):
@@ -182,7 +182,7 @@ export async function recordShareLinkOpen(
   });
 }
 
-/* Shared notes (12/18): one note about a project, without the project. */
+/* Shared notes: one note about a project, without the project. */
 
 const noteSchema = z.object({
   projectId: z.string().min(1),

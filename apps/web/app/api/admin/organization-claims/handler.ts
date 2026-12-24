@@ -12,9 +12,9 @@ import {
   OrganizationClaimRequestError,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
+import { joinAfterGrant, type JoinTeam } from "@/organizations/fileClaim";
 import { verifyAdmin } from "@/services/http/adminAuth";
 import { joinOrganizationTeam } from "@/teams/store";
-import { logger } from "@/utils/logger";
 
 interface AdminIdentity {
   readonly uid: string;
@@ -25,7 +25,7 @@ interface Dependencies {
   readonly store: OrganizationClaimRequestStore;
   readonly now: () => Date;
   /** Puts the person a granted claim names on the team that speaks for it. */
-  readonly joinTeam: typeof joinOrganizationTeam;
+  readonly joinTeam: JoinTeam;
   /** Tells the claimant the outcome; sends nothing unless ORGANIZATION_CLAIM_EMAILS=1. */
   readonly tellClaimant: typeof sendClaimOutcomeEmail;
 }
@@ -169,23 +169,15 @@ export function createReviewOrganizationClaimHandler(
         reason: command.reason,
         now: resolved.now(),
       });
-      // An approved claim names a person on the record: they land on its team.
-      // A failure here never takes the approval back.
       if (
         command.decision === "approve" &&
         result.grant?.subjectKind === "person"
       ) {
-        await resolved
-          .joinTeam({
-            organizationId: result.organization.id,
-            name: result.organization.displayName,
-            uid: result.grant.subjectId,
-          })
-          .catch(() =>
-            logger.warn("Organization team not joined after approval", {
-              organizationId: result.organization.id,
-            }),
-          );
+        await joinAfterGrant(
+          result.organization,
+          result.grant.subjectId,
+          resolved.joinTeam,
+        );
       }
       // The claimant sees the outcome on the page and in their Team; an email
       // goes too only when sending is switched on.

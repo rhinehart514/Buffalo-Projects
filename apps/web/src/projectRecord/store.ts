@@ -21,13 +21,14 @@ import {
   recordChangeOf,
   type ChangesResponse,
 } from "@buffalo/schema";
-import type { Firestore, Transaction } from "firebase-admin/firestore";
+import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { deleteAgentCalls } from "./agentCallStore";
 import {
   child,
   findProject,
+  loadProject,
   projectRef,
   RECORD_COLLECTIONS,
 } from "./collectionsStore";
@@ -81,20 +82,7 @@ import {
 
 import { counted } from "@/lib/counted";
 
-export { child, projectRef, RECORD_COLLECTIONS };
-
-/** A project someone asked for by id: not there is the caller's mistake to hear about. */
-export async function loadProject(
-  db: Firestore,
-  projectId: string,
-  tx?: Transaction,
-): Promise<RecordProject> {
-  const project = await findProject(db, projectId, tx);
-  if (!project) {
-    throw new RecordRuleBroken("not-found", "Project is unavailable");
-  }
-  return project;
-}
+export { child, loadProject, projectRef, RECORD_COLLECTIONS };
 
 /**
  * Who may start a project. A person, a key that manages projects, or a key
@@ -196,7 +184,7 @@ export async function updateProject(
         "The project changed; read it again",
       );
     }
-    // Moving it to the back burner answers the quiet rule's ask (12/17).
+    // Moving it to the back burner answers the quiet rule's ask.
     const quietAsks =
       patch.status === "paused" && project.status !== "paused"
         ? (
@@ -509,7 +497,7 @@ export async function recordEvents(
         snap.exists ? String(snap.get("at")) : "",
       ]),
     );
-    // Only what a source's own reader writes closes a handoff (12/17).
+    // Only what a source's own reader writes closes a handoff.
     const actor = grant.actor;
     const evidence =
       actor.kind === "source"
@@ -525,7 +513,7 @@ export async function recordEvents(
           )
         : [];
     const evidenceNames = await evidencePeople(evidence);
-    // A rule turned on by the team's owner opens an ask from a failing site check (12/17).
+    // A rule turned on by the team's owner opens an ask from a failing site check.
     const siteDown = await prepareSiteDown(
       db,
       tx,
@@ -1303,7 +1291,6 @@ export function sourceAdapterGrant(
   };
 }
 
-/** A project's attached sources, for someone who may read it. */
 export async function readProjectSources(
   db: Firestore,
   grant: ActorGrant,
@@ -1399,14 +1386,9 @@ export async function deleteProject(
     .collection(RECORD_COLLECTIONS.inbox)
     .where("projectId", "==", projectId)
     .get();
-  const links = await db
-    .collection(RECORD_COLLECTIONS.shareLinks)
-    .where("projectId", "==", projectId)
-    .get();
-  const gone = [...handed.docs, ...links.docs];
-  for (let i = 0; i < gone.length; i += 400) {
+  for (let i = 0; i < handed.docs.length; i += 400) {
     const batch = db.batch();
-    for (const doc of gone.slice(i, i + 400)) {
+    for (const doc of handed.docs.slice(i, i + 400)) {
       batch.delete(doc.ref);
     }
     await batch.commit();

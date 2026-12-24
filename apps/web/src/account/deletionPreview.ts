@@ -1,10 +1,10 @@
+import type { AccountKept } from "@buffalo/schema";
 import type { Firestore, Query } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { ACCOUNT_LINKS, EMAIL_KEYED_COLLECTIONS } from "./deletion";
-import type { AccountDeletionPreview } from "./deletionPreviewContract";
 
-import type { LinkedCollection } from "@/domain/personalData";
+import type { LinkedCount } from "@/domain/personalData";
 import { DOOR_REQUESTS_COLLECTION } from "@/emailDoor/personalData";
 import { SAVED_OPPORTUNITIES } from "@/next-steps/savedOwners";
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
@@ -15,11 +15,7 @@ async function count(query: Query) {
 }
 
 /** Counted from the same list deletion goes by, so the two can't differ. */
-async function linkedCount(
-  db: Firestore,
-  uid: string,
-  shownAs: NonNullable<LinkedCollection["shownAs"]>,
-) {
+async function linkedCount(db: Firestore, uid: string, shownAs: LinkedCount) {
   const counts = await Promise.all(
     ACCOUNT_LINKS.filter((link) => link.shownAs === shownAs).flatMap(
       ({ collection, fields }) =>
@@ -32,7 +28,7 @@ async function linkedCount(
 }
 
 /**
- * What deleting the account would do, counted from the person's own records
+ * What is kept about a person and what deleting the account would do, counted
  * by the same rules the deletion follows (`deletionWorkflow.ts`): a project or
  * team nobody else is on is deleted, one shared with others is left, agent
  * keys stop working and are deleted, and the builder tree (profile, saved
@@ -43,7 +39,7 @@ export async function accountDeletionPreview(
   db: Firestore,
   uid: string,
   email: string | null = null,
-): Promise<AccountDeletionPreview> {
+): Promise<AccountKept> {
   const home = db.collection("builders").doc(uid);
   const address = email?.trim().toLowerCase() ?? null;
   const [
@@ -51,6 +47,10 @@ export async function accountDeletionPreview(
     keys,
     savedItems,
     savedSearches,
+    applications,
+    agentCalls,
+    nights,
+    finishedHandoffs,
     follows,
     teams,
     organizationRequests,
@@ -68,6 +68,12 @@ export async function accountDeletionPreview(
       .get(),
     count(home.collection(SAVED_OPPORTUNITIES)),
     count(home.collection("savedSearches")),
+    count(home.collection("applications")),
+    count(
+      db.collection(RECORD_COLLECTIONS.agentCalls).doc(uid).collection("calls"),
+    ),
+    linkedCount(db, uid, "nights"),
+    linkedCount(db, uid, "finishedHandoffs"),
     linkedCount(db, uid, "follows"),
     teamsOf(uid, db),
     linkedCount(db, uid, "organizationRequests"),
@@ -96,6 +102,10 @@ export async function accountDeletionPreview(
     agentKeys: keys.docs.filter((doc) => !doc.get("revokedAt")).length,
     savedItems,
     savedSearches,
+    applications,
+    agentCalls,
+    nights,
+    finishedHandoffs,
     follows,
     teamsDeleted,
     teamsLeft: teams.length - teamsDeleted,

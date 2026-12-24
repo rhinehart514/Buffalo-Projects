@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { claimsAtOnce, grantsOnDomain, instantClaimDomain } from "./claimRules";
+import { grantAtOnce, grantsOnDomain, instantClaimDomain } from "./claimRules";
+
+const claimsAtOnce = (email: string, website: string, admitted = true) =>
+  grantAtOnce({ from: "work-email", email, website, admitted }) !== null;
 
 describe("grantsOnDomain", () => {
   it("grants an address on the site's domain or a subdomain of it", () => {
@@ -30,7 +33,44 @@ describe("grantsOnDomain", () => {
   });
 });
 
-describe("claimsAtOnce", () => {
+describe("a claim granted at once", () => {
+  it("says who approved it, by how the person asked", () => {
+    expect(
+      grantAtOnce({
+        from: "work-email",
+        email: "jane@acme.org",
+        website: "https://acme.org",
+        admitted: true,
+      })?.reviewerId,
+    ).toBe("work-email");
+    expect(
+      grantAtOnce({
+        from: "reply-link",
+        email: "Jane@Acme.org",
+        sentTo: "jane@acme.org",
+        siteDomain: "acme.org",
+      })?.reviewerId,
+    ).toBe("reply-link");
+  });
+
+  it("waits for a person outside the beta, or when a link went to someone else", () => {
+    expect(claimsAtOnce("jane@acme.org", "https://acme.org", false)).toBe(
+      false,
+    );
+    const link = { from: "reply-link", siteDomain: "acme.org" } as const;
+    expect(
+      grantAtOnce({ ...link, email: "bo@acme.org", sentTo: "jane@acme.org" }),
+    ).toBeNull();
+    expect(
+      grantAtOnce({
+        ...link,
+        email: "jane@acme.org",
+        sentTo: "jane@acme.org",
+        siteDomain: null,
+      }),
+    ).toBeNull();
+  });
+
   it("takes the Organization's domain and its subdomains", () => {
     expect(
       claimsAtOnce("a@lakesiderobotics.com", "https://lakesiderobotics.com"),

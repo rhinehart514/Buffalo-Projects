@@ -13,7 +13,6 @@ import {
   type Interest,
   type InterestRole,
   type InterestTarget,
-  type OrganizationInterest,
 } from "./contracts";
 import { INTERESTS_COLLECTION } from "./personalData";
 
@@ -22,8 +21,8 @@ import { adminDb } from "@/services/firebaseAdmin";
 import { DAY_MS } from "@/time/duration";
 
 // interests/{kind}:{targetId}_{uid}   one document per person per target
-// Each document also carries `organizationId` at the top level so an
-// Organization's summary is one equality query.
+// Each document also carries `organizationId` at the top level, so one
+// Organization's interests are one equality query.
 //
 // Interest is only ever written by the person, from a button. A page view
 // never creates or changes one.
@@ -122,57 +121,6 @@ export async function interestsFor(
         : [],
     ),
   );
-}
-
-/**
- * What an Organization's team may see: followers, and per role or event the
- * count of people who asked to be told and who said they're interested. A
- * person's name and note appear only when they shared them and are still live.
- */
-export async function summarizeInterest(
-  organizationId: string,
-  name: (uid: string) => Promise<string>,
-  { db = adminDb, now = new Date() }: Options = {},
-): Promise<OrganizationInterest> {
-  const snapshot = await interests(db)
-    .where("organizationId", "==", organizationId)
-    .get();
-  const live = snapshot.docs.flatMap((doc) => {
-    const interest = parse(doc.data());
-    return interest && !interestExpired(interest, now) ? [interest] : [];
-  });
-  const summary: OrganizationInterest = { followers: 0, perTarget: {} };
-  const shared: { key: string; interest: Interest }[] = [];
-  for (const interest of live) {
-    if (interest.level === "follow") {
-      summary.followers += 1;
-      continue;
-    }
-    const key = targetKey(interest.target);
-    const entry = (summary.perTarget[key] ??= {
-      notify: 0,
-      interested: 0,
-      named: [],
-    });
-    if (interest.level === "notify") {
-      entry.notify += 1;
-    } else {
-      entry.interested += 1;
-    }
-    if (interest.shared) {
-      shared.push({ key, interest });
-    }
-  }
-  await Promise.all(
-    shared.map(async ({ key, interest }) => {
-      const person = (await name(interest.uid).catch(() => "")).trim();
-      summary.perTarget[key]?.named.push({
-        name: person || "Someone in Buffalo",
-        note: interest.note,
-      });
-    }),
-  );
-  return summary;
 }
 
 // builders/{uid}/privateContext/interestNotified   what the alert digest has already told this person about their "notify" interests

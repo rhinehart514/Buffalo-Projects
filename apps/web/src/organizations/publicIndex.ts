@@ -10,9 +10,9 @@ import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { type OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import { organizationIdentity } from "@/publicData/identity";
 /**
- * A read-only bridge for the period before organizationsV2 is populated.
- * These records are derived for one request from already-published Jobs and
- * Events; they are never written back or treated as Organization-owned facts.
+ * Organizations no one has claimed or stored: derived for one request from
+ * already-published Jobs and Events, never written back or treated as
+ * Organization-owned facts.
  */
 export interface DerivedOrganizationOptions {
   readonly readers: OrganizationProjectionReaders;

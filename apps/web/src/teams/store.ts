@@ -78,7 +78,7 @@ export async function teamMembers(
 }
 
 /**
- * Everyone on the team is on its projects (12/15): brings each project in the
+ * Everyone on the team is on its projects: brings each project in the
  * team in line with who is on it now, leaving out `without` (someone on their
  * way off, taken off first so they never keep a project after the team).
  */
@@ -104,17 +104,6 @@ export async function teamsOf(
     const parsed = teamMemberSchema.safeParse(doc.data());
     return parsed.success ? [parsed.data] : [];
   });
-}
-
-/** The team that speaks for an Organization, if one does. */
-export async function teamForOrganization(
-  organizationId: string,
-  db: Firestore = adminDb,
-): Promise<string | null> {
-  const parsed = organizationTeamSchema.safeParse(
-    (await organizationTeams(db).doc(organizationId).get()).data(),
-  );
-  return parsed.success ? parsed.data.teamId : null;
 }
 
 /**
@@ -201,7 +190,6 @@ async function ownerOf(db: Firestore, teamId: string, uid: string) {
   return member;
 }
 
-/** A person starts a team, as its owner. */
 export async function createTeam(
   db: Firestore,
   uid: string,

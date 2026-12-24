@@ -57,7 +57,7 @@ import { readPeople } from "./people";
 import { getSiteUrl } from "@/lib/siteOrigin";
 
 /**
- * Where rules and standing routes are kept (12/17), and the reads a write
+ * Where rules and standing routes are kept, and the reads a write
  * needs: which are on for a project, which route takes an ask, and the
  * site-down rule opening its ask inside the site reader's own write. Pure
  * rules are handoffRules.ts; the nightly rules are handoffRulesNightly.ts;

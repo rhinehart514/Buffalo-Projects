@@ -51,7 +51,7 @@ import {
   unlinkProjectFromTeam,
 } from "@/projectRecord/teamLinksStore";
 
-// A team's table (docs/product.md, 12/14): its Projects with their readings,
+// A team's table (docs/product.md): its Projects with their readings,
 // the columns the team defines and the views it saves. Every function checks
 // the caller with authorizeTeam first.
 
@@ -435,7 +435,7 @@ export async function moveProjectIn(
   personOnly(grant);
   await allowed(db, grant, teamId, "read");
   await linkProjectToTeam(db, grant, projectId, teamId, now);
-  // In the team is shared with the team: everyone on it works on it (12/15).
+  // In the team is shared with the team: everyone on it works on it.
   const people = new Set((await teamMembers(teamId, db)).map((m) => m.uid));
   await syncTeamAccess(db, projectId, people, now);
 }

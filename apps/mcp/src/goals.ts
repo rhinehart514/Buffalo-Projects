@@ -1,4 +1,5 @@
 import {
+  FOCUS_MINUTES,
   fundingAnswerSchema,
   handoffsAnswerSchema,
   projectAnswerSchema,
@@ -18,7 +19,7 @@ import {
 import type { Json } from "./hosted.js";
 
 /**
- * Goals (12/17): what a person is trying to get done, read from what Buffalo
+ * Goals: what a person is trying to get done, read from what Buffalo
  * Projects already holds and never typed in as a goal. An open handoff, the
  * project's next Stage, a dated event, job or program its people added to it,
  * an open program with a deadline its facts meet, and the applications they
@@ -158,7 +159,7 @@ function stageGoal(
   const kinds = open.find((item) => item.kinds?.length)?.kinds;
   return {
     from: "stage",
-    // "Reach used" read as jargon to a first-time agent (12/17): name it a Stage.
+    // "Reach used" read as jargon to a first-time agent: name it a Stage.
     goal: `Reach the ${next.to.charAt(0).toUpperCase()}${next.to.slice(1)} Stage`,
     project,
     turn: "a-source",
@@ -173,15 +174,12 @@ function stageGoal(
   };
 }
 
-/** A focus line is what an agent is doing now; it lapses after this long. */
-const FOCUS_MS = 30 * 60_000;
-
 /**
  * What an agent said it is working on in the last half hour, newest per
  * agent: the person's other agents see it and don't start the same thing.
  */
 function focusGoals(project: string | null, raw: Json, now: Date): Goal[] {
-  const after = new Date(now.getTime() - FOCUS_MS).toISOString();
+  const after = new Date(now.getTime() - FOCUS_MINUTES * 60_000).toISOString();
   const newest = new Map<string, string>();
   for (const event of projectAnswerSchema.safeParse(raw).data?.recent ?? []) {
     const who = event.actor?.kind === "agent" ? event.actor.label : undefined;

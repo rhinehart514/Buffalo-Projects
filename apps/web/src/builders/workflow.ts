@@ -67,7 +67,6 @@ type ListParse =
   | { readonly ok: true; readonly values: string[] }
   | { readonly ok: false; readonly error: string };
 
-/** Lowercased, trimmed, de-empty tags; any tag over the length cap fails. */
 function parseTags(raw: readonly unknown[]): ListParse {
   const tags = raw
     .filter((t): t is string => typeof t === "string")
@@ -82,7 +81,6 @@ function parseTags(raw: readonly unknown[]): ListParse {
   return { ok: true, values: tags.slice(0, MAX_TAGS) };
 }
 
-/** Seeking types must come from the fixed vocabulary. */
 function parseSeekingTypes(raw: readonly unknown[]): ListParse {
   const values = raw
     .filter((t): t is string => typeof t === "string")

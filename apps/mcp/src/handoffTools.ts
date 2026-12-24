@@ -16,7 +16,7 @@ import {
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { hintsFor } from "./annotations.js";
+import { cardMeta, hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, projectIdInputSchema, type Json } from "./hosted.js";
 
@@ -149,9 +149,7 @@ export function compactHandoffList(result: Json): Json {
 
 /** appUri: the card a host draws handoffs in, when it draws MCP Apps. */
 export function registerHandoffTools(server: McpServer, appUri?: string): void {
-  const _meta = appUri
-    ? { ui: { resourceUri: appUri, visibility: ["model", "app"] } }
-    : undefined;
+  const _meta = cardMeta(appUri);
   server.registerTool(
     "buffalo.handoffs",
     {

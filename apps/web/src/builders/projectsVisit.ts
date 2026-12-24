@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { PROJECTS_VISITS_COLLECTION } from "./personalData";
 
-// When a person last looked at Projects (docs/product.md, 12/14), so rows
+// When a person last looked at Projects (docs/product.md), so rows
 // that changed since then rise with a quiet "since Tue" mark. Their own,
 // never shared or read by anyone else: one document per account in
 // `projectsVisits`, read and written only by the server for that account,

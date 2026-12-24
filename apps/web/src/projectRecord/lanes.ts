@@ -5,7 +5,7 @@ import { ESCALATE_DAYS } from "./queue";
 
 import { DAY_MS } from "@/time/duration";
 
-// The board by person (12/16): one lane per person or agent holding a move
+// The board by person: one lane per person or agent holding a move
 // on the projects in view, read from open handoffs the viewer can already
 // read on each project. Workload is counted in moves, never hours. Pure.
 

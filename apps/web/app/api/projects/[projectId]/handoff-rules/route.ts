@@ -21,7 +21,7 @@ interface RouteContext {
 /**
  * GET /api/projects/:id/handoff-rules: the rules in force on a project (from
  * its team, or itself in no team), its standing routes, and routes its
- * history suggests (12/17).
+ * history suggests.
  */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {

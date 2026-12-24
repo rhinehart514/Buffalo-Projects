@@ -333,7 +333,9 @@ describe("records its neighbors write, read by this one", () => {
       expect(
         (await readPortfolio(db, grant, at(4))).map((row) => row.project.id),
       ).toEqual([id]);
-      await expect(readBrief(db, grant, id, at(4))).resolves.toBeTruthy();
+      await expect(readBrief(db, grant, id, at(4))).resolves.toMatchObject({
+        project: { id },
+      });
     }
     expect((await readOwnedProjects(db, "ana")).map((row) => row.id)).toEqual([
       id,
@@ -884,6 +886,10 @@ describe("the switchboard's records, read by this one", () => {
       { add: { bo: "owner" } },
       at(2),
     );
-    await expect(leaveProjectRecords(db, "ana", at(3))).resolves.toBeTruthy();
+    await expect(leaveProjectRecords(db, "ana", at(3))).resolves.toMatchObject({
+      projectsLeft: 1,
+      projectsDeleted: 0,
+    });
+    expect((await loadProject(db, projectId)).members).toEqual({ bo: "owner" });
   });
 });
