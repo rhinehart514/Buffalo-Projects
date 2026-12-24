@@ -49,9 +49,15 @@ function gateClockEnv() {
   );
   const at = new Date(Date.parse(snapshot.generatedAt) + 60 * 60 * 1000);
   const clock = join(ROOT, "apps/web/scripts/e2e-clock.mjs");
+  // The federal funding APIs are slow and never decide the result.
+  const offline = join(ROOT, "apps/web/scripts/gate-offline.mjs");
   return {
     E2E_CLOCK_AT: at.toISOString(),
-    NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${clock}`]
+    NODE_OPTIONS: [
+      process.env.NODE_OPTIONS,
+      `--import=${clock}`,
+      `--import=${offline}`,
+    ]
       .filter(Boolean)
       .join(" "),
   };
