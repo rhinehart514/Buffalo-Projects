@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   buildTopicPage,
@@ -12,8 +11,9 @@ import {
 import { EVENT_TOPICS, findEventTopic } from "./topics";
 
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 function event(
   id: string,
   type: string,

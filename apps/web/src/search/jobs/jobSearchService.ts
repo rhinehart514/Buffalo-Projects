@@ -8,7 +8,6 @@ import {
   skillTags,
   type SeniorityLevel,
 } from "@/jobs/facts";
-import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import type { Shift } from "@/jobs/postingStatements";
 import { collectionSlug } from "@/jobs/publicPresentation";
 import type {
@@ -40,9 +39,7 @@ import { jobSourceUrl } from "@/jobs/sourceRegistry";
 import { employerJobsPath } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import { matchesWords } from "@/lib/wordMatch";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
-import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
-import { buildSourceScorecard } from "@/reports/sourceScorecard";
+import type { SourceScorecard } from "@/reports/sourceScorecard";
 import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
 export {
@@ -282,9 +279,8 @@ function unreadSources(
  */
 export function unreadEmployerSource(
   employerSlug: string,
-  options: SnapshotOptions = {},
+  { snapshot }: Pick<SnapshotOptions, "snapshot">,
 ): (UnreadJobSource & { sourceUrl: string | null }) | null {
-  const snapshot = options.snapshot ?? currentJobsSnapshot();
   const run = snapshot.sourceRuns.find(
     (candidate) =>
       candidate.status === "failed" &&
@@ -301,8 +297,8 @@ export function unreadEmployerSource(
     : null;
 }
 
-interface SnapshotOptions {
-  snapshot?: PublishedJobsSnapshot;
+export interface SnapshotOptions {
+  snapshot: PublishedJobsSnapshot;
   ledger?: FirstSeenLedger;
 }
 
@@ -335,10 +331,10 @@ function topEmployers(
 /** Search the same published, active corpus used by the public jobs page. */
 export function searchJobs(
   query: JobSearchQuery,
-  options: SnapshotOptions & { now?: Date; transport?: "rest" | "mcp" } = {},
+  options: SnapshotOptions & { now?: Date; transport?: "rest" | "mcp" },
 ) {
   const now = options.now ?? new Date();
-  const snapshot = options.snapshot ?? currentJobsSnapshot();
+  const { snapshot } = options;
   const ledger = options.ledger ?? FIRST_SEEN_LEDGER;
   const cursor = decodeCursor(query.cursor);
   const publicRead = readSearchJobs(now, snapshot, options.transport ?? "mcp");
@@ -384,21 +380,12 @@ export function searchJobs(
   };
 }
 
-/** The async read: it first brings in what Organizations have said (a no-op in a moment). */
-export async function searchPublishedJobs(
-  query: JobSearchQuery,
-  options: SnapshotOptions & { now?: Date } = {},
-) {
-  await ensureOrganizationRecord();
-  return searchJobs(query, options);
-}
-
 export function getPublishedJobById(
   id: string,
-  options: SnapshotOptions & { now?: Date } = {},
+  options: SnapshotOptions & { now?: Date },
 ) {
   const now = options.now ?? new Date();
-  const snapshot = options.snapshot ?? currentJobsSnapshot();
+  const { snapshot } = options;
   const posting = snapshot.jobs.find(
     (candidate) => candidate.id === id && isPublishableActive(candidate, now),
   );
@@ -415,18 +402,15 @@ export function getPublishedJobById(
   );
 }
 
-export function listPublishedJobSources(
-  options: {
-    snapshot?: PublishedJobsSnapshot;
-    /** summary leaves out each source's quality breakdown, which agents rarely need and which makes the list too large for some clients. */
-    detail?: "summary" | "full";
-  } = {},
-) {
+export function listPublishedJobSources(options: {
+  snapshot: PublishedJobsSnapshot;
+  /** Each source's quality; the deployed snapshot's unless given. */
+  scorecard?: SourceScorecard;
+  /** summary leaves out each source's quality breakdown, which agents rarely need and which makes the list too large for some clients. */
+  detail?: "summary" | "full";
+}) {
   const full = (options.detail ?? "full") === "full";
-  const snapshot = options.snapshot ?? currentJobsSnapshot();
-  const scorecard = options.snapshot
-    ? buildSourceScorecard(options.snapshot, JOBS_ACCURACY_HISTORY)
-    : publishedSourceScorecard();
+  const { snapshot, scorecard = publishedSourceScorecard() } = options;
   const quality = new Map(
     scorecard.sources.map(({ sourceId, postings, stated, audit }) => [
       sourceId,

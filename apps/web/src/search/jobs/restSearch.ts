@@ -5,7 +5,7 @@ import {
   type JobSearchQuery,
 } from "./jobSearchService";
 
-import { currentJobsSnapshot } from "@/jobs/organizationRecord";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import {
   LICENSES,
   OPPORTUNITY_KINDS,
@@ -276,7 +276,11 @@ export function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
   };
 }
 
-export function searchRestJobs(query: JobsQuery, now: Date) {
+export function searchRestJobs(
+  query: JobsQuery,
+  now: Date,
+  snapshot: PublishedJobsSnapshot,
+) {
   const result = searchJobs(
     {
       ...query,
@@ -285,9 +289,8 @@ export function searchRestJobs(query: JobsQuery, now: Date) {
       compensationPeriod: null,
       minAnnualPay: null,
     },
-    { now, transport: "rest" },
+    { snapshot, now, transport: "rest" },
   );
-  const snapshot = currentJobsSnapshot();
   return {
     ...result,
     coverage: {
@@ -301,7 +304,7 @@ export function searchRestJobs(query: JobsQuery, now: Date) {
       retainedPostingCount: snapshot.coverage.retainedPostingCount,
       snapshotPostingCount: snapshot.coverage.activePostingCount,
       quality: publishedSourceScorecard().corpus,
-      regional: publishedRegionalCoverage(now),
+      regional: publishedRegionalCoverage(now, snapshot),
     },
   };
 }

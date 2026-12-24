@@ -23,6 +23,7 @@ import {
   eventTopicPath,
   findEventTopic,
 } from "@/events/topics";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { todayIso } from "@/time/buffaloDate";
@@ -43,14 +44,18 @@ async function loadPage(slug: string) {
   if (!topic) {
     return null;
   }
-  const { events, records, firstSeen } = await readEventContext();
+  const [jobs, context] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  const { events, records, firstSeen } = context;
   const today = todayIso();
   return {
     page: buildTopicPage(
       topic,
       events,
       today,
-      hostSlugLookup(),
+      hostSlugLookup(jobs, context),
       collectPastEventEntries(today, records, firstSeen),
     ),
     events,

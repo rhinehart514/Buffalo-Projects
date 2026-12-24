@@ -1,3 +1,4 @@
+import type { EventRecordsVersion } from "./liveRecords";
 import { eventOccurrence } from "./occurrence";
 import {
   EventSourceRecordSchema,
@@ -7,10 +8,7 @@ import {
 
 import { eventPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import {
-  currentOrganizationRecord,
-  type OrganizationRecordRead,
-} from "@/organizationRecord/said";
+import type { OrganizationRecordRead } from "@/organizationRecord/said";
 import { organizationIdentity } from "@/publicData/identity";
 import { localTimeLabel, todayIso } from "@/time/buffaloDate";
 
@@ -21,8 +19,8 @@ import { localTimeLabel, todayIso } from "@/time/buffaloDate";
  * listed. Neither is copied into a feed's records: the Organization stays the
  * author and the feeds stay exactly what their sources said.
  *
- * The records come from `organizationRecord/said`, which holds the one version
- * this instance serves.
+ * `readEventContext` loads the records from `organizationRecord/said` and
+ * applies them here.
  */
 
 export interface OrganizationEventParty {
@@ -302,12 +300,6 @@ export function composeOrganizationEvents<Source extends EventSourceVersion>(
   };
 }
 
-let composed: {
-  base: EventSourceVersion;
-  said: OrganizationRecordRead;
-  value: ComposedEvents<EventSourceVersion> | null;
-} | null = null;
-
 /**
  * The part of what Organizations say that Events applies. An Adjustment's pay means nothing
  * for an event, so it is not carried.
@@ -353,38 +345,30 @@ export function organizationEventRecord(
   };
 }
 
-function currentComposed<Source extends EventSourceVersion>(
-  base: Source,
-): ComposedEvents<Source> | null {
-  const said = currentOrganizationRecord();
-  if (composed?.base !== base || composed.said !== said) {
+let latest: {
+  base: EventRecordsVersion;
+  said: OrganizationRecordRead;
+  value: ComposedEvents<EventRecordsVersion>;
+} | null = null;
+
+/**
+ * The feeds' records with what Organizations have said applied. With nothing
+ * said it is `base` itself. The same base and record give the same object.
+ */
+export function eventRecordsFrom(
+  base: EventRecordsVersion,
+  said: OrganizationRecordRead,
+): ComposedEvents<EventRecordsVersion> {
+  if (latest?.base !== base || latest.said !== said) {
     const record = organizationEventRecord(said);
-    composed = {
+    latest = {
       base,
       said,
       value:
         record.postings.length === 0 && record.adjustments.length === 0
-          ? null
+          ? { source: base, closed: new Map() }
           : composeOrganizationEvents(base, record),
     };
   }
-  return composed.value as ComposedEvents<Source> | null;
-}
-
-/**
- * The events every reader uses by default: the feeds' records with what
- * Organizations have said applied. With nothing said it is `base` itself.
- */
-export function withOrganizationEvents<Source extends EventSourceVersion>(
-  base: Source,
-): Source {
-  return currentComposed(base)?.source ?? base;
-}
-
-/** An event an Organization closed, found by its id. */
-export function findClosedEvent(
-  id: string,
-  base: EventSourceVersion,
-): ClosedEvent | null {
-  return currentComposed(base)?.closed.get(id) ?? null;
+  return latest.value;
 }

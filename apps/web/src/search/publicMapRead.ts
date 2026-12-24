@@ -1,17 +1,14 @@
 import { createPublicMapContext } from "./data";
 
-import { readEventContext, type EventReadContext } from "@/events/readContext";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
-import { todayIso } from "@/time/buffaloDate";
+import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 
-export async function loadPublishedMapContext(
-  today = todayIso(),
-  generatedAt = new Date().toISOString(),
-  eventContext?: EventReadContext,
-) {
-  await ensureOrganizationRecord();
-  const capturedEvents = eventContext ?? (await readEventContext(today));
-  return createPublicMapContext(today, generatedAt, capturedEvents.events);
+export async function loadPublishedMapContext() {
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  return createPublicMapContext(jobs, events);
 }
 
 export async function getPublicMapObjectInspector(itemId: string) {

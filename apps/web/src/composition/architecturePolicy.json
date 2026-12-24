@@ -44,7 +44,7 @@
       "from": "@/queries/buffaloNow",
       "required": [
         {
-          "name": "getBuffaloNowProjection"
+          "name": "buffaloNowProjection"
         }
       ],
       "forbidden": [],

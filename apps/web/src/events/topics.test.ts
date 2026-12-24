@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   EVENT_TOPICS,
@@ -16,6 +15,7 @@ import {
   weekBucket,
   type EventTopicInput,
 } from "./topics";
+import { bundledEvents } from "@/test/publishedReads";
 
 function slugs(input: Partial<EventTopicInput>) {
   return eventTopicsFor({
@@ -30,7 +30,7 @@ function slugs(input: Partial<EventTopicInput>) {
 // A real published event for its shape, read on a fixed day so the fixture
 // is the same whichever day the tests run. Its name, type and host are blanked
 // so each row's topic comes only from what the row itself says.
-const base = getPublicEvents("2026-10-21")[0]!;
+const base = bundledEvents("2026-10-21")[0]!;
 function event(overrides: Partial<PublishedEvent>): PublishedEvent {
   return {
     ...base,

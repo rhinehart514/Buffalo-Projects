@@ -11,7 +11,7 @@ import {
 import { Mark } from "@/components/ui/Mark";
 import { counted } from "@/lib/counted";
 import { organizationPath } from "@/lib/pagePaths";
-import { loadOrganizationPage } from "@/organizations/pageRead";
+import type { loadOrganizationPage } from "@/organizations/pageRead";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 /** Roles and events listed in the panel; the full page lists the rest. */
@@ -34,8 +34,13 @@ function openLine(roles: number, events: number): string {
  * and when a source last confirmed it, with its first roles and events. Only
  * the public projection; its own page keeps everything else.
  */
-export async function OrganizationPeek({ slug }: { slug: string }) {
-  const projection = await loadOrganizationPage(slug);
+export function OrganizationPeek({
+  slug,
+  projection,
+}: {
+  slug: string;
+  projection: Awaited<ReturnType<typeof loadOrganizationPage>>;
+}) {
   if (!projection) {
     return (
       <PeekNote>

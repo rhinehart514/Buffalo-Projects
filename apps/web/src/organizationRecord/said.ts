@@ -207,48 +207,38 @@ let current: OrganizationRecordRead = EMPTY_ORGANIZATION_RECORD_READ;
 let freshUntil = 0;
 let inflight: Promise<void> | null = null;
 
-/** What Organizations say, as this instance last loaded it. */
-export function currentOrganizationRecord(): OrganizationRecordRead {
-  return current;
-}
-
-/**
- * Serve `next` from now on. The same read again changes nothing, so the jobs
- * and events indexes rebuild only when what Organizations said has changed.
- */
-export function adoptOrganizationRecord(next: OrganizationRecordRead): void {
-  if (next.readAt !== current.readAt) {
-    current = next;
-  }
-}
-
 /** Without Firestore (local snapshots, tests) nothing is said. */
-async function loadOrganizationRecord(): Promise<void> {
-  adoptOrganizationRecord(
-    isFirebaseAdminConfigured()
-      ? await cachedPublicRead("organizationRecord", () =>
-          readOrganizationRecord(adminDb),
-        )
-      : EMPTY_ORGANIZATION_RECORD_READ,
-  );
+async function loadOrganizationRecord(): Promise<OrganizationRecordRead> {
+  return isFirebaseAdminConfigured()
+    ? cachedPublicRead("organizationRecord", () =>
+        readOrganizationRecord(adminDb),
+      )
+    : EMPTY_ORGANIZATION_RECORD_READ;
 }
 
 /**
- * Loads what Organizations say when the window has passed, and returns at
- * once inside it. Saving an Offering or an Adjustment invalidates the public
- * read cache this goes through, so a quiet site costs one cached read a
- * minute per instance.
+ * What Organizations say, loaded again when the window has passed. Only
+ * `readJobsSnapshot` and `readEventContext` call this; everything else takes
+ * what they return. It never rejects: a failed load serves the last record.
+ *
+ * Saving an Offering or an Adjustment invalidates the public read cache this
+ * goes through, so a quiet site costs one cached read a minute per instance.
+ * The same read again returns the same object, so the jobs and events indexes
+ * rebuild only when what Organizations said has changed.
  */
 export async function ensureOrganizationRecord(
   now: number = Date.now(),
-  load: () => Promise<void> = loadOrganizationRecord,
-): Promise<void> {
+  load: () => Promise<OrganizationRecordRead> = loadOrganizationRecord,
+): Promise<OrganizationRecordRead> {
   if (now < freshUntil) {
-    return;
+    return current;
   }
   inflight ??= (async () => {
     try {
-      await load();
+      const next = await load();
+      if (next.readAt !== current.readAt) {
+        current = next;
+      }
       freshUntil = Date.now() + ORGANIZATION_RECORD_WINDOW_MS;
     } catch (error) {
       freshUntil = Date.now() + RETRY_AFTER_FAILURE_MS;
@@ -261,6 +251,7 @@ export async function ensureOrganizationRecord(
     }
   })();
   await inflight;
+  return current;
 }
 
 /**

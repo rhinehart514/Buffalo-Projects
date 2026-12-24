@@ -2,7 +2,6 @@ import "@/test/pinJobsSnapshotClock";
 
 import { describe, expect, it } from "vitest";
 
-import { getBuffaloNowProjection } from "./buffaloNow";
 import {
   retiredJobRedirectInputs,
   retiredPostings,
@@ -12,6 +11,7 @@ import { JobHistorySchema } from "@/jobs/history/jobHistory";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { getKnownJobSlugs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { bundledProjection } from "@/test/publishedReads";
 
 const history = readBundledSnapshot("jobHistory", JobHistorySchema);
 
@@ -29,7 +29,7 @@ describe("retired job redirect inputs", () => {
     const readAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
     const inputs = retiredJobRedirectInputs({
       history,
-      jobs: getBuffaloNowProjection(readAt.slice(0, 10), readAt).data.jobs,
+      jobs: bundledProjection(readAt.slice(0, 10), readAt).data.jobs,
       liveSlugs: getKnownJobSlugs(readAt),
       snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
     });

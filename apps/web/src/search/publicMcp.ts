@@ -27,6 +27,7 @@ import {
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { addDays, todayIso } from "@/time/buffaloDate";
 
 export { parseRequest } from "./requestReading";
@@ -193,7 +194,7 @@ function* easier(
 export type FindWhatMattersOutput = z.infer<typeof findWhatMattersOutputSchema>;
 
 export interface FindWhatMattersDependencies {
-  getItems?: () => readonly PublicMapItem[];
+  getItems?: () => readonly PublicMapItem[] | Promise<readonly PublicMapItem[]>;
   jev?: PublicSearchJev;
   siteUrl?: string;
   /** Today in Buffalo; tests pin it. */
@@ -237,14 +238,16 @@ export async function findWhatMatters(
   dependencies: FindWhatMattersDependencies = {},
 ): Promise<FindWhatMattersOutput> {
   const input = findWhatMattersInputSchema.parse(rawInput);
-  const getItems = dependencies.getItems ?? (() => publicSearchItems());
+  const getItems =
+    dependencies.getItems ??
+    (async () => publicSearchItems(await readBuffaloNowProjection()));
   const siteUrl = dependencies.siteUrl ?? PUBLIC_SITE_URL;
   const today = (dependencies.today ?? todayIso)();
   let parsed = parseRequest(input.request, input.kinds, today);
   const layers: PublicMapLayer[] =
     input.kinds ?? (parsed.eventsOnly ? ["event"] : ["job", "event", "place"]);
   const now = dependencies.now ?? new Date();
-  const everything = getItems().filter(
+  const everything = (await getItems()).filter(
     (item) => eventTimePresentation(item, now)?.state !== "earlier",
   );
   // Parsing drops the response's own query and layers for the output shape.

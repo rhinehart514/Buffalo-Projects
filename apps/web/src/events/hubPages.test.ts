@@ -12,7 +12,6 @@ import {
   weekendEvents,
   weekendRange,
 } from "./hubPages";
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import { findSeries } from "./series";
 import { buildTopicPage } from "./topicPages";
@@ -20,8 +19,9 @@ import { findEventTopic } from "./topics";
 import { findVenue, listEventVenues, venueForEvent } from "./venuePages";
 
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 const noHosts = () => null;
 
 function event(

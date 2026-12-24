@@ -5,9 +5,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 
+import { bundledEventContext } from "@/test/publishedReads";
 import { publicJsonSchema } from "@/composition/publicSchemas";
 import { EVENT_FEEDS } from "@/events/feeds";
-import { getEventsSnapshot } from "@/events/publicIndex";
 import {
   getEventMcpOutputSchema,
   registerEventsMcpTools,
@@ -57,7 +57,7 @@ describe("events MCP over the live snapshot", () => {
 
     expect(output.events.length).toBeGreaterThan(0);
     expect(output.pagination.totalMatching).toBeLessThanOrEqual(
-      getEventsSnapshot().events.length,
+      bundledEventContext().snapshot.events.length,
     );
     for (const event of output.events) {
       expect(validator.safeParse(event).success).toBe(true);
@@ -68,13 +68,13 @@ describe("events MCP over the live snapshot", () => {
 
   it("says what to drop and shows the closest events when nothing matches", async () => {
     const tech = {
-      ...getEventsSnapshot().events[0]!,
+      ...bundledEventContext().snapshot.events[0]!,
       id: "rust-night",
       name: "Rust Night",
       type: "developer meetup",
       occurrenceDates: ["2026-12-30"],
     };
-    const snapshot = { ...getEventsSnapshot(), events: [tech] };
+    const snapshot = { ...bundledEventContext().snapshot, events: [tech] };
     const find = async (args: Partial<SearchEventsInput>) =>
       searchAgentEvents(
         searchEventsMcpInputSchema.parse({ from: "2026-12-22", ...args }),
@@ -110,15 +110,15 @@ describe("events MCP over the live snapshot", () => {
   });
 
   it("lists every snapshot source run, a page at a time, and configured feed", async () => {
-    const runs = getEventsSnapshot().sourceRuns;
+    const runs = bundledEventContext().snapshot.sourceRuns;
     const result = await client.callTool({
       name: "list_event_sources",
       arguments: { detail: "full", limit: 200 },
     });
 
     expect(result.structuredContent).toMatchObject({
-      checkedAt: getEventsSnapshot().generatedAt,
-      coverage: getEventsSnapshot().coverage,
+      checkedAt: bundledEventContext().snapshot.generatedAt,
+      coverage: bundledEventContext().snapshot.coverage,
       sources: runs.slice(0, 200),
       pagination: {
         limit: 200,
@@ -138,7 +138,7 @@ describe("events MCP over the live snapshot", () => {
 
 describe("get_event with history", () => {
   it("reports a host's record from observed dates, and only when asked", async () => {
-    const snapshot = getEventsSnapshot();
+    const snapshot = bundledEventContext().snapshot;
     const listed = snapshot.events[0]!;
     const host = listed.host;
     const demoDay = (id: string, date: string) => ({

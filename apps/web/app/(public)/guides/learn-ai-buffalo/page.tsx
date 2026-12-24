@@ -57,7 +57,7 @@ const faqs = [
 /** The one AI guide: the events and regional resources guides folded in 12/21. */
 export default async function LearnAiBuffaloGuide() {
   const context = await readEventContext();
-  const upcoming = upcomingTechEvents(undefined, context.today, context.events);
+  const upcoming = upcomingTechEvents(context);
   const reviewedAt = AI_GUIDE_TEXT_REVIEWED_AT[PATH];
   return (
     <GuidePage

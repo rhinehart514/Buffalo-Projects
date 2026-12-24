@@ -14,10 +14,8 @@ import {
   type EventSourceRecord,
 } from "@/events/bundledEvents";
 import { HOLIDAY_THEME_SLUGS } from "@/events/holidays";
-import {
-  adoptEventRecords,
-  resetEventRecordsForTests,
-} from "@/events/liveRecords";
+import type { EventRecordsVersion } from "@/events/liveRecords";
+import * as eventSync from "@/events/syncLiveEvents";
 
 /** The events grid keeps its sort in the address, so pages render under nuqs. */
 function render(page: ReactElement) {
@@ -48,6 +46,13 @@ function record(
   };
 }
 
+const synced = vi.spyOn(eventSync, "syncLiveEvents");
+
+/** What the feeds last published, as the pages load it. */
+function publish(version: EventRecordsVersion) {
+  synced.mockResolvedValue(version);
+}
+
 const params = (theme: string) => ({ params: Promise.resolve({ theme }) });
 
 function structuredData() {
@@ -62,7 +67,7 @@ function structuredData() {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-30T16:00:00.000Z"));
-  adoptEventRecords({
+  publish({
     version: "holiday-test",
     generatedAt: "2030-01-01T00:00:00.000Z",
     // Only the fixtures below: live data gains holiday events every day.
@@ -96,7 +101,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  resetEventRecordsForTests();
+  synced.mockReset();
   vi.useRealTimers();
 });
 
@@ -190,8 +195,7 @@ describe("holiday theme page", () => {
     );
   });
   it("renders a new theme with data copy, day groups, sibling links and consistent JSON-LD", async () => {
-    resetEventRecordsForTests();
-    adoptEventRecords({
+    publish({
       version: "holiday-markets-test",
       generatedAt: "2030-01-02T00:00:00.000Z",
       records: [

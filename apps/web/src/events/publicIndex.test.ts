@@ -2,46 +2,43 @@ import { todayIso } from "@/time/buffaloDate";
 import { describe, expect, it } from "vitest";
 
 import { buildPublishedEventsSnapshot } from "./pipeline";
-import {
-  getEventsSnapshot,
-  eventUpcomingDate,
-  findPublicEvent,
-  getPublicEvents,
-} from "./publicIndex";
+import { eventUpcomingDate, findPublicEvent } from "./publicIndex";
 import { PublishedEventsSnapshotSchema } from "./schema";
 
 import {
   EVENTS_SOURCE_GENERATED_AT,
   EVENT_SOURCE_RECORDS,
 } from "./bundledEvents";
+import { bundledEventContext, bundledEvents } from "@/test/publishedReads";
 
 describe("public events index", () => {
   it("satisfies the published events contract", () => {
-    expect(PublishedEventsSnapshotSchema.parse(getEventsSnapshot())).toEqual(
-      getEventsSnapshot(),
-    );
+    const { snapshot } = bundledEventContext();
+    expect(PublishedEventsSnapshotSchema.parse(snapshot)).toEqual(snapshot);
   });
 
   it("publishes only events with a verified upcoming occurrence", () => {
     const today = todayIso();
-    const ids = getPublicEvents().map((event) => event.id);
+    const ids = bundledEvents().map((event) => event.id);
 
-    expect(getPublicEvents().length).toBeGreaterThan(0);
+    expect(bundledEvents().length).toBeGreaterThan(0);
     expect(new Set(ids).size).toBe(ids.length);
     expect(
-      getPublicEvents().every(
+      bundledEvents().every(
         (event) => eventUpcomingDate(event, today) !== null,
       ),
     ).toBe(true);
-    expect(ids.every((id) => findPublicEvent(id) !== null)).toBe(true);
     expect(
-      getPublicEvents().every((event) => !/archive/i.test(event.status)),
+      ids.every((id) => findPublicEvent(id, bundledEventContext()) !== null),
+    ).toBe(true);
+    expect(
+      bundledEvents().every((event) => !/archive/i.test(event.status)),
     ).toBe(true);
   });
 
   it("does not keep recurring records alive without a future date", () => {
     expect(
-      getPublicEvents().some(
+      bundledEvents().some(
         (event) => event.isRecurring && eventUpcomingDate(event) === null,
       ),
     ).toBe(false);

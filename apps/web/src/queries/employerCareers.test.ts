@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
 
-import { type BuffaloNowJob, getBuffaloNowProjection } from "./buffaloNow";
+import { type BuffaloNowJob } from "./buffaloNow";
 import {
   applyRoute,
   employerCareersDescription,
@@ -26,11 +26,12 @@ import {
   getJobCollectionProjection,
   listJobCollectionSlugs,
 } from "./jobCollections";
+import { bundledProjection } from "@/test/publishedReads";
 
 const SNAPSHOT_READ_AT = new Date(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
 );
-const NOW = getBuffaloNowProjection(
+const NOW = bundledProjection(
   SNAPSHOT_READ_AT.toISOString().slice(0, 10),
   SNAPSHOT_READ_AT.toISOString(),
 );

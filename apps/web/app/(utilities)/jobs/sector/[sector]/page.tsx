@@ -12,8 +12,7 @@ import {
 import { IndexAnswers } from "@/components/patterns/IndexPage";
 import { counted } from "@/lib/counted";
 import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { collectionAnswers } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
@@ -26,18 +25,15 @@ interface Props {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return listJobCollectionSlugs("sector", getBuffaloNowProjection()).map(
+export async function generateStaticParams() {
+  return listJobCollectionSlugs("sector", await readBuffaloNowProjection()).map(
     (sector) => ({ sector }),
   );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { sector }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const projection = getJobCollection("sector", sector);
+  const { sector } = await params;
+  const projection = await getJobCollection("sector", sector);
   if (!projection) {
     return publicPageMetadata({ title: "Sector jobs not found" });
   }
@@ -57,11 +53,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SectorJobsPage({ params }: Props) {
-  const [, { sector }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const projection = getJobCollection("sector", sector);
+  const { sector } = await params;
+  const projection = await getJobCollection("sector", sector);
   if (!projection) {
     notFound();
   }
@@ -74,7 +67,7 @@ export default async function SectorJobsPage({ params }: Props) {
   );
   return (
     <JobCollectionPage
-      title={collectionHeading(projection)}
+      title={await collectionHeading(projection)}
       description={`Current ${label.toLowerCase()} openings collected from credited employer, public, and local sources.`}
       projection={projection}
       canonicalPath={canonicalPath}

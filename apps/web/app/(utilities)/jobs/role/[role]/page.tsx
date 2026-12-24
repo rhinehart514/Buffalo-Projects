@@ -40,8 +40,9 @@ export function generateStaticParams(): Array<{ role: string }> {
   return [];
 }
 
-function findRole(slug: string): JobRoleSummary | null {
-  return getJobRoles().roles.find((role) => role.slug === slug) ?? null;
+async function findRole(slug: string): Promise<JobRoleSummary | null> {
+  const { roles } = await getJobRoles();
+  return roles.find((role) => role.slug === slug) ?? null;
 }
 
 /** "Employers post $39.00–$59.58 an hour.", from the largest pay sample. */
@@ -58,8 +59,8 @@ function payClause(role: JobRoleSummary): string {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { role: slug } = await params;
-  const role = findRole(slug);
-  const projection = getJobCollection("role", slug);
+  const role = await findRole(slug);
+  const projection = await getJobCollection("role", slug);
   if (!role || !projection) {
     return publicPageMetadata({
       title: "Role not found",
@@ -85,12 +86,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RoleJobsPage({ params }: Props) {
   const { role: slug } = await params;
-  const role = findRole(slug);
-  const projection = getJobCollection("role", slug);
+  const role = await findRole(slug);
+  const projection = await getJobCollection("role", slug);
   if (!role || !projection) {
     notFound();
   }
-  const { roles, checkedAt } = getJobRoles();
+  const { roles, checkedAt } = await getJobRoles();
   const related = relatedRoleLinks(role, roles);
   const withRelated = related.length
     ? {
@@ -109,7 +110,7 @@ export default async function RoleJobsPage({ params }: Props) {
     : projection;
   return (
     <JobCollectionPage
-      title={collectionHeading(projection)}
+      title={await collectionHeading(projection)}
       description={`Current openings coded as ${role.title} (SOC ${role.socCode}), from credited employer, public, and local sources.`}
       projection={withRelated}
       canonicalPath={role.path}

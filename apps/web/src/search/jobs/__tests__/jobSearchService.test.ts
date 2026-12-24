@@ -13,7 +13,7 @@ import type {
 
 import {
   JOB_SEARCH_DEFAULT_LIMIT,
-  searchPublishedJobs,
+  searchJobs,
   unreadEmployerSource,
   type JobSearchQuery,
 } from "@/search/jobs/jobSearchService";
@@ -218,12 +218,10 @@ describe("published Jobs search", () => {
       ],
     };
     const ids = async (employmentType: JobSearchQuery["employmentType"]) =>
-      (
-        await searchPublishedJobs(query({ employmentType }), {
-          ...FIXTURE,
-          snapshot,
-        })
-      ).jobs.map((job) => job.externalId);
+      searchJobs(query({ employmentType }), {
+        ...FIXTURE,
+        snapshot,
+      }).jobs.map((job) => job.externalId);
 
     expect(await ids("part_time")).toEqual(["part-time"]);
     expect(await ids("per_diem")).toEqual(["per-diem"]);
@@ -259,7 +257,7 @@ describe("published Jobs search", () => {
       ],
     };
 
-    const mt = await searchPublishedJobs(query({ employer: "M&T Bank" }), {
+    const mt = searchJobs(query({ employer: "M&T Bank" }), {
       ...FIXTURE,
       snapshot,
     });
@@ -273,10 +271,10 @@ describe("published Jobs search", () => {
       },
     ]);
 
-    const healthy = await searchPublishedJobs(
-      query({ employer: "Fixture source" }),
-      { ...FIXTURE, snapshot },
-    );
+    const healthy = searchJobs(query({ employer: "Fixture source" }), {
+      ...FIXTURE,
+      snapshot,
+    });
     expect(healthy.unreadSources).toEqual([]);
     // Issue 337: a search that names no organization lists every unread source,
     // never-read ones included, so an agent can't read zero as no openings.
@@ -294,12 +292,12 @@ describe("published Jobs search", () => {
         reason: "bot challenge",
       },
     ];
-    const unfiltered = await searchPublishedJobs(query(), {
+    const unfiltered = searchJobs(query(), {
       ...FIXTURE,
       snapshot,
     });
     expect(unfiltered.unreadSources).toEqual(everyUnread);
-    const unnamed = await searchPublishedJobs(query({ search: "machinist" }), {
+    const unnamed = searchJobs(query({ search: "machinist" }), {
       ...FIXTURE,
       snapshot,
     });
@@ -313,8 +311,8 @@ describe("published Jobs search", () => {
   });
 
   it("uses the cursor to continue without repeating the previous page", async () => {
-    const first = await searchPublishedJobs(query({ limit: 2 }), FIXTURE);
-    const second = await searchPublishedJobs(
+    const first = searchJobs(query({ limit: 2 }), FIXTURE);
+    const second = searchJobs(
       query({ cursor: first.pagination.nextCursor, limit: 2 }),
       FIXTURE,
     );
@@ -368,7 +366,7 @@ describe("published Jobs search", () => {
   ] as const)(
     "filters by %s using the published corpus",
     async (_label, filters, expected) => {
-      const result = await searchPublishedJobs(query(filters), FIXTURE);
+      const result = searchJobs(query(filters), FIXTURE);
 
       expect(result.pagination.totalMatching).toBe(expected);
       expect(result.coverage.matchingPostingCount).toBe(expected);
@@ -376,7 +374,7 @@ describe("published Jobs search", () => {
   );
 
   it("tallies employers across every matching posting, not just the page", async () => {
-    const result = await searchPublishedJobs(query({ limit: 1 }), FIXTURE);
+    const result = searchJobs(query({ limit: 1 }), FIXTURE);
     const total = result.pagination.totalMatching;
 
     expect(result.jobs).toHaveLength(1);
@@ -393,7 +391,7 @@ describe("published Jobs search", () => {
   });
 
   it("lists the openings most recently added to Buffalo Projects first", async () => {
-    const result = await searchPublishedJobs(query({ limit: 50 }), FIXTURE);
+    const result = searchJobs(query({ limit: 50 }), FIXTURE);
 
     expect(
       result.jobs.slice(0, 3).map((job) => [job.externalId, job.firstSeenAt]),
@@ -406,11 +404,8 @@ describe("published Jobs search", () => {
   });
 
   it("orders by accepted builder fit and pages through that order", async () => {
-    const first = await searchPublishedJobs(
-      query({ sort: "builder-fit", limit: 1 }),
-      FIXTURE,
-    );
-    const second = await searchPublishedJobs(
+    const first = searchJobs(query({ sort: "builder-fit", limit: 1 }), FIXTURE);
+    const second = searchJobs(
       query({
         sort: "builder-fit",
         limit: 1,
@@ -418,7 +413,7 @@ describe("published Jobs search", () => {
       }),
       FIXTURE,
     );
-    const everything = await searchPublishedJobs(
+    const everything = searchJobs(
       query({ sort: "builder-fit", limit: 50 }),
       FIXTURE,
     );
@@ -431,7 +426,7 @@ describe("published Jobs search", () => {
   });
 
   it("says whether each attribute is from the posting or classified", async () => {
-    const result = await searchPublishedJobs(query({ limit: 50 }), FIXTURE);
+    const result = searchJobs(query({ limit: 50 }), FIXTURE);
     const byId = new Map(result.jobs.map((job) => [job.externalId, job]));
 
     expect(byId.get("python")?.attributes.degree).toBeNull();
@@ -445,10 +440,10 @@ describe("published Jobs search", () => {
 
   it.each(["", "not-a-cursor", "eyJ0aWUiOjF9"])(
     "rejects an invalid cursor (%s)",
-    async (cursor) => {
-      await expect(
-        searchPublishedJobs(query({ cursor }), FIXTURE),
-      ).rejects.toBeInstanceOf(InvalidCursorError);
+    (cursor) => {
+      expect(() => searchJobs(query({ cursor }), FIXTURE)).toThrow(
+        InvalidCursorError,
+      );
     },
   );
 

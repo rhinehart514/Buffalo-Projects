@@ -14,7 +14,6 @@ import {
 } from "./facts";
 import { jobOrganizationId } from "./jobOrganizations";
 import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
-import { currentJobsSnapshot } from "./organizationRecord";
 import type { PublicJobAttributesSchema } from "./publicJobSchema";
 import {
   applicationUrl,
@@ -25,8 +24,16 @@ import {
   publicLocationName,
   sectorCollectionPath,
 } from "./publicPresentation";
-import type { PublishedJobsSnapshot, PublishedJob } from "./publishedSnapshot";
-import { isPublicJobActive, readPublicJobs } from "./read";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJob,
+  type PublishedJobsSnapshot,
+} from "./publishedSnapshot";
+import {
+  isPublicJobActive,
+  readPublicJobs,
+  type PublicJobsEvidenceStatus,
+} from "./read";
 import type { JobOrganizationRecord } from "./schema";
 import {
   employerPostedPayRange,
@@ -107,19 +114,29 @@ function occupationRead(
     : null;
 }
 
-export function readPublishedJobs(
-  now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
-) {
+interface PublishedJobsRead {
+  readonly jobs: PublishedOpeningRead[];
+  readonly evidence: PublicJobsEvidenceStatus;
+}
+
+/**
+ * The openings as the site shows them.
+ * Every caller passes the snapshot; the default only serves scripts/build-job-redirects.ts,
+ * which isn't typechecked and still calls without one.
+ */
+export const readPublishedJobs: (
+  now: Date | string,
+  snapshot: PublishedJobsSnapshot,
+) => PublishedJobsRead = (now, snapshot = PUBLISHED_JOBS_SNAPSHOT) => {
   const publicJobs = readPublicJobs(now, snapshot);
   const jobs = publicJobs.jobs.map((job) => publishedOpening(job, snapshot));
   return { jobs, evidence: publicJobs.evidence };
-}
+};
 
 export function readPublishedJob(
   id: string,
-  now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
+  now: Date | string,
+  snapshot: PublishedJobsSnapshot,
 ): PublishedOpeningRead | null {
   const job = snapshot.jobs.find(
     (candidate) =>

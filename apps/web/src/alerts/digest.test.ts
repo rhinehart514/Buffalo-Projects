@@ -20,9 +20,9 @@ import type { SavedEventAlert } from "@/events/changeAlerts";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { buildLocalSearchIntent } from "@/search/publicSearch";
 import type { PublicMapItem, PublicMapOpening } from "@/search/types";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+import { bundledProjection } from "@/test/publishedReads";
 
 pinClockToJobsSnapshot();
 
@@ -195,7 +195,7 @@ describe("searchSince", () => {
 describe("newMapItems", () => {
   it("keeps only records the ledger first saw after the cutoff", () => {
     const now = new Date().toISOString();
-    const projection = getBuffaloNowProjection(now.slice(0, 10), now);
+    const projection = bundledProjection(now.slice(0, 10), now);
     const [fresh, old] = projection.data.jobs;
     const upcoming = projection.data.events.find((item) => item.upcomingDate);
     expect(fresh && old && upcoming).toBeTruthy();
@@ -295,7 +295,7 @@ describe("matchSavedSearch", () => {
 
 describe("buildDigests", () => {
   const now = new Date().toISOString();
-  const projection = getBuffaloNowProjection(now.slice(0, 10), now);
+  const projection = bundledProjection(now.slice(0, 10), now);
   const ledger: FirstSeenLedger = {
     updatedAt: LEDGER_AT,
     jobs: {},

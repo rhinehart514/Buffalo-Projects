@@ -11,6 +11,8 @@ import { JobHistorySchema } from "@/jobs/history/jobHistory";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { retiredJobRedirectInputs } from "@/queries/retiredJobRedirectInputs";
 
+import { BUNDLED_JOBS } from "@/test/publishedReads";
+
 describe("the committed redirect table", () => {
   it("is what `pnpm jobs:redirects` builds from the bundled snapshot", async () => {
     // The table is built at the snapshot's own time, so it depends only on
@@ -22,7 +24,7 @@ describe("the committed redirect table", () => {
       retiredJobRedirectInputs({
         history: readBundledSnapshot("jobHistory", JobHistorySchema),
         jobs: readPublishedJobs(at).jobs,
-        liveSlugs: getKnownJobSlugs(at),
+        liveSlugs: getKnownJobSlugs(at, BUNDLED_JOBS),
         snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       }),
     );

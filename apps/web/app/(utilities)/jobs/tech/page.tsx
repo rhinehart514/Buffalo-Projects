@@ -11,15 +11,15 @@ import {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateMetadata(): Metadata {
-  const page = getFacetPage("tech");
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getFacetPage("tech");
   return page
     ? facetMetadata(page)
     : { title: "Jobs not found", robots: { index: false, follow: true } };
 }
 
-export default function TechJobsPage() {
-  const page = getFacetPage("tech");
+export default async function TechJobsPage() {
+  const page = await getFacetPage("tech");
   if (!page) {
     notFound();
   }
@@ -30,7 +30,7 @@ export default function TechJobsPage() {
       links={[
         { href: "/jobs/entry-level-it", label: "Entry-level IT jobs" },
         { href: "/reports/tech-hiring-pulse", label: "WNY tech hiring report" },
-        ...indexableFacetLinks("tech"),
+        ...(await indexableFacetLinks("tech")),
         { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />

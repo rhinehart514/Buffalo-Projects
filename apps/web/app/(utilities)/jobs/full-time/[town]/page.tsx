@@ -4,14 +4,13 @@ import { notFound, redirect } from "next/navigation";
 import {
   FacetJobsPage,
   facetMetadata,
-  getBuffaloNow,
   getFullTimeTown,
   indexableFacetLinks,
 } from "../../_facets/FacetJobsPage";
 
 import { locationJobsPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
 interface Props {
@@ -33,18 +32,23 @@ export function generateStaticParams(): Array<{ town: string }> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const page = getFullTimeTown(town);
+  const { town } = await params;
+  const page = await getFullTimeTown(town);
   return page
     ? facetMetadata(page)
     : { title: "Jobs not found", robots: { index: false, follow: true } };
 }
 
 export default async function FullTimeTownJobsPage({ params }: Props) {
-  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const page = getFullTimeTown(town);
+  const { town } = await params;
+  const page = await getFullTimeTown(town);
   if (!page) {
-    if (listJobCollectionSlugs("location", getBuffaloNow()).includes(town)) {
+    if (
+      listJobCollectionSlugs(
+        "location",
+        await readBuffaloNowProjection(),
+      ).includes(town)
+    ) {
       redirect(locationJobsPath(town));
     }
     notFound();
@@ -60,7 +64,7 @@ export default async function FullTimeTownJobsPage({ params }: Props) {
           href: "/jobs/full-time",
           label: "Full-time jobs across Buffalo & WNY",
         },
-        ...indexableFacetLinks("full-time"),
+        ...(await indexableFacetLinks("full-time")),
       ]}
       trail={[
         {

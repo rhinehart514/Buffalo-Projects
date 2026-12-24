@@ -17,7 +17,7 @@ export interface ReportedJob {
 
 /** What storing a report needs, shared by the HTTP endpoint and the MCP tool. */
 export interface JobReportSubmitDependencies {
-  findJob: (jobId: string) => ReportedJob | null;
+  findJob: (jobId: string) => ReportedJob | null | Promise<ReportedJob | null>;
   save: (record: JobReportRecord) => Promise<void>;
   salt: () => string;
   now: () => Date;
@@ -42,7 +42,7 @@ export async function submitJobReport(
   if (input.website) {
     return { kind: "received", jobId: input.jobId };
   }
-  const job = deps.findJob(input.jobId);
+  const job = await deps.findJob(input.jobId);
   if (!job) {
     return { kind: "not-found", error: "We could not find that listing." };
   }

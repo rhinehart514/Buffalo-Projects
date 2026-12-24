@@ -6,11 +6,12 @@ import {
 import { buildPublicMapItems } from "./publicMap";
 import type { PublicMapItem } from "./types";
 
+import type { EventsRead } from "@/events/publicIndex";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import {
-  getBuffaloNowProjection,
+  buffaloNowProjection,
   type BuffaloNowProjection,
 } from "@/queries/buffaloNow";
-import { todayIso } from "@/time/buffaloDate";
 
 /** Render a Buffalo Now read model as the accountless geographic surface. */
 export function renderBuffaloNowMap(
@@ -26,7 +27,7 @@ export function renderBuffaloNowMap(
 
 /** Every published job and every dated event, for agents' plain-language search. */
 export function publicSearchItems(
-  projection: BuffaloNowProjection = getBuffaloNowProjection(),
+  projection: BuffaloNowProjection,
 ): PublicMapItem[] {
   return buildPublicMapItems({
     jobs: projection.data.jobs,
@@ -129,16 +130,11 @@ export interface PublicMapContext {
 }
 
 export function createPublicMapContext(
-  today = todayIso(),
+  jobs: PublishedJobsSnapshot,
+  events: EventsRead,
   generatedAt = new Date().toISOString(),
-  publishedEvents?: Parameters<typeof getBuffaloNowProjection>[3],
 ): PublicMapContext {
-  const sourceProjection = getBuffaloNowProjection(
-    today,
-    generatedAt,
-    [],
-    publishedEvents,
-  );
+  const sourceProjection = buffaloNowProjection(jobs, events, generatedAt);
   const sourceIdsByItem = new Map<string, readonly string[]>();
   const items = renderBuffaloNowMap(sourceProjection, sourceIdsByItem);
   const context: PublicMapContext = {

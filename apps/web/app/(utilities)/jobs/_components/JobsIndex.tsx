@@ -31,10 +31,9 @@ import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { jobsQuestions, mapFaqPage } from "@/map/mapQuestions";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import {
   type BuffaloNowJob,
-  getBuffaloNowProjection,
+  readBuffaloNowProjection,
 } from "@/queries/buffaloNow";
 import { listJobBrowseLinks } from "@/queries/jobCollections";
 import {
@@ -158,12 +157,11 @@ export type JobsAddress = Readonly<
 >;
 
 export async function JobsIndex({ params }: { params: JobsAddress }) {
-  await ensureOrganizationRecord();
   const query = first(params["q"]).trim().slice(0, MAX_QUERY);
   const asksFor = first(params["show"]);
   const show = isJobsShow(asksFor) ? asksFor : null;
   const page = readPage(first(params["page"]));
-  const projection = getBuffaloNowProjection();
+  const projection = await readBuffaloNowProjection();
   const allJobs = projection.data.jobs;
   // "full time $25/hr" is a job type and a least pay, not three words.
   const asked = readJobsQuery(query);

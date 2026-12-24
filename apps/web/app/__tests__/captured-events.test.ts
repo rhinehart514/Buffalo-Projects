@@ -3,44 +3,51 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 
 import { upcomingTechEvents } from "../(public)/guides/_lib/guideDates";
-import { loadPublishedMapContext } from "@/search/publicMapRead";
-import {
-  adoptEventRecords,
-  BUNDLED_EVENT_RECORDS,
-  resetEventRecordsForTests,
-} from "@/events/liveRecords";
+import * as eventSync from "@/events/syncLiveEvents";
 import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
-import { eventContextFromSource } from "@/events/readContext";
+import { readEventContext } from "@/events/readContext";
 import { createPublicMapContext } from "@/search/data";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { buffaloNowProjection } from "@/queries/buffaloNow";
+import { BUNDLED_JOBS, bundledEventContext } from "@/test/publishedReads";
 
 const today = "2026-11-05";
 const generatedAt = "2026-11-05T17:00:00.000Z";
 
 afterEach(() => {
-  resetEventRecordsForTests();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
 describe("captured Events consumers", () => {
   it("preserves supplied-snapshot output through a live advance during Map composition", async () => {
     vi.setSystemTime(new Date(generatedAt));
-    const captured = eventContextFromSource(today, BUNDLED_EVENT_RECORDS);
-    const originalProjection = getBuffaloNowProjection(today, generatedAt);
-    const originalMap = createPublicMapContext(today, generatedAt);
-    const originalGuides = guidePublicPages();
-    const originalUpcoming = upcomingTechEvents(8, today);
-    const originalPages = await eventPublicPages(captured);
+    const captured = bundledEventContext(today);
+    const originalProjection = buffaloNowProjection(
+      BUNDLED_JOBS,
+      captured,
+      generatedAt,
+    );
+    const originalMap = createPublicMapContext(
+      BUNDLED_JOBS,
+      captured,
+      generatedAt,
+    );
+    const originalGuides = guidePublicPages(captured);
+    const originalUpcoming = upcomingTechEvents(captured);
+    const originalPages = eventPublicPages(captured);
     const originalIndex = eventIndexPage(captured);
-    adoptEventRecords({
+    vi.spyOn(eventSync, "syncLiveEvents").mockResolvedValue({
       version: "newer-empty-inventory",
       generatedAt: "2030-01-01T00:00:00.000Z",
       records: [],
     });
-    const context = await loadPublishedMapContext(today, generatedAt, captured);
+    const advanced = await readEventContext(today);
+    const context = createPublicMapContext(BUNDLED_JOBS, captured, generatedAt);
 
     expect(originalProjection.data.events.length).toBeGreaterThan(0);
-    expect(getBuffaloNowProjection(today, generatedAt).data.events).toEqual([]);
+    expect(
+      buffaloNowProjection(BUNDLED_JOBS, advanced, generatedAt).data.events,
+    ).toEqual([]);
     expect(JSON.stringify(context.sourceProjection)).toBe(
       JSON.stringify(originalProjection),
     );
@@ -48,10 +55,8 @@ describe("captured Events consumers", () => {
       JSON.stringify(originalMap.field()),
     );
     expect(guidePublicPages(captured)).toEqual(originalGuides);
-    expect(upcomingTechEvents(8, captured.today, captured.events)).toEqual(
-      originalUpcoming,
-    );
-    expect(await eventPublicPages(captured)).toEqual(originalPages);
+    expect(upcomingTechEvents(captured)).toEqual(originalUpcoming);
+    expect(eventPublicPages(captured)).toEqual(originalPages);
     expect(eventIndexPage(captured)).toEqual(originalIndex);
   });
 });

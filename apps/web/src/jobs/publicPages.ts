@@ -2,7 +2,10 @@ import { hasJobDescription } from "./jobDescriptionText";
 import { readJobCollections } from "./publicIndex";
 import { MIN_INDEXABLE_COLLECTION_JOBS, jobPath } from "./publicPresentation";
 import { isIndexableJobPage } from "./publishedDescriptions";
-import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJobsSnapshot,
+} from "./publishedSnapshot";
 import { getPublicJobs } from "./read";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
@@ -70,13 +73,14 @@ export interface JobPublicPageInputs {
 
 export function jobPublicPages(
   inputs: JobPublicPageInputs,
+  snapshot: PublishedJobsSnapshot,
 ): PublicPageDescriptor[] {
-  const {
-    employers: EMPLOYER_COLLECTIONS,
-    indexableCities: INDEXABLE_CITY_COLLECTIONS,
-    sectors: SECTOR_COLLECTIONS,
-  } = readJobCollections();
-  const jobs: PublicPageDescriptor[] = getPublicJobs()
+  const now = new Date();
+  const { employers, indexableCities, sectors } = readJobCollections(
+    now,
+    snapshot,
+  );
+  const jobs: PublicPageDescriptor[] = getPublicJobs(now, snapshot)
     .filter(isIndexableJobPage)
     // A job page without the posting's text is noindex; see [jobId]/page.tsx.
     .filter(hasJobDescription)
@@ -88,20 +92,21 @@ export function jobPublicPages(
       changeFrequency: "weekly",
       priority: 0.65,
     }));
-  const employerPages: PublicPageDescriptor[] = EMPLOYER_COLLECTIONS.filter(
-    (collection) =>
+  const employerPages: PublicPageDescriptor[] = employers
+    .filter((collection) =>
       collectionHoldsIndex(
         "employer",
         collection.slug,
         collection.jobs.length,
         MIN_INDEXABLE_COLLECTION_JOBS,
       ),
-  ).map((collection) => ({
-    path: employerJobsPath(collection.slug),
-    lastModified: newestFirstSeen(collection.jobs),
-    changeFrequency: "daily",
-    priority: 0.65,
-  }));
+    )
+    .map((collection) => ({
+      path: employerJobsPath(collection.slug),
+      lastModified: newestFirstSeen(collection.jobs),
+      changeFrequency: "daily",
+      priority: 0.65,
+    }));
   const employerLocationPages: PublicPageDescriptor[] = inputs.employerLocations
     .filter((page) => page.indexable)
     .map((page) => ({
@@ -110,7 +115,7 @@ export function jobPublicPages(
       changeFrequency: "daily",
       priority: 0.6,
     }));
-  const locationPages: PublicPageDescriptor[] = INDEXABLE_CITY_COLLECTIONS.map(
+  const locationPages: PublicPageDescriptor[] = indexableCities.map(
     (collection) => ({
       path: locationJobsPath(collection.slug),
       // When the town last gained an opening, not the daily source check.
@@ -119,20 +124,21 @@ export function jobPublicPages(
       priority: 0.6,
     }),
   );
-  const sectorPages: PublicPageDescriptor[] = SECTOR_COLLECTIONS.filter(
-    (collection) =>
+  const sectorPages: PublicPageDescriptor[] = sectors
+    .filter((collection) =>
       collectionHoldsIndex(
         "sector",
         collection.slug,
         collection.jobs.length,
         MIN_INDEXABLE_COLLECTION_JOBS,
       ),
-  ).map((collection) => ({
-    path: `/jobs/sector/${collection.slug}`,
-    lastModified: newestFirstSeen(collection.jobs),
-    changeFrequency: "daily",
-    priority: 0.65,
-  }));
+    )
+    .map((collection) => ({
+      path: `/jobs/sector/${collection.slug}`,
+      lastModified: newestFirstSeen(collection.jobs),
+      changeFrequency: "daily",
+      priority: 0.65,
+    }));
   // Listed only while enough openings qualify, like the collection pages.
   const entryLevelIt: PublicPageDescriptor[] =
     inputs.entryLevelItTotal >= MIN_INDEXABLE_COLLECTION_JOBS

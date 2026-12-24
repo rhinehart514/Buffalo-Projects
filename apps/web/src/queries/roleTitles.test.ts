@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { getBuffaloNowProjection } from "./buffaloNow";
 import { listJobRoles, type PostedPaySummary } from "./jobRoles";
 import { compactPostedPay, roleTitleWithPay } from "./roleTitles";
 
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { bundledProjection } from "@/test/publishedReads";
 
 function summary(overrides: Partial<PostedPaySummary>): PostedPaySummary {
   return {
@@ -82,7 +82,7 @@ describe("role titles with pay", () => {
   });
 
   it("fits every current role page title in 60 characters", () => {
-    const roles = listJobRoles(getBuffaloNowProjection());
+    const roles = listJobRoles(bundledProjection());
     for (const role of roles) {
       const title = roleTitleWithPay(role, null, "fallback");
       expect(title.length).toBeLessThanOrEqual(TITLE_LIMIT);

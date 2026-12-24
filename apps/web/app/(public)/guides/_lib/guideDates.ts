@@ -1,7 +1,7 @@
-import { getPublicEvents } from "@/events/publicIndex";
+import type { EventsRead } from "@/events/publicIndex";
 import { buildTopicPage, type EventListRow } from "@/events/topicPages";
 import { findEventTopic } from "@/events/topics";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface UpcomingTechEvents {
   readonly rows: readonly EventListRow[];
@@ -12,9 +12,8 @@ export interface UpcomingTechEvents {
 
 /** The next tech and AI events from the published calendar. */
 export function upcomingTechEvents(
+  { today, events }: EventsRead,
   limit = 8,
-  today = todayIso(),
-  events = getPublicEvents(today),
 ): UpcomingTechEvents {
   const topic = findEventTopic("tech");
   if (!topic) {

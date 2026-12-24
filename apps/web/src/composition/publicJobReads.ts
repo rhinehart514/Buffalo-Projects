@@ -1,7 +1,7 @@
-import { EMPLOYER_COLLECTIONS, INDEXABLE_CITY_COLLECTIONS, INDEXABLE_EMPLOYER_COLLECTIONS, INDEXABLE_SECTOR_COLLECTIONS, SECTOR_COLLECTIONS } from "@/jobs/publicIndex";
+import { readJobCollections } from "@/jobs/publicIndex";
 import { formatJobValue } from "@/jobs/publicPresentation";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { readPublishedJobs } from "@/jobs/publicRead";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 
 export interface PublicJobCollectionSummary {
   readonly slug: string;
@@ -26,15 +26,14 @@ function summarize(
 }
 
 /** Public distribution read for authored Job guides and dated reports. */
-export function readPublicJobPublication() {
-  const generatedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
-  const asOf = generatedAt.slice(0, 10);
-  const projection = getBuffaloNowProjection(asOf, generatedAt);
-  const jobs = projection.data.jobs;
+export function readPublicJobPublication(snapshot: PublishedJobsSnapshot) {
+  const { generatedAt } = snapshot;
+  const { jobs } = readPublishedJobs(new Date(generatedAt), snapshot);
+  const collections = readJobCollections(new Date(), snapshot);
   return Object.freeze({
     generatedAt,
     openingCount: jobs.length,
-    employerCount: EMPLOYER_COLLECTIONS.length,
+    employerCount: collections.employers.length,
     sourceCount: new Set(jobs.map((job) => job.sourceId)).size,
     payCount: jobs.filter((job) => job.pay).length,
     knownWorkMode: jobs.filter(
@@ -43,10 +42,10 @@ export function readPublicJobPublication() {
     knownEmploymentType: jobs.filter(
       (job) => job.employmentType && job.employmentType !== "unknown",
     ).length,
-    employerCollections: summarize(EMPLOYER_COLLECTIONS),
-    sectorCollections: summarize(SECTOR_COLLECTIONS),
-    indexableEmployerCollections: summarize(INDEXABLE_EMPLOYER_COLLECTIONS),
-    indexableCityCollections: summarize(INDEXABLE_CITY_COLLECTIONS),
-    indexableSectorCollections: summarize(INDEXABLE_SECTOR_COLLECTIONS),
+    employerCollections: summarize(collections.employers),
+    sectorCollections: summarize(collections.sectors),
+    indexableEmployerCollections: summarize(collections.indexableEmployers),
+    indexableCityCollections: summarize(collections.indexableCities),
+    indexableSectorCollections: summarize(collections.indexableSectors),
   });
 }

@@ -1,5 +1,6 @@
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { formatPay } from "@/jobs/listingTrust";
 import { getPublicJobs } from "@/jobs/read";
 import { toCsv } from "@/lib/csv";
@@ -10,11 +11,11 @@ import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
  * The page's employer table for job developers, one row per opening so it
  * sorts and filters in a spreadsheet. `?credential=` narrows it like the page.
  */
-export function GET(request: Request) {
+export async function GET(request: Request) {
   const slug = new URL(request.url).searchParams.get("credential");
   const credential = slug ? findCredential(slug) : null;
   const { employers } = getEntryLevelItJobs(
-    getPublicJobs(),
+    getPublicJobs(new Date(), await readJobsSnapshot()),
     FIRST_SEEN_LEDGER.jobs,
     credential,
   );

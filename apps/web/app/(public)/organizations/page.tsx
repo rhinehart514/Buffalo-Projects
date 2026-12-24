@@ -14,7 +14,6 @@ import {
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 
 const DESCRIPTION =
@@ -70,10 +69,6 @@ function latestGeneratedAt(
 }
 
 export default async function OrganizationsPage() {
-  // Roles and events a team posted reach the jobs and events indexes only
-  // once this instance has loaded what Organizations say (ADR 0006). Without
-  // it, "Hiring" missed every role a team posted itself.
-  await ensureOrganizationRecord();
   const projections = await readProjections();
   const organizations = projections.map((projection) =>
     directoryItem(projection),

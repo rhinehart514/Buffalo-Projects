@@ -12,7 +12,7 @@ describe("Role page robots", () => {
   it("indexes a role page exactly when the sitemap lists it", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
-    const { roles } = getJobRoles();
+    const { roles } = await getJobRoles();
     const narrow = roles.find((role) => !role.indexable && role.openings >= 3);
     const listed = roles.find((role) => role.indexable);
     if (!narrow || !listed) {

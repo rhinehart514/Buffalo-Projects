@@ -21,10 +21,10 @@ import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { organizationMark } from "@/organizations/marks";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPartTimeTownPage } from "@/queries/jobFacets";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
 
 /** Save opens /saved from its toast, so the page renders under a router. */
 function render(page: ReactElement) {
@@ -47,7 +47,8 @@ const EXPIRED_AT = new Date(
 function knownOpeningSlug(): string {
   const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
     (candidate) =>
-      !candidate.deadline && findKnownJob(jobSlug(candidate), EXPIRED_AT),
+      !candidate.deadline &&
+      findKnownJob(jobSlug(candidate), EXPIRED_AT, BUNDLED_JOBS),
   );
   if (!job) {
     throw new Error("Expected a published opening without a deadline");
@@ -68,7 +69,7 @@ describe("Job detail evidence", () => {
     // A day: jobs come from the deploy's snapshot; Organization edits clear
     // job pages through invalidateOrganizationProjection.
     expect(revalidate).toBe(86400);
-    expect(getKnownJobSlugs(EXPIRED_AT)).toContain(slug);
+    expect(getKnownJobSlugs(EXPIRED_AT, BUNDLED_JOBS)).toContain(slug);
     render(await JobDetailPage({ params: Promise.resolve({ jobId: slug }) }));
     expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
   });
@@ -89,7 +90,7 @@ describe("Job detail evidence", () => {
 
   it("keeps an aged known route explanatory without an apply action", async () => {
     const slug = knownOpeningSlug();
-    const job = findKnownJob(slug, EXPIRED_AT);
+    const job = findKnownJob(slug, EXPIRED_AT, BUNDLED_JOBS);
     vi.useFakeTimers();
     vi.setSystemTime(EXPIRED_AT);
 
@@ -119,7 +120,7 @@ describe("Job detail evidence", () => {
 
   it("renders the full opening while its evidence is current", async () => {
     const slug = knownOpeningSlug();
-    const job = findKnownJob(slug, SNAPSHOT_AT);
+    const job = findKnownJob(slug, SNAPSHOT_AT, BUNDLED_JOBS);
     vi.useFakeTimers();
     vi.setSystemTime(SNAPSHOT_AT);
 
@@ -137,7 +138,7 @@ describe("Job detail evidence", () => {
         candidate.sourceTier === "canonical-employer" &&
         !candidate.compensation &&
         !candidate.facts.pay &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     if (!job) {
       throw new Error("Expected an employer-sourced opening without pay");
@@ -224,7 +225,7 @@ describe("Job detail evidence", () => {
     const boardJobs = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
       (candidate) =>
         candidate.source.organization !== candidate.employer &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     const marked = boardJobs.find((job) => organizationMark(job.employer));
     const unmarked = boardJobs.find((job) => !organizationMark(job.employer));
@@ -269,7 +270,7 @@ describe("Job detail evidence", () => {
           (skill) => skill.requirement === "required",
         ) &&
         candidate.classified.occupation?.value &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     if (!job) {
       throw new Error("Expected an opening with skills and an occupation");
@@ -306,7 +307,7 @@ describe("Job detail evidence", () => {
       (candidate) =>
         candidate.facts.skills.length === 0 &&
         !candidate.classified.occupation?.value &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     if (!job) {
       throw new Error("Expected an opening without skills or an occupation");
@@ -328,7 +329,7 @@ describe("Job detail evidence", () => {
   it("quotes what the posting says about pay and shows its town's photo in colour", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SNAPSHOT_AT);
-    const projection = getBuffaloNowProjection();
+    const projection = bundledProjection();
     const inBuffalo = new Set(
       projection.data.jobs
         .filter((job) => job.locationPath?.endsWith("/buffalo"))
@@ -364,7 +365,7 @@ describe("Job detail evidence", () => {
     const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
       (candidate) =>
         listedAtSourceStart(history, jobKey(candidate)) !== null &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     if (!job) {
       throw new Error(
@@ -386,7 +387,7 @@ describe("Job detail evidence", () => {
       (candidate) =>
         !candidate.compensation &&
         candidate.facts.pay &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     if (!job) {
       throw new Error(
@@ -409,7 +410,7 @@ describe("Job detail evidence", () => {
     const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
       (candidate) =>
         !hasJobDescription(candidate) &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     if (!job) {
       throw new Error("Expected an opening without a description");
@@ -426,7 +427,7 @@ describe("Job detail evidence", () => {
     const live = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
       (candidate) =>
         hasJobDescription(candidate) &&
-        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT, BUNDLED_JOBS),
     );
     const groups = new Map<string, typeof live>();
     for (const job of live) {
@@ -464,7 +465,7 @@ describe("job detail links to the head hubs", () => {
   it("links a stated part-time opening to its town and regional part-time pages", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SNAPSHOT_AT);
-    const projection = getBuffaloNowProjection();
+    const projection = bundledProjection();
     const opening = projection.data.jobs.find(
       (job) => job.employmentType === "part_time" && job.locationPath,
     )!;

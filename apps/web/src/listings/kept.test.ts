@@ -15,10 +15,15 @@ import {
   type JobSourceRun,
   type PublishedJob,
 } from "@/jobs/publishedSnapshot";
-import * as served from "@/jobs/organizationRecord";
+import type { JobsSnapshot } from "@/jobs/organizationRecord";
+import * as loader from "@/jobs/jobsSnapshot";
 import { jobSourcePolicy } from "@/jobs/sourceRegistry";
-import * as organizations from "@/organizationRecord/said";
 import { aheadDay } from "./item";
+import {
+  BUNDLED_JOBS,
+  bundledEventContext,
+  jobsWith,
+} from "@/test/publishedReads";
 
 const DAY = 86_400_000;
 const NOW = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
@@ -43,6 +48,8 @@ const kept: KeptListing = {
   keptAt: ago(10),
 };
 
+let jobsNow: JobsSnapshot = BUNDLED_JOBS;
+
 /** The jobs record as one refresh left it. */
 function record({
   jobs = [],
@@ -61,8 +68,7 @@ function record({
   const base = PUBLISHED_JOBS_SNAPSHOT.sourceRuns.find(
     (each) => each.sourceId === job.sourceId,
   )!;
-  vi.spyOn(served, "currentJobsSnapshot").mockReturnValue({
-    ...PUBLISHED_JOBS_SNAPSHOT,
+  jobsNow = jobsWith({
     jobs,
     // Everything the source listed is here unless a test says otherwise.
     sourceRuns: run ? [{ ...base, observed: 9, published: 9, ...run }] : [],
@@ -99,9 +105,13 @@ const missingOf = (row: KeptListing) =>
     (each) => each,
     () => null,
     NOW,
+    { jobs: jobsNow, events: bundledEventContext() },
   )[0]?.missing;
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  jobsNow = BUNDLED_JOBS;
+  vi.restoreAllMocks();
+});
 
 describe("a kept job that left the site", () => {
   const left = [{ listedAt: ago(30), removedAt: ago(2) }];
@@ -277,6 +287,7 @@ it("leaves out whoever asked to be, before reading anything else of them", () =>
     (each) => each,
     (each) => each,
     NOW,
+    { jobs: jobsNow, events: bundledEventContext() },
   );
   expect(read.map(({ row: { organization } }) => organization)).toEqual([
     "Hosted by Northland",
@@ -295,6 +306,7 @@ it("a program is closed once the deadline its page states has passed", () => {
     (each) => each,
     () => null,
     after,
+    { jobs: jobsNow, events: bundledEventContext() },
   );
   expect(read?.missing).toEqual({ state: "closed", at: null });
   expect(missingOf({ ...row, path: "/funding/never-listed" })).toEqual({
@@ -316,9 +328,9 @@ it("carries the day a program opens", () => {
 });
 
 it("finds a job at the address it had before its employer reworded the title", async () => {
-  vi.spyOn(organizations, "ensureOrganizationRecord").mockResolvedValue();
   const renamed = { ...posting, title: "A reworded title" };
   record({ jobs: [renamed], run: { status: "healthy" }, spans: [] });
+  vi.spyOn(loader, "readJobsSnapshot").mockResolvedValue(jobsNow);
   const found = await resolveListing([kept.path!], NOW);
   expect(found.get(kept.path!)).toMatchObject({ title: "A reworded title" });
 });

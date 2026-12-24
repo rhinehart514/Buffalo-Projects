@@ -15,9 +15,10 @@ import { publicRoleAnswers } from "./roleAnswers";
 import { readRoleAnswers } from "./roleAnswersRead";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { getIndexableEvents } from "@/events/publicIndex";
+import { getIndexableEvents, type EventsRead } from "@/events/publicIndex";
 import type { JobHistory } from "@/jobs/history/jobHistory";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import type { PublishedAnswer } from "@/organizationRecord/employerAnswer";
@@ -25,7 +26,6 @@ import {
   publicOrganizationOffering,
   type PublicOrganizationOffering,
 } from "@/organizationRecord/offeringContracts";
-import { todayIso } from "@/time/buffaloDate";
 
 export type ReadRoleAnswers = (
   organizationId: string,
@@ -56,6 +56,10 @@ export interface OrganizationPageReads {
 
 export async function readOrganizationPageReads(
   projection: OrganizationPublicProjectionV1,
+  published: {
+    readonly jobs: PublishedJobsSnapshot;
+    readonly events: EventsRead;
+  },
   readAnswers: ReadRoleAnswers = readPublishedAnswers,
   nowMs: number = Date.now(),
 ): Promise<OrganizationPageReads> {
@@ -78,8 +82,8 @@ export async function readOrganizationPageReads(
     ),
   ]);
   const benchmarks = organizationBenchmarks(projection, {
-    events: getIndexableEvents(),
-    today: todayIso(),
+    events: getIndexableEvents(published.events),
+    today: published.events.today,
   });
   // What changed is additive: the page reads the same without it.
   let history: JobHistory | null = null;
@@ -94,7 +98,7 @@ export async function readOrganizationPageReads(
   const openRoles = organizationOpenRoles(projection, {
     history,
     changes,
-    jobs: getPublicJobs(),
+    jobs: getPublicJobs(new Date(nowMs), published.jobs),
     answers,
   });
   const newRecordIds = [...newRoleIds(projection.jobs, FIRST_SEEN_LEDGER)];

@@ -8,6 +8,7 @@ import { searchJobs } from "./jobSearchService";
 import { parseJobsQuery, searchRestJobs } from "./restSearch";
 import { buildCoverage } from "@/jobs/refresh";
 import type { PublishedJob } from "@/jobs/schema";
+import { BUNDLED_JOBS } from "@/test/publishedReads";
 
 const READ_AT = "2026-08-10T12:00:00.000Z";
 
@@ -360,6 +361,7 @@ describe("REST coverage block", () => {
     const { coverage } = searchRestJobs(
       parseJobsQuery(new URLSearchParams("limit=1")),
       new Date(),
+      BUNDLED_JOBS,
     );
     expect(coverage.regional.employers.filed).toBeGreaterThan(0);
     expect(coverage.regional.employers.read).toBeLessThanOrEqual(

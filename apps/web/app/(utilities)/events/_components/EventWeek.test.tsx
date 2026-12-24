@@ -5,12 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EventWeek, placeInspector, repeatedRuns, showDay } from "./EventWeek";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { buildEventWeek } from "@/events/week";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 const today = "2026-12-09";
 
 function event(

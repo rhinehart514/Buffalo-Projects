@@ -1,7 +1,6 @@
 import { longEventDate, sourceDescription } from "../[eventId]/eventPageMeta";
 
 import { eventRowAction } from "./eventRowAction";
-import { hostSlugLookup } from "./topicData";
 
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
@@ -37,12 +36,15 @@ export function EventPeek({
   eventId,
   event,
   today,
+  hostSlug,
 }: {
   eventId: string;
   /** Null once the event is no longer in the current listings. */
   event: PublishedEvent | null;
   /** The Buffalo calendar day the listings were read for. */
   today: string;
+  /** Its host's Organization page, when there is one. */
+  hostSlug: string | null;
 }) {
   if (!event) {
     return (
@@ -56,7 +58,6 @@ export function EventPeek({
   const date = eventUpcomingDate(event, today);
   const time = date ? eventTimeLabel(event.dateOrCadence, date) : null;
   const venue = eventVenueLabel(event.place?.label ?? event.venue, event.name);
-  const hostSlug = hostSlugLookup()(event.organization.id);
   const action = eventRowAction({
     path: eventPath(event.id),
     organizerUrl: eventOrganizerUrl(event),

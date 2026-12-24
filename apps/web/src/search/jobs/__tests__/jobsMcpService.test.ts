@@ -28,6 +28,8 @@ import type {
   PublishedJob,
   PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
+import { buildSourceScorecard } from "@/reports/sourceScorecard";
 
 const noKey: PublicSearchJev = { run: null, spendBudget: async () => true };
 const NOW = new Date("2026-08-26T18:00:00.000Z");
@@ -135,6 +137,7 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
     },
   ],
 };
+const scorecard = buildSourceScorecard(FIXTURE_SNAPSHOT, JOBS_ACCURACY_HISTORY);
 const searchOptions = { now: NOW, snapshot: FIXTURE_SNAPSHOT };
 
 describe("jobs MCP output contract", () => {
@@ -151,8 +154,8 @@ describe("jobs MCP output contract", () => {
       (
         await searchJobsForMcp(
           searchJobsMcpInputSchema.parse({ employmentType, limit: 50 }),
-          noKey,
           { now: NOW, snapshot },
+          noKey,
         )
       ).jobs.map((job) => [job.title, job.employmentType]);
     expect(await search("part_time")).toEqual([["Cashier", "part_time"]]);
@@ -209,13 +212,16 @@ describe("jobs MCP output contract", () => {
   it("matches every fixture search result and source list", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
-      noKey,
       searchOptions,
+      noKey,
     );
     expect(result.jobs).toHaveLength(5);
     expect(result.interpreted).toBeNull();
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
-    const sources = listPublishedJobSources(searchOptions);
+    const sources = listPublishedJobSources({
+      ...searchOptions,
+      scorecard,
+    });
     expect(sources.sources).toHaveLength(1);
     expect(listJobSourcesMcpOutputSchema.safeParse(sources).success).toBe(true);
     // Each source carries its scorecard row; a fixture source no audit sampled says so.
@@ -228,14 +234,14 @@ describe("jobs MCP output contract", () => {
   it("leaves facts out of search results unless detail is full", async () => {
     const summary = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
-      noKey,
       searchOptions,
+      noKey,
     );
     expect(summary.jobs.every((job) => !("facts" in job))).toBe(true);
     const full = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 500, detail: "full" }),
-      noKey,
       searchOptions,
+      noKey,
     );
     expect(full.pagination.limit).toBe(50);
     expect(full.jobs.every((job) => job.facts !== undefined)).toBe(true);
@@ -255,15 +261,19 @@ describe("jobs MCP output contract", () => {
       publishedPostingCount: 5,
     });
     expect(listJobSourcesMcpOutputSchema.safeParse(summary).success).toBe(true);
-    const full = listPublishedJobSources({ ...searchOptions, detail: "full" });
+    const full = listPublishedJobSources({
+      ...searchOptions,
+      scorecard,
+      detail: "full",
+    });
     expect(full.sources[0]?.quality).not.toBeUndefined();
   });
 
   it("returns a valid empty result when a snapshot has no matching jobs", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ sector: "finance_insurance" }),
-      noKey,
       searchOptions,
+      noKey,
     );
     expect(result.jobs).toEqual([]);
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
@@ -297,8 +307,8 @@ describe("jobs MCP output contract", () => {
     };
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ employer: "M&T Bank" }),
-      noKey,
       { now: NOW, snapshot },
+      noKey,
     );
     expect(result.jobs).toEqual([]);
     expect(result.unreadSources).toEqual([
@@ -312,11 +322,14 @@ describe("jobs MCP output contract", () => {
   });
 
   it("dates each job by when Buffalo Projects first published it", async () => {
-    const options = { now: new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt) };
+    const options = {
+      now: new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt),
+      snapshot: PUBLISHED_JOBS_SNAPSHOT,
+    };
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
-      noKey,
       options,
+      noKey,
     );
     const [newest] = result.jobs;
     expect(newest?.id).toBeTruthy();
@@ -333,8 +346,8 @@ describe("jobs MCP output contract", () => {
     // until a refresh adds openings.
     const again = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ newSince: result.coverage.checkedAt }),
-      noKey,
       options,
+      noKey,
     );
     expect(again.pagination.totalMatching).toBe(0);
   });
@@ -354,8 +367,8 @@ describe("plain-language search_jobs", () => {
         query: "healthcare jobs with no degree",
         limit: 50,
       }),
-      { run, spendBudget },
       searchOptions,
+      { run, spendBudget },
     );
 
     expect(result.interpreted).toMatchObject({
@@ -388,8 +401,8 @@ describe("plain-language search_jobs", () => {
         query: "hospital surgeon jobs",
         limit: 50,
       }),
-      { run, spendBudget: async () => true },
       searchOptions,
+      { run, spendBudget: async () => true },
     );
     expect(result.interpreted?.filters.words).toBe("hospital surgeon");
     expect(result.interpreted?.relaxed).toMatchObject({
@@ -406,8 +419,8 @@ describe("plain-language search_jobs", () => {
   it("links each job's Buffalo Projects page beside the employer's", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 1 }),
-      noKey,
       searchOptions,
+      noKey,
     );
     expect(result.jobs[0]?.url).toMatch(
       /^https:\/\/buffaloprojects\.com\/jobs\/[a-z0-9-]+\?via=mcp$/u,
@@ -417,8 +430,8 @@ describe("plain-language search_jobs", () => {
   it("does not relax a search whose words matched", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ query: "hospital jobs", limit: 50 }),
-      noKey,
       searchOptions,
+      noKey,
     );
     expect(result.jobs.length).toBeGreaterThan(0);
     expect(result.interpreted?.relaxed).toBeUndefined();
@@ -430,8 +443,8 @@ describe("plain-language search_jobs", () => {
         query: "entry level hospital jobs",
         limit: 50,
       }),
-      noKey,
       searchOptions,
+      noKey,
     );
     const narrowed = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({
@@ -439,8 +452,8 @@ describe("plain-language search_jobs", () => {
         seniority: "entry",
         limit: 50,
       }),
-      noKey,
       searchOptions,
+      noKey,
     );
     expect(asked.jobs.length).toBeGreaterThan(0);
     expect(asked.interpreted?.notApplied).toEqual([
@@ -462,8 +475,8 @@ describe("plain-language search_jobs", () => {
         workMode: "onsite",
         limit: 50,
       }),
-      noKey,
       searchOptions,
+      noKey,
     );
 
     expect(result.interpreted).toMatchObject({

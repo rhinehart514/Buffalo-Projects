@@ -14,8 +14,6 @@ import type { NetworkSubject } from "@/services/http/networkAuth";
 export interface AgentRolesHandlers {
   /** The person a key acts for, as Organization grants know them. */
   readonly person: (uid: string) => Promise<NetworkSubject>;
-  /** Loads the live Organizations before anything reads them. */
-  readonly ready: () => Promise<void>;
   readonly read: (person: NetworkSubject) => Promise<AgentOrganization[]>;
   readonly draft: (
     person: NetworkSubject,
@@ -26,13 +24,12 @@ export interface AgentRolesHandlers {
 /** A key reads these with the read scope and all of its person's projects. */
 export async function readRoles(
   grant: ActorGrant,
-  { person, ready, read }: AgentRolesHandlers,
+  { person, read }: AgentRolesHandlers,
 ): Promise<Response> {
   const refusal = personReadRefusal(grant);
   if (refusal) {
     return buildJson({ error: refusal }, 403);
   }
-  await ready();
   return buildJson({
     organizations: await read(await person(grant.principalId)),
   });

@@ -5,19 +5,12 @@ import {
   normalizeLocation,
 } from "./normalize";
 import { jobPath, jobSlug, publicCityName } from "./publicPresentation";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJob,
-  type PublishedJobsSnapshot,
-} from "./publishedSnapshot";
+import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
 import type { JobOrganizationRecord, JobSourceRun } from "./schema";
 
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { isFreshAnswer } from "@/organizationRecord/employerAnswer";
-import {
-  currentOrganizationRecord,
-  type OrganizationRecordRead,
-} from "@/organizationRecord/said";
+import type { OrganizationRecordRead } from "@/organizationRecord/said";
 import { findWnyMunicipality } from "@/places/wnyMunicipalities";
 import { organizationIdentity } from "@/publicData/identity";
 import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
@@ -29,8 +22,8 @@ import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
  * is ever copied into a source snapshot: the Organization stays the author and
  * the base snapshot stays exactly what the sources said.
  *
- * The records come from `organizationRecord/said`, which holds the one version
- * this instance serves.
+ * `readJobsSnapshot` loads the records from `organizationRecord/said` and
+ * applies them here.
  */
 
 /** An Organization whose record is being applied, as the jobs index knows it. */
@@ -411,12 +404,6 @@ export function composeOrganizationJobs(
   };
 }
 
-let composed: {
-  base: PublishedJobsSnapshot;
-  said: OrganizationRecordRead;
-  value: ComposedJobs | null;
-} | null = null;
-
 /** The part of what Organizations say that Jobs applies. */
 export function organizationJobRecord(
   read: OrganizationRecordRead,
@@ -464,40 +451,38 @@ export function organizationJobRecord(
   };
 }
 
-function currentComposed(
-  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
-): ComposedJobs | null {
-  const said = currentOrganizationRecord();
-  if (composed?.base !== base || composed.said !== said) {
-    const record = organizationJobRecord(said);
-    composed = {
-      base,
-      said,
-      value:
-        record.postings.length === 0 && record.adjustments.length === 0
-          ? null
-          : composeOrganizationJobs(base, record),
-    };
-  }
-  return composed.value;
+/** The openings the site serves: the sources' snapshot with what Organizations said applied. */
+export interface JobsSnapshot extends PublishedJobsSnapshot {
+  /** Openings an Organization closed, by job slug. They are not in `jobs`. */
+  readonly closed: ReadonlyMap<string, ClosedJob>;
 }
 
-/**
- * The jobs snapshot every reader uses by default: the sources' snapshot, with
- * what Organizations have said applied. With nothing said it is the source
- * snapshot itself, so a deployment without Organizations reads exactly as
- * before.
- */
-export function currentJobsSnapshot(
-  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
-): PublishedJobsSnapshot {
-  return currentComposed(base)?.snapshot ?? base;
+let latest: {
+  base: PublishedJobsSnapshot;
+  said: OrganizationRecordRead;
+  value: JobsSnapshot;
+} | null = null;
+
+/** The same base and record give the same object, so what is built from it can be kept with it. */
+export function jobsSnapshotFrom(
+  base: PublishedJobsSnapshot,
+  said: OrganizationRecordRead,
+): JobsSnapshot {
+  if (latest?.base !== base || latest.said !== said) {
+    const record = organizationJobRecord(said);
+    const { snapshot, closed } =
+      record.postings.length === 0 && record.adjustments.length === 0
+        ? { snapshot: base, closed: new Map<string, ClosedJob>() }
+        : composeOrganizationJobs(base, record);
+    latest = { base, said, value: { ...snapshot, closed } };
+  }
+  return latest.value;
 }
 
 /** An opening an Organization closed, found by its job slug. */
 export function findClosedJob(
   slug: string,
-  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: JobsSnapshot,
 ): ClosedJob | null {
-  return currentComposed(base)?.closed.get(slug) ?? null;
+  return snapshot.closed.get(slug) ?? null;
 }

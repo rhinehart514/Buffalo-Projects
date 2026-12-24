@@ -15,12 +15,12 @@ import {
   organizationEventMonths,
   type EventMonth,
 } from "@/events/hostHistory";
-import { getIndexableEvents } from "@/events/publicIndex";
-import { readEventContext } from "@/events/readContext";
+import { type EventReadContext, readEventContext } from "@/events/readContext";
 import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS } from "@/funding/contracts";
 import { fundingAward, fundingWhen } from "@/funding/display";
 import { programsRunBy } from "@/funding/organizers";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { employerJobsPath, eventPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -44,7 +44,10 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/publicData/organizationPage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  type BuffaloNowProjection,
+  buffaloNowProjection,
+} from "@/queries/buffaloNow";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -56,14 +59,16 @@ const loadOrganization = loadOrganizationPage;
  * The employer job collection that lists this organization's roles, unless
  * that collection folds into this page (it would only lead back here).
  */
-function employerJobsHref(
+async function employerJobsHref(
   projection: OrganizationPublicProjectionV1,
-): string | null {
+  published: BuffaloNowProjection,
+): Promise<string | null> {
   const hrefs = new Set(projection.jobs.map((job) => job.href));
   const path =
-    getBuffaloNowProjection().data.jobs.find((job) => hrefs.has(job.detailPath))
+    published.data.jobs.find((job) => hrefs.has(job.detailPath))
       ?.employerPath ?? null;
-  return path && employerPageFolds(employerCollectionJobs(path), projection)
+  return path &&
+    employerPageFolds(await employerCollectionJobs(path), projection)
     ? null
     : path;
 }
@@ -103,13 +108,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 function alsoComingUp(
   projection: OrganizationPublicProjectionV1,
+  events: EventReadContext,
 ): AlsoComing[] {
   if (projection.jobs.length + projection.events.length >= 3) {
     return [];
   }
   const own = projection.organization.displayName.trim().toLowerCase();
   const seen = new Set<string>();
-  return getIndexableEvents()
+  return events.searchIndexedEvents
     .flatMap((event) =>
       event.startDate && event.host.trim().toLowerCase() !== own
         ? [{ event, date: event.startDate }]
@@ -134,12 +140,14 @@ function alsoComingUp(
     }));
 }
 
-async function readOrganizationEventRecord(organizationId: string): Promise<{
+function organizationEventRecord(
+  organizationId: string,
+  context: EventReadContext,
+): {
   readonly line: string | null;
   readonly months: readonly EventMonth[];
-} | null> {
+} | null {
   try {
-    const context = await readEventContext();
     const past = collectPastEventEntries(
       context.today,
       context.records,
@@ -191,10 +199,11 @@ function runsFunding(
 /** Each listed event's own cover, by its record id; null shows the host's letter. */
 function eventCovers(
   projection: OrganizationPublicProjectionV1,
+  events: EventReadContext,
 ): Readonly<Record<string, string | null>> {
   const ids = new Set(projection.events.map((event) => event.recordId));
   return Object.fromEntries(
-    getIndexableEvents()
+    events.searchIndexedEvents
       .filter((event) => ids.has(event.id))
       .map((event) => [event.id, event.imagePath ?? null]),
   );
@@ -204,7 +213,7 @@ export function createOrganizationPage(
   readAnswers: ReadRoleAnswers = readPublishedAnswers,
   employerJobs: (
     employerPath: string,
-  ) => readonly unknown[] = employerCollectionJobs,
+  ) => Promise<readonly unknown[]> = employerCollectionJobs,
 ) {
   return async function OrganizationPage({ params }: Props) {
     const { slug } = await params;
@@ -214,7 +223,7 @@ export function createOrganizationPage(
       // page; the address searches found (geico, northwest-bank) moves there
       // instead of ending in a 404.
       const employerPath = employerJobsPath(slug);
-      if (employerJobs(employerPath).length > 0) {
+      if ((await employerJobs(employerPath)).length > 0) {
         permanentRedirect(employerPath);
       }
       notFound();
@@ -232,15 +241,21 @@ export function createOrganizationPage(
       ),
     ].filter((name) => name && !/\bremote\b/iu.test(name));
     const description = organizationDescription(projection);
-    // Independent reads start together; each keeps its own failure handling.
-    const [reads, eventRecord] = await Promise.all([
-      readOrganizationPageReads(projection, readAnswers),
-      // The host's past events on record are additive as well.
-      projection.events.length > 0
-        ? readOrganizationEventRecord(organization.id)
-        : null,
+    const [jobs, events] = await Promise.all([
+      readJobsSnapshot(),
+      readEventContext(),
     ]);
-    const { offerings, benchmarks, changes, openRoles, newRecordIds } = reads;
+    // The host's past events on record are additive.
+    const eventRecord =
+      projection.events.length > 0
+        ? organizationEventRecord(organization.id, events)
+        : null;
+    const { offerings, benchmarks, changes, openRoles, newRecordIds } =
+      await readOrganizationPageReads(
+        projection,
+        { jobs, events },
+        readAnswers,
+      );
     const sinceEvents = organizationRecordEvents(
       changes,
       projection.events,
@@ -294,19 +309,22 @@ export function createOrganizationPage(
         />
         <OrganizationPublicView
           aroundTheReader
-          alsoComing={alsoComingUp(projection)}
+          alsoComing={alsoComingUp(projection, events)}
           funding={runsFunding(projection)}
           projection={projection}
           offerings={offerings}
           benchmarks={benchmarks}
-          employerJobsHref={employerJobsHref(projection)}
+          employerJobsHref={await employerJobsHref(
+            projection,
+            buffaloNowProjection(jobs, events),
+          )}
           changes={changes}
           newRecordIds={newRecordIds}
           openRoles={openRoles}
           sinceEvents={sinceEvents}
           eventRecord={eventRecord?.line ?? null}
           eventMonths={eventRecord?.months ?? []}
-          eventCovers={eventCovers(projection)}
+          eventCovers={eventCovers(projection, events)}
           nowMs={Date.now()}
         />
       </>

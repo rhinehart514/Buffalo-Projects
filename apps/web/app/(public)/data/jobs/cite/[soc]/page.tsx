@@ -30,6 +30,7 @@ import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -59,7 +60,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { soc } = await params;
-  const kit = citationKit(soc);
+  const kit = citationKit(soc, await readBuffaloNowProjection());
   if (!kit) {
     notFound();
   }
@@ -88,7 +89,7 @@ const muted = "text-control text-ink-2";
 
 export default async function Page({ params }: Props) {
   const { soc } = await params;
-  const kit = citationKit(soc);
+  const kit = citationKit(soc, await readBuffaloNowProjection());
   const diagrams = citationDiagrams(soc);
   if (!kit || !diagrams) {
     notFound();

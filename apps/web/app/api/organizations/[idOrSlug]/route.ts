@@ -1,7 +1,6 @@
 import { createPublicOrganizationHandler } from "./handler";
 
 import { logFeedRead } from "@/ops/mcpUsage";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { findPublicOrganization } from "@/organizations/capabilities";
 
 export const dynamic = "force-dynamic";
@@ -22,9 +21,6 @@ export async function GET(
 ): Promise<Response> {
   // One endpoint name for every organization, so the count is of the API.
   logFeedRead(request, "/api/organizations");
-  const [, { idOrSlug }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
+  const { idOrSlug } = await params;
   return getOrganization(idOrSlug);
 }

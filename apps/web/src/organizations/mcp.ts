@@ -15,7 +15,9 @@ import type { OrganizationPageReads } from "./pageReads";
 import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
 import { postedEventId } from "@/events/organizationRecord";
+import { readEventContext } from "@/events/readContext";
 import { postedJobPath } from "@/jobs/jobSlugs";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type {
@@ -23,7 +25,6 @@ import type {
   OrganizationPublicProjectionV1,
 } from "@/organizationRecord/contracts";
 import { offeringKindLabels } from "@/organizationRecord/offeringContracts";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 /**
@@ -434,7 +435,11 @@ export type OrganizationPageReader = (
 /** The page's reads, loaded only when a get_organization call needs them. */
 const readPageForMcp: OrganizationPageReader = async (projection) => {
   const { readOrganizationPageReads } = await import("./pageReads");
-  return readOrganizationPageReads(projection);
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  return readOrganizationPageReads(projection, { jobs, events });
 };
 
 function publicPageReads(
@@ -719,20 +724,14 @@ function createOrganizationMcpReader(
   } = {},
 ): PublicOrganizationMcpReader {
   const readPage = options.readPage ?? readPageForMcp;
-  // Roles include the ones a team posted. A caller's own repository is read
-  // as given.
-  const ready = () =>
-    options.organizationRepository
-      ? Promise.resolve()
-      : ensureOrganizationRecord();
   let publicOrganizationsPromise:
     | Promise<readonly OrganizationPublicProjectionV1[]>
     | undefined;
   const getOrganizations = (): Promise<
     readonly OrganizationPublicProjectionV1[]
   > => {
-    publicOrganizationsPromise ??= ready().then(() =>
-      listPublicOrganizationProjections(options.organizationRepository),
+    publicOrganizationsPromise ??= listPublicOrganizationProjections(
+      options.organizationRepository,
     );
     return publicOrganizationsPromise;
   };
@@ -740,7 +739,6 @@ function createOrganizationMcpReader(
   const getPublicOrganizationProjection = async (
     idOrSlug: string,
   ): Promise<OrganizationPublicProjectionV1 | null> => {
-    await ready();
     const result = await findPublicOrganization(
       { idOrSlug },
       options.organizationRepository,

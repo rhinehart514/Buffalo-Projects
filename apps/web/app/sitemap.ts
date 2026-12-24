@@ -17,6 +17,7 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { mapIndexPage, mapPage } from "@/composition/publicMapPages";
 import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { jobIndexPage, jobPublicPages } from "@/jobs/publicPages";
 import { getPublicJobs } from "@/jobs/read";
 import { sitemapEntries, type PublicPageDescriptor } from "@/lib/publicPages";
@@ -25,7 +26,10 @@ import {
   organizationIndexPage,
   organizationPublicPages,
 } from "@/organizations/publicPages";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  buffaloNowProjection,
+  type BuffaloNowProjection,
+} from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { listIndexableJobFacetPages } from "@/queries/jobFacets";
@@ -35,7 +39,10 @@ import { reportPublicPages } from "@/reports/publicPages";
 
 export const revalidate = 3600;
 
-function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
+function staticPublicPages(
+  context: EventReadContext,
+  projection: BuffaloNowProjection,
+): PublicPageDescriptor[] {
   const [reports, jobsReport] = reportPublicPages();
   return [
     mapIndexPage(),
@@ -59,7 +66,7 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     aboutPage,
     methodologyPage,
     dataPublicPage(),
-    ...citationKitPublicPages(),
+    ...citationKitPublicPages(projection),
     developersPage,
     reports!,
     jobsReport!,
@@ -70,38 +77,37 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [context, organizations] = await Promise.all([
+  const [jobs, context, organizations] = await Promise.all([
+    readJobsSnapshot(),
     readEventContext(),
     organizationPublicPages(),
   ]);
-  const events = await eventPublicPages(context);
-  const projection = getBuffaloNowProjection(
-    context.today,
-    undefined,
-    [],
-    context.events,
-  );
+  const events = eventPublicPages(context);
+  const projection = buffaloNowProjection(jobs, context);
   const roles = listJobRoles(projection);
   const roleJobs = jobsByRolePath(projection.data.jobs);
   return sitemapEntries([
-    ...staticPublicPages(context),
+    ...staticPublicPages(context, projection),
     ...reportPublicPages().slice(2),
     ...organizations,
-    ...jobPublicPages({
-      employerLocations: listEmployerLocationPages(projection),
-      entryLevelItTotal: getEntryLevelItJobs(
-        getPublicJobs(),
-        FIRST_SEEN_LEDGER.jobs,
-      ).total,
-      roles: roles.map((role) => ({
-        path: role.path,
-        indexable: role.indexable,
-        jobs: roleJobs.get(role.path) ?? [],
-      })),
-      hasPayByRole:
-        payByRole(roles.filter((role) => role.indexable)).length > 0,
-      facets: listIndexableJobFacetPages(projection),
-    }),
+    ...jobPublicPages(
+      {
+        employerLocations: listEmployerLocationPages(projection),
+        entryLevelItTotal: getEntryLevelItJobs(
+          getPublicJobs(new Date(), jobs),
+          FIRST_SEEN_LEDGER.jobs,
+        ).total,
+        roles: roles.map((role) => ({
+          path: role.path,
+          indexable: role.indexable,
+          jobs: roleJobs.get(role.path) ?? [],
+        })),
+        hasPayByRole:
+          payByRole(roles.filter((role) => role.indexable)).length > 0,
+        facets: listIndexableJobFacetPages(projection),
+      },
+      jobs,
+    ),
     ...events,
   ]);
 }

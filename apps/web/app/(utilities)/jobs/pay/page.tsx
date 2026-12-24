@@ -44,8 +44,8 @@ const PERIOD_HEADINGS: Record<SummarizedPayPeriod, string> = {
   year: "Yearly pay",
 };
 
-function readPayPage() {
-  const { roles, checkedAt } = getJobRoles();
+async function readPayPage() {
+  const { roles, checkedAt } = await getJobRoles();
   return { rows: payByRole(roles), checkedAt, month: monthLabel(checkedAt) };
 }
 
@@ -56,8 +56,8 @@ function headline(month: string): string {
     : `Posted pay by role in Buffalo, ${month}`;
 }
 
-export function generateMetadata(): Metadata {
-  const { rows, month } = readPayPage();
+export async function generateMetadata(): Promise<Metadata> {
+  const { rows, month } = await readPayPage();
   const title = pageTitle(headline(month));
   const description = metaDescription(
     `Pay Buffalo and WNY employers posted in current openings, for ${new Set(rows.map((row) => row.role.slug)).size} roles. Hourly and yearly pay kept apart; nothing estimated. Download the CSV.`,
@@ -184,8 +184,8 @@ function PayTable({
   );
 }
 
-export default function PostedPayPage() {
-  const { rows, checkedAt, month } = readPayPage();
+export default async function PostedPayPage() {
+  const { rows, checkedAt, month } = await readPayPage();
   const asOf = formatBuffaloDate(checkedAt);
   const url = `${SITE_URL}${PATH}`;
   const title = `What Buffalo employers pay: posted pay by role, ${month}`;

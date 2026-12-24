@@ -5,11 +5,11 @@ import { findComposedOrganization } from "./objects";
 import { jobOrganizationId } from "@/jobs/jobOrganizations";
 import { employerJobsPath, organizationPath } from "@/lib/pagePaths";
 import { employerPageFolds } from "@/organizations/employerPage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 
 /** The openings an employer's jobs collection lists. */
-export function employerCollectionJobs(employerPath: string) {
-  return getBuffaloNowProjection().data.jobs.filter(
+export async function employerCollectionJobs(employerPath: string) {
+  return (await readBuffaloNowProjection()).data.jobs.filter(
     (job) => job.employerPath === employerPath,
   );
 }
@@ -18,7 +18,9 @@ export function employerCollectionJobs(employerPath: string) {
 export interface EmployerOrganizationReads {
   readonly jobs: (
     employerPath: string,
-  ) => readonly { readonly employer: string; readonly detailPath: string }[];
+  ) => Promise<
+    readonly { readonly employer: string; readonly detailPath: string }[]
+  >;
   readonly find: (idOrSlug: string) => Promise<{
     readonly projection: Parameters<typeof employerPageFolds>[1] & {
       readonly organization: {
@@ -41,7 +43,7 @@ export async function organizationPathForEmployer(
     find: findComposedOrganization,
   },
 ): Promise<string | null> {
-  const jobs = reads.jobs(employerJobsPath(slug));
+  const jobs = await reads.jobs(employerJobsPath(slug));
   const employer = jobs[0]?.employer;
   if (!employer) {
     return null;
