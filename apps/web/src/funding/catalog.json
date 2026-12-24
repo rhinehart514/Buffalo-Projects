@@ -73,6 +73,11 @@
         "field": "format",
         "text": "CCIDA loans are 4.00% APR fixed and fully amortized.",
         "quote": "4.00% A.P.R. Fixed and Fully Amortized"
+      },
+      {
+        "field": "eligibility",
+        "text": "The loan must create or keep jobs.",
+        "quote": "year maturity and must result in job creation and/or retention"
       }
     ],
     "rules": [
@@ -93,9 +98,14 @@
         ],
         "line": "Manufacturing, industrial, distribution, technology and agribusiness only.",
         "quote": "manufacturing, industrial, warehousing/distribution, technology, and agri-business concerns in Chautauqua County"
+      },
+      {
+        "kind": "note",
+        "line": "The loan must create or keep jobs.",
+        "quote": "year maturity and must result in job creation and/or retention"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "ccida-chautauqua-revolving-loan-fund",
@@ -146,7 +156,7 @@
         "quote": "The loan limit is typically $75,000, maturing in 5 years, and must result in job creation and/or retention."
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "ecida-rdc-business-expansion-loans",
@@ -187,6 +197,11 @@
         "field": "format",
         "text": "Special terms for MWBEs and veteran-owned businesses.",
         "quote": "Special terms are available for Minority and Women-owned Business Enterprises (MWBEs) and veteran-owned businesses."
+      },
+      {
+        "field": "eligibility",
+        "text": "Some kinds of business don't qualify; their page links the list.",
+        "quote": "For a list of businesses that do *NOT* qualify, click here"
       }
     ],
     "rules": [
@@ -195,9 +210,19 @@
         "places": ["erie"],
         "line": "Only for businesses operating in Erie County.",
         "quote": "Loans are available only to businesses operating in Erie County"
+      },
+      {
+        "kind": "operating",
+        "line": "Only for businesses already operating.",
+        "quote": "Loans are available only to businesses operating in Erie County"
+      },
+      {
+        "kind": "note",
+        "line": "Some kinds of business don't qualify; their page links the list.",
+        "quote": "For a list of businesses that do *NOT* qualify, click here"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "ecida-rdc-small-business-line-of-credit",
@@ -248,7 +273,7 @@
         "quote": "Qualified businesses in one of four industry categories"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "erie-county-microenterprise-loan-grant",
@@ -284,11 +309,6 @@
         "field": "location",
         "text": "The business must be in one of Erie County's designated Community Development Block Grant communities.",
         "quote": "the business must be located in one of the green-shaded Community Development Block Grant Communities"
-      },
-      {
-        "field": "location",
-        "text": "Funded through the Erie County Community Development Consortium.",
-        "quote": "The funding for the program is through the Erie County Community Development Consortium"
       }
     ],
     "rules": [
@@ -307,7 +327,7 @@
         "kind": "place",
         "places": ["erie"],
         "line": "Only in Erie County.",
-        "quote": "The funding for the program is through the Erie County Community Development Consortium"
+        "quote": "the business must be located in one of the green-shaded Community Development Block Grant Communities"
       },
       {
         "kind": "note",
@@ -315,7 +335,7 @@
         "quote": "the business must be located in one of the green-shaded Community Development Block Grant Communities"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "fuzehub-manufacturing-grants-2027-round-1",
@@ -329,7 +349,7 @@
     "sourceUrl": "https://fuzehub.com/2027-manufacturing-grants/",
     "applyUrl": null,
     "status": "upcoming",
-    "deadline": null,
+    "deadline": "2027-02-10",
     "opensAt": "2027-01-11",
     "facts": [
       {
@@ -351,6 +371,16 @@
         "field": "deadline",
         "text": "Round 1 application period opens January 11, 2027.",
         "quote": "ROUND 1 APPLICATION PERIOD OPENS JANUARY 11, 2027"
+      },
+      {
+        "field": "deadline",
+        "text": "Round 1 closes February 10, 2027.",
+        "quote": "Opens: January 11, 2027 Closes: February 10, 2027"
+      },
+      {
+        "field": "eligibility",
+        "text": "Company partners have made less than $100,000 in revenue in every year so far.",
+        "quote": "have generated less than $100,000 in revenue in each fiscal year since inception"
       }
     ],
     "rules": [
@@ -376,9 +406,14 @@
         "kind": "note",
         "line": "A New York nonprofit applies, with your company as its partner.",
         "quote": "New York State not-for-profit organizations that partner with at least one early-stage New York State manufacturer or technology company."
+      },
+      {
+        "kind": "note",
+        "line": "Your company has made less than $100,000 in revenue every year so far.",
+        "quote": "have generated less than $100,000 in revenue in each fiscal year since inception"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "intersect-buffalo-ic-growth",
@@ -508,9 +543,14 @@
         "sectors": ["cleantech"],
         "line": "Clean energy startups only.",
         "quote": "The ECO 2.0 Incubator is designed for: Cleantech startups based in Upstate NY."
+      },
+      {
+        "kind": "note",
+        "line": "From the prototype stage on.",
+        "quote": "Companies ranging from the prototype stage through commercialization and scale-up."
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "launch-ny-founders-go-big",
@@ -594,9 +634,14 @@
         "places": ["upstate-ny"],
         "line": "Startups in Upstate New York.",
         "quote": "supporting high-growth potential startup businesses across 36 counties of Upstate NY"
+      },
+      {
+        "kind": "note",
+        "line": "For startups with high growth potential.",
+        "quote": "supporting high-growth potential startup businesses across 36 counties of Upstate NY"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "launch-ny-ssbci-technical-assistance",
@@ -738,6 +783,21 @@
         "field": "format",
         "text": "Reimbursable grant; an owner must complete free SBDC training.",
         "quote": "This is a reimbursable Grant."
+      },
+      {
+        "field": "eligibility",
+        "text": "A for-profit business that is legal, licensed and operating.",
+        "quote": "corporation, partnership, or sole proprietorship that is legal, licensed and operating"
+      },
+      {
+        "field": "location",
+        "text": "Not for businesses in the cities of Niagara Falls, Lockport or North Tonawanda.",
+        "quote": "Businesses located in the City of Niagara Falls, City of Lockport, and City of North Tonawanda are NOT eligible for this County Program"
+      },
+      {
+        "field": "eligibility",
+        "text": "Create one full-time job for someone with a low or moderate income, or be owned by someone who has one.",
+        "quote": "Create one (1) full time equivalent (FTE) new job, taken by or made available to persons from low-to-moderate income (LMI) families OR be owned by a person qualified as LMI"
       }
     ],
     "rules": [
@@ -752,9 +812,24 @@
         "max": 5,
         "line": "Five or fewer employees.",
         "quote": "A new start-up business (operating less than 6 months) or an existing business that is expanding and has five or fewer employees"
+      },
+      {
+        "kind": "operating",
+        "line": "Only for businesses already operating.",
+        "quote": "corporation, partnership, or sole proprietorship that is legal, licensed and operating"
+      },
+      {
+        "kind": "note",
+        "line": "Not for businesses in the cities of Niagara Falls, Lockport or North Tonawanda.",
+        "quote": "Businesses located in the City of Niagara Falls, City of Lockport, and City of North Tonawanda are NOT eligible for this County Program"
+      },
+      {
+        "kind": "note",
+        "line": "Create one full-time job for someone with a low or moderate income, or be owned by someone who has one.",
+        "quote": "Create one (1) full time equivalent (FTE) new job, taken by or made available to persons from low-to-moderate income (LMI) families OR be owned by a person qualified as LMI"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "niagara-county-revolving-loan-fund",
@@ -908,6 +983,11 @@
         "field": "format",
         "text": "Participating lenders make credit decisions and set rates and fees.",
         "quote": "Participating lenders make credit decisions and determine interest rates and applicable fees"
+      },
+      {
+        "field": "eligibility",
+        "text": "For taking on contracts with New York State.",
+        "quote": "boost their ability to participate in contracting opportunities with New York State"
       }
     ],
     "rules": [
@@ -921,9 +1001,14 @@
         "places": ["upstate-ny"],
         "line": "Lenders serve Western New York and other Upstate regions.",
         "quote": "Western NY, Finger Lakes, Southern Tier, Central NY, Mohawk Valley, Capital District"
+      },
+      {
+        "kind": "note",
+        "line": "For taking on contracts with New York State.",
+        "quote": "boost their ability to participate in contracting opportunities with New York State"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "nys-capital-project-loan-fund",
@@ -959,6 +1044,11 @@
         "field": "location",
         "text": "For businesses within New York State.",
         "quote": "growth of manufacturing and other eligible businesses within New York State"
+      },
+      {
+        "field": "eligibility",
+        "text": "Loans may not be used for retail facilities.",
+        "quote": "CPLF Loans may not be used for: Retail facilities, which customers must personally visit in order to obtain the goods or services being sold"
       }
     ],
     "rules": [
@@ -972,9 +1062,14 @@
         "kind": "note",
         "line": "For manufacturing, distribution, warehousing and certain service businesses.",
         "quote": "Facilities to be used for manufacturing, distribution, warehousing and certain service businesses are eligible for CPLF loans."
+      },
+      {
+        "kind": "note",
+        "line": "Loans may not be used for retail facilities.",
+        "quote": "CPLF Loans may not be used for: Retail facilities, which customers must personally visit in order to obtain the goods or services being sold"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "nys-innovation-venture-capital-fund",
@@ -1061,6 +1156,16 @@
         "field": "format",
         "text": "Fixed interest rate, with interest-only payments for the first year.",
         "quote": "fixed interest rate and require only interest payments for the first year"
+      },
+      {
+        "field": "location",
+        "text": "The business must operate in New York State.",
+        "quote": "Operate in New York State"
+      },
+      {
+        "field": "eligibility",
+        "text": "100 or fewer full-time employees.",
+        "quote": "Employ 100 or fewer full-time employees"
       }
     ],
     "rules": [
@@ -1074,9 +1179,21 @@
         "kind": "note",
         "line": "Owned by a New York State resident.",
         "quote": "Be owned by a New York State resident"
+      },
+      {
+        "kind": "place",
+        "places": ["new-york"],
+        "line": "Must operate in New York State.",
+        "quote": "Operate in New York State"
+      },
+      {
+        "kind": "max-team",
+        "max": 100,
+        "line": "100 or fewer full-time employees.",
+        "quote": "Employ 100 or fewer full-time employees"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "nys-regional-revolving-loan-trust-fund-wny",
@@ -1157,6 +1274,16 @@
         "field": "location",
         "text": "Participating lenders include Grow America, serving Erie and Niagara counties, plus several statewide lenders.",
         "quote": "Erie, Niagara, Onandaga, Broome, Ulster, Westchester"
+      },
+      {
+        "field": "location",
+        "text": "The business must be in New York State.",
+        "quote": "a business enterprise that is resident in and authorized to do business in New York State"
+      },
+      {
+        "field": "eligibility",
+        "text": "Independently owned, and not the dominant business in its field.",
+        "quote": "(ii) independently owned and operated; (iii) not dominant in its field"
       }
     ],
     "rules": [
@@ -1165,9 +1292,20 @@
         "max": 100,
         "line": "100 or fewer full-time employees.",
         "quote": "employs one hundred or fewer persons on a full-time basis"
+      },
+      {
+        "kind": "place",
+        "places": ["new-york"],
+        "line": "Businesses in New York State.",
+        "quote": "a business enterprise that is resident in and authorized to do business in New York State"
+      },
+      {
+        "kind": "note",
+        "line": "Independently owned, and not the dominant business in its field.",
+        "quote": "(ii) independently owned and operated; (iii) not dominant in its field"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "radial-ventures",
@@ -1241,8 +1379,8 @@
       },
       {
         "field": "eligibility",
-        "text": "Business must be located in, or majority owned by residents of, Buffalo's East Side neighborhoods, within City of Buffalo limits.",
-        "quote": "applicants must be a business located in or majority owned by residents of Buffalo"
+        "text": "A business located in, or majority owned by residents of, Buffalo's East Side.",
+        "quote": "applicants must be a business located in or majority owned by residents of Buffalo’s East Side neighborhoods"
       },
       {
         "field": "eligibility",
@@ -1258,6 +1396,16 @@
         "field": "format",
         "text": "Eight businesses per cohort; bi-monthly full-day Saturday workshops, February to May for the spring cohort.",
         "quote": "must commit to attending bi-monthly, full-day Saturday workshops from February to May"
+      },
+      {
+        "field": "eligibility",
+        "text": "For active businesses on the East Side that already bring in revenue.",
+        "quote": "a program designed for active, revenue-generating businesses on Buffalo’s East Side"
+      },
+      {
+        "field": "format",
+        "text": "The spring round is for service-based businesses.",
+        "quote": "from February to May (Spring – Service-Based Businesses)"
       }
     ],
     "rules": [
@@ -1269,11 +1417,26 @@
       },
       {
         "kind": "note",
-        "line": "Located in, or majority owned by residents of, Buffalo.",
-        "quote": "applicants must be a business located in or majority owned by residents of Buffalo"
+        "line": "Located in, or majority owned by residents of, Buffalo's East Side.",
+        "quote": "applicants must be a business located in or majority owned by residents of Buffalo’s East Side neighborhoods"
+      },
+      {
+        "kind": "operating",
+        "line": "Only for businesses that are already active.",
+        "quote": "a program designed for active, revenue-generating businesses on Buffalo’s East Side"
+      },
+      {
+        "kind": "note",
+        "line": "The spring round is for service businesses.",
+        "quote": "from February to May (Spring – Service-Based Businesses)"
+      },
+      {
+        "kind": "note",
+        "line": "The business must already bring in revenue.",
+        "quote": "a program designed for active, revenue-generating businesses on Buffalo’s East Side"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "wedi-microloans",
@@ -1349,6 +1512,11 @@
         "field": "format",
         "text": "Staff and volunteer mentors provide ongoing coaching to clients.",
         "quote": "WEDI's staff and volunteer professional mentors provide ongoing coaching and support to clients."
+      },
+      {
+        "field": "eligibility",
+        "text": "Helps retail concepts get started.",
+        "quote": "incubating retail concepts"
       }
     ],
     "rules": [
@@ -1357,9 +1525,14 @@
         "places": ["erie", "niagara"],
         "line": "Erie and Niagara counties.",
         "quote": "ED offers two programs available to small business owners of Erie and Niagara County, NY"
+      },
+      {
+        "kind": "note",
+        "line": "For retail concepts.",
+        "quote": "incubating retail concepts"
       }
     ],
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2026-12-24"
   },
   {
     "id": "wny-power-proceeds-economic-development-fund",

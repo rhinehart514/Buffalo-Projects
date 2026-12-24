@@ -107,9 +107,17 @@ describe("check_funding_fit with a heading", () => {
     });
     await client.close();
 
-    const { route } = checkFundingFitMcpOutputSchema.parse(
+    const { route, programs, counts } = checkFundingFitMcpOutputSchema.parse(
       result.structuredContent,
     );
+    // Nothing is known, so nothing is met; what to read first is its own list.
+    expect(counts.open).toBe(0);
+    expect(route?.meetsStatedRules).toEqual([]);
+    expect(route?.checkFirst.length).toBeGreaterThan(0);
+    for (const stop of route?.checkFirst ?? []) {
+      expect(stop.alsoOnTheirPage.every((each) => each.quote)).toBe(true);
+    }
+    expect(programs[0]?.fit.state).toBe("check");
     expect(route?.heading).toBe("money");
     for (const stop of route?.meetsStatedRules ?? []) {
       // Every amount is the organizer's own: it stands in their quote.

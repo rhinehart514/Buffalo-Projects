@@ -310,7 +310,7 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
     name: "buffalo.attach",
     title: "Attach a source to a project",
     annotations: WRITES_OUTSIDE,
-    description: `Attach a source to a project, read now and every night with no key: a GitHub repo (twelve weeks of history), a site, a channel (YouTube, Substack, Medium, a podcast, any RSS), a package (npm, PyPI, Hugging Face), a store (Shopify), events (a Luma calendar or Meetup group), a campaign (Kickstarter), a doc, tool, device or business. Not sure which? Pass kind site with the address and it is attached as what it is. Attach one again to read it now.
+    description: `Attach a source to a project, read now and every night with no key: a GitHub repo (twelve weeks of history), a site, a channel (YouTube, Substack, Medium, a podcast, any RSS), a package (npm, PyPI, Hugging Face), a store (Shopify), events (a Luma calendar or Meetup group), a campaign (Kickstarter), a doc, tool, device or business. Not sure which? Pass kind site with the address (kind repo for a repository) and it is attached as what it is. Attach one again to read it now.
 The answer's history says what happened: read, nightly, unreadable, unconfirmed or null.
 - unconfirmed, with a confirm code: your person puts the code in its public description, README or bio, then you attach it again. Channels, packages, events, stores and campaigns aren't read until then. A GitHub repo is read right away but counts for your person alone until then (gh repo edit --description, with their yes).
 - unreadable with install: a private repo. Your person installs the GitHub app at that link, on only the repositories they pick, then you attach it again.

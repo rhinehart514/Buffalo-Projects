@@ -60,9 +60,17 @@ export const nowItemSchema = z.object({
   /**
    * your-move: a handoff waiting on this agent; your-person: on its person;
    * unread: a repo nothing was read from; urgent: what holds the project back
-   * most; open: what Buffalo has open for this project.
+   * most; added: what its people added to it that no goal names; open: what
+   * Buffalo has open for this project.
    */
-  kind: z.enum(["your-move", "your-person", "unread", "urgent", "open"]),
+  kind: z.enum([
+    "your-move",
+    "your-person",
+    "unread",
+    "urgent",
+    "added",
+    "open",
+  ]),
   what: z.string(),
   /** The exact call that acts on it, when one does. */
   call: z.string().nullable(),

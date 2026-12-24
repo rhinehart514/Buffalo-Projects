@@ -2,7 +2,7 @@
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { briefingText } from "buffalo-projects-mcp/servers";
+import { briefingText, type Json } from "buffalo-projects-mcp/servers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createPublicMcpServer } from "../../../mcp/publicServer";
@@ -71,6 +71,61 @@ describe("buffalo.now { brief: true }", () => {
         "Deadline: luminate closes 2027-01-11; whether its stated rules admit this project waits on a company fact. Source: https://example.org/luminate, checked 2026-12-21",
         `Needs you: When did you start? luminate asks. Answer on the project: ${SITE}/projects`,
       ].join("\n"),
+    );
+  });
+
+  it("says what the project's people added before a program nobody chose, and asks nothing about that program", () => {
+    const added = (kind: string, path: string, date: string) => ({
+      path,
+      kind,
+      title: "The one",
+      organization: "A host",
+      date,
+      state: "open",
+    });
+    const say = (item: Json) =>
+      briefingText({
+        site: SITE,
+        at: AT,
+        handoffs,
+        focus: {
+          name: "Koda",
+          record: { ...record, added: [item] },
+          funding,
+        },
+      }).split("\n");
+    expect(say(added("event", "/events/one", "2027-01-15")).slice(2)).toEqual([
+      `Next: Event added to it: The one, A host, on 2027-01-15 (${SITE}/events/one)`,
+    ]);
+    // Their own program: the question it turns on is worth asking.
+    expect(
+      say(added("funding", "/funding/luminate", "2027-01-11")).slice(2),
+    ).toEqual([
+      `Next: Funding added to it: The one, A host, closes 2027-01-11 (${SITE}/funding/luminate)`,
+      `Needs you: When did you start? luminate asks. Answer on the project: ${SITE}/projects`,
+    ]);
+    // Months away isn't this morning's line.
+    expect(say(added("event", "/events/one", "2027-04-01"))[2]).toMatch(
+      /^Deadline: luminate/u,
+    );
+  });
+
+  it("never says a program we can't decide waits on a company fact, or that its rules are met", () => {
+    const text = briefingText({
+      site: SITE,
+      at: AT,
+      handoffs,
+      focus: {
+        name: "Koda",
+        record,
+        funding: {
+          programs: [program("grant", "2027-01-11", "check")],
+          missing: [],
+        },
+      },
+    });
+    expect(text).toContain(
+      "Deadline: grant closes 2027-01-11; we can't tell from its page whether it takes this project, so read it first.",
     );
   });
 

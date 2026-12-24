@@ -48,7 +48,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
-import type { FundingFitState } from "@/funding/fit";
+import { FUNDING_FIT_LABELS } from "@/funding/fit";
 import { Settings } from "@/icons";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
@@ -247,13 +247,21 @@ export function ProjectRoom({
   const readings = useProjectReadings(project.id);
   const handoffs = useHandoffs(project.id);
 
-  const own = (
+  // An idea has nothing to measure yet, so what's open to it and the facts
+  // that decide it are on the page; once it is built they move to settings.
+  const idea = mine && (stepping || project.stage === "idea");
+  const funding = (
     <>
       <FundingOpen programs={programs} />
       <section className={styles["pane"]} id="company-facts">
         <h3 className={styles["paneHead"]}>Company facts</h3>
         <CompanyFacts projectId={project.id} onSaved={readFunding} />
       </section>
+    </>
+  );
+  const own = (
+    <>
+      {idea ? null : funding}
       <section className={styles["pane"]}>
         <Button variant="ghost" size="xs" onClick={remove}>
           Delete this project
@@ -402,6 +410,9 @@ export function ProjectRoom({
             onDone={() => setStepping(false)}
           />
         ) : null}
+        <div className={cn(room["ideaFunding"], room["stepAhead"])}>
+          {funding}
+        </div>
         <div className={room["stepAhead"]}>{ahead}</div>
         {settingsSheet}
       </div>
@@ -469,6 +480,11 @@ export function ProjectRoom({
             {past}
             {ahead}
           </div>
+          {idea ? (
+            <div className={cn(room["ideaFunding"], room["stepAhead"])}>
+              {funding}
+            </div>
+          ) : null}
           <ProjectHandoffs
             projectId={project.id}
             canHand={canAdd}
@@ -792,17 +808,13 @@ function AllLines({
 const PROGRAMS = 5;
 
 /**
- * What a program's stated rules say of this project, never "eligible": the
- * rules it states fit what's known, or one fact would decide it.
+ * What a program's stated rules say of this project, never "eligible"; null
+ * while the project has no company fact to go on.
  */
-const FIT_WORDS: Readonly<Record<FundingFitState, string>> = {
-  open: "Stated rules fit",
-  unknown: "Needs one answer",
-  "not-for-you": "Doesn't meet a stated rule",
-};
-
 const fitWord = (program: ProgramOpenToIt) =>
-  program.submitted ? "Applied" : FIT_WORDS[program.fit];
+  program.submitted
+    ? "Applied"
+    : program.fit && FUNDING_FIT_LABELS[program.fit];
 
 /**
  * The programs open on Funding today that this project's company facts
@@ -853,19 +865,33 @@ function FundingOpen({
           Nothing open today fits its company facts.
         </p>
       ) : (
-        <ul className={cn(styles["list"], styles["programs"])}>
-          {programs.slice(0, PROGRAMS).map((program) => (
-            <li key={program.id}>
-              <span>
-                <Link href={program.path} className={styles["noteName"]}>
-                  {program.name}
-                </Link>
-                <small>{program.organizer}</small>
-              </span>
-              <span className={styles["figure"]}>{fitWord(program)}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          {programs.every((program) => program.fit === null) ? (
+            <p className={styles["quiet"]}>
+              Fill in the company facts to see which fit.
+            </p>
+          ) : null}
+          <ul className={cn(styles["list"], styles["programs"])}>
+            {programs.slice(0, PROGRAMS).map((program) => (
+              <li key={program.id}>
+                <span>
+                  <Link href={program.path} className={styles["noteName"]}>
+                    {program.name}
+                  </Link>
+                  <small>{program.organizer}</small>
+                  {program.checkFirst?.length ? (
+                    <small className={styles["checkFirst"]}>
+                      {program.checkFirst.join(" ")}
+                    </small>
+                  ) : null}
+                </span>
+                {fitWord(program) ? (
+                  <span className={styles["figure"]}>{fitWord(program)}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <Link href="/funding" className={styles["more"]}>
         {programs !== null &&

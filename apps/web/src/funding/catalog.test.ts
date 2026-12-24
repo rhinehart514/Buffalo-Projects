@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import catalogJson from "./catalog.json";
 import {
+  countFunding,
   getOpenFunding,
   listOpenFunding,
   searchFunding,
@@ -129,6 +130,53 @@ describe("funding catalog", () => {
       "winter-pitch",
     );
     expect(getOpenFunding("winter-pitch", "2026-12-16", PROGRAMS)).toBe(null);
+  });
+
+  it("opens an announced program on its day and drops it after it closes, with no edit", () => {
+    const round = fundingProgramSchema.parse({
+      ...PROGRAMS[4]!,
+      opensAt: "2027-01-11",
+      deadline: "2027-02-10",
+    });
+    const on = (day: string) => getOpenFunding("next-cohort", day, [round]);
+    expect(on("2027-01-10")).toMatchObject({
+      status: "upcoming",
+      opensAt: "2027-01-11",
+      deadline: "2027-02-10",
+    });
+    expect(on("2027-01-11")).toMatchObject({
+      status: "deadline",
+      opensAt: null,
+      deadline: "2027-02-10",
+    });
+    expect(on("2027-02-10")).not.toBeNull();
+    expect(on("2027-02-11")).toBeNull();
+    expect(countFunding("2027-01-10", [round]).open).toBe(0);
+    expect(countFunding("2027-01-11", [round]).open).toBe(1);
+  });
+
+  it("holds the FuzeHub round open from January 11 through February 10", () => {
+    const id = "fuzehub-manufacturing-grants-2027-round-1";
+    expect(getOpenFunding(id, "2027-01-10")?.status).toBe("upcoming");
+    expect(getOpenFunding(id, "2027-01-11")).toMatchObject({
+      status: "deadline",
+      deadline: "2027-02-10",
+    });
+    expect(getOpenFunding(id, "2027-02-11")).toBeNull();
+  });
+
+  it("refuses an announced program whose dates can't open it", () => {
+    const dated = (opensAt: string | null, deadline: string) =>
+      fundingProgramSchema.safeParse({ ...PROGRAMS[4]!, opensAt, deadline })
+        .success;
+    expect(dated(null, "2027-02-10")).toBe(false);
+    expect(dated("2027-02-11", "2027-02-10")).toBe(false);
+    expect(
+      fundingProgramSchema.safeParse({
+        ...PROGRAMS[0]!,
+        deadline: "2027-02-10",
+      }).success,
+    ).toBe(false);
   });
 
   it("filters by words, kind, deadline and a stated no-equity line", () => {
@@ -269,7 +317,6 @@ describe("funding fit", () => {
     rules: [
       { kind: "place", places: ["erie"], line: "Erie County only.", quote },
       { kind: "max-team", max: 5, line: "Five or fewer people.", quote },
-      { kind: "note", line: "Owners meet income limits.", quote },
     ],
   };
 
@@ -293,7 +340,6 @@ describe("funding fit", () => {
     expect(out.checks.find((check) => check.state === "fail")?.line).toBe(
       "Erie County only.",
     );
-    expect(out.notes).toEqual([{ line: "Owners meet income limits.", quote }]);
     // A team range that straddles the limit stays a question, never a no.
     expect(
       fundingFit(
@@ -335,8 +381,8 @@ describe("funding fit", () => {
       place: "niagara",
     }).map(({ program, fit }) => `${program.id}:${fit.state}`);
     expect(order).toEqual([
-      "rolling-loan:open",
-      "winter-pitch:open",
+      "rolling-loan:check",
+      "winter-pitch:check",
       "erie-small:not-for-you",
     ]);
   });
@@ -361,7 +407,12 @@ describe("funding fit", () => {
     const output = checkFundingFitMcpOutputSchema.parse(
       result.structuredContent,
     );
-    expect(output.counts).toEqual({ open: 4, unknown: 0, notForYou: 1 });
+    expect(output.counts).toEqual({
+      open: 0,
+      check: 4,
+      unknown: 0,
+      notForYou: 1,
+    });
     expect(output.programs.map((program) => program.id)).not.toContain(
       "erie-small",
     );
@@ -374,6 +425,10 @@ describe("funding calendar", () => {
   it("keeps the deadline all day with a reminder a week before", async () => {
     const { fundingCalendar } = await import("./calendar");
     const ics = fundingCalendar(PROGRAMS[2]!, new Date("2026-12-07T15:00:00Z"));
+    // Before it opens, an announced program's date is the day it opens.
+    expect(
+      fundingCalendar({ ...PROGRAMS[4]!, deadline: "2027-02-10" }),
+    ).toContain("DTSTART;VALUE=DATE:20270115");
     expect(ics).toContain("DTSTART;VALUE=DATE:20261215");
     expect(ics).toContain("DTEND;VALUE=DATE:20261216");
     expect(ics).toContain("TRIGGER:-P7D");

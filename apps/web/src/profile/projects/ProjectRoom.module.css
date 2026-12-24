@@ -71,6 +71,37 @@
   margin-left: calc(var(--spacing) * -2);
 }
 
+/* An idea's money, on the page: what is open beside the facts that decide it. */
+.ideaFunding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 10);
+  align-items: start;
+  max-width: var(--page-max);
+}
+
+.ideaFunding > section[id],
+.ideaFunding > section {
+  padding: 0;
+  border: 0;
+}
+
+/* On the page they are sections, so they open as "Ahead" does. */
+.ideaFunding h3 {
+  font-family: var(--font-display);
+  font-variant-numeric: normal;
+  word-spacing: var(--word-spacing-display);
+  font-size: var(--text-title);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+@media (min-width: 1024px) {
+  .ideaFunding {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
 .stepAhead {
   padding-top: calc(var(--spacing) * 8);
 }

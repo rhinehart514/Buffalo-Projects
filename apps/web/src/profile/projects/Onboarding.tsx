@@ -1029,6 +1029,12 @@ function KeepStep({
                     : "programs’ stated rules fit"}{" "}
                   {fits} today
                 </>
+              ) : route.check.length ? (
+                <>
+                  <em>{route.check.length}</em>{" "}
+                  {route.check.length === 1 ? "program" : "programs"} to check
+                  on their own page first
+                </>
               ) : (
                 <>
                   <em>{route.open.length}</em>{" "}
@@ -1039,6 +1045,9 @@ function KeepStep({
             }
             sentence={[
               ...amountWords(route.meets),
+              met && route.check.length
+                ? `Check their page first for ${route.check.length} more.`
+                : null,
               route.next
                 ? `Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
                 : null,
@@ -1082,7 +1091,13 @@ function KeepStep({
           onAnswer={onAnswers}
         />
       ) : null}
-      <RouteRows wants={wants} from={from} route={route} around={around} />
+      <RouteRows
+        wants={wants}
+        from={from}
+        route={route}
+        answers={answers}
+        around={around}
+      />
     </>
   );
 }

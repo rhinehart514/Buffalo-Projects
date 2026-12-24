@@ -1,17 +1,19 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { addedOf, programIdOf, type Added } from "./added.js";
 import { briefingText } from "./briefing.js";
 import { resolveBaseUrl } from "./context.js";
 import { READS } from "./annotations.js";
 import { content } from "./format.js";
 import { call, projectIdInputSchema, type Json } from "./hosted.js";
 import {
+  ADDED_LIMIT,
   doneOf,
-  GOAL_LIMIT,
+  goalsNamed,
   goalsOf,
   goalsSummary,
-  soonestUnknown,
+  soonestUndecided,
   type Done,
   type Goal,
 } from "./goals.js";
@@ -61,16 +63,44 @@ const weekRead = z.looseObject({
   applications: z.array(z.json()).default([]),
 });
 
+/** What its people added that no goal names, counted in one line; null when nothing is left over. */
+function restOfAdded(added: Added, projectId: string): NowItem | null {
+  const later = Math.max(0, added.dated.length - ADDED_LIMIT);
+  const [first, ...others] = added.unlisted;
+  const parts = [
+    later ? `${later} later` : null,
+    added.undated ? `${added.undated} with no date` : null,
+    first
+      ? `${first.title}${others.length ? ` and ${others.length} more` : ""}, not listed on Buffalo Projects now`
+      : null,
+  ].filter((part) => part !== null);
+  return parts.length
+    ? {
+        kind: "added",
+        what: `Also added to it: ${parts.join("; ")}`,
+        call: `buffalo.project { projectId: "${projectId}" }`,
+      }
+    : null;
+}
+
 /**
- * A dated program whose rules wait on a company fact nobody answered: a fact,
- * since nothing says yet that the project may apply.
+ * A dated program whose stated rules are not all decided: a fact, since
+ * nothing says yet that the project may apply.
  */
-function waitsOnFacts(raw: Json | null, projectId: string): NowItem | null {
-  const program = soonestUnknown(raw);
+function undecidedProgram(
+  raw: Json | null,
+  projectId: string,
+  chosen: ReadonlySet<string | null>,
+): NowItem | null {
+  const program = soonestUndecided(raw, chosen);
   return program
     ? {
         kind: "open",
-        what: `${program.name} closes ${program.deadline}; whether its stated rules admit this project waits on company facts nobody has answered`,
+        what: `${program.name} closes ${program.deadline}; ${
+          program.fit === "check"
+            ? "we can't tell from its page whether it takes this project, so a person reads it first"
+            : "whether its stated rules admit this project waits on company facts nobody has answered"
+        }`,
         call: `buffalo.funding { projectId: "${projectId}", programId: "${program.id}" }`,
         link: program.sourceUrl,
       }
@@ -311,22 +341,31 @@ export function nowAnswer(input: {
 }): NowAnswer {
   const rows = portfolioRead.safeParse(input.portfolio).data?.projects ?? [];
   const nameOf = new Map(rows.map((row) => [row.project.id, row.project.name]));
-  const goals = goalsOf({ ...input, names: nameOf });
+  const at = input.at ?? new Date();
+  const goals = goalsOf({ ...input, at, names: nameOf });
+  const named = goalsNamed(goals);
   const focus = input.focus;
   const week = weekOf(input.week);
   const project = focus
     ? { id: focus.id, name: nameOf.get(focus.id) ?? focus.id }
     : null;
+  const funding = focus?.funding ?? null;
+  const added = addedOf(focus?.record ?? null, funding, at);
   return {
-    goals: goals.slice(0, GOAL_LIMIT),
-    done: doneOf(input.handoffs, input.at ?? new Date()),
-    now: [
-      // Handoffs are goals, so none are passed here.
-      ...(focus ? nowOf(focus.id, focus.record, null) : []),
-      ...(focus ? [waitsOnFacts(focus.funding ?? null, focus.id)] : []).filter(
-        (item) => item !== null,
-      ),
-    ],
+    goals: named,
+    done: doneOf(input.handoffs, at),
+    now: focus
+      ? [
+          restOfAdded(added, focus.id),
+          // Handoffs are goals, so none are passed here.
+          ...nowOf(focus.id, focus.record, null),
+          undecidedProgram(
+            funding,
+            focus.id,
+            new Set(added.dated.map(programIdOf)),
+          ),
+        ].filter((item) => item !== null)
+      : [],
     project,
     projects: rows.length,
     week,
@@ -336,7 +375,7 @@ export function nowAnswer(input: {
     next: nextOf({
       site: input.site,
       project,
-      more: goals.length - GOAL_LIMIT,
+      more: goals.length - named.length,
       week,
     }),
   };
@@ -430,7 +469,7 @@ export function registerNowTool(server: McpServer): void {
     {
       title: "What needs you now",
       description:
-        "Call this first in a session: one short answer across everything your person has here, as text and JSON. `goals`: what is in play (open handoffs, the next Stage of `project`, program deadlines, tracked applications, and what another agent is on right now, so you don't start it too), dated ones first. Each says whose `turn` it is (yours: act with `call`; your-person: give them `link`; a-source: it closes when a connected source shows the work), what is `left` and what `closes` it. `cards`: the Needs you cards on their Projects screen, in the same order; act on one only when they say so. `done`: finished in the last two weeks. `now`: facts about the project. `week`: how much is new for their saved searches. `person`: nights they're going to and what they follow, so you don't offer those as new. A part is null when this key may not read it. Pass `repo`, the one you are working in: `here` says whether it is already a project, or new (ask your person once, then send its `call`). For a morning brief or a scheduled check-in, pass `brief: true`: a few lines instead of all this. Facts and calls, never advice. Reads only.",
+        "Call this first in a session: one short answer across everything your person has here, as text and JSON. `goals`: what is in play (open handoffs, the next Stage of `project`, dated things its people added to it, program deadlines, tracked applications, and what another agent is on right now, so you don't start it too), added ones first, then by date. Each says whose `turn` it is (yours: act with `call`; your-person: give them `link`; a-source: it closes when a connected source shows the work), what is `left` and what `closes` it. `cards`: the Needs you cards on their Projects screen, in the same order; act on one only when they say so. `done`: finished in the last two weeks. `now`: facts about the project. `week`: how much is new for their saved searches. `person`: nights they're going to and what they follow, so you don't offer those as new. A part is null when this key may not read it. Pass `repo`, the one you are working in: `here` says whether it is already a project, or new (ask your person once, then send its `call`). For a morning brief or a scheduled check-in, pass `brief: true`: a few lines instead of all this. Facts and calls, never advice. Reads only.",
       inputSchema: schema.shape,
       annotations: READS,
     },

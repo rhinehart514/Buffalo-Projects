@@ -11,6 +11,7 @@ import {
   KIND_WORD,
   RouteView,
   statedByKind,
+  StopFit,
 } from "./Route";
 import routeStyles from "./Route.module.css";
 import styles from "./Wants.module.css";
@@ -25,7 +26,10 @@ import { CheckboxChoiceCard } from "@/components/ui/ChoiceCard";
 import { Toggle } from "@/components/ui/toggle";
 import type { FundingAnswers } from "@/funding/fit";
 import { type FundingRoute, fundingRoute } from "@/funding/route";
+import { answersOfCompanyLines } from "@/funding/routeLink";
 import type { Around } from "@/profile/projects/around";
+import { companyFacts } from "@/profile/public/record/ownerActions";
+import { ownerToken } from "@/profile/public/record/ownerClient";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { weekApi } from "@/week/weekApi";
 
@@ -237,7 +241,9 @@ function FundingPart({
                 ? ` ${met === 1 ? "Its amount is" : "Amounts are"} the most each organizer’s own page states. ${amounts.join(" ")}`
                 : ""
             }`
-          : `${times(route.open.length, "program")} open now, each waiting on an answer its own page asks for.`}
+          : route.check.length
+            ? `${times(route.check.length, "program")} to check on their own page first${route.open.length ? `, ${route.open.length} more waiting on an answer` : ""}.`
+            : `${times(route.open.length, "program")} open now, each waiting on an answer its own page asks for.`}
         {route.next
           ? ` Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
           : ""}
@@ -414,7 +420,12 @@ export function routeLine(
       );
       return stated.length
         ? stated
-        : [times(route.open.length + route.meets.length, "funding program")];
+        : [
+            times(
+              route.meets.length + route.check.length + route.open.length,
+              "funding program",
+            ),
+          ];
     }
     if (want === "mentors") {
       return around.mentors.length
@@ -445,17 +456,20 @@ export function RouteRows({
   wants,
   from,
   route,
+  answers,
   around,
 }: {
   wants: readonly Want[];
   from: RouteFrom | null;
   route: FundingRoute | null;
+  /** What the route was read with; no fit is said without any. */
+  answers: FundingAnswers;
   around: Around;
 }) {
   const next = from ? nextStage(from.stage) : null;
   // Soonest deadline first, so the rows agree with the line above them.
   const stops = route
-    ? [...route.meets, ...route.open]
+    ? [...route.meets, ...route.check, ...route.open]
         .sort(
           (a, b) =>
             (a.daysLeft ?? Number.POSITIVE_INFINITY) -
@@ -490,14 +504,7 @@ export function RouteRows({
           >
             <span className={routeStyles["figure"]}>{figureOf(stop)}</span>
             <span className={routeStyles["name"]}>{stop.name}</span>
-            <span className={routeStyles["quiet"]}>
-              {[
-                stop.fit === "unknown" ? "Needs one answer" : null,
-                stop.organizer === stop.name ? null : stop.organizer,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <StopFit stop={stop} answers={answers} />
           </Link>
         </li>
       ))}
@@ -716,20 +723,72 @@ export function WantsAsk({ yours }: { yours: YourWants }) {
   );
 }
 
-/** Your route on Projects, under the table, with a way to change what you want. */
+/**
+ * What the project's people already said about it, as the route's answers.
+ * Undefined until read; a read that fails starts from no answers.
+ */
+function useSavedAnswers(
+  projectId: string | null,
+  today: string,
+): FundingAnswers | undefined {
+  const [read, setRead] = useState<{
+    readonly projectId: string;
+    readonly answers: FundingAnswers;
+  } | null>(null);
+  useEffect(() => {
+    if (!projectId) {
+      return;
+    }
+    let live = true;
+    void ownerToken()
+      .then((token) => companyFacts(token, projectId))
+      .catch(() => ({ ok: false as const }))
+      .then((result) => {
+        if (live) {
+          setRead({
+            projectId,
+            answers: result.ok
+              ? answersOfCompanyLines(
+                  result.value.map((row) => row.text),
+                  today,
+                )
+              : {},
+          });
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [projectId, today]);
+  if (!projectId) {
+    return {};
+  }
+  return read?.projectId === projectId ? read.answers : undefined;
+}
+
+/**
+ * Your route on Projects, under the table, with a way to change what you
+ * want. It starts from what the first project's company facts already say.
+ */
 export function WantsRoute({
   yours,
+  projectId,
   from,
   today,
   around,
 }: {
   yours: YourWants;
+  /** The project the route starts from. */
+  projectId: string | null;
   from: RouteFrom | null;
   today: string;
   around: Around;
 }) {
-  const [answers, setAnswers] = useState<FundingAnswers>({});
-  if (!yours.wants?.length) {
+  const saved = useSavedAnswers(projectId, today);
+  // What they tap here stands over what was saved, for this visit.
+  const [tapped, setTapped] = useState<FundingAnswers | null>(null);
+  const answers = tapped ?? saved;
+  if (!yours.wants?.length || !answers) {
     return null;
   }
   return (
@@ -746,7 +805,7 @@ export function WantsRoute({
         wants={yours.wants}
         from={from}
         answers={answers}
-        onAnswers={setAnswers}
+        onAnswers={setTapped}
         today={today}
         around={around}
       />

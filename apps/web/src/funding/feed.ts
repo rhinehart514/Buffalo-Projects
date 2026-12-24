@@ -1,4 +1,4 @@
-import { FUNDING_PATH, fundingProgramPath } from "./catalog";
+import { FUNDING_PATH, fundingKeyDate, fundingProgramPath } from "./catalog";
 import {
   FUNDING_FACT_LABELS,
   FUNDING_KIND_LABELS,
@@ -46,7 +46,7 @@ export function fundingFeedItem(program: FundingProgram): FeedItem {
     (fact) => `${FUNDING_FACT_LABELS[fact.field]}: "${fact.quote}"`,
   );
   return {
-    id: `funding:${program.id}:${program.deadline ?? program.opensAt ?? "rolling"}`,
+    id: `funding:${program.id}:${fundingKeyDate(program) ?? "rolling"}`,
     url: `${PUBLIC_SITE_URL}${fundingProgramPath(program.id)}`,
     sourceUrl: program.applyUrl ?? program.sourceUrl,
     title: `${program.name} (${kind}): ${when(program)}`,

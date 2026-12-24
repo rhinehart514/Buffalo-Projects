@@ -6,7 +6,6 @@ import {
   EVENT_KIND_RULES,
   measureDataSchema,
   namedDataSchema,
-  orderDataSchema,
   RECORD_BRIEF_LIMITS,
   type Actor,
   type BriefOp,
@@ -25,7 +24,12 @@ import {
 } from "@buffalo/schema";
 
 import { checkName } from "./contracts";
-import { nextStageOf, type NextStage } from "./nextStage";
+import {
+  nextStageOf,
+  STAGE_ORDER,
+  STAGE_RULES,
+  type NextStage,
+} from "./nextStage";
 
 import { DAY_MS } from "@/time/duration";
 
@@ -361,14 +365,14 @@ export function withoutPerson(
 
 export type Stage = RecordStage;
 
-export { nextStageOf, type NextStage, type NextStageItem } from "./nextStage";
-export const STAGE_ORDER: readonly Stage[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
+export {
+  AUDIENCE_KINDS,
+  nextStageOf,
+  releaseCounts,
+  STAGE_ORDER,
+  type NextStage,
+  type NextStageItem,
+} from "./nextStage";
 
 export interface ProjectState {
   readonly stage: Stage;
@@ -425,20 +429,6 @@ const MOVEMENT_KINDS = new Set([
   "note",
 ]);
 
-/**
- * Sources read from an outside service whose releases are people taking
- * part, not something shipped: a video, post or episode out, an event
- * hosted, a product listed, a campaign funded. They count toward Used, never
- * Live; Live stays a deploy, a site that answers, or a version you publish
- * (docs/product.md, 12/15). Stage, readings, the skeleton and health all ask this.
- */
-export const AUDIENCE_KINDS: ReadonlySet<SourceKind> = new Set([
-  "channel",
-  "events",
-  "campaign",
-  "store",
-]);
-
 /** Kinds read from an outside service's public pages, each one's evidence counted as work done. */
 export const OUTSIDE_KINDS: readonly SourceKind[] = [
   "channel",
@@ -448,70 +438,25 @@ export const OUTSIDE_KINDS: readonly SourceKind[] = [
   "store",
 ];
 
-/** What a source's own release or deploy counts toward: Used for an audience, else Live. */
-export function releaseCounts(
-  event: Pick<RecordEvent, "kind">,
-  source: Pick<RecordSource, "kind"> | null | undefined,
-): "live" | "used" | null {
-  if (event.kind === "deploy") {
-    return "live";
-  }
-  if (event.kind !== "release") {
-    return null;
-  }
-  return source && AUDIENCE_KINDS.has(source.kind) ? "used" : "live";
-}
-
 /** The Stage evidence reaches: what foldState and a no-account reading both use. */
 export function stageFrom(
   events: readonly RecordEvent[],
   sources: readonly RecordSource[],
 ): Stage {
-  let stage: Stage = "idea";
-  const raise = (next: Stage) => {
-    if (STAGE_ORDER.indexOf(next) > STAGE_ORDER.indexOf(stage)) {
-      stage = next;
-    }
-  };
-  // A commit read from the repository raises it; a repository merely attached
-  // says nothing about whether anyone is working on it.
-  if (events.some((e) => e.kind === "commit")) {
-    raise("building");
-  }
   const sourceById = new Map(sources.map((s) => [s.id, s]));
-  for (const event of events) {
-    const counts = releaseCounts(
-      event,
-      event.sourceId ? sourceById.get(event.sourceId) : null,
-    );
-    if (counts) {
-      raise(counts);
-    }
-    if (event.kind === "reading") {
-      raise("live");
-    }
-    // A real check that passed against an attached site: it answers in public.
-    if (event.kind === "check" && sources.some((s) => s.kind === "site")) {
-      const check = checkDataSchema.safeParse(event.data).data;
-      if (check?.result === "pass" && !check.simulated) {
-        raise("live");
-      }
-    }
-    if (event.kind === "measure") {
-      const data = measureDataSchema.safeParse(event.data).data;
-      if (
-        data &&
-        /^(users?|customers?|installs?|units in field)$/iu.test(data.name) &&
-        data.value > 0
-      ) {
-        raise("used");
-      }
-    }
-    if (event.kind === "order") {
-      const data = orderDataSchema.safeParse(event.data).data;
-      if (data?.live && data.amount > 0) {
-        raise("paid");
-      }
+  let stage: Stage = "idea";
+  for (const rule of STAGE_RULES) {
+    if (
+      STAGE_ORDER.indexOf(rule.to) > STAGE_ORDER.indexOf(stage) &&
+      events.some((event) =>
+        rule.counts(
+          event,
+          event.sourceId ? sourceById.get(event.sourceId) : undefined,
+          sources,
+        ),
+      )
+    ) {
+      stage = rule.to;
     }
   }
   return stage;
