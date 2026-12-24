@@ -7,6 +7,7 @@ import {
   type Handoff,
   type RecordEvent,
   type RecordSource,
+  SOURCE_KIND_FACTS,
 } from "@buffalo/schema";
 
 import { sha256, unread } from "./core";
@@ -132,17 +133,6 @@ export interface Closer {
   readonly words: string;
 }
 
-/** Sources whose own reader writes deploys or releases. */
-const SHIPS = new Set<RecordSource["kind"]>([
-  "repo",
-  "deploy",
-  "channel",
-  "package",
-  "events",
-  "campaign",
-  "store",
-]);
-
 /**
  * What each of a project's attached sources can show, as done-when options.
  * Only sources read by their own reader (confirmed, with an address) count.
@@ -163,7 +153,7 @@ export function closersFor(
     if (source.kind === "repo") {
       add({ kind: "commit", sourceId: source.id }, source.label);
     }
-    if (SHIPS.has(source.kind)) {
+    if (SOURCE_KIND_FACTS[source.kind].ships !== null) {
       add({ kind: "ship", sourceId: source.id }, source.label);
     }
     if (source.kind === "site" && source.url) {

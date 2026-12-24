@@ -21,6 +21,7 @@ import {
   type RecordProject,
   type RecordSource,
   type SourceKind,
+  sourceKindsWhere,
 } from "@buffalo/schema";
 
 import { checkName } from "./contracts";
@@ -366,7 +367,6 @@ export function withoutPerson(
 export type Stage = RecordStage;
 
 export {
-  AUDIENCE_KINDS,
   nextStageOf,
   releaseCounts,
   STAGE_ORDER,
@@ -430,13 +430,9 @@ const MOVEMENT_KINDS = new Set([
 ]);
 
 /** Kinds read from an outside service's public pages, each one's evidence counted as work done. */
-export const OUTSIDE_KINDS: readonly SourceKind[] = [
-  "channel",
-  "package",
-  "events",
-  "campaign",
-  "store",
-];
+export const OUTSIDE_KINDS = sourceKindsWhere(
+  ({ readBy }) => readBy === "page",
+);
 
 /** How a recognized address is read; null when its service refuses automated reads (refused at paste). */
 export type PublicReader =

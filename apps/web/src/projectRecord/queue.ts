@@ -3,6 +3,8 @@ import {
   type Answer,
   type queueCardAnswerSchema,
   type SourceKind,
+  connectorForKind,
+  KEY_CONNECTORS,
 } from "@buffalo/schema";
 
 import type { People } from "./contracts";
@@ -127,14 +129,6 @@ export interface QueueWaiting {
   readonly asked: readonly HandoffRead[];
   readonly people: People;
 }
-
-/** Sources connected with a key on Sources, by the kind of evidence they give. */
-const CONNECTOR: Partial<
-  Record<SourceKind, { readonly service: string; readonly name: string }>
-> = {
-  analytics: { service: "plausible", name: "Plausible" },
-  payments: { service: "stripe", name: "Stripe" },
-};
 
 /** What takes a missing or broken source off the list. */
 const SOURCE_CLOSES = "that source connected and read";
@@ -286,8 +280,8 @@ function projectItems(
   );
   if (gap) {
     const connector = gap.fills
-      .map((kind) => CONNECTOR[kind])
-      .find((found) => found !== undefined);
+      .map(connectorForKind)
+      .find((found) => found !== null);
     // Someone else's project: connecting it is its owner's move, waiting calmly.
     if (project.owner) {
       items.push({
@@ -318,8 +312,8 @@ function projectItems(
       tier: 2,
       move: connector
         ? {
-            label: `Connect ${connector.name}`,
-            href: `/projects?view=sources&connect=${connector.service}&project=${encodeURIComponent(project.id)}`,
+            label: `Connect ${KEY_CONNECTORS[connector].name}`,
+            href: `/projects?view=sources&connect=${connector}&project=${encodeURIComponent(project.id)}`,
           }
         : { label: "Add it", href: project.href },
       act: { kind: "source", fills: gap.fills },

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { KEY_CONNECTORS, keyConnectorSchema } from "./projectRecord";
 import { recordIdSchema } from "./recordId";
 
 /*
@@ -113,11 +114,6 @@ interface AgentTool {
   readonly line: (call: Call) => Line;
 }
 
-const CONNECTOR_NAMES = new Map([
-  ["stripe", "Stripe"],
-  ["plausible", "Plausible"],
-]);
-
 function counted(n: number | undefined, one: string, many = `${one}s`) {
   const value = n ?? 0;
   return `${value.toLocaleString("en-US")} ${value === 1 ? one : many}`;
@@ -164,7 +160,10 @@ const TOOLS: Readonly<Record<AgentToolName, AgentTool>> = {
   "buffalo.attach": {
     acts: "writes-outside",
     keeps: kindOf,
-    line: ({ detail, p }) => ["Attached", `a ${detail.kind ?? "source"} to ${p}`],
+    line: ({ detail, p }) => [
+      "Attached",
+      `a ${detail.kind ?? "source"} to ${p}`,
+    ],
   },
   "buffalo.connect": {
     acts: "writes-outside",
@@ -173,7 +172,8 @@ const TOOLS: Readonly<Record<AgentToolName, AgentTool>> = {
         ? { connector, withKey: Boolean(key) }
         : { withKey: Boolean(key) },
     line: ({ detail, p }) => {
-      const name = CONNECTOR_NAMES.get(detail.connector ?? "") ?? "a source";
+      const connector = keyConnectorSchema.safeParse(detail.connector).data;
+      const name = connector ? KEY_CONNECTORS[connector].name : "a source";
       return detail.withKey
         ? ["Connected", `${name} to ${p}`]
         : ["Asked", `for a link to connect ${name} to ${p}`];

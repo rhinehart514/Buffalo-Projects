@@ -9,6 +9,7 @@ import {
   type RecordProject,
   type RecordSource,
   type SourceKind,
+  SOURCE_KIND_FACTS,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
@@ -17,7 +18,6 @@ import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   authorize,
   countsInPublic,
-  OUTSIDE_KINDS,
   readBySource,
   releaseCounts,
   sourceStandsBehind,
@@ -228,31 +228,15 @@ export interface MeasureReports {
    * Went live: a deploy source; a package, whose every version is dated
    * going out; or a repository or shop that has ever shown a release (one
    * with none can't say). A channel, events page or campaign counts toward
-   * Used, never live (`AUDIENCE_KINDS`).
+   * Used, never live.
    */
   readonly live: boolean;
   /** Agent help: the share of saved work, read from a repository. */
   readonly saved: boolean;
 }
 
-/**
- * Kinds whose evidence counts as progress (visitors are a reading, not work).
- * A site is not one: all it records is that we checked it answered.
- */
-const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
-  "repo",
-  "deploy",
-  "device",
-  "store",
-  "business",
-  "doc",
-  "tool",
-  "payments",
-  ...OUTSIDE_KINDS,
-]);
-
-/** Kinds whose every read item is something shipped with its date: a package's versions. */
-const PUBLISHED_KINDS: ReadonlySet<SourceKind> = new Set(["package"]);
+const showsProgress = (kind: SourceKind) =>
+  SOURCE_KIND_FACTS[kind].work !== null;
 
 /** Which measures these sources can report, from what they have ever shown. */
 export function measureReports(
@@ -264,13 +248,14 @@ export function measureReports(
     track.slots.some((slot) => slot.id === "live" && slot.filled),
   );
   return {
-    progress: connected.some((kind) => PROGRESS_KINDS.has(kind)),
-    live:
-      connected.includes("deploy") ||
-      // Every version published is dated going live.
-      connected.some((kind) => PUBLISHED_KINDS.has(kind)) ||
-      ((connected.includes("repo") || connected.includes("store")) &&
-        (liveInWindow || liveSlot)),
+    progress: connected.some(showsProgress),
+    live: connected.some((kind) => {
+      const { wentLive } = SOURCE_KIND_FACTS[kind];
+      return (
+        wentLive === "always" ||
+        (wentLive !== null && (liveInWindow || liveSlot))
+      );
+    }),
     saved: connected.includes("repo"),
   };
 }
@@ -329,7 +314,7 @@ export function focusLine(input: {
   if (input.connected.length === 0) {
     return "No source is connected, so nothing has been read yet.";
   }
-  if (!input.connected.some((kind) => PROGRESS_KINDS.has(kind))) {
+  if (!input.connected.some(showsProgress)) {
     return "Nothing connected shows work on it yet.";
   }
   if (!input.lastEvidenceAt) {

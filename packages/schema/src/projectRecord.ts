@@ -115,7 +115,12 @@ export type BriefSection = z.infer<typeof briefSectionSchema>;
  * Where a Project is going, in its owners' words: money, programs, hires, or
  * work for the people who made it. Hires and Get hired have no route yet.
  */
-export const PROJECT_HEADINGS = ["money", "programs", "hires", "hired"] as const;
+export const PROJECT_HEADINGS = [
+  "money",
+  "programs",
+  "hires",
+  "hired",
+] as const;
 export type ProjectHeading = (typeof PROJECT_HEADINGS)[number];
 
 /** The sections a brief asks for, by stage; a paused Project asks why. */
@@ -278,6 +283,200 @@ export const sourceKindSchema = z.enum([
 ]);
 export type SourceKind = z.infer<typeof sourceKindSchema>;
 
+/** What one kind of source means to everything that reads a Project's evidence. */
+export interface SourceKindFacts {
+  /**
+   * What reads it: a repository, a site's address, an outside service's public
+   * page (which asks for proof of whose it is), a key its owner pastes, or
+   * nothing of ours.
+   */
+  readonly readBy: "repository" | "site" | "page" | "key" | null;
+  /**
+   * What a deploy or release its own reader writes raises a project to: Live
+   * for something shipped, Used for people taking part (a video out, an event
+   * hosted, a product listed, a campaign funded). Null: it writes neither.
+   */
+  readonly ships: "live" | "used" | null;
+  /**
+   * The work its evidence is progress on: code (which makes a project
+   * software), something made or sold, or other work. Null: a reading of the
+   * thing, never work on it.
+   */
+  readonly work: "code" | "made" | "other" | null;
+  /** The skeleton it says a project has; null when it says nothing either way. */
+  readonly track: "software" | "made" | null;
+  /** Whether it can say when something went live. */
+  readonly wentLive: "always" | "once a release shows" | null;
+  /** It counts people using the thing. */
+  readonly use: boolean;
+  /** How it counts money: payments taken, or sales of what it lists. */
+  readonly money: "payments" | "sales" | null;
+}
+
+/**
+ * Every kind's answers, once: Stage, health, progress, the skeleton, what
+ * closes a handoff, what counts in public and which key reads it all come
+ * from here. Lists read from it keep this order.
+ */
+const KIND_FACTS = {
+  repo: {
+    readBy: "repository",
+    ships: "live",
+    work: "code",
+    track: "software",
+    wentLive: "once a release shows",
+    use: false,
+    money: null,
+  },
+  deploy: {
+    readBy: null,
+    ships: "live",
+    work: "code",
+    track: "software",
+    wentLive: "always",
+    use: false,
+    money: null,
+  },
+  // All a site records is that it was checked and answered.
+  site: {
+    readBy: "site",
+    ships: null,
+    work: null,
+    track: "software",
+    wentLive: null,
+    use: false,
+    money: null,
+  },
+  doc: {
+    readBy: null,
+    ships: null,
+    work: "other",
+    track: "software",
+    wentLive: null,
+    use: false,
+    money: null,
+  },
+  tool: {
+    readBy: null,
+    ships: null,
+    work: "other",
+    track: "software",
+    wentLive: null,
+    use: true,
+    money: null,
+  },
+  store: {
+    readBy: "page",
+    ships: "used",
+    work: "made",
+    track: "made",
+    wentLive: "once a release shows",
+    use: true,
+    money: "sales",
+  },
+  business: {
+    readBy: null,
+    ships: null,
+    work: "made",
+    track: "made",
+    wentLive: null,
+    use: false,
+    money: "sales",
+  },
+  device: {
+    readBy: null,
+    ships: null,
+    work: "made",
+    track: "made",
+    wentLive: null,
+    use: false,
+    money: null,
+  },
+  analytics: {
+    readBy: "key",
+    ships: null,
+    work: null,
+    track: null,
+    wentLive: null,
+    use: true,
+    money: null,
+  },
+  payments: {
+    readBy: "key",
+    ships: null,
+    work: "made",
+    track: null,
+    wentLive: null,
+    use: true,
+    money: "payments",
+  },
+  channel: {
+    readBy: "page",
+    ships: "used",
+    work: "made",
+    track: null,
+    wentLive: null,
+    use: false,
+    money: null,
+  },
+  // Every version a registry lists is dated going out.
+  package: {
+    readBy: "page",
+    ships: "live",
+    work: "made",
+    track: null,
+    wentLive: "always",
+    use: false,
+    money: null,
+  },
+  events: {
+    readBy: "page",
+    ships: "used",
+    work: "made",
+    track: null,
+    wentLive: null,
+    use: false,
+    money: null,
+  },
+  campaign: {
+    readBy: "page",
+    ships: "used",
+    work: "made",
+    track: null,
+    wentLive: null,
+    use: false,
+    money: null,
+  },
+} as const satisfies Readonly<Record<SourceKind, SourceKindFacts>>;
+
+export const SOURCE_KIND_FACTS: Readonly<Record<SourceKind, SourceKindFacts>> =
+  KIND_FACTS;
+
+/** The kinds whose answer to one question is this, for a table that must cover them all. */
+export type SourceKindWith<
+  Fact extends keyof SourceKindFacts,
+  Value extends SourceKindFacts[Fact],
+> = {
+  [Kind in SourceKind]: (typeof KIND_FACTS)[Kind][Fact] extends Value
+    ? Kind
+    : never;
+}[SourceKind];
+
+/** The kinds whose facts pass, in the table's order. */
+export function sourceKindsWhere(
+  passes: (facts: SourceKindFacts) => boolean,
+): readonly SourceKind[] {
+  return (Object.keys(KIND_FACTS) as SourceKind[]).filter((kind) =>
+    passes(KIND_FACTS[kind]),
+  );
+}
+
+/** Read from something anyone can open, so its evidence may count in public. */
+export function readInPublic(kind: SourceKind): boolean {
+  const { readBy } = KIND_FACTS[kind];
+  return readBy !== null && readBy !== "key";
+}
+
 /**
  * Sources Buffalo Projects reads itself with a read-only key the builder (or
  * their agent) brings. The key is stored sealed and never shown again; what
@@ -287,11 +486,25 @@ export type SourceKind = z.infer<typeof sourceKindSchema>;
 export const keyConnectorSchema = z.enum(["stripe", "plausible"]);
 export type KeyConnector = z.infer<typeof keyConnectorSchema>;
 
-/** The source kind each key connector attaches as. */
-export const KEY_CONNECTOR_KIND: Readonly<Record<KeyConnector, SourceKind>> = {
-  stripe: "payments",
-  plausible: "analytics",
+/** Each key connector: its name in words, and the source kind it attaches as. */
+export const KEY_CONNECTORS: Readonly<
+  Record<
+    KeyConnector,
+    { readonly name: string; readonly kind: SourceKindWith<"readBy", "key"> }
+  >
+> = {
+  stripe: { name: "Stripe", kind: "payments" },
+  plausible: { name: "Plausible", kind: "analytics" },
 };
+
+/** The connector that reads this kind of source, or null when no key does. */
+export function connectorForKind(kind: string): KeyConnector | null {
+  return (
+    keyConnectorSchema.options.find(
+      (connector) => KEY_CONNECTORS[connector].kind === kind,
+    ) ?? null
+  );
+}
 
 export const sourceConnectSchema = z
   .object({

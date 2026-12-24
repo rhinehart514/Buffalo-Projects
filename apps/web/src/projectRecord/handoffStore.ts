@@ -28,6 +28,7 @@ import {
   type RecordEvent,
   type RecordProject,
   type RecordSource,
+  SOURCE_KIND_FACTS,
 } from "@buffalo/schema";
 import type {
   DocumentReference,
@@ -259,17 +260,6 @@ function sourcesOf(snap: QuerySnapshot): RecordSource[] {
   });
 }
 
-/** Sources whose own reader writes deploys or releases. */
-const SHIPS: ReadonlySet<RecordSource["kind"]> = new Set([
-  "repo",
-  "deploy",
-  "channel",
-  "package",
-  "events",
-  "campaign",
-  "store",
-]);
-
 /** A done-when must name evidence one of the project's own sources can show. */
 function checkDoneWhen(doneWhen: DoneWhen, sources: readonly RecordSource[]) {
   const source = sources.find((s) => s.id === doneWhen.sourceId && !unread(s));
@@ -278,7 +268,7 @@ function checkDoneWhen(doneWhen: DoneWhen, sources: readonly RecordSource[]) {
     (doneWhen.kind === "commit"
       ? source.kind === "repo"
       : doneWhen.kind === "ship"
-        ? SHIPS.has(source.kind)
+        ? SOURCE_KIND_FACTS[source.kind].ships !== null
         : doneWhen.kind === "check"
           ? source.kind === "site"
           : doneWhen.kind === "page"
