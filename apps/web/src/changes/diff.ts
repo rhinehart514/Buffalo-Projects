@@ -40,6 +40,10 @@ interface DiffInput<T, P extends FieldProjections<T>> {
    */
   rekey?: (record: T) => string | null;
   fields: P;
+  /** For a field that is words: whether two records' words mean the same. */
+  sameMeaning?: Readonly<
+    Partial<Record<string, (before: T, after: T) => boolean>>
+  >;
 }
 
 function indexByKey<T>(
@@ -131,7 +135,10 @@ export function diffRecords<T, P extends FieldProjections<T>>(
         ([field, project]) => {
           const previousValue = project(before);
           const nextValue = project(after);
-          return isDeepStrictEqual(previousValue, nextValue)
+          const same =
+            isDeepStrictEqual(previousValue, nextValue) ||
+            input.sameMeaning?.[field]?.(before, after);
+          return same
             ? []
             : [{ field, before: previousValue, after: nextValue }];
         },

@@ -1,7 +1,7 @@
 // Reads the time and event-topic words of a plain request as filters. Shared
 // by find_what_matters and /api/map/search, so both mean the same dates.
 
-import { EVENT_NOUNS, EVENT_WORDS, JOB_WORDS } from "./requestWords";
+import { asksForOpenings, EVENT_NOUNS, EVENT_WORDS } from "./requestWords";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
 import { EVENT_TOPIC_WORDS, topicsNamedIn } from "@/events/topicWords";
@@ -385,7 +385,7 @@ export function readTopics(
   const asksForEvents = EVENT_WORDS.test(rest) || MEET_WORDS.test(rest);
   const eventsOnly = kinds
     ? kinds.length === 1 && kinds[0] === "event"
-    : !JOB_WORDS.test(rest) && (asksForEvents || window !== null);
+    : !asksForOpenings(rest) && (asksForEvents || window !== null);
   const topics = eventsOnly ? topicsNamedIn(rest).filter(read) : [];
   const anyTopic = topics.length > 1 && /\b(?:or|and)\b|[,/&]/u.test(rest);
   const narrow = topics.length ? (rest.match(NARROW_WORDS) ?? []) : [];

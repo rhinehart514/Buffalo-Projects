@@ -102,9 +102,9 @@ export function groupRoles<T extends RequisitionFields>(
 /**
  * At most `run` groups in a row from one employer, keeping the list's order
  * otherwise: when the next group would make one employer's run too long, the
- * first group from another employer moves up ahead of it. A hospital posting
- * fourteen roles on one day no longer fills the first screen, and a list of
- * one employer's jobs stays as it was.
+ * first group from another employer moves up ahead of it, so a hospital posting
+ * fourteen roles on one day doesn't fill the first screen. A list of one
+ * employer's jobs keeps its order.
  */
 export function spreadEmployers<T extends RequisitionFields>(
   groups: readonly RequisitionGroup<T>[],

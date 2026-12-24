@@ -67,6 +67,27 @@ describe("changedSinceSaved", () => {
     ).toEqual(["new time", "new place"]);
   });
 
+  it("says nothing when only the words for a time, pay or an amount changed", () => {
+    expect(
+      changedSinceSaved(
+        { ...savedEvent, when: "2026-12-18 6:00 PM to 8:00 PM" },
+        event("2026-12-18 6 PM - 8 PM", "Silo City"),
+      ),
+    ).toEqual([]);
+    for (const [kind, was, now] of [
+      ["job", "$24.50–30/hr", "$24.50 to $30 an hour"],
+      ["funding", "Up to $25,000", "Up to $25K"],
+    ] as const) {
+      expect(
+        changedSinceSaved(
+          watchListing(kind, { date: null, detail: was }),
+          watchListing(kind, { date: null, detail: now }),
+        ),
+        kind,
+      ).toEqual([]);
+    }
+  });
+
   it("counts new and closed roles and a closing date that moved earlier", () => {
     const saved: SavedWatch = {
       kind: "job",

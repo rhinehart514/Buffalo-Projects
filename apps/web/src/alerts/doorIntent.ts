@@ -14,8 +14,8 @@ import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 /**
  * Save the search to the signed-in account. Opening the link proved the
- * inbox, which is what the old confirmation email was for, so the digest may
- * send from here on (to the verified address, with the usual unsubscribe).
+ * inbox, so the digest may send from here on (to the verified address, with
+ * the usual unsubscribe).
  * Reads the words locally, with no AI spend; the digest upgrades them. The
  * chosen cadence applies only when the person had no alert settings yet.
  */

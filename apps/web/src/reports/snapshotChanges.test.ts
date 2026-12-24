@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { savedEventAlerts } from "@/events/changeAlerts";
 import { diffEvents, eventEntryIsHistory } from "@/events/eventChanges";
 import { diffJobs } from "@/jobs/history/jobChanges";
 import { advanceEvents, computeDataChanges } from "./snapshotChanges";
@@ -83,6 +84,21 @@ describe("event changes", () => {
       event: { id: "founder-night-2026-10-13" },
       kinds: ["moved"],
     });
+  });
+
+  it("alerts nobody when only the way a time is written changed", () => {
+    const before = [event({ dateOrCadence: "2026-10-06 6:00 PM to 8:00 PM" })];
+    const written = (dateOrCadence: string) =>
+      savedEventAlerts(
+        diffEvents(before, [event({ dateOrCadence })], "2026-09-25"),
+      );
+    expect(written("2026-10-06 6:00 PM - 8:00 PM")).toEqual([]);
+    expect(written("2026-10-06 7:00 PM - 8:00 PM")).toMatchObject([
+      {
+        kinds: ["moved"],
+        before: { dateOrCadence: "2026-10-06 6:00 PM to 8:00 PM" },
+      },
+    ]);
   });
 
   it("names venue changes, cancellations, and other status changes", () => {

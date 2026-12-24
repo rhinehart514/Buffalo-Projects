@@ -7,7 +7,7 @@ import { missingListingSchema } from "@/listings/missing";
 export const mapIdentity = z.string().regex(/^[a-z0-9][a-z0-9:.-]{1,180}$/u);
 /** How many saves one request takes. */
 export const SAVED_BATCH = 100;
-const savedKind = z.enum(["job", "event", "venue", "funding"]);
+export const savedKind = z.enum(["job", "event", "venue", "funding"]);
 /** What a saved thing's source says of it on this read. */
 export const savedNowSchema = z.object({
   id: z.string(),

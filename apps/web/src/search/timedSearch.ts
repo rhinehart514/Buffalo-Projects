@@ -19,9 +19,8 @@ import {
   type RequestWindow,
 } from "./requestReading";
 import {
-  EVENT_WORDS,
   FOLLOW_UP_WORDS,
-  JOB_OR_WORK,
+  leavesOutEvents,
   PLACE_WORDS,
   ROLE_NAMES,
 } from "./requestWords";
@@ -51,7 +50,7 @@ function isFree(topic: string): boolean {
 }
 
 /** True when no event can answer, so time words set no window. */
-function leavesOutEvents(search: PublicMapSearch, typed: string): boolean {
+function onlyJobsAnswer(search: PublicMapSearch, typed: string): boolean {
   if (
     !search.layers.includes("event") ||
     search.clarified?.resultType === "job"
@@ -60,13 +59,12 @@ function leavesOutEvents(search: PublicMapSearch, typed: string): boolean {
   }
   const { employmentTypes, minimumAnnualPay, noDegree } =
     buildLocalSearchIntent(typed);
-  return (
-    !EVENT_WORDS.test(typed) &&
-    (JOB_OR_WORK.test(typed) ||
-      ROLE_NAMES.test(typed) ||
+  return leavesOutEvents(
+    typed,
+    ROLE_NAMES.test(typed) ||
       employmentTypes.length > 0 ||
       minimumAnnualPay !== null ||
-      noDegree)
+      noDegree,
   );
 }
 
@@ -79,7 +77,7 @@ function readTimedRequest(
   const chain = followUpChain(search.query, search.history);
   const turns = chain ?? [search.query];
   const typed = turns.join(" ");
-  const noEvents = leavesOutEvents(search, typed);
+  const noEvents = onlyJobsAnswer(search, typed);
   // A bare day in a job search is a shift: "weekend jobs", "Monday to Friday".
   if (noEvents && BARE_DAY.test(typed.replace(DATED_DAY, " "))) {
     return null;

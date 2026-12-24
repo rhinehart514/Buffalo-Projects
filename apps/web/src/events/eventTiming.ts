@@ -12,6 +12,8 @@ import { DAY_MS } from "@/time/duration";
  * are written and read. Records store only the words, since hand-entered rows
  * say things no fields hold ("first Tuesday monthly"). `writeEventWords` and
  * `readEventSchedule` are inverses: change the format in both or in neither.
+ * Saves and past refreshes keep the words, so two are compared only through
+ * `eventTimeChanged` (eventTimeChanged.ts): a new format is not a new time.
  */
 
 /** One stretch of time as a source stated it; null is what it left out. */

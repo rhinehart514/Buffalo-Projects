@@ -7,7 +7,7 @@ import { TITLE_LIMIT } from "@/lib/searchSnippet";
  * Only plain posted rates shorten; pay quoted in the employer's own wording
  * stays out of the title, since a cut quote would misstate it.
  */
-export function shortPay(pay: string | null): string | null {
+export function titlePay(pay: string | null): string | null {
   const parts = pay ? readFormattedPay(pay) : null;
   if (
     !parts ||
@@ -80,7 +80,7 @@ export function jobPageTitle(job: {
   readonly pay: string | null;
   readonly distinctions?: readonly TitleDistinction[];
 }): string {
-  const pay = shortPay(job.pay);
+  const pay = titlePay(job.pay);
   const place = town(job.location);
   const employers = [job.employer, shortEmployer(job.employer)].filter(
     (value): value is string => value !== null,

@@ -1,20 +1,57 @@
-import type {
-  BuffaloNowEvent,
-  BuffaloNowJob,
-  BuffaloNowProjection,
-} from "./buffaloNow";
-import type { ProjectionEvidence } from "./projection";
-import { publishedBuffalo } from "./publicReads";
+import type { ProjectionEvidence, QueryProjection } from "./projection";
+import {
+  publishedBuffalo,
+  type PublishedEventRead,
+  type PublishedJobsEvidenceRead,
+} from "./publicReads";
 
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import { VERIFIED_JOB_BRAND_BY_EMPLOYER } from "@/data/jobBrands";
 import type { EventsRead } from "@/events/publicIndex";
+import type { PublishedOpeningRead } from "@/jobs/publicRead";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import { organizationPath } from "@/lib/pagePaths";
 import { createOrganizationEvidenceLookup } from "@/organizations/identityEvidence";
 import { organizationMark } from "@/organizations/marks";
 import { organizationSlugPart } from "@/publicData/organizationIdentity";
 import { todayIso } from "@/time/buffaloDate";
+
+export interface BuffaloNowJob extends PublishedOpeningRead {
+  readonly image: BuffaloNowImage | null;
+  readonly markerImage?: BuffaloNowImage | null;
+  readonly organizationPath?: string;
+}
+
+export type BuffaloNowEvent = Omit<
+  PublishedEventRead,
+  "seriesKey" | "upcomingDate"
+> & {
+  readonly seriesKey?: string;
+  readonly upcomingDate?: string | null;
+};
+
+interface BuffaloNowImage {
+  readonly localPath: string;
+  readonly alt: string;
+  readonly sourceUrl: string;
+}
+
+export interface BuffaloNowProjectionData {
+  readonly asOf: string;
+  readonly activeDomains: readonly ["jobs", "events"];
+  readonly counts: {
+    readonly currentOpenings: number;
+    readonly upcomingEvents: number;
+  };
+  readonly jobs: readonly BuffaloNowJob[];
+  readonly events: readonly BuffaloNowEvent[];
+  readonly jobsEvidence: PublishedJobsEvidenceRead;
+}
+
+export type BuffaloNowProjection = QueryProjection<
+  "buffalo-now",
+  BuffaloNowProjectionData
+>;
 
 const JOB_MARKER_IMAGE_BY_SOURCE = new Map<
   string,

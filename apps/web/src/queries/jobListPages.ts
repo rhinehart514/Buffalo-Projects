@@ -6,16 +6,14 @@ import { jobsByRolePath, listJobRoles, payByRole } from "./jobRoles";
 
 import type { JobIdentity } from "@/jobs/history/jobChanges";
 import { readJobCollections } from "@/jobs/publicIndex";
-import {
-  jobPath,
-  MIN_INDEXABLE_COLLECTION_JOBS,
-} from "@/jobs/publicPresentation";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import type {
   PublishedJob,
   PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
 import { employerJobsPath, locationJobsPath } from "@/lib/pagePaths";
+import { jobKey } from "@/publicData/jobIds";
 
 /** A page that lists openings and that search engines may list. */
 export interface JobListPage {
@@ -94,9 +92,7 @@ export function listJobListPages(
           {
             path: ENTRY_LEVEL_IT_PATH,
             priority: 0.65,
-            jobs: publicJobs.filter((job) =>
-              entryLevel.has(job.id ?? jobPath(job)),
-            ),
+            jobs: publicJobs.filter((job) => entryLevel.has(jobKey(job))),
           },
         ]
       : []),

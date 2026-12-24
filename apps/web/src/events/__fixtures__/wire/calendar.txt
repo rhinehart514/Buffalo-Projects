@@ -1,0 +1,866 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Buffalo Projects//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Events in Buffalo (Buffalo Projects)
+X-WR-TIMEZONE:America/New_York
+BEGIN:VTIMEZONE
+TZID:America/New_York
+X-LIC-LOCATION:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:9-25-university-at-buffalo-men-s-tennis-at-farnsworth-invita-2026-09-25
+ -2026-09-25@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260925T000000
+DTEND;TZID=America/New_York:20260926T235900
+SUMMARY:9/25 University at Buffalo Men's Tennis at Farnsworth Invitational
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/925-university-at-buffalo-mens-tennis-at-farnsworth-invitatio
+ nal/\nListed on Buffalo Projects: https://buffaloprojects.com/events/9-25-
+ university-at-buffalo-men-s-tennis-at-farnsworth-invita-2026-09-25
+LOCATION:
+URL:https://calendar.buffalo.edu/event/925-university-at-buffalo-mens-tenni
+ s-at-farnsworth-invitational/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-09-25-2026-09-25@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260925T100000
+DTEND;TZID=America/New_York:20260925T120000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck4m-63cye\nListed on
+  Buffalo Projects: https://buffaloprojects.com/events/claro-2026-09-25
+LOCATION:The Buffalo City Court\, 7th Floor\, 50 Delaware Avenue\, Buffalo\
+ , NY 14202
+URL:https://www.wnylc.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck
+ 4m-63cye
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-09-25-2026-09-25@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260925T100000
+DTEND;TZID=America/New_York:20260925T120000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck4m-63cye\nListed on
+  Buffalo Projects: https://buffaloprojects.com/events/claro-2026-09-25
+LOCATION:The Buffalo City Court\, 7th Floor
+URL:https://www.wnylc.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck
+ 4m-63cye
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:foster-chemistry-colloquium-the-journey-of-leveraging-bioche-2026-09-25
+ -2026-09-25@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260925T140000
+DTEND;TZID=America/New_York:20260925T151500
+SUMMARY:Foster/Chemistry Colloquium: The Journey of Leveraging Biochemical 
+ Mechanism to Dissect Complex Methylome
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/fosterchemistry-colloquium-the-journey-of-leveraging-biochemi
+ cal-mechanism-to-dissect-complex-methylome/\nListed on Buffalo Projects: h
+ ttps://buffaloprojects.com/events/foster-chemistry-colloquium-the-journey-
+ of-leveraging-bioche-2026-09-25
+LOCATION:112 O'Brian Hall
+URL:https://calendar.buffalo.edu/event/fosterchemistry-colloquium-the-journ
+ ey-of-leveraging-biochemical-mechanism-to-dissect-complex-methylome/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rec-swim-2026-09-25-2026-09-25@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260925T070000
+DTEND;TZID=America/New_York:20260925T083000
+SUMMARY:REC: Swim
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/rec-swim-121/\nListed on Buffalo Projects: https://buffalopro
+ jects.com/events/rec-swim-2026-09-25
+LOCATION:Broadview Arena - Natatorium
+URL:https://calendar.buffalo.edu/event/rec-swim-121/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-of-music-workshop-2026-09-26-2026-09-26@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260926T130000
+DTEND;TZID=America/New_York:20260926T140000
+SUMMARY:Business of Music Workshop
+DESCRIPTION:Hosted by Buffalo & Erie County Public Library\nSource: https:/
+ /buffalolib.libcal.com/event/17435256\nListed on Buffalo Projects: https:/
+ /buffaloprojects.com/events/business-of-music-workshop-2026-09-26
+LOCATION:Auditorium\, Isaías González-Soto Branch Library
+URL:https://buffalolib.libcal.com/event/17435256
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ignite-2026-09-26-2026-09-26@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260926T120000
+DTEND;TZID=America/New_York:20260926T130000
+SUMMARY:Ignite
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/ignite-32/\nListed on Buffalo Projects: https://buffaloprojec
+ ts.com/events/ignite-2026-09-26
+LOCATION:Broadview Arena - Dance Studio
+URL:https://calendar.buffalo.edu/event/ignite-32/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:quiet-reflection-2026-09-27-2026-09-27@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260927T120000
+DTEND;TZID=America/New_York:20260927T150000
+SUMMARY:Quiet Reflection
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/quiet-reflection-295/\nListed on Buffalo Projects: https://bu
+ ffaloprojects.com/events/quiet-reflection-2026-09-27
+LOCATION:Broadview Arena - Yoga (Rm 144)
+URL:https://calendar.buffalo.edu/event/quiet-reflection-295/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:opxpo-summit-the-steam-job-internship-fair-pop-up-2026-09-28-2026-09-28
+ @buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260928T120000
+DTEND;TZID=America/New_York:20260928T140000
+SUMMARY:OpXpo | Summit the STEAM Job + Internship Fair Pop-Up
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/summit-the-steam-job--internship-fair-pop-up-2/\nListed on Bu
+ ffalo Projects: https://buffaloprojects.com/events/opxpo-summit-the-steam-
+ job-internship-fair-pop-up-2026-09-28
+LOCATION:Capen Hall Next to International Admissions
+URL:https://calendar.buffalo.edu/event/summit-the-steam-job--internship-fai
+ r-pop-up-2/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:seas-dream-lab-laser-cut-your-own-coaster-2026-09-28-2026-09-28@buffalo
+ projects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260928T150000
+DTEND;TZID=America/New_York:20260928T160000
+SUMMARY:SEAS DREAM Lab — Laser Cut Your Own Coaster!
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/seas-dream-lab--laser-cut-your-own-coaster/\nListed on Buffal
+ o Projects: https://buffaloprojects.com/events/seas-dream-lab-laser-cut-yo
+ ur-own-coaster-2026-09-28
+LOCATION:Bonner Hall - Room 118
+URL:https://calendar.buffalo.edu/event/seas-dream-lab--laser-cut-your-own-c
+ oaster/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-09-29-2026-09-29@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260929T160000
+DTEND;TZID=America/New_York:20260929T190000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/2jlyeb2p2gjdb78-hwyw2\nListed on Buffalo Projects: https
+ ://buffaloprojects.com/events/claro-2026-09-29
+LOCATION:The Frank E. Merriweather\, Jr. Library
+URL:https://www.wnylc.com/news-events/2jlyeb2p2gjdb78-hwyw2
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:opxpo-meet-up-ai-software-digital-systems-2026-09-29-2026-09-29@buffalo
+ projects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260929T170000
+DTEND;TZID=America/New_York:20260929T183000
+SUMMARY:OpXpo | Meet-up: AI\, Software\, Digital Systems
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/opxpo--meet-up-ai-software-digital-systems/\nListed on Buffal
+ o Projects: https://buffaloprojects.com/events/opxpo-meet-up-ai-software-d
+ igital-systems-2026-09-29
+LOCATION:Davis Atrium
+URL:https://calendar.buffalo.edu/event/opxpo--meet-up-ai-software-digital-s
+ ystems/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:women-in-tech-meetup-tech-across-generations-2026-09-29-2026-09-29@buff
+ aloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260929T140000
+DTEND;TZID=America/New_York:20260929T160000
+SUMMARY:Women in Tech Meetup: Tech Across Generations
+DESCRIPTION:Hosted by TechBuffalo\nSource: https://luma.com/techbu-vo8t\nLi
+ sted on Buffalo Projects: https://buffaloprojects.com/events/women-in-tech
+ -meetup-tech-across-generations-2026-09-29
+LOCATION:Seneca One\, 1 Seneca St\, Buffalo\, NY 14203\, USA
+URL:https://luma.com/techbu-vo8t
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:gerard-place-outreach-2026-09-30-2026-09-30@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260930T150000
+DTEND;TZID=America/New_York:20260930T160000
+SUMMARY:Gerard Place Outreach
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/gerard-place-cookout-e57ah\nListed on Buffalo Projects: 
+ https://buffaloprojects.com/events/gerard-place-outreach-2026-09-30
+LOCATION:Gerard Place\, 2515 Bailey Avenue\, Buffalo\, New York 14215
+URL:https://www.wnylc.com/news-events/gerard-place-cookout-e57ah
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:gerard-place-outreach-2026-09-30-2026-09-30@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260930T150000
+DTEND;TZID=America/New_York:20260930T160000
+SUMMARY:Gerard Place Outreach
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/gerard-place-cookout-e57ah\nListed on Buffalo Projects: 
+ https://buffaloprojects.com/events/gerard-place-outreach-2026-09-30
+LOCATION:Gerard Place
+URL:https://www.wnylc.com/news-events/gerard-place-cookout-e57ah
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ub-alumni-webinar-buying-a-business-isn-t-just-for-the-wealt-2026-09-30
+ -2026-09-30@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20260930T120000
+DTEND;TZID=America/New_York:20260930T130000
+SUMMARY:UB Alumni Webinar: Buying a Business Isn't Just For the Wealthy\, I
+ t Is What Makes You Wealthy
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/ub-alumni-webinar-buying-a-business-isnt-just-for-the-wealthy
+ -it-is-what-makes-you-wealthy/\nListed on Buffalo Projects: https://buffal
+ oprojects.com/events/ub-alumni-webinar-buying-a-business-isn-t-just-for-th
+ e-wealt-2026-09-30
+LOCATION:
+URL:https://calendar.buffalo.edu/event/ub-alumni-webinar-buying-a-business-
+ isnt-just-for-the-wealthy-it-is-what-makes-you-wealthy/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-02-2026-10-02@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261002T100000
+DTEND;TZID=America/New_York:20261002T120000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck4m-63cye-mxasr\nLis
+ ted on Buffalo Projects: https://buffaloprojects.com/events/claro-2026-10-
+ 02
+LOCATION:The Buffalo City Court\, 7th Floor
+URL:https://www.wnylc.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck
+ 4m-63cye-mxasr
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cleantech-office-hours-2026-10-02-2026-10-02@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261002T120000
+DTEND;TZID=America/New_York:20261002T130000
+SUMMARY:Cleantech Office Hours
+DESCRIPTION:Hosted by TechBuffalo\nSource: https://luma.com/cleantech-oh\nL
+ isted on Buffalo Projects: https://buffaloprojects.com/events/cleantech-of
+ fice-hours-2026-10-02
+LOCATION:Online
+URL:https://luma.com/cleantech-oh
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ai-hackathon-2026-10-03-2026-10-03@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261003T090000
+DTEND;TZID=America/New_York:20261003T170000
+SUMMARY:AI Hackathon
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/ai-hackathon-3/\nListed on Buffalo Projects: https://buffalop
+ rojects.com/events/ai-hackathon-2026-10-03
+LOCATION:Natural Sciences Complex - Room 225
+URL:https://calendar.buffalo.edu/event/ai-hackathon-3/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:fall-yoga-and-hike-2026-10-03-2026-10-03@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261003T100000
+DTEND;TZID=America/New_York:20261003T123000
+SUMMARY:Fall Yoga and Hike
+DESCRIPTION:Hosted by Western New York Land Conservancy\nSource: https://ww
+ w.wnylc.org/events\nListed on Buffalo Projects: https://buffaloprojects.co
+ m/events/fall-yoga-and-hike-2026-10-03
+LOCATION:Kenneglenn Scenic and Nature Preserve\, East Aurora\, NY
+URL:https://www.wnylc.org/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:janet-gallogly-allegany-wildlands-hike-2026-10-03-2026-10-03@buffalopro
+ jects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261003T100000
+DTEND;TZID=America/New_York:20261003T120000
+SUMMARY:Janet Gallogly Allegany Wildlands Hike
+DESCRIPTION:Hosted by Western New York Land Conservancy\nSource: https://ww
+ w.wnylc.org/events\nListed on Buffalo Projects: https://buffaloprojects.co
+ m/events/janet-gallogly-allegany-wildlands-hike-2026-10-03
+LOCATION:Janet Gallogly Allegany Wildlands\, South Valley\, NY
+URL:https://www.wnylc.org/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:code-coffee-davis-hall-ub-north-2026-10-04-2026-10-04@buffaloprojects.c
+ om
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261004T120000
+DTEND;TZID=America/New_York:20261004T150000
+SUMMARY:Code & Coffee @ Davis Hall - UB North
+DESCRIPTION:Hosted by Buffalo Code and Coffee\nSource: https://www.meetup.c
+ om/buffalo-code-coffee/events/316186788/\nListed on Buffalo Projects: http
+ s://buffaloprojects.com/events/code-coffee-davis-hall-ub-north-2026-10-04
+LOCATION:Venue on Meetup
+URL:https://www.meetup.com/buffalo-code-coffee/events/316186788/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-wedi-2026-10-06-2026-10-06@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261006T120000
+DTEND;TZID=America/New_York:20261006T140000
+SUMMARY:Business Law Advice at WEDI
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-wedi-202
+ 6-10-06
+LOCATION:West Side Bazaar\, 1432 Niagara Street\, Buffalo\, NY 14213
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-06-2026-10-06@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261006T160000
+DTEND;TZID=America/New_York:20261006T190000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc\nListed on Buffalo Projects:
+  https://buffaloprojects.com/events/claro-2026-10-06
+LOCATION:The Frank E. Merriweather\, Jr. Library
+URL:https://www.wnylc.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:innovate-caffeinate-2026-10-06-2026-10-06@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261006T163000
+DTEND;TZID=America/New_York:20261006T173000
+SUMMARY:Innovate &  Caffeinate
+DESCRIPTION:Hosted by University at Buffalo\nSource: https://calendar.buffa
+ lo.edu/event/innovate---caffeinate-1/\nListed on Buffalo Projects: https:/
+ /buffaloprojects.com/events/innovate-caffeinate-2026-10-06
+LOCATION:Student Union - Room 340
+URL:https://calendar.buffalo.edu/event/innovate---caffeinate-1/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:small-business-legal-clinic-2026-10-06-2026-10-06@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261006T120000
+DTEND;TZID=America/New_York:20261006T140000
+SUMMARY:Small Business Legal Clinic
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-flmkj-habp4-hg6nb-f
+ p466-t6saw-nnsm4\nListed on Buffalo Projects: https://buffaloprojects.com/
+ events/small-business-legal-clinic-2026-10-06
+LOCATION:WEDI\, 1432 Niagara Street\, Buffalo\, NY 14213
+URL:https://www.wnylc.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-
+ flmkj-habp4-hg6nb-fp466-t6saw-nnsm4
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:small-business-legal-clinic-2026-10-06-2026-10-06@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261006T120000
+DTEND;TZID=America/New_York:20261006T140000
+SUMMARY:Small Business Legal Clinic
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-flmkj-habp4-hg6nb-f
+ p466-t6saw-nnsm4\nListed on Buffalo Projects: https://buffaloprojects.com/
+ events/small-business-legal-clinic-2026-10-06
+LOCATION:WEDI
+URL:https://www.wnylc.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-
+ flmkj-habp4-hg6nb-fp466-t6saw-nnsm4
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:energy-affordability-assistance-2026-10-07-2026-10-07@buffaloprojects.c
+ om
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261007T130000
+DTEND;TZID=America/New_York:20261007T163000
+SUMMARY:Energy Affordability Assistance
+DESCRIPTION:Hosted by Buffalo & Erie County Public Library\nSource: https:/
+ /buffalolib.libcal.com/event/17658839\nListed on Buffalo Projects: https:/
+ /buffaloprojects.com/events/energy-affordability-assistance-2026-10-07
+LOCATION:Central Library
+URL:https://buffalolib.libcal.com/event/17658839
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:virtual-business-law-advice-2026-10-07-2026-10-07@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261007T100000
+DTEND;TZID=America/New_York:20261007T150000
+SUMMARY:Virtual Business Law Advice
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/virtual-business-law-advice-202
+ 6-10-07
+LOCATION:Virtual Clinic
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-09-2026-10-09@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261009T100000
+DTEND;TZID=America/New_York:20261009T120000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck4m-63cye-mda2e\nLis
+ ted on Buffalo Projects: https://buffaloprojects.com/events/claro-2026-10-
+ 09
+LOCATION:The Buffalo City Court\, 7th Floor
+URL:https://www.wnylc.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck
+ 4m-63cye-mda2e
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:6th-annual-defense-government-contracting-forum-2026-10-13-2026-10-13@b
+ uffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;VALUE=DATE:20261013
+DTEND;VALUE=DATE:20261014
+SUMMARY:6th Annual Defense & Government Contracting Forum
+DESCRIPTION:Hosted by Launch NY\nSource: https://launchny.org/event/6th-ann
+ ual-defense-government-contracting-forum/\nListed on Buffalo Projects: htt
+ ps://buffaloprojects.com/events/6th-annual-defense-government-contracting-
+ forum-2026-10-13
+LOCATION:
+URL:https://launchny.org/event/6th-annual-defense-government-contracting-fo
+ rum/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-13-2026-10-13@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261013T160000
+DTEND;TZID=America/New_York:20261013T190000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc-2sz75\nListed on Buffalo Pro
+ jects: https://buffaloprojects.com/events/claro-2026-10-13
+LOCATION:The Frank E. Merriweather\, Jr. Library
+URL:https://www.wnylc.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc-2sz75
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-the-women-business-center-at-canisius-2026-10-14
+ -2026-10-14@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261014T100000
+DTEND;TZID=America/New_York:20261014T120000
+SUMMARY:Business Law Advice at the Women Business Center at Canisius Univer
+ sity
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-the-wome
+ n-business-center-at-canisius-2026-10-14
+LOCATION:Science Hall @ Canisius College\, 1901 Main Steet\, Buffalo\, NY 1
+ 4208
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hardware-night-pcb-show-and-tell-2026-10-14-2026-10-14@buffaloprojects.
+ com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261014T180000
+DTEND;TZID=America/New_York:20261014T200000
+SUMMARY:Hardware Night: PCB Show and Tell
+DESCRIPTION:Hosted by TechBuffalo\nSource: https://example.org/events\nList
+ ed on Buffalo Projects: https://buffaloprojects.com/events/hardware-night-
+ pcb-show-and-tell-2026-10-14
+LOCATION:The Foundry\, 298 Northampton St\, Buffalo\, NY
+URL:https://example.org/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-16-2026-10-16@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261016T100000
+DTEND;TZID=America/New_York:20261016T120000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck4m-63cye-mda2e-pfxy
+ w\nListed on Buffalo Projects: https://buffaloprojects.com/events/claro-20
+ 26-10-16
+LOCATION:The Buffalo City Court\, 7th Floor
+URL:https://www.wnylc.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck
+ 4m-63cye-mda2e-pfxyw
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:new-york-state-department-of-labor-job-fair-2026-10-16-2026-10-16@buffa
+ loprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261016T110000
+DTEND;TZID=America/New_York:20261016T130000
+SUMMARY:New York State Department of Labor Job Fair
+DESCRIPTION:Hosted by Buffalo & Erie County Public Library\nSource: https:/
+ /buffalolib.libcal.com/event/17580957\nListed on Buffalo Projects: https:/
+ /buffaloprojects.com/events/new-york-state-department-of-labor-job-fair-20
+ 26-10-16
+LOCATION:West Seneca Public Library
+URL:https://buffalolib.libcal.com/event/17580957
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-20-2026-10-20@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261020T160000
+DTEND;TZID=America/New_York:20261020T190000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc-2sz75-5n6ps\nListed on Buffa
+ lo Projects: https://buffaloprojects.com/events/claro-2026-10-20
+LOCATION:The Frank E. Merriweather\, Jr. Library
+URL:https://www.wnylc.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc-2sz75-5n6
+ ps
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:remote-firmware-office-hours-2026-10-20-2026-10-20@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;VALUE=DATE:20261020
+DTEND;VALUE=DATE:20261021
+SUMMARY:Remote Firmware Office Hours
+DESCRIPTION:Hosted by TechBuffalo\nSource: https://example.org/events\nList
+ ed on Buffalo Projects: https://buffaloprojects.com/events/remote-firmware
+ -office-hours-2026-10-20
+LOCATION:Online
+URL:https://example.org/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tech-training-intro-to-ai-2026-10-20-2026-10-20@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261020T140000
+DTEND;TZID=America/New_York:20261020T160000
+SUMMARY:Tech Training: Intro to AI
+DESCRIPTION:Hosted by Buffalo & Erie County Public Library\nSource: https:/
+ /buffalolib.libcal.com/event/17527746\nListed on Buffalo Projects: https:/
+ /buffaloprojects.com/events/tech-training-intro-to-ai-2026-10-20
+LOCATION:Lancaster Public Library
+URL:https://buffalolib.libcal.com/event/17527746
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-the-exchange-at-beverly-gray-2026-10-21-2026-10-
+ 21@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261021T150000
+DTEND;TZID=America/New_York:20261021T180000
+SUMMARY:Business Law Advice at the Exchange at Beverly Gray
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-the-exch
+ ange-at-beverly-gray-2026-10-21
+LOCATION:334 East Utica Street\, Buffalo\, NY 14208
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:making-your-financials-work-for-you-2026-10-21-2026-10-21@buffaloprojec
+ ts.com
+DTSTAMP:20260925T120000Z
+DTSTART;VALUE=DATE:20261021
+DTEND;VALUE=DATE:20261022
+SUMMARY:Making Your Financials Work for You
+DESCRIPTION:Hosted by Launch NY\nSource: https://launchny.org/event/making-
+ your-financials-work-for-you/\nListed on Buffalo Projects: https://buffalo
+ projects.com/events/making-your-financials-work-for-you-2026-10-21
+LOCATION:
+URL:https://launchny.org/event/making-your-financials-work-for-you/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:small-business-legal-clinic-2026-10-21-2026-10-21@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261021T150000
+DTEND;TZID=America/New_York:20261021T180000
+SUMMARY:Small Business Legal Clinic
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/small-business-legal-clinic-ke9p9-nhrwj-szjd6-cb9fd-n5d4
+ p-nnpxh\nListed on Buffalo Projects: https://buffaloprojects.com/events/sm
+ all-business-legal-clinic-2026-10-21
+LOCATION:The Exchange at Beverly Gray
+URL:https://www.wnylc.com/news-events/small-business-legal-clinic-ke9p9-nhr
+ wj-szjd6-cb9fd-n5d4p-nnpxh
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-23-2026-10-23@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261023T100000
+DTEND;TZID=America/New_York:20261023T120000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck4m-63cye-mda2e-pfxy
+ w-ale23\nListed on Buffalo Projects: https://buffaloprojects.com/events/cl
+ aro-2026-10-23
+LOCATION:The Buffalo City Court\, 7th Floor
+URL:https://www.wnylc.com/news-events/8ennjg44nbfpns4-g5cey-cc6rl-gpx3y-sck
+ 4m-63cye-mda2e-pfxyw-ale23
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:buffalo-ny-ceo-roundtable-with-hakim-weatherspoon-2026-10-27-2026-10-27
+ @buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;VALUE=DATE:20261027
+DTEND;VALUE=DATE:20261028
+SUMMARY:Buffalo\, NY | CEO Roundtable with Hakim Weatherspoon
+DESCRIPTION:Hosted by Launch NY\nSource: https://launchny.org/event/buffalo
+ -ny-ceo-roundtable-with-hakim-weatherspoon/\nListed on Buffalo Projects: h
+ ttps://buffaloprojects.com/events/buffalo-ny-ceo-roundtable-with-hakim-wea
+ therspoon-2026-10-27
+LOCATION:
+URL:https://launchny.org/event/buffalo-ny-ceo-roundtable-with-hakim-weather
+ spoon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:claro-2026-10-27-2026-10-27@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261027T160000
+DTEND;TZID=America/New_York:20261027T190000
+SUMMARY:CLARO
+DESCRIPTION:Hosted by Western New York Law Center\nSource: https://www.wnyl
+ c.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc-2sz75-77j3b\nListed on Buffa
+ lo Projects: https://buffaloprojects.com/events/claro-2026-10-27
+LOCATION:The Frank E. Merriweather\, Jr. Library
+URL:https://www.wnylc.com/news-events/2jlyeb2p2gjdb78-hwyw2-gcgbc-2sz75-77j
+ 3b
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:founders-investors-celebration-reception-2026-10-27-2026-10-27@buffalop
+ rojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;VALUE=DATE:20261027
+DTEND;VALUE=DATE:20261028
+SUMMARY:Founders & Investors Celebration Reception
+DESCRIPTION:Hosted by Launch NY\nSource: https://launchny.org/event/founder
+ s-investors-celebration-reception/\nListed on Buffalo Projects: https://bu
+ ffaloprojects.com/events/founders-investors-celebration-reception-2026-10-
+ 27
+LOCATION:
+URL:https://launchny.org/event/founders-investors-celebration-reception/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:launch-ny-investor-connect-2026-10-27-2026-10-27@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;VALUE=DATE:20261027
+DTEND;VALUE=DATE:20261028
+SUMMARY:Launch NY Investor Connect
+DESCRIPTION:Hosted by Launch NY\nSource: https://launchny.org/event/launch-
+ ny-investor-connect/\nListed on Buffalo Projects: https://buffaloprojects.
+ com/events/launch-ny-investor-connect-2026-10-27
+LOCATION:
+URL:https://launchny.org/event/launch-ny-investor-connect/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:new-york-state-innovation-summit-2026-10-27-2026-10-27@buffaloprojects.
+ com
+DTSTAMP:20260925T120000Z
+DTSTART;VALUE=DATE:20261027
+DTEND;VALUE=DATE:20261028
+SUMMARY:New York State Innovation Summit
+DESCRIPTION:Hosted by Launch NY\nSource: https://launchny.org/event/new-yor
+ k-state-innovation-summit/\nListed on Buffalo Projects: https://buffalopro
+ jects.com/events/new-york-state-innovation-summit-2026-10-27
+LOCATION:
+URL:https://launchny.org/event/new-york-state-innovation-summit/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-wedi-2026-11-03-2026-11-03@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261103T120000
+DTEND;TZID=America/New_York:20261103T140000
+SUMMARY:Business Law Advice at WEDI
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-wedi-202
+ 6-11-03
+LOCATION:West Side Bazaar\, 1432 Niagara Street\, Buffalo\, NY 14213
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:virtual-business-law-advice-2026-11-04-2026-11-04@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261104T100000
+DTEND;TZID=America/New_York:20261104T150000
+SUMMARY:Virtual Business Law Advice
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/virtual-business-law-advice-202
+ 6-11-04
+LOCATION:Virtual Clinic
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:wnyva-company-presentation-forum-november-4-2026-2026-11-04-2026-11-04@
+ buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261104T080000
+DTEND;TZID=America/New_York:20261104T093000
+SUMMARY:WNYVA Company Presentation Forum - November 4\, 2026
+DESCRIPTION:Hosted by WNY Venture Association\nSource: https://www.wnyventu
+ re.com/event/100079/wnyva-company-presentation-forum-november-4-2026\nList
+ ed on Buffalo Projects: https://buffaloprojects.com/events/wnyva-company-p
+ resentation-forum-november-4-2026-2026-11-04
+LOCATION:UB Center of Excellence in Bioinformatics & Life Sciences - 701 El
+ licott St.\, Buffalo
+URL:https://www.wnyventure.com/event/100079/wnyva-company-presentation-foru
+ m-november-4-2026
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nyc-maker-faire-booth-2026-11-07-2026-11-07@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261107T100000
+DTEND;TZID=America/New_York:20261107T110000
+SUMMARY:NYC Maker Faire Booth
+DESCRIPTION:Hosted by TechBuffalo\nSource: https://example.org/events\nList
+ ed on Buffalo Projects: https://buffaloprojects.com/events/nyc-maker-faire
+ -booth-2026-11-07
+LOCATION:New York Hall of Science\, 47-01 111th St\, Queens\, NY
+URL:https://example.org/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-the-women-business-center-at-canisius-2026-11-11
+ -2026-11-11@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261111T100000
+DTEND;TZID=America/New_York:20261111T120000
+SUMMARY:Business Law Advice at the Women Business Center at Canisius Univer
+ sity
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-the-wome
+ n-business-center-at-canisius-2026-11-11
+LOCATION:Science Hall @ Canisius College\, 1901 Main Steet\, Buffalo\, NY 1
+ 4208
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-the-exchange-at-beverly-gray-2026-11-18-2026-11-
+ 18@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261118T150000
+DTEND;TZID=America/New_York:20261118T180000
+SUMMARY:Business Law Advice at the Exchange at Beverly Gray
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-the-exch
+ ange-at-beverly-gray-2026-11-18
+LOCATION:334 East Utica Street\, Buffalo\, NY 14208
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-wedi-2026-12-01-2026-12-01@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261201T120000
+DTEND;TZID=America/New_York:20261201T140000
+SUMMARY:Business Law Advice at WEDI
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-wedi-202
+ 6-12-01
+LOCATION:West Side Bazaar\, 1432 Niagara Street\, Buffalo\, NY 14213
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:virtual-business-law-advice-2026-12-02-2026-12-02@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261202T100000
+DTEND;TZID=America/New_York:20261202T150000
+SUMMARY:Virtual Business Law Advice
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/virtual-business-law-advice-202
+ 6-12-02
+LOCATION:Virtual Clinic
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-the-women-business-center-at-canisius-2026-12-09
+ -2026-12-09@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261209T100000
+DTEND;TZID=America/New_York:20261209T120000
+SUMMARY:Business Law Advice at the Women Business Center at Canisius Univer
+ sity
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-the-wome
+ n-business-center-at-canisius-2026-12-09
+LOCATION:Science Hall @ Canisius College\, 1901 Main Steet\, Buffalo\, NY 1
+ 4208
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:business-law-advice-at-the-exchange-at-beverly-gray-2026-12-16-2026-12-
+ 16@buffaloprojects.com
+DTSTAMP:20260925T120000Z
+DTSTART;TZID=America/New_York:20261216T150000
+DTEND;TZID=America/New_York:20261216T180000
+SUMMARY:Business Law Advice at the Exchange at Beverly Gray
+DESCRIPTION:Hosted by Erie County Business Hub\nSource: https://www3.erie.g
+ ov/businesshub/call-action-community-business-events\nListed on Buffalo Pr
+ ojects: https://buffaloprojects.com/events/business-law-advice-at-the-exch
+ ange-at-beverly-gray-2026-12-16
+LOCATION:334 East Utica Street\, Buffalo\, NY 14208
+URL:https://www3.erie.gov/businesshub/call-action-community-business-events
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

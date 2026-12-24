@@ -1,6 +1,7 @@
 import type { PostingState } from "./contracts";
 
 import type { MissingListing } from "@/listings/missing";
+import { moneyChanged } from "@/listings/statedMoney";
 
 /** What was true of a posting when its apply link was opened. */
 export interface OpenedPosting {
@@ -43,7 +44,11 @@ export function postingNow(
   if (listed.pay && opened.payAtOpen === null) {
     return { state: "pay-posted", at: null, pay: listed.pay };
   }
-  if (listed.pay && opened.payAtOpen && listed.pay !== opened.payAtOpen) {
+  if (
+    listed.pay &&
+    opened.payAtOpen &&
+    moneyChanged(opened.payAtOpen, listed.pay)
+  ) {
     return { state: "pay-changed", at: null, pay: listed.pay };
   }
   return { state: "open", at: null, pay: listed.pay };

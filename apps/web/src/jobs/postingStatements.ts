@@ -193,7 +193,7 @@ export const STATEMENT_FIELDS = [
  * Gated on 2026-11-17 (held-out precision):
  * - employmentType, 93% (14 of 15): a Workday posting whose "Time Type: Full
  *   time" sits beside a temporary appointment. The hiring-system field
- *   `employmentType` still comes from the same reader, as before.
+ *   `employmentType` still comes from the same reader.
  * - requiredDegree, 89% (17 of 19): "may be required", and a degree that 15
  *   years of experience can replace several lines away.
  * - union, 25% (1 of 4): "Some jobs are covered by a collective bargaining

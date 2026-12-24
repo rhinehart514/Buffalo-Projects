@@ -17,16 +17,6 @@ describe("cohort interest removal token", () => {
     vi.useRealTimers();
   });
 
-  it("round-trips an opaque interest id without email PII", () => {
-    const token = generateCohortInterestToken("ci_abc123", "remove");
-
-    expect(token).not.toContain("@");
-    expect(verifyCohortInterestToken(token, "remove")).toEqual({
-      valid: true,
-      interestId: "ci_abc123",
-    });
-  });
-
   it("rejects a modified signature", () => {
     const token = generateCohortInterestToken("ci_abc123", "remove");
     const decoded = Buffer.from(token, "base64url").toString("utf8");

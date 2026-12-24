@@ -1,6 +1,8 @@
 // Finds the places a plain request names: "warehouse job near Tonawanda, no
 // degree" is near Tonawanda, not near "tonawanda no degree".
 
+import { listWnyPlaceSpellings } from "./wnyMunicipalities";
+
 /** Lowercase words with each punctuation break kept as its own "," token. */
 export function segmentText(value: string): string {
   return value
@@ -20,47 +22,11 @@ export function segmentText(value: string): string {
     .replace(/^[\s,]+|[\s,]+$/g, "");
 }
 
-/**
- * The names in jobs/wnyMunicipalities, which the map may not import; the test
- * beside this file fails when that list gains one this lacks.
- */
-const WNY_PLACE_NAMES = (
-  "akron, alabama, albion, alden, alexander, alfred, allegany, allen, alma, " +
-  "almond, amherst, amity, andover, angelica, angola, arcade, arkwright, " +
-  "ashford, attica, aurora, barker, barre, batavia, belfast, belmont, bemus " +
-  "point, bennington, bergen, bethany, birdsall, blasdell, bliss, bolivar, " +
-  "boston, bowmansville, brant, brocton, buffalo, burns, burt, busti, byron, " +
-  "cambria, canaseraga, caneadea, carlton, carroll, carrollton, cassadaga, " +
-  "castile, cattaraugus, celoron, centerville, charlotte, chautauqua, " +
-  "cheektowaga, cherry creek, clarence, clarence center, clarendon, " +
-  "clarksville, clymer, cold spring, colden, collins, concord, conewango, " +
-  "corfu, covington, cuba, darien, darien center, dayton, delevan, depew, " +
-  "derby, dunkirk, eagle, east amherst, east aurora, east otto, eden, " +
-  "eggertsville, elba, ellery, ellicott, ellicottville, ellington, elma, " +
-  "evans, falconer, farmersville, farnham, fillmore, forestville, " +
-  "franklinville, fredonia, freedom, french creek, frewsburg, friendship, " +
-  "gaines, gainesville, gasport, genesee, genesee falls, gerry, getzville, " +
-  "gowanda, grand island, granger, great valley, grove, hamburg, hanover, " +
-  "harmony, hartland, hinsdale, holland, holley, houghton, hume, humphrey, " +
-  "independence, ischua, jamestown, java, java center, kendall, kenmore, " +
-  "kiantone, lackawanna, lake view, lakewood, lancaster, le roy, leon, leroy, " +
-  "lewiston, little valley, lockport, lyndon, lyndonville, machias, " +
-  "mansfield, marilla, mayville, medina, middlebury, middleport, mina, " +
-  "murray, napoli, new albion, new hudson, newfane, newstead, niagara, " +
-  "niagara falls, north collins, north harmony, north tonawanda, oakfield, " +
-  "olcott, olean, orangeville, orchard park, otto, panama, pavilion, " +
-  "pembroke, pendleton, perry, perrysburg, persia, pike, poland, pomfret, " +
-  "porter, portland, portville, randolph, ransomville, red house, richburg, " +
-  "ridgeway, ripley, royalton, rushford, saint bonaventure, salamanca, " +
-  "sanborn, sardinia, scio, shelby, sheldon, sheridan, sherman, silver creek, " +
-  "silver springs, sinclairville, sloan, snyder, somerset, south dayton, " +
-  "south valley, springville, st. bonaventure, stafford, stockton, " +
-  "strykersville, tonawanda, varysburg, villenova, wales, ward, warsaw, " +
-  "wellsville, west almond, west seneca, west valley, western new york, " +
-  "westfield, wethersfield, wheatfield, williamsville, willing, wilson, wirt, " +
-  "wny, wyoming, yates, yorkshire, youngstown"
-).split(", ");
-const KNOWN_PLACE_NAMES = [...WNY_PLACE_NAMES]
+const KNOWN_PLACE_NAMES = [
+  ...listWnyPlaceSpellings().map(segmentText),
+  "western new york",
+  "wny",
+]
   // Longest first, so "East Aurora" is not read as "East".
   .sort((left, right) => right.length - left.length)
   .map((name) => name.replace(/\./g, "\\.?"))

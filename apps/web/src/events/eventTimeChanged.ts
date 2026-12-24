@@ -1,0 +1,121 @@
+import { readEventSchedule } from "./eventTiming";
+
+/*
+ * Whether an event moved, told from the words for when it happens. Saves and
+ * past refreshes hold those words as they were written that day, so they are
+ * compared by what they say: a new format or a tidied cadence is not a new
+ * time.
+ */
+
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+const MONTH = String.raw`(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)`;
+const MONTH_DAY = new RegExp(
+  String.raw`\b(${MONTH})\.? (\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,? (\d{4})\b)?`,
+  "giu",
+);
+/** Stands for the year of "Dec 18", which names none. */
+const NO_YEAR = "0000";
+
+/** "8 to 10 PM" starts in the evening too; "11 to 1 PM" in the morning. */
+function startHalf(start: string, end: string, half: string): string {
+  return Number.parseInt(start) % 12 <= Number.parseInt(end) % 12
+    ? half
+    : half.toLowerCase() === "pm"
+      ? "am"
+      : "pm";
+}
+
+/** The words with dates, times and "to" put the way `writeEventWords` does. */
+function inWrittenForm(words: string): string {
+  return words
+    .replace(/[;,]?\s*checked\b.*$/iu, "")
+    .replace(
+      MONTH_DAY,
+      (_, month: string, day: string, year: string = NO_YEAR) =>
+        `${year}-${String(MONTHS.indexOf(month.slice(0, 3).toLowerCase()) + 1).padStart(2, "0")}-${day.padStart(2, "0")}`,
+    )
+    .replace(/(\d)\s*([ap])\.?m\b\.?/giu, "$1 $2m")
+    .replace(/\s*[–—]\s*|\s+-\s+|\s+(?:until|through|till)\s+/giu, " to ")
+    .replace(/(\d ?[ap]m|\d:\d{2})\s*-\s*(?=\d)/giu, "$1 to ")
+    .replace(
+      /(?<![-:\d])(\d{1,2}(?::\d{2})?)(?:-| to )(\d{1,2}(?::\d{2})?) ([ap]m)\b/giu,
+      (_, start: string, end: string, half: string) =>
+        `${start} ${startHalf(start, end, half)} to ${end} ${half}`,
+    )
+    .replace(/(\d{4}-\d{2}-\d{2})(?:,|\s+(?:at|from)\b)+\s*/giu, "$1 ");
+}
+
+/** What a cadence can state. "Bi-weekly" is every other week. */
+const CADENCE: ReadonlyArray<readonly [string, RegExp]> = [
+  ["first", /\b(?:first|1st)\b/iu],
+  ["second", /\b(?:second|2nd)\b/iu],
+  ["third", /\b(?:third|3rd)\b/iu],
+  ["fourth", /\b(?:fourth|4th)\b/iu],
+  ["last", /\blast\b/iu],
+  ["other", /\bevery other\b|\bbi-?(?:week|month)/iu],
+  ["day", /\b(?:daily|every day|each day)\b/iu],
+  ["week", /week(?:s|ly)?\b/iu],
+  ["month", /month(?:s|ly)?\b/iu],
+  ["quarter", /\bquarter(?:s|ly)?\b/iu],
+  ["year", /\b(?:annual(?:ly)?|yearly|(?:every|each|a) year)\b/iu],
+  ["semester", /\bsemesters?\b/iu],
+  ["spring", /\bspring\b/iu],
+  ["summer", /\bsummer\b/iu],
+  ["fall", /\b(?:fall|autumn)\b/iu],
+  ["winter", /\bwinter\b/iu],
+];
+const WEEKDAY =
+  /\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?s?\b/giu;
+/** "May" needs its capital: "times may vary" names no month. */
+const MONTH_OR_YEAR = new RegExp(
+  String.raw`\b(?!may\b)${MONTH}\b|\b20\d{2}\b`,
+  "giu",
+);
+
+const named = (words: string, pattern: RegExp) =>
+  (words.match(pattern) ?? []).map((word) =>
+    /^2/u.test(word) ? word : word.slice(0, 3).toLowerCase(),
+  );
+
+/** One date says its own weekday; several, or a cadence, need the words. */
+function cadenceOf(words: string, dates: number): string[] {
+  const said =
+    dates === 1
+      ? []
+      : [
+          ...named(words, WEEKDAY),
+          ...(dates > 1
+            ? []
+            : [
+                ...CADENCE.flatMap(([name, says]) =>
+                  says.test(words) ? [name] : [],
+                ),
+                ...named(words, MONTH_OR_YEAR),
+                ...named(words, /\bMay\b/gu),
+              ]),
+        ];
+  return [...new Set(said)].sort();
+}
+
+function meaningOf(words: string, yearless: boolean): string {
+  const read = yearless
+    ? words.replace(/\b\d{4}(?=-\d{2}-\d{2}\b)/gu, NO_YEAR)
+    : words;
+  const { dates, lastDate, startMinutes, endMinutes, unbroken } =
+    readEventSchedule(read);
+  return JSON.stringify({
+    dates,
+    lastDate,
+    startMinutes,
+    endMinutes,
+    unbroken,
+    cadence: cadenceOf(read, dates.length + (lastDate ? 1 : 0)),
+  });
+}
+
+/** Whether two wordings of when an event happens state different times. */
+export function eventTimeChanged(was: string, now: string): boolean {
+  const written = [inWrittenForm(was), inWrittenForm(now)] as const;
+  const yearless = written.some((words) => words.includes(`${NO_YEAR}-`));
+  return meaningOf(written[0], yearless) !== meaningOf(written[1], yearless);
+}

@@ -1,57 +1,27 @@
-import { compileBuffaloNowProjection } from "./compileBuffaloNow";
-import type { QueryProjection } from "./projection";
-import type {
-  PublishedJobsEvidenceRead,
-  PublishedEventRead,
-} from "./publicReads";
+import {
+  type BuffaloNowEvent,
+  type BuffaloNowJob,
+  type BuffaloNowProjection,
+  type BuffaloNowProjectionData,
+  compileBuffaloNowProjection,
+} from "./compileBuffaloNow";
 
 import { BUNDLED_EVENT_RECORDS } from "@/events/liveRecords";
 import type { EventsRead } from "@/events/publicIndex";
 import { eventContextFromSource, readEventContext } from "@/events/readContext";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
-import type { PublishedOpeningRead } from "@/jobs/publicRead";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
 import { todayIso } from "@/time/buffaloDate";
 
-export interface BuffaloNowJob extends PublishedOpeningRead {
-  readonly image: BuffaloNowImage | null;
-  readonly markerImage?: BuffaloNowImage | null;
-  readonly organizationPath?: string;
-}
-
-export type BuffaloNowEvent = Omit<
-  PublishedEventRead,
-  "seriesKey" | "upcomingDate"
-> & {
-  readonly seriesKey?: string;
-  readonly upcomingDate?: string | null;
+export type {
+  BuffaloNowEvent,
+  BuffaloNowJob,
+  BuffaloNowProjection,
+  BuffaloNowProjectionData,
 };
-
-interface BuffaloNowImage {
-  readonly localPath: string;
-  readonly alt: string;
-  readonly sourceUrl: string;
-}
-
-export interface BuffaloNowProjectionData {
-  readonly asOf: string;
-  readonly activeDomains: readonly ["jobs", "events"];
-  readonly counts: {
-    readonly currentOpenings: number;
-    readonly upcomingEvents: number;
-  };
-  readonly jobs: readonly BuffaloNowJob[];
-  readonly events: readonly BuffaloNowEvent[];
-  readonly jobsEvidence: PublishedJobsEvidenceRead;
-}
-
-export type BuffaloNowProjection = QueryProjection<
-  "buffalo-now",
-  BuffaloNowProjectionData
->;
 
 /**
  * Compiling the projection walks every published job and event (about 100 ms

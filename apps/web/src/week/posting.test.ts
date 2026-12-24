@@ -77,6 +77,12 @@ describe("postingNow", () => {
     );
   });
 
+  it("doesn't call a new way of writing the same pay a move", () => {
+    expect(
+      postingNow(opened, { pay: "$18.00 an hour" }, listedSince).state,
+    ).toBe("open");
+  });
+
   it("never calls pay that disappeared a change it can stand behind", () => {
     expect(postingNow(opened, { pay: null }, listedSince).state).toBe("open");
   });

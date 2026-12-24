@@ -92,7 +92,7 @@ export function employerTowns(
  * from the employer page: a town holding over 90% of the employer's openings
  * would repeat that page nearly word for word.
  */
-export const MAX_EMPLOYER_TOWN_SHARE = 0.9;
+const MAX_EMPLOYER_TOWN_SHARE = 0.9;
 
 function isIndexableEmployerTown(
   count: number,
