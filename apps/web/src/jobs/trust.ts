@@ -1,4 +1,3 @@
-import { employerDisplayKey } from "./employerIdentity";
 import { cleanPayWording, formatCompensation } from "./formatCompensation";
 import {
   formatPay,
@@ -12,6 +11,8 @@ import {
 } from "./payFactAdmission";
 import { isPlausiblePay, PLAUSIBLE_PAY } from "./payPlausibility";
 import type { CompensationPeriod, JobSourceRun, PublishedJob } from "./schema";
+
+import { employerNameKey } from "@/publicData/employerNames";
 
 /**
  * Proof a job seeker can check before applying. Every claim here is limited to
@@ -81,8 +82,7 @@ export function jobSourceConfirmation(
     sourceName,
     sourceIsEmployer:
       job.source.organization === null ||
-      employerDisplayKey(job.source.organization) ===
-        employerDisplayKey(employer),
+      employerNameKey(job.source.organization) === employerNameKey(employer),
     sourceUrl: job.source.sourceUrl ?? job.source.url ?? null,
   };
 }

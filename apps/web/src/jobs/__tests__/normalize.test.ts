@@ -11,7 +11,7 @@ import {
   statedDeadline,
   trimOrNull,
 } from "../normalize";
-import { canonicalEmployer } from "../employerIdentity";
+import { canonicalizeText } from "../canonicalText";
 
 describe("job normalization", () => {
   it("trims optional strings and creates a stable source/external ID", () => {
@@ -344,7 +344,7 @@ describe("job normalization", () => {
     expect(canonicalTitle("  Assistant Professor, Biology! ")).toBe(
       "assistant professor biology",
     );
-    expect(canonicalEmployer("Érie Community College & Foundation")).toBe(
+    expect(canonicalizeText("Érie Community College & Foundation")).toBe(
       "erie community college and foundation",
     );
 

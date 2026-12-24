@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  employerSpellingKey,
-  mergeEmployerSpellings,
-} from "./employerIdentity";
+import { employerNameKey } from "@/publicData/employerNames";
+
+import { mergeEmployerSpellings } from "./employerSpellings";
 
 const jobs = (...names: (string | null)[]) =>
   names.map((employer, index) => ({ id: String(index), employer }));
@@ -46,14 +45,12 @@ describe("mergeEmployerSpellings", () => {
   });
 
   it("allows only case, punctuation, & and WNY to differ", () => {
-    expect(employerSpellingKey("M&T Bank")).toBe(
-      employerSpellingKey("M and T Bank"),
+    expect(employerNameKey("M&T Bank")).toBe(employerNameKey("M and T Bank"));
+    expect(employerNameKey("Aspire of WNY")).toBe(
+      employerNameKey("ASPIRE OF WESTERN NEW YORK, INC."),
     );
-    expect(employerSpellingKey("Aspire of WNY")).toBe(
-      employerSpellingKey("ASPIRE OF WESTERN NEW YORK, INC."),
-    );
-    expect(employerSpellingKey("Aspire of WNY")).not.toBe(
-      employerSpellingKey("Aspire"),
+    expect(employerNameKey("Aspire of WNY")).not.toBe(
+      employerNameKey("Aspire"),
     );
   });
 });

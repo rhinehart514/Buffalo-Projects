@@ -1,9 +1,10 @@
-import { seedEmployerIdentity } from "@/jobs/employerIdentity";
 import {
   filedOrganizationName,
   type EmployerFiling,
   type EmployerFilings,
 } from "@/organizations/employerFilings";
+import { LEGAL_FORMS } from "@/publicData/employerNames";
+import { canonicalIdentityKey } from "@/publicData/identity";
 
 /**
  * How many of Western New York's filed employers Buffalo Projects reads:
@@ -56,9 +57,18 @@ export interface EmployerCoverage {
   unread: EmployerFiling[];
 }
 
-/** The key a filed or registered employer name resolves to. */
+const LEGAL_FORM_WORDS = new RegExp(`\\b(?:${LEGAL_FORMS})\\b`, "gu");
+
+/**
+ * The key a filed or registered employer name resolves to. A plan is often
+ * filed under more than the name ("ALLIENT INC. (F/K/A …)"), so a legal form
+ * drops wherever it stands, not only at the end.
+ */
 export function employerIdentityKey(name: string): string {
-  return seedEmployerIdentity(filedOrganizationName(name));
+  return canonicalIdentityKey(filedOrganizationName(name))
+    .replace(LEGAL_FORM_WORDS, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
 }
 
 /** The key a filing resolves to, through its alias when it has one. */

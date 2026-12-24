@@ -1,15 +1,9 @@
-import { stableIdentityHash } from "./identity";
+import { canonicalIdentityKey, stableIdentityHash } from "./identity";
 
 export function organizationSlugPart(value: string): string {
   return (
-    value
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLocaleLowerCase()
-      .replace(/&/g, " and ")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 100) || "organization"
+    canonicalIdentityKey(value).replaceAll(" ", "-").slice(0, 100) ||
+    "organization"
   );
 }
 

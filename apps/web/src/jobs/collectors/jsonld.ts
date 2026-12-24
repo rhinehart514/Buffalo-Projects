@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { organizationMatches } from "../employerIdentity";
+import { canonicalizeText } from "../canonicalText";
 import { FreshnessSchema } from "../schema";
 import type {
   RawCompensation,
@@ -301,6 +301,20 @@ function jsonLdPay(value: unknown): RawCompensation | string | null {
     period: salaryPeriod(salaryValue["unitText"] ?? salary["unitText"]),
     provenance: "disclosed",
   };
+}
+
+/** The same words, whatever their case, spacing and punctuation. */
+function organizationMatches(
+  actual: string,
+  expected: string,
+  aliases: readonly string[] = [],
+): boolean {
+  const key = (name: string) => canonicalizeText(name)?.replaceAll(" ", "");
+  const named = key(actual);
+  return (
+    named !== undefined &&
+    [expected, ...aliases].some((candidate) => key(candidate) === named)
+  );
 }
 
 function jsonLdJobPosting(
