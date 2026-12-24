@@ -75,7 +75,7 @@ export interface DoorIntentContext {
 }
 
 /**
- * What finishing one intent does, run server-side. Validate `payload` with the owning module's schema, then act.
+ * What finishing one intent does, run server-side.
  * Idempotent. `returnTo` lands the person somewhere other than the page the
  * link was asked for on, once what they asked for has an address of its own.
  */
@@ -92,6 +92,36 @@ export interface DoorIntentDefinition {
    * headline an inbox.
    */
   readonly phrase: string | null;
+}
+
+/** One kind of intent, declared once by the module that owns it. */
+export interface DoorDeclaration {
+  readonly kind: string;
+  readonly phrase: DoorIntentDefinition["phrase"];
+  readonly payload: z.ZodType;
+}
+
+/**
+ * What a page hands `EmailDoorField`. Name the declaration as the type, so
+ * the page is checked against its schema without downloading it.
+ */
+export function doorIntent<Door extends DoorDeclaration>(
+  kind: Door["kind"],
+  payload: z.input<Door["payload"]>,
+): DoorIntent {
+  return { kind, payload };
+}
+
+/** The handler for a declared intent: reads the payload, then finishes it. */
+export function doorHandler<Payload extends z.ZodType>(
+  door: { readonly payload: Payload },
+  finish: (
+    payload: z.output<Payload>,
+    context: DoorIntentContext,
+  ) => ReturnType<DoorIntentHandler>,
+): DoorIntentHandler {
+  return async (payload, context) =>
+    finish(await door.payload.parseAsync(payload), context);
 }
 
 /** Every kind of intent the door finishes. */

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import {
   completeDoorInputSchema,
+  doorHandler,
   doorPathSchema,
   requestDoorInputSchema,
 } from "./contracts";
@@ -53,5 +55,24 @@ describe("completeDoorInputSchema", () => {
     expect(completeDoorInputSchema.safeParse({ door: "../../x" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("doorHandler", () => {
+  const context = { uid: "ana", email: "ana@example.com" };
+  const finish = doorHandler(
+    { payload: z.object({ jobId: z.string().trim().min(1) }) },
+    async ({ jobId }) => ({ said: `Asked about ${jobId}.` }),
+  );
+
+  it("finishes with the payload its declaration reads", async () => {
+    await expect(finish({ jobId: " nurse-1 " }, context)).resolves.toEqual({
+      said: "Asked about nurse-1.",
+    });
+  });
+
+  it("refuses a payload the declaration does not take", async () => {
+    await expect(finish({ jobId: "" }, context)).rejects.toThrow(z.ZodError);
+    await expect(finish(null, context)).rejects.toThrow(z.ZodError);
   });
 });

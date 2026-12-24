@@ -12,9 +12,10 @@ import {
 import { titleFromLabel } from "./matches";
 import { expressInterest, interestsFor } from "./store";
 
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
+import {
+  doorHandler,
+  type DoorDeclaration,
+  type DoorIntentContext,
 } from "@/emailDoor/contracts";
 
 /**
@@ -33,6 +34,12 @@ export const interestDoorPayloadSchema = z
     message: "That isn't available for this kind of thing.",
     path: ["level"],
   });
+
+export const INTEREST_DOOR = {
+  kind: "interest",
+  phrase: "keep this on your list",
+  payload: interestDoorPayloadSchema,
+} as const satisfies DoorDeclaration;
 
 function said(payload: z.output<typeof interestDoorPayloadSchema>): string {
   switch (payload.level) {
@@ -76,8 +83,6 @@ export async function finishInterestDoor(
   return { said: said(payload) };
 }
 
-/** The registered handler: validates the payload from the link, then finishes. */
-export const interestDoor: DoorIntentHandler = (payload, context) =>
-  interestDoorPayloadSchema
-    .parseAsync(payload)
-    .then((valid) => finishInterestDoor(valid, context));
+export const interestDoor = doorHandler(INTEREST_DOOR, (payload, context) =>
+  finishInterestDoor(payload, context),
+);

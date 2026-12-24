@@ -4,6 +4,7 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import type { Exchange } from "./contracts";
 import { pooledAskId, pooledAskSchema, type PooledAsk } from "./pool";
+import { roleAskedAbout } from "./roleQuestion";
 import { otherSideMove } from "./store";
 
 import { adminDb } from "@/services/firebaseAdmin";
@@ -21,14 +22,13 @@ export async function joinPool(
   exchange: Exchange,
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<boolean> {
-  const slug = exchange.with.organizationSlug;
-  const jobId = exchange.about?.jobId;
-  if (exchange.kind !== "question" || !slug || !jobId) {
+  const role = roleAskedAbout(exchange);
+  if (!role) {
     return false;
   }
   const db = options.db ?? adminDb;
   const now = (options.now ?? new Date()).toISOString();
-  const ref = asks(db).doc(pooledAskId(slug, jobId));
+  const ref = asks(db).doc(pooledAskId(role.organizationSlug, role.jobId));
   await db.runTransaction(async (transaction) => {
     const existing = pooledAskSchema.safeParse(
       (await transaction.get(ref)).data(),
@@ -47,9 +47,8 @@ export async function joinPool(
     }
     const ask: PooledAsk = {
       id: ref.id,
-      organizationSlug: slug,
+      ...role,
       organizationName: exchange.with.name,
-      jobId,
       subject: exchange.subject,
       askers: [asker],
       askerIds: [uid],

@@ -6,10 +6,12 @@ import { z } from "zod";
 
 import { cohortInterestId } from "./interest";
 import { COHORT_INTEREST_COLLECTION } from "./personalData";
+import { activation, answeredDetails } from "./signupRecord";
 
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
+import {
+  doorHandler,
+  type DoorDeclaration,
+  type DoorIntentContext,
 } from "@/emailDoor/contracts";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -25,15 +27,11 @@ export const cohortDoorPayloadSchema = cohortInterestSubmissionSchema
     source: z.enum(["open_cohorts_landing", "map_search"]),
   });
 
-const DETAIL_FIELDS = [
-  "exploration",
-  "accessNeeds",
-  "name",
-  "experience",
-  "participation",
-  "availability",
-  "groups",
-] as const;
+export const COHORT_DOOR = {
+  kind: "cohortInterest",
+  phrase: "hear about Tuesday nights",
+  payload: cohortDoorPayloadSchema,
+} as const satisfies DoorDeclaration;
 
 /**
  * Record a confirmed cohort signup. Opening the sign-in link proves the
@@ -46,16 +44,11 @@ export async function finishCohortDoor(
   { email }: DoorIntentContext,
   db: Firestore = adminDb,
 ): Promise<{ said: string }> {
-  const { source, ...submission } = payload;
   const address = email.trim().toLowerCase();
   const ref = db
     .collection(COHORT_INTEREST_COLLECTION)
     .doc(cohortInterestId(address));
-  const details = Object.fromEntries(
-    DETAIL_FIELDS.flatMap((field) =>
-      submission[field] === undefined ? [] : [[field, submission[field]]],
-    ),
-  );
+  const details = answeredDetails(payload);
   return db.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     const status = existing.data()?.["status"] as string | undefined;
@@ -74,15 +67,10 @@ export async function finishCohortDoor(
     const record = {
       email: address,
       ...details,
-      source,
-      status: "active",
-      communicationConsent: true,
-      communicationConsentAt: now,
-      communicationConsentRequested: FieldValue.delete(),
-      communicationConsentRequestedAt: FieldValue.delete(),
+      ...activation(true),
+      source: payload.source,
       planningTokenHash: FieldValue.delete(),
       unsubscribedAt: null,
-      updatedAt: now,
     };
     transaction.set(
       ref,
@@ -95,8 +83,6 @@ export async function finishCohortDoor(
   });
 }
 
-/** The registered handler: validates the payload from the link, then finishes. */
-export const cohortDoor: DoorIntentHandler = (payload, context) =>
-  cohortDoorPayloadSchema
-    .parseAsync(payload)
-    .then((valid) => finishCohortDoor(valid, context));
+export const cohortDoor = doorHandler(COHORT_DOOR, (payload, context) =>
+  finishCohortDoor(payload, context),
+);
