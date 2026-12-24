@@ -154,17 +154,17 @@ describe("checkDeployLag", () => {
 });
 
 describe("fetchMainFromGitHub", () => {
+  /** Answers by the end of the address, whichever repository it names. */
   function github(responses: Record<string, Response>) {
     return vi.fn(async (url: string | URL | Request) => {
-      const path = String(url).replace(
-        "https://api.github.com/repos/rhinehart514/Buffalo-Projects",
-        "",
+      const { origin, pathname } = new URL(String(url));
+      const answer = Object.entries(responses).find(([path]) =>
+        pathname.endsWith(path),
       );
-      const response = responses[path];
-      if (!response) {
-        throw new Error(`unexpected ${path}`);
+      if (origin !== "https://api.github.com" || !answer) {
+        throw new Error(`unexpected ${String(url)}`);
       }
-      return response;
+      return answer[1];
     });
   }
   const commit = (sha: string, date: string) => ({

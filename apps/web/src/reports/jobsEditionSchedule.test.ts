@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import {
   jobsEditionMonthLabel,
@@ -141,16 +142,37 @@ describe("jobs edition registry", () => {
     );
   });
 
-  it("registers every frozen edition, oldest first", () => {
-    const reversed = [...JOBS_EDITIONS];
-    const files = renderJobsEditionFiles(reversed);
-    expect(files).toContain('import jobs202608 from "./jobs-2026-08.json";');
-    const oldestFirst = JOBS_EDITIONS.map(
-      ({ edition }) => `jobs${edition.replace("-", "")}`,
-    ).sort();
-    expect(files).toContain(`[${oldestFirst.join(", ")}]`);
-    const index = renderJobsEditionIndex(reversed);
-    expect(index.indexOf('"2026-08"')).toBeLessThan(index.indexOf('"2026-09"'));
-    expect(index).not.toContain("employers");
+  it("registers every frozen edition's file, oldest first", () => {
+    const files = renderJobsEditionFiles(JOBS_EDITIONS);
+    const fileOf = new Map(
+      [...files.matchAll(/^import (\w+) from "(.+)";$/gmu)].map(
+        ([, name, file]) => [name, file],
+      ),
+    );
+    const listed = /JOBS_EDITION_FILES.*= \[(.*)\];/u.exec(files)?.[1] ?? "";
+    const months = JOBS_EDITIONS.map(({ edition }) => edition).sort();
+    expect(listed.split(", ").map((name) => fileOf.get(name))).toEqual(
+      months.map((month) => `./jobs-${month}.json`),
+    );
+    expect(fileOf.size).toBe(months.length);
+  });
+
+  it("indexes editions oldest first without the editions themselves", () => {
+    const index = renderJobsEditionIndex(JOBS_EDITIONS);
+    const entries = z
+      .array(
+        z.strictObject({
+          edition: z.string(),
+          slug: z.string(),
+          monthLabel: z.string(),
+          publishedOn: z.string(),
+          rebuiltOn: z.string(),
+          openings: z.number(),
+        }),
+      )
+      .parse(JSON.parse(/= (\[.*\]);/su.exec(index)?.[1] ?? "null"));
+    expect(entries.map(({ edition }) => edition)).toEqual(
+      JOBS_EDITIONS.map(({ edition }) => edition).sort(),
+    );
   });
 });

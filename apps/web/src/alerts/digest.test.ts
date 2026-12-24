@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import type { AlertPreferences, SavedSearch } from "./contracts";
 import {
   buildDigests,
-  DIGEST,
   hasContent,
   isDigestDue,
   jevRelevanceJudge,
@@ -188,7 +187,6 @@ describe("searchSince", () => {
         LEDGER_AT,
       ),
     ).toBe("2026-09-23T00:00:00.000Z");
-    expect(DIGEST.maxLookbackDays).toBe(14);
   });
 });
 

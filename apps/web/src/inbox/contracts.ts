@@ -11,7 +11,6 @@ import { DAY_MS } from "@/time/duration";
  */
 export const INBOX_DOMAIN = "in.buffaloprojects.com";
 
-/** Local part for community tips. */
 export const TIPS_LOCAL_PART = "tips";
 
 /**
