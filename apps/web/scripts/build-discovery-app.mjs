@@ -101,3 +101,13 @@ export async function buildWebDiscoveryApp({
   });
   return buildDiscoveryApp({ outputPath, tokenCss, media, formatSource });
 }
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const html = await buildWebDiscoveryApp();
+  console.log(
+    `built discovery MCP App: ${discoveryHtmlOutput} (${(html.length / 1024).toFixed(1)} KiB)`,
+  );
+}

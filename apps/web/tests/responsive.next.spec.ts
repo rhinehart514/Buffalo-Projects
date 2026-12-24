@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+import { openMap } from "./support/openMap";
+
 test.describe("Responsive — Mobile Viewport", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -37,13 +39,10 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(box?.x).toBeLessThan(390);
   });
 
-  test("Map keeps layers, results, and the working room reachable on mobile", async ({
+  test("Map keeps search, layers and results reachable on mobile", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-    ).toBeVisible({ timeout: 15_000 });
+    await openMap(page);
     await expect(
       page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
     ).toBeVisible();
@@ -53,7 +52,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     const layerControls = page
       .locator("#map-layer-controls")
       .getByRole("radio");
-    await expect(layerControls).toHaveCount(4);
+    await expect(layerControls).toHaveCount(3);
     for (const control of await layerControls.all()) {
       const box = await control.boundingBox();
       const fontSize = await control.evaluate((element) =>
@@ -67,12 +66,6 @@ test.describe("Responsive — Mobile Viewport", () => {
     });
     const searchBox = await search.boundingBox();
     expect(searchBox?.height).toBeGreaterThanOrEqual(44);
-    const saved = page.getByRole("button", { name: /Saved/ }).first();
-    const savedBox = await saved.boundingBox();
-    expect(savedBox?.height).toBeGreaterThanOrEqual(44);
-    const account = page.getByRole("button", { name: "Your account" });
-    const accountBox = await account.boundingBox();
-    expect(accountBox?.height).toBeGreaterThanOrEqual(44);
     await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
 
     const scrollWidth = await page.evaluate(
@@ -84,11 +77,8 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("Your projects, where /join lands, stays usable on mobile", async ({
-    page,
-  }) => {
-    await page.goto("/join", { waitUntil: "domcontentloaded" });
-    expect(new URL(page.url()).pathname).toBe("/projects");
+  test("Projects stays usable on mobile", async ({ page }) => {
+    await page.goto("/projects", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     // No horizontal overflow
@@ -101,23 +91,21 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("touch targets: all nav buttons/links >= 44px height on mobile", async ({
+  test("every control in the phone's bars is at least 44px tall", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const bar = page.locator("header[data-public-shell-nav]");
-    await expect(bar).toBeVisible();
-    // Every control except the skip link, which shows only on focus, and the
-    // search's aria-hidden form value, which nobody taps.
-    const targets = bar.locator(
-      'a:not([href="#main-content"]), button, input:not([aria-hidden="true"])',
+    const targets = page.locator(
+      "[data-public-bar] button, [data-phone-bar] a",
     );
-    expect(await targets.count()).toBeGreaterThan(4);
+    await expect(targets).toHaveCount(7);
     for (const target of await targets.all()) {
-      if (!(await target.isVisible())) continue;
       const box = await target.boundingBox();
-      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(
+        box?.height,
+        (await target.textContent()) ?? "",
+      ).toBeGreaterThanOrEqual(44);
     }
   });
 

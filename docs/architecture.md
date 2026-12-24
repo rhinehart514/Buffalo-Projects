@@ -81,7 +81,7 @@ Keep published facts traceable. Check source failures, held drops and the age of
 
 Keep the same facts and permissions across the web, API, CLI, embeds and [MCP](mcp.md). Check protocol tests against the domain read. The domain owns what a tool can say or change.
 
-- **Agent reads**: owns `organizations/mcp.ts`, `search/jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
+- **Agent reads**: owns `organizations/mcp.ts`, `search/jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are listed in `adapters/mcp/publicTools.json`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
 - **Surfaces and embeds**: owns `surfaces/`, `embeds/`, `/embed`. Rules: Compiled read surfaces over published Jobs, Events and Organizations, and three widgets any site may frame (`/embed/funding`, `/embed/events`, `/embed/jobs?org=`), which show only what a public page already does.
 - **Contracts**: owns `packages/schema`, `packages/project-client`. Rules: Wire contracts shared by web, CLI and MCP.
 

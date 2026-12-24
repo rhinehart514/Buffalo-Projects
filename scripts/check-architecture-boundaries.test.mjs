@@ -750,6 +750,28 @@ test("keeps Exchanges, Presence and Next steps on the project record's read door
   );
 });
 
+test("keeps every collection a record store names out of other files", async () => {
+  const root = await fixture({
+    "apps/web/src/projectRecord/collectionsStore.ts":
+      'export const RECORD_COLLECTIONS = { projects: "projectRecords", joins: "recordJoins" };\n',
+    "apps/web/src/projectRecord/sourceReadStore.ts":
+      'const SOURCE_FACTS = "recordFacts";\n',
+    "apps/web/app/api/joins/route.ts":
+      'export const GET = () => adminDb.collection("recordJoins").get();\n',
+    "apps/web/src/profile/facts.ts":
+      'export const facts = () => adminDb.collection("recordFacts").get();\n',
+    // Not a collection any store names.
+    "apps/web/src/profile/tabs.ts": 'export const tab = "recordTab";\n',
+    "apps/web/src/profile/facts.test.ts": 'seed("recordFacts");\n',
+  });
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "project-record-storage-owner")
+      .map((item) => item.file),
+    ["apps/web/app/api/joins/route.ts", "apps/web/src/profile/facts.ts"],
+  );
+});
+
 test("keeps stored ask responses to account deletion", async () => {
   const root = await fixture({
     "apps/web/src/account/deletion.ts":

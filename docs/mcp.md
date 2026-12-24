@@ -7,7 +7,7 @@ Any agent reads the Buffalo and Western New York record with no account: jobs, e
 - There are no builder reads. Nothing about a builder is public.
 - `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page, through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed. A package named the way people say it ("npm zod") is read as its registry page.
 
-The public tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`. Production `tools/list` is what is live. A tool is not live until it is merged, deployed and listed there.
+The public tool list is `apps/web/src/adapters/mcp/publicTools.json` (`PUBLIC_MCP_TOOLS`; the server card, `/llms.txt` and the plugin packager read it), checked against `tools/list` by `publicServer.test.ts` beside it. Production `tools/list` is what is live. A tool is not live until it is merged, deployed and listed there.
 
 ## Endpoints
 
@@ -79,7 +79,7 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 - `get_organization` carries `offerings`, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`.
 - `get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows. `get_pay_by_role` is employer-posted pay only, and a role appears at five postings with pay; with an occupation it also returns the state's Western New York wages, employment and outlook under `occupation`, with each source's citation, apart from posted pay (the figures at `/data/jobs/cite/{soc}`). Tech group medians are withheld below five disclosed postings and rounded to $100.
 - `get_industry_employment` returns the Bureau of Labor Statistics' jobs, establishments and weekly pay by NAICS industry for each of the eight counties or all eight summed. It never fills in a figure the bureau withholds: the row is null for one county, and a sum names the counties it leaves out and is marked a floor. `pnpm --filter @buffalo/web jobs:industries` reloads `src/data/industry-employment.json`, by hand, when the bureau publishes a quarter.
-- `tools/list` is lean (`app/mcp/leanToolList.ts`): no `$schema`, titles, date regexes or safe-integer bounds; repeated shapes written once under `$defs`; each output schema keeps only its top-level fields and says nothing about which are required; inputs leave out record-id patterns, which the server still checks. A test holds the list under 80,000 characters.
+- `tools/list` is lean (`src/adapters/mcp/leanToolList.ts`): no `$schema`, titles, date regexes or safe-integer bounds; repeated shapes written once under `$defs`; each output schema keeps only its top-level fields and says nothing about which are required; inputs leave out record-id patterns, which the server still checks. A test holds the list under 80,000 characters.
 
 ## Contracts worth knowing
 
@@ -91,7 +91,7 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 `apps/mcp` holds twenty `buffalo.*` tools: `account`, `attach`, `column`, `connect`, `funding`, `handoff`, `handoff_rules`, `handoffs`, `now`, `onboard`, `project`, `record`, `role_draft`, `roles`, `share`, `start`, `team`, `team_ask`, `update`, `week`. It also holds the source of the opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities`.
 
 - One server: with a key, `/mcp` and `/api/agent/mcp` both answer with every public tool plus these twenty. A token is good at either address.
-- With no key, `/mcp` connects, lists every tool and runs the public ones (`app/mcp/openCalls.ts`). A call to a `buffalo.*` tool answers HTTP 401 with the sign-in (`/.well-known/oauth-protected-resource/mcp`): the client opens the browser, the person says yes once, and the client retries the same call. Claude [goes by the 401](https://claude.com/docs/connectors/building/lazy-authentication.md); ChatGPT [reads](https://developers.openai.com/apps-sdk/build/auth.md) `_meta.securitySchemes` on each listed tool and the same challenge in the answer.
+- With no key, `/mcp` connects, lists every tool and runs the public ones (`src/adapters/mcp/openCalls.ts`). A call to a `buffalo.*` tool answers HTTP 401 with the sign-in (`/.well-known/oauth-protected-resource/mcp`): the client opens the browser, the person says yes once, and the client retries the same call. Claude [goes by the 401](https://claude.com/docs/connectors/building/lazy-authentication.md); ChatGPT [reads](https://developers.openai.com/apps-sdk/build/auth.md) `_meta.securitySchemes` on each listed tool and the same challenge in the answer.
 - The server that runs a call without a key never holds the `buffalo.*` tools, takes one tool call per request and 64 KiB, and spends from its address's 120 requests a minute.
 - A key that no longer works answers 401 on every call at both addresses, `initialize` included, so its app signs in again instead of quietly losing the person's projects. `/api/agent/mcp` answers that to a call with no key too. The deploy check (`scripts/verify-live.mjs`) passes only when tools list without a key and a person's own tool answers 401 with a sign-in it can read.
 - `logMcpUsage` logs each answered call: the tool, `ok`, `results`, `ms`, and `account` (a keyed hash of the person, null without a key). Never the arguments or the answer. A call turned away is one `refused` line with the reason, and the tool when a `buffalo.*` one needed sign-in (`logMcpRefusal`).
@@ -283,12 +283,12 @@ Run it with `RUNS=3` before changing a tool's name, description, inputs or `next
 
 ## Changing MCP
 
-1. A new public read ships to MCP in the same change, registered where its endpoint composes tools (`apps/web/app/mcp/publicServer.ts`).
-2. Add a protocol test in `apps/web/app/mcp/publicServer.test.ts`.
+1. A new public read ships to MCP in the same change, registered where the server composes tools (`apps/web/src/adapters/mcp/publicServer.ts`) and named in `publicTools.json` beside it.
+2. Add a protocol test in `apps/web/src/adapters/mcp/publicServer.test.ts`.
 3. After deploy, confirm the tool in production `tools/list`. Merged is not shipped.
 4. Never register a private write or a protected command among the public tools: the set `createPublicMcpServer({ record: false })` builds, which `buffalo://capabilities` and the server card list.
 5. Every public read result carries `credit`, in structured content (declared optional in the output schema) and inside the text. `creditPublicResults` in `src/adapters/mcp/credit.ts` adds it to each tool registered after it, so a new read tool gets it by being added to that file's list. `report_job_issue` (a write), `show_buffalo_opportunities` (the ChatGPT card's strict contract) and the `buffalo.*` tools don't carry it.
-6. The A2A agent card at `/.well-known/agent-card.json` (`app/mcp/agentCard.ts`) describes the same reads as skills and points at `/mcp`; we serve MCP, not A2A, and the card says so.
+6. The A2A agent card at `/.well-known/agent-card.json` (`src/adapters/mcp/agentCard.ts`) describes the same reads as skills and points at `/mcp`; we serve MCP, not A2A, and the card says so.
 7. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging (needs gcloud, logged in). Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as ours.
    - Quote readers and real reads, not callers. A probe only connects. An agent lists or calls tools. A real read is any tool call except `CONNECT_TOOLS` (`scripts/mcp-usage.mjs`). Readers back another day is the retention number.
    - "Accounts" follows the keyed account hash from made to an agent key to a tool call, a real read, and a read on another day: quote these for people. "From Claude, ChatGPT, Cursor..." counts networks that connected from an app people use, which is how to tell people from crawlers without an account. "Turned away" counts refused calls and the tools they reached for. "What tool calls came to" gives errors, empty answers and median time per tool.

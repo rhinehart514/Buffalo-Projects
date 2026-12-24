@@ -31,7 +31,7 @@ test.describe("Auth pages (Next)", () => {
   }) => {
     await page.goto("/signin");
     await expect(
-      page.getByRole("heading", { name: "Sign in or make your page." }),
+      page.getByRole("heading", { name: "Sign in or start a project." }),
     ).toBeVisible();
 
     // GitHub is the door: a plain link to the OAuth start.
@@ -72,7 +72,9 @@ test.describe("Auth pages (Next)", () => {
     // One email field, never a second one under the first.
     await expect(page.locator('input[type="email"]')).toHaveCount(1);
     await expect(
-      page.getByRole("button", { name: "Sign in", exact: true }),
+      page
+        .locator("#main-content")
+        .getByRole("button", { name: "Sign in", exact: true }),
     ).toBeVisible();
   });
 
@@ -111,7 +113,7 @@ test.describe("Auth pages (Next)", () => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Sign in or make your page." }),
+      page.getByRole("heading", { name: "Sign in or start a project." }),
     ).toBeVisible();
     expect(hydrationMessages).toEqual([]);
   });

@@ -103,7 +103,7 @@ function main() {
   );
 
   const started = Date.now();
-  for (const step of checkPlan("push", { relatedTo: base, changed })) {
+  for (const step of checkPlan("push")) {
     run(step.name, ...step.run);
   }
   const seconds = ((Date.now() - started) / 1000).toFixed(1);

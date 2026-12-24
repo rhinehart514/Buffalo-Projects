@@ -51,7 +51,6 @@ function staticPublicPages(
   context: EventReadContext,
   projection: BuffaloNowProjection,
 ): PublicPageDescriptor[] {
-  const [reports, jobsReport] = reportPublicPages();
   return [
     mapIndexPage(),
     mapPage(),
@@ -76,10 +75,11 @@ function staticPublicPages(
     dataPublicPage(),
     ...citationKitPublicPages(projection),
     developersPage,
-    reports!,
-    jobsReport!,
+    ...reportPublicPages(),
+    { path: "/changelog" },
     termsPage,
     privacyPage,
+    { path: "/legal/credits", lastModified: "2026-12-18" },
     supportPage,
   ];
 }
@@ -119,7 +119,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projection = buffaloNowProjection(jobs, context);
   return sitemapEntries([
     ...staticPublicPages(context, projection),
-    ...reportPublicPages().slice(2),
     ...organizations,
     ...jobPages({ snapshot: jobs, projection, now: new Date() }),
     ...eventPublicPages(context),
