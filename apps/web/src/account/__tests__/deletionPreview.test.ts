@@ -23,6 +23,17 @@ function seeded() {
   seed("builders/me/savedOpportunities/event:b", { id: "event:b" });
   seed("builders/them/savedOpportunities/event:c", { id: "event:c" });
   seed("builders/me/savedSearches/s1", { query: "design" });
+  seed("builders/me/applications/a1", { jobId: "job:a" });
+  seed("recordAgentCalls/me/calls/c1", { tool: "buffalo.now" });
+  seed("recordAgentCalls/me/calls/c2", { tool: "buffalo.now" });
+  seed("recordAgentCalls/them/calls/c3", { tool: "buffalo.now" });
+  for (let night = 1; night <= 7; night += 1) {
+    seed(`presenceMarks/n${night}`, { uid: "me" });
+  }
+  seed("presenceMarks/theirs", { uid: "them" });
+  for (let done = 1; done <= 25; done += 1) {
+    seed(`recordDelivered/d${done}`, { holderId: "me" });
+  }
   seed("interests/i1", { uid: "me" });
   seed("interests/i2", { uid: "them" });
   seed("teamMembers/t1_me", {
@@ -82,6 +93,10 @@ describe("accountDeletionPreview", () => {
       agentKeys: 1,
       savedItems: 2,
       savedSearches: 1,
+      applications: 1,
+      agentCalls: 2,
+      nights: 7,
+      finishedHandoffs: 25,
       follows: 1,
       teamsDeleted: 1,
       teamsLeft: 1,
@@ -99,6 +114,10 @@ describe("accountDeletionPreview", () => {
       agentKeys: 0,
       savedItems: 0,
       savedSearches: 0,
+      applications: 0,
+      agentCalls: 0,
+      nights: 0,
+      finishedHandoffs: 0,
       follows: 0,
       teamsDeleted: 0,
       teamsLeft: 0,
@@ -117,6 +136,10 @@ describe("deletionPreviewWords", () => {
     agentKeys: 0,
     savedItems: 0,
     savedSearches: 0,
+    applications: 0,
+    agentCalls: 0,
+    nights: 0,
+    finishedHandoffs: 0,
     follows: 0,
     teamsDeleted: 0,
     teamsLeft: 0,

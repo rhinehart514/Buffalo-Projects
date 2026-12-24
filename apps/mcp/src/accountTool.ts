@@ -1,10 +1,12 @@
 import {
+  accountKeptSchema,
   agentsAnswerSchema,
   handoffsAnswerSchema,
   personAnswerSchema,
   portfolioAnswerSchema,
   teamsAnswerSchema,
   weekAnswerSchema,
+  type AccountKept,
   type Answer,
   type AgentToolName,
 } from "@buffalo/schema";
@@ -27,7 +29,8 @@ import { call, type Json } from "./hosted.js";
 
 /**
  * A list in an answer, read only to count it: a row this version can't read
- * still counts. Undefined when the answer wasn't read.
+ * still counts. Undefined when the answer wasn't read. Only a list its read
+ * never shortens may be counted this way; the rest is in `accountKeptSchema`.
  */
 function listed<Schema extends z.ZodType>(
   answer: Json | null | undefined,
@@ -44,10 +47,113 @@ export const ACCOUNT_TOOL_NAMES = [
 export interface Held {
   readonly what: string;
   readonly count: number;
-  /** The tool that reads it in full. */
-  readonly read: string;
+  /** The tool that reads it; null when only the page shows it. */
+  readonly read: string | null;
   /** The page where their person sees and changes it. */
   readonly page: string;
+}
+
+/** Each line of the answer, in its order. */
+const LINES = {
+  projects: {
+    what: "Projects, each with its sources, recorded events and owners' notes",
+    read: "buffalo.project",
+    page: "/projects",
+  },
+  teams: { what: "Teams they are on", read: "buffalo.team", page: "/projects" },
+  yourMove: {
+    what: "Open handoffs that are theirs or their agents' move",
+    read: "buffalo.handoffs",
+    page: "/projects",
+  },
+  asked: {
+    what: "Open handoffs they asked of someone else",
+    read: "buffalo.handoffs",
+    page: "/projects",
+  },
+  finished: {
+    what: "Finished handoffs kept as their own private lines",
+    read: "buffalo.handoffs",
+    page: "/projects",
+  },
+  saved: {
+    what: "Jobs, events and funding programs they saved",
+    read: null,
+    page: "/saved",
+  },
+  searches: {
+    what: "Saved jobs and events searches",
+    read: "buffalo.week",
+    page: "/saved",
+  },
+  applications: {
+    what: "Jobs whose apply link they opened",
+    read: "buffalo.week",
+    page: "/saved",
+  },
+  nights: {
+    what: "Nights they said they're going to or went to (others see a count, never their name)",
+    read: "buffalo.now",
+    page: "/events",
+  },
+  follows: {
+    what: "Organizations they follow and jobs or events they asked to hear about, each kept 90 days",
+    read: "buffalo.now",
+    page: "/app/settings",
+  },
+  calls: {
+    what: "Record tools their agents called lately, from a log kept 30 days",
+    read: "buffalo.project { agents: true }",
+    page: "/agents",
+  },
+  shareLinks: {
+    what: "Links they made to share a project",
+    read: null,
+    page: "/projects",
+  },
+  requests: {
+    what: "Requests to keep an Organization's page",
+    read: null,
+    page: "/app/settings",
+  },
+  emails: {
+    what: "Email sign-ups and unused sign-in links kept by their address",
+    read: null,
+    page: "/app/settings",
+  },
+} as const satisfies Readonly<Record<string, Omit<Held, "count">>>;
+type Line = keyof typeof LINES;
+
+/** The line each count belongs to; null when `agents` lists every one. */
+const LINE_OF: Readonly<Record<keyof AccountKept, Line | null>> = {
+  projectsDeleted: "projects",
+  projectsLeft: "projects",
+  teamsDeleted: "teams",
+  teamsLeft: "teams",
+  agentKeys: null,
+  agentCalls: "calls",
+  finishedHandoffs: "finished",
+  savedItems: "saved",
+  savedSearches: "searches",
+  applications: "applications",
+  nights: "nights",
+  follows: "follows",
+  organizationRequests: "requests",
+  shareLinks: "shareLinks",
+  emailSignups: "emails",
+  signInLinks: "emails",
+};
+
+/** Each line's count, added up from what is kept. */
+function countsOf(kept: AccountKept): Partial<Record<Line, number>> {
+  const counts: Partial<Record<Line, number>> = {};
+  for (const key of accountKeptSchema.keyof().options) {
+    const line = LINE_OF[key];
+    if (line) {
+      counts[line] = (counts[line] ?? 0) + kept[key];
+    }
+  }
+  return counts;
 }
 
 export interface AccountAnswer {
@@ -82,6 +188,11 @@ export function accountAnswer(input: {
   readonly agents: Json | null;
   /** GET /api/agents/person. */
   readonly person?: Json | null;
+  /**
+   * GET /api/projects/kept, the true counts; null when it couldn't be read.
+   * Without the read, each list in the answers above is counted as it came.
+   */
+  readonly kept?: Json | null;
 }): AccountAnswer {
   const { site } = input;
   const projects = listed<typeof portfolioAnswerSchema>(
@@ -100,72 +211,35 @@ export function accountAnswer(input: {
     .safeParse(input.person).data;
   const going = listed<typeof personAnswerSchema>(input.person, "going");
   const went = listed<typeof personAnswerSchema>(input.person, "went");
-  const held = (
-    what: string,
-    rows: readonly unknown[] | undefined,
-    read: string,
-    page: string,
-  ): Held[] =>
-    rows ? [{ what, count: rows.length, read, page: `${site}${page}` }] : [];
+  const kept = accountKeptSchema.safeParse(input.kept).data;
+  const unread = input.kept !== undefined && !kept;
+  const rows: Partial<Record<Line, readonly unknown[] | undefined>> = {
+    projects,
+    teams,
+    yourMove: waiting && forYourPerson && [...waiting, ...forYourPerson],
+    asked: handoffs("asked"),
+    searches,
+    // These reads show only the newest, so they stand in only where nobody
+    // asked for the counts.
+    ...(input.kept === undefined && {
+      finished: handoffs("delivered"),
+      applications: listed<typeof weekAnswerSchema>(input.week, "applications"),
+      nights: going && went && [...going, ...went],
+      follows: listed<typeof personAnswerSchema>(input.person, "interests"),
+      calls: agents?.calls?.calls,
+    }),
+  };
+  const counts = kept ? countsOf(kept) : {};
+  const holds = (Object.keys(LINES) as Line[]).flatMap((line): Held[] => {
+    const count = counts[line] ?? rows[line]?.length;
+    const { what, read, page } = LINES[line];
+    return count === undefined
+      ? []
+      : [{ what, count, read, page: `${site}${page}` }];
+  });
   return {
     you: person?.profile ?? null,
-    holds: [
-      ...held(
-        "Projects, each with its sources, recorded events and owners' notes",
-        projects,
-        "buffalo.project",
-        "/projects",
-      ),
-      ...held("Teams they are on", teams, "buffalo.team", "/projects"),
-      ...held(
-        "Open handoffs that are theirs or their agents' move",
-        waiting && forYourPerson && [...waiting, ...forYourPerson],
-        "buffalo.handoffs",
-        "/projects",
-      ),
-      ...held(
-        "Open handoffs they asked of someone else",
-        handoffs("asked"),
-        "buffalo.handoffs",
-        "/projects",
-      ),
-      ...held(
-        "Finished handoffs kept as their own private lines",
-        handoffs("delivered"),
-        "buffalo.handoffs",
-        "/projects",
-      ),
-      ...held(
-        "Saved jobs and events searches",
-        searches,
-        "buffalo.week",
-        "/saved",
-      ),
-      ...held(
-        "Jobs whose apply link they opened",
-        listed<typeof weekAnswerSchema>(input.week, "applications"),
-        "buffalo.week",
-        "/saved",
-      ),
-      ...held(
-        "Nights they said they're going to or went to (others see a count, never their name)",
-        going && went && [...going, ...went],
-        "buffalo.now",
-        "/events",
-      ),
-      ...held(
-        "Organizations they follow and jobs or events they asked to hear about, each kept 90 days",
-        listed<typeof personAnswerSchema>(input.person, "interests"),
-        "buffalo.now",
-        "/app/settings",
-      ),
-      ...held(
-        "Record tools their agents called lately, from a log kept 30 days",
-        agents?.calls?.calls,
-        "buffalo.project { agents: true }",
-        "/agents",
-      ),
-    ],
+    holds,
     wants:
       weekAnswerSchema.pick({ wants: true }).safeParse(input.week).data
         ?.wants ?? [],
@@ -184,6 +258,9 @@ export function accountAnswer(input: {
       searches ? null : "their week",
       agents ? null : "their agents",
       person ? null : "their profile, nights and interests",
+      unread
+        ? "how much is kept of what they saved, followed, shared, opened, finished and signed up for"
+        : null,
     ].filter((part) => part !== null),
     publicly:
       "Nothing about a person is public on Buffalo Projects. A project is private to its people until one of them publishes it.",
@@ -193,7 +270,8 @@ export function accountAnswer(input: {
 
 export function accountSummary(answer: AccountAnswer): string {
   const lines = answer.holds.map(
-    (held) => `- ${held.count} · ${held.what} (${held.read}; ${held.page})`,
+    (held) =>
+      `- ${held.count} · ${held.what} (${held.read ? `${held.read}; ` : ""}${held.page})`,
   );
   const { you } = answer;
   return [
@@ -225,14 +303,14 @@ export function registerAccountTool(server: McpServer): void {
     {
       title: "What Buffalo Projects holds about your person",
       description:
-        "What Buffalo Projects knows about your person, who can see it and how to remove it. `you`: their name, handle, line and page. `holds`: each kind of thing kept for them, counted, with the tool that reads it and the page where they change it. `wants`: what they said they want. `agents`: every agent connected to their account, what each may do and when it was last used (you: true is you). `notRead`: parts not read this time; never say those are empty. `publicly` says what is public and `change` where only they remove an agent, a project or their account. Reads only; you never delete for them.",
+        "What Buffalo Projects knows about your person, who can see it and how to remove it. `you`: their name, handle, line and page. `holds`: each kind of thing kept for them, counted in full, with the tool that reads it (null when only the page shows it) and the page where they change it. `wants`: what they said they want. `agents`: every agent connected to their account, what each may do and when it was last used (you: true is you). `notRead`: parts not read this time; never say those are empty. `publicly` says what is public and `change` where only they remove an agent, a project or their account. Reads only; you never delete for them.",
       inputSchema: {},
       annotations: hintsFor("buffalo.account"),
     },
     async () => {
       const read = (path: string, action: string) =>
         call(path, action).catch(() => null);
-      const [portfolio, teams, handoffs, week, agents, person] =
+      const [portfolio, teams, handoffs, week, agents, person, kept] =
         await Promise.all([
           read(recordRoutes.projects(), "read your projects"),
           read(recordRoutes.teams(), "read your teams"),
@@ -240,6 +318,7 @@ export function registerAccountTool(server: McpServer): void {
           read(recordRoutes.week(), "read your person's week"),
           read(recordRoutes.agents(), "read your agents"),
           read(recordRoutes.person(), "read your person"),
+          read(recordRoutes.kept(), "count what is kept"),
         ]);
       const answer = accountAnswer({
         site: resolveBaseUrl().replace(/\/+$/u, ""),
@@ -249,6 +328,7 @@ export function registerAccountTool(server: McpServer): void {
         week,
         agents,
         person,
+        kept,
       });
       return content(answer, accountSummary(answer));
     },

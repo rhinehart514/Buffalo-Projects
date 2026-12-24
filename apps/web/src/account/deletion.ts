@@ -210,8 +210,8 @@ const RETIRED_PERSONAL_DATA: PersonalData = {
   ],
 };
 
-/** Everything kept about a person outside `builders/{uid}`, by who keeps it. */
-const PERSONAL_DATA: readonly PersonalData[] = [
+/** Everything a live part keeps about a person outside `builders/{uid}`, by who keeps it. */
+export const LIVE_PERSONAL_DATA: readonly PersonalData[] = [
   BUILDERS_PERSONAL_DATA,
   EMAIL_DOOR_PERSONAL_DATA,
   EXCHANGES_PERSONAL_DATA,
@@ -223,8 +223,9 @@ const PERSONAL_DATA: readonly PersonalData[] = [
   ALERTS_PERSONAL_DATA,
   FEEDBACK_PERSONAL_DATA,
   TEAMS_PERSONAL_DATA,
-  RETIRED_PERSONAL_DATA,
 ];
+
+const PERSONAL_DATA = [...LIVE_PERSONAL_DATA, RETIRED_PERSONAL_DATA];
 
 /** One document per account, named by its id. */
 export const ACCOUNT_DOCUMENTS = PERSONAL_DATA.flatMap(

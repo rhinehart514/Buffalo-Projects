@@ -7,7 +7,11 @@ export const PRESENCE_PERSONAL_DATA: PersonalData = {
   // The private calendar feeds are retired; stored ones still go.
   documents: ["presenceCalendarOwners"],
   linked: [
-    { collection: PRESENCE_MARKS_COLLECTION, fields: ["uid"] },
+    {
+      collection: PRESENCE_MARKS_COLLECTION,
+      fields: ["uid"],
+      shownAs: "nights",
+    },
     { collection: "presenceCalendars", fields: ["uid"] },
   ],
 };

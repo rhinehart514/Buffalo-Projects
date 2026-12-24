@@ -48,7 +48,11 @@ export const RECORD_HOLDINGS: Record<RecordCollection, RecordHolding> = {
   agentKeys: { person: "linked", fields: ["holderId"] },
   agentCalls: { person: "document" },
   inbox: { person: "linked", fields: ["holderId"] },
-  delivered: { person: "linked", fields: ["holderId"] },
+  delivered: {
+    person: "linked",
+    fields: ["holderId"],
+    shownAs: "finishedHandoffs",
+  },
   joins: { person: "linked", fields: ["uid"] },
   oauthCodes: { person: "linked", fields: ["holderId"] },
   sourceSecrets: { person: "linked", fields: ["holderId"] },
