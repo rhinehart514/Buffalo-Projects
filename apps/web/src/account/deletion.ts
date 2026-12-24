@@ -8,38 +8,22 @@ import { getStorage } from "firebase-admin/storage";
 import { z } from "zod";
 
 import { EMAIL_SUBSCRIPTIONS_COLLECTION } from "@/alerts/emailSubscriptions";
+import { BUILDERS_PERSONAL_DATA } from "@/builders/personalData";
 import {
   isBuilderAccountDeleting,
   isBuilderAccountDisabled,
 } from "@/domain/builderStatus";
-import {
-  deleteDoorRequestsOf,
-  DOOR_REQUESTS_COLLECTION,
-} from "@/emailDoor/store";
+import type { LinkedCollection, PersonalData } from "@/domain/personalData";
+import { EMAIL_DOOR_PERSONAL_DATA } from "@/emailDoor/personalData";
+import { deleteDoorRequestsOf } from "@/emailDoor/store";
+import { EXCHANGES_PERSONAL_DATA } from "@/exchanges/personalData";
 import { leavePools } from "@/exchanges/poolStore";
-import { COHORT_INTEREST_COLLECTION } from "@/incubator/interest";
+import { INCUBATOR_PERSONAL_DATA } from "@/incubator/personalData";
+import { INTEREST_PERSONAL_DATA } from "@/interest/personalData";
 import { ORGANIZATION_CLAIM_REQUESTS_COLLECTION } from "@/organizations/claimRequests";
+import { PRESENCE_PERSONAL_DATA } from "@/presence/personalData";
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import { adminDb } from "@/services/firebaseAdmin";
-
-/**
- * Top-level documents whose storage home is the account id. A document root
- * is deleted recursively so future account-owned subcollections cannot be
- * stranded by this endpoint.
- */
-const ACCOUNT_ROOT_COLLECTIONS = [
-  "users",
-  "notificationPrefs", // legacy top-level notification preferences
-  "builderSearchIndex",
-  "notifications", // legacy /notifications/{uid}/messages tree
-  "user_activity",
-  "teachers", // legacy educator profile
-  "operatorInteractions",
-  "exchangeAttention", // marker that someone moved on one of the account's exchanges
-  "presenceCalendarOwners", // the person's private calendar link
-  "recordRepoCandidates", // repositories offered to the person to add
-  "projectsVisits", // when the person last looked at Projects
-] as const;
 
 /** Storage prefixes that are owned directly by an account. */
 const ACCOUNT_STORAGE_PREFIXES = [
@@ -135,10 +119,7 @@ export async function completeAccountDeletion(uid: string): Promise<void> {
  * Exhibits) and both sides of private project exchanges. The program left the
  * site; its stored records remain, so deletion still has to reach them.
  */
-export const BUILDING_ACCOUNT_LINKS: ReadonlyArray<{
-  collection: string;
-  fields: readonly string[];
-}> = [
+export const BUILDING_ACCOUNT_LINKS: readonly LinkedCollection[] = [
   { collection: "weeklyProductionOutputs", fields: ["ownerId"] },
   { collection: "rollingBuildCycles", fields: ["ownerId"] },
   { collection: "projectAskPublications", fields: ["ownerId"] },
@@ -146,107 +127,142 @@ export const BUILDING_ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "projectExchanges", fields: ["responderId", "ownerId"] },
 ];
 
+/** What other owners keep about a person, until they declare it beside their stores. */
+const UNDECLARED_PERSONAL_DATA: PersonalData = {
+  documents: ["recordRepoCandidates"], // repositories offered to the person to add
+  linked: [
+    // A person's place on each team, the invite links they made, and what they
+    // or their agents wrote in a team's value columns. The team itself stays
+    // with the people still on it (teams/store.ts departTeams runs first).
+    { collection: "teamMembers", fields: ["uid"] },
+    { collection: "teamInvites", fields: ["invitedBy"] },
+    { collection: "teamValues", fields: ["byUid"] },
+    { collection: "teamAsks", fields: ["holderId"] },
+    // The notes a person sent from the Feedback tab, with any reply.
+    { collection: "feedbackNotes", fields: ["uid"] },
+    // Agent keys go, not only switched off: label, reach and secret hash
+    // included (`leaveProjectRecords` switches them off first).
+    { collection: RECORD_COLLECTIONS.agentKeys, fields: ["holderId"] },
+    // Share links the person turned on. One on a project others keep stops
+    // opening once its owner is gone, so it goes rather than keep their id.
+    {
+      collection: RECORD_COLLECTIONS.shareLinks,
+      fields: ["ownerUid"],
+      shownAs: "shareLinks",
+    },
+    // Requests to keep an Organization's page; `forgetSubject` withdraws and
+    // deletes them first, this catches one made in between.
+    {
+      collection: ORGANIZATION_CLAIM_REQUESTS_COLLECTION,
+      fields: ["claimantSubjectId"],
+      shownAs: "organizationRequests",
+    },
+  ],
+  byEmail: [EMAIL_SUBSCRIPTIONS_COLLECTION],
+};
+
 /**
- * Legacy and current top-level collections that store an account id in a
- * field. Keep this list explicit: deleting a document because a user's id
- * merely appears in unrelated content would destroy somebody else's data.
+ * Collections of retired products. Nothing writes them; they stay here until
+ * a production count confirms that no records remain. Keep the list explicit:
+ * deleting a document because a person's id merely appears in unrelated
+ * content would destroy somebody else's data.
  */
-const ACCOUNT_LINKS: ReadonlyArray<{
-  collection: string;
-  fields: readonly string[];
-}> = [
-  ...BUILDING_ACCOUNT_LINKS,
-  // An engagement goes with its Project's storage owner, or with the person
-  // it names as the party (an Organization id never equals an account id).
-  // A departing co-owner's mentions never delete another owner's engagement.
-  { collection: "projectEngagements", fields: ["ownerId", "partyId"] },
-  // Links the account handed out to the other side of its Exchanges. The
-  // Exchanges themselves live under builders/{uid} and go with that tree.
-  { collection: "exchangeLinks", fields: ["uid"] },
-  { collection: "askLinks", fields: ["uid"] },
-  // A person's place on each team, the invite links they made, and what they
-  // or their agents wrote in a team's value columns. The team itself stays
-  // with the people still on it (teams/store.ts departTeams runs first).
-  { collection: "teamMembers", fields: ["uid"] },
-  { collection: "teamInvites", fields: ["invitedBy"] },
-  { collection: "teamValues", fields: ["byUid"] },
-  { collection: "teamAsks", fields: ["holderId"] },
-  // The notes a person sent from the Feedback tab, with any reply.
-  { collection: "feedbackNotes", fields: ["uid"] },
-  // Every Organization, role or event the account followed or said it cared about.
-  { collection: "interests", fields: ["uid"] },
-  // The nights the person said they're going to, and their calendar feed
-  // tokens, so a subscribed calendar stops answering once the account goes.
-  { collection: "presenceMarks", fields: ["uid"] },
-  { collection: "presenceCalendars", fields: ["uid"] },
-  // The person's place on the profiles beta waitlist (src/waitlist/store.ts).
-  { collection: "waitlistEntries", fields: ["uid"] },
-  { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
-  { collection: "groups", fields: ["ownerId"] },
-  { collection: "edWorkspaces", fields: ["educatorId"] },
-  { collection: "classes", fields: ["ownerId"] },
-  { collection: "submissions", fields: ["studentId"] },
-  { collection: "comments", fields: ["userId"] },
-  { collection: "notifications", fields: ["userId"] },
-  { collection: "memberships", fields: ["builderId"] },
-  { collection: "pods", fields: ["ownerId", "userId", "creatorUid"] },
-  { collection: "milestones", fields: ["builderId", "userId"] },
-  { collection: "workEntries", fields: ["builderId", "userId"] },
-  { collection: "rawWorkEvents", fields: ["builderId", "userId"] },
-  // Claimed invite applications are linked at account creation so their
-  // remaining lifecycle receipt leaves with the account that claimed them.
-  { collection: "applications", fields: ["claimedByUid"] },
-  // Retired product collections stay in the ownership-deletion map until a
-  // production retention/export migration confirms that no records remain.
-  { collection: "externalProjectRefs", fields: ["builderId", "userId"] },
-  // A Vouch document also holds its witness's take-back hash, so it leaves with it.
-  { collection: "vouches", fields: ["builderId"] },
-  { collection: "vouchTokens", fields: ["builderId"] },
-  {
-    collection: "project_invites",
-    fields: ["ownerId", "inviterId", "inviteeId", "acceptedBy"],
-  },
-  {
-    collection: "projectInvites",
-    fields: ["ownerId", "inviterId", "inviteeId", "acceptedBy"],
-  },
-  // Retired product and telemetry collections stay in the ownership-deletion
-  // map until a production retention/export migration confirms no records remain.
-  { collection: "contribution_requests", fields: ["requesterId", "builderId"] },
-  { collection: "invite_events", fields: ["inviterId", "inviteeId"] },
-  { collection: "discoveryEvents", fields: ["builderId"] },
-  { collection: "eventClaims", fields: ["builderId", "userId"] },
-  { collection: "page_views", fields: ["builderId"] },
-  { collection: "pageViews", fields: ["builderId"] },
-  { collection: "proof_clicks", fields: ["builderId"] },
-  {
-    collection: "notificationDeliveries",
-    fields: ["recipientBuilderId", "userId", "builderId"],
-  },
-  {
-    collection: "scheduledNotifications",
-    fields: ["recipientBuilderId", "userId", "builderId"],
-  },
-  { collection: "profile_view_aggregations", fields: ["builderId"] },
-  { collection: "view_notification_log", fields: ["builderId"] },
-  { collection: "agentActions", fields: ["invokedFor.builderId"] },
-  // Agent keys go, not only switched off: label, reach and secret hash
-  // included (`leaveProjectRecords` switches them off first).
-  { collection: RECORD_COLLECTIONS.agentKeys, fields: ["holderId"] },
-  // Share links the person turned on. One on a project others keep stops
-  // opening once its owner is gone, so it goes rather than keep their id.
-  { collection: RECORD_COLLECTIONS.shareLinks, fields: ["ownerUid"] },
-  // Sign-in links the account used (the ones sent to its address go by email).
-  { collection: DOOR_REQUESTS_COLLECTION, fields: ["consumedByUid"] },
-  // Requests to keep an Organization's page; `forgetSubject` withdraws and
-  // deletes them first, this catches one made in between.
-  {
-    collection: ORGANIZATION_CLAIM_REQUESTS_COLLECTION,
-    fields: ["claimantSubjectId"],
-  },
-  { collection: "verifierFlags", fields: ["builderId"] },
-  { collection: "employerMatches", fields: ["builderId"] },
-] as const;
+const RETIRED_PERSONAL_DATA: PersonalData = {
+  documents: [
+    "notificationPrefs",
+    "builderSearchIndex",
+    "notifications", // the old /notifications/{uid}/messages tree
+    "user_activity",
+    "teachers",
+    "operatorInteractions",
+  ],
+  linked: [
+    ...BUILDING_ACCOUNT_LINKS,
+    // An engagement goes with its Project's storage owner, or with the person
+    // it names as the party (an Organization id never equals an account id).
+    // A departing co-owner's mentions never delete another owner's engagement.
+    { collection: "projectEngagements", fields: ["ownerId", "partyId"] },
+    { collection: "askLinks", fields: ["uid"] },
+    { collection: "waitlistEntries", fields: ["uid"] },
+    { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
+    { collection: "groups", fields: ["ownerId"] },
+    { collection: "edWorkspaces", fields: ["educatorId"] },
+    { collection: "classes", fields: ["ownerId"] },
+    { collection: "submissions", fields: ["studentId"] },
+    { collection: "comments", fields: ["userId"] },
+    { collection: "notifications", fields: ["userId"] },
+    { collection: "memberships", fields: ["builderId"] },
+    { collection: "pods", fields: ["ownerId", "userId", "creatorUid"] },
+    { collection: "milestones", fields: ["builderId", "userId"] },
+    { collection: "workEntries", fields: ["builderId", "userId"] },
+    { collection: "rawWorkEvents", fields: ["builderId", "userId"] },
+    // Claimed invite applications are linked at account creation so their
+    // remaining lifecycle receipt leaves with the account that claimed them.
+    { collection: "applications", fields: ["claimedByUid"] },
+    // Retired product collections stay in the ownership-deletion map until a
+    // production retention/export migration confirms that no records remain.
+    { collection: "externalProjectRefs", fields: ["builderId", "userId"] },
+    // A Vouch document also holds its witness's take-back hash, so it leaves with it.
+    { collection: "vouches", fields: ["builderId"] },
+    { collection: "vouchTokens", fields: ["builderId"] },
+    {
+      collection: "project_invites",
+      fields: ["ownerId", "inviterId", "inviteeId", "acceptedBy"],
+    },
+    {
+      collection: "projectInvites",
+      fields: ["ownerId", "inviterId", "inviteeId", "acceptedBy"],
+    },
+    // Retired product and telemetry collections stay in the ownership-deletion
+    // map until a production retention/export migration confirms no records remain.
+    {
+      collection: "contribution_requests",
+      fields: ["requesterId", "builderId"],
+    },
+    { collection: "invite_events", fields: ["inviterId", "inviteeId"] },
+    { collection: "discoveryEvents", fields: ["builderId"] },
+    { collection: "eventClaims", fields: ["builderId", "userId"] },
+    { collection: "page_views", fields: ["builderId"] },
+    { collection: "pageViews", fields: ["builderId"] },
+    { collection: "proof_clicks", fields: ["builderId"] },
+    {
+      collection: "notificationDeliveries",
+      fields: ["recipientBuilderId", "userId", "builderId"],
+    },
+    {
+      collection: "scheduledNotifications",
+      fields: ["recipientBuilderId", "userId", "builderId"],
+    },
+    { collection: "profile_view_aggregations", fields: ["builderId"] },
+    { collection: "view_notification_log", fields: ["builderId"] },
+    { collection: "agentActions", fields: ["invokedFor.builderId"] },
+    { collection: "verifierFlags", fields: ["builderId"] },
+    { collection: "employerMatches", fields: ["builderId"] },
+  ],
+};
+
+/** Everything kept about a person outside `builders/{uid}`, by who keeps it. */
+const PERSONAL_DATA: readonly PersonalData[] = [
+  BUILDERS_PERSONAL_DATA,
+  EMAIL_DOOR_PERSONAL_DATA,
+  EXCHANGES_PERSONAL_DATA,
+  INCUBATOR_PERSONAL_DATA,
+  INTEREST_PERSONAL_DATA,
+  PRESENCE_PERSONAL_DATA,
+  UNDECLARED_PERSONAL_DATA,
+  RETIRED_PERSONAL_DATA,
+];
+
+/** One document per account, named by its id. */
+export const ACCOUNT_DOCUMENTS = PERSONAL_DATA.flatMap(
+  ({ documents = [] }) => documents,
+);
+/** Documents that hold the account's id in a field. */
+export const ACCOUNT_LINKS = PERSONAL_DATA.flatMap(({ linked = [] }) => linked);
+/** Collections keyed by an address rather than the account. */
+export const EMAIL_KEYED_COLLECTIONS = PERSONAL_DATA.flatMap(
+  ({ byEmail = [] }) => byEmail,
+);
 
 type DeleteCandidate = DocumentReference;
 type StorageFile = { delete(): Promise<void | [object]> };
@@ -480,7 +496,7 @@ export async function deleteAccountData(
 
   const rootRefs: DeleteCandidate[] = [
     adminDb.collection("builders").doc(uid),
-    ...ACCOUNT_ROOT_COLLECTIONS.map((collection) =>
+    ...ACCOUNT_DOCUMENTS.map((collection) =>
       adminDb.collection(collection).doc(uid),
     ),
   ];
@@ -521,16 +537,6 @@ export async function deleteAccountData(
 
   return { firestoreDocumentsDeleted, storageFilesDeleted };
 }
-
-/**
- * Collections keyed by an email address rather than the account: Tuesday
- * night sign-ups and the old email alert subscriptions. Both store the
- * address normalized.
- */
-export const EMAIL_KEYED_COLLECTIONS = [
-  COHORT_INTEREST_COLLECTION,
-  EMAIL_SUBSCRIPTIONS_COLLECTION,
-] as const;
 
 function addressesOf(email: string | null): string[] {
   return email ? [...new Set([email, email.trim().toLowerCase()])] : [];

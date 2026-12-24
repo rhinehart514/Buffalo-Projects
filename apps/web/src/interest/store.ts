@@ -14,6 +14,7 @@ import {
   type InterestTarget,
   type OrganizationInterest,
 } from "./contracts";
+import { INTERESTS_COLLECTION } from "./personalData";
 
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -21,13 +22,12 @@ import { DAY_MS } from "@/time/duration";
 
 // interests/{kind}:{targetId}_{uid}   one document per person per target
 // Each document also carries `organizationId` at the top level so an
-// Organization's summary is one equality query. Account deletion removes a
-// person's interests by `uid` (account/deletion.ts).
+// Organization's summary is one equality query.
 //
 // Interest is only ever written by the person, from a button. A page view
 // never creates or changes one.
 
-const interests = (db: Firestore) => db.collection("interests");
+const interests = (db: Firestore) => db.collection(INTERESTS_COLLECTION);
 const docId = (target: Pick<InterestTarget, "kind" | "id">, uid: string) =>
   `${targetKey(target)}_${uid}`;
 

@@ -21,14 +21,12 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { COHORT_INTEREST_COLLECTION } from "./personalData";
 import { ensureCohortSignupAccount } from "./signupAccount";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { DAY_MS } from "@/time/duration";
 
-/** Tuesday night sign-ups, one per address, keyed by an HMAC of it. */
-export const COHORT_INTEREST_COLLECTION = "cohortInterest";
-const COLLECTION = COHORT_INTEREST_COLLECTION;
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
 
@@ -123,7 +121,7 @@ export async function submitCohortInterest(
     groups,
   } = parsed.data;
   const id = cohortInterestId(email);
-  const ref = adminDb.collection(COLLECTION).doc(id);
+  const ref = adminDb.collection(COHORT_INTEREST_COLLECTION).doc(id);
   const planningToken = randomBytes(32).toString("base64url");
   const planningTokenHash = createHash("sha256")
     .update(planningToken)
@@ -234,7 +232,9 @@ export async function saveCohortInterestPlanning(
     availability,
     groups,
   } = parsed.data;
-  const ref = adminDb.collection(COLLECTION).doc(cohortInterestId(email));
+  const ref = adminDb
+    .collection(COHORT_INTEREST_COLLECTION)
+    .doc(cohortInterestId(email));
   return adminDb.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     const rawExistingData: unknown = existing.data();
@@ -269,7 +269,7 @@ export async function saveCohortInterestPlanning(
 
 /** Activate communication only after the mailbox owner confirms the link. */
 export async function confirmCohortInterest(id: string): Promise<boolean> {
-  const ref = adminDb.collection(COLLECTION).doc(id);
+  const ref = adminDb.collection(COHORT_INTEREST_COLLECTION).doc(id);
   const result = await adminDb.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (!existing.exists) {
@@ -303,7 +303,7 @@ export async function confirmCohortInterest(id: string): Promise<boolean> {
 /** Whether `email` has a live signup (pending or confirmed) for the weekly night. */
 export async function isCohortMember(email: string): Promise<boolean> {
   const snapshot = await adminDb
-    .collection(COLLECTION)
+    .collection(COHORT_INTEREST_COLLECTION)
     .doc(cohortInterestId(email))
     .get();
   const status = snapshot.data()?.["status"] as string | undefined;
@@ -313,7 +313,7 @@ export async function isCohortMember(email: string): Promise<boolean> {
 /** How many live signups the weekly night has — a count, never who. */
 export async function countCohortMembers(): Promise<number> {
   const snapshot = await adminDb
-    .collection(COLLECTION)
+    .collection(COHORT_INTEREST_COLLECTION)
     .where("status", "in", ["pending", "active"])
     .count()
     .get();
@@ -325,7 +325,7 @@ export async function countCohortMembers(): Promise<number> {
  * as a suppression record so a duplicate import cannot re-enable messaging.
  */
 export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
-  const ref = adminDb.collection(COLLECTION).doc(id);
+  const ref = adminDb.collection(COHORT_INTEREST_COLLECTION).doc(id);
   return adminDb.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (!existing.exists) {
@@ -401,13 +401,13 @@ export async function listCohortInterests(
     Math.max(1, Math.floor(options.limit ?? DEFAULT_PAGE_SIZE)),
   );
   let query = adminDb
-    .collection(COLLECTION)
+    .collection(COHORT_INTEREST_COLLECTION)
     .orderBy("createdAt", "desc")
     .limit(pageSize);
 
   if (options.status) {
     query = adminDb
-      .collection(COLLECTION)
+      .collection(COHORT_INTEREST_COLLECTION)
       .where("status", "==", options.status)
       .orderBy("createdAt", "desc")
       .limit(pageSize);

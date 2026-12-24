@@ -12,6 +12,10 @@ import {
   type OpenExchange,
 } from "./contracts";
 import { applyMove, openExchange } from "./core";
+import {
+  EXCHANGE_ATTENTION_COLLECTION,
+  EXCHANGE_LINKS_COLLECTION,
+} from "./personalData";
 
 import { hashToken } from "@/lib/hashToken";
 import { BuildInvalid } from "@/lib/operationErrors";
@@ -25,7 +29,7 @@ const OPEN_LIMIT = 200;
 
 const exchanges = (uid: string, db: Firestore) =>
   db.collection("builders").doc(uid).collection("exchanges");
-const links = (db: Firestore) => db.collection("exchangeLinks");
+const links = (db: Firestore) => db.collection(EXCHANGE_LINKS_COLLECTION);
 
 const linkSchema = z.object({
   uid: z.string().min(1),
@@ -34,7 +38,8 @@ const linkSchema = z.object({
 });
 
 // exchangeAttention/{uid}   set when someone other than the owner moves on one of their exchanges
-const attention = (db: Firestore) => db.collection("exchangeAttention");
+const attention = (db: Firestore) =>
+  db.collection(EXCHANGE_ATTENTION_COLLECTION);
 
 export class ExchangeNotFound extends BuildInvalid {
   constructor() {

@@ -1,16 +1,33 @@
 import type { Firestore, Query } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { EMAIL_KEYED_COLLECTIONS } from "./deletion";
+import { ACCOUNT_LINKS, EMAIL_KEYED_COLLECTIONS } from "./deletion";
 import type { AccountDeletionPreview } from "./deletionPreviewContract";
 
-import { DOOR_REQUESTS_COLLECTION } from "@/emailDoor/store";
-import { ORGANIZATION_CLAIM_REQUESTS_COLLECTION } from "@/organizations/claimRequests";
+import type { LinkedCollection } from "@/domain/personalData";
+import { DOOR_REQUESTS_COLLECTION } from "@/emailDoor/personalData";
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import { teamMembers, teamsOf } from "@/teams/store";
 
 async function count(query: Query) {
   return (await query.count().get()).data().count;
+}
+
+/** Counted from the same list deletion goes by, so the two can't differ. */
+async function linkedCount(
+  db: Firestore,
+  uid: string,
+  shownAs: NonNullable<LinkedCollection["shownAs"]>,
+) {
+  const counts = await Promise.all(
+    ACCOUNT_LINKS.filter((link) => link.shownAs === shownAs).flatMap(
+      ({ collection, fields }) =>
+        fields.map((field) =>
+          count(db.collection(collection).where(field, "==", uid)),
+        ),
+    ),
+  );
+  return counts.reduce((sum, value) => sum + value, 0);
 }
 
 /**
@@ -50,16 +67,10 @@ export async function accountDeletionPreview(
       .get(),
     count(home.collection("savedOpportunities")),
     count(home.collection("savedSearches")),
-    count(db.collection("interests").where("uid", "==", uid)),
+    linkedCount(db, uid, "follows"),
     teamsOf(uid, db),
-    count(
-      db
-        .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
-        .where("claimantSubjectId", "==", uid),
-    ),
-    count(
-      db.collection(RECORD_COLLECTIONS.shareLinks).where("ownerUid", "==", uid),
-    ),
+    linkedCount(db, uid, "organizationRequests"),
+    linkedCount(db, uid, "shareLinks"),
     address ? emailSignupsOf(db, address) : 0,
     address
       ? count(

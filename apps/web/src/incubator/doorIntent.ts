@@ -5,6 +5,7 @@ import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { cohortInterestId } from "./interest";
+import { COHORT_INTEREST_COLLECTION } from "./personalData";
 
 import type {
   DoorIntentContext,
@@ -47,7 +48,9 @@ export async function finishCohortDoor(
 ): Promise<{ said: string }> {
   const { source, ...submission } = payload;
   const address = email.trim().toLowerCase();
-  const ref = db.collection("cohortInterest").doc(cohortInterestId(address));
+  const ref = db
+    .collection(COHORT_INTEREST_COLLECTION)
+    .doc(cohortInterestId(address));
   const details = Object.fromEntries(
     DETAIL_FIELDS.flatMap((field) =>
       submission[field] === undefined ? [] : [[field, submission[field]]],
