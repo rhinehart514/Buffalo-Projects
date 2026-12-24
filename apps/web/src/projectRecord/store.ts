@@ -196,7 +196,7 @@ export async function updateProject(
         "The project changed; read it again",
       );
     }
-    // Moving it to the back burner answers the quiet rule's ask (12/17).
+    // Moving it to the back burner answers the quiet rule's ask.
     const quietAsks =
       patch.status === "paused" && project.status !== "paused"
         ? (
@@ -509,7 +509,7 @@ export async function recordEvents(
         snap.exists ? String(snap.get("at")) : "",
       ]),
     );
-    // Only what a source's own reader writes closes a handoff (12/17).
+    // Only what a source's own reader writes closes a handoff.
     const actor = grant.actor;
     const evidence =
       actor.kind === "source"
@@ -525,7 +525,7 @@ export async function recordEvents(
           )
         : [];
     const evidenceNames = await evidencePeople(evidence);
-    // A rule turned on by the team's owner opens an ask from a failing site check (12/17).
+    // A rule turned on by the team's owner opens an ask from a failing site check.
     const siteDown = await prepareSiteDown(
       db,
       tx,
@@ -1303,7 +1303,6 @@ export function sourceAdapterGrant(
   };
 }
 
-/** A project's attached sources, for someone who may read it. */
 export async function readProjectSources(
   db: Firestore,
   grant: ActorGrant,

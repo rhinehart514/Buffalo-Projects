@@ -649,7 +649,7 @@ async function ownerOf(
 /* ---------- reads ---------- */
 
 /**
- * Every project someone else owns that this person is on (12/15: its team,
+ * Every project someone else owns that this person is on (its team,
  * or its owners added them), with the whole record its people read, under
  * its owner's address. Read the moment they are on it and gone the moment
  * they are not: membership is read from the project itself every time.

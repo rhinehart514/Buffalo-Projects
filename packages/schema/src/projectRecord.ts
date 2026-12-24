@@ -268,17 +268,17 @@ export const sourceKindSchema = z.enum([
   "business",
   "doc",
   "tool",
-  /** Payments read with a read-only key (Stripe), added 12/14. */
+  /** Payments read with a read-only key (Stripe). */
   "payments",
-  /** Visitors read with a stats key (Plausible), added 12/14. */
+  /** Visitors read with a stats key (Plausible). */
   "analytics",
-  /** Videos, posts or episodes read from a public feed (YouTube, Substack, a podcast), added 12/14. */
+  /** Videos, posts or episodes read from a public feed (YouTube, Substack, a podcast). */
   "channel",
-  /** Versions read from a public registry (npm, PyPI, Hugging Face), added 12/14. */
+  /** Versions read from a public registry (npm, PyPI, Hugging Face). */
   "package",
-  /** Events hosted, read from a public host page (Luma, Meetup), added 12/14. */
+  /** Events hosted, read from a public host page (Luma, Meetup). */
   "events",
-  /** A crowdfunding campaign's own public numbers (Kickstarter), added 12/14. */
+  /** A crowdfunding campaign's own public numbers (Kickstarter). */
   "campaign",
 ]);
 export type SourceKind = z.infer<typeof sourceKindSchema>;
@@ -532,10 +532,10 @@ export const recordSourceSchema = z
     attachedAt: iso,
     /**
      * An outside service's page (a channel, package, store, events page or
-     * campaign) not confirmed yet (12/15): it holds no address and nothing is
+     * campaign) not confirmed yet: it holds no address and nothing is
      * read until the code shows on the page itself. Absent once confirmed.
-     * A GitHub repository its person isn't shown to own carries one too
-     * (12/18): it holds no address and counts for its own people only, but
+     * A GitHub repository its person isn't shown to own carries one too:
+     * it holds no address and counts for its own people only, but
      * it is read while it waits.
      */
     proof: z
@@ -572,7 +572,7 @@ export const eventKindSchema = z.enum([
   "submission",
   "next",
   /**
-   * A handoff on this project finished (12/17): "Done: <ask>", written by the
+   * A handoff on this project finished: "Done: <ask>", written by the
    * record itself as it closes, never by a caller.
    */
   "done",
@@ -834,7 +834,7 @@ export type RecordEvent = z.infer<typeof recordEventSchema>;
 /**
  * What an agent key may do. Publishing and membership are never scopes.
  * "loops" is stored on keys minted before 12/12 and grants nothing. "team"
- * (12/14) reads the holder's teams' tables and writes their value columns;
+ * reads the holder's teams' tables and writes their value columns;
  * it never creates a team or changes who is on one.
  */
 export const agentScopeSchema = z.enum([

@@ -479,7 +479,7 @@ export function stageFrom(
  */
 /**
  * A waiting source nothing is read from: an outside service's page before its
- * code shows. A GitHub repository is read while it waits (12/18), so its own
+ * code shows. A GitHub repository is read while it waits, so its own
  * people see its work the day they add it; only its address and what counts
  * for others wait on it being shown to be theirs.
  */

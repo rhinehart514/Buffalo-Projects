@@ -17,7 +17,7 @@ import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import { writeInternalEvent } from "./eventLogStore";
 import { loadProject } from "./store";
 
-// Back burner and fork (docs/product.md, 12/14). A project on the back burner
+// Back burner and fork (docs/product.md). A project on the back burner
 // is stored as status "paused": its record stays, the nightly read skips it
 // (read/refresh.ts), and it leaves the main table. Forking starts a new
 // project from one: the owners' notes come along; sources, evidence and

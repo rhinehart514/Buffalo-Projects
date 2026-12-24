@@ -39,7 +39,7 @@ import {
   teamOfProjects,
 } from "@/projectRecord/teamLinksStore";
 
-// An agent asks its person to change a team (docs/product.md, 12/15): put
+// An agent asks its person to change a team (docs/product.md): put
 // some of the person's projects in it, add a column, or start a team with
 // projects they own. Each ask is a handoff the agent hands its person,
 // waiting on their one approval on the handoff's page (`/h/:id`); nothing

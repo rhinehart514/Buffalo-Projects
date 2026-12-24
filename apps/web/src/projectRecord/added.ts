@@ -1,6 +1,6 @@
 import { type AroundItem, addedPathSchema } from "@/listings/item";
 
-// What a project's people added to it from Buffalo's own pages (12/21): a job,
+// What a project's people added to it from Buffalo's own pages: a job,
 // an event or a funding program, named by the address of its page here. Safe
 // in the browser and on the server.
 

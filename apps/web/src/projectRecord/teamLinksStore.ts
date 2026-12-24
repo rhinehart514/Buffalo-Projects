@@ -10,14 +10,14 @@ import { prepareMembers } from "./membersStore";
 import { readReadingsAfterCheck, type ProjectReadings } from "./readings";
 import {} from "./store";
 
-// Which Team a Project is in (docs/product.md, 12/14). One document per
+// Which Team a Project is in (docs/product.md). One document per
 // project, keyed by its id, so a project is in one team at most. Only a person
 // who owns the project puts it in a team or takes it out; a team's owner can
 // also hand it back. A project stays in a team only while one of its owners
 // is on it. Deleting the project deletes the link (store.ts); deleting the
 // team returns every project to its owners and touches nothing else of them.
 //
-// Being on the team is working on its projects (12/15): while a project is in
+// Being on the team is working on its projects: while a project is in
 // a team, everyone on the team who isn't already on the project is on it as a
 // contributor, and `granted` names them, so leaving the team, taking the
 // project out or deleting the team takes away exactly those and nobody the

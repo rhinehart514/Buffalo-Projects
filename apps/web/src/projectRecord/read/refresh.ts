@@ -178,7 +178,7 @@ export interface HistoryBackfill {
 }
 
 /**
- * Read every attached repository's whole twelve weeks once (12/14), so charts
+ * Read every attached repository's whole twelve weeks once, so charts
  * start full and earlier commits gain their agent help. A dry run reads
  * GitHub and counts what a write would add, writing nothing. A write is
  * idempotent and resumable: it saves where it got to after each project and

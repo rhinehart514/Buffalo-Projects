@@ -90,7 +90,7 @@ export const SCOPE_WORDS = {
 } as const satisfies Record<z.infer<typeof agentScopeSchema>, string>;
 
 /*
- * Agent calls (12/14): one row per record tool an agent called through the
+ * Agent calls: one row per record tool an agent called through the
  * builder MCP, written by the MCP route after the call answers. Server-only
  * storage in agentCallStore.ts (no client rule reaches it); a person reads
  * their own on /agents and an agent reads them through its own reach.

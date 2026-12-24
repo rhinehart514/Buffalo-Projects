@@ -7,7 +7,7 @@ import {
 import { counted } from "@/lib/counted";
 
 // The small expression language a team's formula columns, filters and sorts
-// are written in (docs/product.md, 12/14). A hand-written parser over a fixed
+// are written in (docs/product.md). A hand-written parser over a fixed
 // list of fields, operators and functions: nothing here evaluates code, looks
 // up a property by a name someone typed, or reaches anything but the row's
 // measures. Pure, so tests hold every rule.

@@ -62,7 +62,7 @@ async function githubLoginOf(
 
 /**
  * Whether a source of this kind can sit on a project holding no address: an
- * outside service's page, or a GitHub repository (12/18). Naming a public
+ * outside service's page, or a GitHub repository. Naming a public
  * repository proves nothing about whose it is either, so it holds its address
  * only for the account it sits under or once its description shows the code.
  * Unlike a page, it is read while it waits (`unread` in core.ts).

@@ -13,7 +13,7 @@ import {
 import { sha256, unread } from "./core";
 
 /**
- * Done when (12/17): the evidence that closes a handoff by itself, and the
+ * Done when: the evidence that closes a handoff by itself, and the
  * lines a closed one leaves. Pure. The switchboard proposes what a project's
  * attached sources can show (`closersFor`); the asker picks one; a source's
  * own reader writing it closes the handoff (`closeOnEvidence` in handoffs.ts).

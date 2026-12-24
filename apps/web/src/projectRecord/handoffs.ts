@@ -48,7 +48,7 @@ export const HANDOFF_OUTSIDE_JOB = "outside";
  */
 export const OUTSIDE_PROJECT_ID = "outside";
 
-/** The job named on moves a rule makes (12/17): "rule:site-down" and the like. */
+/** The job named on moves a rule makes: "rule:site-down" and the like. */
 export function ruleJob(rule: HandoffRuleId): string {
   return `rule:${rule}`;
 }
@@ -316,7 +316,7 @@ export function planHandoff(input: {
 }
 
 /**
- * A handoff a rule opens, with no person asking (12/17). Who turned the rule
+ * A handoff a rule opens, with no person asking. Who turned the rule
  * on stands as who asked, so it can be the same person it goes to (a team of
  * one); the first move names the rule, and its tag keeps one open per key.
  */
@@ -367,7 +367,7 @@ export function planRuleHandoff(input: {
 }
 
 /**
- * The waited rule (12/17): a handoff sat this long on someone else's move
+ * The waited rule: a handoff sat this long on someone else's move
  * goes back to who asked, as a move naming who it waited on. Null: it does
  * not apply (not waiting on someone else, moved since, or already handed
  * back with no move after).

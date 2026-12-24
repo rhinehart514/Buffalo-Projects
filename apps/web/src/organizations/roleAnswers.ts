@@ -25,7 +25,6 @@ import {
 
 export interface RoleAnswer {
   readonly answer: EmployerAnswer;
-  /** When it was given. */
   readonly at: string;
   /** Whether it was given on the page by its team or from a reply link. */
   readonly via: "team" | "link";

@@ -3,7 +3,7 @@ import { RECORD_DAYS, type EventKind } from "@buffalo/schema";
 import { median } from "@/lib/median";
 import { buffaloDayNumber, BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
-// Our own measures of a Project and a Team (docs/product.md, 12/14). Pure: the
+// Our own measures of a Project and a Team (docs/product.md). Pure: the
 // caller hands it only evidence a connected source read (sourceStandsBehind),
 // never a typed note or a number someone stated. They measure Projects and
 // Teams, never people. Days are Buffalo days.

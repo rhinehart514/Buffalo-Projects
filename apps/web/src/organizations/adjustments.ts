@@ -47,7 +47,6 @@ export function createOrganizationAdjustments(db: Firestore = adminDb) {
       .collection("adjustments");
   }
 
-  /** Every adjustment one Organization has made. */
   async function list(
     organizationId: string,
   ): Promise<OrganizationAdjustment[]> {

@@ -13,7 +13,7 @@ import {
 
 import { releaseCounts, sourceStandsBehind } from "./core";
 
-// Skeleton slots (docs/product.md, 12/14): the places a project's evidence
+// Skeleton slots (docs/product.md): the places a project's evidence
 // lands, each filled only by something a connected source wrote itself. A
 // slot never says what to build or do next; an empty one names only the kind
 // of source whose evidence would fill it. Pure, so tests hold it.

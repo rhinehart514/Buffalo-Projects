@@ -17,7 +17,7 @@ import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
 import { counted } from "@/lib/counted";
 import { buffaloDayNumber } from "@/time/buffaloDate";
 
-// Health (docs/product.md, 12/14): our own score of a Project, private to its
+// Health (docs/product.md): our own score of a Project, private to its
 // people and their agents, read only from evidence a connected source wrote
 // itself (the caller hands in `sourced`). It is built from the same readings
 // as everything else (level, consistency, slope, freshness) and states facts,

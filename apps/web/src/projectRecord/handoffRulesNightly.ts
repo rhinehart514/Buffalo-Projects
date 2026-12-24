@@ -34,7 +34,7 @@ import { getSiteUrl } from "@/lib/siteOrigin";
 import { DAY_MS } from "@/time/duration";
 
 /**
- * The rules that need a clock (12/17), run once a night after the sources
+ * The rules that need a clock, run once a night after the sources
  * are read (/api/cron/record-read): a handoff waiting 3 days on someone goes
  * back to who asked, and a project quiet for 14 days asks its owner whether
  * to keep it going (closing that ask once evidence arrives). Only where a

@@ -11,7 +11,7 @@ import { content } from "./format.js";
 import { call, type Json } from "./hosted.js";
 
 /**
- * Preview (12/17): the live service has no sandbox, so every buffalo.* tool
+ * Preview: the live service has no sandbox, so every buffalo.* tool
  * that writes takes `preview: true` and answers what it would send and who
  * would see it, writing nothing. It lets an agent show its person a write
  * before making it, and lets anyone try a tool without leaving a mark.

@@ -123,7 +123,6 @@ const recentEventsSchema = z.looseObject({
   recent: z.array(jsonObjectSchema),
 });
 
-/** The record's recent events without their storage bookkeeping. */
 export function withoutStorageFields(record: Json): Json {
   const parsed = recentEventsSchema.safeParse(record);
   if (!parsed.success) {

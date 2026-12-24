@@ -27,7 +27,7 @@ import {
 } from "./handoffStore";
 
 /**
- * An agent asks its person to turn a rule on or confirm a route (12/17),
+ * An agent asks its person to turn a rule on or confirm a route,
  * the way it asks to change a team (teams/asks.ts): a handoff to its person
  * waiting on one approval at the handoff's page. Nothing changes until a
  * signed-in person says yes there; then the change is theirs

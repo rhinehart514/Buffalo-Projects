@@ -1,7 +1,7 @@
 import { QUIET_DAYS } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
-// What needs the person (12/16): the few projects whose own sources say
+// What needs the person: the few projects whose own sources say
 // something changed for the worse, said as a fact.
 // Management by exception: a project going at its usual pace says nothing.
 // Every line is computed from sourced readings by fixed rules; no advice.

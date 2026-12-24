@@ -20,7 +20,7 @@ import { content } from "./format.js";
 import { call, type Json } from "./hosted.js";
 
 /**
- * buffalo.account (12/17): what Buffalo Projects holds about this agent's
+ * buffalo.account: what Buffalo Projects holds about this agent's
  * person, counted, with the tool that reads each part and the page where
  * they change or delete it. It composes reads other tools already make and
  * writes nothing. A person can ask "what do you know about me?" and get the

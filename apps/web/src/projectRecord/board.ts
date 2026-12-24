@@ -1,6 +1,6 @@
 import type { ProjectReadings } from "./readings";
 
-// What one Projects row says (12/16, redrawn dense on 12/18): each cell a
+// What one Projects row says: each cell a
 // number worked out from the project's own readings, with the line past
 // which it asks for attention. Facts, never advice. Pure, so tests hold it.
 

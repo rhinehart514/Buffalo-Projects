@@ -78,7 +78,7 @@ export async function teamMembers(
 }
 
 /**
- * Everyone on the team is on its projects (12/15): brings each project in the
+ * Everyone on the team is on its projects: brings each project in the
  * team in line with who is on it now, leaving out `without` (someone on their
  * way off, taken off first so they never keep a project after the team).
  */
@@ -190,7 +190,6 @@ async function ownerOf(db: Firestore, teamId: string, uid: string) {
   return member;
 }
 
-/** A person starts a team, as its owner. */
 export async function createTeam(
   db: Firestore,
   uid: string,

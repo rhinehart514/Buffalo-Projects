@@ -358,7 +358,7 @@ async function resolveAssignee(
 }
 
 /**
- * Who takes an ask made with no to (12/17): the first confirmed standing
+ * Who takes an ask made with no to: the first confirmed standing
  * route for its done-when's kind whose taker can still work on the project
  * and isn't who asks; with none, an agent's ask goes to its own person. A
  * route only picks who: what needs a person still needs one.
@@ -1026,7 +1026,7 @@ export async function listProjectHandoffs(
   handoffs: HandoffRead[];
   canHandTo: HandoffTarget[];
   closers: Closer[];
-  /** Rules in force here, standing routes, and routes its history suggests (12/17). */
+  /** Rules in force here, standing routes, and routes its history suggests. */
   switchboard: SwitchboardRead;
   people: People;
 }> {
@@ -1082,7 +1082,7 @@ export async function listProjectHandoffs(
   };
 }
 
-/** A project's rules, routes and suggested routes, on their own (12/17). */
+/** A project's rules, routes and suggested routes, on their own. */
 export async function readProjectRules(
   db: Firestore,
   grant: ActorGrant,

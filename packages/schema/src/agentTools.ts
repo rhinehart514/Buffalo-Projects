@@ -268,7 +268,7 @@ export function agentToolActs(tool: AgentToolName): AgentTool["acts"] {
   return TOOLS[tool].acts;
 }
 
-/** Tools an agent called before they became one (12/17); their calls are still in the log. */
+/** Tools an agent called before they became one; their calls are still in the log. */
 const RETIRED: ReadonlyMap<string, AgentTool> = new Map([
   [
     "buffalo.handoff_state",

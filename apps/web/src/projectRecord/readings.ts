@@ -63,14 +63,14 @@ import {
 } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
-// A project's readings (docs/product.md, 12/14): our own measures, read only
+// A project's readings (docs/product.md): our own measures, read only
 // from evidence a connected source wrote itself (`readBySource`), plus the
 // one plain fact that heads it. What the table, the project page and
 // buffalo.project show to the project's own people. A private source
 // (Stripe, Plausible, a private repo) counts there only when the caller asks
 // for `privateSources`; a public card and a Team's table never do. For those
 // same people only, work their own agent reported on a source we never read
-// (12/17) counts too, and `reported` says how much of it there is. Stage, a
+// counts too, and `reported` says how much of it there is. Stage, a
 // public page and anything a reader of ours already read never take a word
 // for it.
 
