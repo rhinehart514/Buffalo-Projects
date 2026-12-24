@@ -389,27 +389,14 @@ export function waitedMove(
   ) {
     return null;
   }
-  const at = now.toISOString();
-  const by: Actor = { kind: "system", job: ruleJob("waited") };
-  return withQueryFields(
+  return withMove(
+    handoff,
     {
-      ...stripQueryFields(handoff),
       state: "input-required",
-      history: [
-        ...handoff.history,
-        {
-          state: "input-required" as const,
-          at,
-          by,
-          message: `Waited ${days} days on ${who}`.slice(
-            0,
-            HANDOFF_LIMITS.message,
-          ),
-        },
-      ],
-      updatedAt: at,
+      by: { kind: "system", job: ruleJob("waited") },
+      message: `Waited ${days} days on ${who}`,
     },
-    by,
+    now,
   );
 }
 
@@ -427,52 +414,33 @@ export function closeQuietAsk(
   if (!handoff.open || handoff.rule?.id !== "quiet") {
     return null;
   }
-  const at = now.toISOString();
-  const evidence: HandoffEvidence | null =
-    close.kind === "evidence" && close.event.actor.kind === "source"
-      ? {
-          eventId: close.event.id,
-          sourceId: close.event.actor.sourceId,
-          title: close.event.title,
-          url: close.event.url,
-          at: close.event.at,
-        }
-      : null;
-  if (close.kind === "evidence" && !evidence) {
-    return null;
+  if (close.kind === "back-burner") {
+    return withMove(
+      handoff,
+      { state: "completed", by: close.by, message: "Moved to the back burner" },
+      now,
+      { closedBy: wordOf(close.by), evidence: null },
+    );
   }
-  const by: Actor =
-    close.kind === "evidence" && close.event.actor.kind === "source"
-      ? close.event.actor
-      : close.kind === "back-burner"
-        ? close.by
-        : { kind: "system", job: ruleJob("quiet") };
-  return withQueryFields(
-    {
-      ...stripQueryFields(handoff),
-      state: "completed",
-      history: [
-        ...handoff.history,
-        {
-          state: "completed" as const,
-          at,
-          by,
-          message: (evidence
-            ? `Closed by evidence: ${evidence.title}`
-            : "Moved to the back burner"
-          ).slice(0, HANDOFF_LIMITS.message),
-        },
-      ].slice(-HANDOFF_LIMITS.history),
-      closedBy: evidence
-        ? "evidence"
-        : by.kind === "agent"
-          ? "agent"
-          : "person",
-      evidence,
-      updatedAt: at,
-    },
-    by,
+  const evidence = evidenceOf(close.event);
+  return (
+    evidence &&
+    withMove(
+      handoff,
+      {
+        state: "completed",
+        by: close.event.actor,
+        message: `Closed by evidence: ${evidence.title}`,
+      },
+      now,
+      { closedBy: "evidence", evidence },
+    )
   );
+}
+
+/** Whose word closed it. */
+function wordOf(actor: Actor): "agent" | "person" {
+  return actor.kind === "agent" ? "agent" : "person";
 }
 
 function mergeArtifacts(
@@ -503,6 +471,52 @@ function stripQueryFields(handoff: Handoff) {
     ...base
   } = handoff;
   return base;
+}
+
+/**
+ * A handoff after one more move, with the fields that follow from it. Keeps
+ * the latest moves, so a full history still takes the one that finishes it.
+ */
+function withMove(
+  handoff: Handoff,
+  { by, ...move }: Pick<HandoffMove, "state" | "by" | "message">,
+  now: Date,
+  changes: Partial<
+    Pick<Handoff, "to" | "artifacts" | "consent" | "closedBy" | "evidence">
+  > = {},
+): Handoff {
+  const at = now.toISOString();
+  return withQueryFields(
+    {
+      ...stripQueryFields(handoff),
+      ...changes,
+      state: move.state,
+      history: [
+        ...handoff.history,
+        {
+          ...move,
+          at,
+          by,
+          message: move.message?.slice(0, HANDOFF_LIMITS.message) ?? null,
+        },
+      ].slice(-HANDOFF_LIMITS.history),
+      updatedAt: at,
+    },
+    by,
+  );
+}
+
+/** What a source's own reader showed, as the handoff keeps it; null when no reader wrote it. */
+function evidenceOf(event: RecordEvent): HandoffEvidence | null {
+  return event.actor.kind === "source"
+    ? {
+        eventId: event.id,
+        sourceId: event.actor.sourceId,
+        title: event.title,
+        url: event.url,
+        at: event.at,
+      }
+    : null;
 }
 
 /** Which states each side may move to. Submitted is only where one starts. */
@@ -648,31 +662,24 @@ export function moveHandoff(
       `This handoff has moved too many times. Finish it (${MOVE} with state "completed", "failed" or "canceled") and hand off again for the rest`,
     );
   }
-  const at = now.toISOString();
-  return withQueryFields(
+  return withMove(
+    handoff,
     {
-      ...stripQueryFields(handoff),
       state: update.state,
-      history: [
-        ...handoff.history,
-        {
-          state: update.state,
-          at,
-          by: actor,
-          message: update.message ?? update.consent?.ask ?? null,
-        },
-      ].slice(-HANDOFF_LIMITS.history),
-      artifacts: mergeArtifacts(handoff.artifacts, update.artifacts ?? []),
-      consent: consentAfterMove(handoff.consent, update, actor, at),
-      closedBy:
-        update.state === "completed"
-          ? actor.kind === "agent"
-            ? "agent"
-            : "person"
-          : handoff.closedBy,
-      updatedAt: at,
+      by: actor,
+      message: update.message ?? update.consent?.ask ?? null,
     },
-    actor,
+    now,
+    {
+      artifacts: mergeArtifacts(handoff.artifacts, update.artifacts ?? []),
+      consent: consentAfterMove(
+        handoff.consent,
+        update,
+        actor,
+        now.toISOString(),
+      ),
+      closedBy: update.state === "completed" ? wordOf(actor) : handoff.closedBy,
+    },
   );
 }
 
@@ -717,23 +724,19 @@ export function moveAsOutside(
       "This handoff has moved too many times; finish it or decline it",
     );
   }
-  const by: Actor = { kind: "system", job: HANDOFF_OUTSIDE_JOB };
-  const at = now.toISOString();
-  return withQueryFields(
+  // An approval is the project's people's: a move from outside never withdraws it.
+  return withMove(
+    handoff,
     {
-      ...stripQueryFields(handoff),
       state: move.state,
-      history: [
-        ...handoff.history,
-        { state: move.state, at, by, message: move.message ?? null },
-      ].slice(-HANDOFF_LIMITS.history),
-      artifacts: mergeArtifacts(handoff.artifacts, move.artifacts ?? []),
-      // An approval is the project's people's: a move from outside never withdraws it.
-      consent: handoff.consent,
-      closedBy: move.state === "completed" ? "person" : handoff.closedBy,
-      updatedAt: at,
+      by: { kind: "system", job: HANDOFF_OUTSIDE_JOB },
+      message: move.message ?? null,
     },
-    by,
+    now,
+    {
+      artifacts: mergeArtifacts(handoff.artifacts, move.artifacts ?? []),
+      closedBy: move.state === "completed" ? "person" : handoff.closedBy,
+    },
   );
 }
 
@@ -748,75 +751,48 @@ export function closeOnEvidence(
   event: RecordEvent,
   now: Date,
 ): Handoff | null {
+  const evidence = evidenceOf(event);
   if (
     !handoff.open ||
     !handoff.doneWhen ||
-    event.actor.kind !== "source" ||
+    !evidence ||
     handoff.evidence?.eventId === event.id ||
     event.at < handoff.createdAt ||
     !evidenceMatches(handoff.doneWhen, event)
   ) {
     return null;
   }
-  const evidence: HandoffEvidence = {
-    eventId: event.id,
-    sourceId: event.actor.sourceId,
-    title: event.title,
-    url: event.url,
-    at: event.at,
-  };
-  const at = now.toISOString();
   const by = event.actor;
   // The event's words stay in evidence, which only the project's people read.
   if (handoff.needsPerson) {
     const ask = `A source shows it done: ${event.title}. Confirm it's finished`;
-    return withQueryFields(
+    return withMove(
+      handoff,
+      { state: "input-required", by, message: "A source shows it done" },
+      now,
       {
-        ...stripQueryFields(handoff),
-        state: "input-required",
-        history: [
-          ...handoff.history,
-          {
-            state: "input-required" as const,
-            at,
-            by,
-            message: "A source shows it done",
-          },
-        ].slice(-HANDOFF_LIMITS.history),
         consent: {
           ask: ask.slice(0, HANDOFF_LIMITS.consent),
           status: "pending",
-          askedAt: at,
+          askedAt: now.toISOString(),
           askedBy: by,
           answeredAt: null,
           answeredBy: null,
           note: null,
         },
         evidence,
-        updatedAt: at,
       },
-      by,
     );
   }
-  return withQueryFields(
+  return withMove(
+    handoff,
+    { state: "completed", by, message: "Closed by evidence" },
+    now,
     {
-      ...stripQueryFields(handoff),
-      state: "completed",
-      history: [
-        ...handoff.history,
-        {
-          state: "completed" as const,
-          at,
-          by,
-          message: "Closed by evidence",
-        },
-      ].slice(-HANDOFF_LIMITS.history),
       consent: handoff.consent?.status === "pending" ? null : handoff.consent,
       closedBy: "evidence",
       evidence,
-      updatedAt: at,
     },
-    by,
   );
 }
 
@@ -884,35 +860,24 @@ export function answerConsent(
       "This handoff has moved too many times; finish it and hand off again",
     );
   }
-  const at = now.toISOString();
   const words = answer.approve ? "Approved" : "Declined";
-  return withQueryFields(
+  return withMove(
+    handoff,
     {
-      ...stripQueryFields(handoff),
       state: "working",
-      history: [
-        ...handoff.history,
-        {
-          state: "working",
-          at,
-          by: actor,
-          message:
-            `${words}: ${handoff.consent.ask}${answer.note ? `\n${answer.note}` : ""}`.slice(
-              0,
-              HANDOFF_LIMITS.message,
-            ),
-        },
-      ],
+      by: actor,
+      message: `${words}: ${handoff.consent.ask}${answer.note ? `\n${answer.note}` : ""}`,
+    },
+    now,
+    {
       consent: {
         ...handoff.consent,
         status: answer.approve ? "approved" : "declined",
-        answeredAt: at,
+        answeredAt: now.toISOString(),
         answeredBy: actor,
         note: answer.note ?? null,
       },
-      updatedAt: at,
     },
-    actor,
   );
 }
 
@@ -1080,8 +1045,6 @@ export function afterLeaving(
     return null;
   }
   const by: Actor = { kind: "system", job: HANDOFF_ACCESS_JOB };
-  const at = now.toISOString();
-  const base = stripQueryFields(handoff);
   const asker = askerHolder(handoff);
   const owner =
     asker === uid
@@ -1089,39 +1052,29 @@ export function afterLeaving(
       : Object.keys(members)
           .filter((id) => members[id] === "owner" && id !== uid && id !== asker)
           .sort()[0];
-  const move = (state: HandoffState, message: string): HandoffMove[] =>
-    [...handoff.history, { state, at, by, message }].slice(
-      -HANDOFF_LIMITS.history,
-    );
   if (!owner) {
-    return withQueryFields(
+    return withMove(
+      handoff,
       {
-        ...base,
         state: "canceled",
-        history: move(
-          "canceled",
+        by,
+        message:
           asker === uid
             ? "Who asked left the project"
             : "Who it was handed to left the project",
-        ),
-        updatedAt: at,
       },
-      by,
+      now,
     );
   }
-  return withQueryFields(
+  return withMove(
+    handoff,
     {
-      ...base,
-      to: { kind: "person", id: owner },
       state: "submitted",
-      consent: null,
-      history: move(
-        "submitted",
-        "Who it was handed to left the project; handed to an owner",
-      ),
-      updatedAt: at,
+      by,
+      message: "Who it was handed to left the project; handed to an owner",
     },
-    by,
+    now,
+    { to: { kind: "person", id: owner }, consent: null },
   );
 }
 
@@ -1139,29 +1092,19 @@ export function afterKeyRevoked(
     return null;
   }
   const holder: HandoffParty = { kind: "person", id: handoff.to.holderId };
-  const by: Actor = { kind: "system", job: HANDOFF_ACCESS_JOB };
-  const at = now.toISOString();
   // Handed by its own holder: it comes back to them as needing a person.
   const back = partyKey(holder) === partyKey(handoff.from);
-  const state: HandoffState = back ? "input-required" : "submitted";
-  const move: HandoffMove = {
-    state,
-    at,
-    by,
-    message: back
-      ? "The agent's key was revoked"
-      : "The agent's key was revoked; handed to the person who held it",
-  };
-  return withQueryFields(
+  return withMove(
+    handoff,
     {
-      ...stripQueryFields(handoff),
-      to: back ? handoff.to : holder,
-      state,
-      consent: null,
-      history: [...handoff.history, move].slice(-HANDOFF_LIMITS.history),
-      updatedAt: at,
+      state: back ? "input-required" : "submitted",
+      by: { kind: "system", job: HANDOFF_ACCESS_JOB },
+      message: back
+        ? "The agent's key was revoked"
+        : "The agent's key was revoked; handed to the person who held it",
     },
-    by,
+    now,
+    { to: back ? handoff.to : holder, consent: null },
   );
 }
 

@@ -1,6 +1,8 @@
 import { recordProjectSchema, type RecordProject } from "@buffalo/schema";
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 
+import { RecordRuleBroken } from "./core";
+
 /**
  * Where the project record lives. Every store beside store.ts reads these. Collection names are
  * prefixed so collection-group queries elsewhere (projects, events) never
@@ -100,4 +102,17 @@ export async function findProject(
   const ref = projectRef(db, projectId);
   const snap = tx ? await tx.get(ref) : await ref.get();
   return snap.exists ? recordProjectSchema.parse(snap.data()) : null;
+}
+
+/** A project someone asked for by id: not there is the caller's mistake to hear about. */
+export async function loadProject(
+  db: Firestore,
+  projectId: string,
+  tx?: Transaction,
+): Promise<RecordProject> {
+  const project = await findProject(db, projectId, tx);
+  if (!project) {
+    throw new RecordRuleBroken("not-found", "Project is unavailable");
+  }
+  return project;
 }

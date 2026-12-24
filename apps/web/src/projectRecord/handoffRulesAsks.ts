@@ -4,13 +4,12 @@ import {
   actorSchema,
   recordProjectSchema,
   switchboardChangeSchema,
-  type RecordProject,
   type SwitchboardChange,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import { loadProject, RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import { routeKindWords, ruleWords, scopeKey, targetKey } from "./handoffRules";
 import {
@@ -57,17 +56,6 @@ export interface RuleAskResult {
 
 const short = (value: string) =>
   createHash("sha256").update(value).digest("hex").slice(0, 16);
-
-async function loadProject(
-  db: Firestore,
-  projectId: string,
-): Promise<RecordProject> {
-  const snap = await projectRef(db, projectId).get();
-  if (!snap.exists) {
-    throw new RecordRuleBroken("not-found", "Project is unavailable");
-  }
-  return recordProjectSchema.parse(snap.data());
-}
 
 /**
  * A change to a project's rules or routes: made at once by a signed-in

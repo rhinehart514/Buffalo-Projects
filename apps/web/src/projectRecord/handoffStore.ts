@@ -40,7 +40,13 @@ import type {
 import { z } from "zod";
 
 import { uidOfHandle } from "./accountStore";
-import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import {
+  child,
+  findProject,
+  loadProject,
+  projectRef,
+  RECORD_COLLECTIONS,
+} from "./collectionsStore";
 import type { People } from "./contracts";
 import {
   authorize,
@@ -241,18 +247,6 @@ function parsed(snap: QuerySnapshot | { docs: DocumentSnapshot[] }) {
   });
 }
 
-async function loadProjectIn(
-  db: Firestore,
-  tx: Transaction,
-  projectId: string,
-): Promise<RecordProject> {
-  const snap = await tx.get(projectRef(db, projectId));
-  if (!snap.exists) {
-    throw new RecordRuleBroken("not-found", "Project is unavailable");
-  }
-  return recordProjectSchema.parse(snap.data());
-}
-
 function sourcesOf(snap: QuerySnapshot): RecordSource[] {
   return snap.docs.flatMap((doc) => {
     const source = recordSourceSchema.safeParse(doc.data()).data;
@@ -440,7 +434,7 @@ export async function createHandoff(
     };
   }
   const made = await db.runTransaction(async (tx) => {
-    const project = await loadProjectIn(db, tx, projectId);
+    const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "record");
     const sources = create.doneWhen
       ? sourcesOf(
@@ -534,15 +528,14 @@ export async function createHandoff(
   };
 }
 
-/** Names for the asker, the doer and whoever closed it, read before any write. */
-async function closingPeople(handoff: Handoff, closer: Actor): Promise<People> {
+/** Names for who asked and who does each handoff, read before any write. */
+function partyPeople(handoffs: readonly Handoff[]): Promise<People> {
   return readPeople(
-    [
-      partyHolder(handoff.from),
-      partyHolder(handoff.to),
-      closer.kind === "person" ? closer.id : null,
-      closer.kind === "agent" ? closer.holderId : null,
-    ].filter((uid): uid is string => uid !== null),
+    handoffs.flatMap(({ from, to }) =>
+      [partyHolder(from), partyHolder(to)].filter(
+        (uid): uid is string => uid !== null,
+      ),
+    ),
   );
 }
 
@@ -667,7 +660,7 @@ export async function updateHandoff(
         "That handoff is unavailable. List this project's with buffalo.handoffs { projectId }",
       );
     }
-    const project = await loadProjectIn(db, tx, handoff.projectId);
+    const project = await loadProject(db, handoff.projectId, tx);
     // Someone outside the project reaches only what was handed to them.
     const fromOutside =
       actsAsOutside(grant.actor, handoff) && !asksFor(grant.actor, handoff);
@@ -804,11 +797,10 @@ export async function readHandoff(
   if (!handoff) {
     throw new RecordRuleBroken("not-found", "That handoff is unavailable");
   }
-  const projectSnap = await projectRef(db, handoff.projectId).get();
-  if (!projectSnap.exists) {
+  const project = await findProject(db, handoff.projectId);
+  if (!project) {
     throw new RecordRuleBroken("not-found", "That handoff is unavailable");
   }
-  const project = recordProjectSchema.parse(projectSnap.data());
   const actor = grant.actor;
   if (actsAsOutside(actor, handoff) && !asksFor(actor, handoff)) {
     const people = await readPeople(
@@ -824,9 +816,8 @@ export async function readHandoff(
   authorize(grant, project, "read");
   const people = await readPeople(namesFor(handoff));
   const context = await readWarmStart(db, project, handoff, people, now);
-  const labels = new Map<string, string>();
   return {
-    ...readFor(handoff, actor, project.name, people, labels),
+    ...readFor(handoff, actor, project.name, people),
     closesWhen: handoff.doneWhen
       ? (context.openHandoffs.find((h) => h.id === handoff.id)?.closesWhen ??
         doneWhenWords(handoff.doneWhen))
@@ -857,7 +848,7 @@ export async function answerHandoff(
     if (!handoff) {
       throw new RecordRuleBroken("not-found", "That handoff is unavailable");
     }
-    const project = await loadProjectIn(db, tx, handoff.projectId);
+    const project = await loadProject(db, handoff.projectId, tx);
     authorize(grant, project, "record");
     const answered = answerConsent(handoff, grant.actor, answer, now);
     tx.set(snap.ref, answered);
@@ -1030,11 +1021,7 @@ export async function listProjectHandoffs(
   switchboard: SwitchboardRead;
   people: People;
 }> {
-  const snap = await projectRef(db, projectId).get();
-  if (!snap.exists) {
-    throw new RecordRuleBroken("not-found", "Project is unavailable");
-  }
-  const project = recordProjectSchema.parse(snap.data());
+  const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
   const ofProject = handoffs(db).where("projectId", "==", projectId);
   // Open ones are read on their own (a project holds at most 200), so a long
@@ -1090,11 +1077,7 @@ export async function readProjectRules(
 ): Promise<
   SwitchboardRead & { readonly projectId: string; readonly projectName: string }
 > {
-  const snap = await projectRef(db, projectId).get();
-  if (!snap.exists) {
-    throw new RecordRuleBroken("not-found", "Project is unavailable");
-  }
-  const project = recordProjectSchema.parse(snap.data());
+  const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
   const [completedSnap, sourceSnap] = await Promise.all([
     handoffs(db)
@@ -1420,13 +1403,7 @@ export function evidencePeople(
   plan: readonly { after: Handoff }[],
 ): Promise<People> {
   return plan.length
-    ? readPeople(
-        plan.flatMap(({ after }) =>
-          [partyHolder(after.from), partyHolder(after.to)].filter(
-            (uid): uid is string => uid !== null,
-          ),
-        ),
-      )
+    ? partyPeople(plan.map(({ after }) => after))
     : Promise.resolve({});
 }
 
@@ -1496,7 +1473,6 @@ export interface OutsideLinkRead {
   readonly history: readonly {
     readonly at: string;
     readonly state: Handoff["state"];
-    /** "you", "asker" or "source". */
     readonly by: "you" | "asker" | "source";
     readonly message: string | null;
   }[];
@@ -1580,12 +1556,9 @@ export async function moveByLink(
     if (!found) {
       throw new RecordRuleBroken("not-found", "This link isn't open");
     }
-    const project = await loadProjectIn(db, tx, found.handoff.projectId);
+    const project = await loadProject(db, found.handoff.projectId, tx);
     const moved = moveAsOutside(found.handoff, move, now);
-    const people = await closingPeople(moved, {
-      kind: "system",
-      job: HANDOFF_OUTSIDE_JOB,
-    });
+    const people = await partyPeople([moved]);
     tx.set(found.ref, moved);
     if (justCompleted(found.handoff, moved)) {
       writeClosedLines(
