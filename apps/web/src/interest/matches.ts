@@ -10,6 +10,7 @@ import {
   type Interest,
   type InterestMatch,
 } from "./contracts";
+import { interestRole } from "./role";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { eventIdDate } from "@/events/identity";
@@ -39,19 +40,6 @@ export interface MatchableEvent {
   upcomingDate?: string | null | undefined;
   dateOrCadence: string;
   detailPath: string;
-}
-
-/** A role's title as the person saw it: their stored label is "Title at Employer". */
-export function titleFromLabel(
-  label: string,
-): { title: string; employer: string } | null {
-  const at = label.lastIndexOf(" at ");
-  if (at <= 0) {
-    return null;
-  }
-  const title = label.slice(0, at).trim();
-  const employer = label.slice(at + 4).trim();
-  return title && employer ? { title, employer } : null;
 }
 
 function sameTitle(a: string, b: string): boolean {
@@ -159,8 +147,8 @@ export function matchInterests(input: MatchInput): InterestMatch[] {
         });
       }
     } else if (interest.target.kind === "job") {
-      const said = titleFromLabel(interest.label);
-      if (!said) {
+      const role = interestRole(interest);
+      if (!role) {
         continue;
       }
       for (const job of input.jobs) {
@@ -169,7 +157,7 @@ export function matchInterests(input: MatchInput): InterestMatch[] {
           !listedAt ||
           job.organizationId !== interest.target.organizationId ||
           job.id === interest.target.id ||
-          !sameTitle(job.title, said.title) ||
+          !sameTitle(job.title, role.title) ||
           isEmployerNameOptedOut(job.employer) ||
           told.has(job.id)
         ) {
@@ -179,7 +167,7 @@ export function matchInterests(input: MatchInput): InterestMatch[] {
           interestKey: key,
           kind: "job",
           id: job.id,
-          because: `${job.employer} posted ${said.title} again`,
+          because: `${job.employer} posted ${role.title} again`,
           title: job.title,
           organization: job.employer,
           details: [job.location ?? "", job.pay ?? ""].filter(Boolean),

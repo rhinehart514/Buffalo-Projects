@@ -11,6 +11,7 @@ import {
   targetKey,
   type ExpressInterestInput,
   type Interest,
+  type InterestRole,
   type InterestTarget,
   type OrganizationInterest,
 } from "./contracts";
@@ -54,7 +55,7 @@ function stored(interest: Interest) {
 /** Say "I'm interested" (or follow, or ask to be told). Saying it again updates it and restarts the 90 days. */
 export async function expressInterest(
   uid: string,
-  input: ExpressInterestInput,
+  input: ExpressInterestInput & { readonly role: InterestRole | null },
   { db = adminDb, now = new Date() }: Options = {},
 ): Promise<Interest> {
   if (!levelFits(input.target.kind, input.level)) {
@@ -69,6 +70,7 @@ export async function expressInterest(
     shared: input.shared,
     note: input.note,
     label: input.label,
+    role: input.role,
     href: input.href,
     createdAt:
       existing && !interestExpired(existing, now)

@@ -22,13 +22,14 @@ function input(
   kind: "organization" | "job" | "event",
   id: string,
   extra: Partial<ExpressInterestInput> = {},
-): ExpressInterestInput {
+): Parameters<typeof expressInterest>[1] {
   return {
     target: { kind, id, organizationId: "org-moog" },
     level: kind === "organization" ? "follow" : "interested",
     shared: false,
     note: "",
     label: `${kind} ${id}`,
+    role: null,
     href: `/${kind}s/${id}`,
     ...extra,
   };
