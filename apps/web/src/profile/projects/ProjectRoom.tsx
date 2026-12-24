@@ -12,7 +12,7 @@ import {
 import { FirstStep } from "./FirstStep";
 import { EditableName, projectFrame, whoseWords } from "./frame";
 import { deleteWithUndo } from "./leaving";
-import { CrosshairProvider, measureViews } from "./measures/charts";
+import { measureViews } from "./measures/charts";
 import { HealthOpen } from "./measures/HealthOpen";
 import {
   LEAD_KEYS,
@@ -32,7 +32,7 @@ import { SOURCES_TAB } from "./ProjectsTabs";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
-import { WeekBars } from "@/components/patterns/Chart";
+import { CrosshairProvider, WeekBars } from "@/components/patterns/Chart";
 import {
   BrandMark,
   FigureGrid,

@@ -1,5 +1,3 @@
-import type { MeasureKey } from "./words";
-
 import { QUIET_DAYS } from "@/projectRecord/measures";
 import { needOf } from "@/projectRecord/needs";
 import type { ProjectReadings } from "@/projectRecord/readings";
@@ -200,34 +198,6 @@ const REPO_ADDRESS = /^(?:https?:\/\/)?github\.com\/[^/\s]+\/([^/\s]+?)\/?$/iu;
  */
 export function shownName(name: string): string {
   return REPO_ADDRESS.exec(name.trim())?.[1] ?? name;
-}
-
-/** The cells something arrived in since the last look. */
-export function changedKeys(r: RowReading | undefined): Set<MeasureKey> {
-  const keys = new Set<MeasureKey>();
-  const arrived = r?.arrived;
-  if (!arrived) {
-    return keys;
-  }
-  if (arrived.progress) {
-    for (const key of [
-      "health",
-      "days",
-      "pace",
-      "sessions",
-      "when",
-      "quiet",
-    ] as const) {
-      keys.add(key);
-    }
-  }
-  if (arrived.live) {
-    keys.add("happened");
-  }
-  if (arrived.saved && r.reports.saved) {
-    keys.add("agents");
-  }
-  return keys;
 }
 
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {

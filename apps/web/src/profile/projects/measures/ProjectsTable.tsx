@@ -18,7 +18,7 @@ import {
 } from "react";
 
 import { BoardCell, boardColumns, type BoardColumn } from "./BoardCells";
-import { CrosshairProvider, measureViews } from "./charts";
+import { measureViews } from "./charts";
 import {
   LEAD_KEYS,
   MeasureFigure,
@@ -42,7 +42,11 @@ import { BoardBar, useMyTeams, useTeamView, type Scope } from "./Scope";
 
 import { Link } from "@/components/common/Link";
 import { FacePile } from "@/components/patterns/Cells";
-import { isTyping, useClockKeys } from "@/components/patterns/Chart";
+import {
+  CrosshairProvider,
+  isTyping,
+  useClockKeys,
+} from "@/components/patterns/Chart";
 import {
   AgentPresence,
   BrandMark,

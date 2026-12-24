@@ -12,7 +12,6 @@ const actions = vi.hoisted(() => ({
   repositoryCandidates: vi.fn(),
   unlinkSource: vi.fn(),
   relinkSource: vi.fn(),
-  projectShareLink: vi.fn(),
   setProjectShareLink: vi.fn(),
   readYourProjects: vi.fn(),
   attachToProject: vi.fn(),
@@ -175,10 +174,6 @@ describe("ProjectRoom", () => {
       },
     });
     actions.repositoryCandidates.mockResolvedValue({ ok: true, value: [] });
-    actions.projectShareLink.mockResolvedValue({
-      ok: true,
-      value: { link: null },
-    });
     actions.readYourSharing.mockResolvedValue({
       ok: true,
       value: [
