@@ -2,11 +2,10 @@ import type { NextRequest } from "next/server";
 
 import {
   completeGitHubSignIn,
-  GITHUB_HANDOFF_COOKIE,
   GitHubSignInRefused,
-  githubHandoffCookieOptions,
   readGitHubIdentity,
 } from "../../../auth/github/signIn";
+import { handOffToken } from "../../../auth/handoff";
 
 import {
   exchangeGitHubCode,
@@ -15,12 +14,13 @@ import {
   verifySignInState,
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
+import { signInErrorPath, type SignInErrorReason } from "@/lib/signInErrors";
 import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
-function failed(reason: string) {
+function failed(reason: SignInErrorReason<"github">) {
   const response = redirectResponse(
-    new URL(`/signin?error=github_${reason}`, oauthSiteUrl()),
+    new URL(signInErrorPath(`github_${reason}`), oauthSiteUrl()),
   );
   response.cookies.set(GITHUB_SIGN_IN_STATE_COOKIE, "", oauthCookieOptions(0));
   return response;
@@ -78,13 +78,7 @@ export async function GET(request: NextRequest) {
       // No way back named: your projects, straight on the canvas.
       state.returnTo ?? "/projects",
     );
-    const response = redirectResponse(completion);
-    response.headers.set("Cache-Control", "no-store");
-    response.cookies.set(
-      GITHUB_HANDOFF_COOKIE,
-      customToken,
-      githubHandoffCookieOptions(60),
-    );
+    const response = handOffToken("github", completion, customToken);
     response.cookies.set(
       GITHUB_SIGN_IN_STATE_COOKIE,
       "",

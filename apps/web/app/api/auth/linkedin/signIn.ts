@@ -8,6 +8,7 @@ import {
 } from "@/builders/providerSignIn";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
 import { oauthRequest } from "@/lib/http/oauthConnection";
+import type { SignInErrorReason } from "@/lib/signInErrors";
 import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
@@ -20,14 +21,7 @@ export function linkedinRedirectUri(): string {
 
 /** Why a LinkedIn sign-in stopped; each maps to `/signin?error=linkedin_<reason>`. */
 export class LinkedInSignInRefused extends Error {
-  constructor(
-    readonly reason:
-      | "token_failed"
-      | "profile_failed"
-      | "unverified_email"
-      | "email_exists"
-      | "failed",
-  ) {
+  constructor(readonly reason: SignInErrorReason<"linkedin">) {
     super(`LinkedIn sign-in refused: ${reason}`);
     this.name = "LinkedInSignInRefused";
   }

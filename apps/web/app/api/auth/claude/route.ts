@@ -16,6 +16,7 @@ import {
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
+import { signInErrorPath } from "@/lib/signInErrors";
 
 /**
  * GET /api/auth/claude?redirect= — Continue with Claude.
@@ -28,15 +29,15 @@ export function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const returnTo = authReturnPath(searchParams.get("redirect"));
   const config = claudeSignInConfig();
+  if (!config) {
+    return redirectResponse(
+      new URL(signInErrorPath("claude_not_configured", returnTo), origin),
+    );
+  }
   // Claiming an Organization is an account without a Builder; Claude makes one.
-  if (!config || (returnTo && isResourceAccessRedirect(returnTo))) {
+  if (returnTo && isResourceAccessRedirect(returnTo)) {
     const signIn = new URL("/signin", origin);
-    if (!config) {
-      signIn.searchParams.set("error", "claude_not_configured");
-    }
-    if (returnTo) {
-      signIn.searchParams.set("redirect", returnTo);
-    }
+    signIn.searchParams.set("redirect", returnTo);
     return redirectResponse(signIn);
   }
 

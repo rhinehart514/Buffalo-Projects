@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { handoffCookie, handoffCookieOptions } from "../handoff";
-
 import {
   ensureProviderBuilder,
   providerAccountPorts,
@@ -13,17 +11,11 @@ import {
 } from "@/builders/providerSignIn";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
 import { oauthRequest } from "@/lib/http/oauthConnection";
+import type { SignInErrorReason } from "@/lib/signInErrors";
 import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { claimFromGitHub } from "@/projectRecord/read/claim";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
-
-/** The callback hands the custom token to /github-complete through this cookie. */
-export const GITHUB_HANDOFF_COOKIE = handoffCookie("github");
-
-export function githubHandoffCookieOptions(maxAge: number) {
-  return handoffCookieOptions("github", maxAge);
-}
 
 /**
  * Under the OAuth app's registered callback (/api/github/callback), since
@@ -35,7 +27,7 @@ export function githubRedirectUri(): string {
 
 /** Why a GitHub sign-in stopped; each maps to `/signin?error=github_<reason>`. */
 export class GitHubSignInRefused extends Error {
-  constructor(readonly reason: ProviderRefusal | "profile_failed") {
+  constructor(readonly reason: SignInErrorReason<"github">) {
     super(`GitHub sign-in refused: ${reason}`);
     this.name = "GitHubSignInRefused";
   }
