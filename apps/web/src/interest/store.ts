@@ -88,22 +88,6 @@ export async function withdrawInterest(
   await interests(db).doc(docId(target, uid)).delete();
 }
 
-/** Start the 90 days again, changing nothing else. Null when there is nothing live to renew. */
-export async function renewInterest(
-  uid: string,
-  target: TargetRef,
-  { db = adminDb, now = new Date() }: Options = {},
-): Promise<Interest | null> {
-  const ref = interests(db).doc(docId(target, uid));
-  const existing = parse((await ref.get()).data());
-  if (!existing || interestExpired(existing, now)) {
-    return null;
-  }
-  const renewed = { ...existing, expiresAt: expiry(now) };
-  await ref.set(stored(renewed));
-  return renewed;
-}
-
 /** One person's live interests, newest first. */
 export async function listInterests(
   uid: string,

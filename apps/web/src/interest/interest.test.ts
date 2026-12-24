@@ -9,7 +9,6 @@ import {
   expressInterest,
   interestsFor,
   listInterests,
-  renewInterest,
   summarizeInterest,
   withdrawInterest,
 } from "./store";
@@ -93,23 +92,14 @@ describe("interest", () => {
     ).toBe(false);
   });
 
-  it("withdraws and renews", async () => {
+  it("withdraws", async () => {
     const { db } = createFirestoreFixture();
     await expressInterest("ana", input("event", "e1"), { db, now });
-    const renewed = await renewInterest(
-      "ana",
-      { kind: "event", id: "e1" },
-      { db, now: later(60) },
-    );
-    expect(renewed?.expiresAt).toBe(later(150).toISOString());
     await withdrawInterest("ana", { kind: "event", id: "e1" }, { db });
     expect(await listInterests("ana", { db, now })).toEqual([]);
-    expect(
-      await renewInterest("ana", { kind: "event", id: "e1" }, { db, now }),
-    ).toBeNull();
   });
 
-  it("does not renew or list an expired interest", async () => {
+  it("does not list an expired interest", async () => {
     const { db } = createFirestoreFixture();
     await expressInterest("ana", input("job", "j1"), { db, now });
     const after = later(91);
@@ -120,9 +110,6 @@ describe("interest", () => {
         now: after,
       }),
     ).toEqual({});
-    expect(
-      await renewInterest("ana", { kind: "job", id: "j1" }, { db, now: after }),
-    ).toBeNull();
   });
 
   it("reads a person's state by target key", async () => {
