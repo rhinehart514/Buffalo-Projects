@@ -1,12 +1,20 @@
 import { z } from "zod";
 
+import {
+  addedOf,
+  addedWords,
+  dayWord,
+  programIdOf,
+  type DatedItem,
+} from "./added.js";
 import type { Json } from "./hosted.js";
 
 /**
  * Goals (12/17): what a person is trying to get done, read from what Buffalo
  * Projects already holds and never typed in as a goal. An open handoff, the
- * project's next Stage, an open program with a deadline its facts meet, and
- * the applications they track. Each says whose turn it is, what is left and
+ * project's next Stage, a dated event, job or program its people added to it,
+ * an open program with a deadline its facts meet, and the applications they
+ * track. Each says whose turn it is, what is left and
  * what closes it; most close on what a source shows. Nothing here is stored:
  * a person changes a goal by changing the thing it is read from (cancel the
  * handoff, move the project to the back burner, mark the application).
@@ -19,13 +27,24 @@ export const GOAL_LIMIT = 7;
 export const DONE_LIMIT = 5;
 /** How far back "done lately" reads. */
 const DONE_DAYS = 14;
+/** Things added to the project named as goals; the rest are counted. */
+export const ADDED_LIMIT = 3;
 /** Applications named inside the one goal that counts them. */
 const APPLICATIONS_NAMED = 3;
 
 export const goalSchema = z.object({
   /** What it was read from. */
-  from: z.enum(["handoff", "focus", "stage", "program", "applications"]),
+  from: z.enum([
+    "handoff",
+    "focus",
+    "stage",
+    "added",
+    "program",
+    "applications",
+  ]),
   goal: z.string(),
+  /** What was added, on a goal from `added`: an event is on `by`, the rest close then. */
+  kind: z.enum(["job", "event", "funding"]).optional(),
   /** The project it is on; null for something about the person's week. */
   project: z.string().nullable(),
   /**
@@ -119,7 +138,13 @@ const recordRead = z.looseObject({
         .looseObject({
           to: z.string(),
           items: z
-            .array(z.looseObject({ label: z.string(), done: z.boolean() }))
+            .array(
+              z.looseObject({
+                label: z.string(),
+                done: z.boolean(),
+                kinds: z.array(z.string()).optional(),
+              }),
+            )
             .default([]),
         })
         .nullish(),
@@ -195,8 +220,17 @@ function handoffGoals(
   ];
 }
 
-/** The kind of source a "linked" step of the next Stage waits on. */
-const LINKED = /^A (repo|site) linked$/u;
+/**
+ * The attach call for a step any of these kinds settles. Attached as a site,
+ * an address is recognized as the shop, channel, package, events page or
+ * campaign it is; only a repository has to be named as one.
+ */
+function attachCall(projectId: string, kinds: readonly string[]): string {
+  const kind = kinds.includes("repo")
+    ? '<"repo" for a repository, "site" for any other address>'
+    : '"site"';
+  return `buffalo.attach { projectId: "${projectId}", kind: ${kind}, ref: <its address> }`;
+}
 
 function stageGoal(
   projectId: string,
@@ -209,20 +243,20 @@ function stageGoal(
   if (!next || record.measures?.backBurner === true) {
     return null;
   }
-  const left = next.items.filter((item) => !item.done).map((i) => i.label);
-  const kind = left.map((label) => LINKED.exec(label)?.[1]).find(Boolean);
+  const open = next.items.filter((item) => !item.done);
+  const kinds = open.find((item) => item.kinds?.length)?.kinds;
   return {
     from: "stage",
     // "Reach used" read as jargon to a first-time agent (12/17): name it a Stage.
     goal: `Reach the ${next.to.charAt(0).toUpperCase()}${next.to.slice(1)} Stage`,
     project,
     turn: "a-source",
-    left,
+    left: open.map((item) => item.label),
     closes:
       "Its Stage moves when a connected source shows this; nothing typed moves it. After the work, buffalo.attach the same source again to read it now",
     by: null,
-    call: kind
-      ? `buffalo.attach { projectId: "${projectId}", kind: "${kind}", ref: <its address> }`
+    call: kinds
+      ? attachCall(projectId, kinds)
       : `buffalo.project { projectId: "${projectId}" }`,
     link: null,
   };
@@ -276,15 +310,53 @@ function byDeadline(a: Program, b: Program): number {
   return (a.deadline ?? "").localeCompare(b.deadline ?? "");
 }
 
+/** What closes an application to a program. */
+const SUBMITTED =
+  "A submission recorded with its receipt: buffalo.record kind submission";
+
+/** Something the project's people added, on its own date and page: their choice, never a pick of ours. */
+function addedGoal(
+  projectId: string,
+  project: string | null,
+  site: string,
+  item: DatedItem,
+): Goal {
+  const programId = programIdOf(item);
+  return {
+    from: "added",
+    kind: item.kind,
+    goal: addedWords(item),
+    project,
+    turn: "your-person",
+    // Added says nothing about its rules, so the packet is read before a draft.
+    left: programId
+      ? [
+          "Its packet read: each rule it states, against the project's facts",
+          "A person sends any application to the program",
+        ]
+      : [],
+    closes: programId ? SUBMITTED : "Its day passes, or a person takes it off",
+    by: item.date,
+    call: programId
+      ? `buffalo.funding { projectId: "${projectId}", programId: "${programId}" }`
+      : null,
+    link: `${site}${item.path}`,
+  };
+}
+
 /** Every open program with a deadline that the project's facts meet and nobody applied to. */
 function programGoals(
   projectId: string,
   project: string | null,
   raw: Json | null,
+  chosen: ReadonlySet<string | null>,
 ): Goal[] {
   const programs = fundingRead.safeParse(raw).data?.programs ?? [];
   return programs
-    .filter((program) => program.fit === "open" && dated(program))
+    .filter(
+      (program) =>
+        program.fit === "open" && dated(program) && !chosen.has(program.id),
+    )
     .sort(byDeadline)
     .map(
       (program): Goal => ({
@@ -296,8 +368,7 @@ function programGoals(
           "A draft from its packet",
           "A person reviews it and sends it to the program",
         ],
-        closes:
-          "A submission recorded with its receipt: buffalo.record kind submission",
+        closes: SUBMITTED,
         by: program.deadline,
         call: `buffalo.funding { projectId: "${projectId}", programId: "${program.id}" }`,
         link: program.sourceUrl,
@@ -306,15 +377,23 @@ function programGoals(
 }
 
 /**
- * The dated program closing soonest whose rules wait on a company fact
- * nobody answered: a fact for `now`, not a goal, since nothing says the
- * project may apply.
+ * The dated program closing soonest whose rules wait on a company fact nobody
+ * answered, or whose page says something nothing here can decide: a fact for
+ * `now`, not a goal, since nothing says the project may apply.
  */
-export function soonestUnknown(raw: Json | null): Program | null {
+export function soonestUndecided(
+  raw: Json | null,
+  chosen: ReadonlySet<string | null>,
+): Program | null {
   const programs = fundingRead.safeParse(raw).data?.programs ?? [];
   return (
     programs
-      .filter((program) => program.fit === "unknown" && dated(program))
+      .filter(
+        (program) =>
+          ["unknown", "check"].includes(program.fit) &&
+          dated(program) &&
+          !chosen.has(program.id),
+      )
       .sort(byDeadline)
       .at(0) ?? null
   );
@@ -357,8 +436,11 @@ const TURN_ORDER: Goal["turn"][] = [
   "someone-else",
 ];
 
-/** Dated goals first, soonest first; then by whose turn it is. */
+/** What their people added first, then dated goals, soonest first; then by whose turn it is. */
 function inOrder(a: Goal, b: Goal): number {
+  if ((a.from === "added") !== (b.from === "added")) {
+    return a.from === "added" ? -1 : 1;
+  }
   if (a.by !== b.by) {
     return (a.by ?? "9999").localeCompare(b.by ?? "9999");
   }
@@ -367,6 +449,8 @@ function inOrder(a: Goal, b: Goal): number {
 
 /** Every goal in play, in order. Pure: reads answers other tools already return. */
 export function goalsOf(input: {
+  /** Where an added thing's own page is. */
+  readonly site: string;
   readonly handoffs: Json | null;
   readonly week: Json | null;
   readonly focus: {
@@ -387,13 +471,34 @@ export function goalsOf(input: {
     : null;
   const stage = focus ? stageGoal(focus.id, name, focus.record) : null;
   const applications = applicationsGoal(input.week);
+  const funding = focus?.funding ?? null;
+  const at = input.at ?? new Date();
+  const added = focus ? addedOf(focus.record, funding, at).dated : [];
+  const chosen = new Set(added.map(programIdOf));
   return [
     ...handoffGoals(input.handoffs, names),
-    ...(focus ? focusGoals(name, focus.record, input.at ?? new Date()) : []),
+    ...(focus ? focusGoals(name, focus.record, at) : []),
     ...(stage ? [stage] : []),
-    ...(focus ? programGoals(focus.id, name, focus.funding ?? null) : []),
+    ...(focus
+      ? added
+          .slice(0, ADDED_LIMIT)
+          .map((item) => addedGoal(focus.id, name, input.site, item))
+      : []),
+    ...(focus ? programGoals(focus.id, name, funding, chosen) : []),
     ...(applications ? [applications] : []),
   ].sort(inOrder);
+}
+
+/**
+ * The goals the answer names. When they don't all fit, what the project's
+ * people added takes the place of programs nobody chose before a handoff's.
+ */
+export function goalsNamed(goals: readonly Goal[]): Goal[] {
+  const added = goals.filter((goal) => goal.from === "added").length;
+  const over = Math.min(added, Math.max(0, goals.length - GOAL_LIMIT));
+  const programs = goals.filter((goal) => goal.from === "program");
+  const cut = new Set(programs.slice(Math.max(0, programs.length - over)));
+  return goals.filter((goal) => !cut.has(goal)).slice(0, GOAL_LIMIT);
 }
 
 /** What their person and their agents finished lately, newest first. */
@@ -424,7 +529,7 @@ const TURN_WORDS: Record<Goal["turn"], string> = {
 function goalLine(goal: Goal, index: number): string {
   const parts = [
     `${index + 1}. ${goal.goal}${goal.project ? ` (${goal.project})` : ""}`,
-    goal.by ? `by ${goal.by}` : null,
+    goal.by ? `${goal.kind ? dayWord(goal.kind) : "by"} ${goal.by}` : null,
     TURN_WORDS[goal.turn],
     goal.left.length ? `left: ${goal.left.join("; ")}` : null,
     goal.closes ? `closes on: ${goal.closes}` : null,
