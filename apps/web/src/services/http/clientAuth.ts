@@ -5,6 +5,17 @@
 
 import type { User } from "firebase/auth";
 
+type Listen = (callback: (user: User | null) => void) => () => void;
+
+/** Null when the app has no Firebase settings, so nobody can sign in. */
+async function loadFirebaseAuth(): Promise<Listen | null> {
+  const [{ onAuthStateChanged }, { auth }] = await Promise.all([
+    import("firebase/auth"),
+    import("@/services/firebaseAuthClient"),
+  ]);
+  return auth ? (callback) => onAuthStateChanged(auth, callback) : null;
+}
+
 /**
  * Firebase Auth loads when something first watches, not with the page: these
  * islands sit on every job, event and organization page, where most visitors
@@ -12,22 +23,20 @@ import type { User } from "firebase/auth";
  */
 export function watchSignedIn(
   callback: (user: User | null) => void,
+  load: () => Promise<Listen | null> = loadFirebaseAuth,
 ): () => void {
   let stopped = false;
   let stop: (() => void) | undefined;
-  void Promise.all([
-    import("firebase/auth"),
-    import("@/services/firebaseAuthClient"),
-  ]).then(
-    ([{ onAuthStateChanged }, { auth }]) => {
+  void load().then(
+    (listen) => {
       if (stopped) {
         return;
       }
-      if (!auth) {
+      if (!listen) {
         callback(null);
         return;
       }
-      stop = onAuthStateChanged(auth, callback);
+      stop = listen(callback);
     },
     () => {
       // Auth didn't load (offline, a blocked script): nobody is signed in

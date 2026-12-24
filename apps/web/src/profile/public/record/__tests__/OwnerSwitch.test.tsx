@@ -26,9 +26,7 @@ function signedInAs(handle: string | null) {
     "fetch",
     vi.fn(async () => Response.json({ builder: handle ? { handle } : null })),
   );
-  return async (
-    onUser: (user: { getIdToken(): Promise<string> } | null) => void,
-  ) => {
+  return (onUser: (user: { getIdToken(): Promise<string> } | null) => void) => {
     onUser(handle ? { getIdToken: async () => "token" } : null);
     return () => undefined;
   };

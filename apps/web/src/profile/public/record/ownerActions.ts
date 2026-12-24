@@ -85,7 +85,12 @@ import { logger } from "@/utils/logger";
 
 export type OwnerResult<T> =
   | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: string };
+  | {
+      readonly ok: false;
+      readonly error: string;
+      /** Nobody this server knows: signed out, or an account with no Builder yet. */
+      readonly unknown?: true;
+    };
 
 const tokenSchema = z.string().min(20).max(8192);
 const handleSchema = z.string().trim().min(1).max(64);
@@ -110,7 +115,11 @@ async function asOwner<T>(
 ): Promise<OwnerResult<T>> {
   const subject = await subjectOf(token);
   if (!subject) {
-    return { ok: false, error: "Sign in again to change your project." };
+    return {
+      ok: false,
+      error: "Sign in again to change your project.",
+      unknown: true,
+    };
   }
   try {
     return { ok: true, value: await work(subject) };
