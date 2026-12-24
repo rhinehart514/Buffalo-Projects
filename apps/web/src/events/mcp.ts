@@ -494,10 +494,9 @@ function eventsReaders(options: EventsMcpServerOptions) {
 }
 
 /**
- * A way forward when no event matched. "hackathon" used to answer an empty
- * list and nothing else (12/22); now it says which filter emptied it and
- * shows the nearest events: the words without filler, then the topic they
- * name, then whichever words some event does use.
+ * A way forward when no event matched: which filter emptied the list, and the
+ * nearest events: the words without filler, then the topic they name, then
+ * whichever words some event does use.
  */
 async function noEventsMatched(
   events: readonly PublishedEvent[],

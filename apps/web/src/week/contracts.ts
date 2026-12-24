@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { WANTS } from "@/builders/wants";
+import { savedKind } from "@/next-steps/contracts";
 
 // Your week (docs/product.md, 12/14): what is new for a signed-in person's
 // saved searches since they last looked, what changed on what they saved,
@@ -40,7 +41,7 @@ export type WeekSearch = z.infer<typeof weekSearchSchema>;
 /** Something saved that its source has changed or taken down since. */
 export const weekSavedChangeSchema = z.object({
   id: z.string(),
-  kind: z.enum(["job", "event", "venue", "funding"]),
+  kind: savedKind,
   title: z.string(),
   organization: z.string(),
   href: z.string(),

@@ -275,7 +275,7 @@ describe("findWhatMatters", () => {
         parseRequest("events in the coming few weeks", undefined, today).window
           ?.to,
       ).toBe("2026-12-31");
-      // No count: the calendar week after this one, as before.
+      // No count: the calendar week after this one.
       expect(
         parseRequest("events next week", undefined, today).window?.label,
       ).toBe("next week");
