@@ -138,6 +138,23 @@ describe("checking an address", () => {
     );
   });
 
+  it("reads a page whose payment link has a host that won't parse", async () => {
+    const link = "https://xn--a.myshopify.com/x";
+    const world = deps({
+      "https://kiln.example/": () => html(`<a href="${link}">Buy</a>`),
+    });
+
+    const result = await checkAddress("kiln.example", world);
+
+    expect(result.status).toBe("checked");
+    if (result.status !== "checked") {
+      return;
+    }
+    expect(result.check.lines.map((line) => line.text)).toContain(
+      `Takes payment through ${link}`,
+    );
+  });
+
   it("leads with what's wrong, and calls a site that errors Building, not Live", async () => {
     const world = deps({
       "https://broken.example/": () => html("oops", { status: 503 }),

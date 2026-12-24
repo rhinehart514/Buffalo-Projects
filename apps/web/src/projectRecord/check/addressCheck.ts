@@ -299,9 +299,14 @@ function defaultCertificateDaysLeft(
 // ---------------------------------------------------------------------------
 // What a page shows
 
-/** Up to three hosts a page takes payment through. */
+/**
+ * Up to three hosts a page takes payment through. The links are the page's own
+ * text, so one whose host doesn't parse is named whole.
+ */
 function checkoutHosts(page: PageSignals): string[] {
-  const hosts = page.checkoutLinks.map((link) => new URL(link).hostname);
+  const hosts = page.checkoutLinks.map(
+    (link) => URL.parse(link)?.hostname ?? link,
+  );
   return [...new Set(hosts)].slice(0, 3);
 }
 
