@@ -24,14 +24,17 @@ const MODIFIED_FILE_FLOOR = {
   functions: 50,
 };
 
+// Every folder in src counts unless COVERAGE_EXCEPTIONS names it, so a new or
+// renamed one is never skipped by accident.
 const EXECUTABLE_PATH =
-  /^apps\/web\/(?:middleware\.ts|app\/api\/.+\.ts|src\/(?:composition|domain|events|jobs|lib|projects|queries|services|surfaces)\/.+\.ts)$/u;
+  /^apps\/web\/(?:proxy|app\/(?:api|mcp)\/.+|src\/.+)\.ts$/u;
 const COVERAGE_EXCEPTIONS = [
   /(?:^|\/)__tests__\//u,
   /\.(?:test|spec)\.ts$/u,
   /(?:^|\/)types?\.ts$/iu,
   /Types\.ts$/u,
-  /^apps\/web\/src\/(?:data|tokens)\//u,
+  /\/generated\//u,
+  /^apps\/web\/src\/(?:cosmos|data|fonts|middleware|test|tokens|types)\//u,
 ];
 
 export function isCoverageCandidate(filePath) {

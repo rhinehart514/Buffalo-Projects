@@ -1,16 +1,9 @@
 const pnpm = (name, ...args) => ({ name, run: ["pnpm", args] });
 
-export function checkPlan(
-  profile,
-  { workers, relatedTo = null } = {},
-) {
-  const related = relatedTo
-    ? ["--changed", relatedTo, "--passWithNoTests"]
-    : [];
-  const workerLimit = workers ?? (profile === "quick" ? 4 : undefined);
-  const workerArgs = workerLimit
-    ? [`--maxWorkers=${workerLimit}`, "--minWorkers=1"]
-    : [];
+export function checkPlan(profile) {
+  // `quick` runs beside other work on a laptop, so it starts fewer workers.
+  const workerArgs =
+    profile === "quick" ? ["--maxWorkers=4", "--minWorkers=1"] : [];
   const webUnits = pnpm(
     "web unit tests",
     "--filter",
@@ -20,7 +13,6 @@ export function checkPlan(
     "run",
     "--fileParallelism",
     ...workerArgs,
-    ...related,
   );
   const packageUnits = pnpm(
     "package unit tests",
@@ -35,19 +27,8 @@ export function checkPlan(
   const scripts = pnpm("script tests", "test:scripts");
   const antiSlop = pnpm("anti-slop ratchet", "lint:anti-slop");
   const workspaceLint = pnpm("workspace lint", "lint:workspace");
-  if (profile === "quick" || profile === "deploy") {
-    return [
-      typecheck,
-      pnpm("lint", "lint"),
-      scripts,
-      webUnits,
-      packageUnits,
-    ].map((step) => ({
-      ...step,
-      isolated:
-        profile === "deploy" &&
-        [scripts, webUnits, packageUnits].includes(step),
-    }));
+  if (profile === "quick") {
+    return [typecheck, pnpm("lint", "lint"), scripts, webUnits, packageUnits];
   }
   if (profile === "push") {
     // The fastest catch before a PR. Tests, lint and the build run in CI on

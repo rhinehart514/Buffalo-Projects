@@ -7,11 +7,15 @@ import {
 } from "./check-changed-coverage.mjs";
 
 test("limits the changed-file gate to executable server and domain TypeScript", () => {
-  assert.equal(
-    isCoverageCandidate("apps/web/src/projects/service.ts"),
-    true,
-  );
-  assert.equal(isCoverageCandidate("apps/web/app/api/builder/route.ts"), true);
+  for (const path of [
+    "apps/web/proxy.ts",
+    "apps/web/app/api/builder/route.ts",
+    "apps/web/src/projectRecord/store.ts",
+    "apps/web/src/lib/value.ts",
+  ]) {
+    assert.equal(isCoverageCandidate(path), true, path);
+  }
+  assert.equal(isCoverageCandidate("apps/web/src/test/fixtures.ts"), false);
   assert.equal(isCoverageCandidate("apps/web/src/components/Card.tsx"), false);
   assert.equal(isCoverageCandidate("apps/web/src/data/buffalo-jobs.ts"), false);
   assert.equal(isCoverageCandidate("apps/web/src/lib/value.test.ts"), false);
