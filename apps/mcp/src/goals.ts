@@ -1,4 +1,5 @@
 import {
+  FOCUS_MINUTES,
   fundingAnswerSchema,
   handoffsAnswerSchema,
   projectAnswerSchema,
@@ -173,15 +174,12 @@ function stageGoal(
   };
 }
 
-/** A focus line is what an agent is doing now; it lapses after this long. */
-const FOCUS_MS = 30 * 60_000;
-
 /**
  * What an agent said it is working on in the last half hour, newest per
  * agent: the person's other agents see it and don't start the same thing.
  */
 function focusGoals(project: string | null, raw: Json, now: Date): Goal[] {
-  const after = new Date(now.getTime() - FOCUS_MS).toISOString();
+  const after = new Date(now.getTime() - FOCUS_MINUTES * 60_000).toISOString();
   const newest = new Map<string, string>();
   for (const event of projectAnswerSchema.safeParse(raw).data?.recent ?? []) {
     const who = event.actor?.kind === "agent" ? event.actor.label : undefined;

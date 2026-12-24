@@ -601,6 +601,9 @@ const RETIRED = (message: string): EventKindRule => ({
   retired: message,
 });
 
+/** What an agent says it is on now lapses after this long. */
+export const FOCUS_MINUTES = 30;
+
 export const EVENT_KIND_RULES: Readonly<Record<EventKind, EventKindRule>> = {
   note: { writers: ["person", "agent"], publishable: true },
   // A decision is a person's. An agent records a note; before 12/12 its
@@ -636,7 +639,7 @@ export const EVENT_KIND_RULES: Readonly<Record<EventKind, EventKindRule>> = {
   focus: {
     writers: ["agent"],
     supersedes: true,
-    ttlMinutes: 30,
+    ttlMinutes: FOCUS_MINUTES,
     publishable: false,
   },
   loop: {

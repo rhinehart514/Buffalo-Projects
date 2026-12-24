@@ -14,7 +14,7 @@ import {
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { hintsFor } from "./annotations.js";
+import { cardMeta, hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
 
@@ -228,9 +228,7 @@ With teamId: the team's table. rows: each project with focus (one fact), quiet (
           .optional(),
       },
       annotations: hintsFor("buffalo.team"),
-      _meta: appUri
-        ? { ui: { resourceUri: appUri, visibility: ["model", "app"] } }
-        : undefined,
+      _meta: cardMeta(appUri),
     },
     async ({ teamId, grouping, since }) => {
       if (!teamId) {

@@ -8,6 +8,7 @@ import {
   agentEventInputSchema,
   agentEventKindSchema,
   changesCursorSchema,
+  FOCUS_MINUTES,
   handoffArtifactSchema,
   keyConnectorSchema,
   SHARED_NOTE_LIMITS,
@@ -19,7 +20,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { resolveBaseUrl } from "./context.js";
-import { hintsFor } from "./annotations.js";
+import { cardMeta, hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { registerFundingTools } from "./fundingTools.js";
 import { registerHandoffTools } from "./handoffTools.js";
@@ -37,8 +38,8 @@ import { registerWeekTools } from "./weekTools.js";
 import { withYourMove } from "./yourMove.js";
 
 /**
- * The project record for agents: four tools over one shared record, plus
- * funding. Every write is idempotent by clientId, attributed to this key, and
+ * The project record for agents: every buffalo.* tool over one shared record.
+ * Every write is idempotent by clientId, attributed to this key, and
  * private.
  */
 
@@ -73,9 +74,7 @@ function register<Schema extends z.ZodObject<z.ZodRawShape>>(
       description: tool.description,
       inputSchema: tool.schema.shape,
       annotations: hintsFor(tool.name),
-      _meta: tool.appUri
-        ? { ui: { resourceUri: tool.appUri, visibility: ["model", "app"] } }
-        : undefined,
+      _meta: cardMeta(tool.appUri),
     },
     async (rawInput) => {
       const result = await tool.handler(tool.schema.parse(rawInput));
@@ -98,7 +97,7 @@ function withNext(raw: Json): Json {
   }
   // The project that moved most, so the first read is never an empty one.
   const first = busiestRow(parsed.data.projects)?.project;
-  const site = resolveBaseUrl().replace(/\/+$/u, "");
+  const site = resolveBaseUrl();
   const next = first
     ? `Read a project before working on it: buffalo.project { projectId: "${first.id}" } (${first.name}) returns its record, its owners' notes and what moves its Stage next.`
     : `No projects reach this key yet. To bring your person's projects in, call buffalo.onboard with their repos and sites, then buffalo.start with the ones they pick; they can also add one at ${site}/projects. If they have projects, this key was limited to ones that are gone; see ${site}/agents.`;
@@ -272,7 +271,7 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
   register(server, {
     name: "buffalo.record",
     title: "Record events on a project",
-    description: `Record what happened on one project, up to 50 events a call. Give each a clientId you would reuse on retry (a run id, commit sha): retries never duplicate. Kinds you can write: ${agentEventKindSchema.options.join(", ")}. focus says what you are on now and expires in 30 minutes; submission is for after a person sent an application, with data { programId, receiptUrl }. Decisions are a person's and work items stay in your own tracker: record a note instead. What you record is your claim: Stage and anything public move only on what a source shows. On a source we can't read (attach it with buffalo.attach and pass its sourceId), a commit, release, deploy or measure counts in your person's own charts, marked as reported. ${RECORD_RULE}`,
+    description: `Record what happened on one project, up to 50 events a call. Give each a clientId you would reuse on retry (a run id, commit sha): retries never duplicate. Kinds you can write: ${agentEventKindSchema.options.join(", ")}. focus says what you are on now and expires in ${FOCUS_MINUTES} minutes; submission is for after a person sent an application, with data { programId, receiptUrl }. Decisions are a person's and work items stay in your own tracker: record a note instead. What you record is your claim: Stage and anything public move only on what a source shows. On a source we can't read (attach it with buffalo.attach and pass its sourceId), a commit, release, deploy or measure counts in your person's own charts, marked as reported. ${RECORD_RULE}`,
     schema: z
       .object({
         projectId: projectIdInputSchema,

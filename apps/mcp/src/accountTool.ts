@@ -321,7 +321,7 @@ export function registerAccountTool(server: McpServer): void {
           read(recordRoutes.kept(), "count what is kept"),
         ]);
       const answer = accountAnswer({
-        site: resolveBaseUrl().replace(/\/+$/u, ""),
+        site: resolveBaseUrl(),
         portfolio,
         teams,
         handoffs,

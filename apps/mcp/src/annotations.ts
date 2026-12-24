@@ -33,6 +33,13 @@ const HINTS = {
   "writes-outside": WRITES_OUTSIDE,
 } as const;
 
+/** Ties a tool to the card (an MCP App) a host draws its answer in, when there is one. */
+export function cardMeta(appUri: string | undefined) {
+  return appUri
+    ? { ui: { resourceUri: appUri, visibility: ["model", "app"] } }
+    : undefined;
+}
+
 export function hintsFor(tool: AgentToolName): ToolAnnotations {
   return HINTS[agentToolActs(tool)];
 }

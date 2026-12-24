@@ -1,3 +1,4 @@
+import { FOCUS_MINUTES } from "@buffalo/schema";
 import type {
   EventKind,
   RecordEvent,
@@ -67,8 +68,8 @@ export interface Presence {
   readonly at: string;
 }
 
-/** A focus counts as current for this long (EVENT_KIND_RULES.focus.ttlMinutes). */
-export const PRESENCE_MINUTES = 30;
+/** An agent shows as here for as long as what it said it is on lasts. */
+export const PRESENCE_MINUTES = FOCUS_MINUTES;
 const NEWEST = 3;
 
 /** The windows a stored event falls in, given its Buffalo day in the window. */
