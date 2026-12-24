@@ -203,7 +203,7 @@ describe("/api/agent/mcp", () => {
     );
   });
 
-  it("is one server: /mcp answers exactly as this route, and nothing without a key", async () => {
+  it("is one server: /mcp answers a key exactly as this route, and this route nothing without one", async () => {
     const viaMcp = await handlePublicMcpRequest(
       rpc("tools/list", undefined, { Authorization: `Bearer ${AGENT_KEY}` }),
       deps(),
@@ -215,20 +215,11 @@ describe("/api/agent/mcp", () => {
       (await toolNames(handler(), AGENT_KEY)).sort(),
     );
 
-    const noKey = await handlePublicMcpRequest(
-      new Request("https://buffaloprojects.com/mcp", {
-        method: "POST",
-        headers: {
-          Accept: "application/json, text/event-stream",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
-      }),
-      deps(),
-    );
+    // This address is for a person's own work, so its apps sign in at once.
+    const noKey = await handler()(rpc("tools/list", undefined));
     expect(noKey.status).toBe(401);
     expect(noKey.headers.get("WWW-Authenticate")).toContain(
-      `resource_metadata="${BASE_URL}/.well-known/oauth-protected-resource/mcp"`,
+      `resource_metadata="${BASE_URL}/.well-known/oauth-protected-resource/api/agent/mcp"`,
     );
   });
 

@@ -318,6 +318,7 @@ test("outcomes, refusals and account steps are counted apart from callers", () =
       ...base,
       method: "refused",
       reason: "no-key",
+      tool: "buffalo.project",
       caller: "net-2",
       timestamp: "2026-12-19T11:00:00.000Z",
     },
@@ -339,6 +340,7 @@ test("outcomes, refusals and account steps are counted apart from callers", () =
     callers: 2,
     callersSignedIn: 1,
     byReason: { "no-key": 2 },
+    byTool: { "buffalo.project": 1 },
   });
   assert.deepEqual(summary.outcomes, {
     search_jobs: { calls: 3, errors: 1, empty: 1, ms: 120 },
@@ -346,4 +348,33 @@ test("outcomes, refusals and account steps are counted apart from callers", () =
   // A refused call or an account step is nobody's connection or tool call.
   assert.equal(summary.others.callers, 1);
   assert.equal(summary.others.toolCalls, 3);
+});
+
+test("apps people use are told apart from directories and scanners", () => {
+  const connect = (caller, client) => ({
+    ...base,
+    method: "initialize",
+    tool: null,
+    client,
+    caller,
+    timestamp: "2026-12-24T12:00:00.000Z",
+  });
+  const { peopleApps } = summarize([
+    connect("home", "claude-code"),
+    connect("office", "openai-mcp"),
+    connect("bot", "mcpbeat"),
+    {
+      ...base,
+      method: "tools/call",
+      tool: "search_jobs",
+      client: null,
+      caller: "home",
+      timestamp: "2026-12-24T12:01:00.000Z",
+    },
+  ]).others;
+  assert.deepEqual(peopleApps, {
+    networks: 2,
+    readers: 1,
+    byApp: { "claude-code": 1, "openai-mcp": 1 },
+  });
 });

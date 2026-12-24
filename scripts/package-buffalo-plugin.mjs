@@ -308,7 +308,7 @@ export async function validatePackage(
   );
   assert(
     auth.type === "oauth",
-    'Every call to /mcp needs an account (12/15), so auth.type must be "oauth"',
+    'A person\'s own tools on /mcp need sign-in, so auth.type must be "oauth"',
   );
   // OpenAI asks for these even when the server publishes discovery metadata
   // (developers.openai.com/plugins/deploy/submission, read 12/15). Each must be

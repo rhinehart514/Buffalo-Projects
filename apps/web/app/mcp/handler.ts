@@ -21,21 +21,22 @@ function methodNotAllowed(): Response {
   return failure(405, "Method not allowed.");
 }
 
-const signedIn = createAgentMcpPostHandler();
+const answer = createAgentMcpPostHandler({}, { open: true });
 
 /**
- * Every call needs an account (12/15): /mcp is the signed-in server, the same
- * one /api/agent/mcp answers. Without a key it answers 401 with this
- * address's sign-in (RFC 9728), so an MCP client opens the browser as soon
- * as the server is added, before it lists a single tool.
+ * Open to anyone (Jacob, 12/24): without a key, connecting, listing and every
+ * public tool work, and a call to a person's own `buffalo.*` tool answers 401
+ * with this address's sign-in (RFC 9728), so the app opens the browser right
+ * then and retries. With a key it is the same server as /api/agent/mcp. A key
+ * that stopped working always gets the 401, so its app signs in again.
  */
 export function handlePublicMcpRequest(
   request: Request,
   overrides?: Partial<AgentMcpDependencies>,
 ): Promise<Response> {
   return overrides
-    ? createAgentMcpPostHandler(overrides)(request)
-    : signedIn(request);
+    ? createAgentMcpPostHandler(overrides, { open: true })(request)
+    : answer(request);
 }
 
 function guardedMethodResponse(

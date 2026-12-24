@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.rhinehart514/buffalo-projects",
   "title": "Buffalo Projects",
-  "description": "Your projects and account from your agent, plus Buffalo and WNY jobs, events and funding. Sign in.",
+  "description": "Buffalo and WNY jobs, events and funding with no account. Sign in only for your own projects.",
   "websiteUrl": "https://buffaloprojects.com/developers",
   "icons": [
     {
@@ -24,7 +24,7 @@
     "url": "https://github.com/rhinehart514/Buffalo-Projects",
     "source": "github"
   },
-  "version": "2.0.0",
+  "version": "2.1.0",
   "remotes": [
     {
       "type": "streamable-http",

@@ -35,7 +35,7 @@ export const SURFACES: readonly Surface[] = [
     endpoint: "/mcp",
     href: "#mcp",
     summary:
-      "One server for Claude, ChatGPT, or your own agent: your projects and account, plus jobs, events, Organizations, funding, and project checks. Free with an account.",
+      "One server for Claude, ChatGPT, or your own agent: jobs, events, Organizations, funding, and project checks with no account, plus your own projects when you sign in.",
   },
   {
     name: "Buffalo Jobs Data",

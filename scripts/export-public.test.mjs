@@ -120,5 +120,5 @@ test("the mirror installs as a Claude Code marketplace and a Gemini CLI extensio
   const gemini = JSON.parse(files["gemini-extension.json"]);
   assert.equal(gemini.version, plugin.version);
   assert.ok(gemini.mcpServers.buffalo.httpUrl.startsWith(`${MCP_URL}?`));
-  assert.match(files["README.md"], /needs a free Buffalo Projects account/);
+  assert.match(files["README.md"], /Jobs, events, organizations and funding need no account/);
 });

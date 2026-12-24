@@ -1,19 +1,20 @@
 # Buffalo Projects MCP
 
-A signed-in agent reaches one person's projects, teams, handoffs, saved searches and account ([record tools](#project-record-tools)). It also reads the Buffalo and Western New York record: jobs, events, organizations, funding and project checks. Every call needs a free Buffalo Projects account. Product rules are in [product](product.md).
+Any agent reads the Buffalo and Western New York record with no account: jobs, events, organizations, funding and project checks. A signed-in agent also reaches one person's projects, teams, handoffs, saved searches and account ([record tools](#project-record-tools)). Product rules are in [product](product.md).
 
 - It is the live service. There is no test mode or sandbox (`LIVE_SERVICE` in `apps/mcp/src/servers.ts` tells every connection so). An agent writes only what its person asked for. To see what a write would do, pass `preview: true`.
 - Every public tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
 - There are no builder reads. Nothing about a builder is public.
 - `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page, through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed. A package named the way people say it ("npm zod") is read as its registry page.
 
-The public tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`. Production `tools/list`, called with an agent key from `/agents`, is what is live. A tool is not live until it is merged, deployed and listed there.
+The public tool list is `PUBLIC_MCP_TOOLS` in `apps/web/app/mcp/serverCard.ts`, checked against `tools/list` by `apps/web/app/mcp/publicServer.test.ts`. Production `tools/list` is what is live. A tool is not live until it is merged, deployed and listed there.
 
 ## Endpoints
 
 | Endpoint                                               | Use                                                                                         | Auth                                  |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `https://buffaloprojects.com/mcp` and `/api/agent/mcp` | The same server at two addresses: a person's record tools plus every public tool            | OAuth sign-in or a key, on every call |
+| `https://buffaloprojects.com/mcp`                      | Every public tool, plus a person's record tools once they sign in                           | None for public tools; OAuth sign-in or a key for `buffalo.*` |
+| `https://buffaloprojects.com/api/agent/mcp`            | The same server, for a person's own work: apps sign in as soon as it is added               | OAuth sign-in or a key, on every call |
 | `GET /api/events`                                      | `search_events` over HTTP: the same function (`searchAgentEvents`), so filters never differ | None                                  |
 | `/api/jobs/mcp`, `/api/events/mcp`                     | Retired. Every method answers 308 to `/mcp`                                                 | None                                  |
 | `apps/cli`                                             | The `buffalo` command: a builder's own Projects, run locally                                | Local, owner-authorized               |
@@ -47,7 +48,7 @@ Use a client's remote Streamable HTTP option. Not stdio, not SSE. The setup list
 - Claude Code: `claude plugin marketplace add rhinehart514/buffalo-projects-mcp`, then `claude plugin install buffalo-projects@buffalo-projects` (`.claude-plugin/marketplace.json`).
 - Gemini CLI: `gemini extensions install https://github.com/rhinehart514/buffalo-projects-mcp` (`gemini-extension.json`). The gallery lists it by the repository's `gemini-cli-extension` topic.
 
-Both carry the Claude plugin's manifest (`plugins/buffalo-discovery/.claude-plugin/plugin.json`: name, description, version). The plugin's `.mcp.json` points Claude Code at `/mcp`, so it signs in like any client.
+Both carry the Claude plugin's manifest (`plugins/buffalo-discovery/.claude-plugin/plugin.json`: name, description, version). The plugin's `.mcp.json` points Claude Code at `/mcp`, so public tools work at once and `/mcp` in Claude Code signs in for the rest.
 
 - Claude's plugin directory: claude.ai/directory/manage, Plugin bundle, folder `plugins/buffalo-discovery` of the mirror. `claude plugin validate ./plugins/buffalo-discovery` runs its checks. The server goes in that directory separately, as an MCP connector.
 - `plugins/buffalo-discovery/plugin.json` and `mcp.json` are the ChatGPT package, with its own version. `scripts/package-buffalo-plugin.mjs` leaves the Claude-only files (`claudeOnlyFiles`, including the `buffalo-builder` skill) out of its ZIP.
@@ -89,9 +90,11 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 
 `apps/mcp` holds twenty `buffalo.*` tools: `account`, `attach`, `column`, `connect`, `funding`, `handoff`, `handoff_rules`, `handoffs`, `now`, `onboard`, `project`, `record`, `role_draft`, `roles`, `share`, `start`, `team`, `team_ask`, `update`, `week`. It also holds the source of the opportunities card (`src/app/discovery-card.*`), which `pnpm mcp:build:discovery` bundles into `apps/web/src/adapters/mcp/generated/` for `show_buffalo_opportunities`.
 
-- One server: `createPublicMcpServer({ record: true })` answers at `/mcp` and `/api/agent/mcp` with every public tool plus these twenty. A token is good at either address.
-- A call with no key or a revoked one, `initialize` included, answers HTTP 401 with the sign-in for the address it came to (`/.well-known/oauth-protected-resource/mcp` on `/mcp`). The client opens the browser, the person says yes once, and the client retries with the key it was given. There is no accountless server and no `sign_in` tool. The deploy check (`scripts/verify-live.mjs`) passes only on that 401 and a sign-in it can read.
-- `logMcpUsage` logs each answered call: the tool, `ok`, `results`, `ms`, and `account` (a keyed hash of the person). Never the arguments or the answer. A call turned away before a tool is one `refused` line with the reason (`logMcpRefusal`).
+- One server: with a key, `/mcp` and `/api/agent/mcp` both answer with every public tool plus these twenty. A token is good at either address.
+- With no key, `/mcp` connects, lists every tool and runs the public ones (`app/mcp/openCalls.ts`). A call to a `buffalo.*` tool answers HTTP 401 with the sign-in (`/.well-known/oauth-protected-resource/mcp`): the client opens the browser, the person says yes once, and the client retries the same call. Claude [goes by the 401](https://claude.com/docs/connectors/building/lazy-authentication.md); ChatGPT [reads](https://developers.openai.com/apps-sdk/build/auth.md) `_meta.securitySchemes` on each listed tool and the same challenge in the answer.
+- The server that runs a call without a key never holds the `buffalo.*` tools, takes one tool call per request and 64 KiB, and spends from its address's 120 requests a minute.
+- A key that no longer works answers 401 on every call at both addresses, `initialize` included, so its app signs in again instead of quietly losing the person's projects. `/api/agent/mcp` answers that to a call with no key too. The deploy check (`scripts/verify-live.mjs`) passes only when tools list without a key and a person's own tool answers 401 with a sign-in it can read.
+- `logMcpUsage` logs each answered call: the tool, `ok`, `results`, `ms`, and `account` (a keyed hash of the person, null without a key). Never the arguments or the answer. A call turned away is one `refused` line with the reason, and the tool when a `buffalo.*` one needed sign-in (`logMcpRefusal`).
 - Every `buffalo.*` tool that writes takes `preview: true` (`apps/mcp/src/preview.ts`): it writes nothing and answers `{ preview, wrote: false, tool, would, seenBy }`, the input it would send and who would see it. It checks the input's shape and that the project is reachable; the record's own rules run only on the real call. `previewAccount.test.ts` holds that every writing tool offers it and no reading tool does.
 - Answers to a signed-in caller start with `Your move: N handoffs (buffalo.handoffs)` when anything waits on its key or person (`apps/mcp/src/yourMove.ts`, cached 20 seconds). Nothing is sent.
 
@@ -288,5 +291,5 @@ Run it with `RUNS=3` before changing a tool's name, description, inputs or `next
 6. The A2A agent card at `/.well-known/agent-card.json` (`app/mcp/agentCard.ts`) describes the same reads as skills and points at `/mcp`; we serve MCP, not A2A, and the card says so.
 7. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging (needs gcloud, logged in). Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as ours.
    - Quote readers and real reads, not callers. A probe only connects. An agent lists or calls tools. A real read is any tool call except `CONNECT_TOOLS` (`scripts/mcp-usage.mjs`). Readers back another day is the retention number.
-   - "Accounts" follows the keyed account hash from made to an agent key to a tool call, a real read, and a read on another day: quote these for people. "Turned away" counts refused calls. "What tool calls came to" gives errors, empty answers and median time per tool.
+   - "Accounts" follows the keyed account hash from made to an agent key to a tool call, a real read, and a read on another day: quote these for people. "From Claude, ChatGPT, Cursor..." counts networks that connected from an app people use, which is how to tell people from crawlers without an account. "Turned away" counts refused calls and the tools they reached for. "What tool calls came to" gives errors, empty answers and median time per tool.
    - Usage lines are kept ten years in the `mcp-usage` log bucket; the default bucket keeps 30 days. The report reads both.

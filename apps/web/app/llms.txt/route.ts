@@ -53,7 +53,7 @@ function factSheet(counts: PublicCounts, today: string): string {
   return `Facts (as of ${asOf}):
 
 - ${SITE_DISAMBIGUATION}
-- Price: free for every individual. Jobs, events, organizations, funding, the jobs data and the JSON APIs need no account; the MCP server needs a free one.
+- Price: free for every individual. Jobs, events, organizations, funding, the jobs data, the JSON APIs and the MCP server's public tools need no account; keeping your own projects needs a free one.
 ${coverage}
 - Every job and event names its source and links the original listing; the source is the final word.
 - Each job and event page has a Markdown copy at the same address plus .md (for example ${SITE_URL}/jobs/<slug>.md), for agents. It is noindex; cite the HTML page.
@@ -121,7 +121,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [MCP](${SITE_URL}/mcp): Streamable HTTP, mainly for a person's own projects and account, so every call needs a free Buffalo Projects account: an MCP client opens sign-in (OAuth 2.1 with PKCE) when it connects, or send an agent key from ${SITE_URL}/agents. Rate-limited. Beside the person's own buffalo.* tools, its ${PUBLIC_MCP_TOOLS.length} tools for jobs, events, organizations, funding and project checks: ${PUBLIC_MCP_TOOLS.join(", ")}. Every one of those reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields.
+- [MCP](${SITE_URL}/mcp): Streamable HTTP, no account needed, rate-limited. Its ${PUBLIC_MCP_TOOLS.length} public tools for jobs, events, organizations, funding and project checks: ${PUBLIC_MCP_TOOLS.join(", ")}. Every one of those reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields. It also has the buffalo.* tools for a person's own projects and account: calling one opens a free sign-in (OAuth 2.1 with PKCE), or send an agent key from ${SITE_URL}/agents.
 - [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
 - [A2A agent card](${SITE_URL}/.well-known/agent-card.json): The same capabilities as an Agent2Agent card (skills, examples, the MCP endpoint), for agent registries.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
