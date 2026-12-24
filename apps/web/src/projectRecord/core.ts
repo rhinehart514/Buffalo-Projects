@@ -438,6 +438,19 @@ export const OUTSIDE_KINDS: readonly SourceKind[] = [
   "store",
 ];
 
+/** How a recognized address is read; null when its service refuses automated reads (refused at paste). */
+export type PublicReader =
+  | "youtube"
+  | "feed"
+  | "podcast"
+  | "shopify"
+  | "npm"
+  | "pypi"
+  | "huggingface"
+  | "luma"
+  | "meetup"
+  | "kickstarter";
+
 /** The Stage evidence reaches: what foldState and a no-account reading both use. */
 export function stageFrom(
   events: readonly RecordEvent[],

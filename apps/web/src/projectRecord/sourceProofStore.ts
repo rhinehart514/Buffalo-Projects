@@ -129,3 +129,9 @@ export async function takenElsewhere(
       .map((source) => source.id),
   );
 }
+
+/** A short code for a project to show on a page it says it runs: bp- and six letters or digits. */
+export function proofCodeFrom(bytes: Uint8Array): string {
+  const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
+  return `bp-${Array.from(bytes.slice(0, 6), (b) => alphabet[b % alphabet.length]).join("")}`;
+}

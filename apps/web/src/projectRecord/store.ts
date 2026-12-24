@@ -46,6 +46,7 @@ import {
   withoutPerson,
   type ActorGrant,
   type ProjectState,
+  type PublicReader,
 } from "./core";
 import { writeInternalEvent } from "./eventLogStore";
 import { currentState, foldNow, keepFold } from "./foldStore";
@@ -64,12 +65,12 @@ import {
 } from "./handoffStore";
 import { prepareMembers } from "./membersStore";
 import { deleteProjectTree } from "./projectTreeStore";
-import { proofCodeFrom, type PublicReader } from "./read/public";
 import { forgetBoardGrants, leaveSharedBoards } from "./sharedBoardsStore";
 import {
   githubOwnerOf,
   mayWait,
   needsProof,
+  proofCodeFrom,
   waitingRepoRef,
   waitsOnProof,
 } from "./sourceProofStore";

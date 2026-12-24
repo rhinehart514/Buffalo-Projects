@@ -17,7 +17,7 @@ import "server-only";
 import { RECORD_LIMITS, type RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import type { ActorGrant } from "../core";
+import type { ActorGrant, PublicReader } from "../core";
 import { confirmSource, releaseIfTaken } from "../sourceClaimStore";
 import { githubOwnerOf } from "../sourceProofStore";
 import { loadProject, systemGrant, updateProject } from "../store";
@@ -28,7 +28,6 @@ import {
   ReadRefused,
   recognizePublic,
   showsCode,
-  type PublicReader,
 } from "./public";
 import { publicReaderOf, readPublicInto, type ReadDeps } from "./write";
 

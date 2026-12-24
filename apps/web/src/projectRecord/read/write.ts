@@ -10,7 +10,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { type FactLine } from "../contracts";
-import { RecordRuleBroken } from "../core";
+import { RecordRuleBroken, type PublicReader } from "../core";
 import { pageCheckName, SITE_CHECK } from "../doneWhen";
 import { pagesWaitingOn } from "../handoffStore";
 import {
@@ -43,7 +43,6 @@ import {
   readPublicSource,
   recognizePublic,
   type Fetcher,
-  type PublicReader,
 } from "./public";
 
 import type { BuilderPatch } from "@/builders/service";
