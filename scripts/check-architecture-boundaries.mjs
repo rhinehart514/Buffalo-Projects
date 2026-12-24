@@ -203,8 +203,27 @@ const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
 // store.ts's helpers. Routes, tests and scripts go through their functions.
 const PROJECT_RECORD_STORAGE_OWNER =
   /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
-const PROJECT_RECORD_COLLECTION_PATTERN =
-  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordAgentCalls|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes|recordSourceSecrets|recordTeamLinks|recordHandoffs)["'`]/u;
+/** Says what account deletion does with each record collection, by name. */
+const RECORD_PERSONAL_DATA = "apps/web/src/account/recordPersonalData.ts";
+/**
+ * A collection name as a store writes it: `recordHandoffs`, `projectRecords`.
+ * Read from the stores themselves, so a new collection is guarded the day it
+ * is added.
+ */
+const PROJECT_RECORD_COLLECTION_LITERAL =
+  /["'`](projectRecords|record[A-Z][A-Za-z]*)["'`]/gu;
+
+async function projectRecordCollections(root, files) {
+  const names = new Set();
+  for (const file of files) {
+    if (!PROJECT_RECORD_STORAGE_OWNER.test(file)) continue;
+    const source = await readFile(join(root, file), "utf8");
+    for (const [, name] of source.matchAll(PROJECT_RECORD_COLLECTION_LITERAL)) {
+      names.add(name);
+    }
+  }
+  return names;
+}
 
 const MCP_RAW_FETCH_OWNERS = new Set(["apps/mcp/src/hosted.ts"]);
 
@@ -238,6 +257,7 @@ const EXCUSED_FILES = new Set([
     ...owners,
   ]),
   ...RETIRED_COLLECTION_OWNERS,
+  RECORD_PERSONAL_DATA,
   ...MCP_RAW_FETCH_OWNERS,
   ...LINK_TOKEN_RESPONSE_ALLOWLIST,
 ]);
@@ -989,6 +1009,7 @@ async function checkRetiredProductSurfaces(root, files) {
 
 async function checkCanonicalRecordBoundaries(root, files) {
   const violations = [];
+  const recordCollections = await projectRecordCollections(root, files);
 
   for (const file of files) {
     if (isTestOrScriptFile(file)) {
@@ -1049,7 +1070,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
         violation(
           "vouch-storage-owner",
           file,
-          "Vouches are retired; only account deletion (src/builders/deletion.ts) may touch stored vouches",
+          "Vouches are retired; only account deletion (src/account/deletion.ts) may touch stored vouches",
         ),
       );
     }
@@ -1062,14 +1083,17 @@ async function checkCanonicalRecordBoundaries(root, files) {
         violation(
           "waitlist-storage-owner",
           file,
-          "The waitlist is retired; only account deletion (src/builders/deletion.ts) may touch waitlistEntries",
+          "The waitlist is retired; only account deletion (src/account/deletion.ts) may touch waitlistEntries",
         ),
       );
     }
 
     if (
-      PROJECT_RECORD_COLLECTION_PATTERN.test(source) &&
-      !PROJECT_RECORD_STORAGE_OWNER.test(file)
+      !PROJECT_RECORD_STORAGE_OWNER.test(file) &&
+      file !== RECORD_PERSONAL_DATA &&
+      [...source.matchAll(PROJECT_RECORD_COLLECTION_LITERAL)].some(([, name]) =>
+        recordCollections.has(name),
+      )
     ) {
       violations.push(
         violation(
