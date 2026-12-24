@@ -1,10 +1,18 @@
-import { accountKeptSchema, type AccountKept } from "@buffalo/schema";
+import { accountKeptSchema } from "@buffalo/schema";
+import type { z } from "zod";
 
 import { counted } from "@/lib/counted";
 
 /** What deleting an account removes, counted; read by settings before the delete. */
-export const accountDeletionPreviewSchema = accountKeptSchema;
-export type AccountDeletionPreview = AccountKept;
+export const accountDeletionPreviewSchema = accountKeptSchema.omit({
+  agentCalls: true,
+  finishedHandoffs: true,
+  applications: true,
+  nights: true,
+});
+export type AccountDeletionPreview = z.infer<
+  typeof accountDeletionPreviewSchema
+>;
 
 function list(parts: readonly string[]) {
   if (parts.length <= 1) {

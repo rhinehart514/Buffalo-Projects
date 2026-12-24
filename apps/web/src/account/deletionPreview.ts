@@ -1,8 +1,8 @@
+import type { AccountKept } from "@buffalo/schema";
 import type { Firestore, Query } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { ACCOUNT_LINKS, EMAIL_KEYED_COLLECTIONS } from "./deletion";
-import type { AccountDeletionPreview } from "./deletionPreviewContract";
 
 import type { LinkedCount } from "@/domain/personalData";
 import { DOOR_REQUESTS_COLLECTION } from "@/emailDoor/personalData";
@@ -39,7 +39,7 @@ export async function accountDeletionPreview(
   db: Firestore,
   uid: string,
   email: string | null = null,
-): Promise<AccountDeletionPreview> {
+): Promise<AccountKept> {
   const home = db.collection("builders").doc(uid);
   const address = email?.trim().toLowerCase() ?? null;
   const [
