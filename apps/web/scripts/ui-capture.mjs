@@ -84,10 +84,23 @@ async function signIn(context, options) {
     });
     // The page opens on the email-link door; the password form is behind
     // its own toggle.
-    await page.getByRole("button", { name: "Use a password" }).click();
+    // A click before the form has hydrated does nothing, so press until it opens.
+    const password = page.locator("#password");
+    for (
+      let tries = 0;
+      tries < 30 && !(await password.isVisible());
+      tries += 1
+    ) {
+      await page.getByRole("button", { name: "Use a password" }).click();
+      await password.waitFor({ timeout: 1_000 }).catch(() => undefined);
+    }
     await page.locator("#email").fill(options.signIn.email);
-    await page.locator("#password").fill(options.signIn.password);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await password.fill(options.signIn.password);
+    // The sidebar has a Sign in button of its own.
+    await page
+      .locator("#main-content")
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
     await page.waitForURL((url) => url.pathname.startsWith("/app"), {
       timeout: 60_000,
     });
