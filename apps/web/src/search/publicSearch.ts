@@ -12,6 +12,8 @@ import {
 import type { PublicMapItem, PublicMapLayer, PublicMapOpening } from "./types";
 import { publicMapItemLayers } from "./view";
 
+import { PLAUSIBLE_PAY } from "@/jobs/payPlausibility";
+import { ANNUAL_FACTOR } from "@/jobs/payUnits";
 import { readPlaces, segmentText } from "@/places/searchPlaces";
 import type { PublicSearchDecision } from "@/queries/searchJudgment";
 import {
@@ -316,8 +318,6 @@ const HOURLY_PAY =
 /** A yearly amount: "$50k", "$50,000", "at least 60k", "$55,000/yr". */
 const ANNUAL_PAY =
   /(?:\$|at least |over |above )(\d{2,3})(?:[,.]?(\d{3})|k)\b(?:\s*(?:\/\s*|an?\s+|per\s+)(?:yr|year|annum)\b)?/i;
-/** A year of full-time hours, as the jobs index annualizes posted pay. */
-const HOURS_A_YEAR = 2080;
 
 /** Words before or after an amount that make it the most, not the least. */
 const CEILING_BEFORE =
@@ -360,10 +360,11 @@ function payAsks(query: string): PayAsk[] {
         };
       },
     );
+  const [leastHourly, mostHourly] = PLAUSIBLE_PAY.hour;
   const hourly = read(
     HOURLY_PAY,
-    (match) => Math.round(Number(match[1] ?? match[2]) * HOURS_A_YEAR),
-    [5 * HOURS_A_YEAR, 500 * HOURS_A_YEAR],
+    (match) => Math.round(Number(match[1] ?? match[2]) * ANNUAL_FACTOR.hour),
+    [leastHourly * ANNUAL_FACTOR.hour, mostHourly * ANNUAL_FACTOR.hour],
   );
   return hourly.length
     ? hourly
@@ -371,7 +372,7 @@ function payAsks(query: string): PayAsk[] {
         ANNUAL_PAY,
         ([, thousands, rest]) =>
           rest ? Number(`${thousands}${rest}`) : Number(thousands) * 1_000,
-        [10_000, 1_000_000],
+        PLAUSIBLE_PAY.year,
       );
 }
 
