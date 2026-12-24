@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 
-import { ciTier, parseNameStatus, SMALL_LIMIT } from "./ci-tier.mjs";
+import { ciTier, parseNameStatus, RISKY, SMALL_LIMIT } from "./ci-tier.mjs";
 
 const m = (path) => ({ status: "M", path });
 
@@ -32,13 +33,30 @@ test("dependencies, config, contracts and data get everything", () => {
     "apps/web/next.config.mjs",
     "apps/web/proxy.ts",
     "packages/schema/src/projectRecord.ts",
-    "apps/web/app/mcp/publicServer.ts",
+    "apps/web/app/mcp/route.ts",
+    "apps/web/app/api/agent/mcp/route.ts",
+    "apps/web/src/adapters/mcp/publicServer.ts",
+    "apps/web/src/adapters/mcp/publicTools.json",
+    "apps/web/src/composition/securityHeaders.json",
     "apps/web/src/data/jobs.json",
     "scripts/check-plan.mjs",
     "apps/web/scripts/route-layouts-intended.json",
   ]) {
     assert.equal(ciTier([m(path)]), "full", path);
   }
+});
+
+test("every risky path still names a file", () => {
+  const files = execFileSync("git", ["ls-files", "-z"], {
+    cwd: new URL("..", import.meta.url),
+    encoding: "utf8",
+    maxBuffer: 1 << 26,
+  }).split("\0");
+  assert.deepEqual(
+    RISKY.filter((re) => !files.some((file) => re.test(file))).map(String),
+    [],
+    "These match nothing, so a change to the code they guarded now gets the small tier. Point them at where it moved, or delete them.",
+  );
 });
 
 test("adding or removing a page changes what the build makes", () => {
