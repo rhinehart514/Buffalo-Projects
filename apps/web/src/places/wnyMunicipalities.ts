@@ -294,12 +294,14 @@ for (const county of WNY_COUNTIES) {
     }
   }
 }
-// Common spellings of listed places.
-MUNICIPALITIES.set(placeKey("LeRoy"), MUNICIPALITIES.get(placeKey("Le Roy"))!);
-MUNICIPALITIES.set(
-  placeKey("Saint Bonaventure"),
-  MUNICIPALITIES.get(placeKey("St. Bonaventure"))!,
-);
+/** Common spellings of listed places. */
+const SPELLINGS = [
+  ["LeRoy", "Le Roy"],
+  ["Saint Bonaventure", "St. Bonaventure"],
+] as const;
+for (const [spelling, name] of SPELLINGS) {
+  MUNICIPALITIES.set(placeKey(spelling), MUNICIPALITIES.get(placeKey(name))!);
+}
 
 /** The listed WNY place a city field names, in its canonical spelling. */
 export function findWnyMunicipality(city: string): WnyMunicipality | null {
@@ -308,4 +310,12 @@ export function findWnyMunicipality(city: string): WnyMunicipality | null {
 
 export function listWnyMunicipalities(): readonly WnyMunicipality[] {
   return [...new Set(MUNICIPALITIES.values())];
+}
+
+/** Every way a listed place is written, for reading one out of a request. */
+export function listWnyPlaceSpellings(): readonly string[] {
+  return [
+    ...listWnyMunicipalities().map(({ name }) => name),
+    ...SPELLINGS.map(([spelling]) => spelling),
+  ];
 }
