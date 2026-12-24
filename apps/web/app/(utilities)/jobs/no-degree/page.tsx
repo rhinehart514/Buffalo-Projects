@@ -11,15 +11,15 @@ import {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateMetadata(): Metadata {
-  const page = getFacetPage("no-degree");
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getFacetPage("no-degree");
   return page
     ? facetMetadata(page)
     : { title: "Jobs not found", robots: { index: false, follow: true } };
 }
 
-export default function NoDegreeJobsPage() {
-  const page = getFacetPage("no-degree");
+export default async function NoDegreeJobsPage() {
+  const page = await getFacetPage("no-degree");
   if (!page) {
     notFound();
   }
@@ -28,7 +28,7 @@ export default function NoDegreeJobsPage() {
       page={page}
       linksTitle="More ways to browse Buffalo jobs"
       links={[
-        ...indexableFacetLinks("no-degree"),
+        ...(await indexableFacetLinks("no-degree")),
         { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />

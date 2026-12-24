@@ -13,7 +13,7 @@ describe("GET /jobs/pay/pay-by-role.csv", () => {
   it("serves one row per role and pay period, with the O*NET credit", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
-    const response = GET();
+    const response = await GET();
     const csv = await response.text();
     const [headings, ...rows] = csv.trimEnd().split("\n");
 
@@ -25,7 +25,7 @@ describe("GET /jobs/pay/pay-by-role.csv", () => {
       /^attachment; filename="buffalo-posted-pay-by-role-\d{4}-\d{2}-\d{2}\.csv"$/u,
     );
     expect(headings?.split(",")).toHaveLength(13);
-    expect(rows).toHaveLength(payByRole(getJobRoles().roles).length);
+    expect(rows).toHaveLength(payByRole((await getJobRoles()).roles).length);
     expect(rows.every((row) => /"(?:hour|year)"/u.test(row))).toBe(true);
     expect(rows[0]).toContain("CC BY 4.0");
   });

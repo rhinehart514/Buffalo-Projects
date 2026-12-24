@@ -1,13 +1,18 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createInterestMatchHandlers } from "./handler";
 
+import * as eventLoader from "@/events/readContext";
+import * as jobsLoader from "@/jobs/jobsSnapshot";
 import { expressInterest } from "@/interest/store";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
+import { bundledEventContext, jobsWith } from "@/test/publishedReads";
 
 const asked = new Date("2026-11-01T12:00:00.000Z");
 const now = new Date("2026-11-15T12:00:00.000Z");
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("GET /api/interest/matches", () => {
   it("answers a person's own notify interest from the index, with no email", async () => {
@@ -39,7 +44,7 @@ describe("GET /api/interest/matches", () => {
         events: {},
         liveness: {},
       },
-      published: () => ({
+      published: async () => ({
         jobs: [
           {
             id: "moog-2",
@@ -60,6 +65,61 @@ describe("GET /api/interest/matches", () => {
     expect(body.matches).toMatchObject([
       { kind: "job", id: "moog-2", path: "/jobs/moog-2" },
     ]);
+  });
+
+  it("matches against the events it has just loaded", async () => {
+    const { db } = createFirestoreFixture();
+    const context = bundledEventContext();
+    const next = {
+      ...context.events[0]!,
+      id: "night-2099-01-12",
+      occurrenceDates: ["2099-01-12"],
+    };
+    vi.spyOn(jobsLoader, "readJobsSnapshot").mockResolvedValue(
+      jobsWith({ jobs: [] }),
+    );
+    vi.spyOn(eventLoader, "readEventContext").mockResolvedValue({
+      ...context,
+      events: [next],
+    });
+    await expressInterest(
+      "ana",
+      {
+        target: {
+          kind: "event",
+          id: "night-2099-01-05",
+          organizationId: next.organization.id,
+        },
+        level: "notify",
+        shared: false,
+        note: "",
+        label: "Night",
+        href: "/events/night-2099-01-05",
+      },
+      { db, now: asked },
+    );
+    const { read } = createInterestMatchHandlers({
+      run: (_request, operation) => operation("ana"),
+      db,
+      now: () => now,
+      ledger: {
+        updatedAt: now.toISOString(),
+        jobs: {},
+        events: {
+          [next.id]: {
+            firstSeenAt: "2026-11-10T00:00:00.000Z",
+            removedAt: null,
+          },
+        },
+        liveness: {},
+      },
+    });
+    const response = await read(
+      new Request("https://bp.test/api/interest/matches"),
+    );
+    expect(await response.json()).toMatchObject({
+      matches: [{ kind: "event", id: next.id }],
+    });
   });
 
   it("reads the live index and the clock when nothing overrides them", async () => {

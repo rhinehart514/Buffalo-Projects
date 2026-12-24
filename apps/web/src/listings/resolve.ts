@@ -2,11 +2,12 @@ import "server-only";
 
 import type { AroundItem } from "./item";
 import { jobAtAddress } from "./jobStanding";
+import type { ListingReads } from "./kept";
 import { staysOut } from "./optOut";
 
 import { eventUpcomingDate, findPublicEvent } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
 import {
   fundingProgramPath,
   isFundingOpen,
@@ -17,13 +18,13 @@ import { fundingAmount } from "@/funding/display";
 import { nextNight } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { jobDeadline } from "@/jobs/facts";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { findPublicJob } from "@/jobs/publicIndex";
 import { employerName, jobPath, jobSlug } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { shortPay } from "@/jobs/shortPay";
 import { employerStatedPay } from "@/jobs/trust";
 import { eventPath } from "@/lib/pagePaths";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -92,7 +93,11 @@ export function nightItem(now: Date): AroundItem {
   };
 }
 
-function resolveOne(path: string, now: Date): AroundItem | null {
+function resolveOne(
+  path: string,
+  now: Date,
+  { jobs, events }: ListingReads,
+): AroundItem | null {
   if (path === WEEKLY_COHORT_NIGHT.path) {
     return nightItem(now);
   }
@@ -101,12 +106,14 @@ function resolveOne(path: string, now: Date): AroundItem | null {
   switch (section) {
     case "jobs": {
       // An address kept before its employer reworded the title still names it.
-      const renamed = findPublicJob(id, now) ? null : jobAtAddress(id);
-      const job = findPublicJob(renamed ? jobSlug(renamed) : id, now);
+      const renamed = findPublicJob(id, now, jobs)
+        ? null
+        : jobAtAddress(id, jobs);
+      const job = findPublicJob(renamed ? jobSlug(renamed) : id, now, jobs);
       return job ? jobItem(job) : null;
     }
     case "events": {
-      const event = findPublicEvent(id);
+      const event = findPublicEvent(id, events);
       return event ? eventItem(event, today) : null;
     }
     case "funding": {
@@ -131,10 +138,13 @@ export async function resolveListing(
   if (!paths.length) {
     return new Map();
   }
-  await Promise.all([ensureOrganizationRecord(), syncLiveEvents()]);
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   return new Map(
     paths.flatMap((path) => {
-      const item = resolveOne(path, now);
+      const item = resolveOne(path, now, { jobs, events });
       return item && !staysOut(item) ? [[path, item] as const] : [];
     }),
   );

@@ -8,7 +8,7 @@ import {
 
 import { collectionHeading, getJobCollection } from "./collections";
 
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   employerLocationPath,
   getEmployerLocationCollection,
@@ -35,7 +35,10 @@ function isFacet(value: string): value is JobFacet {
   return Object.hasOwn(JOB_FACETS, value);
 }
 
-function facetPage(facet: JobFacet, town: string): JobFacetPage | null {
+async function facetPage(
+  facet: JobFacet,
+  town: string,
+): Promise<JobFacetPage | null> {
   if (!town) {
     return getFacetPage(facet);
   }
@@ -50,12 +53,12 @@ function facetPage(facet: JobFacet, town: string): JobFacetPage | null {
  * The collection an address after `/jobs/` names ("tech", "location/buffalo",
  * "employer/tops/amherst"), or null when it has no openings.
  */
-export function continuedCollection(
+export async function continuedCollection(
   address: string,
-): ContinuedCollection | null {
+): Promise<ContinuedCollection | null> {
   const [kind = "", slug = "", town = ""] = address.split("/");
   if (isFacet(kind)) {
-    const page = facetPage(kind, slug);
+    const page = await facetPage(kind, slug);
     return page
       ? {
           title: jobFacetHeading(page),
@@ -69,7 +72,7 @@ export function continuedCollection(
     const found = getEmployerLocationCollection(
       slug,
       town,
-      getBuffaloNowProjection(),
+      await readBuffaloNowProjection(),
     );
     return found
       ? {
@@ -88,10 +91,10 @@ export function continuedCollection(
   ) {
     return null;
   }
-  const projection = getJobCollection(kind, slug);
+  const projection = await getJobCollection(kind, slug);
   return projection
     ? {
-        title: collectionHeading(projection),
+        title: await collectionHeading(projection),
         projection,
         path: `/jobs/${kind}/${projection.data.collection.slug}`,
         town: kind === "location" ? projection.data.collection.slug : null,

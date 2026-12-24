@@ -9,12 +9,12 @@ import {
   mapFaqPage,
 } from "./mapQuestions";
 
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+import { bundledProjection } from "@/test/publishedReads";
 
 pinClockToJobsSnapshot();
 
-const projection = getBuffaloNowProjection();
+const projection = bundledProjection();
 const { jobs, counts } = projection.data;
 
 describe("map questions", () => {

@@ -6,6 +6,8 @@ import LearnAiBuffaloGuide from "../learn-ai-buffalo/page";
 import { guideModifiedAt, upcomingTechEvents } from "../_lib/guideDates";
 import { AI_GUIDE_TEXT_REVIEWED_AT } from "../_lib/guideReviews";
 
+import { bundledEventContext } from "@/test/publishedReads";
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-19T16:00:00.000Z"));
@@ -27,7 +29,7 @@ describe("AI guide dates", () => {
   });
 
   it("lists upcoming tech events and dates the article by them", async () => {
-    const upcoming = upcomingTechEvents();
+    const upcoming = upcomingTechEvents(bundledEventContext());
     render(await LearnAiBuffaloGuide());
 
     const script = document.querySelector('script[type="application/ld+json"]');

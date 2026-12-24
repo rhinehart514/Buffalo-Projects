@@ -22,16 +22,16 @@ import { firestoreAlertsStore } from "@/alerts/store";
 import { lastLook, lookAt } from "@/builders/projectsVisit";
 import { type Want, wantsOf } from "@/builders/wants";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { readEventContext } from "@/events/readContext";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
-import { currentJobsSnapshot } from "@/jobs/organizationRecord";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { type PublishedOpeningRead, readPublishedJob } from "@/jobs/publicRead";
 import { displayHost } from "@/lib/displayHost";
 import { jobSpans } from "@/listings/jobStanding";
-import { readKept } from "@/listings/kept";
+import { type ListingReads, readKept } from "@/listings/kept";
 import type { MissingListing } from "@/listings/missing";
 import { loadNextSteps } from "@/next-steps/service";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { DAY_MS } from "@/time/duration";
 
 /** Applications a person keeps on their week; the oldest fall off. */
@@ -158,14 +158,12 @@ async function readApplications(
   db: Firestore,
   uid: string,
   now: Date,
+  published: ListingReads,
 ): Promise<WeekApplication[]> {
-  const [snapshot] = await Promise.all([
-    home(db, uid)
-      .applications.orderBy("openedAt", "desc")
-      .limit(MAX_APPLICATIONS)
-      .get(),
-    ensureOrganizationRecord(),
-  ]);
+  const snapshot = await home(db, uid)
+    .applications.orderBy("openedAt", "desc")
+    .limit(MAX_APPLICATIONS)
+    .get();
   const stored = snapshot.docs.flatMap((doc) => {
     const parsed = applicationSchema.safeParse(doc.data());
     return parsed.success && parsed.data.answer !== "not-applied"
@@ -181,8 +179,9 @@ async function readApplications(
       keptAt: application.openedAt,
       jobIds: [application.jobId],
     }),
-    (application) => readPublishedJob(application.jobId, now),
+    (application) => readPublishedJob(application.jobId, now, published.jobs),
     now,
+    published,
   ).map((kept) => applicationView(kept.row, kept.now, kept.missing));
 }
 
@@ -198,18 +197,22 @@ export async function readWeek(
   uid: string,
   now: Date,
 ): Promise<WeekView> {
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   const [since, searches, hidden, changes, applications, wants] =
     await Promise.all([
       lastLook(home(db, uid).visit),
       firestoreAlertsStore(db, auth).listSearches(uid),
       readHiddenKeys(db, uid),
       savedChanges(uid, now),
-      readApplications(db, uid, now),
+      readApplications(db, uid, now, { jobs, events }),
       readWants(db, uid),
     ]);
   const items = searches.length
     ? newMapItems(
-        getBuffaloNowProjection(),
+        buffaloNowProjection(jobs, events),
         FIRST_SEEN_LEDGER,
         new Date(now.getTime() - WEEK_DAYS * DAY_MS).toISOString(),
       )
@@ -223,7 +226,7 @@ export async function readWeek(
   });
   return {
     since,
-    checkedAt: currentJobsSnapshot().generatedAt,
+    checkedAt: jobs.generatedAt,
     days: matched.days,
     searches: matched.searches,
     savedChanges: changes,
@@ -274,7 +277,11 @@ export async function mutateWeek(
       await place.applications.doc(weekDocId(body.jobId)).delete();
       return { status: 200, body: { ok: true } };
     case "opened": {
-      const listed = readPublishedJob(body.jobId, now);
+      const listed = readPublishedJob(
+        body.jobId,
+        now,
+        await readJobsSnapshot(),
+      );
       if (!listed) {
         return {
           status: 404,

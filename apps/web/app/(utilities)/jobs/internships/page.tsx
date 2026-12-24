@@ -11,15 +11,15 @@ import {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateMetadata(): Metadata {
-  const page = getFacetPage("internships");
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getFacetPage("internships");
   return page
     ? facetMetadata(page)
     : { title: "Jobs not found", robots: { index: false, follow: true } };
 }
 
-export default function InternshipsPage() {
-  const page = getFacetPage("internships");
+export default async function InternshipsPage() {
+  const page = await getFacetPage("internships");
   if (!page) {
     notFound();
   }
@@ -28,7 +28,7 @@ export default function InternshipsPage() {
       page={page}
       linksTitle="More ways to browse Buffalo jobs"
       links={[
-        ...indexableFacetLinks("internships"),
+        ...(await indexableFacetLinks("internships")),
         { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />

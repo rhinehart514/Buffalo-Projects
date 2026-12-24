@@ -1,7 +1,6 @@
 import { eventIdDate } from "./identity";
 import { describe, expect, it } from "vitest";
 
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   listEventSeries,
@@ -10,8 +9,9 @@ import {
   seriesForEvent,
   summarizeSeries,
 } from "./series";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 
 function fixtureEvent(
   id: string,

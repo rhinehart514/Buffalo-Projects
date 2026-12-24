@@ -5,6 +5,7 @@ import type { SavedNow } from "./contracts";
 import { onMap, savedPathOf } from "./savedId";
 
 import { findPublicEvent } from "@/events/publicIndex";
+import { type EventReadContext, readEventContext } from "@/events/readContext";
 import type { AroundItem } from "@/listings/item";
 import { staysOut } from "@/listings/optOut";
 import { resolveListing } from "@/listings/resolve";
@@ -44,9 +45,15 @@ function fromMap(item: PublicMapItem, page: AroundItem | null): SavedSource {
   };
 }
 
-function fromPage(id: string, page: AroundItem): SavedSource {
+function fromPage(
+  id: string,
+  page: AroundItem,
+  events: EventReadContext,
+): SavedSource {
   const event =
-    page.kind === "event" ? findPublicEvent(id.replace(/^event:/u, "")) : null;
+    page.kind === "event"
+      ? findPublicEvent(id.replace(/^event:/u, ""), events)
+      : null;
   const facts = event
     ? [event.dateOrCadence, event.venue]
     : [
@@ -94,7 +101,8 @@ export async function savedSources(
     }),
   );
   const mapIds = ids.filter(onMap);
-  const [pages, items] = await Promise.all([
+  const [events, pages, items] = await Promise.all([
+    readEventContext(),
     resolveListing([...paths.values()], now),
     mapIds.length ? getPublicMapObjectInspectors(mapIds) : null,
   ]);
@@ -105,7 +113,7 @@ export async function savedSources(
       const source = item
         ? fromMap(item, page)
         : page
-          ? fromPage(id, page)
+          ? fromPage(id, page, events)
           : null;
       return source && !staysOut(source.now) ? [[id, source] as const] : [];
     }),

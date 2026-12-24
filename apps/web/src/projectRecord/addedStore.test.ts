@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import * as eventLoader from "@/events/readContext";
 import * as addable from "@/listings/resolve";
 import type { AroundItem } from "@/listings/item";
 import { ADDED_MAX, picksOf, withPicks } from "./added";
@@ -9,6 +10,7 @@ import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { createProject, deleteProject, personGrant, projectRef } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
+import { bundledEventContext } from "@/test/publishedReads";
 
 const NOW = new Date("2026-12-21T17:00:00Z");
 
@@ -167,6 +169,25 @@ describe("a row against its page now", () => {
   it("doesn't call an event nobody saw close taken down", async () => {
     expect(await read(night, null)).toMatchObject([
       { title: "Night", state: "unchecked", seenAt: null },
+    ]);
+  });
+  it("says an event is gone when the events loaded now have it closed", async () => {
+    const context = bundledEventContext();
+    vi.spyOn(eventLoader, "readEventContext").mockResolvedValue({
+      ...context,
+      closed: new Map([
+        [
+          "night",
+          {
+            record: context.records[0]!,
+            closedAt: NOW.toISOString(),
+            organizationName: night.organization,
+          },
+        ],
+      ]),
+    });
+    expect(await read(night, null)).toMatchObject([
+      { title: "Night", state: "gone" },
     ]);
   });
   it("leaves out an organization that asked to be, by the map's words too", async () => {

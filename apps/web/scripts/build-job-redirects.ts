@@ -37,8 +37,8 @@ const at = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
 const table = buildRetiredJobRedirectTable(
   retiredJobRedirectInputs({
     history,
-    jobs: readPublishedJobs(at).jobs,
-    liveSlugs: getKnownJobSlugs(at),
+    jobs: readPublishedJobs(at, PUBLISHED_JOBS_SNAPSHOT).jobs,
+    liveSlugs: getKnownJobSlugs(at, PUBLISHED_JOBS_SNAPSHOT),
     snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
   }),
 );

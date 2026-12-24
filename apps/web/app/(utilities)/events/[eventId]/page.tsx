@@ -38,7 +38,6 @@ import {
   statesEndTime,
 } from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
-import { findClosedEventRecord } from "@/events/liveRecords";
 import type { ClosedEvent } from "@/events/organizationRecord";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
 import { eventUpcomingDate } from "@/events/publicIndex";
@@ -172,7 +171,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     context.events.find((event) => event.id === eventId),
   );
   if (!composed) {
-    const closed = findClosedEventRecord(eventId);
+    const closed = context.closed.get(eventId);
     if (closed) {
       return {
         title: `${closed.record.name}, closed by ${closed.organizationName}`,
@@ -428,7 +427,7 @@ export default async function EventDetailPage({ params }: Props) {
     context.events.find((event) => event.id === eventId),
   );
   if (!composed) {
-    const closed = findClosedEventRecord(eventId);
+    const closed = context.closed.get(eventId);
     if (closed) {
       return <ClosedEventListing closed={closed} />;
     }

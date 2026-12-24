@@ -6,8 +6,8 @@ import {
 } from "../_components/calendar-route";
 
 import { findHolidayTheme, themeWindow } from "@/events/holidays";
-import { getPublicEvents } from "@/events/publicIndex";
 import { findEventTopic } from "@/events/topics";
+import { bundledEvents } from "@/test/publishedReads";
 
 describe("GET /events/calendar.ics", () => {
   it("serves the public event calendar with cache and download metadata", async () => {
@@ -49,7 +49,7 @@ describe("GET /events/calendar.ics?topic=", () => {
     const listed = new Set(
       [...body.matchAll(/^UID:(.+)-\d{4}-\d{2}-\d{2}@/gmu)].map(([, id]) => id),
     );
-    const outside = getPublicEvents().filter((event) => !tech.matches(event));
+    const outside = bundledEvents().filter((event) => !tech.matches(event));
     expect(outside.filter((event) => listed.has(event.id))).toEqual([]);
   });
 
@@ -97,7 +97,7 @@ describe("holidayEvents", () => {
     const theme = findHolidayTheme("holiday-lights")!;
     const today = "2026-11-01";
     const window = themeWindow(theme, today);
-    const base = getPublicEvents()[0]!;
+    const base = bundledEvents()[0]!;
     const lights = {
       ...base,
       id: "lights-fixture",

@@ -2,26 +2,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  adoptOrganizationRecord,
   ensureOrganizationRecord,
   readOrganizationRecord,
   resetOrganizationRecordForTests,
 } from "./said";
 
+import { BUNDLED_EVENT_RECORDS } from "@/events/liveRecords";
 import {
-  currentEventRecords,
-  findClosedEventRecord,
-  resetEventRecordsForTests,
-} from "@/events/liveRecords";
-import { organizationEventRecord } from "@/events/organizationRecord";
+  eventRecordsFrom,
+  organizationEventRecord,
+} from "@/events/organizationRecord";
 import {
   PUBLIC_JOBS_READ_AT,
   publicJobFixture,
   publicSnapshotFixture,
 } from "@/jobs/__fixtures__/publicJobs";
 import {
-  currentJobsSnapshot,
   findClosedJob,
+  jobsSnapshotFrom,
   organizationJobRecord,
 } from "@/jobs/organizationRecord";
 import { jobSlug } from "@/jobs/publicPresentation";
@@ -132,7 +130,6 @@ beforeEach(() => {
 
 afterEach(() => {
   resetOrganizationRecordForTests();
-  resetEventRecordsForTests();
 });
 
 describe("reading what Organizations say", () => {
@@ -280,16 +277,18 @@ describe("handing it to the indexes", () => {
     expect(organizationEventRecord(read).postings).toHaveLength(1);
     expect(organizationEventRecord(read).adjustments).toEqual([]);
 
-    adoptOrganizationRecord(read);
-    const jobs = currentJobsSnapshot(base).jobs;
-    expect(jobs.map((job) => job.title)).toEqual(["Welding Apprentice"]);
-    expect(findClosedJob(jobSlug(source), base)?.organizationName).toBe(
+    const snapshot = jobsSnapshotFrom(base, read);
+    expect(snapshot.jobs.map((job) => job.title)).toEqual([
+      "Welding Apprentice",
+    ]);
+    expect(findClosedJob(jobSlug(source), snapshot)?.organizationName).toBe(
       employerName,
     );
-    expect(currentEventRecords().records.map((entry) => entry.name)).toContain(
+    const events = eventRecordsFrom(BUNDLED_EVENT_RECORDS, read);
+    expect(events.source.records.map((entry) => entry.name)).toContain(
       "Demo Day",
     );
-    expect(findClosedEventRecord("none")).toBeNull();
+    expect(events.closed.get("none")).toBeUndefined();
   });
 
   it("does nothing a second time for a read it already took", async () => {
@@ -298,17 +297,28 @@ describe("handing it to the indexes", () => {
     ]);
     const read = await readOrganizationRecord(fixture.db, PUBLIC_JOBS_READ_AT);
     const base = publicSnapshotFixture([publicJobFixture()]);
-    adoptOrganizationRecord(read);
-    const first = currentJobsSnapshot(base);
-    adoptOrganizationRecord({ ...read });
-    expect(currentJobsSnapshot(base)).toBe(first);
+    const start = Date.now();
+    const first = jobsSnapshotFrom(
+      base,
+      await ensureOrganizationRecord(start, async () => read),
+    );
+    expect(
+      jobsSnapshotFrom(
+        base,
+        await ensureOrganizationRecord(start + 120_000, async () => ({
+          ...read,
+        })),
+      ),
+    ).toBe(first);
   });
 
   it("without Firestore, both indexes read exactly their sources", async () => {
     const base = publicSnapshotFixture([publicJobFixture()]);
-    await ensureOrganizationRecord();
-    expect(currentJobsSnapshot(base)).toBe(base);
-    expect(currentEventRecords().version).toBe("bundled");
+    const said = await ensureOrganizationRecord();
+    expect(jobsSnapshotFrom(base, said).jobs).toBe(base.jobs);
+    expect(eventRecordsFrom(BUNDLED_EVENT_RECORDS, said).source).toBe(
+      BUNDLED_EVENT_RECORDS,
+    );
   });
 });
 

@@ -1,5 +1,4 @@
 import { historySentence, hostHistory } from "./hostHistory";
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   MIN_INDEXABLE_SERIES_UPCOMING,
@@ -31,7 +30,7 @@ import { displayHost } from "@/lib/displayHost";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export type HostSlugLookup = (organizationId: string) => string | null;
 
@@ -414,8 +413,8 @@ export function summarizeTopics(
  * events to be indexable, each dated by its newest listing's first appearance.
  */
 export function indexableEventListPages(
-  events: readonly PublishedEvent[] = getPublicEvents(),
-  today = todayIso(),
+  events: readonly PublishedEvent[],
+  today: string,
   firstSeenAt?: (event: PublishedEvent) => string | undefined,
 ): { path: string; lastModified: string | undefined }[] {
   return summarizeTopics(events, today, firstSeenAt)

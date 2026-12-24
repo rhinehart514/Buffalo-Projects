@@ -9,10 +9,12 @@ import {
   readPublicJobPublication,
   type PublicJobCollectionSummary,
 } from "@/composition/publicJobReads";
+import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { counted } from "@/lib/counted";
 import { employerJobsPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobRoles } from "@/queries/jobRoles";
 
 const TITLE = "How to find current jobs across Buffalo and Western New York";
@@ -62,9 +64,13 @@ function CollectionLinks({
   );
 }
 
-export default function BuffaloJobsGuide() {
-  const publication = readPublicJobPublication();
-  const roles = listJobRoles(getBuffaloNowProjection())
+export default async function BuffaloJobsGuide() {
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  const publication = readPublicJobPublication(jobs);
+  const roles = listJobRoles(buffaloNowProjection(jobs, events))
     .filter((role) => role.indexable)
     .map((role) => ({
       slug: role.slug,

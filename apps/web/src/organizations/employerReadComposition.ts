@@ -25,6 +25,7 @@ import type { PooledAsk } from "@/exchanges/pool";
 import { listPooledAsks, answerPooledAsks } from "@/exchanges/poolStore";
 import type { JobHistory } from "@/jobs/history/jobHistory";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { getPublicJobs } from "@/jobs/read";
 import { displayHost } from "@/lib/displayHost";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
@@ -41,7 +42,7 @@ export interface EmployerReadDependencies {
     slug: string,
   ) => Promise<OrganizationPublicProjectionV1 | null>;
   readonly history: () => JobHistory;
-  readonly jobs: () => readonly OpenRoleJob[];
+  readonly jobs: () => readonly OpenRoleJob[] | Promise<readonly OpenRoleJob[]>;
   readonly pooled: (organizationSlug: string) => Promise<PooledAsk[]>;
   readonly tellAskers: (
     askIds: readonly string[],
@@ -86,7 +87,7 @@ export const employerReadDefaults = (): EmployerReadDependencies => ({
     createOrganizationOfferings().posted(organizationId),
   loadPage: loadOrganizationPage,
   history: jobHistory,
-  jobs: getPublicJobs,
+  jobs: async () => getPublicJobs(new Date(), await readJobsSnapshot()),
   pooled: (slug) => listPooledAsks(undefined, slug),
   tellAskers: (askIds, note, now) => answerPooledAsks(askIds, note, { now }),
   now: () => new Date(),
@@ -131,7 +132,7 @@ export async function createEmployerRead(
   const read = organizationOpenRoles(projection, {
     history: dependencies.history(),
     changes: null,
-    jobs: dependencies.jobs(),
+    jobs: await dependencies.jobs(),
     answers: new Map(),
   });
   const questions = selectQuestions({
@@ -183,7 +184,7 @@ async function viewOf(
   const read = organizationOpenRoles(projection, {
     history: dependencies.history(),
     changes: null,
-    jobs: dependencies.jobs(),
+    jobs: await dependencies.jobs(),
     answers: new Map(),
   });
   const [answers, posted] = await Promise.all([
@@ -389,7 +390,7 @@ export async function isRoleOpen(
   const read = organizationOpenRoles(projection, {
     history: dependencies.history(),
     changes: null,
-    jobs: dependencies.jobs(),
+    jobs: await dependencies.jobs(),
     answers: new Map(),
   });
   return read.roles.some((role) => role.jobId === input.jobId);
@@ -414,7 +415,7 @@ export async function startEmployerReadOnAsk(
   const read = organizationOpenRoles(projection, {
     history: dependencies.history(),
     changes: null,
-    jobs: dependencies.jobs(),
+    jobs: await dependencies.jobs(),
     answers: new Map(),
   });
   const role = read.roles.find((item) => item.jobId === input.jobId);

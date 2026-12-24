@@ -7,6 +7,7 @@ import { hostSlugLookup } from "../../_components/topicData";
 import { laterWeek } from "@/events/eventsAddress";
 import { readEventContext } from "@/events/readContext";
 import { buildEventWeek } from "@/events/week";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -37,14 +38,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LaterWeekPage({ params }: Props) {
   const { start } = await params;
-  const context = await readEventContext();
+  const [jobs, context] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   if (laterWeek(start, context.today) !== start) {
     notFound();
   }
   return (
     <EventWeek
       later
-      week={buildEventWeek(context.events, start, hostSlugLookup())}
+      week={buildEventWeek(
+        context.events,
+        start,
+        hostSlugLookup(jobs, context),
+      )}
       calendarPath="/events/calendar.ics"
       mapPath="/map?layers=event"
       stamp={{

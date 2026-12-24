@@ -25,12 +25,12 @@ import { facetMetadata } from "./FacetJobsPage";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { z } from "zod";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   listPartTimeTowns,
   listIndexableJobFacetPages,
   jobFacetAnswers,
 } from "@/queries/jobFacets";
+import { bundledProjection } from "@/test/publishedReads";
 
 /** The jobs grid keeps its sort in the address, so pages render under nuqs. */
 function render(page: ReactElement) {
@@ -40,7 +40,7 @@ function render(page: ReactElement) {
 const readAt = new Date(
   Date.parse(PUBLISHED_JOBS_SNAPSHOT.generatedAt) + 3_600_000,
 );
-const projection = getBuffaloNowProjection(
+const projection = bundledProjection(
   readAt.toISOString().slice(0, 10),
   readAt.toISOString(),
 );
@@ -107,8 +107,8 @@ describe("part-time and town job pages", () => {
     });
   });
 
-  it("renders the Buffalo-wide part-time page with its answers", () => {
-    render(PartTimeJobsPage());
+  it("renders the Buffalo-wide part-time page with its answers", async () => {
+    render(await PartTimeJobsPage());
     expect(
       screen.getByRole("heading", {
         level: 1,
@@ -148,8 +148,8 @@ describe("head hub rendering and metadata", () => {
     ["internships", InternshipsPage],
   ] as const)(
     "renders %s with dated counts, employer links and matching FAQ data",
-    (facet, Page) => {
-      const { container } = render(Page());
+    async (facet, Page) => {
+      const { container } = render(await Page());
       const page = listIndexableJobFacetPages(projection).find(
         (entry) => entry.facet === facet && entry.town === null,
       )!;

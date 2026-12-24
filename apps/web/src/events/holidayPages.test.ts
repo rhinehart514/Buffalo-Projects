@@ -11,10 +11,10 @@ import {
   venueAndTown,
 } from "./holidayPages";
 import { HOLIDAY_THEMES, findHolidayTheme } from "./holidays";
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { bundledEvents } from "@/test/publishedReads";
 
 const TODAY = "2026-10-30";
 const UPDATED = "2026-10-30T11:28:38.042Z";
@@ -450,8 +450,6 @@ describe("holiday hub", () => {
   });
 
   it("never shares an id with the holidays route", () => {
-    expect(getPublicEvents().some((item) => item.id === "holidays")).toBe(
-      false,
-    );
+    expect(bundledEvents().some((item) => item.id === "holidays")).toBe(false);
   });
 });

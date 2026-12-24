@@ -42,10 +42,10 @@ function lookups(found: Partial<OutboundLookups> = {}): OutboundLookups {
 }
 
 describe("resolveOutboundDestination", () => {
-  it("uses the published apply URL, then the source page on request", () => {
+  it("uses the published apply URL, then the source page on request", async () => {
     const deps = lookups({ findJob: () => job() });
     expect(
-      resolveOutboundDestination(
+      await resolveOutboundDestination(
         { kind: "job", id: "acme-1", to: "apply" },
         deps,
       ),
@@ -58,25 +58,31 @@ describe("resolveOutboundDestination", () => {
       sourceId: "acme-careers",
     });
     expect(
-      resolveOutboundDestination(
-        { kind: "job", id: "acme-1", to: "source" },
-        deps,
+      (
+        await resolveOutboundDestination(
+          { kind: "job", id: "acme-1", to: "source" },
+          deps,
+        )
       )?.url,
     ).toBe("https://acme.example/careers");
   });
 
-  it("falls back to the listing URL when there is no apply URL", () => {
+  it("falls back to the listing URL when there is no apply URL", async () => {
     const deps = lookups({ findJob: () => job({ applicationUrl: null }) });
     expect(
-      resolveOutboundDestination({ kind: "job", id: "x", to: "apply" }, deps)
-        ?.url,
+      (
+        await resolveOutboundDestination(
+          { kind: "job", id: "x", to: "apply" },
+          deps,
+        )
+      )?.url,
     ).toBe("https://jobs.acme.example/1");
   });
 
-  it("resolves event registration and source pages", () => {
+  it("resolves event registration and source pages", async () => {
     const deps = lookups({ findEvent: () => event() });
     expect(
-      resolveOutboundDestination(
+      await resolveOutboundDestination(
         { kind: "event", id: "night", to: "apply" },
         deps,
       ),
@@ -86,34 +92,40 @@ describe("resolveOutboundDestination", () => {
       sourceId: "org-feed",
     });
     expect(
-      resolveOutboundDestination(
-        { kind: "event", id: "night", to: "source" },
-        deps,
+      (
+        await resolveOutboundDestination(
+          { kind: "event", id: "night", to: "source" },
+          deps,
+        )
       )?.url,
     ).toBe("https://org.example/events");
   });
 
-  it("sends event registration to the ticket link the source published", () => {
+  it("sends event registration to the ticket link the source published", async () => {
     const deps = lookups({
       findEvent: () => event({ ticketUrl: "https://tickets.example/night" }),
     });
     expect(
-      resolveOutboundDestination(
-        { kind: "event", id: "night", to: "apply" },
-        deps,
+      (
+        await resolveOutboundDestination(
+          { kind: "event", id: "night", to: "apply" },
+          deps,
+        )
       )?.url,
     ).toBe("https://tickets.example/night");
     expect(
-      resolveOutboundDestination(
-        { kind: "event", id: "night", to: "source" },
-        deps,
+      (
+        await resolveOutboundDestination(
+          { kind: "event", id: "night", to: "source" },
+          deps,
+        )
       )?.url,
     ).toBe("https://org.example/events");
   });
 
-  it("refuses unknown listings and unsafe URLs", () => {
+  it("refuses unknown listings and unsafe URLs", async () => {
     expect(
-      resolveOutboundDestination(
+      await resolveOutboundDestination(
         { kind: "job", id: "x", to: "apply" },
         lookups(),
       ),
@@ -125,7 +137,10 @@ describe("resolveOutboundDestination", () => {
     ]) {
       const deps = lookups({ findJob: () => job({ applicationUrl: unsafe }) });
       expect(
-        resolveOutboundDestination({ kind: "job", id: "x", to: "apply" }, deps),
+        await resolveOutboundDestination(
+          { kind: "job", id: "x", to: "apply" },
+          deps,
+        ),
       ).toBeNull();
     }
   });

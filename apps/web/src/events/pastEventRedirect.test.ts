@@ -8,11 +8,11 @@ import {
   resolveEndedSeriesRedirect,
 } from "./pastEventRedirect";
 import { seriesSlug } from "./identity";
-import { getPublicEvents } from "./publicIndex";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
+import { bundledEvents } from "@/test/publishedReads";
 
 const today = "2026-10-30";
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 
 function event(id: string, date: string, name = "LEGO Club"): PublishedEvent {
   return {

@@ -8,7 +8,6 @@ import { PUBLIC_FOOTER_LINKS, shellPlaces } from "@/shell/publicNavigation";
 import { adminDb } from "@/services/firebaseAdmin";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { readJobCollections } from "@/jobs/publicIndex";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobRoles } from "@/queries/jobRoles";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 
@@ -22,6 +21,7 @@ import PublicMapPageRoute from "../(map)/map/page";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import sitemap from "../sitemap";
+import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
 
 const llmsText = await (await getLlmsText()).text();
 // SAFETY: the route serializes its own PUBLIC_FACTS literal, and the assertions
@@ -120,7 +120,7 @@ describe("public discovery metadata", () => {
       .filter((path) => path.startsWith("/jobs/role/"));
     expect(rolePaths.length).toBeGreaterThan(0);
     expect(rolePaths).toEqual(
-      listJobRoles(getBuffaloNowProjection())
+      listJobRoles(bundledProjection())
         .filter((role) => role.indexable)
         .map((role) => role.path),
     );
@@ -130,7 +130,9 @@ describe("public discovery metadata", () => {
       .map((entry) => /\/jobs\/location\/([a-z0-9-]+)$/.exec(entry.url)?.[1])
       .filter((slug): slug is string => Boolean(slug));
     expect(locationSlugs).toEqual(
-      readJobCollections().indexableCities.map((collection) => collection.slug),
+      readJobCollections(new Date(), BUNDLED_JOBS).indexableCities.map(
+        (collection) => collection.slug,
+      ),
     );
     // Each employer's towns with enough openings of their own.
     const employerTowns = entries
@@ -141,7 +143,7 @@ describe("public discovery metadata", () => {
       .filter((path): path is string => Boolean(path));
     expect(employerTowns.length).toBeGreaterThan(0);
     expect(employerTowns).toEqual(
-      listEmployerLocationPages(getBuffaloNowProjection())
+      listEmployerLocationPages(bundledProjection())
         .filter((page) => page.indexable)
         .map((page) => `${page.employer}/${page.location}`),
     );

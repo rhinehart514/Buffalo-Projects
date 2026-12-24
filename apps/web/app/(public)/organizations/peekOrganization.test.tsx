@@ -1,7 +1,9 @@
 import { isValidElement } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { peekOrganization } from "./peekOrganization";
+
+import * as pageRead from "@/organizations/pageRead";
 
 describe("peekOrganization", () => {
   it.each([
@@ -20,6 +22,7 @@ describe("peekOrganization", () => {
   });
 
   it("opens an Organization's own page", async () => {
+    vi.spyOn(pageRead, "loadOrganizationPage").mockResolvedValue(null);
     expect(isValidElement(await peekOrganization("/organizations/arca"))).toBe(
       true,
     );

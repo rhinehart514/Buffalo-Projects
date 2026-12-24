@@ -1,15 +1,21 @@
 import { type ProjectionEvidence, type QueryProjection } from "./projection";
 import {
-  readPublishedBuffalo,
+  publishedBuffalo,
   type PublishedJobsEvidenceRead,
   type PublishedEventRead,
 } from "./publicReads";
 
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import { VERIFIED_JOB_BRAND_BY_EMPLOYER } from "@/data/jobBrands";
-import { getPublicEvents } from "@/events/publicIndex";
-import type { EventReadContext } from "@/events/readContext";
+import { BUNDLED_EVENT_RECORDS } from "@/events/liveRecords";
+import type { EventsRead } from "@/events/publicIndex";
+import { eventContextFromSource, readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import type { PublishedOpeningRead } from "@/jobs/publicRead";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJobsSnapshot,
+} from "@/jobs/publishedSnapshot";
 import { organizationPath } from "@/lib/pagePaths";
 import { createOrganizationEvidenceLookup } from "@/organizations/identityEvidence";
 import { organizationMark } from "@/organizations/marks";
@@ -84,60 +90,81 @@ function currentEventCount(events: readonly BuffaloNowEvent[]): number {
 
 /**
  * Compiling the projection walks every published job and event (about 100 ms
- * of CPU), and a job page asks for it on every render. An instance reuses the
- * default projection for a minute, the same window the Organization record
- * keeps, or until the day or the published events change.
+ * of CPU), and a job page asks for it on every render. An instance reuses it
+ * for a minute, or until the day, the openings or the events change.
  */
 const PROJECTION_WINDOW_MS = 60_000;
 let recent: {
+  jobs: PublishedJobsSnapshot;
+  events: EventsRead["events"];
   today: string;
   minute: number;
-  events: readonly unknown[];
   projection: BuffaloNowProjection;
 } | null = null;
 
 /** Compile public domain truth for horizontal, accountless Buffalo surfaces. */
-export function getBuffaloNowProjection(
-  today = todayIso(),
+export function buffaloNowProjection(
+  jobs: PublishedJobsSnapshot,
+  events: EventsRead,
   generatedAt?: string,
-  additionalEvents: readonly BuffaloNowEvent[] = [],
-  publishedEvents?: EventReadContext["events"],
 ): BuffaloNowProjection {
-  if (generatedAt || additionalEvents.length > 0 || publishedEvents) {
-    return compileBuffaloNowProjection(
-      today,
-      generatedAt,
-      additionalEvents,
-      publishedEvents,
-    );
+  if (generatedAt) {
+    return compileBuffaloNowProjection(jobs, events, generatedAt);
   }
+  const { today } = events;
   const minute = Math.floor(Date.now() / PROJECTION_WINDOW_MS);
-  const events = getPublicEvents(today);
   if (
-    recent?.today === today &&
-    recent.minute === minute &&
-    recent.events === events
+    recent?.jobs === jobs &&
+    recent.events === events.events &&
+    recent.today === today &&
+    recent.minute === minute
   ) {
     return recent.projection;
   }
-  const projection = compileBuffaloNowProjection(today);
-  recent = { today, minute, events, projection };
+  const projection = compileBuffaloNowProjection(jobs, events);
+  recent = { jobs, events: events.events, today, minute, projection };
   return projection;
 }
 
-function compileBuffaloNowProjection(
-  today: string,
+/** The projection for an entry that needs nothing else from the jobs or events it loads. */
+export async function readBuffaloNowProjection(): Promise<BuffaloNowProjection> {
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  return buffaloNowProjection(jobs, events);
+}
+
+/**
+ * The bundled jobs and events alone, without what the store published since
+ * or what Organizations said. Only for scripts that run with neither
+ * (scripts/alerts-digest.ts, tests/support/printJobCollections.ts); the site
+ * reads `readBuffaloNowProjection`.
+ */
+export function getBuffaloNowProjection(
+  today = todayIso(),
   generatedAt?: string,
-  additionalEvents: readonly BuffaloNowEvent[] = [],
-  publishedEvents?: EventReadContext["events"],
 ): BuffaloNowProjection {
+  return buffaloNowProjection(
+    PUBLISHED_JOBS_SNAPSHOT,
+    eventContextFromSource(today, BUNDLED_EVENT_RECORDS),
+    generatedAt,
+  );
+}
+
+function compileBuffaloNowProjection(
+  jobsSnapshot: PublishedJobsSnapshot,
+  eventsRead: EventsRead,
+  generatedAt?: string,
+): BuffaloNowProjection {
+  const { today } = eventsRead;
   const compiledAt = generatedAt ?? new Date().toISOString();
   const readAt =
     generatedAt || today === todayIso() ? new Date(compiledAt) : today;
   const jobs: BuffaloNowJob[] = [];
   const events: BuffaloNowEvent[] = [];
   const evidence: ProjectionEvidence[] = [];
-  const published = readPublishedBuffalo(today, readAt, publishedEvents);
+  const published = publishedBuffalo(jobsSnapshot, eventsRead, readAt);
   const findOrganization = createOrganizationEvidenceLookup([
     ...published.jobs.map((job) => ({
       id: job.organizationId,
@@ -193,7 +220,7 @@ function compileBuffaloNowProjection(
     });
   }
 
-  for (const event of [...published.events, ...additionalEvents]) {
+  for (const event of published.events) {
     events.push({ ...event });
     evidence.push({
       sourceId: event.sourceId,

@@ -9,10 +9,10 @@ import {
   type EventsMcpServerOptions,
 } from "@/events/mcp";
 import { searchEvents } from "@/events/search";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 import { eventPath } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getPublishedJobById } from "@/search/jobs/jobSearchService";
 import { AgentJobSchema, toAgentJob } from "@/search/jobs/jobsMcpService";
 import { todayIso } from "@/time/buffaloDate";
@@ -156,8 +156,9 @@ export function registerDiscoveryAppTools(
         };
       }
       const input = selection.data;
-      await ensureOrganizationRecord();
-      const getJob = options.getJob ?? getPublishedJobById;
+      const readJob = async (id: string) =>
+        getPublishedJobById(id, { snapshot: await readJobsSnapshot() });
+      const getJob = options.getJob ?? readJob;
       const [jobs, snapshot] = await Promise.all([
         Promise.all(
           input.jobs.map(async (id) => {

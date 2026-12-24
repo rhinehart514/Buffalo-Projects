@@ -3,20 +3,13 @@ import {
   EVENT_SOURCE_RECORDS,
   type EventSourceRecord,
 } from "./bundledEvents";
-import {
-  findClosedEvent,
-  withOrganizationEvents,
-  type ClosedEvent,
-} from "./organizationRecord";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 
 /**
- * The event records this instance serves. They start as the copy bundled at
- * build time; with SNAPSHOT_SOURCE=storage, syncLiveEvents (server only)
- * swaps in the version the refresh published since, so a new event shows up
- * without a deploy. Kept apart from the store code so the public index stays
- * importable anywhere.
+ * One version of the event records the feeds gave: the copy bundled at build
+ * time or, with SNAPSHOT_SOURCE=storage, one the refresh published since.
+ * Kept apart from the store code so the public index stays importable anywhere.
  */
 export interface EventRecordsVersion {
   /** "bundled", or the snapshot store version the records came from. */
@@ -32,33 +25,16 @@ export const BUNDLED_EVENT_RECORDS: EventRecordsVersion = {
   records: EVENT_SOURCE_RECORDS,
 };
 
-let current: EventRecordsVersion = BUNDLED_EVENT_RECORDS;
-
-export function currentEventRecords(): EventRecordsVersion {
-  return withOrganizationEvents(current);
-}
-
-/** An event its Organization closed, so its page can say so instead of 404ing. */
-export function findClosedEventRecord(id: string): ClosedEvent | null {
-  return findClosedEvent(id, current);
-}
-
 /**
- * Serves `next` when it is newer than what this instance has. An older or
- * equal snapshot never replaces a newer one, so a stale cache entry can't
- * roll the site back. Returns whether the records changed.
+ * The later of two versions. An older or equal snapshot never replaces a
+ * newer one, so a stale cache entry can't roll the site back.
  */
-export function adoptEventRecords(next: EventRecordsVersion): boolean {
-  if (
-    next.version === current.version ||
-    next.generatedAt <= current.generatedAt
-  ) {
-    return false;
-  }
-  current = next;
-  return true;
-}
-
-export function resetEventRecordsForTests(): void {
-  current = BUNDLED_EVENT_RECORDS;
+export function newerEventRecords(
+  served: EventRecordsVersion,
+  next: EventRecordsVersion,
+): EventRecordsVersion {
+  return next.version !== served.version &&
+    next.generatedAt > served.generatedAt
+    ? next
+    : served;
 }

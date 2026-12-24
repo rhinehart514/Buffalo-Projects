@@ -1,6 +1,5 @@
 import { searchSeriesKey } from "./identity";
 import type { EventRecordsVersion } from "./liveRecords";
-import { currentEventRecords } from "./liveRecords";
 import { nextOccurrenceDate } from "./occurrence";
 import {
   assertValidPublishedEventsSnapshot,
@@ -12,7 +11,7 @@ import { todayIso } from "@/time/buffaloDate";
 
 /**
  * The snapshot depends only on the day and the records version (bundled, or
- * a published store version adopted by syncLiveEvents). Building it resolves
+ * a published store version, with what Organizations said). Building it resolves
  * every identity; with a couple thousand events a page or test that looks
  * events up one by one must not rebuild it each time.
  */
@@ -22,10 +21,7 @@ let cached: {
   snapshot: ReturnType<typeof buildPublishedEventsSnapshot>;
 } | null = null;
 
-export function getEventsSnapshot(
-  today = todayIso(),
-  source: EventRecordsVersion = currentEventRecords(),
-) {
+export function getEventsSnapshot(today: string, source: EventRecordsVersion) {
   if (cached?.today === today && cached.version === source.version) {
     return cached.snapshot;
   }
@@ -38,14 +34,17 @@ export function getEventsSnapshot(
   return snapshot;
 }
 
-export function getPublicEvents(today = todayIso()): PublishedEvent[] {
-  return getEventsSnapshot(today).events;
+/** The events and day a read of events works from; `readEventContext` loads them. */
+export interface EventsRead {
+  readonly today: string;
+  readonly events: readonly PublishedEvent[];
 }
 
-export function getIndexableEvents(today = todayIso()): PublishedEvent[] {
-  return getPublicEvents(today).filter((event) =>
-    isIndexableEvent(event, today),
-  );
+export function getIndexableEvents({
+  today,
+  events,
+}: EventsRead): PublishedEvent[] {
+  return events.filter((event) => isIndexableEvent(event, today));
 }
 
 /**
@@ -78,8 +77,11 @@ export function searchIndexedEventIds(
   return new Set([...earliest.values()].map((entry) => entry.id));
 }
 
-export function findPublicEvent(id: string): PublishedEvent | null {
-  return getPublicEvents().find((event) => event.id === id) ?? null;
+export function findPublicEvent(
+  id: string,
+  { events }: EventsRead,
+): PublishedEvent | null {
+  return events.find((event) => event.id === id) ?? null;
 }
 
 export function eventUpcomingDate(

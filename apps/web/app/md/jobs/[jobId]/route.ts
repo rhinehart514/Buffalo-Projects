@@ -4,7 +4,7 @@ import {
   markdownResponse,
 } from "@/composition/agentMarkdown";
 import { findComposedJob } from "@/composition/objects";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 
 /** /jobs/<slug>.md, rewritten here by proxy.ts: the job page as Markdown. */
 
@@ -14,8 +14,8 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ jobId: string }> },
 ): Promise<Response> {
-  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const composed = findComposedJob(jobId);
+  const [jobs, { jobId }] = await Promise.all([readJobsSnapshot(), params]);
+  const composed = findComposedJob(jobId, jobs);
   return composed
     ? markdownResponse(
         jobMarkdown(composed),

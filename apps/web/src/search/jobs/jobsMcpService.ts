@@ -7,10 +7,11 @@ import {
   JOB_WORK_MODES,
   getPublishedJobById,
   listPublishedJobSources,
-  searchPublishedJobs,
+  searchJobs,
   type JobSearchQuery,
 } from "./jobSearchService";
 
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   PublicCompensationSchema,
   PublicJobSchema,
@@ -30,7 +31,6 @@ import {
 import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords } from "@/lib/wordMatch";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import {
   pageSourceRuns,
   SourceLedgerRunSchema,
@@ -537,18 +537,16 @@ const NARROWING: readonly {
  * postings. A stranger's agent got zero for "entry-level tech jobs with pay"
  * (12/17) and nothing said entryLevel was the filter that emptied it.
  */
-async function noMatchOf(
+function noMatchOf(
   query: JobSearchQuery,
-  search: (query: JobSearchQuery) => ReturnType<typeof searchPublishedJobs>,
-): Promise<z.infer<typeof noMatchSchema>> {
+  search: (query: JobSearchQuery) => PublishedJobSearch,
+): z.infer<typeof noMatchSchema> {
   const set = NARROWING.filter(({ filter, off }) => query[filter] !== off);
-  const counted = await Promise.all(
-    set.map(async ({ filter, off }) => ({
-      filter: filter === "search" ? "query words" : filter,
-      matching: (await search({ ...query, [filter]: off, limit: 1 })).coverage
-        .matchingPostingCount,
-    })),
-  );
+  const counted = set.map(({ filter, off }) => ({
+    filter: filter === "search" ? "query words" : filter,
+    matching: search({ ...query, [filter]: off, limit: 1 }).coverage
+      .matchingPostingCount,
+  }));
   const without = counted.filter((row) => row.matching > 0);
   return {
     without,
@@ -562,8 +560,8 @@ async function noMatchOf(
 
 export async function searchJobsForMcp(
   input: SearchJobsMcpInput,
+  searchOptions: Parameters<typeof searchJobs>[1],
   jev: PublicSearchJev = publicSearchJev("jobs-mcp-search"),
-  searchOptions?: Parameters<typeof searchPublishedJobs>[1],
 ) {
   const query = input.query?.trim();
   let entryLevelAsked = false;
@@ -580,11 +578,8 @@ export async function searchJobsForMcp(
       )
     : null;
   const searchQuery = toSearchQuery(input, interpreted?.filters ?? {});
-  const search = (query: JobSearchQuery) =>
-    searchOptions
-      ? searchPublishedJobs(query, searchOptions)
-      : searchPublishedJobs(query);
-  let result = await search(searchQuery);
+  const search = (query: JobSearchQuery) => searchJobs(query, searchOptions);
+  let result = search(searchQuery);
   // An agent's first query often repeats its filters in words ("tech jobs
   // with pay listed" plus techOnly and payDisclosed), and the leftover words
   // match no title. Rather than an empty list, keep every filter and the
@@ -595,13 +590,13 @@ export async function searchJobsForMcp(
     searchQuery.search &&
     !searchQuery.cursor
   ) {
-    const closest = await closestWords(
-      searchQuery.search,
-      async (words) =>
-        (await search({ ...searchQuery, search: words, limit: 1 })).coverage
+    const closest = await closestWords(searchQuery.search, (words) =>
+      Promise.resolve(
+        search({ ...searchQuery, search: words, limit: 1 }).coverage
           .matchingPostingCount,
+      ),
     );
-    const relaxed = await search({
+    const relaxed = search({
       ...searchQuery,
       search: closest?.kept ?? null,
     });
@@ -631,7 +626,7 @@ export async function searchJobsForMcp(
     !searchQuery.cursor &&
     result.jobs.length > 0
   ) {
-    const entry = await search({
+    const entry = search({
       ...searchQuery,
       seniority: "entry",
       limit: 1,
@@ -647,7 +642,7 @@ export async function searchJobsForMcp(
   }
   const noMatch =
     result.jobs.length === 0 && !searchQuery.cursor
-      ? await noMatchOf(searchQuery, search)
+      ? noMatchOf(searchQuery, search)
       : undefined;
   return {
     interpreted,
@@ -669,7 +664,7 @@ export async function searchJobsForMcp(
   };
 }
 
-type PublishedJobSearch = Awaited<ReturnType<typeof searchPublishedJobs>>;
+type PublishedJobSearch = ReturnType<typeof searchJobs>;
 
 /**
  * `coverageDetail: "compact"`: the coverage an agent acts on, without the
@@ -806,7 +801,11 @@ export function registerJobsMcpTools(
       },
     },
     async (input) => {
-      const result = await searchJobsForMcp(input, options.jev);
+      const result = await searchJobsForMcp(
+        input,
+        { snapshot: await readJobsSnapshot() },
+        options.jev,
+      );
       await options.onSearchCompleted?.({
         matchingCount: result.pagination.totalMatching,
         returnedCount: result.jobs.length,
@@ -839,8 +838,9 @@ export function registerJobsMcpTools(
       },
     },
     async ({ id }) => {
-      await ensureOrganizationRecord();
-      const job = getPublishedJobById(id);
+      const job = getPublishedJobById(id, {
+        snapshot: await readJobsSnapshot(),
+      });
       if (!job) {
         return {
           content: [{ type: "text", text: "No active job matched that ID." }],
@@ -884,8 +884,10 @@ export function registerJobsMcpTools(
       },
     },
     async ({ detail, limit, cursor }) => {
-      await ensureOrganizationRecord();
-      const all = listPublishedJobSources({ detail });
+      const all = listPublishedJobSources({
+        snapshot: await readJobsSnapshot(),
+        detail,
+      });
       const page = pageSourceRuns(all.sources, { limit, cursor });
       const result = {
         ...all,

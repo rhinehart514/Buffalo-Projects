@@ -11,6 +11,8 @@ import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import { child, loadProject, projectRef } from "./store";
 
+import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   addedPathSchema,
   aheadDay,
@@ -71,16 +73,24 @@ async function stillAhead<Row extends { readonly stored: StoredItem }>(
   rows: readonly Row[],
   now: Date,
 ): Promise<Array<{ readonly row: Row; readonly item: AddedItem }>> {
-  const current = await resolveListing(
-    rows.map(({ stored }) => stored.path),
-    now,
-  );
+  if (!rows.length) {
+    return [];
+  }
+  const [current, jobs, events] = await Promise.all([
+    resolveListing(
+      rows.map(({ stored }) => stored.path),
+      now,
+    ),
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   const today = todayIso(now);
   return readKept(
     rows,
     ({ stored }) => ({ ...stored, keptAt: stored.addedAt }),
     ({ stored }) => current.get(stored.path) ?? null,
     now,
+    { jobs, events },
   ).flatMap((kept) => {
     const item = addedNow(kept.row.stored, kept, today);
     return item ? [{ row: kept.row, item }] : [];

@@ -1,4 +1,5 @@
 import { findComposedJob } from "@/composition/objects";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
 import {
   SHARE_CARD_SIZE,
@@ -6,7 +7,6 @@ import {
   shareCardImage,
   shortCardDate,
 } from "@/lib/shareCard";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 
 export const runtime = "nodejs";
 export const alt = "Job in Buffalo on Buffalo Projects";
@@ -27,8 +27,8 @@ export default async function JobCard({
 }: {
   params: Promise<{ jobId: string }>;
 }) {
-  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const composed = findComposedJob(jobId);
+  const [jobs, { jobId }] = await Promise.all([readJobsSnapshot(), params]);
+  const composed = findComposedJob(jobId, jobs);
   if (!composed) {
     return shareCardImage({ kind: "Jobs", title: "Jobs in Buffalo and WNY" });
   }

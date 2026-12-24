@@ -5,7 +5,7 @@ import {
   EVENTS_SOURCE_GENERATED_AT,
 } from "@/events/bundledEvents";
 import { normalizeEventRecord } from "@/events/pipeline";
-import { currentJobsSnapshot } from "@/jobs/organizationRecord";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 import {
   findPublicOrganization,
@@ -19,6 +19,8 @@ import {
   organizationSourceFixture,
 } from "@/organizationRecord/testFixtures";
 import { getPublicOrganizations } from "./publicIndex";
+import { organizationReaders } from "./publicReaders";
+import { BUNDLED_JOBS, bundledEventContext } from "@/test/publishedReads";
 
 function organizationRepositoryFixture(
   repository: OrganizationPublicRepository,
@@ -28,7 +30,9 @@ function organizationRepositoryFixture(
 
 describe("Organization public capability", () => {
   it("keeps source-backed Organizations readable after a successful canonical miss", async () => {
-    const expected = getPublicOrganizations()[0];
+    const expected = getPublicOrganizations({
+      readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
+    })[0];
     expect(expected).toBeDefined();
     if (!expected) {
       throw new Error(
@@ -59,7 +63,9 @@ describe("Organization public capability", () => {
   });
 
   it("surfaces a canonical read failure instead of bypassing publication state", async () => {
-    const expected = getPublicOrganizations()[0];
+    const expected = getPublicOrganizations({
+      readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
+    })[0];
     expect(expected).toBeDefined();
     if (!expected) {
       throw new Error(
@@ -89,7 +95,9 @@ describe("Organization public capability", () => {
   });
 
   it("surfaces a canonical read timeout instead of bypassing publication state", async () => {
-    const expected = getPublicOrganizations()[0];
+    const expected = getPublicOrganizations({
+      readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
+    })[0];
     expect(expected).toBeDefined();
     if (!expected) {
       throw new Error("Expected a source-backed Organization fixture");
@@ -270,7 +278,7 @@ describe("listing every public Organization", () => {
   const events = EVENT_SOURCE_RECORDS.map((record) =>
     normalizeEventRecord(record, EVENTS_SOURCE_GENERATED_AT),
   );
-  const jobs = currentJobsSnapshot().jobs.slice(0, 400);
+  const jobs = PUBLISHED_JOBS_SNAPSHOT.jobs.slice(0, 400);
   const emptyStore: OrganizationPublicRepository = {
     get: async () => null,
     getBySlug: async () => null,

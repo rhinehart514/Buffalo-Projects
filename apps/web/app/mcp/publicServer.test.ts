@@ -17,11 +17,13 @@ import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
 import {
   readIndustryEmployment,
+  publishedPayByRole,
   readPayByRole,
 } from "@/adapters/mcp/reportsMcp";
 import { citationOccupations } from "@/citations/live";
 import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
 import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
+import { bundledProjection } from "@/test/publishedReads";
 
 const today = "2026-10-13";
 const reviewedAt = "2026-09-21T12:00:00.000Z";
@@ -775,7 +777,7 @@ describe("reports, pay by role, venues and compact coverage", () => {
     expect(result.minimumPostings).toBe(5);
     expect(result.rows.length).toBeLessThanOrEqual(5);
     expect(result).toEqual({
-      ...readPayByRole({ limit: 5, offset: 0 }),
+      ...publishedPayByRole({ limit: 5, offset: 0 }, bundledProjection()),
       credit: resultCredit("get_pay_by_role"),
     });
     for (const row of result.rows) {
@@ -843,9 +845,13 @@ describe("reports, pay by role, venues and compact coverage", () => {
       },
     ];
     const read = () => ({ roles, checkedAt: "2026-12-10T12:00:00.000Z" });
+    const noFigures = () => {
+      throw new Error("occupation is read only when asked for");
+    };
     const hourly = readPayByRole(
       { role: "nurse", period: "hour", limit: 25, offset: 0 },
       read,
+      noFigures,
     );
     expect(hourly.rows).toEqual([
       expect.objectContaining({
@@ -859,7 +865,8 @@ describe("reports, pay by role, venues and compact coverage", () => {
     ]);
     expect(hourly.asOf).toBe("2026-12-10");
     expect(
-      readPayByRole({ role: "29-1141", limit: 25, offset: 0 }, read).rows,
+      readPayByRole({ role: "29-1141", limit: 25, offset: 0 }, read, noFigures)
+        .rows,
     ).toHaveLength(2);
   });
 
@@ -1062,7 +1069,7 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
   });
 
   it("returns an occupation's state figures and citations, as /data/jobs/cite/{soc} shows them", async () => {
-    const occupation = citationOccupations()[0]!;
+    const occupation = citationOccupations(bundledProjection())[0]!;
     const body = await call("get_pay_by_role", {
       occupation: occupation.socCode,
     });

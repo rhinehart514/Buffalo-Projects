@@ -12,7 +12,7 @@ import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   type BuffaloNowJob,
-  getBuffaloNowProjection,
+  readBuffaloNowProjection,
 } from "@/queries/buffaloNow";
 import { placeName } from "@/queries/employerCareers";
 import {
@@ -22,12 +22,15 @@ import {
 } from "@/queries/jobCollections";
 
 // Share computation between metadata and rendering, without caching across requests.
-export const getJobCollection = cache((kind: JobCollectionKind, slug: string) =>
-  getJobCollectionProjection(kind, slug, getBuffaloNowProjection()),
+export const getJobCollection = cache(
+  async (kind: JobCollectionKind, slug: string) =>
+    getJobCollectionProjection(kind, slug, await readBuffaloNowProjection()),
 );
 
 /** A collection's h1, the same on its own page and on the pages after it. */
-export function collectionHeading(projection: JobCollectionProjection): string {
+export async function collectionHeading(
+  projection: JobCollectionProjection,
+): Promise<string> {
   const { collection, jobs } = projection.data;
   switch (collection.kind) {
     case "location":
@@ -37,7 +40,7 @@ export function collectionHeading(projection: JobCollectionProjection): string {
     case "sector":
       return `${collection.label} jobs in Buffalo and WNY`;
     case "role": {
-      const role = getJobRoles().roles.find(
+      const role = (await getJobRoles()).roles.find(
         ({ slug }) => slug === collection.slug,
       );
       const name = role?.name ?? collection.label;

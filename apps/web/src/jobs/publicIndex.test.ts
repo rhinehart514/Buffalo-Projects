@@ -24,8 +24,10 @@ import type { PublishedJob } from "./publishedSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 import type { PublishedJobsSnapshot } from "./publishedSnapshot";
 
+import { BUNDLED_JOBS } from "@/test/publishedReads";
+
 const SNAPSHOT_READ_AT = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
-const SNAPSHOT_JOBS = getPublicJobs(SNAPSHOT_READ_AT);
+const SNAPSHOT_JOBS = getPublicJobs(SNAPSHOT_READ_AT, BUNDLED_JOBS);
 // Location tests override the place, so start from an on-site posting: a
 // US-remote one is admitted and never gets a town, whatever place it names,
 // and which job comes first changes with every refresh.
@@ -127,8 +129,8 @@ describe("public jobs index", () => {
       ],
     };
 
-    expect(findKnownJob(slug)).toEqual(sample);
-    expect(findPublicJob(slug, expiredAt)).toBeNull();
+    expect(findKnownJob(slug, new Date(), BUNDLED_JOBS)).toEqual(sample);
+    expect(findPublicJob(slug, expiredAt, BUNDLED_JOBS)).toBeNull();
     expect(getPublicJobsEvidenceStatus(expiredAt, fixture)).toMatchObject({
       checkedAt: sample.checkedAt,
       status: "expired",
@@ -209,7 +211,9 @@ describe("public jobs index", () => {
     expect(SNAPSHOT_JOBS.length).toBeGreaterThan(0);
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(
-      slugs.every((slug) => findPublicJob(slug, SNAPSHOT_READ_AT) !== null),
+      slugs.every(
+        (slug) => findPublicJob(slug, SNAPSHOT_READ_AT, BUNDLED_JOBS) !== null,
+      ),
     ).toBe(true);
   });
 

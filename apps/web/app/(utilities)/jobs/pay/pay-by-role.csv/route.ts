@@ -17,8 +17,8 @@ const OCCUPATION_SOURCE = `${ONET_RELEASE} by USDOL/ETA, CC BY 4.0, modified by 
  * The `/jobs/pay` table, one row per role and pay period, so it sorts and
  * filters in a spreadsheet. Amounts are the employers' own posted figures.
  */
-export function GET() {
-  const { roles, checkedAt } = getJobRoles();
+export async function GET() {
+  const { roles, checkedAt } = await getJobRoles();
   const headings = [
     "role",
     "onet_soc_code",

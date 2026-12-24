@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cache } from "react";
-
 import {
   jobUnits,
   wageLadder,
@@ -13,10 +11,7 @@ import { citationKitPath, composeCitationKit, type CitationKit } from "./kit";
 import occupationBenchmarks from "@/data/occupation-benchmarks.json";
 import { occupationDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { socCode } from "@/jobs/occupations";
-import {
-  getBuffaloNowProjection,
-  type BuffaloNowJob,
-} from "@/queries/buffaloNow";
+import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import { summarizePostedPay } from "@/queries/jobRoles";
 import {
   OccupationBenchmarksSchema,
@@ -45,9 +40,21 @@ function stateOccupation(soc: string): string | null {
   return Object.hasOwn(occupations, combined) ? combined : null;
 }
 
-// One pass over today's openings, shared by a request's metadata and page.
-const openingsByOccupation = cache(() => {
-  const projection = getBuffaloNowProjection();
+interface OccupationOpenings {
+  readonly groups: ReadonlyMap<string, readonly BuffaloNowJob[]>;
+  readonly asOf: string;
+}
+
+const openingsOf = new WeakMap<BuffaloNowProjection, OccupationOpenings>();
+
+/** One pass over today's openings, kept with the projection they came from. */
+function openingsByOccupation(
+  projection: BuffaloNowProjection,
+): OccupationOpenings {
+  const held = openingsOf.get(projection);
+  if (held) {
+    return held;
+  }
   const groups = new Map<string, BuffaloNowJob[]>();
   let latestCheck: string | undefined;
   for (const job of projection.data.jobs) {
@@ -66,15 +73,16 @@ const openingsByOccupation = cache(() => {
       }
     }
   }
-  return { groups, asOf: latestCheck ?? projection.generatedAt };
-});
+  const openings = { groups, asOf: latestCheck ?? projection.generatedAt };
+  openingsOf.set(projection, openings);
+  return openings;
+}
 
 /** Today's openings per occupation with a kit, so the sitemap can date each kit. */
-export function citationOccupationJobs(): ReadonlyMap<
-  string,
-  readonly BuffaloNowJob[]
-> {
-  return openingsByOccupation().groups;
+export function citationOccupationJobs(
+  projection: BuffaloNowProjection,
+): ReadonlyMap<string, readonly BuffaloNowJob[]> {
+  return openingsByOccupation(projection).groups;
 }
 
 export interface CitationOccupation {
@@ -88,8 +96,10 @@ export interface CitationOccupation {
 }
 
 /** Every occupation a kit exists for, by title. */
-export function citationOccupations(): readonly CitationOccupation[] {
-  const { groups } = openingsByOccupation();
+export function citationOccupations(
+  projection: BuffaloNowProjection,
+): readonly CitationOccupation[] {
+  const { groups } = openingsByOccupation(projection);
   return Object.entries(benchmarks().occupations)
     .map(([code, { title, medianWage, employment }]) => ({
       socCode: code,
@@ -108,12 +118,15 @@ export function citationKitPathFor(soc: string): string | null {
 }
 
 /** The current kit for one SOC occupation; null when the state has no line. */
-export function citationKit(code: string): CitationKit | null {
+export function citationKit(
+  code: string,
+  projection: BuffaloNowProjection,
+): CitationKit | null {
   const published = benchmarks();
   if (!Object.hasOwn(published.occupations, code)) {
     return null;
   }
-  const { groups, asOf } = openingsByOccupation();
+  const { groups, asOf } = openingsByOccupation(projection);
   const jobs = groups.get(code) ?? [];
   const pay = summarizePostedPay(jobs);
   return composeCitationKit({

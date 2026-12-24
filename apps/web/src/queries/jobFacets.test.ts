@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getBuffaloNowProjection, type BuffaloNowJob } from "./buffaloNow";
+import { type BuffaloNowJob } from "./buffaloNow";
 import { getJobCollectionProjection } from "./jobCollections";
 import {
   getJobFacetPage,
@@ -24,12 +24,13 @@ import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { retiredJobDestination } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { bundledProjection } from "@/test/publishedReads";
 
 // Read the committed snapshot an hour after it was made, so the data is current.
 const READ_AT = new Date(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
 );
-const now = getBuffaloNowProjection(
+const now = bundledProjection(
   READ_AT.toISOString().slice(0, 10),
   READ_AT.toISOString(),
 );

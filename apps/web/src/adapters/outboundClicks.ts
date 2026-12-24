@@ -1,7 +1,9 @@
 import { FieldValue } from "firebase-admin/firestore";
 
 import { findPublicEvent } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { findPublicJob } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import {
@@ -40,10 +42,17 @@ export interface OutboundLookups {
   findEvent: (id: string) => PublishedEvent | null;
 }
 
-const PUBLISHED_LOOKUPS: OutboundLookups = {
-  findJob: (slug) => findPublicJob(slug),
-  findEvent: findPublicEvent,
-};
+/** What is published now. */
+async function readOutboundLookups(): Promise<OutboundLookups> {
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  return {
+    findJob: (slug) => findPublicJob(slug, new Date(), jobs),
+    findEvent: (id) => findPublicEvent(id, events),
+  };
+}
 
 function jobUrl(job: PublishedJob, to: OutboundTarget): string | null {
   const apply = job.applicationUrl ?? job.url;
@@ -62,14 +71,16 @@ function eventUrl(event: PublishedEvent, to: OutboundTarget): string {
 /**
  * Resolves a redirect target from published data only. Returns null for an
  * unknown or no-longer-current listing, or a URL that fails the safety policy,
- * so the route can never be used as an open redirect.
+ * so the route can never be used as an open redirect. Without lookups it loads
+ * what is published now.
  */
-export function resolveOutboundDestination(
+export async function resolveOutboundDestination(
   request: OutboundRequest,
-  lookups: OutboundLookups = PUBLISHED_LOOKUPS,
-): OutboundDestination | null {
+  lookups?: OutboundLookups,
+): Promise<OutboundDestination | null> {
+  const { findJob, findEvent } = lookups ?? (await readOutboundLookups());
   if (request.kind === "job") {
-    const job = lookups.findJob(request.id);
+    const job = findJob(request.id);
     const url = job ? normalizeSafeUrl(jobUrl(job, request.to)) : null;
     return job && url
       ? {
@@ -82,7 +93,7 @@ export function resolveOutboundDestination(
         }
       : null;
   }
-  const event = lookups.findEvent(request.id);
+  const event = findEvent(request.id);
   const url = event ? normalizeSafeUrl(eventUrl(event, request.to)) : null;
   return event && url
     ? {
@@ -286,7 +297,7 @@ const REDIRECT_HEADERS = {
 } as const;
 
 interface RedirectDependencies {
-  resolve: (request: OutboundRequest) => OutboundDestination | null;
+  resolve: (request: OutboundRequest) => Promise<OutboundDestination | null>;
   record: (
     destination: OutboundDestination,
     request: Request,
@@ -318,7 +329,7 @@ export function createOutboundRedirect({
       id,
       new URL(request.url).searchParams.get("to"),
     );
-    const destination = parsed ? resolve(parsed) : null;
+    const destination = parsed ? await resolve(parsed) : null;
     if (!destination) {
       return new Response("Listing not found", {
         status: 404,

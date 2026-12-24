@@ -7,6 +7,7 @@ import { buildHomeWeek } from "./weekSelection";
 import { readEventContext } from "@/events/readContext";
 import { buildEventWeek } from "@/events/week";
 import { listOpenFunding } from "@/funding/catalog";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -19,8 +20,7 @@ import {
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
 import { MAP_PATH } from "@/search/view";
 
@@ -146,15 +146,12 @@ const jsonLd = {
  * days /events shows, deadlines from the programs /funding lists.
  */
 export default async function HomePage() {
-  await ensureOrganizationRecord();
-  const eventContext = await readEventContext();
+  const [jobs, eventContext] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   const { today } = eventContext;
-  const projection = getBuffaloNowProjection(
-    today,
-    undefined,
-    [],
-    eventContext.events,
-  );
+  const projection = buffaloNowProjection(jobs, eventContext);
   const programs = listOpenFunding(today);
   const update = selectNewThisWeek(projection);
   const week = buildHomeWeek({

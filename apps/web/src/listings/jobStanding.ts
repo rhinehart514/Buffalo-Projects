@@ -9,7 +9,7 @@ import {
 import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { parseJobSlug, readableJobSlug } from "@/jobs/jobSlugs";
-import { currentJobsSnapshot, findClosedJob } from "@/jobs/organizationRecord";
+import { findClosedJob, type JobsSnapshot } from "@/jobs/organizationRecord";
 import { jobSlug } from "@/jobs/publicPresentation";
 import type {
   PublishedJob,
@@ -87,8 +87,10 @@ const addresses = new WeakMap<
  * offers it. The hash is its identity, so an address kept before its employer
  * reworded the title still finds it.
  */
-export function jobAtAddress(slug: string): PublishedJob | null {
-  const snapshot = currentJobsSnapshot();
+export function jobAtAddress(
+  slug: string,
+  snapshot: PublishedJobsSnapshot,
+): PublishedJob | null {
   let byHash = addresses.get(snapshot);
   if (!byHash) {
     byHash = new Map(
@@ -140,8 +142,9 @@ function leftRecord(
   record: JobHistoryRecord,
   removedAt: string,
   history: JobHistory,
+  snapshot: PublishedJobsSnapshot,
 ): MissingListing {
-  const run = currentJobsSnapshot().sourceRuns.find(
+  const run = snapshot.sourceRuns.find(
     (each) => each.sourceId === record.sourceId,
   );
   const readAt = run?.lastSuccessfulAt ?? null;
@@ -201,16 +204,17 @@ export function jobStanding(
   },
   keptAt: Date,
   now: Date,
+  snapshot: JobsSnapshot,
 ): MissingListing {
   const { slug, ids } = posting;
-  const closed = slug ? findClosedJob(slug) : null;
+  const closed = slug ? findClosedJob(slug, snapshot) : null;
   if (closed) {
     return { state: "closed", at: new Date(closed.closedAt).toISOString() };
   }
   const wanted = new Set(ids);
-  const atAddress = slug && !ids?.length ? jobAtAddress(slug) : null;
+  const atAddress = slug && !ids?.length ? jobAtAddress(slug, snapshot) : null;
   const inSnapshot = ids?.length
-    ? currentJobsSnapshot().jobs.filter((job) => wanted.has(jobKey(job)))
+    ? snapshot.jobs.filter((job) => wanted.has(jobKey(job)))
     : atAddress
       ? [atAddress]
       : [];
@@ -236,7 +240,7 @@ export function jobStanding(
     ...gone.map((record): MissingListing => {
       const removedAt = record?.intervals.at(-1)?.removedAt ?? null;
       return record && removedAt
-        ? leftRecord(record, removedAt, history)
+        ? leftRecord(record, removedAt, history, snapshot)
         : { state: "unchecked", seenAt: null };
     }),
   ];

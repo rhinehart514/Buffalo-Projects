@@ -13,8 +13,7 @@ import { possessive } from "@/jobs/listingTrust";
 import { employerJobsPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   employerHiringFacts,
   employerLocationDescription,
@@ -35,8 +34,12 @@ interface Props {
 export const revalidate = 86400;
 
 // Share computation between metadata and rendering, without caching across requests.
-const getCollection = cache((employer: string, location: string) =>
-  getEmployerLocationCollection(employer, location, getBuffaloNowProjection()),
+const getCollection = cache(async (employer: string, location: string) =>
+  getEmployerLocationCollection(
+    employer,
+    location,
+    await readBuffaloNowProjection(),
+  ),
 );
 
 /** Pages worth prebuilding; any other town an employer lists renders on request. */
@@ -53,11 +56,8 @@ export function generateStaticParams(): Array<{
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { employer, location }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const found = getCollection(employer, location);
+  const { employer, location } = await params;
+  const found = await getCollection(employer, location);
   if (!found) {
     return publicPageMetadata({ title: "Employer jobs not found" });
   }
@@ -72,11 +72,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerLocationJobsPage({ params }: Props) {
-  const [, { employer, location }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const found = getCollection(employer, location);
+  const { employer, location } = await params;
+  const found = await getCollection(employer, location);
   if (!found) {
     notFound();
   }

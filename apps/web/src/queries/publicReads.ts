@@ -3,12 +3,14 @@ import {
   type LocalEventTiming,
 } from "@/events/eventTiming";
 import { recurringEventKey } from "@/events/identity";
-import { getPublicEvents, eventUpcomingDate } from "@/events/publicIndex";
+import { eventUpcomingDate, type EventsRead } from "@/events/publicIndex";
+import type { PublishedEvent } from "@/events/schema";
 import { eventTopicsFor } from "@/events/topics";
 import {
   readPublishedJobs,
   type PublishedOpeningRead,
 } from "@/jobs/publicRead";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import type { PublicJobsEvidenceStatus } from "@/jobs/read";
 import { eventPath } from "@/lib/pagePaths";
 
@@ -55,31 +57,29 @@ export interface PublishedBuffaloRead {
  * Read already-published domain records through the application boundary.
  * This adapter exposes domain truth to queries without compiling a surface.
  */
-export function readPublishedBuffalo(
-  today: string,
-  readAt: Date | string = today,
-  publishedEvents = getPublicEvents(today),
+export function publishedBuffalo(
+  jobs: PublishedJobsSnapshot,
+  events: EventsRead,
+  readAt: Date | string = events.today,
 ): PublishedBuffaloRead {
-  const publicJobs = readPublishedJobs(readAt);
-  const jobs = publicJobs.jobs;
-  const events = readPublishedEvents(today, publishedEvents);
-  const evidence = publicJobs.evidence;
+  const published = readPublishedJobs(readAt, jobs);
+  const { status, checkedAt } = published.evidence;
   return {
-    jobs,
-    events,
-    jobsEvidence: { status: evidence.status, checkedAt: evidence.checkedAt },
+    jobs: published.jobs,
+    events: readPublishedEvents(events),
+    jobsEvidence: { status, checkedAt },
   };
 }
 
-export function readPublishedEvents(
-  today: string,
-  publishedEvents = getPublicEvents(today),
-): PublishedEventRead[] {
-  return publishedEvents.map((event) => publishedEvent(event, today));
+export function readPublishedEvents({
+  today,
+  events,
+}: EventsRead): PublishedEventRead[] {
+  return events.map((event) => publishedEvent(event, today));
 }
 
 function publishedEvent(
-  event: ReturnType<typeof getPublicEvents>[number],
+  event: PublishedEvent,
   today: string,
 ): PublishedEventRead {
   const upcomingDate = eventUpcomingDate(event, today);

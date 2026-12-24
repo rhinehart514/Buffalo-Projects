@@ -9,6 +9,9 @@ import {
 import { savedPathOf } from "./savedId";
 import { savedSources, type SavedSource } from "./savedNow";
 
+import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
+import type { JobsSnapshot } from "@/jobs/organizationRecord";
 import { jobStanding } from "@/listings/jobStanding";
 import { readKept } from "@/listings/kept";
 import { ownsProject } from "@/projectRecord/owned";
@@ -36,8 +39,8 @@ function savedOpportunityRecord(
   return watched ? { ...record, watched } : record;
 }
 
-const roleClosed = (id: string, at: Date) =>
-  jobStanding({ slug: null, ids: [id] }, at, at).state === "closed";
+const roleClosed = (id: string, at: Date, jobs: JobsSnapshot) =>
+  jobStanding({ slug: null, ids: [id] }, at, at, jobs).state === "closed";
 
 /**
  * Everything this person saved, newest first, each against its source now.
@@ -46,7 +49,9 @@ const roleClosed = (id: string, at: Date) =>
  */
 export async function loadNextSteps(actorId: string, at = new Date()) {
   const home = adminDb.collection("builders").doc(actorId);
-  const [intention, saved] = await Promise.all([
+  const [jobs, events, intention, saved] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
     home.collection("privateContext").doc("intention").get(),
     home.collection("savedOpportunities").orderBy("savedAt", "desc").get(),
   ]);
@@ -81,12 +86,13 @@ export async function loadNextSteps(actorId: string, at = new Date()) {
       }),
       (item) => current.get(item.id) ?? null,
       at,
+      { jobs, events },
     ).map(({ row: item, now: source, missing }) => ({
       ...item,
       changed:
         source && item.watched
           ? changedSinceSaved(item.watched, source.watched, (id) =>
-              roleClosed(id, at),
+              roleClosed(id, at, jobs),
             )
           : [],
       now: source?.now ?? null,

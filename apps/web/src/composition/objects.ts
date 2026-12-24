@@ -1,9 +1,11 @@
-import { findPublicEvent } from "@/events/publicIndex";
+import { findPublicEvent, type EventsRead } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { findPublicJob } from "@/jobs/publicIndex";
-import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import type {
+  PublishedJob,
+  PublishedJobsSnapshot,
+} from "@/jobs/publishedSnapshot";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { eventView, type EventObjectViewModel } from "@/surfaces/events";
 import { jobView, type JobObjectViewModel } from "@/surfaces/jobs";
@@ -28,16 +30,22 @@ export interface ComposedOrganizationObject {
 }
 
 /** A published job by its page slug, with what its page shows. */
-export function findComposedJob(slug: string): ComposedJobObject | null {
+export function findComposedJob(
+  slug: string,
+  snapshot: PublishedJobsSnapshot,
+): ComposedJobObject | null {
   const trimmed = slug.trim();
-  const record = trimmed ? findPublicJob(trimmed) : null;
+  const record = trimmed ? findPublicJob(trimmed, new Date(), snapshot) : null;
   return record ? { record, view: jobView(record) } : null;
 }
 
 /** A published event by id, with what its page shows. */
-export function findComposedEvent(id: string): ComposedEventObject | null {
+export function findComposedEvent(
+  id: string,
+  events: EventsRead,
+): ComposedEventObject | null {
   const trimmed = id.trim();
-  const record = trimmed ? findPublicEvent(trimmed) : null;
+  const record = trimmed ? findPublicEvent(trimmed, events) : null;
   return record ? { record, view: eventView(record) } : null;
 }
 
@@ -45,7 +53,6 @@ export function findComposedEvent(id: string): ComposedEventObject | null {
 export async function findComposedOrganization(
   idOrSlug: string,
 ): Promise<ComposedOrganizationObject | null> {
-  await ensureOrganizationRecord();
   const found = await findPublicOrganization({ idOrSlug });
   return found.found
     ? { projection: found.projection, view: organizationView(found.projection) }

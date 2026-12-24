@@ -51,12 +51,10 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 export default async function PublicMapPageRoute() {
-  const eventContext = await readEventContext();
-  const context = await loadPublishedMapContext(
-    eventContext.today,
-    undefined,
-    eventContext,
-  );
+  const [eventContext, context] = await Promise.all([
+    readEventContext(),
+    loadPublishedMapContext(),
+  ]);
   const questions = homeQuestions(context.sourceProjection);
   const jsonLd = {
     "@context": "https://schema.org",

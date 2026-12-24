@@ -12,15 +12,15 @@ import {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateMetadata(): Metadata {
-  const page = getFacetPage("full-time");
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getFacetPage("full-time");
   return page
     ? facetMetadata(page)
     : { title: "Jobs not found", robots: { index: false, follow: true } };
 }
 
-export default function FullTimeJobsPage() {
-  const page = getFacetPage("full-time");
+export default async function FullTimeJobsPage() {
+  const page = await getFacetPage("full-time");
   if (!page) {
     notFound();
   }
@@ -29,7 +29,7 @@ export default function FullTimeJobsPage() {
       page={page}
       linksTitle="More ways to browse Buffalo jobs"
       links={[
-        ...indexableFacetLinks("full-time"),
+        ...(await indexableFacetLinks("full-time")),
         { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />

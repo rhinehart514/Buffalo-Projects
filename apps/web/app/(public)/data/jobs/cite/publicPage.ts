@@ -2,6 +2,7 @@ import { citationKitPath, CITATION_KIT_PATH } from "@/citations/kit";
 import { citationOccupationJobs, citationOccupations } from "@/citations/live";
 import { newestFirstSeen } from "@/jobs/publicPages";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
+import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 
 export function citationKitPublicPage(
   lastModified?: string,
@@ -25,12 +26,14 @@ export function citationKitPublicPage(
  * The index and each occupation with postings today. An occupation with only
  * state figures renders noindex, so it stays out of the sitemap.
  */
-export function citationKitPublicPages(): PublicPageDescriptor[] {
+export function citationKitPublicPages(
+  projection: BuffaloNowProjection,
+): PublicPageDescriptor[] {
   // Each kit is dated by its newest posting, the index by the newest of all.
-  const jobs = citationOccupationJobs();
+  const jobs = citationOccupationJobs(projection);
   return [
     citationKitPublicPage(newestFirstSeen([...jobs.values()].flat())),
-    ...citationOccupations()
+    ...citationOccupations(projection)
       .filter((occupation) => occupation.openings > 0)
       .map(
         (occupation): PublicPageDescriptor => ({

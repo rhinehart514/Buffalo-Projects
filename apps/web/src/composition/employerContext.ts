@@ -9,7 +9,7 @@ import type { EmployerContext } from "@/organizations/employerPostContracts";
 import { instantClaimDomain } from "@/organizations/employerRead";
 import { listedMatches, sameRole } from "@/organizations/listedRole";
 import {
-  getBuffaloNowProjection,
+  readBuffaloNowProjection,
   type BuffaloNowJob,
 } from "@/queries/buffaloNow";
 import { MIN_PAY_SAMPLE, summarizePostedPay } from "@/queries/jobRoles";
@@ -71,9 +71,9 @@ export async function readEmployerContext(asked: {
   readonly employer: string;
   readonly title: string;
 }): Promise<EmployerContext> {
-  return employerContextFrom(
-    asked,
-    await listPublicOrganizationProjections(),
-    getBuffaloNowProjection().data.jobs,
-  );
+  const [projections, projection] = await Promise.all([
+    listPublicOrganizationProjections(),
+    readBuffaloNowProjection(),
+  ]);
+  return employerContextFrom(asked, projections, projection.data.jobs);
 }

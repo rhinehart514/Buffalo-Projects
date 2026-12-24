@@ -132,6 +132,7 @@ console.log(
 // of its own date (in git this is not the live data).
 const regional = publishedRegionalCoverage(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt),
+  PUBLISHED_JOBS_SNAPSHOT,
 );
 console.log(
   [

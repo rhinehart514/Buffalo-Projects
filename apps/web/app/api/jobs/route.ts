@@ -1,7 +1,7 @@
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
 import { logFeedRead } from "@/ops/mcpUsage";
-import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import {
   InvalidJobsQueryError,
   parseJobsQuery,
@@ -23,7 +23,7 @@ function errorResponse(message: string, status = 400) {
 
 export async function GET(request: Request) {
   logFeedRead(request, "/api/jobs");
-  await ensureOrganizationRecord();
+  const jobs = await readJobsSnapshot();
   const now = new Date();
   let query: ReturnType<typeof parseJobsQuery>;
   try {
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     );
   }
   try {
-    const response = jsonResponse(searchRestJobs(query, now));
+    const response = jsonResponse(searchRestJobs(query, now, jobs));
     response.headers.set(
       "Cache-Control",
       "public, max-age=30, s-maxage=60, must-revalidate",

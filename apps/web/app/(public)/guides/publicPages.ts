@@ -30,14 +30,11 @@ import type { EventReadContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
+/** Without a context the pages carry no listings date: a link list needs none. */
 export function guidePublicPages(
   context?: EventReadContext,
 ): PublicPageDescriptor[] {
-  const checkedAt = upcomingTechEvents(
-    undefined,
-    context?.today,
-    context?.events,
-  ).checkedAt;
+  const checkedAt = context && upcomingTechEvents(context).checkedAt;
   return Object.values(GUIDE_PATHS).map((path) => ({
     path,
     discovery: DISCOVERY[path],

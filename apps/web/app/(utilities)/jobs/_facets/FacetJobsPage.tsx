@@ -16,7 +16,7 @@ import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { PlacePhoto } from "@/places/PlacePhoto";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   getJobFacetPage,
@@ -35,15 +35,14 @@ import {
 } from "@/queries/jobFacets";
 
 // Share computation between metadata and rendering, without caching across requests.
-export const getBuffaloNow = cache(() => getBuffaloNowProjection());
-export const getFacetPage = cache((facet: RegionalJobFacet) =>
-  getJobFacetPage(facet, getBuffaloNow()),
+export const getFacetPage = cache(async (facet: RegionalJobFacet) =>
+  getJobFacetPage(facet, await readBuffaloNowProjection()),
 );
-export const getPartTimeTown = cache((town: string) =>
-  getPartTimeTownPage(town, getBuffaloNow()),
+export const getPartTimeTown = cache(async (town: string) =>
+  getPartTimeTownPage(town, await readBuffaloNowProjection()),
 );
-export const getFullTimeTown = cache((town: string) =>
-  getFullTimeTownPage(town, getBuffaloNow()),
+export const getFullTimeTown = cache(async (town: string) =>
+  getFullTimeTownPage(town, await readBuffaloNowProjection()),
 );
 
 /** Required wherever O*NET occupation titles are shown. */
@@ -60,10 +59,10 @@ const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
   internships: "Internships",
 };
 
-export function indexableFacetLinks(
+export async function indexableFacetLinks(
   except: JobFacet | null = null,
-): readonly IndexLink[] {
-  return listIndexableJobFacetPages(getBuffaloNow())
+): Promise<readonly IndexLink[]> {
+  return listIndexableJobFacetPages(await readBuffaloNowProjection())
     .filter((page) => page.town === null && page.facet !== except)
     .map((page) => ({
       href: page.path,

@@ -20,7 +20,8 @@ interface CitationKitDependencies {
   /** Generic write limit; a Response when the caller must wait. */
   limit: (uid: string) => Promise<Response | null>;
   store: CitationKitStore;
-  kit: (socCode: string) => CitationKit | null;
+  /** Loads what is published now, and answers with its kits by SOC code. */
+  kits: () => Promise<(socCode: string) => CitationKit | null>;
   now?: () => string;
 }
 
@@ -28,7 +29,7 @@ export function createCitationKitHandlers({
   viewer,
   limit,
   store,
-  kit,
+  kits,
   now = () => new Date().toISOString(),
 }: CitationKitDependencies) {
   async function GET(request: Request) {
@@ -37,7 +38,7 @@ export function createCitationKitHandlers({
       return json({ error: "Unauthorized" }, 401);
     }
     try {
-      return json(await readCitationKit({ store, kit }, uid));
+      return json(await readCitationKit({ store, kit: await kits() }, uid));
     } catch (error) {
       logger.error("Citation kit read failed", error);
       return json(
@@ -64,7 +65,7 @@ export function createCitationKitHandlers({
     }
     try {
       const result = await mutateCitationKit(
-        { store, kit, now },
+        { store, kit: await kits(), now },
         uid,
         parsed.data,
       );

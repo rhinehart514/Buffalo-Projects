@@ -11,15 +11,15 @@ import {
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateMetadata(): Metadata {
-  const page = getFacetPage("remote");
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getFacetPage("remote");
   return page
     ? facetMetadata(page)
     : { title: "Jobs not found", robots: { index: false, follow: true } };
 }
 
-export default function RemoteJobsPage() {
-  const page = getFacetPage("remote");
+export default async function RemoteJobsPage() {
+  const page = await getFacetPage("remote");
   if (!page) {
     notFound();
   }
@@ -28,7 +28,7 @@ export default function RemoteJobsPage() {
       page={page}
       linksTitle="More ways to browse Buffalo jobs"
       links={[
-        ...indexableFacetLinks("remote"),
+        ...(await indexableFacetLinks("remote")),
         { href: "/jobs?show=new", label: "New jobs this week" },
       ]}
     />

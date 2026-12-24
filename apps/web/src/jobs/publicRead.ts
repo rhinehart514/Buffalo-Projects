@@ -14,7 +14,6 @@ import {
 } from "./facts";
 import { jobOrganizationId } from "./jobOrganizations";
 import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
-import { currentJobsSnapshot } from "./organizationRecord";
 import type { PublicJobAttributesSchema } from "./publicJobSchema";
 import {
   applicationUrl,
@@ -25,8 +24,12 @@ import {
   publicLocationName,
   sectorCollectionPath,
 } from "./publicPresentation";
-import type { PublishedJobsSnapshot, PublishedJob } from "./publishedSnapshot";
-import { isPublicJobActive, readPublicJobs } from "./read";
+import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
+import {
+  isPublicJobActive,
+  readPublicJobs,
+  type PublicJobsEvidenceStatus,
+} from "./read";
 import type { JobOrganizationRecord } from "./schema";
 import {
   employerPostedPayRange,
@@ -107,10 +110,18 @@ function occupationRead(
     : null;
 }
 
+interface PublishedJobsRead {
+  readonly jobs: PublishedOpeningRead[];
+  readonly evidence: PublicJobsEvidenceStatus;
+}
+
+/**
+ * The openings as the site shows them.
+ */
 export function readPublishedJobs(
-  now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
-) {
+  now: Date | string,
+  snapshot: PublishedJobsSnapshot,
+): PublishedJobsRead {
   const publicJobs = readPublicJobs(now, snapshot);
   const jobs = publicJobs.jobs.map((job) => publishedOpening(job, snapshot));
   return { jobs, evidence: publicJobs.evidence };
@@ -118,8 +129,8 @@ export function readPublishedJobs(
 
 export function readPublishedJob(
   id: string,
-  now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = currentJobsSnapshot(),
+  now: Date | string,
+  snapshot: PublishedJobsSnapshot,
 ): PublishedOpeningRead | null {
   const job = snapshot.jobs.find(
     (candidate) =>

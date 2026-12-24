@@ -6,7 +6,6 @@ import { readWeek, weekDocId } from "./service";
 import type { Auth } from "firebase-admin/auth";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import * as organizations from "@/organizationRecord/said";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -19,7 +18,6 @@ beforeEach(() => {
     configurable: true,
     value: (path: string) => fixture.db.collection(path),
   });
-  vi.spyOn(organizations, "ensureOrganizationRecord").mockResolvedValue();
 });
 afterEach(() => {
   vi.restoreAllMocks();

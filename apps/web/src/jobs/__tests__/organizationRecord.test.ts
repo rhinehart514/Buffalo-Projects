@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   PUBLIC_JOBS_READ_AT,
@@ -10,8 +10,8 @@ import { isEmployerOwnTier } from "../sourceTier";
 import { employerPostedPayRange } from "@/jobs/trust";
 import {
   composeOrganizationJobs,
-  currentJobsSnapshot,
   findClosedJob,
+  jobsSnapshotFrom,
   type OrganizationJobParty,
   type OrganizationJobRecord,
   type OrganizationPostedJob,
@@ -34,9 +34,8 @@ import { getPublicJobs, readPublicJobs } from "@/jobs/read";
 import { jobSlug, publicLocationName } from "@/jobs/publicPresentation";
 import { employerStatedPay } from "@/jobs/trust";
 import {
-  adoptOrganizationRecord,
   EMPTY_ORGANIZATION_RECORD_READ,
-  resetOrganizationRecordForTests,
+  type OrganizationRecordRead,
 } from "@/organizationRecord/said";
 import { NO_ROLE_ANSWER } from "@/organizationRecord/adjustmentContracts";
 import { organizationIdentity } from "@/publicData/identity";
@@ -113,11 +112,9 @@ function query(): JobSearchQuery {
 const sourceJob = publicJobFixture();
 const base = publicSnapshotFixture([sourceJob]);
 
-afterEach(() => resetOrganizationRecordForTests());
-
-/** Say `jobs` as Organizations would, through the one record both indexes read. */
-function organizationsSay(jobs: OrganizationJobRecord): void {
-  adoptOrganizationRecord({
+/** `jobs` as Organizations say it: the one record both indexes are given. */
+function organizationsSay(jobs: OrganizationJobRecord): OrganizationRecordRead {
+  return {
     readAt: jobs.readAt,
     organizations: jobs.organizations,
     offerings: jobs.postings.map(({ offeringId, ...posting }) => ({
@@ -139,15 +136,15 @@ function organizationsSay(jobs: OrganizationJobRecord): void {
       updatedBy: "team:steward",
       revision: 1,
     })),
-  });
+  };
 }
 
 describe("with nothing from Organizations", () => {
   it("reads exactly the source snapshot", () => {
-    expect(currentJobsSnapshot(base)).toBe(base);
-    adoptOrganizationRecord(EMPTY_ORGANIZATION_RECORD_READ);
-    expect(currentJobsSnapshot(base)).toBe(base);
-    expect(findClosedJob("anything", base)).toBeNull();
+    const snapshot = jobsSnapshotFrom(base, EMPTY_ORGANIZATION_RECORD_READ);
+    expect(snapshot).toEqual({ ...base, closed: new Map() });
+    expect(snapshot.jobs).toBe(base.jobs);
+    expect(findClosedJob("anything", snapshot)).toBeNull();
   });
 });
 
@@ -195,10 +192,13 @@ describe("a job Offering posted by an Organization", () => {
     );
     expect(retiredJobDestination(slug, closedJobs)).toBeNull();
 
-    organizationsSay(record({ postings: [posting()] }));
+    const said = jobsSnapshotFrom(
+      base,
+      organizationsSay(record({ postings: [posting()] })),
+    );
     const reworded = `${employer}-welder-${postedJobKeyIn(slug)!}`;
-    expect(findKnownJob(reworded, NOW)?.title).toBe("Welding Apprentice");
-    expect(findKnownJob(`${employer}-welder-p0000000`, NOW)).toBeNull();
+    expect(findKnownJob(reworded, NOW, said)?.title).toBe("Welding Apprentice");
+    expect(findKnownJob(`${employer}-welder-p0000000`, NOW, said)).toBeNull();
   });
 
   it("becomes an opening attributed to it, applied for at its own link", () => {
@@ -420,18 +420,19 @@ describe("an Adjustment to a role a source listed", () => {
     );
   });
 
-  it("serves the closed role through the adopted record, and nothing once it is gone", () => {
-    organizationsSay(
+  it("serves the closed role while the record says so, and nothing once it is gone", () => {
+    const said = organizationsSay(
       record({ adjustments: [{ ...adjustment, closed: true }] }),
     );
-    expect(currentJobsSnapshot(base).jobs).toHaveLength(0);
-    expect(findClosedJob(jobSlug(sourceJob), base)?.organizationName).toBe(
+    const closed = jobsSnapshotFrom(base, said);
+    expect(closed.jobs).toHaveLength(0);
+    expect(findClosedJob(jobSlug(sourceJob), closed)?.organizationName).toBe(
       "Fixture Employer",
     );
-    expect(getPublicJobs(NOW)).not.toContain(sourceJob);
-    adoptOrganizationRecord(EMPTY_ORGANIZATION_RECORD_READ);
-    expect(currentJobsSnapshot(base)).toBe(base);
-    expect(findClosedJob(jobSlug(sourceJob), base)).toBeNull();
+    expect(getPublicJobs(NOW, closed)).not.toContain(sourceJob);
+    const open = jobsSnapshotFrom(base, EMPTY_ORGANIZATION_RECORD_READ);
+    expect(open.jobs).toBe(base.jobs);
+    expect(findClosedJob(jobSlug(sourceJob), open)).toBeNull();
   });
 
   it("applies only to roles of the Organization that made it", () => {
