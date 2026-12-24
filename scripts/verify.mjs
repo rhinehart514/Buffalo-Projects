@@ -6,7 +6,8 @@
 //   pnpm verify:quick  typecheck, lint, unit tests (no coverage)
 //
 // Flags: --no-audit, --no-deep, --no-coverage, --no-build, --no-e2e,
-// --keep-going, --strict (a SKIP fails the run; CI uses it).
+// --keep-going, --strict (a SKIP fails the run; CI uses it), --shard=N/M (one
+// slice of the E2E suite; CI splits it across runners).
 // Steps whose infrastructure is missing (network, Java, Playwright Chromium)
 // are reported as SKIP with the reason; anything else that fails is FAIL and
 // the command exits non-zero.
@@ -24,6 +25,8 @@ const args = new Set(process.argv.slice(2));
 const quick = args.has("--quick");
 const keepGoing = args.has("--keep-going");
 const strict = args.has("--strict");
+const shard = [...args].find((arg) => /^--shard=\d+\/\d+$/u.test(arg));
+const shardArgs = shard ? [shard] : [];
 
 // Synthetic public Firebase configuration keeps verification independent of live keys.
 const SYNTHETIC_PUBLIC_ENV = {
@@ -167,7 +170,7 @@ const FULL_STEPS = [
       "firestore",
       "--project",
       "demo-buffalo-ci",
-      "pnpm test:e2e --reporter=line",
+      ["pnpm test:e2e --reporter=line", ...shardArgs].join(" "),
     ),
     env: () => ({
       ...gateClockEnv(),
@@ -190,6 +193,7 @@ const FULL_STEPS = [
       "@buffalo/web",
       "test:e2e:analytics",
       "--reporter=line",
+      ...shardArgs,
     ),
     env: () => ({
       ...gateClockEnv(),

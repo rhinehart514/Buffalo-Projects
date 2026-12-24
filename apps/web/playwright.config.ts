@@ -16,9 +16,9 @@ export default defineConfig({
   testMatch: ["**/*.next.spec.ts"],
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
-  // Bound local runs while Next dev compiles; CI stays deterministic.
-  workers: isCI ? 1 : 2,
+  retries: isCI ? 1 : 0,
+  // Bound local runs while Next dev compiles; CI has a built server.
+  workers: isCI ? 3 : 2,
   reporter: "html",
   use: {
     baseURL: BASE_URL,
