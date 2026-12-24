@@ -1,4 +1,4 @@
-import type { JobPay } from "@buffalo/schema";
+import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
 
 import { displayHost } from "@/lib/displayHost";
 import { DAY_MS } from "@/time/duration";
@@ -74,6 +74,25 @@ export function isEmployerWording(text: string): boolean {
   return text.endsWith(EMPLOYER_WORDING_NOTE);
 }
 
+/** Names the period the employer posted when the amounts belong to another. */
+export function postedAsNote(period: string): string {
+  return `(posted as “per ${period}”)`;
+}
+
+const POSTED_AS_NOTE = /\(posted as “[^”]*”\)$/u;
+
+/** The employer's words with the "employer’s wording" note taken off. */
+export function withoutWordingNote(text: string): string {
+  return isEmployerWording(text)
+    ? text.slice(0, -EMPLOYER_WORDING_NOTE.length).trim()
+    : text.trim();
+}
+
+/** Pay without either note this site adds after the employer's words. */
+export function withoutPayNote(text: string): string {
+  return withoutWordingNote(text).replace(POSTED_AS_NOTE, "").trim();
+}
+
 /** ISO 4217 codes this runtime can format; anything else is a misread. */
 const CURRENCIES: ReadonlySet<string> = new Set(
   Intl.supportedValuesOf("currency"),
@@ -110,6 +129,59 @@ export function formatPay(pay: PayAmounts): string {
   return pay.period === "unknown"
     ? amount
     : `${amount} a${pay.period === "hour" ? "n" : ""} ${pay.period}`;
+}
+
+export type PayBound = "From" | "Up to";
+
+/** `formatPay` for pay that states only one end: "Up to $45,000 a year". */
+export function formatBoundedPay(
+  pay: PayAmounts,
+  bound: PayBound | null,
+): string {
+  if (bound === null) {
+    return formatPay(pay);
+  }
+  const amount = bound === "From" ? (pay.min ?? pay.max) : (pay.max ?? pay.min);
+  return `${bound} ${formatPay({ ...pay, min: amount, max: null })}`;
+}
+
+/** How a pay period reads in a short line: "$24.50–30/hr". */
+export const PAY_UNITS = {
+  hour: "/hr",
+  day: "/day",
+  week: "/wk",
+  month: "/mo",
+  year: "/yr",
+} as const;
+
+/** The parts of a line `formatBoundedPay` wrote, as text. */
+interface FormattedPayParts {
+  readonly bound: PayBound | null;
+  /** Dollar figures as written, without the sign: "24.50". */
+  readonly low: string;
+  readonly high: string | null;
+  readonly period: keyof typeof PAY_UNITS | null;
+}
+
+const FORMATTED_PAY =
+  /^(?:(Up to|From) )?\$([\d,]+(?:\.\d+)?)(?:–\$([\d,]+(?:\.\d+)?))?(?: an? (hour|day|week|month|year))?$/u;
+
+/**
+ * Reads back a line `formatBoundedPay` wrote in dollars. Null for the
+ * employer's own wording, which nothing may cut or reword as if it were ours.
+ */
+export function readFormattedPay(text: string): FormattedPayParts | null {
+  const match = FORMATTED_PAY.exec(text.trim());
+  if (!match) {
+    return null;
+  }
+  const [, bound, low = "", high = null, period] = match;
+  return {
+    bound: bound === "From" || bound === "Up to" ? bound : null,
+    low,
+    high,
+    period: PAY_PERIODS.find((each) => each === period) ?? null,
+  };
 }
 
 /**

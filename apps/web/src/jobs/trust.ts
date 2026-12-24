@@ -1,6 +1,7 @@
 import { cleanPayWording, formatCompensation } from "./formatCompensation";
 import {
   formatPay,
+  postedAsNote,
   inEmployerWording,
   type JobSourceConfirmation,
 } from "./listingTrust";
@@ -133,7 +134,7 @@ function inEmployerWordingChecked(text: string): string {
     low >= PLAUSIBLE_PAY.year[0] &&
     isPlausiblePay(low, high, "year");
   return clearlyYearly
-    ? `${withoutPeriod.trim()} a year (posted as “per ${stated[1]}”)`
+    ? `${withoutPeriod.trim()} a year ${postedAsNote(stated[1]!)}`
     : inEmployerWording(withoutPeriod.trim());
 }
 
