@@ -2,7 +2,8 @@ const pnpm = (name, ...args) => ({ name, run: ["pnpm", args] });
 
 export function checkPlan(
   profile,
-  { workers, relatedTo = null } = {},
+  // CI runs ESLint, the longest check, in its own job (ci.yml "lint").
+  { workers, relatedTo = null, eslint = process.env.CHECK_ESLINT !== "off" } = {},
 ) {
   const related = relatedTo
     ? ["--changed", relatedTo, "--passWithNoTests"]
@@ -98,7 +99,7 @@ export function checkPlan(
       ? [pnpm("adapter packages", "verify:adapter-packages")]
       : []),
     typecheck,
-    web("lint"),
+    ...(eslint ? [web("lint")] : []),
     web("style:lint"),
     web("verify:launch-surface"),
     web("verify:design-system"),

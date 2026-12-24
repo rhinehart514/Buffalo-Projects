@@ -53,8 +53,29 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Typecheck, lint, anti-slop, launch surface, design system, script tests.
+      # Typecheck, anti-slop, launch surface, design system, script tests.
       - run: pnpm check
+        env:
+          CHECK_ESLINT: "off"
+
+  lint:
+    name: lint
+    needs: plan
+    if: needs.plan.outputs.tier != 'docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - run: pnpm --filter @buffalo/web mcp:build:discovery
+      # Two threads: each one loads the whole TypeScript program, so more is slower.
+      - run: pnpm --filter @buffalo/web lint --concurrency=2
 
   related:
     name: related tests
@@ -192,7 +213,7 @@ jobs:
   # The only required check. Skipped jobs are fine; failed or cancelled ones
   # are not.
   gate:
-    needs: [plan, fast, related, tests, deep, build]
+    needs: [plan, fast, lint, related, tests, deep, build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
