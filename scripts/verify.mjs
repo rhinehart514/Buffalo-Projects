@@ -145,6 +145,7 @@ const FULL_STEPS = [
     enabled: !args.has("--no-build"),
     run: pnpm("build"),
     env: () => ({
+      TRACE_BESIDE_BUILD: "1",
       ...gateClockEnv(),
       ...blankLocalSecrets(),
       ...SYNTHETIC_PUBLIC_ENV,

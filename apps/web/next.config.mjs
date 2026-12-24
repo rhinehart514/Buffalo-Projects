@@ -140,6 +140,13 @@ const nextConfig = {
   },
   experimental: {
     webpackMemoryOptimizations: true,
+    // CI's gate build (scripts/verify.mjs) traces the server's files while the
+    // pages render, which saves 10 to 20 seconds and needs webpack in workers.
+    // The deploy build doesn't: its 8 GB builder hasn't been measured with it.
+    ...(process.env.TRACE_BESIDE_BUILD === "1" && {
+      webpackBuildWorker: true,
+      parallelServerBuildTraces: true,
+    }),
     // Pages rendered on demand (job, event, organization pages) were written
     // to the instance's disk, which on Cloud Run is RAM, with no limit: an
     // instance that served ~900 job pages ran out of its 2 GiB and was killed.
