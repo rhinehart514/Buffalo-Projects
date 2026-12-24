@@ -30,8 +30,8 @@ Every one of these happened.
 
 ## Done means
 
-- `mise exec -- pnpm check` passes (CI gates `main` on it). It runs lint, typecheck and script tests but no unit tests: also run the tests beside what you changed (`mise exec -- pnpm --filter @buffalo/web exec vitest run <paths>`), or `pnpm verify:quick` for all of them. Say what didn't run.
-- You named which of these your change touched and checked it: MCP parity for anything readable (a public MCP change needs a protocol test and a production `tools/list` check); public data (`/data/jobs`, `/api/jobs`, sitemap, JSON-LD); the daily refresh; builders, organizations and claims; opt-outs; shared contracts (`packages/schema`, MCP composition, navigation, Firebase rules, refresh and build scripts); screens at 390, 1440, 1920 and 2560 wide.
+- `mise exec -- pnpm check` passes (CI gates `main` on it). It runs lint, typecheck and script tests but no unit tests: also run the tests beside what you changed (`mise exec -- pnpm --filter @buffalo/web exec vitest run <paths>`), or `pnpm verify:quick` for all of them.
+- You checked each of these your change touches: MCP parity for anything readable (a public MCP change needs a protocol test and a production `tools/list` check); public data (`/data/jobs`, `/api/jobs`, sitemap, JSON-LD); the daily refresh; builders, organizations and claims; opt-outs; shared contracts (`packages/schema`, MCP composition, navigation, Firebase rules, refresh and build scripts); screens at 390, 1440, 1920 and 2560 wide.
 - Owner-data changes cover authorization, withdrawal and deletion.
 
 ## Where things live
