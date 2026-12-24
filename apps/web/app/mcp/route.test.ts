@@ -7,6 +7,7 @@ import { createPublicMcpServer } from "./publicServer";
 
 import { DELETE, GET, OPTIONS } from "./route";
 import { handlePublicMcpRequest } from "./handler";
+import { PUBLIC_MCP_TOOLS } from "./serverCard";
 
 import { signedInMcp } from "@/test/signedInMcp";
 
@@ -48,6 +49,40 @@ function post(request: Request): Promise<Response> {
         },
       }),
   });
+}
+
+const SIGN_IN =
+  /^Bearer .*resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/u;
+
+function call(name: string, args: Record<string, JsonRpcTestValue>): Request {
+  return mcpRequest({
+    jsonrpc: "2.0",
+    id: 9,
+    method: "tools/call",
+    params: { name, arguments: args },
+  });
+}
+
+/** One request with no working key, and the usage line it left. */
+async function withoutKey(
+  request: Request,
+  overrides: Parameters<typeof handlePublicMcpRequest>[1] = {},
+) {
+  const info = vi.spyOn(console, "info").mockImplementation(() => {});
+  try {
+    const response = await handlePublicMcpRequest(request, {
+      limitIp: async () => ({ allowed: true }),
+      authenticate: async () => null,
+      createServer: () => {
+        throw new Error("a signed-in server is never built without a key");
+      },
+      ...overrides,
+    });
+    const line = info.mock.calls.find(([prefix]) => prefix === "[mcp-usage]");
+    return { response, logged: JSON.parse(String(line?.[1] ?? "null")) };
+  } finally {
+    info.mockRestore();
+  }
 }
 
 describe("/mcp", () => {
@@ -183,38 +218,147 @@ describe("/mcp", () => {
   });
 
   it.each(["initialize", "tools/list", "tools/call"])(
-    "asks %s without a key, or with a revoked one, to sign in, so the app opens the browser",
+    "asks %s with a key that stopped working to sign in again, never quietly dropping the person's projects",
     async (method) => {
-      const noKeyDeps = {
-        limitIp: async () => ({ allowed: true }),
-        authenticate: async () => null,
-        createServer: () => {
-          throw new Error("no server is built before sign-in");
-        },
-      };
-      for (const authorization of [null, "Bearer bpk_revoked.secret"]) {
+      for (const authorization of ["Bearer bpk_revoked.secret", "Basic eDp5"]) {
         const request = mcpRequest({ jsonrpc: "2.0", id: 7, method });
-        if (authorization) {
-          request.headers.set("Authorization", authorization);
-        }
-        const info = vi.spyOn(console, "info").mockImplementation(() => {});
-        const response = await handlePublicMcpRequest(request, noKeyDeps);
-        // A call turned away is still counted, with why.
-        expect(JSON.parse(String(info.mock.calls[0]?.[1]))).toMatchObject({
-          method: "refused",
-          reason: authorization ? "bad-key" : "no-key",
-        });
-        info.mockRestore();
+        request.headers.set("Authorization", authorization);
+        const { response, logged } = await withoutKey(request);
+        expect(logged).toMatchObject({ method: "refused" });
         expect(response.status).toBe(401);
-        expect(response.headers.get("WWW-Authenticate")).toMatch(
-          /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/u,
-        );
+        expect(response.headers.get("WWW-Authenticate")).toMatch(SIGN_IN);
         expect((await response.json()).error.message).toMatch(
           /^Not signed in/u,
         );
       }
     },
   );
+
+  it("connects and lists every tool without a key, saying which need sign-in", async () => {
+    const connected = await withoutKey(
+      mcpRequest({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-11-25",
+          capabilities: {},
+          clientInfo: { name: "claude-ai", version: "1.0.0" },
+        },
+      }),
+    );
+    expect(connected.response.status).toBe(200);
+    // Which app connected is how people are told from crawlers.
+    expect(connected.logged).toMatchObject({
+      method: "initialize",
+      client: "claude-ai",
+      account: null,
+    });
+    const { instructions } = (await connected.response.json()).result;
+    expect(instructions).toMatch(/^Buffalo Projects needs no account/u);
+    expect(instructions).not.toContain("every connection is signed in");
+    // Claude Code cuts the rest, silently.
+    expect(instructions.length).toBeLessThan(4_500);
+
+    const { response } = await withoutKey(
+      mcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+    );
+    expect(response.status).toBe(200);
+    const tools: {
+      name: string;
+      _meta: { securitySchemes: { type: string }[] };
+    }[] = (await response.json()).result.tools;
+    const open = tools.filter((tool) =>
+      tool._meta.securitySchemes.some(({ type }) => type === "noauth"),
+    );
+    expect(open.map((tool) => tool.name).sort()).toEqual(
+      [...PUBLIC_MCP_TOOLS].sort(),
+    );
+    expect(tools.map((tool) => tool.name)).toContain("buffalo.project");
+    expect(tools.map((tool) => tool.name)).not.toContain("buffalo.update");
+  });
+
+  it("runs a public tool without a key and logs it with no account", async () => {
+    const { response, logged } = await withoutKey(
+      call("search_funding", { limit: 1 }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("WWW-Authenticate")).toBeNull();
+    expect((await response.json()).result.isError).not.toBe(true);
+    expect(logged).toMatchObject({
+      method: "tools/call",
+      tool: "search_funding",
+      ok: true,
+      account: null,
+    });
+  });
+
+  it("opens sign-in when a caller without a key reaches for a person's own work", async () => {
+    // Every own tool, including the rename one no signed-out caller is shown.
+    for (const tool of [
+      "buffalo.project",
+      "buffalo.record",
+      "buffalo.update",
+    ]) {
+      const { response, logged } = await withoutKey(call(tool, {}));
+      expect(response.status).toBe(401);
+      const challenge = response.headers.get("WWW-Authenticate");
+      expect(challenge).toMatch(SIGN_IN);
+      const body = await response.json();
+      expect(body.id).toBe(9);
+      expect(body.result.isError).toBe(true);
+      expect(body.result._meta["mcp/www_authenticate"]).toEqual([challenge]);
+      expect(logged).toMatchObject({
+        method: "refused",
+        reason: "no-key",
+        tool,
+      });
+    }
+  });
+
+  it("can't be talked past sign-in or the rate limit with a batch", async () => {
+    const batch = (names: string[]) =>
+      new Request("http://localhost/mcp", {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/event-stream",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(
+          names.map((name, id) => ({
+            jsonrpc: "2.0",
+            id,
+            method: "tools/call",
+            params: { name, arguments: {} },
+          })),
+        ),
+      });
+    const hidden = await withoutKey(batch(["search_jobs", "buffalo.project"]));
+    expect(hidden.response.status).toBe(401);
+    const many = await withoutKey(batch(["search_jobs", "search_jobs"]));
+    expect(many.response.status).toBe(400);
+    // The rate limit comes before anything else.
+    const limited = await handlePublicMcpRequest(call("search_jobs", {}), {
+      limitIp: async () => ({ allowed: false }),
+    });
+    expect(limited.status).toBe(429);
+  });
+
+  it("never gives the server that runs a signed-out call a person's own tools", async () => {
+    const asked: boolean[] = [];
+    const createOpenServer = (_: Request, listsOwnTools: boolean) => {
+      asked.push(listsOwnTools);
+      return createPublicMcpServer({ signedOut: true });
+    };
+    await withoutKey(call("search_funding", { limit: 1 }), {
+      createOpenServer,
+    });
+    await withoutKey(
+      mcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+      { createOpenServer },
+    );
+    expect(asked).toEqual([false, true]);
+  });
 
   it("rejects unsupported transport methods", async () => {
     expect(GET().status).toBe(405);

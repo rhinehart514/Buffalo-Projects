@@ -116,7 +116,7 @@ function Hero() {
       <p className="eyebrow mb-3">Developers</p>
       <DetailHead
         title="Build with Buffalo jobs and events."
-        lede="Current openings and events across Buffalo and Western New York, from a JSON API and open CSV files with no key, and one MCP server for agents with a free account."
+        lede="Current openings and events across Buffalo and Western New York, from a JSON API, open CSV files and one MCP server for agents. No key and no account."
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink render={<a href="#quickstart" />}>Quickstart</ButtonLink>
@@ -184,13 +184,12 @@ function McpSetup() {
     <DocSection
       id="mcp"
       eyebrow="MCP"
-      title="Give your agent your projects, and Buffalo."
+      title="Give your agent Buffalo, and your projects."
     >
       <p className={cn("mt-5", prose)}>
-        One server over Streamable HTTP for your own projects and account, plus
-        every jobs, events and funding tool. Every call needs a free Buffalo
-        Projects account: your app opens sign-in the first time it connects, and
-        you say yes once.{" "}
+        One server over Streamable HTTP. Every jobs, events and funding tool
+        works as soon as you add it, with no account. When you ask about your
+        own projects, your app opens sign-in, free, and you say yes once.{" "}
         <a className={inlineLink} href="#builder-mcp">
           Your projects, from your agent
         </a>

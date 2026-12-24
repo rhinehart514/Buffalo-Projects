@@ -18,8 +18,8 @@ const PROMPTS = [
 
 /**
  * /developers#chatgpt, where /chatgpt lands: the steps, from the one list
- * every setup page shares, and three things to ask. Every call needs an
- * account, so everyone signs in; ChatGPT opens it when it connects.
+ * every setup page shares, and three things to ask. The things to ask need no
+ * account; ChatGPT opens sign-in when it reaches for the person's own projects.
  */
 export function ChatGptSetup() {
   const [open, ...rest] = chatgptSteps();
@@ -54,9 +54,10 @@ export function ChatGptSetup() {
         ))}
       </ol>
       <p className={styles["note"]}>
-        Your agent then reads Buffalo&rsquo;s jobs, events and funding, and your
-        own projects. Some work and school accounts turn off custom servers. If
-        you don&rsquo;t see the option, ask your workspace admin.
+        ChatGPT then reads Buffalo&rsquo;s jobs, events and funding, and your
+        own projects once you sign in. Some work and school accounts turn off
+        custom servers. If you don&rsquo;t see the option, ask your workspace
+        admin.
       </p>
       <h3 className="mt-12 text-read font-medium text-ink">Then try asking</h3>
       <ul className="mt-3 max-w-(--page-measure) list-disc space-y-2 pl-5 text-ink-2">

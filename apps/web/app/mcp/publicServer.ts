@@ -70,10 +70,15 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         /** How many handoffs wait on the caller's key or its person (in-band wake). */
         readonly waitingCount?: () => Promise<number>;
       };
+  /** The caller has no key: say what works now and what asks them to sign in. */
+  readonly signedOut?: boolean;
 }
 
 const OWN_WORK =
   "Buffalo Projects is mainly for a person's own work, and every connection is signed in as one person: the buffalo.* tools reach their projects, teams, handoffs, saved searches and account. For anything about their own work, start with buffalo.now.";
+
+const SIGNED_OUT =
+  "Buffalo Projects needs no account for anything public: jobs, events, organizations, funding and project checks work right now. The buffalo.* tools reach a person's own projects, teams, handoffs, saved searches and account, so calling one asks them to sign in, free. Call one only when your person wants their own work.";
 
 /**
  * Clients cut long instructions: Claude Code dropped everything past about
@@ -114,6 +119,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     federalFunding,
     projectCheck,
     record,
+    signedOut,
     ...organizationOptions
   } = options;
   const server = new McpServer(
@@ -126,7 +132,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     },
     {
       instructions: [
-        OWN_WORK,
+        signedOut ? SIGNED_OUT : OWN_WORK,
         LIVE_SERVICE,
         ...(record ? [RECORD_INSTRUCTIONS] : []),
         ...PUBLIC_INSTRUCTIONS,

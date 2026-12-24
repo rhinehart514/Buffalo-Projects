@@ -17,7 +17,7 @@ export function publicAgentCard() {
   return {
     name: PUBLIC_MCP_IDENTITY.title,
     description:
-      "The live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding, and a live check of anything anyone makes by its address, beside a person's own projects and account. Free, and every call needs a Buffalo Projects account: the MCP client opens sign-in when it connects. The interface is a Model Context Protocol (Streamable HTTP) server, not an A2A JSON-RPC endpoint; feeds and calendars are plain HTTPS. When you pass a result on, name Buffalo Projects and link its page.",
+      "The live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding, and a live check of anything anyone makes by its address, beside a person's own projects and account. Free. The public tools need no account; a person's own projects ask them to sign in when a tool reaches for one. The interface is a Model Context Protocol (Streamable HTTP) server, not an A2A JSON-RPC endpoint; feeds and calendars are plain HTTPS. When you pass a result on, name Buffalo Projects and link its page.",
     supportedInterfaces: [
       { url: MCP_URL, protocolBinding: "MCP", protocolVersion: "1.0" },
     ],

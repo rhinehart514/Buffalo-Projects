@@ -14,7 +14,7 @@ Small regions don't get the data infrastructure big cities buy. We build it with
 | ---------------------------------------------- | -------------------------------------------------------- |
 | Jobs and events across WNY, refreshed daily    | [buffaloprojects.com](https://buffaloprojects.com)       |
 | Open jobs data (CC BY 4.0) and monthly reports | `/data/jobs`, `/api/jobs`, `/reports`                    |
-| MCP server, free with an account               | `https://buffaloprojects.com/mcp` ([tools](docs/mcp.md)) |
+| MCP server, no key for public tools            | `https://buffaloprojects.com/mcp` ([tools](docs/mcp.md)) |
 | Organization pages, claimable                  | `/organizations`                                         |
 
 Builders sign in to keep their own projects at `/projects`, private to each owner.

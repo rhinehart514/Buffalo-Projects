@@ -25,12 +25,13 @@ const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
  * so their traffic is never read as outside usage. App Hosting replaces every user agent with "Google", so the
  * user agent can't tell callers apart there.
  *
- * Every call is signed in, so a line also carries `account`: a keyed hash of
- * the person the key belongs to, which counts one person across networks and
- * never names them. A tool call carries what it came to: `ok`, `results`
+ * A signed-in call also carries `account`: a keyed hash of the person the key
+ * belongs to, which counts one person across networks and never names them. It
+ * is null on a public call made without a key. A tool call carries what it came to: `ok`, `results`
  * (how many records it returned, when the tool returns a list) and `ms` for
  * the whole request. A call turned away before it reached a tool is one line
- * with method `refused` and why (`logMcpRefusal`).
+ * with method `refused` and why (`logMcpRefusal`); when a caller without a key
+ * reached for a person's own tool, it names that tool.
  */
 export const MCP_USAGE_LOG_PREFIX = "[mcp-usage]";
 
@@ -272,10 +273,10 @@ function writeUsage(event: McpUsageEvent | AccountStepEvent): void {
   console.info(MCP_USAGE_LOG_PREFIX, JSON.stringify(event));
 }
 
-/** What a signed-in request came to, known once the server has answered. */
+/** What a request came to, known once the server has answered. */
 export interface McpUsageOutcome {
-  /** The person the key belongs to; logged only as a keyed hash. */
-  principalId: string;
+  /** The person the key belongs to, logged only as a keyed hash; null without a key. */
+  principalId: string | null;
   /** The request's JSON body, read before the transport consumed it. */
   body: string;
   /** The server's JSON answer, or null when it failed before answering. */
@@ -294,7 +295,9 @@ export async function logMcpUsage(
       outcome?.body ?? (await request.clone().text()),
       {
         ...requestContext(request, endpoint),
-        account: outcome && hashMcpAccount(outcome.principalId, mcpUsageSalt()),
+        account: outcome?.principalId
+          ? hashMcpAccount(outcome.principalId, mcpUsageSalt())
+          : null,
         ms: outcome?.ms,
       },
       outcome?.answer ?? null,
@@ -309,19 +312,21 @@ export const MCP_REFUSED_METHOD = "refused";
 
 /**
  * One line for a call turned away before it reached a tool: no key, a key
- * that no longer works, or over a rate limit. The body is never read, so the
- * line says who (by network) and why, not what they asked. Never throws.
+ * that no longer works, or over a rate limit. The line says who (by network)
+ * and why, and which tool when that is what needed a key, never the arguments.
+ * Never throws.
  */
 export function logMcpRefusal(
   request: Request,
   endpoint: string,
   reason: McpRefusal,
+  tool: string | null = null,
 ): void {
   try {
     const event: McpUsageEvent = {
       ...requestContext(request, endpoint),
       method: MCP_REFUSED_METHOD,
-      tool: null,
+      tool,
       client: null,
       clientVersion: null,
       reason,
