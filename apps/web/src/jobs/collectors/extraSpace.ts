@@ -2,13 +2,14 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, defineCollector } from "./adapter";
 import {
   buildSource,
   collectorFailure,
   collectorResult,
   employmentTypeFromText,
 } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -18,6 +19,20 @@ import {
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
+
+const extraSpaceConfig = {
+  siteUrl: z.string(),
+};
+
+export type ExtraSpaceCollectorConfig = CollectorConfig<
+  typeof extraSpaceConfig
+>;
+
+export const extraSpaceCollector = defineCollector({
+  name: "extra-space-careers",
+  config: extraSpaceConfig,
+  collect: collectExtraSpaceJobsResult,
+});
 
 const listing = z.object({
   requisitionId: z.string().min(1),
@@ -48,7 +63,7 @@ const detail = z.object({
 /** The public Job Query API documented at careers.extraspace.com/llms.txt.
  * Its location search can return the full national inventory. */
 export async function collectExtraSpaceJobsResult(
-  config: CollectorSourceOptions & { siteUrl: string },
+  config: ExtraSpaceCollectorConfig,
   options: CollectorFetchOptions = {},
 ): Promise<CollectorResult> {
   const endpoint = new URL("/api/mcp/jobs", config.siteUrl).href;

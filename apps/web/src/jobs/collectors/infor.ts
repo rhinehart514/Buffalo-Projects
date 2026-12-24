@@ -3,6 +3,12 @@ import { z } from "zod";
 import type { RawJobPosting, RawLocation } from "../types";
 
 import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
+import {
   boundedInteger,
   buildSource,
   canonicalUrl,
@@ -11,10 +17,7 @@ import {
   employmentTypeFromText,
   stringValue,
 } from "./http";
-import {
-  type CollectorResult,
-  type InforLandmarkCollectorConfig,
-} from "./types";
+import { type CollectorResult } from "./types";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -27,6 +30,33 @@ import {
   type CollectorFetchOptions,
   type CollectorResponse,
 } from "@/lib/http/collectionTypes";
+
+const inforLandmarkConfig = {
+  /** The board's Jobs web app root, e.g. `https://css-….inforcloudsuite.com/hcm/Jobs`. */
+  appUrl: z.string(),
+  /** Landmark HROrganization context key, e.g. `1000` or `CHS`. */
+  hrOrganization: z.string(),
+  /**
+   * External boards to read, canonical first: a requisition posted to
+   * several keeps the first board's page.
+   */
+  jobBoards: strings,
+  /** Rows per list page; boards answer up to a few hundred. */
+  pageSize: count.optional(),
+  maxJobs: count.optional(),
+  /** Read each posting form for its description and posted salary. */
+  includeDetails: z.boolean().optional(),
+};
+
+export type InforLandmarkCollectorConfig = CollectorConfig<
+  typeof inforLandmarkConfig
+>;
+
+export const inforLandmarkCollector = defineCollector({
+  name: "infor-landmark-jobs",
+  config: inforLandmarkConfig,
+  collect: collectInforLandmarkJobsResult,
+});
 
 /**
  * Infor Landmark (CloudSuite HCM / Lawson GHR) "Candidate Experience" job

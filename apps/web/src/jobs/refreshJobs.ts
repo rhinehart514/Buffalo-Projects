@@ -1,9 +1,3 @@
-import {
-  jobSourcePolicy,
-  FORTY_THREE_NORTH_SOURCE,
-  FORTY_THREE_NORTH_COLLECTION,
-} from "./sourceRegistry";
-
 import { type FirstSeenLedger } from "@/changes/firstSeen";
 import { collectConfiguredSource } from "@/jobs/acquisition";
 import {
@@ -14,14 +8,12 @@ import {
   refreshJobClassifications,
   type JobClassificationReport,
 } from "@/jobs/classify";
-import { AUTOMATED_COLLECTOR_CONFIGS } from "@/jobs/collectorConfigs";
 import {
-  collectConsiderJobsResult,
-  considerScanCompleteness,
-} from "@/jobs/collectors/consider";
+  JOB_COLLECTORS,
+  type RuntimeCollectorConfig,
+} from "@/jobs/collectorAdapters";
+import { AUTOMATED_COLLECTOR_CONFIGS } from "@/jobs/collectorConfigs";
 import { collectorFailure } from "@/jobs/collectors/http";
-import { linkedPosting } from "@/jobs/collectors/linkedDescription";
-import type { RuntimeCollectorConfig } from "@/jobs/collectorTypes";
 import { completenessDrift, type CompletenessDrift } from "@/jobs/completeness";
 import {
   dedupeCrossSourceJobs,
@@ -36,7 +28,7 @@ import {
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { publishedJob } from "@/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "@/jobs/factsRefresh";
-import { isRemoteUsAtWnyCompany } from "@/jobs/jobScope";
+import { isCollectedPlace } from "@/jobs/jobScope";
 import {
   advanceLivenessStrikes,
   checkJobLiveness,
@@ -66,26 +58,18 @@ import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
   PublishedJobsSnapshotSchema,
   type JobSourceRun,
-  type NormalizedJobPosting,
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/schema";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "@/jobs/sourceRegistry";
+import { jobSourcePolicy } from "@/jobs/sourceRegistry";
 import type { RawJobPosting, RawJobSource } from "@/jobs/types";
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
-import {
-  CollectorError,
-  isGoneHttpError,
-} from "@/lib/http/collectionTransport";
-import { isWnyLocationText, mayBeWnyListing } from "@/places/geography";
-import { stableJobId } from "@/publicData/jobIds";
-import { jobKey } from "@/publicData/jobIds";
+import { jobKey, stableJobId } from "@/publicData/jobIds";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import { mapLimited, type JevRunner } from "@/services/jev";
 
 const MAX_CONCURRENCY = 4;
-const SOURCE_TIMEOUT_MS = 45_000;
-const LINKED_DESCRIPTION_TIMEOUT_MS = 15_000;
+const LIVENESS_TIMEOUT_MS = 15_000;
 
 export interface JobsRefreshOptions {
   /** One source id or organization, or a comma-separated set of them. */
@@ -139,36 +123,23 @@ function sourceIdFor(config: RuntimeCollectorConfig): string {
   return config.sourceId ?? config.canonicalSourceId;
 }
 
-function sourceFor(config: RuntimeCollectorConfig): RawJobSource {
+function sourceFor(
+  config: RuntimeCollectorConfig,
+  checkedAt: string,
+): RawJobSource {
   if (!config.source) {
     throw new Error(`Collector config has no source: ${sourceIdFor(config)}`);
   }
-  return config.source;
+  return {
+    ...config.source,
+    // A source registered without a review date is verified by this read.
+    verifiedAt: config.source.verifiedAt ?? checkedAt.slice(0, 10),
+  };
 }
 
 function organizationFor(config: RuntimeCollectorConfig): string {
   return (
-    config.organization ?? sourceFor(config).organization ?? sourceIdFor(config)
-  );
-}
-
-function isWnyPosting(
-  posting: NormalizedJobPosting,
-  config: RuntimeCollectorConfig,
-): boolean {
-  if (jobSourcePolicy(sourceIdFor(config))?.localInventory === true) {
-    return true;
-  }
-  const { original, display, city, region } = posting.location;
-  return (
-    isWnyLocationText(
-      [original, display, [city, region].filter(Boolean).join(", ")]
-        .filter(Boolean)
-        .join("; "),
-    ) ||
-    // Every registry employer hires in WNY; its US-remote roles are listed
-    // and labeled Remote (jobScope.ts).
-    isRemoteUsAtWnyCompany({ ...posting, sourceId: sourceIdFor(config) })
+    config.organization ?? config.source?.organization ?? sourceIdFor(config)
   );
 }
 
@@ -178,7 +149,7 @@ function normalizedPublishedJobs(
   config: RuntimeCollectorConfig,
 ): PublishedJob[] {
   const now = new Date(checkedAt);
-  const source = sourceFor(config);
+  const source = sourceFor(config, checkedAt);
   return rawJobs
     .map((raw) =>
       normalizeJobPosting({
@@ -191,12 +162,12 @@ function normalizedPublishedJobs(
       }),
     )
     .filter((job) => isPostingActiveAtRead(job, now))
-    .filter((job) => isWnyPosting(job, config))
+    .filter(isCollectedPlace)
     .map((job) =>
       publishedJob(
         job,
         checkedAt,
-        config.adapter === "direct-employers"
+        JOB_COLLECTORS[config.adapter].syndicated
           ? "source-reported"
           : "checked-at-source",
         descriptionMarkdown,
@@ -204,16 +175,13 @@ function normalizedPublishedJobs(
     );
 }
 
-/** Skip detail fetches for listings that are plainly outside WNY. */
-function scopedConfig(config: RuntimeCollectorConfig): RuntimeCollectorConfig {
-  if (
-    (config.adapter !== "workday-cxs" &&
-      config.adapter !== "successfactors-rss") ||
-    jobSourcePolicy(sourceIdFor(config))?.localInventory === true
-  ) {
-    return config;
-  }
-  return { ...config, listingInScope: mayBeWnyListing };
+function jobIds(
+  sourceId: string,
+  externalIds: readonly (string | null)[],
+): string[] {
+  return externalIds
+    .map((externalId) => stableJobId(sourceId, externalId))
+    .filter((id): id is string => id !== null);
 }
 
 async function configuredPartition(
@@ -227,7 +195,7 @@ async function configuredPartition(
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
   try {
-    const result = await collectSource(scopedConfig(config));
+    const result = await collectSource(config);
     if (result.evidence?.rateLimitWaits) {
       // A retried source adds its second attempt's waits to its first's.
       const earlier = rateLimitWaits[sourceId];
@@ -241,28 +209,38 @@ async function configuredPartition(
       .slice(0, 3)
       .map((failure) => failure.message)
       .join("; ");
+    const scan = result.accounted
+      ? {
+          status: result.accounted.complete
+            ? ("complete" as const)
+            : ("partial" as const),
+          reason: result.accounted.reason,
+        }
+      : { status: result.status, reason: failureSummary || null };
     const authoritative = jobSourcePolicy(sourceId)?.authoritative ?? false;
-    // A complete syndication scan establishes board membership, not employer closure.
-    const inventory = authoritative || config.adapter === "direct-employers";
+    // A republisher's complete scan establishes board membership, not
+    // employer closure.
+    const inventory =
+      authoritative || JOB_COLLECTORS[config.adapter].syndicated === true;
     return {
       sourceId,
       organization,
       failures: [...result.failures, ...result.detailFailures],
       collector: config.adapter,
       attemptedAt,
-      status:
-        inventory || result.status === "failed" ? result.status : "partial",
+      status: inventory || scan.status === "failed" ? scan.status : "partial",
       jobs,
       observed: result.jobs.length,
       reason: inventory
-        ? failureSummary || null
+        ? scan.reason
         : "JSON-LD configuration proves a detail page, not a complete source inventory",
       authoritative,
-      verifiedSitemap:
-        config.adapter === "workday-cxs" && config.discovery === "sitemap",
-      goneJobIds: result.goneDetails
-        .map((failure) => stableJobId(sourceId, failure.externalId))
-        .filter((id): id is string => id !== null),
+      verifiedSitemap: result.verifiedSitemap ?? false,
+      goneJobIds: jobIds(
+        sourceId,
+        result.goneDetails.map((failure) => failure.externalId),
+      ),
+      goneLinkJobIds: jobIds(sourceId, result.goneLinks ?? []),
       allowLargeIncrease: acceptGrowth,
       allowLargeDrop: acceptDrop,
       unparsedDeadlineCount: result.jobs.filter((job) =>
@@ -285,115 +263,6 @@ async function configuredPartition(
   }
 }
 
-/**
- * The 43North board scan, plus the ids of listings whose linked posting
- * answered 404/410: a liveness strike each, without fetching them again.
- */
-async function fortyThreeNorthPartition(
-  attemptedAt: string,
-  acceptGrowth: boolean,
-  acceptDrop: boolean,
-): Promise<{
-  partition: CollectedSourcePartition;
-  descriptionGone: Set<string>;
-}> {
-  const descriptionGone = new Set<string>();
-  try {
-    const source = {
-      ...FORTY_THREE_NORTH_SOURCE,
-      verifiedAt: attemptedAt.slice(0, 10),
-    };
-    const result = await collectConsiderJobsResult(
-      {
-        source,
-        ...FORTY_THREE_NORTH_COLLECTION,
-      },
-      { timeoutMs: SOURCE_TIMEOUT_MS, maxResponseBytes: 8_000_000 },
-    );
-    const { complete, reason } = considerScanCompleteness(result);
-    // The board lists roles without their text, and often without their
-    // employment type; each employer's own hiring system has both. A posting
-    // that can't be read keeps whatever the board supplied, if any.
-    const described = await mapLimited(
-      result.jobs,
-      MAX_CONCURRENCY,
-      async (raw) => {
-        const linked = raw.applicationUrl
-          ? await linkedPosting(raw.applicationUrl, {
-              timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
-            }).catch((error) => {
-              const id = stableJobId(
-                FORTY_THREE_NORTH_SOURCE_ID,
-                raw.externalId,
-              );
-              if (
-                id &&
-                error instanceof CollectorError &&
-                isGoneHttpError(error)
-              ) {
-                descriptionGone.add(id);
-              }
-              return null;
-            })
-          : null;
-        return {
-          ...raw,
-          description: linked?.description ?? raw.description ?? null,
-          employmentType: raw.employmentType ?? linked?.employmentType ?? null,
-        };
-      },
-    );
-    // A listing the board shows as accepting is current until its posting
-    // says otherwise; one with a closed window stays expired.
-    const jobs: PublishedJob[] = described.map((raw) =>
-      publishedJob(
-        normalizeJobPosting({
-          ...raw,
-          freshness: raw.freshness === "unknown" ? "current" : raw.freshness,
-        }),
-        attemptedAt,
-        "source-reported",
-        descriptionMarkdown,
-      ),
-    );
-    const partition: CollectedSourcePartition = {
-      sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-      organization: "43North",
-      collector: "consider",
-      attemptedAt,
-      status: complete ? "complete" : "partial",
-      failures: [...result.failures, ...result.detailFailures],
-      jobs,
-      observed: result.jobs.length,
-      reason,
-      // The board republishes employers' postings on its own schedule.
-      authoritative: false,
-      allowLargeIncrease: acceptGrowth,
-      allowLargeDrop: acceptDrop,
-      unparsedDeadlineCount: result.jobs.filter((job) =>
-        hasUnparsedDeadline(job.deadline),
-      ).length,
-    };
-    return { partition, descriptionGone };
-  } catch (error) {
-    return {
-      partition: {
-        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-        organization: "43North",
-        collector: "consider",
-        attemptedAt,
-        status: "failed",
-        failures: [collectorFailure(error, "listing")],
-        jobs: [],
-        observed: 0,
-        reason: error instanceof Error ? error.message : String(error),
-        authoritative: false,
-      },
-      descriptionGone,
-    };
-  }
-}
-
 function requestedSources(options: JobsRefreshOptions): string[] | null {
   if (!options.sourceId || options.sourceId === "all") {
     return null;
@@ -405,22 +274,25 @@ function requestedSources(options: JobsRefreshOptions): string[] | null {
 }
 
 /**
- * Every Workday board is served by one rate-limited service, and collecting
- * boards side by side gets them all refused (HTTP 429). Workday boards share
- * one lane and run one after another; every other source gets its own lane.
+ * Sources one rate-limited service answers for share a lane and run one after
+ * another, because collecting them side by side gets them all refused (HTTP
+ * 429); every other source gets its own.
  */
 function collectionLanes(
   configs: readonly RuntimeCollectorConfig[],
 ): RuntimeCollectorConfig[][] {
-  const lanes: RuntimeCollectorConfig[][] = configs
-    .filter((config) => config.adapter !== "workday-cxs")
-    .map((config) => [config]);
-  const workday = configs.filter((config) => config.adapter === "workday-cxs");
-  if (workday.length > 0) {
-    // The longest lane starts first.
-    lanes.unshift(workday);
+  const shared = new Map<string, RuntimeCollectorConfig[]>();
+  const own: RuntimeCollectorConfig[][] = [];
+  for (const config of configs) {
+    const { lane } = JOB_COLLECTORS[config.adapter];
+    if (lane) {
+      shared.set(lane, [...(shared.get(lane) ?? []), config]);
+    } else {
+      own.push([config]);
+    }
   }
-  return lanes;
+  // The longest lanes start first.
+  return [...shared.values(), ...own];
 }
 
 /** How long a lane rests before retrying the sources a 429 stopped. */
@@ -481,17 +353,6 @@ function sourceSelection(
     [sourceIdFor(config), config.organization]
       .filter((value): value is string => Boolean(value))
       .some((value) => requested.includes(value.toLowerCase())),
-  );
-}
-
-function identities(jobs: readonly PublishedJob[]): Set<string> {
-  return new Set(
-    jobs.map(
-      (job) =>
-        job.id ??
-        job.applicationUrl ??
-        `${job.sourceId}:${job.externalId ?? job.title ?? "unknown"}`,
-    ),
   );
 }
 
@@ -586,12 +447,8 @@ export async function refreshJobs({
   const baseline = existing ?? emptySnapshot(now);
   const attemptedAt = now.toISOString();
   const requested = requestedSources(options);
-  const includeFortyThreeNorth =
-    !requested ||
-    requested.includes("43north") ||
-    requested.includes(FORTY_THREE_NORTH_SOURCE_ID);
   const configs = sourceSelection(options);
-  if (requested && !includeFortyThreeNorth && configs.length === 0) {
+  if (requested && configs.length === 0) {
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
@@ -604,7 +461,7 @@ export async function refreshJobs({
       rateLimitWaits,
       collectSource,
     );
-  const configuredPartitions = (
+  const partitions = (
     await mapLimited(
       collectionLanes(configs),
       MAX_CONCURRENCY,
@@ -617,18 +474,6 @@ export async function refreshJobs({
       },
     )
   ).flat();
-  const fortyThreeNorth = includeFortyThreeNorth
-    ? await fortyThreeNorthPartition(
-        attemptedAt,
-        options.acceptGrowth,
-        options.acceptDrop,
-      )
-    : null;
-  const partitions = [
-    ...(fortyThreeNorth ? [fortyThreeNorth.partition] : []),
-    ...configuredPartitions,
-  ];
-
   let jobs = [...baseline.jobs];
   const attemptedRuns = new Map<string, JobSourceRun>();
   const reviewSources = new Set<string>();
@@ -691,12 +536,14 @@ export async function refreshJobs({
     {
       run,
       cache: extractionCache,
-      fetch: { timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS },
+      fetch: { timeoutMs: LIVENESS_TIMEOUT_MS },
       observations: new Map(
-        [...(fortyThreeNorth?.descriptionGone ?? [])].map(
-          (key) =>
-            [key, { signal: "dead", evidence: "description-gone" }] as const,
-        ),
+        partitions
+          .flatMap((partition) => partition.goneLinkJobIds ?? [])
+          .map(
+            (key) =>
+              [key, { signal: "dead", evidence: "description-gone" }] as const,
+          ),
       ),
     },
   );
@@ -777,8 +624,8 @@ export async function refreshJobs({
     .map((run) => `${run.organization} (${run.sourceId}): ${run.reason}`);
   const drift = completenessDrift(baseline.jobs, candidate.jobs);
 
-  const previousIds = identities(baseline.jobs);
-  const candidateIds = identities(candidate.jobs);
+  const previousIds = new Set(baseline.jobs.map(jobKey));
+  const candidateIds = new Set(candidate.jobs.map(jobKey));
   const sourceFailures = Object.fromEntries(
     partitions
       .filter((partition) => partition.failures?.length)

@@ -1,5 +1,5 @@
 import { jobDeadline } from "./facts";
-import { isUsEligible } from "./jobScope";
+import { isUsEligible, listingPlaceText } from "./jobScope";
 import { employerPayRange } from "./payFactAdmission";
 import { jobPostalCode } from "./postalCodes";
 import {
@@ -166,12 +166,7 @@ function remotePlace(
   if (!locality(job)) {
     return undefined;
   }
-  const { original, display, city, region } = job.location;
-  const inWny = isWnyLocationText(
-    [original, display, [city, region].filter(Boolean).join(", ")]
-      .filter(Boolean)
-      .join("; "),
-  );
+  const inWny = isWnyLocationText(listingPlaceText(job.location));
   return !applicants || inWny ? place(job, descriptionHtml) : undefined;
 }
 

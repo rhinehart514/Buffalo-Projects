@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
@@ -13,11 +14,7 @@ import {
   stringValue,
   workModeFromText,
 } from "./http";
-import {
-  DEFAULT_MAX_PAGES,
-  type CollectorResult,
-  type WordPressRestCollectorConfig,
-} from "./types";
+import { DEFAULT_MAX_PAGES, type CollectorResult } from "./types";
 import { htmlText } from "./xml";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
@@ -27,6 +24,31 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const wordPressRestConfig = {
+  /** REST root, e.g. `https://westherrjobs.com/wp-json/wp/v2`. */
+  apiBaseUrl: z.string(),
+  postType: z.string(),
+  /** Taxonomy whose embedded term names are the posting's locations. */
+  locationTaxonomy: z.string().optional(),
+  /** Taxonomy whose embedded term names describe the employment type. */
+  employmentTaxonomy: z.string().optional(),
+  pageSize: count.optional(),
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+  /** Read the rendered page of a record whose REST content is empty. */
+  includeDetails: z.boolean().optional(),
+};
+
+export type WordPressRestCollectorConfig = CollectorConfig<
+  typeof wordPressRestConfig
+>;
+
+export const wordPressRestCollector = defineCollector({
+  name: "wordpress-rest",
+  config: wordPressRestConfig,
+  collect: collectWordPressRestJobsResult,
+});
 
 const renderedSchema = z.object({ rendered: z.string() });
 /** Non-public taxonomies embed error objects, so term fields stay optional. */

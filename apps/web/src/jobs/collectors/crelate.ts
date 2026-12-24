@@ -1,6 +1,9 @@
+import { z } from "zod";
+
 import { hasUnparsedDeadline, isPostingActiveAtRead } from "../activeEvidence";
 import type { RawJobPosting, RawLocation } from "../types";
 
+import { type CollectorConfig, defineCollector } from "./adapter";
 import {
   buildSource,
   canonicalUrl,
@@ -9,7 +12,7 @@ import {
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
 import { conflictingWnyPlaces, regionalFallbackLocation } from "./locality";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 import {
   feedTimestamp,
   htmlText,
@@ -33,9 +36,17 @@ function isLocationText(location: string | RawLocation): location is string {
   return typeof location === "string";
 }
 
-export interface CrelateCollectorConfig extends CollectorSourceOptions {
-  tenant: string;
-}
+const crelateConfig = {
+  tenant: z.string(),
+};
+
+export type CrelateCollectorConfig = CollectorConfig<typeof crelateConfig>;
+
+export const crelateCollector = defineCollector({
+  name: "crelate-rss",
+  config: crelateConfig,
+  collect: collectCrelateJobsResult,
+});
 
 interface CrelateFetchOptions extends CollectorFetchOptions {
   now?: Date;

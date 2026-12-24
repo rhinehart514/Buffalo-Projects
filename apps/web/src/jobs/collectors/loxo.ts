@@ -1,10 +1,12 @@
 import { JSDOM } from "jsdom";
+import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, defineCollector } from "./adapter";
 import { collectorFailure, collectorResult } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -14,10 +16,22 @@ import {
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
+const loxoConfig = {
+  boardUrl: z.string(),
+};
+
+export type LoxoCollectorConfig = CollectorConfig<typeof loxoConfig>;
+
+export const loxoCollector = defineCollector({
+  name: "loxo-board",
+  config: loxoConfig,
+  collect: collectLoxoJobsResult,
+});
+
 /** Loxo's employer board lists each opening twice (title and card overlay).
  * Read only title links and verify the employer on the shared agency host. */
 export async function collectLoxoJobsResult(
-  config: CollectorSourceOptions & { boardUrl: string },
+  config: LoxoCollectorConfig,
   options: CollectorFetchOptions = {},
 ): Promise<CollectorResult> {
   const { boardUrl } = config;

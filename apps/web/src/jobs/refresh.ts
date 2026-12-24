@@ -10,7 +10,7 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "./schema";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
+import { isRepublisher } from "./sourceRegistry";
 import { isEmployerOwnTier } from "./sourceTier";
 import { canonicalListingKey } from "./urlIdentity";
 
@@ -41,6 +41,11 @@ export interface CollectedSourcePartition {
   authoritative: boolean;
   /** Ids of listed jobs whose detail page answered 404 or 410. */
   goneJobIds?: readonly string[];
+  /**
+   * Ids of jobs the source still lists whose linked posting answered 404 or
+   * 410: a liveness strike each, without fetching them again.
+   */
+  goneLinkJobIds?: readonly string[];
   /** Each returned posting was read, but a sitemap omission cannot prove closure. */
   verifiedSitemap?: boolean;
   allowLargeIncrease?: boolean;
@@ -114,8 +119,8 @@ function evidenceWeight(job: PublishedJob): number {
  * annual salaries labeled as hourly pay.
  */
 function preferredJob(left: PublishedJob, right: PublishedJob): PublishedJob {
-  const leftIsBoard = left.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
-  const rightIsBoard = right.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
+  const leftIsBoard = isRepublisher(left.sourceId);
+  const rightIsBoard = isRepublisher(right.sourceId);
   if (leftIsBoard !== rightIsBoard) {
     return leftIsBoard ? right : left;
   }
@@ -183,12 +188,6 @@ function publishableJob(job: PublishedJob): boolean {
   );
 }
 
-/**
- * The public gate's coverage rule (`isInCoverage` in jobScope.ts), applied
- * before publication: a WNY posting, or a US-remote one at a WNY company.
- * The 43North board also lists portfolio roles in Pakistan, India, and
- * Canada (43 on 2026-10-16), which no public surface shows.
- */
 export function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
   const values = jobs
     .map((job) => timestamp(job.checkedAt))
@@ -415,6 +414,8 @@ export function applyCollectedPartition(
     dropReason === null;
   const removals: JobRemovalReasons = new Map();
   noteClosed(removals, previous.filter(isGone), "detail-gone", now);
+  // A republisher also lists roles no public surface shows: 43North's board had
+  // 43 in Pakistan, India, and Canada on 2026-10-16.
   const outside = (job: PublishedJob) => !isInCoverage(job);
   noteClosed(removals, previous.filter(outside), "outside-region", now);
 

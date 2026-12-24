@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
@@ -12,7 +13,7 @@ import {
   employmentTypeFromText,
   workModeFromText,
 } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import {
   CollectorError,
@@ -20,13 +21,30 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
-export interface PinpointCollectorConfig extends CollectorSourceOptions {
-  siteUrl: string;
-  maxJobs?: number;
-  /** Scope uses only the source's structured location, never the title. */
-  listingInScope?: (location: string | null) => boolean;
+/** Scope uses only the source's structured location, never the title. */
+function namesWnyInNewYork(location: string | null): boolean {
+  return Boolean(
+    location &&
+    /,\s*(?:NY|New York)\b/i.test(location) &&
+    isWnyLocationText(location),
+  );
 }
+
+const pinpointConfig = {
+  siteUrl: z.string(),
+  maxJobs: count.optional(),
+};
+
+export type PinpointCollectorConfig = CollectorConfig<typeof pinpointConfig>;
+
+export const pinpointCollector = defineCollector({
+  name: "pinpoint-postings-json",
+  config: pinpointConfig,
+  collect: collectPinpointJobsResult,
+  listingScope: namesWnyInNewYork,
+});
 
 /** Posting identity remains primary; nested requisition identity is evidence. */
 export interface PinpointRawJobPosting extends RawJobPosting {

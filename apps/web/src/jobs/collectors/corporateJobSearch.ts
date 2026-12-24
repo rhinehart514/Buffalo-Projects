@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { parsedJson } from "./embeddedJson";
 import {
   boundedInteger,
@@ -23,7 +24,7 @@ import {
   locationInput,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -34,15 +35,23 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 
-export interface TargetCollectorConfig extends CollectorSourceOptions {
+const targetConfig = {
   /** `https://corporate.target.com`. */
-  siteUrl: string;
-  latitude: number;
-  longitude: number;
+  siteUrl: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
   /** Search radius, in the kilometers the site's search takes. */
-  maxDistanceKm: number;
-  maxPages?: number;
-}
+  maxDistanceKm: z.number().positive(),
+  maxPages: count.optional(),
+};
+
+export type TargetCollectorConfig = CollectorConfig<typeof targetConfig>;
+
+export const targetCollector = defineCollector({
+  name: "target-job-search",
+  config: targetConfig,
+  collect: collectTargetJobsResult,
+});
 
 const text = z.string().trim().nullish().catch(null);
 const documentSchema = z.object({

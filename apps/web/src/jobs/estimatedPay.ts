@@ -1,4 +1,4 @@
-import { WNY_PORTFOLIO_BOARD_PREFIX } from "./sourceRegistry";
+import { jobSourcePolicy } from "./sourceRegistry";
 
 /**
  * Until 2026-10-14 the 43North collector read Consider's estimated salary
@@ -15,7 +15,7 @@ export function mayCarryEstimatedPay(
   observedAt: string,
 ): boolean {
   return (
-    sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX) &&
+    jobSourcePolicy(sourceId)?.mayCarryEstimatedPay === true &&
     Date.parse(observedAt) < Date.parse(ESTIMATED_PAY_EXCLUDED_FROM)
   );
 }

@@ -1,7 +1,9 @@
 import { JSDOM } from "jsdom";
+import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -10,7 +12,7 @@ import {
   collectorResult,
 } from "./http";
 import { stateJobsDate } from "./statejobsny";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -27,20 +29,29 @@ import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
  * openings are read; exam announcements are not vacancies and are left out.
  * Each posting's own text is a PDF, so the list's cells are what is kept.
  */
-export interface MyCivilServiceCollectorConfig extends CollectorSourceOptions {
+const myCivilServiceConfig = {
   /** The portal's opportunities page (/post/jobopps or /jobopps). */
-  portalUrl: string;
+  portalUrl: z.string(),
   /**
    * Section headings that list job openings, as the page writes them, each
    * with the employer that hires (null: the source organization, or the
    * row's own Municipality/Agency cell when the section has one).
    */
-  // `undefined` only so generated JSON unions type-check; it reads as absent.
-  sections: Record<string, string | null | undefined>;
+  sections: z.record(z.string(), z.string().nullable()),
   /** Where the postings are, as the portal names it ("Niagara County, NY"). */
-  location: string;
-  maxJobs?: number;
-}
+  location: z.string(),
+  maxJobs: count.optional(),
+};
+
+export type MyCivilServiceCollectorConfig = CollectorConfig<
+  typeof myCivilServiceConfig
+>;
+
+export const myCivilServiceCollector = defineCollector({
+  name: "mycivilservice-portal",
+  config: myCivilServiceConfig,
+  collect: collectMyCivilServiceJobsResult,
+});
 
 export interface MyCivilServiceRow {
   id: string;

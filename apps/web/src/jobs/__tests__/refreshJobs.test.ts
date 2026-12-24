@@ -92,6 +92,70 @@ describe("jobs refresh use case", () => {
     expect(second.descriptions).toEqual(first.descriptions);
   });
 
+  it("runs 43North's board like any other source and keeps its own rules", async () => {
+    const row = (jobId: string, location: string) => ({
+      applicationWindow: { status: "accepting" },
+      applyUrl: `https://jobs.ashbyhq.com/example/${jobId}`,
+      companyName: "Example Portfolio Company",
+      jobId,
+      locations: [location],
+      title: `Engineer ${jobId}`,
+      url: `https://jobs.ashbyhq.com/example/${jobId}`,
+    });
+    const rows = [
+      row("described", "Buffalo, NY"),
+      row("gone", "Buffalo, NY"),
+      row("abroad", "Lahore, Pakistan"),
+    ];
+    const board = async (input: string | URL) => {
+      const url = String(input);
+      if (url === "https://jobs.43north.org/jobs") {
+        return new Response(
+          '<script>window.serverInitialData = {"csrfToken":"csrf"};</script>',
+          { headers: { "set-cookie": "session=value; Path=/" } },
+        );
+      }
+      if (url.endsWith("/search-jobs/")) {
+        return Response.json({
+          total: rows.length,
+          jobs: rows,
+          meta: { size: rows.length },
+        });
+      }
+      return url.endsWith("/gone")
+        ? new Response("", { status: 404 })
+        : new Response(
+            '<script type="application/ld+json">{"@type":"JobPosting","description":"Build things.","employmentType":"FULL_TIME"}</script>',
+          );
+    };
+    const args = input();
+    args.options.sourceId = "43north";
+    delete args.collectSource;
+    vi.stubGlobal("fetch", board);
+    const { report, snapshot, descriptions } = await refreshJobs(args).finally(
+      () => vi.unstubAllGlobals(),
+    );
+
+    expect(snapshot?.sourceRuns).toMatchObject([
+      { collector: "consider", status: "healthy", observed: 3, published: 2 },
+    ]);
+    expect(
+      snapshot?.jobs.map((job) => [
+        job.externalId,
+        job.employmentType,
+        job.evidenceBasis,
+        job.source.verifiedAt,
+      ]),
+    ).toEqual([
+      ["described", "full_time", "source-reported", "2026-11-05"],
+      ["gone", "unknown", "source-reported", "2026-11-05"],
+    ]);
+    expect(descriptions?.descriptions).toMatchObject([
+      { text: "Build things." },
+    ]);
+    expect(report.liveness?.signals.dead).toBe(1);
+  });
+
   it("validates an existing generation without collecting sources or reading descriptions", async () => {
     collect.mockResolvedValueOnce(collected(0));
     const generated = await refreshJobs(input());

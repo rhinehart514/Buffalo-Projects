@@ -1,7 +1,4 @@
-import {
-  isRegisteredWnyCompany,
-  WNY_PORTFOLIO_BOARD_PREFIX,
-} from "./sourceRegistry";
+import { isRegisteredWnyCompany, jobSourcePolicy } from "./sourceRegistry";
 
 import {
   isOutsideNewYork,
@@ -41,31 +38,27 @@ export interface ScopedListing {
 }
 
 /**
- * The 43North board lists openings at 43North portfolio companies only, and
- * 43North requires the companies it invests in to operate in Buffalo.
+ * True when a source's employers are WNY companies: an Organization on
+ * Buffalo Projects, or a source registered as one in `sourceDefinitions.json`.
+ * Each registered employer or public body is verified to hire in WNY (its
+ * `geography` field), and 43North's board lists only portfolio companies,
+ * which 43North requires to operate in Buffalo. Additions and removals are
+ * logged in `coverageLog.ts`.
  */
-
-/**
- * The employer registry: every source in `collectorConfigs.ts` is an
- * employer or public body verified to hire in WNY (its `geography` field).
- * Together with the 43North board this is the coverage universe; additions
- * and removals are logged in `coverageLog.ts`.
- */
-/** True when a source's employers are WNY companies (see the two lists above). */
 export function isWnyCompanySource(sourceId: string): boolean {
   return (
-    sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX) ||
     sourceId.startsWith(ORGANIZATION_SOURCE_PREFIX) ||
     isRegisteredWnyCompany(sourceId)
   );
 }
 
-function locationText({
+/** Every way the source worded the place, as the place rules read it. */
+export function listingPlaceText({
   original,
   display,
   city,
   region,
-}: ScopedListing["location"]): string {
+}: ListingPlace): string {
   return [original, display, [city, region].filter(Boolean).join(", ")]
     .filter(Boolean)
     .join("; ");
@@ -83,7 +76,7 @@ function isRemote(listing: ScopedListing): boolean {
   }
   return (
     listing.workMode === "unknown" &&
-    REMOTE_WORD.test(locationText(listing.location))
+    REMOTE_WORD.test(listingPlaceText(listing.location))
   );
 }
 
@@ -97,7 +90,7 @@ export function isUsEligible(location: ScopedListing["location"]): boolean {
   if (country) {
     return isUsCountry(country);
   }
-  const text = locationText(location);
+  const text = listingPlaceText(location);
   if (NAMES_UNITED_STATES.test(text) || NAMES_US.test(text)) {
     return true;
   }
@@ -112,20 +105,42 @@ export function isRemoteUsAtWnyCompany(listing: ScopedListing): boolean {
     isRemote(listing) &&
     isUsEligible(listing.location) &&
     isWnyCompanySource(listing.sourceId) &&
-    !isWnyLocationText(locationText(listing.location))
+    !isWnyLocationText(listingPlaceText(listing.location))
   );
 }
 
-export function jobScope(listing: ScopedListing): JobScope {
-  if (isWnyLocationText(locationText(listing.location))) {
+function scopeOf(listing: ScopedListing, mustNamePlace: boolean): JobScope {
+  const place = listingPlaceText(listing.location);
+  if (isWnyLocationText(place)) {
     return "wny";
   }
   if (isRemote(listing)) {
     return isRemoteUsAtWnyCompany(listing) ? "remote-us" : "outside";
   }
-  return hasRegionalEvidence(listing.sourceId, listing.location)
-    ? "wny"
-    : "outside";
+  // Several WNY town names recur in other states, so a posting placed only
+  // in another state is out of scope.
+  return mustNamePlace || (place && isOutsideNewYork(place))
+    ? "outside"
+    : "wny";
+}
+
+export function jobScope(listing: ScopedListing): JobScope {
+  return scopeOf(
+    listing,
+    jobSourcePolicy(listing.sourceId)?.requiresPlaceEvidence ?? false,
+  );
+}
+
+/**
+ * The same rule when a posting is first read, before a person can check it:
+ * unless the source lists only local openings, the posting has to name its
+ * WNY place.
+ */
+export function isCollectedPlace(listing: ScopedListing): boolean {
+  return (
+    jobSourcePolicy(listing.sourceId)?.localInventory === true ||
+    scopeOf(listing, true) !== "outside"
+  );
 }
 
 /** Listed on Buffalo Projects: in WNY, or remote in the US at a WNY company. */
@@ -136,22 +151,4 @@ export function isInCoverage(listing: ScopedListing): boolean {
 /** Counted in WNY labor-market figures; remote roles are reported apart. */
 export function countsInWnyLaborMarket(listing: ScopedListing): boolean {
   return jobScope(listing) === "wny";
-}
-
-/**
- * Several WNY town names recur in other states, so a posting placed only in
- * another state is out of scope. The 43North board also lists portfolio
- * openings worldwide, so its postings must name a WNY place.
- */
-export function hasRegionalEvidence(
-  sourceId: string,
-  { original, display, city, region }: ListingPlace,
-): boolean {
-  const text = [original, display, [city, region].filter(Boolean).join(", ")]
-    .filter(Boolean)
-    .join("; ");
-  if (sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX)) {
-    return isWnyLocationText(text);
-  }
-  return !text || !isOutsideNewYork(text);
 }

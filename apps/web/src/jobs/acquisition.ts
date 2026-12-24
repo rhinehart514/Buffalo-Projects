@@ -1,10 +1,10 @@
-import { JOB_COLLECTORS } from "./collectorAdapters";
+import {
+  collectWithAdapter,
+  JOB_COLLECTORS,
+  type RuntimeCollectorConfig,
+} from "./collectorAdapters";
 import type { CollectorResult } from "./collectors/types";
-import type {
-  RuntimeCollectorConfig,
-  JobAdapter,
-  CollectorConfigByAdapter,
-} from "./collectorTypes";
+import { jobSourcePolicy } from "./sourceRegistry";
 
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
@@ -12,6 +12,17 @@ const DEFAULT_ACQUISITION_OPTIONS: CollectorFetchOptions = {
   timeoutMs: 45_000,
   maxResponseBytes: 8_000_000,
 };
+
+/** Skip detail reads for listings that are plainly outside WNY. */
+function scopedConfig(config: RuntimeCollectorConfig): RuntimeCollectorConfig {
+  const { listingScope } = JOB_COLLECTORS[config.adapter];
+  const localInventory = jobSourcePolicy(
+    config.sourceId ?? config.canonicalSourceId,
+  )?.localInventory;
+  return listingScope && !localInventory
+    ? { ...config, listingInScope: listingScope }
+    : config;
+}
 
 /**
  * The module-owned dispatcher used by the refresh worker for approved sources.
@@ -22,7 +33,7 @@ export async function collectConfiguredSource(
   options: CollectorFetchOptions = {},
 ): Promise<CollectorResult> {
   const rateLimit = { waits: 0, waitMs: 0 };
-  const result = await collectWithAdapter(config, {
+  const result = await collectWithAdapter(scopedConfig(config), {
     ...DEFAULT_ACQUISITION_OPTIONS,
     ...options,
     rateLimit,
@@ -33,17 +44,4 @@ export async function collectConfiguredSource(
     rateLimitWaitMs: rateLimit.waitMs,
   };
   return result;
-}
-
-async function collectWithAdapter<A extends JobAdapter>(
-  config: RuntimeCollectorConfig<A>,
-  options: CollectorFetchOptions,
-): Promise<CollectorResult> {
-  const collectors: {
-    [K in JobAdapter]: (
-      config: CollectorConfigByAdapter[K],
-      options: CollectorFetchOptions,
-    ) => Promise<CollectorResult>;
-  } = JOB_COLLECTORS;
-  return collectors[config.adapter](config, options);
 }

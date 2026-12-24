@@ -1,7 +1,9 @@
 import { JSDOM } from "jsdom";
+import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -10,10 +12,7 @@ import {
   collectorResult,
   workModeFromText,
 } from "./http";
-import {
-  type CollectorResult,
-  type SuccessFactorsRssCollectorConfig,
-} from "./types";
+import { type CollectorResult } from "./types";
 import { feedTimestamp, sourceTotalFromHtml } from "./xml";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
@@ -23,6 +22,30 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { mayBeWnyListing } from "@/places/geography";
+
+const successFactorsRssConfig = {
+  /**
+   * Career-site root, including a brand path when the site hosts several
+   * brands (e.g. `https://careers.northeastgrocery.com/Tops`). The brand
+   * path's `/search/` pages list only that brand's jobs.
+   */
+  siteUrl: z.string(),
+  locale: z.string().optional(),
+  /** Bounds the listing; search pages hold 25 rows each. */
+  maxJobs: count.optional(),
+};
+
+export type SuccessFactorsRssCollectorConfig = CollectorConfig<
+  typeof successFactorsRssConfig
+>;
+
+export const successFactorsRssCollector = defineCollector({
+  name: "successfactors-rss",
+  config: successFactorsRssConfig,
+  collect: collectSuccessFactorsRssJobsResult,
+  listingScope: mayBeWnyListing,
+});
 
 /** "Showing 1 to 25 of 152 Jobs" (tile layout) or "Results 1 – 25 of 84". */
 const SEARCH_TOTAL_PATTERN =

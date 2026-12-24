@@ -3051,7 +3051,10 @@
       "automatic": true,
       "authoritative": false,
       "localInventory": false,
-      "wnyCompany": true
+      "wnyCompany": true,
+      "republisher": true,
+      "requiresPlaceEvidence": true,
+      "mayCarryEstimatedPay": true
     },
     "access": {
       "endpoint": "https://jobs.43north.org/api-boards/search-jobs/",

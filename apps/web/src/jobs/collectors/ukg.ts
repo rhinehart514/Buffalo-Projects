@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import type { RawJobPosting, RawLocation } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { jsonObjectAt } from "./embeddedJson";
 import {
   boundedInteger,
@@ -18,10 +19,7 @@ import {
   collectorResult,
   stringValue,
 } from "./http";
-import {
-  type CollectorResult,
-  type UkgRecruitingCollectorConfig,
-} from "./types";
+import { type CollectorResult } from "./types";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -31,6 +29,29 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const ukgRecruitingConfig = {
+  /**
+   * Public job board root, e.g.
+   * `https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-…`.
+   */
+  boardUrl: z.string(),
+  /** Requested as the search `Top`; UKG boards serve at most 50 per page. */
+  pageSize: count.optional(),
+  maxJobs: count.optional(),
+  /** Fetch each opportunity page for its full description. */
+  includeDetails: z.boolean().optional(),
+};
+
+export type UkgRecruitingCollectorConfig = CollectorConfig<
+  typeof ukgRecruitingConfig
+>;
+
+export const ukgRecruitingCollector = defineCollector({
+  name: "ukg-pro-recruiting",
+  config: ukgRecruitingConfig,
+  collect: collectUkgRecruitingJobsResult,
+});
 
 const addressSchema = z.object({
   City: z.string().nullish(),

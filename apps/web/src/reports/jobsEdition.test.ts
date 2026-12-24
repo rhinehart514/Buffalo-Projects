@@ -72,7 +72,7 @@ describe("buildJobsEdition", () => {
           source: { organization: "Moog", sourceUrl: null },
         }),
         job({
-          sourceId: "43north-jobs-board",
+          sourceId: "43north-jobs-43north-org-jobs",
           location: {
             original: "Remote",
             display: "Remote",
@@ -81,7 +81,7 @@ describe("buildJobsEdition", () => {
           },
         }),
         job({
-          sourceId: "43north-jobs-board",
+          sourceId: "43north-jobs-43north-org-jobs",
           employer: "ACV Auctions",
           location: {
             original: "Buffalo, NY",

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { RawJobPosting, RawLocation } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { jsonObjectAt } from "./embeddedJson";
 import {
   boundedInteger,
@@ -12,7 +13,7 @@ import {
   isGoneDetail,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, PaylocityCollectorConfig } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -23,6 +24,25 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 import { findWnyMunicipality } from "@/places/wnyMunicipalities";
+
+const paylocityConfig = {
+  /**
+   * Public board page, e.g.
+   * `https://recruiting.paylocity.com/recruiting/jobs/All/{companyGuid}/{name}`.
+   */
+  boardUrl: z.string(),
+  maxJobs: count.optional(),
+  /** Read each posting page for its full description and posted pay. */
+  includeDetails: z.boolean().optional(),
+};
+
+export type PaylocityCollectorConfig = CollectorConfig<typeof paylocityConfig>;
+
+export const paylocityCollector = defineCollector({
+  name: "paylocity-board",
+  config: paylocityConfig,
+  collect: collectPaylocityJobsResult,
+});
 
 const PAYLOCITY_ORIGIN = "https://recruiting.paylocity.com";
 

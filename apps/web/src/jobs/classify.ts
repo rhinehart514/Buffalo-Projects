@@ -34,7 +34,6 @@ import {
  * `decisionGates.ts`.
  */
 
-
 const DEGREE_QUESTION = choiceFromEnum(
   "What does this job posting state about needing a college degree?",
   DEGREE_CLASSES,
@@ -146,7 +145,6 @@ export function classificationInput(job: PublishedJob): ClassificationInput {
   };
 }
 
-
 const AnswersSchema = z.object({
   degree: choiceAnswerSchema(DEGREE_CLASSES).optional(),
   workMode: choiceAnswerSchema(WORK_MODE_CLASSES).optional(),
@@ -229,7 +227,6 @@ export async function classifyJob(
     ? null
     : gateClassification(parseClassificationAnswers(answers));
 }
-
 
 export const MAX_JEV_IN_FLIGHT = 20;
 

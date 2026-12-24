@@ -132,7 +132,6 @@ export async function codeOccupation(
   return answers === null ? null : gateOccupation(proposal.candidates, answers);
 }
 
-
 export interface JobOccupationReport {
   /** Jobs whose title matched some O*NET title, and those that matched none. */
   proposed: number;

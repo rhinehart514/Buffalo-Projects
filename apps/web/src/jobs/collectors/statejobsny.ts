@@ -3,6 +3,12 @@ import { JSDOM } from "jsdom";
 import type { RawCompensation, RawJobPosting } from "../types";
 
 import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
+import {
   boundedInteger,
   buildSource,
   canonicalUrl,
@@ -10,7 +16,7 @@ import {
   collectorResult,
   employmentTypeFromText,
 } from "./http";
-import type { CollectorResult, StateJobsNyCollectorConfig } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -18,6 +24,24 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const stateJobsNyConfig = {
+  /** StateJobsNY region checkboxes, e.g. `["5"]` for Western New York. */
+  regions: strings,
+  /** Vacancies outside these counties are skipped before any detail read. */
+  counties: strings,
+  maxJobs: count.optional(),
+};
+
+export type StateJobsNyCollectorConfig = CollectorConfig<
+  typeof stateJobsNyConfig
+>;
+
+export const stateJobsNyCollector = defineCollector({
+  name: "statejobsny-vacancy-table",
+  config: stateJobsNyConfig,
+  collect: collectStateJobsNyJobsResult,
+});
 
 /**
  * StateJobsNY (statejobs.ny.gov), the NYS Department of Civil Service's

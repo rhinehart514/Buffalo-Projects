@@ -1,7 +1,9 @@
 import { JSDOM } from "jsdom";
+import { z } from "zod";
 
 import type { RawCompensationInput, RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -10,7 +12,7 @@ import {
   collectorResult,
 } from "./http";
 import { blockText, cellText } from "./pageText";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -30,11 +32,21 @@ import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
  * Library, the Water Authority) are left out; each of those is its own
  * employer.
  */
-export interface ErieCountyCollectorConfig extends CollectorSourceOptions {
+const erieCountyConfig = {
   /** The list page, https://www3.erie.gov/employment/job-postings. */
-  listUrl: string;
-  maxJobs?: number;
-}
+  listUrl: z.string(),
+  maxJobs: count.optional(),
+};
+
+export type ErieCountyCollectorConfig = CollectorConfig<
+  typeof erieCountyConfig
+>;
+
+export const erieCountyCollector = defineCollector({
+  name: "erie-county-job-postings",
+  config: erieCountyConfig,
+  collect: collectErieCountyJobsResult,
+});
 
 export interface ErieCountyRow {
   /** The County notice's slug, or the NEOGOV posting number. */

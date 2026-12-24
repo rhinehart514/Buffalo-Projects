@@ -1,5 +1,8 @@
+import { z } from "zod";
+
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   arrayValue,
   boundedInteger,
@@ -18,7 +21,7 @@ import {
   trimEndSlash,
   workModeFromText,
 } from "./http";
-import { type CollectorResult, type GreenhouseCollectorConfig } from "./types";
+import { type CollectorResult } from "./types";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -27,6 +30,24 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const greenhouseConfig = {
+  boardToken: z.string(),
+  apiBaseUrl: z.string().optional(),
+  /** The board API returns every job in one response; this bounds the read. */
+  maxJobs: count.optional(),
+  includeDetails: z.boolean().optional(),
+};
+
+export type GreenhouseCollectorConfig = CollectorConfig<
+  typeof greenhouseConfig
+>;
+
+export const greenhouseCollector = defineCollector({
+  name: "greenhouse-board-api",
+  config: greenhouseConfig,
+  collect: collectGreenhouseJobsResult,
+});
 
 function greenhouseJobsEndpoint(config: GreenhouseCollectorConfig): string {
   const base = trimEndSlash(

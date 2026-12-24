@@ -151,7 +151,7 @@ describe("public jobs index", () => {
       isKnownPublicJob(
         {
           ...sample,
-          sourceId: "43north-jobs-fixture",
+          sourceId: "43north-jobs-43north-org-jobs",
           // Pinned: a sample the source marks remote would read as Remote (US).
           workMode: "onsite",
           location: {

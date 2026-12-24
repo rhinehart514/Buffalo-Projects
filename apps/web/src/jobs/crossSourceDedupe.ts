@@ -1,6 +1,6 @@
 import { JOB_DECISION_GATES } from "./decisionGates";
 import type { PublishedJob } from "./schema";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
+import { isRepublisher } from "./sourceRegistry";
 
 import {
   candidatePairs,
@@ -48,7 +48,7 @@ function employerTokens(job: PublishedJob): Set<string> {
 }
 
 function isBoard(job: PublishedJob): boolean {
-  return job.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
+  return isRepublisher(job.sourceId);
 }
 
 /**

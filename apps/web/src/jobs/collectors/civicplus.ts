@@ -1,7 +1,9 @@
 import { JSDOM } from "jsdom";
+import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -9,7 +11,7 @@ import {
   collectorFailure,
   collectorResult,
 } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -26,22 +28,30 @@ import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
  * read: title, category, posted date and closing date, as the page states
  * them. The list's teaser text is cut mid-sentence and is not kept.
  */
-export interface CivicPlusJobsCollectorConfig extends CollectorSourceOptions {
+const civicPlusJobsConfig = {
   /** The module page, e.g. https://www.wyomingcountyny.gov/Jobs.aspx. */
-  jobsUrl: string;
+  jobsUrl: z.string(),
   /**
    * Categories to read, by the module's category id (the `cat99` section),
    * each with the employer that posts there (null: the source organization).
    * Absent, every category is read for the source organization. Present,
    * unlisted categories (exam notices, community postings) are left out.
    */
-  // `undefined` only so generated JSON unions (a key another source has)
-  // type-check; it reads as "not listed".
-  categories?: Record<string, string | null | undefined>;
+  categories: z.record(z.string(), z.string().nullable()).optional(),
   /** Where the postings are, as the employer names it ("Batavia, NY"). */
-  location: string;
-  maxJobs?: number;
-}
+  location: z.string(),
+  maxJobs: count.optional(),
+};
+
+export type CivicPlusJobsCollectorConfig = CollectorConfig<
+  typeof civicPlusJobsConfig
+>;
+
+export const civicPlusJobsCollector = defineCollector({
+  name: "civicplus-jobs",
+  config: civicPlusJobsConfig,
+  collect: collectCivicPlusJobsResult,
+});
 
 interface CivicPlusRow {
   id: string;

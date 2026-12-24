@@ -1,7 +1,9 @@
 import { JSDOM } from "jsdom";
+import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -11,7 +13,7 @@ import {
   employmentTypeFromText,
 } from "./http";
 import { blockText, cellText } from "./pageText";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -28,11 +30,19 @@ import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
  * datePosted, validThrough, an address) and states its pay in an "Hourly
  * Rate" or "Salary" row, which is kept in the Authority's own words.
  */
-export interface NftaCollectorConfig extends CollectorSourceOptions {
+const nftaConfig = {
   /** The list page, https://jobs.nfta.com/jobPosts.aspx. */
-  listUrl: string;
-  maxJobs?: number;
-}
+  listUrl: z.string(),
+  maxJobs: count.optional(),
+};
+
+export type NftaCollectorConfig = CollectorConfig<typeof nftaConfig>;
+
+export const nftaCollector = defineCollector({
+  name: "nfta-job-notices",
+  config: nftaConfig,
+  collect: collectNftaJobsResult,
+});
 
 export interface NftaListing {
   id: string;

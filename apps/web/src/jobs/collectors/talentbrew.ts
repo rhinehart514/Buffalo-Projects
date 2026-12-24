@@ -1,3 +1,6 @@
+import { decodeHtmlEntities } from "@buffalo/schema";
+import { z } from "zod";
+
 /**
  * TalentBrew (Radancy) career sites on the employer's own domain
  * (jobs.wegmans.com, www.att.jobs, careers.petco.com).
@@ -10,10 +13,10 @@
  * the ATS requisition id (R0305196), so a source that used to read the same
  * employer's Workday board keeps its job ids.
  */
-import { decodeHtmlEntities } from "@buffalo/schema";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -22,7 +25,7 @@ import {
   isGoneDetail,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -33,18 +36,28 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 
-export interface TalentBrewCollectorConfig extends CollectorSourceOptions {
+const talentBrewConfig = {
   /** The career site origin, e.g. `https://www.att.jobs`. */
-  siteUrl: string;
+  siteUrl: z.string(),
   /** The state's location page path, without a page number. */
-  locationPath: string;
-  maxPages?: number;
+  locationPath: z.string(),
+  maxPages: count.optional(),
   /**
    * The label of the posting page's pay line, when the employer shows pay
    * there and not in the JobPosting (Wegmans: `<dt>Starting Pay</dt>`).
    */
-  payLabel?: string;
-}
+  payLabel: z.string().optional(),
+};
+
+export type TalentBrewCollectorConfig = CollectorConfig<
+  typeof talentBrewConfig
+>;
+
+export const talentBrewCollector = defineCollector({
+  name: "talentbrew-location-pages",
+  config: talentBrewConfig,
+  collect: collectTalentBrewJobsResult,
+});
 
 export interface TalentBrewListing {
   jobId: string;

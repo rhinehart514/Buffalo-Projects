@@ -11,6 +11,12 @@ import type {
 } from "../types";
 
 import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
+import {
   arrayValue,
   boundedInteger,
   buildSource,
@@ -26,11 +32,11 @@ import {
   stringValue,
   workModeFromText,
 } from "./http";
+import { linkedPosting } from "./linkedDescription";
 import {
   type CollectorDetailFailure,
   type CollectorEvidence,
   type CollectorResult,
-  type ConsiderCollectorConfig,
 } from "./types";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
@@ -38,13 +44,43 @@ import {
   fetchJsonWithStatus,
   fetchTextWithStatus,
   CollectorError,
+  isGoneHttpError,
 } from "@/lib/http/collectionTransport";
 import {
   DEFAULT_MAX_RESPONSE_BYTES,
   type CollectorFetchOptions,
 } from "@/lib/http/collectionTypes";
 import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
+import { mapLimited } from "@/services/jev";
 import { DAY_MS } from "@/time/duration";
+
+const LINKED_POSTING_TIMEOUT_MS = 15_000;
+const LINKED_POSTING_CONCURRENCY = 4;
+
+const considerConfig = {
+  /** Defaults to 50; Consider currently caps this endpoint at 50. */
+  pageSize: count.optional(),
+  /** Defaults to six pages; the adapter never permits more than eight. */
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+  /** Optional bounded canonical-page checks for freshness evidence. */
+  verifyCanonicalDetails: z.boolean().optional(),
+  maxCanonicalDetails: count.optional(),
+  /** Exact public hosts permitted for canonical application/detail URLs. */
+  allowedApplyHosts: strings.optional(),
+};
+
+type ConsiderCollectorConfig = CollectorConfig<typeof considerConfig> & {
+  /** The time listing ages are measured from; defaults to now. */
+  now?: Date;
+};
+
+export const considerCollector = defineCollector({
+  name: "consider",
+  config: considerConfig,
+  collect: collectConsiderBoard,
+  syndicated: true,
+});
 
 export const CONSIDER_JOBS_ENDPOINT = FORTY_THREE_NORTH_ACCESS.endpoint;
 export const CONSIDER_SOURCE_URL = FORTY_THREE_NORTH_SOURCE.sourceUrl;
@@ -989,5 +1025,54 @@ export function considerScanCompleteness(
     ]
       .filter(Boolean)
       .join(" — "),
+  };
+}
+
+/**
+ * The board scan, with each listing filled in from the posting it links to.
+ * The board lists roles without their text, and often without their
+ * employment type; each employer's own hiring system has both. A posting that
+ * can't be read keeps whatever the board supplied, if any.
+ */
+async function collectConsiderBoard(
+  config: ConsiderCollectorConfig,
+  options: CollectorFetchOptions,
+): Promise<CollectorResult> {
+  const result = await collectConsiderJobsResult(config, options);
+  const goneLinks: string[] = [];
+  const jobs = await mapLimited(
+    result.jobs,
+    LINKED_POSTING_CONCURRENCY,
+    async (raw): Promise<RawJobPosting> => {
+      const linked = raw.applicationUrl
+        ? await linkedPosting(raw.applicationUrl, {
+            ...options,
+            timeoutMs: LINKED_POSTING_TIMEOUT_MS,
+          }).catch((error) => {
+            if (
+              raw.externalId &&
+              error instanceof CollectorError &&
+              isGoneHttpError(error)
+            ) {
+              goneLinks.push(raw.externalId);
+            }
+            return null;
+          })
+        : null;
+      return {
+        ...raw,
+        description: linked?.description ?? raw.description ?? null,
+        employmentType: raw.employmentType ?? linked?.employmentType ?? null,
+        // A listing the board shows as accepting is current until its posting
+        // says otherwise; one with a closed window stays expired.
+        freshness: raw.freshness === "unknown" ? "current" : raw.freshness,
+      };
+    },
+  );
+  return {
+    ...result,
+    jobs,
+    goneLinks,
+    accounted: considerScanCompleteness(result),
   };
 }

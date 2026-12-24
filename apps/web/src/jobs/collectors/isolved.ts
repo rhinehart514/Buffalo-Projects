@@ -12,6 +12,7 @@ import { z } from "zod";
 
 import type { RawCompensation, RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -22,7 +23,7 @@ import {
   isGoneDetail,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 import { parseXmlDocument, xmlChildren, xmlChildText } from "./xml";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
@@ -35,16 +36,26 @@ import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
 import { isWnyLocationText } from "@/places/geography";
 
-export interface IsolvedHireCollectorConfig extends CollectorSourceOptions {
+const isolvedHireConfig = {
   /** The tenant origin, e.g. `https://tcchealth.isolvedhire.com`. */
-  boardUrl: string;
-  maxJobs?: number;
+  boardUrl: z.string(),
+  maxJobs: count.optional(),
   /**
    * Every posting is in WNY (a local employer's own board); otherwise a
    * posting must state a WNY place to be kept.
    */
-  localInventory?: boolean;
-}
+  localInventory: z.boolean().optional(),
+};
+
+export type IsolvedHireCollectorConfig = CollectorConfig<
+  typeof isolvedHireConfig
+>;
+
+export const isolvedHireCollector = defineCollector({
+  name: "isolved-hire-sitemap",
+  config: isolvedHireConfig,
+  collect: collectIsolvedHireJobsResult,
+});
 
 const TENANT_ORIGIN =
   /^https:\/\/[a-z0-9-]+\.(?:isolvedhire|applicantpro)\.com$/u;

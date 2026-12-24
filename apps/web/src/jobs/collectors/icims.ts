@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
@@ -14,11 +15,7 @@ import {
   stringValue,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import {
-  type CollectorResult,
-  type IcimsCareerSiteCollectorConfig,
-  type IcimsPortalCollectorConfig,
-} from "./types";
+import { type CollectorResult } from "./types";
 import {
   feedTimestamp,
   parseXmlDocument,
@@ -34,6 +31,42 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const icimsPortalConfig = {
+  /** Classic iCIMS portal origin, e.g. `https://canisiusuniversity-puzzlehr.icims.com`. */
+  portalUrl: z.string(),
+  maxJobs: count.optional(),
+};
+
+export type IcimsPortalCollectorConfig = CollectorConfig<
+  typeof icimsPortalConfig
+>;
+
+export const icimsPortalCollector = defineCollector({
+  name: "icims-portal",
+  config: icimsPortalConfig,
+  collect: collectIcimsPortalJobsResult,
+});
+
+const icimsCareerSiteConfig = {
+  /** iCIMS career-site (Attract) origin, e.g. `https://careers.ctg.com`. */
+  siteUrl: z.string(),
+  /** Search filters sent with every `/api/jobs` page, e.g. `{ state: "New York" }`. */
+  query: z.record(z.string(), z.string()).optional(),
+  /** Requested as the search `limit`; career sites serve at most 100. */
+  pageSize: count.optional(),
+  maxJobs: count.optional(),
+};
+
+export type IcimsCareerSiteCollectorConfig = CollectorConfig<
+  typeof icimsCareerSiteConfig
+>;
+
+export const icimsCareerSiteCollector = defineCollector({
+  name: "icims-career-site",
+  config: icimsCareerSiteConfig,
+  collect: collectIcimsCareerSiteJobsResult,
+});
 
 /** Classic portal job pages: `/jobs/{id}/{slug}/job`. */
 const PORTAL_JOB_PATH = /^\/jobs\/(\d+)\/[^/]+\/job$/;

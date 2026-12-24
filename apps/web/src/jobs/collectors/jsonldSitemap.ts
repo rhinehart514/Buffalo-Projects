@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * An employer's own careers site whose sitemap names one page per posting
  * and whose posting pages carry a schema.org JobPosting
@@ -12,6 +14,12 @@
 import type { RawJobPosting } from "../types";
 
 import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
+import {
   boundedInteger,
   buildSource,
   canonicalUrl,
@@ -20,7 +28,7 @@ import {
   isGoneDetail,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 import { parseXmlDocument, xmlChildren, xmlChildText } from "./xml";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
@@ -32,18 +40,28 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 
-export interface JsonLdSitemapCollectorConfig extends CollectorSourceOptions {
+const jsonLdSitemapConfig = {
   /** The sitemap listing posting pages, on the employer's own site. */
-  sitemapUrl: string;
+  sitemapUrl: z.string(),
   /**
    * A posting page's path. Named group `id` is the posting's id; optional
    * groups `place` and `state` (slugs, `amherst` and `ny`) place it.
    */
-  jobPathPattern: string;
+  jobPathPattern: z.string(),
   /** Two-letter state slugs a placed posting must be in, e.g. `["ny"]`. */
-  states?: readonly string[];
-  maxJobs?: number;
-}
+  states: strings.optional(),
+  maxJobs: count.optional(),
+};
+
+export type JsonLdSitemapCollectorConfig = CollectorConfig<
+  typeof jsonLdSitemapConfig
+>;
+
+export const jsonLdSitemapCollector = defineCollector({
+  name: "jsonld-sitemap",
+  config: jsonLdSitemapConfig,
+  collect: collectJsonLdSitemapJobsResult,
+});
 
 export interface SitemapPosting {
   url: string;
