@@ -57,7 +57,7 @@ describe("proxy", () => {
       expect(proxy(request(path)).headers.has("location")).toBe(false);
     }
   });
-  it.each(["/app", "/app/settings", "/admin"])(
+  it.each(["/app", "/app?new=1", "/app/settings", "/admin"])(
     "requires sign in for %s",
     (path) => {
       const response = proxy(request(path));

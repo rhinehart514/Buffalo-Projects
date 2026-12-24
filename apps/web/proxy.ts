@@ -65,10 +65,6 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // ============================================
-  // CURRENT PRODUCT ENTRY ROUTES
-  // ============================================
-
   // A job or event page's Markdown twin for agents: /jobs/<slug>.md and
   // /events/<id>.md answer from app/md/*. Its own URL, so the CDN never
   // serves Markdown at the HTML address.
@@ -150,9 +146,6 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // ============================================
-  // NORMAL AUTH MIDDLEWARE
-  // ============================================
   if (!isProtectedPath(pathname)) {
     return applySecurityHeaders(NextResponse.next());
   }
