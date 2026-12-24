@@ -1,10 +1,10 @@
 import type { EventAuditError, EventAuditErrorType } from "./auditErrors";
 import { exactDuplicatePairs } from "./dedupe";
-import { eventDateRange, parseLocalEventTiming } from "./eventTiming";
+import { parseLocalEventTiming, readEventSchedule } from "./eventTiming";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
 import { matchPageEvent, type SourcePageRead } from "./sourcePage";
-import { venueErrors } from "./venues";
-import { isVenuePlaceholder, isOnlineVenue } from "./venues";
+import { venueErrors } from "./venueCheck";
+import { isOnlineVenue, isVenuePlaceholder } from "./venues";
 
 import { formatClock, localWallMinutes } from "@/time/buffaloDate";
 import { sourceCalendarDate } from "@/time/buffaloDate";
@@ -133,7 +133,7 @@ export function auditEvent(
     sourceEnd > sourceDate
   ) {
     const oursEnd =
-      eventDateRange(event.dateOrCadence)?.endDate ??
+      readEventSchedule(event.dateOrCadence).lastDate ??
       timing?.endDate ??
       event.startDate;
     // An overnight event (7 PM to 1 AM) ends the next day without being multi-day.

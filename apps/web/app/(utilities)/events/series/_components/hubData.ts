@@ -6,7 +6,6 @@ import { hostSlugLookup } from "../../_components/topicData";
 
 import { collectPastEventEntries } from "@/events/history";
 import { readEventContext } from "@/events/readContext";
-import type { PublishedEvent } from "@/events/schema";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 
 // The page and its metadata both read it; one request builds it once.
@@ -21,7 +20,5 @@ export const loadHubContext = cache(async () => {
     events: context.events,
     past: collectPastEventEntries(today, context.records, context.firstSeen),
     hostSlug: hostSlugLookup(jobs, context),
-    firstSeenAt: (event: PublishedEvent) =>
-      context.firstSeen[event.id]?.firstSeenAt,
   };
 });

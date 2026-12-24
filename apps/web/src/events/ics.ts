@@ -3,12 +3,18 @@ import ICAL from "ical.js";
 import { z } from "zod";
 
 import { eventDescription } from "./description";
-import { localDateTimeRange, spansDays } from "./feedFormatting";
+import {
+  type StatedTime,
+  statedStretch,
+  stretchBetween,
+  type WallClock,
+  writeEventWords,
+} from "./eventTiming";
 import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
 import { EventSourceRecordSchema } from "./schema";
-import { hostAllowed, isMeetupFeed, isLumaFeed } from "./sourcePlatforms";
+import { hostAllowed, isOnPlatform } from "./sourcePlatforms";
 import {
   isOnline,
   isVenueUnknown,
@@ -19,52 +25,39 @@ import {
 } from "./venues";
 
 import { isWnyLocationText } from "@/places/geography";
-import {
-  formatClock,
-  addDays,
-  todayIso as localDate,
-} from "@/time/buffaloDate";
+import { addDays, todayIso as localDate } from "@/time/buffaloDate";
 
-function dateOrCadence(start: ICAL.Time, stated: ICAL.Time | null): string {
+function statedTime(start: ICAL.Time, stated: ICAL.Time | null): StatedTime {
   // ical.js reports the start as the end when DTEND is absent; that states
   // no end at all.
   const end = stated && stated.compare(start) === 0 ? null : stated;
   if (start.isDate) {
     // DTEND of an all-day event is exclusive: 20261023/20261026 is the 23rd-25th.
-    if (end?.isDate) {
-      const last = end.clone();
-      last.adjust(-1, 0, 0, 0);
-      const startDate = icalWallDate(start);
-      const lastDate = icalWallDate(last);
-      return lastDate > startDate ? `${startDate} to ${lastDate}` : startDate;
-    }
-    return icalWallDate(start);
+    const last = end?.isDate ? end.clone() : null;
+    last?.adjust(-1, 0, 0, 0);
+    const { date: startDate } = icalWallClock(start);
+    const lastDate = last && icalWallClock(last).date;
+    return {
+      startDate,
+      startMinutes: null,
+      endDate: lastDate && lastDate > startDate ? lastDate : null,
+      endMinutes: null,
+    };
   }
-  if (start.zone?.tzid === "floating") {
-    const startLabel = `${icalWallDate(start)} ${icalWallTime(start)}`;
-    if (!end) {
-      return startLabel;
-    }
-    const multiDay = spansDays(
-      icalWallDate(start),
-      icalWallDate(end),
-      (end.toUnixTime() - start.toUnixTime()) * 1000,
-      start.hour * 60 + start.minute,
-      end.hour * 60 + end.minute,
-    );
-    return multiDay
-      ? `${startLabel} to ${icalWallDate(end)} ${icalWallTime(end)}`
-      : `${startLabel} to ${icalWallTime(end)}`;
-  }
-  return localDateTimeRange(start.toJSDate(), end?.toJSDate() ?? null);
+  return start.zone?.tzid === "floating"
+    ? statedStretch(
+        icalWallClock(start),
+        end && icalWallClock(end),
+        end ? (end.toUnixTime() - start.toUnixTime()) * 1000 : 0,
+      )
+    : stretchBetween(start.toJSDate(), end?.toJSDate() ?? null);
 }
 
-function icalWallDate(value: ICAL.Time): string {
-  return `${String(value.year).padStart(4, "0")}-${String(value.month).padStart(2, "0")}-${String(value.day).padStart(2, "0")}`;
-}
-
-function icalWallTime(value: ICAL.Time): string {
-  return formatClock(value.hour * 60 + value.minute, "6:00 PM");
+function icalWallClock(value: ICAL.Time): WallClock {
+  return {
+    date: `${String(value.year).padStart(4, "0")}-${String(value.month).padStart(2, "0")}-${String(value.day).padStart(2, "0")}`,
+    minutes: value.hour * 60 + value.minute,
+  };
 }
 
 /**
@@ -116,12 +109,12 @@ function icsDescription(event: ICAL.Event, feed: EventFeed): string | null {
     // 25Live's labeled lines ahead of the description itself.
     .replace(/^Organization:[^<\n]*(?:<br\s*\/?>|\n)?/i, "")
     .replace(/Website for more information:\s*[^\s<]+/gi, "");
-  if (isLumaFeed(feed)) {
+  if (isOnPlatform(feed, "luma")) {
     text = text
       .replace(/(?:^|\n)Address:\n(?:.+\n?)*/g, "\n")
       .replace(/(?:^|\n)Hosted by .*$/g, "");
   }
-  if (isMeetupFeed(feed)) {
+  if (isOnPlatform(feed, "meetup")) {
     text = text.includes("\n") ? text.replace(/^[^\n]*\n/, "") : "";
   }
   return eventDescription(text, event.summary ?? undefined);
@@ -165,9 +158,13 @@ function icsLocation(
     return { ...stated, geo };
   }
   if (/^https?:\/\//i.test(location) && geo) {
-    return { online: false, venue: isLumaFeed(feed) ? VENUE_ON_LUMA : "", geo };
+    return {
+      online: false,
+      venue: isOnPlatform(feed, "luma") ? VENUE_ON_LUMA : "",
+      geo,
+    };
   }
-  if (!location && isMeetupFeed(feed)) {
+  if (!location && isOnPlatform(feed, "meetup")) {
     return { online: false, venue: VENUE_ON_MEETUP, geo };
   }
   const online = isOnline(location);
@@ -177,7 +174,7 @@ function icsLocation(
 function startDateOf(event: ICAL.Event): string {
   const start = event.startDate;
   return start.isDate || start.zone?.tzid === "floating"
-    ? icalWallDate(start)
+    ? icalWallClock(start).date
     : localDate(start.toJSDate());
 }
 
@@ -273,7 +270,7 @@ export function parseIcsFeed(
       eventFamily: feed.defaults.eventFamily,
       type: feed.defaults.type,
       status: "upcoming",
-      dateOrCadence: dateOrCadence(start, event.endDate ?? null),
+      dateOrCadence: writeEventWords(statedTime(start, event.endDate ?? null)),
       host: feed.organization,
       venue: place.venue,
       audience: feed.defaults.audience,

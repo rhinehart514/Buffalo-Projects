@@ -1,4 +1,154 @@
-import { addDays, BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import {
+  addDays,
+  BUFFALO_TIME_ZONE,
+  formatClock,
+  localWallMinutes,
+  todayIso,
+} from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
+
+/**
+ * When an event happens, as data, and the one place its `dateOrCadence` words
+ * are written and read. Records store only the words, since hand-entered rows
+ * say things no fields hold ("first Tuesday monthly"). `writeEventWords` and
+ * `readEventSchedule` are inverses: change the format in both or in neither.
+ */
+
+/** One stretch of time as a source stated it; null is what it left out. */
+export interface StatedTime {
+  readonly startDate: string;
+  /** Minutes past midnight in Buffalo; null for an all-day date. */
+  readonly startMinutes: number | null;
+  /** The last day, when it is another day; null for one day or late night. */
+  readonly endDate: string | null;
+  readonly endMinutes: number | null;
+}
+
+/** A moment on the Buffalo wall clock. */
+export interface WallClock {
+  readonly date: string;
+  readonly minutes: number;
+}
+
+/**
+ * "2026-09-29 4:30 PM to 6:00 PM", "2026-10-23 7:00 PM to 2026-10-25 7:00 PM",
+ * "2026-10-23 to 2026-10-25" or "2026-10-23".
+ */
+export function writeEventWords(time: StatedTime): string {
+  const start =
+    time.startMinutes === null
+      ? time.startDate
+      : `${time.startDate} ${formatClock(time.startMinutes, "6:00 PM")}`;
+  const end = [
+    time.endDate,
+    time.startMinutes === null || time.endMinutes === null
+      ? null
+      : formatClock(time.endMinutes, "6:00 PM"),
+  ].filter((part) => part !== null);
+  return end.length > 0 ? `${start} to ${end.join(" ")}` : start;
+}
+
+/**
+ * True when an end on a later calendar day is a separate day of the event,
+ * not a late night: "7 PM to 1 AM" stays one evening, while a 48-hour game
+ * jam or a 9 AM to 5 PM two-day summit is a date range.
+ */
+export function spansDays(
+  start: WallClock,
+  end: WallClock,
+  elapsedMs: number,
+): boolean {
+  return (
+    end.date > start.date &&
+    (elapsedMs >= DAY_MS || end.minutes > start.minutes)
+  );
+}
+
+/** A start and end on the wall clock; a late night keeps no second date. */
+export function statedStretch(
+  start: WallClock,
+  end: WallClock | null,
+  elapsedMs: number,
+): StatedTime {
+  return {
+    startDate: start.date,
+    startMinutes: start.minutes,
+    endDate: end && spansDays(start, end, elapsedMs) ? end.date : null,
+    endMinutes: end?.minutes ?? null,
+  };
+}
+
+export function wallClock(instant: Date): WallClock {
+  return { date: todayIso(instant), minutes: localWallMinutes(instant) };
+}
+
+/** `statedStretch` between two instants, read on the Buffalo clock. */
+export function stretchBetween(start: Date, end: Date | null): StatedTime {
+  return statedStretch(
+    wallClock(start),
+    end && wallClock(end),
+    end ? end.getTime() - start.getTime() : 0,
+  );
+}
+
+/** What an event's words state, and nothing they leave out. */
+export interface EventSchedule {
+  /** Start dates, ascending: several for a list of sessions, one for a run. */
+  readonly dates: readonly string[];
+  /** Last day of a continuous run. */
+  readonly lastDate: string | null;
+  readonly startMinutes: number | null;
+  readonly endMinutes: number | null;
+  /** The start time is on the first day and the end time on the last. */
+  readonly unbroken: boolean;
+  /** The words open with a date rather than a cadence ("first Tuesday"). */
+  readonly opensWithDate: boolean;
+}
+
+const DATE = String.raw`(\d{4}-\d{2}-\d{2})`;
+const TIME = String.raw`(\d{1,2})(?::(\d{2}))?\s*(AM|PM)`;
+const DATE_RANGE = new RegExp(
+  String.raw`\b${DATE}(?:\s+${TIME})?\s+to\s+${DATE}\b(?:\s+${TIME}\b)?`,
+  "i",
+);
+const TIME_RANGE = new RegExp(String.raw`\b${TIME}(?:\s+to\s+${TIME})?`, "i");
+const ANY_DATE = new RegExp(String.raw`\b${DATE}\b`, "g");
+
+function minutesOf(
+  hour: string | undefined,
+  minute: string | undefined,
+  half: string | undefined,
+): number | null {
+  return hour === undefined || half === undefined
+    ? null
+    : (Number(hour) % 12) * 60 +
+        (half.toUpperCase() === "PM" ? 12 * 60 : 0) +
+        Number(minute ?? "0");
+}
+
+/** Reads what `writeEventWords` writes, and what people type in its place. */
+export function readEventSchedule(words: string): EventSchedule {
+  const [, firstDate, h1, m1, half1, lastDate = null, h2, m2, half2] =
+    DATE_RANGE.exec(words) ?? [];
+  const runStart = minutesOf(h1, m1, half1);
+  const runEnd = minutesOf(h2, m2, half2);
+  const unbroken = runStart !== null && runEnd !== null;
+  const [, hour, minute, half, endHour, endMinute, endHalf] =
+    TIME_RANGE.exec(words) ?? [];
+  return {
+    dates: firstDate
+      ? [firstDate]
+      : [
+          ...new Set([...words.matchAll(ANY_DATE)].map(([date]) => date)),
+        ].sort(),
+    lastDate,
+    startMinutes: unbroken ? runStart : minutesOf(hour, minute, half),
+    endMinutes: unbroken ? runEnd : minutesOf(endHour, endMinute, endHalf),
+    unbroken,
+    opensWithDate: /^\d{4}-\d{2}-\d{2}/u.test(words),
+  };
+}
+
 export interface LocalEventTiming {
   startDate: string;
   endDate: string;
@@ -6,119 +156,51 @@ export interface LocalEventTiming {
   endMinutes: number | null;
 }
 
-export function eventDateRange(
-  value: string,
-): { startDate: string; endDate: string } | null {
-  const match =
-    /\b(\d{4}-\d{2}-\d{2})(?:\s+\d{1,2}(?::\d{2})?\s*(?:AM|PM))?\s+to\s+(\d{4}-\d{2}-\d{2})\b/i.exec(
-      value,
-    );
-  return match ? { startDate: match[1]!, endDate: match[2]! } : null;
-}
-
-export function eventOccurrenceDates(value: string): string[] {
-  const range = eventDateRange(value);
-  if (range) {
-    return [range.startDate];
+/**
+ * The occurrence on `date`, or the first one. A timed event whose host
+ * published no end is given an hour, which is fine for a calendar but not a
+ * stated fact: `EventSchedule.endMinutes` says whether there was one.
+ */
+export function scheduleTiming(
+  schedule: EventSchedule,
+  date: string | null,
+): LocalEventTiming | null {
+  const { dates, lastDate, startMinutes, endMinutes } = schedule;
+  const [firstDate] = dates;
+  const startDate = date ?? firstDate;
+  if (!startDate) {
+    return null;
   }
-  return [
-    ...new Set(
-      [...value.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(([date]) => date),
-    ),
-  ].sort();
+  if (schedule.unbroken && firstDate && lastDate) {
+    return {
+      startDate: firstDate,
+      endDate: lastDate,
+      startMinutes,
+      endMinutes,
+    };
+  }
+  const lastDay = lastDate && startDate === firstDate ? lastDate : startDate;
+  if (startMinutes === null) {
+    return { startDate, endDate: lastDay, startMinutes, endMinutes: null };
+  }
+  const end = endMinutes ?? startMinutes + 60;
+  return {
+    startDate,
+    endDate:
+      lastDay === startDate && end <= startMinutes
+        ? addDays(lastDay, 1)
+        : lastDay,
+    startMinutes,
+    endMinutes: end,
+  };
 }
 
-const DATED_TIME_RANGE =
-  /\b(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s+to\s+(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i;
-const TIME_RANGE =
-  /\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)(?:\s+to\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM))?/i;
-
-/**
- * Whether the host published an end time. Without one, parseLocalEventTiming
- * assumes an hour, which is fine for a calendar but not a stated fact.
- */
-export function statesEndTime(dateOrCadence: string): boolean {
-  return (
-    DATED_TIME_RANGE.test(dateOrCadence) ||
-    Boolean(TIME_RANGE.exec(dateOrCadence)?.[4])
-  );
-}
-
-function timeParts(
-  hourText: string,
-  minuteText: string | undefined,
-  meridiem: string,
-): number {
-  const hour =
-    (Number(hourText) % 12) + (meridiem.toUpperCase() === "PM" ? 12 : 0);
-  return hour * 60 + Number(minuteText ?? "0");
-}
-
-/**
- * Extracts the Buffalo-local wall clock published by an event host. The raw
- * source text remains the display fallback when no dated time can be parsed.
- */
+/** `scheduleTiming` for a caller holding only the words. */
 export function parseLocalEventTiming(
   dateOrCadence: string,
   upcomingDate: string | null,
 ): LocalEventTiming | null {
-  const publishedDates = eventOccurrenceDates(dateOrCadence);
-  const range = eventDateRange(dateOrCadence);
-  const startDate = upcomingDate ?? publishedDates[0] ?? null;
-  if (!startDate) {
-    return null;
-  }
-
-  const datedRange = dateOrCadence.match(DATED_TIME_RANGE);
-  if (datedRange) {
-    const [
-      ,
-      datedStart = startDate,
-      startHour = "0",
-      startMinute,
-      startMeridiem = "AM",
-      datedEnd = datedStart,
-      endHour = "0",
-      endMinute,
-      endMeridiem = "AM",
-    ] = datedRange;
-    return {
-      startDate: datedStart,
-      endDate: datedEnd,
-      startMinutes: timeParts(startHour, startMinute, startMeridiem),
-      endMinutes: timeParts(endHour, endMinute, endMeridiem),
-    };
-  }
-
-  const timeRange = dateOrCadence.match(TIME_RANGE);
-  if (!timeRange) {
-    return {
-      startDate,
-      endDate: range?.startDate === startDate ? range.endDate : startDate,
-      startMinutes: null,
-      endMinutes: null,
-    };
-  }
-
-  const [
-    ,
-    startHour = "0",
-    startMinute,
-    startMeridiem = "AM",
-    endHour,
-    endMinute,
-    endMeridiem,
-  ] = timeRange;
-  const startMinutes = timeParts(startHour, startMinute, startMeridiem);
-  const endMinutes = endHour
-    ? timeParts(endHour, endMinute, endMeridiem ?? startMeridiem)
-    : startMinutes + 60;
-  let endDate = range?.startDate === startDate ? range.endDate : startDate;
-  if (endDate === startDate && endMinutes <= startMinutes) {
-    endDate = addDays(endDate, 1);
-  }
-
-  return { startDate, endDate, startMinutes, endMinutes };
+  return scheduleTiming(readEventSchedule(dateOrCadence), upcomingDate);
 }
 
 /** "-04:00" for a Buffalo wall-clock date, so a reader gets local time. */
@@ -161,7 +243,7 @@ export function localEventTimes(
   if (!timing) {
     return { start: null, end: null, timeZone: BUFFALO_TIME_ZONE };
   }
-  const statedEnd = statesEndTime(dateOrCadence);
+  const statedEnd = readEventSchedule(dateOrCadence).endMinutes !== null;
   const end =
     timing.startMinutes !== null
       ? statedEnd

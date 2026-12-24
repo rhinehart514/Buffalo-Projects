@@ -1,6 +1,10 @@
 import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
+import {
+  eventOccurrence,
+  eventSchedule,
+  occurrenceIsUpcoming,
+} from "./occurrence";
 import type { FeedCompleteness } from "./readerContract";
 import type { EventFeedRunReport } from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
@@ -181,7 +185,7 @@ export function mergeEventRecords(input: {
     }
     for (const record of records) {
       const url = eventUrlKey(record.sourceUrl);
-      const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}|${record.dateOrCadence.match(/\b\d{1,2}(?::\d{2})?\s*(?:AM|PM)\b/i)?.[0]?.toLowerCase() ?? "all-day"}`;
+      const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}|${eventSchedule(record).startMinutes ?? "all-day"}`;
       if (seenEvents.has(eventKey)) {
         continue;
       }

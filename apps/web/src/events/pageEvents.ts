@@ -3,6 +3,7 @@
 // are events and picks among the spans; code parses every value it publishes
 // from the picked span and computes monthly dates itself.
 
+import { writeEventWords } from "./eventTiming";
 import {
   emptyFeedResult,
   type EventEvidence,
@@ -28,7 +29,7 @@ import {
   type JevRunner,
   type JevStats,
 } from "@/services/jev";
-import { clockLabel, todayIso } from "@/time/buffaloDate";
+import { minutesIn, todayIso } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
 /** How far ahead a monthly rule is expanded into dated records. */
@@ -113,9 +114,8 @@ function blockRecords(
     return;
   }
   const time = picks.time?.value ?? null;
-  const times = time
-    ? ` ${clockLabel(time.start)}${time.end ? ` to ${clockLabel(time.end)}` : ""}`
-    : "";
+  const startMinutes = time ? minutesIn(time.start) : null;
+  const endMinutes = time?.end ? minutesIn(time.end) : null;
   const fieldQuotes: EventEvidence = { name: picks.title.span };
   if (picks.time) {
     fieldQuotes.startTime = picks.time.span;
@@ -147,7 +147,12 @@ function blockRecords(
       eventFamily: feed.defaults.eventFamily,
       type: feed.defaults.type,
       status: "upcoming",
-      dateOrCadence: `${date}${times}`,
+      dateOrCadence: writeEventWords({
+        startDate: date,
+        startMinutes,
+        endDate: null,
+        endMinutes,
+      }),
       host: feed.organization,
       venue: picks.venue?.value ?? "",
       audience: feed.defaults.audience,

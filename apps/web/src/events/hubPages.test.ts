@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildSeriesPage,
   buildVenuePage,
-  dateRangeLabel,
   eventPlaceBrowseLinks,
   indexableEventHubPages,
   seriesPageTitle,
@@ -12,6 +11,7 @@ import {
   weekendEvents,
   weekendRange,
 } from "./hubPages";
+import { dateRangeLabel } from "./pageText";
 import type { PublishedEvent } from "./schema";
 import { findSeries } from "./series";
 import { buildTopicPage } from "./topicPages";
@@ -266,16 +266,19 @@ describe("hub links and sitemap", () => {
     ]);
   });
 
-  it("lists only indexable hub pages, dated by first appearance", () => {
-    const pages = indexableEventHubPages(run, today, [], (e) =>
-      e.id === "frozen-2026-11-07" ? "2026-10-29T12:00:00.000Z" : undefined,
-    );
+  it("lists only indexable hub pages, each with its events", () => {
+    const pages = indexableEventHubPages(run, today, []);
     expect(pages.map((page) => page.path)).toEqual([
       "/events/series/frozen",
       "/events/series/mean-girls",
       "/events/venue/shea-s-buffalo",
     ]);
-    expect(pages[0]!.lastModified).toBe("2026-10-30T11:00:00.000Z");
+    expect(pages[0]!.events.every((event) => event.name === "Frozen")).toBe(
+      true,
+    );
+    expect(pages[0]!.events.map((event) => event.id)).toContain(
+      "frozen-2026-11-07",
+    );
   });
 });
 
