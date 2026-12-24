@@ -226,6 +226,42 @@ describe("planSearchNotifications", () => {
     expect(plan.indexNow).toContain(`${SITE}/jobs/location/buffalo`);
   });
 
+  it("announces facet and employer-by-town pages, not only employers and towns", () => {
+    const openings = [
+      ...Array.from({ length: 8 }, (_, index) =>
+        job(`remote-${index}`, { workMode: "remote" }),
+      ),
+      ...Array.from({ length: 5 }, (_, index) =>
+        job(`amherst-${index}`, {
+          location: {
+            ...template.location,
+            original: "Amherst, NY",
+            display: "Amherst, NY",
+            city: "Amherst",
+            region: "NY",
+          },
+        }),
+      ),
+    ];
+
+    const plan = planSearchNotifications(state([]), state(openings));
+
+    expect(plan.indexNow).toEqual(
+      expect.arrayContaining([
+        `${SITE}/jobs/remote`,
+        `${SITE}/jobs/employer/m-and-t-bank/amherst`,
+      ]),
+    );
+  });
+
+  it("leaves out a job page without the posting's text, as the sitemap does", () => {
+    const textless = job("textless");
+
+    const plan = planSearchNotifications(state([]), state([textless], []));
+
+    expect(plan.indexNow).not.toContain(url(textless));
+  });
+
   it("announces every current page once when backfilling", () => {
     const records = [job("one"), job("two")];
 
