@@ -20,7 +20,7 @@ const roleSchema = z.object({
 });
 export type AskedRole = z.input<typeof roleSchema>;
 
-/** The question asked by someone who was not signed in. */
+/** The question asked by someone who was not signed in; `composition/jobAskDoor.ts` finishes it. */
 export const JOB_ASK_DOOR = {
   kind: "jobAsk",
   phrase: "ask if a role is still open",
@@ -39,6 +39,16 @@ export function aboutRole(
     about: { jobId },
     sent: true,
   };
+}
+
+/** The question this person already has about a posting. */
+export function questionAbout(
+  exchanges: readonly Exchange[],
+  jobId: string,
+): Exchange | undefined {
+  return exchanges.find(
+    ({ kind, about }) => kind === "question" && about?.jobId === jobId,
+  );
 }
 
 /** The listed role a question is put to an Organization about, or null. */

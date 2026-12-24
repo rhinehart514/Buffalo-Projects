@@ -16,7 +16,7 @@ import {
   type InterestState,
   type InterestTarget,
 } from "./contracts";
-import type { INTEREST_DOOR } from "./doorIntent";
+import type { interestDoor } from "./doorIntent";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -159,7 +159,7 @@ export function InterestControl({
           quiet
           fill
           actionLabel={choice.label}
-          intent={doorIntent<typeof INTEREST_DOOR>("interest", {
+          intent={doorIntent<typeof interestDoor>("interest", {
             target,
             level: choice.level,
             label,

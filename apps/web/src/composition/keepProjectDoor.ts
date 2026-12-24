@@ -4,10 +4,7 @@ import { PROJECT_HEADINGS } from "@buffalo/schema";
 import { z } from "zod";
 
 import { WANTS } from "@/builders/wants";
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { addedPathSchema } from "@/listings/item";
 import { PICKS_MAX } from "@/projectRecord/added";
 import { addToProject } from "@/projectRecord/addedStore";
@@ -22,7 +19,7 @@ import { mutateWeek, readWants } from "@/week/service";
  * repositories, where they're going, and the company answers tapped on the
  * way. Opening the link keeps all of it; nothing is asked again.
  */
-export const keepDoorPayloadSchema = z
+const keepDoorPayloadSchema = z
   .object({
     said: keepSaidSchema.optional(),
     repos: z.array(z.string().trim().min(3).max(200)).max(10).optional(),
@@ -37,19 +34,17 @@ export const keepDoorPayloadSchema = z
     message: "Nothing to keep.",
   });
 
-/** Opening the emailed link keeps the project (or projects) started before it. */
-export const keepProjectDoor: DoorIntentHandler = async (
-  payload,
-  { uid }: DoorIntentContext,
-) => {
-  const {
+async function finishKeepProjectDoor(
+  {
     said,
     repos = [],
     heading,
     lines = [],
     picks = [],
     wants = [],
-  } = keepDoorPayloadSchema.parse(payload);
+  }: z.output<typeof keepDoorPayloadSchema>,
+  { uid }: DoorIntentContext,
+): Promise<{ said: string }> {
   const now = new Date();
   const grant = personGrant(uid);
   const words = said
@@ -99,4 +94,12 @@ export const keepProjectDoor: DoorIntentHandler = async (
         ? "Kept. Only you see it."
         : `Kept ${kept} projects. Only you see them.`,
   };
-};
+}
+
+/** Opening the emailed link keeps the project (or projects) started before it. */
+export const keepProjectDoor = defineDoor({
+  kind: "keepProject",
+  phrase: "keep your project",
+  payload: keepDoorPayloadSchema,
+  finish: finishKeepProjectDoor,
+});

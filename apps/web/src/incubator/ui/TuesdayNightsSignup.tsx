@@ -2,7 +2,7 @@
 
 import type { CohortGroup } from "@buffalo/schema";
 
-import type { COHORT_DOOR } from "../doorIntent";
+import type { cohortDoor } from "../doorIntent";
 
 import { forgetCohortMembership } from "./useCohortMembership";
 
@@ -47,7 +47,7 @@ export function TuesdayNightsSignup({
     <EmailDoorField
       startOpen
       submitLabel="Send me Tuesday nights"
-      intent={doorIntent<typeof COHORT_DOOR>(
+      intent={doorIntent<typeof cohortDoor>(
         "cohortInterest",
         tuesdayNightsPayload(source, groups),
       )}

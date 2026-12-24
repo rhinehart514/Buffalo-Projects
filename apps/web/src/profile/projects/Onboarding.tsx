@@ -36,6 +36,8 @@ import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
+import type { keepProjectDoor } from "@/composition/keepProjectDoor";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
 import { type Heading } from "@/funding/route";
@@ -404,17 +406,14 @@ export function Onboarding({
   // Emailed, opening the link keeps all of it: the words or repositories,
   // where they're going and the answers. What they want rides in this
   // browser, saved the moment they're signed in.
-  const intent = {
-    kind: "keepProject",
-    payload: {
-      ...(said ? { said } : { repos: read.map((p) => p.fullName) }),
-      // Left out of the JSON when unset.
-      heading: note ?? undefined,
-      lines: companyLinesOf(answers),
-      picks: picks.length ? picks.map((item) => item.path) : undefined,
-      wants: wants.length ? [...wants] : undefined,
-    },
-  };
+  const intent = doorIntent<typeof keepProjectDoor>("keepProject", {
+    ...(said ? { said } : { repos: read.map((p) => p.fullName) }),
+    // Left out of the JSON when unset.
+    heading: note ?? undefined,
+    lines: companyLinesOf(answers),
+    picks: picks.length ? picks.map((item) => item.path) : undefined,
+    wants: wants.length ? [...wants] : undefined,
+  });
   const isAre = keeping_n === 1 ? "it’s" : "they’re";
 
   const bring = (next: readonly string[]) => {

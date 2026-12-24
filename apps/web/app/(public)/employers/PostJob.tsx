@@ -22,10 +22,12 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { stashDoorSaid } from "@/emailDoor/client";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { shortPay } from "@/jobs/shortPay";
 import { cn } from "@/lib/utils";
 import { OFFERING_DESCRIPTION_MAX } from "@/organizationRecord/offeringContracts";
+import type { jobPostDoor } from "@/organizations/employerPost";
 import {
   employerContextSchema,
   employerPostResultSchema,
@@ -697,7 +699,10 @@ function JobForm({
           </div>
           <EmailDoorField
             startOpen
-            intent={{ kind: "jobPost", payload: ready }}
+            intent={doorIntent<ReturnType<typeof jobPostDoor>>(
+              "jobPost",
+              ready,
+            )}
             returnTo="/employers"
             submitLabel="Email me the link"
             sentNote="Open it on any device to send your job in. We hold it for an hour, then delete it if the link isn’t opened."

@@ -8,11 +8,7 @@ import { cohortInterestId } from "./interest";
 import { COHORT_INTEREST_COLLECTION } from "./personalData";
 import { activation, answeredDetails } from "./signupRecord";
 
-import {
-  doorHandler,
-  type DoorDeclaration,
-  type DoorIntentContext,
-} from "@/emailDoor/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**
@@ -26,12 +22,6 @@ export const cohortDoorPayloadSchema = cohortInterestSubmissionSchema
   .extend({
     source: z.enum(["open_cohorts_landing", "map_search"]),
   });
-
-export const COHORT_DOOR = {
-  kind: "cohortInterest",
-  phrase: "hear about Tuesday nights",
-  payload: cohortDoorPayloadSchema,
-} as const satisfies DoorDeclaration;
 
 /**
  * Record a confirmed cohort signup. Opening the sign-in link proves the
@@ -83,6 +73,9 @@ export async function finishCohortDoor(
   });
 }
 
-export const cohortDoor = doorHandler(COHORT_DOOR, (payload, context) =>
-  finishCohortDoor(payload, context),
-);
+export const cohortDoor = defineDoor({
+  kind: "cohortInterest",
+  phrase: "hear about Tuesday nights",
+  payload: cohortDoorPayloadSchema,
+  finish: (payload, context) => finishCohortDoor(payload, context),
+});

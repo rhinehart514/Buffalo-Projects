@@ -7,9 +7,11 @@ import instrument from "./Instrument.module.css";
 import c from "./OrganizationClaim.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { organizationPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
+import type { organizationClaimDoor } from "@/organizations/claimDoor";
 import { watchSignedIn } from "@/services/http/clientAuth";
 import { clientRequest } from "@/services/http/clientRequest";
 
@@ -179,7 +181,10 @@ export function ClaimPrompt({
           <EmailDoorField
             startOpen
             className={c["door"]}
-            intent={{ kind: "organizationClaim", payload: { organizationId } }}
+            intent={doorIntent<ReturnType<typeof organizationClaimDoor>>(
+              "organizationClaim",
+              { organizationId },
+            )}
             returnTo={page}
             defaultEmail=""
             sentNote={`Open it to finish. ${domain ? `An @${domain} address takes the page at once; any other` : "Your request"} goes to review, and you'll see the answer on this page.`}

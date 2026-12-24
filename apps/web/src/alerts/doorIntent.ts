@@ -8,10 +8,7 @@ import { mutateAlerts } from "./ownerWorkflow";
 import { sameAlertQuery } from "./searchIdentity";
 import { firestoreAlertsStore, type AlertsStore } from "./store";
 
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { buildLocalSearchIntent } from "@/search/publicSearch";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
@@ -77,8 +74,9 @@ export async function finishAlertDoor(
   };
 }
 
-/** The registered handler: validates the payload from the link, then finishes. */
-export const alertDoor: DoorIntentHandler = (payload, context) =>
-  alertDoorPayloadSchema
-    .parseAsync(payload)
-    .then((valid) => finishAlertDoor(valid, context));
+export const alertDoor = defineDoor({
+  kind: "alert",
+  phrase: "get new matches by email",
+  payload: alertDoorPayloadSchema,
+  finish: (payload, context) => finishAlertDoor(payload, context),
+});

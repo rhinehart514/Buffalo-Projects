@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { exchangeSchema, type Exchange } from "../contracts";
 import { isClosed } from "../core";
-import { aboutRole, type JOB_ASK_DOOR } from "../roleQuestion";
+import { aboutRole, questionAbout, type JOB_ASK_DOOR } from "../roleQuestion";
 
 import styles from "./AskAboutJob.module.css";
 
@@ -130,7 +130,7 @@ export function AskAboutJob({
     return null;
   }
 
-  const asked = mine.find((exchange) => exchange.kind === "question");
+  const asked = questionAbout(mine, jobId);
   const applied = mine.find((exchange) => exchange.kind === "application");
 
   async function makeLink(exchangeId: string): Promise<string> {

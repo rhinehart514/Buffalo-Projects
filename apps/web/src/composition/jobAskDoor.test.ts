@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { AskAboutRoleResult } from "./askAboutRole";
-import { finishJobAskDoor, jobAskDoorPayloadSchema } from "./jobAskDoor";
+import { finishJobAskDoor } from "./jobAskDoor";
 
 import type { Exchange } from "@/exchanges/contracts";
+import { JOB_ASK_DOOR } from "@/exchanges/roleQuestion";
 
 const context = { uid: "ana", email: "ana@example.com" };
 const payload = {
@@ -13,7 +14,7 @@ const payload = {
   organizationSlug: "kaleida-health",
 };
 
-const parsed = jobAskDoorPayloadSchema.parse(payload);
+const parsed = JOB_ASK_DOOR.payload.parse(payload);
 
 function setup(
   result: AskAboutRoleResult = {
@@ -83,7 +84,7 @@ describe("job ask door intent", () => {
     });
     const { organizationSlug: _slug, ...withoutPage } = payload;
     const result = await finishJobAskDoor(
-      jobAskDoorPayloadSchema.parse(withoutPage),
+      JOB_ASK_DOOR.payload.parse(withoutPage),
       context,
       open,
       list,
@@ -97,7 +98,7 @@ describe("job ask door intent", () => {
 
   it("needs a role and a title", () => {
     expect(
-      jobAskDoorPayloadSchema.safeParse({ ...payload, jobId: "" }).success,
+      JOB_ASK_DOOR.payload.safeParse({ ...payload, jobId: "" }).success,
     ).toBe(false);
   });
 });

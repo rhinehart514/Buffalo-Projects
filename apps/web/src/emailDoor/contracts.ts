@@ -21,9 +21,8 @@ export const doorPathSchema = z
 
 /**
  * What the person asked for when they typed their email. Each kind is owned
- * by its module, which validates `payload` with its own schema; the kinds are
- * listed in `composition/emailDoor.ts`. "account" means nothing beyond
- * signing in.
+ * by its module, which declares its payload, email phrase and handler together
+ * (`defineDoor`); `composition/emailDoor.ts` lists the doors.
  */
 export const doorIntentSchema = z.object({
   kind: z.string().trim().min(1).max(40),
@@ -31,9 +30,17 @@ export const doorIntentSchema = z.object({
 });
 export type DoorIntent = z.infer<typeof doorIntentSchema>;
 
+/** Nothing beyond signing in. */
+export const accountDoor = defineDoor({
+  kind: "account",
+  phrase: null,
+  payload: z.unknown(),
+  finish: () => Promise.resolve(),
+});
+
 export const requestDoorInputSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
-  intent: doorIntentSchema.default({ kind: "account", payload: null }),
+  intent: doorIntentSchema.default({ kind: accountDoor.kind, payload: null }),
   /** Where the person lands once the link is opened. */
   returnTo: doorPathSchema.default("/app"),
   /** Honeypot; must stay empty. */
@@ -84,45 +91,81 @@ export type DoorIntentHandler = (
   context: DoorIntentContext,
 ) => Promise<{ said: string; returnTo?: string } | void>;
 
-export interface DoorIntentDefinition {
-  readonly finish: DoorIntentHandler;
+/**
+ * One kind of intent as a page may name it: safe to import where the handler,
+ * which runs server-side, is not.
+ */
+export interface DoorDeclaration<
+  Kind extends string = string,
+  Payload extends z.ZodType = z.ZodType,
+> {
+  readonly kind: Kind;
   /**
    * A fixed phrase that finishes "Your link to ...", or null for the plain
    * subject. Never built from visitor input: a stranger's words must not
    * headline an inbox.
    */
   readonly phrase: string | null;
+  readonly payload: Payload;
 }
 
-/** One kind of intent, declared once by the module that owns it. */
-export interface DoorDeclaration {
-  readonly kind: string;
-  readonly phrase: DoorIntentDefinition["phrase"];
-  readonly payload: z.ZodType;
+/** One kind of intent, declared once by the module that finishes it. */
+export interface Door<
+  Kind extends string = string,
+  Payload extends z.ZodType = z.ZodType,
+> extends DoorDeclaration<Kind, Payload> {
+  readonly finish: DoorIntentHandler;
+}
+
+export function defineDoor<
+  const Kind extends string,
+  Payload extends z.ZodType,
+>({
+  kind,
+  phrase,
+  payload,
+  finish,
+  unreadable,
+}: DoorDeclaration<Kind, Payload> & {
+  readonly finish: (
+    payload: z.output<Payload>,
+    context: DoorIntentContext,
+  ) => ReturnType<DoorIntentHandler>;
+  /** Said when the payload can't be read. Without it the link fails, and can be tried again. */
+  readonly unreadable?: string;
+}): Door<Kind, Payload> {
+  return {
+    kind,
+    phrase,
+    payload,
+    finish: async (stored, context) => {
+      const parsed = await payload.safeParseAsync(stored);
+      if (parsed.success) {
+        return finish(parsed.data, context);
+      }
+      if (unreadable === undefined) {
+        throw parsed.error;
+      }
+      return { said: unreadable };
+    },
+  };
 }
 
 /**
- * What a page hands `EmailDoorField`. Name the declaration as the type, so
- * the page is checked against its schema without downloading it.
+ * What a page hands `EmailDoorField`. Name the door as the type
+ * (`doorIntent<typeof alertDoor>`), so the page is checked against the kind
+ * and payload the server finishes without downloading either.
  */
-export function doorIntent<Door extends DoorDeclaration>(
-  kind: Door["kind"],
-  payload: z.input<Door["payload"]>,
+export function doorIntent<Named extends DoorDeclaration>(
+  kind: Named["kind"],
+  payload: z.input<Named["payload"]>,
 ): DoorIntent {
   return { kind, payload };
 }
 
-/** The handler for a declared intent: reads the payload, then finishes it. */
-export function doorHandler<Payload extends z.ZodType>(
-  door: { readonly payload: Payload },
-  finish: (
-    payload: z.output<Payload>,
-    context: DoorIntentContext,
-  ) => ReturnType<DoorIntentHandler>,
-): DoorIntentHandler {
-  return async (payload, context) =>
-    finish(await door.payload.parseAsync(payload), context);
-}
+/** Every kind of intent the door finishes, by its kind. */
+export type DoorIntents = ReadonlyMap<string, Pick<Door, "phrase" | "finish">>;
 
-/** Every kind of intent the door finishes. */
-export type DoorIntents = ReadonlyMap<string, DoorIntentDefinition>;
+export function doorIntents(doors: readonly Door[]): DoorIntents {
+  return new Map(doors.map((door) => [door.kind, door]));
+}
