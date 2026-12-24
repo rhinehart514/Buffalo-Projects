@@ -135,6 +135,9 @@ export function moneyChanged(was: string, now: string): boolean {
     (!within(before.others, after.others) &&
       !within(after.others, before.others)) ||
     differ(before.period, after.period) ||
-    differ(before.bound, after.bound)
+    // A limit is not the amount itself. "From" is dropped by our short wording,
+    // so only its opposite contradicts it.
+    differ(before.bound, after.bound) ||
+    (before.bound === "most") !== (after.bound === "most")
   );
 }

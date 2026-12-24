@@ -19,6 +19,12 @@ function outcome<T>(body: T, status = 200) {
   return { body, status };
 }
 
+/**
+ * What a save is stored with beside its facts. The release before this one
+ * reads no save without both, so a rollback would show Saved empty.
+ */
+const READ_BY_LAST_RELEASE = { projectId: null, note: "" };
+
 /** The public facts a save keeps, so it still lists once its source is gone. */
 function savedOpportunityRecord(
   { now, location, summary, watched }: SavedSource,
@@ -124,7 +130,10 @@ export async function mutateNextSteps(
           unavailable.push(id);
           continue;
         }
-        tx.set(refs[index]!, savedOpportunityRecord(source, savedAt));
+        tx.set(refs[index]!, {
+          ...READ_BY_LAST_RELEASE,
+          ...savedOpportunityRecord(source, savedAt),
+        });
         imported.push(id);
       }
       return { imported, alreadySaved, unavailable };
@@ -138,7 +147,7 @@ export async function mutateNextSteps(
       if ((await tx.get(ref)).exists) {
         return;
       }
-      tx.set(ref, { ...record, id });
+      tx.set(ref, { ...READ_BY_LAST_RELEASE, ...record, id });
     });
   } else {
     const ref = home.collection(SAVED_OPPORTUNITIES).doc(body.id);
@@ -155,7 +164,10 @@ export async function mutateNextSteps(
         if ((await tx.get(ref)).exists) {
           return;
         }
-        tx.set(ref, savedOpportunityRecord(source, at.toISOString()));
+        tx.set(ref, {
+          ...READ_BY_LAST_RELEASE,
+          ...savedOpportunityRecord(source, at.toISOString()),
+        });
       });
     }
   }

@@ -46,6 +46,8 @@ describe("moneyChanged", () => {
     ["$49.9K/yr", "$50.1K/yr"],
     ["$200/day", "$200/wk"],
     ["Up to $30/hr", "From $30/hr"],
+    ["$50,000", "Up to $50,000"],
+    ["Up to $20/hr", "$20/hr"],
     ["$20/hr plus $2 nights", "$20/hr plus $3 nights"],
     ["In the posting", "$20/hr"],
   ])("calls %s to %s a change", (was, now) => {

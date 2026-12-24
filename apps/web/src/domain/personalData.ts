@@ -4,8 +4,8 @@ import type { AccountKept } from "@buffalo/schema";
  * What one owner keeps about a person. Each folder that stores personal data
  * says so in its own `personalData.ts`; account deletion and its preview read
  * those lists (`account/deletion.ts`), so what an owner declares is deleted
- * and counted. Subcollections of `builders/{uid}` go with that document and
- * need no entry.
+ * and counted. Subcollections of `builders/{uid}` are deleted with that
+ * document without an entry; count one in `account/deletionPreview.ts`.
  */
 export interface PersonalData {
   /** Collections with one document per person, named by their account id. */

@@ -9,6 +9,7 @@ import {
   PUBLIC_FOOTER_LINKS,
   shellPlaces,
   siteSearchFor,
+  yourPlaces,
   type ShellPlace,
 } from "./publicNavigation";
 
@@ -65,6 +66,14 @@ describe("public navigation", () => {
     expect(isPlaceCurrent(place("jobs"), "/jobs-report")).toBe(false);
     expect(isPlaceCurrent(place("organizations"), "/app/team")).toBe(false);
   });
+
+  // A new one needs its row in SITE_PAGES (publicNavigation.ts).
+  it.each([...shellPlaces(), ...yourPlaces(0), ...yourPlaces(1)])(
+    "marks $label as current on its own page",
+    (item) => {
+      expect(isPlaceCurrent(item, item.href)).toBe(true);
+    },
+  );
 
   it("puts Your projects and each project's room under Projects", () => {
     for (const path of ["/projects", "/b/someone", "/b/someone/a-project"]) {

@@ -217,12 +217,14 @@ const restored = {
   savedAt: "2026-12-01T00:00:00.000Z",
   watched: { kind: "event", when: "Fri, Dec 18, 6 PM", venue: "Silo City" },
 };
+// The release before this one lists no save without these two.
+const stored = { ...restored, projectId: null, note: "" };
 it("undoes a remove under the viewer's own account, keeping when it was saved", async () => {
   expect((await PUT(req({ action: "restore", item: restored }))).status).toBe(
     200,
   );
   expect(mocks.doc).toHaveBeenCalledWith("viewer");
-  expect(mocks.transaction.set).toHaveBeenCalledWith(mocks.ref, restored);
+  expect(mocks.transaction.set).toHaveBeenCalledWith(mocks.ref, stored);
   // Saved again in between: the newer save stays.
   mocks.transaction.set.mockClear();
   mocks.transaction.get.mockResolvedValue({ exists: true });
@@ -232,7 +234,7 @@ it("undoes a remove under the viewer's own account, keeping when it was saved", 
 it("reads and puts back a save from when it held a project and a note, without them", async () => {
   const older = { ...restored, projectId: "theirs", note: "bring a friend" };
   expect((await PUT(req({ action: "restore", item: older }))).status).toBe(200);
-  expect(mocks.transaction.set).toHaveBeenCalledWith(mocks.ref, restored);
+  expect(mocks.transaction.set).toHaveBeenCalledWith(mocks.ref, stored);
 });
 it("refuses an undo that is unsigned", async () => {
   mocks.verifyBuilderSubject.mockResolvedValue(null);
@@ -307,6 +309,8 @@ it("saves one job by its page, without asking the map for it", async () => {
       href: role.path,
       date: "2027-01-31",
       watched: { kind: "opening", date: "2027-01-31", detail: "$24/hr" },
+      projectId: null,
+      note: "",
     }),
   );
 });

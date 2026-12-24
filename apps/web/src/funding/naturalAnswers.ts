@@ -106,12 +106,19 @@ function readAgeMonths(months: number): FundingAnswers["age"] | null {
   return months < 6 ? "under-6m" : months < 48 ? "under-4y" : "4y-plus";
 }
 
+/** A length of time in one unit; a range ("2-4 years") is read by its lower end. */
+const lengthIn = (unit: string) =>
+  new RegExp(
+    String.raw`(\d+(?:\.\d+)?)(?:\s*(?:-|–|—|to|and|or)\s*\d+(?:\.\d+)?)?\s*(?:${unit})\b`,
+    "u",
+  );
+
 /** Months in each word for a length of time; "18m" is months here, not millions. */
 const AGE_UNITS: ReadonlyArray<readonly [RegExp, number]> = [
-  [/(\d+(?:\.\d+)?)\s*(?:years?|yrs?|y)\b/u, 12],
-  [/(\d+(?:\.\d+)?)\s*(?:months?|mos?|mths?|m)\b/u, 1],
-  [/(\d+(?:\.\d+)?)\s*(?:weeks?|wks?|w)\b/u, 12 / 52],
-  [/(\d+(?:\.\d+)?)\s*(?:days?|d)\b/u, 12 / 365],
+  [lengthIn("years?|yrs?|y"), 12],
+  [lengthIn("months?|mos?|mths?|m"), 1],
+  [lengthIn("weeks?|wks?|w"), 12 / 52],
+  [lengthIn("days?|d"), 12 / 365],
 ];
 
 function readAge(value: number | string): FundingAnswers["age"] | null {

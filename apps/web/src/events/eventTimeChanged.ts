@@ -13,6 +13,11 @@ const MONTH_DAY = new RegExp(
   String.raw`\b(${MONTH})\.? (\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,? (\d{4})\b)?`,
   "giu",
 );
+/** "Dec 5-6, 2026": two days of one month. */
+const MONTH_DAYS = new RegExp(
+  String.raw`\b(${MONTH})\.? (\d{1,2})\s*[-–—]\s*(\d{1,2})\b(?!:|\s*[ap]\.?m)(,? \d{4}\b)?`,
+  "giu",
+);
 /** Stands for the year of "Dec 18", which names none. */
 const NO_YEAR = "0000";
 
@@ -29,6 +34,13 @@ function startHalf(start: string, end: string, half: string): string {
 function inWrittenForm(words: string): string {
   return words
     .replace(/[;,]?\s*checked\b.*$/iu, "")
+    .replace(/\bnoon\b/giu, "12 PM")
+    .replace(/\bmidnight\b/giu, "12 AM")
+    .replace(
+      /\b(1[3-9]|2[0-3]):(\d{2})\b/gu,
+      (_, hour: string, minute: string) => `${Number(hour) - 12}:${minute} PM`,
+    )
+    .replace(MONTH_DAYS, "$1 $2$4 to $1 $3$4")
     .replace(
       MONTH_DAY,
       (_, month: string, day: string, year: string = NO_YEAR) =>
@@ -54,6 +66,8 @@ const CADENCE: ReadonlyArray<readonly [string, RegExp]> = [
   ["last", /\blast\b/iu],
   ["other", /\bevery other\b|\bbi-?(?:week|month)/iu],
   ["day", /\b(?:daily|every day|each day)\b/iu],
+  ["weekday", /\bweekdays?\b/iu],
+  ["weekend", /\bweekends?\b/iu],
   ["week", /week(?:s|ly)?\b/iu],
   ["month", /month(?:s|ly)?\b/iu],
   ["quarter", /\bquarter(?:s|ly)?\b/iu],
@@ -97,6 +111,17 @@ function laterTimes(
     .filter((minutes) => !first.includes(minutes));
 }
 
+/** Numbers no pattern here reads ("2026-02", "10:00" with no half), as written. */
+function unread(words: string): string[] {
+  return (
+    words
+      .replace(/\d{4}-\d{2}-\d{2}/gu, " ")
+      .replace(CLOCK, " ")
+      .replace(/\b\d{1,2}(?:st|nd|rd|th)\b/giu, " ")
+      .match(/\d+/gu) ?? []
+  );
+}
+
 /** One date says its own weekday; several, or a cadence, need the words. */
 function cadenceOf(words: string, dates: number): string[] {
   const said =
@@ -131,6 +156,7 @@ function meaningOf(words: string, yearless: boolean): string {
     endMinutes,
     unbroken,
     later: laterTimes(read, [startMinutes, endMinutes]),
+    unread: unread(read),
     calledOff: CALLED_OFF.exec(read)?.[0].toLowerCase().slice(0, 6),
     cadence: cadenceOf(read, dates.length + (lastDate ? 1 : 0)),
   });
