@@ -53,7 +53,12 @@ function readPlace(value: string): FundingPlace | null {
   return PLACE_WORDS.find(([pattern]) => pattern.test(text))?.[1] ?? null;
 }
 
-/** The first number in "4 people", "$1.5M", "18 months", with k/m suffixes. */
+/** "Under 10 people" and "less than 6 months" stop short of the number named. */
+const SHORT_OF = /(?:\b(?:under|less than|fewer than|below)|<)\s*\$?\s*\d/iu;
+const shortOf = (value: number | string, amount: number) =>
+  SHORT_OF.test(String(value)) ? amount - 1 : amount;
+
+/** The first number in "4 people" or "$1.5M", with k/m suffixes. */
 function readNumber(value: number | string): number | null {
   const number = z.number().safeParse(value);
   if (number.success) {
@@ -73,7 +78,7 @@ function readNumber(value: number | string): number | null {
       : unit === "m" || unit === "mm" || unit === "million"
         ? 1_000_000
         : 1;
-  return Number.isFinite(base) ? base * scale : null;
+  return Number.isFinite(base) ? shortOf(value, base * scale) : null;
 }
 
 function readTeam(value: number | string): FundingAnswers["team"] | null {
@@ -101,6 +106,14 @@ function readAgeMonths(months: number): FundingAnswers["age"] | null {
   return months < 6 ? "under-6m" : months < 48 ? "under-4y" : "4y-plus";
 }
 
+/** Months in each word for a length of time; "18m" is months here, not millions. */
+const AGE_UNITS: ReadonlyArray<readonly [RegExp, number]> = [
+  [/(\d+(?:\.\d+)?)\s*(?:years?|yrs?|y)\b/u, 12],
+  [/(\d+(?:\.\d+)?)\s*(?:months?|mos?|mths?|m)\b/u, 1],
+  [/(\d+(?:\.\d+)?)\s*(?:weeks?|wks?|w)\b/u, 12 / 52],
+  [/(\d+(?:\.\d+)?)\s*(?:days?|d)\b/u, 12 / 365],
+];
+
 function readAge(value: number | string): FundingAnswers["age"] | null {
   const months = z.number().safeParse(value);
   if (months.success) {
@@ -114,8 +127,15 @@ function readAge(value: number | string): FundingAnswers["age"] | null {
   if (/\b(?:not (?:started|operating|yet)|pre-?launch|idea)\b/u.test(text)) {
     return "not-started";
   }
+  for (const [pattern, months] of AGE_UNITS) {
+    const amount = pattern.exec(text)?.[1];
+    if (amount) {
+      return readAgeMonths(shortOf(text, Number(amount) * months));
+    }
+  }
   const amount = readNumber(text);
-  if (amount === null) {
+  // "since 2023" names a year, not a length of time.
+  if (amount === null || /\b(?:19|20)\d{2}\b/u.test(text)) {
     return null;
   }
   return readAgeMonths(
