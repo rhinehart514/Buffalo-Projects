@@ -18,14 +18,9 @@ import { RECORD_LIMITS, type RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import type { ActorGrant } from "../core";
-import {
-  confirmSource,
-  githubOwnerOf,
-  loadProject,
-  releaseIfTaken,
-  systemGrant,
-  updateProject,
-} from "../store";
+import { confirmSource, releaseIfTaken } from "../sourceClaimStore";
+import { githubOwnerOf } from "../sourceProofStore";
+import { loadProject, systemGrant, updateProject } from "../store";
 
 import {
   PROOF_PLACE,

@@ -19,10 +19,11 @@ import {
   sourceKey,
   unread,
   type ActorGrant,
+  OUTSIDE_KINDS,
 } from "../core";
+import { attachOrRelease } from "../sourceClaimStore";
 import {
   assertCanStart,
-  attachOrRelease,
   createProject,
   findProjectBySource,
   loadProject,
@@ -35,7 +36,7 @@ import {
 import { GitHubLimited, GitHubMissing, repoFullName } from "./github";
 import { githubAppConfig, githubAppInstallLink } from "./githubApp";
 import { checkProof, proofAsk, settleRepoProof, type ProofAsk } from "./proof";
-import { classifyAddress, PUBLIC_KINDS, refusedAtPaste } from "./public";
+import { classifyAddress, refusedAtPaste } from "./public";
 import {
   readPublicInto,
   readRepoInto,
@@ -148,7 +149,7 @@ async function readNow(
       const read = await readSiteInto(db, uid, projectId, source, now, deps);
       return { history: read.read ? "read" : "unreadable" };
     }
-    if (PUBLIC_KINDS.includes(source.kind)) {
+    if (OUTSIDE_KINDS.includes(source.kind)) {
       const read = await readPublicInto(db, uid, projectId, source, now, deps);
       return {
         history: read.read ? "read" : null,

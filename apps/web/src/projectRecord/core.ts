@@ -900,3 +900,18 @@ export function storedTrendDay(day: TrendDay) {
 /** Who wrote the legacy migration's records. */
 export const MIGRATION_JOB = "migration";
 export const MIGRATION_AGENT_KEY = "migration";
+
+/**
+ * A project as readers see it: the brief's kept lines only. Stored proposed
+ * lines and boundaries stay in storage for the release before 12/12.
+ */
+export function ownersNotes(project: RecordProject): RecordProject {
+  return {
+    ...project,
+    brief: {
+      version: project.brief.version,
+      lines: project.brief.lines.filter((line) => line.state === "kept"),
+      boundaries: {},
+    },
+  };
+}

@@ -24,7 +24,7 @@ import {
 import { z } from "zod";
 
 import type { FactLine } from "../contracts";
-import { OUTSIDE_KINDS, sha256 } from "../core";
+import { sha256 } from "../core";
 
 import { READ_USER_AGENT } from "./userAgent";
 
@@ -38,9 +38,6 @@ const FETCH_TIMEOUT_MS = 8_000;
 const MAX_BYTES = 4_000_000;
 /** npm's document for a busy package holds every version ever: allow more. */
 const REGISTRY_BYTES = 40_000_000;
-
-/** The kinds of source only this module reads. */
-export const PUBLIC_KINDS: readonly SourceKind[] = OUTSIDE_KINDS;
 
 /** How a recognized address is read; null when its service refuses automated reads (refused at paste). */
 export type PublicReader =

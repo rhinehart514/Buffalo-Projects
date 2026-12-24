@@ -1,4 +1,5 @@
-import type { Firestore } from "firebase-admin/firestore";
+import { recordProjectSchema, type RecordProject } from "@buffalo/schema";
+import type { Firestore, Transaction } from "firebase-admin/firestore";
 
 /**
  * Where the project record lives. Every store beside store.ts reads these. Collection names are
@@ -83,4 +84,20 @@ export function child(
   id: string,
 ) {
   return projectRef(db, projectId).collection(collection).doc(id);
+}
+
+/**
+ * A project, inside `tx` when one is given; null only when there isn't one.
+ * A read that failed throws, so it is never taken for a project that is gone.
+ * (No duck-typing: the app's Firestore is a lazy proxy that answers no `in`
+ * checks.)
+ */
+export async function findProject(
+  db: Firestore,
+  projectId: string,
+  tx?: Transaction,
+): Promise<RecordProject | null> {
+  const ref = projectRef(db, projectId);
+  const snap = tx ? await tx.get(ref) : await ref.get();
+  return snap.exists ? recordProjectSchema.parse(snap.data()) : null;
 }

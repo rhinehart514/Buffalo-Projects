@@ -9,21 +9,19 @@ import type { EventInput, RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { type FactLine } from "../contracts";
 import { RecordRuleBroken } from "../core";
 import { pageCheckName, SITE_CHECK } from "../doneWhen";
 import { pagesWaitingOn } from "../handoffStore";
 import {
   addCommitAgents,
   keepSourcePrivate,
-  loadProject,
   readProjectFacts,
   readRecordedByClientId,
-  recordEvents,
-  sourceAdapterGrant,
   writeSourceFacts,
-  type FactLine,
   type SourceFacts,
-} from "../store";
+} from "../sourceReadStore";
+import { loadProject, recordEvents, sourceAdapterGrant } from "../store";
 
 import {
   GitHubMissing,

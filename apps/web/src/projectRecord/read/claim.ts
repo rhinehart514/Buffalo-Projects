@@ -11,8 +11,8 @@ import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { RecordRuleBroken, sha256, sourceKey } from "../core";
+import { attachOrRelease, releaseTakenCopies } from "../sourceClaimStore";
 import {
-  attachOrRelease,
   attachSource,
   attachedRepos,
   createProject,
@@ -20,7 +20,6 @@ import {
   loadRepoCandidates,
   personGrant,
   RECORD_COLLECTIONS,
-  releaseTakenCopies,
   saveRepoCandidates,
   type RepoCandidate,
 } from "../store";

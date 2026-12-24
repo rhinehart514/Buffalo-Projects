@@ -10,7 +10,7 @@ import {
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RECORD_COLLECTIONS } from "./collectionsStore";
+import { RECORD_COLLECTIONS, findProject } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import { loadProject } from "./store";
 
@@ -331,7 +331,7 @@ export async function noteForShareLink(
   if (!note) {
     return null;
   }
-  const project = await loadProject(db, note.projectId).catch(() => null);
+  const project = await findProject(db, note.projectId);
   if (!project) {
     return null;
   }

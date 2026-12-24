@@ -7,7 +7,7 @@ import {
 import { buildJson } from "@/lib/http/response";
 import { agentHelp } from "@/projectRecord/agentHelp";
 import { recordRoute } from "@/projectRecord/http";
-import { readSourcedEvents } from "@/projectRecord/store";
+import { readSourcedEvents } from "@/projectRecord/sourceReadStore";
 import { adminDb } from "@/services/firebaseAdmin";
 import { DAY_MS } from "@/time/duration";
 

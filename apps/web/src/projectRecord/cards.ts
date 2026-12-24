@@ -8,7 +8,7 @@ import {
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RECORD_COLLECTIONS } from "./collectionsStore";
+import { RECORD_COLLECTIONS, findProject } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import type { ProjectMeasures } from "./measures";
 import { readProjectReadings } from "./readings";
@@ -265,7 +265,7 @@ export async function readPublicCard(
   if (!card) {
     return null;
   }
-  const project = await loadProject(db, card.projectId).catch(() => null);
+  const project = await findProject(db, card.projectId);
   const owner = project ? ownerOf(project) : null;
   if (!project || !owner || project.status === "archived") {
     return null;

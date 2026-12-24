@@ -22,7 +22,8 @@ import {
   unread,
 } from "./core";
 import { proofAsk, type ProofAsk } from "./read/proof";
-import { readProjectFacts, takenElsewhere, type SourceFacts } from "./store";
+import { takenElsewhere } from "./sourceProofStore";
+import { readProjectFacts, type SourceFacts } from "./sourceReadStore";
 
 import {
   BuilderHydrationError,

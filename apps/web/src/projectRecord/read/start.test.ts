@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import type { ActorGrant } from "../core";
+import { listReadableProjectIds } from "../sourceReadStore";
 import {
   deleteProject,
-  listReadableProjectIds,
   mintAgentKey,
   personGrant,
   revokeAgentKey,
