@@ -15,6 +15,7 @@ import {
   organizationEventMonths,
   type EventMonth,
 } from "@/events/hostHistory";
+import { getIndexableEvents } from "@/events/publicIndex";
 import { type EventReadContext, readEventContext } from "@/events/readContext";
 import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS } from "@/funding/contracts";
@@ -115,7 +116,7 @@ function alsoComingUp(
   }
   const own = projection.organization.displayName.trim().toLowerCase();
   const seen = new Set<string>();
-  return events.searchIndexedEvents
+  return getIndexableEvents(events)
     .flatMap((event) =>
       event.startDate && event.host.trim().toLowerCase() !== own
         ? [{ event, date: event.startDate }]
@@ -203,7 +204,7 @@ function eventCovers(
 ): Readonly<Record<string, string | null>> {
   const ids = new Set(projection.events.map((event) => event.recordId));
   return Object.fromEntries(
-    events.searchIndexedEvents
+    getIndexableEvents(events)
       .filter((event) => ids.has(event.id))
       .map((event) => [event.id, event.imagePath ?? null]),
   );

@@ -24,11 +24,7 @@ import {
   publicLocationName,
   sectorCollectionPath,
 } from "./publicPresentation";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJob,
-  type PublishedJobsSnapshot,
-} from "./publishedSnapshot";
+import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
 import {
   isPublicJobActive,
   readPublicJobs,
@@ -121,17 +117,15 @@ interface PublishedJobsRead {
 
 /**
  * The openings as the site shows them.
- * Every caller passes the snapshot; the default only serves scripts/build-job-redirects.ts,
- * which isn't typechecked and still calls without one.
  */
-export const readPublishedJobs: (
+export function readPublishedJobs(
   now: Date | string,
   snapshot: PublishedJobsSnapshot,
-) => PublishedJobsRead = (now, snapshot = PUBLISHED_JOBS_SNAPSHOT) => {
+): PublishedJobsRead {
   const publicJobs = readPublicJobs(now, snapshot);
   const jobs = publicJobs.jobs.map((job) => publishedOpening(job, snapshot));
   return { jobs, evidence: publicJobs.evidence };
-};
+}
 
 export function readPublishedJob(
   id: string,

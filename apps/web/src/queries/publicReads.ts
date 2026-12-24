@@ -4,10 +4,8 @@ import {
 } from "@/events/eventTiming";
 import { recurringEventKey } from "@/events/identity";
 import { eventUpcomingDate, type EventsRead } from "@/events/publicIndex";
-import { lastEventContext } from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
 import { eventTopicsFor } from "@/events/topics";
-import { lastJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   readPublishedJobs,
   type PublishedOpeningRead,
@@ -71,15 +69,6 @@ export function publishedBuffalo(
     events: readPublishedEvents(events),
     jobsEvidence: { status, checkedAt },
   };
-}
-
-/**
- * The same read of what this instance last loaded, for
- * app/api/interest/matches/handler.ts, which still asks without loading.
- * Everything else loads first and calls `publishedBuffalo`.
- */
-export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
-  return publishedBuffalo(lastJobsSnapshot(), lastEventContext(today));
 }
 
 export function readPublishedEvents({

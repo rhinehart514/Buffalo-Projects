@@ -1,5 +1,5 @@
 import { searchSeriesKey } from "./identity";
-import { BUNDLED_EVENT_RECORDS, type EventRecordsVersion } from "./liveRecords";
+import type { EventRecordsVersion } from "./liveRecords";
 import { nextOccurrenceDate } from "./occurrence";
 import {
   assertValidPublishedEventsSnapshot,
@@ -39,19 +39,6 @@ export interface EventsRead {
   readonly today: string;
   readonly events: readonly PublishedEvent[];
 }
-
-/**
- * What a records version lists on a day. The site reads `readEventContext`;
- * the default only serves lib/outboundLinks.test.ts, which isn't typechecked
- * and still calls without a version.
- */
-export const getPublicEvents: (
-  source: EventRecordsVersion,
-  today?: string,
-) => readonly PublishedEvent[] = (
-  source = BUNDLED_EVENT_RECORDS,
-  today = todayIso(),
-) => getEventsSnapshot(today, source).events;
 
 export function getIndexableEvents({
   today,

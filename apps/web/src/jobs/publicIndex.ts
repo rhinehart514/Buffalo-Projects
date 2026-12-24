@@ -8,23 +8,18 @@ import {
   publicCityName,
   sectorCollectionValue,
 } from "./publicPresentation";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJob,
-  type PublishedJobsSnapshot,
-} from "./publishedSnapshot";
+import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
 import { isKnownPublicJob, readPublicJobs } from "./read";
 
 /**
  * Safely admitted slugs, including listings whose source evidence has aged.
- * Every caller passes the snapshot; the default only serves scripts/build-job-redirects.ts,
- * which isn't typechecked and still calls without one.
  */
-export const getKnownJobSlugs: (
+export function getKnownJobSlugs(
   now: Date | string,
   snapshot: PublishedJobsSnapshot,
-) => string[] = (now, snapshot = PUBLISHED_JOBS_SNAPSHOT) =>
-  snapshot.jobs.filter((job) => isKnownPublicJob(job, now)).map(jobSlug);
+): string[] {
+  return snapshot.jobs.filter((job) => isKnownPublicJob(job, now)).map(jobSlug);
+}
 
 let slugIndex: {
   snapshot: PublishedJobsSnapshot;

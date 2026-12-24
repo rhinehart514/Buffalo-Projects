@@ -4,9 +4,8 @@ import { jobStanding } from "./jobStanding";
 import type { MissingListing } from "./missing";
 import { staysOut } from "./optOut";
 
-import { type EventReadContext, lastEventContext } from "@/events/readContext";
+import type { EventReadContext } from "@/events/readContext";
 import { getOpenFunding } from "@/funding/catalog";
-import { lastJobsSnapshot } from "@/jobs/jobsSnapshot";
 import type { JobsSnapshot } from "@/jobs/organizationRecord";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -44,12 +43,7 @@ export function readKept<Row, Current extends object>(
   keptOf: (row: Row) => KeptListing,
   currentOf: (row: Row) => Current | null,
   at: Date,
-  // projectRecord/addedStore.ts leaves this out: it has just awaited
-  // `resolveListing`, which loads both. Everyone else passes what they loaded.
-  published: ListingReads = {
-    jobs: lastJobsSnapshot(),
-    events: lastEventContext(),
-  },
+  published: ListingReads,
 ): Array<{ readonly row: Row } & KeptNow<Current>> {
   return rows.flatMap(
     (row): Array<{ readonly row: Row } & KeptNow<Current>> => {

@@ -1,22 +1,13 @@
 import "server-only";
 
-import { BUNDLED_EVENT_RECORDS, type EventRecordsVersion } from "./liveRecords";
-import {
-  eventRecordsFrom,
-  type ClosedEvent,
-  type ComposedEvents,
-} from "./organizationRecord";
+import type { EventRecordsVersion } from "./liveRecords";
+import { eventRecordsFrom, type ClosedEvent } from "./organizationRecord";
 import { getEventsSnapshot, searchIndexedEventIds } from "./publicIndex";
 import { syncLiveEvents } from "./syncLiveEvents";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { todayIso } from "@/time/buffaloDate";
-
-let last: ComposedEvents<EventRecordsVersion> = {
-  source: BUNDLED_EVENT_RECORDS,
-  closed: new Map(),
-};
 
 /**
  * The one way to get the events to read: the feeds' latest records with what
@@ -28,17 +19,8 @@ export async function readEventContext(today = todayIso()) {
     syncLiveEvents(),
     ensureOrganizationRecord(),
   ]);
-  last = eventRecordsFrom(records, said);
-  return eventContextFromSource(today, last.source, last.closed);
-}
-
-/**
- * The records `readEventContext` last loaded on this instance, however old.
- * Only for the two reads whose callers still ask without loading: `readKept`
- * from projectRecord/addedStore.ts and `readPublishedBuffalo`.
- */
-export function lastEventContext(today = todayIso()): EventReadContext {
-  return eventContextFromSource(today, last.source, last.closed);
+  const { source, closed } = eventRecordsFrom(records, said);
+  return eventContextFromSource(today, source, closed);
 }
 
 export type EventReadContext = ReturnType<typeof eventContextFromSource>;

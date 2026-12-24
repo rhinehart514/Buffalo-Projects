@@ -11,7 +11,7 @@ import { JobHistorySchema } from "@/jobs/history/jobHistory";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { getKnownJobSlugs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { bundledProjection } from "@/test/publishedReads";
+import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
 
 const history = readBundledSnapshot("jobHistory", JobHistorySchema);
 
@@ -30,7 +30,7 @@ describe("retired job redirect inputs", () => {
     const inputs = retiredJobRedirectInputs({
       history,
       jobs: bundledProjection(readAt.slice(0, 10), readAt).data.jobs,
-      liveSlugs: getKnownJobSlugs(readAt),
+      liveSlugs: getKnownJobSlugs(readAt, BUNDLED_JOBS),
       snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
     });
     expect(inputs.snapshotGeneratedAt).toBe(

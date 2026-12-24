@@ -23,7 +23,7 @@ describe("the committed redirect table", () => {
     const built = buildRetiredJobRedirectTable(
       retiredJobRedirectInputs({
         history: readBundledSnapshot("jobHistory", JobHistorySchema),
-        jobs: readPublishedJobs(at).jobs,
+        jobs: readPublishedJobs(at, BUNDLED_JOBS).jobs,
         liveSlugs: getKnownJobSlugs(at, BUNDLED_JOBS),
         snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       }),

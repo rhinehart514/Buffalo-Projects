@@ -6,9 +6,9 @@ import {
   parseOutboundRequest,
 } from "./outboundLinks";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import { jobSlug } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { bundledEvents } from "@/test/publishedReads";
 
 function roundTrip(path: string) {
   const url = new URL(path, "https://buffaloprojects.com");
@@ -27,7 +27,7 @@ describe("outboundPath", () => {
         to: "apply",
       });
     }
-    for (const event of getPublicEvents()) {
+    for (const event of bundledEvents()) {
       expect(roundTrip(outboundPath("event", event.id, "source"))).toEqual({
         kind: "event",
         id: event.id,

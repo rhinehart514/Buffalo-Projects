@@ -4,10 +4,7 @@ import { regionalCoverage, type RegionalCoverage } from "./regionalCoverage";
 import employerFilings from "@/data/employer-filings.json";
 import laborBenchmarks from "@/data/labor-benchmarks.json";
 import { countsInWnyLaborMarket } from "@/jobs/jobScope";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJobsSnapshot,
-} from "@/jobs/publishedSnapshot";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import { readPublicJobs } from "@/jobs/read";
 import { readEmployerNames } from "@/jobs/sourceRegistry";
 import { EmployerFilingsSchema } from "@/organizations/employerFilings";
@@ -23,13 +20,11 @@ let cached: {
 /**
  * Regional coverage for the openings the site serves, computed once per
  * snapshot: it changes with a deploy or with what an Organization said.
- * Every caller passes the snapshot; the default only serves scripts/market-coverage.ts,
- * which isn't typechecked and still calls without one.
  */
-export const publishedRegionalCoverage: (
+export function publishedRegionalCoverage(
   now: Date,
   snapshot: PublishedJobsSnapshot,
-) => RegionalCoverage = (now, snapshot = PUBLISHED_JOBS_SNAPSHOT) => {
+): RegionalCoverage {
   if (cached?.snapshot !== snapshot) {
     const postings = readPublicJobs(now, snapshot)
       .jobs.filter(countsInWnyLaborMarket)
@@ -50,4 +45,4 @@ export const publishedRegionalCoverage: (
     };
   }
   return cached.coverage;
-};
+}
