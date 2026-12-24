@@ -1,10 +1,12 @@
 import { z } from "zod";
 
+// `composition/employerContext.ts` reads it from here.
+export { instantClaimDomain } from "./claimRules";
+
 import type { OpenRole } from "./openRolesRead";
 
 import { shownAskers, type PooledAsk } from "@/exchanges/pool";
 import { LONG_RUNNING_DAYS } from "@/jobs/history/reposts";
-import { displayHost } from "@/lib/displayHost";
 import {
   ANSWER_FRESH_DAYS,
   EMPLOYER_ANSWERS,
@@ -22,8 +24,8 @@ import {
 export const QUESTIONS_PER_READ = 8;
 /** Beyond the asked ones, how many stay on the page for someone with a minute. */
 export const OPTIONAL_QUESTIONS = 32;
-/** How long a link opens. */
-export const READ_LINK_DAYS = 30;
+/** How long a link opens: until we would ask again. */
+export const READ_LINK_DAYS = ANSWER_FRESH_DAYS;
 
 const timestamp = z.iso.datetime();
 
@@ -305,61 +307,6 @@ export function readStatus(link: EmployerReadLink, now: Date): ReadStatus {
     return "expired";
   }
   return link.firstOpenedAt === null ? "unopened" : "opened";
-}
-
-/**
- * Site domains where an address on the domain says nothing about who speaks
- * for one Organization: schools and governments give every student or staff
- * member an address, and shared hosts give every customer a subdomain.
- */
-const REVIEW_ONLY_SUFFIXES = [
-  ".edu",
-  ".gov",
-  ".mil",
-  ".k12.ny.us",
-  ".ny.us",
-  ".github.io",
-  ".wixsite.com",
-  ".squarespace.com",
-  ".wordpress.com",
-  ".myshopify.com",
-  ".webflow.io",
-  ".vercel.app",
-  ".netlify.app",
-  ".carrd.co",
-  ".godaddysites.com",
-  ".weebly.com",
-  ".blogspot.com",
-] as const;
-
-/**
- * Whether an address on this domain may take the Organization's page with no
- * person reviewing it. Stricter than `recipientDomain`: the email must be on
- * the site's own domain or one of its subdomains (never a parent of it), and
- * the site must not be a school, government or shared host.
- */
-export function grantsOnDomain(
-  email: string,
-  siteDomain: string | null,
-): boolean {
-  const domain = email.split("@").at(-1)?.trim().toLowerCase();
-  const site = siteDomain?.trim().toLowerCase();
-  if (!site || !domain || !domain.includes(".") || !site.includes(".")) {
-    return false;
-  }
-  if (REVIEW_ONLY_SUFFIXES.some((suffix) => `.${site}`.endsWith(suffix))) {
-    return false;
-  }
-  return domain === site || domain.endsWith(`.${site}`);
-}
-
-/**
- * The domain whose addresses take this page at once, to say so on the page.
- * Null when we hold no website or its addresses are always reviewed.
- */
-export function instantClaimDomain(website: string | null): string | null {
-  const domain = displayHost(website);
-  return domain && grantsOnDomain(`anyone@${domain}`, domain) ? domain : null;
 }
 
 export type RecipientDomain = "same" | "different" | "unknown";

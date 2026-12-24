@@ -8,7 +8,7 @@ import type { EmployerReadLink } from "./employerRead";
 import {
   claimFromReply,
   grantsAtOnce,
-  REPLY_LINK_REVIEWER,
+  REPLY_LINK_GRANT,
   type ReplyClaimDependencies,
 } from "./replyClaim";
 
@@ -108,7 +108,7 @@ describe("answering is the claim", () => {
     expect(calls.reviews[0]).toMatchObject({
       requestId: "claim:1",
       decision: "approve",
-      reviewerId: REPLY_LINK_REVIEWER,
+      reviewerId: REPLY_LINK_GRANT.reviewerId,
     });
   });
 
@@ -126,6 +126,22 @@ describe("answering is the claim", () => {
     expect(grantsAtOnce("jane@acme.org", link({ siteDomain: null }))).toBe(
       false,
     );
+  });
+
+  it("sends a shared mailbox to review even when the site sits on it", async () => {
+    const shared = link({
+      siteDomain: "gmail.com",
+      recipientEmail: "jane@gmail.com",
+    });
+    const { dependencies, calls } = setup({ link: shared });
+    expect(
+      await claimFromReply(
+        "t",
+        { uid: "u1", email: "jane@gmail.com", emailVerified: true },
+        dependencies,
+      ),
+    ).toEqual({ kind: "pending", organizationSlug: "acme" });
+    expect(calls.reviews).toEqual([]);
   });
 
   it("refuses before anything is answered, without a verified email, or once the page is held", async () => {

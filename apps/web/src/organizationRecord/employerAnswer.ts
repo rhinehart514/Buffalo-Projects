@@ -34,7 +34,10 @@ export const ANSWER_FOR_ASKER: Record<EmployerAnswer, string> = {
   always_open: "Always hiring for this.",
 };
 
-/** An answer stops showing this long after it was given, and we ask again. */
+/**
+ * An answer stops showing this long after it was given, and we ask again. How
+ * often we may email and how long a reply link opens follow from it.
+ */
 export const ANSWER_FRESH_DAYS = 30;
 
 export interface PublishedAnswer {

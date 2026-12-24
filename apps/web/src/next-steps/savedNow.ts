@@ -7,6 +7,7 @@ import { onMap, savedPathOf } from "./savedId";
 import { findPublicEvent } from "@/events/publicIndex";
 import { type EventReadContext, readEventContext } from "@/events/readContext";
 import type { AroundItem } from "@/listings/item";
+import { listingSavedAs } from "@/listings/kinds";
 import { staysOut } from "@/listings/optOut";
 import { resolveListing } from "@/listings/resolve";
 import { getPublicMapObjectInspectors } from "@/search/publicMapRead";
@@ -52,7 +53,7 @@ function fromPage(
 ): SavedSource {
   const event =
     page.kind === "event"
-      ? findPublicEvent(id.replace(/^event:/u, ""), events)
+      ? findPublicEvent(listingSavedAs(id)?.id ?? id, events)
       : null;
   const facts = event
     ? [event.dateOrCadence, event.venue]

@@ -10,12 +10,14 @@ import {
   type Interest,
   type InterestState,
 } from "@/interest/contracts";
+import { roleOfJob } from "@/interest/role";
 import {
   expressInterest,
   interestsFor,
   listInterests,
   withdrawInterest,
 } from "@/interest/store";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
 import { BuildInvalid } from "@/lib/operationErrors";
@@ -83,7 +85,11 @@ export function createInterestHandlers(
   function express(request: Request) {
     return run(request, async (uid) => {
       const input = await readBuildBody(request, expressInterestInputSchema);
-      const interest = await expressInterest(uid, input, { db });
+      const role =
+        input.target.kind === "job"
+          ? roleOfJob(input.target.id, await readJobsSnapshot(), new Date())
+          : null;
+      const interest = await expressInterest(uid, { ...input, role }, { db });
       return buildJson({
         key: targetKey(interest.target),
         state: stateOf(interest),

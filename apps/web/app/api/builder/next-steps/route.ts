@@ -1,4 +1,6 @@
 import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
@@ -15,7 +17,11 @@ export async function GET(request: Request) {
     return json({ error: "Unauthorized" }, 401);
   }
   try {
-    return json(await loadNextSteps(viewer.uid));
+    const [jobs, events] = await Promise.all([
+      readJobsSnapshot(),
+      readEventContext(),
+    ]);
+    return json(await loadNextSteps(viewer.uid, { jobs, events }, new Date()));
   } catch {
     return json({ error: "Could not load your next steps. Try again." }, 500);
   }

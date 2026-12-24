@@ -8,7 +8,6 @@ import {
   type OrganizationRecord,
   type OrganizationRevision,
   type OrganizationSourceConnection,
-  type OrganizationUpdateInput,
 } from "@buffalo/schema";
 import { z } from "zod";
 
@@ -23,8 +22,6 @@ export type OrganizationRecordV1 = Omit<
   readonly authoredLinks: readonly OrganizationLinkV1[];
 };
 export type OrganizationAuthoredFieldsV1 = OrganizationAuthoredFields;
-/** @public */
-export type OrganizationUpdateInputV1 = OrganizationUpdateInput;
 export type OrganizationGrantV1 = OrganizationGrant;
 export type OrganizationInvitationV1 = OrganizationInvitation;
 export type OrganizationRevisionV1 = OrganizationRevision;

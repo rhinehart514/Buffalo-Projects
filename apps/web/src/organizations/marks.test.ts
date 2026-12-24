@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { claimsAtOnce } from "./claimDoor";
-import { instantClaimDomain } from "./employerRead";
+import { claimsAtOnce, instantClaimDomain } from "./claimRules";
 import { organizationHomepage, organizationMark } from "./marks";
 
 import { ORGANIZATION_MARKS } from "@/data/organizationMarks";

@@ -45,10 +45,13 @@ export const weekSavedChangeSchema = z.object({
   organization: z.string(),
   href: z.string(),
   /**
-   * `gone`: the source no longer lists it; `changed`: a fact differs;
+   * `gone`: the source no longer lists it; `changed`: what the save
+   * remembers differs, in the words Saved shows (`changed`);
    * `unchecked`: it isn't listed here now and no source showed why.
    */
   change: z.enum(["gone", "changed", "unchecked"]),
+  /** For `changed`, what differs: "new time", "closes sooner". */
+  changed: z.array(z.string()).optional(),
   /** For `unchecked`, when its source last listed it; null when not known. */
   seenAt: z.string().nullable().optional(),
   /** The facts as they read when saved, and as they read now. */
@@ -106,6 +109,8 @@ export const weekApplicationSchema = z.object({
     pay: z.string().nullable(),
     /** The site the listing was read from, as a host; null when unknown. */
     source: z.string().nullable(),
+    /** For `changed`, what differs: "new time", "closes sooner". */
+    changed: z.array(z.string()).optional(),
     /** For `unchecked`, when its source last listed it; null when not known. */
     seenAt: z.string().nullable().optional(),
     /** When that listing was last checked; null once it is no longer listed. */

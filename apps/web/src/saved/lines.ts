@@ -1,3 +1,4 @@
+import { LISTING_KINDS, listingSavedAs } from "@/listings/kinds";
 import { type MissingListing, missingWords } from "@/listings/missing";
 import { staysOut } from "@/listings/optOut";
 import type { SavedNow, SavedOpportunity } from "@/next-steps/contracts";
@@ -27,15 +28,10 @@ type Told = Pick<SavedNow, "id" | "title" | "organization"> & {
   readonly opensAt?: string | null | undefined;
 };
 
-const WORD = [
-  ["event:", "Event"],
-  ["tuesdays", "Event"],
-  ["job:", "Job"],
-  ["funding:", "Funding"],
-] as const;
-
-const wordOf = (id: string) =>
-  WORD.find(([prefix]) => id.startsWith(prefix))?.[1] ?? null;
+const wordOf = (id: string) => {
+  const listing = listingSavedAs(id);
+  return listing && LISTING_KINDS[listing.kind].word;
+};
 
 function dayOf(
   id: string,

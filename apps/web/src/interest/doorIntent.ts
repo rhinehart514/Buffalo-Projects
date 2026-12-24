@@ -8,11 +8,13 @@ import {
   interestTargetSchema,
   levelFits,
   targetKey,
+  type Interest,
 } from "./contracts";
-import { titleFromLabel } from "./matches";
+import { interestRole, roleOfJob } from "./role";
 import { expressInterest, interestsFor } from "./store";
 
 import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 
 /**
  * What a signed-out visitor asked for through the email door on a role or
@@ -31,11 +33,12 @@ export const interestDoorPayloadSchema = z
     path: ["level"],
   });
 
-function said(payload: z.output<typeof interestDoorPayloadSchema>): string {
-  switch (payload.level) {
+function said(interest: Interest): string {
+  const { target, level } = interest;
+  switch (level) {
     case "notify":
-      return payload.target.kind === "job"
-        ? `Noted. We’ll let you know when ${titleFromLabel(payload.label)?.employer ?? "this employer"} posts it again.`
+      return target.kind === "job"
+        ? `Noted. We’ll let you know when ${interestRole(interest)?.employer ?? "this employer"} posts it again.`
         : "Noted. We’ll let you know when the next one is listed.";
     case "interested":
       return "Noted. You're interested.";
@@ -58,7 +61,15 @@ export async function finishInterestDoor(
   if (found[targetKey(payload.target)]) {
     return { said: "You already said so. It's on your list." };
   }
-  await expressInterest(
+  const role =
+    payload.target.kind === "job"
+      ? roleOfJob(
+          payload.target.id,
+          await readJobsSnapshot(),
+          options.now ?? new Date(),
+        )
+      : null;
+  const interest = await expressInterest(
     uid,
     {
       target: payload.target,
@@ -66,11 +77,12 @@ export async function finishInterestDoor(
       shared: false,
       note: "",
       label: payload.label,
+      role,
       href: payload.href,
     },
     options,
   );
-  return { said: said(payload) };
+  return { said: said(interest) };
 }
 
 export const interestDoor = defineDoor({

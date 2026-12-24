@@ -1,6 +1,7 @@
 import "server-only";
 
 import { jobStanding } from "./jobStanding";
+import { listingAt } from "./kinds";
 import type { MissingListing } from "./missing";
 import { staysOut } from "./optOut";
 
@@ -68,25 +69,30 @@ function missingListing(
   if (kept.date && kept.date < todayIso(at)) {
     return { state: "closed", at: null };
   }
-  const [, section, id = ""] = kept.path?.split("/") ?? [];
+  const listing = kept.path === null ? null : listingAt(kept.path);
+  const { kind = null, id = null } = listing ?? {};
   const day = new Date(kept.keptAt);
   const keptAt = Number.isNaN(day.getTime()) ? at : day;
-  if (kept.jobIds?.length || section === "jobs") {
+  if (kept.jobIds?.length || kind === "job") {
     return jobStanding(
-      { slug: section === "jobs" ? id : null, ids: kept.jobIds },
+      { slug: kind === "job" ? id : null, ids: kept.jobIds },
       keptAt,
       at,
       jobs,
     );
   }
-  if (section === "events") {
+  if (kind === "event" && id !== null) {
     const closed = events.closed.get(id);
     if (closed) {
       return { state: "closed", at: closed.closedAt };
     }
   }
   // Open the day it was kept and not today: the deadline its page states passed.
-  if (section === "funding" && getOpenFunding(id, todayIso(keptAt))) {
+  if (
+    kind === "funding" &&
+    id !== null &&
+    getOpenFunding(id, todayIso(keptAt))
+  ) {
     return { state: "closed", at: null };
   }
   return { state: "unchecked", seenAt: null };

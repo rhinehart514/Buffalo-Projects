@@ -9,11 +9,12 @@ import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
 } from "@/organizations/claimRequests";
+import { organizationNamed } from "@/organizations/employerPost";
 import {
   requestedOrganization,
-  requestedOrganizationKey,
   requestedOrganizationIdentity,
 } from "@/organizations/requestIdentity";
+import { canonicalIdentityKey } from "@/publicData/identity";
 import { verifyNetworkSubject } from "@/services/http/networkAuth";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
@@ -91,15 +92,10 @@ export function createOrganizationRequestHandler(
           400,
         );
       }
-      const key = requestedOrganizationKey(input.name);
-      if (!key) {
+      if (!canonicalIdentityKey(input.name)) {
         return json({ error: "Enter a searchable organization name." }, 400);
       }
-      const match = (await deps.listPublic()).find((p) =>
-        [p.organization.displayName, ...p.organization.aliases].some(
-          (name) => requestedOrganizationKey(name) === key,
-        ),
-      );
+      const match = organizationNamed(await deps.listPublic(), input.name);
       if (match) {
         return json(
           {

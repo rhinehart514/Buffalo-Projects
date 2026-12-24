@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ensureOwnBuilder } from "@/builders/ensureBuilder";
+import { withOwnBuilder } from "@/builders/ensureBuilder";
 import { type Want, wantsOf } from "@/builders/wants";
 import { clientRequest } from "@/services/http/clientRequest";
 import { sourceOf } from "@/stores/ownerReads";
@@ -46,23 +46,11 @@ const lookNow = async () =>
     await clientRequest<unknown>("/api/week", put({ action: "look" })),
   ).since;
 
-/** A new account gets its record made on the way, as Projects does. */
-async function asAccount<T>(run: () => Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (error) {
-    if (await ensureOwnBuilder().catch(() => false)) {
-      return run();
-    }
-    throw error;
-  }
-}
-
 const readWantsNow = async () =>
   wantsOf(
     wantsAnswer.parse(
       await clientRequest<unknown>(
-        "/api/week?only=wants",
+        "/api/week/wants",
         { cache: "no-store" },
         "What you want didn’t load.",
       ),
@@ -72,9 +60,9 @@ const readWantsNow = async () =>
 const wantsAnswer = z.object({ wants: z.array(z.string()) });
 
 export const weekApi: WeekApi = {
-  read: () => asAccount(readWeek),
-  wants: () => asAccount(readWantsNow),
-  look: () => asAccount(lookNow),
+  read: () => withOwnBuilder(readWeek),
+  wants: () => withOwnBuilder(readWantsNow),
+  look: () => withOwnBuilder(lookNow),
   async change(mutation) {
     await clientRequest<unknown>(
       "/api/week",

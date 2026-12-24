@@ -1,9 +1,5 @@
 import { z } from "zod";
 
-import type { OrganizationIdentityEvidence } from "./identityEvidence";
-
-import { organizationIdentity } from "@/publicData/identity";
-
 /**
  * Organizations known to employ people in Western New York because they
  * filed a benefit-plan annual report (Form 5500 or 5500-SF) with the U.S.
@@ -56,21 +52,4 @@ export function filedOrganizationName(name: string): string {
     }
     current = next;
   }
-}
-
-/**
- * The same identity evidence openings and events give, so a filed employer and
- * an employer with published openings resolve to one Organization.
- */
-export function employerFilingEvidence(
-  filings: EmployerFilings,
-): OrganizationIdentityEvidence[] {
-  return filings.filings.map((filing) => {
-    const identity = organizationIdentity(filedOrganizationName(filing.name));
-    return {
-      id: identity.id,
-      name: identity.name,
-      observedAt: filings.retrievedAt,
-    };
-  });
 }

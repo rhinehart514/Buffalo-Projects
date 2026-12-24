@@ -6,6 +6,7 @@ import type { AccountDeletionPreview } from "./deletionPreviewContract";
 
 import type { LinkedCollection } from "@/domain/personalData";
 import { DOOR_REQUESTS_COLLECTION } from "@/emailDoor/personalData";
+import { SAVED_OPPORTUNITIES } from "@/next-steps/savedOwners";
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import { teamMembers, teamsOf } from "@/teams/store";
 
@@ -65,7 +66,7 @@ export async function accountDeletionPreview(
       .collection(RECORD_COLLECTIONS.agentKeys)
       .where("holderId", "==", uid)
       .get(),
-    count(home.collection("savedOpportunities")),
+    count(home.collection(SAVED_OPPORTUNITIES)),
     count(home.collection("savedSearches")),
     linkedCount(db, uid, "follows"),
     teamsOf(uid, db),

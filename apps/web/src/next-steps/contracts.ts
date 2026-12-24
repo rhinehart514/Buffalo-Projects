@@ -5,20 +5,8 @@ import { savedWatchSchema } from "./changedSinceSaved";
 import { missingListingSchema } from "@/listings/missing";
 
 export const mapIdentity = z.string().regex(/^[a-z0-9][a-z0-9:.-]{1,180}$/u);
-const projectId = z
-  .string()
-  .min(1)
-  .max(180)
-  .regex(/^[^/]+$/u)
-  .nullable();
-export const intentionSchema = z.object({
-  text: z.string().trim().max(320),
-  projectId,
-});
-export const savedContextSchema = z.object({
-  projectId,
-  note: z.string().max(4000),
-});
+/** How many saves one request takes. */
+export const SAVED_BATCH = 100;
 const savedKind = z.enum(["job", "event", "venue", "funding"]);
 /** What a saved thing's source says of it on this read. */
 export const savedNowSchema = z.object({
@@ -47,8 +35,6 @@ export const savedOpportunitySchema = z.object({
   facts: z.array(z.string()),
   href: z.string(),
   savedAt: z.string(),
-  projectId: z.string().nullable(),
-  note: z.string(),
   /** Its day and what it paid when saved; absent on saves from before 12/21. */
   date: z.string().nullable().optional(),
   detail: z.string().nullable().optional(),
@@ -64,22 +50,21 @@ export const savedOpportunitySchema = z.object({
   missing: missingListingSchema.nullable().optional(),
 });
 export const nextStepMutationSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("intention"), ...intentionSchema.shape }),
   z.object({ action: z.literal("save"), id: mapIdentity }),
   z.object({
     action: z.literal("import-saves"),
     ids: z
       .array(mapIdentity)
       .min(1)
-      .max(100)
+      .max(SAVED_BATCH)
       .refine(
         (ids) => new Set(ids).size === ids.length,
         "Save IDs must be unique",
       ),
   }),
   z.object({ action: z.literal("remove"), id: mapIdentity }),
-  // Undo of a remove: the record exactly as it was read, so its saved time,
-  // note and remembered facts come back with it.
+  // Undo of a remove: the record as it was read, so its saved time and
+  // remembered facts come back with it.
   z.object({
     action: z.literal("restore"),
     item: savedOpportunitySchema
@@ -90,15 +75,10 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
         summary: z.string().max(4000),
       }),
   }),
-  z.object({
-    action: z.literal("context"),
-    id: mapIdentity,
-    ...savedContextSchema.shape,
-  }),
 ]);
 /** Ids kept on a device, asked of the public record without an account. */
 export const savedLookupSchema = z.object({
-  ids: z.array(mapIdentity).max(100),
+  ids: z.array(mapIdentity).max(SAVED_BATCH),
 });
 export const savedLookupResultSchema = z.object({
   items: z.array(savedNowSchema),
@@ -113,12 +93,10 @@ export type SavedOpportunityImportResult = z.infer<
 >;
 export type SavedOpportunity = z.infer<typeof savedOpportunitySchema>;
 export const nextStepsDataSchema = z.object({
-  intention: intentionSchema,
   items: z.array(savedOpportunitySchema),
 });
 export const nextStepsAcknowledgementSchema = z.object({ ok: z.literal(true) });
 export type NextStepsData = z.infer<typeof nextStepsDataSchema>;
 export const emptyNextSteps: NextStepsData = {
-  intention: { text: "", projectId: null },
   items: [],
 };

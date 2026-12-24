@@ -37,7 +37,6 @@ beforeEach(() => {
       }
       held.calls.push("read");
       return Response.json({
-        intention: { text: "", projectId: null },
         items: held.ids.map((id) => ({
           id,
           kind: "job",
@@ -48,8 +47,6 @@ beforeEach(() => {
           facts: [],
           href: "/jobs",
           savedAt: "2026-12-21T12:00:00.000Z",
-          projectId: null,
-          note: "",
         })),
       });
     }),

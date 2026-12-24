@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-import { SAVED_BATCH, type DeviceSaves } from "./deviceSaves";
+import type { DeviceSaves } from "./deviceSaves";
 
-import { savedLookupResultSchema, type SavedNow } from "@/next-steps/contracts";
+import {
+  SAVED_BATCH,
+  savedLookupResultSchema,
+  type SavedNow,
+} from "@/next-steps/contracts";
 
 /**
  * What the sources of this device's saves say now, asked once per id. An id

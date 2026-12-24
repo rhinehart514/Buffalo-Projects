@@ -44,18 +44,3 @@ export function wantsOf(
   );
   return WANTS.filter((want) => said.has(want));
 }
-
-/** The words an agent line ends with: "What I want from Buffalo: funding and mentors." */
-export function wantsSentence(wants: readonly Want[]): string {
-  const names = wants.map((want) =>
-    want === "build" ? "building my product" : want,
-  );
-  if (!names.length) {
-    return "";
-  }
-  const listed =
-    names.length === 1
-      ? names[0]
-      : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  return `What I want from Buffalo: ${listed}.`;
-}

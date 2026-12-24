@@ -38,8 +38,6 @@ const save = (
   facts: [],
   href: "/jobs",
   savedAt: "2026-12-10T12:00:00.000Z",
-  projectId: null,
-  note: "",
   now: source(id),
   ...over,
 });
@@ -62,7 +60,7 @@ beforeEach(() => {
       Response.json(
         String(input) === "/api/saved"
           ? { items: server.device }
-          : { intention: { text: "", projectId: null }, items: server.items },
+          : { items: server.items },
       ),
     ),
   );
