@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { z } from "zod";
 
 import { teamClient, type MyTeam } from "./client";
@@ -442,6 +448,13 @@ export function TeamJoin() {
   );
 }
 
+/** The team `/projects?team=<id>` names: the link buffalo.team gives an agent. */
+export function teamInAddress(): string | null {
+  return typeof window === "undefined"
+    ? null
+    : new URLSearchParams(window.location.search).get("team");
+}
+
 /** The Team section under your projects. */
 export function TeamPanel({
   projects,
@@ -449,12 +462,7 @@ export function TeamPanel({
   projects: readonly { id: string; name: string }[];
 }) {
   const [teams, setTeams] = useState<Load<MyTeam[]>>({ status: "loading" });
-  // `/projects?team=<id>` (the link buffalo.team gives an agent) opens that team.
-  const [chosen, setChosen] = useState<string | null>(() =>
-    typeof window === "undefined"
-      ? null
-      : new URLSearchParams(window.location.search).get("team"),
-  );
+  const [chosen, setChosen] = useState<string | null>(teamInAddress);
   const [joining, setJoining] = useState(false);
 
   const load = useCallback(() => {
@@ -481,8 +489,17 @@ export function TeamPanel({
   const own = teams.status === "ready" ? teams.value : [];
   const team = own.find((item) => item.id === chosen) ?? own[0];
 
+  // The section sits below the projects, so a link to a team goes down to it.
+  const panel = useRef<HTMLDivElement>(null);
+  const linked = team !== undefined && team.id === teamInAddress();
+  useEffect(() => {
+    if (linked) {
+      panel.current?.scrollIntoView({ block: "center" });
+    }
+  }, [linked]);
+
   return (
-    <div className={styles["team"]}>
+    <div ref={panel} className={styles["team"]}>
       {teams.status === "failed" ? (
         <p className={styles["note"]} role="status">
           {teams.error}{" "}

@@ -76,7 +76,7 @@ import { repoFullName } from "@/projectRecord/repoName";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 import { peekOwnerRead, readOwner } from "@/stores/ownerReads";
-import { TeamJoin, TeamPanel } from "@/teams/TeamPanel";
+import { TeamJoin, TeamPanel, teamInAddress } from "@/teams/TeamPanel";
 
 /*
  * Projects, the signed-in home (the Instrument frame): the bar with
@@ -1022,7 +1022,10 @@ export function ProjectsHome({
         ) : null}
         <Delivered lines={waiting?.delivered ?? []} />
         {uid && !reading ? (
-          <Collapsible.Root className={styles["team"]}>
+          <Collapsible.Root
+            className={styles["team"]}
+            defaultOpen={teamInAddress() !== null}
+          >
             <Collapsible.Trigger
               render={
                 <Button variant="ghost" className={styles["teamLine"]}>

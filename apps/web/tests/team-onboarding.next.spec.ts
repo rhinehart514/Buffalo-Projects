@@ -396,11 +396,14 @@ test.describe(
     });
 
     test("5. the join link she makes on Projects goes through sign-in", async () => {
-      await mayaPage.goto(`${BASE}/projects`, {
+      const { text } = await call(mayaAgent, "buffalo.team");
+      const team = read(TeamsSchema, text).teams[0]!;
+      // The link her agent gives her opens the team, which is folded otherwise.
+      await mayaPage.goto(`${BASE}/projects?team=${team.id}`, {
         waitUntil: "domcontentloaded",
       });
       const make = mayaPage.getByRole("button", { name: "Make a join link" });
-      await expect(make).toBeVisible({ timeout: 90_000 });
+      await expect(make).toBeInViewport({ timeout: 90_000 });
       await make.click();
       const copy = mayaPage.getByRole("button", { name: "Copy join link" });
       await expect(copy).toBeVisible({ timeout: 30_000 });
