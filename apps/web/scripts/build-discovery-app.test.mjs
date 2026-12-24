@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
   buildWebDiscoveryApp,
   discoveryHtmlOutput,
+  encodeCardImage,
 } from "./build-discovery-app.mjs";
 
 test("discovery bundle is reproducible, self-contained, and retains dependency licenses", async () => {
@@ -69,5 +70,47 @@ test("discovery bundle is reproducible, self-contained, and retains dependency l
     );
   } finally {
     await rm(temporary, { recursive: true, force: true });
+  }
+});
+
+test("a card image is encoded once, and again when the image or the encoder changes", async () => {
+  const cacheDirectory = await mkdtemp(join(tmpdir(), "buffalo-card-images-"));
+  let encodes = 0;
+  const encoder = (version) =>
+    Object.assign(
+      (source) => ({
+        resize: () => ({
+          webp: () => ({
+            toBuffer: async () => {
+              encodes += 1;
+              return Buffer.from(`${version}:${source}`);
+            },
+          }),
+        }),
+      }),
+      { versions: { vips: version } },
+    );
+  const encode = (source, version = "1") =>
+    encodeCardImage({
+      source: Buffer.from(source),
+      sharp: encoder(version),
+      cacheDirectory,
+    });
+  try {
+    assert.equal(String(await encode("a")), "1:a");
+    assert.equal(String(await encode("a")), "1:a");
+    assert.equal(encodes, 1);
+    assert.equal(String(await encode("b")), "1:b");
+    assert.equal(String(await encode("a", "2")), "2:a");
+    assert.equal(encodes, 3);
+    const shared = await Promise.all(
+      ["c", "c", "c", "c"].map((source) => encode(source)),
+    );
+    assert.deepEqual(shared.map(String), ["1:c", "1:c", "1:c", "1:c"]);
+    assert.ok(
+      (await readdir(cacheDirectory)).every((name) => name.endsWith(".webp")),
+    );
+  } finally {
+    await rm(cacheDirectory, { recursive: true, force: true });
   }
 });
