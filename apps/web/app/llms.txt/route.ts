@@ -11,18 +11,16 @@ import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 
 import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
+import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import { feedLinksMarkdown } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
+import { OPEN_WIDGET_PATHS } from "@/embeds/snippets";
 import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { jobIndexPage } from "@/jobs/publicPages";
 import { llmsPageLinks } from "@/lib/publicPages";
-import {
-  SITE_CONTACT_EMAIL,
-  SITE_DISAMBIGUATION,
-  SITE_STATEMENT,
-} from "@/lib/siteIdentity";
+import { SITE_CONTACT_EMAIL, SITE_DISAMBIGUATION } from "@/lib/siteIdentity";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   employersPage,
@@ -69,17 +67,17 @@ How to cite: name Buffalo Projects and link the page you used, with the date it 
  */
 const llmsText = (facts: string) => `# Buffalo Projects
 
-> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are Jobs, Events, Funding and source-backed Organization pages; signed-in people keep private Projects. Public discovery is free and does not require an account.
+> ${PUBLIC_FACTS.benefit} Its current public releases are Jobs, Events, Funding and source-backed Organization pages; signed-in people keep private Projects. Public discovery is free and does not require an account.
 
 ${facts}
 
-Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. For builders it is a private connector: they sign in with GitHub, their public repositories come in already read, and only they see their Projects. A Project leaves only by a link its owner sends and can turn off. Nothing about a builder is public. This does not provide autonomous work execution or open-ended project support.
+${PUBLIC_FACTS.free}. ${PUBLIC_FACTS.personalControl} For builders it is a private connector: they sign in with GitHub, their public repositories come in already read, and only they see their Projects. A Project leaves only by a link its owner sends and can turn off. ${PUBLIC_FACTS.builderIsPrivate}. ${PUBLIC_FACTS.noAutonomousWork}
 
-Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming. Organization pages and the Organization API compile published Jobs and Events as source-backed views; they do not imply a partnership, customer relationship, endorsement, legal verification, or authority over the credited source.
+Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} ${PUBLIC_FACTS.sourceKeepsAuthority} Organization pages and the Organization API compile published Jobs and Events as source-backed views; they do not imply a partnership, customer relationship, endorsement, legal verification, or authority over the credited source.
 
-Tuesday nights: startup people and business leaders meet in person every Tuesday, 6–9 pm, at 469 Franklin Makerspace in Buffalo. 469 Franklin is independently operated; Buffalo Projects does not own or run it. Free; no registration is needed to attend. The interest form only sends updates; it does not create a membership, application, selection decision, or confirmed seat. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
+Tuesday nights: startup people and business leaders ${PUBLIC_FACTS.tuesday.meet} in Buffalo. ${PUBLIC_FACTS.tuesday.independent} ${PUBLIC_FACTS.tuesday.free} The interest form only sends updates; it ${PUBLIC_FACTS.tuesday.interestIsNot} ${PUBLIC_FACTS.tuesday.noClaims}
 
-Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when the relevant owner has not published them.
+${PUBLIC_FACTS.notInferred} when the relevant owner has not published them.
 
 ## Tuesday nights
 
@@ -105,8 +103,8 @@ ${llmsPageLinks(reportDiscoveryPages())}
 
 ## Projects
 
-- [Projects](${SITE_URL}/projects): Say what you're building in a sentence, or paste a repository or site to see it read. Keep it by email or GitHub. A project's Stage (Idea, Building, Live, Used, Paid) is computed from what its repository or site wrote, never typed. Nothing about a builder is public: a project leaves only by a link its owner sends.
-- [Builder MCP](${SITE_URL}/developers#builder-mcp): A builder's own agent signs in at ${AGENT_MCP_URL} and works on that builder's private Projects with ${BUILDER_TOOLS.length} tools: ${BUILDER_TOOLS.map((tool) => tool.name).join(", ")}. It starts the builder's projects (buffalo.start, each private, its repository's twelve weeks read right away), records what happened and links sources; Stage moves only on evidence a source shows (a linked repository's commits, a passing site check or deploy, a count of users, a live payment), never on what an agent writes. Not part of the public /mcp.
+- [Projects](${SITE_URL}/projects): Say what you're building in a sentence, or paste a repository or site to see it read. Keep it by email or GitHub. A project's Stage (${PUBLIC_FACTS.stages}) is computed from what its repository or site wrote, never typed. ${PUBLIC_FACTS.builderIsPrivate}: a project leaves only by a link its owner sends.
+- [Builder MCP](${SITE_URL}/developers#builder-mcp): A builder's own agent signs in at ${AGENT_MCP_URL} and works on that builder's private Projects with ${BUILDER_TOOLS.length} tools: ${BUILDER_TOOLS.map((tool) => tool.name).join(", ")}. It starts the builder's projects (buffalo.start, each private, its repository's twelve weeks read right away), records what happened and links sources; Stage moves only on evidence a source shows (${PUBLIC_FACTS.stageEvidence}), never on what an agent writes. Not part of the public /mcp.
 
 ## Feeds and calendars
 
@@ -138,9 +136,9 @@ ${Object.entries(PUBLIC_SCHEMA_URLS)
 
 ${llmsPageLinks([aboutPage])}
 ${llmsPageLinks([mapIndexPage()])}
-- [Funding widget](${SITE_URL}/embed/funding): Open startup funding, soonest deadline first, as HTML any site may iframe (no script). ?rows= up to 30, ?via=<site> to be credited.
-- [Events widget](${SITE_URL}/embed/events?topic=startups): Upcoming events for one topic (default startups, or all) as HTML any site may iframe. Same ?rows= and ?via=.
-- [Jobs widget](${SITE_URL}/embed/jobs?org=tapecon): One organization's open jobs, by its page's slug, as HTML any site may iframe. Same ?rows= and ?via=.
+- [Funding widget](${SITE_URL}${OPEN_WIDGET_PATHS.funding}): Open startup funding, soonest deadline first, as HTML any site may iframe (no script). ?rows= up to 30, ?via=<site> to be credited.
+- [Events widget](${SITE_URL}${OPEN_WIDGET_PATHS.events}?topic=startups): Upcoming events for one topic (default startups, or all) as HTML any site may iframe. Same ?rows= and ?via=.
+- [Jobs widget](${SITE_URL}${OPEN_WIDGET_PATHS.jobs}?org=tapecon): One organization's open jobs, by its page's slug, as HTML any site may iframe. Same ?rows= and ?via=.
 `;
 
 export async function GET() {

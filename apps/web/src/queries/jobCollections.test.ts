@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { jobPath, sectorCollectionPath } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
-import { getJobFacetPage, getPartTimeTownPage } from "./jobFacets";
+import { getJobFacetPage, getTownFacetPage } from "./jobFacets";
 import {
   getJobCollectionProjection,
   listJobBrowseLinks,
@@ -189,7 +189,7 @@ describe("public Job collection projections", () => {
       }
       for (const page of [
         getJobFacetPage("part-time", now),
-        getPartTimeTownPage("buffalo", now),
+        getTownFacetPage("part-time", "buffalo", now),
       ]) {
         expect(page?.projection.data.jobs.map((job) => job.detailPath)).toEqual(
           [jobPath(current)],

@@ -5,8 +5,6 @@ import {
   BUILDER_TOOLS,
   EVENTS_CALENDAR_URL,
   EVENTS_CURL,
-  EVENTS_WIDGET_SNIPPET,
-  FUNDING_WIDGET_SNIPPET,
   JOBS_WIDGET_SNIPPET,
   JOBS_CURL,
   JOBS_NEXT_PAGE_CURL,
@@ -24,6 +22,11 @@ import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
+import {
+  EVENTS_WIDGET_SNIPPET,
+  FUNDING_WIDGET_SNIPPET,
+  OPEN_WIDGET_PATHS,
+} from "@/embeds/snippets";
 import { EVENTS_PARAMETERS } from "@/events/restParameters";
 import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 import { cn } from "@/lib/utils";
@@ -439,7 +442,7 @@ function Widgets() {
           </div>
           <iframe
             className="mt-5 h-120 w-full max-w-xl border-0"
-            src="/embed/funding?rows=5&via=developers"
+            src={`${OPEN_WIDGET_PATHS.funding}?rows=5&via=developers`}
             title="Startup funding open in Buffalo & WNY, as the widget shows it"
             loading="lazy"
           />
@@ -453,7 +456,7 @@ function Widgets() {
           </div>
           <iframe
             className="mt-5 h-120 w-full max-w-xl border-0"
-            src="/embed/events?topic=startups&rows=5&via=developers"
+            src={`${OPEN_WIDGET_PATHS.events}?topic=startups&rows=5&via=developers`}
             title="Startup events in Buffalo, as the widget shows it"
             loading="lazy"
           />

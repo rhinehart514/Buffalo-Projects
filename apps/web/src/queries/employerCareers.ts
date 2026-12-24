@@ -21,12 +21,6 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
  * listings; nothing is estimated.
  */
 
-/** Same floor as the employer, town and sector collections. */
-export const MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS =
-  MIN_INDEXABLE_COLLECTION_JOBS;
-
-/** Google's description cut, as `metaDescription` applies it. */
-
 export function employerLocationPath(
   employerSlug: string,
   locationSlug: string,
@@ -105,7 +99,7 @@ function isIndexableEmployerTown(
   employerTotal: number,
 ): boolean {
   return (
-    count >= MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS &&
+    count >= MIN_INDEXABLE_COLLECTION_JOBS &&
     count <= employerTotal * MAX_EMPLOYER_TOWN_SHARE
   );
 }

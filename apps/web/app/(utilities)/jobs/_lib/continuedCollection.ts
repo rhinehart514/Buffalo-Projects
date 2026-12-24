@@ -1,10 +1,6 @@
 import "server-only";
 
-import {
-  getFacetPage,
-  getFullTimeTown,
-  getPartTimeTown,
-} from "../_facets/FacetJobsPage";
+import { getFacetPage, getTownPage } from "../_facets/FacetJobsPage";
 
 import { collectionHeading, getJobCollection } from "./collections";
 
@@ -42,11 +38,9 @@ async function facetPage(
   if (!town) {
     return getFacetPage(facet);
   }
-  return facet === "part-time"
-    ? getPartTimeTown(town)
-    : facet === "full-time"
-      ? getFullTimeTown(town)
-      : null;
+  return facet === "part-time" || facet === "full-time"
+    ? getTownPage(facet, town)
+    : null;
 }
 
 /**

@@ -106,7 +106,7 @@ import {
   organizationPageUrl,
 } from "@/publicData/organizationPage";
 import { readBuffaloNowProjection } from "@/queries/buffaloNow";
-import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
+import { getTownFacetPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -456,11 +456,11 @@ export default async function JobDetailPage({ params }: Props) {
   const townFacet =
     townSlug &&
     (employmentType === "part_time" || employmentType === "full_time")
-      ? employmentType === "part_time"
-        ? getPartTimeTownPage(townSlug, await readBuffaloNowProjection())
-        : employmentType === "full_time"
-          ? getFullTimeTownPage(townSlug, await readBuffaloNowProjection())
-          : null
+      ? getTownFacetPage(
+          employmentType === "part_time" ? "part-time" : "full-time",
+          townSlug,
+          await readBuffaloNowProjection(),
+        )
       : null;
   const employer = compiledJob.employer;
   const composedOrganization = await findComposedOrganization(

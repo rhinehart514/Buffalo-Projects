@@ -1,21 +1,4 @@
-import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-
-import {
-  FacetJobsPage,
-  facetMetadata,
-  getFullTimeTown,
-  indexableFacetLinks,
-} from "../../_facets/FacetJobsPage";
-
-import { locationJobsPath } from "@/lib/pagePaths";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
-import { readBuffaloNowProjection } from "@/queries/buffaloNow";
-import { listJobCollectionSlugs } from "@/queries/jobCollections";
-
-interface Props {
-  params: Promise<{ town: string }>;
-}
+import { townFacetRoute } from "../../_facets/facetRoutes";
 
 // A day: jobs come from the deploy's snapshot, and an Organization's edit
 // clears every job page (organizationProjectionPaths).
@@ -31,47 +14,7 @@ export function generateStaticParams(): Array<{ town: string }> {
   return [];
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { town } = await params;
-  const page = await getFullTimeTown(town);
-  return page
-    ? facetMetadata(page)
-    : { title: "Jobs not found", robots: { index: false, follow: true } };
-}
+const route = townFacetRoute("full-time");
 
-export default async function FullTimeTownJobsPage({ params }: Props) {
-  const { town } = await params;
-  const page = await getFullTimeTown(town);
-  if (!page) {
-    if (
-      listJobCollectionSlugs(
-        "location",
-        await readBuffaloNowProjection(),
-      ).includes(town)
-    ) {
-      redirect(locationJobsPath(town));
-    }
-    notFound();
-  }
-  const label = page.town?.label ?? town;
-  return (
-    <FacetJobsPage
-      page={page}
-      linksTitle={`More jobs in ${label}`}
-      links={[
-        { href: locationJobsPath(town), label: `All jobs in ${label}` },
-        {
-          href: "/jobs/full-time",
-          label: "Full-time jobs across Buffalo & WNY",
-        },
-        ...(await indexableFacetLinks("full-time")),
-      ]}
-      trail={[
-        {
-          name: "Full-time jobs in Buffalo and Western New York",
-          url: `${SITE_URL}/jobs/full-time`,
-        },
-      ]}
-    />
-  );
-}
+export const generateMetadata = route.generateMetadata;
+export default route.Page;

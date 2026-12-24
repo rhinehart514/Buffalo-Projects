@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PUBLIC_FOOTER_LINKS, shellPlaces } from "@/shell/publicNavigation";
 import { adminDb } from "@/services/firebaseAdmin";
+import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { readJobCollections } from "@/jobs/publicIndex";
 import { listJobRoles } from "@/queries/jobRoles";
@@ -398,6 +399,22 @@ describe("public discovery metadata", () => {
       }
     }
     expect(sections.at(-1)).toMatch(/^Optional\n/);
+  });
+
+  it("states the same facts in the manifest, the agent guide and llms.txt", async () => {
+    const agentsText = await getAgentsGuide().text();
+    const manifestText = await getPublicFacts().text();
+    const { benefit, free, tuesday } = PUBLIC_FACTS;
+    const facts = [
+      benefit,
+      free,
+      ...Object.values(tuesday).filter((fact) => fact !== tuesday.noClaims),
+    ];
+    for (const file of [agentsText, manifestText, llmsText]) {
+      for (const fact of facts) {
+        expect(file).toContain(fact);
+      }
+    }
   });
 
   it("points agents at every published record schema", () => {

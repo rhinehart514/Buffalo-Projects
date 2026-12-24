@@ -26,7 +26,7 @@ import { getJobCollectionProjection } from "@/queries/jobCollections";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { z } from "zod";
 import {
-  listPartTimeTowns,
+  listFacetTowns,
   listIndexableJobFacetPages,
   jobFacetAnswers,
 } from "@/queries/jobFacets";
@@ -49,7 +49,9 @@ beforeEach(() => {
   vi.setSystemTime(readAt);
 });
 afterEach(() => vi.useRealTimers());
-const town = listPartTimeTowns(projection).find((entry) => entry.indexable)!;
+const town = listFacetTowns("part-time", projection).find(
+  (entry) => entry.indexable,
+)!;
 
 describe("part-time and town job pages", () => {
   it("renders a part-time town page that links up to its town", async () => {

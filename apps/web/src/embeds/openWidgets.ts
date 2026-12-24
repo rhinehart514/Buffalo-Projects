@@ -23,12 +23,6 @@ import { FOUNDATIONS } from "@/tokens/foundations";
  * and every row links back to its Buffalo Projects page with `?via=`.
  */
 
-export const OPEN_WIDGET_PATHS = {
-  funding: "/embed/funding",
-  events: "/embed/events",
-  jobs: "/embed/jobs",
-} as const;
-
 /** Rows a widget lists by default, and the most a host may ask for. */
 export const WIDGET_DEFAULT_ROWS = 8;
 const WIDGET_MAX_ROWS = 30;
