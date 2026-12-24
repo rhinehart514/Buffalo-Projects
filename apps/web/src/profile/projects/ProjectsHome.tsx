@@ -287,10 +287,9 @@ export function ProjectsHome({
   /** A repository or site address, read right away into a private project. */
   const addAddress = useCallback(
     async (address: string) => {
-      const added = await addRepository(
-        await ownerToken(),
-        address.trim(),
-      ).catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
+      const added = await ownerToken()
+        .then((token) => addRepository(token, address.trim()))
+        .catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
       if (!added.ok) {
         failed(added.error);
         return;
@@ -300,6 +299,7 @@ export function ProjectsHome({
         text: added.value.line ?? "Added. Only you see it.",
         irreversible: true,
       });
+      setSaid((now) => (now.trim() === address.trim() ? "" : now));
       setWay(null);
       setAdding(false);
       await load();
@@ -436,12 +436,14 @@ export function ProjectsHome({
       if (document.visibilityState !== "visible") {
         return;
       }
-      const token = await ownerToken();
-      const after = polled.current;
-      polled.current = new Date().toISOString();
-      const news = await readYourNews(token, readingIds, after).catch(
-        () => null,
-      );
+      const asked = new Date().toISOString();
+      const news = await ownerToken()
+        .then((token) => readYourNews(token, readingIds, polled.current))
+        .catch(() => null);
+      if (news?.ok) {
+        // A check that failed is asked again from the same moment.
+        polled.current = asked;
+      }
       if (!news?.ok || !news.value.length) {
         setBeat((beat) => beat + 1);
         return;
@@ -463,7 +465,11 @@ export function ProjectsHome({
 
   const moveToBackBurner = useCallback(
     async (projectId: string, name: string, on: boolean) => {
-      const moved = await setBackBurner(await ownerToken(), projectId, on);
+      const put = (paused: boolean) =>
+        ownerToken()
+          .then((token) => setBackBurner(token, projectId, paused))
+          .catch(() => ({ ok: false as const, error: "Couldn’t move it." }));
+      const moved = await put(on);
       if (!moved.ok) {
         failed(moved.error);
         return;
@@ -476,11 +482,7 @@ export function ProjectsHome({
           : `${name} is back in the table.`,
         undo: () =>
           void (async () => {
-            const back = await setBackBurner(
-              await ownerToken(),
-              projectId,
-              !on,
-            );
+            const back = await put(!on);
             if (back.ok) {
               await load();
             } else {
@@ -621,9 +623,7 @@ export function ProjectsHome({
       // A repository or a site is read now, not kept as an idea named after
       // its address.
       setReadingAddress(true);
-      void addAddress(words)
-        .then(() => setSaid(""))
-        .finally(() => setReadingAddress(false));
+      void addAddress(words).finally(() => setReadingAddress(false));
     } else if (words.length >= 3) {
       void keepIt(words);
     }

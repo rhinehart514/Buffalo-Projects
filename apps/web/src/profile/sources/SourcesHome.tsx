@@ -276,11 +276,12 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
     : null;
 
   const remove = async (row: SourceRow) => {
-    const result = await removeYourSource(
-      await ownerToken(),
-      row.projectId,
-      row.sourceId,
-    );
+    const result = await ownerToken()
+      .then((token) => removeYourSource(token, row.projectId, row.sourceId))
+      .catch(() => ({
+        ok: false as const,
+        error: `Couldn’t remove ${row.label}. Try again.`,
+      }));
     if (!result.ok) {
       say({
         look: "toast",
