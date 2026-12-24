@@ -30,10 +30,6 @@ export async function GET(request: Request) {
 export const POST = createEnsureOwnBuilderHandler({
   verify: (request) => verifyBuilderSubject(request),
   limit: (uid) => enforce("api.write", uid),
-  hasBuilder: async (uid) => Boolean(await getBuilder(uid)),
-  // Loaded on use: the workflow pulls in project storage the reads here don't need.
-  make: async (subject) =>
-    (await import("@/builders/workflow")).ensureMinimalBuilder(subject),
 });
 
 export async function DELETE(request: Request) {

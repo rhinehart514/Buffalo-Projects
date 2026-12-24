@@ -440,9 +440,10 @@ describe("GET /api/auth/linkedin/callback", () => {
         photoURL: "https://example.com/photo.jpg",
       }),
     );
-    expect(mockDocRef.update).toHaveBeenCalledWith({
-      linkedinSub: "linkedin-sub-123",
-    });
+    expect(mockDocRef.set).toHaveBeenCalledWith(
+      { linkedinSub: "linkedin-sub-123" },
+      { merge: true },
+    );
     expect(response.status).toBe(307);
   });
 
@@ -520,7 +521,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.headers.get("location")).toContain("signin?error=");
     expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
-    expect(mockDocRef.update).not.toHaveBeenCalled();
+    expect(mockDocRef.set).not.toHaveBeenCalled();
     expect(mockBuilderDocRef.update).not.toHaveBeenCalled();
   });
 
@@ -543,7 +544,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.headers.get("location")).toContain("signin?error=");
     expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
-    expect(mockDocRef.update).not.toHaveBeenCalled();
+    expect(mockDocRef.set).not.toHaveBeenCalled();
     expect(mockBuilderDocRef.update).not.toHaveBeenCalled();
   });
 

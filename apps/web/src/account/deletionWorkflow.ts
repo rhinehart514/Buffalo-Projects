@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import {
   beginAccountDeletion,
   completeAccountDeletion,
@@ -18,6 +16,7 @@ import {
 import { getBuilder } from "@/builders/service";
 import { createOrganizationClaimRequestStore } from "@/organizations/claimRequests";
 import { leaveProjectRecords } from "@/projectRecord/store";
+import { authUserNotFoundSchema } from "@/services/authErrors";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { departTeams } from "@/teams/store";
 import { logger } from "@/utils/logger";
@@ -45,10 +44,7 @@ async function accountEmail(uid: string): Promise<string | null> {
   try {
     return (await adminAuth.getUser(uid)).email ?? null;
   } catch (error) {
-    if (
-      z.object({ code: z.literal("auth/user-not-found") }).safeParse(error)
-        .success
-    ) {
+    if (authUserNotFoundSchema.safeParse(error).success) {
       return null;
     }
     throw error;
@@ -85,10 +81,7 @@ async function executeAccountDeletion(
     await adminAuth.deleteUser(uid);
   } catch (error) {
     // A retry after Auth succeeded is terminal as well.
-    if (
-      !z.object({ code: z.literal("auth/user-not-found") }).safeParse(error)
-        .success
-    ) {
+    if (!authUserNotFoundSchema.safeParse(error).success) {
       throw error;
     }
   }
