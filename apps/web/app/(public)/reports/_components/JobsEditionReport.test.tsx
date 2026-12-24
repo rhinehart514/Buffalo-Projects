@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { JobsEditionReport } from "./JobsEditionReport";
@@ -41,6 +41,31 @@ describe("JobsEditionReport", () => {
       AUGUST_2026_JOBS_EDITION,
     );
     expect(incomparablePreviousEdition(AUGUST_2026_JOBS_EDITION)).toBeNull();
+  });
+
+  it("drops the pay trend against editions that counted pay another way", () => {
+    const november = findJobsEdition("2026-11")!;
+    const { container } = render(
+      <JobsEditionReport
+        edition={{
+          ...november,
+          edition: "2026-12",
+          monthLabel: "December 2026",
+          payBasis: "employer-stated",
+        }}
+      />,
+    );
+    expect(container).toHaveTextContent(
+      "its share does not compare with November 2026",
+    );
+    expect(container).not.toHaveTextContent(/from 41\.4%/u);
+    const chart = screen.getByRole("table", {
+      name: "Listings with published pay by edition",
+    });
+    expect(within(chart).getAllByRole("row")).toHaveLength(1);
+    expect(
+      screen.getByText(/counted only pay from the hiring system/u),
+    ).toBeInTheDocument();
   });
 
   it("points the newest edition's address at itself", () => {

@@ -1,4 +1,4 @@
-import type { JobsEdition } from "./jobsEdition";
+import { samePayBasis, type JobsEdition } from "./jobsEdition";
 import {
   LaborBenchmarksSchema,
   marketCoverage,
@@ -21,6 +21,11 @@ interface SourceChange {
 
 export interface EditionGrowth {
   previous: JobsEdition;
+  /**
+   * The share of the previous edition's openings that published pay. Null when
+   * the two editions counted pay differently.
+   */
+  payShareBefore: number | null;
   /** Sources both editions read, largest now first. */
   matched: SourceChange[];
   matchedBefore: number;
@@ -72,6 +77,9 @@ export function editionGrowth(
     rows.reduce((total, row) => total + row.count, 0);
   return {
     previous,
+    payShareBefore: samePayBasis(previous, edition)
+      ? previous.pay.listed / previous.openings
+      : null,
     matched,
     matchedBefore: matched.reduce((total, row) => total + row.before, 0),
     matchedAfter: matched.reduce((total, row) => total + row.after, 0),
