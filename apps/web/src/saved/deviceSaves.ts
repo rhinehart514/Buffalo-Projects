@@ -19,6 +19,9 @@ const storedSchema = z.object({
 /** Saved ids, oldest first, each with the name it was saved under ("" when unknown). */
 export type DeviceSaves = ReadonlyMap<string, string>;
 
+/** How many ids /api/saved and an import take at a time (next-steps/contracts). */
+export const SAVED_BATCH = 100;
+
 const NONE: DeviceSaves = new Map();
 let raw: string | null = null;
 let held = NONE;

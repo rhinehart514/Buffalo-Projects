@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { DeviceSaves } from "./deviceSaves";
+import { SAVED_BATCH, type DeviceSaves } from "./deviceSaves";
 
 import { savedLookupResultSchema, type SavedNow } from "@/next-steps/contracts";
 
@@ -19,7 +19,7 @@ export function useDeviceLookup(device: DeviceSaves, enabled: boolean) {
   const missing = enabled
     ? [...device.keys()]
         .filter((id) => !found.has(id))
-        .slice(0, 100)
+        .slice(0, SAVED_BATCH)
         .join("\n")
     : "";
   useEffect(() => {

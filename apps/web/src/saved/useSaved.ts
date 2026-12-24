@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { changeDeviceSaves, deviceSaves, useDeviceSaves } from "./deviceSaves";
+import {
+  changeDeviceSaves,
+  deviceSaves,
+  SAVED_BATCH,
+  useDeviceSaves,
+} from "./deviceSaves";
 
 import { say } from "@/components/patterns/Say/say";
 import { useNextSteps } from "@/next-steps/useNextSteps";
@@ -249,8 +254,11 @@ export function useDeviceImport({
     let notDone = 0;
     setStatus("importing");
     try {
-      for (let start = 0; start < ids.length; start += 100) {
-        const result = await importSaves(ids.slice(start, start + 100), uid);
+      for (let start = 0; start < ids.length; start += SAVED_BATCH) {
+        const result = await importSaves(
+          ids.slice(start, start + SAVED_BATCH),
+          uid,
+        );
         imported += result.imported.length;
         confirmed.push(...result.imported, ...result.alreadySaved);
         unavailable.push(...result.unavailable);
