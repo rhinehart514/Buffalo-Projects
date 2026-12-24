@@ -1,6 +1,6 @@
 "use client";
 
-import { ensureOwnBuilder } from "@/builders/ensureBuilder";
+import { withOwnBuilder } from "@/builders/ensureBuilder";
 import {
   agentHelpKey,
   agentsApi,
@@ -22,7 +22,10 @@ import type { Closer } from "@/projectRecord/doneWhen";
 import type { HandoffRead, HandoffTarget } from "@/projectRecord/handoffStore";
 import type { ProjectPage } from "@/projectRecord/publicRead";
 import type { ProjectReadings } from "@/projectRecord/readings";
-import { clientRequest } from "@/services/http/clientRequest";
+import {
+  clientRequest,
+  ClientRequestError,
+} from "@/services/http/clientRequest";
 import {
   peekOwnerRead,
   readOwner,
@@ -34,8 +37,8 @@ import {
 /*
  * The reads every signed-in page shares, by name, on the one cache in
  * ownerReads: your projects, each project's readings and handoffs, your
- * sources and one project's own page. Each throws when the server says no, so a failed read
- * keeps the last good one on screen.
+ * sources and one project's own page. Each throws when the server says no, so
+ * a failed read keeps the last good one on screen.
  */
 
 export const PROJECTS = "projects";
@@ -57,15 +60,14 @@ function idOf(key: string): string {
 }
 
 /** Your projects; a new account gets its Builder made on the way. */
-export async function fetchYourProjects(): Promise<YourProjects | null> {
-  let result = await readYourProjects(await ownerToken());
-  if ((!result.ok || result.value === null) && (await ensureOwnBuilder())) {
-    result = await readYourProjects(await ownerToken());
-  }
-  if (!result.ok) {
-    throw new Error(result.error);
-  }
-  return result.value;
+export function fetchYourProjects(): Promise<YourProjects | null> {
+  return withOwnBuilder(async () => {
+    const result = await readYourProjects(await ownerToken());
+    if (!result.ok) {
+      throw new ClientRequestError(result.error, result.unknown ? 401 : 500);
+    }
+    return result.value;
+  });
 }
 
 /**
@@ -204,12 +206,10 @@ export function readHandoffs(
   );
 }
 
-/** Your projects from the cache, read again on arrival. */
 export function useYourProjects(uid: string | null) {
   return useOwnerRead(uid, uid ? PROJECTS : null, fetchYourProjects);
 }
 
-/** Your sources from the cache, read again on arrival. */
 export function useYourSources(uid: string | null) {
   return useOwnerRead(uid, uid ? SOURCES : null, fetchYourSources);
 }

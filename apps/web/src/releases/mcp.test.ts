@@ -5,17 +5,9 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { RELEASES_RESOURCE } from "./mcp";
-
-import { createPublicMcpServer } from "../../app/mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 describe("buffalo://releases on the public MCP", () => {
-  it("says the run in the words agents already read", () => {
-    expect(RELEASES_RESOURCE.metadata.description).toContain(
-      "One release every weekday from Dec 18, 2026 to Jan 1, 2027:",
-    );
-  });
-
   it("is listed, and reads back only the releases live today", async () => {
     const server = createPublicMcpServer({
       events: { today: () => "2026-12-18" },
@@ -37,7 +29,6 @@ describe("buffalo://releases on the public MCP", () => {
       }
       const body = z
         .object({
-          run: z.object({ days: z.number() }),
           releases: z.array(
             z.object({
               day: z.number(),
@@ -48,8 +39,8 @@ describe("buffalo://releases on the public MCP", () => {
           ),
         })
         .parse(JSON.parse(content.text));
-      expect(body.run.days).toBe(11);
       expect(body.releases.map((release) => release.day)).toEqual([1]);
+      expect(body.releases[0]?.items.length).toBeGreaterThan(0);
     } finally {
       await client.close();
       await server.close();

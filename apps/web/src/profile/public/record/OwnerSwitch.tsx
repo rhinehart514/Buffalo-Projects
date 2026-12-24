@@ -13,6 +13,7 @@ import { readOwnPage, readOwnProject, type OwnerResult } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 
 import { Button } from "@/components/ui/Button";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import {
   useProfileOwnership,
   useReaderHandle,
@@ -191,7 +192,7 @@ export function OwnerSwitch({
   const toProjects = owned?.kind === "builder";
   useEffect(() => {
     if (toProjects) {
-      router.replace("/projects");
+      router.replace(PROJECTS_PATH);
     }
   }, [toProjects, router]);
 

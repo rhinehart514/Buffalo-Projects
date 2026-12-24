@@ -1,3 +1,5 @@
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+
 const PROJECT_ID = /^[\w-]{1,128}$/u;
 
 /**
@@ -18,6 +20,6 @@ export function ownPageDestination(input: {
     return `/b/${encodeURIComponent(input.handle)}/${encodeURIComponent(input.project)}`;
   }
   return input.add
-    ? `/projects?add=${encodeURIComponent(input.add)}`
-    : "/projects";
+    ? `${PROJECTS_PATH}?add=${encodeURIComponent(input.add)}`
+    : PROJECTS_PATH;
 }

@@ -12,7 +12,7 @@ import type { SharedNotePage } from "@/projectRecord/shareLinks";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /**
- * One shared note (12/18), as someone its owner sent it to reads it: the
+ * One shared note, as someone its owner sent it to reads it: the
  * project's name, the note, who wrote it and its links. Nothing else of the
  * project crosses to the page, and nothing says who its owner is.
  */

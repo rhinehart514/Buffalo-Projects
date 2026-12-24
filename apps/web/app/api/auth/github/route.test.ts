@@ -6,6 +6,7 @@ import { GET as callback } from "../../github/callback/signin/route";
 import { POST as complete } from "./complete/route";
 import { GET as start } from "./route";
 
+import { signInErrorMessage } from "@/lib/signInErrors";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 interface FakeUser {
@@ -184,6 +185,19 @@ describe("GET /api/auth/github", () => {
 });
 
 describe("GET /api/github/callback/signin", () => {
+  it("sends every way it can stop to a message about GitHub", async () => {
+    const said = async (query: string) =>
+      signInErrorMessage(
+        landing(
+          await callback(
+            new NextRequest(`${SITE}/api/github/callback/signin${query}`),
+          ),
+        ).searchParams.get("error"),
+      );
+    expect(await said("?error=access_denied")).toMatch(/GitHub.*cancelled/u);
+    expect(await said("?code=abc&state=forged")).toMatch(/GitHub.*expired/u);
+  });
+
   it("rejects a tampered state before talking to GitHub", async () => {
     serveGitHub({ id: 1, login: "ada" });
     const begun = start(

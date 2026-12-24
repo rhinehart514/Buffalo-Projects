@@ -117,7 +117,7 @@ export function IndexFilters({
   /** One control at the row's end, such as Save this search. */
   end?: ReactNode;
   /**
-   * `bar`: the canvas's chips in the page bar (12/17), one hairline group
+   * `bar`: the canvas's chips in the page bar, one hairline group
    * beside the title ("All 3,846 | Full-time 1,721"), the one on tinted.
    */
   look?: "toolbar" | "bar";

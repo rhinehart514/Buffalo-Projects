@@ -1,12 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import {
-  readBuildBody,
-  readJsonRecord,
-  readJsonWithinLimit,
-  readTextWithinLimit,
-} from "../body";
+import { readBuildBody, readJsonRecord, readTextWithinLimit } from "../body";
 import { rateLimitResponse } from "../limiterVerdict";
 import { operationErrorResponse } from "../operationError";
 import { createSessionCookieClient } from "../sessionCookie";
@@ -55,19 +50,6 @@ describe("HTTP admission contracts", () => {
     await expect(readTextWithinLimit(input, 3, "bytes")).resolves.toBeNull();
     expect(cancel).toHaveBeenCalledOnce();
     expect(input.body?.locked).toBe(false);
-  });
-
-  it("distinguishes oversized webhook bodies from malformed JSON", async () => {
-    await expect(
-      readJsonWithinLimit(request("{}", { "Content-Length": "100" }), 10),
-    ).resolves.toEqual({ kind: "too-large" });
-    await expect(readJsonWithinLimit(request("{"), 10)).resolves.toEqual({
-      kind: "invalid",
-    });
-    await expect(readJsonWithinLimit(request("{}"), 10)).resolves.toEqual({
-      kind: "ok",
-      value: {},
-    });
   });
 
   it("retains the existing operation-body error messages and class", async () => {

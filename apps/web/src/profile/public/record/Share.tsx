@@ -329,7 +329,7 @@ export function SharePanel({
 }
 
 /**
- * Notes shared by link without the project (12/18), usually by an agent
+ * Notes shared by link without the project, usually by an agent
  * (buffalo.share): each with Copy and Turn off.
  */
 function SharedNotes({

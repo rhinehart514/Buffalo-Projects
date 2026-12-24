@@ -181,45 +181,6 @@ export function DetailRow({
   );
 }
 
-/** What happened, newest first, each with who or what said it. */
-export function DetailFeed({ children }: { children: ReactNode }) {
-  return <ol className={styles["feed"]}>{children}</ol>;
-}
-
-export function DetailEvent({
-  mark,
-  line,
-  when,
-  note,
-  quote,
-}: {
-  /** One or two letters: who, or where it came from. */
-  mark: string;
-  line: ReactNode;
-  /** When it happened, said short. */
-  when?: string;
-  note?: ReactNode;
-  quote?: ReactNode;
-}) {
-  return (
-    <li className={styles["event"]}>
-      <span className={styles["eventMark"]} aria-hidden="true">
-        {mark}
-      </span>
-      <div>
-        <div className={styles["eventHead"]}>
-          <p className={styles["eventLine"]}>{line}</p>
-          {when ? <span className={styles["eventWhen"]}>{when}</span> : null}
-        </div>
-        {note ? <p className={styles["eventNote"]}>{note}</p> : null}
-        {quote ? (
-          <blockquote className={styles["quote"]}>{quote}</blockquote>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
 /** A labelled group of properties down the side, as `Properties`. */
 export function DetailProperties({
   title,

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { useHomeHref, useShellPlaces } from "./useShellPlaces";
+import { useHomeHref } from "./useShellSession";
 
 import type { User } from "@/domain/authUser";
 import { useAuthStore } from "@/stores/authStore";
@@ -18,19 +18,8 @@ afterEach(() => {
   act(() => useAuthStore.setState({ user: null }));
 });
 
-const projects = (places: { key: string; href: string; label: string }[]) =>
-  places.find((place) => place.key === "projects");
-
-describe("the shell's places", () => {
-  it("send a visitor to Start a project, the same canvas a builder works from", () => {
-    const { result } = renderHook(() => useShellPlaces());
-    expect(projects(result.current)).toMatchObject({
-      href: "/projects",
-      label: "Start a project",
-    });
-  });
-
-  it("take the mark home to the map for a visitor and to Your projects once signed in", () => {
+describe("the Buffalo Projects mark", () => {
+  it("goes to the map for a visitor and to Your projects once signed in", () => {
     const visitor = renderHook(() => useHomeHref());
     expect(visitor.result.current).toBe("/");
     act(() => useAuthStore.setState({ user: ada }));

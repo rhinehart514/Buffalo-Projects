@@ -24,7 +24,7 @@ import { DAY_MS } from "@/time/duration";
 import { weekApi, type WeekApi, weekKey } from "@/week/weekApi";
 
 /*
- * Saved (12/21): everything a person kept from Buffalo's own pages, in one
+ * Saved: everything a person kept from Buffalo's own pages, in one
  * list, with what changed at its source. Signed in it also holds what is new
  * for their saved searches and the jobs they applied to. Signed out it lists
  * what this device kept.

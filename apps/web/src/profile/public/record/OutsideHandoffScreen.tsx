@@ -20,7 +20,7 @@ import type { OutsideLinkRead } from "@/projectRecord/handoffStore";
 
 /*
  * What someone outside a project was asked, opened from the private link
- * the asker passed on (12/17). No sign-in and nothing of the project: the
+ * the asker passed on. No sign-in and nothing of the project: the
  * ask, its detail and address, what closes it, and its moves. One action
  * at a time: on it, a question, done with a link, or decline.
  */

@@ -192,19 +192,34 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-describe("links into /app", () => {
-  it("never point at an old /app screen that only redirects away", () => {
+/** Paths that link nowhere. */
+const NOT_LINKS = new Set([
+  // The doors sign-in may not send anyone back to.
+  "src/lib/authReturnPath.ts: /signup",
+  "src/lib/authReturnPath.ts: /join",
+  "src/lib/authReturnPath.ts: /beta",
+  // The one name every handle counts under in analytics.
+  "src/services/analyticsPolicy.ts: /b/:handle",
+]);
+
+describe("links inside the site", () => {
+  it("never point at an old address that only redirects away", () => {
     // `/app/team` once sent "Manage team" to Your projects. Link to where a
     // thing lives now; retiredAddresses.ts lists the addresses that are old.
     const retired = ["src", "app"]
       .flatMap((directory) => sourceFiles(resolve(process.cwd(), directory)))
       .filter((file) => !file.endsWith("lib/retiredAddresses.ts"))
       .flatMap((file) =>
-        [...readFileSync(file, "utf8").matchAll(/["'`](\/app\/[\w/-]+)/gu)]
+        [
+          ...readFileSync(file, "utf8")
+            .replace(/^\s*(?:\*|\/\*|\/\/).*$/gmu, "")
+            .matchAll(/["'`](\/(?:[a-z?][^"'`\s$]*)?)/gu),
+        ]
           .map((match) => match[1]!)
           .filter((href) => at(href) !== null)
           .map((href) => `${file.slice(process.cwd().length + 1)}: ${href}`),
-      );
+      )
+      .filter((link) => !NOT_LINKS.has(link));
     expect(retired).toEqual([]);
   });
 });

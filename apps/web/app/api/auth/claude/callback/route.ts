@@ -16,17 +16,16 @@ import {
   verifySignInState,
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { signInErrorPath, type SignInErrorReason } from "@/lib/signInErrors";
 import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
-function failed(reason: string, returnTo?: string) {
-  const signIn = new URL("/signin", oauthSiteUrl());
-  signIn.searchParams.set("error", `claude_${reason}`);
+function failed(reason: SignInErrorReason<"claude">, returnTo?: string) {
   // Back to the same sign-in, so the person can try again or pick another way.
-  if (returnTo) {
-    signIn.searchParams.set("redirect", returnTo);
-  }
-  const response = redirectResponse(signIn);
+  const response = redirectResponse(
+    new URL(signInErrorPath(`claude_${reason}`, returnTo), oauthSiteUrl()),
+  );
   response.cookies.set(CLAUDE_SIGN_IN_STATE_COOKIE, "", oauthCookieOptions(0));
   return response;
 }
@@ -76,7 +75,7 @@ export async function GET(request: NextRequest) {
     const { customToken } = await completeClaudeSignIn(identity);
 
     const completion = new URL("/claude-complete", oauthSiteUrl());
-    completion.searchParams.set("redirect", state.returnTo ?? "/projects");
+    completion.searchParams.set("redirect", state.returnTo ?? PROJECTS_PATH);
     const response = handOffToken("claude", completion, customToken);
     response.cookies.set(
       CLAUDE_SIGN_IN_STATE_COOKIE,

@@ -11,7 +11,7 @@ import { NativeSelect } from "@/components/ui/Select";
 import { clientRequest } from "@/services/http/clientRequest";
 import { teamClient, type MyTeam } from "@/teams/client";
 
-// Whose board this is (12/16): Mine, private to the person and computed in
+// Whose board this is: Mine, private to the person and computed in
 // their browser from what they can already read, or one Team's, the same
 // projects and moves every member of it can open. Nothing here grants or
 // stores anything.

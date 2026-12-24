@@ -17,6 +17,7 @@ import {
 } from "@/components/patterns/Instrument";
 import { SourceStamp } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { kindMark, kindMarks } from "@/profile/marks";
 import { dayWord, times } from "@/profile/projects/measures/words";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
@@ -147,7 +148,7 @@ export function SourceList({
               >
                 <BrandMark name={mark.name} label={mark.label} size={20} />
                 <Link
-                  href={paths[s.row.projectId] ?? "/projects"}
+                  href={paths[s.row.projectId] ?? PROJECTS_PATH}
                   className={styles["phoneSourceName"]}
                   onClick={(event) => openInstead(event, () => open(s.row))}
                 >
@@ -187,7 +188,7 @@ export function SourceList({
                   }
                   name={
                     <Link
-                      href={paths[s.row.projectId] ?? "/projects"}
+                      href={paths[s.row.projectId] ?? PROJECTS_PATH}
                       className={styles["open"]}
                       onClick={(event) => openInstead(event, () => open(s.row))}
                     >

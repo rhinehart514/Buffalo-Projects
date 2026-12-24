@@ -37,7 +37,7 @@ import {
   MailOpen,
 } from "@/icons";
 import { cn } from "@/lib/utils";
-import { RELEASES_FEED_PATH } from "@/releases/releases";
+import { doorItemAnchor, RELEASES_FEED_PATH } from "@/releases/releases";
 
 export type SeasonView = "front" | "spread";
 
@@ -588,7 +588,7 @@ function Tag({
 }) {
   const ref = useRef<HTMLElement>(null);
   const titleId = useId();
-  const release = door.release;
+  const { day, release } = door;
   useEffect(() => {
     ref.current?.focus();
   }, [door]);
@@ -614,7 +614,7 @@ function Tag({
     document.addEventListener("keydown", trap);
     return () => document.removeEventListener("keydown", trap);
   }, []);
-  if (!release) {
+  if (!release || day === null) {
     return null;
   }
   return (
@@ -636,7 +636,7 @@ function Tag({
           <header className={styles["tagHead"]}>
             <p className={styles["tagKicker"]}>{tagKicker(door)}</p>
             <h3 id={titleId} className={styles["tagTitle"]}>
-              {release.name ?? `Day ${release.day}`}
+              {release.name ?? `Day ${day}`}
             </h3>
             <p className={styles["tagSub"]}>
               {tagSubline(release.items.length)}
@@ -649,7 +649,7 @@ function Tag({
                 <li
                   key={item.id}
                   className={styles["item"]}
-                  id={`day-${release.day}-${item.id}`}
+                  id={doorItemAnchor(day, item)}
                 >
                   <span
                     className={styles["itemNumber"]}

@@ -10,6 +10,7 @@ import {
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
+import { signInErrorPath } from "@/lib/signInErrors";
 
 /**
  * GET /api/auth/github?address=&redirect= — Continue with GitHub.
@@ -29,12 +30,9 @@ export function GET(request: NextRequest) {
 
   const clientId = process.env["GITHUB_CLIENT_ID"];
   if (!clientId || !process.env["OAUTH_STATE_SECRET"]) {
-    const signIn = new URL("/signin", origin);
-    signIn.searchParams.set("error", "github_not_configured");
-    if (returnTo) {
-      signIn.searchParams.set("redirect", returnTo);
-    }
-    return redirectResponse(signIn);
+    return redirectResponse(
+      new URL(signInErrorPath("github_not_configured", returnTo), origin),
+    );
   }
 
   const address = searchParams.get("address")?.trim();

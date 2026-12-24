@@ -2,21 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
-import {
-  PROJECTS_PATH,
-  shellPlaces,
-  type ShellPlace,
-} from "./publicNavigation";
-
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { useAuthStore } from "@/stores/authStore";
-
-/**
- * Buffalo's places, the same for everyone. Signed in, the sidebar lifts
- * Projects into the person's own group (`yourPlaces`).
- */
-export function useShellPlaces(): ShellPlace[] {
-  return shellPlaces();
-}
 
 /** Whether to show the signed-in person's own places. */
 export function useSignedIn(): boolean {

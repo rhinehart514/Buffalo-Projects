@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /*
- * The Instrument frame (12/14), shared by every signed-in page so no page
+ * The Instrument frame, shared by every signed-in page so no page
  * drifts: the 48px page bar (title, a purpose of six words or fewer, one
  * blue button), one lead row (up to four figures each with a chart, or one
  * sentence from data and one chart), then a chart table where every column
@@ -132,7 +132,7 @@ export function LeadRow({
 }
 
 /**
- * One figure (the canvas's Figure, 12/17): a label of three words or fewer,
+ * One figure (the canvas's Figure): a label of three words or fewer,
  * the number at 24 with a short unit and its small chart beside it, and one
  * plain line under it saying what it counts. `empty` replaces number and
  * chart with the slot that names the source that would fill it.
@@ -226,37 +226,6 @@ export interface FigureDelta {
   readonly label: string;
   /** No change: said to a screen reader, never drawn. */
   readonly same?: boolean;
-}
-
-/**
- * A figure's change against the week before, from its weekly values: "+2",
- * "−1", "0". `unit` follows the number ("pts" for a share). Null without a
- * week before.
- */
-export function deltaOf(
-  now: number | null | undefined,
-  before: number | null | undefined,
-  unit = "",
-): FigureDelta | null {
-  if (
-    now === null ||
-    now === undefined ||
-    before === null ||
-    before === undefined
-  ) {
-    return null;
-  }
-  const change = Math.round(now - before);
-  const sign = change > 0 ? "+" : change < 0 ? "−" : "";
-  const size = Math.abs(change);
-  return {
-    same: change === 0,
-    text: `${sign}${size}${unit ? ` ${unit}` : ""}`,
-    label:
-      change === 0
-        ? "Same as the week before"
-        : `${size}${unit ? ` ${unit}` : ""} ${change > 0 ? "more" : "fewer"} than the week before`,
-  };
 }
 
 /**
@@ -368,10 +337,9 @@ export function FigureGrid({
 
 export interface ChartColumn {
   readonly key: string;
-  /** Three words or fewer. */
   readonly label: string;
   /**
-   * What its number counts, under the label (12/16): "of 100", "vs. usual".
+   * What its number counts, under the label: "of 100", "vs. usual".
    * Said once in the head so no cell needs words under its value.
    */
   readonly unit?: string;
@@ -552,7 +520,6 @@ export function AgentPresence({
   focus,
 }: {
   name: BrandMarkName;
-  /** The agent's name: "Claude". */
   label: string;
   /** Its focus line, in its own words. */
   focus: string;
@@ -588,13 +555,12 @@ export function ChartCell({
   side?: boolean;
   /**
    * Something arrived here since the last look: a link-blue dot after the
-   * value that stays until the next look (12/16), so a change made away from
+   * value that stays until the next look, so a change made away from
    * where someone was looking is still there when they get to it.
    */
   changed?: boolean;
   /** What the value is made of: an `EvidenceTip`'s body, opened from the value. */
   evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
-  /** The chart, one of those in Chart.tsx. */
   children: ReactNode;
 }) {
   return (
@@ -754,7 +720,6 @@ export function ChartFold({
   strips,
 }: {
   label: string;
-  /** Columns after the head. */
   span: number;
   open: boolean;
   onToggle: () => void;
@@ -831,7 +796,6 @@ export function ChartGroup({
   );
 }
 
-/** A row's last cell: its own actions, a menu's trigger. */
 export function ChartActions({ children }: { children: ReactNode }) {
   return <td className={styles["actions"]}>{children}</td>;
 }
@@ -853,7 +817,6 @@ export function ChartRowSpan({
 
 /* ---------- marks ---------- */
 
-/** A mark that is a service's own logo, or one of the product's glyphs. */
 export type BrandMarkName = SourceMarkName | "site" | "agent" | "source";
 
 /**
@@ -909,24 +872,15 @@ const STAGE: Readonly<
   paid: { word: STAGE_WORD.paid, glyph: Coins },
 };
 
+export function stageWord(stage: StageName): string {
+  return STAGE[stage].word;
+}
+
 /**
  * A project's Stage as a glyph: a bulb for an idea, a hammer while building,
  * a signal once live, people once used, coins once paid. The word is its
  * name and its tooltip; `word` prints it beside the glyph (Peek, a record).
  */
-/**
- * A Stage's word under a row's name (12/16): the glyph beside the name is
- * learned from this, so nobody has to remember what a hammer means.
- */
-/** A Stage's word: "Building". */
-export function stageWord(stage: StageName): string {
-  return STAGE[stage].word;
-}
-
-export function StageWord({ stage }: { stage: StageName }) {
-  return <span className={styles["stageNote"]}>{STAGE[stage].word}</span>;
-}
-
 export function StageGlyph({
   stage,
   word = false,
@@ -956,7 +910,6 @@ export function StageGlyph({
   );
 }
 
-/** The Stage's glyph alone, for a row that already names the project. */
 export function StageIcon({
   stage,
   size = 16,
@@ -1137,7 +1090,6 @@ export interface RecordRowItem {
   readonly href?: string | null;
   /** Going live draws the rocket in blue; anything else is progress. */
   readonly live: boolean;
-  /** The source that wrote it. */
   readonly mark: Marked;
 }
 

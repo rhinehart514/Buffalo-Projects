@@ -1,13 +1,15 @@
 import {
   doorNumber,
+  doorReleases,
   SEASON_LAST_DOOR,
   SEASON_RUN_WORDS,
   seasonDoorDates,
 } from "./handoff";
 
 import { counted } from "@/lib/counted";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import { liveReleases, RELEASES_PATH, type Release } from "@/releases/releases";
+import { releaseDay, RELEASES_PATH, type Release } from "@/releases/releases";
 import { isWeekend } from "@/time/buffaloDate";
 import { icsText, icsStamp, icsAllDay, buildCalendar } from "@/time/calendar";
 
@@ -75,7 +77,7 @@ function format(date: string, options: Intl.DateTimeFormatOptions): string {
 }
 
 /** Where a person who opens the card can start an account. */
-export const SEASON_JOIN_PATH = "/projects";
+export const SEASON_JOIN_PATH = PROJECTS_PATH;
 
 /** From Jan 5 the last door is open and the early builder pass shows. */
 export function isPassDay(today: string): boolean {
@@ -83,22 +85,18 @@ export function isPassDay(today: string): boolean {
 }
 
 export function seasonDoors(today: string): SeasonDoor[] {
-  const live = new Map(liveReleases(today).map((r) => [r.date, r]));
-  let releaseDay = 0;
+  const live = new Map(doorReleases(today).map((r) => [r.date, r]));
   return seasonDoorDates().map((date) => {
     const number = doorNumber(date);
     const release = live.get(date) ?? null;
     const last = date === SEASON_LAST_DOOR;
     const weekend = isWeekend(date);
-    if (!last && !weekend) {
-      releaseDay += 1;
-    }
     const open = last ? isPassDay(today) : release !== null;
     const drawn = DRAWN.get(number) ?? { area: [1, 1, 1, 1], tone: "green" };
     return {
       date,
       number,
-      day: last || weekend ? null : releaseDay,
+      day: releaseDay(date),
       weekend,
       last,
       weekday: format(date, { weekday: "short" }),

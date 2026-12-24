@@ -9,12 +9,6 @@ import {
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  isShellPlaceCurrent,
-  keepsOwnChrome,
-  shellPlaces,
-  siteSearchFor,
-} from "./publicNavigation";
 import { PublicShell } from "./PublicShell";
 
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
@@ -95,45 +89,6 @@ function sidebar() {
   }
   return within(aside);
 }
-
-describe("shell places", () => {
-  it("always offers to start a project, never a bare Projects, and no signed-in places beside the five", () => {
-    expect(shellPlaces().map((p) => p.label)).toEqual([
-      "Jobs",
-      "Events",
-      "Start a project",
-      "Organizations",
-      "Funding",
-    ]);
-  });
-
-  it("holds each place's detail pages and nothing that only shares a prefix", () => {
-    const [jobs, events, projects, organizations, funding] = shellPlaces();
-    expect(isShellPlaceCurrent(jobs!, "/jobs/full-time")).toBe(true);
-    expect(isShellPlaceCurrent(jobs!, "/jobs-report")).toBe(false);
-    expect(isShellPlaceCurrent(events!, "/events/abc")).toBe(true);
-    expect(isShellPlaceCurrent(organizations!, "/organizations/x/claim")).toBe(
-      true,
-    );
-    expect(isShellPlaceCurrent(projects!, "/b/someone")).toBe(true);
-    expect(isShellPlaceCurrent(projects!, "/b/someone/project-1")).toBe(true);
-    expect(isShellPlaceCurrent(funding!, "/funding")).toBe(true);
-    expect(isShellPlaceCurrent(funding!, "/funding/sbir-1")).toBe(true);
-    expect(isShellPlaceCurrent(funding!, "/fundingx")).toBe(false);
-  });
-
-  it("puts every page, Tuesday nights included, in the sidebar frame", () => {
-    for (const path of [
-      "/tuesdays",
-      "/events/abc",
-      "/about",
-      "/vision",
-      "/jobs",
-    ]) {
-      expect(keepsOwnChrome(path)).toBe(false);
-    }
-  });
-});
 
 describe("PublicShell", () => {
   it("marks the current place by aria-current and nothing else", () => {
@@ -495,55 +450,5 @@ describe("PublicShell", () => {
       within(sheet).getByRole("link", { name: "Organizations" }),
     ).toHaveAttribute("aria-current", "page");
     expect(within(sheet).queryByRole("link", { name: "Reports" })).toBeNull();
-  });
-
-  it("draws Tuesday nights in the sidebar frame", () => {
-    const { container } = renderShell("/tuesdays");
-    expect(container.querySelector("[data-public-shell-nav]")).toBeNull();
-    expect(container.querySelector("[data-public-sidebar]")).not.toBeNull();
-  });
-});
-
-describe("the search bar's target", () => {
-  const counts = {
-    jobs: { count: 3723, window: "today" },
-    events: { count: 427, window: "this week" },
-  };
-  it.each([
-    ["/jobs", "/jobs", {}, "Search 3,723 jobs"],
-    ["/jobs/role/nurse", "/jobs", {}, "Search 3,723 jobs"],
-    ["/events", "/events", {}, "Search events"],
-    ["/events/abc", "/events", {}, "Search events"],
-    ["/organizations/x", "/organizations", {}, "Search organizations"],
-    ["/funding/sbir-1", "/funding", {}, "Search funding"],
-    ["/map", "/map", {}, "Search the map"],
-    ["/", "/jobs", {}, "Search 3,723 jobs"],
-    ["/about", "/jobs", {}, "Search 3,723 jobs"],
-    ["/reports", "/jobs", {}, "Search 3,723 jobs"],
-  ])("on %s searches %s", (path, action, hidden, placeholder) => {
-    expect(siteSearchFor(path, counts)).toMatchObject({
-      action,
-      hidden,
-      placeholder,
-    });
-  });
-
-  it("says what it searches without a number when it has none", () => {
-    expect(siteSearchFor("/jobs")?.placeholder).toBe("Search jobs");
-  });
-
-  it.each([
-    "/admin",
-    "/app/settings",
-    "/signin",
-    "/projects",
-    "/b/ada/x",
-    "/saved",
-    "/agents",
-    // These lists filter as you type in a field of their own.
-    "/organizations",
-    "/funding",
-  ])("shows no bar on %s", (path) => {
-    expect(siteSearchFor(path, counts)).toBeNull();
   });
 });

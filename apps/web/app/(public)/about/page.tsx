@@ -6,6 +6,7 @@ import { publicPage } from "./publicPage";
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
@@ -86,7 +87,7 @@ export default function AboutPage() {
           <nav className="flex flex-wrap gap-5 border-t border-line pt-8 text-control text-ink">
             <Link
               className="focus-blue underline underline-offset-4"
-              href="/projects"
+              href={PROJECTS_PATH}
             >
               Start a project
             </Link>

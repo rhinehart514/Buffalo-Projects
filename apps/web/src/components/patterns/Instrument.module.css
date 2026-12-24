@@ -1,4 +1,4 @@
-/* The Instrument frame (12/14): the bar, one lead row, a chart table. Flat
+/* The Instrument frame: the bar, one lead row, a chart table. Flat
    on the pane in Linear's geometry; hairlines only where they line up data
    (between figures, between rows). Type: 30 figures, 14 rows, 12 labels,
    12 mono values. */
@@ -34,7 +34,7 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-/* The canvas's Figure (12/17): label, the number at 24 with its small
+/* The canvas's Figure: label, the number at 24 with its small
    chart beside it, one quiet line under it. */
 .figure,
 .sentence {
@@ -237,7 +237,7 @@
 
 @media (max-width: 639px) {
   /* A phone keeps the figures on one line and scrolls them sideways
-     (the canvas's phone Jobs, 12/17). */
+     (the canvas's phone Jobs). */
   .lead:not(:has(> .sentence)) {
     grid-template-columns: none;
     grid-auto-columns: minmax(152px, 40%);
@@ -337,13 +337,6 @@
 .colUnit {
   color: var(--color-ink-3);
   font-weight: var(--font-weight-normal);
-}
-
-.stageNote {
-  color: var(--color-ink-3);
-  font-size: var(--text-micro);
-  line-height: var(--leading-ui);
-  white-space: nowrap;
 }
 
 .table thead th:first-child,

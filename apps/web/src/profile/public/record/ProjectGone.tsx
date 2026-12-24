@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Link } from "@/components/common/Link";
 import { DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { useAuthStore } from "@/stores/authStore";
 
 /**
@@ -14,12 +15,12 @@ import { useAuthStore } from "@/stores/authStore";
  * their session ended), they're asked to sign in and come straight back.
  */
 export function ProjectGone() {
-  const pathname = usePathname() ?? "/projects";
+  const pathname = usePathname() ?? PROJECTS_PATH;
   const signedOut = useAuthStore((state) => state.initialized && !state.user);
   return (
     <DetailPage
       trail={[
-        { label: "Your projects", href: "/projects" },
+        { label: "Your projects", href: PROJECTS_PATH },
         { label: signedOut ? "Sign in" : "Not here" },
       ]}
       side={null}
@@ -52,7 +53,7 @@ export function ProjectGone() {
               It was deleted, or it’s on someone else’s account. Ask its owner
               for its share link.
             </p>
-            <ButtonLink render={<Link href="/projects" />}>
+            <ButtonLink render={<Link href={PROJECTS_PATH} />}>
               Your projects
             </ButtonLink>
           </>

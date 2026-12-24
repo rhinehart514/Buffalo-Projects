@@ -43,6 +43,7 @@ import type { FundingAnswers } from "@/funding/fit";
 import { type Heading } from "@/funding/route";
 import { bringHref, companyLinesOf, ideaHref } from "@/funding/routeLink";
 import { Github } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import type { AroundItem } from "@/listings/item";
 import { fetchYourProjects } from "@/profile/ownerData";
@@ -473,7 +474,7 @@ export function Onboarding({
                   <div ref={emailRef} className={styles["email"]}>
                     <EmailDoorField
                       intent={intent}
-                      returnTo="/projects"
+                      returnTo={PROJECTS_PATH}
                       submitLabel="Send link"
                       sentNote={`Open the link and ${isAre} kept${wants.length ? ", with what you want" : ""}.`}
                       onSent={() => stashWants(wants)}
@@ -619,7 +620,7 @@ function AgentStep({
             It finds what you’re working on and hands back one link to paste
             here. No agent at hand? See{" "}
             <a
-              href={`/projects?bring=${EXAMPLE.join(",")}`}
+              href={`${PROJECTS_PATH}?bring=${EXAMPLE.join(",")}`}
               onClick={(event) => {
                 event.preventDefault();
                 onBring(EXAMPLE);

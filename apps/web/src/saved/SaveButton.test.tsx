@@ -1,7 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { z } from "zod";
 
 import { SaveButton } from "./SaveButton";
 
@@ -10,47 +9,33 @@ import { useAuthStore } from "@/stores/authStore";
 import { mockAuth, mockUser } from "@/test/setup/firebase-mocks";
 
 const KEY = "buffalo-projects:public-map:saved:v1";
-class Held {
-  ids: string[] = [];
-  calls: string[] = [];
+
+/** The account's saved list as the server answers it. */
+function saved(...ids: string[]) {
+  return Response.json({
+    items: ids.map((id) => ({
+      id,
+      kind: "job",
+      title: id,
+      organization: "Acme",
+      summary: "",
+      location: "",
+      facts: [],
+      href: "/jobs",
+      savedAt: "2026-12-21T12:00:00.000Z",
+    })),
+  });
 }
-const held = new Held();
+
+const fetcher = vi.fn<typeof fetch>();
+const writes = () =>
+  fetcher.mock.calls.filter(([, init]) => init?.method === "PUT");
 
 beforeEach(() => {
   window.localStorage.clear();
   forgetOwnerReads();
-  held.ids = [];
-  held.calls = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
-      if (init?.method === "PUT") {
-        const { action, id } = z
-          .object({ action: z.string(), id: z.string() })
-          .parse(JSON.parse(String(init.body)));
-        held.calls.push(`${action} ${id}`);
-        held.ids =
-          action === "save"
-            ? [...held.ids, id]
-            : held.ids.filter((each) => each !== id);
-        return Response.json({ ok: true });
-      }
-      held.calls.push("read");
-      return Response.json({
-        items: held.ids.map((id) => ({
-          id,
-          kind: "job",
-          title: id,
-          organization: "Acme",
-          summary: "",
-          location: "",
-          facts: [],
-          href: "/jobs",
-          savedAt: "2026-12-21T12:00:00.000Z",
-        })),
-      });
-    }),
-  );
+  fetcher.mockReset();
+  vi.stubGlobal("fetch", fetcher);
 });
 afterEach(() => {
   mockAuth.currentUser = mockUser;
@@ -75,11 +60,11 @@ it("signed out, keeps it on this device and takes it off again", async () => {
   expect(on).toHaveAttribute("aria-pressed", "true");
   await userEvent.click(on);
   expect(window.localStorage.getItem(KEY)).toBeNull();
-  expect(held.calls).toEqual([]);
+  expect(fetcher).not.toHaveBeenCalled();
 });
 
 it("reads the account once for every button on the page, and saves to it", async () => {
-  held.ids = ["event:night"];
+  fetcher.mockResolvedValueOnce(saved("event:night"));
   as(mockUser);
   render(
     <>
@@ -89,13 +74,22 @@ it("reads the account once for every button on the page, and saves to it", async
     </>,
   );
   await screen.findByRole("button", { name: "Saved: Hiring night" });
-  expect(held.calls).toEqual(["read"]);
+  expect(
+    screen.getByRole("button", { name: "Save Line cook" }),
+  ).toHaveAttribute("aria-pressed", "false");
+  expect(fetcher).toHaveBeenCalledOnce();
+
+  fetcher
+    .mockResolvedValueOnce(Response.json({ ok: true }))
+    .mockResolvedValue(saved("event:night", "funding:luminate"));
   await userEvent.click(screen.getByRole("button", { name: "Save Luminate" }));
   expect(
     await screen.findByRole("button", { name: "Saved: Luminate" }),
   ).toBeVisible();
-  await waitFor(() =>
-    expect(held.calls).toEqual(["read", "save funding:luminate", "read"]),
-  );
+  await waitFor(() => expect(writes()).toHaveLength(1));
+  expect(JSON.parse(String(writes()[0]?.[1]?.body))).toMatchObject({
+    action: "save",
+    id: "funding:luminate",
+  });
   expect(window.localStorage.getItem(KEY)).toBeNull();
 });

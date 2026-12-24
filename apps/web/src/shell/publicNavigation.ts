@@ -1,13 +1,7 @@
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 import { MAP_PATH } from "@/search/view";
-
-export const PROJECTS_PATH = "/projects";
-
-// Where a builder works: Your projects, each project's room and the old
-// /builders door, which lands on Your projects. There is no builder
-// directory: a builder shows up inline, as one of the people on a project.
-const PROJECT_PATH = /^\/(?:projects|b|builders)(?:\/|$)/u;
 
 export type ShellPlaceKey =
   | "jobs"
@@ -30,8 +24,8 @@ const ORGANIZATIONS: ShellPlace = {
   label: "Organizations",
 };
 // Never a bare "Projects": on a site called Buffalo Projects it reads as a
-// list of Buffalo's projects (12/14). Signed out it is where one starts;
-// signed in, Projects leads the sidebar (`yourPlaces`).
+// list of Buffalo's projects. Signed out it is where one starts; signed in,
+// Projects leads the sidebar (`yourPlaces`).
 const PROJECTS: ShellPlace = {
   key: "projects",
   href: PROJECTS_PATH,
@@ -43,10 +37,9 @@ const FUNDING: ShellPlace = {
   label: "Funding",
 };
 /**
- * The places every public page shows, in the sidebar, the top bar and the
- * phone menu, so a page reached from a shared link offers the same ways on.
- * A signed-in builder's own page and settings are in the avatar menu, not
- * here. Reports live in the footer (12/10); /reports stays.
+ * The places every public page shows, in the sidebar and the phone menu, so a
+ * page reached from a shared link offers the same ways on. A signed-in
+ * builder's own page and settings are in the avatar menu, not here.
  */
 export function shellPlaces(): ShellPlace[] {
   return [JOBS, EVENTS, PROJECTS, ORGANIZATIONS, FUNDING];
@@ -59,16 +52,20 @@ export interface YourPlace {
   readonly label: string;
 }
 
-/** What you saved, what is new for it, and where you applied (12/21). */
+/** What you saved, what is new for it, and where you applied. */
 export const SAVED_PATH = "/saved";
 
-const SAVED: YourPlace = { key: "saved", href: SAVED_PATH, label: "Saved" };
+export const SAVED: YourPlace = {
+  key: "saved",
+  href: SAVED_PATH,
+  label: "Saved",
+};
 
 /**
- * Signed in, your own places lead the sidebar (12/14). With no project yet
- * they are Start a project and Saved; from the first, Projects, Agents (who
- * works on your projects) and Saved. What needs you and the sources are on
- * Projects (12/21). Settings stay in the account menu.
+ * Signed in, your own places lead the sidebar. With no project yet they are
+ * Start a project and Saved; from the first, Projects, Agents (who works on
+ * your projects) and Saved. What needs you and the sources are on Projects.
+ * Settings stay in the account menu.
  */
 export function yourPlaces(projects: number): readonly YourPlace[] {
   if (projects === 0) {
@@ -84,51 +81,102 @@ export function yourPlaces(projects: number): readonly YourPlace[] {
   ];
 }
 
-/** Whether the page at `pathname` is Saved. */
-export function isSavedPage(pathname: string): boolean {
-  return /^\/saved(?:\/|$)/u.test(pathname);
+// ── What each page is ──────────────────────────────────────────────────
+
+/** A list the site's search bar can search. */
+type SearchedList = "jobs" | "events" | "organizations" | "funding" | "map";
+
+interface SitePage {
+  /** Its addresses, the pages below each included. */
+  readonly under: readonly string[];
+  /** The sidebar item that holds it. */
+  readonly place?: ShellPlaceKey | "agents" | "saved";
+  /**
+   * Whose screen it is, when it isn't everyone's: "always" is only ever the
+   * signed-in person's; "signedIn" is theirs once they are in, and says what
+   * the place is to a visitor (and a crawler) until then.
+   */
+  readonly yours?: "always" | "signedIn";
+  /** What the site's search bar searches from it; null shows no bar. */
+  readonly search: SearchedList | null;
+  /**
+   * The list itself filters as you type in a field of its own, so the bar
+   * would be a second box searching the same thing. Its records keep the bar.
+   */
+  readonly ownField?: true;
 }
 
-/** Whether your place holds the page at `pathname`. */
-export function isYourPlaceCurrent(
-  place: YourPlace,
-  pathname: string,
-): boolean {
-  if (place.key === "saved") {
-    return isSavedPage(pathname);
-  }
-  if (place.key === "agents") {
-    return /^\/agents(?:\/|$)/u.test(pathname);
-  }
+/** Any page not named below: everyone's, in no sidebar item, searching jobs. */
+const OTHER_PAGE: SitePage = { under: [], search: "jobs" };
+
+/**
+ * Every page that isn't an ordinary public one, said once. The sidebar, the
+ * phone bar, the search bar and the footer all read this. There is no builder
+ * directory: a builder shows up inline, as one of the people on a project.
+ */
+const SITE_PAGES: readonly SitePage[] = [
+  { under: ["/jobs"], place: "jobs", search: "jobs" },
+  { under: ["/events"], place: "events", search: "events" },
+  {
+    under: ["/organizations"],
+    place: "organizations",
+    search: "organizations",
+    ownField: true,
+  },
+  { under: ["/funding"], place: "funding", search: "funding", ownField: true },
+  { under: [MAP_PATH], search: "map" },
+  {
+    under: [PROJECTS_PATH],
+    place: "projects",
+    yours: "signedIn",
+    search: null,
+  },
+  { under: [SAVED_PATH], place: "saved", yours: "signedIn", search: null },
+  { under: ["/b"], place: "projects", yours: "always", search: null },
+  { under: ["/agents"], place: "agents", yours: "always", search: null },
+  { under: ["/app", "/admin"], yours: "always", search: null },
+  {
+    under: [
+      "/signin",
+      "/github-complete",
+      "/claude-complete",
+      "/linkedin-complete",
+      "/oauth",
+      "/cli",
+    ],
+    search: null,
+  },
+];
+
+/** Whether `pathname` is the page at `root` or one below it. */
+export function isUnder(root: string, pathname: string): boolean {
+  return pathname === root || pathname.startsWith(`${root}/`);
+}
+
+function sitePage(pathname: string): SitePage {
   return (
-    (place.key === "projects" || place.key === "start") &&
-    PROJECT_PATH.test(pathname)
+    SITE_PAGES.find((page) =>
+      page.under.some((root) => isUnder(root, pathname)),
+    ) ?? OTHER_PAGE
   );
 }
 
-const SHELL_CURRENT: Record<ShellPlaceKey, (pathname: string) => boolean> = {
-  jobs: (pathname) => /^\/jobs(?:\/|$)/u.test(pathname),
-  events: (pathname) => /^\/(?:events|tonight)(?:\/|$)/u.test(pathname),
-  organizations: (pathname) => /^\/organizations(?:\/|$)/u.test(pathname),
-  funding: (pathname) => /^\/funding(?:\/|$)/u.test(pathname),
-  projects: (pathname) => PROJECT_PATH.test(pathname),
-};
-
 /** Whether this place holds the page at `pathname`, its detail pages included. */
-export function isShellPlaceCurrent(
-  place: ShellPlace,
+export function isPlaceCurrent(
+  place: ShellPlace | YourPlace,
   pathname: string,
 ): boolean {
-  return SHELL_CURRENT[place.key](pathname);
+  const key = place.key === "start" ? "projects" : place.key;
+  return sitePage(pathname).place === key;
 }
 
-// Art-directed pages that keep the one top bar instead of the sidebar. None
-// today: Tuesday nights joined the sidebar like every page (12/15).
-const OWN_CHROME: readonly RegExp[] = [];
-
-/** Whether the page at `pathname` keeps the top bar instead of the sidebar. */
-export function keepsOwnChrome(pathname: string): boolean {
-  return OWN_CHROME.some((page) => page.test(pathname));
+/**
+ * Whether the page ends with the site's footer. The footer is for finding
+ * Buffalo, not for work, so your own screens go without it.
+ */
+export function hasSiteFooter(pathname: string, signedIn: boolean): boolean {
+  const { yours } = sitePage(pathname);
+  return yours !== "always" && !(yours === "signedIn" && signedIn);
 }
 
 /** A named column of the footer. */
@@ -237,8 +285,6 @@ export const KEPT_FILTERS = [
 export interface SiteSearch {
   /** The list that answers `?q=`. */
   readonly action: string;
-  /** Fields sent beside `q`, such as the map's layer. */
-  readonly hidden: Readonly<Record<string, string>>;
   /** What it searches, with a live count when the shell has one. */
   readonly placeholder: string;
   /** Its accessible name: what a search here finds. */
@@ -251,70 +297,51 @@ function counted(noun: string, count: ShellCount | undefined): string {
     : `Search ${noun}`;
 }
 
-// Signed-in and sign-in screens carry no search: nothing on them is a list.
-// Agents is a signed-in place like Projects; Saved is a list of its own.
-const NO_SITE_SEARCH =
-  /^\/(?:admin|app|signin|github-complete|claude-complete|linkedin-complete|oauth|cli|saved|agents)(?:\/|$)/u;
-
-// Lists that filter as you type in a field of their own: the bar would be a
-// second box searching the same thing, so it steps aside there. Their
-// records keep the bar, and it lands on the list with `?q=`.
-const OWN_SEARCH = new Set(["/organizations", "/funding"]);
+/** Each list by its own address (`?q=`), as the search bar and ⌘K both ask it. */
+export const SITE_SEARCHES: Record<
+  SearchedList,
+  Pick<SiteSearch, "action" | "label"> & { readonly noun: string }
+> = {
+  jobs: { action: "/jobs", noun: "jobs", label: "Search Buffalo jobs" },
+  events: { action: "/events", noun: "events", label: "Search Buffalo events" },
+  organizations: {
+    action: "/organizations",
+    noun: "organizations",
+    label: "Search Buffalo organizations",
+  },
+  funding: {
+    action: "/funding",
+    noun: "funding",
+    label: "Search funding for builders",
+  },
+  map: {
+    action: MAP_PATH,
+    noun: "the map",
+    label: "Search the map of Buffalo",
+  },
+};
 
 /**
  * The one search on the site searches the noun you are on: jobs on /jobs,
  * events on /events (the week narrows to what matches), organizations on
  * /organizations, money on /funding, the map on /map, and jobs anywhere
- * else. Null where no bar shows,
- * including the lists that already search in a field of their own.
+ * else. Null where no bar shows, including the lists that already search in
+ * a field of their own.
  */
 export function siteSearchFor(
   pathname: string,
   counts: ShellCounts = {},
 ): SiteSearch | null {
-  if (
-    NO_SITE_SEARCH.test(pathname) ||
-    PROJECT_PATH.test(pathname) ||
-    OWN_SEARCH.has(pathname)
-  ) {
+  const page = sitePage(pathname);
+  if (!page.search || (page.ownField && page.under.includes(pathname))) {
     return null;
   }
-  if (SHELL_CURRENT.events(pathname)) {
-    return {
-      action: "/events",
-      hidden: {},
-      placeholder: "Search events",
-      label: "Search Buffalo events",
-    };
-  }
-  if (SHELL_CURRENT.organizations(pathname)) {
-    return {
-      action: "/organizations",
-      hidden: {},
-      placeholder: "Search organizations",
-      label: "Search Buffalo organizations",
-    };
-  }
-  if (SHELL_CURRENT.funding(pathname)) {
-    return {
-      action: "/funding",
-      hidden: {},
-      placeholder: "Search funding",
-      label: "Search funding for builders",
-    };
-  }
-  if (pathname === MAP_PATH || pathname.startsWith(`${MAP_PATH}/`)) {
-    return {
-      action: MAP_PATH,
-      hidden: {},
-      placeholder: "Search the map",
-      label: "Search the map of Buffalo",
-    };
-  }
+  const { noun, ...search } = SITE_SEARCHES[page.search];
   return {
-    action: "/jobs",
-    hidden: {},
-    placeholder: counted("jobs", counts.jobs),
-    label: "Search Buffalo jobs",
+    ...search,
+    placeholder: counted(
+      noun,
+      page.search === "jobs" ? counts.jobs : undefined,
+    ),
   };
 }

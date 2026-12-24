@@ -1,6 +1,6 @@
 "use client";
 
-import { getAuth, signInWithCustomToken } from "firebase/auth";
+import { getAuth } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
@@ -8,13 +8,12 @@ import { LinkedInClaimForm } from "./LinkedInClaimForm";
 
 import { AuthHeader, AuthTextLink } from "@/components/auth/FocusShell";
 import { type HandleStatus } from "@/components/auth/HandleInput";
+import { useHandoffSignIn } from "@/components/auth/useHandoffSignIn";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
-import AnalyticsService from "@/services/analyticsService";
-import { auth } from "@/services/firebaseAuthClient";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -30,8 +29,7 @@ function LinkedInCompleteInner() {
   const searchParams = useSearchParams();
   const destination = authReturnPath(searchParams.get("redirect")) ?? "/app";
   const user = useAuthStore((state) => state.user);
-  const [error, setError] = useState<string | null>(null);
-  const [tokenExchangeDone, setTokenExchangeDone] = useState(false);
+  const handoff = useHandoffSignIn("LinkedIn");
   const [profile, setProfile] = useState<BuilderProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
@@ -40,36 +38,8 @@ function LinkedInCompleteInner() {
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
 
-  // The HTTP-only callback cookie keeps the custom token out of the redirect URL.
   useEffect(() => {
-    const firebaseAuth = auth;
-    if (!firebaseAuth) {
-      setError("Authentication is not configured.");
-      return;
-    }
-    void fetch("/api/auth/linkedin/complete", { method: "POST" })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error("LinkedIn sign-in handoff is missing or expired");
-        }
-        return (await response.json()) as { customToken: string };
-      })
-      .then(({ customToken }) =>
-        signInWithCustomToken(firebaseAuth, customToken),
-      )
-      .then(({ user }) => {
-        AnalyticsService.signedIn("linkedin", user);
-        return fetch("/api/auth/session", { method: "POST" });
-      })
-      .then(() => setTokenExchangeDone(true))
-      .catch((err: Error) => {
-        logger.error("LinkedIn sign-in completion failed:", err);
-        setError("Unable to sign in. Try again.");
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!tokenExchangeDone || !user) {
+    if (handoff !== "signedIn" || !user) {
       return;
     }
     let cancelled = false;
@@ -109,7 +79,7 @@ function LinkedInCompleteInner() {
     return () => {
       cancelled = true;
     };
-  }, [destination, router, tokenExchangeDone, user]);
+  }, [destination, router, handoff, user]);
 
   const suggestions = useMemo(() => {
     const source = name || user?.displayName || "";
@@ -193,10 +163,13 @@ function LinkedInCompleteInner() {
     }
   };
 
-  if (error) {
+  if (handoff === "failed") {
     return (
       <FormPage width="narrow">
-        <AuthHeader title="Sign-in failed." description={error} />
+        <AuthHeader
+          title="Sign-in failed."
+          description="Unable to sign in. Try again."
+        />
         <AuthTextLink
           href={`/signin?redirect=${encodeURIComponent(destination)}`}
           className="inline-block text-control"
@@ -207,7 +180,7 @@ function LinkedInCompleteInner() {
     );
   }
 
-  if (!tokenExchangeDone || profileLoading || !user) {
+  if (handoff !== "signedIn" || profileLoading || !user) {
     return (
       <FormPage width="narrow">
         <div className="flex flex-col items-center justify-center gap-4 py-8">

@@ -1,9 +1,17 @@
 import { z } from "zod";
 
+export const FEEDBACK_MAX = 2000;
+
+/** How soon a person answers a note. */
+export const REPLY_PROMISE = {
+  short: "24–48h",
+  long: "24–48 hours",
+} as const;
+
 /** What the Feedback tab sends: a kind and a note in the person's words. */
 export const feedbackInputSchema = z.object({
   kind: z.enum(["broken", "idea"]),
-  text: z.string().trim().min(1).max(2000),
+  text: z.string().trim().min(1).max(FEEDBACK_MAX),
 });
 export type FeedbackInput = z.infer<typeof feedbackInputSchema>;
 export type FeedbackKind = FeedbackInput["kind"];

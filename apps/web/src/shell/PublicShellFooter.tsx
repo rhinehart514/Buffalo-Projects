@@ -2,12 +2,13 @@
 
 import { usePathname } from "next/navigation";
 
-import { PUBLIC_FOOTER_GROUPS } from "./publicNavigation";
-import { useHomeHref, useShellSession } from "./useShellPlaces";
+import { hasSiteFooter, PUBLIC_FOOTER_GROUPS } from "./publicNavigation";
+import { useHomeHref, useShellSession } from "./useShellSession";
 
 import { Link } from "@/components/common/Link";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -41,7 +42,7 @@ function FooterAccount({ pathname }: { readonly pathname: string }) {
   if (user) {
     return (
       <Link
-        href="/projects"
+        href={PROJECTS_PATH}
         className={cn(linkClass, "inline-flex min-h-11 w-fit items-center")}
       >
         Your projects →
@@ -66,20 +67,12 @@ function FooterAccount({ pathname }: { readonly pathname: string }) {
 const ASKS_FOR_EMAIL =
   /^\/(?:employers|organizations\/add|organizations\/[^/]+\/claim)(?:\/|$)/u;
 
-// Your own screens: the site's footer is for finding Buffalo, not for work.
-const SIGNED_IN_ONLY = /^\/(?:b|agents)(?:\/|$)/u;
-/** The door signed out, your own work signed in. */
-const YOURS_SIGNED_IN = /^\/(?:projects|saved)(?:\/|$)/u;
-
 export function PublicShellFooter() {
   const home = useHomeHref();
   const pathname = usePathname() ?? "";
   const session = useShellSession();
   // Projects is crawled signed out, so its footer stays in the first paint.
-  if (
-    SIGNED_IN_ONLY.test(pathname) ||
-    (YOURS_SIGNED_IN.test(pathname) && session === "in")
-  ) {
+  if (!hasSiteFooter(pathname, session === "in")) {
     return null;
   }
   return (

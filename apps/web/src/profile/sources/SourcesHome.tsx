@@ -43,6 +43,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { whyFailed } from "@/lib/http/whyFailed";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { kindMarks, markWords } from "@/profile/marks";
 import {
   fetchYourProjects,
@@ -67,12 +68,12 @@ import { readOwner } from "@/stores/ownerReads";
 import { DAY_MS } from "@/time/duration";
 
 /*
- * Sources, a tab of Projects (12/14, the coverage map on the Instrument
- * frame; a tab since 12/21): the bar with one blue Connect a source, four figures (charts filled, what
- * needs you, sold, people reached), the map of every project's charts
- * filled or waiting on a source, then every source read nightly. A cell or
- * row opens the project's panel with the key field in place. A key is
- * sealed on the server and never shown again.
+ * Sources, a tab of Projects (the coverage map on the Instrument frame): the
+ * bar with one blue Connect a source, four figures (charts filled, what needs
+ * you, sold, people reached), the map of every project's charts filled or
+ * waiting on a source, then every source read nightly. A cell or row opens the
+ * project's panel with the key field in place. A key is sealed on the server
+ * and never shown again.
  */
 
 const PHONE = "(max-width: 639px)";
@@ -275,11 +276,12 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
     : null;
 
   const remove = async (row: SourceRow) => {
-    const result = await removeYourSource(
-      await ownerToken(),
-      row.projectId,
-      row.sourceId,
-    );
+    const result = await ownerToken()
+      .then((token) => removeYourSource(token, row.projectId, row.sourceId))
+      .catch(() => ({
+        ok: false as const,
+        error: `Couldn’t remove ${row.label}. Try again.`,
+      }));
     if (!result.ok) {
       say({
         look: "toast",
@@ -330,7 +332,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
           <Empty
             title="Sources belong to a project, and you don’t have one yet."
             description={`Start one here, or let your agent do it: add ${AGENT_MCP_URL} to Claude or ChatGPT and say “start my projects on Buffalo Projects.”`}
-            action={{ href: "/projects", label: "Start a project" }}
+            action={{ href: PROJECTS_PATH, label: "Start a project" }}
           />
         ) : (
           <>

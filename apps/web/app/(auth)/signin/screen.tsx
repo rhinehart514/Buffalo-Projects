@@ -23,10 +23,7 @@ import { SourceMark } from "@/icons/SourceMark";
 import { authContext } from "@/lib/authContext";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
-import {
-  isResourceAccessRedirect,
-  requiresVerifiedResourceAccess,
-} from "@/lib/resourceAccessRedirect";
+import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { signInErrorMessage } from "@/lib/signInErrors";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { authService } from "@/services/firebaseAuth";
@@ -80,7 +77,7 @@ export function SignInScreen({
     }
     // With nowhere to return to, a signed-in person lands on their profile.
     const destination = authReturnPath(redirectParam) ?? "/app";
-    if (requiresVerifiedResourceAccess(destination) && !user.emailVerified) {
+    if (isResourceAccessRedirect(destination) && !user.emailVerified) {
       return undefined;
     }
     // The middleware lets /app through on the navigation cookie, which can be
@@ -225,7 +222,7 @@ export function SignInScreen({
     user &&
     !user.emailVerified &&
     !authLoading &&
-    requiresVerifiedResourceAccess(redirect) &&
+    isResourceAccessRedirect(redirect) &&
     redirect
   ) {
     return (

@@ -34,7 +34,7 @@ import {
 import { ESCALATE_DAYS } from "@/projectRecord/queue";
 import { peekOwnerRead } from "@/stores/ownerReads";
 
-// The board by person (12/16): a lane for each person and agent holding a
+// The board by person: a lane for each person and agent holding a
 // move on the projects in view, read from each project's open handoffs,
 // which everyone on that project can already open. Moves, never hours.
 

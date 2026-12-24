@@ -1,5 +1,5 @@
 /* The board language on a public Index page (the canvas's IndexRow and its
-   group, 12/17): rows edge to edge on the pane's hairlines, no plate. */
+   group): rows edge to edge on the pane's hairlines, no plate. */
 
 /* Over the Index group's grid: a board's rows meet its head. */
 .board:is(section, div) {

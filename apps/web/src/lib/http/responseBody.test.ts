@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  readRemoteResponseText,
-  readRemoteJson,
-  readResponseText,
-} from "./responseBody";
-import { z } from "zod";
+import { readRemoteResponseText, readResponseText } from "./responseBody";
 
 const collectorError = (
   message: string,
@@ -82,21 +77,5 @@ describe("bounded response policies", () => {
       code: "response_too_large",
       message: "Response exceeds 2 bytes",
     });
-  });
-
-  it("retains provider JSON body, syntax and schema failure distinctions", async () => {
-    const schema = z.object({ value: z.string() });
-    await expect(
-      readRemoteJson(new Response('{"value":"source"}'), schema, 100),
-    ).resolves.toEqual({ ok: true, value: { value: "source" } });
-    await expect(
-      readRemoteJson(new Response("invalid"), schema, 100),
-    ).resolves.toEqual({ ok: false, reason: "json" });
-    await expect(
-      readRemoteJson(new Response("{}"), schema, 100),
-    ).resolves.toEqual({ ok: false, reason: "schema" });
-    await expect(
-      readRemoteJson(new Response("too large"), schema, 2),
-    ).resolves.toEqual({ ok: false, reason: "body" });
   });
 });

@@ -6,83 +6,37 @@ import {
   useRef,
   useState,
   useTransition,
-  type ComponentType,
   type RefObject,
 } from "react";
 
 import styles from "./CommandMenu.module.css";
+import { PLACE_ICONS, type PlaceIcon } from "./placeIcons";
 import {
   KEPT_FILTERS,
-  SAVED_PATH,
+  shellPlaces,
+  SAVED,
+  SITE_SEARCHES,
+  isUnder,
   yourPlaces,
-  type ShellPlaceKey,
-  type YourPlace,
 } from "./publicNavigation";
-import { useShellPlaces, useSignedIn } from "./useShellPlaces";
+import { useSignedIn } from "./useShellSession";
 
 import { useReportPending } from "@/components/common/navigationPending";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Autocomplete } from "@/components/ui/Autocomplete";
 import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
-import {
-  BookmarkSimple,
-  Bot,
-  Briefcase,
-  Buildings,
-  Calendar,
-  CurrencyDollar,
-  GridFour,
-  MagnifyingGlass,
-  MapTrifold,
-  Plus,
-} from "@/icons";
+import { MagnifyingGlass, MapTrifold } from "@/icons";
 import { useShellYours } from "@/profile/yourProjectsStore";
 import { MAP_PATH } from "@/search/view";
-
-type IconType = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
 
 /** One row of the menu: a place to go, or a search to run. */
 export interface CommandItem {
   readonly key: string;
   readonly label: string;
   readonly href: string;
-  readonly icon: IconType;
+  readonly icon: PlaceIcon;
 }
-
-/*
- * The lists the site search box searches, each by its own address (`?q=`),
- * the same GET the box sends: the menu runs the box's search, it does not
- * keep one of its own.
- */
-const SEARCHES = [
-  { key: "jobs", noun: "jobs", action: "/jobs", icon: Briefcase },
-  { key: "events", noun: "events", action: "/events", icon: Calendar },
-  {
-    key: "organizations",
-    noun: "organizations",
-    action: "/organizations",
-    icon: Buildings,
-  },
-  {
-    key: "funding",
-    noun: "funding",
-    action: "/funding",
-    icon: CurrencyDollar,
-  },
-  { key: "map", noun: "the map", action: MAP_PATH, icon: MapTrifold },
-] as const;
-
-const PLACE_ICONS = {
-  jobs: Briefcase,
-  events: Calendar,
-  organizations: Buildings,
-  funding: CurrencyDollar,
-  projects: GridFour,
-  agents: Bot,
-  saved: BookmarkSimple,
-  start: Plus,
-} satisfies Record<ShellPlaceKey | YourPlace["key"], IconType>;
 
 /** Your own projects, each at its room; none signed out. */
 function useProjects(): CommandItem[] {
@@ -90,14 +44,14 @@ function useProjects(): CommandItem[] {
     key: `project-${project.id}`,
     label: project.name,
     href: project.path,
-    icon: GridFour,
+    icon: PLACE_ICONS.projects,
   }));
 }
 
 /** The places: Buffalo's, then the map, then yours. */
 function usePlaces(): CommandItem[] {
   const signedIn = useSignedIn();
-  const places = useShellPlaces();
+  const places = shellPlaces();
   const start = places.find((place) => place.key === "projects");
   const projects = useShellYours()?.projects.length ?? 0;
   const yours: CommandItem[] = signedIn
@@ -114,15 +68,15 @@ function usePlaces(): CommandItem[] {
                 key: "go-start",
                 label: start.label,
                 href: start.href,
-                icon: Plus,
+                icon: PLACE_ICONS.start,
               },
             ]
           : []),
         {
           key: "go-saved",
-          label: "Saved",
-          href: SAVED_PATH,
-          icon: BookmarkSimple,
+          label: SAVED.label,
+          href: SAVED.href,
+          icon: PLACE_ICONS.saved,
         },
       ];
   const buffalo = places
@@ -156,10 +110,11 @@ export function commandItems(
   if (!words) {
     return [...places];
   }
-  const here = SEARCHES.filter((search) => pathname.startsWith(search.action));
+  const lists = Object.values(SITE_SEARCHES);
+  const here = lists.filter((search) => isUnder(search.action, pathname));
   const searches = [
     ...here,
-    ...SEARCHES.filter((search) => !here.includes(search)),
+    ...lists.filter((search) => !here.includes(search)),
   ].map((search) => {
     const next = new URLSearchParams({ q: words });
     // The list you are on keeps its filters; another list starts clean.
@@ -170,7 +125,7 @@ export function commandItems(
       }
     }
     return {
-      key: `search-${search.key}`,
+      key: `search-${search.action}`,
       label: `Search ${search.noun} for “${words}”`,
       href: `${search.action}?${next.toString().replaceAll("+", "%20")}`,
       icon: MagnifyingGlass,

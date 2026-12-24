@@ -21,39 +21,39 @@ const item = (id: string, href = "/projects") => ({
   prs: [],
 });
 const releases: Release[] = [
-  { date: "2026-12-14", day: 1, items: [item("a")] },
-  { date: "2026-12-15", day: 2, items: [item("b", "/funding"), item("c")] },
-  { date: "2026-12-17", day: 3, items: [item("d")] },
+  { date: "2026-12-21", items: [item("a")] },
+  { date: "2026-12-22", items: [item("b", "/funding"), item("c")] },
+  { date: "2026-12-24", items: [item("d")] },
 ];
 
 describe("the ship log", () => {
   it("never shows a release before its day", () => {
-    const log = shipLog("2026-12-16", releases);
+    const log = shipLog("2026-12-23", releases);
     expect(log.map((entry) => entry.key)).toEqual([
-      "2026-12-15:b",
-      "2026-12-15:c",
-      "2026-12-14:a",
+      "2026-12-22:b",
+      "2026-12-22:c",
+      "2026-12-21:a",
     ]);
     expect(log[0]?.area).toBe("FUNDING");
   });
 
   it("counts days shipped in a row from the log, not a made-up number", () => {
-    const log = shipLog("2026-12-16", releases);
-    expect(shippedStreak(log, "2026-12-16")).toEqual({
+    const log = shipLog("2026-12-23", releases);
+    expect(shippedStreak(log, "2026-12-23")).toEqual({
       days: 2,
-      since: "2026-12-14",
+      since: "2026-12-21",
       changes: 3,
       shippedToday: false,
     });
-    expect(shippedStreak(log, "2026-12-15").shippedToday).toBe(true);
-    expect(shippedStreak(log, "2026-12-18").days).toBe(0);
-    expect(missedDays(log, "2026-12-18")).toBe(2);
+    expect(shippedStreak(log, "2026-12-22").shippedToday).toBe(true);
+    expect(shippedStreak(log, "2026-12-25").days).toBe(0);
+    expect(missedDays(log, "2026-12-25")).toBe(2);
   });
 
   it("steps over a weekend, so Friday then Monday is two days, none missed", () => {
     const run: Release[] = [
-      { date: "2026-12-18", day: 1, items: [item("a")] },
-      { date: "2026-12-21", day: 2, items: [item("b")] },
+      { date: "2026-12-18", items: [item("a")] },
+      { date: "2026-12-21", items: [item("b")] },
     ];
     const log = shipLog("2026-12-22", run);
     expect(shippedStreak(log, "2026-12-21")).toEqual({
@@ -68,10 +68,22 @@ describe("the ship log", () => {
     expect(missedDays(log, "2026-12-22")).toBe(0);
   });
 
+  it("counts no missed day after the run, and keeps later changes", () => {
+    const later: Release[] = [
+      ...releases,
+      { date: "2027-03-02", items: [item("later")] },
+    ];
+    const log = shipLog("2027-03-08", later);
+    expect(log[0]?.href).toBe("/changelog#2027-03-02-later");
+    expect(missedDays(log, "2027-03-08")).toBe(
+      missedDays(shipLog("2027-01-02", releases), "2027-01-02"),
+    );
+  });
+
   it("shows what shipped since the day you last looked", () => {
-    const log = shipLog("2026-12-17", releases);
-    expect(newSince(log, "2026-12-15").map((e) => e.key)).toEqual([
-      "2026-12-17:d",
+    const log = shipLog("2026-12-24", releases);
+    expect(newSince(log, "2026-12-22").map((e) => e.key)).toEqual([
+      "2026-12-24:d",
     ]);
     expect(newSince(log, null)).toHaveLength(4);
     expect(sinceLabel("2026-12-11", "2026-12-16")).toBe("Friday");
@@ -79,11 +91,11 @@ describe("the ship log", () => {
   });
 
   it("lays one square per day, today's week last", () => {
-    const weeks = streakWeeks(shipLog("2026-12-16", releases), "2026-12-16", 2);
+    const weeks = streakWeeks(shipLog("2026-12-23", releases), "2026-12-23", 2);
     expect(weeks).toHaveLength(2);
     const days = weeks.flat();
-    expect(days.find((d) => d.date === "2026-12-15")?.level).toBe(2);
-    expect(days.find((d) => d.date === "2026-12-19")?.future).toBe(true);
+    expect(days.find((d) => d.date === "2026-12-22")?.level).toBe(2);
+    expect(days.find((d) => d.date === "2026-12-26")?.future).toBe(true);
   });
 });
 

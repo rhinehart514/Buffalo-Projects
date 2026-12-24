@@ -32,7 +32,7 @@ import { peekOwnerRead } from "@/stores/ownerReads";
 import type { MyTeam } from "@/teams/client";
 
 /*
- * A row's own actions (12/18), from the button at its end. What works today
+ * A row's own actions, from the button at its end. What works today
  * comes first; "Add from Buffalo" opens the lists with this project as the
  * one their pages add to.
  */

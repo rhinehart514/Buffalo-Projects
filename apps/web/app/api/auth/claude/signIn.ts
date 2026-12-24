@@ -19,6 +19,7 @@ import {
   type ProviderRefusal,
 } from "@/builders/providerSignIn";
 import { oauthRequest } from "@/lib/http/oauthConnection";
+import type { SignInErrorReason } from "@/lib/signInErrors";
 import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
@@ -57,9 +58,7 @@ export function newOidcNonce(): string {
 
 /** Why a Claude sign-in stopped; each maps to `/signin?error=claude_<reason>`. */
 export class ClaudeSignInRefused extends Error {
-  constructor(
-    readonly reason: ProviderRefusal | "unverified_email" | "token_failed",
-  ) {
+  constructor(readonly reason: SignInErrorReason<"claude">) {
     super(`Claude sign-in refused: ${reason}`);
     this.name = "ClaudeSignInRefused";
   }

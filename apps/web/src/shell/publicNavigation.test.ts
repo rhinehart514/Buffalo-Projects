@@ -1,10 +1,14 @@
+import { globSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
-  isShellPlaceCurrent,
+  hasSiteFooter,
+  isPlaceCurrent,
   PUBLIC_FOOTER_GROUPS,
   PUBLIC_FOOTER_LINKS,
   shellPlaces,
+  siteSearchFor,
   type ShellPlace,
 } from "./publicNavigation";
 
@@ -49,29 +53,22 @@ describe("public navigation", () => {
   });
 
   it("marks the place that holds a page, its detail pages included", () => {
-    expect(isShellPlaceCurrent(place("jobs"), "/jobs")).toBe(true);
-    expect(isShellPlaceCurrent(place("jobs"), "/jobs/employer/example")).toBe(
-      true,
-    );
-    expect(isShellPlaceCurrent(place("events"), "/events/example")).toBe(true);
+    expect(isPlaceCurrent(place("jobs"), "/jobs")).toBe(true);
+    expect(isPlaceCurrent(place("jobs"), "/jobs/employer/example")).toBe(true);
+    expect(isPlaceCurrent(place("events"), "/events/example")).toBe(true);
+    expect(isPlaceCurrent(place("funding"), "/funding/sbir-1")).toBe(true);
+    expect(isPlaceCurrent(place("funding"), "/fundingx")).toBe(false);
     expect(
-      isShellPlaceCurrent(place("organizations"), "/organizations/x/claim"),
+      isPlaceCurrent(place("organizations"), "/organizations/x/claim"),
     ).toBe(true);
-    expect(isShellPlaceCurrent(place("jobs"), "/")).toBe(false);
-    expect(isShellPlaceCurrent(place("jobs"), "/jobs-report")).toBe(false);
-    expect(isShellPlaceCurrent(place("organizations"), "/app/team")).toBe(
-      false,
-    );
+    expect(isPlaceCurrent(place("jobs"), "/")).toBe(false);
+    expect(isPlaceCurrent(place("jobs"), "/jobs-report")).toBe(false);
+    expect(isPlaceCurrent(place("organizations"), "/app/team")).toBe(false);
   });
 
   it("puts Your projects and each project's room under Projects", () => {
-    for (const path of [
-      "/projects",
-      "/builders",
-      "/b/someone",
-      "/b/someone/a-project",
-    ]) {
-      expect(isShellPlaceCurrent(place("projects"), path)).toBe(true);
+    for (const path of ["/projects", "/b/someone", "/b/someone/a-project"]) {
+      expect(isPlaceCurrent(place("projects"), path)).toBe(true);
     }
     for (const path of [
       "/",
@@ -81,7 +78,7 @@ describe("public navigation", () => {
       "/bread",
       "/start",
     ]) {
-      expect(isShellPlaceCurrent(place("projects"), path)).toBe(false);
+      expect(isPlaceCurrent(place("projects"), path)).toBe(false);
     }
   });
 
@@ -99,5 +96,83 @@ describe("public navigation", () => {
     expect(
       PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/developers"),
     ).toHaveLength(1);
+  });
+});
+
+/** Every page of one route group, as an address with its parameters filled in. */
+function pagesIn(group: string): string[] {
+  return globSync(`app/(${group})/**/page.tsx`).map(
+    (file) =>
+      `/${file
+        .split("/")
+        .slice(2, -1)
+        .filter((segment) => !segment.startsWith("("))
+        .map((segment) => segment.replace(/^\[.*\]$/u, "example"))
+        .join("/")}`,
+  );
+}
+
+describe("a signed-in person's own screens", () => {
+  const own = [...pagesIn("authenticated"), ...pagesIn("profile")];
+
+  it("finds the pages to check", () => {
+    expect(own).toContain("/app/settings");
+    expect(own).toContain("/b/example/example");
+  });
+
+  // A new one must be named in SITE_PAGES (publicNavigation.ts).
+  it.each(own)("%s has no site search and no site footer", (path) => {
+    expect(siteSearchFor(path)).toBeNull();
+    expect(hasSiteFooter(path, true)).toBe(false);
+  });
+
+  it("keeps the footer for a visitor on the places that greet one", () => {
+    expect(hasSiteFooter("/projects", false)).toBe(true);
+    expect(hasSiteFooter("/saved", false)).toBe(true);
+    expect(hasSiteFooter("/b/someone", false)).toBe(false);
+    expect(hasSiteFooter("/jobs", true)).toBe(true);
+  });
+});
+
+describe("the search bar's target", () => {
+  const counts = {
+    jobs: { count: 3723, window: "today" },
+    events: { count: 427, window: "this week" },
+  };
+  it.each([
+    ["/jobs", "/jobs", "Search 3,723 jobs"],
+    ["/jobs/role/nurse", "/jobs", "Search 3,723 jobs"],
+    ["/events", "/events", "Search events"],
+    ["/events/abc", "/events", "Search events"],
+    ["/organizations/x", "/organizations", "Search organizations"],
+    ["/funding/sbir-1", "/funding", "Search funding"],
+    ["/map", "/map", "Search the map"],
+    ["/", "/jobs", "Search 3,723 jobs"],
+    ["/about", "/jobs", "Search 3,723 jobs"],
+    ["/reports", "/jobs", "Search 3,723 jobs"],
+  ])("on %s searches %s", (path, action, placeholder) => {
+    expect(siteSearchFor(path, counts)).toMatchObject({
+      action,
+      placeholder,
+    });
+  });
+
+  it("says what it searches without a number when it has none", () => {
+    expect(siteSearchFor("/jobs")?.placeholder).toBe("Search jobs");
+  });
+
+  it.each([
+    "/admin",
+    "/app/settings",
+    "/signin",
+    "/projects",
+    "/b/ada/x",
+    "/saved",
+    "/agents",
+    // These lists filter as you type in a field of their own.
+    "/organizations",
+    "/funding",
+  ])("shows no bar on %s", (path) => {
+    expect(siteSearchFor(path, counts)).toBeNull();
   });
 });

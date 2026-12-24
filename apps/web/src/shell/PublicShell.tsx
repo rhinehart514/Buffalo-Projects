@@ -1,36 +1,26 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import {
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { CommandMenu, openCommandMenu } from "./CommandMenu";
 import { PhoneBar } from "./PhoneBar";
+import { PLACE_ICONS } from "./placeIcons";
 import {
-  isShellPlaceCurrent,
-  isSavedPage,
-  isYourPlaceCurrent,
-  SAVED_PATH,
+  isPlaceCurrent,
+  shellPlaces,
+  SAVED,
   yourPlaces,
   type YourPlace,
-  keepsOwnChrome,
   siteSearchFor,
   type ShellCount,
   type ShellCounts,
   type ShellPlace,
-  type ShellPlaceKey,
 } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
-import { PublicShellNav } from "./PublicShellNav";
 import { PublicShellSearch } from "./PublicShellSearch";
 import { useYourProjectCount, YourProjectRows, YoursStrip } from "./ShellYours";
-import { useHomeHref, useShellPlaces, useShellSession } from "./useShellPlaces";
+import { useHomeHref, useShellSession } from "./useShellSession";
 import { YouMenu, YouTrigger } from "./YouMenu";
 
 import { Link } from "@/components/common/Link";
@@ -38,34 +28,12 @@ import { Sheet } from "@/components/patterns/Sheet";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button } from "@/components/ui/Button";
 import { Key } from "@/components/ui/Key";
-import {
-  BookmarkSimple,
-  Bot,
-  Briefcase,
-  Buildings,
-  Calendar,
-  CurrencyDollar,
-  GridFour,
-  MagnifyingGlass,
-  Menu,
-  Plus,
-} from "@/icons";
+import { BookmarkSimple, MagnifyingGlass, Menu } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useShellYours } from "@/profile/yourProjectsStore";
 import { ReleasesHost, ReleasesRail } from "@/releases/ShellReleases";
 import { MAP_PATH } from "@/search/view";
 import { useAuthStore } from "@/stores/authStore";
-
-const PLACE_ICONS: Record<
-  ShellPlaceKey,
-  ComponentType<{ size?: number; "aria-hidden"?: boolean }>
-> = {
-  jobs: Briefcase,
-  events: Calendar,
-  projects: GridFour,
-  organizations: Buildings,
-  funding: CurrencyDollar,
-};
 
 export type { ShellCount, ShellCounts };
 
@@ -97,7 +65,7 @@ function PlaceLink({
   onNavigate?: () => void;
 }) {
   // Signed out, /projects is where a project starts: a plus, not a grid.
-  const PlaceIcon = place.key === "projects" ? Plus : PLACE_ICONS[place.key];
+  const PlaceIcon = PLACE_ICONS[place.key === "projects" ? "start" : place.key];
   return (
     <Link
       href={place.href}
@@ -130,27 +98,17 @@ function SavedLink({
 }) {
   return (
     <Link
-      href={SAVED_PATH}
+      href={SAVED.href}
       aria-current={current ? "page" : undefined}
       className={styles["place"]}
       data-saved-link
       onClick={onNavigate}
     >
       <BookmarkSimple size={16} aria-hidden />
-      <span className={styles["word"]}>Saved</span>
+      <span className={styles["word"]}>{SAVED.label}</span>
     </Link>
   );
 }
-
-const YOUR_ICONS: Record<
-  YourPlace["key"],
-  ComponentType<{ size?: number; "aria-hidden"?: boolean }>
-> = {
-  projects: GridFour,
-  agents: Bot,
-  saved: BookmarkSimple,
-  start: Plus,
-};
 
 /** One of your own places, with what is waiting on you beside it. */
 function YourLink({
@@ -162,7 +120,7 @@ function YourLink({
   current: boolean;
   onNavigate?: (() => void) | undefined;
 }) {
-  const PlaceIcon = YOUR_ICONS[place.key];
+  const PlaceIcon = PLACE_ICONS[place.key];
   const projectCount = useYourProjectCount();
   const count = place.key === "projects" ? projectCount : null;
   return (
@@ -186,7 +144,7 @@ function YourLink({
 }
 
 /**
- * The places as a list, in two halves (12/14): yours on top, Buffalo's under
+ * The places as a list, in two halves: yours on top, Buffalo's under
  * their name. Signed in, yours is Your projects with each project under it,
  * then Saved; signed out, Start a project, then Saved.
  */
@@ -234,7 +192,7 @@ function PlaceList({
             <li key={place.key}>
               <YourLink
                 place={place}
-                current={!inRoom && isYourPlaceCurrent(place, pathname)}
+                current={!inRoom && isPlaceCurrent(place, pathname)}
                 onNavigate={onNavigate}
               />
               {place.key === "projects" ? (
@@ -255,7 +213,7 @@ function PlaceList({
             ) : null}
             <li>
               <SavedLink
-                current={isSavedPage(pathname)}
+                current={isPlaceCurrent(SAVED, pathname)}
                 onNavigate={onNavigate}
               />
             </li>
@@ -356,10 +314,9 @@ function Account({
  * their counts, and
  * your avatar menu (settings, sign out) at its foot. Narrower, a compact top
  * bar opens the same places in a sheet. The one search, which searches the
- * list you are on (12/10), sits at the top of the sidebar on a wide screen
+ * list you are on, sits at the top of the sidebar on a wide screen
  * and at the foot of the page on a phone; a page with its own field (the
- * map, the Projects canvas) keeps that one instead. Art-directed pages
- * keep the top bar.
+ * map, the Projects canvas) keeps that one instead.
  */
 export function PublicShell({
   counts = {},
@@ -371,8 +328,7 @@ export function PublicShell({
 }) {
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
-  const ownChrome = keepsOwnChrome(pathname);
-  const places = useShellPlaces();
+  const places = shellPlaces();
   const session = useShellSession();
   const hasProjects = Boolean(useYourProjectCount());
   const home = useHomeHref();
@@ -381,13 +337,10 @@ export function PublicShell({
   const sideSearchRef = useRef<HTMLInputElement>(null);
   const dockSearchRef = useRef<HTMLInputElement>(null);
   // The map keeps its search bar at a phone's foot; every other list has
-  // its own field or the top bar's glass (the tab bar took the foot, 12/17).
+  // its own field or the top bar's glass (the tab bar took the foot).
   const docked = search?.action === MAP_PATH;
 
   useEffect(() => {
-    if (ownChrome) {
-      return;
-    }
     const focus = (event: KeyboardEvent) => {
       // "/" reaches the field for this page: its own (Projects' filter, a
       // list's IndexSearch), else the list search in the sidebar. ⌘K is
@@ -416,21 +369,11 @@ export function PublicShell({
     };
     document.addEventListener("keydown", focus);
     return () => document.removeEventListener("keydown", focus);
-  }, [ownChrome]);
+  }, []);
 
-  if (ownChrome) {
-    return (
-      <div className={styles["shell"]} data-chrome="top">
-        <PublicShellNav />
-        <div className={styles["body"]}>{children}</div>
-        <CommandMenu />
-      </div>
-    );
-  }
-
-  const current = (place: ShellPlace) => isShellPlaceCurrent(place, pathname);
+  const current = (place: ShellPlace) => isPlaceCurrent(place, pathname);
   return (
-    <div className={styles["shell"]} data-chrome="side">
+    <div className={styles["shell"]}>
       <a href="#main-content" className={styles["skip"]}>
         Skip to content
       </a>
@@ -548,7 +491,7 @@ export function PublicShell({
         ) : null}
       </div>
       <CommandMenu />
-      {/* Signed in only: a visitor is never met by a pop-up (12/21). */}
+      {/* Signed in only: a visitor is never met by a pop-up. */}
       {session === "in" ? (
         // Never over an organization's page, nor the sign-in link on the way
         // there: a claim link lands its new keeper on the controls they came
@@ -566,7 +509,7 @@ export function PublicShell({
 }
 
 /**
- * Signed out, the sidebar's foot (the canvas's visitor sidebar, 12/17):
+ * Signed out, the sidebar's foot (the canvas's visitor sidebar):
  * why to sign in, in one line, and Sign in, which opens the same door as
  * the You menu.
  */

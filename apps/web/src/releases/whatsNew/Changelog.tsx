@@ -10,6 +10,7 @@ import {
 
 import { Link } from "@/components/common/Link";
 import { ReadPage } from "@/components/patterns/ReadPage";
+import { counted } from "@/lib/counted";
 import { RELEASES_PATH } from "@/releases/releases";
 
 const LONG = new Intl.DateTimeFormat("en-GB", {
@@ -43,12 +44,14 @@ export function Changelog({ today }: { today: string }) {
           <div className={styles["streakHead"]}>
             <div className={styles["streakCount"]}>
               <h1 id="streak-title" className={styles["streakTitle"]}>
-                {streak.days} {streak.days === 1 ? "day" : "days"} in a row
+                {streak.days
+                  ? `${counted(streak.days, "day")} in a row`
+                  : "What’s new"}
               </h1>
               {streak.since ? (
                 <p className={styles["mono"]}>
                   SINCE {LONG.format(at(streak.since)).toUpperCase()} ·{" "}
-                  {streak.changes} {streak.changes === 1 ? "CHANGE" : "CHANGES"}
+                  {counted(streak.changes, "CHANGE", "CHANGES")}
                 </p>
               ) : null}
             </div>
@@ -119,8 +122,8 @@ export function Changelog({ today }: { today: string }) {
           </ol>
           <div className={styles["ledgerFoot"]}>
             <span className={styles["mono"]}>
-              {streak.days} {streak.days === 1 ? "DAY" : "DAYS"} · {missed}{" "}
-              MISSED
+              {streak.days ? `${counted(streak.days, "DAY", "DAYS")} · ` : null}
+              {missed} MISSED
             </span>
             <Link href={RELEASES_PATH} className={styles["full"]}>
               Full log →

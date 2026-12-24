@@ -1,4 +1,4 @@
-/* A project's timeline (12/14): a lane per kind of evidence on one axis,
+/* A project's timeline: a lane per kind of evidence on one axis,
    the same on the project page and in Peek. */
 
 .timeline {
@@ -40,20 +40,6 @@
   font-size: var(--text-micro);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.laneEmpty {
-  display: block;
-  min-width: 0;
-  padding-inline: calc(var(--spacing) * 2);
-  border: 1px dashed var(--color-line-strong);
-  border-radius: var(--radius-control);
-}
-
-.laneEmpty > * {
-  min-height: calc(var(--spacing) * 5);
-  flex-wrap: nowrap;
-  gap: calc(var(--spacing) * 2);
 }
 
 .axis {
