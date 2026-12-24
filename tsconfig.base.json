@@ -20,12 +20,11 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "types": ["node"],
-    "baseUrl": ".",
     "paths": {
-      "@buffalo/project-client": ["packages/project-client/src/index.ts"],
-      "@buffalo/schema": ["packages/schema/src/index.ts"],
-      "@buffalo/schema/*": ["packages/schema/src/*"],
-      "buffalo-projects-mcp/servers": ["apps/mcp/src/servers.ts"]
+      "@buffalo/project-client": ["./packages/project-client/src/index.ts"],
+      "@buffalo/schema": ["./packages/schema/src/index.ts"],
+      "@buffalo/schema/*": ["./packages/schema/src/*"],
+      "buffalo-projects-mcp/servers": ["./apps/mcp/src/servers.ts"]
     }
   }
 }
