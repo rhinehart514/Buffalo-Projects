@@ -1,7 +1,10 @@
 // What an Organization's own people see and send on its public page.
 // Client-safe: shapes only.
 
-import { organizationLinkSchema } from "@buffalo/schema";
+import {
+  ORGANIZATION_DESCRIPTION_LIMIT,
+  organizationLinkSchema,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -54,7 +57,11 @@ export type TeamOnPageRecord = z.infer<typeof teamOnPageRecordSchema>;
 export const describeCommandSchema = z
   .object({
     expectedRevision: z.number().int().nonnegative(),
-    description: z.string().trim().max(4000).nullable(),
+    description: z
+      .string()
+      .trim()
+      .max(ORGANIZATION_DESCRIPTION_LIMIT)
+      .nullable(),
     website: z.string().trim().max(2000).nullable(),
     links: z.array(organizationLinkSchema).max(12),
   })
