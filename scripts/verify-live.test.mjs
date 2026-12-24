@@ -8,7 +8,8 @@ function fakeFetch(routes) {
   return async (url, init) => {
     const { pathname } = new URL(url);
     const key = `${init?.method ?? "GET"} ${pathname}`;
-    const route = routes[key];
+    const method = init?.body ? JSON.parse(init.body).method : "";
+    const route = routes[`${key} ${method}`] ?? routes[key];
     if (!route) return new Response("missing", { status: 404 });
     return new Response(route.body, {
       status: route.status ?? 200,
@@ -24,12 +25,15 @@ const HEALTHY = {
     body: `<urlset><url><loc>${BASE}/jobs/employer/acme</loc></url></urlset>`,
   },
   "GET /jobs/employer/acme": { body: "ok" },
-  "POST /mcp": {
+  "POST /mcp tools/list": {
+    body: '{"result":{"tools":[{"name":"search_jobs"}]}}',
+  },
+  "POST /mcp tools/call": {
     status: 401,
     headers: {
-      "www-authenticate": `Bearer realm="buffalo-projects", resource_metadata="${BASE}/.well-known/oauth-protected-resource/mcp"`,
+      "www-authenticate": `Bearer error="invalid_token", resource_metadata="${BASE}/.well-known/oauth-protected-resource/mcp"`,
     },
-    body: '{"error":{"message":"Not signed in."}}',
+    body: "{}",
   },
   "GET /.well-known/oauth-protected-resource/mcp": {
     body: JSON.stringify({ authorization_servers: [BASE] }),
@@ -44,23 +48,23 @@ test("a healthy site passes every smoke check", async () => {
     log: (line) => lines.push(line),
   });
   assert.equal(failed, 0, lines.join("\n"));
-  assert.equal(lines.length, 4);
+  assert.equal(lines.length, 5);
 });
 
-test("a broken jobs API and an MCP that answers without sign-in fail by name", async () => {
+test("a broken jobs API and an MCP that answers for a person's projects without sign-in fail by name", async () => {
   const lines = [];
   const failed = await runSmoke({
     base: BASE,
     fetcher: fakeFetch({
       ...HEALTHY,
       "GET /api/jobs": { status: 500, body: "boom" },
-      "POST /mcp": { body: '{"result":{"tools":[]}}' },
+      "POST /mcp tools/call": { body: '{"result":{"content":[]}}' },
     }),
     log: (line) => lines.push(line),
   });
   assert.equal(failed, 2);
   assert.match(lines.join("\n"), /FAIL {2}GET \/api\/jobs.*500/u);
-  assert.match(lines.join("\n"), /FAIL {2}POST \/mcp asks to sign in: answered 200, not 401/u);
+  assert.match(lines.join("\n"), /FAIL {2}POST \/mcp asks to sign in for a person's own projects: answered 200, not 401/u);
 });
 
 test("a cold rollout's timeouts and 503s are retried until the site answers", async () => {

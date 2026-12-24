@@ -4,6 +4,7 @@ import { withHostedRequestContext } from "buffalo-projects-mcp/servers";
 import { z } from "zod";
 
 import { asksForToolList, leanToolListBody } from "../../../mcp/leanToolList";
+import { readOpenRequest, withSecuritySchemes } from "../../../mcp/openCalls";
 import { createPublicMcpServer } from "../../../mcp/publicServer";
 
 import { syncLiveEvents } from "@/events/syncLiveEvents";
@@ -37,8 +38,12 @@ import { getSiteUrl } from "@/utils/env";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */
 const BODY_LIMIT = 300_000;
+/** Without a key nobody sends events, so a call is a short search. */
+const OPEN_BODY_LIMIT = 65_536;
 /** MCP messages a minute per key. Each tool call also spends from the record's own per-key budget. */
 const KEY_BUDGET = 120;
+
+const OWN_TOOL_LABEL = "your own projects, teams, handoffs and saved searches";
 
 const HEADERS = {
   "Cache-Control": "private, no-store",
@@ -50,9 +55,10 @@ function failure(status: number, code: number, message: string): Response {
 }
 
 /**
- * No key: point the client at sign-in (RFC 9728) for the address it called,
- * so Claude, ChatGPT, Cursor and VS Code open the browser instead of asking
- * anyone to paste a key. Both addresses answer this to any call without a live key.
+ * Point the client at sign-in (RFC 9728) for the address it called, so
+ * Claude, ChatGPT, Cursor and VS Code open the browser instead of asking
+ * anyone to paste a key. `/api/agent/mcp` answers this to any call without a
+ * live key; `/mcp` to a key that stopped working.
  */
 export function signInRequired(
   site: string,
@@ -73,6 +79,37 @@ export function signInRequired(
   return response;
 }
 
+/**
+ * A public caller reached for a person's own tool. Claude opens sign-in on
+ * the 401 and its header and never reads the body; ChatGPT documents the same
+ * challenge inside a tool result, so the body is that result.
+ */
+function ownToolNeedsSignIn(
+  site: string,
+  path: McpPath,
+  call: { readonly tool: string; readonly id: string | number | null },
+): Response {
+  const description = `Sign in to Buffalo Projects to use ${OWN_TOOL_LABEL}`;
+  const challenge = `Bearer error="invalid_token", error_description="${description}", resource_metadata="${site}${protectedResourceMetadataPath(path)}", scope="${OAUTH_SCOPES.join(" ")}"`;
+  return Response.json(
+    {
+      jsonrpc: "2.0",
+      id: call.id,
+      result: {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text: `${description}. It is free: your agent app opens the browser and you say yes once. Jobs, events, organizations and funding work without it.`,
+          },
+        ],
+        _meta: { "mcp/www_authenticate": [challenge] },
+      },
+    },
+    { status: 401, headers: { ...HEADERS, "WWW-Authenticate": challenge } },
+  );
+}
+
 /** Only a key opens this door, never a signed-in browser's cookie. */
 function keyFrom(request: Request): string | null {
   const match = /^Bearer (bpk?_\S+)$/u.exec(
@@ -84,10 +121,11 @@ function keyFrom(request: Request): string | null {
 /** The SDK gets a bounded UTF-8 body, or the caller gets why not. */
 async function boundedJsonRequest(
   request: Request,
+  maxBytes: number,
 ): Promise<Request | Response> {
   try {
     const body = await readTextBody(request, {
-      maxBytes: BODY_LIMIT,
+      maxBytes,
       requireJson: true,
       requireBody: true,
       fatalUtf8: true,
@@ -115,6 +153,12 @@ export interface AgentMcpDependencies {
   authenticate: (request: Request) => Promise<ActorGrant | null>;
   /** Agent keys and account keys both get the public tools and the project record. */
   createServer: (request: Request, grant: ActorGrant) => McpServer;
+  /**
+   * The server for a caller with no key. `listsOwnTools` names a person's own
+   * tools so an app knows what sign-in opens; a server that runs a tool never
+   * holds them.
+   */
+  createOpenServer: (request: Request, listsOwnTools: boolean) => McpServer;
   baseUrl: () => string;
   /** One row per record tool called, for the person's Agents page. Never throws. */
   recordCalls: (
@@ -136,6 +180,14 @@ const defaultDependencies: AgentMcpDependencies = {
         canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
         waitingCount: () => countWaiting(adminDb, grant),
       },
+    }),
+  createOpenServer: (request, listsOwnTools) =>
+    createPublicMcpServer({
+      jobs: {
+        reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
+      },
+      record: listsOwnTools ? { canManage: false } : false,
+      signedOut: true,
     }),
   baseUrl: getSiteUrl,
   recordCalls: (grant, calls) =>
@@ -203,14 +255,17 @@ export function answeredRecordCalls(
 }
 
 /**
- * The MCP for a caller with a key, over stateless Streamable HTTP: every
- * public tool plus the key owner's project record, at `/mcp` and at
- * `/api/agent/mcp` alike. Every request carries its
+ * The MCP over stateless Streamable HTTP. With a key it is every public tool
+ * plus the key owner's project record, at `/mcp` and `/api/agent/mcp` alike.
+ * With none, `/mcp` (`open`) still runs the public tools and
+ * `/api/agent/mcp`, the address for a person's own work, asks to sign in.
+ * Every request carries its
  * key; the tools call the site's own APIs with that key, so they act as the
  * key's owner and every gate on those APIs still applies.
  */
 export function createAgentMcpPostHandler(
   overrides: Partial<AgentMcpDependencies> = {},
+  { open = false }: { readonly open?: boolean } = {},
 ) {
   const dependencies = { ...defaultDependencies, ...overrides };
   return async function POST(incoming: Request): Promise<Response> {
@@ -228,6 +283,9 @@ export function createAgentMcpPostHandler(
     if (!ipLimit.allowed) {
       logMcpRefusal(incoming, endpoint, "rate-limit");
       return ipLimit.response ?? failure(429, -32029, "Rate limit exceeded");
+    }
+    if (open && incoming.headers.get("Authorization") === null) {
+      return answerOpen(incoming, endpoint, started, dependencies);
     }
     // The key is checked before the body is read.
     const token = keyFrom(incoming);
@@ -247,50 +305,29 @@ export function createAgentMcpPostHandler(
       logMcpRefusal(incoming, endpoint, "rate-limit");
       return keyLimit.response ?? failure(429, -32029, "Rate limit exceeded");
     }
-    const request = await boundedJsonRequest(incoming);
+    const request = await boundedJsonRequest(incoming, BODY_LIMIT);
     if (request instanceof Response) {
       return request;
     }
 
-    // Only signed-in requests pay for the live events and Organizations load.
     await syncLiveEvents();
     const body = await request
       .clone()
       .text()
       .catch(() => "");
     const server = dependencies.createServer(request, grant);
-    const transport = new WebStandardStreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-      enableJsonResponse: true,
-    });
     // What the usage line says the call came to; null if it never answered.
     let answered: string | null = null;
     try {
-      await server.connect(transport);
-      const response = await withHostedRequestContext(
+      const { response, raw } = await withHostedRequestContext(
         { token, baseUrl: dependencies.baseUrl() },
-        () => transport.handleRequest(request),
+        () => runMcp(server, request, body, open),
       );
-      const headers = new Headers(response.headers);
-      for (const [name, value] of Object.entries(HEADERS)) {
-        headers.set(name, value);
-      }
-      const raw = await response.text();
       answered = raw;
-      // A lean tool list: agents pay for it every turn.
-      const answer =
-        response.ok && asksForToolList(body) ? leanToolListBody(raw) : raw;
-      if (answer !== raw) {
-        headers.delete("Content-Length");
-      }
       await dependencies
-        .recordCalls(grant, answeredRecordCalls(body, answer))
+        .recordCalls(grant, answeredRecordCalls(body, raw))
         .catch(() => undefined);
-      return new Response(answer, {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
-      });
+      return response;
     } finally {
       await logMcpUsage(request, endpoint, {
         principalId: grant.principalId,
@@ -301,6 +338,89 @@ export function createAgentMcpPostHandler(
       await server.close();
     }
   };
+}
+
+/** One request through the MCP transport: the response to send, and the answer as the server wrote it. */
+async function runMcp(
+  server: McpServer,
+  request: Request,
+  body: string,
+  labelsSignIn: boolean,
+): Promise<{ readonly response: Response; readonly raw: string }> {
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+  await server.connect(transport);
+  const response = await transport.handleRequest(request);
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(HEADERS)) {
+    headers.set(name, value);
+  }
+  const raw = await response.text();
+  let answer = raw;
+  if (response.ok && asksForToolList(body)) {
+    // A lean tool list: agents pay for it every turn.
+    answer = leanToolListBody(raw);
+    if (labelsSignIn) {
+      answer = withSecuritySchemes(answer);
+    }
+    headers.delete("Content-Length");
+  }
+  return {
+    response: new Response(answer, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    }),
+    raw,
+  };
+}
+
+/** A caller with no key on `/mcp`: public tools run, a person's own ask to sign in. */
+async function answerOpen(
+  incoming: Request,
+  endpoint: string,
+  started: number,
+  dependencies: AgentMcpDependencies,
+): Promise<Response> {
+  const request = await boundedJsonRequest(incoming, OPEN_BODY_LIMIT);
+  if (request instanceof Response) {
+    return request;
+  }
+  const body = await request.clone().text();
+  const { ownCall, toolCalls, readsRecords } = readOpenRequest(body);
+  if (ownCall) {
+    logMcpRefusal(incoming, endpoint, "no-key", ownCall.tool);
+    return ownToolNeedsSignIn(
+      dependencies.baseUrl(),
+      mcpPathOf(incoming.url),
+      ownCall,
+    );
+  }
+  // The rate limit counts requests, so a batch can't carry many calls past it.
+  if (toolCalls > 1) {
+    return failure(400, -32600, "Without a key, send one tool call at a time");
+  }
+  // Crawlers connect and list all day; only a read pays for the live records.
+  if (readsRecords) {
+    await syncLiveEvents();
+  }
+  const server = dependencies.createOpenServer(request, toolCalls === 0);
+  let answered: string | null = null;
+  try {
+    const { response, raw } = await runMcp(server, request, body, true);
+    answered = raw;
+    return response;
+  } finally {
+    await logMcpUsage(request, endpoint, {
+      principalId: null,
+      body,
+      answer: answered,
+      ms: Date.now() - started,
+    });
+    await server.close();
+  }
 }
 
 /** No session and no server stream: GET and DELETE are refused, as the transport spec allows. */

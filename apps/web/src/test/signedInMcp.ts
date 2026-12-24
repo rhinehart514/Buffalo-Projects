@@ -3,7 +3,7 @@ import { handlePublicMcpRequest } from "../../app/mcp/handler";
 
 import type { ActorGrant } from "@/projectRecord/core";
 
-/** A key every test of /mcp signs in with: every call there needs one (12/15). */
+/** A key for tests of /mcp as a signed-in agent. Public tools answer without one. */
 export const TEST_AGENT_KEY = "bpk_test.secretsecretsecretsecret";
 
 const TEST_GRANT: ActorGrant = {

@@ -208,6 +208,20 @@ export async function createRollout({
   }
 }
 
+/** One JSON-RPC request to /mcp with no key, as a new app's first call. */
+function callMcp(fetcher, base, method, params) {
+  return get(fetcher, `${base}/mcp`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      // Counts as ours in `mcp:usage`, not as someone reaching for a tool.
+      "x-buffalo-client": "verify-live",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+}
+
 /** The surfaces a release must not break. Each returns null or a failure. */
 export function smokeChecks(base) {
   return [
@@ -245,17 +259,25 @@ export function smokeChecks(base) {
       },
     },
     {
-      // Every call to /mcp needs an account (12/15): without a key it must
-      // answer 401 and point at its sign-in, or no app can connect.
-      name: "POST /mcp asks to sign in",
+      // Anyone's agent reads the public record with no account (12/24).
+      name: "POST /mcp lists its tools without a key",
       async run(fetcher) {
-        const response = await get(fetcher, `${base}/mcp`, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            accept: "application/json, text/event-stream",
-          },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+        const response = await callMcp(fetcher, base, "tools/list");
+        if (!response.ok) return `answered ${response.status}`;
+        const json = await response.json();
+        return json.result?.tools?.some((tool) => tool.name === "search_jobs")
+          ? null
+          : "tools/list has no search_jobs";
+      },
+    },
+    {
+      // A person's own work never answers without a key: it must say 401 and
+      // point at its sign-in, or no app can open the browser.
+      name: "POST /mcp asks to sign in for a person's own projects",
+      async run(fetcher) {
+        const response = await callMcp(fetcher, base, "tools/call", {
+          name: "buffalo.project",
+          arguments: {},
         });
         if (response.status !== 401) return `answered ${response.status}, not 401`;
         const challenge = response.headers.get("www-authenticate") ?? "";

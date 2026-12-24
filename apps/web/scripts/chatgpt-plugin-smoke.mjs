@@ -396,10 +396,6 @@ async function main() {
   );
   const endpoint = new URL("/mcp", base);
   const agentKey = process.env.BUFFALO_AGENT_KEY;
-  assert(
-    agentKey,
-    "Set BUFFALO_AGENT_KEY to an agent key made on /agents: /mcp needs an account",
-  );
   const client = new Client(
     { name: "buffalo-chatgpt-plugin-acceptance", version: "1.0.0" },
     {
@@ -417,10 +413,10 @@ async function main() {
     await client.connect(
       new StreamableHTTPClientTransport(endpoint, {
         fetch: createPacedFetch(),
-        // Every call to /mcp needs an account: an agent key from /agents.
-        requestInit: {
-          headers: { Authorization: `Bearer ${agentKey}` },
-        },
+        // The public tools need no account; a key checks the signed-in server.
+        requestInit: agentKey
+          ? { headers: { Authorization: `Bearer ${agentKey}` } }
+          : {},
       }),
       { timeout: 30_000 },
     );

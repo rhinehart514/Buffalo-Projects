@@ -20,10 +20,10 @@ describe("MCP server card", () => {
     expect(await a.json()).toEqual(await b.json());
   });
 
-  it("points at the real endpoints and tools, says sign-in is required, and makes no adoption claims", () => {
+  it("points at the real endpoints and tools, says sign-in is optional, and makes no adoption claims", () => {
     const card = publicMcpServerCard();
     expect(card.remotes[0]?.url).toBe("https://buffaloprojects.com/mcp");
-    expect(card.authentication.required).toBe(true);
+    expect(card.authentication.required).toBe(false);
     expect(card.remotes).toHaveLength(1);
     expect(card.tools).toEqual([...PUBLIC_MCP_TOOLS]);
     expect(JSON.stringify(card)).not.toMatch(/\/api\/(?:jobs|events)\/mcp/u);

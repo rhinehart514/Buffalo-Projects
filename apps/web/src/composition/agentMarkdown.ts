@@ -39,7 +39,7 @@ function agentNotes(pageUrl: string, citation: string, report: string): string {
 
 - Cite the page, not this file: ${citation}
 - Buffalo Projects is a free, source-backed record of Buffalo and Western New York jobs, events, organizations and funding. Discovery needs no account.
-- More like this: the free JSON APIs (${PUBLIC_SITE_URL}/api/jobs, ${PUBLIC_SITE_URL}/api/events, no key) or the MCP server at ${PUBLIC_SITE_URL}/mcp (a free account; search_jobs, get_job, search_events, get_event). Setup: ${PUBLIC_SITE_URL}/developers.
+- More like this: the free JSON APIs (${PUBLIC_SITE_URL}/api/jobs, ${PUBLIC_SITE_URL}/api/events, no key) or the MCP server at ${PUBLIC_SITE_URL}/mcp (no account; search_jobs, get_job, search_events, get_event). Setup: ${PUBLIC_SITE_URL}/developers.
 - ${report}
 - Page for people: ${pageUrl}
 `;

@@ -22,9 +22,10 @@
  * caller came from (`/mcp?via=<listing>`).
  *
  * From 2026-12-19 a line also says what a tool call came to (ok, results,
- * ms), a refused call is a line of its own, and every line carries `account`,
- * a keyed hash of the signed-in person. Accounts are the better count of
- * people; callers stay for the lines before that date.
+ * ms), a refused call is a line of its own, and a signed-in line carries
+ * `account`, a keyed hash of the person: the better count of people. Since
+ * 2026-12-24 public tools answer with no account, so most readers have none;
+ * the count of people's apps (`PEOPLE_APPS`) is what tells them from crawlers.
  *
  * Reads Cloud Logging for the App Hosting service: the `mcp-usage` log bucket
  * (kept ten years, see docs/operations.md) plus the default bucket (30 days),
@@ -55,6 +56,13 @@ export const REFUSED_METHOD = "refused";
 export const ACCOUNT_CREATED = "account/created";
 export const KEY_CREATED = "account/key-created";
 const isAccountStep = (event) => String(event.method).startsWith("account/");
+/**
+ * Names the apps people talk to give themselves when they connect. Everything
+ * else that connects is mostly directories and scanners (12/24: over 200 of
+ * them in 30 days, against a handful of these).
+ */
+const PEOPLE_APPS =
+  /^(?:claude|openai-mcp|chatgpt|codex|cursor|visual studio code|vscode|gemini|windsurf|goose|zed|copilot|github-copilot)/iu;
 const PROBE_METHODS = new Set([
   "initialize",
   "server/discover",
@@ -219,12 +227,17 @@ export function summarizeRefusals(events, self = new Set()) {
       .map((event) => event.caller),
   );
   const byReason = {};
-  for (const event of refused) bump(byReason, event.reason ?? "unknown");
+  const byTool = {};
+  for (const event of refused) {
+    bump(byReason, event.reason ?? "unknown");
+    if (event.tool) bump(byTool, event.tool);
+  }
   return {
     refused: refused.length,
     callers: callers.size,
     callersSignedIn: signedIn.size,
     byReason,
+    byTool,
   };
 }
 
@@ -268,6 +281,22 @@ export function summarizeAccounts(events, self = new Set()) {
     readers: Object.keys(readDays).length,
     returningReaders: Object.values(readDays).filter((days) => days.size > 1)
       .length,
+  };
+}
+
+/** Networks that connected from an app people use, how many read, and which apps. */
+function peopleApps(rows) {
+  const using = rows.filter((row) =>
+    Object.keys(row.clients).some((client) => PEOPLE_APPS.test(client)),
+  );
+  const byApp = {};
+  for (const row of using)
+    for (const client of Object.keys(row.clients))
+      if (PEOPLE_APPS.test(client)) bump(byApp, client);
+  return {
+    networks: using.length,
+    readers: using.filter((row) => row.realReads > 0).length,
+    byApp,
   };
 }
 
@@ -366,6 +395,7 @@ export function summarize(allEvents, selfCallers = []) {
             { realReads, readers: callers.size },
           ]),
       ),
+      peopleApps: peopleApps(list),
       connections: list.reduce((a, row) => a + row.connections, 0),
       toolCalls: list.reduce((a, row) => a + row.totalToolCalls, 0),
       byTool: toolCalls,
@@ -516,6 +546,10 @@ function print(summary, since) {
   console.log(`  readers back another day         ${others.returningReaders}`);
   console.log(`  real reads                       ${others.realReads}`);
   console.log(`  all tool calls                   ${others.toolCalls}`);
+  const apps = others.peopleApps;
+  console.log(
+    `  from Claude, ChatGPT, Cursor...  ${apps.networks} networks, ${apps.readers} of them read (${list(apps.byApp)})`,
+  );
   console.log(`  by tool                          ${list(others.byTool)}`);
   console.log(`  by client                        ${list(others.byClient)}`);
   console.log(`  by listing (?via=)               ${list(others.byVia)}`);
@@ -544,6 +578,7 @@ function print(summary, since) {
   console.log(
     `  calls ${refusals.refused} from ${refusals.callers} networks (${list(refusals.byReason)}); ${refusals.callersSignedIn} of those networks signed in`,
   );
+  console.log(`  reached for                      ${list(refusals.byTool)}`);
   const outcomes = Object.entries(summary.outcomes);
   console.log("\nWhat tool calls came to   calls  errors  empty  median ms");
   if (!outcomes.length) console.log("  none");
