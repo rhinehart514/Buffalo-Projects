@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  changedSinceSaved,
+  changedSinceSaved as compare,
   type SavedWatch,
   watchListing,
   watchOf,
@@ -19,7 +19,36 @@ function organization(openings: { id: string; deadline: string | null }[]) {
   return watchOf({ kind: "job", locationLabel: "", facts: [], openings });
 }
 
+const changedSinceSaved = (
+  saved: SavedWatch,
+  current: SavedWatch | null,
+  roleClosed = (_id: string) => true,
+) => compare(saved, current, roleClosed);
+
 describe("changedSinceSaved", () => {
+  it("doesn't call a role closed when its source couldn't be read", () => {
+    const openings = [
+      { id: "a", deadline: null },
+      { id: "b", deadline: null },
+    ];
+    expect(
+      changedSinceSaved(
+        { kind: "job", openings },
+        organization([{ id: "a", deadline: null }]),
+        () => false,
+      ),
+    ).toEqual([]);
+  });
+
+  it("says a program's opening date moved, and nothing for a save without one", () => {
+    const opens = (opensAt: string | null) =>
+      watchListing("funding", { date: null, detail: null, opensAt });
+    expect(changedSinceSaved(opens("2027-01-11"), opens("2027-01-20"))).toEqual(
+      ["opens later"],
+    );
+    expect(changedSinceSaved(opens(null), opens("2027-01-20"))).toEqual([]);
+  });
+
   const savedEvent: SavedWatch = {
     kind: "event",
     when: "Fri, Dec 18, 6 PM",

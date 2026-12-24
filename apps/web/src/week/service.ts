@@ -24,7 +24,11 @@ import { lastLook, lookAt } from "@/builders/projectsVisit";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
-import { readPublishedJob } from "@/jobs/publicRead";
+import { type PublishedOpeningRead, readPublishedJob } from "@/jobs/publicRead";
+import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { jobSpans } from "@/listings/jobStanding";
+import { readKept } from "@/listings/kept";
+import type { MissingListing } from "@/listings/missing";
 import { loadNextSteps } from "@/next-steps/service";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
@@ -46,6 +50,7 @@ const applicationSchema = z.object({
   href: z.string(),
   openedAt: z.string(),
   payAtOpen: z.string().nullable(),
+  /** Still written so an older version can read the row; nothing reads it now. */
   spansAtOpen: z.number().int().nonnegative(),
   answer: z.enum(APPLICATION_ANSWERS),
   answeredAt: z.string().nullable(),
@@ -81,8 +86,8 @@ export async function readHiddenKeys(
 }
 
 /** What a saved item's source says now against what it said when saved. */
-async function savedChanges(uid: string): Promise<WeekSavedChange[]> {
-  const saved = (await loadNextSteps(uid)).items;
+async function savedChanges(uid: string, at: Date): Promise<WeekSavedChange[]> {
+  const saved = (await loadNextSteps(uid, at)).items;
   return saved.flatMap((item): WeekSavedChange[] => {
     const now = item.now?.facts ?? null;
     if (now === null) {
@@ -93,7 +98,9 @@ async function savedChanges(uid: string): Promise<WeekSavedChange[]> {
           title: item.title,
           organization: item.organization,
           href: item.href,
-          change: "gone",
+          ...(item.missing?.state === "unchecked"
+            ? { change: "unchecked", seenAt: item.missing.seenAt }
+            : { change: "gone" }),
           was: item.facts,
           now: [],
         },
@@ -133,10 +140,9 @@ function sourceHost(url: string | null | undefined): string | null {
 
 function applicationView(
   stored: StoredApplication,
-  now: Date,
+  now: PublishedOpeningRead | null,
+  missing: MissingListing | null,
 ): WeekApplication {
-  const listed = readPublishedJob(stored.jobId, now);
-  const spans = jobHistory().jobs[stored.jobId]?.intervals ?? [];
   return {
     jobId: stored.jobId,
     title: stored.title,
@@ -148,9 +154,13 @@ function applicationView(
     mark: stored.mark ?? null,
     markedAt: stored.markedAt ?? null,
     posting: {
-      ...postingNow(stored, listed, spans),
-      source: sourceHost(listed?.sourceUrl ?? stored.sourceUrl),
-      checkedAt: listed?.checkedAt ?? null,
+      ...postingNow(
+        stored,
+        now ?? missing ?? { state: "unchecked", seenAt: null },
+        jobSpans(stored.jobId),
+      ),
+      source: sourceHost(now?.sourceUrl ?? stored.sourceUrl),
+      checkedAt: now?.checkedAt ?? null,
     },
   };
 }
@@ -160,16 +170,31 @@ async function readApplications(
   uid: string,
   now: Date,
 ): Promise<WeekApplication[]> {
-  const snapshot = await home(db, uid)
-    .applications.orderBy("openedAt", "desc")
-    .limit(MAX_APPLICATIONS)
-    .get();
-  return snapshot.docs.flatMap((doc) => {
+  const [snapshot] = await Promise.all([
+    home(db, uid)
+      .applications.orderBy("openedAt", "desc")
+      .limit(MAX_APPLICATIONS)
+      .get(),
+    ensureOrganizationRecord(),
+  ]);
+  const stored = snapshot.docs.flatMap((doc) => {
     const parsed = applicationSchema.safeParse(doc.data());
     return parsed.success && parsed.data.answer !== "not-applied"
-      ? [applicationView(parsed.data, now)]
+      ? [parsed.data]
       : [];
   });
+  return readKept(
+    stored,
+    (application) => ({
+      path: application.href,
+      title: application.title,
+      organization: application.employer,
+      keptAt: application.openedAt,
+      jobIds: [application.jobId],
+    }),
+    (application) => readPublishedJob(application.jobId, now),
+    now,
+  ).map((kept) => applicationView(kept.row, kept.now, kept.missing));
 }
 
 /**
@@ -189,7 +214,7 @@ export async function readWeek(
       lastLook(home(db, uid).visit),
       firestoreAlertsStore(db, auth).listSearches(uid),
       readHiddenKeys(db, uid),
-      savedChanges(uid),
+      savedChanges(uid, now),
       readApplications(db, uid, now),
       readWants(db, uid),
     ]);

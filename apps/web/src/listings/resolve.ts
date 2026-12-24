@@ -1,6 +1,8 @@
 import "server-only";
 
 import type { AroundItem } from "./item";
+import { jobAtAddress } from "./jobStanding";
+import { staysOut } from "./optOut";
 
 import {
   eventPath,
@@ -20,7 +22,7 @@ import { nextNight } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { jobDeadline } from "@/jobs/facts";
 import { findPublicJob } from "@/jobs/publicIndex";
-import { employerName, jobPath } from "@/jobs/publicPresentation";
+import { employerName, jobPath, jobSlug } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { shortPay } from "@/jobs/shortPay";
 import { employerStatedPay } from "@/jobs/trust";
@@ -61,6 +63,7 @@ export function fundingItem(program: FundingProgram): AroundItem {
     title: program.name,
     organization: program.organizer.name,
     date: program.deadline,
+    opensAt: program.opensAt,
     detail: fundingAmount(program),
     mark: markOf(program.organizer.name),
   };
@@ -100,7 +103,9 @@ function resolveOne(path: string, now: Date): AroundItem | null {
   const [, section, id = ""] = path.split("/");
   switch (section) {
     case "jobs": {
-      const job = findPublicJob(id, now);
+      // An address kept before its employer reworded the title still names it.
+      const renamed = findPublicJob(id, now) ? null : jobAtAddress(id);
+      const job = findPublicJob(renamed ? jobSlug(renamed) : id, now);
       return job ? jobItem(job) : null;
     }
     case "events": {
@@ -118,7 +123,10 @@ function resolveOne(path: string, now: Date): AroundItem | null {
   }
 }
 
-/** What is on each of these pages now; a page whose source took it down is absent. */
+/**
+ * What is on each of these pages now. One that isn't listed is absent, which
+ * alone never means its source closed it: `readKept` says which.
+ */
 export async function resolveListing(
   paths: readonly string[],
   now: Date,
@@ -130,7 +138,7 @@ export async function resolveListing(
   return new Map(
     paths.flatMap((path) => {
       const item = resolveOne(path, now);
-      return item ? [[path, item] as const] : [];
+      return item && !staysOut(item) ? [[path, item] as const] : [];
     }),
   );
 }
