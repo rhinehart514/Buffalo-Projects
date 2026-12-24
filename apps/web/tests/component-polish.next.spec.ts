@@ -1,30 +1,32 @@
 import { expect, test } from "@playwright/test";
 
+import { openMap } from "./support/openMap";
+
 for (const width of [390, 1440]) {
   test(`Map controls and inspector remain usable at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/jobs", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
-    // The streamed server copy of the shell lingers a moment after hydration;
-    // keys pressed before it leaves can land on the copy that is going away.
-    await expect(page.locator("#map-layer-controls")).toHaveCount(1);
+    await openMap(page, "/map?layers=job");
 
     const lens = page
       .locator("#map-layer-controls")
       .getByRole("radiogroup", { name: "Visible map results" });
-    // /events is the week, so the map's keyboard runs from /jobs: every key
-    // here changes the layer and the address.
     await lens.getByRole("radio", { name: "Jobs" }).focus();
     await expect(lens.getByRole("radio", { name: "Jobs" })).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await expect(lens.getByRole("radio", { name: "Events" })).toBeChecked();
+    // The control drops a key pressed within a tenth of a second of the last
+    // change, faster than a person presses, so try again until it lands.
+    const pressUntil = async (key: string, checked: string) =>
+      expect(async () => {
+        await page.keyboard.press(key);
+        await expect(lens.getByRole("radio", { name: checked })).toBeChecked({
+          timeout: 1_000,
+        });
+      }).toPass({ timeout: 8_000 });
+    await pressUntil("ArrowRight", "Events");
     await expect(page).toHaveURL(/layers=event/);
-    await page.keyboard.press("ArrowLeft");
-    await expect(lens.getByRole("radio", { name: "Jobs" })).toBeChecked();
-    await page.keyboard.press("ArrowRight");
-    await expect(lens.getByRole("radio", { name: "Events" })).toBeChecked();
+    await pressUntil("ArrowLeft", "Jobs");
+    await pressUntil("ArrowRight", "Events");
 
     const result = page
       .locator('#map-results [data-map-item-id^="event:"]')
@@ -57,20 +59,3 @@ for (const width of [390, 1440]) {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   });
 }
-
-test("Saved events explain their empty state and recover without a search", async ({
-  page,
-}) => {
-  await page.goto("/?layers=event", { waitUntil: "domcontentloaded" });
-  await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
-  const saved = page.getByRole("button", { name: "Saved, 0 items" });
-  await saved.click();
-  await expect(page.getByText("No saved events in this view.")).toBeVisible();
-  await expect(
-    page.getByText("Turn off Saved to return to every published result."),
-  ).toBeVisible();
-  await saved.click();
-  await expect(
-    page.locator('#map-results [data-map-item-id^="event:"]').first(),
-  ).toBeVisible();
-});

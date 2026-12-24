@@ -8,7 +8,7 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test("loads without errors and leads with the current Buffalo map", async ({
+  test("loads without errors and leads with the home page", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -18,11 +18,8 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toHaveText("Explore Buffalo");
+    await expect(h1).toHaveText("Build it in Buffalo.");
     await page.waitForLoadState("load");
-    await expect(
-      page.getByRole("searchbox", { name: "Search the map of Buffalo" }),
-    ).toBeVisible();
     await expect(
       page.locator('a[href="/organizations"]').first(),
     ).toBeAttached();
@@ -63,13 +60,13 @@ test.describe("Public Pages — Home", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toHaveText("Explore Buffalo");
+    await expect(page.locator("h1").first()).toHaveText("Build it in Buffalo.");
     expect(hydrationMessages).toEqual([]);
   });
 });
 
 test.describe("Public Pages — Developers", () => {
-  test("offers public developer entry and preserves the existing-account reference", async ({
+  test("documents the public API and the signed-in tools on one indexable page", async ({
     page,
   }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
@@ -78,19 +75,10 @@ test.describe("Public Pages — Developers", () => {
       "Build with Buffalo jobs and events.",
     );
     await expect(
-      page.getByRole("heading", { name: "Tools for existing accounts." }),
+      page.getByRole("heading", { name: "Your projects, from your agent." }),
     ).toBeVisible();
     await expect(page.locator("#mcp-tools")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Design library" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", {
-        name: "Structured JSON for shared builder records.",
-      }),
-    ).toBeVisible();
-    await expect(page.getByText(/every public page/i)).toHaveCount(0);
-    // The API docs are public and indexable since 2026-10-26.
+    // The API docs are public and indexable.
     await expect(
       page.locator('meta[name="robots"][content*="noindex"]'),
     ).toHaveCount(0);
@@ -129,7 +117,7 @@ test.describe("Public Pages — Organizations", () => {
     await page.goto("/organizations", { waitUntil: "domcontentloaded" });
 
     const search = page.getByRole("searchbox", {
-      name: "Find an organization",
+      name: "Filter organizations",
     });
     await expect(search).toBeVisible();
     // The directory is rebuilt from the daily jobs and events refresh, so
@@ -157,14 +145,9 @@ test.describe("Public Pages — Organizations", () => {
     // The same address opened fresh is the Organization's own page.
     await page.goto(href!, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-    // Keeping the page is asked in place: a work email, and a person reviews
-    // it unless the address is on the Organization's own site.
     await expect(
-      page.getByText(/hasn.t confirmed it yet\. Use your work email/u),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("textbox", { name: "Email address" }),
-    ).toBeAttached();
+      page.getByRole("link", { name: "Is this yours?" }),
+    ).toHaveAttribute("href", `${href}/claim`);
 
     await page.goto(`${href}/claim`, { waitUntil: "domcontentloaded" });
 
@@ -203,10 +186,9 @@ test.describe("Public Pages — Events", () => {
     });
     await expect(eventsHeading).toBeVisible();
     await expect(page.getByRole("radio", { name: "Events" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Map" })).toHaveAttribute(
-      "href",
-      "/?layers=event",
-    );
+    await expect(
+      page.locator("#main-content").getByRole("link", { name: "Map" }),
+    ).toHaveAttribute("href", "/map?layers=event");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded" });
     const overflow = await page.evaluate(
@@ -220,24 +202,19 @@ test.describe("Public Pages — Events", () => {
 });
 
 test.describe("Public Pages — Jobs", () => {
-  test("opens Jobs as one Map view without duplicate route chrome", async ({
-    page,
-  }) => {
+  test("opens Jobs as a list, with the map one link away", async ({ page }) => {
     await page.goto("/jobs", { waitUntil: "domcontentloaded" });
 
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Jobs in Buffalo",
+        name: "Jobs",
         exact: true,
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
-    ).toHaveCount(0);
-    await expect(page.getByRole("radio", { name: "Jobs" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+      page.locator("#main-content").getByRole("link", { name: "Map" }),
+    ).toHaveAttribute("href", "/map?layers=job");
+    await expect(page.getByRole("table", { name: "Jobs" })).toBeVisible();
   });
 });

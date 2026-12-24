@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { openMap } from "./support/openMap";
+
 test.describe("Buffalo Projects public journey", () => {
   test.setTimeout(60_000);
 
@@ -46,10 +48,7 @@ test.describe("Buffalo Projects public journey", () => {
   test("keeps a Map query in the Map instead of turning it into a Cohort promise", async ({
     page,
   }) => {
-    await page.goto("/?q=prototype%20a%20neighborhood%20tool", {
-      waitUntil: "domcontentloaded",
-      timeout: 45_000,
-    });
+    await openMap(page, "/map?q=prototype%20a%20neighborhood%20tool");
 
     await expect(
       page.getByRole("searchbox", { name: "Search the map of Buffalo" }),

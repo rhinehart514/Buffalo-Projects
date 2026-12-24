@@ -1,158 +1,38 @@
-import { test, expect, type Page } from "@playwright/test";
-import { checkA11y, injectAxe } from "axe-playwright";
+import { test, expect } from "@playwright/test";
 
-async function waitForSettledSurface(page: Page, path: string) {
-  switch (path) {
-    case "/":
-      await expect(
-        page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-      ).toBeVisible({ timeout: 15_000 });
-      break;
-    case "/join":
-    case "/signup":
-      // There is no separate sign-up: /join and /signup land on /builders.
-      await expect(page).toHaveURL(/\/builders$/);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      break;
-    case "/developers":
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      break;
-    case "/signin":
-      // The door: GitHub first, email one click away.
-      await expect(
-        page.getByRole("link", { name: "Continue with GitHub" }),
-      ).toBeVisible();
-      break;
-  }
+import { openMap } from "./support/openMap";
 
-  await page.evaluate(() => document.fonts.ready);
-  // Reveal animations begin after hydration/intersection observation. Give
-  // them time to finish so axe measures final colors, not blended frames.
-  await page.waitForTimeout(1000);
-}
-
-test.describe("Accessibility — axe-core Audits", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-  });
-  test("home page has no accessibility violations", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await waitForSettledSurface(page, "/");
-    await injectAxe(page);
-    await checkA11y(page, undefined, {
-      axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
-      detailedReport: true,
-      detailedReportOptions: { html: true },
-    });
-  });
-
-  test("/join has no accessibility violations", async ({ page }) => {
-    await page.goto("/join", { waitUntil: "domcontentloaded" });
-    await waitForSettledSurface(page, "/join");
-    await injectAxe(page);
-    await checkA11y(page, undefined, {
-      axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
-      detailedReport: true,
-      detailedReportOptions: { html: true },
-    });
-  });
-
-  test("/developers has no accessibility violations", async ({ page }) => {
-    await page.goto("/developers", { waitUntil: "domcontentloaded" });
-    await waitForSettledSurface(page, "/developers");
-    await injectAxe(page);
-    await checkA11y(page, undefined, {
-      axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
-      detailedReport: true,
-      detailedReportOptions: { html: true },
-    });
-  });
-
-  test("/signin has no accessibility violations", async ({ page }) => {
-    await page.goto("/signin", { waitUntil: "domcontentloaded" });
-    await waitForSettledSurface(page, "/signin");
-    await injectAxe(page);
-    await checkA11y(page, undefined, {
-      axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
-      detailedReport: true,
-      detailedReportOptions: { html: true },
-    });
-  });
-
-  test("/signup has no accessibility violations", async ({ page }) => {
-    await page.goto("/signup", { waitUntil: "domcontentloaded" });
-    await waitForSettledSurface(page, "/signup");
-    await injectAxe(page);
-    await checkA11y(page, undefined, {
-      axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
-      detailedReport: true,
-      detailedReportOptions: { html: true },
-    });
-  });
-});
+// axe runs over every public page in a11y-axe-sweep.next.spec.ts.
 
 test.describe("Accessibility — Keyboard Navigation", () => {
-  test("Tab through home page — all interactive elements focusable", async ({
+  test("Tab moves from the brand into the sidebar's controls, each with a visible focus", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
+    const sidebar = page.locator("[data-public-sidebar]");
+    await sidebar.getByRole("link", { name: "Buffalo Projects home" }).focus();
 
-    // The map intentionally renders a useful server shell before its client
-    // handlers attach. Start keyboard assertions after that handoff is real.
-    await expect(
-      page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-    ).toBeVisible({ timeout: 15_000 });
-    const firstLayer = page
-      .getByRole("navigation", { name: "Map lenses" })
-      .getByRole("radio")
-      .first();
-    await expect(firstLayer).toBeVisible({ timeout: 15_000 });
-    await firstLayer.focus();
-
-    // Start from a stable current control, then prove the Map's tab order moves.
-    const focusedTags: string[] = [
-      await page.evaluate(() => document.activeElement?.tagName.toLowerCase()),
-    ].filter((tag): tag is string => Boolean(tag));
-
-    for (let i = 0; i < 20; i++) {
+    for (const control of [
+      sidebar.getByRole("searchbox", { name: "Search Buffalo jobs" }),
+      sidebar.getByRole("link", { name: "Start a project" }),
+      sidebar.getByRole("link", { name: "Saved" }),
+      sidebar.getByRole("link", { name: "Jobs" }),
+    ]) {
       await page.keyboard.press("Tab");
-      const tag = await page.evaluate(() => {
-        const el = document.activeElement;
-        return el ? `${el.tagName.toLowerCase()}` : "none";
+      await expect(control).toBeFocused();
+      const shown = await control.evaluate((element) => {
+        const styles = getComputedStyle(element);
+        return styles.outlineStyle !== "none" || styles.boxShadow !== "none";
       });
-      focusedTags.push(tag);
+      expect(shown).toBe(true);
     }
-
-    // Should have focused on links and buttons, not stuck on body
-    const interactiveFocused = focusedTags.filter(
-      (tag) => tag === "a" || tag === "button" || tag === "input",
-    );
-    expect(interactiveFocused.length).toBeGreaterThan(0);
-  });
-
-  test("focus visible on interactive elements", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-
-    const explore = page
-      .locator("header[data-public-shell-nav]")
-      .getByRole("link", { name: "Jobs" });
-    await expect(explore).toBeVisible();
-    await page.getByRole("link", { name: "Buffalo Projects home" }).focus();
-    await page.keyboard.press("Tab");
-    await expect(explore).toBeFocused();
-    const hasFocusStyle = await explore.evaluate((element) => {
-      const styles = getComputedStyle(element);
-      return styles.outlineStyle !== "none" || styles.boxShadow !== "none";
-    });
-
-    expect(hasFocusStyle).toBeTruthy();
   });
 });
 
 test.describe("Accessibility — Heading Hierarchy", () => {
   const pages = [
     { path: "/", name: "Home" },
-    { path: "/join", name: "Join" },
+    { path: "/projects", name: "Projects" },
     { path: "/developers", name: "Developers" },
   ];
 
@@ -214,7 +94,7 @@ test.describe("Accessibility — Skip Link", () => {
   test("the Map skip link reveals on focus and moves focus to results", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await openMap(page);
 
     const skipLink = page.locator('a[href="#map-results"]');
     const results = page.locator("#map-results");

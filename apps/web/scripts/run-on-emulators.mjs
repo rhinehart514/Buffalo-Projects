@@ -42,7 +42,9 @@ const SUITES = {
     ports: { auth: 9099, firestore: 8180, storage: 9199 },
     run: ({ port }) => ({
       command:
-        "pnpm seed:emulator && pnpm seed:design && pnpm exec playwright test --project=chromium --grep @emulator --reporter=line",
+        // The dev server reloads a page while it compiles a route the first
+        // time, so a spec gets one more try on a warm server.
+        "pnpm seed:emulator && pnpm seed:design && pnpm exec playwright test --project=chromium --grep @emulator --retries=1 --reporter=line",
       env: {
         NEXT_PUBLIC_FIREBASE_EMULATOR: "1",
         NEXT_PUBLIC_FIREBASE_PROJECT_ID: "demo-buffalo",

@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { WEEKLY_MEETING_TIME } from "../src/incubator/weeklyNight";
 import { eventPath } from "@/lib/pagePaths";
 
+import { openMap } from "./support/openMap";
+
 test.describe("Searchable public inventory", () => {
   test(
     "starts public analytics only after consent",
@@ -91,12 +93,7 @@ test.describe("Searchable public inventory", () => {
   test("opens a source-checked job page while leaving application at the source", async ({
     page,
   }) => {
-    await page.goto("/jobs", {
-      waitUntil: "networkidle",
-    });
-    await expect(
-      page.locator('[data-bp-map-shell][data-hydrated="true"]').first(),
-    ).toBeVisible();
+    await openMap(page, "/map?layers=job");
     const result = page.locator('[data-map-item-id^="organization:"]').first();
     await expect(result).toBeVisible();
     await result.click();
@@ -137,13 +134,7 @@ test.describe("Searchable public inventory", () => {
   });
 
   test("serves attributed event pages from the calendar", async ({ page }) => {
-    await page.goto("/?layers=event", {
-      waitUntil: "domcontentloaded",
-    });
-    await expect(page.locator("[data-bp-map-shell]")).toHaveAttribute(
-      "data-hydrated",
-      "true",
-    );
+    await openMap(page, "/map?layers=event");
     const result = page
       // Rows with a detail page render as links for crawlers; a click still
       // opens the inspector on the Map.
