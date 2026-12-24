@@ -1,9 +1,10 @@
 import { factWorkMode } from "./facts";
+import { employerPayRange } from "./payFactAdmission";
 import type { PublishedJob } from "./schema";
 
 /**
  * How completely each source's postings state the facts people filter on.
- * "Stated" follows the public API: pay is the quote-backed pay fact that
+ * "Stated" follows the public API: pay is the employer's own posted rate that
  * `payDisclosed=true` filters on, work mode is the published `workMode`
  * (posting first, accepted classification second), employment type is not
  * "unknown", and the posted date is the source's own `postedAt`. The rest
@@ -56,7 +57,7 @@ export function statedFields(
   job: PublishedJob,
 ): Record<CompletenessField, boolean> {
   return {
-    pay: job.facts.pay !== null,
+    pay: employerPayRange(job) !== null,
     workMode: factWorkMode(job) !== "unknown",
     employmentType: job.employmentType !== "unknown",
     postedDate: Boolean(job.postedAt),

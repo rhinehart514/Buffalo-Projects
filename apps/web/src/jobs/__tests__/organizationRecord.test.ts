@@ -7,7 +7,7 @@ import {
 } from "../__fixtures__/publicJobs";
 import { isEmployerOwnTier } from "../sourceTier";
 
-import { employerPostedPayRange } from "@/jobs/trust";
+import { employerPayRange } from "@/jobs/payFactAdmission";
 import {
   composeOrganizationJobs,
   findClosedJob,
@@ -278,7 +278,7 @@ describe("a job Offering posted by an Organization", () => {
     expect(
       payWithDate(opening, "$24 - $28 per hour", (value) => value.slice(0, 10)),
     ).toBe("$24 - $28 per hour (stated 2026-10-20)");
-    expect(employerPostedPayRange(opening)).toMatchObject({
+    expect(employerPayRange(opening)).toMatchObject({
       min: 24,
       max: 28,
     });

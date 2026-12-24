@@ -11,7 +11,7 @@ import {
   jobWorkMode,
 } from "./facts";
 import { normalizeCompensation } from "./normalize";
-import { admittedPayFact, quotesNonBasePay } from "./payFactAdmission";
+import { employerPayFact, employerPayField } from "./payFactAdmission";
 import { roundToCents } from "./payPlausibility";
 import type { PublicJob } from "./publicJobSchema";
 import { jobPath } from "./publicPresentation";
@@ -183,26 +183,27 @@ function publicCompensation(
   stated: NormalizedJobPosting["compensation"],
   pay: JobFacts["pay"],
 ) {
-  const statesAmounts =
-    stated?.provenance === "disclosed" &&
-    !quotesNonBasePay(stated.original) &&
-    (stated.min != null || stated.max != null);
-  const described = pay?.origin === "description" ? admittedPayFact(pay) : null;
+  const ownAmounts = (field: NormalizedJobPosting["compensation"]) =>
+    // Numbers a collector could not attribute are never the employer's here.
+    field?.provenance === "disclosed" ? employerPayField(field) : null;
+  const own = ownAmounts(stated);
+  const described =
+    own?.min == null && own?.max == null
+      ? employerPayFact({ compensation: null, facts: { pay } })
+      : null;
   const compensation =
-    !statesAmounts && described
+    described?.origin === "description"
       ? normalizeCompensation({
           original: stated?.original ?? null,
-          ...described,
+          ...described.value,
           provenance: "disclosed",
         })
       : stated;
   const provenance: CompensationProvenance =
     compensation?.provenance ?? "unknown";
-  // Only pay the source states as the employer's carries numbers. An
-  // estimate, or commission, average or tip wording, keeps its words only, so
-  // no client reads it as stated pay.
-  const attributed =
-    provenance === "disclosed" && !quotesNonBasePay(compensation?.original);
+  // An estimate, or commission, average or tip wording, keeps its words only,
+  // so no client reads it as stated pay.
+  const attributed = ownAmounts(compensation) !== null;
   const cents = (value: number | null | undefined) =>
     attributed && value != null ? roundToCents(value) : null;
   return {
@@ -267,9 +268,10 @@ function publicAttributes(posting: PublishedJob) {
 }
 
 /** Fact values with the posting text that states each one. */
-function publicFacts(facts: JobFacts) {
+function publicFacts(posting: PublishedJob) {
+  const { facts } = posting;
   return {
-    pay: facts.pay,
+    pay: employerPayFact(posting),
     experience: facts.experience,
     workMode: facts.workMode,
     deadline: facts.deadline,
@@ -314,7 +316,7 @@ export function toPublicJob(
     pagePath: jobPath(posting),
     location,
     compensation: publicCompensation(posting.compensation, posting.facts.pay),
-    facts: publicFacts(posting.facts),
+    facts: publicFacts(posting),
     attributes: publicAttributes(posting),
     image: publicImage(posting),
     organizationRecord: posting.organizationRecord

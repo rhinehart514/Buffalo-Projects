@@ -1,14 +1,15 @@
-import { type JobPay } from "@buffalo/schema";
-
 import { employerDisplayKey } from "./employerIdentity";
-import { sourceFieldPay } from "./facts";
 import { cleanPayWording, formatCompensation } from "./formatCompensation";
 import {
   formatPay,
   inEmployerWording,
   type JobSourceConfirmation,
 } from "./listingTrust";
-import { admittedPayFact, quotesNonBasePay } from "./payFactAdmission";
+import {
+  employerPayField,
+  employerPayRange,
+  type PayEvidence,
+} from "./payFactAdmission";
 import { isPlausiblePay, PLAUSIBLE_PAY } from "./payPlausibility";
 import type { CompensationPeriod, JobSourceRun, PublishedJob } from "./schema";
 
@@ -152,22 +153,14 @@ function statesAmount(text: string | null): boolean {
 }
 
 /**
- * Pay the employer published: the hiring system's pay field, else the range
- * quoted from the employer's own description. Null means the employer did not
- * post pay. Never an estimate: a pay field marked estimated,
- * or wording about commission, averages, OTE, bonus or tips, is not the
- * employer's stated pay.
+ * Pay the employer published, in words: the hiring system's pay field, else
+ * the range quoted from the employer's own description. Null means the
+ * employer did not post pay (`payFactAdmission.ts` decides).
  */
-export function employerStatedPay(
-  job: Pick<PublishedJob, "compensation" | "facts">,
-): string | null {
-  const compensation = job.compensation;
-  if (
-    compensation &&
-    compensation.provenance !== "estimated" &&
-    !quotesNonBasePay(compensation.original)
-  ) {
-    const { min, max, period, original } = compensation;
+export function employerStatedPay(job: PayEvidence): string | null {
+  const field = employerPayField(job.compensation);
+  if (field) {
+    const { min, max, period, original } = field;
     const hasAmounts = min !== null || max !== null;
     // A rate this site read, or plain amounts with no stated period.
     const readAsRate =
@@ -175,7 +168,7 @@ export function employerStatedPay(
     const zeroOnly =
       hasAmounts && [min, max].every((value) => value === null || value <= 0);
     if (!zeroOnly && (readAsRate || statesAmount(original))) {
-      const structured = formatCompensation(job as PublishedJob);
+      const structured = formatCompensation({ compensation: field });
       if (structured !== "Not listed") {
         // Pay the employer posted that is not a rate ("$4,500 per 3 credit
         // hour course") is shown as written, and said to be.
@@ -185,25 +178,6 @@ export function employerStatedPay(
       }
     }
   }
-  const stated = admittedPayFact(job.facts.pay);
-  return stated ? formatPay(stated) : null;
-}
-
-/**
- * The same employer-posted pay as `employerStatedPay`, as amounts a reader
- * can compare: the hiring system's pay field when it is a rate, else the
- * range quoted from the employer's description. Null when the employer posted
- * no pay, or posted it in a form that is not a rate. Never an estimate.
- */
-export function employerPostedPayRange(
-  job: Pick<PublishedJob, "compensation" | "facts">,
-): JobPay | null {
-  if (employerStatedPay(job) === null) {
-    return null;
-  }
-  const field = sourceFieldPay(job.compensation);
-  if (field) {
-    return field.value;
-  }
-  return admittedPayFact(job.facts.pay);
+  const range = employerPayRange({ compensation: null, facts: job.facts });
+  return range ? formatPay(range) : null;
 }

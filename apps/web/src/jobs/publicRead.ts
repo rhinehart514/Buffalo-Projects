@@ -14,6 +14,7 @@ import {
 } from "./facts";
 import { jobOrganizationId } from "./jobOrganizations";
 import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
+import { employerPayRange } from "./payFactAdmission";
 import type { PublicJobAttributesSchema } from "./publicJobSchema";
 import {
   applicationUrl,
@@ -31,11 +32,7 @@ import {
   type PublicJobsEvidenceStatus,
 } from "./read";
 import type { JobOrganizationRecord } from "./schema";
-import {
-  employerPostedPayRange,
-  employerStatedPay,
-  jobSourceConfirmation,
-} from "./trust";
+import { employerStatedPay, jobSourceConfirmation } from "./trust";
 
 import { locationJobsPath, employerJobsPath } from "@/lib/pagePaths";
 
@@ -183,7 +180,7 @@ function publishedOpening(
     alwaysHiring: isAlwaysHiring(job.postedAt, snapshot.generatedAt),
     sourceConfirmation: jobSourceConfirmation(job, snapshot),
     occupation: occupationRead(job),
-    postedPay: employerPostedPayRange(job),
+    postedPay: employerPayRange(job),
     organizationRecord: job.organizationRecord ?? null,
   };
 }

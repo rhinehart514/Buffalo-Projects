@@ -18,6 +18,24 @@ export function isPublicJobActive(
   return isJobEvidenceCurrent(job.checkedAt, now) && isKnownPublicJob(job, now);
 }
 
+/** Names a role, who is hiring, and a link to it: the least a listing needs. */
+export function identifiesOpening(job: {
+  readonly title: string | null;
+  readonly employer: string | null;
+  readonly url: string | null;
+  readonly applicationUrl: string | null;
+  readonly source: {
+    readonly organization: string | null;
+    readonly sourceUrl: string | null;
+  };
+}): boolean {
+  return Boolean(
+    job.title?.trim() &&
+    (job.employer ?? job.source.organization)?.trim() &&
+    (job.applicationUrl ?? job.url ?? job.source.sourceUrl)?.trim(),
+  );
+}
+
 /**
  * Admission checks that stay required when a known route is read after its
  * source evidence has aged out of the public window.
@@ -26,12 +44,10 @@ export function isKnownPublicJob(
   job: PublishedJob,
   now: Date | string = new Date(),
 ): boolean {
-  return Boolean(
+  return (
     isPostingActiveAtRead(job, now) &&
-    job.title?.trim() &&
-    (job.employer ?? job.source.organization)?.trim() &&
-    (job.applicationUrl ?? job.url ?? job.source.sourceUrl)?.trim() &&
-    isInCoverage(job),
+    identifiesOpening(job) &&
+    isInCoverage(job)
   );
 }
 

@@ -120,6 +120,8 @@ describe("job history", () => {
                   period: "year",
                   currency: "USD",
                 },
+                quote: "$70,000 to $90,000 a year",
+                origin: "description",
               },
             },
             classified: {

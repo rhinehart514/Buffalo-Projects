@@ -1,7 +1,5 @@
-import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
-
 import { isTechOpening, majorGroup, socCode } from "./occupations";
-import { isPlausiblePay } from "./payPlausibility";
+import { employerPayRange, sourceFieldPay } from "./payFactAdmission";
 import { ANNUAL_FACTOR } from "./payUnits";
 import {
   checkedWorkMode,
@@ -14,7 +12,6 @@ import {
 } from "./postingStatements";
 import {
   UNSTATED,
-  type Compensation,
   type DEGREE_REQUIREMENTS,
   type FACT_WORK_MODES,
   type JobClassifications,
@@ -43,42 +40,6 @@ export const NO_CLASSIFICATIONS: JobClassifications = {
   builderFit: null,
   occupation: null,
 };
-
-function isPayPeriod(value: string): value is JobPay["period"] {
-  return (PAY_PERIODS as readonly string[]).includes(value);
-}
-
-/**
- * Disclosed structured pay. An estimate, a period without a scale, and an
- * amount no rate could be ($0, "$62–$353.20 a year") are not pay.
- */
-export function sourceFieldPay(
-  compensation: Pick<
-    Compensation,
-    "original" | "currency" | "min" | "max" | "period" | "provenance"
-  > | null,
-): JobFacts["pay"] {
-  if (
-    compensation === null ||
-    compensation.provenance === "estimated" ||
-    (compensation.min === null && compensation.max === null) ||
-    compensation.currency === null ||
-    !isPayPeriod(compensation.period) ||
-    !isPlausiblePay(compensation.min, compensation.max, compensation.period)
-  ) {
-    return null;
-  }
-  return {
-    value: {
-      min: compensation.min,
-      max: compensation.max,
-      period: compensation.period,
-      currency: compensation.currency,
-    },
-    quote: compensation.original,
-    origin: "source-field",
-  };
-}
 
 /** A hiring-system deadline as a calendar date, when it is one. */
 function sourceFieldDeadline(deadline: string | null): JobFacts["deadline"] {
@@ -273,9 +234,9 @@ export function factWorkMode(job: PublishedJob): WorkMode {
   return jobWorkMode(job)?.value ?? job.workMode;
 }
 
-/** Disclosed minimum pay converted to a year (2080 hours), or null. */
+/** The employer's lowest posted pay converted to a year (2080 hours), or null. */
 export function annualMinimumPay(job: PublishedJob): number | null {
-  const pay = job.facts.pay?.value;
+  const pay = employerPayRange(job);
   return pay?.min == null ? null : pay.min * ANNUAL_FACTOR[pay.period];
 }
 
@@ -372,7 +333,7 @@ export function matchesFactFilters(
   job: PublishedJob,
   filters: JobFactFilters,
 ): boolean {
-  const pay = job.facts.pay?.value ?? null;
+  const pay = employerPayRange(job);
   if (filters.workMode !== null && factWorkMode(job) !== filters.workMode) {
     return false;
   }

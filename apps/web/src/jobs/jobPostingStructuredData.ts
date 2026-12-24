@@ -1,6 +1,6 @@
 import { jobDeadline } from "./facts";
 import { isUsEligible } from "./jobScope";
-import { isPlausibleJobPay } from "./payPlausibility";
+import { employerPayRange } from "./payFactAdmission";
 import { jobPostalCode } from "./postalCodes";
 import {
   BENEFIT_LABELS,
@@ -178,20 +178,12 @@ function remotePlace(
 /**
  * A range stays a range; a single stated bound stays a bound ("from $X" is a
  * minValue, "up to $X" a maxValue). Only min equal to max is an exact value.
+ * Google reads baseSalary as the employer's offer, so it is only ever the
+ * employer's own pay.
  */
 function baseSalary(job: PublishedJob) {
-  const fact = job.facts.pay;
-  const pay = fact?.value;
-  // Google reads baseSalary as the employer's offer: only the hiring
-  // system's disclosed pay field or a quoted line of the employer's posting.
-  // A value no rate could be ($0, a misparsed "$62–$353.20 a year") is
-  // omitted, never sent.
-  if (
-    !fact ||
-    !pay ||
-    (fact.origin !== "source-field" && !fact.quote) ||
-    !isPlausibleJobPay(pay)
-  ) {
+  const pay = employerPayRange(job);
+  if (!pay) {
     return undefined;
   }
   const exact = pay.min !== null && pay.min === pay.max;

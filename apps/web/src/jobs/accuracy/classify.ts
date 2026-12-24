@@ -1,6 +1,7 @@
 import { type JobPay } from "@buffalo/schema";
 
 import { canonicalTitle } from "../normalize";
+import { employerPayRange } from "../payFactAdmission";
 import { isPlausibleJobPay } from "../payPlausibility";
 import type {
   EmploymentType,
@@ -54,7 +55,7 @@ export function shownJob(
     location: job.location,
     employmentType: job.employmentType,
     postedAt: job.postedAt,
-    pay: job.facts.pay?.value ?? null,
+    pay: employerPayRange(job),
     payText: employerStatedPay(job),
     hasDescription:
       publishedDescriptionIds.has(jobId) || Boolean(job.description?.trim()),

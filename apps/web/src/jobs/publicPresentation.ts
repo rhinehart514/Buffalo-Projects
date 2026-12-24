@@ -2,6 +2,7 @@ import { jobDeadline } from "./facts";
 import { jobScope } from "./jobScope";
 import { postedJobKey, readableJobSlug, slugify, stableHash } from "./jobSlugs";
 import type { PublishedJob } from "./publishedSnapshot";
+import { employerStatedPay } from "./trust";
 
 import {
   isUsCountry,
@@ -52,7 +53,7 @@ export function jobIndexQuality(job: PublishedJob): number {
     Boolean(job.location.display ?? job.location.original),
     Boolean(applicationUrl(job)),
     Boolean(job.checkedAt),
-    Boolean(job.compensation || job.facts.pay),
+    employerStatedPay(job) !== null,
     job.employmentType !== "unknown",
     job.workMode !== "unknown",
     Boolean(job.postedAt),

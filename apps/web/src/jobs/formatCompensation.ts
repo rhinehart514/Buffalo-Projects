@@ -1,5 +1,5 @@
 import { formatPay, type PayAmounts } from "./listingTrust";
-import type { Compensation, PublishedJob } from "./schema";
+import type { PayField } from "./payFactAdmission";
 
 type Period = PayAmounts["period"];
 
@@ -46,7 +46,7 @@ export function cleanPayWording(text: string): string {
  */
 function readStatedPay(
   text: string,
-  compensation: Compensation,
+  compensation: PayField,
 ): { pay: PayAmounts; bound: "from" | "up to" | null } | null {
   const { min, max } = compensation;
   const expected = new Set(
@@ -119,7 +119,9 @@ function withBound(pay: PayAmounts, bound: "from" | "up to" | null): string {
  * $45,000 a year"), read from what the source said. Text that can't be read
  * confidently stays in the source's words, cleaned of markup and "(USD)".
  */
-export function formatCompensation(job: PublishedJob): string {
+export function formatCompensation(job: {
+  readonly compensation: PayField | null;
+}): string {
   const compensation = job.compensation;
   if (!compensation) {
     return "Not listed";
