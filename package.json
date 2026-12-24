@@ -45,8 +45,7 @@
     "events:audit": "pnpm --filter @buffalo/web events:audit",
     "format": "pnpm --filter @buffalo/web format",
     "prepare": "lefthook install || true",
-    "test:pr-privacy": "node --test scripts/check-pr-privacy.test.mjs",
-    "test:scripts": "node --test \"scripts/*.test.mjs\" \"tools/oxlint/anti-slop/rules/*.test.mjs\" \"apps/web/src/**/*.test.mjs\" \"apps/web/scripts/*.test.mjs\"",
+    "test:scripts": "node --test \"scripts/*.test.mjs\" \"tools/oxlint/anti-slop/rules/*.test.mjs\" \"apps/web/src/**/*.test.mjs\" \"apps/web/scripts/*.test.mjs\" && pnpm --filter @buffalo/web test:design-seed",
     "mcp:build:discovery": "node apps/web/scripts/build-discovery-app.mjs",
     "plugin:check": "node scripts/package-buffalo-plugin.mjs --check",
     "plugin:package": "node scripts/package-buffalo-plugin.mjs"
