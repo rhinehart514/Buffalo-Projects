@@ -12,10 +12,8 @@ const mocks = vi.hoisted(() => {
 
   return {
     mockFirebaseUser,
-    createUserWithEmailAndPassword: vi.fn(),
     signInWithEmailAndPassword: vi.fn(),
     signOut: vi.fn(),
-    updateProfile: vi.fn(),
     sendPasswordResetEmail: vi.fn(),
     sendEmailVerification: vi.fn(),
     reload: vi.fn(),
@@ -27,10 +25,8 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("firebase/auth", () => ({
-  createUserWithEmailAndPassword: mocks.createUserWithEmailAndPassword,
   signInWithEmailAndPassword: mocks.signInWithEmailAndPassword,
   signOut: mocks.signOut,
-  updateProfile: mocks.updateProfile,
   sendPasswordResetEmail: mocks.sendPasswordResetEmail,
   sendEmailVerification: mocks.sendEmailVerification,
   reload: mocks.reload,
@@ -106,62 +102,6 @@ describe("FirebaseAuthService", () => {
     );
   });
 
-  it("registers a new Auth user without creating a duplicate profile document", async () => {
-    mocks.createUserWithEmailAndPassword.mockResolvedValue({
-      user: mocks.mockFirebaseUser,
-    });
-    mocks.updateProfile.mockResolvedValue(undefined);
-
-    const result = await authService.register(
-      "test@example.com",
-      "password123",
-      {
-        firstName: "Jane",
-        lastName: "Doe",
-        buffaloConnection: "student",
-        entrepreneurshipExperience: "first_time",
-      },
-    );
-
-    expect(mocks.createUserWithEmailAndPassword).toHaveBeenCalledWith(
-      mocks.mockAuth,
-      "test@example.com",
-      "password123",
-    );
-
-    expect(mocks.updateProfile).toHaveBeenCalledWith(mocks.mockFirebaseUser, {
-      displayName: "Jane Doe",
-    });
-
-    expect(result.uid).toBe("fb-uid-123");
-    expect(result.email).toBe("test@example.com");
-  });
-
-  it("handles register with only firstName", async () => {
-    mocks.createUserWithEmailAndPassword.mockResolvedValue({
-      user: mocks.mockFirebaseUser,
-    });
-    mocks.updateProfile.mockResolvedValue(undefined);
-
-    await authService.register("test@example.com", "password123", {
-      firstName: "Jane",
-    });
-
-    expect(mocks.updateProfile).toHaveBeenCalledWith(mocks.mockFirebaseUser, {
-      displayName: "Jane",
-    });
-  });
-
-  it("skips updateProfile when no name provided", async () => {
-    mocks.createUserWithEmailAndPassword.mockResolvedValue({
-      user: mocks.mockFirebaseUser,
-    });
-
-    await authService.register("test@example.com", "password123", {});
-
-    expect(mocks.updateProfile).not.toHaveBeenCalled();
-  });
-
   it("signs in without mutating a duplicate profile document", async () => {
     mocks.signInWithEmailAndPassword.mockResolvedValue({
       user: mocks.mockFirebaseUser,
@@ -217,32 +157,6 @@ describe("FirebaseAuthService", () => {
     await expect(
       authService.signIn("test@example.com", "wrong"),
     ).rejects.toThrow("Invalid email or password");
-  });
-
-  it("maps auth/email-already-in-use to friendly error", async () => {
-    mocks.createUserWithEmailAndPassword.mockRejectedValue({
-      code: "auth/email-already-in-use",
-      message: "Firebase: Error",
-    });
-
-    await expect(
-      authService.register("dup@example.com", "pass", {}),
-    ).rejects.toThrow(
-      "This email already has an account. Try signing in instead.",
-    );
-  });
-
-  it("maps auth/weak-password to friendly error", async () => {
-    mocks.createUserWithEmailAndPassword.mockRejectedValue({
-      code: "auth/weak-password",
-      message: "Firebase: Error",
-    });
-
-    await expect(
-      authService.register("test@example.com", "12", {}),
-    ).rejects.toThrow(
-      "Password needs 8+ characters with an uppercase letter, a lowercase letter, and a number",
-    );
   });
 
   it("maps auth/invalid-email to friendly error", async () => {

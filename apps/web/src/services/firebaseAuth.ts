@@ -1,8 +1,6 @@
 import {
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
-  updateProfile,
   sendPasswordResetEmail,
   sendEmailVerification,
   reload,
@@ -75,48 +73,6 @@ class FirebaseAuthService {
       photoURL: firebaseUser.photoURL,
       emailVerified: firebaseUser.emailVerified,
     };
-  }
-
-  async register(
-    email: string,
-    password: string,
-    profile: {
-      firstName?: string;
-      lastName?: string;
-      buffaloConnection?: string;
-      entrepreneurshipExperience?:
-        | "student"
-        | "first_time"
-        | "serial"
-        | "educator";
-    },
-  ): Promise<User> {
-    try {
-      const authInstance = requireFirebaseAuth();
-
-      const { user: firebaseUser } = await createUserWithEmailAndPassword(
-        authInstance,
-        email,
-        password,
-      );
-
-      const displayName =
-        profile.firstName && profile.lastName
-          ? `${profile.firstName} ${profile.lastName}`
-          : profile.firstName || "";
-
-      if (displayName) {
-        await updateProfile(firebaseUser, { displayName });
-      }
-
-      const user = this.createUserFromFirebase(firebaseUser);
-      await setSessionCookie(true);
-
-      return user;
-    } catch (error) {
-      logger.error("Registration error:", error);
-      throw this.handleAuthError(error as AuthError);
-    }
   }
 
   async signIn(email: string, password: string): Promise<User> {
@@ -220,14 +176,6 @@ class FirebaseAuthService {
       case "auth/wrong-password":
       case "auth/invalid-credential":
         return new Error("Invalid email or password");
-      case "auth/email-already-in-use":
-        return new Error(
-          "This email already has an account. Try signing in instead.",
-        );
-      case "auth/weak-password":
-        return new Error(
-          "Password needs 8+ characters with an uppercase letter, a lowercase letter, and a number",
-        );
       case "auth/invalid-email":
         return new Error("Enter an email address like name@example.com");
       case "auth/too-many-requests":
