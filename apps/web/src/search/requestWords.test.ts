@@ -5,33 +5,52 @@ import {
   EVENT_WORDS,
   FOLLOW_UP,
   FOLLOW_UP_WORDS,
-  JOB_OR_WORK,
-  JOB_WORDS,
+  leavesOutEvents,
 } from "./requestWords";
 
 describe("what a request asks for", () => {
-  it("reads apprenticeships and shifts as openings, not events", () => {
-    for (const request of [
-      "apprenticeships this week",
-      "shifts this weekend",
-    ]) {
-      expect(
-        parseRequest(request, undefined, "2026-12-14").eventsOnly,
-        request,
-      ).toBe(false);
-    }
+  it.each([
+    ["apprenticeships this week", false],
+    ["apprenticeships happening this week", false],
+    ["fair apprenticeships this week", false],
+    ["shifts this weekend", false],
+    ["jobs happening this week", false],
+    ["apprenticeship workshops this week", true],
+    ["electrician apprenticeship workshops", true],
+    ["apprentice open house this week", true],
+    ["night shift events this week", true],
+  ])("reads %j as only events: %s", (request, eventsOnly) => {
+    expect(parseRequest(request, undefined, "2026-12-14").eventsOnly).toBe(
+      eventsOnly,
+    );
+  });
+
+  it.each([
+    ["what jobs are happening this week", true],
+    ["fair chance jobs this week", true],
+    ["lecture jobs this week", true],
+    ["fair apprenticeships this week", true],
+    ["weekend work", true],
+    ["job fairs this week", false],
+    ["career fair jobs this week", false],
+    ["night shift events this week", false],
+    ["drinks after work", false],
+  ])("dates %j by nothing: %s", (request, onlyOpenings) => {
+    expect(leavesOutEvents(request, false)).toBe(onlyOpenings);
+  });
+
+  it("lets a role name an event's crowd, but not a fair wage", () => {
+    expect(leavesOutEvents("developer hackathon this weekend", true)).toBe(
+      false,
+    );
+    expect(leavesOutEvents("fair pay nurse this week", true)).toBe(true);
+    expect(leavesOutEvents("mixer driver today", true)).toBe(true);
   });
 
   it("reads every kind of event as a request for events", () => {
     for (const request of ["job fair", "hackathon", "open mic", "meet-ups"]) {
       expect(EVENT_WORDS.test(request), request).toBe(true);
     }
-  });
-
-  it('takes "work" for openings on the map, but not "after work"', () => {
-    expect(JOB_WORDS.test("weekend work")).toBe(false);
-    expect(JOB_OR_WORK.test("weekend work")).toBe(true);
-    expect(JOB_OR_WORK.test("drinks after work")).toBe(false);
   });
 
   it("keeps the words of a follow-up that say where", () => {
