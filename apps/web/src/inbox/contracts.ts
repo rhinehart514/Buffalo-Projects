@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { EventSourceRecordSchema } from "@/events/schema";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * Buffalo Inbox: organizations forward their newsletters, and anyone forwards
@@ -29,12 +30,13 @@ export const RESERVED_LOCAL_PARTS: ReadonlySet<string> = new Set([
   "webmaster",
 ]);
 
-/** Raw email content is held this long for review and re-extraction. */
-export const INBOX_CONTENT_RETENTION_DAYS = 30;
+const CONTENT_RETENTION_DAYS = 30;
 
-/** @public Kept for the Organization team's inbox address; no screen shows it since `/manage` was retired. */
-export function inboxAddress(slug: string): string {
-  return `${slug}@${INBOX_DOMAIN}`;
+/** When a message's raw content, held for review and re-extraction, is purged. */
+export function contentExpiresAt(received: Date): string {
+  return new Date(
+    received.getTime() + CONTENT_RETENTION_DAYS * DAY_MS,
+  ).toISOString();
 }
 
 export const InboxRouteSchema = z.discriminatedUnion("kind", [
@@ -68,11 +70,7 @@ export function routeKey(route: InboxRoute): string {
     : `organization:${route.organizationId}`;
 }
 
-export const NEEDS_REVIEW_REASONS = [
-  "publicness",
-  "link",
-  "duplicate",
-] as const;
+const NEEDS_REVIEW_REASONS = ["publicness", "link", "duplicate"] as const;
 
 export type NeedsReviewReason = (typeof NEEDS_REVIEW_REASONS)[number];
 
@@ -83,7 +81,7 @@ const httpsUrl = z.url({ protocol: /^https$/ });
  * source link may be missing: an email often has no public page to cite, and
  * the reviewing admin supplies one before approval.
  */
-export const InboxDraftRecordSchema = z.strictObject({
+const InboxDraftRecordSchema = z.strictObject({
   ...EventSourceRecordSchema.shape,
   sourceUrl: httpsUrl.nullable(),
 });

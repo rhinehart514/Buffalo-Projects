@@ -1,11 +1,7 @@
 import { createHash } from "node:crypto";
 
-import {
-  INBOX_CONTENT_RETENTION_DAYS,
-  routeKey,
-  type InboxMessage,
-} from "./contracts";
-import { extractInboxEvents } from "./extract";
+import { contentExpiresAt, routeKey, type InboxMessage } from "./contracts";
+import { applyExtraction, extractMessage, type InboxReader } from "./extract";
 import {
   ReceivedWebhookSchema,
   type ReceivedEmail,
@@ -16,11 +12,8 @@ import { cleanSubject, sanitizeEmail } from "./sanitize";
 import { signatureHeaders, verifySignature } from "./signature";
 import type { InboxStore } from "./store";
 
-import type { EventSourceRecord } from "@/events/schema";
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
-import type { JevRunner } from "@/services/jev";
-import { DAY_MS } from "@/time/duration";
 
 /** Webhook metadata is small; anything larger is not from Resend. */
 const MAX_WEBHOOK_BYTES = 256 * 1024;
@@ -30,7 +23,7 @@ export interface InboxLogDetail {
   readonly route?: string;
 }
 
-export interface InboxWebhookDependencies {
+export interface InboxWebhookDependencies extends InboxReader {
   /** The kill switch: false acknowledges and discards every message. */
   readonly enabled: () => boolean;
   readonly secret: () => string | null;
@@ -40,11 +33,6 @@ export interface InboxWebhookDependencies {
   readonly findOrganizationBySlug: (
     slug: string,
   ) => Promise<OrganizationRecordV1 | null>;
-  /** Null without TYPESAFE_API_KEY: messages wait as pending extraction. */
-  readonly jev: JevRunner | null;
-  readonly published: () =>
-    | readonly EventSourceRecord[]
-    | Promise<readonly EventSourceRecord[]>;
   /** Returns a 429 response when a route is over budget. */
   readonly limit: (key: string) => Promise<Response | null>;
   readonly log: (message: string, detail: InboxLogDetail) => void;
@@ -68,75 +56,6 @@ function senderDomain(from: string | null | undefined): string | null {
 
 function authResult(value: string | null | undefined): string | null {
   return value ? value.slice(0, 40) : null;
-}
-
-export async function extractMessage(
-  message: InboxMessage,
-  dependencies: Pick<InboxWebhookDependencies, "jev" | "published">,
-  now: Date,
-): Promise<InboxMessage> {
-  if (message.content === null) {
-    return {
-      ...message,
-      extractionNote: "The email content was purged; nothing to read.",
-      updatedAt: now.toISOString(),
-    };
-  }
-  try {
-    const extraction = await extractInboxEvents({
-      markdown: message.content,
-      route: message.route,
-      now,
-      run: dependencies.jev,
-      published: await dependencies.published(),
-    });
-    if (extraction.candidates === null) {
-      return {
-        ...message,
-        status: "pending_extraction",
-        extractionNote: extraction.note,
-        updatedAt: now.toISOString(),
-      };
-    }
-    return {
-      ...message,
-      status: "in_review",
-      candidates: extraction.candidates,
-      extractionNote: extraction.note,
-      updatedAt: now.toISOString(),
-    };
-  } catch (error) {
-    return {
-      ...message,
-      status: "pending_extraction",
-      extractionNote:
-        `Extraction failed: ${error instanceof Error ? error.message : String(error)}`.slice(
-          0,
-          500,
-        ),
-      updatedAt: now.toISOString(),
-    };
-  }
-}
-
-export function applyExtraction(
-  current: InboxMessage,
-  original: InboxMessage,
-  extracted: InboxMessage,
-): InboxMessage {
-  if (
-    current.status !== "pending_extraction" ||
-    current.updatedAt !== original.updatedAt
-  ) {
-    return current;
-  }
-  return {
-    ...current,
-    status: extracted.status,
-    candidates: extracted.candidates,
-    extractionNote: extracted.extractionNote,
-    updatedAt: extracted.updatedAt,
-  };
 }
 
 function newMessage(
@@ -169,9 +88,7 @@ function newMessage(
     status: "pending_extraction",
     extractionNote: null,
     content: markdown,
-    contentExpiresAt: new Date(
-      now.getTime() + INBOX_CONTENT_RETENTION_DAYS * DAY_MS,
-    ).toISOString(),
+    contentExpiresAt: contentExpiresAt(now),
     candidates: [],
     receivedAt: at,
     updatedAt: at,
