@@ -1,4 +1,4 @@
-/* Projects, the signed-in home (12/14): the page bar, the add panel when
+/* Projects, the signed-in home: the page bar, the add panel when
    open, then the lead row and the table across the whole pane. */
 
 .page {
@@ -106,7 +106,7 @@
   font-size: var(--text-meta);
 }
 
-/* Nothing yet (12/15): one title, one field, two other ways in, in one
+/* Nothing yet: one title, one field, two other ways in, in one
    column on the gutter, with no rule under it. */
 .add[data-starting] {
   gap: calc(var(--spacing) * 4);

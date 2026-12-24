@@ -80,7 +80,7 @@ import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
 /*
- * Agents (12/14, the Instrument frame): the bar with one blue "Connect an
+ * Agents (the Instrument frame): the bar with one blue "Connect an
  * agent", one lead row, then one table where every column is a chart or a
  * row of glyphs: what each agent may do, which projects it reaches, what it
  * recorded a week for twelve weeks, how long since it last recorded, and its

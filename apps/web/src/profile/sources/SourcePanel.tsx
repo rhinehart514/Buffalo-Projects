@@ -26,7 +26,7 @@ import type { SourceRow } from "@/projectRecord/connectors/connect";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
- * A project's sources beside the map (the Workbench idea, 12/14): its cells
+ * A project's sources beside the map (the Workbench idea): its cells
  * as tiles, the key field in place (no pop-up), outlining the cells the key
  * fills before Connect is pressed, then each source it reads. The same
  * panel answers an agent's consent link (?connect=stripe&project=…).

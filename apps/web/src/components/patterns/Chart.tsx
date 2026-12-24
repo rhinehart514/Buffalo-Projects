@@ -25,7 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /*
- * The charts every signed-in page draws with (12/14, the Instrument frame):
+ * The charts every signed-in page draws with (the Instrument frame):
  * a day strip, a line against usual, week bars, a share area, a heat grid
  * and a since bullet, and the pictogram instruments (a glyph grid, a pace
  * arrow, a share ring, the sky arc, the hourglass and a project's seal).
@@ -65,7 +65,7 @@ const CrosshairContext = createContext<Crosshair>({
 });
 
 /**
- * One clock for every time chart inside it (12/14): the day under the
+ * One clock for every time chart inside it: the day under the
  * pointer, or the week stepped to with the arrow keys (`useClockKeys`).
  * Every chart draws its crosshair there and a lead row restates its figures
  * for that week (`useClock`).

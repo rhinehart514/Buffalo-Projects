@@ -200,7 +200,7 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* Yours (12/14): who you are and your four weeks, the one raised thing on
+/* Yours: who you are and your four weeks, the one raised thing on
    the well, so the top half reads as yours before a word does. */
 .yours {
   display: flex;
@@ -381,7 +381,7 @@
 }
 
 /* The map's search on a phone (every other list has its own field or the
-   top bar's glass since the tab bar, 12/17): a bar on the
+   top bar's glass since the tab bar): a bar on the
    canvas across the pane's foot, edged by a hairline, that rides the
    bottom of the window while the page scrolls and comes to rest after the
    footer, so it takes its own room and never covers a page's last row.

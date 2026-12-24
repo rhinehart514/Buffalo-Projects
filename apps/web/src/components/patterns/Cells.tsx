@@ -1,5 +1,5 @@
 /**
- * Cells - one way to draw a number on a board (12/16). Every value is mono,
+ * Cells - one way to draw a number on a board. Every value is mono,
  * tabular and plain ink; a cell asks for attention itself, in warn ink, only
  * when its own value crosses the line its caller names. A page never colours
  * a value: it passes `attention`. No rings, icons or floors: a number is

@@ -93,7 +93,7 @@ function failed(text: string) {
 }
 
 /**
- * One of your projects (12/21): the Stage ladder dated from evidence, then
+ * One of your projects: the Stage ladder dated from evidence, then
  * one line through today, its last twelve weeks on the left and what is ahead
  * on the right (the jobs, events and money its people added, after what waits
  * on you), then handoffs and its five latest facts. The bar's blue move adds

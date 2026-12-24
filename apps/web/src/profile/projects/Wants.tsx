@@ -35,7 +35,7 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 import { weekApi } from "@/week/weekApi";
 
 /*
- * What a person wants from Buffalo (12/15), asked the same way everywhere a
+ * What a person wants from Buffalo, asked the same way everywhere a
  * builder starts: on the door, while bringing projects in, and once on
  * Projects for a builder who was here before. Their answer chooses which
  * parts of the route they see; every part says only what its source said.
@@ -351,7 +351,7 @@ function JobsPart({ around }: { around: Around }) {
 /**
  * What moves a project up to a Stage, in a builder's words: what they add or
  * what happens, never a service's name alone ("Moves when GitHub shows it"
- * read as jargon to a first-time visitor, 12/16).
+ * read as jargon to a first-time visitor).
  */
 export const MOVES_TO: Readonly<Record<Exclude<StageName, "idea">, string>> = {
   building: "Moves up once you add where its code lives",

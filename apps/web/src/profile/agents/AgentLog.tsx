@@ -19,7 +19,7 @@ import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 import { HOUR_MS } from "@/time/duration";
 
 /*
- * The log (12/14): one row per record tool an agent called, newest on top,
+ * The log: one row per record tool an agent called, newest on top,
  * read from what the MCP route wrote as each call answered. Above it a strip
  * of calls each hour for the last day, and the agents connected now (a call
  * in the last five minutes) with AgentPresence. While the page is open it

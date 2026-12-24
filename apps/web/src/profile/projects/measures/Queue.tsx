@@ -25,7 +25,7 @@ import {
 import { DAY_MS } from "@/time/duration";
 
 /*
- * The action queue (12/16): one list across every project, each item a fact
+ * The action queue: one list across every project, each item a fact
  * with whose court it is in, how long it has sat and its one move. Items
  * clear themselves when the evidence changes; nothing is checked off. A
  * snooze lasts a week or until the evidence behind the item changes,
@@ -328,7 +328,7 @@ function QueueWaiting({ uid }: { uid: string | null }) {
 }
 
 /**
- * Needs you (12/16, redrawn 12/16 without borders): on the left, how much is
+ * Needs you: on the left, how much is
  * yours and every item as a quiet line; on the right, a deck. The item in
  * hand is the front card with its one move; the next ones sit behind it,
  * offset and smaller, so the pile shows how much is left. Picking a line

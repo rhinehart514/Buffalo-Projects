@@ -140,7 +140,7 @@ const jsonLd = {
 };
 
 /**
- * Home (12/21): start a project, with what is coming up for builders to put
+ * Home: start a project, with what is coming up for builders to put
  * in it, then the week in Buffalo and WNY from the reads the site already
  * makes. New jobs come from the first-seen ledger, events from the same seven
  * days /events shows, deadlines from the programs /funding lists.

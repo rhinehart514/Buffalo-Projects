@@ -17,7 +17,7 @@ import type { RulesPlace } from "@/projectRecord/handoffRulesAsks";
 import { clientRequest } from "@/services/http/clientRequest";
 
 /**
- * Handoff rules and standing routes (12/17), where a person turns each rule
+ * Handoff rules and standing routes, where a person turns each rule
  * on or off and confirms or removes a route: one block per team they own
  * and per project they own in no team. Every rule starts off. Nothing here
  * sends anything; an ask a rule opens lands in Needs you.

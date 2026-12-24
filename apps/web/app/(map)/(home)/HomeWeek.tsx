@@ -22,7 +22,7 @@ function AllLink({ href, children }: { href: string; children: string }) {
 }
 
 /**
- * Home, "Build it in Buffalo." (12/21): say what you're making, with what is
+ * Home, "Build it in Buffalo.": say what you're making, with what is
  * coming up for builders to put in it, then the week in Buffalo for everyone
  * else, a few events and the newest jobs. The grain elevators run across the
  * top and the week's three numbers each open their list. Nothing is said

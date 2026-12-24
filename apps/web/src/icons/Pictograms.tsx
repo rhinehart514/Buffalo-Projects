@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /*
- * The chart pictograms (12/14): a hammer for a day worked, a rocket for a day
+ * The chart pictograms: a hammer for a day worked, a rocket for a day
  * something went live, the agent sparkle, drawn on one 12px grid in Phosphor
  * Fill's geometry (rounded 1px corners, no hairlines) so they hold at 12px
  * beside Phosphor's column heads. The rocket is a pictogram, not the brand

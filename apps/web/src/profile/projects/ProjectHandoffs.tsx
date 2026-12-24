@@ -31,7 +31,7 @@ import type { HandoffRead } from "@/projectRecord/handoffStore";
 import { peekOwnerRead } from "@/stores/ownerReads";
 
 /*
- * A project's handoffs (12/17, the switchboard): open ones first, each with
+ * A project's handoffs (the switchboard): open ones first, each with
  * whose move it is, how long it has waited and the evidence that closes it;
  * finished ones say what closed them. "Hand off" opens the sheet that makes
  * one. Nothing here is sent anywhere: the other side's agent reads it.

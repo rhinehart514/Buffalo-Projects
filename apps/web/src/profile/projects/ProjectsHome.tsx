@@ -79,7 +79,7 @@ import { peekOwnerRead, readOwner } from "@/stores/ownerReads";
 import { TeamJoin, TeamPanel } from "@/teams/TeamPanel";
 
 /*
- * Projects, the signed-in home (12/14, the Instrument frame): the bar with
+ * Projects, the signed-in home (the Instrument frame): the bar with
  * one blue "Start a project", four figures across every project, then one table
  * of every project you are on, each column a chart of our own measures read
  * from its connected sources. Starting opens under the bar.

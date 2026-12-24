@@ -68,12 +68,12 @@ import { readOwner } from "@/stores/ownerReads";
 import { DAY_MS } from "@/time/duration";
 
 /*
- * Sources, a tab of Projects (12/14, the coverage map on the Instrument
- * frame; a tab since 12/21): the bar with one blue Connect a source, four figures (charts filled, what
- * needs you, sold, people reached), the map of every project's charts
- * filled or waiting on a source, then every source read nightly. A cell or
- * row opens the project's panel with the key field in place. A key is
- * sealed on the server and never shown again.
+ * Sources, a tab of Projects (the coverage map on the Instrument frame): the
+ * bar with one blue Connect a source, four figures (charts filled, what needs
+ * you, sold, people reached), the map of every project's charts filled or
+ * waiting on a source, then every source read nightly. A cell or row opens the
+ * project's panel with the key field in place. A key is sealed on the server
+ * and never shown again.
  */
 
 const PHONE = "(max-width: 639px)";

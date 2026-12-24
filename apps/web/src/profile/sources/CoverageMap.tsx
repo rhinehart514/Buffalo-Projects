@@ -42,7 +42,7 @@ import type { YourProject } from "@/profile/public/record/ownerActions";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
- * The coverage map (12/14): the Projects table seen from below. One row per
+ * The coverage map: the Projects table seen from below. One row per
  * project, the same columns as Projects plus Sold and People reached; a
  * cell is the live chart its source draws, or an empty slot that names the
  * source and connects it. A project with most cells empty folds to one

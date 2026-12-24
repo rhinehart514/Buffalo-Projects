@@ -27,7 +27,7 @@ import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
- * Hand work off from a project (12/17): who takes it (your own agent with
+ * Hand work off from a project: who takes it (your own agent with
  * what it has closed here, anyone by a private link, someone else on the
  * project, or a Buffalo handle), the ask in a line, and what closes it: evidence one of the
  * project's own sources can show, or the asker's own word. Nothing is sent.

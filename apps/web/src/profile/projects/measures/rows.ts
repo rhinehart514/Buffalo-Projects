@@ -4,8 +4,8 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
-// How the Projects rows are arranged (12/14): what arrived since the last
-// look rises to the top, then what needs the person (12/16, needs.ts),
+// How the Projects rows are arranged: what arrived since the last
+// look rises to the top, then what needs the person (needs.ts),
 // projects quiet fourteen days or more fold into one row, and the command
 // field's view narrows them. Pure, so tests hold it.
 

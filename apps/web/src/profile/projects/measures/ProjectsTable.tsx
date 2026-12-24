@@ -92,7 +92,7 @@ import type { QueueItem } from "@/projectRecord/queue";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
- * The signed-in home's body (12/18, the dense board): the room across every
+ * The signed-in home's body (the dense board): the room across every
  * project in view, then one 36px row per project under its Stage, its cells
  * small charts and counts of our own measures, one crosshair through the
  * charts. A row opens Peek beside the table, and its last cell holds its own

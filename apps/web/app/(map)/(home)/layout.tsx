@@ -8,7 +8,7 @@ import { PublicShell } from "@/shell/PublicShell";
 import { PublicShellFooter } from "@/shell/PublicShellFooter";
 
 /**
- * Home is "Buffalo, this week" (12/10), inside the sidebar every public page
+ * Home is "Buffalo, this week", inside the sidebar every public page
  * has, with the footer under it. The map it used to be lives at /map.
  */
 export default async function HomeLayout({

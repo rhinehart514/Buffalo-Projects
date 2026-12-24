@@ -22,7 +22,7 @@ import { agentMarkOf } from "@/profile/marks";
 import type { ConsentIcon, ConsentLine } from "@/projectRecord/consentLines";
 
 /*
- * The one consent card (12/14) for every way an agent signs in: an app over
+ * The one consent card for every way an agent signs in: an app over
  * OAuth on /oauth/authorize and the terminal on /cli/login. It names the
  * agent, then lists exactly what the server will grant, a line and an icon
  * each, then what it never can, then Allow and Cancel. The lines come from

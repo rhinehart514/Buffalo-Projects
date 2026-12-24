@@ -231,7 +231,7 @@ export interface YourSharing {
   readonly name: string;
   readonly link: string | null;
   readonly asks: readonly JoinAsk[];
-  /** Notes shared by link without the project (12/18), newest first. */
+  /** Notes shared by link without the project, newest first. */
   readonly notes: readonly SharedNoteRead[];
 }
 

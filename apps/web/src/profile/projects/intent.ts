@@ -1,5 +1,5 @@
 // What a person typed in the Projects command field (⌘K or /), mapped to one
-// action by fixed rules (docs/product.md, 12/14): no model reads it, nothing
+// action by fixed rules (docs/product.md): no model reads it, nothing
 // is guessed beyond matching a project's name. Pure, so tests hold it.
 
 export interface IntentProject {

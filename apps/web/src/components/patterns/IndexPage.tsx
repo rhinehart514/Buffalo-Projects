@@ -73,8 +73,7 @@ export function IndexPage({
    * photo, with its credit (`PlaceBand`). */
   band?: ReactNode;
   /**
-   * The board's page bar in place of the crumbs (the canvas's board,
-   * 12/17): a `PageBar` with the list's chips, its stamp and one action.
+   * The board's page bar in place of the crumbs (the canvas's board): a `PageBar` with the list's chips, its stamp and one action.
    * With it, `head` holds the LeadRow of Figures, the IndexSearch and the
    * LeadSentence, and the page fills the pane like a table does.
    */
@@ -174,7 +173,7 @@ export function IndexPage({
  * reads as a mark that says whose it is, the title, one quiet meta line, and
  * figures on the right edge.
  *
- * In a board group (`look="board"`, the canvas's IndexRow, 12/17) the row is
+ * In a board group (`look="board"`, the canvas's IndexRow) the row is
  * one line across the pane: an `IndexTile`, the name over its meta line (an
  * `IndexNew` in it is blue), a `middle` column (a DayStrip, a pay Tag, a
  * time), a `right` column (one line over its `rightDetail`) and one
@@ -308,7 +307,7 @@ const VISIBLE = 8;
  * A titled group of rows. Past eight rows the rest sit behind "Show all",
  * still in the page for anyone reading the HTML.
  *
- * `look="board"` is the canvas's group (12/17): a head with the title, its
+ * `look="board"` is the canvas's group: a head with the title, its
  * count and how it is ordered ("Most new since Monday first") on the pane's
  * hairlines, board rows edge to edge, and past `visible` (5) a blue
  * "Show 175 more employers" (`moreLabel`) that opens the rest in place.

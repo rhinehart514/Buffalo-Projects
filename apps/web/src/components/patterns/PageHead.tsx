@@ -190,7 +190,7 @@ const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
 });
 
 /**
- * The proof stamp (12/14): whose word a page or record is and when we last
+ * The proof stamp: whose word a page or record is and when we last
  * checked it, the same on every section, record and reading. "From 180
  * employers' own sites · checked Dec 14, 6:12 AM". The mark says whether the
  * check is recent; an old check is shown as old, never hidden. The server

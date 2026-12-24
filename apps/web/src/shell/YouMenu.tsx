@@ -24,7 +24,7 @@ const SIGNED_OUT_PLACES = [
   { href: "/employers", label: "Post a job", icon: Plus },
 ] as const;
 
-// Signed in, Projects, Agents and Saved lead the sidebar (12/14);
+// Signed in, Projects, Agents and Saved lead the sidebar;
 // the menu keeps your settings.
 const OWN_PLACES = [
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },

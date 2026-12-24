@@ -19,7 +19,7 @@ import {
 /*
  * Adding a job, an event or a funding program to one of your projects, from
  * wherever it is shown. Everyone on the project sees what is added, so every
- * place that adds says who that is first (docs/product.md, 12/21).
+ * place that adds says who that is first (docs/product.md).
  */
 
 const url = (projectId: string) =>
