@@ -2,12 +2,13 @@
    as shadcn's inset sidebar. From 1024px a 256px sidebar sits flush on the
    well and the page is one pane inset 8px beside it, raised on the card
    shadow; the same frame on every place, the Projects canvas included.
-   Below that a 56px top bar holds the brand, You and the menu. --layout-nav-offset says how much
-   fixed bar sits over the page at this width, so pages that clear or stick
-   under it read one value whichever chrome they got. */
+   Below that a 56px top bar holds the brand, You and the menu.
+   --layout-nav-offset says how much fixed bar sits over the page at this
+   width, so pages that clear or stick under it read one value. */
 
 .shell {
   --shell-bar: 56px;
+  --layout-nav-offset: var(--shell-bar);
   --phone-bar: 56px; /* the phone's bottom tab bar */
   --shell-side: 256px; /* shadcn SIDEBAR_WIDTH, 16rem */
   --shell-inset: 8px; /* the pane's inset: shadcn m-2 */
@@ -15,10 +16,6 @@
   min-height: 100svh;
   flex: 1;
   flex-direction: column;
-}
-
-.shell[data-chrome="side"] {
-  --layout-nav-offset: var(--shell-bar);
 }
 
 /* The page's ground is white (2026-12-11, Linear's pane): inside it the
@@ -265,7 +262,7 @@
 }
 
 @media (min-width: 1024px) {
-  .shell[data-chrome="side"] {
+  .shell {
     --layout-nav-offset: 0px;
     display: grid;
     grid-template-columns: var(--shell-side) minmax(0, 1fr);
@@ -291,7 +288,7 @@
 
   /* The pane: the page, raised beside the sidebar. It clips, never
      scrolls, so the window still scrolls and sticky bars stick to it. */
-  .shell[data-chrome="side"] > .body {
+  .shell > .body {
     min-height: calc(100svh - var(--shell-inset) * 2);
     margin: var(--shell-inset) var(--shell-inset) var(--shell-inset) 0;
     overflow: clip;
@@ -355,7 +352,7 @@
 
 /* Under 1024px the page clears the phone's bottom tab bar (PhoneBar). */
 @media (max-width: 1023px) {
-  .shell[data-chrome="side"] > .body {
+  .shell > .body {
     padding-bottom: calc(var(--phone-bar) + env(safe-area-inset-bottom, 0px));
   }
 }
@@ -472,10 +469,10 @@
   font-size: var(--text-control);
 }
 @media (min-width: 1024px) {
-  .shell[data-chrome="side"] .searchSide {
+  .shell .searchSide {
     display: block;
   }
-  .shell[data-chrome="side"] .searchDock {
+  .shell .searchDock {
     display: none;
   }
 }
@@ -562,7 +559,7 @@
 
 /* After the bar's own rule, so the sidebar's width wins. */
 @media (min-width: 1024px) {
-  .shell[data-chrome="side"] .bar {
+  .shell .bar {
     display: none;
   }
 }

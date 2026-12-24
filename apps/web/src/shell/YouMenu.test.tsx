@@ -6,10 +6,13 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PublicShellNav } from "./PublicShellNav";
+import { YouMenu, YouTrigger } from "./YouMenu";
+
+import { Button } from "@/components/ui/Button";
 
 import * as tokens from "@/services/http/getIdToken";
 import type { User } from "@/services/firebaseAuth";
@@ -25,10 +28,20 @@ const auth = {
 let restoreToken = () => {};
 let restoreFetch = () => {};
 
-function renderNavigation(
-  pathname = "/about",
-  props: Partial<Parameters<typeof PublicShellNav>[0]> = {},
-) {
+function Account() {
+  const [open, setOpen] = useState(false);
+  return (
+    <YouMenu
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button aria-label="Your account" />}
+    >
+      <YouTrigger />
+    </YouMenu>
+  );
+}
+
+function renderMenu() {
   // The real store, holding the account each test describes.
   useAuthStore.setState({
     // SAFETY: tests describe only the User fields the menu reads.
@@ -38,8 +51,8 @@ function renderNavigation(
     signOut: auth.signOut,
   });
   return render(
-    <NextRouterFrame pathname={pathname}>
-      <PublicShellNav {...props} />
+    <NextRouterFrame pathname="/about">
+      <Account />
     </NextRouterFrame>,
   );
 }
@@ -52,7 +65,7 @@ async function openAccount() {
   return user;
 }
 
-describe("PublicShellNav account", () => {
+describe("the You menu", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-09-23T12:00:00-04:00"));
@@ -76,7 +89,7 @@ describe("PublicShellNav account", () => {
   });
 
   it("is the email door while signed out, and restores focus on Escape", async () => {
-    renderNavigation();
+    renderMenu();
     const user = await openAccount();
     expect(screen.getByText("Keep what you find")).toBeVisible();
     expect(
@@ -103,7 +116,7 @@ describe("PublicShellNav account", () => {
   it("shows who you are, your places, and signs out", async () => {
     signedIn = { uid: "u1", displayName: "Ada Lovelace", email: "a@b.co" };
     auth.signOut.mockResolvedValue(undefined);
-    renderNavigation();
+    renderMenu();
     const user = await openAccount();
     expect(screen.getByRole("link", { name: /Ada Lovelace/u })).toHaveAttribute(
       "href",
@@ -113,8 +126,7 @@ describe("PublicShellNav account", () => {
     const places = within(
       screen.getByRole("navigation", { name: "Your places" }),
     );
-    // Projects, Sources, Agents and Saved lead the sidebar (12/14); the menu
-    // keeps Settings.
+    // Projects, Agents and Saved lead the sidebar; the menu keeps Settings.
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
       ["Settings"],
     );
@@ -135,7 +147,7 @@ describe("PublicShellNav account", () => {
     signedIn = { uid: "u1", email: "a@b.co" };
     auth.signOut.mockRejectedValue(new Error("offline"));
     const toastError = vi.spyOn(toast, "error");
-    renderNavigation();
+    renderMenu();
     const user = await openAccount();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(toastError).toHaveBeenCalledWith(
@@ -146,7 +158,7 @@ describe("PublicShellNav account", () => {
 
   it("falls back to the profile icon if the avatar cannot load", () => {
     signedIn = { uid: "u1", photoURL: "https://example.com/avatar.png" };
-    renderNavigation();
+    renderMenu();
     const trigger = screen.getByRole("button", {
       name: "Your account",
       exact: true,
@@ -154,71 +166,5 @@ describe("PublicShellNav account", () => {
     fireEvent.error(trigger.querySelector("img")!);
     expect(trigger.querySelector("img")).toBeNull();
     expect(trigger.querySelector("svg")).not.toBeNull();
-  });
-});
-
-describe("PublicShellNav bar", () => {
-  beforeEach(() => {
-    signedIn = null;
-  });
-
-  it("keeps brand, the sidebar's places, search, Saved and You in one order", () => {
-    renderNavigation("/jobs/role/nurse");
-    const nav = screen.getByRole("navigation", { name: "Main navigation" });
-    const names = [...nav.querySelectorAll("a, input, button")].map(
-      (element) =>
-        element.getAttribute("aria-label") ?? element.textContent?.trim(),
-    );
-    expect(names).toEqual([
-      "Buffalo Projects home",
-      "Jobs",
-      "Events",
-      "Start a project",
-      "Organizations",
-      "Funding",
-      "Search Buffalo jobs, events and organizations",
-      "Saved",
-      "Your account",
-    ]);
-    expect(screen.getByRole("link", { name: "Jobs" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-  });
-
-  it("always offers to start a project", () => {
-    renderNavigation("/projects");
-    expect(
-      screen.getByRole("link", { name: "Start a project" }),
-    ).toHaveAttribute("aria-current", "page");
-  });
-
-  it("searches into the Map and opens Saved", () => {
-    renderNavigation();
-    const search = screen.getByRole("search");
-    expect(search).toHaveAttribute("action", "/map");
-    expect(search).toHaveAttribute("method", "get");
-    expect(
-      screen.getByRole("searchbox", {
-        name: "Search Buffalo jobs, events and organizations",
-      }),
-    ).toHaveAttribute("name", "q");
-    expect(screen.getByRole("link", { name: "Saved" })).toHaveAttribute(
-      "href",
-      "/saved",
-    );
-  });
-
-  it("focuses search with a slash", () => {
-    renderNavigation();
-    fireEvent.keyDown(document.body, { key: "/" });
-    expect(screen.getByRole("searchbox")).toHaveFocus();
-  });
-
-  it("carries no cohort date or space promotion", () => {
-    renderNavigation();
-    expect(
-      screen.queryByRole("button", { name: /night|Tuesday|first space/iu }),
-    ).not.toBeInTheDocument();
   });
 });

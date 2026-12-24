@@ -1048,10 +1048,9 @@
   }
 }
 
-/* The public site bar's full height at the current width. It is one row of
-   --bp-public-nav-height, and two rows (plus 44px) below 840px, where
-   PublicShellNav wraps its places under the brand. Anything that clears or
-   sticks under the bar reads this, never the one-row token. */
+/* How much fixed bar sits over the page: anything that clears or sticks
+   under a bar reads this. PublicShell sets its own; these are what a page
+   outside it leaves free. */
 :root {
   --layout-nav-offset: var(--layout-nav-height);
 }

@@ -1,54 +1,36 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ComponentType } from "react";
 
 import styles from "./PhoneBar.module.css";
+import { PLACE_ICONS, type PlaceIcon } from "./placeIcons";
 import {
-  isShellPlaceCurrent,
+  isPlaceCurrent,
+  shellPlaces,
   type ShellPlace,
-  type ShellPlaceKey,
 } from "./publicNavigation";
 import { useYourProjectCount } from "./ShellYours";
-import { useShellPlaces, useShellSession } from "./useShellPlaces";
+import { useShellSession } from "./useShellSession";
 
 import { Link } from "@/components/common/Link";
-import {
-  Briefcase,
-  Buildings,
-  Calendar,
-  CurrencyDollar,
-  GridFour,
-  Plus,
-} from "@/icons";
 import { cn } from "@/lib/utils";
-
-type TabIcon = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
-
-const TAB_ICONS: Record<ShellPlaceKey, TabIcon> = {
-  projects: GridFour,
-  jobs: Briefcase,
-  events: Calendar,
-  organizations: Buildings,
-  funding: CurrencyDollar,
-};
 
 function Tab({
   place,
   label = place.label,
-  icon: Icon = TAB_ICONS[place.key],
+  icon: Icon = PLACE_ICONS[place.key],
   pathname,
 }: {
   place: ShellPlace;
   label?: string;
-  icon?: TabIcon;
+  icon?: PlaceIcon;
   pathname: string;
 }) {
   return (
     <li>
       <Link
         href={place.href}
-        aria-current={isShellPlaceCurrent(place, pathname) ? "page" : undefined}
+        aria-current={isPlaceCurrent(place, pathname) ? "page" : undefined}
         className={styles["tab"]}
       >
         <Icon size={22} aria-hidden />
@@ -75,12 +57,17 @@ function ProjectsTab({
   return session === "in" && projects !== 0 ? (
     <Tab place={place} label="Projects" pathname={pathname} />
   ) : (
-    <Tab place={place} label="Start" icon={Plus} pathname={pathname} />
+    <Tab
+      place={place}
+      label="Start"
+      icon={PLACE_ICONS.start}
+      pathname={pathname}
+    />
   );
 }
 
 /**
- * The phone's bottom tab bar: yours first, as in the sidebar (12/21), then
+ * The phone's bottom tab bar: yours first, as in the sidebar, then
  * Buffalo's four places, each an icon over its word, the one you are in in
  * ink. Under 1024px only; search is the top bar's glass and each list's own
  * filter field.
@@ -88,7 +75,7 @@ function ProjectsTab({
 export function PhoneBar() {
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
-  const places = useShellPlaces();
+  const places = shellPlaces();
   const projects = places.find((place) => place.key === "projects");
   return (
     <nav
