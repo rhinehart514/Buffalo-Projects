@@ -141,7 +141,7 @@ export async function readBuffaloNowProjection(): Promise<BuffaloNowProjection> 
  * (scripts/alerts-digest.ts, tests/support/printJobCollections.ts); the site
  * reads `readBuffaloNowProjection`.
  */
-export function getBuffaloNowProjection(
+export function bundledBuffaloNow(
   today = todayIso(),
   generatedAt?: string,
 ): BuffaloNowProjection {

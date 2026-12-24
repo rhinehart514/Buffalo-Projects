@@ -29,8 +29,6 @@ export interface OpenRequest {
     readonly id: string | number | null;
   } | null;
   readonly toolCalls: number;
-  /** Whether answering reads the published events: connecting and listing don't. */
-  readonly readsRecords: boolean;
 }
 
 function messagesIn(body: string): z.infer<typeof messageSchema>[] {
@@ -47,8 +45,9 @@ function messagesIn(body: string): z.infer<typeof messageSchema>[] {
 
 /** What a JSON-RPC body asks for. A body that doesn't parse asks for nothing; the transport refuses it. */
 export function readOpenRequest(body: string): OpenRequest {
-  const messages = messagesIn(body);
-  const calls = messages.filter(({ method }) => method === "tools/call");
+  const calls = messagesIn(body).filter(
+    ({ method }) => method === "tools/call",
+  );
   const own = calls.find(({ params }) =>
     params?.name?.startsWith(OWN_TOOL_PREFIX),
   );
@@ -57,9 +56,6 @@ export function readOpenRequest(body: string): OpenRequest {
       ? { tool: own.params?.name ?? OWN_TOOL_PREFIX, id: own.id ?? null }
       : null,
     toolCalls: calls.length,
-    readsRecords: messages.some(
-      ({ method }) => method === "tools/call" || method === "resources/read",
-    ),
   };
 }
 

@@ -10,6 +10,8 @@
  * the ATS requisition id (R0305196), so a source that used to read the same
  * employer's Workday board keeps its job ids.
  */
+import { decodeHtmlEntities } from "@buffalo/schema";
+
 import type { RawJobPosting } from "../types";
 
 import {
@@ -22,7 +24,6 @@ import {
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
 import type { CollectorResult, CollectorSourceOptions } from "./types";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
   CollectorError,

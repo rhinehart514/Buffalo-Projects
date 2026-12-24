@@ -8,7 +8,6 @@ import { asksForToolList, leanToolListBody } from "../../../mcp/leanToolList";
 import { readOpenRequest, withSecuritySchemes } from "../../../mcp/openCalls";
 import { createPublicMcpServer } from "../../../mcp/publicServer";
 
-import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { publicJobReporting } from "@/jobs/reports/reporting";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
 import { mcpJsonRpcError } from "@/lib/http/mcp";
@@ -313,7 +312,6 @@ export function createAgentMcpPostHandler(
       return request;
     }
 
-    await syncLiveEvents();
     const body = await request
       .clone()
       .text()
@@ -392,7 +390,7 @@ async function answerOpen(
     return request;
   }
   const body = await request.clone().text();
-  const { ownCall, toolCalls, readsRecords } = readOpenRequest(body);
+  const { ownCall, toolCalls } = readOpenRequest(body);
   if (ownCall) {
     logMcpRefusal(incoming, endpoint, "no-key", ownCall.tool);
     return ownToolNeedsSignIn(
@@ -404,10 +402,6 @@ async function answerOpen(
   // The rate limit counts requests, so a batch can't carry many calls past it.
   if (toolCalls > 1) {
     return failure(400, -32600, "Without a key, send one tool call at a time");
-  }
-  // Crawlers connect and list all day; only a read pays for the live records.
-  if (readsRecords) {
-    await syncLiveEvents();
   }
   const server = dependencies.createOpenServer(request, toolCalls === 0);
   let answered: string | null = null;

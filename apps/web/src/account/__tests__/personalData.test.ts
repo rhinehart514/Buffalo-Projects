@@ -63,7 +63,7 @@ function openedCollections(): string[] {
   const code = [...sources("src"), ...sources("app")];
   const constants = new Map(
     code.flatMap((source) =>
-      [...source.matchAll(/const ([A-Z][A-Z_]+) =\s*"([^"]+)"/gu)].map(
+      [...source.matchAll(/const ([A-Z][A-Z\d_]+) =\s*"([^"]+)"/gu)].map(
         (match) => [match[1] ?? "", match[2] ?? ""] as const,
       ),
     ),
@@ -71,10 +71,13 @@ function openedCollections(): string[] {
   const opened = code.flatMap((source) =>
     [
       ...source.matchAll(
-        /\b(?:db|adminDb|database)\s*\.collection\(\s*(?:"([^"]+)"|([A-Z][A-Z_]+))\s*,?\s*\)/gu,
+        /\b(?:db|adminDb|database)\s*\.collection\(\s*(?:"([^"]+)"|([A-Z][A-Z\d_]+))\s*,?\s*\)/gu,
       ),
     ].flatMap(
-      ([, literal, constant]) => literal ?? constants.get(constant ?? "") ?? [],
+      ([, literal, constant]) =>
+        literal ??
+        constants.get(constant ?? "") ??
+        `${constant}, whose name this test can't read`,
     ),
   );
   return [...new Set(opened)].sort();

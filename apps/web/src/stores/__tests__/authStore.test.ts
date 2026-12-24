@@ -172,7 +172,6 @@ describe("authStore", () => {
     // Stale session survived in zustand but Firebase resolved to null.
     useAuthStore.setState({
       user: mockUser as any,
-      builderHandle: "stale-handle",
     });
     mocks.waitForAuthInit.mockResolvedValueOnce({
       user: null,
@@ -183,7 +182,6 @@ describe("authStore", () => {
     await useAuthStore.getState().initialize();
 
     expect(useAuthStore.getState().user).toBeNull();
-    expect(useAuthStore.getState().builderHandle).toBeNull();
     expect(useAuthStore.getState().initialized).toBe(true);
   });
 
@@ -191,7 +189,6 @@ describe("authStore", () => {
     // Slow network: Firebase didn't answer. Keep the optimistic session.
     useAuthStore.setState({
       user: mockUser as any,
-      builderHandle: "kept-handle",
     });
     mocks.waitForAuthInit.mockResolvedValueOnce({
       user: null,
@@ -202,7 +199,6 @@ describe("authStore", () => {
     await useAuthStore.getState().initialize();
 
     expect(useAuthStore.getState().user?.uid).toBe("user-abc");
-    expect(useAuthStore.getState().builderHandle).toBe("kept-handle");
   });
 
   it("signs in and updates state", async () => {

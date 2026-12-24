@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { decodeHtmlEntities } from "./htmlEntities";
+import { decodeHtmlEntities } from "./htmlEntities.js";
 
 describe("decodeHtmlEntities", () => {
   it("decodes numeric and common named entities once", () => {

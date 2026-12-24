@@ -1,4 +1,9 @@
-import type { RecordStage, SourceKind } from "@buffalo/schema";
+import {
+  recordStageSchema,
+  STAGE_WORD,
+  type RecordStage,
+  type SourceKind,
+} from "@buffalo/schema";
 
 import type { TelemetryTone } from "@/components/ui/StatusWord";
 import { kindWord } from "@/profile/marks";
@@ -7,21 +12,15 @@ import { kindWord } from "@/profile/marks";
 export const STAGE: Readonly<
   Record<RecordStage, { readonly word: string; readonly tone: TelemetryTone }>
 > = {
-  idea: { word: "Idea", tone: "idle" },
-  building: { word: "Building", tone: "building" },
-  live: { word: "Live", tone: "live" },
-  used: { word: "Used", tone: "live" },
-  paid: { word: "Paid", tone: "live" },
+  idea: { word: STAGE_WORD.idea, tone: "idle" },
+  building: { word: STAGE_WORD.building, tone: "building" },
+  live: { word: STAGE_WORD.live, tone: "live" },
+  used: { word: STAGE_WORD.used, tone: "live" },
+  paid: { word: STAGE_WORD.paid, tone: "live" },
 };
 
 /** Stages in the order a project moves through them. */
-export const STAGE_ORDER: readonly RecordStage[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
+export const STAGE_ORDER = recordStageSchema.options;
 
 /** "github.com/ada/puck": where a line came from, short enough to read. */
 export function sourceWord(

@@ -14,7 +14,6 @@ interface AuthState {
   submitting: boolean;
   initialized: boolean;
   error: string | null;
-  builderHandle: string | null;
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -59,7 +58,6 @@ const createAuthStore = () => {
     submitting: false,
     initialized: false,
     error: null,
-    builderHandle: null,
 
     initialize: () => {
       if (initializePromise) {
@@ -111,7 +109,6 @@ const createAuthStore = () => {
               user: null,
               loading: false,
               initialized: true,
-              builderHandle: null,
             });
           } else {
             // If user has a persisted session (IndexedDB), ensure the middleware
@@ -149,7 +146,6 @@ const createAuthStore = () => {
                 user: null,
                 loading: false,
                 initialized: true,
-                builderHandle: null,
               });
             } else if (!currentState.user && typeof document !== "undefined") {
               // A fresh sign-in: Firebase reports the user before the server
@@ -206,7 +202,6 @@ const createAuthStore = () => {
           set({
             user: null,
             submitting: false,
-            builderHandle: null,
           });
           return;
         }
@@ -216,7 +211,6 @@ const createAuthStore = () => {
         set({
           user: null,
           submitting: false,
-          builderHandle: null,
         });
       } catch (error: unknown) {
         const message =
@@ -238,7 +232,6 @@ const createAuthStore = () => {
       name: "auth-storage",
       partialize: (state) => ({
         user: state.user,
-        builderHandle: state.builderHandle,
       }),
     }),
   );
@@ -258,7 +251,7 @@ const createAuthStore = () => {
       // Not ours to read; the Firebase listener still settles it.
     }
     if (signedOut) {
-      store.setState({ user: null, builderHandle: null });
+      store.setState({ user: null });
     }
   });
   return store;

@@ -38,6 +38,21 @@ describe("the signed-in pages' shared cache", () => {
     expect(read).toHaveBeenCalledTimes(3);
   });
 
+  it("reads again after a change even when an older read is still on its way", async () => {
+    let answer = (_: string) => {};
+    const before = readOwner(
+      "ana",
+      "k",
+      () => new Promise<string>((resolve) => (answer = resolve)),
+    );
+    const after = readOwner("ana", "k", async () => "with the change", {
+      force: true,
+    });
+    answer("without it");
+    await Promise.all([before, after]);
+    expect(peekOwnerRead("ana", "k").value).toBe("with the change");
+  });
+
   it("keeps the last good value when a read fails, with why", async () => {
     await readOwner("ana", "k", async () => "first");
     await readOwner(

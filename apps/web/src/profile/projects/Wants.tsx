@@ -1,5 +1,6 @@
 "use client";
 
+import { STAGE_WORD } from "@buffalo/schema";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ProjectLadder } from "./measures/MeasuresOpen";
@@ -18,7 +19,7 @@ import styles from "./Wants.module.css";
 
 import { type Want, WANT_WORDS, WANTS, wantsOf } from "@/builders/wants";
 import { Link } from "@/components/common/Link";
-import type { StageName } from "@/components/patterns/Instrument";
+import { STAGES, type StageName } from "@/components/patterns/Instrument";
 import { StageGlyph } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
@@ -347,22 +348,6 @@ function JobsPart({ around }: { around: Around }) {
 
 /* ---------- the route in one list, for the last step of bringing in ---------- */
 
-const STAGE_ORDER: readonly StageName[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
-
-const STAGE_WORD: Readonly<Record<StageName, string>> = {
-  idea: "Idea",
-  building: "Building",
-  live: "Live",
-  used: "Used",
-  paid: "Paid",
-};
-
 /**
  * What moves a project up to a Stage, in a builder's words: what they add or
  * what happens, never a service's name alone ("Moves when GitHub shows it"
@@ -376,7 +361,7 @@ export const MOVES_TO: Readonly<Record<Exclude<StageName, "idea">, string>> = {
 };
 
 function nextStage(stage: StageName): Exclude<StageName, "idea"> | null {
-  const next = STAGE_ORDER[STAGE_ORDER.indexOf(stage) + 1];
+  const next = STAGES[STAGES.indexOf(stage) + 1];
   return next && next !== "idea" ? next : null;
 }
 

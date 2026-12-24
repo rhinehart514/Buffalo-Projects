@@ -1,3 +1,5 @@
+import type { Answer, personAnswerSchema } from "@buffalo/schema";
+
 import { personRead, personReadRefusal } from "@/account/personRead";
 import { getBuilder } from "@/builders/service";
 import { listInterests } from "@/interest/store";
@@ -38,7 +40,7 @@ export function GET(request: Request) {
         upcoming: upcoming(marks, today),
         past: past(marks, today),
         interests,
-      }),
+      }) satisfies Answer<typeof personAnswerSchema>,
     );
   });
 }

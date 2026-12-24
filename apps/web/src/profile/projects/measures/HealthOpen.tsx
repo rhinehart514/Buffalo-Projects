@@ -1,5 +1,6 @@
 "use client";
 
+import { STAGE_WORD } from "@buffalo/schema";
 import { useState } from "react";
 
 import styles from "./HealthOpen.module.css";
@@ -25,14 +26,6 @@ import type {
  * Facts only: a check never says what to do, and one no source answers names
  * the sources that would.
  */
-
-const STAGE_WORD = {
-  idea: "Idea",
-  building: "Building",
-  live: "Live",
-  used: "Used",
-  paid: "Paid",
-} as const;
 
 const STATE: Readonly<
   Record<HealthCheck["state"], { tone: TelemetryTone; word: string }>

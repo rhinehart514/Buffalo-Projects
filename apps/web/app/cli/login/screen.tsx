@@ -10,7 +10,7 @@ import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import { Loader2 } from "@/icons";
-import { ANIMATIONS } from "@/lib/animations";
+import { emphasize } from "@/lib/animations";
 import {
   isCliAuthorizationCode,
   isCliCodeChallenge,
@@ -251,7 +251,7 @@ export function CliLoginScreen() {
           </Plate>
         ) : status === "done" ? (
           <m.div
-            variants={ANIMATIONS.emphasize.resolve(reduce)}
+            variants={emphasize.resolve(reduce)}
             initial="initial"
             animate="animate"
           >

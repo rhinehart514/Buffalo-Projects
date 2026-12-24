@@ -112,7 +112,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
  */
 function useBuilderPresence(pathname: string): BuilderPresence {
   const uid = useAuthStore((state) => state.user?.uid);
-  const knownHandle = useAuthStore((state) => state.builderHandle);
   const [result, setResult] = useState<{
     uid: string;
     presence: Exclude<BuilderPresence, "checking">;
@@ -121,7 +120,7 @@ function useBuilderPresence(pathname: string): BuilderPresence {
   const settled = Boolean(uid && result?.uid === uid);
 
   useEffect(() => {
-    if (!uid || !needed || knownHandle || settled) {
+    if (!uid || !needed || settled) {
       return;
     }
     let active = true;
@@ -153,11 +152,8 @@ function useBuilderPresence(pathname: string): BuilderPresence {
     return () => {
       active = false;
     };
-  }, [uid, needed, knownHandle, settled]);
+  }, [uid, needed, settled]);
 
-  if (knownHandle) {
-    return "present";
-  }
   if (uid && result?.uid === uid) {
     return result.presence;
   }

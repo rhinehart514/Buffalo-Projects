@@ -1,3 +1,5 @@
+import type { Answer, weekAnswerSchema } from "@buffalo/schema";
+
 import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
@@ -21,7 +23,12 @@ export function GET(request: Request) {
       return buildJson({ wants: await readWants(adminDb, grant.principalId) });
     }
     return buildJson(
-      await readWeek(adminDb, adminAuth, grant.principalId, new Date()),
+      (await readWeek(
+        adminDb,
+        adminAuth,
+        grant.principalId,
+        new Date(),
+      )) satisfies Answer<typeof weekAnswerSchema>,
     );
   });
 }

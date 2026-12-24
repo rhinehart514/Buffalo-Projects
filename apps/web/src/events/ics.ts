@@ -1,3 +1,4 @@
+import { decodeHtmlEntities } from "@buffalo/schema";
 import ICAL from "ical.js";
 import { z } from "zod";
 
@@ -17,7 +18,6 @@ import {
   type StatedLocation,
 } from "./venues";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { isWnyLocationText } from "@/places/geography";
 import {
   formatClock,

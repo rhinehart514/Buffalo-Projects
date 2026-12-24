@@ -135,6 +135,3 @@ export const emphasize: IntentToken = withResolve(
     exit: { opacity: 0, transition: { duration: DURATION.exit } },
   },
 );
-
-/** For app/cli/login; anything else imports a token by its name. */
-export const ANIMATIONS = { emphasize } as const;

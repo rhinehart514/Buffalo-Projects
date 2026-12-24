@@ -1,3 +1,5 @@
+import { decodeHtmlEntities } from "@buffalo/schema";
+
 import { withoutDateZone } from "./activeEvidence";
 import { canonicalizeText, canonicalEmployer } from "./employerIdentity";
 import {
@@ -37,7 +39,6 @@ import type {
 } from "./types";
 import { normalizedLocationWorkMode } from "./workMode";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import {
   isStandaloneWnyPlace,
   isWnyLocationText,

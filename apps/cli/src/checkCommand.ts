@@ -79,10 +79,18 @@ export interface CheckCard {
 
 const STAGES = recordStageSchema.options;
 
-// Checkouts that run through the site's own server: a form or link whose
-// target is a checkout/subscribe/cart path ("/checkout.php", "/api/checkout").
-const CHECKOUT_ACTION_RE =
-  /<(?:form|a)\b[^>]*\b(?:action|href)=["']([^"'#]*\/(?:api\/)?(?:checkout|subscribe|cart|buy|order)[^"'#]*)["']/gi;
+const LINK_TARGET_RE = /<(?:form|a)\b[^>]*\b(?:action|href)=["']([^"'#]+)["']/gi;
+const OWN_CHECKOUT_PATH_RE = /\/(?:api\/)?(?:checkout|subscribe|cart|buy|order)/i;
+
+/** Checkouts on the site's own server: "/checkout.php", "/api/checkout". */
+function ownCheckouts(html: string, base: string): string[] {
+  return [...html.matchAll(LINK_TARGET_RE)]
+    .map((match) => match[1]!)
+    .filter((target) => {
+      const url = URL.canParse(target, base) ? new URL(target, base) : null;
+      return url?.host === new URL(base).host && OWN_CHECKOUT_PATH_RE.test(url.pathname);
+    });
+}
 
 // schema.org Offer prices in JSON-LD, e.g. `"price":"9","priceCurrency":"USD"`.
 function structuredPrice(html: string): string | null {
@@ -93,14 +101,13 @@ function structuredPrice(html: string): string | null {
 }
 
 /** The shared page rules, plus a checkout on the site's own server and a price in its structured data. */
-export function analyzeHtml(html: string): PageSignals {
+export function analyzeHtml(html: string, base: string): PageSignals {
   const page = pageSignals(html);
-  const actions = [...html.matchAll(CHECKOUT_ACTION_RE)].map((match) => match[1]!);
   return {
     title: page.title,
     description: page.description,
     ogImage: page.picture,
-    checkoutLinks: [...new Set([...page.checkoutLinks, ...actions])].slice(0, 5),
+    checkoutLinks: [...new Set([...page.checkoutLinks, ...ownCheckouts(html, base)])].slice(0, 5),
     priceText: page.price ?? structuredPrice(html),
   };
 }
@@ -313,16 +320,16 @@ export async function probeSite(url: string): Promise<SiteProbe> {
     probe.status = response.status;
     probe.finalUrl = response.url;
     const type = response.headers.get("content-type") ?? "";
-    if (type.includes("html")) {
+    if (type.includes("html") && pageAnswer(response.status) === "answers") {
       const html = (await response.text()).slice(0, 2_000_000);
-      const home = analyzeHtml(html);
+      const home = analyzeHtml(html, response.url);
       const extra =
         home.checkoutLinks.length > 0
           ? []
           : await Promise.all(
               pricingLinks(html, response.url).map((link) =>
                 timedFetch(link)
-                  .then(async (r) => (r.ok ? analyzeHtml((await r.text()).slice(0, 2_000_000)) : null))
+                  .then(async (r) => (r.ok ? analyzeHtml((await r.text()).slice(0, 2_000_000), r.url) : null))
                   .catch(() => null),
               ),
             );

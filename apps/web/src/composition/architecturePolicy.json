@@ -88,14 +88,6 @@
       "forbidden": [],
       "forbiddenImports": [
         {
-          "from": "@/events/publicIndex",
-          "names": ["getPublicEvents"]
-        },
-        {
-          "from": "@/events/liveRecords",
-          "names": ["currentEventRecords"]
-        },
-        {
           "from": "@/events/syncLiveEvents",
           "names": ["syncLiveEvents"]
         }

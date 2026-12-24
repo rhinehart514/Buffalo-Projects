@@ -708,8 +708,6 @@ test("requires captured Events and Map composition at the Events page boundary",
     { source: composition, rejected: true },
     { source: capture, rejected: true },
     ...[
-      ["getPublicEvents", "@/events/publicIndex"],
-      ["currentEventRecords", "@/events/liveRecords"],
       ["syncLiveEvents", "@/events/syncLiveEvents"],
     ].map(([name, from]) => ({
       source: composition + capture + `import { ${name} } from "${from}";\n`,

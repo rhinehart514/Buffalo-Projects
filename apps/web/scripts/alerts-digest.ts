@@ -54,7 +54,7 @@ import {
 } from "../src/interest/store";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
 import { buildLocalSearchIntent } from "../src/search/publicSearch";
-import { getBuffaloNowProjection } from "../src/queries/buffaloNow";
+import { bundledBuffaloNow } from "../src/queries/buffaloNow";
 import {
   emptyJevStats,
   jevRunner,
@@ -162,7 +162,7 @@ async function main(): Promise<void> {
     JSON.parse(readFileSync(LEDGER_PATH, "utf8")),
   );
   const savedEventAlerts = readSavedEventAlerts();
-  const projection = getBuffaloNowProjection(now.slice(0, 10), now);
+  const projection = bundledBuffaloNow(now.slice(0, 10), now);
 
   let mailer: Mailer | null = null;
   if (!dryRun) {

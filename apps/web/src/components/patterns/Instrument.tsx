@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  recordStageSchema,
+  STAGE_WORD,
+  type RecordStage,
+} from "@buffalo/schema";
 import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
@@ -892,16 +897,16 @@ export function BrandMark({
 
 /* ---------- Stage ---------- */
 
-export type StageName = "idea" | "building" | "live" | "used" | "paid";
+export type StageName = RecordStage;
 
 const STAGE: Readonly<
   Record<StageName, { readonly word: string; readonly glyph: typeof Lightbulb }>
 > = {
-  idea: { word: "Idea", glyph: Lightbulb },
-  building: { word: "Building", glyph: Hammer },
-  live: { word: "Live", glyph: Broadcast },
-  used: { word: "Used", glyph: Users },
-  paid: { word: "Paid", glyph: Coins },
+  idea: { word: STAGE_WORD.idea, glyph: Lightbulb },
+  building: { word: STAGE_WORD.building, glyph: Hammer },
+  live: { word: STAGE_WORD.live, glyph: Broadcast },
+  used: { word: STAGE_WORD.used, glyph: Users },
+  paid: { word: STAGE_WORD.paid, glyph: Coins },
 };
 
 /**
@@ -1022,13 +1027,7 @@ export function EmptySlot({
 /* ---------- Stage ladder ---------- */
 
 /** The five Stages, in the order a project moves through them. */
-export const STAGES: readonly StageName[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
+export const STAGES = recordStageSchema.options;
 
 export interface Marked {
   readonly name: BrandMarkName;

@@ -1,3 +1,5 @@
+import type { Answer, agentsAnswerSchema } from "@buffalo/schema";
+
 import { buildJson } from "@/lib/http/response";
 import { readAgentCalls } from "@/projectRecord/agentCallStore";
 import { readAgents } from "@/projectRecord/agents";
@@ -21,6 +23,8 @@ export function GET(request: Request) {
       readAgents(adminDb, grant, now),
       readAgentCalls(adminDb, grant, now).catch(() => null),
     ]);
-    return buildJson({ ...view, calls });
+    return buildJson({ ...view, calls } satisfies Answer<
+      typeof agentsAnswerSchema
+    >);
   });
 }

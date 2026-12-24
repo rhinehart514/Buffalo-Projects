@@ -50,7 +50,6 @@ beforeEach(() => {
     user,
     initialized: true,
     loading: false,
-    builderHandle: null,
   });
 });
 afterEach(() => {
@@ -60,7 +59,6 @@ afterEach(() => {
     user: null,
     initialized: false,
     loading: true,
-    builderHandle: null,
   });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();

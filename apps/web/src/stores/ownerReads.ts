@@ -79,7 +79,12 @@ export function readOwner<T>(
   as(uid);
   const onItsWay = pending.get(key);
   if (onItsWay) {
-    return onItsWay;
+    // It may have been asked before the change this read is for.
+    return force
+      ? onItsWay.then(() =>
+          who === uid ? readOwner(uid, key, read, { force }) : undefined,
+        )
+      : onItsWay;
   }
   const held = entries.get(key);
   if (!force && held && held.at && Date.now() - held.at < FRESH_MS) {

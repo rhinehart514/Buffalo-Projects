@@ -301,7 +301,7 @@ export function ProjectRoom({
     setSettings(true);
   };
 
-  const stage = project.stage as StageName;
+  const stage = project.stage;
   const r = readings.read.status === "ready" ? readings.read.value : null;
   const measured = Boolean(r && r.connected.length);
   const stamp =
