@@ -78,26 +78,34 @@ function monthsBetween(
   return (year - from.year) * 12 + (month - from.month);
 }
 
+/** The age a start date gives, or the ages it leaves possible when a year alone spans two. */
 function ageOf(
   founded: CompanyFacts["founded"],
   today: string,
-): FundingAnswers["age"] {
+): Pick<FundingAnswers, "age" | "ageIn"> {
   if (!founded) {
-    return undefined;
+    return {};
   }
   if (founded === "not-started") {
-    return "not-started";
+    return { age: "not-started" };
   }
-  const bucket = (months: number) =>
-    months < 6 ? "under-6m" : months < 48 ? "under-4y" : "4y-plus";
-  // A year alone spans twelve months: answer only when every month agrees.
-  const oldest = bucket(
-    monthsBetween({ year: founded.year, month: founded.month ?? 1 }, today),
+  // A year alone could be any of its months that have come.
+  const oldest = monthsBetween(
+    { year: founded.year, month: founded.month ?? 1 },
+    today,
   );
-  const newest = bucket(
+  if (oldest < 0) {
+    return { age: "not-started" };
+  }
+  const newest = Math.max(
+    0,
     monthsBetween({ year: founded.year, month: founded.month ?? 12 }, today),
   );
-  return oldest === newest ? oldest : undefined;
+  const bucket = (months: number) =>
+    months < 6 ? "under-6m" : months < 48 ? "under-4y" : "4y-plus";
+  return bucket(oldest) === bucket(newest)
+    ? { age: bucket(oldest) }
+    : { ageIn: [bucket(newest), bucket(oldest)] };
 }
 
 /** The company facts as the answers `/funding` rules decide on. */
@@ -105,13 +113,9 @@ export function fundingAnswersOf(
   facts: CompanyFacts,
   today: string,
 ): FundingAnswers {
-  const answers: FundingAnswers = {};
-  const age = ageOf(facts.founded, today);
+  const answers: FundingAnswers = ageOf(facts.founded, today);
   if (facts.place) {
     answers.place = facts.place;
-  }
-  if (age) {
-    answers.age = age;
   }
   const team = facts.teamSize;
   if (team !== undefined) {
@@ -147,6 +151,18 @@ export interface MissingFact {
   readonly programs: readonly string[];
 }
 
+/** One question and how to write its answer; a year already given needs its month. */
+function questionFor(key: CompanyFactKey, answers: FundingAnswers) {
+  return {
+    key,
+    question: QUESTION[key],
+    answerAs:
+      key === "founded" && answers.ageIn
+        ? "founded: YYYY-MM when the company started operating; the year alone doesn't decide this"
+        : `${key}: ${COMPANY_FACT_HELP[key]}`,
+  };
+}
+
 /** The company facts still unanswered for these programs, each with the programs it decides. */
 export function missingFor(
   programs: readonly FundingProgram[],
@@ -173,9 +189,7 @@ export function missingFor(
     });
   }
   return [...byKey.entries()].map(([key, ids]) => ({
-    key,
-    question: QUESTION[key],
-    answerAs: `${key}: ${COMPANY_FACT_HELP[key]}`,
+    ...questionFor(key, answers),
     programs: ids,
   }));
 }
@@ -265,14 +279,7 @@ export function fundingPacket(program: FundingProgram, input: PacketInput) {
         answeredBy: line
           ? { key, text: line.text, confirmedBy: line.by, confirmedAt: line.at }
           : null,
-        missing:
-          check.state === "unknown"
-            ? {
-                key,
-                question: QUESTION[key],
-                answerAs: `${key}: ${COMPANY_FACT_HELP[key]}`,
-              }
-            : null,
+        missing: check.state === "unknown" ? questionFor(key, answers) : null,
       };
     });
   const submitted = input.submissions.filter((s) => s.programId === program.id);

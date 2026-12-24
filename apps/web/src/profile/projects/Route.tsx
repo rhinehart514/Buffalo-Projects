@@ -80,7 +80,9 @@ function answeredWords(answers: FundingAnswers): string[] {
     answers.place && FUNDING_PLACE_LABELS[answers.place],
     answers.sector && FUNDING_SECTOR_LABELS[answers.sector],
     answers.team && FUNDING_TEAM_LABELS[answers.team],
-    answers.age && FUNDING_AGE_LABELS[answers.age],
+    answers.age
+      ? FUNDING_AGE_LABELS[answers.age]
+      : answers.ageIn && "Already operating",
     answers.raised && FUNDING_RAISED_LABELS[answers.raised],
     answers.mwbeCertified === undefined
       ? null

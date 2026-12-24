@@ -72,6 +72,29 @@ it("starts from what the project already said about its company", async () => {
   expect(screen.queryByText("Reach East Marketing Accelerator")).toBeNull();
 });
 
+it("doesn't ask again when they started once the project gave its year", async () => {
+  companyFacts.mockResolvedValue({
+    ok: true,
+    value: [
+      { lineId: "a", text: "place: buffalo-city" },
+      { lineId: "b", text: "founded: 2026" },
+      { lineId: "c", text: "sector: software" },
+    ],
+  });
+  show();
+  expect(
+    await screen.findByText(
+      /City of Buffalo · Software or AI · Already operating\./u,
+    ),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("group", { name: "When did you start?" }),
+  ).toBeNull();
+  expect(
+    screen.getByRole("link", { name: /Reach East Marketing Accelerator/u }),
+  ).toHaveTextContent("Check their page first");
+});
+
 it("says no fit before anything is known, even when the facts can't be read", async () => {
   companyFacts.mockRejectedValue(new Error("offline"));
   show();
