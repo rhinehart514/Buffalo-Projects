@@ -1,6 +1,7 @@
 import type { RecordStage, SourceKind } from "@buffalo/schema";
 
 import type { TelemetryTone } from "@/components/ui/StatusWord";
+import { kindWord } from "@/profile/marks";
 
 /** Stage as a word, in its tone: blue only once it is live. */
 export const STAGE: Readonly<
@@ -22,23 +23,6 @@ export const STAGE_ORDER: readonly RecordStage[] = [
   "paid",
 ];
 
-const SOURCE_WORD: Readonly<Record<SourceKind, string>> = {
-  repo: "GitHub",
-  deploy: "Deploys",
-  site: "Site",
-  device: "Device",
-  store: "Store",
-  business: "Business",
-  doc: "Doc",
-  tool: "Tool",
-  payments: "Payments",
-  analytics: "Visitors",
-  channel: "Channel",
-  package: "Package",
-  events: "Events hosted",
-  campaign: "Campaign",
-};
-
 /** "github.com/ada/puck": where a line came from, short enough to read. */
 export function sourceWord(
   source: { readonly kind: SourceKind; readonly label: string } | null,
@@ -46,7 +30,7 @@ export function sourceWord(
   if (!source) {
     return "Added by hand";
   }
-  return source.label || SOURCE_WORD[source.kind];
+  return source.label || kindWord(source.kind);
 }
 
 /**

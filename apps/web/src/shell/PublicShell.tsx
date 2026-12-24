@@ -52,12 +52,7 @@ import {
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useShellYours } from "@/profile/yourProjectsStore";
-import {
-  SeasonHost,
-  SeasonSidebarItem,
-  useSeasonReplacesNew,
-} from "@/releases/season/SeasonHost";
-import { SidebarShipped } from "@/releases/whatsNew/WhatsNew";
+import { ReleasesHost, ReleasesRail } from "@/releases/ShellReleases";
 import { MAP_PATH } from "@/search/view";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -383,7 +378,6 @@ export function PublicShell({
   const home = useHomeHref();
   const [menu, setMenu] = useState(false);
   const search = siteSearchFor(pathname, counts);
-  const seasonReplacesNew = useSeasonReplacesNew();
   const sideSearchRef = useRef<HTMLInputElement>(null);
   const dockSearchRef = useRef<HTMLInputElement>(null);
   // The map keeps its search bar at a phone's foot; every other list has
@@ -468,12 +462,7 @@ export function PublicShell({
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
         </nav>
-        {session === "in" ? (
-          <SidebarShipped
-            extra={<SeasonSidebarItem />}
-            hideNew={seasonReplacesNew}
-          />
-        ) : null}
+        {session === "in" ? <ReleasesRail /> : null}
         {session === "out" ? (
           <div className={styles["foot"]}>
             <SignInCard />
@@ -553,11 +542,7 @@ export function PublicShell({
             ) : null}
             {session === "in" ? (
               // What these rows open replaces the menu, never opens behind it.
-              <SidebarShipped
-                extra={<SeasonSidebarItem onOpen={() => setMenu(false)} />}
-                hideNew={seasonReplacesNew}
-                onOpen={() => setMenu(false)}
-              />
+              <ReleasesRail onOpen={() => setMenu(false)} />
             ) : null}
           </Sheet>
         ) : null}
@@ -568,7 +553,7 @@ export function PublicShell({
         // Never over an organization's page, nor the sign-in link on the way
         // there: a claim link lands its new keeper on the controls they came
         // for, and a pop-up opened a page earlier would follow them.
-        <SeasonHost
+        <ReleasesHost
           greet={
             !pathname.startsWith("/organizations/") &&
             !pathname.startsWith("/signin") &&

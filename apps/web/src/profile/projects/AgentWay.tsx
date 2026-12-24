@@ -1,9 +1,9 @@
 "use client";
 
 import styles from "./AgentWay.module.css";
-import { agentLine } from "./Onboarding";
 import { WantChips } from "./Wants";
 
+import { agentLine } from "@/builders/agentLine";
 import type { Want } from "@/builders/wants";
 import { CopyButton } from "@/components/common/CopyButton";
 import { Button, ButtonLink } from "@/components/ui/Button";

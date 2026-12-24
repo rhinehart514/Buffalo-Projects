@@ -12,7 +12,7 @@ import {
 import { FirstStep } from "./FirstStep";
 import { EditableName, projectFrame, whoseWords } from "./frame";
 import { deleteWithUndo } from "./leaving";
-import { CrosshairProvider, measureViews } from "./measures/charts";
+import { measureViews } from "./measures/charts";
 import { HealthOpen } from "./measures/HealthOpen";
 import {
   LEAD_KEYS,
@@ -32,7 +32,7 @@ import { SOURCES_TAB } from "./ProjectsTabs";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
-import { WeekBars } from "@/components/patterns/Chart";
+import { CrosshairProvider, WeekBars } from "@/components/patterns/Chart";
 import {
   BrandMark,
   FigureGrid,
@@ -245,7 +245,7 @@ export function ProjectRoom({
 
   const { programs, read: readFunding } = useFundingOpen(project.id);
   const readings = useProjectReadings(project.id);
-  const handoffs = useHandoffs(project.id);
+  const handoffs = useHandoffs(uid, project.id);
 
   // An idea has nothing to measure yet, so what's open to it and the facts
   // that decide it are on the page; once it is built they move to settings.
@@ -368,9 +368,7 @@ export function ProjectRoom({
       name={project.name}
       canAdd={canAdd}
       yours={handoffs.yours}
-      people={
-        handoffs.read.status === "ready" ? handoffs.read.value.people : {}
-      }
+      people={handoffs.value?.people ?? {}}
       programs={Array.isArray(programs) ? programs : []}
       fitWord={fitWord}
     />

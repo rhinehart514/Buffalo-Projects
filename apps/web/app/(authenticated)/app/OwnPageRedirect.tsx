@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { ownPageDestination } from "@/profile/legacyAppPaths";
+import { ownPageDestination } from "./ownPageDestination";
+
 import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/Standby";
 import { clientRequest } from "@/services/http/clientRequest";

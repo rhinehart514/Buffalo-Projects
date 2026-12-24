@@ -22,26 +22,6 @@
   }
 }
 
-.stamp {
-  display: inline-flex;
-  gap: calc(var(--spacing) * 1.5);
-  align-items: center;
-  margin: 0;
-  color: var(--color-ink-3);
-  font-size: var(--text-micro);
-  line-height: var(--leading-ui);
-  white-space: nowrap;
-}
-
-.stamp[data-size="row"] {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.stamp[data-size="row"][data-stale] {
-  color: var(--color-warn-ink);
-}
-
 /* ---------- lead row ---------- */
 
 /* Right under the bar, across the whole pane, on hairlines that line up

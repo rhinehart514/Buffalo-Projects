@@ -2,8 +2,8 @@ import { ZodError } from "zod";
 
 import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { jsonResponse } from "@/lib/http/response";
-import { feedbackInputSchema } from "@/releases/whatsNew/feedback";
-import { listFeedback, sendFeedback } from "@/releases/whatsNew/feedbackStore";
+import { feedbackInputSchema } from "@/releases/feedback/feedback";
+import { listFeedback, sendFeedback } from "@/releases/feedback/feedbackStore";
 import { adminDb } from "@/services/firebaseAdmin";
 import { enforce } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";

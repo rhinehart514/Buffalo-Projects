@@ -12,7 +12,7 @@ import { SectionHead } from "@/components/patterns/PageHead";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Eye, PenLine } from "@/icons";
-import { enter, MOTION } from "@/lib/animations";
+import { enter, move } from "@/lib/animations";
 import { agentMarkOf } from "@/profile/marks";
 import type { AgentCall, AgentCallsView } from "@/projectRecord/agentsContract";
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
@@ -252,7 +252,7 @@ export function AgentLog({
                 variants={enter.resolve(reduce)}
                 initial={arrived.has(call.id) ? "initial" : false}
                 animate="animate"
-                transition={MOTION.move.transition}
+                transition={move.transition}
                 data-failed={call.ok ? undefined : ""}
               >
                 <LogRow call={call} now={now} />

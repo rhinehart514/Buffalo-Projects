@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  arrangeRows,
-  bareRows,
-  changedKeys,
-  foldLabel,
-  shownName,
-  sinceWord,
-} from "./rows";
+import { arrangeRows, bareRows, foldLabel, shownName, sinceWord } from "./rows";
 import type { RowReading } from "./rows";
 
 // Only what the row rules read.
@@ -115,15 +108,6 @@ describe("arrangeRows", () => {
 it("narrows to moving rows", () => {
   const { shown } = arrangeRows(rows, read, { kind: "moving" });
   expect(shown.map((r) => r.id)).toEqual(["a"]);
-});
-
-describe("changedKeys", () => {
-  it("marks the progress cells when progress arrived", () => {
-    expect([...changedKeys(read.c)].sort()).toEqual(
-      ["health", "days", "pace", "quiet", "sessions", "when"].sort(),
-    );
-    expect(changedKeys(read.a).size).toBe(0);
-  });
 });
 
 describe("sinceWord", () => {

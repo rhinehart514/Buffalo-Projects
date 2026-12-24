@@ -35,10 +35,10 @@ import {
   RecordRows,
   RowHead,
   SinceMark,
-  SourceStamp,
   StageGlyph,
   StageLadder,
 } from "@/components/patterns/Instrument";
+import { SourceStamp } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 
@@ -246,6 +246,13 @@ function InstrumentFrame() {
             from="GitHub"
             checkedAt="2026-12-10T11:12:00Z"
             now={NOW}
+            look="frame"
+          />
+          <SourceStamp
+            from="Stripe"
+            checkedAt="2026-12-10T11:12:00Z"
+            now={NOW}
+            look="row"
           />
         </div>
       </FixtureSection>

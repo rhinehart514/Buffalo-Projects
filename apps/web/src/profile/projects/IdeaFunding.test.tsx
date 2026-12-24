@@ -29,7 +29,6 @@ beforeEach(() => {
   useAuthStore.setState({ user: { uid: "ada" } as User, initialized: true });
   vi.spyOn(ownerClient, "ownerToken").mockResolvedValue("token");
   vi.spyOn(ownerActions, "repositoryCandidates").mockResolvedValue(notHere);
-  vi.spyOn(ownerActions, "projectShareLink").mockResolvedValue(notHere);
   vi.spyOn(ownerActions, "readYourProjects").mockResolvedValue(notHere);
   vi.spyOn(ownerActions, "projectPeople").mockResolvedValue(notHere);
   vi.spyOn(ownerActions, "joinState").mockResolvedValue(notHere);

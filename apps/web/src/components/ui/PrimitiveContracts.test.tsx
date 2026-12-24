@@ -10,7 +10,6 @@ import { Checkbox } from "./Checkbox";
 import { Collapsible } from "./Collapsible";
 import { RadioChoiceCard, RadioChoiceGroup } from "./ChoiceCard";
 import { ConfirmDialog, Dialog } from "./Dialog";
-import { Display } from "./Display";
 import { Field } from "./Field";
 import {
   DropdownMenu,
@@ -31,21 +30,6 @@ import { Switch } from "./Switch";
 import { Input } from "./Input";
 
 describe("shared primitive contracts", () => {
-  it("keeps display typography semantic and exposes its scale", () => {
-    render(
-      <Display as="h1" size="xl">
-        Build what should exist.
-      </Display>,
-    );
-
-    const heading = screen.getByRole("heading", {
-      level: 1,
-      name: "Build what should exist.",
-    });
-    expect(heading).toHaveAttribute("data-slot", "display");
-    expect(heading).toHaveAttribute("data-size", "xl");
-  });
-
   it("exposes a radio choice selection to assistive technology", () => {
     render(
       <RadioChoiceGroup defaultValue="jobs">

@@ -18,7 +18,7 @@ import {
 } from "react";
 
 import { BoardCell, boardColumns, type BoardColumn } from "./BoardCells";
-import { CrosshairProvider, measureViews } from "./charts";
+import { measureViews } from "./charts";
 import {
   LEAD_KEYS,
   MeasureFigure,
@@ -42,7 +42,11 @@ import { BoardBar, useMyTeams, useTeamView, type Scope } from "./Scope";
 
 import { Link } from "@/components/common/Link";
 import { FacePile } from "@/components/patterns/Cells";
-import { isTyping, useClockKeys } from "@/components/patterns/Chart";
+import {
+  CrosshairProvider,
+  isTyping,
+  useClockKeys,
+} from "@/components/patterns/Chart";
 import {
   AgentPresence,
   BrandMark,
@@ -56,13 +60,13 @@ import {
   FigureGrid,
   RowHead,
   SinceMark,
-  SourceStamp,
   StageGlyph,
   StageIcon,
   STAGES,
   stageWord,
   type StageName,
 } from "@/components/patterns/Instrument";
+import { SourceStamp } from "@/components/patterns/PageHead";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekAction, PeekNote } from "@/components/patterns/Peek";
 import { Sheet } from "@/components/patterns/Sheet";
@@ -1209,7 +1213,7 @@ function ProjectPeek({
         </section>
       ) : null}
       <ProjectLadder stage={item.project.stage} r={r} compact />
-      {stamp ? <SourceStamp {...stamp} /> : null}
+      {stamp ? <SourceStamp {...stamp} look="frame" /> : null}
       {r && r.connected.length ? (
         <>
           <FigureGrid label="Measures" columns={2}>

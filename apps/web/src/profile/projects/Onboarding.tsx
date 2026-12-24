@@ -13,7 +13,7 @@ import { z } from "zod";
 
 import { addPath } from "./addedClient";
 import { markKeepHandoff, takeKeepHandoff } from "./keepHandoff";
-import { CrosshairProvider, measureViews } from "./measures/charts";
+import { measureViews } from "./measures/charts";
 import { dateWord, dayWord, FORMULAS, hourWord, times } from "./measures/words";
 import styles from "./Onboarding.module.css";
 import { amountWords, FundingAsk, RouteView } from "./Route";
@@ -26,10 +26,10 @@ import {
   WantsChoice,
 } from "./Wants";
 
-import { AGENT_LINE, agentLine } from "@/builders/agentLine";
+import { agentLine } from "@/builders/agentLine";
 import type { Want } from "@/builders/wants";
 import { CopyButton } from "@/components/common/CopyButton";
-import { HeatGrid } from "@/components/patterns/Chart";
+import { CrosshairProvider, HeatGrid } from "@/components/patterns/Chart";
 import { BrandMark, StageGlyph } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
@@ -75,8 +75,6 @@ import { weekApi } from "@/week/weekApi";
  */
 
 export type OnboardingStep = "agent" | "reading" | "wants" | "keep";
-
-export { AGENT_LINE, agentLine };
 
 /** What an older link's heading says they want, for links made before wants. */
 function wantsOfHeading(heading: Heading | null): Want[] {

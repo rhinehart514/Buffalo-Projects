@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { checkedAgo, timeAgo } from "./checkedAgo";
+import { checkedAgo } from "./checkedAgo";
+
+import { timeAgo } from "@/time/ago";
 
 const NOW = Date.parse("2026-12-08T15:00:00Z");
 const before = (ms: number) => new Date(NOW - ms).toISOString();

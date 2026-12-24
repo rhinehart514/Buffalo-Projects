@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 
-import { fetchFeedback, postFeedback } from "./client";
-import { repliedIn, type FeedbackNote } from "./feedback";
 import { newSince, shipLog, shippedStreak, sinceLabel } from "./log";
 import {
   readSeen,
@@ -17,6 +15,12 @@ import { WhatsNewDialog } from "./WhatsNewDialog";
 
 import { Button } from "@/components/ui/Button";
 import { ChatCircleDots, Sparkle } from "@/icons";
+import { repliedIn, type FeedbackNote } from "@/releases/feedback/feedback";
+import {
+  sendFeedbackNote,
+  useFeedbackNotes,
+  useLoadFeedbackNotes,
+} from "@/releases/feedback/notes";
 import { useAuthStore } from "@/stores/authStore";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -36,29 +40,14 @@ function useWhatsNewState() {
   return { uid, today, log, streak, seen, unread };
 }
 
-/**
- * Reads this person's last-seen day and notes once they are signed in. Notes
- * are one account's: they clear when the account changes, and an answer that
- * arrives for an account no longer signed in is dropped.
- */
-function useLoadOnce(uid: string | null) {
+/** Reads this person's last-seen day once they are signed in. */
+function useLoadSeen(uid: string | null) {
   const setSeen = useWhatsNewStore((state) => state.setSeen);
-  const setNotes = useWhatsNewStore((state) => state.setNotes);
   useEffect(() => {
-    setNotes(null);
-    if (!uid) {
-      return;
+    if (uid) {
+      setSeen(readSeen(uid, window.localStorage));
     }
-    let current = true;
-    setSeen(readSeen(uid, window.localStorage));
-    fetchFeedback().then(
-      (notes) => current && setNotes(notes),
-      () => current && setNotes([]),
-    );
-    return () => {
-      current = false;
-    };
-  }, [uid, setSeen, setNotes]);
+  }, [uid, setSeen]);
 }
 
 /**
@@ -75,7 +64,7 @@ export function SidebarShipped({
   extra?: ReactNode;
   /** The holiday card has taken What's new's row (canvas: Releases as presents, step 5). */
   hideNew?: boolean;
-  onOpen?: () => void;
+  onOpen?: (() => void) | undefined;
 }) {
   const { streak, unread } = useWhatsNewState();
   const showTab = useWhatsNewStore((state) => state.show);
@@ -83,7 +72,7 @@ export function SidebarShipped({
     onOpen?.();
     showTab(tab);
   };
-  const notes = useWhatsNewStore((state) => state.notes);
+  const notes = useFeedbackNotes((state) => state.notes);
   const replies = notes?.filter((note) => note.reply).length ?? 0;
   const latest = notes?.[0];
   return (
@@ -168,9 +157,9 @@ export function WhatsNewHost({
   greet?: boolean;
 }) {
   const { uid, today, log, seen, unread } = useWhatsNewState();
-  useLoadOnce(uid);
-  const { open, tab, setOpen, setTab, show, setSeen, setNotes } =
-    useWhatsNewStore();
+  useLoadSeen(uid);
+  useLoadFeedbackNotes(uid);
+  const { open, tab, setOpen, setTab, show, setSeen } = useWhatsNewStore();
   const latest = log[0]?.date ?? null;
 
   // The account and ship day already greeted: a late-loading log or seen
@@ -214,11 +203,7 @@ export function WhatsNewHost({
       since={sinceLabel(sinceDay, today)}
       newPanel={newPanel}
       title={title}
-      onSend={async (kind, text) => {
-        const note = await postFeedback({ kind, text });
-        setNotes([note, ...(useWhatsNewStore.getState().notes ?? [])]);
-        return note;
-      }}
+      onSend={sendFeedbackNote}
     />
   );
 }

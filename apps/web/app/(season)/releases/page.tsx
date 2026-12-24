@@ -9,14 +9,14 @@ import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   liveReleases,
+  RELEASE_RUN,
   RELEASES_FEED_PATH,
   releaseItemAnchor,
 } from "@/releases/releases";
-import { todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 const RELEASES_TITLE = "Season's Launchings · Releases | Buffalo Projects";
-const RELEASES_DESCRIPTION =
-  "Something new for Buffalo builders and their agents every weekday from December 18 to January 1, listed once it is live.";
+const RELEASES_DESCRIPTION = `Something new for Buffalo builders and their agents every weekday from ${formatBuffaloDate(RELEASE_RUN.from, { year: undefined })} to ${formatBuffaloDate(RELEASE_RUN.to, { year: undefined })}, listed once it is live.`;
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: RELEASES_TITLE },

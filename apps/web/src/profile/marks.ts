@@ -15,33 +15,50 @@ import type { BrandMarkName, Marked } from "@/components/patterns/Instrument";
 
 export type { Marked };
 
-const KIND: Readonly<Record<SourceKind, Marked>> = {
-  repo: { name: "github", label: "GitHub" },
-  deploy: { name: "source", label: "Deploys" },
-  site: { name: "site", label: "a site" },
-  device: { name: "source", label: "a device" },
-  store: { name: "source", label: "a store" },
-  business: { name: "source", label: "business records" },
-  doc: { name: "source", label: "a document" },
-  tool: { name: "source", label: "a tool" },
-  payments: { name: "stripe", label: "Stripe" },
-  analytics: { name: "plausible", label: "Plausible" },
-  channel: { name: "source", label: "a channel" },
-  package: { name: "source", label: "a package" },
-  events: { name: "source", label: "events hosted" },
-  campaign: { name: "source", label: "a campaign" },
+/** Its mark, whose label reads in a sentence, and its word standing alone. */
+const KIND: Readonly<
+  Record<SourceKind, { readonly mark: Marked; readonly word: string }>
+> = {
+  repo: { mark: { name: "github", label: "GitHub" }, word: "GitHub" },
+  deploy: { mark: { name: "source", label: "Deploys" }, word: "Deploys" },
+  site: { mark: { name: "site", label: "a site" }, word: "Site" },
+  device: { mark: { name: "source", label: "a device" }, word: "Device" },
+  store: { mark: { name: "source", label: "a store" }, word: "Store" },
+  business: {
+    mark: { name: "source", label: "business records" },
+    word: "Business",
+  },
+  doc: { mark: { name: "source", label: "a document" }, word: "Doc" },
+  tool: { mark: { name: "source", label: "a tool" }, word: "Tool" },
+  payments: { mark: { name: "stripe", label: "Stripe" }, word: "Payments" },
+  analytics: {
+    mark: { name: "plausible", label: "Plausible" },
+    word: "Visitors",
+  },
+  channel: { mark: { name: "source", label: "a channel" }, word: "Channel" },
+  package: { mark: { name: "source", label: "a package" }, word: "Package" },
+  events: {
+    mark: { name: "source", label: "events hosted" },
+    word: "Events hosted",
+  },
+  campaign: { mark: { name: "source", label: "a campaign" }, word: "Campaign" },
 };
 
 /** The mark for a kind of source: GitHub, a site, Stripe, Plausible. */
 export function kindMark(kind: SourceKind): Marked {
-  return KIND[kind];
+  return KIND[kind].mark;
+}
+
+/** A kind of source standing alone: "GitHub", "Site", "Payments". */
+export function kindWord(kind: SourceKind): string {
+  return KIND[kind].word;
 }
 
 /** One mark per service among these kinds, in the order given. */
 export function kindMarks(kinds: readonly SourceKind[]): readonly Marked[] {
   const seen = new Set<string>();
   return kinds.flatMap((kind) => {
-    const mark = KIND[kind];
+    const mark = KIND[kind].mark;
     if (seen.has(mark.name)) {
       return [];
     }
@@ -106,20 +123,6 @@ const AGENT: Readonly<Partial<Record<CommitAgent, BrandMarkName>>> = {
 export function agentMark(agent: CommitAgent): Marked {
   return { name: AGENT[agent] ?? "agent", label: agent };
 }
-
-/**
- * The sources whose evidence fills each Stage rung (projectRecord/skeleton):
- * Building from a repo, Live from a site or a repo's releases and deploys,
- * Used from a visitor count, Paid from a payment. Idea needs none.
- */
-export const FILLS_STAGE: Readonly<
-  Partial<Record<"building" | "live" | "used" | "paid", readonly Marked[]>>
-> = {
-  building: kindMarks(["repo"]),
-  live: kindMarks(["site", "repo"]),
-  used: kindMarks(["analytics", "site"]),
-  paid: kindMarks(["payments"]),
-};
 
 /**
  * The agent a connected agent's name says it is ("Claude", "Cursor on my

@@ -2,7 +2,7 @@ import { EVENTS_FEED_PATH } from "@/events/feed";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import { todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 /**
  * A release every weekday from December 18, 2026 to January 1, 2027. A release is
@@ -15,6 +15,9 @@ export const RELEASE_RUN = {
   /** Weekdays in the run: Dec 18, Dec 21 to 25, Dec 28 to Jan 1. */
   days: 11,
 } as const;
+
+/** "Dec 18, 2026 to Jan 1, 2027". */
+export const RELEASE_RUN_WORDS = `${formatBuffaloDate(RELEASE_RUN.from, { month: "short" })} to ${formatBuffaloDate(RELEASE_RUN.to, { month: "short" })}`;
 
 export const RELEASES_PATH = "/releases";
 export const RELEASES_FEED_PATH = `${RELEASES_PATH}/feed`;
@@ -182,8 +185,7 @@ export function releasePrUrl(pr: number): string {
 
 export const RELEASES_FEED_META: FeedMeta = {
   title: "Buffalo Projects releases",
-  description:
-    "Buffalo, a better place to build with your agents: a release every weekday from Dec 18, 2026 to Jan 1, 2027, each listed once it is live.",
+  description: `Buffalo, a better place to build with your agents: a release every weekday from ${RELEASE_RUN_WORDS}, each listed once it is live.`,
   homePageUrl: `${PUBLIC_SITE_URL}${RELEASES_PATH}`,
   feedPath: RELEASES_FEED_PATH,
 };
