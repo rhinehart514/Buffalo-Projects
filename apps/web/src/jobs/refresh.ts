@@ -298,7 +298,7 @@ function suspiciousIncrease(previous: number, next: number): boolean {
  * employers to 44 at 10 and published silently. Floors keep a small source's
  * ordinary churn (2 of 5 postings closing) from tripping the gate.
  */
-export const SOURCE_DROP_LIMITS = {
+const SOURCE_DROP_LIMITS = {
   postings: { share: 0.15, minimum: 20 },
   /** A source too small for `postings` may still not collapse at once. */
   collapse: { share: 0.7, minimum: 5 },

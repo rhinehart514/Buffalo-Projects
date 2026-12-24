@@ -15,7 +15,6 @@ import {
   summarizeRemovals,
   validatePublishedSnapshot,
   MAX_RETAINED_SOURCE_AGE_DAYS,
-  SOURCE_DROP_LIMITS,
   suspiciousSourceDrop,
   type CollectedSourcePartition,
 } from "../refresh";
@@ -676,7 +675,6 @@ describe("suspicious source drop", () => {
   });
 
   it("leaves small sources to ordinary churn", () => {
-    expect(SOURCE_DROP_LIMITS.postings.minimum).toBe(20);
     expect(suspiciousSourceDrop(many(10), many(3))).toBeNull();
     expect(suspiciousSourceDrop(many(5), many(2))).toBeNull();
     expect(suspiciousSourceDrop(many(4), many(0))).toBeNull();
