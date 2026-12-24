@@ -46,7 +46,7 @@ Find and save a local opportunity. Check searches with no results against source
 - **Public composition**: owns `composition/`, `queries/` (job collections, facets, public counts, search judgment), `map/` (the Map screen), `adapters/outboundClicks.ts` (the `/go/` count), `apps/web/app/mcp`. Rules: Read projections, never a canonical store.
 - **Places**: owns `places/` (WNY towns, what counts as here, `placeResolver.ts`), `apps/web/public/places/`. Rules: One licensed photo per town, credit always shown.
 - **Next steps**: owns `next-steps/`, `/api/builder/next-steps`. Rules: Jobs, events and funding a signed-in person saved, with the public facts copied at save time and the few it compares against later (`next-steps/changedSinceSaved.ts`), so Saved says what changed. Older saves remembered none and say nothing.
-- **Saved**: owns `saved/`, `week/`, `profile/week/`, `/saved`, `/api/saved`, `/api/week`. Rules: See [Saved](#saved). Signed out, what this device kept.
+- **Saved**: owns `saved/`, `week/`, `/saved`, `/api/saved`, `/api/week`. Rules: See [Saved](#saved). Signed out, what this device kept.
 - **Exchanges**: owns `exchanges/`. Rules: Job Questions, their pools and their `/x/[token]` links. Stored shares and ask responses are kept, closed, and read by nothing but deletion.
 - **Alerts**: owns `alerts/`, `searchNotifications/`, `services/mailer.ts`. Rules: Saved searches and the daily digest.
 - **Interest**: owns `interest/`. Rules: One person's "tell me", expires in 90 days.
@@ -91,7 +91,7 @@ See where people arrive and where searches fail. Use those signals to investigat
 
 - **Visitor census**: owns `census/`, `/api/census`, `pnpm --filter @buffalo/web census`. Rules: Every human page view, counted with no cookie: a daily total per section and referring site, one visitor per connection per day. GA4 (`services/analyticsService.ts`, events fixed by `services/trackingPlan.ts`) is the consent-gated sample beside it.
 - **Search demand**: owns `demand/`, `/api/admin/search-demand`. Rules: What people searched for and how many results came back; recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
-- **Releases**: owns `releases/` (`releases/season/`, `releases/whatsNew/`: What's new, `/api/feedback`, `/changelog`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
+- **Releases**: owns `releases/` (`releases/season/`, `releases/whatsNew/`: What's new, `/changelog`; `releases/feedback/`: `/api/feedback`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
 
 ### Business
 
