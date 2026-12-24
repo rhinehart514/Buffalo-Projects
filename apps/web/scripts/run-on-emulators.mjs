@@ -78,6 +78,9 @@ async function freePorts(count) {
   return ports;
 }
 
+/** Ctrl-C ends the whole run, not only the suite it lands on. */
+let stopped = false;
+
 async function runSuite(suite, args) {
   const directory = await mkdtemp(path.join(tmpdir(), "buffalo-emulators-"));
   try {
@@ -129,7 +132,10 @@ async function runSuite(suite, args) {
         env: { ...process.env, ...suite.env, ...env },
       },
     );
-    const stop = () => child.kill("SIGTERM");
+    const stop = () => {
+      stopped = true;
+      child.kill("SIGTERM");
+    };
     process.once("SIGINT", stop);
     process.once("SIGTERM", stop);
     try {
@@ -154,6 +160,7 @@ if (!picked.every((name) => Object.hasOwn(SUITES, name))) {
   );
 }
 for (const name of picked) {
+  if (stopped) break;
   // Every suite runs, so one failure never hides another.
   if ((await runSuite(SUITES[name], args)) !== 0) {
     process.exitCode = 1;
