@@ -2,7 +2,7 @@ import { searchEventsMcpInputSchema } from "@buffalo/schema";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { bundledEventContext } from "@/test/publishedReads";
@@ -64,6 +64,27 @@ describe("events MCP over the live snapshot", () => {
     }
     const dates = output.events.map((event) => event.nextDate ?? "");
     expect(dates).toEqual([...dates].sort());
+  });
+
+  it("still lists tonight's events after midnight UTC", async () => {
+    const tonight = {
+      ...bundledEventContext().snapshot.events[0]!,
+      id: "late-show",
+      name: "Late Show",
+      occurrenceDates: ["2026-12-30"],
+    };
+    // 8:30 PM on December 30 in Buffalo.
+    vi.useFakeTimers({ now: new Date("2026-12-31T01:30:00Z") });
+    try {
+      const { coverage, events } = await searchAgentEvents(
+        searchEventsMcpInputSchema.parse({}),
+        { snapshot: { ...bundledEventContext().snapshot, events: [tonight] } },
+      );
+      expect(coverage.from).toBe("2026-12-30");
+      expect(events.map(({ id }) => id)).toEqual(["late-show"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("says what to drop and shows the closest events when nothing matches", async () => {

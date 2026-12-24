@@ -37,7 +37,7 @@ import {
   SourcePageCursorSchema,
   SourcePageSchema,
 } from "@/publicData/sourceLedger";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 const isoDate = z.iso.date();
 
@@ -381,10 +381,6 @@ export interface EventsMcpServerOptions {
   firstSeen?: FirstSeenEntries;
 }
 
-function utcToday(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function eventsGuidance(): z.infer<typeof eventsGuidanceSchema> {
   return {
     organizerAuthority:
@@ -471,7 +467,7 @@ function eventsReaders(options: EventsMcpServerOptions) {
   const readSnapshot = async () =>
     options.snapshot ??
     (await (await import("./readContext")).readEventContext()).snapshot;
-  const today = options.today ?? utcToday;
+  const today = options.today ?? (() => todayIso());
   /** Events first listed after `since`, by the ledger /events?new=1 reads. */
   const listedAfter = async <T extends { id: string }>(
     events: readonly T[],
