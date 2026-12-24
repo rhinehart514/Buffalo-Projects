@@ -30,10 +30,7 @@ export function isItSupportTitle(title: string | null): boolean {
 }
 
 /** Whether a credential evidences this job: a shared skill tag, or a support title it accepts. */
-export function credentialMatches(
-  job: PublishedJob,
-  credential: Credential,
-): boolean {
+function credentialMatches(job: PublishedJob, credential: Credential): boolean {
   const tags = skillTags(job);
   return (
     credential.skills.some((skill) => tags.includes(skill)) ||
