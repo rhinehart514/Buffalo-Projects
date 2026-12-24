@@ -66,7 +66,7 @@ const RETIRED_UI_MODULES = new Map([
   ],
   [
     "src/components/ui/Surface",
-    "Plate from @/components/ui/Plate; PageShell and PageHeader from @/components/ui/PageShell",
+    "Plate from @/components/ui/Plate; a page is IndexPage, DetailPage, ReadPage or FormPage from @/components/patterns",
   ],
   [
     "src/components/ui/surfaceGeometry",

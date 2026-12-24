@@ -22,9 +22,7 @@
  * app; it moves to components/patterns once a second domain needs it.
  *
  * A route is done when it renders the layout it is meant to become. The
- * routes not yet there are the baseline, which may only shrink. Shapes that
- * exist in code but are not one of the four are reported, so each can be
- * folded into one.
+ * routes not yet there are the baseline, which may only shrink.
  *
  * A route on Index, Detail, Read or Form gets its title from the layout, so
  * its page.tsx renders no <h1> of its own. Routes that still do are the
@@ -63,12 +61,6 @@ export const INTENDED_LAYOUTS = [
   "Special",
   "Retire",
 ];
-
-/** Page frames in code that are not one of the four, and where each folds. */
-export const OUTSIDE_LIBRARY = {
-  PageShell:
-    "a gutter and an optional rail; folds into Detail (with rail) or Index",
-};
 
 /** Art-directed routes that stay off the four layouts on purpose. They are
  * not debt, so they never enter the baseline. */
@@ -159,7 +151,7 @@ function openingTags(code, name) {
   return tags;
 }
 
-/** The Library layout and other shapes a route's files render, from JSX use.
+/** The Library layouts a route's files render, from JSX use.
  * `read` is true when every DetailPage it renders has no side rail. */
 export function layoutsOf(sources) {
   const code = sources.map(codeOf);
@@ -168,13 +160,12 @@ export function layoutsOf(sources) {
   const layouts = Object.entries(LIBRARY_LAYOUTS)
     .filter(([, component]) => component && uses(component))
     .map(([layout]) => layout);
-  const other = Object.keys(OUTSIDE_LIBRARY).filter(uses);
   const read = !code.some((source) =>
     openingTags(source, LIBRARY_LAYOUTS.Detail).some((props) =>
       /(^|\s)side[\s=]/.test(stripBraces(props)),
     ),
   );
-  return { layouts, other, read };
+  return { layouts, read };
 }
 
 /** Props with every {...} expression removed, so only top-level names remain. */
@@ -286,12 +277,6 @@ if (isMain) {
     const on = rows.filter((row) => row.layouts.includes(layout));
     const component = LIBRARY_LAYOUTS[layout] ?? "no component yet";
     console.log(`  ${layout} (${component}): ${on.length}`);
-  }
-  for (const [component, what] of Object.entries(OUTSIDE_LIBRARY)) {
-    const on = rows.filter((row) => row.other.includes(component));
-    console.log(
-      `  not a Library layout · ${component}, ${what}: ${on.map((r) => r.route).join(", ") || "none"}`,
-    );
   }
   console.log(`  exempt, art-directed: ${EXEMPT.length}`);
   console.log(`  not yet on their intended layout: ${off.length}`);
