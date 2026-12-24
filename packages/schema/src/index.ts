@@ -6,6 +6,7 @@ export * from "./recordId";
 export * from "./projectImport";
 
 export * from "./jobPay";
+export * from "./eventSchedule";
 
 export * from "./discoverySearch";
 
