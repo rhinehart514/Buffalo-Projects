@@ -24,7 +24,7 @@ export const LONG_RUNNING_DAYS = 60;
  */
 export const MIN_REPOST_SAMPLE = 30;
 
-export type RepostKind =
+type RepostKind =
   /** First listing of this role in the lookback. */
   | "new"
   /** Came back under the same ID after at least `MIN_ABSENCE_DAYS` away. */
@@ -63,7 +63,7 @@ export interface RepostSummary {
   joinedMisses: number;
 }
 
-export interface RepostReport {
+interface RepostReport {
   asOf: string;
   historyStart: string;
   total: RepostSummary;
@@ -71,7 +71,7 @@ export interface RepostReport {
   bySector: Array<{ sector: string } & RepostSummary>;
 }
 
-export interface OpenPostingAges {
+interface OpenPostingAges {
   asOf: string;
   postings: OpenPostingAge[];
   /** Same-ID returns under `MIN_ABSENCE_DAYS`, joined as collector misses. */

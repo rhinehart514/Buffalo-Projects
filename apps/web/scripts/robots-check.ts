@@ -17,7 +17,6 @@
  */
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { AUTOMATED_COLLECTOR_CONFIGS } from "../src/jobs/collectorConfigs";
-import { collectConsiderJobsResult } from "../src/jobs/collectors/consider";
 import {
   createRobotsGuard,
   robotsRefusalMessage,
@@ -27,7 +26,6 @@ import {
   DEFAULT_USER_AGENT,
   type CollectorFetcher,
 } from "@/lib/http/collectionTypes";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../src/jobs/sourceRegistry";
 import { EVENT_FEEDS } from "../src/events/feeds";
 import { readEventFeed } from "../src/events/sourceReader";
 
@@ -79,27 +77,6 @@ async function plan(): Promise<Planned[]> {
     }).catch(() => undefined);
     plans.push(planned);
   }
-
-  const north: Planned = {
-    pipeline: "jobs",
-    sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-    adapter: "consider",
-    userAgent: DEFAULT_USER_AGENT,
-    urls: [],
-  };
-  await collectConsiderJobsResult(
-    {
-      source: {
-        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-        sourceUrl: "https://jobs.43north.org/jobs",
-      },
-      pageSize: 50,
-      maxPages: 1,
-      verifyCanonicalDetails: false,
-    },
-    { fetcher: noNetwork, robots: recorder(north), retries: 0 },
-  ).catch(() => undefined);
-  plans.push(north);
 
   const now = new Date();
   for (const feed of EVENT_FEEDS) {

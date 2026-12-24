@@ -12,6 +12,7 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { parsedJson } from "./embeddedJson";
 import {
   boundedInteger,
@@ -22,7 +23,7 @@ import {
   isGoneDetail,
   workModeFromText,
 } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -33,17 +34,25 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 
-export interface EightfoldCollectorConfig extends CollectorSourceOptions {
+const eightfoldConfig = {
   /** The career site origin, e.g. `https://jobs.northropgrumman.com`. */
-  siteUrl: string;
+  siteUrl: z.string(),
   /** The tenant's Eightfold domain, e.g. `ngc.com`. */
-  domain: string;
+  domain: z.string(),
   /** The place the search centers on, as the site's search box takes it. */
-  location: string;
+  location: z.string(),
   /** Search radius in kilometers; the site offers 8, 16, 40, 80 and 160. */
-  distanceKm?: number;
-  maxPages?: number;
-}
+  distanceKm: z.number().positive().optional(),
+  maxPages: count.optional(),
+};
+
+type EightfoldCollectorConfig = CollectorConfig<typeof eightfoldConfig>;
+
+export const eightfoldCollector = defineCollector({
+  name: "eightfold-career-site",
+  config: eightfoldConfig,
+  collect: collectEightfoldJobsResult,
+});
 
 const text = z.string().trim().nullish().catch(null);
 
@@ -77,9 +86,7 @@ const detailSchema = z.object({
 });
 
 /** The first WNY place a position names ("Buffalo, NY, US"), else null. */
-export function eightfoldWnyLocation(
-  position: EightfoldPosition,
-): string | null {
+function eightfoldWnyLocation(position: EightfoldPosition): string | null {
   return position.standardizedLocations.find(isWnyLocationText) ?? null;
 }
 

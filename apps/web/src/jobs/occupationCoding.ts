@@ -2,6 +2,7 @@ import type { SystemOneRequest } from "@typesafe-ai/sdk";
 
 import { JOB_DECISION_GATES } from "./decisionGates";
 import { descriptionMarkdown } from "./description";
+import { readOrKeep, type EnrichmentFailures } from "./enrichmentFailures";
 import {
   proposeOccupations,
   type OccupationCandidate,
@@ -38,14 +39,14 @@ const MAX_EXCERPT_CHARS = 4_000;
 const OCCUPATION_INSTRUCTIONS =
   "Which occupation best describes the main work this job posting hires for? Judge by the duties, not the employer's industry or the department name. Choose none if no option describes the work.";
 
-export interface OccupationInput {
+interface OccupationInput {
   title: string;
   canonicalTitle: string | null;
   employer: string | null;
   description: string | null;
 }
 
-export function occupationInput(job: PublishedJob): OccupationInput {
+function occupationInput(job: PublishedJob): OccupationInput {
   return {
     title: job.title ?? "",
     canonicalTitle: job.canonicalTitle,
@@ -81,7 +82,7 @@ export function occupationRequest(input: OccupationInput): {
   };
 }
 
-export interface OccupationDecision {
+interface OccupationDecision {
   classified: NonNullable<JobClassifications["occupation"]>;
   /** Jev's top choice before gating: a code or "none". */
   choice: string;
@@ -120,7 +121,7 @@ export function gateOccupation(
  * title matches the posting title; null when there is no runner and nothing
  * cached.
  */
-export async function codeOccupation(
+async function codeOccupation(
   input: OccupationInput,
   options: { run: JevRunner | null; cache?: ExtractionCache; stats?: JevStats },
 ): Promise<OccupationDecision | null | undefined> {
@@ -132,8 +133,7 @@ export async function codeOccupation(
   return answers === null ? null : gateOccupation(proposal.candidates, answers);
 }
 
-
-export interface JobOccupationReport {
+export interface JobOccupationReport extends EnrichmentFailures {
   /** Jobs whose title matched some O*NET title, and those that matched none. */
   proposed: number;
   unmatched: number;
@@ -142,8 +142,6 @@ export interface JobOccupationReport {
   none: number;
   /** No runner and no cached answer: the previous snapshot's occupation was kept. */
   kept: number;
-  failed: number;
-  failureSamples: string[];
   calls: number;
   cacheHits: number;
   inputTokens: number;
@@ -204,41 +202,41 @@ export async function refreshJobOccupations(
       if (!job.title?.trim()) {
         return withOccupation(job, previous);
       }
-      try {
-        const decision = await codeOccupation(occupationInput(job), {
-          run: options.run,
-          cache: options.cache,
-          stats,
-        });
-        if (decision === undefined) {
-          report.unmatched += 1;
-          return withOccupation(job, null);
-        }
-        report.proposed += 1;
-        if (decision === null) {
-          report.kept += 1;
-          return withOccupation(job, previous);
-        }
-        report.gates[decision.outcome] += 1;
-        const code = decision.classified.value?.code;
-        if (code) {
-          report.coded += 1;
-          const group = majorGroup(code);
-          report.majorGroups[group] = (report.majorGroups[group] ?? 0) + 1;
-          report.techJobs += isTechOccupation(code) ? 1 : 0;
-        } else if (decision.choice === NONE && decision.outcome === "accept") {
-          report.none += 1;
-        }
-        return withOccupation(job, decision.classified);
-      } catch (error) {
-        report.failed += 1;
-        if (report.failureSamples.length < 20) {
-          report.failureSamples.push(
-            `${job.id}: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
-        return withOccupation(job, previous);
-      }
+      return readOrKeep(
+        report,
+        job.id,
+        () => withOccupation(job, previous),
+        async () => {
+          const decision = await codeOccupation(occupationInput(job), {
+            run: options.run,
+            cache: options.cache,
+            stats,
+          });
+          if (decision === undefined) {
+            report.unmatched += 1;
+            return withOccupation(job, null);
+          }
+          report.proposed += 1;
+          if (decision === null) {
+            report.kept += 1;
+            return withOccupation(job, previous);
+          }
+          report.gates[decision.outcome] += 1;
+          const code = decision.classified.value?.code;
+          if (code) {
+            report.coded += 1;
+            const group = majorGroup(code);
+            report.majorGroups[group] = (report.majorGroups[group] ?? 0) + 1;
+            report.techJobs += isTechOccupation(code) ? 1 : 0;
+          } else if (
+            decision.choice === NONE &&
+            decision.outcome === "accept"
+          ) {
+            report.none += 1;
+          }
+          return withOccupation(job, decision.classified);
+        },
+      );
     },
   );
 

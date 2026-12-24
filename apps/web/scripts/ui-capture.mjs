@@ -475,37 +475,3 @@ export function collectElements(page, ignore) {
     { fields: STYLE_FIELDS, ignore },
   );
 }
-
-/** Focus-visible styling of the first `count` tab stops. */
-export async function collectFocus(page, count = 10) {
-  const stops = [];
-  await page.evaluate(() => {
-    scrollTo(0, 0);
-    document.activeElement?.blur?.();
-  });
-  for (let index = 0; index < count; index += 1) {
-    await page.keyboard.press("Tab");
-    stops.push(
-      await page.evaluate(() => {
-        const element = document.activeElement;
-        if (!element || element === document.body) return null;
-        const style = getComputedStyle(element);
-        return {
-          tag: element.tagName.toLowerCase(),
-          text: (
-            element.textContent ||
-            element.getAttribute("aria-label") ||
-            ""
-          )
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 30),
-          focusVisible: element.matches(":focus-visible"),
-          outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} ${style.outlineOffset}`,
-          boxShadow: style.boxShadow,
-        };
-      }),
-    );
-  }
-  return stops;
-}

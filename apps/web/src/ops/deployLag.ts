@@ -15,8 +15,8 @@ import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
 import { counted } from "@/lib/counted";
 import { HOUR_MS } from "@/time/duration";
 /** A build takes ~10 minutes; anything undeployed past this is stuck. */
-export const LAG_ALERT_HOURS = 3;
-export const LAG_ALERT_QUIET_HOURS = 20;
+const LAG_ALERT_HOURS = 3;
+const LAG_ALERT_QUIET_HOURS = 20;
 
 const GITHUB_TIMEOUT_MS = 8_000;
 
@@ -57,7 +57,7 @@ export interface DeployLagDependencies {
   ) => Promise<void>;
 }
 
-export function deployWatchToken(
+function deployWatchToken(
   env: Readonly<Record<string, string | undefined>>,
 ): string | null {
   return (

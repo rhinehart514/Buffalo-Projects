@@ -7,7 +7,7 @@ import type { JobsEdition } from "./jobsEdition";
  * carries only metadata so lists and the footer never bundle the editions.
  */
 
-export interface JobsEditionIndexEntry {
+interface JobsEditionIndexEntry {
   readonly edition: string;
   readonly slug: string;
   readonly monthLabel: string;

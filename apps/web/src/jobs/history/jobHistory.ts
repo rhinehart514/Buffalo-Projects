@@ -5,9 +5,15 @@ import { mergeReissuedPostings } from "./reissuedPostings";
 
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
-import { sourceFieldPay } from "@/jobs/facts";
 import { countsInWnyLaborMarket } from "@/jobs/jobScope";
-import { CompensationSchema, OccupationSchema, UNSTATED } from "@/jobs/schema";
+import { employerPayRange } from "@/jobs/payFactAdmission";
+import { isPlausibleJobPay } from "@/jobs/payPlausibility";
+import {
+  CompensationSchema,
+  JobFactsSchema,
+  OccupationSchema,
+  UNSTATED,
+} from "@/jobs/schema";
 import { jobKey } from "@/publicData/jobIds";
 
 /**
@@ -41,7 +47,7 @@ const JobHistoryRecordSchema = z.object({
   degree: z.string().nullable(),
   /** Jev's O*NET-SOC pick; null when it chose none or never coded the posting. */
   occupation: OccupationSchema.nullable(),
-  /** Disclosed pay only; null when the posting states none. */
+  /** The employer's own pay (`employerPayRange`); null when it posted none. */
   pay: JobPaySchema.nullable(),
   /** Listed spans, oldest first; a reposting opens another span. */
   intervals: z.array(IntervalSchema).min(1),
@@ -95,9 +101,7 @@ export const JobHistorySnapshotSchema = z.object({
           }).shape,
         )
         .nullable(),
-      facts: z
-        .object({ pay: z.object({ value: JobPaySchema }).nullable() })
-        .optional(),
+      facts: z.object({ pay: JobFactsSchema.shape.pay }).optional(),
       classified: z
         .object({
           degree: decision,
@@ -143,13 +147,13 @@ function observe(
     seniority: accepted(job.classified?.seniority),
     degree: accepted(job.classified?.degree),
     occupation: job.classified?.occupation?.value ?? null,
-    // Before facts existed, disclosed pay came only from the hiring system.
     // A 43North range read before the estimate fix may be Consider's guess.
     pay: mayCarryEstimatedPay(job.sourceId, at)
       ? null
-      : job.facts
-        ? (job.facts.pay?.value ?? null)
-        : (sourceFieldPay(job.compensation)?.value ?? null),
+      : employerPayRange({
+          compensation: job.compensation,
+          facts: { pay: job.facts?.pay ?? null },
+        }),
   };
 }
 
@@ -188,20 +192,27 @@ export function payReadAfterFix(
 /**
  * Applies corrections the history must always carry, whenever it was written:
  * opted-out employers are dropped, postings a board re-issued under a new ID
- * are merged back into one (`mergeReissuedPostings`), and pay read where it
- * may have been a Consider estimate is cleared. `verified` is a later history; a cleared pay
- * is kept when that history read the same range for the posting after the
- * fix. Frozen editions pass the current history here.
+ * are merged back into one (`mergeReissuedPostings`), amounts no rate could be
+ * are cleared, and so is pay read where it may have been a Consider estimate.
+ * `verified` is a later history; an estimate's pay is kept when that history
+ * read the same range for the posting after the fix. Frozen editions pass the
+ * current history here.
  */
 export function correctJobHistory(
   history: JobHistory,
   verified: JobHistory | null = null,
 ): JobHistory {
   const jobs: Record<string, JobHistoryRecord> = {};
-  for (const [key, record] of Object.entries(history.jobs)) {
-    if (isEmployerOptedOut(record)) {
+  for (const [key, stored] of Object.entries(history.jobs)) {
+    if (isEmployerOptedOut(stored)) {
       continue;
     }
+    // A record keeps amounts without their wording, so an amount no rate
+    // could be is the one thing left to check on older reads.
+    const record =
+      stored.pay && !isPlausibleJobPay(stored.pay)
+        ? { ...stored, pay: null }
+        : stored;
     if (
       record.pay === null ||
       !mayCarryEstimatedPay(record.sourceId, lastObservedAt(history, record))

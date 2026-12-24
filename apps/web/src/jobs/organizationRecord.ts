@@ -58,7 +58,7 @@ export interface OrganizationPostedJob {
 }
 
 /** An Organization's correction to a role a source listed. */
-export interface OrganizationJobAdjustment {
+interface OrganizationJobAdjustment {
   readonly organizationId: string;
   /** The source opening's record id: `job.id`, as Organizations lists it. */
   readonly recordId: string;
@@ -86,7 +86,7 @@ export interface ClosedJob {
   readonly unanswered?: boolean;
 }
 
-export interface ComposedJobs {
+interface ComposedJobs {
   readonly snapshot: PublishedJobsSnapshot;
   /** Openings an Organization closed, by job slug. They are not in `snapshot`. */
   readonly closed: ReadonlyMap<string, ClosedJob>;
@@ -106,7 +106,7 @@ export function normalizedRoleTitle(title: string | null): string {
 }
 
 /** The job's own record id, which is what an Adjustment names. */
-export function adjustmentRecordId(
+function adjustmentRecordId(
   job: Pick<PublishedJob, "id" | "externalId" | "applicationUrl" | "url">,
 ): string {
   return job.id ?? job.externalId ?? job.applicationUrl ?? job.url ?? "";
@@ -130,7 +130,7 @@ function statedCompensation(pay: string): PublishedJob["compensation"] {
 }
 
 /** A job Offering as an opening, attributed to the Organization that posted it. */
-export function postedJob(
+function postedJob(
   party: OrganizationJobParty,
   posting: OrganizationPostedJob,
   record: Pick<OrganizationJobRecord, "readAt">,

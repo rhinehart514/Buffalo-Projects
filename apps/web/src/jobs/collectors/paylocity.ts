@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { RawJobPosting, RawLocation } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { jsonObjectAt } from "./embeddedJson";
 import {
   boundedInteger,
@@ -12,7 +13,7 @@ import {
   isGoneDetail,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, PaylocityCollectorConfig } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -23,6 +24,25 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 import { findWnyMunicipality } from "@/places/wnyMunicipalities";
+
+const paylocityConfig = {
+  /**
+   * Public board page, e.g.
+   * `https://recruiting.paylocity.com/recruiting/jobs/All/{companyGuid}/{name}`.
+   */
+  boardUrl: z.string(),
+  maxJobs: count.optional(),
+  /** Read each posting page for its full description and posted pay. */
+  includeDetails: z.boolean().optional(),
+};
+
+type PaylocityCollectorConfig = CollectorConfig<typeof paylocityConfig>;
+
+export const paylocityCollector = defineCollector({
+  name: "paylocity-board",
+  config: paylocityConfig,
+  collect: collectPaylocityJobsResult,
+});
 
 const PAYLOCITY_ORIGIN = "https://recruiting.paylocity.com";
 
@@ -50,8 +70,8 @@ const boardPageDataSchema = z.looseObject({
   Jobs: z.array(z.unknown()),
 });
 
-export type PaylocityBoardJob = z.infer<typeof boardJobSchema>;
-export type PaylocityPageData = z.infer<typeof boardPageDataSchema>;
+type PaylocityBoardJob = z.infer<typeof boardJobSchema>;
+type PaylocityPageData = z.infer<typeof boardPageDataSchema>;
 
 /** The pageData JSON text, parsed and checked for its Jobs list. */
 function parsePageData(json: string): PaylocityPageData {
@@ -127,7 +147,7 @@ function isWnyPlace(
  * page may place it), or in a WNY municipality. Boards of national employers
  * (Lactalis) list every plant.
  */
-export function paylocityJobMayBeWny(job: PaylocityBoardJob): boolean {
+function paylocityJobMayBeWny(job: PaylocityBoardJob): boolean {
   if (job.IsRemote) {
     return true;
   }
@@ -171,7 +191,7 @@ function boardLocation(job: PaylocityBoardJob): RawLocation | null {
   };
 }
 
-export function paylocityDetailUrl(jobId: number): string {
+function paylocityDetailUrl(jobId: number): string {
   return `${PAYLOCITY_ORIGIN}/Recruiting/Jobs/Details/${jobId}`;
 }
 

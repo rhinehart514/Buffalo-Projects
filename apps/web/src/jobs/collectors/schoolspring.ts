@@ -6,6 +6,12 @@ import type {
   RawJobPosting,
 } from "../types";
 
+import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
@@ -16,7 +22,7 @@ import {
   collectorResult,
   employmentTypeFromText,
 } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -34,13 +40,21 @@ import { isWnyLocationText } from "@/places/geography";
  * per board, then one detail per posting. A posting shared by several
  * boards (a district's own and the WNYRIC regional one) is read once.
  */
-export interface SchoolSpringCollectorConfig extends CollectorSourceOptions {
+const schoolSpringConfig = {
   /** Board domains, e.g. "wnyric.schoolspring.com". */
-  domains: readonly string[];
-  pageSize?: number;
-  maxPages?: number;
-  maxJobs?: number;
-}
+  domains: strings,
+  pageSize: count.optional(),
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+};
+
+type SchoolSpringCollectorConfig = CollectorConfig<typeof schoolSpringConfig>;
+
+export const schoolSpringCollector = defineCollector({
+  name: "schoolspring-board",
+  config: schoolSpringConfig,
+  collect: collectSchoolSpringJobsResult,
+});
 
 const API = "https://api.schoolspring.com/api/Jobs";
 const DOMAIN = /^[a-z0-9-]+\.schoolspring\.com$/u;

@@ -3,21 +3,34 @@ import { z } from "zod";
 import { SectorSchema, SourceTierSchema } from "./schema";
 import definitions from "./sourceDefinitions.json";
 
+/** How a source is trusted and scoped; the rest of the code asks by flag. */
+const JobSourcePolicySchema = z.strictObject({
+  /** Read by the unattended refresh. */
+  automatic: z.boolean(),
+  /** The employer's own complete inventory: a job missing from it has closed. */
+  authoritative: z.boolean(),
+  /** Every posting is in WNY, so none has to name a place. */
+  localInventory: z.boolean(),
+  /** The employer, or every employer on the board, is a WNY company. */
+  wnyCompany: z.boolean(),
+  /** Lists other employers' openings; each employer's own system outranks it. */
+  republisher: z.boolean().default(false),
+  /** Lists openings worldwide, so each one must name a WNY place. */
+  requiresPlaceEvidence: z.boolean().default(false),
+  /** Its older pay may be the board's estimate (`estimatedPay.ts`). */
+  mayCarryEstimatedPay: z.boolean().default(false),
+});
+
 const byId = new Map(
-  definitions.map((definition) => [definition.source.sourceId, definition]),
+  definitions.map(({ source, policy }) => [
+    source.sourceId,
+    { source, policy: JobSourcePolicySchema.parse(policy) },
+  ]),
 );
 
 const portfolioDefinition = definitions.find(
   (definition) => definition.collector?.adapter === "consider",
 )!;
-export const FORTY_THREE_NORTH_COLLECTION = z
-  .object({
-    pageSize: z.number(),
-    maxPages: z.number(),
-    maxJobs: z.number(),
-    verifyCanonicalDetails: z.boolean(),
-  })
-  .parse(portfolioDefinition.collector);
 export const FORTY_THREE_NORTH_SOURCE = z
   .object({
     sourceId: z.string(),
@@ -29,8 +42,6 @@ export const FORTY_THREE_NORTH_SOURCE = z
     platform: z.string(),
   })
   .parse(portfolioDefinition.source);
-export const FORTY_THREE_NORTH_SOURCE_ID = FORTY_THREE_NORTH_SOURCE.sourceId;
-export const WNY_PORTFOLIO_BOARD_PREFIX = "43north-jobs-";
 
 export function jobSourcePolicy(sourceId: string) {
   return byId.get(sourceId)?.policy;
@@ -44,6 +55,11 @@ export function jobSourceUrl(sourceId: string): string | null {
 
 export function isAutomaticJobSource(sourceId: string): boolean {
   return jobSourcePolicy(sourceId)?.automatic === true;
+}
+
+/** A board that lists other employers' openings, such as 43North's. */
+export function isRepublisher(sourceId: string): boolean {
+  return jobSourcePolicy(sourceId)?.republisher === true;
 }
 
 export function isRegisteredWnyCompany(sourceId: string): boolean {

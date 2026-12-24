@@ -125,14 +125,15 @@ export function advanceLedger(
   );
 }
 
-function earlier(left: string, right: string): string {
+/** The earlier of two dates, so a fold never moves a first-seen date later. */
+export function earlier(left: string, right: string): string {
   return Date.parse(right) < Date.parse(left) ? right : left;
 }
 
 /** Above this share of moved first-seen dates, a fold is refused. */
-export const MAX_MOVED_FIRST_SEEN_SHARE = 0.05;
+const MAX_MOVED_FIRST_SEEN_SHARE = 0.05;
 
-export interface FirstSeenMoves {
+interface FirstSeenMoves {
   /** Keys in both ledgers. */
   compared: number;
   /** Keys in both ledgers whose first-seen date differs. */

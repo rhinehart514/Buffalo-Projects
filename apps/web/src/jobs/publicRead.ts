@@ -1,25 +1,15 @@
 import type { JobPay } from "@buffalo/schema";
 import type { z } from "zod";
 
-import {
-  annualMinimumPay,
-  builderFit,
-  factWorkMode,
-  jobDeadline,
-  jobDegree,
-  jobOccupation,
-  jobSeniority,
-  jobWorkMode,
-  skillTags,
-} from "./facts";
+import { annualMinimumPay, jobOccupation, skillTags } from "./facts";
 import { jobOrganizationId } from "./jobOrganizations";
 import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
 import type { PublicJobAttributesSchema } from "./publicJobSchema";
+import { publicOpening } from "./publicOpening";
 import {
   applicationUrl,
   collectionSlug,
   employerName,
-  jobPath,
   publicCityName,
   publicLocationName,
   sectorCollectionPath,
@@ -31,15 +21,12 @@ import {
   type PublicJobsEvidenceStatus,
 } from "./read";
 import type { JobOrganizationRecord } from "./schema";
-import {
-  employerPostedPayRange,
-  employerStatedPay,
-  jobSourceConfirmation,
-} from "./trust";
+import { jobSourceConfirmation } from "./trust";
 
 import { locationJobsPath, employerJobsPath } from "@/lib/pagePaths";
+import { jobKey } from "@/publicData/jobIds";
 
-export type PublicOpeningAttributes = Omit<
+type PublicOpeningAttributes = Omit<
   z.infer<typeof PublicJobAttributesSchema>,
   "builderFit"
 >;
@@ -89,7 +76,7 @@ export interface PublishedOpeningRead {
   readonly organizationRecord?: JobOrganizationRecord | null;
 }
 
-export interface PublishedOccupationRead {
+interface PublishedOccupationRead {
   /** O*NET-SOC 2019 code, e.g. "29-1141.00". */
   readonly code: string;
   /** The 2018 SOC detailed occupation, e.g. "29-1141". */
@@ -134,8 +121,7 @@ export function readPublishedJob(
 ): PublishedOpeningRead | null {
   const job = snapshot.jobs.find(
     (candidate) =>
-      (candidate.id ?? `${candidate.sourceId}:${candidate.title}`) === id &&
-      isPublicJobActive(candidate, now),
+      jobKey(candidate) === id && isPublicJobActive(candidate, now),
   );
   return job ? publishedOpening(job, snapshot) : null;
 }
@@ -144,10 +130,12 @@ function publishedOpening(
   job: PublishedJob,
   snapshot: PublishedJobsSnapshot,
 ): PublishedOpeningRead {
+  const opening = publicOpening(job);
+  const { builderFit, ...attributes } = opening.attributes;
   const employer = employerName(job);
   const city = publicCityName(job);
   return {
-    id: job.id ?? `${job.sourceId}:${job.title}`,
+    id: opening.key,
     title: job.title ?? "Untitled opening",
     description: job.description,
     employer,
@@ -155,35 +143,31 @@ function publishedOpening(
       job.organizationRecord?.organizationId ?? jobOrganizationId(employer),
     location: publicLocationName(job),
     city,
-    pay: employerStatedPay(job),
-    deadline: jobDeadline(job),
+    pay: opening.pay.text,
+    deadline: opening.deadline,
     applicationUrl: applicationUrl(job),
     sourceId: job.sourceId,
-    sourceUrl: job.source.sourceUrl,
+    sourceUrl: opening.sourceUrl,
     sourceName: job.source.organization ?? employer,
     checkedAt: job.checkedAt,
-    detailPath: jobPath(job),
+    detailPath: opening.path,
     employerPath: employerJobsPath(collectionSlug(employer)),
     locationPath: city ? locationJobsPath(collectionSlug(city)) : null,
     sectorPath: sectorCollectionPath(job.sector),
     openingKind: job.opportunityKind,
     opportunityKind: job.opportunityKind,
     sector: job.sector,
-    workMode: factWorkMode(job),
+    workMode: opening.workMode,
     employmentType: job.employmentType,
     annualMinimumPay: annualMinimumPay(job),
-    attributes: {
-      workMode: jobWorkMode(job),
-      degree: jobDegree(job),
-      seniority: jobSeniority(job),
-    },
+    attributes,
     skills: skillTags(job),
-    builderFit: builderFit(job),
+    builderFit,
     postedAt: job.postedAt,
     alwaysHiring: isAlwaysHiring(job.postedAt, snapshot.generatedAt),
     sourceConfirmation: jobSourceConfirmation(job, snapshot),
     occupation: occupationRead(job),
-    postedPay: employerPostedPayRange(job),
+    postedPay: opening.pay.range,
     organizationRecord: job.organizationRecord ?? null,
   };
 }

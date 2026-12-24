@@ -15,7 +15,7 @@ export const RUNS_COLLECTION = "refreshRuns";
 /** Longer than the slowest run. */
 export const DEFAULT_LEASE_TTL_MS = 90 * MINUTE_MS;
 /** A success this recent means today's refresh already happened. */
-export const RECENT_SUCCESS_MS = 6 * HOUR_MS;
+const RECENT_SUCCESS_MS = 6 * HOUR_MS;
 
 export interface LeaseState {
   holder?: string | null;
@@ -30,7 +30,7 @@ export interface LeaseState {
 
 export type RefreshStatus = "success" | "failure";
 
-export interface AcquireRequest {
+interface AcquireRequest {
   runId: string;
   runner: RefreshRunner;
   now: Date;
@@ -38,7 +38,7 @@ export interface AcquireRequest {
   force?: boolean;
 }
 
-export type AcquireDecision =
+type AcquireDecision =
   | {
       ok: true;
       next: LeaseState;
@@ -89,7 +89,7 @@ export function decideAcquire(
   };
 }
 
-export interface ReleaseRequest {
+interface ReleaseRequest {
   runId: string;
   status: RefreshStatus;
   now: Date;
@@ -151,32 +151,6 @@ export function releaseLease(
   });
 }
 
-export function memoryLeaseStore(
-  initial: LeaseState | null = null,
-): LeaseStore & {
-  state: () => LeaseState | null;
-} {
-  let current = initial;
-  let queue = Promise.resolve();
-  return {
-    state: () => current,
-    update(change) {
-      const run = queue.then(() => {
-        const { next, result } = change(current ? { ...current } : null);
-        if (next) {
-          current = next;
-        }
-        return result;
-      });
-      queue = run.then(
-        () => undefined,
-        () => undefined,
-      );
-      return run;
-    },
-  };
-}
-
 export interface RefreshRunRecord {
   runId: string;
   runner: RefreshRunner;
@@ -200,7 +174,7 @@ export interface RefreshRunRecord {
   testFailure?: string;
 }
 
-export const LOG_TAIL_CHARS = 20_000;
+const LOG_TAIL_CHARS = 20_000;
 
 export function tail(text: string, max = LOG_TAIL_CHARS): string {
   return text.length <= max ? text : text.slice(text.length - max);

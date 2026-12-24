@@ -5,12 +5,17 @@ import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
 import { payReadAfterFix, type JobHistory } from "@/jobs/history/jobHistory";
 import { countsInWnyLaborMarket } from "@/jobs/jobScope";
 import { PAUSED_SOURCES } from "@/jobs/pausedSources";
+import { employerPayRange } from "@/jobs/payFactAdmission";
+import { identifiesOpening } from "@/jobs/read";
 import {
+  CompensationSchema,
   EmploymentTypeSchema,
+  JobFactsSchema,
   SectorSchema,
   SourceTierSchema,
   WorkModeSchema,
 } from "@/jobs/schema";
+import { employerStatedPay } from "@/jobs/trust";
 import { toCsv } from "@/lib/csv";
 import { median } from "@/lib/median";
 import { jobKey } from "@/publicData/jobIds";
@@ -48,9 +53,13 @@ const EditionJobSchema = z.object({
       currency: z.string().nullable(),
       min: z.number().nullable(),
       max: z.number().nullable(),
-      period: z.string(),
+      period: CompensationSchema.shape.period,
+      /** Absent before collectors recorded who stated the pay. */
+      provenance: CompensationSchema.shape.provenance.optional(),
     })
     .nullable(),
+  /** Absent before facts were read from descriptions. */
+  facts: z.object({ pay: JobFactsSchema.shape.pay }).optional(),
   sector: SectorSchema,
   sourceTier: SourceTierSchema,
   workMode: WorkModeSchema,
@@ -75,7 +84,7 @@ const ExcludedSourceSchema = z.object({
   pausedOn: z.string(),
   openings: z.number().int(),
 });
-export type ExcludedSource = z.infer<typeof ExcludedSourceSchema>;
+type ExcludedSource = z.infer<typeof ExcludedSourceSchema>;
 
 const PayRangeSchema = z.object({
   count: z.number().int(),
@@ -130,7 +139,7 @@ export const JobsEditionSchema = z.object({
 });
 export type JobsEdition = z.infer<typeof JobsEditionSchema>;
 
-export interface JobsEditionIdentity {
+interface JobsEditionIdentity {
   edition: string;
   slug: string;
   monthLabel: string;
@@ -159,17 +168,16 @@ function applicationUrl(job: EditionJob): string | null {
  * companies are listed on the site but are not WNY openings, so no edition
  * counts them.
  */
-export function isEditionOpening(job: EditionJob): boolean {
-  if (job.freshness !== "current" || isEmployerOptedOut(job)) {
-    return false;
-  }
-  if (!job.title?.trim() || !employerName(job) || !applicationUrl(job)) {
-    return false;
-  }
-  return countsInWnyLaborMarket(job);
+function isEditionOpening(job: EditionJob): boolean {
+  return (
+    job.freshness === "current" &&
+    !isEmployerOptedOut(job) &&
+    identifiesOpening(job) &&
+    countsInWnyLaborMarket(job)
+  );
 }
 
-export function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
+function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
   return snapshot.jobs.filter(isEditionOpening);
 }
 
@@ -199,7 +207,53 @@ export function correctEditionSnapshot(
           payReadAfterFix(verified, jobKey({ ...job, id: job.id ?? null })),
           pay,
         );
-      return confirmed ? job : { ...job, compensation: null };
+      return confirmed ? job : { ...job, compensation: null, facts: undefined };
+    }),
+  };
+}
+
+/**
+ * Editions published from this day count the pay the site shows as the
+ * employer's (`employerStatedPay`), including pay stated only in the posting's
+ * text. Earlier ones counted whatever the hiring system's pay field held, and
+ * still do when rebuilt, so rerunning an old edition reproduces it.
+ */
+const EMPLOYER_PAY_COUNTED_FROM = "2026-12-24";
+
+/** Each job with the pay an edition published on `publishedOn` counts. */
+export function withCountedPay(
+  snapshot: EditionSnapshot,
+  publishedOn: string,
+): EditionSnapshot {
+  if (publishedOn < EMPLOYER_PAY_COUNTED_FROM) {
+    return snapshot;
+  }
+  return {
+    ...snapshot,
+    jobs: snapshot.jobs.map((job) => {
+      const field = job.compensation;
+      const evidence = {
+        compensation: field && {
+          ...field,
+          provenance: field.provenance ?? "unknown",
+        },
+        facts: { pay: job.facts?.pay ?? null },
+      };
+      const original = employerStatedPay(evidence);
+      if (original === null) {
+        return { ...job, compensation: null };
+      }
+      const range = employerPayRange(evidence);
+      return {
+        ...job,
+        compensation: {
+          original,
+          currency: range?.currency ?? null,
+          min: range?.min ?? null,
+          max: range?.max ?? null,
+          period: range?.period ?? "unknown",
+        },
+      };
     }),
   };
 }
@@ -420,7 +474,7 @@ export function prepareJobsEditionSnapshot(
   publishedOn: string,
 ) {
   return withoutPausedSources(
-    correctEditionSnapshot(snapshot, verified),
+    withCountedPay(correctEditionSnapshot(snapshot, verified), publishedOn),
     publishedOn,
   );
 }

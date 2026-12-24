@@ -33,7 +33,7 @@ export interface Snapshot<T> {
   records: readonly T[];
 }
 
-export interface DataChanges {
+interface DataChanges {
   jobs: JobChangeSet & { beforeGeneratedAt: string; afterGeneratedAt: string };
   events: EventChangeSet & {
     beforeGeneratedAt: string;
@@ -49,7 +49,7 @@ function latest(...timestamps: string[]): string {
 }
 
 /** The ledger only needs identities, so it can replay snapshots of any age. */
-export function ledgerStep<T>(
+function ledgerStep<T>(
   before: readonly T[],
   after: readonly T[],
   key: (record: T) => string,
@@ -73,7 +73,7 @@ export function ledgerStep<T>(
  * a new ID and keeps its first-seen date. Shared titles stay unpaired, so a
  * second opening with the same title still reads as new.
  */
-export const jobLedgerRekey = (job: JobIdentity): string | null => {
+const jobLedgerRekey = (job: JobIdentity): string | null => {
   const title = canonicalTitle(job.title);
   return title === null ? null : `${job.sourceId}\u0000${title}`;
 };
@@ -142,33 +142,6 @@ function endedFacts(record: EventIdentity): FirstSeenEntry["ended"] | null {
     facts.sourceUrl = record.sourceUrl;
   }
   return facts;
-}
-
-/**
- * Labels entries that left after their date but were folded without the
- * facts, from an older artifact that still lists them. Only fills a missing
- * `ended`; nothing else in the ledger changes.
- */
-export function backfillEndedEntries(
-  entries: FirstSeenEntries,
-  records: readonly EventIdentity[],
-): FirstSeenEntries {
-  const next = { ...entries };
-  for (const record of records) {
-    const entry = next[record.id];
-    const { date } = eventIdDate(record.id);
-    const ended = endedFacts(record);
-    if (
-      entry?.removedAt &&
-      !entry.ended &&
-      ended &&
-      date !== null &&
-      date < entry.removedAt.slice(0, 10)
-    ) {
-      next[record.id] = { ...entry, ended };
-    }
-  }
-  return next;
 }
 
 /**

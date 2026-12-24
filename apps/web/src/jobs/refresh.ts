@@ -10,10 +10,11 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "./schema";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
+import { isRepublisher } from "./sourceRegistry";
 import { isEmployerOwnTier } from "./sourceTier";
 import { canonicalListingKey } from "./urlIdentity";
 
+import { shrankPast, type ShrinkLimit } from "@/changes/shrink";
 import {
   type JobRemoval,
   type JobRemovalReason,
@@ -41,6 +42,11 @@ export interface CollectedSourcePartition {
   authoritative: boolean;
   /** Ids of listed jobs whose detail page answered 404 or 410. */
   goneJobIds?: readonly string[];
+  /**
+   * Ids of jobs the source still lists whose linked posting answered 404 or
+   * 410: a liveness strike each, without fetching them again.
+   */
+  goneLinkJobIds?: readonly string[];
   /** Each returned posting was read, but a sitemap omission cannot prove closure. */
   verifiedSitemap?: boolean;
   allowLargeIncrease?: boolean;
@@ -92,8 +98,7 @@ function jobIdentity(job: PublishedJob): string {
   return (
     canonicalListingKey(job.applicationUrl) ??
     canonicalListingKey(job.url) ??
-    job.id ??
-    `${job.sourceId}:${job.externalId ?? job.title ?? "unknown"}`
+    jobKey(job)
   );
 }
 
@@ -114,8 +119,8 @@ function evidenceWeight(job: PublishedJob): number {
  * annual salaries labeled as hourly pay.
  */
 function preferredJob(left: PublishedJob, right: PublishedJob): PublishedJob {
-  const leftIsBoard = left.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
-  const rightIsBoard = right.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
+  const leftIsBoard = isRepublisher(left.sourceId);
+  const rightIsBoard = isRepublisher(right.sourceId);
   if (leftIsBoard !== rightIsBoard) {
     return leftIsBoard ? right : left;
   }
@@ -140,9 +145,7 @@ function preferredJob(left: PublishedJob, right: PublishedJob): PublishedJob {
     : right;
 }
 
-export function sortPublishedJobs(
-  jobs: readonly PublishedJob[],
-): PublishedJob[] {
+function sortPublishedJobs(jobs: readonly PublishedJob[]): PublishedJob[] {
   return [...jobs].sort(
     (left, right) =>
       (
@@ -183,12 +186,6 @@ function publishableJob(job: PublishedJob): boolean {
   );
 }
 
-/**
- * The public gate's coverage rule (`isInCoverage` in jobScope.ts), applied
- * before publication: a WNY posting, or a US-remote one at a WNY company.
- * The 43North board also lists portfolio roles in Pakistan, India, and
- * Canada (43 on 2026-10-16), which no public surface shows.
- */
 export function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
   const values = jobs
     .map((job) => timestamp(job.checkedAt))
@@ -205,7 +202,7 @@ export function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
 export const MAX_RETAINED_SOURCE_AGE_DAYS = 5;
 const MAX_RETAINED_SOURCE_AGE_MS = MAX_RETAINED_SOURCE_AGE_DAYS * DAY_MS;
 
-export function retainablePreviousJobs(
+function retainablePreviousJobs(
   jobs: readonly PublishedJob[],
   now: Date,
 ): PublishedJob[] {
@@ -302,21 +299,14 @@ function suspiciousIncrease(previous: number, next: number): boolean {
  * ordinary churn (2 of 5 postings closing) from tripping the gate.
  */
 export const SOURCE_DROP_LIMITS = {
-  /** Largest share of postings one refresh may lose. */
-  jobs: 0.15,
-  /** Largest share of distinct employers one refresh may lose. */
-  employers: 0.25,
-  /** Sources with fewer previous postings are not checked for job loss. */
-  minJobs: 20,
-  /** Largest share of postings a source below `minJobs` may lose at once. */
-  collapse: 0.7,
-  /** Sources with fewer previous postings are not checked for a collapse. */
-  minCollapseJobs: 5,
-  /** Sources with fewer previous employers are not checked for employer loss. */
-  minEmployers: 4,
-} as const;
+  postings: { share: 0.15, minimum: 20 },
+  /** A source too small for `postings` may still not collapse at once. */
+  collapse: { share: 0.7, minimum: 5 },
+  /** Distinct employers. */
+  employers: { share: 0.25, minimum: 4 },
+} as const satisfies Record<string, ShrinkLimit>;
 
-export const SUSPICIOUS_DROP_REASON = "suspicious drop";
+const SUSPICIOUS_DROP_REASON = "suspicious drop";
 
 function employerKey(job: PublishedJob): string {
   return (job.canonicalEmployer ?? job.employer ?? "").trim().toLowerCase();
@@ -332,24 +322,14 @@ export function suspiciousSourceDrop(
   next: readonly PublishedJob[],
 ): string | null {
   const reasons: string[] = [];
-  const largest =
-    previous.length >= SOURCE_DROP_LIMITS.minJobs
-      ? SOURCE_DROP_LIMITS.jobs
-      : previous.length >= SOURCE_DROP_LIMITS.minCollapseJobs
-        ? SOURCE_DROP_LIMITS.collapse
-        : null;
-  if (
-    largest !== null &&
-    previous.length - next.length > previous.length * largest
-  ) {
+  const { postings, collapse, employers } = SOURCE_DROP_LIMITS;
+  const limit = previous.length >= postings.minimum ? postings : collapse;
+  if (shrankPast(previous.length, next.length, limit)) {
     reasons.push(`postings ${previous.length} to ${next.length}`);
   }
   const before = new Set(previous.map(employerKey)).size;
   const after = new Set(next.map(employerKey)).size;
-  if (
-    before >= SOURCE_DROP_LIMITS.minEmployers &&
-    after < before * (1 - SOURCE_DROP_LIMITS.employers)
-  ) {
+  if (shrankPast(before, after, employers)) {
     reasons.push(`employers ${before} to ${after}`);
   }
   return reasons.length > 0
@@ -415,6 +395,8 @@ export function applyCollectedPartition(
     dropReason === null;
   const removals: JobRemovalReasons = new Map();
   noteClosed(removals, previous.filter(isGone), "detail-gone", now);
+  // A republisher also lists roles no public surface shows: 43North's board had
+  // 43 in Pakistan, India, and Canada on 2026-10-16.
   const outside = (job: PublishedJob) => !isInCoverage(job);
   noteClosed(removals, previous.filter(outside), "outside-region", now);
 

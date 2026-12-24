@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import {
   auditEvent,
   auditPopulation,
@@ -37,7 +38,7 @@ import { todayIso } from "../src/time/buffaloDate";
 import { atomicJsonWrite } from "./atomic-write";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const artifactPath = join(appRoot, "src", "data", "buffalo-events.json");
+const artifactPath = join(appRoot, bundledSnapshotFile("events"));
 
 /** Identifies the audit to the organizers whose pages it reads. */
 const USER_AGENT =

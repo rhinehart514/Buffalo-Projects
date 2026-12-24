@@ -17,11 +17,11 @@ import { addDays, todayIso } from "@/time/buffaloDate";
 
 export const PUBLIC_RECORDS_CSV_PATH = "/data/jobs/public-records.csv";
 export const WINDOW_DAYS = 30;
-export const SERIES_DAYS = 90;
+const SERIES_DAYS = 90;
 
-export type Geography = WnyCounty | "Western New York";
+type Geography = WnyCounty | "Western New York";
 
-export interface LiquorCounts {
+interface LiquorCounts {
   geography: Geography;
   /** Applications the SLA lists as pending on the latest read. */
   pending: number;
@@ -33,7 +33,7 @@ export interface LiquorCounts {
   firstSeenOnPremises: number | null;
 }
 
-export interface IdaCounts {
+interface IdaCounts {
   geography: Geography;
   authorities: string[];
   /** Projects in each authority's latest annual report. */
@@ -44,7 +44,7 @@ export interface IdaCounts {
   jobsToBeCreatedEstimate: number;
 }
 
-export interface DayCount {
+interface DayCount {
   day: string;
   all: number;
   onPremises: number;
@@ -208,7 +208,7 @@ export const PUBLIC_RECORD_MEASURES = {
     "The applicants' original estimates of jobs to be created, summed over the projects approved in the period, as the IDAs reported them. Not verified, and not openings.",
 } as const;
 
-export type PublicRecordMeasure = keyof typeof PUBLIC_RECORD_MEASURES;
+type PublicRecordMeasure = keyof typeof PUBLIC_RECORD_MEASURES;
 
 export const PUBLIC_RECORDS_CSV_HEADINGS = [
   "as_of",

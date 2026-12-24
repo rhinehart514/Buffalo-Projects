@@ -1,6 +1,6 @@
 import { jobDeadline } from "./facts";
-import { isUsEligible } from "./jobScope";
-import { isPlausibleJobPay } from "./payPlausibility";
+import { isUsEligible, listingPlaceText } from "./jobScope";
+import { employerPayRange } from "./payFactAdmission";
 import { jobPostalCode } from "./postalCodes";
 import {
   BENEFIT_LABELS,
@@ -36,14 +36,14 @@ const PAY_UNITS = {
   year: "YEAR",
 } as const;
 
-export interface JobPostingOrganization {
+interface JobPostingOrganization {
   readonly "@id": string;
   readonly name: string;
   readonly url: string;
 }
 
 /** What the page knows about the employer and posting beyond the record. */
-export interface JobPostingContext {
+interface JobPostingContext {
   /** The employer's own site or careers page, as `hiringOrganization.sameAs`. */
   readonly sameAs?: string | null;
   /** An absolute URL to the employer's own logo, never a job board's. */
@@ -166,32 +166,19 @@ function remotePlace(
   if (!locality(job)) {
     return undefined;
   }
-  const { original, display, city, region } = job.location;
-  const inWny = isWnyLocationText(
-    [original, display, [city, region].filter(Boolean).join(", ")]
-      .filter(Boolean)
-      .join("; "),
-  );
+  const inWny = isWnyLocationText(listingPlaceText(job.location));
   return !applicants || inWny ? place(job, descriptionHtml) : undefined;
 }
 
 /**
  * A range stays a range; a single stated bound stays a bound ("from $X" is a
  * minValue, "up to $X" a maxValue). Only min equal to max is an exact value.
+ * Google reads baseSalary as the employer's offer, so it is only ever the
+ * employer's own pay.
  */
 function baseSalary(job: PublishedJob) {
-  const fact = job.facts.pay;
-  const pay = fact?.value;
-  // Google reads baseSalary as the employer's offer: only the hiring
-  // system's disclosed pay field or a quoted line of the employer's posting.
-  // A value no rate could be ($0, a misparsed "$62–$353.20 a year") is
-  // omitted, never sent.
-  if (
-    !fact ||
-    !pay ||
-    (fact.origin !== "source-field" && !fact.quote) ||
-    !isPlausibleJobPay(pay)
-  ) {
+  const pay = employerPayRange(job);
+  if (!pay) {
     return undefined;
   }
   const exact = pay.min !== null && pay.min === pay.max;

@@ -1,93 +1,108 @@
-import { collectAdpWorkforceNowJobsResult } from "./collectors/adp";
-import { collectCivicPlusJobsResult } from "./collectors/civicplus";
-import { collectTargetJobsResult } from "./collectors/corporateJobSearch";
-import { collectCrelateJobsResult } from "./collectors/crelate";
-import { collectDirectEmployersJobsResult } from "./collectors/directEmployers";
-import { collectEightfoldJobsResult } from "./collectors/eightfold";
-import { collectErieCountyJobsResult } from "./collectors/erieCounty";
-import { collectExtraSpaceJobsResult } from "./collectors/extraSpace";
-import { collectFindlyJobsResult } from "./collectors/findly";
-import { collectGreenhouseJobsResult } from "./collectors/greenhouse";
+import { adpWorkforceNowCollector } from "./collectors/adp";
+import { civicPlusJobsCollector } from "./collectors/civicplus";
+import { considerCollector } from "./collectors/consider";
+import { targetCollector } from "./collectors/corporateJobSearch";
+import { crelateCollector } from "./collectors/crelate";
+import { directEmployersCollector } from "./collectors/directEmployers";
+import { eightfoldCollector } from "./collectors/eightfold";
+import { erieCountyCollector } from "./collectors/erieCounty";
+import { extraSpaceCollector } from "./collectors/extraSpace";
+import { findlyCollector } from "./collectors/findly";
+import { greenhouseCollector } from "./collectors/greenhouse";
 import {
-  collectIcimsCareerSiteJobsResult,
-  collectIcimsPortalJobsResult,
+  icimsPortalCollector,
+  icimsCareerSiteCollector,
 } from "./collectors/icims";
-import { collectInforLandmarkJobsResult } from "./collectors/infor";
-import { collectIsolvedHireJobsResult } from "./collectors/isolved";
-import { collectJsonLdJobsResult } from "./collectors/jsonld";
-import { collectJsonLdSitemapJobsResult } from "./collectors/jsonldSitemap";
-import { collectLeverJobsResult } from "./collectors/lever";
-import { collectLoxoJobsResult } from "./collectors/loxo";
-import { collectMyCivilServiceJobsResult } from "./collectors/mycivilservice";
-import { collectNftaJobsResult } from "./collectors/nfta";
-import { collectParadoxJobsResult } from "./collectors/paradox";
-import { collectPaylocityJobsResult } from "./collectors/paylocity";
-import { collectPeopleAdminAtomJobsResult } from "./collectors/peopleadmin";
-import { collectPhenomJobsResult } from "./collectors/phenom";
-import { collectPinpointJobsResult } from "./collectors/pinpoint";
-import { collectRecruitFrontJobsResult } from "./collectors/recruitfront";
-import { collectSchoolSpringJobsResult } from "./collectors/schoolspring";
-import { collectStateJobsNyJobsResult } from "./collectors/statejobsny";
-import { collectSuccessFactorsRssJobsResult } from "./collectors/successfactors";
-import { collectTalentBrewJobsResult } from "./collectors/talentbrew";
-import { collectUkgRecruitingJobsResult } from "./collectors/ukg";
-import { collectWordPressRestJobsResult } from "./collectors/wordpress";
-import { collectWorkdayJobsResult } from "./collectors/workday";
+import { inforLandmarkCollector } from "./collectors/infor";
+import { isolvedHireCollector } from "./collectors/isolved";
+import { jsonLdCollector } from "./collectors/jsonld";
+import { jsonLdSitemapCollector } from "./collectors/jsonldSitemap";
+import { leverCollector } from "./collectors/lever";
+import { loxoCollector } from "./collectors/loxo";
+import { myCivilServiceCollector } from "./collectors/mycivilservice";
+import { nftaCollector } from "./collectors/nfta";
+import { paradoxCollector } from "./collectors/paradox";
+import { paylocityCollector } from "./collectors/paylocity";
+import { peopleAdminAtomCollector } from "./collectors/peopleadmin";
+import { phenomCollector } from "./collectors/phenom";
+import { pinpointCollector } from "./collectors/pinpoint";
+import { recruitFrontCollector } from "./collectors/recruitfront";
+import { schoolSpringCollector } from "./collectors/schoolspring";
+import { stateJobsNyCollector } from "./collectors/statejobsny";
+import { successFactorsRssCollector } from "./collectors/successfactors";
+import { talentBrewCollector } from "./collectors/talentbrew";
+import type { CollectorResult } from "./collectors/types";
+import { ukgRecruitingCollector } from "./collectors/ukg";
+import { wordPressRestCollector } from "./collectors/wordpress";
+import { workdayCollector } from "./collectors/workday";
 
-import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
-import { isWnyLocationText } from "@/places/geography";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
+/** Every hiring system the refresh can read; each entry lives with its collector. */
 export const JOB_COLLECTORS = {
-  "pinpoint-postings-json": (
-    config: Parameters<typeof collectPinpointJobsResult>[0],
-    options: CollectorFetchOptions,
-  ) =>
-    collectPinpointJobsResult(
-      {
-        ...config,
-        listingInScope: (location) =>
-          Boolean(
-            location &&
-            /,\s*(?:NY|New York)\b/i.test(location) &&
-            isWnyLocationText(location),
-          ),
-      },
-      options,
-    ),
-  "crelate-rss": collectCrelateJobsResult,
-  "workday-cxs": collectWorkdayJobsResult,
-  "greenhouse-board-api": collectGreenhouseJobsResult,
-  "extra-space-careers": collectExtraSpaceJobsResult,
-  "direct-employers": collectDirectEmployersJobsResult,
-  "loxo-board": collectLoxoJobsResult,
-  "lever-postings-api": collectLeverJobsResult,
-  "successfactors-rss": collectSuccessFactorsRssJobsResult,
-  "peopleadmin-atom": collectPeopleAdminAtomJobsResult,
-  "wordpress-rest": collectWordPressRestJobsResult,
-  "ukg-pro-recruiting": collectUkgRecruitingJobsResult,
-  "icims-portal": collectIcimsPortalJobsResult,
-  "icims-career-site": collectIcimsCareerSiteJobsResult,
-  "findly-search-api": collectFindlyJobsResult,
-  "statejobsny-vacancy-table": collectStateJobsNyJobsResult,
-  "recruitfront-board": collectRecruitFrontJobsResult,
-  "infor-landmark-jobs": collectInforLandmarkJobsResult,
-  "paylocity-board": collectPaylocityJobsResult,
-  jsonld: collectJsonLdJobsResult,
-  // Added 2026-11-17 (jobs/source-depth): SMB, school and local-government boards.
-  "adp-workforce-now": collectAdpWorkforceNowJobsResult,
-  "isolved-hire-sitemap": collectIsolvedHireJobsResult,
-  "schoolspring-board": collectSchoolSpringJobsResult,
-  "civicplus-jobs": collectCivicPlusJobsResult,
-  "mycivilservice-portal": collectMyCivilServiceJobsResult,
-  // Added 2026-11-18: employer career sites that front a Workday board the
-  // collector can no longer read (Cloudflare bot challenge since 11/16).
-  "phenom-career-site": collectPhenomJobsResult,
-  "eightfold-career-site": collectEightfoldJobsResult,
-  "talentbrew-location-pages": collectTalentBrewJobsResult,
-  "target-job-search": collectTargetJobsResult,
-  "jsonld-sitemap": collectJsonLdSitemapJobsResult,
-  "paradox-career-site": collectParadoxJobsResult,
-  // Added 2026-11-19: public employers whose own sites list their postings.
-  "nfta-job-notices": collectNftaJobsResult,
-  "erie-county-job-postings": collectErieCountyJobsResult,
+  [adpWorkforceNowCollector.name]: adpWorkforceNowCollector,
+  [civicPlusJobsCollector.name]: civicPlusJobsCollector,
+  [considerCollector.name]: considerCollector,
+  [targetCollector.name]: targetCollector,
+  [crelateCollector.name]: crelateCollector,
+  [directEmployersCollector.name]: directEmployersCollector,
+  [eightfoldCollector.name]: eightfoldCollector,
+  [erieCountyCollector.name]: erieCountyCollector,
+  [extraSpaceCollector.name]: extraSpaceCollector,
+  [findlyCollector.name]: findlyCollector,
+  [greenhouseCollector.name]: greenhouseCollector,
+  [icimsPortalCollector.name]: icimsPortalCollector,
+  [icimsCareerSiteCollector.name]: icimsCareerSiteCollector,
+  [inforLandmarkCollector.name]: inforLandmarkCollector,
+  [isolvedHireCollector.name]: isolvedHireCollector,
+  [jsonLdCollector.name]: jsonLdCollector,
+  [jsonLdSitemapCollector.name]: jsonLdSitemapCollector,
+  [leverCollector.name]: leverCollector,
+  [loxoCollector.name]: loxoCollector,
+  [myCivilServiceCollector.name]: myCivilServiceCollector,
+  [nftaCollector.name]: nftaCollector,
+  [paradoxCollector.name]: paradoxCollector,
+  [paylocityCollector.name]: paylocityCollector,
+  [peopleAdminAtomCollector.name]: peopleAdminAtomCollector,
+  [phenomCollector.name]: phenomCollector,
+  [pinpointCollector.name]: pinpointCollector,
+  [recruitFrontCollector.name]: recruitFrontCollector,
+  [schoolSpringCollector.name]: schoolSpringCollector,
+  [stateJobsNyCollector.name]: stateJobsNyCollector,
+  [successFactorsRssCollector.name]: successFactorsRssCollector,
+  [talentBrewCollector.name]: talentBrewCollector,
+  [ukgRecruitingCollector.name]: ukgRecruitingCollector,
+  [wordPressRestCollector.name]: wordPressRestCollector,
+  [workdayCollector.name]: workdayCollector,
 };
+
+export type JobAdapter = keyof typeof JOB_COLLECTORS;
+
+type CollectorConfigByAdapter = {
+  [A in JobAdapter]: Parameters<(typeof JOB_COLLECTORS)[A]["collect"]>[0];
+};
+
+export type RuntimeCollectorConfig<A extends JobAdapter = JobAdapter> = {
+  [K in A]: CollectorConfigByAdapter[K] & {
+    adapter: K;
+    canonicalSourceId: string;
+  };
+}[A];
+
+type CollectByAdapter = {
+  [A in JobAdapter]: {
+    collect: (
+      config: CollectorConfigByAdapter[A],
+      options: CollectorFetchOptions,
+    ) => Promise<CollectorResult>;
+  };
+};
+
+/** One adapter's fetch, for a config that names it. */
+export function collectWithAdapter<A extends JobAdapter>(
+  config: RuntimeCollectorConfig<A>,
+  options: CollectorFetchOptions,
+): Promise<CollectorResult> {
+  const collectors: CollectByAdapter = JOB_COLLECTORS;
+  return collectors[config.adapter].collect(config, options);
+}

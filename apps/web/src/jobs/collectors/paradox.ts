@@ -13,6 +13,12 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
 import { embeddedObject } from "./embeddedJson";
 import {
   boundedInteger,
@@ -24,7 +30,7 @@ import {
   locationInput,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -35,13 +41,21 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 
-export interface ParadoxCollectorConfig extends CollectorSourceOptions {
+const paradoxConfig = {
   /** The career site origin, e.g. `https://careers.highmarkhealth.org`. */
-  siteUrl: string;
+  siteUrl: z.string(),
   /** The `state` filter values to list, e.g. `["New York"]`. */
-  states: readonly string[];
-  maxPages?: number;
-}
+  states: strings,
+  maxPages: count.optional(),
+};
+
+type ParadoxCollectorConfig = CollectorConfig<typeof paradoxConfig>;
+
+export const paradoxCollector = defineCollector({
+  name: "paradox-career-site",
+  config: paradoxConfig,
+  collect: collectParadoxJobsResult,
+});
 
 const text = z.string().trim().nullish().catch(null);
 const jobSchema = z.object({
@@ -69,7 +83,7 @@ const stateSchema = z.object({
 });
 
 /** One list page: the total for the filter and the postings it shows. */
-export function paradoxListPage(html: string): {
+function paradoxListPage(html: string): {
   total: number;
   jobs: ParadoxJob[];
 } {
@@ -94,7 +108,7 @@ export function paradoxListPage(html: string): {
 }
 
 /** The first WNY place a posting names, else null. */
-export function paradoxWnyLocation(job: ParadoxJob) {
+function paradoxWnyLocation(job: ParadoxJob) {
   const place = job.locations.find((location) =>
     isWnyLocationText(
       [location.city, location.state].filter(Boolean).join(", "),

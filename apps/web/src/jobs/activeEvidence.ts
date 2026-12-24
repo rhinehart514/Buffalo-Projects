@@ -9,14 +9,14 @@ import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
  * an exact calendar date, a Buffalo-local date/time, or a zoned ISO datetime.
  */
 
-export interface ActiveEvidencePosting {
+interface ActiveEvidencePosting {
   freshness?: unknown;
   deadline?: string | null;
   /** A published job's deadline fact, which may come from the description. */
   facts?: { deadline?: { value: string } | null } | null;
 }
 
-export interface ParsedActiveDeadline {
+interface ParsedActiveDeadline {
   dateOnly: boolean;
   timestamp: number;
   localDateTime?: string;

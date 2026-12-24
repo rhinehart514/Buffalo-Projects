@@ -13,7 +13,7 @@ let cached: { snapshot: PublicRecordsSnapshot | null } | undefined;
  * has none. It is optional: the daily refresh writes it only with
  * PUBLIC_RECORDS_REFRESH=1, and pages leave the section out without it.
  */
-export function publishedPublicRecords(): PublicRecordsSnapshot | null {
+function publishedPublicRecords(): PublicRecordsSnapshot | null {
   if (!cached) {
     try {
       cached = {

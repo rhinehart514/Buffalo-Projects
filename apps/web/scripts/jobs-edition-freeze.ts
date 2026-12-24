@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { format, resolveConfig } from "prettier";
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { JobHistorySchema } from "../src/jobs/history/jobHistory";
 import {
   buildJobsEdition,
@@ -47,7 +48,7 @@ async function writeFormatted(path: string, source: string): Promise<void> {
 }
 
 /** Rewrites jobsEditionFiles.ts and jobsEditionIndex.ts from the JSON files. */
-export async function writeJobsEditionRegistry(appRoot: string): Promise<void> {
+async function writeJobsEditionRegistry(appRoot: string): Promise<void> {
   const editions = publishedJobsEditions(appRoot);
   await writeFormatted(
     join(reportsDir(appRoot), "jobsEditionFiles.ts"),
@@ -77,7 +78,7 @@ export async function freezeJobsEdition({
   const slug = jobsEditionSlug(edition);
   const verified = JobHistorySchema.parse(
     JSON.parse(
-      readFileSync(join(appRoot, "src", "data", "job-history.json"), "utf8"),
+      readFileSync(join(appRoot, bundledSnapshotFile("jobHistory")), "utf8"),
     ),
   );
   const { snapshot, excludedSources } = prepareJobsEditionSnapshot(

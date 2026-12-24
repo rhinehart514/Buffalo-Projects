@@ -1,7 +1,7 @@
 import { decodeHtmlEntities } from "@buffalo/schema";
 
 import { withoutDateZone } from "./activeEvidence";
-import { canonicalizeText, canonicalEmployer } from "./employerIdentity";
+import { canonicalizeText } from "./canonicalText";
 import {
   normalizeImageProvenance,
   normalizeImageReviewState,
@@ -85,7 +85,7 @@ export function titleEmployerFingerprint(
   employer: unknown,
 ): string | null {
   const titlePart = canonicalTitle(title);
-  const employerPart = canonicalEmployer(trimOrNull(employer));
+  const employerPart = canonicalizeText(trimOrNull(employer));
 
   if (!titlePart && !employerPart) {
     return null;
@@ -816,7 +816,7 @@ function unknownSource(sourceId: string): JobSource {
   };
 }
 
-export function normalizeJobSource(
+function normalizeJobSource(
   input: JobSource | RawJobSource | string | null | undefined,
   fallbackSourceId?: string | null,
 ): JobSource {
@@ -851,7 +851,7 @@ export function normalizeJobSource(
   };
 }
 
-export interface DuplicateClusteringInput {
+interface DuplicateClusteringInput {
   title?: string | null;
   employer?: string | null;
   canonicalTitle?: string | null;
@@ -868,7 +868,7 @@ export function duplicateClusteringKey(
   input: DuplicateClusteringInput,
 ): string {
   const title = canonicalTitle(input.canonicalTitle ?? input.title);
-  const employer = canonicalEmployer(input.canonicalEmployer ?? input.employer);
+  const employer = canonicalizeText(input.canonicalEmployer ?? input.employer);
   const location = normalizeLocation(input.location);
   const locationPart = canonicalizeText(
     [location.city, location.region, location.postalCode]
@@ -950,7 +950,7 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     raw.imageReviewState,
   );
   const canonicalTitleValue = canonicalTitle(title);
-  const canonicalEmployerValue = canonicalEmployer(employer);
+  const canonicalEmployerValue = canonicalizeText(employer);
   const titleEmployerValue = titleEmployerFingerprint(title, employer);
 
   return {

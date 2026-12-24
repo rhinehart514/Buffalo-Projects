@@ -12,6 +12,7 @@ import {
   JOBS_EDITION_CSV_HEADINGS,
   jobsEditionCsv,
   listingAgeDays,
+  withCountedPay,
   withoutPausedSources,
 } from "./jobsEdition";
 
@@ -71,7 +72,7 @@ describe("buildJobsEdition", () => {
           source: { organization: "Moog", sourceUrl: null },
         }),
         job({
-          sourceId: "43north-jobs-board",
+          sourceId: "43north-jobs-43north-org-jobs",
           location: {
             original: "Remote",
             display: "Remote",
@@ -80,7 +81,7 @@ describe("buildJobsEdition", () => {
           },
         }),
         job({
-          sourceId: "43north-jobs-board",
+          sourceId: "43north-jobs-43north-org-jobs",
           employer: "ACV Auctions",
           location: {
             original: "Buffalo, NY",
@@ -193,6 +194,53 @@ describe("buildJobsEdition", () => {
       salaried: { count: 2, medianLow: 80000, medianHigh: 90000 },
       hourly: { count: 1, medianLow: 20, medianHigh: 24 },
     });
+  });
+});
+
+describe("withCountedPay", () => {
+  const field = {
+    original: null,
+    currency: "USD",
+    min: 60_000,
+    max: 80_000,
+    period: "year" as const,
+    provenance: "disclosed" as const,
+  };
+  const snapshot: EditionSnapshot = {
+    generatedAt: "2026-12-31T12:00:00Z",
+    jobs: [
+      job({ compensation: field }),
+      job({ compensation: { ...field, provenance: "estimated" } }),
+      job({
+        compensation: {
+          ...field,
+          original: "$60,000 - $80,000 average commission",
+        },
+      }),
+      job({
+        facts: {
+          pay: {
+            value: { min: 20, max: 24, period: "hour", currency: "USD" },
+            quote: "$20 to $24 an hour",
+            origin: "description",
+          },
+        },
+      }),
+    ],
+  };
+
+  it("counts only the employer's own pay, from its field or its text", () => {
+    const { pay } = buildJobsEdition(
+      withCountedPay(snapshot, "2027-01-02"),
+      identity,
+    );
+    expect(pay.listed).toBe(2);
+    expect(pay.salaried).toMatchObject({ count: 1, medianLow: 60_000 });
+    expect(pay.hourly).toMatchObject({ count: 1, medianHigh: 24 });
+  });
+
+  it("leaves editions published before the rule as they were", () => {
+    expect(withCountedPay(snapshot, "2026-12-01")).toBe(snapshot);
   });
 });
 

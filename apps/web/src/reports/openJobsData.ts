@@ -7,8 +7,6 @@ import {
   closedSpanDays as spanDays,
 } from "@/jobs/history/listedSpans";
 import { MIN_DAYS_LISTED_SAMPLE } from "@/jobs/history/listingTenure";
-import { admittedPayFact } from "@/jobs/payFactAdmission";
-import { isPlausibleJobPay } from "@/jobs/payPlausibility";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 import type { Sector } from "@/jobs/schema";
 import { toCsv } from "@/lib/csv";
@@ -178,12 +176,9 @@ export function previewRows(
     }));
 }
 
-/**
- * Pay the posting itself states, as the jobs API publishes it: a quote-backed
- * or hiring-system fact that passes the plausibility check. Never an estimate.
- */
-export function statedPay(job: PublicJob) {
-  return admittedPayFact(job.facts.pay);
+/** The employer's own pay, which the API record already is. */
+function statedPay(job: PublicJob): JobPay | null {
+  return job.facts.pay?.value ?? null;
 }
 
 /**
@@ -237,7 +232,7 @@ export function jobHistoryCsv(raw: JobHistory): string {
   const history = correctJobHistory(raw);
   const starts = sourceStarts(history);
   const rows = Object.entries(history.jobs).flatMap(([key, record]) => {
-    const pay = record.pay && isPlausibleJobPay(record.pay) ? record.pay : null;
+    const { pay } = record;
     return record.intervals.map((interval, index) => {
       const atSourceStart =
         index === 0 && interval.listedAt === starts.get(record.sourceId);
@@ -269,7 +264,7 @@ export function jobHistoryCsv(raw: JobHistory): string {
   return toCsv(JOB_HISTORY_CSV_HEADINGS, rows);
 }
 
-export interface SectorDaysListed {
+interface SectorDaysListed {
   sector: Sector;
   /** Median whole days listed, over spans that closed. */
   days: number;

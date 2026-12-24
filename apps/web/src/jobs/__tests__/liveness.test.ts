@@ -14,7 +14,7 @@ import {
   type LivenessCheck,
 } from "../liveness";
 import { normalizeJobPosting } from "../normalize";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../sourceRegistry";
+import { FORTY_THREE_NORTH_SOURCE } from "../sourceRegistry";
 import type { PublishedJob } from "../schema";
 
 import type {
@@ -36,7 +36,7 @@ const EMPTY_SHELL = `<html><body><div id="root"></div><script src="/app.js"></sc
 function boardJob(id: string, url: string): PublishedJob {
   return publishedJob(
     normalizeJobPosting({
-      sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+      sourceId: FORTY_THREE_NORTH_SOURCE.sourceId,
       externalId: id,
       title: "Data Engineer",
       employer: "Example Portfolio Company",
@@ -259,7 +259,7 @@ describe("liveness strikes", () => {
   ): LivenessCheck {
     return {
       key,
-      sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+      sourceId: FORTY_THREE_NORTH_SOURCE.sourceId,
       title: "Data Engineer",
       url: null,
       signal,

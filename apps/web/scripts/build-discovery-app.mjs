@@ -7,6 +7,7 @@ import {
   buildDiscoveryApp,
   buildProjectsApp,
 } from "../../mcp/scripts/build-discovery-app.mjs";
+import snapshotFiles from "../src/data/snapshotFiles.json" with { type: "json" };
 import { FOUNDATIONS } from "../src/tokens/foundations.ts";
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -14,7 +15,7 @@ export const discoveryHtmlOutput = resolve(
   webDirectory,
   "src/adapters/mcp/generated/discovery-card-html.ts",
 );
-export const projectsHtmlOutput = resolve(
+const projectsHtmlOutput = resolve(
   webDirectory,
   "src/adapters/mcp/generated/projects-card-html.ts",
 );
@@ -53,7 +54,7 @@ export async function buildWebDiscoveryApp({
   const publicDirectory = resolve(webDirectory, "public");
   const eventData = JSON.parse(
     await readFile(
-      resolve(webDirectory, "src/data/buffalo-events.json"),
+      resolve(webDirectory, "src/data", snapshotFiles.events),
       "utf8",
     ),
   );

@@ -8,7 +8,7 @@ import {
 
 import { addDays, todayIso } from "@/time/buffaloDate";
 
-export const JOB_REPORT_RECENT_LIMIT = 100;
+const JOB_REPORT_RECENT_LIMIT = 100;
 
 function emptyReasons(): Record<JobReportReason, number> {
   return Object.fromEntries(

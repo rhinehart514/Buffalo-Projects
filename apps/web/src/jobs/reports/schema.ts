@@ -31,7 +31,7 @@ export const JOB_REPORT_REASONS = JobReportReasonSchema.options;
  * Where a report came from: the job page's form, a script calling the JSON
  * endpoint, or an agent using the Jobs MCP `report_job_issue` tool.
  */
-export const JobReportChannelSchema = z.enum(["web", "api", "mcp"]);
+const JobReportChannelSchema = z.enum(["web", "api", "mcp"]);
 export type JobReportChannel = z.infer<typeof JobReportChannelSchema>;
 
 /**
@@ -73,7 +73,7 @@ export const JobReportRecordSchema = z.object({
 export type JobReportRecord = z.infer<typeof JobReportRecordSchema>;
 
 /** A report as the admin list shows it: no abuse-control hash. */
-export const JobReportListItemSchema = JobReportRecordSchema.omit({
+const JobReportListItemSchema = JobReportRecordSchema.omit({
   ipHash: true,
 }).extend({ id: z.string().min(1) });
 
@@ -83,7 +83,7 @@ const reasonCounts = z.object(
   ) as Record<JobReportReason, z.ZodNumber>,
 );
 
-export const JobReportGroupSchema = z.object({
+const JobReportGroupSchema = z.object({
   employer: z.string(),
   sourceId: z.string(),
   sourceOrganization: z.string().nullable(),

@@ -35,7 +35,7 @@ function greenhouseApiUrl(url: URL): string | null {
 }
 
 /** What a linked posting states that a job board's own row may not. */
-export interface LinkedPosting {
+interface LinkedPosting {
   description: string | null;
   /** The posting's own employment type; null when it states none. */
   employmentType: EmploymentType | null;

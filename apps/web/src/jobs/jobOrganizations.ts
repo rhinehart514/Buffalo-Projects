@@ -7,7 +7,7 @@ import {
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { organizationIdentity } from "@/publicData/identity";
 
-export const JOB_ORGANIZATION_CATALOG_VERSION = 1 as const;
+const JOB_ORGANIZATION_CATALOG_VERSION = 1 as const;
 
 export interface JobOrganizationRecord {
   id: string;

@@ -18,7 +18,7 @@ const instant = z.iso.datetime();
 const county = z.enum(WNY_COUNTIES);
 
 /** Where one record came from, enough for anyone to read it again. */
-export const ProvenanceSchema = z.strictObject({
+const ProvenanceSchema = z.strictObject({
   datasetId: z.string().min(1),
   /** The source's own key for the record. */
   recordId: z.string().min(1),
@@ -35,7 +35,7 @@ export type Provenance = z.infer<typeof ProvenanceSchema>;
  * longer lists it as pending (decided, withdrawn or corrected); the source
  * does not say which, so neither does this.
  */
-export const LedgerFieldsSchema = z.strictObject({
+const LedgerFieldsSchema = z.strictObject({
   firstSeenAt: instant,
   lastSeenAt: instant,
   leftListAt: instant.nullable(),
@@ -46,7 +46,7 @@ export type LedgerFields = z.infer<typeof LedgerFieldsSchema>;
  * How the SLA's own license description groups. The grouping is ours, made
  * only from the description the SLA publishes (see `premisesKind`).
  */
-export const PremisesKindSchema = z.enum([
+const PremisesKindSchema = z.enum([
   "on-premises",
   "off-premises",
   "maker-or-wholesale",
@@ -54,7 +54,7 @@ export const PremisesKindSchema = z.enum([
 ]);
 export type PremisesKind = z.infer<typeof PremisesKindSchema>;
 
-export const LiquorLicenseApplicationSchema = z.strictObject({
+const LiquorLicenseApplicationSchema = z.strictObject({
   /** `nys-sla:<application id>` */
   id: z.string().min(1),
   applicationId: z.string().min(1),
@@ -83,7 +83,7 @@ export type LiquorLicenseApplication = z.infer<
 /** IDAs report full-time equivalents, so a figure can be fractional. */
 const reported = z.number().nonnegative();
 
-export const IdaProjectReportSchema = z.strictObject({
+const IdaProjectReportSchema = z.strictObject({
   /** `nys-abo-ida:<authority>:<project code>` */
   id: z.string().min(1),
   authority: z.string().min(1),
@@ -107,7 +107,7 @@ export const IdaProjectReportSchema = z.strictObject({
 });
 export type IdaProjectReport = z.infer<typeof IdaProjectReportSchema>;
 
-export const DatasetReadSchema = z.strictObject({
+const DatasetReadSchema = z.strictObject({
   id: z.string().min(1),
   name: z.string().min(1),
   publisher: z.string().min(1),

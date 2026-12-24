@@ -21,10 +21,11 @@ import { fileURLToPath } from "node:url";
 
 import { freezeJobsEdition } from "./jobs-edition-freeze";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { isJobsEditionMonth } from "../src/reports/jobsEditionPaths";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SNAPSHOT_PATH = "apps/web/src/data/jobs-snapshot.json";
+const SNAPSHOT_PATH = `apps/web/${bundledSnapshotFile("jobs")}`;
 
 function argument(name: string): string {
   const prefix = `--${name}=`;

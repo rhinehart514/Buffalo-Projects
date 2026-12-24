@@ -6,7 +6,7 @@ import { z } from "zod";
 import { dedupeCrossSourceJobs, jobCandidatePairs } from "../crossSourceDedupe";
 import { publishedJob } from "../facts";
 import { normalizeJobPosting } from "../normalize";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../sourceRegistry";
+import { FORTY_THREE_NORTH_SOURCE } from "../sourceRegistry";
 import type { PublishedJob } from "../schema";
 
 import type { JevRunner } from "@/services/jev";
@@ -29,14 +29,14 @@ function job(
       freshness: "current",
     }),
     "2026-09-25T12:00:00.000Z",
-    sourceId === FORTY_THREE_NORTH_SOURCE_ID
+    sourceId === FORTY_THREE_NORTH_SOURCE.sourceId
       ? "source-reported"
       : "checked-at-source",
   );
 }
 
 const board = (id: string, title: string, employer: string) =>
-  job(`43n-${id}`, FORTY_THREE_NORTH_SOURCE_ID, title, employer);
+  job(`43n-${id}`, FORTY_THREE_NORTH_SOURCE.sourceId, title, employer);
 const employer = (id: string, title: string, name: string) =>
   job(`ats-${id}`, "rich-products-careers-rich-com", title, name);
 
@@ -94,7 +94,7 @@ describe("cross-source job dedupe", () => {
           id: "rich-products-careers-rich-com:ats-1",
         }),
         dropped: expect.objectContaining({
-          id: `${FORTY_THREE_NORTH_SOURCE_ID}:43n-1`,
+          id: `${FORTY_THREE_NORTH_SOURCE.sourceId}:43n-1`,
         }),
         probability: 0.97,
       }),
@@ -102,7 +102,7 @@ describe("cross-source job dedupe", () => {
     expect(report.unsure).toEqual([
       expect.objectContaining({
         dropped: expect.objectContaining({
-          id: `${FORTY_THREE_NORTH_SOURCE_ID}:43n-3`,
+          id: `${FORTY_THREE_NORTH_SOURCE.sourceId}:43n-3`,
         }),
       }),
     ]);

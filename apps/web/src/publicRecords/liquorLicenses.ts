@@ -105,7 +105,7 @@ export type SlaPendingRow = z.output<typeof SlaPendingRowSchema>;
 
 export type NormalizedLiquorLicense = Omit<LiquorLicenseApplication, "ledger">;
 
-export type LiquorRowOutcome =
+type LiquorRowOutcome =
   | { kind: "record"; record: NormalizedLiquorLicense }
   | { kind: "outside-wny"; county: string | null }
   | { kind: "unreadable"; reason: string };
