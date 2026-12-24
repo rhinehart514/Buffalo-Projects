@@ -42,20 +42,6 @@
   white-space: nowrap;
 }
 
-.laneEmpty {
-  display: block;
-  min-width: 0;
-  padding-inline: calc(var(--spacing) * 2);
-  border: 1px dashed var(--color-line-strong);
-  border-radius: var(--radius-control);
-}
-
-.laneEmpty > * {
-  min-height: calc(var(--spacing) * 5);
-  flex-wrap: nowrap;
-  gap: calc(var(--spacing) * 2);
-}
-
 .axis {
   display: flex;
   justify-content: space-between;

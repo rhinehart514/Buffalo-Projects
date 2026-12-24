@@ -229,37 +229,6 @@ export interface FigureDelta {
 }
 
 /**
- * A figure's change against the week before, from its weekly values: "+2",
- * "−1", "0". `unit` follows the number ("pts" for a share). Null without a
- * week before.
- */
-export function deltaOf(
-  now: number | null | undefined,
-  before: number | null | undefined,
-  unit = "",
-): FigureDelta | null {
-  if (
-    now === null ||
-    now === undefined ||
-    before === null ||
-    before === undefined
-  ) {
-    return null;
-  }
-  const change = Math.round(now - before);
-  const sign = change > 0 ? "+" : change < 0 ? "−" : "";
-  const size = Math.abs(change);
-  return {
-    same: change === 0,
-    text: `${sign}${size}${unit ? ` ${unit}` : ""}`,
-    label:
-      change === 0
-        ? "Same as the week before"
-        : `${size}${unit ? ` ${unit}` : ""} ${change > 0 ? "more" : "fewer"} than the week before`,
-  };
-}
-
-/**
  * The lead sentence: one Cal Sans sentence built from data that answers the
  * visitor's question, with a hero chart beside it (signed in), or a plain
  * line and a `legend` of what the list holds under it (public pages).
@@ -921,10 +890,6 @@ const STAGE: Readonly<
 /** A Stage's word: "Building". */
 export function stageWord(stage: StageName): string {
   return STAGE[stage].word;
-}
-
-export function StageWord({ stage }: { stage: StageName }) {
-  return <span className={styles["stageNote"]}>{STAGE[stage].word}</span>;
 }
 
 export function StageGlyph({

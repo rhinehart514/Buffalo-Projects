@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle } from "@/components/ui/toggle";
 import { Sparkles } from "@/icons";
 
@@ -26,34 +25,6 @@ function NavigationControls() {
           Stable views and local display choices
         </h1>
       </header>
-
-      <section className="grid gap-4" aria-labelledby="tabs-heading">
-        <h2 id="tabs-heading" className="text-title font-medium">
-          Tabs
-        </h2>
-        <Tabs defaultValue="now">
-          <TabsList aria-label="Buffalo intelligence view">
-            <TabsTrigger value="now">Buffalo now</TabsTrigger>
-            <TabsTrigger value="saved">Saved</TabsTrigger>
-            <TabsTrigger value="changes">Changes</TabsTrigger>
-            <TabsTrigger value="private" disabled>
-              Private work
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="now" className="max-w-xl text-body text-ink-2">
-            Current source-backed Jobs, Events, Organizations, and Places.
-          </TabsContent>
-          <TabsContent value="saved" className="max-w-xl text-body text-ink-2">
-            Records deliberately saved on this device.
-          </TabsContent>
-          <TabsContent
-            value="changes"
-            className="max-w-xl text-body text-ink-2"
-          >
-            Material changes since the last observation.
-          </TabsContent>
-        </Tabs>
-      </section>
 
       <section className="grid gap-4" aria-labelledby="toggle-heading">
         <h2 id="toggle-heading" className="text-title font-medium">

@@ -2,7 +2,6 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { IndexGroup, IndexNew, IndexRow, IndexTile } from "./IndexPage";
-import { Note } from "./Note";
 
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
@@ -52,20 +51,5 @@ describe("the board's IndexGroup", () => {
     ).toHaveAttribute("href", "/jobs/0");
     expect(within(row).getByRole("link", { name: "See 3" })).toBeTruthy();
     expect(within(row).getByText("Newest · today")).toBeTruthy();
-  });
-});
-
-describe("Note", () => {
-  it("announces an error and reads the other tones in place", () => {
-    render(
-      <>
-        <Note tone="error">3:20 was just taken.</Note>
-        <Note tone="done">Booked for 3:20 PM.</Note>
-      </>,
-    );
-    expect(screen.getByRole("alert").textContent).toContain(
-      "3:20 was just taken.",
-    );
-    expect(screen.getAllByRole("alert")).toHaveLength(1);
   });
 });

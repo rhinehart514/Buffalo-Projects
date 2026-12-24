@@ -140,20 +140,19 @@ describe("the search bar's target", () => {
     events: { count: 427, window: "this week" },
   };
   it.each([
-    ["/jobs", "/jobs", {}, "Search 3,723 jobs"],
-    ["/jobs/role/nurse", "/jobs", {}, "Search 3,723 jobs"],
-    ["/events", "/events", {}, "Search events"],
-    ["/events/abc", "/events", {}, "Search events"],
-    ["/organizations/x", "/organizations", {}, "Search organizations"],
-    ["/funding/sbir-1", "/funding", {}, "Search funding"],
-    ["/map", "/map", {}, "Search the map"],
-    ["/", "/jobs", {}, "Search 3,723 jobs"],
-    ["/about", "/jobs", {}, "Search 3,723 jobs"],
-    ["/reports", "/jobs", {}, "Search 3,723 jobs"],
-  ])("on %s searches %s", (path, action, hidden, placeholder) => {
+    ["/jobs", "/jobs", "Search 3,723 jobs"],
+    ["/jobs/role/nurse", "/jobs", "Search 3,723 jobs"],
+    ["/events", "/events", "Search events"],
+    ["/events/abc", "/events", "Search events"],
+    ["/organizations/x", "/organizations", "Search organizations"],
+    ["/funding/sbir-1", "/funding", "Search funding"],
+    ["/map", "/map", "Search the map"],
+    ["/", "/jobs", "Search 3,723 jobs"],
+    ["/about", "/jobs", "Search 3,723 jobs"],
+    ["/reports", "/jobs", "Search 3,723 jobs"],
+  ])("on %s searches %s", (path, action, placeholder) => {
     expect(siteSearchFor(path, counts)).toMatchObject({
       action,
-      hidden,
       placeholder,
     });
   });

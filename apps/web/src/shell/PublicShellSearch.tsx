@@ -17,20 +17,18 @@ import { MAP_PATH } from "@/search/view";
 /**
  * The one search on the site, which searches the list you are on
  * (`siteSearchFor`): a field at the top of the sidebar on a wide screen
- * (`placement="side"`, Linear's frame, 2026-12-11), or the list's own
- * filter field under its figures (`placement="page"`, through
- * `IndexSearch`, the canvas's board, 12/17); on the map a phone keeps a
- * bar at the foot of the page above the tab bar (`placement="dock"`). A
- * plain GET
- * form, so it works before the page wakes up and every search is a link.
- * "/" focuses it (⌘K opens the CommandMenu). On the list it searches, it shows the search
- * already made there and keeps the chip that is on (`?show=`), so it is the
- * list's own search box too. On the map it asks in place: the address
+ * (`placement="side"`), or the list's own filter field under its figures
+ * (`placement="page"`, through `IndexSearch`); on the map a phone keeps a bar
+ * at the foot of the page above the tab bar (`placement="dock"`). A plain GET
+ * form, so it works before the page wakes up and every search is a link. "/"
+ * focuses it (⌘K opens the CommandMenu). On the list it searches, it shows the
+ * search already made there and keeps the chip that is on (`?show=`), so it is
+ * the list's own search box too. On the map it asks in place: the address
  * takes the new `?q=` without a reload, so the map's answer and its
- * conversation stay on screen. Elsewhere, once the page is awake, a search
- * is a client move: the list on screen stays until the searched one
- * arrives, with the shell's loading signal, instead of a blank page while
- * the server reads the new list.
+ * conversation stay on screen. Elsewhere, once the page is awake, a search is
+ * a client move: the list on screen stays until the searched one arrives, with
+ * the shell's loading signal, instead of a blank page while the server reads
+ * the new list.
  */
 export function PublicShellSearch({
   search,
@@ -54,7 +52,7 @@ export function PublicShellSearch({
     pathname === `${search.action}/search` ||
     pathname.startsWith(`${search.action}/show/`);
   const query = here ? (params.get("q") ?? "") : "";
-  const hidden = new Map(Object.entries(search.hidden));
+  const hidden = new Map<string, string>();
   for (const name of here ? KEPT_FILTERS : []) {
     const value = params.get(name);
     if (value) {
@@ -151,10 +149,10 @@ function searchHref(form: HTMLFormElement, action: string): string {
 }
 
 /**
- * A list's own filter field, under its figures (the canvas's board, 12/17):
+ * A list's own filter field, under its figures:
  * "Filter jobs: nurse, remote, Amherst, over $25/hr…". It searches the list
- * at `action` as the sidebar search did; add the list's path to
- * `OWN_SEARCH` in publicNavigation so the sidebar shows "Search Buffalo ⌘K"
+ * at `action` as the sidebar search did; give the list
+ * `ownField` in publicNavigation's `SITE_PAGES` so the sidebar shows "Search Buffalo ⌘K"
  * there instead of a second box. "/" reaches it.
  */
 export function IndexSearch({
@@ -171,7 +169,7 @@ export function IndexSearch({
   return (
     <div className={page["section"]}>
       <PublicShellSearch
-        search={{ action, hidden: {}, placeholder, label }}
+        search={{ action, placeholder, label }}
         placement="page"
       />
     </div>

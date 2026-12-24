@@ -126,12 +126,6 @@
   font-size: var(--text-meta);
 }
 
-.others {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 3);
-}
-
 /* Under your repositories, the other ways in keep the same column. */
 .add[data-picking] .ask,
 .add[data-picking] .or {
@@ -178,7 +172,6 @@
   white-space: nowrap;
 }
 
-/* What they want from Buffalo, asked once under the projects. */
 /* What follows it brings its own space above: one section gap, not two. */
 .wants {
   margin-top: var(--page-section);

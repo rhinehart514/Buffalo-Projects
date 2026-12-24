@@ -1,11 +1,8 @@
 import { Button } from "@/components/ui/Button";
 import {
   Plate,
-  PlateContent,
   PlateDescription,
-  PlateFooter,
   PlateHeader,
-  PlateMeta,
   PlateTitle,
 } from "@/components/ui/Plate";
 import { StatusWord } from "@/components/ui/StatusWord";
@@ -41,25 +38,23 @@ function SurfacesAndContent() {
         <div className="grid gap-4 md:grid-cols-2">
           <Plate>
             <PlateHeader>
-              <PlateMeta>Observed today · Official source</PlateMeta>
+              <p className="eyebrow-strong">Observed today · Official source</p>
               <PlateTitle>Frontend engineer</PlateTitle>
               <PlateDescription>
                 One source-backed opening represented as a bounded object.
               </PlateDescription>
             </PlateHeader>
-            <PlateContent>
-              <p className="text-body">Buffalo · Hybrid · Full time</p>
-            </PlateContent>
-            <PlateFooter>
+            <p className="text-body">Buffalo · Hybrid · Full time</p>
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               <Button size="sm">View source</Button>
               <Button size="sm" variant="ghost">
                 Save
               </Button>
-            </PlateFooter>
+            </div>
           </Plate>
           <Plate variant="selected">
             <PlateHeader>
-              <PlateMeta>Selected evidence</PlateMeta>
+              <p className="eyebrow-strong">Selected evidence</p>
               <PlateTitle>Why this matters</PlateTitle>
               <PlateDescription>
                 The selection treatment preserves source and context.

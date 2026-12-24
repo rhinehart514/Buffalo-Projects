@@ -83,10 +83,7 @@
   .ui-checkbox,
   .ui-switch
 ):focus-visible,
-:is(
-  [data-slot="tabs-trigger"],
-  [data-slot="segmented-control-item"]
-):focus-visible {
+[data-slot="segmented-control-item"]:focus-visible {
   outline: 2px solid var(--color-live);
   outline-offset: 4px;
   box-shadow: none;
@@ -870,26 +867,18 @@
   width: min(32rem, calc(100vw - 48px));
 }
 
-/* ── Tabs and segmented controls ─────────────────────────────────────────
+/* ── Segmented controls ──────────────────────────────────────────────────
    A toned track; the chosen segment is the one raised white plane in it,
-   lifted on the card shadow. The track's curve is the thumb's 6px plus its
-   4px inset, so the two curves run parallel. */
-[data-slot="tabs-list"],
-[data-slot="segmented-control"] {
-  padding: 4px;
-  border: none;
-  border-radius: var(--radius-well);
-  background: var(--color-hover);
-  box-shadow: none;
-}
-/* The segmented control at the canvas's size (Library, SegmentedControl /
+   lifted on the card shadow. At the canvas's size (Library, SegmentedControl /
    Item): 24px segments in meta type; the track's 6px curve is the thumb's
    4px plus its 2px inset. */
 [data-slot="segmented-control"] {
   padding: 2px;
+  border: none;
   border-radius: var(--radius-control);
+  background: var(--color-hover);
+  box-shadow: none;
 }
-[data-slot="tabs-trigger"],
 [data-slot="segmented-control-item"] {
   padding: 0 12px;
   height: auto;
@@ -897,16 +886,11 @@
   font-weight: var(--font-weight-medium);
   white-space: normal;
 }
-[data-slot="tabs-indicator"],
 [data-slot="segmented-control-thumb"] {
   border: 1px solid transparent;
   border-radius: var(--radius-tag);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
-}
-[data-slot="tabs-indicator"] {
-  top: 4px;
-  height: calc(100% - 8px);
 }
 /* 21st.dev segmented control: the moving surface carries its own ink. The
    rest sit back in ink-2; the chosen one is the raised plane in full ink,
@@ -1136,65 +1120,6 @@
     inset 0 -1px 0 var(--color-line-strong),
     0 0 0 0.5px var(--color-line);
   font-size: var(--text-micro);
-}
-
-/* Check */
-/* The tick a picked row shows. Moved whole from the profile instrument; rows
-   and hit areas that change it on hover still do so by [data-slot="check"]. */
-
-[data-slot="check"] {
-  display: inline-flex;
-  width: 18px;
-  height: 18px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-tag);
-  background: var(--color-well);
-  /* The unchecked box is found by its edge (3:1 on field, plate, sunk). */
-  box-shadow: inset 0 0 0 1px var(--color-line-strong);
-  color: var(--color-inverse);
-  font-family: inherit; /* not the [data-slot] face: it inherits, as before */
-}
-
-[data-slot="check"][data-on-sunk="true"] {
-  background: var(--color-hover);
-}
-
-[data-slot="check"][data-state="on"],
-[data-slot="check"][data-state="some"] {
-  background: var(--color-action);
-  box-shadow: none;
-}
-
-[data-slot="check"] svg {
-  animation: ui-check-fade var(--duration-micro) var(--ease-out) backwards;
-}
-
-@keyframes ui-check-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes ui-check-tick {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-}
-
-/* Press: the same transition as everything else you press. */
-[data-slot="check"] {
-  transition-property: scale, background-color, color, box-shadow;
-  transition-duration: var(--duration-micro);
-  transition-timing-function: var(--ease-out);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-slot="check"] svg {
-    animation-name: ui-check-tick;
-  }
 }
 
 /* OwnPicture */

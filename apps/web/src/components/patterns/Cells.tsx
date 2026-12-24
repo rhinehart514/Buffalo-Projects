@@ -115,38 +115,6 @@ export function FacePile({
   );
 }
 
-/**
- * A share of usual as one bar with a tick at usual (1). The bar stops at
- * twice usual; under `low` it asks for attention. The value is printed
- * beside it, so the bar never has to be read alone.
- */
-export function BulletBar({
-  value,
-  low,
-  label,
-}: {
-  value: number;
-  low: number;
-  label: string;
-}) {
-  const share = Math.min(Math.max(value, 0), 2) / 2;
-  return (
-    <span
-      className={styles["bullet"]}
-      data-attention={value < low ? "" : undefined}
-    >
-      <span className={styles["track"]} aria-hidden>
-        <span
-          className={styles["bar"]}
-          style={{ "--share": share } as CSSProperties}
-        />
-        <span className={styles["tick"]} />
-      </span>
-      <Metric value={`${value.toFixed(1)}×`} label={label} />
-    </span>
-  );
-}
-
 /** A count this week, and the change from last week in quiet ink. */
 export function WeekMetric({
   week,
@@ -167,24 +135,6 @@ export function WeekMetric({
           {Math.abs(change).toLocaleString("en-US")}
         </span>
       ) : null}
-    </span>
-  );
-}
-
-/** The last days, oldest first: a square a day, filled on the days it happened. */
-export function DayDots({
-  days,
-  label,
-}: {
-  days: readonly number[];
-  /** Read aloud: "4 of the last 7 days had progress". */
-  label: string;
-}) {
-  return (
-    <span className={styles["dots"]} role="img" aria-label={label}>
-      {days.map((n, day) => (
-        <span key={day} data-on={n > 0 ? "" : undefined} />
-      ))}
     </span>
   );
 }

@@ -57,14 +57,6 @@
   }
 }
 
-/* ── The owner's cells ───────────────────────────────── */
-
-.ownerCell {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-}
-
 /* ── A project's lines and rail ──────────────────────── */
 
 .lineMeta {

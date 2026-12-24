@@ -339,13 +339,6 @@
   font-weight: var(--font-weight-normal);
 }
 
-.stageNote {
-  color: var(--color-ink-3);
-  font-size: var(--text-micro);
-  line-height: var(--leading-ui);
-  white-space: nowrap;
-}
-
 .table thead th:first-child,
 .rowHead {
   position: sticky;

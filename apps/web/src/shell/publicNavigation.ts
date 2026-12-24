@@ -286,8 +286,6 @@ export const KEPT_FILTERS = [
 export interface SiteSearch {
   /** The list that answers `?q=`. */
   readonly action: string;
-  /** Fields sent beside `q`, such as the map's layer. */
-  readonly hidden: Readonly<Record<string, string>>;
   /** What it searches, with a live count when the shell has one. */
   readonly placeholder: string;
   /** Its accessible name: what a search here finds. */
@@ -342,7 +340,6 @@ export function siteSearchFor(
   const { noun, ...search } = SITE_SEARCHES[page.search];
   return {
     ...search,
-    hidden: {},
     placeholder: counted(
       noun,
       page.search === "jobs" ? counts.jobs : undefined,
