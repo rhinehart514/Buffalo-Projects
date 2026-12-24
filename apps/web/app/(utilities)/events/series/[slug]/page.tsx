@@ -19,7 +19,7 @@ import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS, eventTopicsFor } from "@/events/topics";
 import { counted } from "@/lib/counted";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 // Series appear and end with the data. An ended series moves to the page

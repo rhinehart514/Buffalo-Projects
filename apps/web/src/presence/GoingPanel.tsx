@@ -48,7 +48,7 @@ export function GoingPanel({
 
   const loadPublic = useCallback(async () => {
     const response = await fetch(
-      `/api/presence/events/${encodeURIComponent(eventId)}?date=${date}`,
+      `/api/presence/events/${eventId}?date=${date}`,
       { cache: "no-store" },
     );
     if (response.ok) {

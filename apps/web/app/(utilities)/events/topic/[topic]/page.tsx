@@ -24,7 +24,7 @@ import {
   findEventTopic,
 } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { todayIso } from "@/time/buffaloDate";
 
 export const dynamicParams = false;

@@ -3,6 +3,7 @@ import "server-only";
 import { findComposedOrganization } from "./objects";
 
 import { jobOrganizationId } from "@/jobs/jobOrganizations";
+import { employerJobsPath, organizationPath } from "@/lib/pagePaths";
 import { employerPageFolds } from "@/organizations/employerPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
@@ -40,7 +41,7 @@ export async function organizationPathForEmployer(
     find: findComposedOrganization,
   },
 ): Promise<string | null> {
-  const jobs = reads.jobs(`/jobs/employer/${slug}`);
+  const jobs = reads.jobs(employerJobsPath(slug));
   const employer = jobs[0]?.employer;
   if (!employer) {
     return null;
@@ -55,5 +56,5 @@ export async function organizationPathForEmployer(
   ) {
     return null;
   }
-  return `/organizations/${encodeURIComponent(found.projection.organization.slug)}`;
+  return organizationPath(found.projection.organization.slug);
 }

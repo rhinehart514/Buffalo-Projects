@@ -93,11 +93,10 @@ import { counted } from "@/lib/counted";
 import { displayHost } from "@/lib/displayHost";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { employerJobsPath, organizationPath } from "@/lib/pagePaths";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
 import { answerLine } from "@/organizationRecord/employerAnswer";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
@@ -516,7 +515,7 @@ export default async function JobDetailPage({ params }: Props) {
         ? [
             {
               name: `${employerCollection.label} jobs`,
-              url: `${SITE_URL}/jobs/employer/${employerCollection.slug}`,
+              url: `${SITE_URL}${employerJobsPath(employerCollection.slug)}`,
             },
           ]
         : []),
@@ -693,9 +692,9 @@ export default async function JobDetailPage({ params }: Props) {
         <Link
           href={
             organization
-              ? `/organizations/${encodeURIComponent(organization.slug)}`
+              ? organizationPath(organization.slug)
               : employerCollection
-                ? `/jobs/employer/${employerCollection.slug}`
+                ? employerJobsPath(employerCollection.slug)
                 : compiledJob.employerPath
           }
           className={cn(styles["employerLink"], "focus-blue")}

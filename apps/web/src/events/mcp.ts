@@ -28,6 +28,7 @@ import { eventTopicsFor } from "@/events/topics";
 import { topicsNamedIn } from "@/events/topicWords";
 import { eventVenue, venuePath, venueSlug } from "@/events/venuePages";
 import { findKnownVenue } from "@/events/venues";
+import { eventPath } from "@/lib/pagePaths";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords } from "@/lib/wordMatch";
 import {
@@ -401,7 +402,7 @@ function toAgentEvent(
 ): AgentEvent {
   return {
     ...event,
-    detailUrl: agentPageUrl(`/events/${event.id}`),
+    detailUrl: agentPageUrl(eventPath(event.id)),
     nextDate,
     ...agentEventTimes(event, nextDate),
   };

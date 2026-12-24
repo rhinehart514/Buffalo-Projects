@@ -17,6 +17,7 @@ import {
 } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
+import { locationJobsPath, employerJobsPath } from "@/lib/pagePaths";
 
 export interface JobObjectViewModel {
   readonly kind: "job-object";
@@ -92,9 +93,9 @@ export function jobView(job: PublishedJob): JobObjectViewModel {
     sourceUrl: job.source.sourceUrl ?? job.url ?? job.applicationUrl ?? "",
     continuationUrl: job.applicationUrl ?? job.url ?? null,
     detailPath: jobPath(job),
-    employerPath: `/jobs/employer/${collectionSlug(employer)}`,
+    employerPath: employerJobsPath(collectionSlug(employer)),
     sectorPath: sectorCollectionPath(job.sector),
-    locationPath: city ? `/jobs/location/${collectionSlug(city)}` : null,
+    locationPath: city ? locationJobsPath(collectionSlug(city)) : null,
     indexable: isIndexableJob(job),
   };
 }

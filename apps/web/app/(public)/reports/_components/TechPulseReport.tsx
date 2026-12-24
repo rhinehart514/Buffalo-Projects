@@ -21,9 +21,10 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
 import {
   PULSE_COMPARABLE_FROM,

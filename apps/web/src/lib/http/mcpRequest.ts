@@ -1,6 +1,6 @@
 import { readTextBody, BodyReadError } from "./body";
 
-import { PRODUCTION_SITE_ORIGINS } from "@/lib/productionOrigins";
+import { PRODUCTION_SITE_ORIGINS } from "@/lib/siteOrigin";
 
 export const PUBLIC_MCP_BODY_LIMIT = 65_536;
 

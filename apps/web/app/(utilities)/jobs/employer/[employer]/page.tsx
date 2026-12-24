@@ -17,7 +17,8 @@ import { UnreadEmployer } from "../_components/UnreadEmployer";
 import { organizationPathForEmployer } from "@/composition/employerOrganization";
 import { employerDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { counted } from "@/lib/counted";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { employerJobsPath } from "@/lib/pagePaths";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import {
   employerCareersDescription,
@@ -97,7 +98,7 @@ export default async function EmployerJobsPage({ params }: Props) {
         displayName: collection.label,
       }
     : null;
-  const canonicalPath = `/jobs/employer/${collection.slug}`;
+  const canonicalPath = employerJobsPath(collection.slug);
   const facts = employerHiringFacts(collection.slug, projection);
   const answers = hiringAnswers(facts);
   const stores = storeBreakdown(projection.data.jobs);
@@ -122,9 +123,7 @@ export default async function EmployerJobsPage({ params }: Props) {
           ) : null}
         </>
       }
-      structuredData={[
-        hiringFaqPage(answers, `https://buffaloprojects.com${canonicalPath}`),
-      ]}
+      structuredData={[hiringFaqPage(answers, publicPageUrl(canonicalPath))]}
     />
   );
 }

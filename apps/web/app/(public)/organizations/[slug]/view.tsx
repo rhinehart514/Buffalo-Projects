@@ -15,16 +15,17 @@ import {
   organizationEventMonths,
   type EventMonth,
 } from "@/events/hostHistory";
-import { eventPath, getIndexableEvents } from "@/events/publicIndex";
+import { getIndexableEvents } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS } from "@/funding/contracts";
 import { fundingAward, fundingWhen } from "@/funding/display";
 import { programsRunBy } from "@/funding/organizers";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { employerJobsPath, eventPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { organizationRecordEvents } from "@/organizations/activity";
 import { employerPageFolds } from "@/organizations/employerPage";
@@ -129,7 +130,7 @@ function alsoComingUp(
       host: event.host,
       date,
       venue: event.venue ?? null,
-      href: eventPath(event),
+      href: eventPath(event.id),
     }));
 }
 
@@ -212,7 +213,7 @@ export function createOrganizationPage(
       // An employer whose Organization record is gone still has its jobs
       // page; the address searches found (geico, northwest-bank) moves there
       // instead of ending in a 404.
-      const employerPath = `/jobs/employer/${encodeURIComponent(slug)}`;
+      const employerPath = employerJobsPath(slug);
       if (employerJobs(employerPath).length > 0) {
         permanentRedirect(employerPath);
       }

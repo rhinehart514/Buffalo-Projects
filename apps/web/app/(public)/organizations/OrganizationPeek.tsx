@@ -10,6 +10,7 @@ import {
 } from "@/components/patterns/Peek";
 import { Mark } from "@/components/ui/Mark";
 import { counted } from "@/lib/counted";
+import { organizationPath } from "@/lib/pagePaths";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -39,10 +40,8 @@ export async function OrganizationPeek({ slug }: { slug: string }) {
     return (
       <PeekNote>
         This organization is no longer listed.{" "}
-        <Link href={`/organizations/${encodeURIComponent(slug)}`}>
-          Open its page
-        </Link>{" "}
-        for what we last saw.
+        <Link href={organizationPath(slug)}>Open its page</Link> for what we
+        last saw.
       </PeekNote>
     );
   }

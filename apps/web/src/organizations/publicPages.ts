@@ -2,6 +2,7 @@ import { listPublicOrganizationProjections } from "./capabilities";
 import { isIndexableOrganization, organizationLastModified } from "./search";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { organizationPath } from "@/lib/pagePaths";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
 export function organizationIndexPage(): PublicPageDescriptor {
@@ -45,7 +46,7 @@ export async function organizationPublicPages(): Promise<
     () => [],
   );
   return organizations.filter(isIndexableOrganization).map((projection) => ({
-    path: `/organizations/${projection.organization.slug}`,
+    path: organizationPath(projection.organization.slug),
     lastModified: organizationLastModified(projection, FIRST_SEEN_LEDGER),
     changeFrequency: "weekly",
     priority: 0.6,

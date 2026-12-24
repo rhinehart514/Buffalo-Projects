@@ -14,7 +14,7 @@ import {
 } from "./contracts";
 import { callTier, filterAwards, filterBuyers, filterCalls } from "./model";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 export const FUNDING_CALLS_TOOL = "find_funding_calls";
 

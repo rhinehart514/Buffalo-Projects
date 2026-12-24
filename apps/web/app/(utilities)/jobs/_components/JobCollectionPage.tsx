@@ -29,7 +29,8 @@ import { shortPay } from "@/jobs/shortPay";
 import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { organizationPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { STALE_AFTER_HOURS } from "@/ops/dataFreshness";
 import { organizationMark } from "@/organizations/marks";
 import { organizationEntityId } from "@/publicData/organizationPage";
@@ -612,9 +613,7 @@ export function JobCollectionPage({
       photo={photo}
       actions={
         organization ? (
-          <Link
-            href={`/organizations/${encodeURIComponent(organization.slug)}`}
-          >
+          <Link href={organizationPath(organization.slug)}>
             About {organization.displayName}
           </Link>
         ) : null

@@ -10,7 +10,7 @@ import {
   type FieldCounts,
 } from "@/jobs/completeness";
 import type { PublishedJobsSnapshot } from "@/jobs/schema";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * The per-source quality scorecard: for each source in the published

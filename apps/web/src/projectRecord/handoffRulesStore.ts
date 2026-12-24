@@ -54,7 +54,7 @@ import {
 import { planRuleHandoff } from "./handoffs";
 import { readPeople } from "./people";
 
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 
 /**
  * Where rules and standing routes are kept (12/17), and the reads a write

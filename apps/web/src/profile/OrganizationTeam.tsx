@@ -36,6 +36,7 @@ import { jobsWidgetSnippet } from "@/embeds/jobsSnippet";
 import { postedEventId } from "@/events/organizationRecord";
 import { postedJobKeyIn, postedJobPath } from "@/jobs/jobSlugs";
 import { displayHost } from "@/lib/displayHost";
+import { eventPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import type {
   AdjustedRecordType,
@@ -631,7 +632,7 @@ function OwnRow({
                     },
                     offering,
                   )
-                : (offering.url ?? `/events/${postedEventId(offering.id)}`)
+                : (offering.url ?? eventPath(postedEventId(offering.id)))
             }
           >
             {offering.title}

@@ -14,7 +14,7 @@ import {
 } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { PlacePhoto } from "@/places/PlacePhoto";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { hiringFaqPage } from "@/queries/employerCareers";

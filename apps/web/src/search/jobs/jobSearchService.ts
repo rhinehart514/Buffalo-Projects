@@ -37,6 +37,7 @@ import {
   type JobSort,
 } from "@/jobs/searchHelpers";
 import { jobSourceUrl } from "@/jobs/sourceRegistry";
+import { employerJobsPath } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import { matchesWords } from "@/lib/wordMatch";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
@@ -327,7 +328,7 @@ function topEmployers(
     .map(([employer, openings]) => ({
       employer,
       openings,
-      url: publicPageUrl(`/jobs/employer/${collectionSlug(employer)}`),
+      url: publicPageUrl(employerJobsPath(collectionSlug(employer))),
     }));
 }
 

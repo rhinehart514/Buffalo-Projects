@@ -10,8 +10,8 @@ import { verifyEmailSubscriberToken } from "@/alerts/unsubscribeToken";
 import { readFormBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { httpResponse } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { escapeHtml } from "@/services/emailHtml";
-import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 export interface RouteParams {

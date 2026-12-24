@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { eventPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { tidyLink } from "@/organizations/offeringInput";
 import instrument from "@/profile/Instrument.module.css";
@@ -285,7 +286,7 @@ export function HostEvent() {
                 <li key={request.eventId} className={h["row"]}>
                   <span className={h["name"]}>
                     {request.status === "live" ? (
-                      <Link href={`/events/${request.eventId}`}>
+                      <Link href={eventPath(request.eventId)}>
                         {request.name}
                       </Link>
                     ) : (

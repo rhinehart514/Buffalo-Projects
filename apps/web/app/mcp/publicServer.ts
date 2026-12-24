@@ -30,7 +30,7 @@ import {
   type FederalFundingMcpOptions,
 } from "@/funding/federal/mcp";
 import { registerFundingMcpTools } from "@/funding/mcp";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   registerOrganizationMcpTools,
   type OrganizationMcpOptions,

@@ -15,6 +15,7 @@ import {
   assertPublicMcpOrigin,
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { logMcpRefusal, logMcpUsage } from "@/ops/mcpUsage";
 import {
   callArgsSchema,
@@ -37,7 +38,6 @@ import {
 } from "@/services/http/mcpRateLimit";
 import { ipIdentifier } from "@/services/http/rateLimit";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
-import { getSiteUrl } from "@/utils/env";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */
 const BODY_LIMIT = 300_000;

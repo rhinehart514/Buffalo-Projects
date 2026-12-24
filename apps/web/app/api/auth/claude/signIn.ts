@@ -15,7 +15,8 @@ import {
   createBuilderWithReservedHandle,
 } from "@/builders/identity";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
-import { oauthRequest, oauthSiteUrl } from "@/lib/http/oauthConnection";
+import { oauthRequest } from "@/lib/http/oauthConnection";
+import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 

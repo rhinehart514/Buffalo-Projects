@@ -7,6 +7,7 @@ import { getPublicJobs } from "./read";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
+import { locationJobsPath, employerJobsPath } from "@/lib/pagePaths";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
 export function jobIndexPage(): PublicPageDescriptor {
@@ -96,7 +97,7 @@ export function jobPublicPages(
         MIN_INDEXABLE_COLLECTION_JOBS,
       ),
   ).map((collection) => ({
-    path: `/jobs/employer/${collection.slug}`,
+    path: employerJobsPath(collection.slug),
     lastModified: newestFirstSeen(collection.jobs),
     changeFrequency: "daily",
     priority: 0.65,
@@ -104,14 +105,14 @@ export function jobPublicPages(
   const employerLocationPages: PublicPageDescriptor[] = inputs.employerLocations
     .filter((page) => page.indexable)
     .map((page) => ({
-      path: `/jobs/employer/${page.employer}/${page.location}`,
+      path: `${employerJobsPath(page.employer)}/${page.location}`,
       lastModified: newestFirstSeen(page.jobs),
       changeFrequency: "daily",
       priority: 0.6,
     }));
   const locationPages: PublicPageDescriptor[] = INDEXABLE_CITY_COLLECTIONS.map(
     (collection) => ({
-      path: `/jobs/location/${collection.slug}`,
+      path: locationJobsPath(collection.slug),
       // When the town last gained an opening, not the daily source check.
       lastModified: newestFirstSeen(collection.jobs),
       changeFrequency: "daily",

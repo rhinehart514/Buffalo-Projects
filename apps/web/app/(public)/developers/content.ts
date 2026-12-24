@@ -1,5 +1,5 @@
 import { jobsWidgetSnippet } from "@/embeds/jobsSnippet";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 /**
  * Copy-paste examples for /developers. Each one was run against production
  * on 2026-10-26; keep them runnable when the contracts they show change.

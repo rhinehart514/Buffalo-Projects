@@ -16,12 +16,13 @@ import {
   type PeekFact,
 } from "@/components/patterns/Peek";
 import { ButtonLink } from "@/components/ui/Button";
-import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
+import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { eventOrganizerUrl, organizationPath } from "@/events/topicPages";
+import { eventOrganizerUrl } from "@/events/topicPages";
 import { eventTimeLabel } from "@/events/topics";
 import { eventVenueLabel } from "@/events/venues";
 import { displayHost } from "@/lib/displayHost";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { SaveButton } from "@/saved/SaveButton";
 
@@ -47,10 +48,8 @@ export function EventPeek({
     return (
       <PeekNote>
         This event is no longer in the current listings.{" "}
-        <Link href={`/events/${encodeURIComponent(eventId)}`}>
-          Open its page
-        </Link>{" "}
-        for what we last saw.
+        <Link href={eventPath(eventId)}>Open its page</Link> for what we last
+        saw.
       </PeekNote>
     );
   }
@@ -59,7 +58,7 @@ export function EventPeek({
   const venue = eventVenueLabel(event.place?.label ?? event.venue, event.name);
   const hostSlug = hostSlugLookup()(event.organization.id);
   const action = eventRowAction({
-    path: eventPath(event),
+    path: eventPath(event.id),
     organizerUrl: eventOrganizerUrl(event),
   });
   const source = displayHost(event.source.canonicalUrl);
@@ -132,8 +131,8 @@ export function EventPeek({
     >
       {date ? (
         <PeekKeep>
-          <SaveButton path={eventPath(event)} title={event.name} />
-          <AddToProject path={eventPath(event)} />
+          <SaveButton path={eventPath(event.id)} title={event.name} />
+          <AddToProject path={eventPath(event.id)} />
         </PeekKeep>
       ) : null}
       <PeekFacts facts={facts} />

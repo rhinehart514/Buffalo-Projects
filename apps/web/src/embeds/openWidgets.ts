@@ -1,4 +1,4 @@
-import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
+import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { eventTimeLabel, type EventTopic } from "@/events/topics";
 import { eventDayLabel } from "@/events/venuePhoto";
@@ -8,7 +8,8 @@ import {
   listOpenFunding,
 } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS, type FundingProgram } from "@/funding/contracts";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type { OpenRolesRead } from "@/organizations/openRolesRead";
 import { escapeHtml } from "@/services/emailHtml";
 import { DAY_MS } from "@/time/duration";
@@ -225,7 +226,7 @@ export function renderEventsWidget(input: {
       const time = eventTimeLabel(event.dateOrCadence, date);
       const day = eventDayLabel(date, input.today);
       return {
-        href: tracked(eventPath(event), input.via),
+        href: tracked(eventPath(event.id), input.via),
         name: event.name,
         when: time ? `${day}, ${time}` : day,
         soon: false,
@@ -271,10 +272,7 @@ export function renderJobsWidget(input: {
       details: [role.pay, role.place].flatMap((detail) => detail || []),
     })),
     empty: "Nothing is open right now.",
-    allHref: tracked(
-      `/organizations/${encodeURIComponent(organizationSlug)}`,
-      input.via,
-    ),
+    allHref: tracked(organizationPath(organizationSlug), input.via),
     allLabel: "See every open job",
     via: input.via,
   });

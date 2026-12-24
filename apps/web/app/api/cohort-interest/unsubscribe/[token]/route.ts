@@ -3,7 +3,7 @@ import { renderInterestPage as page } from "@/incubator/interestPage";
 import { verifyCohortInterestRemovalToken } from "@/incubator/interestToken";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { nextResponse } from "@/lib/http/response";
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
 interface RouteParams {

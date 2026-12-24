@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { linkOrigin } from "./linkOrigin";
-
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 
 const from = (url: string) => new Request(url);
 

@@ -5,6 +5,7 @@ import { AuthorizeScreen } from "./screen";
 import { FormPage } from "@/components/patterns/FormPage";
 import { Plate } from "@/components/ui/Plate";
 import { offerClaudeDoor } from "@/lib/claudeDoor";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import {
   OAuthError,
   parseAuthorizeRequest,
@@ -12,7 +13,6 @@ import {
 } from "@/projectRecord/oauth";
 import { clientForAuthorize } from "@/projectRecord/oauthStore";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getSiteUrl } from "@/utils/env";
 
 export const metadata: Metadata = {
   title: "Connect an agent",

@@ -8,6 +8,7 @@ import c from "./OrganizationClaim.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { organizationPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { watchSignedIn } from "@/services/http/clientAuth";
 import { clientRequest } from "@/services/http/clientRequest";
@@ -120,7 +121,7 @@ export function ClaimPrompt({
   const [own, setOwn] = useOwnClaim(organizationId);
   const [withdrawn, setWithdrawn] = useState(false);
   const headingId = `claim-${slug}`;
-  const page = `/organizations/${encodeURIComponent(slug)}`;
+  const page = organizationPath(slug);
   const built =
     listings > 0
       ? `Built from ${listings.toLocaleString("en-US")} public ${listings === 1 ? "listing" : "listings"}. `

@@ -11,8 +11,8 @@ import {
   presenceMarkSchema,
 } from "./model";
 
-import { eventPath } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
+import { eventPath } from "@/lib/pagePaths";
 import { readOwnedProjects } from "@/projectRecord/owned";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -77,7 +77,7 @@ export async function savePresence(
     eventId: input.eventId,
     date: input.date,
     eventName: event.name,
-    eventPath: eventPath(event),
+    eventPath: eventPath(event.id),
     host: event.host,
     venue: event.venue || null,
     projectRepo: project?.repo ?? null,

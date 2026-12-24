@@ -16,8 +16,9 @@ import { mapIndexPage } from "@/composition/publicMapPages";
 import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { jobIndexPage } from "@/jobs/publicPages";
-import { PUBLIC_SITE_URL, agentPageLinks } from "@/lib/publicPages";
+import { agentPageLinks } from "@/lib/publicPages";
 import { SITE_STATEMENT } from "@/lib/siteIdentity";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   employersPage,
   organizationIndexPage,

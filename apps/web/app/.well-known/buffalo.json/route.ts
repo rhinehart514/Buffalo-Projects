@@ -3,8 +3,9 @@ import { PUBLIC_MCP_TOOLS } from "../../mcp/serverCard";
 
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
-import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
+import { publicPageUrl } from "@/lib/publicPages";
 import { SITE_STATEMENT } from "@/lib/siteIdentity";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
 
 /** Machine-readable public facts for agents and crawlers. */

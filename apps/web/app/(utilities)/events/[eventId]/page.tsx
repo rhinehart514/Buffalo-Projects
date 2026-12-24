@@ -63,12 +63,10 @@ import { InterestControl } from "@/interest/InterestControl";
 import { displayHost } from "@/lib/displayHost";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-  publicPageUrl,
-} from "@/lib/publicPages";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
+import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { GoingPanel } from "@/presence/GoingPanel";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import {
@@ -246,7 +244,7 @@ function endedEventMetadata(ended: EndedEvent, today: string): Metadata {
     }, hosted by ${ended.host}. See what ${ended.host} has coming up in Buffalo and Western New York.`,
   );
   return publicPageMetadata({
-    path: `/events/${ended.id}`,
+    path: eventPath(ended.id),
     title: { absolute: title },
     description,
     robots: { index: true, follow: true },
@@ -272,7 +270,7 @@ function EndedEventListing({
   context: Awaited<ReturnType<typeof readEventContext>>;
 }) {
   const { today } = context;
-  const pageUrl = `${SITE_URL}/events/${ended.id}`;
+  const pageUrl = `${SITE_URL}${eventPath(ended.id)}`;
   const place = eventPlace(ended.venue ?? "", ended.name, ended.host);
   const past = collectPastEventEntries(
     today,
@@ -796,10 +794,6 @@ export default async function EventDetailPage({ params }: Props) {
       />
     </EventRecord>
   );
-}
-
-function organizationPath(slug: string): string {
-  return `/organizations/${encodeURIComponent(slug)}`;
 }
 
 function VenueFact({ place }: { place: EventPlace }) {

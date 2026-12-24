@@ -10,7 +10,7 @@ import { readPage } from "@/jobs/jobsAddress";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -32,7 +32,7 @@ const META_DESCRIPTION =
   "Help desk, desktop support, and other first IT jobs in Buffalo for Per Scholas, Trocaire, BCAT, Goodwill, Google IT Support, and CompTIA grads.";
 
 export function generateMetadata(): Metadata {
-  const url = `https://buffaloprojects.com${ENTRY_LEVEL_IT_PATH}`;
+  const url = publicPageUrl(ENTRY_LEVEL_IT_PATH);
   const { total } = getEntryLevelItJobs(
     getPublicJobs(),
     FIRST_SEEN_LEDGER.jobs,

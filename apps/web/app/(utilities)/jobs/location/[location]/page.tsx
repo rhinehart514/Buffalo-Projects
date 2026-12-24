@@ -17,7 +17,8 @@ import {
   type IndexLink,
   IndexLinks,
 } from "@/components/patterns/IndexPage";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { locationJobsPath } from "@/lib/pagePaths";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { PlacePhoto } from "@/places/PlacePhoto";
 import {
@@ -85,7 +86,7 @@ export default async function LocationJobsPage({ params }: Props) {
     notFound();
   }
   const collection = projection.data.collection;
-  const canonicalPath = `/jobs/location/${collection.slug}`;
+  const canonicalPath = locationJobsPath(collection.slug);
   const buffaloNow = getBuffaloNowProjection();
   const place = placeName(projection);
   const answers = collectionAnswers(projection, `in ${place}`, {
@@ -125,12 +126,7 @@ export default async function LocationJobsPage({ params }: Props) {
       }
       structuredData={
         answers.length
-          ? [
-              hiringFaqPage(
-                answers,
-                `https://buffaloprojects.com${canonicalPath}`,
-              ),
-            ]
+          ? [hiringFaqPage(answers, publicPageUrl(canonicalPath))]
           : []
       }
     />

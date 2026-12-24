@@ -34,6 +34,8 @@ import {
   jobSourceConfirmation,
 } from "./trust";
 
+import { locationJobsPath, employerJobsPath } from "@/lib/pagePaths";
+
 export type PublicOpeningAttributes = Omit<
   z.infer<typeof PublicJobAttributesSchema>,
   "builderFit"
@@ -150,8 +152,8 @@ function publishedOpening(
     sourceName: job.source.organization ?? employer,
     checkedAt: job.checkedAt,
     detailPath: jobPath(job),
-    employerPath: `/jobs/employer/${collectionSlug(employer)}`,
-    locationPath: city ? `/jobs/location/${collectionSlug(city)}` : null,
+    employerPath: employerJobsPath(collectionSlug(employer)),
+    locationPath: city ? locationJobsPath(collectionSlug(city)) : null,
     sectorPath: sectorCollectionPath(job.sector),
     openingKind: job.opportunityKind,
     opportunityKind: job.opportunityKind,

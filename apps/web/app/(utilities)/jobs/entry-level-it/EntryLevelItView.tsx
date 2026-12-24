@@ -14,7 +14,7 @@ import { CREDENTIALS } from "@/jobs/credentials";
 import { formatPay } from "@/jobs/listingTrust";
 import { MAX_TRAINEE_EXPERIENCE_YEARS } from "@/jobs/traineeReady";
 import { counted } from "@/lib/counted";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type { EntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { formatBuffaloDate } from "@/time/buffaloDate";

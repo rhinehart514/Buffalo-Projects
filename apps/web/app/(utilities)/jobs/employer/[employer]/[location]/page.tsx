@@ -10,10 +10,9 @@ import {
 } from "../../_components/EmployerHiring";
 
 import { possessive } from "@/jobs/listingTrust";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { employerJobsPath } from "@/lib/pagePaths";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
@@ -103,7 +102,7 @@ export default async function EmployerLocationJobsPage({ params }: Props) {
       trail={[
         {
           name: `${label} careers`,
-          url: `${SITE_URL}/jobs/employer/${employer}`,
+          url: `${SITE_URL}${employerJobsPath(employer)}`,
         },
       ]}
       more={
@@ -115,7 +114,7 @@ export default async function EmployerLocationJobsPage({ params }: Props) {
             townsTitle={`${label} jobs in other towns`}
             links={[
               {
-                href: `/jobs/employer/${employer}`,
+                href: employerJobsPath(employer),
                 label: `All ${label} jobs`,
               },
               ...(townPath

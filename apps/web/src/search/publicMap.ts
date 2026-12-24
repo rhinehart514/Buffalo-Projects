@@ -1,14 +1,12 @@
 import type { PublicMapItem, PublicMapPlacement } from "./types";
 
+import { organizationPath } from "@/lib/pagePaths";
 import {
   locatePublicPlace,
   locateJobPlaces,
   locateEventPlace,
 } from "@/places/placeResolver";
-import {
-  organizationPath,
-  organizationSlugPart,
-} from "@/publicData/organizationIdentity";
+import { organizationSlugPart } from "@/publicData/organizationIdentity";
 import type {
   BuffaloNowEvent as PublicMapEventInput,
   BuffaloNowJob as PublicMapJobInput,

@@ -27,6 +27,7 @@ import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
+import { organizationPath } from "@/lib/pagePaths";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { createOrganizationRepository } from "@/organizationRecord/repository";
 
@@ -87,7 +88,7 @@ export async function postEmployerJob(
     return requestEmployer({ employer, job }, person, dependencies);
   }
   const { id, slug, displayName } = listed.organization;
-  const page = `/organizations/${encodeURIComponent(slug)}`;
+  const page = organizationPath(slug);
   const live: EmployerPostResult = {
     status: "live",
     said: `${title} is live. Change or close it here any time.`,

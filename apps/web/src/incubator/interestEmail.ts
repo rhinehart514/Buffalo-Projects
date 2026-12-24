@@ -1,8 +1,8 @@
 import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
 import { renderCohortInterestVerification } from "@/incubator/interestEmailTemplates";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { mailProvider } from "@/services/mailConfig";
 import { configuredMailer } from "@/services/mailer";
-import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 export interface CohortInterestEmailInput {

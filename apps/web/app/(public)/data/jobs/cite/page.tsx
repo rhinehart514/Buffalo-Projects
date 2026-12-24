@@ -6,11 +6,8 @@ import { OccupationPicker } from "@/citations/OccupationPicker";
 import { SavedOccupations } from "@/citations/SavedOccupations";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { breadcrumbList, serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
-import {
-  publicPageMetadata,
-  publicPageUrl,
-  PUBLIC_SITE_URL,
-} from "@/lib/publicPages";
+import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
 import { STATE_REGION_COUNTIES } from "@/reports/occupationBenchmarks";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";

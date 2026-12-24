@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { WEEKLY_MEETING_TIME } from "../src/incubator/weeklyNight";
+import { eventPath } from "@/lib/pagePaths";
 
 test.describe("Searchable public inventory", () => {
   test(
@@ -163,7 +164,7 @@ test.describe("Searchable public inventory", () => {
     const detailLink = inspector.locator('a[href^="/events/"]').first();
     await expect(detailLink).toBeVisible({ timeout: 20_000 });
     const detailPath = await detailLink.getAttribute("href");
-    expect(detailPath).toBe(`/events/${eventId!.slice(6)}`);
+    expect(detailPath).toBe(eventPath(eventId!.slice(6)));
     await detailLink.click();
 
     await expect(page).toHaveURL(new RegExp(`${detailPath}$`));

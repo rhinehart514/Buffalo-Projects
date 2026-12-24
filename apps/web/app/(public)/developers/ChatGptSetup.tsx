@@ -4,7 +4,7 @@ import styles from "./ChatGptSetup.module.css";
 import { DocSection } from "./parts";
 
 import { CopyButton } from "@/components/common/CopyButton";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { chatgptSteps } from "@/profile/public/record/agentClients";
 
 const MCP_URL = `${PUBLIC_SITE_URL}/mcp`;

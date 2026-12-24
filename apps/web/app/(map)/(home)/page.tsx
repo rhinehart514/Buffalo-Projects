@@ -9,10 +9,7 @@ import { buildEventWeek } from "@/events/week";
 import { listOpenFunding } from "@/funding/catalog";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import {
   SITE_CONTACT_EMAIL,
   SITE_DISAMBIGUATION,
@@ -21,6 +18,7 @@ import {
   SITE_STATEMENT,
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { selectNewThisWeek } from "@/queries/newThisWeek";

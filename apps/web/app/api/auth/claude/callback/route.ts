@@ -14,10 +14,10 @@ import {
 import { claudeSignInConfig } from "@/lib/claudeDoor";
 import {
   oauthCookieOptions,
-  oauthSiteUrl,
   verifySignInState,
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
+import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
 function failed(reason: string, returnTo?: string) {

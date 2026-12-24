@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { analyticsContentGroup } from "@/services/analyticsPolicy";
 import { DAY_MS } from "@/time/duration";
 
@@ -129,7 +130,7 @@ export function isGoogleSearch(host: string | null): boolean {
 export function censusView(ping: CensusPing): CensusView {
   let pathname = "/";
   try {
-    pathname = new URL(ping.p, "https://buffaloprojects.com").pathname;
+    pathname = new URL(ping.p, PUBLIC_SITE_URL).pathname;
   } catch {
     // An unreadable path still counts, as "other".
   }

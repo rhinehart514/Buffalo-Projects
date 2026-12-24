@@ -28,6 +28,7 @@ import {
   requiresVerifiedResourceAccess,
 } from "@/lib/resourceAccessRedirect";
 import { signInErrorMessage } from "@/lib/signInErrors";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -411,7 +412,7 @@ function returnsToSaved(redirect: string | null): boolean {
   if (!redirect) {
     return false;
   }
-  const url = new URL(redirect, "https://buffaloprojects.com");
+  const url = new URL(redirect, PUBLIC_SITE_URL);
   return (
     /^\/(?:saved|week)(?:\/|$)/u.test(url.pathname) ||
     (url.pathname === "/map" && url.searchParams.get("saved") === "1")

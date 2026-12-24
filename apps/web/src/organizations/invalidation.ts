@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 
+import { organizationPath } from "@/lib/pagePaths";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import { expireOrganizationRecordWindow } from "@/organizationRecord/said";
@@ -14,7 +15,7 @@ export function organizationProjectionPaths(
 ): ReadonlyArray<readonly [string, ("page" | "layout")?]> {
   return [
     ["/organizations"],
-    [`/organizations/${organization.slug}`],
+    [organizationPath(organization.slug)],
     [`/api/organizations/${organization.slug}`],
     [`/api/organizations/${organization.id}`],
     // Cache tags carry the route group: "/jobs/[jobId]" matched no page.

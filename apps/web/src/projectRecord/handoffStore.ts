@@ -95,8 +95,8 @@ import {
 } from "./warmStart";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { DAY_MS } from "@/time/duration";
-import { getSiteUrl } from "@/utils/env";
 
 function site(): string {
   return getSiteUrl().replace(/\/+$/u, "");

@@ -12,6 +12,7 @@ import {
 } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/schema";
 import { isItSupportTitle, traineeReadyCredentials } from "@/jobs/traineeReady";
+import { employerJobsPath } from "@/lib/pagePaths";
 
 export interface EntryLevelItOpening {
   readonly id: string;
@@ -64,7 +65,7 @@ function opening(
     id,
     title: job.title ?? "Untitled opening",
     employer,
-    employerPath: `/jobs/employer/${collectionSlug(employer)}`,
+    employerPath: employerJobsPath(collectionSlug(employer)),
     location: publicLocationName(job),
     pay: job.facts.pay?.value ?? null,
     listedAt: job.postedAt

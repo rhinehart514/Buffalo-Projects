@@ -1,6 +1,6 @@
 import type { Want } from "./wants";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * What a person hands their agent: the whole job in one line, so it works

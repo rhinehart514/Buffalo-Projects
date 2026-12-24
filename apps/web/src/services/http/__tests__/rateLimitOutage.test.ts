@@ -36,11 +36,11 @@ describe("checkRateLimit with Firestore budgets in production", () => {
 
   it("refuses agent model calls once the shared budget is spent", async () => {
     for (let call = 0; call < 10; call += 1) {
-      await checkRateLimit("api.agent", "org:one");
+      await checkRateLimit("api.cli-exchange", "org:one");
     }
-    await expect(checkRateLimit("api.agent", "org:one")).resolves.toMatchObject(
-      { allowed: false, remaining: 0 },
-    );
+    await expect(
+      checkRateLimit("api.cli-exchange", "org:one"),
+    ).resolves.toMatchObject({ allowed: false, remaining: 0 });
   });
 
   it.each(["api.email-door-public", "api.webhook-inbound"] as const)(

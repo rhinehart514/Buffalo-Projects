@@ -11,12 +11,10 @@ import {
 } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { breadcrumbList } from "@/lib/jsonLd";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import type { JobRoleSummary } from "@/queries/jobRoles";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 

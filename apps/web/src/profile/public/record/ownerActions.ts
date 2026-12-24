@@ -15,6 +15,7 @@ import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import { fundingProgramPath } from "@/funding/catalog";
 import type { FundingFitState } from "@/funding/fit";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import { readProjectFunding } from "@/projectRecord/funding";
 import { readWaiting, type Waiting } from "@/projectRecord/handoffStore";
@@ -96,7 +97,7 @@ async function subjectOf(token: string): Promise<NetworkSubject | null> {
     return null;
   }
   return verifyBuilderSubject(
-    new Request("https://buffaloprojects.com/owner", {
+    new Request(`${PUBLIC_SITE_URL}/owner`, {
       headers: { Authorization: `Bearer ${parsed.data}` },
     }),
     { requireBuilder: true },

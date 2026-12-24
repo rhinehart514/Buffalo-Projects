@@ -9,9 +9,9 @@ import {
 } from "./oauthStore";
 
 import { builderAccountActive } from "@/builders/requestAuth";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { adminDb } from "@/services/firebaseAdmin";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
-import { getSiteUrl } from "@/utils/env";
 
 /*
  * What the sign-in routes run against in production: Firestore, the shared

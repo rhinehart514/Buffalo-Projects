@@ -12,7 +12,6 @@ import {
   type SeriesSummary,
 } from "./series";
 import {
-  organizationPath,
   toRow,
   type EventListGroup,
   type EventListRow,
@@ -37,8 +36,9 @@ import {
 import { eventVenueLabel } from "./venues";
 
 import { listOf, counted } from "@/lib/counted";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { TITLE_LIMIT, metaDescription, pageTitle } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -151,7 +151,7 @@ export function occurrenceJsonLd(
 ) {
   const slug = hostSlug(event.organization.id);
   return eventStructuredData({
-    pageUrl: `${SITE_URL}/events/${event.id}`,
+    pageUrl: `${SITE_URL}${eventPath(event.id)}`,
     name: event.name,
     description: eventDescription(event),
     venue: eventVenueLabel(event.venue, event.name) ?? "",

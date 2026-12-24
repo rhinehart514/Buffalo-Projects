@@ -1,4 +1,4 @@
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 
 /**
  * Where a link a person copies should point. In production it is the site's

@@ -12,7 +12,7 @@ import { getJobRoles, roleSearchName, roleTitle } from "../../_lib/roles";
 
 import { roleDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { counted } from "@/lib/counted";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import {
   formatPostedAmount,
   relatedRoleLinks,
@@ -113,9 +113,7 @@ export default async function RoleJobsPage({ params }: Props) {
       description={`Current openings coded as ${role.title} (SOC ${role.socCode}), from credited employer, public, and local sources.`}
       projection={withRelated}
       canonicalPath={role.path}
-      trail={[
-        { name: "Jobs by role", url: "https://buffaloprojects.com/jobs/role" },
-      ]}
+      trail={[{ name: "Jobs by role", url: publicPageUrl("/jobs/role") }]}
       daysListed={roleDaysListed(role.code)}
       more={<RoleFindings role={role} checkedAt={checkedAt} />}
     />

@@ -18,6 +18,7 @@ import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import { postedJobPath } from "@/jobs/jobSlugs";
 import { displayHost } from "@/lib/displayHost";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import {
@@ -489,14 +490,14 @@ export function OrganizationPublicView({
           organizationId: organization.id,
         }}
         label={organization.displayName}
-        href={`/organizations/${encodeURIComponent(organization.slug)}`}
+        href={organizationPath(organization.slug)}
         choices={[{ level: "follow", label: "Follow", pressed: "Following" }]}
       />
       {/* An employer starts here: claim the page, then post a job on it. */}
       {claimable ? (
         <Link
           className={styles["outLink"]}
-          href={`/organizations/${encodeURIComponent(organization.slug)}/claim`}
+          href={`${organizationPath(organization.slug)}/claim`}
         >
           Is this yours?
         </Link>
@@ -616,7 +617,7 @@ export function OrganizationPublicView({
                     href={
                       offering.kind === "job"
                         ? postedJobPath(organization, offering)
-                        : `/events/${postedEventId(offering.id)}`
+                        : eventPath(postedEventId(offering.id))
                     }
                   >
                     {offering.kind === "job"

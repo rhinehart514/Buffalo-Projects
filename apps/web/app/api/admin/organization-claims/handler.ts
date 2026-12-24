@@ -5,6 +5,7 @@ import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
+import { organizationPath } from "@/lib/pagePaths";
 import { sendClaimOutcomeEmail } from "@/organizations/claimOutcomeEmail";
 import {
   createOrganizationClaimRequestStore,
@@ -194,7 +195,7 @@ export function createReviewOrganizationClaimHandler(
             to: result.request.claimantEmail,
             claim: {
               organizationName: result.organization.displayName,
-              pageHref: `/organizations/${encodeURIComponent(result.organization.slug)}`,
+              pageHref: organizationPath(result.organization.slug),
               status: result.request.status,
               at: result.request.reviewedAt ?? resolved.now().toISOString(),
               atOnce: false,

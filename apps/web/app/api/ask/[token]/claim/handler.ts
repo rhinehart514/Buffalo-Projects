@@ -1,4 +1,5 @@
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { organizationPath } from "@/lib/pagePaths";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { createOrganizationClaimRequestStore } from "@/organizations/claimRequests";
 import { createEmployerReadStore } from "@/organizations/employerReadStore";
@@ -106,7 +107,7 @@ export function createReplyClaimHandler(
         ? {
             status: outcome.kind,
             message: MESSAGE[outcome.kind],
-            href: `/organizations/${outcome.organizationSlug}`,
+            href: organizationPath(outcome.organizationSlug),
           }
         : { error: MESSAGE[outcome.kind] };
     return privateJson(body, STATUS[outcome.kind]);

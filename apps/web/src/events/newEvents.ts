@@ -1,5 +1,4 @@
 import { isForBuilders } from "./builderEvents";
-import { eventPath } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   type EventSeriesGroup,
@@ -12,6 +11,7 @@ import {
 import { eventVenueLabel } from "./venues";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
+import { eventPath } from "@/lib/pagePaths";
 import { dayNumber, formatBuffaloDate } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
@@ -66,7 +66,7 @@ function rowOf(series: EventSeriesGroup): NewEvent {
     path:
       series.upcoming.length >= MIN_SERIES_OCCURRENCES
         ? seriesPath(series.slug)
-        : eventPath(event),
+        : eventPath(event.id),
     host: series.host,
     place: venues.size > 1 ? `${venues.size} places` : ([...venues][0] ?? null),
     when:

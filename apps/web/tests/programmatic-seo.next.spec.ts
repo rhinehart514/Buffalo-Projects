@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
 import { publishedJobCollections } from "./support/publishedJobCollections";
+import { employerJobsPath } from "@/lib/pagePaths";
 
 const structuredDataSchema = z.object({
   "@graph": z.array(z.object({ "@type": z.string() })),
@@ -83,7 +84,7 @@ test.describe("Buffalo jobs programmatic search pages", () => {
       "the published snapshot should have at least one employer below the indexing floor",
     ).toBeDefined();
 
-    await page.goto(`/jobs/employer/${thin!.slug}`, {
+    await page.goto(employerJobsPath(thin!.slug), {
       waitUntil: "domcontentloaded",
     });
 

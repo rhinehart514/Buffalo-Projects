@@ -6,7 +6,7 @@ import {
 } from "./contracts";
 
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 export const FUNDING_FEED_PATH = `${FUNDING_PATH}/feed`;
 export const FUNDING_CALENDAR_PATH = `${FUNDING_PATH}/calendar.ics`;

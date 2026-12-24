@@ -1,6 +1,7 @@
 import "server-only";
 
 import { normalizedRoleTitle } from "@/jobs/organizationRecord";
+import { organizationPath } from "@/lib/pagePaths";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { organizationNamed } from "@/organizations/employerPost";
@@ -38,7 +39,7 @@ export function employerContextFrom(
     organization: found
       ? {
           name: found.organization.displayName,
-          href: `/organizations/${encodeURIComponent(found.organization.slug)}`,
+          href: organizationPath(found.organization.slug),
           domain: instantClaimDomain(found.organization.canonicalWebsite),
           kept: !["unclaimed", "pending"].includes(
             found.organization.stewardship,

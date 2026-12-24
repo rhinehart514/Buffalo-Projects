@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 
 import type { EventListRow, HostSlugLookup } from "@/events/topicPages";
 import { breadcrumbList } from "@/lib/jsonLd";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
 
 /** Host organization pages derived from the same published events. */

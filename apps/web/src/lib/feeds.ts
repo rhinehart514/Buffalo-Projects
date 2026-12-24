@@ -1,4 +1,4 @@
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * One list, two formats: JSON Feed 1.1 for agents and automations, RSS 2.0

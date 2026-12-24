@@ -12,7 +12,8 @@ import { NextNightDate } from "@/incubator/ui/NextNightDate";
 import { TuesdayNightsSignup } from "@/incubator/ui/TuesdayNightsSignup";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { SaveButton } from "@/saved/SaveButton";
 

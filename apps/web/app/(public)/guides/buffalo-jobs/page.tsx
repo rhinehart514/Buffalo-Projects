@@ -10,6 +10,7 @@ import {
   type PublicJobCollectionSummary,
 } from "@/composition/publicJobReads";
 import { counted } from "@/lib/counted";
+import { employerJobsPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobRoles } from "@/queries/jobRoles";
@@ -110,7 +111,7 @@ export default function BuffaloJobsGuide() {
         },
         ...publication.employerCollections.slice(0, 5).map((employer) => ({
           label: `Jobs at ${employer.label}`,
-          href: `/jobs/employer/${employer.slug}`,
+          href: employerJobsPath(employer.slug),
           note: counted(employer.count, "current source-attributed opening"),
         })),
       ]}

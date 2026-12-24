@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { eventPath } from "@/lib/pagePaths";
 
 async function openFirstCurrentEvent(
   page: Page,
@@ -173,7 +174,7 @@ test("the event inspector keeps source truth quiet and the host action clear", a
     inspector.getByRole("link", {
       name: `View verified details for ${title}`,
     }),
-  ).toHaveAttribute("href", new RegExp(`/events/${eventId.slice(6)}$`));
+  ).toHaveAttribute("href", new RegExp(`${eventPath(eventId.slice(6))}$`));
   await expect(
     inspector.getByRole("link", { name: "Continue to host" }),
   ).toHaveAttribute("target", "_blank");

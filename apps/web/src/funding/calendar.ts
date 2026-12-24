@@ -1,7 +1,7 @@
 import { fundingProgramPath } from "./catalog";
 import type { FundingProgram } from "./contracts";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { icsText, icsStamp, icsAllDay, buildCalendar } from "@/time/calendar";
 
 /** The one date that matters: the deadline, or the day applications open. */

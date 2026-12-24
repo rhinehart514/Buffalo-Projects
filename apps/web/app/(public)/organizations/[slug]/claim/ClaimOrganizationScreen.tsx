@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { organizationPath } from "@/lib/pagePaths";
 import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -172,7 +173,7 @@ export function ClaimOrganizationFlow({
   const [sentNow, setSentNow] = useState(false);
   const [workEmail, setWorkEmail] = useState(false);
   const name = organization.displayName;
-  const recordHref = `/organizations/${encodeURIComponent(organization.slug)}`;
+  const recordHref = organizationPath(organization.slug);
   const manageTitle = `Manage ${name}’s page`;
 
   useEffect(() => {

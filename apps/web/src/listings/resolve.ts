@@ -2,11 +2,7 @@ import "server-only";
 
 import type { AroundItem } from "./item";
 
-import {
-  eventPath,
-  eventUpcomingDate,
-  findPublicEvent,
-} from "@/events/publicIndex";
+import { eventUpcomingDate, findPublicEvent } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import {
@@ -24,6 +20,7 @@ import { employerName, jobPath } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { shortPay } from "@/jobs/shortPay";
 import { employerStatedPay } from "@/jobs/trust";
+import { eventPath } from "@/lib/pagePaths";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
@@ -43,7 +40,7 @@ export function eventItem(
   const date = eventUpcomingDate(event, today);
   return date
     ? {
-        path: eventPath(event),
+        path: eventPath(event.id),
         kind: "event",
         title: event.name,
         organization: event.host,

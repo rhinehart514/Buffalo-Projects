@@ -11,7 +11,7 @@ import {
 
 import { IndexAnswers } from "@/components/patterns/IndexPage";
 import { counted } from "@/lib/counted";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { collectionAnswers } from "@/queries/collectionAnswers";
@@ -86,12 +86,7 @@ export default async function SectorJobsPage({ params }: Props) {
       }
       structuredData={
         answers.length
-          ? [
-              hiringFaqPage(
-                answers,
-                `https://buffaloprojects.com${canonicalPath}`,
-              ),
-            ]
+          ? [hiringFaqPage(answers, publicPageUrl(canonicalPath))]
           : []
       }
     />

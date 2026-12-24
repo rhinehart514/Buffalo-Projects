@@ -2,11 +2,7 @@ import type { NextRequest } from "next/server";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
-import {
-  oauthSiteUrl,
-  oauthRedirectUri,
-  oauthRequest,
-} from "@/lib/http/oauthConnection";
+import { oauthRedirectUri, oauthRequest } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
 import {
   LINKEDIN_HANDOFF_COOKIE,
@@ -18,6 +14,7 @@ import {
   linkedinReturnPath,
 } from "@/lib/linkedinReturnPath";
 import { signInErrorPath } from "@/lib/signInErrors";
+import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 

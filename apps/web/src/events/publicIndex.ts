@@ -82,10 +82,6 @@ export function findPublicEvent(id: string): PublishedEvent | null {
   return getPublicEvents().find((event) => event.id === id) ?? null;
 }
 
-export function eventPath(event: PublishedEvent): string {
-  return `/events/${event.id}`;
-}
-
 export function eventUpcomingDate(
   event: PublishedEvent,
   today = todayIso(),

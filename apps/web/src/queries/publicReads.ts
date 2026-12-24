@@ -3,17 +3,14 @@ import {
   type LocalEventTiming,
 } from "@/events/eventTiming";
 import { recurringEventKey } from "@/events/identity";
-import {
-  getPublicEvents,
-  eventPath,
-  eventUpcomingDate,
-} from "@/events/publicIndex";
+import { getPublicEvents, eventUpcomingDate } from "@/events/publicIndex";
 import { eventTopicsFor } from "@/events/topics";
 import {
   readPublishedJobs,
   type PublishedOpeningRead,
 } from "@/jobs/publicRead";
 import type { PublicJobsEvidenceStatus } from "@/jobs/read";
+import { eventPath } from "@/lib/pagePaths";
 
 export interface PublishedEventRead {
   readonly id: string;
@@ -104,7 +101,7 @@ function publishedEvent(
     sourceId: event.source.id,
     sourceUrl: event.source.canonicalUrl,
     checkedAt: event.checkedAt,
-    detailPath: eventPath(event),
+    detailPath: eventPath(event.id),
     imagePath: event.imagePath,
     imageAlt: event.imageAlt,
     imageSourceUrl: event.imageSourceUrl,

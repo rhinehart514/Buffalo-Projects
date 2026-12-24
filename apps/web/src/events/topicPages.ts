@@ -1,5 +1,5 @@
 import { historySentence, hostHistory } from "./hostHistory";
-import { eventPath, getPublicEvents } from "./publicIndex";
+import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   MIN_INDEXABLE_SERIES_UPCOMING,
@@ -28,8 +28,9 @@ import { isIndexableVenue, listEventVenues, venuePath } from "./venuePages";
 import { eventVenueLabel } from "./venues";
 
 import { displayHost } from "@/lib/displayHost";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export type HostSlugLookup = (organizationId: string) => string | null;
@@ -103,10 +104,6 @@ export function topicLink(topic: EventTopic): TopicLink {
   };
 }
 
-export function organizationPath(slug: string): string {
-  return `/organizations/${encodeURIComponent(slug)}`;
-}
-
 export function toRow(
   { event, date }: DatedTopicEvent,
   hostSlug: HostSlugLookup,
@@ -115,7 +112,7 @@ export function toRow(
   return {
     id: event.id,
     name: event.name,
-    path: eventPath(event),
+    path: eventPath(event.id),
     date,
     dateLabel: formatBuffaloDate(date, {
       weekday: "short",

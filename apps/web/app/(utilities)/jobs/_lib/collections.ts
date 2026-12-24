@@ -7,6 +7,7 @@ import { getJobRoles, roleSearchName } from "./roles";
 
 import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
+import { publicPageUrl } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
@@ -56,7 +57,7 @@ export function jobCollectionMetadata(
   const title = pageTitle(titleCore);
   const description = metaDescription(fullDescription);
   const { kind, slug, indexable } = projection.data.collection;
-  const url = `https://buffaloprojects.com${canonicalPath ?? `/jobs/${kind}/${slug}`}`;
+  const url = publicPageUrl(canonicalPath ?? `/jobs/${kind}/${slug}`);
   const index =
     indexable ||
     collectionHoldsIndex(

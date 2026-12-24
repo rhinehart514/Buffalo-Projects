@@ -1,7 +1,7 @@
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { jobImageOrganizationKey } from "@/jobs/sourceImages";
 import { isEmployerOwnTier } from "@/jobs/sourceTier";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { organizationMark } from "@/organizations/marks";
 
 /**

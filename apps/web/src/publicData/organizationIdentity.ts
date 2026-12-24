@@ -21,7 +21,3 @@ export function provisionalOrganizationSlug(
   const base = organizationSlugPart(displayName);
   return collides ? `${base}-${stableIdentityHash(identityId)}` : base;
 }
-
-export function organizationPath(slug: string): string {
-  return `/organizations/${slug}`;
-}

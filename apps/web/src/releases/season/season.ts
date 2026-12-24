@@ -1,7 +1,7 @@
 import { doorNumber, SEASON_LAST_DOOR, seasonDoorDates } from "./handoff";
 
 import { counted } from "@/lib/counted";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { liveReleases, RELEASES_PATH, type Release } from "@/releases/releases";
 import { isWeekend } from "@/time/buffaloDate";
 import { icsText, icsStamp, icsAllDay, buildCalendar } from "@/time/calendar";

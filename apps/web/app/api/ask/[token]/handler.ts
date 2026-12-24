@@ -3,6 +3,7 @@ import { z } from "zod";
 import { parseJsonBody } from "@/lib/http/body";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
 import { buildJson } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import {
   EMPLOYER_ANSWERS,
   type EmployerAnswer,
@@ -13,7 +14,6 @@ import {
 } from "@/organizations/employerRead";
 import { publishEmployerRead } from "@/organizations/employerReadComposition";
 import { enforce, ipIdentifier } from "@/services/http/rateLimit";
-import { getSiteUrl } from "@/utils/env";
 
 export interface ReadHandlerDependencies {
   readonly publish: (

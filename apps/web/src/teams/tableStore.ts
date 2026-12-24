@@ -40,6 +40,7 @@ import {
   type TeamRow,
 } from "./table";
 
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import { readPeople } from "@/projectRecord/people";
 import {
@@ -49,7 +50,6 @@ import {
   syncTeamAccess,
   unlinkProjectFromTeam,
 } from "@/projectRecord/teamLinksStore";
-import { getSiteUrl } from "@/utils/env";
 
 // A team's table (docs/product.md, 12/14): its Projects with their readings,
 // the columns the team defines and the views it saves. Every function checks

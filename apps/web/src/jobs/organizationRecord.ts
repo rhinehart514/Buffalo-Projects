@@ -12,7 +12,7 @@ import {
 } from "./publishedSnapshot";
 import type { JobOrganizationRecord, JobSourceRun } from "./schema";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { isFreshAnswer } from "@/organizationRecord/employerAnswer";
 import {
   currentOrganizationRecord,

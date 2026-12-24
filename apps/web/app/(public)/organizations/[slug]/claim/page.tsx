@@ -9,6 +9,7 @@ import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { profilesBetaOpen } from "@/domain/profilesBeta";
+import { organizationPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { instantClaimDomain } from "@/organizations/employerRead";
@@ -63,7 +64,7 @@ export default async function ClaimOrganizationPage({ params }: Props) {
         <div className={styles["shell"]}>
           <Link
             className={styles["back"]}
-            href={`/organizations/${encodeURIComponent(organization.slug)}`}
+            href={organizationPath(organization.slug)}
           >
             <span aria-hidden="true">←</span> {organization.displayName}
           </Link>

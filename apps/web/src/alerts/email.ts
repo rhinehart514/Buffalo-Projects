@@ -5,6 +5,7 @@ import type {
   SavedEventAlertKind,
 } from "@/events/changeAlerts";
 import type { InterestMatch } from "@/interest/contracts";
+import { eventPath } from "@/lib/pagePaths";
 import { escapeHtml, type RenderedEmail } from "@/services/emailHtml";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
@@ -52,7 +53,7 @@ function change(alert: SavedEventAlert, kind: SavedEventAlertKind): string {
 
 function alertPath(alert: SavedEventAlert): string {
   return alert.currentEventId
-    ? `/events/${encodeURIComponent(alert.currentEventId)}`
+    ? eventPath(alert.currentEventId)
     : alert.sourceUrl;
 }
 

@@ -26,11 +26,10 @@ import {
 } from "./searchContract";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { addDays, todayIso } from "@/time/buffaloDate";
 
 export { parseRequest } from "./requestReading";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 export const findWhatMattersInputSchema = z
   .object({
@@ -239,7 +238,7 @@ export async function findWhatMatters(
 ): Promise<FindWhatMattersOutput> {
   const input = findWhatMattersInputSchema.parse(rawInput);
   const getItems = dependencies.getItems ?? (() => publicSearchItems());
-  const siteUrl = dependencies.siteUrl ?? SITE_URL;
+  const siteUrl = dependencies.siteUrl ?? PUBLIC_SITE_URL;
   const today = (dependencies.today ?? todayIso)();
   let parsed = parseRequest(input.request, input.kinds, today);
   const layers: PublicMapLayer[] =

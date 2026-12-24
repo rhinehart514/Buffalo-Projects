@@ -9,7 +9,8 @@ import {
   indexableFacetLinks,
 } from "../../_facets/FacetJobsPage";
 
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { locationJobsPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
@@ -44,7 +45,7 @@ export default async function FullTimeTownJobsPage({ params }: Props) {
   const page = getFullTimeTown(town);
   if (!page) {
     if (listJobCollectionSlugs("location", getBuffaloNow()).includes(town)) {
-      redirect(`/jobs/location/${town}`);
+      redirect(locationJobsPath(town));
     }
     notFound();
   }
@@ -54,7 +55,7 @@ export default async function FullTimeTownJobsPage({ params }: Props) {
       page={page}
       linksTitle={`More jobs in ${label}`}
       links={[
-        { href: `/jobs/location/${town}`, label: `All jobs in ${label}` },
+        { href: locationJobsPath(town), label: `All jobs in ${label}` },
         {
           href: "/jobs/full-time",
           label: "Full-time jobs across Buffalo & WNY",

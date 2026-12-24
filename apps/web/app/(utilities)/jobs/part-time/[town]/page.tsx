@@ -9,7 +9,8 @@ import {
   indexableFacetLinks,
 } from "../../_facets/FacetJobsPage";
 
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { locationJobsPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
@@ -45,7 +46,7 @@ export default async function PartTimeTownJobsPage({ params }: Props) {
   if (!page) {
     // A town whose part-time openings all closed: its own jobs page, if any.
     if (listJobCollectionSlugs("location", getBuffaloNow()).includes(town)) {
-      redirect(`/jobs/location/${town}`);
+      redirect(locationJobsPath(town));
     }
     notFound();
   }
@@ -55,7 +56,7 @@ export default async function PartTimeTownJobsPage({ params }: Props) {
       page={page}
       linksTitle={`More jobs in ${label}`}
       links={[
-        { href: `/jobs/location/${town}`, label: `All jobs in ${label}` },
+        { href: locationJobsPath(town), label: `All jobs in ${label}` },
         {
           href: "/jobs/part-time",
           label: "Part-time jobs across Buffalo & WNY",

@@ -5,7 +5,8 @@ import {
   type EventSourceRecord,
 } from "./schema";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   currentOrganizationRecord,
   type OrganizationRecordRead,
@@ -103,7 +104,7 @@ export function postedEventId(offeringId: string): string {
 
 /** A native event's own page, its link when the Organization gave none. */
 export function postedEventPageUrl(offeringId: string): string {
-  return `${PUBLIC_SITE_URL}/events/${postedEventId(offeringId)}`;
+  return `${PUBLIC_SITE_URL}${eventPath(postedEventId(offeringId))}`;
 }
 
 /**

@@ -61,7 +61,7 @@ import {
   rateLimited,
   type JevRunner,
 } from "../src/services/jev";
-import { getSiteUrl } from "../src/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");

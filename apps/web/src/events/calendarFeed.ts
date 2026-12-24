@@ -5,7 +5,8 @@ import {
   type LocalEventTiming,
 } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   buildCalendar,
   icsAllDay,
@@ -45,7 +46,7 @@ function eventLines(
     `SUMMARY:${icsText(room.name)}`,
     // The organizer's link stays the event's URL; the description names us,
     // so a calendar copied anywhere still says where it came from.
-    `DESCRIPTION:${icsText(`Hosted by ${room.host}\nSource: ${room.sourceUrl}\nListed on Buffalo Projects: ${PUBLIC_SITE_URL}/events/${room.id}`)}`,
+    `DESCRIPTION:${icsText(`Hosted by ${room.host}\nSource: ${room.sourceUrl}\nListed on Buffalo Projects: ${PUBLIC_SITE_URL}${eventPath(room.id)}`)}`,
     `LOCATION:${icsText(room.venue)}`,
     `URL:${room.sourceUrl}`,
     "TRANSP:TRANSPARENT",

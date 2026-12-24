@@ -1,5 +1,7 @@
 import type { FundingProgram } from "./contracts";
 
+import { organizationPath } from "@/lib/pagePaths";
+
 /**
  * Which Organization runs a program, by one key both records state: the
  * organizer's address in the catalog and the Organization's own website.
@@ -75,7 +77,7 @@ export async function organizerPage(
     return match
       ? {
           slug: match.organization.slug,
-          href: `/organizations/${encodeURIComponent(match.organization.slug)}`,
+          href: organizationPath(match.organization.slug),
         }
       : null;
   } catch (error) {

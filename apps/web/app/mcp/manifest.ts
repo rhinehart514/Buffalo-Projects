@@ -4,6 +4,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+
 /**
  * The one public tool that isn't a read: it files a note for maintainers and
  * changes no listing or record (folded in from the Jobs endpoint, 12/10).
@@ -64,7 +66,7 @@ export async function describePublicMcp(createServer: () => McpServer) {
     return {
       schemaVersion: "1.0.0",
       name: "Buffalo Projects public capabilities",
-      endpoint: "https://buffaloprojects.com/mcp",
+      endpoint: `${PUBLIC_SITE_URL}/mcp`,
       transport: "streamable-http",
       authenticationRequired: false,
       canonicalWrites: false,

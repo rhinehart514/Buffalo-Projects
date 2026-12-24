@@ -1,6 +1,7 @@
 import { PUBLIC_MCP_IDENTITY } from "./serverCard";
 
-import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
+import { publicPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * An A2A Agent Card (a2a-protocol.org, section 8.2) at

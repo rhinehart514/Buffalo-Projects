@@ -10,6 +10,8 @@ import {
 } from "@/events/mcp";
 import { searchEvents } from "@/events/search";
 import type { PublicJob } from "@/jobs/publicJobSchema";
+import { eventPath } from "@/lib/pagePaths";
+import { publicPageUrl } from "@/lib/publicPages";
 import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { getPublishedJobById } from "@/search/jobs/jobSearchService";
 import { AgentJobSchema, toAgentJob } from "@/search/jobs/jobsMcpService";
@@ -186,14 +188,14 @@ export function registerDiscoveryAppTools(
           ? {
               ...AgentEventSchema.parse({
                 ...match.event,
-                detailUrl: `https://buffaloprojects.com/events/${encodeURIComponent(id)}`,
+                detailUrl: publicPageUrl(eventPath(id)),
                 nextDate: match.nextDate,
                 ...agentEventTimes(match.event, match.nextDate),
               }),
               // Legacy Events snapshots stamp artifact generation, not source observation.
               // Keep source checks unknown when the snapshot provides no observation time.
               checkedAt: null,
-              detailUrl: `https://buffaloprojects.com/events/${encodeURIComponent(id)}`,
+              detailUrl: publicPageUrl(eventPath(id)),
               nextDate: match.nextDate,
             }
           : null;

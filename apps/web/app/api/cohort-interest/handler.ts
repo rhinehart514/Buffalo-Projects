@@ -19,8 +19,8 @@ import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
 import { jsonResponse } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { enforce, ipIdentifier } from "@/services/http/rateLimit";
-import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 function success(planningToken = randomBytes(32).toString("base64url")) {

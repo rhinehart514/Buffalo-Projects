@@ -2,7 +2,7 @@ import { getJobRoles } from "../../_lib/roles";
 
 import { ONET_RELEASE } from "@/jobs/occupations";
 import { toCsv } from "@/lib/csv";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { payByRole } from "@/queries/jobRoles";
 import { todayIso } from "@/time/buffaloDate";
 

@@ -14,6 +14,7 @@ import { firestoreDoorStore } from "@/emailDoor/store";
 import { cohortDoor } from "@/incubator/doorIntent";
 import { interestDoor } from "@/interest/doorIntent";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { organizationClaimDoor } from "@/organizations/claimDoor";
 import { jobPostDoor } from "@/organizations/employerPost";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
@@ -25,7 +26,7 @@ import {
 } from "@/services/http/rateLimit";
 import { configuredMailer } from "@/services/mailer";
 import { joinOrganizationTeam } from "@/teams/store";
-import { getSiteUrl, isProduction } from "@/utils/env";
+import { isProduction } from "@/utils/env";
 
 /**
  * What finishing each door intent does once the person has opened their link

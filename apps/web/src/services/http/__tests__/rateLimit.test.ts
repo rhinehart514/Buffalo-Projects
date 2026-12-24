@@ -37,6 +37,9 @@ describe("checkRateLimit (local budgets)", () => {
     await expect(
       checkRateLimit("api.write", "uid:local-write"),
     ).resolves.toMatchObject({ allowed: false, remaining: 0 });
+    await expect(
+      checkRateLimit("api.write", "uid:someone-else"),
+    ).resolves.toMatchObject({ allowed: true });
   });
 
   it("meters global budgets under one key with conservative defaults", async () => {
@@ -49,8 +52,8 @@ describe("checkRateLimit (local budgets)", () => {
   });
 
   it("returns the right window per class", async () => {
-    const oauth = await checkRateLimit("api.oauth-callback", "uid-1");
-    const deltaMs = oauth.resetEpochMs - Date.now();
+    const outcome = await checkRateLimit("api.offering-click", "uid-1");
+    const deltaMs = outcome.resetEpochMs - Date.now();
     expect(deltaMs).toBeGreaterThan(3500_000);
     expect(deltaMs).toBeLessThan(3700_000);
   });
@@ -128,28 +131,6 @@ describe("checkRateLimit (local budgets)", () => {
     });
 
     vi.unstubAllEnvs();
-  });
-});
-
-describe("organization invitation rate limit", () => {
-  it("allows ten attempts per owner and organization, then blocks", async () => {
-    for (let request = 0; request < 10; request += 1) {
-      await expect(
-        checkRateLimit("api.organization-invite", "owner:one:org:one"),
-      ).resolves.toMatchObject({ allowed: true, limit: 10 });
-    }
-    await expect(
-      checkRateLimit("api.organization-invite", "owner:one:org:one"),
-    ).resolves.toMatchObject({ allowed: false, remaining: 0 });
-    await expect(
-      checkRateLimit("api.organization-invite", "owner:one:org:two"),
-    ).resolves.toMatchObject({ allowed: true });
-  });
-  it("fails closed when the production invitation limiter is unavailable", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    await expect(
-      checkRateLimit("api.organization-invite", "owner:production:org:one"),
-    ).resolves.toMatchObject({ allowed: false, unavailable: true });
   });
 });
 

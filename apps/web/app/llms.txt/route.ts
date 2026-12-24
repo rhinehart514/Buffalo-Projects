@@ -17,12 +17,13 @@ import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { jobIndexPage } from "@/jobs/publicPages";
-import { PUBLIC_SITE_URL, llmsPageLinks } from "@/lib/publicPages";
+import { llmsPageLinks } from "@/lib/publicPages";
 import {
   SITE_CONTACT_EMAIL,
   SITE_DISAMBIGUATION,
   SITE_STATEMENT,
 } from "@/lib/siteIdentity";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   employersPage,
   organizationIndexPage,

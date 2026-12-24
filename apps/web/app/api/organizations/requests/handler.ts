@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { readTextWithinLimit } from "@/lib/http/body";
 import { privateNoStoreJson as json } from "@/lib/http/noStoreJson";
+import { organizationPath } from "@/lib/pagePaths";
 import { createOrganizationRepository } from "@/organizationRecord/repository";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import {
@@ -104,7 +105,7 @@ export function createOrganizationRequestHandler(
           {
             error:
               "This organization already has a page. Open it to request access.",
-            href: `/organizations/${encodeURIComponent(match.organization.slug)}`,
+            href: organizationPath(match.organization.slug),
           },
           409,
         );

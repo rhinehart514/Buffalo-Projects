@@ -23,6 +23,7 @@ import {
 } from "./store";
 import { defineColumn, moveProjectIn, teamLink } from "./tableStore";
 
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import {
   createHandoff,
@@ -35,7 +36,6 @@ import {
   teamLinks,
   teamOfProjects,
 } from "@/projectRecord/teamLinksStore";
-import { getSiteUrl } from "@/utils/env";
 
 // An agent asks its person to change a team (docs/product.md, 12/15): put
 // some of the person's projects in it, add a column, or start a team with

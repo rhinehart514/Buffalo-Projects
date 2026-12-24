@@ -9,8 +9,9 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { PUBLIC_RECORDS_CSV_PATH } from "@/publicRecords/counts";
 import { publishedPublicRecordCounts } from "@/publicRecords/read";
 import { IDA_PROJECTS, SLA_PENDING_LICENSES } from "@/publicRecords/sources";

@@ -12,7 +12,8 @@ import {
 } from "@/citations/live";
 import { ONET_ATTRIBUTION, socCode } from "@/jobs/occupations";
 import { JOBS_DATA_LICENSE_URL } from "@/lib/jsonLd";
-import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { agentPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { matchesWords } from "@/lib/wordMatch";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {

@@ -3,7 +3,8 @@ import "@/test/pinJobsSnapshotClock";
 import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";
 
-import { eventPath, getPublicEvents } from "@/events/publicIndex";
+import { getPublicEvents } from "@/events/publicIndex";
+import { eventPath } from "@/lib/pagePaths";
 import { jobPath } from "@/jobs/publicPresentation";
 import { getPublicJobs } from "@/jobs/read";
 
@@ -17,7 +18,7 @@ pinClockToJobsSnapshot();
 // Detail pages are picked from the published jobs and events, so hub pages
 // such as /jobs/pay or /events/this-week are not mistaken for a listing.
 const JOB_PATHS = new Set(getPublicJobs().map(jobPath));
-const EVENT_PATHS = new Set(getPublicEvents().map(eventPath));
+const EVENT_PATHS = new Set(getPublicEvents().map(({ id }) => eventPath(id)));
 
 function lastSegment(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);

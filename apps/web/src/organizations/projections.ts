@@ -1,8 +1,9 @@
-import { eventPath, getIndexableEvents } from "@/events/publicIndex";
+import { getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { jobPath, locationName } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import {
   ORGANIZATION_CONTRACT_VERSION,
   type OrganizationEventReferenceV1,
@@ -132,7 +133,7 @@ function publicEventReference(
     recordType: "events.event",
     recordId: event.id,
     name: event.name.trim(),
-    href: eventPath(event),
+    href: eventPath(event.id),
     occurrenceDates: Object.freeze([...event.occurrenceDates]),
     dateOrCadence: event.dateOrCadence,
     venueLabel: event.place?.label ?? (event.venue.trim() || null),
@@ -340,7 +341,7 @@ function organizationProjection(
     ),
   );
   const generatedAt = options.generatedAt ?? new Date().toISOString();
-  const correctionHref = `/organizations/${organization.slug}/corrections`;
+  const correctionHref = `${organizationPath(organization.slug)}/corrections`;
 
   return Object.freeze({
     schemaVersion: ORGANIZATION_CONTRACT_VERSION,

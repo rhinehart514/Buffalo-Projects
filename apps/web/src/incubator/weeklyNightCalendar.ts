@@ -1,6 +1,6 @@
 import { WEEKLY_COHORT_NIGHT, skippedCohortNights } from "./weeklyNight";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { minutesIn } from "@/time/buffaloDate";
 import { buildCalendar, icsAt, icsText } from "@/time/calendar";
 

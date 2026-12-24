@@ -2,7 +2,7 @@ import { listStructuredData } from "../../_components/topicData";
 
 import { answersJsonLd, type EventAnswer } from "@/events/hubPages";
 import type { EventListRow } from "@/events/topicPages";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * CollectionPage, ItemList, and breadcrumbs, plus Event JSON-LD for the

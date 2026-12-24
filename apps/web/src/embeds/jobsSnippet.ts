@@ -1,4 +1,4 @@
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /** The line of HTML that puts one Organization's open jobs on its own site. */
 export function jobsWidgetSnippet(slug: string): string {

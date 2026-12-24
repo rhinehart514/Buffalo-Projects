@@ -1,10 +1,8 @@
 import { isForBuilders } from "./builderEvents";
 import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
-import { eventPath } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   eventOrganizerUrl,
-  organizationPath,
   topicLink,
   type HostSlugLookup,
 } from "./topicPages";
@@ -13,6 +11,7 @@ import { eventVenueLabel } from "./venues";
 import { WEEK_FOLD_AT } from "./weekView";
 
 import { displayHost } from "@/lib/displayHost";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { addDays, formatBuffaloDate } from "@/time/buffaloDate";
 
 // The browser's share of this module lives in weekView, which imports no
@@ -135,7 +134,7 @@ function cardOf(
   return {
     key: `${event.id}@${date}`,
     name: event.name,
-    path: eventPath(event),
+    path: eventPath(event.id),
     date,
     start: timed ? timing.startMinutes : null,
     end:

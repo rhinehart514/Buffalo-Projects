@@ -6,10 +6,7 @@ import {
   verifyOAuthState,
 } from "./oauthState";
 
-/** Preserve the registered callback origin, including the existing local fallback. */
-export function oauthSiteUrl(): string {
-  return process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
-}
+import { oauthSiteUrl } from "@/lib/siteOrigin";
 
 /**
  * Where a provider sends the person back. `github-signin` is the GitHub door

@@ -1,6 +1,6 @@
 import { EVENTS_FEED_PATH } from "@/events/feed";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * "Have your AI watch this": a person opens their own ChatGPT or Claude with

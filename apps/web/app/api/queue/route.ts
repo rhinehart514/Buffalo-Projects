@@ -1,8 +1,8 @@
 import { buildJson } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { recordRoute } from "@/projectRecord/http";
 import { readQueue } from "@/projectRecord/queueRead";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

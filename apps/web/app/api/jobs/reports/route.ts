@@ -3,8 +3,8 @@ import {
   reportRequestChannel,
 } from "@/jobs/reports/http";
 import { publicJobReporting } from "@/jobs/reports/reporting";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { ipIdentifier } from "@/services/http/rateLimit";
-import { getSiteUrl } from "@/utils/env";
 
 export const runtime = "nodejs";
 

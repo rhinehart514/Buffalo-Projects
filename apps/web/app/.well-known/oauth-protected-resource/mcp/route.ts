@@ -1,10 +1,10 @@
+import { getSiteUrl } from "@/lib/siteOrigin";
 import {
   oauthJson,
   oauthPreflight,
   PUBLIC_MCP_PATH,
   protectedResourceMetadata,
 } from "@/projectRecord/oauth";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

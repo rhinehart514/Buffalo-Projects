@@ -22,6 +22,8 @@ import { z } from "zod";
 import type { FactLine } from "../contracts";
 import { OUTSIDE_KINDS, sha256 } from "../core";
 
+import { READ_USER_AGENT } from "./userAgent";
+
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
@@ -29,8 +31,6 @@ import { readRemoteResponseText } from "@/lib/http/responseBody";
 import { defaultRobotsGuard, type RobotsGuard } from "@/lib/http/robots";
 import { DAY_MS } from "@/time/duration";
 
-const USER_AGENT =
-  "BuffaloProjectsRead/1.0 (+https://buffaloprojects.com/check)";
 const FETCH_TIMEOUT_MS = 8_000;
 const MAX_BYTES = 4_000_000;
 /** npm's document for a busy package holds every version ever: allow more. */
@@ -439,7 +439,7 @@ async function get(
   accept = "application/json",
   maxBytes = MAX_BYTES,
 ): Promise<string | null> {
-  const verdict = await robotsFor(deps).check(url, USER_AGENT);
+  const verdict = await robotsFor(deps).check(url, READ_USER_AGENT);
   if (!verdict.allowed) {
     const target = new URL(url);
     throw new ReadRefused({
@@ -454,7 +454,7 @@ async function get(
   const fetcher: Fetcher =
     deps.fetcher ?? ((target, init) => fetchPublic(target, init));
   const response = await fetcher(url, {
-    headers: { "User-Agent": USER_AGENT, Accept: accept },
+    headers: { "User-Agent": READ_USER_AGENT, Accept: accept },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   }).catch(() => null);
   if (!response?.ok) {

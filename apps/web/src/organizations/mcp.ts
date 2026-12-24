@@ -16,7 +16,8 @@ import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
 import { postedEventId } from "@/events/organizationRecord";
 import { postedJobPath } from "@/jobs/jobSlugs";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type {
   OrganizationEventReferenceV1,
   OrganizationPublicProjectionV1,
@@ -443,7 +444,7 @@ function publicPageReads(
   >,
   reads: Awaited<ReturnType<OrganizationPageReader>>,
 ): Pick<PublicOrganization, "offerings" | "openRoles" | "pulse"> {
-  const page = `/organizations/${organization.slug}`;
+  const page = organizationPath(organization.slug);
   return {
     offerings: reads.offerings.map((offering) => ({
       id: offering.id,
@@ -459,7 +460,7 @@ function publicPageReads(
           ? `/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`
           : offering.kind === "job"
             ? postedJobPath(organization, offering)
-            : `/events/${postedEventId(offering.id)}`,
+            : eventPath(postedEventId(offering.id)),
         page,
       ),
       deadline: timestamp(offering.deadline),
@@ -693,8 +694,8 @@ function publicOrganization(
     canonicalUrl: absoluteUrl(organization.canonicalWebsite),
     participationUrl: null,
     detailsUrl: requiredAbsoluteUrl(
-      `/organizations/${organization.slug}`,
-      `/organizations/${organization.slug}`,
+      organizationPath(organization.slug),
+      organizationPath(organization.slug),
     ),
     correctionUrl: absoluteUrl(projection.corrections.href),
     sources,

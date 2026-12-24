@@ -10,6 +10,7 @@ import { VERIFIED_JOB_BRAND_BY_EMPLOYER } from "@/data/jobBrands";
 import { getPublicEvents } from "@/events/publicIndex";
 import type { EventReadContext } from "@/events/readContext";
 import type { PublishedOpeningRead } from "@/jobs/publicRead";
+import { organizationPath } from "@/lib/pagePaths";
 import { createOrganizationEvidenceLookup } from "@/organizations/identityEvidence";
 import { organizationMark } from "@/organizations/marks";
 import { organizationSlugPart } from "@/publicData/organizationIdentity";
@@ -162,7 +163,7 @@ function compileBuffaloNowProjection(
     const employerMark = organizationMark(employer);
     jobs.push({
       ...job,
-      organizationPath: `/organizations/${organizationSlug}`,
+      organizationPath: organizationPath(organizationSlug),
       image: verifiedBrand?.image ?? null,
       markerImage:
         verifiedBrand?.marker ??

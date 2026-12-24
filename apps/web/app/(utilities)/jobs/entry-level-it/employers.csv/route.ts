@@ -3,7 +3,7 @@ import { findCredential } from "@/jobs/credentials";
 import { formatPay } from "@/jobs/listingTrust";
 import { getPublicJobs } from "@/jobs/read";
 import { toCsv } from "@/lib/csv";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 /**

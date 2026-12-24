@@ -13,7 +13,7 @@ import { eventPageDescriptors } from "@/events/pageDescriptors";
  * (Bing, Yandex and others) takes every indexable page that changed.
  */
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { eventPath, searchIndexedEventIds } from "@/events/publicIndex";
+import { searchIndexedEventIds } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
 import { jobDeadline } from "@/jobs/facts";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
@@ -28,7 +28,8 @@ import {
 } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { isPublicJobActive } from "@/jobs/read";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { todayIso } from "@/time/buffaloDate";
 
 export interface PublishedSiteState {
@@ -181,7 +182,7 @@ function eventPages(
     snapshot.events
       .filter((event) => indexed.has(event.id))
       .map((event) => [
-        `${siteUrl}${eventPath(event)}`,
+        `${siteUrl}${eventPath(event.id)}`,
         JSON.stringify(factsFor(event)),
       ]),
   );

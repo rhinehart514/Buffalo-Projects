@@ -4,54 +4,7 @@ import { createMemoryLimiter } from "./memoryLimit";
 
 import { proxyAddress } from "@/lib/http/proxyAddress";
 import { ipBucket } from "@/lib/ipBucket";
-import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "@/lib/publicSearchPolicy";
 import { logger } from "@/utils/logger";
-
-/**
- * Per-endpoint budgets complement the middleware limiter in requestRateLimit.ts.
- * Each class says where it counts. "firestore" is shared by every server and
- * survives a restart; "local" is this server's memory, so each running server
- * has its own budget; "open" is bounded by the middleware limiter alone.
- */
-
-export type RateLimitClass =
-  | "api.read" //   GET       → 120/min per uid
-  | "api.organization-invite" // 10/hour per owner + organization
-  | "api.write" //  POST/PATCH/PUT/DELETE → 30/min per uid
-  | "api.agent" //  agent invocations     → 10/min per uid
-  | "api.oauth-callback" // 5/hour per uid
-  | "api.exchange-link-read" // 120/hour per IP (the other side opens a link)
-  | "api.exchange-link-move" //  20/hour per IP (the other side answers or signs)
-  | "api.handle-check-public" // 90/min per IP
-  | "api.map-search-public" // 60/hour per IP (AI interpretation)
-  | "api.map-search-ai-day" // 5/day per IP AI budget
-  | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
-  | "api.shipped-public" // 60/hour per IP (ship log posts)
-  | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
-  | "api.employer-read-public" // 60/hour per IP (each paste may open one page elsewhere)
-  | "api.employer-context-public" // 300/hour per IP (asked again as a name or title is typed)
-  | "api.project-check-public" // 60/hour per IP (each check or repository reading reads a few pages elsewhere)
-  | "api.project-paste" // 30/hour per uid (each paste or attach reads a few pages elsewhere)
-  | "api.email-door-public" // 10/hour per IP (sign-in links to unproven addresses)
-  | "api.email-door-address" // 5/hour per address
-  | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
-  | "api.webhook-inbound" // 60/min per IP (inbound work writes)
-  | "api.admin" //         60/min per uid
-  // Global (constant-key) budgets. Call with GLOBAL_RATE_LIMIT_KEY.
-  | "api.map-search-ai-global-day" // paid Ask interpretations, all visitors
-  | "api.shipped-global-week" // ship log posts, all visitors
-  | "api.shipped-feedback-global-week" // ship log replies, all visitors
-  | "api.email-door-global-day" // sign-in link emails, all visitors
-  | "api.cohort-create" // 10/day per subject
-  | "api.offering-click" // 60/hour per IP
-  | "api.event-host-request" // 5/day per account (people asking to host an event)
-  | "api.mcp-ip" // 120/min per IP, before any key lookup
-  // Measurement admission: whether a request is counted, never whether it is served.
-  | "api.outbound-click-listing" // 1/day per IP + listing + link
-  | "api.outbound-click-visitor-day" // counted outbound clicks per IP per day
-  | "census.visitor-day" // 1 per connection per Buffalo day: a new visitor
-  | "census.visitor-day-views" // counted page views per connection per day
-  | "census.visitor-week"; // weekly returns counted per connection per day
 
 /** The identifier for classes that meter everyone together. */
 export const GLOBAL_RATE_LIMIT_KEY = "global";
@@ -61,98 +14,53 @@ function envLimit(name: string, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-/**
- * Conservative defaults; raise them in the environment once real traffic and
- * Jev spend are measured.
- */
-export const PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT = envLimit(
-  "PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT",
-  2_000,
-);
-export const SHIP_LOG_GLOBAL_WEEKLY_LIMIT = envLimit(
-  "SHIP_LOG_GLOBAL_WEEKLY_LIMIT",
-  150,
-);
-/** Sign-in link emails go to unproven addresses; the sender's reputation is the budget. */
-export const EMAIL_DOOR_GLOBAL_DAILY_LIMIT = envLimit(
-  "EMAIL_DOOR_GLOBAL_DAILY_LIMIT",
-  1_000,
-);
-export const SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT = envLimit(
-  "SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT",
-  600,
-);
-/** Shared egress: ChatGPT and Claude connectors reach us from few IPs. */
-export const MCP_IP_RATE_LIMIT_PER_MINUTE = envLimit(
-  "MCP_IP_RATE_LIMIT_PER_MINUTE",
-  120,
-);
-/**
- * Counted outbound clicks per connection per day. Organic traffic is about
- * 15–25 clicks a day site-wide; one person comparing listings stays well
- * under this, while a sweep through hundreds of listings stops counting.
- */
-export const OUTBOUND_CLICKS_PER_VISITOR_DAY = envLimit(
-  "OUTBOUND_CLICKS_PER_VISITOR_DAY",
-  20,
-);
-
 interface ClassConfig {
+  /**
+   * Where it counts. "firestore" is shared by every server and survives a
+   * restart; "local" is this server's memory, so each running server has its
+   * own budget; "open" is bounded by requestRateLimit.ts alone.
+   */
   backend: "firestore" | "local" | "open";
   limit: number;
   windowSeconds: number;
 }
 
-const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
-  "api.read": {
-    backend: "open",
-    limit: 120,
-    windowSeconds: 60,
-  },
-  "api.organization-invite": {
-    backend: "firestore",
-    limit: 10,
-    windowSeconds: 3600,
-  },
-  "api.write": {
-    backend: "local",
-    limit: 30,
-    windowSeconds: 60,
-  },
-  "api.agent": {
-    backend: "firestore",
-    limit: 10,
-    windowSeconds: 60,
-  },
-  "api.oauth-callback": {
-    backend: "local",
-    limit: 5,
-    windowSeconds: 3600,
-  },
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Every per-endpoint budget. A limit read from the environment names its default beside it. */
+const RATE_LIMITS = {
+  "api.read": { backend: "open", limit: 120, windowSeconds: MINUTE },
+  "api.write": { backend: "local", limit: 30, windowSeconds: MINUTE },
+  // The other side opens a link. Per IP.
   "api.exchange-link-read": {
     backend: "open",
     limit: 120,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
+  // The other side answers or signs. Per IP.
   "api.exchange-link-move": {
     backend: "firestore",
     limit: 20,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
   "api.handle-check-public": {
     backend: "open",
     limit: 90,
-    windowSeconds: 60,
+    windowSeconds: MINUTE,
   },
   "api.map-search-public": {
     backend: "firestore",
     limit: 60,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
+  // One Ask conversation can take several turns, so this protects the shared
+  // interpreter without stopping normal exploration after one thread. Per IP.
   "api.map-search-ai-day": {
     backend: "firestore",
-    limit: PUBLIC_SEARCH_AI_DAILY_LIMIT,
-    windowSeconds: 86400,
+    limit: 100,
+    windowSeconds: DAY,
   },
   // Sized for a shared campus NAT: a roomful of people registering from one IP
   // should not be throttled, while a scripted flood still hits the ceiling.
@@ -160,148 +68,120 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.cohort-interest-public": {
     backend: "firestore",
     limit: 60,
-    windowSeconds: 3600,
-  },
-  // A room posting from one makerspace network shares an IP.
-  "api.shipped-public": {
-    backend: "firestore",
-    limit: 60,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
   // Reports are rare; a shared office IP flagging a few listings stays under it.
   "api.job-report-public": {
     backend: "firestore",
     limit: 20,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
+  // Each paste may open one page elsewhere. Per IP.
   "api.employer-read-public": {
     backend: "local",
     limit: 60,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
+  // Asked again as a name or title is typed. Per IP.
   "api.employer-context-public": {
     backend: "local",
     limit: 300,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
+  // Each check or repository reading reads a few pages elsewhere. Per IP.
   "api.project-check-public": {
     backend: "local",
     limit: 60,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
   // Each paste reads a service's pages (or GitHub) for the person; a busy
   // afternoon of adding a dozen projects stays well under it.
-  "api.project-paste": {
-    backend: "firestore",
-    limit: 30,
-    windowSeconds: 3600,
-  },
+  "api.project-paste": { backend: "firestore", limit: 30, windowSeconds: HOUR },
+  // Sign-in links to unproven addresses. Per IP, then per address.
   "api.email-door-public": {
     backend: "firestore",
     limit: 10,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
   "api.email-door-address": {
     backend: "firestore",
     limit: 5,
-    windowSeconds: 3600,
+    windowSeconds: HOUR,
   },
+  // One-time browser-to-CLI exchange. Per IP.
   "api.cli-exchange": {
     backend: "firestore",
     limit: 10,
-    windowSeconds: 60,
+    windowSeconds: MINUTE,
   },
   "api.webhook-inbound": {
     backend: "firestore",
     limit: 60,
-    windowSeconds: 60,
+    windowSeconds: MINUTE,
   },
-  "api.admin": {
-    backend: "local",
-    limit: 60,
-    windowSeconds: 60,
-  },
+  // Paid Ask interpretations, all visitors. Call with GLOBAL_RATE_LIMIT_KEY.
   "api.map-search-ai-global-day": {
     backend: "firestore",
-    limit: PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT,
-    windowSeconds: 86400,
+    limit: envLimit("PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT", 2_000),
+    windowSeconds: DAY,
   },
-  "api.shipped-global-week": {
-    backend: "local",
-    limit: SHIP_LOG_GLOBAL_WEEKLY_LIMIT,
-    windowSeconds: 604800,
-  },
-  "api.shipped-feedback-global-week": {
-    backend: "local",
-    limit: SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT,
-    windowSeconds: 604800,
-  },
+  // Sign-in link emails go to unproven addresses, all visitors together; the
+  // sender's reputation is the budget. Call with GLOBAL_RATE_LIMIT_KEY.
   "api.email-door-global-day": {
     backend: "firestore",
-    limit: EMAIL_DOOR_GLOBAL_DAILY_LIMIT,
-    windowSeconds: 86400,
+    limit: envLimit("EMAIL_DOOR_GLOBAL_DAILY_LIMIT", 1_000),
+    windowSeconds: DAY,
   },
-  "api.cohort-create": {
-    backend: "local",
-    limit: 10,
-    windowSeconds: 86400,
-  },
-  "api.offering-click": {
-    backend: "local",
-    limit: 60,
-    windowSeconds: 3600,
-  },
+  "api.offering-click": { backend: "local", limit: 60, windowSeconds: HOUR },
+  // People asking to host an event. Per account.
   "api.event-host-request": {
     backend: "firestore",
     limit: 5,
-    windowSeconds: 86400,
+    windowSeconds: DAY,
   },
+  // Shared egress: ChatGPT and Claude connectors reach us from few IPs. Counted
+  // before any key lookup.
   "api.mcp-ip": {
     backend: "local",
-    limit: MCP_IP_RATE_LIMIT_PER_MINUTE,
-    windowSeconds: 60,
+    limit: envLimit("MCP_IP_RATE_LIMIT_PER_MINUTE", 120),
+    windowSeconds: MINUTE,
   },
+  // Measurement admission, here and below: whether a request is counted, never
+  // whether it is served. Per IP, listing and link.
   "api.outbound-click-listing": {
     backend: "firestore",
     limit: 1,
-    windowSeconds: 86400,
+    windowSeconds: DAY,
   },
+  // Organic traffic is about 15–25 clicks a day site-wide; one person comparing
+  // listings stays well under this, while a sweep through hundreds of listings
+  // stops counting. Per IP.
   "api.outbound-click-visitor-day": {
     backend: "firestore",
-    limit: OUTBOUND_CLICKS_PER_VISITOR_DAY,
-    windowSeconds: 86400,
+    limit: envLimit("OUTBOUND_CLICKS_PER_VISITOR_DAY", 20),
+    windowSeconds: DAY,
   },
-  "census.visitor-day": {
-    backend: "firestore",
-    limit: 1,
-    windowSeconds: 86400,
-  },
+  // One per connection per Buffalo day: a new visitor.
+  "census.visitor-day": { backend: "firestore", limit: 1, windowSeconds: DAY },
   // A few browsers in one home; past this, someone is clearing storage to inflate it.
-  "census.visitor-week": {
-    backend: "firestore",
-    limit: 3,
-    windowSeconds: 86400,
-  },
+  "census.visitor-week": { backend: "firestore", limit: 3, windowSeconds: DAY },
   // A person reads a few dozen pages a day; past this a connection is a script.
   "census.visitor-day-views": {
     backend: "firestore",
     limit: 300,
-    windowSeconds: 86400,
+    windowSeconds: DAY,
   },
-};
+} satisfies Record<string, ClassConfig>;
 
-/**
- * Email invitations, paid model calls, and public routes that create state
- * need one budget across servers. In production they always meter through
- * Firestore, and are refused when it can't be reached.
- */
+export type RateLimitClass = keyof typeof RATE_LIMITS;
+
 const memoryLimit = createMemoryLimiter();
 function checkLocalLimit(
   cls: RateLimitClass,
   identifier: string,
   now = Date.now(),
 ): RateLimitOutcome {
-  const cfg = CLASS_CONFIG[cls];
+  const cfg: ClassConfig = RATE_LIMITS[cls];
   const result = memoryLimit(
     `${cls}:${identifier}`,
     {
@@ -350,7 +230,7 @@ export async function checkRateLimit(
   cls: RateLimitClass,
   identifier: string,
 ): Promise<RateLimitOutcome> {
-  const cfg = CLASS_CONFIG[cls];
+  const cfg: ClassConfig = RATE_LIMITS[cls];
   if (process.env.NODE_ENV === "production" && cfg.backend === "firestore") {
     try {
       const { checkFirestoreRateLimit } = await import("./firestoreRateLimit");

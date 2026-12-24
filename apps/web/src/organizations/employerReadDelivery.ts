@@ -8,6 +8,7 @@ import {
   type FirstAskDependencies,
 } from "./employerReadComposition";
 
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { isOrganizationGrantActive } from "@/organizationRecord/policy";
 import { parseGrantSnapshot } from "@/organizationRecord/repository";
 import {
@@ -22,7 +23,6 @@ import {
   type Mailer,
 } from "@/services/mailer";
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
-import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 type Env = Readonly<Record<string, string | undefined>>;

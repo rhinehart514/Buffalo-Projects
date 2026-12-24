@@ -29,7 +29,8 @@ import {
 import { fundingRoute, type RouteStop } from "./route";
 
 import { bringHref } from "@/funding/routeLink";
-import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { agentPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { closestWords } from "@/lib/wordMatch";
 import { todayIso } from "@/time/buffaloDate";
 

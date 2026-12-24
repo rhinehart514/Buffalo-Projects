@@ -23,6 +23,7 @@ import { isTechOpening } from "@/jobs/occupations";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 import { listOf, counted, noun } from "@/lib/counted";
+import { locationJobsPath } from "@/lib/pagePaths";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -263,7 +264,7 @@ export function listIndexableTownHubs(
       slug: town.slug,
       label: town.label,
       count: town.jobs.length,
-      path: `/jobs/location/${town.slug}`,
+      path: locationJobsPath(town.slug),
     }))
     .sort((left, right) => left.label.localeCompare(right.label));
 }
@@ -519,7 +520,7 @@ export function getJobFacetPage(
               ? `${definition.path}/${town.slug}`
               : null
             : towns.has(town.slug)
-              ? `/jobs/location/${town.slug}`
+              ? locationJobsPath(town.slug)
               : null,
         bySchedule ? 40 : 12,
       ),

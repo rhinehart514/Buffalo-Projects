@@ -31,8 +31,8 @@ import { closeQuietAsk, planRuleHandoff, waitedMove } from "./handoffs";
 import { readPeople } from "./people";
 import { readReadingsAfterCheck } from "./readings";
 
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { DAY_MS } from "@/time/duration";
-import { getSiteUrl } from "@/utils/env";
 
 /**
  * The rules that need a clock (12/17), run once a night after the sources

@@ -26,12 +26,9 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import {
-  publicPageMetadata,
-  publicPageUrl,
-  PUBLIC_SITE_URL,
-} from "@/lib/publicPages";
+import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 import { formatBuffaloDate } from "@/time/buffaloDate";

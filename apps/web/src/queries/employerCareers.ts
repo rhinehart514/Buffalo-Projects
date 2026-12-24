@@ -9,6 +9,7 @@ import { isPlausiblePay } from "@/jobs/payPlausibility";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { counted } from "@/lib/counted";
 import { displayHost } from "@/lib/displayHost";
+import { employerJobsPath } from "@/lib/pagePaths";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -30,7 +31,7 @@ export function employerLocationPath(
   employerSlug: string,
   locationSlug: string,
 ): string {
-  return `/jobs/employer/${employerSlug}/${locationSlug}`;
+  return `${employerJobsPath(employerSlug)}/${locationSlug}`;
 }
 
 /** "Amherst, NY" when nearly every opening there says New York, as searchers type it. */

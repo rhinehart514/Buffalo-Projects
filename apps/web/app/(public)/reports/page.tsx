@@ -9,8 +9,9 @@ import {
 } from "@/components/patterns/IndexPage";
 import { JOBS_EDITION_INDEX } from "@/data/reports/jobsEditionIndex";
 import { collectionPageJsonLd } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { jobsEditionPath } from "@/reports/jobsEditionPaths";
 import { type PublishedReport, PUBLISHED_REPORTS } from "@/reports/published";
 import { publishedRegionalCoverage } from "@/reports/regionalCoverageLive";

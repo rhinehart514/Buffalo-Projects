@@ -10,6 +10,7 @@ import { readPasted } from "./pastedPosting";
 import { readTeamOnPage } from "./teamOnPage";
 
 import { postedJobPath } from "@/jobs/jobSlugs";
+import { organizationPath } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import { ANSWER_LABELS, shortDay } from "@/organizationRecord/employerAnswer";
@@ -92,7 +93,7 @@ const defaults = (): AgentRolesDependencies => ({
 });
 
 const pageOf = ({ slug }: Pick<OrganizationRecordV1, "slug">) =>
-  publicPageUrl(`/organizations/${encodeURIComponent(slug)}`);
+  publicPageUrl(organizationPath(slug));
 
 /** Every role at the Organizations this person keeps, and where each stands. */
 export async function readAgentRoles(

@@ -1,4 +1,5 @@
-import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
+import { publicPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * The one name and version for `/mcp`: initialize serverInfo, the server card
