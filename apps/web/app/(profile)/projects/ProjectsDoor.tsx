@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/Input";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
 import { X } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import type { AroundItem } from "@/listings/item";
 import { AgentWay } from "@/profile/projects/AgentWay";
 import type { Around } from "@/profile/projects/around";
@@ -95,7 +96,7 @@ export function Projects({
         null,
         "",
         withPicks(
-          "/projects",
+          PROJECTS_PATH,
           left.map((each) => each.path),
         ),
       );
@@ -150,7 +151,7 @@ export function Projects({
   );
   const startSaid = (said: string) =>
     setOpened({ start: "keep", repos: [], said });
-  const close = (kept: boolean, path = "/projects") => {
+  const close = (kept: boolean, path = PROJECTS_PATH) => {
     setOpened(null);
     if (kept) {
       // Kept: Projects, or the one project, reads again with them in it.
@@ -160,7 +161,7 @@ export function Projects({
         null,
         "",
         withPicks(
-          "/projects",
+          PROJECTS_PATH,
           picks.map((each) => each.path),
         ),
       );

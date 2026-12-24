@@ -2,8 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { PROJECTS_PATH } from "./publicNavigation";
-
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { useAuthStore } from "@/stores/authStore";
 
 /** Whether to show the signed-in person's own places. */

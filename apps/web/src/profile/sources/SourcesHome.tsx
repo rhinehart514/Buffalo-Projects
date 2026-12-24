@@ -43,6 +43,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { whyFailed } from "@/lib/http/whyFailed";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { kindMarks, markWords } from "@/profile/marks";
 import {
   fetchYourProjects,
@@ -330,7 +331,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
           <Empty
             title="Sources belong to a project, and you don’t have one yet."
             description={`Start one here, or let your agent do it: add ${AGENT_MCP_URL} to Claude or ChatGPT and say “start my projects on Buffalo Projects.”`}
-            action={{ href: "/projects", label: "Start a project" }}
+            action={{ href: PROJECTS_PATH, label: "Start a project" }}
           />
         ) : (
           <>

@@ -16,6 +16,7 @@ import {
   verifySignInState,
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { signInErrorPath, type SignInErrorReason } from "@/lib/signInErrors";
 import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
     const { customToken } = await completeClaudeSignIn(identity);
 
     const completion = new URL("/claude-complete", oauthSiteUrl());
-    completion.searchParams.set("redirect", state.returnTo ?? "/projects");
+    completion.searchParams.set("redirect", state.returnTo ?? PROJECTS_PATH);
     const response = handOffToken("claude", completion, customToken);
     response.cookies.set(
       CLAUDE_SIGN_IN_STATE_COOKIE,

@@ -1,4 +1,5 @@
 import { authReturnPath } from "./authReturnPath";
+import { PROJECTS_PATH } from "./pagePaths";
 import { isResourceAccessRedirect } from "./resourceAccessRedirect";
 
 /**
@@ -26,7 +27,6 @@ export type RetiredAddress = {
   | { readonly find: (match: RegExpExecArray, url: URL) => string | null }
 );
 
-const PROJECTS = "/projects";
 const TUESDAYS = "/tuesdays";
 const ACCOUNT_SETTINGS = "/app/settings#account";
 
@@ -43,7 +43,7 @@ function signUpDoor(_match: RegExpExecArray, url: URL): string {
   const returnTo = authReturnPath(url.searchParams.get("redirect"));
   return returnTo && isResourceAccessRedirect(returnTo)
     ? `/signin?${new URLSearchParams({ redirect: returnTo }).toString()}`
-    : PROJECTS;
+    : PROJECTS_PATH;
 }
 
 /** /app screens that became Your projects, which /app opens. */
@@ -122,13 +122,13 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
     find: (_match, url) => {
       const address = url.searchParams.get("address");
       return address
-        ? `${PROJECTS}?${new URLSearchParams({ start: address }).toString()}`
-        : PROJECTS;
+        ? `${PROJECTS_PATH}?${new URLSearchParams({ start: address }).toString()}`
+        : PROJECTS_PATH;
     },
     status: 301,
   },
-  { from: "/check/card", to: PROJECTS, status: 301, query: "keep" },
-  { from: "/check/badge.svg", to: PROJECTS, status: 301, query: "keep" },
+  { from: "/check/card", to: PROJECTS_PATH, status: 301, query: "keep" },
+  { from: "/check/badge.svg", to: PROJECTS_PATH, status: 301, query: "keep" },
   // Never a page: agents guessed it and read the 404 as the methodology.
   {
     from: "/methodology",
@@ -139,7 +139,7 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
   { from: "/week", to: "/saved", status: 301, query: "keep" },
   {
     from: "/sources",
-    to: `${PROJECTS}?view=sources`,
+    to: `${PROJECTS_PATH}?view=sources`,
     status: 301,
     query: "keep",
   },
@@ -220,20 +220,20 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
   // Nothing about a builder is public, so every builder door is Your
   // projects. /b/{handle} answers the same for every handle, so it says
   // nothing about who exists.
-  { from: "/builders", to: PROJECTS, status: 307 },
-  { from: /^\/b\/[^/]+$/u, to: PROJECTS, status: 307, query: "keep" },
-  { from: "/beta", to: PROJECTS, status: 308 },
-  { from: "/join", to: PROJECTS, status: 308 },
+  { from: "/builders", to: PROJECTS_PATH, status: 307 },
+  { from: /^\/b\/[^/]+$/u, to: PROJECTS_PATH, status: 307, query: "keep" },
+  { from: "/beta", to: PROJECTS_PATH, status: 308 },
+  { from: "/join", to: PROJECTS_PATH, status: 308 },
   { from: "/signup", find: signUpDoor, status: 308 },
-  { from: "/grid", to: PROJECTS, status: 308 },
-  { from: "/asks/*", to: PROJECTS, status: 308 },
+  { from: "/grid", to: PROJECTS_PATH, status: 308 },
+  { from: "/asks/*", to: PROJECTS_PATH, status: 308 },
 
   // The Build area (November 29, 2026).
-  { from: "/shipped", to: PROJECTS, status: 308 },
-  { from: "/science-fair", to: PROJECTS, status: 308 },
+  { from: "/shipped", to: PROJECTS_PATH, status: 308 },
+  { from: "/science-fair", to: PROJECTS_PATH, status: 308 },
   {
     from: /^\/(?:exhibits|production)(?:\/[^/]+)?$/u,
-    to: PROJECTS,
+    to: PROJECTS_PATH,
     status: 308,
   },
 

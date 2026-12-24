@@ -1,6 +1,8 @@
 // The addresses of pages other pages link to. A slug or id is encoded here, so
 // a caller never has to.
 
+export const PROJECTS_PATH = "/projects";
+
 export function organizationPath(slug: string): string {
   return `/organizations/${encodeURIComponent(slug)}`;
 }

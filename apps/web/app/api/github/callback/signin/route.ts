@@ -14,6 +14,7 @@ import {
   verifySignInState,
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { signInErrorPath, type SignInErrorReason } from "@/lib/signInErrors";
 import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
@@ -76,7 +77,7 @@ export async function GET(request: NextRequest) {
     completion.searchParams.set(
       "redirect",
       // No way back named: your projects, straight on the canvas.
-      state.returnTo ?? "/projects",
+      state.returnTo ?? PROJECTS_PATH,
     );
     const response = handOffToken("github", completion, customToken);
     response.cookies.set(

@@ -8,8 +8,9 @@ import type { Want } from "@/builders/wants";
 import { CopyButton } from "@/components/common/CopyButton";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Bot, Github } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
-const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
+const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent(`${PROJECTS_PATH}?add=github`)}`;
 
 /**
  * Under the first question, the same on the door and on an empty Projects:

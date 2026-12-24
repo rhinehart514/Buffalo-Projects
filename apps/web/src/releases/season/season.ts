@@ -7,6 +7,7 @@ import {
 } from "./handoff";
 
 import { counted } from "@/lib/counted";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { releaseDay, RELEASES_PATH, type Release } from "@/releases/releases";
 import { isWeekend } from "@/time/buffaloDate";
@@ -76,7 +77,7 @@ function format(date: string, options: Intl.DateTimeFormatOptions): string {
 }
 
 /** Where a person who opens the card can start an account. */
-export const SEASON_JOIN_PATH = "/projects";
+export const SEASON_JOIN_PATH = PROJECTS_PATH;
 
 /** From Jan 5 the last door is open and the early builder pass shows. */
 export function isPassDay(today: string): boolean {

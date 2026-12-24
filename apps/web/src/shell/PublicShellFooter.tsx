@@ -2,16 +2,13 @@
 
 import { usePathname } from "next/navigation";
 
-import {
-  hasSiteFooter,
-  PROJECTS_PATH,
-  PUBLIC_FOOTER_GROUPS,
-} from "./publicNavigation";
+import { hasSiteFooter, PUBLIC_FOOTER_GROUPS } from "./publicNavigation";
 import { useHomeHref, useShellSession } from "./useShellSession";
 
 import { Link } from "@/components/common/Link";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 

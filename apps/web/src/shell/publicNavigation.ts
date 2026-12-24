@@ -1,8 +1,7 @@
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 import { MAP_PATH } from "@/search/view";
-
-export const PROJECTS_PATH = "/projects";
 
 export type ShellPlaceKey =
   | "jobs"

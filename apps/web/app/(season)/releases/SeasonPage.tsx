@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import styles from "./SeasonPage.module.css";
 
 import { Link } from "@/components/common/Link";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { RELEASES_PATH } from "@/releases/releases";
 import { EarlyBuilderPass } from "@/releases/season/EarlyBuilderPass";
 import { isPassDay, seasonDoors } from "@/releases/season/season";
@@ -15,7 +16,7 @@ const NAV = [
   { href: "/jobs", label: "Jobs" },
   { href: "/events", label: "Events" },
   { href: "/funding", label: "Funding" },
-  { href: "/projects", label: "Projects" },
+  { href: PROJECTS_PATH, label: "Projects" },
   { href: RELEASES_PATH, label: "Releases" },
 ] as const;
 

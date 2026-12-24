@@ -1,6 +1,7 @@
 import { EVENTS_FEED_PATH } from "@/events/feed";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   addDays,
@@ -77,7 +78,7 @@ export const RELEASES: readonly Release[] = [
         title: "The board",
         says: "Everything you're building, by Stage, with this week's work and the next move.",
         agents: "Keeps the board current from your sources.",
-        links: [{ label: "Open your board", href: "/projects" }],
+        links: [{ label: "Open your board", href: PROJECTS_PATH }],
         prs: [528],
       },
       {
@@ -94,7 +95,7 @@ export const RELEASES: readonly Release[] = [
         title: "Start from a sentence or a repo",
         says: "Same start either way. Email only when you keep it.",
         agents: "Starts your project from one line.",
-        links: [{ label: "Start a project", href: "/projects" }],
+        links: [{ label: "Start a project", href: PROJECTS_PATH }],
         prs: [450],
       },
       {

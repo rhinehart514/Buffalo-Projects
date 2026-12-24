@@ -6,6 +6,7 @@ import styles from "./ShellYours.module.css";
 
 import { Link } from "@/components/common/Link";
 import { StageIcon } from "@/components/patterns/Instrument";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { STAGE } from "@/profile/public/record/words";
 import type { ShellProject } from "@/profile/yourProjects";
@@ -59,7 +60,7 @@ export function YoursStrip() {
   let says: ReactNode = null;
   if (yours && !yours.sourced) {
     says = (
-      <Link href="/projects?view=sources" className={styles["ask"]}>
+      <Link href={`${PROJECTS_PATH}?view=sources`} className={styles["ask"]}>
         Connect GitHub or your site to count your days
       </Link>
     );

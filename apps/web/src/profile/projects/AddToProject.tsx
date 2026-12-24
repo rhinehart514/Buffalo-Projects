@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { Check, ChevronDown, Plus } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { withPicks } from "@/projectRecord/added";
@@ -70,7 +71,7 @@ export function AddToProject({
   const { projects, target, choose } = useAddTarget();
   const { items, change } = useAdded(target?.project.id ?? null);
   const [working, setWorking] = useState(false);
-  const start = withPicks("/projects", [path]);
+  const start = withPicks(PROJECTS_PATH, [path]);
 
   if (!target) {
     return (

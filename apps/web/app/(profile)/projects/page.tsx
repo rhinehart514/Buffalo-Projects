@@ -5,6 +5,7 @@ import { Projects } from "./ProjectsDoor";
 
 import { wantsOf } from "@/builders/wants";
 import { headingOf, readFacts } from "@/funding/routeLink";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { resolveListing } from "@/listings/resolve";
@@ -21,7 +22,7 @@ const DESCRIPTION =
 export const metadata: Metadata = publicPageMetadata({
   title: "Start a project",
   description: DESCRIPTION,
-  path: "/projects",
+  path: PROJECTS_PATH,
   // Without its own preview a shared link shows the home page's title and URL.
   share: {
     title: "Start a project | Buffalo Projects",

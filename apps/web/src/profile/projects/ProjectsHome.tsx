@@ -49,6 +49,7 @@ import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CaretRight } from "@/icons";
 import { whyFailed } from "@/lib/http/whyFailed";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import {
   fetchLookedAt,
   fetchYourProjects,
@@ -406,12 +407,12 @@ export function ProjectsHome({
     ran.current = true;
     if (keep) {
       if (takeKeepHandoff(keep)) {
-        void keepIt(keep).then(() => router.replace("/projects"));
+        void keepIt(keep).then(() => router.replace(PROJECTS_PATH));
       } else {
         // A link someone sent: put the words in the field and let them choose.
         setSaid(keep);
         setAdding(true);
-        router.replace("/projects");
+        router.replace(PROJECTS_PATH);
         field.current?.focus();
         say({
           look: "toast",

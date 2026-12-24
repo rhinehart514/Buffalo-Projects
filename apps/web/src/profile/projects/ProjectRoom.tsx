@@ -50,6 +50,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { FUNDING_FIT_LABELS } from "@/funding/fit";
 import { Settings } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { kindMark, kindMarks } from "@/profile/marks";
@@ -232,7 +233,7 @@ export function ProjectRoom({
 
   function remove() {
     deleteWithUndo(project, { onUndo: () => router.push(project.path) });
-    router.push("/projects");
+    router.push(PROJECTS_PATH);
   }
 
   // The link is how people join and how anyone else reads it: one pane.
@@ -395,7 +396,7 @@ export function ProjectRoom({
     return (
       <div className={room["page"]}>
         <PageBar
-          crumbs={[{ label: "Projects", href: "/projects" }]}
+          crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
           title={project.name}
           purpose=""
           tools={tools}
@@ -446,7 +447,7 @@ export function ProjectRoom({
   return (
     <div className={room["page"]}>
       <PageBar
-        crumbs={[{ label: "Projects", href: "/projects" }]}
+        crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
         title={project.name}
         purpose=""
         stamp={stamp}
