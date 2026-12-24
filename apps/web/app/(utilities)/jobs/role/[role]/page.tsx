@@ -27,9 +27,6 @@ interface Props {
 // A day: jobs come from the deploy's snapshot, and an Organization's edit
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
-// Roles come only from the deployed snapshot, so every page is prebuilt and
-// an unknown slug answers a real 404 (a streamed notFound() answers 200).
-export const dynamicParams = true;
 
 /**
  * Nothing is prebuilt: pages render on first request and stay cached (ISR).

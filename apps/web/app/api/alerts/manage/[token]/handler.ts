@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   EMAIL_FREQUENCIES,
   type EmailFrequency,
-} from "@/alerts/emailSubscriptions";
+} from "@/alerts/alertDoorPayload";
 import type { EmailAlertsStore } from "@/alerts/emailSubscriptionStore";
 import { alertPage, respondWithPage } from "@/alerts/pages";
 import { verifyEmailSubscriberToken } from "@/alerts/unsubscribeToken";

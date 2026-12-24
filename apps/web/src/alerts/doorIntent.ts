@@ -2,8 +2,8 @@ import "server-only";
 
 import type { z } from "zod";
 
+import { alertDoorPayloadSchema } from "./alertDoorPayload";
 import { OPTED_OUT } from "./contracts";
-import { EmailSignupSchema } from "./emailSubscriptions";
 import { mutateAlerts } from "./ownerWorkflow";
 import { sameAlertQuery } from "./searchIdentity";
 import { firestoreAlertsStore, type AlertsStore } from "./store";
@@ -11,16 +11,6 @@ import { firestoreAlertsStore, type AlertsStore } from "./store";
 import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { buildLocalSearchIntent } from "@/search/publicSearch";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
-
-/**
- * A search someone wants emailed, typed where they found it. Same limits as
- * the old email form, because these words are quoted back in email.
- */
-export const alertDoorPayloadSchema = EmailSignupSchema.pick({
-  query: true,
-  layers: true,
-  frequency: true,
-});
 
 /**
  * Save the search to the signed-in account. Opening the link proved the

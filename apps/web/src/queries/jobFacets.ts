@@ -38,21 +38,21 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
  * and every answer on it is counted from its own openings.
  */
 
-export type RegionalJobFacet =
+export type JobFacet =
   | "part-time"
   | "full-time"
   | "tech"
   | "remote"
   | "no-degree"
   | "internships";
-export type JobFacet = RegionalJobFacet;
+
+/** The facets that also have a page per town. */
+export type TownFacet = "part-time" | "full-time";
 
 /** Buffalo-wide facet pages need this many openings to be listed in search. */
 export const MIN_INDEXABLE_FACET_JOBS = 8;
 /** Employment-type town pages need five matching openings to be listed in search. */
 export const MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS = 5;
-export const MIN_INDEXABLE_PART_TIME_TOWN_JOBS =
-  MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS;
 /**
  * "No degree required" is a classified attribute; below this confidence the
  * posting is left off, even though it passed the publishing gate.
@@ -178,14 +178,6 @@ function sentence(text: string): string {
   return text.endsWith(".") ? text : `${text}.`;
 }
 
-/** "Getzville, NY" when nearly every opening there says New York, as searchers type it. */
-export function townPlaceName(
-  label: string,
-  jobs: readonly Pick<BuffaloNowJob, "location">[],
-): string {
-  return placeName(label, jobs);
-}
-
 /** Counts by key, most first, ties alphabetical. */
 function ranked(
   values: readonly (string | null | undefined)[],
@@ -234,17 +226,6 @@ function townsOf(jobs: readonly BuffaloNowJob[]): readonly Town[] {
         right.jobs.length - left.jobs.length ||
         left.label.localeCompare(right.label),
     );
-}
-
-/** Town pages (`/jobs/location/<slug>`) search engines may list. */
-function indexableTownSlugs(
-  buffaloNow: BuffaloNowProjection,
-): ReadonlySet<string> {
-  return new Set(
-    townsOf(buffaloNow.data.jobs)
-      .filter((town) => town.jobs.length >= MIN_INDEXABLE_COLLECTION_JOBS)
-      .map((town) => town.slug),
-  );
 }
 
 export interface TownHub {
@@ -328,33 +309,32 @@ export interface EmploymentTown {
   readonly indexable: boolean;
 }
 
-/** Every town with a part-time opening; the indexable ones get a page in search. */
-export const listPartTimeTowns = perProjection(function listPartTimeTowns(
-  buffaloNow: BuffaloNowProjection,
-): readonly EmploymentTown[] {
-  return townsOf(buffaloNow.data.jobs.filter(isPartTime)).map((town) => ({
-    slug: town.slug,
-    label: town.label,
-    count: town.jobs.length,
-    path: `/jobs/part-time/${town.slug}`,
-    indexable: town.jobs.length >= MIN_INDEXABLE_PART_TIME_TOWN_JOBS,
-  }));
-});
+const townsWith = (facet: TownFacet) =>
+  perProjection((buffaloNow): readonly EmploymentTown[] => {
+    const { path, matches } = JOB_FACETS[facet];
+    return townsOf(buffaloNow.data.jobs.filter(matches)).map((town) => ({
+      slug: town.slug,
+      label: town.label,
+      count: town.jobs.length,
+      path: `${path}/${town.slug}`,
+      indexable: town.jobs.length >= MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS,
+    }));
+  });
 
-/** Every town with a full-time opening; the indexable ones get a page in search. */
-export const listFullTimeTowns = perProjection(function listFullTimeTowns(
+const TOWN_FACETS: readonly TownFacet[] = ["full-time", "part-time"];
+
+const FACET_TOWNS = {
+  "part-time": townsWith("part-time"),
+  "full-time": townsWith("full-time"),
+};
+
+/** Every town with such an opening; the indexable ones get a page in search. */
+export function listFacetTowns(
+  facet: TownFacet,
   buffaloNow: BuffaloNowProjection,
 ): readonly EmploymentTown[] {
-  return townsOf(
-    buffaloNow.data.jobs.filter(JOB_FACETS["full-time"].matches),
-  ).map((town) => ({
-    slug: town.slug,
-    label: town.label,
-    count: town.jobs.length,
-    path: `/jobs/full-time/${town.slug}`,
-    indexable: town.jobs.length >= MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS,
-  }));
-});
+  return FACET_TOWNS[facet](buffaloNow);
+}
 
 export interface JobFacetPage {
   readonly facet: JobFacet;
@@ -489,7 +469,7 @@ function projectionFor(
  * Pages under the minimum still render, but stay out of search.
  */
 export function getJobFacetPage(
-  facet: RegionalJobFacet,
+  facet: JobFacet,
   buffaloNow: BuffaloNowProjection,
 ): JobFacetPage | null {
   const definition = JOB_FACETS[facet];
@@ -497,18 +477,15 @@ export function getJobFacetPage(
   if (!jobs.length) {
     return null;
   }
-  const towns = indexableTownSlugs(buffaloNow);
+  const towns = new Set(
+    listIndexableTownHubs(buffaloNow).map((town) => town.slug),
+  );
+  const bySchedule = facet === "part-time" || facet === "full-time";
   const scheduleTowns = new Set(
-    (facet === "part-time"
-      ? listPartTimeTowns(buffaloNow)
-      : facet === "full-time"
-        ? listFullTimeTowns(buffaloNow)
-        : []
-    )
+    (bySchedule ? listFacetTowns(facet, buffaloNow) : [])
       .filter((town) => town.indexable)
       .map((town) => town.slug),
   );
-  const bySchedule = facet === "part-time" || facet === "full-time";
   const groups: JobCollectionRelatedGroup[] = [
     {
       title: bySchedule ? `${definition.heading} by town` : "Towns",
@@ -546,9 +523,9 @@ export function getJobFacetPage(
   };
 }
 
-/** One town's stated full-time or part-time openings. */
-function getEmploymentTownPage(
-  facet: "part-time" | "full-time",
+/** One town's stated full-time or part-time openings, small pages included. */
+export function getTownFacetPage(
+  facet: TownFacet,
   townSlug: string,
   buffaloNow: BuffaloNowProjection,
 ): JobFacetPage | null {
@@ -559,18 +536,13 @@ function getEmploymentTownPage(
   if (!town) {
     return null;
   }
-  const place = townPlaceName(town.label, town.jobs);
-  const alternative = (
-    facet === "part-time"
-      ? listFullTimeTowns(buffaloNow)
-      : listPartTimeTowns(buffaloNow)
-  ).find((other) => other.slug === townSlug && other.indexable);
+  const place = placeName(town.label, town.jobs);
+  const otherFacet = facet === "part-time" ? "full-time" : "part-time";
+  const alternative = listFacetTowns(otherFacet, buffaloNow).find(
+    (other) => other.slug === townSlug && other.indexable,
+  );
   const nearby = nearbyJobTownSlugs(town.slug);
-  const otherTowns = (
-    facet === "part-time"
-      ? listPartTimeTowns(buffaloNow)
-      : listFullTimeTowns(buffaloNow)
-  )
+  const otherTowns = listFacetTowns(facet, buffaloNow)
     .filter(
       (other) =>
         other.indexable &&
@@ -591,7 +563,7 @@ function getEmploymentTownPage(
         ? [
             link(
               alternative.path,
-              facet === "part-time" ? "Full-time jobs" : "Part-time jobs",
+              JOB_FACETS[otherFacet].heading,
               alternative.count,
             ),
           ]
@@ -623,28 +595,12 @@ function getEmploymentTownPage(
   };
 }
 
-/** One town's part-time openings, including small pages kept out of search. */
-export function getPartTimeTownPage(
-  townSlug: string,
-  buffaloNow: BuffaloNowProjection,
-): JobFacetPage | null {
-  return getEmploymentTownPage("part-time", townSlug, buffaloNow);
-}
-
-/** One town's full-time openings, including small pages kept out of search. */
-export function getFullTimeTownPage(
-  townSlug: string,
-  buffaloNow: BuffaloNowProjection,
-): JobFacetPage | null {
-  return getEmploymentTownPage("full-time", townSlug, buffaloNow);
-}
-
 /** Every facet page search engines may list, for the sitemap and browse links. */
 export const listIndexableJobFacetPages = perProjection(
   function listIndexableJobFacetPages(
     buffaloNow: BuffaloNowProjection,
   ): readonly JobFacetPage[] {
-    const facets: readonly RegionalJobFacet[] = [
+    const facets: readonly JobFacet[] = [
       "part-time",
       "full-time",
       "tech",
@@ -657,14 +613,12 @@ export const listIndexableJobFacetPages = perProjection(
         const page = getJobFacetPage(facet, buffaloNow);
         return page ? [page] : [];
       }),
-      ...listFullTimeTowns(buffaloNow).flatMap((town) => {
-        const page = getFullTimeTownPage(town.slug, buffaloNow);
-        return page ? [page] : [];
-      }),
-      ...listPartTimeTowns(buffaloNow).flatMap((town) => {
-        const page = getPartTimeTownPage(town.slug, buffaloNow);
-        return page ? [page] : [];
-      }),
+      ...TOWN_FACETS.flatMap((facet) =>
+        listFacetTowns(facet, buffaloNow).flatMap((town) => {
+          const page = getTownFacetPage(facet, town.slug, buffaloNow);
+          return page ? [page] : [];
+        }),
+      ),
     ].filter((page) => page.projection.data.collection.indexable);
   },
 );
@@ -699,7 +653,7 @@ export function jobFacetTitle(page: JobFacetPage): string {
  */
 export function townJobsTitle(projection: JobCollectionProjection): string {
   const { collection, jobs, facts } = projection.data;
-  const place = townPlaceName(collection.label, jobs);
+  const place = placeName(collection.label, jobs);
   const n = jobs.length;
   const count = n.toLocaleString("en-US");
   const s = noun(n, "", "s");

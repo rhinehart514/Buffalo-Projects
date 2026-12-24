@@ -21,7 +21,7 @@ import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { organizationMark } from "@/organizations/marks";
-import { getPartTimeTownPage } from "@/queries/jobFacets";
+import { getTownFacetPage } from "@/queries/jobFacets";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
@@ -470,7 +470,7 @@ describe("job detail links to the head hubs", () => {
       (job) => job.employmentType === "part_time" && job.locationPath,
     )!;
     const town = opening.locationPath!.split("/").at(-1)!;
-    expect(getPartTimeTownPage(town, projection)).not.toBeNull();
+    expect(getTownFacetPage("part-time", town, projection)).not.toBeNull();
     render(
       await JobDetailPage({
         params: Promise.resolve({

@@ -11,7 +11,7 @@ import {
   yourMoveLine,
 } from "buffalo-projects-mcp/servers";
 
-import { createPublicMcpServer } from "../../../mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 const KEY = "bpk_koda01.secretsecretsecretsecret";
 

@@ -1,4 +1,4 @@
-import { serverCardResponse } from "../../../mcp/serverCard";
+import { serverCardResponse } from "@/adapters/mcp/serverCard";
 
 export const dynamic = "force-static";
 

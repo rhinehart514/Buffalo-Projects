@@ -20,11 +20,11 @@ import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   getJobFacetPage,
-  getPartTimeTownPage,
-  getFullTimeTownPage,
+  getTownFacetPage,
+  JOB_FACETS,
   type JobFacet,
   type JobFacetPage,
-  type RegionalJobFacet,
+  type TownFacet,
   jobFacetAnswers,
   jobFacetBasis,
   jobFacetHeading,
@@ -35,29 +35,17 @@ import {
 } from "@/queries/jobFacets";
 
 // Share computation between metadata and rendering, without caching across requests.
-export const getFacetPage = cache(async (facet: RegionalJobFacet) =>
+export const getFacetPage = cache(async (facet: JobFacet) =>
   getJobFacetPage(facet, await readBuffaloNowProjection()),
 );
-export const getPartTimeTown = cache(async (town: string) =>
-  getPartTimeTownPage(town, await readBuffaloNowProjection()),
-);
-export const getFullTimeTown = cache(async (town: string) =>
-  getFullTimeTownPage(town, await readBuffaloNowProjection()),
+export const getTownPage = cache(async (facet: TownFacet, town: string) =>
+  getTownFacetPage(facet, town, await readBuffaloNowProjection()),
 );
 
 /** Required wherever O*NET occupation titles are shown. */
 export function OnetAttribution() {
   return <IndexNote>{ONET_ATTRIBUTION}</IndexNote>;
 }
-
-const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
-  "part-time": "Part-time jobs",
-  "full-time": "Full-time jobs",
-  tech: "Tech jobs",
-  remote: "Remote and hybrid jobs",
-  "no-degree": "Jobs without a degree",
-  internships: "Internships",
-};
 
 export async function indexableFacetLinks(
   except: JobFacet | null = null,
@@ -66,7 +54,7 @@ export async function indexableFacetLinks(
     .filter((page) => page.town === null && page.facet !== except)
     .map((page) => ({
       href: page.path,
-      label: FACET_LINK_LABELS[page.facet],
+      label: JOB_FACETS[page.facet].heading,
       count: page.projection.data.jobs.length,
     }));
 }

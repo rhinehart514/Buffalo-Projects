@@ -1,4 +1,3 @@
-import type { DemandSurface } from "@/demand/contracts";
 import type { SearchDemandInput } from "@/demand/record";
 import { TAXONOMY_WORDS } from "@/demand/taxonomy";
 import type {
@@ -57,7 +56,6 @@ export function countRecords(results: readonly PublicSearchResult[]): number {
 export function observePublicMapSearch(
   response: PublicSearchResponse,
   items: readonly PublicMapItem[],
-  surface: DemandSurface,
 ): SearchDemandInput {
   return {
     query: response.query,
@@ -66,6 +64,5 @@ export function observePublicMapSearch(
     layers: response.layers,
     resultCount: countRecords(response.results),
     vocabulary: publicVocabulary(items),
-    surface,
   };
 }

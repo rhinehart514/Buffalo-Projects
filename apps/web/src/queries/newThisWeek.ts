@@ -10,9 +10,6 @@ import { DAY_MS } from "@/time/duration";
 
 export const NEW_WINDOW_DAYS = 7;
 
-/** The page lists at most this many of each; the rest are counted. */
-export const NEW_THIS_WEEK_LIMITS = { jobs: 120, events: 80, employers: 30 };
-
 export interface NewThisWeekEmployer {
   employer: string;
   employerPath: string;

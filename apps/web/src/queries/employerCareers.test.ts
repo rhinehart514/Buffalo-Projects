@@ -16,12 +16,12 @@ import {
   hiringFaqPage,
   listEmployerLocationPages,
   MAX_EMPLOYER_TOWN_SHARE,
-  MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS,
   postedPayRanges,
   scheduleSplit,
   storeBreakdown,
   storeOf,
 } from "./employerCareers";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import {
   getJobCollectionProjection,
   listJobCollectionSlugs,
@@ -323,9 +323,7 @@ describe("employer by town pages", () => {
   it("indexes towns with enough openings that do not repeat the employer page", () => {
     expect(indexable.length).toBeGreaterThan(10);
     for (const page of indexable) {
-      expect(page.count).toBeGreaterThanOrEqual(
-        MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS,
-      );
+      expect(page.count).toBeGreaterThanOrEqual(MIN_INDEXABLE_COLLECTION_JOBS);
       const total = getJobCollectionProjection("employer", page.employer, NOW)!
         .data.jobs.length;
       expect(page.count).toBeLessThanOrEqual(total * MAX_EMPLOYER_TOWN_SHARE);
@@ -362,7 +360,7 @@ describe("employer by town pages", () => {
     ).toBe(true);
     expect(projection.data.jobs.length).toBeLessThan(employer.data.jobs.length);
     expect(projection.data.collection.indexable).toBe(
-      projection.data.jobs.length >= MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS,
+      projection.data.jobs.length >= MIN_INDEXABLE_COLLECTION_JOBS,
     );
     expect(
       getEmployerLocationCollection("tops-friendly-markets", "nowhere", NOW),

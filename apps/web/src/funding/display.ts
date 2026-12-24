@@ -2,6 +2,7 @@ import { fundingAgentPrompt } from "./agentPrompt";
 import type { FundingCounts } from "./catalog";
 import type { FundingProgram } from "./contracts";
 
+import { counted } from "@/lib/counted";
 import { displayHost } from "@/lib/displayHost";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
@@ -37,7 +38,7 @@ export function fundingWhenCounted(
   if (days === null) {
     return fundingWhen(program);
   }
-  return days === 0 ? "Today" : `${days} ${days === 1 ? "day" : "days"}`;
+  return days === 0 ? "Today" : counted(days, "day");
 }
 
 /** A deadline within fourteen days of today. */

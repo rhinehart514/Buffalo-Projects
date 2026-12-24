@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { markdownTwinRoute } from "@/composition/markdownTwin";
+import SECURITY from "@/composition/securityHeaders.json";
 import { eventsRoute } from "@/events/eventsAddress";
 import { jobsRoute } from "@/jobs/jobsAddress";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
@@ -10,28 +11,15 @@ import { retiredAddress } from "@/lib/retiredAddresses";
 import { mapMoveRedirect } from "@/map/mapMove";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
-// ============================================
-// SECURITY HEADERS
-// ============================================
-const SECURITY_HEADERS = {
-  "X-Frame-Options": "DENY",
-  // Prevent MIME type sniffing
-  "X-Content-Type-Options": "nosniff",
-  // No X-XSS-Protection: browsers removed the XSS auditor, and the header
-  // could itself be abused for cross-site leaks. CSP covers script injection.
-  // Referrer policy for privacy
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  // Permissions policy
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-} as const;
-
 /**
- * Apply security headers to response
+ * next.config.mjs puts the same headers, with the content security policy, on
+ * every response, assets included. They are set here too so a redirect or
+ * rewrite answered by the proxy never depends on that.
  */
 function applySecurityHeaders(response: NextResponse): NextResponse {
-  Object.entries(SECURITY_HEADERS).forEach(([key, value]) => {
+  for (const [key, value] of Object.entries(SECURITY.headers)) {
     response.headers.set(key, value);
-  });
+  }
   return response;
 }
 
@@ -73,7 +61,7 @@ export function proxy(request: NextRequest) {
   // Dedicated embed handlers construct a resource-specific CSP from the
   // server-owned exact-origin allowlist. Adding the normal DENY header here
   // would override that narrower contract and make every embed unusable.
-  if (pathname.startsWith("/embed/")) {
+  if (pathname.startsWith(SECURITY.ownFramingPrefix)) {
     return NextResponse.next();
   }
 

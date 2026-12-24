@@ -1,8 +1,4 @@
-import {
-  PROJECT_HEADINGS,
-  type CompanyFactKey,
-  type ProjectHeading,
-} from "@buffalo/schema";
+import type { CompanyFactKey, ProjectHeading } from "@buffalo/schema";
 
 import { fundingProgramPath, listOpenFunding } from "./catalog";
 import {
@@ -10,7 +6,7 @@ import {
   type FundingKind,
   type FundingProgram,
 } from "./contracts";
-import { fundingDaysLeft, MONEY } from "./display";
+import { dollarsIn, fundingDaysLeft, MONEY } from "./display";
 import {
   type FundingAnswers,
   type FundingFit,
@@ -28,27 +24,8 @@ import { missingFor } from "./projectPacket";
  * loan ceiling never reads as grant money.
  */
 
-/** Where a project can be going. Hires and Get hired open next. */
-export const HEADINGS = PROJECT_HEADINGS;
+/** Where a project can be going. */
 export type Heading = ProjectHeading;
-
-export const HEADING_WORDS: Readonly<
-  Record<Heading, { readonly name: string; readonly line: string }>
-> = {
-  money: {
-    name: "Funding",
-    line: "Grants, loans or investment open in Buffalo and WNY",
-  },
-  programs: {
-    name: "Programs",
-    line: "Accelerators, incubators and programs for builders",
-  },
-  hires: { name: "Hires", line: "People to build it with" },
-  hired: { name: "Get hired", line: "Work that wants what you built" },
-};
-
-/** Headings with a route today; the rest are shown as next, never faked. */
-export const LIVE_HEADINGS: readonly Heading[] = ["money", "programs"];
 
 /** What a route can cover: money, programs, or both (Funding, 12/15). */
 export type RouteCover = "money" | "programs" | "all";
@@ -76,27 +53,6 @@ const MONEY_RE = new RegExp(MONEY, "giu");
 /** An amount the page offers only as a possibility is not stated award money. */
 const ONLY_A_CHANCE = /\b(?:chance|follow-on|potential(?:ly)?)\b[^$]{0,40}$/iu;
 
-function dollars(text: string): number {
-  const match = /^\$([\d,]+(?:\.\d+)?)\s?(K|M|million|billion)?$/iu.exec(
-    text.trim(),
-  );
-  if (!match?.[1]) {
-    return 0;
-  }
-  const base = Number(match[1].replace(/,/gu, ""));
-  const unit = match[2]?.toLowerCase();
-  return Math.round(
-    base *
-      (unit === "k"
-        ? 1_000
-        : unit === "m" || unit === "million"
-          ? 1_000_000
-          : unit === "billion"
-            ? 1_000_000_000
-            : 1),
-  );
-}
-
 export interface StatedAward {
   /** The largest amount the quote states, in dollars. */
   readonly amount: number;
@@ -122,7 +78,7 @@ export function statedAward(program: FundingProgram): StatedAward | null {
     if (ONLY_A_CHANCE.test(before)) {
       continue;
     }
-    const amount = dollars(match[0]);
+    const amount = dollarsIn(match[0]);
     if (amount > (best?.amount ?? 0)) {
       best = { amount, said: match[0].trim(), quote };
     }

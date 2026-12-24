@@ -1,5 +1,6 @@
 import type { PublicMapItem, PublicMapPlacement } from "./types";
 
+import { counted } from "@/lib/counted";
 import { organizationPath } from "@/lib/pagePaths";
 import {
   locatePublicPlace,
@@ -126,13 +127,10 @@ function buildJobOrganization(
     objectType: "organization",
     layers: hasVerifiedPlace ? ["job", "place"] : ["job"],
     title: primary.employer,
-    organization: `${openingCount.toLocaleString("en-US")} open ${openingCount === 1 ? "role" : "roles"}`,
-    summary: `${openingCount.toLocaleString("en-US")} current source-verified ${openingCount === 1 ? "opening" : "openings"}. Applications continue at the organization-owned listing source.`,
+    organization: counted(openingCount, "open role"),
+    summary: `${counted(openingCount, "current source-verified opening")}. Applications continue at the organization-owned listing source.`,
     locationLabel: location,
-    facts: [
-      location,
-      `${openingCount.toLocaleString("en-US")} current ${openingCount === 1 ? "opening" : "openings"}`,
-    ],
+    facts: [location, counted(openingCount, "current opening")],
     sourceName: primary.sourceName,
     sourceUrl: null,
     sources,

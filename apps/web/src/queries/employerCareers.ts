@@ -21,12 +21,6 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
  * listings; nothing is estimated.
  */
 
-/** Same floor as the employer, town and sector collections. */
-export const MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS =
-  MIN_INDEXABLE_COLLECTION_JOBS;
-
-/** Google's description cut, as `metaDescription` applies it. */
-
 export function employerLocationPath(
   employerSlug: string,
   locationSlug: string,
@@ -105,7 +99,7 @@ function isIndexableEmployerTown(
   employerTotal: number,
 ): boolean {
   return (
-    count >= MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS &&
+    count >= MIN_INDEXABLE_COLLECTION_JOBS &&
     count <= employerTotal * MAX_EMPLOYER_TOWN_SHARE
   );
 }
@@ -242,12 +236,28 @@ const NAMED_STORE = /^(?:Store|Fuel) Associate\s*#\s*0*(\d{1,4})\s+(.+)$/iu;
 /** "Teller - Fountain Plaza Branch". */
 const NAMED_BRANCH = /[-–—]\s*([A-Z][\w .'’/&]*?)\s+Branch\s*$/u;
 /**
- * Wegmans' application system files each opening under its store
- * ("…/Wegmans/job/Transit-Road/…"). Other Workday employers use that slot
- * for a city, a building or "Hybrid-Career", so only this one is read.
+ * Employers whose application links name the store: "…/Wegmans/job/
+ * Transit-Road/…". Other Workday employers use that slot for a city, a
+ * building or "Hybrid-Career", so each one is read only once it is checked
+ * and listed here.
  */
-const WEGMANS_STORE_URL =
-  /^https:\/\/wegmans\.wd1\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?Wegmans\/job\/([A-Za-z][A-Za-z-]*)\//u;
+const STORE_LINKS: readonly {
+  readonly employer: string;
+  readonly store: RegExp;
+}[] = [
+  {
+    employer: "Wegmans",
+    store:
+      /^https:\/\/wegmans\.wd1\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?Wegmans\/job\/([A-Za-z][A-Za-z-]*)\//u,
+  },
+];
+
+/** The store an application link names, for the employers above. */
+function linkedStore(applicationUrl: string | null): string | undefined {
+  return STORE_LINKS.flatMap(
+    ({ store }) => store.exec(applicationUrl ?? "")?.[1] ?? [],
+  )[0];
+}
 
 function storeNames(
   jobs: readonly BuffaloNowJob[],
@@ -279,9 +289,7 @@ export function storeOf(
   if (branch) {
     return { key: `branch-${branch.toLowerCase()}`, label: `${branch} Branch` };
   }
-  const segment = job.applicationUrl
-    ? WEGMANS_STORE_URL.exec(job.applicationUrl)?.[1]
-    : undefined;
+  const segment = linkedStore(job.applicationUrl);
   if (segment) {
     return {
       key: `store-${segment.toLowerCase()}`,

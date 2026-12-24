@@ -18,6 +18,13 @@ import {
   type ParsedRequest,
   type RequestWindow,
 } from "./requestReading";
+import {
+  EVENT_WORDS,
+  FOLLOW_UP_WORDS,
+  JOB_OR_WORK,
+  PLACE_WORDS,
+  ROLE_NAMES,
+} from "./requestWords";
 import type {
   PublicSearchCriterion,
   PublicSearchResponse,
@@ -35,20 +42,9 @@ interface TimedRequest {
   standalone: boolean;
 }
 
-/** Words that tie a follow-up to the turn before; its own words remain. */
-const FOLLOW_UP_WORDS =
-  /^\s*(?:and|but|what about|how about|only|instead)\b|\b(?:ones|those|them)\b/giu;
 const DATED_DAY =
   /\b(?:this|next|on)\s+(?:weekend|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/giu;
 const BARE_DAY = /\b(?:weekend|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/iu;
-const JOB_WORDS =
-  /\b(?:jobs?|roles?|hiring|careers? at|positions?|openings?|shifts?|apprentices?|apprenticeships?|(?<!after )work)\b/iu;
-const EVENT_WORDS =
-  /\b(?:events?|meetups?|workshops?|concerts?|festivals?|activities|things to do)\b/iu;
-/** Someone hired to do a thing: "software engineer today" asks for the job. */
-const ROLE_NAMES =
-  /\b(?:accountants?|administrators?|aides?|analysts?|architects?|assemblers?|assistants?|associates?|attendants?|bartenders?|bookkeepers?|carpenters?|cashiers?|chefs?|cleaners?|clerks?|consultants?|cooks?|coordinators?|counselors?|custodians?|dentists?|designers?|developers?|directors?|dishwashers?|drivers?|electricians?|engineers?|hygienists?|instructors?|janitors?|laborers?|lawyers?|machinists?|managers?|mechanics?|nurses?|operators?|paralegals?|pharmacists?|plumbers?|programmers?|receptionists?|recruiters?|representatives?|salesperson|secretar(?:y|ies)|servers?|social workers?|specialists?|stockers?|supervisors?|teachers?|technicians?|tellers?|therapists?|welders?)\b/iu;
-const PLACE_WORDS = /\b(?:places?|spaces?|venues?)\b/iu;
 
 function isFree(topic: string): boolean {
   return topic === "free";
@@ -66,7 +62,7 @@ function leavesOutEvents(search: PublicMapSearch, typed: string): boolean {
     buildLocalSearchIntent(typed);
   return (
     !EVENT_WORDS.test(typed) &&
-    (JOB_WORDS.test(typed) ||
+    (JOB_OR_WORK.test(typed) ||
       ROLE_NAMES.test(typed) ||
       employmentTypes.length > 0 ||
       minimumAnnualPay !== null ||

@@ -26,3 +26,11 @@ export const SEARCH_EMPLOYMENT_TYPES = EmploymentTypeSchema.options.filter(
   > => value !== "unknown",
 );
 export type SearchEmploymentType = (typeof SEARCH_EMPLOYMENT_TYPES)[number];
+
+/** Finding something published, or making something of their own. */
+export const SEARCH_GOALS = ["find", "make"] as const;
+export type SearchGoal = (typeof SEARCH_GOALS)[number];
+
+/** The kinds of thing a search can return. */
+export const SEARCH_LAYERS = ["job", "event", "place"] as const;
+export type SearchLayer = (typeof SEARCH_LAYERS)[number];

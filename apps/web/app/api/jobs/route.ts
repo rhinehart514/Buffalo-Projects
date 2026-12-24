@@ -9,7 +9,6 @@ import {
 } from "@/search/jobs/restSearch";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
 function errorResponse(message: string, status = 400) {
   return jsonResponse(

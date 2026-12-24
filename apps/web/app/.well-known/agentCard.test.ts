@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { GET } from "../.well-known/agent-card.json/route";
+import { GET } from "./agent-card.json/route";
 
-import { AGENT_CARD_PATH, publicAgentCard } from "./agentCard";
-import { PUBLIC_MCP_IDENTITY, PUBLIC_MCP_TOOLS } from "./serverCard";
+import { AGENT_CARD_PATH, publicAgentCard } from "@/adapters/mcp/agentCard";
+import {
+  PUBLIC_MCP_IDENTITY,
+  PUBLIC_MCP_TOOLS,
+} from "@/adapters/mcp/serverCard";
 
 describe("A2A agent card", () => {
   it("serves the card's required fields at the well-known path", async () => {

@@ -1,4 +1,5 @@
 import { jobsWidgetSnippet } from "@/embeds/jobsSnippet";
+import { OPEN_WIDGET_PATHS } from "@/embeds/snippets";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 /**
  * Copy-paste examples for /developers. Each one was run against production
@@ -67,16 +68,12 @@ export const SURFACES: readonly Surface[] = [
   },
   {
     name: "Widgets for your site",
-    endpoint: "/embed/funding, /embed/events, /embed/jobs",
+    endpoint: Object.values(OPEN_WIDGET_PATHS).join(", "),
     href: "#widgets",
     summary:
       "Open startup funding, upcoming events or one organization’s jobs as one iframe on any site, live, each row linked to its source page.",
   },
 ];
-
-export const FUNDING_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/funding?rows=6" title="Startup funding open in Buffalo & WNY" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
-
-export const EVENTS_WIDGET_SNIPPET = `<iframe src="${SITE_URL}/embed/events?topic=startups&rows=6" title="Startup events in Buffalo" width="100%" height="560" style="border:0;max-width:640px" loading="lazy"></iframe>`;
 
 export const JOBS_WIDGET_SNIPPET = jobsWidgetSnippet("tapecon");
 

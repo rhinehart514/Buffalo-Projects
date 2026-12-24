@@ -1,4 +1,4 @@
-import { listOf } from "@/lib/counted";
+import { counted, listOf } from "@/lib/counted";
 import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -10,10 +10,6 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 export interface MapQuestion {
   readonly question: string;
   readonly answer: string;
-}
-
-function count(n: number, one: string, many = `${one}s`): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
 function latest(values: readonly string[]): string | null {
@@ -73,7 +69,7 @@ export function homeQuestions(
   return [
     {
       question: "What is Buffalo Projects?",
-      answer: `A free map of jobs, events and organizations in Buffalo and Western New York. It lists ${count(jobs.jobs, "current job opening")} from ${count(jobs.employers, "employer")} and ${count(events.events, "upcoming event")}. Searching needs no account.`,
+      answer: `A free map of jobs, events and organizations in Buffalo and Western New York. It lists ${counted(jobs.jobs, "current job opening")} from ${counted(jobs.employers, "employer")} and ${counted(events.events, "upcoming event")}. Searching needs no account.`,
     },
     {
       question: "Where do the jobs and events come from?",
@@ -97,7 +93,7 @@ export function jobsQuestions(
   const answers: MapQuestion[] = [
     {
       question: "How many jobs are open in Buffalo right now?",
-      answer: `${count(jobs.jobs, "opening")} from ${count(jobs.employers, "employer")} across Buffalo and Western New York${jobs.checked ? `, last checked ${jobs.checked}` : ""}.`,
+      answer: `${counted(jobs.jobs, "opening")} from ${counted(jobs.employers, "employer")} across Buffalo and Western New York${jobs.checked ? `, last checked ${jobs.checked}` : ""}.`,
     },
   ];
   if (jobs.top.length) {
@@ -111,7 +107,7 @@ export function jobsQuestions(
       question: "Do Buffalo job listings show pay?",
       // "0 of 0 listings show" says nothing; with none listed, say the rule.
       answer: jobs.jobs
-        ? `${jobs.withPay.toLocaleString("en-US")} of ${count(jobs.jobs, "listing")} ${jobs.jobs === 1 ? "shows" : "show"} the pay the employer posted. Buffalo Projects never estimates pay.`
+        ? `${jobs.withPay.toLocaleString("en-US")} of ${counted(jobs.jobs, "listing")} ${jobs.jobs === 1 ? "shows" : "show"} the pay the employer posted. Buffalo Projects never estimates pay.`
         : "Only when the employer posted it. Buffalo Projects never estimates pay.",
     },
     {
@@ -130,7 +126,7 @@ export function eventsQuestions(
   return [
     {
       question: "What events are coming up in Buffalo?",
-      answer: `${count(events.events, "upcoming event")} from ${count(events.organizers, "organizer")} across Buffalo and Western New York: concerts, theater, museum and library programs, family events, tech meetups and startup nights.`,
+      answer: `${counted(events.events, "upcoming event")} from ${counted(events.organizers, "organizer")} across Buffalo and Western New York: concerts, theater, museum and library programs, family events, tech meetups and startup nights.`,
     },
     {
       question: "Who runs these events?",

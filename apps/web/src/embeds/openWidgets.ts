@@ -8,6 +8,7 @@ import {
   listOpenFunding,
 } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS, type FundingProgram } from "@/funding/contracts";
+import { noun } from "@/lib/counted";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type { OpenRolesRead } from "@/organizations/openRolesRead";
@@ -22,12 +23,6 @@ import { FOUNDATIONS } from "@/tokens/foundations";
  * `frame-ancestors *`. No script runs, nothing is read from the host page,
  * and every row links back to its Buffalo Projects page with `?via=`.
  */
-
-export const OPEN_WIDGET_PATHS = {
-  funding: "/embed/funding",
-  events: "/embed/events",
-  jobs: "/embed/jobs",
-} as const;
 
 /** Rows a widget lists by default, and the most a host may ask for. */
 export const WIDGET_DEFAULT_ROWS = 8;
@@ -248,7 +243,7 @@ function upFor({ days, floor }: OpenRolesRead["roles"][number]): string {
   }
   return days === 0
     ? "New today"
-    : `Up ${days}${floor ? "+" : ""} ${days === 1 ? "day" : "days"}`;
+    : `Up ${days}${floor ? "+" : ""} ${noun(days, "day")}`;
 }
 
 /** One Organization's open jobs, in the order its page lists them. */

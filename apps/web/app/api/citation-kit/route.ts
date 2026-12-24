@@ -8,7 +8,6 @@ import { adminDb } from "@/services/firebaseAdmin";
 import { enforce } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/citation-kit   the viewer's saved occupations, with today's text

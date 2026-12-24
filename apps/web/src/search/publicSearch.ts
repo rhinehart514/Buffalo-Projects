@@ -1,26 +1,27 @@
 // Parsing and ranking share the public search contract.
+import { JOB_OR_SALARY, TYPE_NAMED, TYPE_WORDS } from "./requestWords";
 import {
   type ClarificationAnswers,
   type CriterionId,
-  type PublicSearchConversationTurn,
   type PublicSearchCriterion,
   type PublicSearchFilters,
   type PublicSearchIntent,
   type PublicSearchStrength,
   type RemovableCriterion,
-  type SearchGoal,
-  type SearchSector,
-  type SearchWorkMode,
-  SEARCH_SECTORS,
-  SEARCH_WORK_MODES,
-  type SearchEmploymentType,
 } from "./searchContract";
 import type { PublicMapItem, PublicMapLayer, PublicMapOpening } from "./types";
 import { publicMapItemLayers } from "./view";
 
 import { readPlaces, segmentText } from "@/places/searchPlaces";
-
-export type { PublicSearchConversationTurn };
+import type { PublicSearchDecision } from "@/queries/searchJudgment";
+import {
+  SEARCH_SECTORS,
+  SEARCH_WORK_MODES,
+  type SearchEmploymentType,
+  type SearchGoal,
+  type SearchSector,
+  type SearchWorkMode,
+} from "@/queries/searchVocabulary";
 
 /**
  * One retrieved result: a posting (with the organization that publishes it)
@@ -524,21 +525,9 @@ function readLocalIntent(
   const query = rawQuery.trim().slice(0, MAX_QUERY_LENGTH);
   const normalized = requestText(query);
   const excludedTerms = excludedSearchTerms(normalized);
-  const requestedLayers: PublicMapLayer[] = [
-    ...(/\b(job|jobs|role|roles|hiring|apply|apprentices?|apprenticeships?)\b/.test(
-      normalized,
-    )
-      ? (["job"] as const)
-      : []),
-    ...(/\b(event|events|workshop|workshops|meetup|meetups|class|classes)\b/.test(
-      normalized,
-    )
-      ? (["event"] as const)
-      : []),
-    ...(/\b(place|places|space|spaces|venue|venues)\b/.test(normalized)
-      ? (["place"] as const)
-      : []),
-  ];
+  const requestedLayers: PublicMapLayer[] = TYPE_NAMED.flatMap(
+    ([layer, words]) => (words.test(normalized) ? [layer] : []),
+  );
   const eventOnlyRequest =
     requestedLayers.length === 1 && requestedLayers[0] === "event";
   const workModes = [
@@ -631,21 +620,6 @@ function readLocalIntent(
  * the local parser, so a model can never add a constraint the person did not
  * type.
  */
-/**
- * A decision over one enum: values with strong evidence for and against.
- * Values in neither list are unsure and leave the parser's reading alone.
- */
-export interface PublicSearchDecision<T extends string> {
-  accepted: readonly T[];
-  rejected: readonly T[];
-}
-
-/**
- * The typed parts a decision model may settle. Every other part of the intent
- * (terms, roles, places, pay, exclusions, degree) is read from the words by
- * the local parser, so a model can never add a constraint the person did not
- * type.
- */
 export interface RawPublicSearchIntent {
   /** Standalone meaning for a follow-up, assembled by code from earlier turns. */
   resolvedQuery?: string | undefined;
@@ -720,9 +694,6 @@ const ENTRY_LEVEL_WORDS =
   /\b(?:entry[ -]level|junior|no experience|starting out)\b/g;
 const NO_DEGREE_WORDS =
   /\b(?:no (?:college )?degree(?: (?:required|needed|necessary))?|without a (?:college )?degree|degree not required|(?:do not|don't|dont) have a degree)\b/g;
-/** "workshop" and "class" stay: they say what the thing is, not only its kind. */
-const TYPE_WORDS =
-  /\b(?:jobs?|roles?|hiring|apply|events?|meetups?|places?|spaces?|venues?)\b/g;
 const WORK_MODE_WORDS =
   /\b(?:remote|work from home|wfh|hybrid|in[ -]person|on-?site)\b/g;
 const EMPLOYMENT_WORDS =
@@ -1290,23 +1261,8 @@ const MAKING_WORDS =
 
 export function isLearningOrMakingRequest(rawQuery: string): boolean {
   const query = cleanText(rawQuery);
-  if (/\b(job|jobs|role|roles|hiring|apply|salary)\b/.test(query)) {
+  if (JOB_OR_SALARY.test(query)) {
     return false;
   }
   return query.search(MAKING_WORDS) >= 0;
 }
-
-export {
-  SEARCH_EMPLOYMENT_TYPES,
-  SEARCH_GOALS,
-  SEARCH_SECTORS,
-  SEARCH_WORK_MODES,
-  type PublicSearchCriterion,
-  type PublicSearchMode,
-  type PublicSearchRelevance,
-  type PublicSearchResponse,
-  type PublicSearchStrength,
-  type SearchEmploymentType,
-  type SearchSector,
-  type SearchWorkMode,
-} from "./searchContract";

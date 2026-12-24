@@ -11,7 +11,6 @@ import { recordRoute } from "@/projectRecord/http";
 import { todayIso } from "@/time/buffaloDate";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/agents/person: who the signed-in person is here, the nights they

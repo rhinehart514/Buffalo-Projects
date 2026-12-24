@@ -28,15 +28,13 @@ import {
   collectionAnswers,
   collectionSummary,
 } from "@/queries/collectionAnswers";
-import { hiringFaqPage } from "@/queries/employerCareers";
+import { hiringFaqPage, placeName } from "@/queries/employerCareers";
 import { type JobCollectionProjection } from "@/queries/jobCollections";
 import {
   listEmployerTownLinks,
   listIndexableTownHubs,
-  listPartTimeTowns,
-  listFullTimeTowns,
+  listFacetTowns,
   townJobsTitle,
-  townPlaceName,
 } from "@/queries/jobFacets";
 
 interface Props {
@@ -56,9 +54,9 @@ export function generateStaticParams(): Array<{ location: string }> {
   return [];
 }
 
-function placeName(projection: JobCollectionProjection): string {
+function townPlace(projection: JobCollectionProjection): string {
   const { collection, jobs } = projection.data;
-  return townPlaceName(collection.label, jobs);
+  return placeName(collection.label, jobs);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -68,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return publicPageMetadata({ title: "Location jobs not found" });
   }
   const title = townJobsTitle(projection);
-  const description = `${projection.data.jobs.length.toLocaleString("en-US")} current openings in ${placeName(projection)} from ${projection.data.facts.employers.toLocaleString("en-US")} ${projection.data.facts.employers === 1 ? "employer" : "employers"}. Compare full-time and part-time openings, employer-posted pay and apply at source.`;
+  const description = `${projection.data.jobs.length.toLocaleString("en-US")} current openings in ${townPlace(projection)} from ${projection.data.facts.employers.toLocaleString("en-US")} ${projection.data.facts.employers === 1 ? "employer" : "employers"}. Compare full-time and part-time openings, employer-posted pay and apply at source.`;
   return jobCollectionMetadata(projection, title, description);
 }
 
@@ -81,7 +79,7 @@ export default async function LocationJobsPage({ params }: Props) {
   const collection = projection.data.collection;
   const canonicalPath = locationJobsPath(collection.slug);
   const buffaloNow = await readBuffaloNowProjection();
-  const place = placeName(projection);
+  const place = townPlace(projection);
   const answers = collectionAnswers(projection, `in ${place}`, {
     roles: true,
   });
@@ -137,8 +135,8 @@ function scheduleLinks(
   buffaloNow: BuffaloNowProjection,
 ): readonly IndexLink[] {
   return [
-    { word: "Part-time", towns: listPartTimeTowns(buffaloNow) },
-    { word: "Full-time", towns: listFullTimeTowns(buffaloNow) },
+    { word: "Part-time", towns: listFacetTowns("part-time", buffaloNow) },
+    { word: "Full-time", towns: listFacetTowns("full-time", buffaloNow) },
   ].flatMap(({ word, towns }) =>
     towns
       .filter((town) => town.slug === slug && town.indexable)

@@ -10,13 +10,13 @@ import {
   normalizePublicSearchIntent,
   rankPublicMapItems,
   removeCriteria,
-  type PublicSearchConversationTurn,
-  type PublicSearchMode,
-  type SearchWorkMode,
 } from "./publicSearch";
+import { FOLLOW_UP } from "./requestWords";
 import { JUDGEABLE_CRITERIA, type JudgeableCriterion } from "./searchChecks";
-import type { PublicSearchIntent } from "./searchContract";
 import {
+  type PublicSearchConversationTurn,
+  type PublicSearchIntent,
+  type PublicSearchMode,
   clarification,
   type ClarificationAnswers,
   type ClarificationId,
@@ -27,8 +27,7 @@ import {
   criterionLabel,
   isRemovableCriterion,
 } from "./searchContract";
-import { matchPublicSearch } from "./searchMatching";
-import { SEARCH_RETRIEVAL } from "./searchPolicy";
+import { matchPublicSearch, SEARCH_RETRIEVAL } from "./searchMatching";
 import {
   checkHits,
   groupSearchResults,
@@ -46,6 +45,7 @@ import {
   gatedBoolean,
   type GatedValue,
 } from "@/queries/searchJudgment";
+import type { SearchWorkMode } from "@/queries/searchVocabulary";
 import {
   checkRateLimit,
   GLOBAL_RATE_LIMIT_KEY,
@@ -58,7 +58,6 @@ import {
   type GateOutcome,
   type JevRunner,
 } from "@/services/jev";
-export { INTERPRETATION_GATES } from "@/queries/searchJudgment";
 import { logger } from "@/utils/logger";
 
 // Code reads the words (terms, roles, places, pay, exclusions, follow-ups).
@@ -145,9 +144,6 @@ export async function spendPublicSearchBudget(
   return (await check("api.map-search-ai-global-day", GLOBAL_RATE_LIMIT_KEY))
     .allowed;
 }
-
-const FOLLOW_UP =
-  /^(?:and\b|but\b|what about\b|how about\b|only\b|instead\b)|\b(?:ones|those|them|nearby|closer)\b/i;
 
 /** A follow-up with the earlier queries it refines, oldest first; else null. */
 export function followUpChain(

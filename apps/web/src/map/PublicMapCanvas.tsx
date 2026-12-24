@@ -29,6 +29,7 @@ import {
 import styles from "./PublicMapCanvas.module.css";
 import { useMapCanvasSelection } from "./useMapCanvasSelection";
 
+import { counted } from "@/lib/counted";
 import type {
   PublicMapBounds,
   PublicMapFieldItem,
@@ -815,12 +816,8 @@ export function PublicMapCanvas({
               | number
               | undefined;
             const contents = [
-              jobs
-                ? `${jobs.toLocaleString("en-US")} ${jobs === 1 ? "job" : "jobs"}`
-                : null,
-              events
-                ? `${events.toLocaleString("en-US")} ${events === 1 ? "event" : "events"}`
-                : null,
+              jobs ? counted(jobs, "job") : null,
+              events ? counted(events, "event") : null,
             ].filter((value): value is string => Boolean(value));
             const label =
               count && count > 1 && contents.length

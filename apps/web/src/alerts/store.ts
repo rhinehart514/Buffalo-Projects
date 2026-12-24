@@ -12,8 +12,10 @@ import {
 } from "./contracts";
 
 import { savedOpportunityOwners } from "@/next-steps/savedOwners";
-import type { PublicSearchMode } from "@/search/publicSearch";
-import type { PublicSearchIntent } from "@/search/searchContract";
+import type {
+  PublicSearchIntent,
+  PublicSearchMode,
+} from "@/search/searchContract";
 import { logger } from "@/utils/logger";
 
 /** Everything the digest needs to know about one person, minus their address. */

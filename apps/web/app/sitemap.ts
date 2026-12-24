@@ -13,13 +13,19 @@ import { publicPage as releasesPage } from "./(public)/releases/publicPage";
 import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { mapIndexPage, mapPage } from "@/composition/publicMapPages";
 import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
+import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
+import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
-import { jobIndexPage, jobPublicPages } from "@/jobs/publicPages";
-import { getPublicJobs } from "@/jobs/read";
+import { jobIndexPage, newestFirstSeen } from "@/jobs/publicPages";
+import {
+  jobPath,
+  MIN_INDEXABLE_COLLECTION_JOBS,
+} from "@/jobs/publicPresentation";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { sitemapEntries, type PublicPageDescriptor } from "@/lib/publicPages";
 import {
   employersPage,
@@ -30,10 +36,12 @@ import {
   buffaloNowProjection,
   type BuffaloNowProjection,
 } from "@/queries/buffaloNow";
-import { listEmployerLocationPages } from "@/queries/employerCareers";
-import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
-import { listIndexableJobFacetPages } from "@/queries/jobFacets";
-import { jobsByRolePath, listJobRoles, payByRole } from "@/queries/jobRoles";
+import {
+  ENTRY_LEVEL_IT_PATH,
+  type JobPagesState,
+  listJobDetailPages,
+  listJobListPages,
+} from "@/queries/jobListPages";
 import { liveReleases } from "@/releases/releases";
 import { reportPublicPages } from "@/reports/publicPages";
 
@@ -76,38 +84,44 @@ function staticPublicPages(
   ];
 }
 
+/**
+ * A list is dated by when it last gained an opening and an opening by when we
+ * first saw it: a lastmod that moves with every source check teaches Google to
+ * ignore it.
+ */
+function jobPages(state: JobPagesState): PublicPageDescriptor[] {
+  const { generatedAt } = PUBLISHED_JOBS_SNAPSHOT;
+  return [
+    ...listJobListPages(state, (kind, slug, openings) =>
+      collectionHoldsIndex(kind, slug, openings, MIN_INDEXABLE_COLLECTION_JOBS),
+    ).map(({ path, priority, jobs }) => ({
+      path,
+      lastModified:
+        path === ENTRY_LEVEL_IT_PATH ? generatedAt : newestFirstSeen(jobs),
+      changeFrequency: "daily" as const,
+      priority,
+    })),
+    ...listJobDetailPages(state, hasJobDescription).map((job) => ({
+      path: jobPath(job),
+      lastModified: jobFirstSeenAt(job, generatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.65,
+    })),
+  ];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [jobs, context, organizations] = await Promise.all([
     readJobsSnapshot(),
     readEventContext(),
     organizationPublicPages(),
   ]);
-  const events = eventPublicPages(context);
   const projection = buffaloNowProjection(jobs, context);
-  const roles = listJobRoles(projection);
-  const roleJobs = jobsByRolePath(projection.data.jobs);
   return sitemapEntries([
     ...staticPublicPages(context, projection),
     ...reportPublicPages().slice(2),
     ...organizations,
-    ...jobPublicPages(
-      {
-        employerLocations: listEmployerLocationPages(projection),
-        entryLevelItTotal: getEntryLevelItJobs(
-          getPublicJobs(new Date(), jobs),
-          FIRST_SEEN_LEDGER.jobs,
-        ).total,
-        roles: roles.map((role) => ({
-          path: role.path,
-          indexable: role.indexable,
-          jobs: roleJobs.get(role.path) ?? [],
-        })),
-        hasPayByRole:
-          payByRole(roles.filter((role) => role.indexable)).length > 0,
-        facets: listIndexableJobFacetPages(projection),
-      },
-      jobs,
-    ),
-    ...events,
+    ...jobPages({ snapshot: jobs, projection, now: new Date() }),
+    ...eventPublicPages(context),
   ]);
 }
