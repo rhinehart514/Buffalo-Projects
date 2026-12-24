@@ -42,9 +42,9 @@ const SUITES = {
     ports: { auth: 9099, firestore: 8180, storage: 9199 },
     run: ({ port }) => ({
       command:
-        // The dev server reloads a page while it compiles a route the first
-        // time, so a spec gets one more try on a warm server.
-        "pnpm seed:emulator && pnpm seed:design && pnpm exec playwright test --project=chromium --grep @emulator --retries=1 --reporter=line",
+        // A real build: the dev server reloads a page while it first compiles
+        // a route, which drops what a spec has just typed or pressed.
+        "pnpm seed:emulator && pnpm seed:design && pnpm exec next build --webpack && node scripts/start-standalone.mjs --prepare && pnpm exec playwright test --project=chromium --grep @emulator --reporter=line",
       env: {
         NEXT_PUBLIC_FIREBASE_EMULATOR: "1",
         NEXT_PUBLIC_FIREBASE_PROJECT_ID: "demo-buffalo",
@@ -53,6 +53,9 @@ const SUITES = {
         NEXT_PUBLIC_SITE_URL: `http://localhost:${port}`,
         NEXT_DIST_DIR: "node_modules/.cache/next-emulator-specs",
         PLAYWRIGHT_REUSE_EXISTING_SERVER: "0",
+        PLAYWRIGHT_USE_PRODUCTION_SERVER: "1",
+        // A real build counts requests under a hash, which needs a key.
+        COHORT_INTEREST_ID_SECRET: "emulator-only",
       },
     }),
   },
