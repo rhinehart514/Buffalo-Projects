@@ -20,7 +20,7 @@ const directEmployersConfig = {
   company: z.string(),
 };
 
-export type DirectEmployersCollectorConfig = CollectorConfig<
+type DirectEmployersCollectorConfig = CollectorConfig<
   typeof directEmployersConfig
 >;
 

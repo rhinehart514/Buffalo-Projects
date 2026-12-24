@@ -33,9 +33,7 @@ const stateJobsNyConfig = {
   maxJobs: count.optional(),
 };
 
-export type StateJobsNyCollectorConfig = CollectorConfig<
-  typeof stateJobsNyConfig
->;
+type StateJobsNyCollectorConfig = CollectorConfig<typeof stateJobsNyConfig>;
 
 export const stateJobsNyCollector = defineCollector({
   name: "statejobsny-vacancy-table",
@@ -53,7 +51,7 @@ export const stateJobsNyCollector = defineCollector({
 
 const STATE_JOBS_ORIGIN = "https://statejobs.ny.gov";
 
-export interface StateJobsListingRow {
+interface StateJobsListingRow {
   externalId: string;
   title: string;
   agency: string;
@@ -79,7 +77,7 @@ export function stateJobsDate(value: string | null | undefined): string | null {
 }
 
 /** Rows of the public vacancy table (`#vacancyTable`). */
-export function stateJobsListingRows(html: string): StateJobsListingRow[] {
+function stateJobsListingRows(html: string): StateJobsListingRow[] {
   const { document } = new JSDOM(html).window;
   const table = document.querySelector("#vacancyTable");
   if (!table) {
@@ -217,7 +215,7 @@ export function stateJobsCity(value: string | null): string | null {
     : town;
 }
 
-export type StateJobsDetail = Pick<
+type StateJobsDetail = Pick<
   RawJobPosting,
   | "title"
   | "description"
@@ -238,7 +236,7 @@ function htmlSection(heading: string, value: Element | undefined): string {
  * What a vacancy page states. The contact tab (a named person, email and
  * phone) is never read; applicants follow the page's own instructions.
  */
-export function stateJobsDetail(html: string): StateJobsDetail {
+function stateJobsDetail(html: string): StateJobsDetail {
   const { document } = new JSDOM(html).window;
   const info = tabFields(document.querySelector("#information"));
   const place = tabFields(document.querySelector("#location"));

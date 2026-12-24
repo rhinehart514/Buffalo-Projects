@@ -816,7 +816,7 @@ function unknownSource(sourceId: string): JobSource {
   };
 }
 
-export function normalizeJobSource(
+function normalizeJobSource(
   input: JobSource | RawJobSource | string | null | undefined,
   fallbackSourceId?: string | null,
 ): JobSource {
@@ -851,7 +851,7 @@ export function normalizeJobSource(
   };
 }
 
-export interface DuplicateClusteringInput {
+interface DuplicateClusteringInput {
   title?: string | null;
   employer?: string | null;
   canonicalTitle?: string | null;

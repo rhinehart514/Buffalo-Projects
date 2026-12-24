@@ -25,7 +25,7 @@ import {
  * open (`z.object`), so an added field is not a breaking change; the fact
  * objects stay closed because the snapshot schema defines them strictly.
  */
-export const PublicJobLocationSchema = z.object({
+const PublicJobLocationSchema = z.object({
   display: z.string().nullable(),
   city: z.string().nullable(),
   region: z.string().nullable(),
@@ -153,7 +153,7 @@ export const PublicJobSourceSchema = z.object({
   verifiedAt: JobSourceSchema.shape.verifiedAt,
 });
 
-export const PublicJobOrganizationRecordSchema = z
+const PublicJobOrganizationRecordSchema = z
   .object({
     organizationName: z.string(),
     posted: z

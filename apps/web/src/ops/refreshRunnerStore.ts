@@ -12,11 +12,11 @@ import {
   type RefreshRunRecord,
 } from "./refreshRunner";
 
-export interface RunStore {
+interface RunStore {
   save(record: Partial<RefreshRunRecord> & { runId: string }): Promise<void>;
 }
 
-export interface RefreshStores {
+interface RefreshStores {
   lease: LeaseStore;
   runs: RunStore;
 }

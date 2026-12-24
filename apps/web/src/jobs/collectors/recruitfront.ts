@@ -40,9 +40,7 @@ const recruitFrontConfig = {
   maxJobs: count.optional(),
 };
 
-export type RecruitFrontCollectorConfig = CollectorConfig<
-  typeof recruitFrontConfig
->;
+type RecruitFrontCollectorConfig = CollectorConfig<typeof recruitFrontConfig>;
 
 export const recruitFrontCollector = defineCollector({
   name: "recruitfront-board",
@@ -59,7 +57,7 @@ export const recruitFrontCollector = defineCollector({
  * named in each posting's JSON-LD is its employer.
  */
 
-export interface RecruitFrontBoardRow {
+interface RecruitFrontBoardRow {
   tenant: string;
   externalId: string;
   url: string;

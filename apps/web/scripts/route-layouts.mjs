@@ -127,7 +127,7 @@ const COMMENT_OR_STRING =
 
 /** Source with comments and string literals blanked, so a layout named in a
  * comment or a string does not count as rendered. */
-export function codeOf(source) {
+function codeOf(source) {
   return source.replace(COMMENT_OR_STRING, (match) =>
     match.startsWith("/") ? "" : '""',
   );
@@ -182,15 +182,15 @@ function stripBraces(props) {
 
 /** Layouts whose component renders the page title (and its crumbs), so a
  * page on one must not render its own. */
-export const TITLED_LAYOUTS = ["Index", "Detail", "Read", "Form"];
+const TITLED_LAYOUTS = ["Index", "Detail", "Read", "Form"];
 
 /** The fix a page with its own title gets. */
-export const OWN_TITLE_FIX =
+const OWN_TITLE_FIX =
   "pass the title to the layout (IndexPage title, DetailHead title, ReadPage title, FormPage title)";
 
 /** Whether a route's page.tsx, on its own, renders a literal <h1>. Imported
  * components are not read: a layout's own heading lives in them. */
-export function pageOwnsTitle(pageSource) {
+function pageOwnsTitle(pageSource) {
   return /<h1[\s>/]/.test(codeOf(pageSource));
 }
 
@@ -203,7 +203,7 @@ export function doublesTitle({ layouts }, pageSource) {
 }
 
 /** The layout an intended name is drawn with: Read is Detail without a rail. */
-export function layoutFor(intended) {
+function layoutFor(intended) {
   return intended === "Read" ? "Detail" : intended;
 }
 
@@ -220,7 +220,7 @@ const IMPORT = /from\s+["']((?:@\/|\.{1,2}\/)[^"']+)["']/g;
 /** A route file and the app's own modules it imports, a few levels deep, so a
  * page that renders a domain component which renders DetailPage counts. The
  * walk stops at components/ui and components/patterns: those are the shapes. */
-export function sourcesFor(files, depth = 4) {
+function sourcesFor(files, depth = 4) {
   const seen = new Set();
   const sources = [];
   const read = (file, level) => {

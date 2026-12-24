@@ -47,7 +47,7 @@ export const pinpointCollector = defineCollector({
 });
 
 /** Posting identity remains primary; nested requisition identity is evidence. */
-export interface PinpointRawJobPosting extends RawJobPosting {
+interface PinpointRawJobPosting extends RawJobPosting {
   pinpointPostingId: string;
   pinpointJobId: string | null;
   pinpointRequisitionId: string | null;

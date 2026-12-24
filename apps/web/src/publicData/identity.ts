@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type PublicEntityKind = "organization" | "place" | "source";
+type PublicEntityKind = "organization" | "place" | "source";
 
 export const OrganizationIdentitySchema = z.object({
   id: z.string().min(1),
@@ -18,30 +18,30 @@ export const SourceIdentitySchema = z.object({
   canonicalUrl: z.string().min(1),
 });
 
-export type OrganizationIdentity = z.infer<typeof OrganizationIdentitySchema>;
+type OrganizationIdentity = z.infer<typeof OrganizationIdentitySchema>;
 export type PlaceIdentity = z.infer<typeof PlaceIdentitySchema>;
 export type SourceIdentity = z.infer<typeof SourceIdentitySchema>;
 
 /** Evidence boundary used to keep an unreviewed identity local to its source. */
-export interface PublicIdentityEvidence {
+interface PublicIdentityEvidence {
   sourceId: string;
 }
 
-export interface OrganizationIdentityRegistryEntry {
+interface OrganizationIdentityRegistryEntry {
   /** Durable operator-chosen key. It must not change when the display name does. */
   key: string;
   name: string;
   aliases?: readonly string[];
 }
 
-export interface PlaceIdentityRegistryEntry {
+interface PlaceIdentityRegistryEntry {
   /** Durable operator-chosen key. It must not change when the label does. */
   key: string;
   label: string;
   aliases?: readonly string[];
 }
 
-export interface SourceIdentityRegistryEntry {
+interface SourceIdentityRegistryEntry {
   /** Durable operator-chosen key. It must not change when the source URL does. */
   key: string;
   ownerName: string;
@@ -49,7 +49,7 @@ export interface SourceIdentityRegistryEntry {
   aliases?: readonly string[];
 }
 
-export interface PublicIdentityRegistryDefinition {
+interface PublicIdentityRegistryDefinition {
   organizations?: readonly OrganizationIdentityRegistryEntry[];
   places?: readonly PlaceIdentityRegistryEntry[];
   sources?: readonly SourceIdentityRegistryEntry[];

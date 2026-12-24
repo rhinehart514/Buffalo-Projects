@@ -40,7 +40,7 @@ const peopleAdminAtomConfig = {
   maxJobs: count.optional(),
 };
 
-export type PeopleAdminAtomCollectorConfig = CollectorConfig<
+type PeopleAdminAtomCollectorConfig = CollectorConfig<
   typeof peopleAdminAtomConfig
 >;
 

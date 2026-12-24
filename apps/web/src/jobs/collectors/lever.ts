@@ -47,7 +47,7 @@ const leverConfig = {
   includeDetails: z.boolean().optional(),
 };
 
-export type LeverCollectorConfig = CollectorConfig<typeof leverConfig>;
+type LeverCollectorConfig = CollectorConfig<typeof leverConfig>;
 
 export const leverCollector = defineCollector({
   name: "lever-postings-api",

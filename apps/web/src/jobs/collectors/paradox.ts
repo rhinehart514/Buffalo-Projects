@@ -49,7 +49,7 @@ const paradoxConfig = {
   maxPages: count.optional(),
 };
 
-export type ParadoxCollectorConfig = CollectorConfig<typeof paradoxConfig>;
+type ParadoxCollectorConfig = CollectorConfig<typeof paradoxConfig>;
 
 export const paradoxCollector = defineCollector({
   name: "paradox-career-site",
@@ -83,7 +83,7 @@ const stateSchema = z.object({
 });
 
 /** One list page: the total for the filter and the postings it shows. */
-export function paradoxListPage(html: string): {
+function paradoxListPage(html: string): {
   total: number;
   jobs: ParadoxJob[];
 } {
@@ -108,7 +108,7 @@ export function paradoxListPage(html: string): {
 }
 
 /** The first WNY place a posting names, else null. */
-export function paradoxWnyLocation(job: ParadoxJob) {
+function paradoxWnyLocation(job: ParadoxJob) {
   const place = job.locations.find((location) =>
     isWnyLocationText(
       [location.city, location.state].filter(Boolean).join(", "),

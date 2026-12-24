@@ -9,7 +9,7 @@ export interface CollectorDetailFailure extends CollectorFailure {
   kind: "detail";
 }
 
-export type CollectorStatus = "complete" | "partial" | "failed";
+type CollectorStatus = "complete" | "partial" | "failed";
 
 /** Structured source evidence retained alongside a collector result. */
 export interface CollectorEvidence {

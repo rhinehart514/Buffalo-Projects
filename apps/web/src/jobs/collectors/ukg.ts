@@ -43,9 +43,7 @@ const ukgRecruitingConfig = {
   includeDetails: z.boolean().optional(),
 };
 
-export type UkgRecruitingCollectorConfig = CollectorConfig<
-  typeof ukgRecruitingConfig
->;
+type UkgRecruitingCollectorConfig = CollectorConfig<typeof ukgRecruitingConfig>;
 
 export const ukgRecruitingCollector = defineCollector({
   name: "ukg-pro-recruiting",

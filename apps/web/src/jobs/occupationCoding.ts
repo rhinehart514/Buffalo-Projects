@@ -39,14 +39,14 @@ const MAX_EXCERPT_CHARS = 4_000;
 const OCCUPATION_INSTRUCTIONS =
   "Which occupation best describes the main work this job posting hires for? Judge by the duties, not the employer's industry or the department name. Choose none if no option describes the work.";
 
-export interface OccupationInput {
+interface OccupationInput {
   title: string;
   canonicalTitle: string | null;
   employer: string | null;
   description: string | null;
 }
 
-export function occupationInput(job: PublishedJob): OccupationInput {
+function occupationInput(job: PublishedJob): OccupationInput {
   return {
     title: job.title ?? "",
     canonicalTitle: job.canonicalTitle,
@@ -82,7 +82,7 @@ export function occupationRequest(input: OccupationInput): {
   };
 }
 
-export interface OccupationDecision {
+interface OccupationDecision {
   classified: NonNullable<JobClassifications["occupation"]>;
   /** Jev's top choice before gating: a code or "none". */
   choice: string;
@@ -121,7 +121,7 @@ export function gateOccupation(
  * title matches the posting title; null when there is no runner and nothing
  * cached.
  */
-export async function codeOccupation(
+async function codeOccupation(
   input: OccupationInput,
   options: { run: JevRunner | null; cache?: ExtractionCache; stats?: JevStats },
 ): Promise<OccupationDecision | null | undefined> {

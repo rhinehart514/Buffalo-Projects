@@ -32,7 +32,7 @@ import {
   type PublicDataset,
 } from "./sources";
 
-export interface SourceReport {
+interface SourceReport {
   dataset: string;
   status: "read" | "held" | "failed";
   rows: number;
@@ -44,7 +44,7 @@ export interface SourceReport {
   error?: string;
 }
 
-export interface PublicRecordsRefresh {
+interface PublicRecordsRefresh {
   snapshot: PublicRecordsSnapshot;
   reports: SourceReport[];
 }

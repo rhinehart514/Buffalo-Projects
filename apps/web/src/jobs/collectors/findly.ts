@@ -43,7 +43,7 @@ const findlyConfig = {
   maxPages: count.optional(),
 };
 
-export type FindlyCollectorConfig = CollectorConfig<typeof findlyConfig>;
+type FindlyCollectorConfig = CollectorConfig<typeof findlyConfig>;
 
 export const findlyCollector = defineCollector({
   name: "findly-search-api",

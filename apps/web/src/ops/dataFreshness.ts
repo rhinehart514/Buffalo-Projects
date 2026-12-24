@@ -9,7 +9,7 @@ import { alertAdmins, sendAfterQuietPeriod } from "./alerts";
 import { HOUR_MS } from "@/time/duration";
 
 export const STALE_AFTER_HOURS = 36;
-export const ALERT_QUIET_HOURS = 20;
+const ALERT_QUIET_HOURS = 20;
 
 export interface SnapshotAge {
   name: "jobs" | "events";
@@ -33,7 +33,7 @@ export interface FreshnessDependencies {
   recordAlert: (at: Date) => Promise<void>;
 }
 
-export interface FreshnessResult {
+interface FreshnessResult {
   snapshots: SnapshotAge[];
   stale: boolean;
   alert: "not-needed" | "sent" | "already-sent";

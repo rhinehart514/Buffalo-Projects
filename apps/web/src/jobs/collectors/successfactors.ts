@@ -36,7 +36,7 @@ const successFactorsRssConfig = {
   maxJobs: count.optional(),
 };
 
-export type SuccessFactorsRssCollectorConfig = CollectorConfig<
+type SuccessFactorsRssCollectorConfig = CollectorConfig<
   typeof successFactorsRssConfig
 >;
 

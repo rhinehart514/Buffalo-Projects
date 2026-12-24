@@ -82,21 +82,20 @@ export const considerCollector = defineCollector({
   syndicated: true,
 });
 
-export const CONSIDER_JOBS_ENDPOINT = FORTY_THREE_NORTH_ACCESS.endpoint;
-export const CONSIDER_SOURCE_URL = FORTY_THREE_NORTH_SOURCE.sourceUrl;
-export const CONSIDER_BOARD_ID = FORTY_THREE_NORTH_ACCESS.boardId;
-export const CONSIDER_PARENT_SLUG = FORTY_THREE_NORTH_ACCESS.parentSlug;
-export const CONSIDER_DEFAULT_PAGE_SIZE = 50;
-export const CONSIDER_DEFAULT_MAX_PAGES = 6;
-export const CONSIDER_MAX_PAGES = 8;
+const CONSIDER_JOBS_ENDPOINT = FORTY_THREE_NORTH_ACCESS.endpoint;
+const CONSIDER_SOURCE_URL = FORTY_THREE_NORTH_SOURCE.sourceUrl;
+const CONSIDER_BOARD_ID = FORTY_THREE_NORTH_ACCESS.boardId;
+const CONSIDER_PARENT_SLUG = FORTY_THREE_NORTH_ACCESS.parentSlug;
+const CONSIDER_DEFAULT_PAGE_SIZE = 50;
+const CONSIDER_DEFAULT_MAX_PAGES = 6;
+const CONSIDER_MAX_PAGES = 8;
 
 /**
  * Hosts observed in the 43North feed on 2026-08-10. This is intentionally an
  * exact allowlist: an application URL supplied by a portfolio job cannot
  * widen the collector's fetch surface at runtime.
  */
-export const CONSIDER_ALLOWED_APPLY_HOSTS =
-  FORTY_THREE_NORTH_ACCESS.allowedApplyHosts;
+const CONSIDER_ALLOWED_APPLY_HOSTS = FORTY_THREE_NORTH_ACCESS.allowedApplyHosts;
 
 /**
  * The board keeps portfolio listings open for years (a 2022 Hypercare
@@ -979,7 +978,7 @@ export async function collectConsiderJobsResult(
   return result;
 }
 
-export interface ConsiderScanCompleteness {
+interface ConsiderScanCompleteness {
   complete: boolean;
   reason: string | null;
 }

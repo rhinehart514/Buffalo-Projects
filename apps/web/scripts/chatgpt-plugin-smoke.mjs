@@ -167,7 +167,7 @@ export function assertBoundedTimestamps(value, now = Date.now()) {
   }
 }
 
-export function assertTextFallback(result, name) {
+function assertTextFallback(result, name) {
   assert(result.structuredContent, `${name} needs structured output`);
   assert(
     result.content?.some((block) => block.type === "text" && block.text.trim()),

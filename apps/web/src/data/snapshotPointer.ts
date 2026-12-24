@@ -4,7 +4,7 @@ import type { BundledSnapshot } from "./bundledSnapshots";
 
 /** Keys below the store prefix. */
 export const CURRENT_KEY = "current.json";
-export const DEFAULT_STORE_PREFIX = "public-data/snapshots/";
+const DEFAULT_STORE_PREFIX = "public-data/snapshots/";
 
 const StoredFileSchema = z.strictObject({
   key: z.string().min(1),

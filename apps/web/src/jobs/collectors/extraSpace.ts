@@ -24,9 +24,7 @@ const extraSpaceConfig = {
   siteUrl: z.string(),
 };
 
-export type ExtraSpaceCollectorConfig = CollectorConfig<
-  typeof extraSpaceConfig
->;
+type ExtraSpaceCollectorConfig = CollectorConfig<typeof extraSpaceConfig>;
 
 export const extraSpaceCollector = defineCollector({
   name: "extra-space-careers",

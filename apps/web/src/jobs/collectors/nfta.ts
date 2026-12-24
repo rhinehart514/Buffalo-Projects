@@ -36,7 +36,7 @@ const nftaConfig = {
   maxJobs: count.optional(),
 };
 
-export type NftaCollectorConfig = CollectorConfig<typeof nftaConfig>;
+type NftaCollectorConfig = CollectorConfig<typeof nftaConfig>;
 
 export const nftaCollector = defineCollector({
   name: "nfta-job-notices",
@@ -44,7 +44,7 @@ export const nftaCollector = defineCollector({
   collect: collectNftaJobsResult,
 });
 
-export interface NftaListing {
+interface NftaListing {
   id: string;
   href: string;
 }
@@ -65,7 +65,7 @@ export function nftaListings(html: string): NftaListing[] {
   return listings;
 }
 
-export interface NftaNotice {
+interface NftaNotice {
   title: string;
   titleDescription: string | null;
   jobNumber: string | null;

@@ -55,7 +55,7 @@ const phenomConfig = {
   maxJobs: count.optional(),
 };
 
-export type PhenomCollectorConfig = CollectorConfig<typeof phenomConfig>;
+type PhenomCollectorConfig = CollectorConfig<typeof phenomConfig>;
 
 export const phenomCollector = defineCollector({
   name: "phenom-career-site",
@@ -151,7 +151,7 @@ export function phenomSearchPage(html: string): {
  * Where a posting is, as the site states it: its primary place when that is
  * in WNY, else the first WNY place among its other locations, else null.
  */
-export function phenomWnyLocation(
+function phenomWnyLocation(
   listing: PhenomListing,
 ): string | RawLocation | null {
   const primary = [listing.city, listing.state].filter(Boolean).join(", ");

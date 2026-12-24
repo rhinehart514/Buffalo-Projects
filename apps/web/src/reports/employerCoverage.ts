@@ -22,7 +22,7 @@ import { canonicalIdentityKey } from "@/publicData/identity";
  * A filed legal name whose Job Source uses a different name for the same
  * employer. Each pair was read against the filing and the source's board.
  */
-export const FILED_NAME_ALIASES = new Map([
+const FILED_NAME_ALIASES = new Map([
   ["MANUFACTURERS AND TRADERS TRUST CO.", "M&T Bank"],
   ["M&T BANK CORPORATION", "M&T Bank"],
   ["ELDERWOOD ADMINISTRATIVE SERVICES, LLC", "Elderwood"],
@@ -37,7 +37,7 @@ export const FILED_NAME_ALIASES = new Map([
   ["ASPIRE OF WESTERN NEW YORK, INC.", "Aspire of WNY"],
 ]);
 
-export const EMPLOYER_SIZE_BANDS = [
+const EMPLOYER_SIZE_BANDS = [
   { label: "1,000 or more", minimum: 1000 },
   { label: "250 to 999", minimum: 250 },
   { label: "50 to 249", minimum: 50 },
@@ -49,7 +49,7 @@ export interface EmployerCoverageBand {
   read: number;
 }
 
-export interface EmployerCoverage {
+interface EmployerCoverage {
   planYear: number;
   total: EmployerCoverageBand;
   bands: EmployerCoverageBand[];

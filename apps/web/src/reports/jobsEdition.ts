@@ -84,7 +84,7 @@ const ExcludedSourceSchema = z.object({
   pausedOn: z.string(),
   openings: z.number().int(),
 });
-export type ExcludedSource = z.infer<typeof ExcludedSourceSchema>;
+type ExcludedSource = z.infer<typeof ExcludedSourceSchema>;
 
 const PayRangeSchema = z.object({
   count: z.number().int(),
@@ -139,7 +139,7 @@ export const JobsEditionSchema = z.object({
 });
 export type JobsEdition = z.infer<typeof JobsEditionSchema>;
 
-export interface JobsEditionIdentity {
+interface JobsEditionIdentity {
   edition: string;
   slug: string;
   monthLabel: string;
@@ -168,7 +168,7 @@ function applicationUrl(job: EditionJob): string | null {
  * companies are listed on the site but are not WNY openings, so no edition
  * counts them.
  */
-export function isEditionOpening(job: EditionJob): boolean {
+function isEditionOpening(job: EditionJob): boolean {
   return (
     job.freshness === "current" &&
     !isEmployerOptedOut(job) &&
@@ -177,7 +177,7 @@ export function isEditionOpening(job: EditionJob): boolean {
   );
 }
 
-export function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
+function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
   return snapshot.jobs.filter(isEditionOpening);
 }
 

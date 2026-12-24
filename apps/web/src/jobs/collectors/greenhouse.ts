@@ -39,9 +39,7 @@ const greenhouseConfig = {
   includeDetails: z.boolean().optional(),
 };
 
-export type GreenhouseCollectorConfig = CollectorConfig<
-  typeof greenhouseConfig
->;
+type GreenhouseCollectorConfig = CollectorConfig<typeof greenhouseConfig>;
 
 export const greenhouseCollector = defineCollector({
   name: "greenhouse-board-api",

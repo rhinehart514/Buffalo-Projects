@@ -32,7 +32,7 @@ export interface DailyJobActivity {
   closed: number;
 }
 
-export interface PayStats {
+interface PayStats {
   /** Share of postings stating pay, from 0 to 1; null with no postings. */
   disclosedShare: number | null;
   /** Median USD midpoint annualized at 2080 hours; null without pay. */
@@ -53,7 +53,7 @@ export interface JobGroup extends PayStats {
   closed: number;
 }
 
-export const JOB_DIMENSIONS = {
+const JOB_DIMENSIONS = {
   employer: (record: JobHistoryRecord) =>
     record.canonicalEmployer ?? record.employer,
   source: (record: JobHistoryRecord) => record.sourceId,
@@ -77,7 +77,7 @@ export function isTechRecord(record: JobHistoryRecord): boolean {
   return JOB_DIMENSIONS.tech(record) === "tech";
 }
 
-export type JobDimension = keyof typeof JOB_DIMENSIONS;
+type JobDimension = keyof typeof JOB_DIMENSIONS;
 
 export interface JobTrends {
   range: DateRange;

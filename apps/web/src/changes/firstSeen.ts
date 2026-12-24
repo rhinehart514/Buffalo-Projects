@@ -131,9 +131,9 @@ export function earlier(left: string, right: string): string {
 }
 
 /** Above this share of moved first-seen dates, a fold is refused. */
-export const MAX_MOVED_FIRST_SEEN_SHARE = 0.05;
+const MAX_MOVED_FIRST_SEEN_SHARE = 0.05;
 
-export interface FirstSeenMoves {
+interface FirstSeenMoves {
   /** Keys in both ledgers. */
   compared: number;
   /** Keys in both ledgers whose first-seen date differs. */

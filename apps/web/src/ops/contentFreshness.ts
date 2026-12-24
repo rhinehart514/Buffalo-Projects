@@ -17,7 +17,7 @@ export const FRESHNESS_RULES = {
   snapshotMaxDays: 3,
 } as const;
 
-export interface FreshnessInputs {
+interface FreshnessInputs {
   /** Editions present, as YYYY-MM. */
   readonly jobsEditions: readonly string[];
   readonly techPulseEditions: readonly string[];
@@ -27,7 +27,7 @@ export interface FreshnessInputs {
   readonly snapshots: Readonly<Record<string, string | null>>;
 }
 
-export interface FreshnessIssue {
+interface FreshnessIssue {
   readonly item: string;
   readonly problem: string;
 }

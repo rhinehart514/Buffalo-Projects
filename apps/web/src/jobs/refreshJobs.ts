@@ -83,7 +83,7 @@ export interface JobsRefreshOptions {
   acceptDrop: boolean;
 }
 
-export interface RefreshReport {
+interface RefreshReport {
   sourceFailures?: Record<string, readonly CollectorFailure[]>;
   generatedAt: string;
   mode: "refresh" | "dry-run" | "validate";
@@ -296,7 +296,7 @@ function collectionLanes(
 }
 
 /** How long a lane rests before retrying the sources a 429 stopped. */
-export const RATE_LIMIT_RETRY_COOLDOWN_MS = 90_000;
+const RATE_LIMIT_RETRY_COOLDOWN_MS = 90_000;
 
 /**
  * A source that failed because the host (or its robots.txt) said 429. A bot

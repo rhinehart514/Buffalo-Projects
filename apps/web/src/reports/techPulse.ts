@@ -25,7 +25,7 @@ import { todayIso } from "@/time/buffaloDate";
  * never daily flows, because a missed daily run piles its openings and
  * closings onto the next observed day.
  */
-export const PULSE_BASELINE_EDITION = "2026-09";
+const PULSE_BASELINE_EDITION = "2026-09";
 export const PULSE_COMPARABLE_FROM = "2026-09-25";
 
 const TOP = 10;
@@ -95,7 +95,7 @@ export const TechPulseEditionSchema = z.object({
 });
 export type TechPulseEdition = z.infer<typeof TechPulseEditionSchema>;
 
-export interface TechPulseIdentity {
+interface TechPulseIdentity {
   edition: string;
   publishedOn: string;
   rebuiltOn: string;

@@ -48,9 +48,7 @@ const inforLandmarkConfig = {
   includeDetails: z.boolean().optional(),
 };
 
-export type InforLandmarkCollectorConfig = CollectorConfig<
-  typeof inforLandmarkConfig
->;
+type InforLandmarkCollectorConfig = CollectorConfig<typeof inforLandmarkConfig>;
 
 export const inforLandmarkCollector = defineCollector({
   name: "infor-landmark-jobs",
@@ -96,7 +94,7 @@ type InforFields = z.infer<typeof rowSchema>["fields"];
  * LOGINASSERT redirect; any other agent gets an empty 200. This is the usual
  * crawler form (as Googlebot's): it still names the collector and a contact.
  */
-export const INFOR_USER_AGENT = `Mozilla/5.0 (compatible; ${DEFAULT_USER_AGENT}; +https://buffaloprojects.com)`;
+const INFOR_USER_AGENT = `Mozilla/5.0 (compatible; ${DEFAULT_USER_AGENT}; +https://buffaloprojects.com)`;
 
 /** Same-host redirects one read may take: board → SSO servlet → board. */
 const MAX_REDIRECTS = 4;
@@ -421,7 +419,7 @@ function inforCompatibleUserAgent(userAgent: string | undefined): string {
     : `Mozilla/5.0 (compatible; ${userAgent})`;
 }
 
-export type InforPostingRead =
+type InforPostingRead =
   | { status: "open"; posting: RawJobPosting }
   /** The board answered that the posting record does not exist. */
   | { status: "missing"; message: string };

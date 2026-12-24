@@ -90,17 +90,14 @@ function listing(job: PublishedJob) {
   };
 }
 
-export function samePostingRequest(
-  board: PublishedJob,
-  employer: PublishedJob,
-) {
+function samePostingRequest(board: PublishedJob, employer: PublishedJob) {
   return {
     state: { A: listing(employer), B: listing(board) },
     questions: { same: SAME_POSTING_QUESTION },
   };
 }
 
-export interface JobPairVerdict {
+interface JobPairVerdict {
   /** The employer's own record: the one kept on a merge. */
   kept: { id: string | null; sourceId: string; title: string | null };
   /** The 43North copy. */

@@ -13,7 +13,7 @@ import type { Sector } from "@/jobs/schema";
  * sources both editions read (a like-for-like change in openings) and the
  * sources one of them added or lost (a change in what we collect).
  */
-export interface SourceChange {
+interface SourceChange {
   key: string;
   before: number;
   after: number;

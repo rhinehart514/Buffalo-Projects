@@ -49,9 +49,7 @@ const talentBrewConfig = {
   payLabel: z.string().optional(),
 };
 
-export type TalentBrewCollectorConfig = CollectorConfig<
-  typeof talentBrewConfig
->;
+type TalentBrewCollectorConfig = CollectorConfig<typeof talentBrewConfig>;
 
 export const talentBrewCollector = defineCollector({
   name: "talentbrew-location-pages",
@@ -59,7 +57,7 @@ export const talentBrewCollector = defineCollector({
   collect: collectTalentBrewJobsResult,
 });
 
-export interface TalentBrewListing {
+interface TalentBrewListing {
   jobId: string;
   path: string;
   title: string | null;

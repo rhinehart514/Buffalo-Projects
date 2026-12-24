@@ -28,7 +28,7 @@ interface ListingPlace {
  * - "outside": anything else, including on-site or hybrid roles elsewhere and
  *   remote roles limited to other countries. Not listed.
  */
-export type JobScope = "wny" | "remote-us" | "outside";
+type JobScope = "wny" | "remote-us" | "outside";
 
 /** The fields every snapshot version carries that the scope reads. */
 export interface ScopedListing {
@@ -100,7 +100,7 @@ export function isUsEligible(location: ScopedListing["location"]): boolean {
 }
 
 /** Remote, US-eligible, at a WNY company, and not placed in WNY. */
-export function isRemoteUsAtWnyCompany(listing: ScopedListing): boolean {
+function isRemoteUsAtWnyCompany(listing: ScopedListing): boolean {
   return (
     isRemote(listing) &&
     isUsEligible(listing.location) &&

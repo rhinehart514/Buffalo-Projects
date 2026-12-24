@@ -38,9 +38,7 @@ const erieCountyConfig = {
   maxJobs: count.optional(),
 };
 
-export type ErieCountyCollectorConfig = CollectorConfig<
-  typeof erieCountyConfig
->;
+type ErieCountyCollectorConfig = CollectorConfig<typeof erieCountyConfig>;
 
 export const erieCountyCollector = defineCollector({
   name: "erie-county-job-postings",
@@ -48,7 +46,7 @@ export const erieCountyCollector = defineCollector({
   collect: collectErieCountyJobsResult,
 });
 
-export interface ErieCountyRow {
+interface ErieCountyRow {
   /** The County notice's slug, or the NEOGOV posting number. */
   id: string;
   /** True when the notice page is the County's own, so it can be read. */
@@ -158,7 +156,7 @@ export function erieCountyRows(
 }
 
 /** The description a County notice page carries, as lines of text. */
-export function erieCountyNoticeText(html: string): string | null {
+function erieCountyNoticeText(html: string): string | null {
   const { document } = new JSDOM(html).window;
   const body = document.querySelector(".field--name-field-description");
   return body ? blockText(body) || null : null;

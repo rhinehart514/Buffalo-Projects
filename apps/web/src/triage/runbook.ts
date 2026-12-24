@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 
 /** Every failure cause triage can name. Jev chooses among exactly these. */
@@ -17,11 +15,9 @@ export const FAILURE_CAUSES = [
   "other",
 ] as const;
 
-export const FailureCauseSchema = z.enum(FAILURE_CAUSES);
+export type FailureCause = (typeof FAILURE_CAUSES)[number];
 
-export type FailureCause = z.infer<typeof FailureCauseSchema>;
-
-export interface RunbookStep {
+interface RunbookStep {
   summary: string;
   step: string;
   /**

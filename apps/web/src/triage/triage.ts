@@ -21,7 +21,7 @@ import {
   type JevStats,
 } from "@/services/jev";
 
-export interface TriageAnalysis {
+interface TriageAnalysis {
   /**
    * `jev` when Jev's cause cleared the confidence gate and the report has
    * evidence for it; `rules` when a known pattern matched; `none` otherwise.
@@ -46,7 +46,7 @@ export interface TriageEntry {
 }
 
 /** Below this confidence Jev is unsure and the rules answer instead. */
-export const CAUSE_GATE: ConfidenceGate = { accept: 0.6, reject: 0 };
+const CAUSE_GATE: ConfidenceGate = { accept: 0.6, reject: 0 };
 
 const CAUSE_QUESTION = choiceFromEnum(
   "Which cause best explains why this data source did not publish a complete read? Judge from the failure text; the facts give context.",
@@ -107,7 +107,7 @@ function runbookAnalysis(
   };
 }
 
-export function ruleAnalysis(
+function ruleAnalysis(
   triageCase: TriageCase,
   severity: number | null = null,
 ): TriageAnalysis {
@@ -145,7 +145,7 @@ function jevState(triageCase: TriageCase) {
   };
 }
 
-export interface TriageOptions {
+interface TriageOptions {
   /** Null without TYPESAFE_API_KEY; cached decisions are still used. */
   run: JevRunner | null;
   cache?: ExtractionCache;

@@ -22,7 +22,7 @@ export const DEFAULT_ROUTES = [
   "/methodology/jobs-and-events",
 ];
 
-export const DEFAULT_WIDTHS = [390, 1440];
+const DEFAULT_WIDTHS = [390, 1440];
 export const DEFAULT_BASE_URL = "http://localhost:3000";
 
 /**
@@ -169,7 +169,7 @@ export function pickDetailHref(hrefs, prefix, endsInId = false) {
 // ---------------------------------------------------------------------------
 // Frequency tables (measure-ui)
 
-export const TABLE_NAMES = [
+const TABLE_NAMES = [
   "textStyle",
   "fontSize",
   "fontWeight",
@@ -311,7 +311,7 @@ export function gridShare(table) {
   };
 }
 
-export function onGrid(value, step) {
+function onGrid(value, step) {
   return Math.abs(value / step - Math.round(value / step)) < 0.01;
 }
 
@@ -513,7 +513,7 @@ export function diffSnapshots(before, after, tolerance = 0.5) {
 const BOX_NAMES = ["x", "y", "width", "height"];
 
 /** @returns {Array<[string, string | number, string | number]>} */
-export function elementDifferences(fields, from, to, tolerance = 0.5) {
+function elementDifferences(fields, from, to, tolerance = 0.5) {
   const differences = [];
   fields.forEach((field, index) => {
     if (from.s[index] !== to.s[index]) {

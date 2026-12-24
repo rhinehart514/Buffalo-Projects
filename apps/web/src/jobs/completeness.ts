@@ -22,9 +22,9 @@ export const COMPLETENESS_FIELDS = [
   "benefits",
   "signOnBonus",
 ] as const;
-export type CompletenessField = (typeof COMPLETENESS_FIELDS)[number];
+type CompletenessField = (typeof COMPLETENESS_FIELDS)[number];
 
-export const COMPLETENESS_FIELD_LABELS: Record<CompletenessField, string> = {
+const COMPLETENESS_FIELD_LABELS: Record<CompletenessField, string> = {
   pay: "pay",
   workMode: "work mode",
   employmentType: "employment type",
@@ -39,7 +39,7 @@ export const COMPLETENESS_FIELD_LABELS: Record<CompletenessField, string> = {
 
 export type FieldCounts = Record<CompletenessField, number>;
 
-export interface SourceCompleteness {
+interface SourceCompleteness {
   sourceId: string;
   /** The source's credited organization, as the first posting names it. */
   organization: string | null;
@@ -122,9 +122,9 @@ export function totalCompleteness(sources: readonly SourceCompleteness[]): {
 }
 
 /** A drop of more than 20 percentage points in one field's stated share... */
-export const COMPLETENESS_DRIFT_POINTS = 0.2;
+const COMPLETENESS_DRIFT_POINTS = 0.2;
 /** ...in a source with at least this many postings both before and after. */
-export const COMPLETENESS_DRIFT_MIN_POSTINGS = 10;
+const COMPLETENESS_DRIFT_MIN_POSTINGS = 10;
 
 export interface CompletenessDrift {
   sourceId: string;

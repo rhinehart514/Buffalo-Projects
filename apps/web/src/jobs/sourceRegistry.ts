@@ -42,7 +42,6 @@ export const FORTY_THREE_NORTH_SOURCE = z
     platform: z.string(),
   })
   .parse(portfolioDefinition.source);
-export const FORTY_THREE_NORTH_SOURCE_ID = FORTY_THREE_NORTH_SOURCE.sourceId;
 
 export function jobSourcePolicy(sourceId: string) {
   return byId.get(sourceId)?.policy;

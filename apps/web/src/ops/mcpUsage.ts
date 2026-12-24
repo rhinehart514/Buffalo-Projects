@@ -38,7 +38,7 @@ const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
  */
 export const MCP_USAGE_LOG_PREFIX = LOG.prefix;
 
-export interface McpUsageEvent {
+interface McpUsageEvent {
   endpoint: string;
   method: string;
   tool: string | null;
@@ -66,7 +66,7 @@ type McpUsageContext = Pick<
 >;
 
 /** Why a call never reached a tool. */
-export type McpRefusal = "no-key" | "bad-key" | "rate-limit";
+type McpRefusal = "no-key" | "bad-key" | "rate-limit";
 
 const clipped = (max: number) =>
   z
@@ -118,7 +118,7 @@ export function hashMcpCaller(identifier: string, salt: string): string {
 }
 
 /** The same hash, for the person a key belongs to: one account across networks. */
-export function hashMcpAccount(principalId: string, salt: string): string {
+function hashMcpAccount(principalId: string, salt: string): string {
   return createHmac("sha256", salt)
     .update(`mcp-account:${principalId}`)
     .digest("hex")
@@ -277,7 +277,7 @@ function writeUsage(event: McpUsageEvent | AccountStepEvent): void {
 }
 
 /** What a request came to, known once the server has answered. */
-export interface McpUsageOutcome {
+interface McpUsageOutcome {
   /** The person the key belongs to, logged only as a keyed hash; null without a key. */
   principalId: string | null;
   /** The request's JSON body, read before the transport consumed it. */
@@ -311,7 +311,7 @@ export async function logMcpUsage(
   }
 }
 
-export const MCP_REFUSED_METHOD = LOG.methods.refused;
+const MCP_REFUSED_METHOD = LOG.methods.refused;
 
 /**
  * One line for a call turned away before it reached a tool: no key, a key
@@ -341,11 +341,11 @@ export function logMcpRefusal(
 }
 
 /** Steps an account takes on its way to using an agent, in the usage log. */
-export const ACCOUNT_STEP_METHODS = {
+const ACCOUNT_STEP_METHODS = {
   created: LOG.methods.accountCreated,
   keyCreated: LOG.methods.keyCreated,
 } as const;
-export type AccountStep = keyof typeof ACCOUNT_STEP_METHODS;
+type AccountStep = keyof typeof ACCOUNT_STEP_METHODS;
 
 /**
  * One line when an account is made or gets an agent key, carrying the same

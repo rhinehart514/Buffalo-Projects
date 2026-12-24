@@ -53,9 +53,7 @@ const jsonLdSitemapConfig = {
   maxJobs: count.optional(),
 };
 
-export type JsonLdSitemapCollectorConfig = CollectorConfig<
-  typeof jsonLdSitemapConfig
->;
+type JsonLdSitemapCollectorConfig = CollectorConfig<typeof jsonLdSitemapConfig>;
 
 export const jsonLdSitemapCollector = defineCollector({
   name: "jsonld-sitemap",
@@ -63,7 +61,7 @@ export const jsonLdSitemapCollector = defineCollector({
   collect: collectJsonLdSitemapJobsResult,
 });
 
-export interface SitemapPosting {
+interface SitemapPosting {
   url: string;
   id: string;
   /** "Amherst, NY" when the path names the place; else null. */

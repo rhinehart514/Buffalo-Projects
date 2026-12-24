@@ -60,7 +60,7 @@ export interface PublicJobsEvidenceStatus {
   readonly staleSourceCount: number;
 }
 
-export interface PublicJobsRead {
+interface PublicJobsRead {
   readonly jobs: PublishedJob[];
   readonly evidence: PublicJobsEvidenceStatus;
 }

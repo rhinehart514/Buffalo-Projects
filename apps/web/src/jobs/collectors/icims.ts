@@ -38,9 +38,7 @@ const icimsPortalConfig = {
   maxJobs: count.optional(),
 };
 
-export type IcimsPortalCollectorConfig = CollectorConfig<
-  typeof icimsPortalConfig
->;
+type IcimsPortalCollectorConfig = CollectorConfig<typeof icimsPortalConfig>;
 
 export const icimsPortalCollector = defineCollector({
   name: "icims-portal",
@@ -58,7 +56,7 @@ const icimsCareerSiteConfig = {
   maxJobs: count.optional(),
 };
 
-export type IcimsCareerSiteCollectorConfig = CollectorConfig<
+type IcimsCareerSiteCollectorConfig = CollectorConfig<
   typeof icimsCareerSiteConfig
 >;
 

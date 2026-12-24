@@ -33,7 +33,7 @@ export type DescriptionFacts = Pick<
 > &
   Partial<Pick<JobFacts, "workMode"> & StatementFacts>;
 
-export const NO_CLASSIFICATIONS: JobClassifications = {
+const NO_CLASSIFICATIONS: JobClassifications = {
   degree: null,
   workMode: null,
   seniority: null,
@@ -68,10 +68,10 @@ function postingWorkMode(
  * paths keep this module free of jsdom, which cannot load in the Vercel
  * server runtime, and read only descriptions that are already plain text.
  */
-export type DescriptionReader = (description: string) => string | null;
+type DescriptionReader = (description: string) => string | null;
 
 /** Plain-text descriptions as written; HTML waits for the refresh to convert. */
-export function plainDescription(description: string): string | null {
+function plainDescription(description: string): string | null {
   return /<[a-z][^>]*>|&lt;[a-z]/i.test(description)
     ? null
     : description.trim();
@@ -167,7 +167,7 @@ export function publishedJob(
  * Where a value came from: "posting" is a hiring-system field; "classified"
  * is a Jev decision that passed its confidence gate.
  */
-export type ValueBasis = "posting" | "classified";
+type ValueBasis = "posting" | "classified";
 
 export interface AttributedValue<T extends string> {
   value: T;
@@ -254,7 +254,7 @@ export function skillTags(job: PublishedJob): string[] {
   return job.facts.skills.map((skill) => skill.value);
 }
 
-export interface JobOccupation {
+interface JobOccupation {
   /** O*NET-SOC 2019 code, e.g. "15-1252.00". */
   code: string;
   /** The 2018 SOC detailed occupation, e.g. "15-1252"; joins BLS OEWS. */
@@ -315,7 +315,7 @@ export function jobLicenses(job: PublishedJob): License[] {
   return job.facts.licenses.map((license) => license.value);
 }
 
-export function jobShifts(job: PublishedJob): Shift[] {
+function jobShifts(job: PublishedJob): Shift[] {
   return job.facts.shifts.map((shift) => shift.value);
 }
 

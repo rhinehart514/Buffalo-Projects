@@ -137,7 +137,7 @@ export function classificationRequest(
       };
 }
 
-export function classificationInput(job: PublishedJob): ClassificationInput {
+function classificationInput(job: PublishedJob): ClassificationInput {
   return {
     title: job.title ?? "",
     employer: job.employer,
@@ -152,17 +152,11 @@ const AnswersSchema = z.object({
   seniority: choiceAnswerSchema(SENIORITY_CLASSES),
   builderFit: ScoreAnswerSchema,
 });
-export type ClassificationAnswers = z.infer<typeof AnswersSchema>;
+type ClassificationAnswers = z.infer<typeof AnswersSchema>;
 
-export const CLASSIFIED_FIELDS = [
-  "degree",
-  "workMode",
-  "seniority",
-  "builderFit",
-] as const;
-export type ClassifiedField = (typeof CLASSIFIED_FIELDS)[number];
+type ClassifiedField = keyof ClassificationAnswers;
 
-export interface GatedClassification {
+interface GatedClassification {
   /** Occupation is coded separately (`occupationCoding.ts`). */
   classified: Omit<JobClassifications, "occupation">;
   outcomes: Partial<Record<ClassifiedField, GateOutcome>>;
@@ -229,7 +223,7 @@ export async function classifyJob(
     : gateClassification(parseClassificationAnswers(answers));
 }
 
-export const MAX_JEV_IN_FLIGHT = 20;
+const MAX_JEV_IN_FLIGHT = 20;
 
 type OutcomeCounts = Record<GateOutcome, number>;
 

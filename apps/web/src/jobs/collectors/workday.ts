@@ -62,7 +62,7 @@ const workdayConfig = {
   siteLocations: z.record(z.string(), z.string()).optional(),
 };
 
-export type WorkdayCollectorConfig = CollectorConfig<typeof workdayConfig>;
+type WorkdayCollectorConfig = CollectorConfig<typeof workdayConfig>;
 
 export const workdayCollector = defineCollector({
   name: "workday-cxs",
@@ -281,7 +281,7 @@ export async function fetchWorkdayPosting(
 }
 
 /** The board's sitemap, the one each tenant's robots.txt names for crawlers. */
-export function workdaySitemapUrl(config: WorkdayCollectorConfig): string {
+function workdaySitemapUrl(config: WorkdayCollectorConfig): string {
   return `${trimEndSlash(config.host)}/${workdayLocale(config)}/${config.board}/siteMap.xml`;
 }
 
@@ -289,7 +289,7 @@ export function workdaySitemapUrl(config: WorkdayCollectorConfig): string {
  * The posting paths a board's sitemap lists, as "/job/{place}/{title}_{req}",
  * with the place the path names ("Buffalo-NY" reads "Buffalo, NY").
  */
-export function workdaySitemapPostings(
+function workdaySitemapPostings(
   xml: string,
   config: WorkdayCollectorConfig,
 ): { externalPath: string; place: string | null }[] {

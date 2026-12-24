@@ -46,7 +46,7 @@ const eightfoldConfig = {
   maxPages: count.optional(),
 };
 
-export type EightfoldCollectorConfig = CollectorConfig<typeof eightfoldConfig>;
+type EightfoldCollectorConfig = CollectorConfig<typeof eightfoldConfig>;
 
 export const eightfoldCollector = defineCollector({
   name: "eightfold-career-site",
@@ -86,9 +86,7 @@ const detailSchema = z.object({
 });
 
 /** The first WNY place a position names ("Buffalo, NY, US"), else null. */
-export function eightfoldWnyLocation(
-  position: EightfoldPosition,
-): string | null {
+function eightfoldWnyLocation(position: EightfoldPosition): string | null {
   return position.standardizedLocations.find(isWnyLocationText) ?? null;
 }
 

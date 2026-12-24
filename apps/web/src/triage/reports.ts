@@ -8,7 +8,7 @@ import type { CollectorFailure } from "@/lib/http/collectionFailure";
 export type JobsRefreshReport = z.infer<typeof JobsRefreshReportSchema>;
 export type EventsRefreshReport = z.infer<typeof EventsRefreshReportSchema>;
 
-export type TriageStatus = "failed" | "partial" | "retained" | "skipped";
+type TriageStatus = "failed" | "partial" | "retained" | "skipped";
 
 export interface TriageCase {
   pipeline: "jobs" | "events";

@@ -13,7 +13,7 @@ import {
 import { readPublicJobs } from "@/jobs/read";
 import { toPublicJob } from "@/jobs/searchHelpers";
 
-export interface LiveOpenJob {
+interface LiveOpenJob {
   job: PublicJob;
   scope: "wny" | "remote-us";
 }

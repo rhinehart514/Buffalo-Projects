@@ -48,9 +48,7 @@ const schoolSpringConfig = {
   maxJobs: count.optional(),
 };
 
-export type SchoolSpringCollectorConfig = CollectorConfig<
-  typeof schoolSpringConfig
->;
+type SchoolSpringCollectorConfig = CollectorConfig<typeof schoolSpringConfig>;
 
 export const schoolSpringCollector = defineCollector({
   name: "schoolspring-board",

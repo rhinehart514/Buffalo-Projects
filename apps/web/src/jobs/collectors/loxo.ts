@@ -20,7 +20,7 @@ const loxoConfig = {
   boardUrl: z.string(),
 };
 
-export type LoxoCollectorConfig = CollectorConfig<typeof loxoConfig>;
+type LoxoCollectorConfig = CollectorConfig<typeof loxoConfig>;
 
 export const loxoCollector = defineCollector({
   name: "loxo-board",

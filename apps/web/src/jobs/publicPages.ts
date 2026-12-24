@@ -51,7 +51,7 @@ export function newestFirstSeen(jobs: readonly JobIdentityRow[]): string {
   );
 }
 
-export interface JobPublicPageInputs {
+interface JobPublicPageInputs {
   employerLocations: readonly {
     employer: string;
     location: string;

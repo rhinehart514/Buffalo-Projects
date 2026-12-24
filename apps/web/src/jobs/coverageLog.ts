@@ -5,7 +5,7 @@
  * Add an entry in the same change that moves a source or a rule;
  * `coverageLog.test.ts` fails when the source list moves without one.
  */
-export interface CoverageChange {
+interface CoverageChange {
   /** ISO date the change took effect. */
   readonly date: string;
   readonly change: string;

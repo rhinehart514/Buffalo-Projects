@@ -45,7 +45,7 @@ const targetConfig = {
   maxPages: count.optional(),
 };
 
-export type TargetCollectorConfig = CollectorConfig<typeof targetConfig>;
+type TargetCollectorConfig = CollectorConfig<typeof targetConfig>;
 
 export const targetCollector = defineCollector({
   name: "target-job-search",

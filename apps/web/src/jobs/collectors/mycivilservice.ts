@@ -43,7 +43,7 @@ const myCivilServiceConfig = {
   maxJobs: count.optional(),
 };
 
-export type MyCivilServiceCollectorConfig = CollectorConfig<
+type MyCivilServiceCollectorConfig = CollectorConfig<
   typeof myCivilServiceConfig
 >;
 
@@ -53,7 +53,7 @@ export const myCivilServiceCollector = defineCollector({
   collect: collectMyCivilServiceJobsResult,
 });
 
-export interface MyCivilServiceRow {
+interface MyCivilServiceRow {
   id: string;
   section: string;
   title: string;

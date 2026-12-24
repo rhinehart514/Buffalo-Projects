@@ -39,7 +39,7 @@ export const JobIdentitySnapshotSchema = z.object({
  * into the employer's copy, an opt-out or paused source, a posting placed
  * outside WNY, and "unexplained" are not.
  */
-export const JobRemovalReasonSchema = z.enum([
+const JobRemovalReasonSchema = z.enum([
   "absent-from-authoritative-source",
   "detail-gone",
   "deadline-passed",
@@ -65,7 +65,7 @@ export const JobRemovalSchema = z.object({
 });
 export type JobRemoval = z.infer<typeof JobRemovalSchema>;
 
-export const JOB_FIELDS = {
+const JOB_FIELDS = {
   pay: (job: PublishedJob) =>
     job.compensation
       ? {
@@ -80,15 +80,11 @@ export const JOB_FIELDS = {
   deadline: (job: PublishedJob) => jobDeadline(job),
 };
 
-export type JobFieldChange = FieldChange<typeof JOB_FIELDS>;
+type JobFieldChange = FieldChange<typeof JOB_FIELDS>;
 
-export type JobChangeKind =
-  | "pay-changed"
-  | "closed"
-  | "reopened"
-  | "deadline-changed";
+type JobChangeKind = "pay-changed" | "closed" | "reopened" | "deadline-changed";
 
-export interface JobSummary {
+interface JobSummary {
   id: string;
   title: string | null;
   employer: string | null;
@@ -121,7 +117,7 @@ export interface JobChangeSet {
   }>;
 }
 
-export function summarizeJob(job: PublishedJob): JobSummary {
+function summarizeJob(job: PublishedJob): JobSummary {
   return {
     id: jobKey(job),
     title: job.title,

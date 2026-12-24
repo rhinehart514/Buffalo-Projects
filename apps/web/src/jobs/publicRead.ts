@@ -26,7 +26,7 @@ import { jobSourceConfirmation } from "./trust";
 import { locationJobsPath, employerJobsPath } from "@/lib/pagePaths";
 import { jobKey } from "@/publicData/jobIds";
 
-export type PublicOpeningAttributes = Omit<
+type PublicOpeningAttributes = Omit<
   z.infer<typeof PublicJobAttributesSchema>,
   "builderFit"
 >;
@@ -76,7 +76,7 @@ export interface PublishedOpeningRead {
   readonly organizationRecord?: JobOrganizationRecord | null;
 }
 
-export interface PublishedOccupationRead {
+interface PublishedOccupationRead {
   /** O*NET-SOC 2019 code, e.g. "29-1141.00". */
   readonly code: string;
   /** The 2018 SOC detailed occupation, e.g. "29-1141". */

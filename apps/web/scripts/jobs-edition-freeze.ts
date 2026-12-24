@@ -48,7 +48,7 @@ async function writeFormatted(path: string, source: string): Promise<void> {
 }
 
 /** Rewrites jobsEditionFiles.ts and jobsEditionIndex.ts from the JSON files. */
-export async function writeJobsEditionRegistry(appRoot: string): Promise<void> {
+async function writeJobsEditionRegistry(appRoot: string): Promise<void> {
   const editions = publishedJobsEditions(appRoot);
   await writeFormatted(
     join(reportsDir(appRoot), "jobsEditionFiles.ts"),

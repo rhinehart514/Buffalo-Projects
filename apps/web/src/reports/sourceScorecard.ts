@@ -28,7 +28,7 @@ const ShareSchema = z
   .nullable()
   .describe("Fraction from 0 to 1; null when the source has no postings.");
 
-export const StatedSharesSchema = z
+const StatedSharesSchema = z
   .strictObject({
     pay: ShareSchema.describe(
       "Postings with quote-backed pay (what payDisclosed=true matches).",
@@ -54,9 +54,9 @@ export const StatedSharesSchema = z
     ),
   })
   .describe("Share of postings that state each fact.");
-export type StatedShares = z.infer<typeof StatedSharesSchema>;
+type StatedShares = z.infer<typeof StatedSharesSchema>;
 
-export const SourceAuditSchema = z.discriminatedUnion("status", [
+const SourceAuditSchema = z.discriminatedUnion("status", [
   z.strictObject({
     status: z.literal("audited"),
     week: z.string(),
@@ -88,12 +88,12 @@ export const SourceQualitySchema = z.strictObject({
   audit: SourceAuditSchema,
 });
 
-export const SourceScorecardRowSchema = SourceQualitySchema.extend({
+const SourceScorecardRowSchema = SourceQualitySchema.extend({
   sourceId: z.string(),
   organization: z.string().nullable(),
 });
 
-export const CorpusQualitySchema = z.strictObject({
+const CorpusQualitySchema = z.strictObject({
   postings: z.number().int().nonnegative(),
   stated: StatedSharesSchema,
   sources: z.number().int().nonnegative(),

@@ -4,10 +4,10 @@
 // it does not claim a license, ownership, endorsement, or continuing availability.
 // Excluded and failed candidates remain in the dated source audit.
 
-export type JobSourceImageRecommendation = "usable-contextually" | "logo-only";
-export type JobSourceImageFormat = "png" | "jpeg" | "webp" | "gif" | "ico";
+type JobSourceImageRecommendation = "usable-contextually" | "logo-only";
+type JobSourceImageFormat = "png" | "jpeg" | "webp" | "gif" | "ico";
 
-export interface JobSourceImageManifestEntry {
+interface JobSourceImageManifestEntry {
   sourceId: string;
   org: string;
   organization: string;

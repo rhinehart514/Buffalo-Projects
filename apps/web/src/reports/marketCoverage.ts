@@ -49,7 +49,7 @@ export const BENCHMARK_INDUSTRIES = {
   membershipOrgs: { ownership: ["5"], naics: "813" },
 } as const;
 
-export type BenchmarkIndustry = keyof typeof BENCHMARK_INDUSTRIES;
+type BenchmarkIndustry = keyof typeof BENCHMARK_INDUSTRIES;
 
 /** JOLTS openings rates, national, seasonally adjusted (FRED series IDs). */
 export const JOLTS_SERIES = {
@@ -67,7 +67,7 @@ export const JOLTS_SERIES = {
   JTS9000JOR: "Government",
 } as const;
 
-export type JoltsSeries = keyof typeof JOLTS_SERIES;
+type JoltsSeries = keyof typeof JOLTS_SERIES;
 
 export const LaborBenchmarksSchema = z.object({
   retrievedAt: z.iso.datetime(),

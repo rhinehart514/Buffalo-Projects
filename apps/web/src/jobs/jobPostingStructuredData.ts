@@ -36,14 +36,14 @@ const PAY_UNITS = {
   year: "YEAR",
 } as const;
 
-export interface JobPostingOrganization {
+interface JobPostingOrganization {
   readonly "@id": string;
   readonly name: string;
   readonly url: string;
 }
 
 /** What the page knows about the employer and posting beyond the record. */
-export interface JobPostingContext {
+interface JobPostingContext {
   /** The employer's own site or careers page, as `hiringOrganization.sameAs`. */
   readonly sameAs?: string | null;
   /** An absolute URL to the employer's own logo, never a job board's. */

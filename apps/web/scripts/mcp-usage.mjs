@@ -47,16 +47,16 @@ const PROJECT = process.env.BP_GCP_PROJECT ?? "buffalo-projects-4ca32";
 const SERVICE = "web";
 const SITE = "https://buffaloprojects.com";
 /** Long-retention bucket the `mcp-usage` sink writes to. */
-export const USAGE_BUCKET = "mcp-usage";
+const USAGE_BUCKET = "mcp-usage";
 /** Called by directories on connect, so it isn't evidence of use. */
-export const CONNECT_TOOLS = new Set(["get_buffalo_projects_vision"]);
+const CONNECT_TOOLS = new Set(["get_buffalo_projects_vision"]);
 /** Feed, calendar and JSON API reads (`logFeedRead`), counted apart from MCP calls. */
 export const FEED_READ_METHOD = LOG.methods.feedRead;
 /** A call turned away before it reached a tool (`logMcpRefusal`). */
-export const REFUSED_METHOD = LOG.methods.refused;
+const REFUSED_METHOD = LOG.methods.refused;
 /** Account steps (`logAccountStep`): no caller, only the account's hash. */
-export const ACCOUNT_CREATED = LOG.methods.accountCreated;
-export const KEY_CREATED = LOG.methods.keyCreated;
+const ACCOUNT_CREATED = LOG.methods.accountCreated;
+const KEY_CREATED = LOG.methods.keyCreated;
 const isAccountStep = (event) => String(event.method).startsWith("account/");
 /**
  * Names the apps people talk to give themselves when they connect. Everything
@@ -142,7 +142,7 @@ export function cloudEntriesToLines(entries) {
 
 /** Splits events into your own callers and everyone else. */
 /** Who follows the feeds and calendars: readers, returning readers, by feed and by ?via=. */
-export function summarizeFeeds(events, self = new Set()) {
+function summarizeFeeds(events, self = new Set()) {
   const reads = events.filter(
     (event) =>
       event.method === FEED_READ_METHOD &&
@@ -188,7 +188,7 @@ function median(values) {
 }
 
 /** What outside tool calls came to, per tool: errors, empty answers, median time. */
-export function summarizeOutcomes(events, self = new Set()) {
+function summarizeOutcomes(events, self = new Set()) {
   const byTool = {};
   for (const event of events) {
     if (
@@ -217,7 +217,7 @@ export function summarizeOutcomes(events, self = new Set()) {
 }
 
 /** Calls turned away, and how many of those networks signed in afterwards. */
-export function summarizeRefusals(events, self = new Set()) {
+function summarizeRefusals(events, self = new Set()) {
   const outside = (event) => !event.firstParty && !self.has(event.caller);
   const refused = events.filter(
     (event) => event.method === REFUSED_METHOD && outside(event),
@@ -248,7 +248,7 @@ export function summarizeRefusals(events, self = new Set()) {
  * made a real read, read on another day. Accounts our own tools use are left
  * out of the last three.
  */
-export function summarizeAccounts(events, self = new Set()) {
+function summarizeAccounts(events, self = new Set()) {
   const created = new Set();
   const keyed = new Set();
   const keysBy = {};

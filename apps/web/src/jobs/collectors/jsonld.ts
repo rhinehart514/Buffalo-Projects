@@ -40,7 +40,7 @@ const jsonLdConfig = {
   freshness: FreshnessSchema.optional(),
 };
 
-export type JsonLdCollectorConfig = CollectorConfig<typeof jsonLdConfig>;
+type JsonLdCollectorConfig = CollectorConfig<typeof jsonLdConfig>;
 
 export const jsonLdCollector = defineCollector({
   name: "jsonld",

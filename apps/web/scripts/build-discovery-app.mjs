@@ -15,7 +15,7 @@ export const discoveryHtmlOutput = resolve(
   webDirectory,
   "src/adapters/mcp/generated/discovery-card-html.ts",
 );
-export const projectsHtmlOutput = resolve(
+const projectsHtmlOutput = resolve(
   webDirectory,
   "src/adapters/mcp/generated/projects-card-html.ts",
 );

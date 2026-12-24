@@ -40,9 +40,7 @@ const wordPressRestConfig = {
   includeDetails: z.boolean().optional(),
 };
 
-export type WordPressRestCollectorConfig = CollectorConfig<
-  typeof wordPressRestConfig
->;
+type WordPressRestCollectorConfig = CollectorConfig<typeof wordPressRestConfig>;
 
 export const wordPressRestCollector = defineCollector({
   name: "wordpress-rest",
@@ -106,7 +104,7 @@ function postedAt(post: WordPressPost): string | null {
 }
 
 /** What a rendered posting page states that its REST record leaves empty. */
-export interface PostingPageDetail {
+interface PostingPageDetail {
   description: string | null;
   pay: string | null;
 }
@@ -121,7 +119,7 @@ const ELEMENTOR_SALARY =
   /elementor-heading-title[^>]*>\s*Salary:\s*<[\s\S]*?elementor-heading-title[^>]*>([\s\S]*?)<\/(?:h[1-6]|p|span|div)>/u;
 
 /** Pay from an Elementor posting page (HoliMont): "$16.50 Per Hour Starting". */
-export function elementorStatedPay(html: string): string | null {
+function elementorStatedPay(html: string): string | null {
   const value = stringValue(htmlText(ELEMENTOR_SALARY.exec(html)?.[1] ?? ""));
   return value && /\$\s?\d/u.test(value) ? value : null;
 }

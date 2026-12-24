@@ -40,7 +40,7 @@ const crelateConfig = {
   tenant: z.string(),
 };
 
-export type CrelateCollectorConfig = CollectorConfig<typeof crelateConfig>;
+type CrelateCollectorConfig = CollectorConfig<typeof crelateConfig>;
 
 export const crelateCollector = defineCollector({
   name: "crelate-rss",

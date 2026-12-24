@@ -145,9 +145,7 @@ function preferredJob(left: PublishedJob, right: PublishedJob): PublishedJob {
     : right;
 }
 
-export function sortPublishedJobs(
-  jobs: readonly PublishedJob[],
-): PublishedJob[] {
+function sortPublishedJobs(jobs: readonly PublishedJob[]): PublishedJob[] {
   return [...jobs].sort(
     (left, right) =>
       (
@@ -204,7 +202,7 @@ export function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
 export const MAX_RETAINED_SOURCE_AGE_DAYS = 5;
 const MAX_RETAINED_SOURCE_AGE_MS = MAX_RETAINED_SOURCE_AGE_DAYS * DAY_MS;
 
-export function retainablePreviousJobs(
+function retainablePreviousJobs(
   jobs: readonly PublishedJob[],
   now: Date,
 ): PublishedJob[] {
@@ -308,7 +306,7 @@ export const SOURCE_DROP_LIMITS = {
   employers: { share: 0.25, minimum: 4 },
 } as const satisfies Record<string, ShrinkLimit>;
 
-export const SUSPICIOUS_DROP_REASON = "suspicious drop";
+const SUSPICIOUS_DROP_REASON = "suspicious drop";
 
 function employerKey(job: PublishedJob): string {
   return (job.canonicalEmployer ?? job.employer ?? "").trim().toLowerCase();

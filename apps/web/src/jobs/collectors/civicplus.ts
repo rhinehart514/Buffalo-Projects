@@ -43,9 +43,7 @@ const civicPlusJobsConfig = {
   maxJobs: count.optional(),
 };
 
-export type CivicPlusJobsCollectorConfig = CollectorConfig<
-  typeof civicPlusJobsConfig
->;
+type CivicPlusJobsCollectorConfig = CollectorConfig<typeof civicPlusJobsConfig>;
 
 export const civicPlusJobsCollector = defineCollector({
   name: "civicplus-jobs",

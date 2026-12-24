@@ -31,10 +31,10 @@ import { schoolSpringCollector } from "./collectors/schoolspring";
 import { stateJobsNyCollector } from "./collectors/statejobsny";
 import { successFactorsRssCollector } from "./collectors/successfactors";
 import { talentBrewCollector } from "./collectors/talentbrew";
+import type { CollectorResult } from "./collectors/types";
 import { ukgRecruitingCollector } from "./collectors/ukg";
 import { wordPressRestCollector } from "./collectors/wordpress";
 import { workdayCollector } from "./collectors/workday";
-import type { CollectorResult } from "./collectors/types";
 
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
@@ -89,18 +89,20 @@ export type RuntimeCollectorConfig<A extends JobAdapter = JobAdapter> = {
   };
 }[A];
 
+type CollectByAdapter = {
+  [A in JobAdapter]: {
+    collect: (
+      config: CollectorConfigByAdapter[A],
+      options: CollectorFetchOptions,
+    ) => Promise<CollectorResult>;
+  };
+};
+
 /** One adapter's fetch, for a config that names it. */
 export function collectWithAdapter<A extends JobAdapter>(
   config: RuntimeCollectorConfig<A>,
   options: CollectorFetchOptions,
 ): Promise<CollectorResult> {
-  const collectors: {
-    [K in JobAdapter]: {
-      collect: (
-        config: CollectorConfigByAdapter[K],
-        options: CollectorFetchOptions,
-      ) => Promise<CollectorResult>;
-    };
-  } = JOB_COLLECTORS;
+  const collectors: CollectByAdapter = JOB_COLLECTORS;
   return collectors[config.adapter].collect(config, options);
 }

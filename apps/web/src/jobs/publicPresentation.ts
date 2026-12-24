@@ -46,7 +46,7 @@ export function collectionSlug(value: string): string {
  * Search pages need enough independently published facts to be useful without
  * pretending Buffalo Projects has the employer's full job description.
  */
-export function jobIndexQuality(job: PublishedJob): number {
+function jobIndexQuality(job: PublishedJob): number {
   return [
     Boolean(job.title),
     Boolean(employerName(job)),
@@ -61,7 +61,7 @@ export function jobIndexQuality(job: PublishedJob): number {
   ].filter(Boolean).length;
 }
 
-export const MIN_INDEXABLE_JOB_FACTS = 7;
+const MIN_INDEXABLE_JOB_FACTS = 7;
 
 export function isIndexableJob(job: PublishedJob): boolean {
   return jobIndexQuality(job) >= MIN_INDEXABLE_JOB_FACTS;
@@ -149,7 +149,7 @@ export function sectorCollectionPath(
   return value ? `/jobs/sector/${collectionSlug(value)}` : "/jobs";
 }
 
-export interface JobCollection {
+interface JobCollection {
   slug: string;
   label: string;
   jobs: PublishedJob[];

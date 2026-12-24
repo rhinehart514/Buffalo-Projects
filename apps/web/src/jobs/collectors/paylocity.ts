@@ -36,7 +36,7 @@ const paylocityConfig = {
   includeDetails: z.boolean().optional(),
 };
 
-export type PaylocityCollectorConfig = CollectorConfig<typeof paylocityConfig>;
+type PaylocityCollectorConfig = CollectorConfig<typeof paylocityConfig>;
 
 export const paylocityCollector = defineCollector({
   name: "paylocity-board",
@@ -70,8 +70,8 @@ const boardPageDataSchema = z.looseObject({
   Jobs: z.array(z.unknown()),
 });
 
-export type PaylocityBoardJob = z.infer<typeof boardJobSchema>;
-export type PaylocityPageData = z.infer<typeof boardPageDataSchema>;
+type PaylocityBoardJob = z.infer<typeof boardJobSchema>;
+type PaylocityPageData = z.infer<typeof boardPageDataSchema>;
 
 /** The pageData JSON text, parsed and checked for its Jobs list. */
 function parsePageData(json: string): PaylocityPageData {
@@ -147,7 +147,7 @@ function isWnyPlace(
  * page may place it), or in a WNY municipality. Boards of national employers
  * (Lactalis) list every plant.
  */
-export function paylocityJobMayBeWny(job: PaylocityBoardJob): boolean {
+function paylocityJobMayBeWny(job: PaylocityBoardJob): boolean {
   if (job.IsRemote) {
     return true;
   }
@@ -191,7 +191,7 @@ function boardLocation(job: PaylocityBoardJob): RawLocation | null {
   };
 }
 
-export function paylocityDetailUrl(jobId: number): string {
+function paylocityDetailUrl(jobId: number): string {
   return `${PAYLOCITY_ORIGIN}/Recruiting/Jobs/Details/${jobId}`;
 }
 

@@ -264,7 +264,7 @@ export function jobHistoryCsv(raw: JobHistory): string {
   return toCsv(JOB_HISTORY_CSV_HEADINGS, rows);
 }
 
-export interface SectorDaysListed {
+interface SectorDaysListed {
   sector: Sector;
   /** Median whole days listed, over spans that closed. */
   days: number;

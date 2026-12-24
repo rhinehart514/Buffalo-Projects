@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SourceLedgerRunStatusSchema = z.enum([
+const SourceLedgerRunStatusSchema = z.enum([
   "healthy",
   "partial",
   "retained",
@@ -107,7 +107,7 @@ export const SourcePageSchema = z.object({
     .describe("Pass as cursor for the next page; null on the last page."),
   totalSources: z.number().int().min(0),
 });
-export type SourcePage = z.infer<typeof SourcePageSchema>;
+type SourcePage = z.infer<typeof SourcePageSchema>;
 
 export function pageSourceRuns<T>(
   runs: readonly T[],
