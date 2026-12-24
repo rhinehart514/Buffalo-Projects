@@ -2,19 +2,16 @@ import type { JOB_SORTS } from "@buffalo/schema";
 import { z } from "zod";
 
 import { isJobEvidenceCurrent, isPostingActiveAtRead } from "./activeEvidence";
-import {
-  builderFit,
-  factWorkMode,
-  jobDeadline,
-  jobDegree,
-  jobSeniority,
-  jobWorkMode,
-} from "./facts";
+import { builderFit } from "./facts";
 import { normalizeCompensation } from "./normalize";
 import { employerPayFact, employerPayField } from "./payFactAdmission";
 import { roundToCents } from "./payPlausibility";
 import type { PublicJob } from "./publicJobSchema";
-import { jobPath } from "./publicPresentation";
+import {
+  isPublicUrl,
+  publicOpening,
+  type PublicOpening,
+} from "./publicOpening";
 import type {
   CompensationPeriod,
   CompensationProvenance,
@@ -22,6 +19,8 @@ import type {
   NormalizedJobPosting,
   PublishedJob,
 } from "./schema";
+
+import { jobKey } from "@/publicData/jobIds";
 
 /** How search results are ordered; both page by cursor. */
 export { JOB_SORTS } from "@buffalo/schema";
@@ -48,25 +47,6 @@ const CursorKeySchema = z.strictObject({
   tie: z.string().min(1).max(512),
 });
 
-function isPublicUrl(value: string | null | undefined): value is string {
-  return Boolean(value && /^https?:\/\//i.test(value));
-}
-
-function postingTie(posting: NormalizedJobPosting): string {
-  return (
-    posting.id ??
-    [
-      posting.sourceId,
-      posting.externalId,
-      posting.applicationUrl,
-      posting.url,
-      posting.title,
-    ]
-      .map((value) => value ?? "")
-      .join("\u001f")
-  );
-}
-
 export function postingCursorKey(
   posting: PublishedJob,
   firstSeenAt: string,
@@ -77,7 +57,7 @@ export function postingCursorKey(
     firstSeenAt,
     postedAt:
       parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null,
-    tie: postingTie(posting),
+    tie: jobKey(posting),
   };
 }
 
@@ -237,7 +217,10 @@ function publicImage(posting: NormalizedJobPosting) {
   };
 }
 
-function publicLocation(posting: PublishedJob) {
+function publicLocation(
+  posting: PublishedJob,
+  workMode: PublicOpening["workMode"],
+) {
   const { city, region, country } = posting.location;
   return {
     display:
@@ -249,29 +232,15 @@ function publicLocation(posting: PublishedJob) {
     city: city ?? null,
     region: region ?? null,
     country: country ?? null,
-    workMode: factWorkMode(posting),
-  };
-}
-
-/**
- * The filterable attributes with where each came from: "posting" (a
- * quote-backed fact or hiring-system field) or "classified" (a Jev decision
- * past its confidence gate). Null means neither says.
- */
-function publicAttributes(posting: PublishedJob) {
-  return {
-    workMode: jobWorkMode(posting),
-    degree: jobDegree(posting),
-    seniority: jobSeniority(posting),
-    builderFit: builderFit(posting),
+    workMode,
   };
 }
 
 /** Fact values with the posting text that states each one. */
-function publicFacts(posting: PublishedJob) {
+function publicFacts(posting: PublishedJob, pay: JobFacts["pay"]) {
   const { facts } = posting;
   return {
-    pay: employerPayFact(posting),
+    pay,
     experience: facts.experience,
     workMode: facts.workMode,
     deadline: facts.deadline,
@@ -293,7 +262,8 @@ export function toPublicJob(
   firstSeenAt: string,
 ): PublicJob {
   const source = posting.source;
-  const location = publicLocation(posting);
+  const opening = publicOpening(posting);
+  const location = publicLocation(posting, opening.workMode);
   return {
     id: posting.id,
     externalId: posting.externalId,
@@ -302,22 +272,22 @@ export function toPublicJob(
     employer: posting.employer,
     opportunityKind: posting.opportunityKind,
     sector: posting.sector,
-    workMode: factWorkMode(posting),
+    workMode: opening.workMode,
     employmentType: posting.employmentType,
     sourceTier: posting.sourceTier,
     freshness: posting.freshness,
     checkedAt: posting.checkedAt,
     firstSeenAt,
     postedAt: posting.postedAt,
-    deadline: jobDeadline(posting),
+    deadline: opening.deadline,
     url: isPublicUrl(posting.url) ? posting.url : null,
-    sourceUrl: isPublicUrl(source.sourceUrl) ? source.sourceUrl : null,
+    sourceUrl: opening.sourceUrl,
     applicationUrl: posting.applicationUrl,
-    pagePath: jobPath(posting),
+    pagePath: opening.path,
     location,
     compensation: publicCompensation(posting.compensation, posting.facts.pay),
-    facts: publicFacts(posting),
-    attributes: publicAttributes(posting),
+    facts: publicFacts(posting, opening.pay.fact),
+    attributes: opening.attributes,
     image: publicImage(posting),
     organizationRecord: posting.organizationRecord
       ? {
@@ -336,7 +306,7 @@ export function toPublicJob(
       id: posting.sourceId,
       sourceId: source.sourceId,
       organization: source.organization,
-      sourceUrl: isPublicUrl(source.sourceUrl) ? source.sourceUrl : null,
+      sourceUrl: opening.sourceUrl,
       sourceTier: posting.sourceTier,
       sector: posting.sector,
       geography: location.display,

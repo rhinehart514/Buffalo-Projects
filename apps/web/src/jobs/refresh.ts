@@ -98,8 +98,7 @@ function jobIdentity(job: PublishedJob): string {
   return (
     canonicalListingKey(job.applicationUrl) ??
     canonicalListingKey(job.url) ??
-    job.id ??
-    `${job.sourceId}:${job.externalId ?? job.title ?? "unknown"}`
+    jobKey(job)
   );
 }
 

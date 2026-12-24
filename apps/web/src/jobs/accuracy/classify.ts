@@ -18,6 +18,7 @@ import {
   type SourceObservation,
 } from "./sourceRead";
 
+import { jobKey } from "@/publicData/jobIds";
 import { moneyCandidates } from "@/services/propose";
 import { DAY_MS } from "@/time/duration";
 
@@ -45,7 +46,7 @@ export function shownJob(
   job: PublishedJob,
   publishedDescriptionIds: ReadonlySet<string>,
 ): ShownJob {
-  const jobId = job.id ?? `${job.sourceId}:${job.externalId ?? ""}`;
+  const jobId = jobKey(job);
   return {
     jobId,
     sourceId: job.sourceId,
