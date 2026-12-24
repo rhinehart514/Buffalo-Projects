@@ -4,6 +4,9 @@ import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { minutesIn } from "@/time/buffaloDate";
 import { buildCalendar, icsAt, icsText } from "@/time/calendar";
 
+/** Cancellations are written this far ahead, so subscribers see each gap. */
+const CANCELLED_THROUGH = "2029-12-31";
+
 /** One recurring event for the weekly cohort night. */
 export function buildWeeklyNightCalendar() {
   const night = WEEKLY_COHORT_NIGHT;
@@ -17,8 +20,7 @@ export function buildWeeklyNightCalendar() {
         icsAt("DTSTART", night.firstNight, start),
         icsAt("DTEND", night.firstNight, minutesIn(night.endTime)),
         `RRULE:FREQ=WEEKLY;BYDAY=${night.recurrenceDay}`,
-        // Include three years of cancellations so subscribers see holiday and one-off gaps.
-        ...skippedCohortNights("2029-12-31").map((date) =>
+        ...skippedCohortNights(CANCELLED_THROUGH).map((date) =>
           icsAt("EXDATE", date, start),
         ),
         "SUMMARY:Buffalo Projects Tuesday Night",
