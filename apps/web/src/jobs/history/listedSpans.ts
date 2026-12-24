@@ -1,5 +1,7 @@
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
 
+import { DAY_MS } from "@/time/duration";
+
 const sourceStarts = new WeakMap<JobHistory, Map<string, string>>();
 
 export function sourceFirstCollected(history: JobHistory): Map<string, string> {
@@ -33,7 +35,6 @@ export function closedSpanDays(
     return null;
   }
   return (
-    (Date.parse(interval.removedAt) - Date.parse(interval.listedAt)) /
-    86_400_000
+    (Date.parse(interval.removedAt) - Date.parse(interval.listedAt)) / DAY_MS
   );
 }

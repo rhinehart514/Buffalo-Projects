@@ -46,6 +46,7 @@ import {
   usStateCode,
 } from "@/places/geography";
 import { stableJobId } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 const UNKNOWN_SOURCE_ID = "unknown";
 
@@ -900,7 +901,6 @@ export function postingText(value: string | null): string | null {
 
 /** A hiring system's deadline further than this past the posted date is its default. */
 const MAX_DEADLINE_DAYS = 366;
-const DAY_MS = 86_400_000;
 
 /**
  * The hiring system's deadline, unless it cannot be a real one: isolved

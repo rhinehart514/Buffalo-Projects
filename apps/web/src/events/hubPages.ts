@@ -36,7 +36,7 @@ import {
 } from "./venuePages";
 import { eventVenueLabel } from "./venues";
 
-import { counted } from "@/lib/counted";
+import { listOf, counted } from "@/lib/counted";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { TITLE_LIMIT, metaDescription, pageTitle } from "@/lib/searchSnippet";
 import {
@@ -57,13 +57,6 @@ export interface PlaceLink {
   readonly address: string | null;
   /** The venue page, when it is indexable. */
   readonly path: string | null;
-}
-
-function listOf(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 function longDay(date: string): string {

@@ -22,6 +22,7 @@ import {
   QUEUE_SHOWN,
   type QueueItem,
 } from "@/projectRecord/queue";
+import { DAY_MS } from "@/time/duration";
 
 /*
  * The action queue (12/16): one list across every project, each item a fact
@@ -32,7 +33,6 @@ import {
  */
 
 const SNOOZE_DAYS = 7;
-const DAY_MS = 86_400_000;
 
 // What this browser keeps; anything that doesn't read as this is forgotten.
 const KeptSchema = z.object({

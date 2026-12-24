@@ -16,9 +16,9 @@ import type { StoredCheck } from "@buffalo/schema";
 import { REVENUE_CHECK_KEYS, USERS_CHECK_KEYS } from "./productStateKeys";
 
 import { counted } from "@/lib/counted";
+import { displayHost } from "@/lib/displayHost";
 import { timeAgo } from "@/time/ago";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 /** How far back opens, answers and visitors count. */
 export const USED_DAYS = 30;
@@ -46,14 +46,6 @@ const WORD: Record<ProductStage, string> = {
 
 /** Statuses a sign-in or bot wall answers with: the page is there. */
 const WALL_STATUSES: ReadonlySet<number> = new Set([401, 403, 429]);
-
-function hostWords(address: string): string {
-  try {
-    return new URL(address).hostname.replace(/^www\./u, "");
-  } catch {
-    return address;
-  }
-}
 
 /** What would prove a step, in words that finish "Live next: ...". */
 const NEEDS: Record<ProductStage, string> = {
@@ -192,7 +184,7 @@ function answered(input: ProductStateInput): string | null {
     input.siteStatus !== null &&
     WALL_STATUSES.has(input.siteStatus)
   ) {
-    return `listed at ${hostWords(input.address)}, behind a wall`;
+    return `listed at ${displayHost(input.address) ?? input.address}, behind a wall`;
   }
   const { deploy } = input;
   if (

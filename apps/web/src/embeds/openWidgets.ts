@@ -11,6 +11,7 @@ import { FUNDING_KIND_LABELS, type FundingProgram } from "@/funding/contracts";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import type { OpenRolesRead } from "@/organizations/openRolesRead";
 import { escapeHtml } from "@/services/emailHtml";
+import { DAY_MS } from "@/time/duration";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
 /**
@@ -152,8 +153,7 @@ function shortDay(day: string): string {
 
 function daysBetween(from: string, to: string): number {
   return Math.round(
-    (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) /
-      86_400_000,
+    (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / DAY_MS,
   );
 }
 

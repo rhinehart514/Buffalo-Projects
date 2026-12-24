@@ -17,6 +17,7 @@ import { StatusWord } from "@/components/ui/StatusWord";
 import { OutboundClickReportSchema } from "@/lib/outboundClickReport";
 import { cn } from "@/lib/utils";
 import { getIdToken } from "@/services/http/getIdToken";
+import { DAY_MS } from "@/time/duration";
 
 /** A read that failed says so; it never stands in as a zero. */
 type Read<T> =
@@ -92,7 +93,6 @@ const logsSchema = z.object({
     ),
   }),
 });
-const DAY_MS = 86_400_000;
 
 const adoptionSchema = z.object({
   data: z.object({

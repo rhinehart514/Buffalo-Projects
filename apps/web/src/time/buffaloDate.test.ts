@@ -5,7 +5,7 @@ import {
   buffaloEpoch,
   calendarDay,
   localWallMinutes,
-  shortClockLabel,
+  formatClock,
   thanksgivingDay,
   weekStart,
 } from "./buffaloDate";
@@ -65,11 +65,13 @@ describe("Buffalo calendar arithmetic", () => {
   });
 
   it("labels whole hours, minutes, noon and midnight for the public schedule", () => {
-    expect(shortClockLabel(18 * 60)).toBe("6 pm");
-    expect(shortClockLabel(17 * 60 + 30)).toBe("5:30 pm");
-    expect(shortClockLabel(9 * 60 + 5)).toBe("9:05 am");
-    expect(shortClockLabel(12 * 60)).toBe("12 pm");
-    expect(shortClockLabel(0)).toBe("12 am");
+    expect(formatClock(18 * 60, "6 pm")).toBe("6 pm");
+    expect(formatClock(17 * 60 + 30, "6 pm")).toBe("5:30 pm");
+    expect(formatClock(9 * 60 + 5, "6 pm")).toBe("9:05 am");
+    expect(formatClock(12 * 60, "6 pm")).toBe("12 pm");
+    expect(formatClock(0, "6 pm")).toBe("12 am");
+    expect(formatClock(18 * 60, "6:00 PM")).toBe("6:00 PM");
+    expect(formatClock(18 * 60 + 5, "6 PM")).toBe("6:05 PM");
   });
 
   it("computes Thanksgiving as the fourth Thursday", () => {

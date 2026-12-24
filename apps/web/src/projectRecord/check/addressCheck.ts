@@ -26,6 +26,7 @@ import { productState, type ProductState } from "./productState";
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { fetchPinnedHttp } from "@/lib/http/pinnedHttpFetch";
 import { timeAgo } from "@/time/ago";
+import { DAY_MS } from "@/time/duration";
 
 const USER_AGENT =
   "BuffaloProjectsCheck/1.0 (+https://buffaloprojects.com/check)";
@@ -437,7 +438,7 @@ function defaultCertificateDaysLeft(
         socket.end();
         resolve(
           validTo
-            ? Math.floor((Date.parse(validTo) - Date.now()) / 86_400_000)
+            ? Math.floor((Date.parse(validTo) - Date.now()) / DAY_MS)
             : null,
         );
       },
@@ -559,7 +560,7 @@ async function readRepository(
     "X-GitHub-Api-Version": "2022-11-28",
   };
   const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-  const since = new Date(now.getTime() - 30 * 86_400_000).toISOString();
+  const since = new Date(now.getTime() - 30 * DAY_MS).toISOString();
   try {
     const [repoResponse, commitsResponse] = await Promise.all([
       fetcher(base, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }),
@@ -1081,7 +1082,7 @@ export async function checkAddress(
         .flatMap((event) => (event.at ? [event.at] : []))
         .sort()
         .reverse();
-      const monthAgo = now.getTime() - 30 * 86_400_000;
+      const monthAgo = now.getTime() - 30 * DAY_MS;
       published = {
         count30d: times.filter((at) => Date.parse(at) >= monthAgo).length,
         latestAt: times[0] ?? null,

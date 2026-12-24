@@ -2,8 +2,7 @@ import type { JobHistory, JobHistoryRecord } from "./jobHistory";
 import { sourceFirstCollected } from "./listedSpans";
 
 import { canonicalTitle } from "@/jobs/normalize";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 /**
  * A posting gone for less than this and back under the same ID is read as a

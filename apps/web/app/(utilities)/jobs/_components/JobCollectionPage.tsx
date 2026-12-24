@@ -43,8 +43,7 @@ import {
   type RequisitionGroup,
 } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-const HOUR_MS = 3_600_000;
+import { HOUR_MS } from "@/time/duration";
 
 /**
  * Stale when the latest run could not confirm the job at its source and the

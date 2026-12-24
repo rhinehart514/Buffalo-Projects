@@ -8,8 +8,7 @@ import { skillSentence } from "@/jobs/postingSkills";
 import type { JobFacts, JobSkill } from "@/jobs/schema";
 import { plainText } from "@/jobs/statedEmploymentType";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 /**
  * A quote as a reader sees it: the posting's own words without the Markdown

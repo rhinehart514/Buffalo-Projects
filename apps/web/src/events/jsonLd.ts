@@ -14,7 +14,7 @@ import { cleanVenueText } from "./venues";
 
 import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
 import { isWnyLocationText } from "@/places/geography";
-import { todayIso as localDate } from "@/time/buffaloDate";
+import { clockLabel, todayIso as localDate } from "@/time/buffaloDate";
 
 // JSON-LD is untrusted page data: every field is optional, and a malformed
 // value reads as missing (catch) instead of hiding the rest of the event.
@@ -153,13 +153,6 @@ function eventUrl(node: EventNode, feed: EventFeed): string {
   return feed.url;
 }
 
-function wallTime(value: string): string {
-  const [, hourText = "0", minute = "00"] =
-    /T(\d{2}):(\d{2})/.exec(value) ?? [];
-  const hour = Number(hourText);
-  return `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`;
-}
-
 /**
  * Reads schema.org Event markup. The page's own structured data states every
  * field, so nothing here needs a model or a quote check.
@@ -258,7 +251,7 @@ export function parseJsonLdEvents(
           ? `${startDate} to ${endText}`
           : startDate
         : floating
-          ? `${startDate} ${wallTime(startText)}${endFloating && endText ? ` to ${wallTime(endText)}` : ""}`
+          ? `${startDate} ${clockLabel(startText)}${endFloating && endText ? ` to ${clockLabel(endText)}` : ""}`
           : localDateTimeRange(
               start!,
               end && !Number.isNaN(end.getTime()) ? end : null,

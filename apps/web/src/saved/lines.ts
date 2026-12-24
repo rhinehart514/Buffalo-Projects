@@ -1,5 +1,6 @@
 import type { SavedNow, SavedOpportunity } from "@/next-steps/contracts";
 import { formatBuffaloDate } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** One saved thing as Saved lists it. */
 export interface SavedLine {
@@ -35,7 +36,7 @@ const wordOf = (id: string) =>
 function dayOf(id: string, date: string, today: string): string {
   const year = date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric";
   // A deadline a few weeks off needs no year, even past New Year's.
-  const far = Math.abs(Date.parse(date) - Date.parse(today)) > 180 * 86_400_000;
+  const far = Math.abs(Date.parse(date) - Date.parse(today)) > 180 * DAY_MS;
   const shown = formatBuffaloDate(date, {
     month: "short",
     year: far ? year : undefined,

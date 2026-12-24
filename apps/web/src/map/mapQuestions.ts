@@ -1,3 +1,4 @@
+import { listOf } from "@/lib/counted";
 import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -13,13 +14,6 @@ export interface MapQuestion {
 
 function count(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-}
-
-function listOf(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 function latest(values: readonly string[]): string | null {

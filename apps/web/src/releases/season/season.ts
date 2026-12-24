@@ -1,13 +1,10 @@
-import {
-  doorNumber,
-  isWeekend,
-  SEASON_LAST_DOOR,
-  seasonDoorDates,
-} from "./handoff";
+import { doorNumber, SEASON_LAST_DOOR, seasonDoorDates } from "./handoff";
 
 import { counted } from "@/lib/counted";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { liveReleases, RELEASES_PATH, type Release } from "@/releases/releases";
+import { isWeekend } from "@/time/buffaloDate";
+import { icsText, icsStamp, icsAllDay, buildCalendar } from "@/time/calendar";
 
 /*
  * Season's Launchings (canvas: Explore · Holiday card + advent calendar).
@@ -248,10 +245,6 @@ export function doorCalendarPath(door: Pick<SeasonDoor, "date">): string {
   return `${RELEASES_PATH}/door.ics?date=${door.date}`;
 }
 
-function icsText(value: string): string {
-  return value.replace(/[\\;,]/gu, (match) => `\\${match}`);
-}
-
 /** An all-day event for the day a door opens, or null for a date with no door or a weekend. */
 export function doorCalendar(
   date: string,
@@ -261,31 +254,24 @@ export function doorCalendar(
     return null;
   }
   const number = doorNumber(date);
-  const next = at(date);
-  next.setUTCDate(next.getUTCDate() + 1);
-  const compact = (iso: string) => iso.slice(0, 10).replaceAll("-", "");
   const last = date === SEASON_LAST_DOOR;
   const summary = last
     ? "Buffalo Projects: the last door, Tuesday nights are back"
     : `Buffalo Projects: Door ${number} opens`;
   const url = `${PUBLIC_SITE_URL}${RELEASES_PATH}?door=${number}`;
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Buffalo Projects//Season's Launchings//EN",
-    "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    `UID:season-door-${date}@buffaloprojects.com`,
-    `DTSTAMP:${stamp.toISOString().replace(/[-:]/gu, "").slice(0, 15)}Z`,
-    `DTSTART;VALUE=DATE:${compact(date)}`,
-    `DTEND;VALUE=DATE:${compact(next.toISOString())}`,
-    `SUMMARY:${icsText(summary)}`,
-    `DESCRIPTION:${icsText(`What's behind the door, once it ships: ${url}`)}`,
-    `URL:${url}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-    "",
-  ].join("\r\n");
+  return buildCalendar({
+    product: "Season's Launchings",
+    events: [
+      [
+        `UID:season-door-${date}@buffaloprojects.com`,
+        `DTSTAMP:${icsStamp(stamp)}`,
+        ...icsAllDay(date),
+        `SUMMARY:${icsText(summary)}`,
+        `DESCRIPTION:${icsText(`What's behind the door, once it ships: ${url}`)}`,
+        `URL:${url}`,
+      ],
+    ],
+  });
 }
 
 export interface WeeklyDoor {

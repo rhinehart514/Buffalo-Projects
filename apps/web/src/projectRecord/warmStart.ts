@@ -7,6 +7,8 @@ import {
 
 import { readBySource } from "./core";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
  * A warm start (12/17): a compact, sourced summary of a project for an agent
  * picking up work on it. Only lines a source's own reader wrote; simulated
@@ -19,7 +21,6 @@ import { readBySource } from "./core";
 
 export const WARM_START_DAYS = 28;
 
-const DAY_MS = 86_400_000;
 const NEWEST = 3;
 const OTHER_LINES = 8;
 

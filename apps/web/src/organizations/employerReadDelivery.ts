@@ -21,6 +21,7 @@ import {
   oneClickUnsubscribeHeaders,
   type Mailer,
 } from "@/services/mailer";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -87,7 +88,7 @@ function named(titles: readonly string[]): string {
 
 const longDay = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", {
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
     dateStyle: "long",
   });
 

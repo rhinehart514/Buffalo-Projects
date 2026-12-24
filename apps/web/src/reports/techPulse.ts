@@ -10,7 +10,7 @@ import {
   type JobGroup,
   type JobTrends,
 } from "@/jobs/history/jobTrends";
-import { csvCell } from "@/lib/csvCell";
+import { toCsv } from "@/lib/csv";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
@@ -276,8 +276,6 @@ function sliceRows(scope: "tech" | "all", data: PulseSlice): CsvRow[] {
   ];
 }
 
-const cell = csvCell;
-
 /**
  * The edition's aggregate tables, one table row per line. Opened and closed
  * are blank in the baseline edition, which reports no movement.
@@ -304,12 +302,12 @@ export function techPulseCsv(edition: TechPulseEdition): string {
       employer.active,
     ]),
   ];
-  return `${[
-    TECH_PULSE_CSV_HEADINGS.map(cell).join(","),
-    ...rows.map((row) =>
+  return toCsv(
+    TECH_PULSE_CSV_HEADINGS,
+    rows.map((row) =>
       TECH_PULSE_CSV_HEADINGS.map((_, index) =>
-        cell(index === 0 ? edition.edition : (row[index - 1] ?? null)),
-      ).join(","),
+        index === 0 ? edition.edition : (row[index - 1] ?? null),
+      ),
     ),
-  ].join("\n")}\n`;
+  );
 }

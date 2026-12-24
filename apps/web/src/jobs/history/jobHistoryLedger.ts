@@ -16,6 +16,7 @@ import { mergeReissuedPostings } from "./reissuedPostings";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { collectionSlug } from "@/jobs/publicPresentation";
 import { jobKey } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 let parsed: JobHistory | null = null;
 
@@ -95,7 +96,7 @@ export function recentPeakOpenings(history: {
   >;
 }): Map<string, number> {
   const since = new Date(
-    Date.parse(history.updatedAt) - HOLD_INDEX_DAYS * 864e5,
+    Date.parse(history.updatedAt) - HOLD_INDEX_DAYS * DAY_MS,
   ).toISOString();
   const snapshots = history.snapshots.filter((at) => at >= since);
   const counts = new Map<string, number[]>();

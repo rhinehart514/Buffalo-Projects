@@ -8,7 +8,8 @@ import {
   releasesForAgents,
   type Release,
 } from "./releases";
-import { isWeekend, seasonDoorDates } from "./season/handoff";
+import { seasonDoorDates } from "./season/handoff";
+import { isWeekend } from "@/time/buffaloDate";
 
 const item = {
   says: "s",

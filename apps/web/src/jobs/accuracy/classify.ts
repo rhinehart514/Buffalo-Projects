@@ -18,6 +18,7 @@ import {
 } from "./sourceRead";
 
 import { moneyCandidates } from "@/services/propose";
+import { DAY_MS } from "@/time/duration";
 
 /** What a published job shows, as the audit compares it. */
 export interface ShownJob {
@@ -99,7 +100,7 @@ function differentPlace(
 }
 
 function dayGap(left: string, right: string): number {
-  return Math.abs(Date.parse(left) - Date.parse(right)) / 86_400_000;
+  return Math.abs(Date.parse(left) - Date.parse(right)) / DAY_MS;
 }
 
 function money(value: number): string {

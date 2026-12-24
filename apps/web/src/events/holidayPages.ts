@@ -27,9 +27,9 @@ import { eventStartMinutes, newestCheckedAt } from "./topics";
 import { eventVenue } from "./venuePages";
 import { venueAddress } from "./venues";
 
-import { counted } from "@/lib/counted";
+import { listOf, counted } from "@/lib/counted";
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
-import { addDays, shortClockLabel } from "@/time/buffaloDate";
+import { addDays, formatClock } from "@/time/buffaloDate";
 import { thanksgivingDay } from "@/time/buffaloDate";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -46,13 +46,6 @@ export interface HolidayThemeLink {
 }
 
 type EventNode = NonNullable<ReturnType<typeof occurrenceJsonLd>>;
-
-function listOf(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
 
 function longDay(date: string): string {
   return formatBuffaloDate(date, {
@@ -286,7 +279,7 @@ function timedList(events: readonly TimedEvent[], limit: number): string {
     if (place) {
       places.add(place);
     }
-    const detail = [start === null ? null : shortClockLabel(start), place]
+    const detail = [start === null ? null : formatClock(start, "6 pm"), place]
       .filter(Boolean)
       .join(", ");
     named.push(`${event.name}${detail ? ` (${detail})` : ""}`);
@@ -298,7 +291,7 @@ function timedList(events: readonly TimedEvent[], limit: number): string {
 function ballDropSentence(drop: TimedEvent): string {
   const place = venueAndTown(drop.event);
   return `Buffalo's ball drop celebration ${
-    drop.start === null ? "is" : `starts at ${shortClockLabel(drop.start)}`
+    drop.start === null ? "is" : `starts at ${formatClock(drop.start, "6 pm")}`
   } on ${longDay(drop.date)}${place ? `, at ${place}` : ""}.`;
 }
 

@@ -90,6 +90,7 @@ import { rolePath } from "@/jobs/roles";
 import { employerPayWords, shortPay } from "@/jobs/shortPay";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { counted } from "@/lib/counted";
+import { displayHost } from "@/lib/displayHost";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import {
@@ -211,14 +212,6 @@ function Facts({
       ))}
     </dl>
   );
-}
-
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
 }
 
 function descriptionFor(
@@ -745,7 +738,7 @@ export default async function JobDetailPage({ params }: Props) {
               <p>
                 A source also lists this role:{" "}
                 <a href={alsoListedAt} rel="noopener noreferrer nofollow">
-                  {hostname(alsoListedAt)}
+                  {displayHost(alsoListedAt) ?? alsoListedAt}
                 </a>
                 .
               </p>
@@ -802,7 +795,7 @@ export default async function JobDetailPage({ params }: Props) {
         <div className={styles["aside"]}>
           <ApplyByTile
             deadline={compiledJob.deadline}
-            closesAt={applyAt ? hostname(applyAt) : null}
+            closesAt={applyAt ? (displayHost(applyAt) ?? applyAt) : null}
           />
           <RecordActions
             primary={

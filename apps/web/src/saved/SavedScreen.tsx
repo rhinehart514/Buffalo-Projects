@@ -20,6 +20,7 @@ import { X } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 import { useOwnerRead } from "@/stores/ownerReads";
 import { todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 import { weekApi, type WeekApi, weekKey } from "@/week/weekApi";
 
 /*
@@ -29,7 +30,6 @@ import { weekApi, type WeekApi, weekKey } from "@/week/weekApi";
  * what this device kept.
  */
 
-const DAY_MS = 86_400_000;
 /** A first look counts the last seven days as new. */
 const FIRST_LOOK_DAYS = 7;
 const SIGN_IN = `/signin?redirect=${encodeURIComponent("/saved")}`;

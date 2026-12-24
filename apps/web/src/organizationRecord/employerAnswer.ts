@@ -3,6 +3,8 @@
  * worth showing. Client-safe: the same words are previewed on the reply
  * screen and shown on the Organization and job pages.
  */
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 export const EMPLOYER_ANSWERS = [
   "still_hiring",
@@ -44,7 +46,7 @@ export interface PublishedAnswer {
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 /** "Nov 10", in Buffalo time. */
@@ -66,7 +68,7 @@ export function isFreshAnswer(at: string, nowMs: number): boolean {
   const given = Date.parse(at);
   return (
     Number.isFinite(given) &&
-    nowMs - given <= ANSWER_FRESH_DAYS * 86_400_000 &&
+    nowMs - given <= ANSWER_FRESH_DAYS * DAY_MS &&
     given <= nowMs + 60_000
   );
 }

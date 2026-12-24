@@ -6,7 +6,7 @@ import {
   type WnyCounty,
 } from "./sources";
 
-import { csvCell } from "@/lib/csvCell";
+import { toCsv } from "@/lib/csv";
 import { addDays, todayIso } from "@/time/buffaloDate";
 
 /**
@@ -336,8 +336,5 @@ export function publicRecordsCsv(counts: PublicRecordCounts): string {
       );
     }
   }
-  const lines = [PUBLIC_RECORDS_CSV_HEADINGS, ...rows].map((row) =>
-    row.map(csvCell).join(","),
-  );
-  return `${lines.join("\n")}\n`;
+  return toCsv(PUBLIC_RECORDS_CSV_HEADINGS, rows);
 }

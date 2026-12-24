@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import { TEAM_LIMITS, type TeamRole } from "@buffalo/schema";
 import type {
@@ -19,6 +19,7 @@ import {
   type TeamMember,
 } from "./contracts";
 
+import { hashToken } from "@/lib/hashToken";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import {
   releaseOwnerlessProjects,
@@ -26,6 +27,7 @@ import {
   unlinkTeam,
 } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 // teams/{teamId}                     the team's name, its columns and saved views,
 //                                    and its join link while it is on
@@ -41,8 +43,6 @@ const invites = (db: Firestore) => db.collection("teamInvites");
 export const teamValues = (db: Firestore) => db.collection("teamValues");
 const organizationTeams = (db: Firestore) => db.collection("organizationTeams");
 const memberId = (teamId: string, uid: string) => `${teamId}_${uid}`;
-const tokenHash = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
 /** 32 url-safe characters; nobody finds a team by guessing one. */
 const newToken = () =>
   randomBytes(24)
@@ -269,10 +269,10 @@ export async function makeInvite(
     reusable: false,
     createdAt: now.toISOString(),
     expiresAt: new Date(
-      now.getTime() + TEAM_LIMITS.inviteDays * 86_400_000,
+      now.getTime() + TEAM_LIMITS.inviteDays * DAY_MS,
     ).toISOString(),
   });
-  const id = tokenHash(token);
+  const id = hashToken(token);
   await invites(db).doc(id).create(invite);
   return { token, invite: { ...invite, id } };
 }
@@ -346,11 +346,11 @@ export async function setJoinLink(
     const current = joinLinkSchema.safeParse((await tx.get(teamRef)).data())
       .data?.joinLink;
     if (current) {
-      tx.delete(invites(db).doc(tokenHash(current)));
+      tx.delete(invites(db).doc(hashToken(current)));
     }
     if (token) {
       tx.set(
-        invites(db).doc(tokenHash(token)),
+        invites(db).doc(hashToken(token)),
         teamInviteSchema.parse({
           teamId,
           invitedBy: uid,
@@ -370,7 +370,7 @@ async function inviteFor(db: Firestore, token: string, now: Date) {
   if (!teamTokenSchema.safeParse(token).success) {
     return null;
   }
-  const ref = invites(db).doc(tokenHash(token));
+  const ref = invites(db).doc(hashToken(token));
   const invite = teamInviteSchema.safeParse((await ref.get()).data()).data;
   if (
     !invite ||
@@ -664,11 +664,11 @@ export async function departTeams(
     const link = joinLinkSchema.safeParse((await ref.get()).data()).data;
     if (
       link &&
-      (await invites(db).doc(tokenHash(link.joinLink)).get()).get(
+      (await invites(db).doc(hashToken(link.joinLink)).get()).get(
         "invitedBy",
       ) === uid
     ) {
-      await invites(db).doc(tokenHash(link.joinLink)).delete();
+      await invites(db).doc(hashToken(link.joinLink)).delete();
       await ref.update({ joinLink: null });
     }
     await syncTeam(db, membership.teamId, { without: uid });

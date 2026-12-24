@@ -14,6 +14,7 @@ import {
   type PublishedAnswer,
 } from "@/organizationRecord/employerAnswer";
 import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * What the Organization page tells a job seeker about one employer's open
@@ -22,8 +23,6 @@ import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
  * Everything here is read from the job history and the posting itself; nothing
  * is estimated.
  */
-
-const DAY_MS = 86_400_000;
 
 export type OpenRoleJob = Pick<
   PublishedJob,

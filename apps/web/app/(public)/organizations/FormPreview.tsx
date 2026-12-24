@@ -2,6 +2,7 @@ import styles from "./OrganizationForms.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Mark } from "@/components/ui/Mark";
+import { displayHost } from "@/lib/displayHost";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { organizationMark } from "@/organizations/marks";
 import {
@@ -178,13 +179,9 @@ export function CorrectionsPreview({
 }) {
   const hosts = [
     ...new Set(
-      projection.sources.flatMap((source) => {
-        try {
-          return [new URL(source.canonicalUrl).hostname.replace(/^www\./u, "")];
-        } catch {
-          return [];
-        }
-      }),
+      projection.sources.flatMap(
+        (source) => displayHost(source.canonicalUrl) ?? [],
+      ),
     ),
   ];
   return (

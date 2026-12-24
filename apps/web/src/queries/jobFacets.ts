@@ -22,7 +22,7 @@ import {
 import { isTechOpening } from "@/jobs/occupations";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
-import { counted, noun } from "@/lib/counted";
+import { listOf, counted, noun } from "@/lib/counted";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -175,13 +175,6 @@ const REGION_SCOPE = "in Buffalo and Western New York";
 /** Ends a sentence once, even after a name that ends in a period ("People Inc."). */
 function sentence(text: string): string {
   return text.endsWith(".") ? text : `${text}.`;
-}
-
-function listOf(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 /** "Getzville, NY" when nearly every opening there says New York, as searchers type it. */

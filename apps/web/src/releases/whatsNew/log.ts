@@ -4,8 +4,7 @@ import {
   type Release,
   type ReleaseLink,
 } from "@/releases/releases";
-import { isWeekend } from "@/releases/season/handoff";
-import { addDays, todayIso } from "@/time/buffaloDate";
+import { weekday, isWeekend, addDays, todayIso } from "@/time/buffaloDate";
 
 /**
  * The one daily log behind What's new, the sidebar's shipped line, the nav
@@ -176,8 +175,7 @@ export function streakWeeks(
   for (const entry of log) {
     counts.set(entry.date, (counts.get(entry.date) ?? 0) + 1);
   }
-  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
-  const start = addDays(today, -weekday - (weeks - 1) * 7);
+  const start = addDays(today, -weekday(today) - (weeks - 1) * 7);
   return Array.from({ length: weeks }, (_, week) =>
     Array.from({ length: 7 }, (_, dow) => {
       const date = addDays(start, week * 7 + dow);

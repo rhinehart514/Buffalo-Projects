@@ -1,4 +1,5 @@
 import { BUFFALO_TIME_ZONE, thanksgivingDay } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 const FIRST_NIGHT = "2026-10-13";
 const WEEKLY_DAY = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -28,7 +29,6 @@ export const WEEKLY_COHORT_NIGHT = {
 /** "Tuesdays, 6–9 pm" — the confirmed meeting time, for public copy. */
 export const WEEKLY_MEETING_TIME = `${WEEKLY_COHORT_NIGHT.day}s, ${WEEKLY_COHORT_NIGHT.hours}`;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 
 function isoDay(ms: number) {

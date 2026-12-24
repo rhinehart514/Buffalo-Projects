@@ -1,4 +1,5 @@
 import { liveReleases, RELEASE_RUN, type Release } from "@/releases/releases";
+import { isWeekend, addDays } from "@/time/buffaloDate";
 
 /*
  * Where the holiday card stands for the workspace (canvas: Explore ·
@@ -9,18 +10,6 @@ import { liveReleases, RELEASE_RUN, type Release } from "@/releases/releases";
 
 /** The last door. The card stays one click away until this day. */
 export const SEASON_LAST_DOOR = "2027-01-05";
-
-function addDays(day: string, days: number): string {
-  const date = new Date(`${day}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
-/** Releases ship Monday to Friday; a weekend door stays shut. */
-export function isWeekend(date: string): boolean {
-  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
-  return day === 0 || day === 6;
-}
 
 /** Every door's date on the calendar, Dec 18 to Jan 1, then Jan 5. Weekends included: they are drawn, and marked off. */
 export function seasonDoorDates(): string[] {

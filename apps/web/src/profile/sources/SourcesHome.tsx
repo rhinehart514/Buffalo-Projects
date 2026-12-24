@@ -64,6 +64,7 @@ import type { SourceRow } from "@/projectRecord/connectors/connect";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
 import { readOwner } from "@/stores/ownerReads";
+import { DAY_MS } from "@/time/duration";
 
 /*
  * Sources, a tab of Projects (12/14, the coverage map on the Instrument
@@ -77,7 +78,6 @@ import { readOwner } from "@/stores/ownerReads";
 const PHONE = "(max-width: 639px)";
 /** The figure line's own height, so a chart never reaches the label above. */
 const LEAD_CHART = 22;
-const DAY_MS = 86_400_000;
 
 function subscribePhone(onChange: () => void): () => void {
   const query = window.matchMedia(PHONE);

@@ -15,6 +15,8 @@ import { Eye, PenLine } from "@/icons";
 import { enter, MOTION } from "@/lib/animations";
 import { agentMarkOf } from "@/profile/marks";
 import type { AgentCall, AgentCallsView } from "@/projectRecord/agentsContract";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { HOUR_MS } from "@/time/duration";
 
 /*
  * The log (12/14): one row per record tool an agent called, newest on top,
@@ -24,7 +26,6 @@ import type { AgentCall, AgentCallsView } from "@/projectRecord/agentsContract";
  * asks every few seconds what is new; new rows enter at the top.
  */
 
-const HOUR_MS = 3_600_000;
 const HOURS = 24;
 const POLL_MS = 5000;
 /** An agent that called within this long is connected now. */
@@ -32,17 +33,17 @@ const NOW_MS = 5 * 60_000;
 const SHOWN = 50;
 
 const time = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   hour: "numeric",
   minute: "2-digit",
 });
 const day = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   month: "short",
   day: "numeric",
 });
 const dayKey = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 /** "2:14 PM" today, "Dec 12, 2:14 PM" before. */

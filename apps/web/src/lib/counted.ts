@@ -16,3 +16,10 @@ export function noun(count: number, one: string, many = `${one}s`): string {
 export function counted(count: number, one: string, many = `${one}s`): string {
   return `${figures.format(count)} ${noun(count, one, many)}`;
 }
+
+/** "Buffalo", "Buffalo and Amherst", "Buffalo, Amherst and Depew". */
+export function listOf(names: readonly string[]): string {
+  return names.length < 2
+    ? names.join("")
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}

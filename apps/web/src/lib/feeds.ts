@@ -131,3 +131,17 @@ export function feedResponse(
         },
       });
 }
+
+/** A calendar file to subscribe to, or with `download` to add once. */
+export function calendarResponse(
+  body: string,
+  options: { filename: string; cache: string; download?: boolean },
+): Response {
+  return new Response(body, {
+    headers: {
+      "Cache-Control": options.cache,
+      "Content-Disposition": `${options.download ? "attachment" : "inline"}; filename="${options.filename}.ics"`,
+      "Content-Type": "text/calendar; charset=utf-8",
+    },
+  });
+}

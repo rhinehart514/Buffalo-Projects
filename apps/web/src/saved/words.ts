@@ -1,7 +1,7 @@
 import { lookedLabel } from "@/jobs/SinceYouLooked";
 import { formatBuffaloDate } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
-const DAY_MS = 86_400_000;
 const shortDay = (ms: number) =>
   formatBuffaloDate(new Date(ms).toISOString(), {
     month: "short",

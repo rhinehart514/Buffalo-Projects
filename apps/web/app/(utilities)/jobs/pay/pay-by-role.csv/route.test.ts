@@ -15,7 +15,7 @@ describe("GET /jobs/pay/pay-by-role.csv", () => {
     vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
     const response = GET();
     const csv = await response.text();
-    const [headings, ...rows] = csv.split("\n");
+    const [headings, ...rows] = csv.trimEnd().split("\n");
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe(

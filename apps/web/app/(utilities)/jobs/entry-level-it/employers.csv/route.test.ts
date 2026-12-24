@@ -14,7 +14,7 @@ describe("GET /jobs/entry-level-it/employers.csv", () => {
       ),
     );
     const csv = await response.text();
-    const [headings, ...rows] = csv.split("\n");
+    const [headings, ...rows] = csv.trimEnd().split("\n");
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe(

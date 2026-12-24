@@ -27,6 +27,7 @@ import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
 import { readRemoteResponseText } from "@/lib/http/responseBody";
 import { defaultRobotsGuard, type RobotsGuard } from "@/lib/http/robots";
+import { DAY_MS } from "@/time/duration";
 
 const USER_AGENT =
   "BuffaloProjectsRead/1.0 (+https://buffaloprojects.com/check)";
@@ -34,7 +35,6 @@ const FETCH_TIMEOUT_MS = 8_000;
 const MAX_BYTES = 4_000_000;
 /** npm's document for a busy package holds every version ever: allow more. */
 const REGISTRY_BYTES = 40_000_000;
-const DAY_MS = 86_400_000;
 
 /** The kinds of source only this module reads. */
 export const PUBLIC_KINDS: readonly SourceKind[] = OUTSIDE_KINDS;

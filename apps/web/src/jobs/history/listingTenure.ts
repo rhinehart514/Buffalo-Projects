@@ -3,6 +3,7 @@ import { jobTrends } from "./jobTrends";
 import { sourceFirstCollected } from "./listedSpans";
 
 import { todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * The fewest closed postings a median days listed is shown for. Below ten,
@@ -12,8 +13,6 @@ import { todayIso } from "@/time/buffaloDate";
  * judged on a smaller sample than another.
  */
 export const MIN_DAYS_LISTED_SAMPLE = 10;
-
-const DAY_MS = 86_400_000;
 
 export interface DaysListed {
   /** Median whole days from first to last sighting. */

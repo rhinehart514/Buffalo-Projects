@@ -44,6 +44,7 @@ import {
   type CollectorFetchOptions,
 } from "@/lib/http/collectionTypes";
 import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
+import { DAY_MS } from "@/time/duration";
 
 export const CONSIDER_JOBS_ENDPOINT = FORTY_THREE_NORTH_ACCESS.endpoint;
 export const CONSIDER_SOURCE_URL = FORTY_THREE_NORTH_SOURCE.sourceUrl;
@@ -61,7 +62,6 @@ export const CONSIDER_MAX_PAGES = 8;
 export const CONSIDER_ALLOWED_APPLY_HOSTS =
   FORTY_THREE_NORTH_ACCESS.allowedApplyHosts;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * The board keeps portfolio listings open for years (a 2022 Hypercare
  * internship and 2024 ARCA and Peeva roles on 2026-10-16). Older than this,

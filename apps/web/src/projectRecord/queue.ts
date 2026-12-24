@@ -6,6 +6,8 @@ import { needOf, needWords } from "./needs";
 import type { ProjectReadings } from "./readings";
 import { repoFullName } from "./repoName";
 
+import { DAY_MS } from "@/time/duration";
+
 // The action queue (12/16, Jacob: "Projects is my action queue"): one list
 // across every project of what needs a move, each with whose court it is in,
 // how long it has sat there and the one move. Nothing here is stored or
@@ -16,8 +18,6 @@ import { repoFullName } from "./repoName";
 export const ESCALATE_DAYS = 3;
 /** Items named before "N more". */
 export const QUEUE_SHOWN = 5;
-
-const DAY_MS = 86_400_000;
 
 /** Whose court an item is in. */
 export type QueueHolder =

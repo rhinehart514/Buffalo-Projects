@@ -10,6 +10,7 @@ import {
   type DemandIntent,
 } from "./taxonomy";
 
+import { median } from "@/lib/median";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import {
   choiceAnswerSchema,
@@ -132,17 +133,6 @@ export async function classifySignatures(
   return { intents: new Map(entries), classified };
 }
 
-function median(values: readonly number[]): number {
-  const sorted = [...values].sort((left, right) => left - right);
-  if (!sorted.length) {
-    return 0;
-  }
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2
-    ? (sorted[middle] ?? 0)
-    : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
-}
-
 interface Tally {
   searches: number;
   visitors: Set<string>;
@@ -239,7 +229,7 @@ export async function aggregateDemand(input: {
         visitors: value.visitors.size,
         zeroResult: value.results.filter((count) => count === 0).length,
         lowResult: value.results.filter(low).length,
-        medianResults: median(value.results),
+        medianResults: median(value.results) ?? 0,
       }))
       .sort(
         (left, right) =>
@@ -248,7 +238,7 @@ export async function aggregateDemand(input: {
     gaps: [...bySignature]
       .flatMap(([key, value]) => {
         const signature = signatures.get(key);
-        const medianResults = median(value.results);
+        const medianResults = median(value.results) ?? 0;
         if (
           !signature ||
           value.visitors.size < DEMAND.minVisitors ||

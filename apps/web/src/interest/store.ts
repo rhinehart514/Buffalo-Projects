@@ -17,6 +17,7 @@ import {
 
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 // interests/{kind}:{targetId}_{uid}   one document per person per target
 // Each document also carries `organizationId` at the top level so an
@@ -38,7 +39,7 @@ interface Options {
 type TargetRef = Pick<InterestTarget, "kind" | "id">;
 
 function expiry(now: Date): string {
-  return new Date(now.getTime() + INTEREST_DAYS * 86_400_000).toISOString();
+  return new Date(now.getTime() + INTEREST_DAYS * DAY_MS).toISOString();
 }
 
 function parse(data: DocumentData | undefined): Interest | null {

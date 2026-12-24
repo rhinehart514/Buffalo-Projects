@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
@@ -13,6 +13,7 @@ import {
 } from "./contracts";
 import { applyMove, openExchange } from "./core";
 
+import { hashToken } from "@/lib/hashToken";
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -34,9 +35,6 @@ const linkSchema = z.object({
 
 // exchangeAttention/{uid}   set when someone other than the owner moves on one of their exchanges
 const attention = (db: Firestore) => db.collection("exchangeAttention");
-
-const hashToken = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
 
 export class ExchangeNotFound extends BuildInvalid {
   constructor() {

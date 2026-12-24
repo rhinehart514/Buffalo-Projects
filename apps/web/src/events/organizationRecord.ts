@@ -106,11 +106,6 @@ export function postedEventPageUrl(offeringId: string): string {
   return `${PUBLIC_SITE_URL}/events/${postedEventId(offeringId)}`;
 }
 
-function clock(date: Date): string {
-  // Newer ICU writes the space before AM/PM as a narrow no-break space.
-  return localTimeLabel(date).replace(/[\u202f\u00a0]/gu, " ");
-}
-
 /**
  * The Organization's start and end as the wording event records carry, read
  * in Buffalo time: "2026-12-03 6:00 PM to 8:00 PM", or with both dates when it
@@ -120,13 +115,13 @@ export function eventWording(startsAt: string, endsAt: string | null): string {
   const start = new Date(startsAt);
   const day = todayIso(start);
   if (!endsAt) {
-    return `${day} ${clock(start)}`;
+    return `${day} ${localTimeLabel(start)}`;
   }
   const end = new Date(endsAt);
   const endDay = todayIso(end);
   return endDay === day
-    ? `${day} ${clock(start)} to ${clock(end)}`
-    : `${day} ${clock(start)} to ${endDay} ${clock(end)}`;
+    ? `${day} ${localTimeLabel(start)} to ${localTimeLabel(end)}`
+    : `${day} ${localTimeLabel(start)} to ${endDay} ${localTimeLabel(end)}`;
 }
 
 function truncated(text: string): string {

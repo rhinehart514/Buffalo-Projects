@@ -3,7 +3,9 @@ import { sourceFirstCollected, closedSpanDays } from "./listedSpans";
 
 import { isTechOccupation } from "@/jobs/occupations";
 import { ANNUAL_FACTOR } from "@/jobs/payUnits";
+import { median } from "@/lib/median";
 import { todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** Buffalo calendar dates, both inclusive: `2026-09-01` to `2026-09-30`. */
 export interface DateRange {
@@ -95,8 +97,6 @@ export interface JobTrends {
   by: Record<JobDimension, JobGroup[]>;
 }
 
-const DAY_MS = 86_400_000;
-
 const buffaloDay = (timestamp: string) => todayIso(new Date(timestamp));
 
 function daysBetween(range: DateRange): string[] {
@@ -109,17 +109,6 @@ function daysBetween(range: DateRange): string[] {
     days.push(new Date(day).toISOString().slice(0, 10));
   }
   return days;
-}
-
-function median(values: readonly number[]): number | null {
-  const sorted = [...values].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  if (sorted.length === 0) {
-    return null;
-  }
-  return sorted.length % 2
-    ? (sorted[middle] ?? null)
-    : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
 
 function annualPay(record: JobHistoryRecord): number | null {

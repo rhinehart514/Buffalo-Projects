@@ -1,5 +1,7 @@
 import type { LedgerFields } from "./schema";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
  * The first-seen ledger for one source. Each read folds the records the
  * source lists now into what was known before:
@@ -16,7 +18,6 @@ import type { LedgerFields } from "./schema";
  * idempotent: the same read applied twice changes nothing but `lastSeenAt`.
  */
 export const RETAIN_LEFT_DAYS = 400;
-const DAY_MS = 86_400_000;
 
 export interface LedgerRecord {
   id: string;

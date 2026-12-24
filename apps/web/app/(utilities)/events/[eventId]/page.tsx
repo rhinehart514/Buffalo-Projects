@@ -60,6 +60,7 @@ import {
 import { eventVenueLabel } from "@/events/venues";
 import { targetIdFromHref } from "@/interest/contracts";
 import { InterestControl } from "@/interest/InterestControl";
+import { displayHost } from "@/lib/displayHost";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import {
@@ -128,15 +129,6 @@ function readableSchedule(value: string): string {
   return time ? `${label} · ${time}` : label;
 }
 
-/** "sheas.org", the organizer's site as its link names it. */
-function sourceSite(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./u, "");
-  } catch {
-    return url;
-  }
-}
-
 /** "From sheas.org · checked Dec 10, 11:05 AM", under the source's words. */
 function checkedLine(record: {
   sourceCheckedAt?: string | undefined;
@@ -145,7 +137,7 @@ function checkedLine(record: {
   const checked = record.sourceCheckedAt
     ? `checked ${formatBuffaloDate(record.sourceCheckedAt, { year: undefined, month: "short", hour: "numeric", minute: "2-digit" })}`
     : "no check recorded yet";
-  return `From ${sourceSite(record.sourceUrl)} · ${checked}`;
+  return `From ${displayHost(record.sourceUrl) ?? record.sourceUrl} · ${checked}`;
 }
 
 /** The page's few figures: the date, the stated start, the stated cost. */
@@ -655,7 +647,11 @@ export default async function EventDetailPage({ params }: Props) {
                 </ButtonLink>
               )
             }
-            note={native ? null : `Opens ${sourceSite(sourceContinuationUrl)}`}
+            note={
+              native
+                ? null
+                : `Opens ${displayHost(sourceContinuationUrl) ?? sourceContinuationUrl}`
+            }
             save={<SaveButton path={view.detailPath} title={view.name} />}
             send={
               upcomingDate ? (

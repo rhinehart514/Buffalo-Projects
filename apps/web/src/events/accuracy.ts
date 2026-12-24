@@ -6,7 +6,7 @@ import { matchPageEvent, type SourcePageRead } from "./sourcePage";
 import { venueErrors } from "./venues";
 import { isVenuePlaceholder, isOnlineVenue } from "./venues";
 
-import { localWallMinutes } from "@/time/buffaloDate";
+import { formatClock, localWallMinutes } from "@/time/buffaloDate";
 import { sourceCalendarDate } from "@/time/buffaloDate";
 
 /**
@@ -39,11 +39,6 @@ type AuditedEvent = Pick<
 
 function hasTime(iso: string): boolean {
   return /T\d{2}:\d{2}/.test(iso);
-}
-
-function clock(minutes: number): string {
-  const hour = Math.floor(minutes / 60);
-  return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
 }
 
 export function auditEvent(
@@ -125,8 +120,8 @@ export function auditEvent(
       errors.push({
         type: "wrong-time",
         severity: "material",
-        ours: clock(timing.startMinutes),
-        source: clock(sourceMinutes),
+        ours: formatClock(timing.startMinutes, "6:00 PM"),
+        source: formatClock(sourceMinutes, "6:00 PM"),
       });
     }
   }

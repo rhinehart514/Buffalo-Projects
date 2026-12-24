@@ -18,13 +18,10 @@ import {
 import { ButtonLink } from "@/components/ui/Button";
 import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import {
-  eventOrganizerUrl,
-  hostName,
-  organizationPath,
-} from "@/events/topicPages";
+import { eventOrganizerUrl, organizationPath } from "@/events/topicPages";
 import { eventTimeLabel } from "@/events/topics";
 import { eventVenueLabel } from "@/events/venues";
+import { displayHost } from "@/lib/displayHost";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { SaveButton } from "@/saved/SaveButton";
 
@@ -65,7 +62,7 @@ export function EventPeek({
     path: eventPath(event),
     organizerUrl: eventOrganizerUrl(event),
   });
-  const source = hostName(event.source.canonicalUrl);
+  const source = displayHost(event.source.canonicalUrl);
   const description = sourceDescription(event);
   const facts: PeekFact[] = [
     date
@@ -117,7 +114,7 @@ export function EventPeek({
       action={
         action ? (
           <PeekAction
-            note={`Opens ${hostName(action.href) ?? "the organizer’s page"}`}
+            note={`Opens ${displayHost(action.href) ?? "the organizer’s page"}`}
           >
             <ButtonLink
               variant="primary"

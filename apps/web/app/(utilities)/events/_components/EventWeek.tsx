@@ -51,7 +51,11 @@ import {
   weekDatesFor,
 } from "@/events/weekView";
 import { cn } from "@/lib/utils";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import {
+  formatClock,
+  BUFFALO_TIME_ZONE,
+  formatBuffaloDate,
+} from "@/time/buffaloDate";
 
 /** A search saved from Events watches events. */
 const EVENT_LAYER = ["event"] as const;
@@ -174,30 +178,17 @@ function sentence(words: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function hourLabel(hour: number): string {
-  const suffix = hour >= 12 ? "PM" : "AM";
-  return `${hour % 12 || 12} ${suffix}`;
-}
-
-function clock(minutes: number, withSuffix = true): string {
-  const hour = Math.floor(minutes / 60) % 24;
-  const minute = minutes % 60;
-  const time = minute
-    ? `${hour % 12 || 12}:${String(minute).padStart(2, "0")}`
-    : `${hour % 12 || 12}`;
-  return withSuffix ? `${time} ${hour >= 12 ? "PM" : "AM"}` : time;
-}
-
 /** "6–8 PM", "11 AM–1 PM", or "7 PM" when the host gave no end. */
 function shortTime(card: WeekCard): string {
   if (card.start === null) {
     return "All day";
   }
   if (card.end === null) {
-    return clock(card.start);
+    return formatClock(card.start, "6 PM");
   }
+  const start = formatClock(card.start, "6 PM");
   const sameHalf = card.start < 720 === card.end < 720;
-  return `${clock(card.start, !sameHalf)}–${clock(card.end)}`;
+  return `${sameHalf ? start.replace(/ [AP]M$/u, "") : start}–${formatClock(card.end, "6 PM")}`;
 }
 
 /** The words of a search (`?q=`), lowercased; none when there is none. */
@@ -987,7 +978,9 @@ function WeekBody({
 
               {hours.map((hour) => (
                 <div key={hour} className={styles["row"]}>
-                  <span className={styles["ruler"]}>{hourLabel(hour)}</span>
+                  <span className={styles["ruler"]}>
+                    {formatClock(hour * 60, "6 PM")}
+                  </span>
                   {shown.map(({ day, hours: byHour }) => {
                     const isToday = day.date === today;
                     const items = byHour.get(hour) ?? [];
@@ -1061,7 +1054,7 @@ function WeekBody({
                 .map(([hour, items]) => (
                   <li key={hour} className={styles["listRow"]}>
                     <span className={styles["listTime"]}>
-                      {hourLabel(hour)}
+                      {formatClock(hour * 60, "6 PM")}
                     </span>
                     <div className={styles["listItems"]}>
                       {items.map((item) => renderItem(item))}
@@ -1128,7 +1121,7 @@ function WeekBody({
 function NowLine({ minutes }: { minutes: number }) {
   return (
     <div className={styles["now"]} aria-hidden="true">
-      <span>Now {clock(minutes)}</span>
+      <span>Now {formatClock(minutes, "6 PM")}</span>
     </div>
   );
 }
@@ -1204,8 +1197,8 @@ function Stack({
     times.length === 0
       ? "All day"
       : times.length === 1 || Math.min(...times) === Math.max(...times)
-        ? clock(Math.min(...times))
-        : `${clock(Math.min(...times))}–${clock(Math.max(...times))}`;
+        ? formatClock(Math.min(...times), "6 PM")
+        : `${formatClock(Math.min(...times), "6 PM")}–${formatClock(Math.max(...times), "6 PM")}`;
   return (
     <div className={styles["stack"]} data-open={open ? "" : undefined}>
       {/* A pile says what it holds: how many, from whom, and when. */}
@@ -1349,7 +1342,7 @@ function CardInspector({
               {new Date(card.checkedAt).toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
-                timeZone: "America/New_York",
+                timeZone: BUFFALO_TIME_ZONE,
               })}
             </dd>
           </>

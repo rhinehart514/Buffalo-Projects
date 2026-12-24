@@ -24,6 +24,7 @@ import { z } from "zod";
 import { ensureCohortSignupAccount } from "./signupAccount";
 
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 /** Tuesday night sign-ups, one per address, keyed by an HMAC of it. */
 export const COHORT_INTEREST_COLLECTION = "cohortInterest";
@@ -81,7 +82,6 @@ export function cohortInterestId(email: string): string {
  */
 export const MAX_VERIFICATION_SENDS_PER_DAY = 3;
 export const VERIFICATION_RESEND_INTERVAL_MS = 10 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Malformed stored history counts as no sends rather than blocking forever. */
 const storedSendTimesSchema = z.array(z.number().finite()).catch([]);

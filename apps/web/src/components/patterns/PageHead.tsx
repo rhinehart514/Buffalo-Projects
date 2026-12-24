@@ -6,6 +6,7 @@ import styles from "./PageHead.module.css";
 import { Link } from "@/components/common/Link";
 import { Freshness } from "@/components/ui/Freshness";
 import { cn } from "@/lib/utils";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 export interface PageCrumb {
   readonly label: string;
@@ -167,7 +168,6 @@ export interface SourceStampProps {
 export const ASK_AGENT_HREF = "/developers#mcp";
 
 // Buffalo's clock; a pattern can't import the domain's time module.
-const BUFFALO_TIME_ZONE = "America/New_York";
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/u;
 const DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,

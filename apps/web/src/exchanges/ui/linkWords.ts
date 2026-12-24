@@ -1,6 +1,8 @@
 import type { LinkView } from "../contracts";
 import { money } from "../core";
 
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+
 /**
  * The words on the page the other side opens. Pure, so the same sentences are
  * tested once and drawn everywhere.
@@ -9,7 +11,7 @@ import { money } from "../core";
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 const day = (iso: string) => DAY.format(new Date(iso));

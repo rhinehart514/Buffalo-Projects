@@ -1,4 +1,5 @@
 import { isPlausibleJobPay } from "@/jobs/payPlausibility";
+import { listOf } from "@/lib/counted";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import {
   formatPayRange,
@@ -8,6 +9,7 @@ import {
 import type { JobCollectionProjection } from "@/queries/jobCollections";
 import { MIN_PAY_SAMPLE } from "@/queries/jobRoles";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** Employer posting dates, in the seven Buffalo calendar days ending on asOf. */
 export function collectionRecentPostings(projection: JobCollectionProjection): {
@@ -18,9 +20,7 @@ export function collectionRecentPostings(projection: JobCollectionProjection): {
 } {
   const through = projection.data.asOf;
   const end = new Date(`${through}T12:00:00Z`);
-  const since = new Date(end.getTime() - 6 * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
+  const since = new Date(end.getTime() - 6 * DAY_MS).toISOString().slice(0, 10);
   let dated = 0;
   let recent = 0;
   for (const job of projection.data.jobs) {
@@ -155,13 +155,6 @@ function topRoles(projection: JobCollectionProjection, limit = 3) {
   return [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, limit);
-}
-
-function listOf(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 /**

@@ -1,6 +1,5 @@
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 /**
  * How current a statement is. Age is always reported, however old: a record

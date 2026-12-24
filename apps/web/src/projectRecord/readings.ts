@@ -55,7 +55,12 @@ import {
 } from "./skeleton";
 import { loadProject, readProjectFacts } from "./store";
 
-import { calendarDay } from "@/time/buffaloDate";
+import {
+  buffaloDayNumber,
+  BUFFALO_TIME_ZONE,
+  calendarDay,
+} from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 // A project's readings (docs/product.md, 12/14): our own measures, read only
 // from evidence a connected source wrote itself (`readBySource`), plus the
@@ -129,7 +134,6 @@ const PAGE = 2000;
 const WINDOW_LIMIT = 20_000;
 /** Older evidence read per kind for the skeleton. */
 const HISTORY_PER_KIND = 200;
-const DAY_MS = 86_400_000;
 
 export interface ProjectReadings {
   /** The first day of the twelve-week window, Buffalo date (YYYY-MM-DD). */
@@ -280,7 +284,7 @@ function laneDays(
   ) as Record<Lane, number[]>;
   for (const event of events) {
     const lane = laneOf(event, sourceOf);
-    const day = buffaloDay(Date.parse(event.at)) - first;
+    const day = buffaloDayNumber(Date.parse(event.at)) - first;
     if (lane && day >= 0 && day < MEASURE_DAYS) {
       lanes[lane][day]! += 1;
     }
@@ -288,21 +292,8 @@ function laneDays(
   return lanes;
 }
 
-const dayFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-function buffaloDay(instant: number): number {
-  return Math.floor(
-    Date.parse(`${dayFormat.format(instant)}T00:00:00Z`) / DAY_MS,
-  );
-}
-
 const longDate = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   weekday: "short",
   month: "short",
   day: "numeric",
@@ -453,7 +444,7 @@ export function readingsFrom(
     sourced.flatMap((event) => asMeasureEvent(event, sourceOf)),
     now,
   );
-  const today = buffaloDay(now.getTime());
+  const today = buffaloDayNumber(now.getTime());
   const first = today - MEASURE_DAYS + 1;
   const lanes = laneDays(sourced, first, sourceOf);
   const sourceDays: Record<string, number[]> = Object.fromEntries(
@@ -464,7 +455,7 @@ export function readingsFrom(
   );
   const reached = Array.from({ length: MEASURE_DAYS }, () => 0);
   for (const event of sourced) {
-    const day = buffaloDay(Date.parse(event.at)) - first;
+    const day = buffaloDayNumber(Date.parse(event.at)) - first;
     if (day < 0 || day >= MEASURE_DAYS) {
       continue;
     }
@@ -500,7 +491,7 @@ export function readingsFrom(
       .sort()
       .at(-1) ?? null;
   const sinceEvidence = lastEvidenceAt
-    ? today - buffaloDay(Date.parse(lastEvidenceAt))
+    ? today - buffaloDayNumber(Date.parse(lastEvidenceAt))
     : null;
   const connected = [...new Set(counted.map((source) => source.kind))];
   const lastCheck = sourced
@@ -554,7 +545,7 @@ export function readingsFrom(
     ),
     evidence: evidenceOf(sourced, counted, {
       days: MEASURE_DAYS,
-      dayOf: (event) => buffaloDay(Date.parse(event.at)) - first,
+      dayOf: (event) => buffaloDayNumber(Date.parse(event.at)) - first,
       isLive,
       isProgress,
     }),

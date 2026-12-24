@@ -1,6 +1,7 @@
 import type { PublicMapFieldItem, PublicMapItem } from "./types";
 
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { addDays, BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 type PublicMapTemporalItem = PublicMapFieldItem | PublicMapItem;
 
@@ -28,12 +29,6 @@ const EVENT_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
   timeZone: "UTC",
 });
-
-function addLocalDays(date: string, days: number): string {
-  const value = new Date(`${date}T12:00:00Z`);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
-}
 
 function buffaloLocalClock(now: Date): { date: string; minutes: number } {
   const parts = BUFFALO_CLOCK_FORMATTER.formatToParts(now);
@@ -106,7 +101,7 @@ function formatDate(date: string, today: string): string {
   if (date === today) {
     return "Today";
   }
-  if (date === addLocalDays(today, 1)) {
+  if (date === addDays(today, 1)) {
     return "Tomorrow";
   }
   return EVENT_DATE_FORMATTER.format(new Date(`${date}T12:00:00Z`));
@@ -127,7 +122,7 @@ function relativeMinutes(minutes: number): string {
 function dateDistance(date: string, today: string): number {
   return Math.round(
     (Date.parse(`${date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) /
-      86_400_000,
+      DAY_MS,
   );
 }
 
@@ -263,7 +258,7 @@ export function matchesEventTimeScope(
   if (scope === "today") {
     return timing.startDate <= clock.date && timing.endDate >= clock.date;
   }
-  const weekEnd = addLocalDays(clock.date, 7);
+  const weekEnd = addDays(clock.date, 7);
   return (
     presentation.state !== "earlier" &&
     timing.endDate >= clock.date &&

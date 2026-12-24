@@ -3,8 +3,7 @@ import {
   localWallMinutes,
   localTimeLabel,
 } from "@/time/buffaloDate";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 /**
  * True when an end on a later calendar day is a separate day of the event,

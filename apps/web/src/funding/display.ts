@@ -2,12 +2,9 @@ import { fundingAgentPrompt } from "./agentPrompt";
 import type { FundingCounts } from "./catalog";
 import type { FundingProgram } from "./contracts";
 
+import { displayHost } from "@/lib/displayHost";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-/** The organizer's own site, said as a host: "43north.org". */
-export function sourceHost(url: string): string {
-  return new URL(url).hostname.replace(/^www\./u, "");
-}
+import { DAY_MS } from "@/time/duration";
 
 /** What it awards, in our restatement of its quote; null when the page doesn't say. */
 export function fundingAward(program: FundingProgram): string | null {
@@ -54,7 +51,7 @@ export function fundingDueSoon(
   const days =
     (Date.parse(`${program.deadline}T12:00:00Z`) -
       Date.parse(`${today}T12:00:00Z`)) /
-    86_400_000;
+    DAY_MS;
   return days >= 0 && days <= 14;
 }
 
@@ -64,7 +61,7 @@ export function fundingActionProps(program: FundingProgram) {
   const dated = program.status !== "rolling";
   return {
     applyUrl: apply,
-    applyHost: sourceHost(apply),
+    applyHost: displayHost(apply) ?? apply,
     calendarHref: dated
       ? `/funding/${encodeURIComponent(program.id)}/calendar.ics`
       : null,
@@ -90,7 +87,7 @@ export function fundingDaysLeft(
   const days = Math.round(
     (Date.parse(`${program.deadline}T12:00:00Z`) -
       Date.parse(`${today}T12:00:00Z`)) /
-      86_400_000,
+      DAY_MS,
   );
   return days >= 0 ? days : null;
 }

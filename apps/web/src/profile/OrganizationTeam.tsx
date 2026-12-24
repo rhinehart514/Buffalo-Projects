@@ -35,6 +35,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { jobsWidgetSnippet } from "@/embeds/jobsSnippet";
 import { postedEventId } from "@/events/organizationRecord";
 import { postedJobKeyIn, postedJobPath } from "@/jobs/jobSlugs";
+import { displayHost } from "@/lib/displayHost";
 import { cn } from "@/lib/utils";
 import type {
   AdjustedRecordType,
@@ -1135,9 +1136,7 @@ export function TeamAbout({ children }: { children: ReactNode }) {
           {authored.description
             ? `Said by ${team.organizationName}’s team · `
             : ""}
-          {authored.website
-            ? new URL(authored.website).hostname.replace(/^www\./u, "")
-            : "No website yet"}
+          {displayHost(authored.website) ?? "No website yet"}
           {authored.links.length > 0
             ? ` · ${authored.links.length} ${authored.links.length === 1 ? "link" : "links"}`
             : ""}

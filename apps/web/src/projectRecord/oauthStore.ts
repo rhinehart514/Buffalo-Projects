@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
@@ -16,6 +16,7 @@ import {
 } from "./oauth";
 import { mintAgentKey } from "./store";
 
+import { hashToken } from "@/lib/hashToken";
 import { logAccountStep } from "@/ops/mcpUsage";
 
 /*
@@ -24,9 +25,6 @@ import { logAccountStep } from "@/ops/mcpUsage";
  * to one person, one client and one redirect, and is deleted when it is
  * traded or found expired.
  */
-
-const sha256 = (value: string) =>
-  createHash("sha256").update(value).digest("hex");
 
 const clientSchema = z.object({
   id: z.string(),
@@ -114,7 +112,7 @@ export async function issueAuthorizationCode(
   const code = randomBytes(32).toString("base64url");
   await db
     .collection(RECORD_COLLECTIONS.oauthCodes)
-    .doc(sha256(code))
+    .doc(hashToken(code))
     .create({
       clientId: request.clientId,
       redirectUri: request.redirectUri,
@@ -143,7 +141,7 @@ export async function exchangeAuthorizationCode(
 ): Promise<{ token: string; scope: string }> {
   const ref = db
     .collection(RECORD_COLLECTIONS.oauthCodes)
-    .doc(sha256(input.code));
+    .doc(hashToken(input.code));
   const stored = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) {

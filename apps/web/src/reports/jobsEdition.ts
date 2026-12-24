@@ -11,8 +11,10 @@ import {
   SourceTierSchema,
   WorkModeSchema,
 } from "@/jobs/schema";
-import { csvCell } from "@/lib/csvCell";
+import { toCsv } from "@/lib/csv";
+import { median } from "@/lib/median";
 import { jobKey } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * A monthly jobs report is frozen from one committed jobs snapshot. Snapshot
@@ -262,17 +264,6 @@ function countBy(
     );
 }
 
-function median(values: readonly number[]): number | null {
-  if (values.length === 0) {
-    return null;
-  }
-  const sorted = [...values].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0
-    ? (sorted[middle - 1]! + sorted[middle]!) / 2
-    : sorted[middle]!;
-}
-
 function payRange(jobs: readonly EditionJob[], period: string) {
   const ranges = jobs
     .map((job) => job.compensation)
@@ -287,7 +278,6 @@ function payRange(jobs: readonly EditionJob[], period: string) {
   };
 }
 
-const DAY_MS = 86_400_000;
 const RELATIVE_POSTED =
   /^posted\s+(today|yesterday|(\d+)(\+)?\s+days?\s+ago)$/i;
 
@@ -371,8 +361,6 @@ export function buildJobsEdition(
   });
 }
 
-const cell = csvCell;
-
 function compensationText(job: EditionJob): string {
   const pay = job.compensation;
   if (!pay) {
@@ -407,27 +395,23 @@ export const JOBS_EDITION_CSV_HEADINGS = [
 ] as const;
 
 export function jobsEditionCsv(snapshot: EditionSnapshot): string {
-  const rows = editionOpenings(snapshot).map((job) =>
-    [
-      job.title,
-      employerName(job),
-      job.location.display ?? job.location.original,
-      job.sector,
-      job.workMode,
-      job.employmentType,
-      compensationText(job),
-      job.postedAt,
-      job.deadline,
-      job.checkedAt,
-      job.evidenceBasis,
-      job.source.organization,
-      job.source.sourceUrl,
-      applicationUrl(job),
-    ]
-      .map(cell)
-      .join(","),
-  );
-  return `${[JOBS_EDITION_CSV_HEADINGS.map(cell).join(","), ...rows].join("\n")}\n`;
+  const rows = editionOpenings(snapshot).map((job) => [
+    job.title,
+    employerName(job),
+    job.location.display ?? job.location.original,
+    job.sector,
+    job.workMode,
+    job.employmentType,
+    compensationText(job),
+    job.postedAt,
+    job.deadline,
+    job.checkedAt,
+    job.evidenceBasis,
+    job.source.organization,
+    job.source.sourceUrl,
+    applicationUrl(job),
+  ]);
+  return toCsv(JOBS_EDITION_CSV_HEADINGS, rows);
 }
 
 export function prepareJobsEditionSnapshot(

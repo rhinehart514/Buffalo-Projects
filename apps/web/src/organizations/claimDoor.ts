@@ -11,13 +11,14 @@ import {
   OrganizationClaimRequestError,
   type OrganizationClaimRequestStore,
 } from "./claimRequests";
-import { grantsOnDomain, websiteDomain } from "./employerRead";
+import { grantsOnDomain } from "./employerRead";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import type {
   DoorIntentContext,
   DoorIntentHandler,
 } from "@/emailDoor/contracts";
+import { displayHost } from "@/lib/displayHost";
 import type { JobPosting } from "@/organizationRecord/offeringContracts";
 
 /**
@@ -64,7 +65,7 @@ export function claimsAtOnce(
   const domain = email.split("@").at(-1)?.trim().toLowerCase() ?? "";
   return (
     !SHARED_MAILBOXES.has(domain) &&
-    grantsOnDomain(email, websiteDomain(canonicalWebsite))
+    grantsOnDomain(email, displayHost(canonicalWebsite))
   );
 }
 

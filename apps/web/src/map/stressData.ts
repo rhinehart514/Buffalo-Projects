@@ -13,7 +13,7 @@ import {
   type PublicMapObjectInspectorProjection,
 } from "@/search/projections";
 import type { PublicMapItem, PublicMapOpening } from "@/search/types";
-import { addDays } from "@/time/buffaloDate";
+import { BUFFALO_TIME_ZONE, addDays } from "@/time/buffaloDate";
 
 export const STRESS_DATASETS = ["worst", "empty", "one", "huge"] as const;
 export type StressDataset = (typeof STRESS_DATASETS)[number];
@@ -146,7 +146,7 @@ function event(
 
 function buffaloMinutes(now: Date): number {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
     hour: "numeric",
     minute: "numeric",
     hourCycle: "h23",

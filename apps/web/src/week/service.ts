@@ -25,10 +25,11 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import { readPublishedJob } from "@/jobs/publicRead";
+import { displayHost } from "@/lib/displayHost";
 import { loadNextSteps } from "@/next-steps/service";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { DAY_MS } from "@/time/duration";
 
-const DAY_MS = 86_400_000;
 /** Applications a person keeps on their week; the oldest fall off. */
 const MAX_APPLICATIONS = 100;
 
@@ -119,18 +120,6 @@ async function savedChanges(uid: string): Promise<WeekSavedChange[]> {
   });
 }
 
-/** A listing's site as a person would name it: its host, without `www.`. */
-function sourceHost(url: string | null | undefined): string | null {
-  if (!url) {
-    return null;
-  }
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
-}
-
 function applicationView(
   stored: StoredApplication,
   now: Date,
@@ -149,7 +138,7 @@ function applicationView(
     markedAt: stored.markedAt ?? null,
     posting: {
       ...postingNow(stored, listed, spans),
-      source: sourceHost(listed?.sourceUrl ?? stored.sourceUrl),
+      source: displayHost(listed?.sourceUrl ?? stored.sourceUrl),
       checkedAt: listed?.checkedAt ?? null,
     },
   };

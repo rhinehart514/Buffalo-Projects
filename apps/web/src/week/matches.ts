@@ -7,6 +7,7 @@ import { matchPublicSearch } from "@/search/searchMatching";
 import { hitKey } from "@/search/searchResults";
 import type { PublicMapItem } from "@/search/types";
 import { dayNumber, todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** The day strip's span: twelve weeks, a tick a day (Chart's CHART_DAYS). */
 export const WEEK_DAYS = 84;
@@ -14,8 +15,6 @@ export const WEEK_DAYS = 84;
 export const ROWS_PER_SEARCH = 12;
 /** A search's rows reach back two weeks, as the digest's first email does. */
 export const ROW_WINDOW_DAYS = 14;
-
-const DAY_MS = 86_400_000;
 
 /** The ledger time a map item's record was first published, or null. */
 function firstSeenOf(

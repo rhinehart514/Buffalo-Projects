@@ -23,9 +23,10 @@ import {
 } from "@/organizations/managementErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { NetworkSubject } from "@/services/http/networkAuth";
+import { DAY_MS } from "@/time/duration";
 
 /** Within this long, a repeated answer from the same signer is the same answer. */
-const RESTATED_AFTER_MS = 86_400_000;
+const RESTATED_AFTER_MS = DAY_MS;
 
 // organizationsV2/{organizationId}/adjustments/{recordType}:{recordId}
 

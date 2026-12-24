@@ -55,6 +55,7 @@ import {
   checkAddress,
   type AddressCheckDeps,
 } from "@/projectRecord/check/addressCheck";
+import { DAY_MS } from "@/time/duration";
 
 /** What reading needs from the outside world; tests pass their own. */
 export interface ReadDeps extends GitHubReadDeps {
@@ -71,7 +72,6 @@ export interface ReadDeps extends GitHubReadDeps {
   readonly githubApp?: GitHubAppConfig | null;
 }
 
-const DAY_MS = 86_400_000;
 /** A nightly read always covers the last 30 days, so its counts stay whole. */
 const NIGHTLY_DAYS = 30;
 /** And a week before its last read, so commits pushed late are still caught. */

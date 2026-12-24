@@ -26,6 +26,7 @@ import {
 } from "@/icons";
 import { SourceMark, type SourceMarkName } from "@/icons/SourceMark";
 import { cn } from "@/lib/utils";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /*
  * The Instrument frame (12/14), shared by every signed-in page so no page
@@ -63,7 +64,7 @@ export interface SourceStampProps {
 }
 
 const STAMP_TIME = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   month: "short",
   day: "numeric",
   hour: "numeric",
@@ -1193,7 +1194,7 @@ export function StageLadder({
 }
 
 const DAY = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   month: "short",
   day: "numeric",
 });

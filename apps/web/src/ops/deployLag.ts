@@ -13,11 +13,11 @@ import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
 import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
 
 import { counted } from "@/lib/counted";
+import { HOUR_MS } from "@/time/duration";
 /** A build takes ~10 minutes; anything undeployed past this is stuck. */
 export const LAG_ALERT_HOURS = 3;
 export const LAG_ALERT_QUIET_HOURS = 20;
 
-const HOUR = 60 * 60 * 1000;
 const GITHUB_TIMEOUT_MS = 8_000;
 
 export interface MainHead {
@@ -97,7 +97,7 @@ export async function checkDeployLag(
     ? Number.POSITIVE_INFINITY
     : deps.now.getTime() - since;
   const lagHours = Number.isFinite(lagMs)
-    ? Math.round((lagMs / HOUR) * 10) / 10
+    ? Math.round((lagMs / HOUR_MS) * 10) / 10
     : -1;
   const base = {
     status: "lagging" as const,
@@ -107,7 +107,7 @@ export async function checkDeployLag(
     compareStatus: main.compareStatus,
     lagHours,
   };
-  if (lagMs <= LAG_ALERT_HOURS * HOUR) {
+  if (lagMs <= LAG_ALERT_HOURS * HOUR_MS) {
     return { ...base, alert: "not-yet" };
   }
   const result = { ...base, alert: "sent" as const };

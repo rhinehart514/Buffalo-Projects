@@ -6,7 +6,6 @@ import {
   employerReadView,
   QUESTIONS_PER_READ,
   selectQuestions,
-  websiteDomain,
   type EmployerReadLink,
   type EmployerReadView,
 } from "./employerRead";
@@ -27,6 +26,7 @@ import { listPooledAsks, answerPooledAsks } from "@/exchanges/poolStore";
 import type { JobHistory } from "@/jobs/history/jobHistory";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { getPublicJobs } from "@/jobs/read";
+import { displayHost } from "@/lib/displayHost";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import {
   ANSWER_FOR_ASKER,
@@ -151,7 +151,7 @@ export async function createEmployerRead(
     organizationId: organization.id,
     organizationSlug: organization.slug,
     organizationName: organization.displayName,
-    siteDomain: websiteDomain(organization.canonicalWebsite),
+    siteDomain: displayHost(organization.canonicalWebsite),
     recipientEmail: input.recipientEmail,
     createdBy: input.createdBy,
     questions,

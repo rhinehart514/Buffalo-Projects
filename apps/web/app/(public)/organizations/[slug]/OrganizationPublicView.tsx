@@ -17,6 +17,7 @@ import type { EventMonth } from "@/events/hostHistory";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import { postedJobPath } from "@/jobs/jobSlugs";
+import { displayHost } from "@/lib/displayHost";
 import { cn } from "@/lib/utils";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import {
@@ -53,6 +54,7 @@ import { YouAndOrganization } from "@/profile/YouAndOrganization";
 import { SinceVisit } from "@/record/SinceVisit";
 import type { RecordEvent } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 function dateLabel(value: string): string {
   const timestamp = Date.parse(value);
@@ -63,7 +65,7 @@ function dateLabel(value: string): string {
     month: "short",
     day: "numeric",
     year: "numeric",
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
   }).format(new Date(timestamp));
 }
 
@@ -76,18 +78,6 @@ function sourceDateLabel(
   value: string,
 ): string {
   return `${status === "connected" ? "Updated" : "Checked"} ${dateLabel(value)}`;
-}
-
-/** "ub.edu" from a source address, or null when it isn't one. */
-function sourceHost(url: string | null): string | null {
-  if (!url) {
-    return null;
-  }
-  try {
-    return new URL(url).hostname.replace(/^www\./u, "");
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -125,7 +115,7 @@ function oneEventSite(
   events: OrganizationPublicProjectionV1["events"],
   sources: OrganizationPublicProjectionV1["sources"],
 ): { readonly host: string; readonly href: string } | null {
-  const hosts = new Set(events.map((event) => sourceHost(event.sourceUrl)));
+  const hosts = new Set(events.map((event) => displayHost(event.sourceUrl)));
   const [host] = hosts;
   if (hosts.size !== 1 || !host) {
     return null;
@@ -140,7 +130,7 @@ function oneEventSite(
   const read = sources.find(
     (source) =>
       eventSources.has(source.sourceId) &&
-      sourceHost(source.canonicalUrl) === host,
+      displayHost(source.canonicalUrl) === host,
   )?.canonicalUrl;
   return {
     host,
@@ -180,8 +170,6 @@ function sourceSites(
     }))
     .sort((left, right) => left.host.localeCompare(right.host));
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** When the newest source was last read, and whether that is within a day. */
 export function lastChecked(
@@ -681,7 +669,7 @@ export function OrganizationPublicView({
             <ul className={styles["eventRows"]}>
               {datedEvents.map(({ event, date }) => {
                 const venue = venueLabel(event.venueLabel);
-                const host = sourceHost(event.sourceUrl);
+                const host = displayHost(event.sourceUrl);
                 const day = calendarTile(date);
                 const cover = eventCovers[event.recordId];
                 return (

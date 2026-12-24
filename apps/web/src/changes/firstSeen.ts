@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
  * When a record first appeared in a committed snapshot, and when it left.
  * Timestamps are snapshot `generatedAt` values, never wall-clock time, so
@@ -62,7 +64,6 @@ export interface LedgerStep {
 
 /** Removed records are remembered this long so a return reads as a reopening. */
 export const REMOVED_RETENTION_DAYS = 90;
-const DAY_MS = 86_400_000;
 
 /**
  * Folds one snapshot diff into the ledger. Idempotent: applying the same step

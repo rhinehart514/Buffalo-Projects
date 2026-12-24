@@ -13,6 +13,7 @@ import { QUIET_DAYS, type ProjectMeasures } from "./measures";
 import { NOT_PRODUCTION, USAGE_NAME } from "./skeleton";
 
 import { counted } from "@/lib/counted";
+import { buffaloDayNumber } from "@/time/buffaloDate";
 
 // Health (docs/product.md, 12/14): our own score of a Project, private to its
 // people and their agents, read only from evidence a connected source wrote
@@ -206,19 +207,6 @@ const REVENUE_KINDS: readonly SourceKind[] = ["payments", "store", "business"];
 /** Usage counted per day (summed); anything else is a running total. */
 const FLOW_NAME = /^(visitors?|people reached)$/iu;
 
-const DAY_MS = 86_400_000;
-const dayFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-function buffaloDay(instant: number): number {
-  return Math.floor(
-    Date.parse(`${dayFormat.format(instant)}T00:00:00Z`) / DAY_MS,
-  );
-}
-
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
@@ -281,8 +269,8 @@ export function projectHealth(input: HealthInput): ProjectHealth {
   const has = (kinds: readonly SourceKind[]) =>
     sources.some((s) => kinds.includes(s.kind));
   const sourceOf = new Map(sources.map((s) => [s.id, s]));
-  const today = buffaloDay(now.getTime());
-  const ago = (at: string) => today - buffaloDay(Date.parse(at));
+  const today = buffaloDayNumber(now.getTime());
+  const ago = (at: string) => today - buffaloDayNumber(Date.parse(at));
   const within = (at: string, from: number, to: number) =>
     ago(at) >= from && ago(at) < to;
   const past = input.sourced.filter(

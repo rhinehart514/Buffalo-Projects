@@ -2,11 +2,9 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
 import { formatPay } from "@/jobs/listingTrust";
 import { getPublicJobs } from "@/jobs/read";
-import { csvCell } from "@/lib/csvCell";
+import { toCsv } from "@/lib/csv";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
-
-const cell = csvCell;
 
 /**
  * The page's employer table for job developers, one row per opening so it
@@ -34,26 +32,22 @@ export function GET(request: Request) {
     "buffalo_projects_url",
   ];
   const rows = employers.flatMap((employer) =>
-    employer.openings.map((opening) =>
-      [
-        employer.employer,
-        employer.openings.length,
-        employer.payRanges.map(formatPay).join("; "),
-        opening.title,
-        opening.pay ? formatPay(opening.pay) : null,
-        opening.location,
-        opening.listedAt?.date.slice(0, 10),
-        opening.listedAt?.basis,
-        opening.credentials.map(({ label }) => label).join("; "),
-        opening.applicationUrl,
-        `${SITE_URL}${opening.detailPath}`,
-      ]
-        .map(cell)
-        .join(","),
-    ),
+    employer.openings.map((opening) => [
+      employer.employer,
+      employer.openings.length,
+      employer.payRanges.map(formatPay).join("; "),
+      opening.title,
+      opening.pay ? formatPay(opening.pay) : null,
+      opening.location,
+      opening.listedAt?.date.slice(0, 10),
+      opening.listedAt?.basis,
+      opening.credentials.map(({ label }) => label).join("; "),
+      opening.applicationUrl,
+      `${SITE_URL}${opening.detailPath}`,
+    ]),
   );
   const filename = `buffalo-entry-level-it-employers${credential ? `-${credential.slug}` : ""}.csv`;
-  return new Response([headings.map(cell).join(","), ...rows].join("\n"), {
+  return new Response(toCsv(headings, rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${filename}"`,

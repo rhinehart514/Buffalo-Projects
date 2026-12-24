@@ -6,10 +6,10 @@
  */
 import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
 
+import { HOUR_MS } from "@/time/duration";
+
 export const STALE_AFTER_HOURS = 36;
 export const ALERT_QUIET_HOURS = 20;
-
-const HOUR = 60 * 60 * 1000;
 
 export interface SnapshotAge {
   name: "jobs" | "events";
@@ -46,7 +46,7 @@ export async function checkDataFreshness(
     const parsed = Date.parse(generatedAt);
     const ageHours = Number.isNaN(parsed)
       ? Number.POSITIVE_INFINITY
-      : (deps.now.getTime() - parsed) / HOUR;
+      : (deps.now.getTime() - parsed) / HOUR_MS;
     const published = deps.published?.[name];
     const newer =
       published !== undefined &&

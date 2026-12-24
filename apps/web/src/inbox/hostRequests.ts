@@ -10,6 +10,7 @@ import {
 
 import { eventWording } from "@/events/organizationRecord";
 import type { EventSourceRecord } from "@/events/schema";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * A person asks to host an event (ADR 0008). The request is an Inbox message
@@ -123,7 +124,7 @@ export function hostRequestMessage(
       "Asked to host from Buffalo Projects; reviewed before it goes live.",
     content: request.description,
     contentExpiresAt: new Date(
-      now.getTime() + INBOX_CONTENT_RETENTION_DAYS * 86_400_000,
+      now.getTime() + INBOX_CONTENT_RETENTION_DAYS * DAY_MS,
     ).toISOString(),
     candidates: [candidate],
     receivedAt: at,

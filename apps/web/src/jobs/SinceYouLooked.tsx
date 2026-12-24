@@ -8,10 +8,10 @@ import { Link } from "@/components/common/Link";
 import { dayLabel } from "@/record/freshness";
 import { visitRecord } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** One memory for the jobs list, wherever it is read (home, /jobs). */
 const JOBS_KEY = "jobs";
-const DAY_MS = 86_400_000;
 
 /**
  * When this browser last looked at the jobs: undefined until mounted (the

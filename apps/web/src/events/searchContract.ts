@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { DAY_MS } from "@/time/duration";
+
 /** Hard event filters are source policy; model judgments cannot replace them. */
 export const EventSearchCriteriaSchema = z
   .object({
@@ -31,6 +33,6 @@ export const EventSearchCriteriaSchema = z
   .refine(
     (value) =>
       value.to >= value.from &&
-      Date.parse(value.to) - Date.parse(value.from) <= 27 * 86400000,
+      Date.parse(value.to) - Date.parse(value.from) <= 27 * DAY_MS,
     { message: "Choose a date window of at most 28 days." },
   );

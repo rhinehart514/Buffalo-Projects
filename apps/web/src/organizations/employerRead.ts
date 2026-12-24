@@ -4,6 +4,7 @@ import type { OpenRole } from "./openRolesRead";
 
 import { shownAskers, type PooledAsk } from "@/exchanges/pool";
 import { LONG_RUNNING_DAYS } from "@/jobs/history/reposts";
+import { displayHost } from "@/lib/displayHost";
 import {
   ANSWER_FRESH_DAYS,
   EMPLOYER_ANSWERS,
@@ -306,20 +307,6 @@ export function readStatus(link: EmployerReadLink, now: Date): ReadStatus {
   return link.firstOpenedAt === null ? "unopened" : "opened";
 }
 
-/** The host of an Organization's own website, without `www.`. */
-export function websiteDomain(website: string | null): string | null {
-  if (!website) {
-    return null;
-  }
-  try {
-    return (
-      new URL(website).hostname.replace(/^www\./u, "").toLowerCase() || null
-    );
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Site domains where an address on the domain says nothing about who speaks
  * for one Organization: schools and governments give every student or staff
@@ -371,7 +358,7 @@ export function grantsOnDomain(
  * Null when we hold no website or its addresses are always reviewed.
  */
 export function instantClaimDomain(website: string | null): string | null {
-  const domain = websiteDomain(website);
+  const domain = displayHost(website);
   return domain && grantsOnDomain(`anyone@${domain}`, domain) ? domain : null;
 }
 

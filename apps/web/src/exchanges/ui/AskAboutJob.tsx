@@ -17,6 +17,7 @@ import {
   clientRequest,
 } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 const listSchema = z.object({ exchanges: z.array(exchangeSchema) });
 const openedSchema = z.object({
@@ -29,7 +30,7 @@ const linkSchema = z.object({ url: z.string().url() });
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 /** What the person already has going with this employer about this job. */

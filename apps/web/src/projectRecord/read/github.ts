@@ -15,12 +15,12 @@ import { z } from "zod";
 import { repoFullName } from "../repoName";
 
 import { publicFetch } from "@/projectRecord/check/picture";
+import { DAY_MS } from "@/time/duration";
 
 const API = "https://api.github.com";
 const USER_AGENT =
   "BuffaloProjectsRead/1.0 (+https://buffaloprojects.com/check)";
 const FETCH_TIMEOUT_MS = 8_000;
-const DAY_MS = 86_400_000;
 /** Repositories pushed longer ago than this are not offered. */
 const ACTIVE_DAYS = 180;
 const COMMIT_DAYS = 30;

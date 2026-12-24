@@ -27,6 +27,8 @@ import {
 import { checkName } from "./contracts";
 import { nextStageOf, type NextStage } from "./nextStage";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
  * Pure rules for the project record. Storage lives in store.ts; nothing here
  * reads the clock except through arguments, so every rule is testable.
@@ -413,7 +415,6 @@ export interface AttentionItem {
   readonly since: string;
 }
 
-const DAY = 86_400_000;
 const MOVEMENT_KINDS = new Set([
   "commit",
   "release",
@@ -619,8 +620,8 @@ export function foldState(input: {
   const quiet =
     input.project.status === "active" &&
     (movement === null
-      ? Date.parse(input.project.createdAt) < now.getTime() - 14 * DAY
-      : Date.parse(movement) < now.getTime() - 14 * DAY);
+      ? Date.parse(input.project.createdAt) < now.getTime() - 14 * DAY_MS
+      : Date.parse(movement) < now.getTime() - 14 * DAY_MS);
   const measures = current
     .flatMap((e) => {
       const d =
@@ -669,7 +670,7 @@ export function foldState(input: {
   for (const event of live) {
     if (
       event.actor.kind === "agent" &&
-      Date.parse(event.recordedAt) > now.getTime() - DAY
+      Date.parse(event.recordedAt) > now.getTime() - DAY_MS
     ) {
       const held = agents.get(event.actor.keyId);
       if (!held || held.at < event.recordedAt) {
@@ -702,7 +703,7 @@ export function foldState(input: {
         Number(a.simulated) - Number(b.simulated) ||
         a.name.localeCompare(b.name),
     );
-  const today = Math.floor(now.getTime() / DAY);
+  const today = Math.floor(now.getTime() / DAY_MS);
   const perDay = new Map<number, number>();
   for (const event of live) {
     // Bookkeeping, an agent's cursor and history of retired kinds never count.
@@ -710,7 +711,7 @@ export function foldState(input: {
     if (rule.internal || rule.retired || event.kind === "focus") {
       continue;
     }
-    const daysAgo = today - Math.floor(Date.parse(event.at) / DAY);
+    const daysAgo = today - Math.floor(Date.parse(event.at) / DAY_MS);
     perDay.set(daysAgo, (perDay.get(daysAgo) ?? 0) + 1);
   }
   const activity = Array.from(

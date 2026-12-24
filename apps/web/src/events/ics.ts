@@ -19,7 +19,11 @@ import {
 
 import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { isWnyLocationText } from "@/places/geography";
-import { addDays, todayIso as localDate } from "@/time/buffaloDate";
+import {
+  formatClock,
+  addDays,
+  todayIso as localDate,
+} from "@/time/buffaloDate";
 
 function dateOrCadence(start: ICAL.Time, stated: ICAL.Time | null): string {
   // ical.js reports the start as the end when DTEND is absent; that states
@@ -60,8 +64,7 @@ function icalWallDate(value: ICAL.Time): string {
 }
 
 function icalWallTime(value: ICAL.Time): string {
-  const hour = value.hour % 12 || 12;
-  return `${hour}:${String(value.minute).padStart(2, "0")} ${value.hour < 12 ? "AM" : "PM"}`;
+  return formatClock(value.hour * 60 + value.minute, "6:00 PM");
 }
 
 /**

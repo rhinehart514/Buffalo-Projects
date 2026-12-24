@@ -22,6 +22,7 @@ import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
 import { jobKey } from "@/publicData/jobIds";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
+import { DAY_MS } from "@/time/duration";
 
 export interface CollectedSourcePartition {
   failures?: readonly CollectorFailure[];
@@ -202,7 +203,7 @@ export function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
  * postings (2026-10-16 audit); past this, they leave as "evidence-too-old".
  */
 export const MAX_RETAINED_SOURCE_AGE_DAYS = 5;
-const MAX_RETAINED_SOURCE_AGE_MS = MAX_RETAINED_SOURCE_AGE_DAYS * 86_400_000;
+const MAX_RETAINED_SOURCE_AGE_MS = MAX_RETAINED_SOURCE_AGE_DAYS * DAY_MS;
 
 export function retainablePreviousJobs(
   jobs: readonly PublishedJob[],

@@ -20,10 +20,10 @@ import type { EventSourceRecord } from "@/events/schema";
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import type { JevRunner } from "@/services/jev";
+import { DAY_MS } from "@/time/duration";
 
 /** Webhook metadata is small; anything larger is not from Resend. */
 const MAX_WEBHOOK_BYTES = 256 * 1024;
-const DAY_MS = 86_400_000;
 
 export interface InboxLogDetail {
   readonly reason: string;

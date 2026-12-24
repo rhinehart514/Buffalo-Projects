@@ -95,6 +95,7 @@ import {
 } from "./warmStart";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
+import { DAY_MS } from "@/time/duration";
 import { getSiteUrl } from "@/utils/env";
 
 function site(): string {
@@ -736,7 +737,7 @@ async function readWarmStart(
   now: Date,
 ): Promise<WarmStart> {
   const base = projectRef(db, project.id);
-  const since = new Date(now.getTime() - WARM_START_DAYS * 86_400_000);
+  const since = new Date(now.getTime() - WARM_START_DAYS * DAY_MS);
   const [sourceSnap, eventSnap, openSnap] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
     base

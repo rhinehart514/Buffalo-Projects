@@ -29,6 +29,7 @@ import {
   type JevStats,
 } from "@/services/jev";
 import { clockLabel, todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** How far ahead a monthly rule is expanded into dated records. */
 const HORIZON_DAYS = 90;
@@ -41,7 +42,7 @@ export function monthlyOccurrences(
 ): string[] {
   const weekday = WEEKDAYS.indexOf(rule.weekday);
   const start = new Date(`${from}T12:00:00Z`);
-  const end = new Date(start.getTime() + days * 86_400_000);
+  const end = new Date(start.getTime() + days * DAY_MS);
   const results: string[] = [];
   for (
     let month = new Date(
@@ -56,7 +57,7 @@ export function monthlyOccurrences(
     for (
       let day = new Date(month);
       day.getUTCMonth() === month.getUTCMonth();
-      day = new Date(day.getTime() + 86_400_000)
+      day = new Date(day.getTime() + DAY_MS)
     ) {
       if (day.getUTCDay() === weekday) {
         matches.push(day);

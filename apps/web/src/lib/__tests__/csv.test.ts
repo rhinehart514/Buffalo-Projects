@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { csvCell } from "../csvCell";
+import { csvCell } from "../csv";
 
 describe("csvCell", () => {
   it("quotes ordinary text and escapes quotes", () => {

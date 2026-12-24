@@ -14,9 +14,9 @@ import { roleTitleKey } from "./roles";
 
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import { DOWN_AFTER_DAYS, isDue } from "@/organizationRecord/postedJobs";
+import { DAY_MS } from "@/time/duration";
 import { logger } from "@/utils/logger";
 
-const DAY_MS = 86_400_000;
 /** A job that came down this lately has its pages read again: twice the cron's gap. */
 const JUST_DOWN_MS = 2 * DAY_MS;
 

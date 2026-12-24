@@ -8,6 +8,7 @@ import { possessive, formatPay, isEmployerWording } from "@/jobs/listingTrust";
 import { isPlausiblePay } from "@/jobs/payPlausibility";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { counted } from "@/lib/counted";
+import { displayHost } from "@/lib/displayHost";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -428,17 +429,6 @@ export interface ApplyRoute {
   readonly foundThrough: string | null;
 }
 
-function hostOf(url: string | null): string | null {
-  if (!url) {
-    return null;
-  }
-  try {
-    return new URL(url).hostname.replace(/^www\./u, "");
-  } catch {
-    return null;
-  }
-}
-
 export function applyRoute(
   employer: string,
   jobs: readonly BuffaloNowJob[],
@@ -457,13 +447,15 @@ export function applyRoute(
       );
   return {
     careersUrl,
-    applicationHost: mostCommon(jobs.map((job) => hostOf(job.applicationUrl))),
+    applicationHost: mostCommon(
+      jobs.map((job) => displayHost(job.applicationUrl)),
+    ),
     foundThrough,
   };
 }
 
 export function careersHost(route: ApplyRoute): string | null {
-  return hostOf(route.careersUrl);
+  return displayHost(route.careersUrl);
 }
 
 function fits(title: string): boolean {

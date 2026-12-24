@@ -5,7 +5,7 @@ import { spansDays } from "./feedFormatting";
 import { nextOccurrenceDate } from "./occurrence";
 import type { EventRelevance, PublishedEvent } from "./schema";
 
-import { addDays, dayNumber, weekStart } from "@/time/buffaloDate";
+import { formatClock, addDays, dayNumber, weekStart } from "@/time/buffaloDate";
 
 /**
  * A small, curated set of event topics with real search demand ("tech events
@@ -408,13 +408,6 @@ export function weekBucket(date: string, today: string): WeekBucket {
   return date <= addDays(end, 7) ? "next-week" : "later";
 }
 
-function clock(minutes: number): string {
-  const hour = Math.floor(minutes / 60) % 24;
-  const minute = minutes % 60;
-  const suffix = hour >= 12 ? "PM" : "AM";
-  return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${suffix}`;
-}
-
 /**
  * Minutes after midnight the event starts on `date`, as published; null when
  * the source gave no time for that day.
@@ -443,7 +436,7 @@ export function eventTimeLabel(
   if (timing.startDate < date) {
     return null;
   }
-  const start = clock(timing.startMinutes);
+  const start = formatClock(timing.startMinutes, "6:00 PM");
   const days = dayNumber(timing.endDate) - dayNumber(timing.startDate);
   const endsAnotherDay =
     timing.endMinutes !== null &&
@@ -457,7 +450,7 @@ export function eventTimeLabel(
   return !endsAnotherDay &&
     statesEndTime(dateOrCadence) &&
     timing.endMinutes !== null
-    ? `${start} to ${clock(timing.endMinutes)}`
+    ? `${start} to ${formatClock(timing.endMinutes, "6:00 PM")}`
     : start;
 }
 

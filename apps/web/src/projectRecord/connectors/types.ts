@@ -89,13 +89,3 @@ export async function fetchJson(
   const body: unknown = await response.json().catch(() => null);
   return { status: response.status, body };
 }
-
-/** The Buffalo calendar day, yyyy-mm-dd. */
-export function buffaloDay(instant: number): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
-}

@@ -9,13 +9,13 @@ import {
   recipientDomain,
   selectQuestions,
   summarizeRoles,
-  websiteDomain,
   whyLine,
   type EmployerReadLink,
 } from "./employerRead";
 import type { OpenRole } from "./openRolesRead";
 
 import type { PooledAsk } from "@/exchanges/pool";
+import { displayHost } from "@/lib/displayHost";
 
 const T0 = new Date("2026-11-10T15:00:00.000Z");
 const day = (n: number) =>
@@ -270,9 +270,9 @@ describe("where a link stands", () => {
 
 describe("whether the recipient is on the organization's own domain", () => {
   it("compares the email with the organization's website, not its apply links", () => {
-    expect(websiteDomain("https://www.moog.com/careers")).toBe("moog.com");
-    expect(websiteDomain("not a url")).toBeNull();
-    expect(websiteDomain(null)).toBeNull();
+    expect(displayHost("https://www.moog.com/careers")).toBe("moog.com");
+    expect(displayHost("not a url")).toBeNull();
+    expect(displayHost(null)).toBeNull();
     expect(recipientDomain("jane@moog.com", "moog.com")).toBe("same");
     expect(recipientDomain("jane@Careers.Moog.com", "moog.com")).toBe("same");
     expect(recipientDomain("jane@moog.com", "careers.moog.com")).toBe("same");

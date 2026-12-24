@@ -3,6 +3,8 @@ import type { MeasureKey } from "./words";
 import { QUIET_DAYS } from "@/projectRecord/measures";
 import { needOf } from "@/projectRecord/needs";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 // How the Projects rows are arranged (12/14): what arrived since the last
 // look rises to the top, then what needs the person (12/16, needs.ts),
@@ -229,21 +231,21 @@ export function changedKeys(r: RowReading | undefined): Set<MeasureKey> {
 }
 
 const WEEKDAY = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   weekday: "short",
 });
 const DATE = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   month: "short",
   day: "numeric",
 });
 const TIME = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   hour: "numeric",
   minute: "2-digit",
 });
 const DAY = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 /** "since 9:40 AM" today, "since Tue" this week, "since Dec 3" before. */
@@ -252,7 +254,7 @@ export function sinceWord(since: string, now: Date): string {
   if (DAY.format(at) === DAY.format(now)) {
     return `since ${TIME.format(at)}`;
   }
-  if (now.getTime() - at < 6 * 86_400_000) {
+  if (now.getTime() - at < 6 * DAY_MS) {
     return `since ${WEEKDAY.format(at)}`;
   }
   return `since ${DATE.format(at)}`;

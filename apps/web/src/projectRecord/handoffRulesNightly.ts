@@ -31,6 +31,7 @@ import { closeQuietAsk, planRuleHandoff, waitedMove } from "./handoffs";
 import { readPeople } from "./people";
 import { readReadingsAfterCheck } from "./readings";
 
+import { DAY_MS } from "@/time/duration";
 import { getSiteUrl } from "@/utils/env";
 
 /**
@@ -41,8 +42,6 @@ import { getSiteUrl } from "@/utils/env";
  * rule is on; each write is its own transaction, read again inside it, and
  * counted against the project's daily cap.
  */
-
-const DAY_MS = 86_400_000;
 
 function site(): string {
   return getSiteUrl().replace(/\/$/u, "");

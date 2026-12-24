@@ -10,8 +10,7 @@ import {
 } from "@/jobs/history/listingTenure";
 import { organizationIdentity } from "@/publicData/identity";
 import { todayIso } from "@/time/buffaloDate";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 /** Postings opened and closed over one trailing window of the job history. */
 export interface OrganizationChangeWindow {

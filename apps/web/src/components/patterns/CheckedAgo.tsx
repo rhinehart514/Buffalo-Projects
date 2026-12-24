@@ -1,38 +1,25 @@
 "use client";
 
 import { useMinuteClock } from "@/lib/useMinuteClock";
-
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-
-// Buffalo's calendar day, for a check recorded as a day with no time.
-const BUFFALO_DAY = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-function dayNumber(date: Date): number {
-  return Date.parse(`${BUFFALO_DAY.format(date)}T00:00:00Z`) / (24 * HOUR);
-}
+import { buffaloDayNumber } from "@/time/buffaloDate";
+import { MINUTE_MS, HOUR_MS } from "@/time/duration";
 
 /** "just now", "12 minutes ago", "2 hours ago", "yesterday", "8 days ago". */
 export function checkedAgo(at: Date, now: number, dayOnly = false): string {
   const gap = now - at.getTime();
-  if (!dayOnly && gap < HOUR) {
-    const minutes = Math.max(0, Math.floor(gap / MINUTE));
+  if (!dayOnly && gap < HOUR_MS) {
+    const minutes = Math.max(0, Math.floor(gap / MINUTE_MS));
     if (minutes < 1) {
       return "just now";
     }
     return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
   }
-  const days = dayNumber(new Date(now)) - dayNumber(at);
+  const days = buffaloDayNumber(now) - buffaloDayNumber(at.getTime());
   if (days <= 0) {
     if (dayOnly) {
       return "today";
     }
-    const hours = Math.floor(gap / HOUR);
+    const hours = Math.floor(gap / HOUR_MS);
     return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
   }
   return days === 1 ? "yesterday" : `${days} days ago`;

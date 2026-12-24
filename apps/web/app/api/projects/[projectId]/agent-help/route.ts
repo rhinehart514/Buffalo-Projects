@@ -5,6 +5,7 @@ import { agentHelp } from "@/projectRecord/agentHelp";
 import { recordRoute } from "@/projectRecord/http";
 import { readSourcedEvents } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -14,7 +15,7 @@ interface RouteContext {
 }
 
 /** A day more than the twelve weeks, so the first Buffalo day is whole. */
-const WINDOW_MS = 85 * 86_400_000;
+const WINDOW_MS = 85 * DAY_MS;
 const COMMITS = new Set(["commit"] as const);
 
 /**

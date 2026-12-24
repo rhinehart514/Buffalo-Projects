@@ -13,8 +13,9 @@ import { eventVenueLabel } from "./venues";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { dayNumber, formatBuffaloDate } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
-const NEW_WINDOW_MS = 7 * 86_400_000;
+const NEW_WINDOW_MS = 7 * DAY_MS;
 
 /** One event, or one series, first listed in the last week. */
 export interface NewEvent {

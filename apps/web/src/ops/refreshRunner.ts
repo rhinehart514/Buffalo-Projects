@@ -1,3 +1,5 @@
+import { MINUTE_MS, HOUR_MS } from "@/time/duration";
+
 /**
  * The daily data refresh runs on a maintainer's Mac (launchd). A Firestore
  * lease with an expiry stops two runs from overlapping, and a recent
@@ -10,12 +12,10 @@ export type RefreshRunner = "mac";
 export const LEASE_DOC = "systemState/refreshLease";
 export const RUNS_COLLECTION = "refreshRuns";
 
-const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
 /** Longer than the slowest run. */
-export const DEFAULT_LEASE_TTL_MS = 90 * MINUTE;
+export const DEFAULT_LEASE_TTL_MS = 90 * MINUTE_MS;
 /** A success this recent means today's refresh already happened. */
-export const RECENT_SUCCESS_MS = 6 * HOUR;
+export const RECENT_SUCCESS_MS = 6 * HOUR_MS;
 
 export interface LeaseState {
   holder?: string | null;

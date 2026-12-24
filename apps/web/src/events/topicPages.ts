@@ -27,6 +27,7 @@ import {
 import { isIndexableVenue, listEventVenues, venuePath } from "./venuePages";
 import { eventVenueLabel } from "./venues";
 
+import { displayHost } from "@/lib/displayHost";
 import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -74,15 +75,6 @@ export function eventOrganizerUrl(
     event.ticketUrl ??
     (event.sourceUrl.startsWith(`${PUBLIC_SITE_URL}/`) ? null : event.sourceUrl)
   );
-}
-
-/** "buffalo.edu" from a URL, as a person would type it. */
-export function hostName(url: string): string | null {
-  try {
-    return new URL(url).hostname.replace(/^www\./u, "") || null;
-  } catch {
-    return null;
-  }
 }
 
 export interface EventListGroup {
@@ -138,7 +130,7 @@ export function toRow(
     topics: eventTopicsFor(event).map(topicLink),
     admission: event.admission ?? null,
     organizerUrl: eventOrganizerUrl(event),
-    source: hostName(event.source.canonicalUrl),
+    source: displayHost(event.source.canonicalUrl),
   };
 }
 

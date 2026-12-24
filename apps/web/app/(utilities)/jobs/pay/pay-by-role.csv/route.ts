@@ -1,7 +1,7 @@
 import { getJobRoles } from "../../_lib/roles";
 
 import { ONET_RELEASE } from "@/jobs/occupations";
-import { csvCell } from "@/lib/csvCell";
+import { toCsv } from "@/lib/csv";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { payByRole } from "@/queries/jobRoles";
 import { todayIso } from "@/time/buffaloDate";
@@ -35,26 +35,22 @@ export function GET() {
     "occupation_source",
   ];
   const asOf = todayIso(new Date(checkedAt));
-  const rows = payByRole(roles).map(({ role, pay }) =>
-    [
-      role.title,
-      role.code,
-      role.socCode,
-      pay.period,
-      pay.postings,
-      pay.employers,
-      pay.low,
-      pay.medianLow,
-      pay.medianHigh,
-      pay.high,
-      asOf,
-      `${SITE_URL}${role.path}`,
-      OCCUPATION_SOURCE,
-    ]
-      .map(csvCell)
-      .join(","),
-  );
-  return new Response([headings.map(csvCell).join(","), ...rows].join("\n"), {
+  const rows = payByRole(roles).map(({ role, pay }) => [
+    role.title,
+    role.code,
+    role.socCode,
+    pay.period,
+    pay.postings,
+    pay.employers,
+    pay.low,
+    pay.medianLow,
+    pay.medianHigh,
+    pay.high,
+    asOf,
+    `${SITE_URL}${role.path}`,
+    OCCUPATION_SOURCE,
+  ]);
+  return new Response(toCsv(headings, rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="buffalo-posted-pay-by-role-${asOf}.csv"`,

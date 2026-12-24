@@ -2,6 +2,7 @@ import { parseLocalEventTiming } from "./eventTiming";
 import { eventVenueLabel, findKnownVenue } from "./venues";
 
 import { landmarkPhoto, type PlacePhoto } from "@/places/photos";
+import { formatClock } from "@/time/buffaloDate";
 
 /** The venue fields an event really carries, as its source stated them. */
 export interface VenueFacts {
@@ -61,9 +62,7 @@ export function eventStartLabel(
   if (!timing || timing.startMinutes === null || timing.startDate < date) {
     return null;
   }
-  const hour = Math.floor(timing.startMinutes / 60) % 24;
-  const minute = timing.startMinutes % 60;
-  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour >= 12 ? "PM" : "AM"}`;
+  return formatClock(timing.startMinutes, "6 PM");
 }
 
 /** What the source said about cost, in a word, or null when it was silent. */

@@ -1,4 +1,7 @@
 import type { JobPay } from "@buffalo/schema";
+
+import { displayHost } from "@/lib/displayHost";
+import { DAY_MS } from "@/time/duration";
 /**
  * Client-safe pieces of job trust signals: the "Always hiring" cutoff,
  * pay wording, and source wording. Server-only evidence lives in `trust.ts`.
@@ -6,7 +9,6 @@ import type { JobPay } from "@buffalo/schema";
 
 /** A posting older than this sits under "Always hiring", not the fresh list. */
 const ALWAYS_HIRING_AFTER_DAYS = 180;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 function validTime(value: string | null | undefined): value is string {
   return Boolean(value) && !Number.isNaN(new Date(value as string).getTime());
@@ -55,15 +57,7 @@ export function applyDestination(
   applyUrl: string,
   confirmation: JobSourceConfirmation,
 ): string {
-  try {
-    const host = new URL(applyUrl).hostname.replace(/^www\./u, "");
-    if (host) {
-      return host;
-    }
-  } catch {
-    // Not an absolute URL; name the source instead.
-  }
-  return confirmationPlace(confirmation);
+  return displayHost(applyUrl) ?? confirmationPlace(confirmation);
 }
 
 /**

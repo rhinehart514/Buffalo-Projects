@@ -16,6 +16,7 @@ import type {
   ProjectAgent,
   YourProject,
 } from "@/profile/public/record/ownerActions";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /*
  * One project as a frame: the same object on the canvas, in the phone stack
@@ -241,7 +242,7 @@ export function shortDate(iso: string): string {
     month: "short",
     day: "numeric",
     year: at.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
   });
 }
 

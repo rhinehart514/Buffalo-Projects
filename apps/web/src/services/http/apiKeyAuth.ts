@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * Identity returned by API key verification.
@@ -14,7 +15,7 @@ export interface ApiKeyIdentity {
   email: string;
 }
 
-export const API_KEY_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;
+export const API_KEY_LIFETIME_MS = 365 * DAY_MS;
 
 const storedEmail = z.string().catch("");
 

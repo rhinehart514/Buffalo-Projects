@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { EMPLOYER_EMAILS_COLLECTION } from "@/organizationRecord/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 // employerEmails/{organizationId}   when we last emailed its people, and whether they said stop
 
@@ -50,7 +51,7 @@ export function createEmployerEmailStore(db: Firestore = adminDb) {
         const since = current.lastEmailedAt
           ? now.getTime() - Date.parse(current.lastEmailedAt)
           : Infinity;
-        if (current.stoppedAt || since < EMAIL_EVERY_DAYS * 86_400_000) {
+        if (current.stoppedAt || since < EMAIL_EVERY_DAYS * DAY_MS) {
           return null;
         }
         tx.set(document, { ...current, lastEmailedAt: now.toISOString() });

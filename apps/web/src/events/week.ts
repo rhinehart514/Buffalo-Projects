@@ -4,7 +4,6 @@ import { eventPath } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   eventOrganizerUrl,
-  hostName,
   organizationPath,
   topicLink,
   type HostSlugLookup,
@@ -13,6 +12,7 @@ import { eventTimeLabel, eventTopicsFor, nextSevenDays } from "./topics";
 import { eventVenueLabel } from "./venues";
 import { WEEK_FOLD_AT } from "./weekView";
 
+import { displayHost } from "@/lib/displayHost";
 import { addDays, formatBuffaloDate } from "@/time/buffaloDate";
 
 // The browser's share of this module lives in weekView, which imports no
@@ -153,7 +153,7 @@ function cardOf(
     hostPath: slug ? organizationPath(slug) : null,
     admission: event.admission ?? null,
     organizerUrl: eventOrganizerUrl(event),
-    source: hostName(event.source.canonicalUrl),
+    source: displayHost(event.source.canonicalUrl),
     checkedAt: event.checkedAt,
     imagePath: event.imagePath,
     topics,

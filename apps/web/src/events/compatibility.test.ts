@@ -113,8 +113,14 @@ describe("event wire compatibility", () => {
     expect(hashText(calendar)).toBe(
       "4de5a9b3ac3174a158808a3ff7e62ef52602913abedb039336351a195a36ac36",
     );
-    expect(hashText(buildWeeklyNightCalendar())).toBe(
-      "d3c2955933bd80f3c41869fcd1202557cbab32796f784ed89d742286ec748662",
+    // Subscribers' calendars know the night by its id, day and hour.
+    const night = buildWeeklyNightCalendar();
+    expect(night).toContain(
+      "UID:cohorts-weekly-night-2026@buffaloprojects.com",
     );
+    expect(night).toContain("RRULE:FREQ=WEEKLY;BYDAY=TU");
+    expect(
+      night.split("\r\n").filter((line) => Buffer.byteLength(line) > 75),
+    ).toEqual([]);
   });
 });

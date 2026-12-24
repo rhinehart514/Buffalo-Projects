@@ -8,6 +8,7 @@ import type { PostedJobStanding } from "./postedJobStanding";
 import { publishedOffering } from "./publishedOfferings";
 
 import { ORGANIZATION_SOURCE_PREFIX, stableJobId } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * Whether a job an Organization posted here is still open. Nothing stores the
@@ -16,8 +17,6 @@ import { ORGANIZATION_SOURCE_PREFIX, stableJobId } from "@/publicData/jobIds";
  * job nobody answers for comes down on its day with no write to miss, and one
  * answer puts it back.
  */
-
-const DAY_MS = 86_400_000;
 
 /** With no answer for this long after we ask, a posted job comes down. */
 export const DOWN_AFTER_DAYS = 7;

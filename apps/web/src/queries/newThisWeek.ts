@@ -6,6 +6,7 @@ import type {
 
 import { firstSeenSince, type FirstSeenLedger } from "@/changes/firstSeen";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { DAY_MS } from "@/time/duration";
 
 export const NEW_WINDOW_DAYS = 7;
 
@@ -66,7 +67,7 @@ export function selectNewThisWeek(
   ledger: FirstSeenLedgerDates = FIRST_SEEN_LEDGER,
 ): NewThisWeek {
   const since = new Date(
-    Date.parse(ledger.updatedAt) - NEW_WINDOW_DAYS * 86_400_000,
+    Date.parse(ledger.updatedAt) - NEW_WINDOW_DAYS * DAY_MS,
   ).toISOString();
   const newJobs = firstSeenSince(ledger.jobs, since);
   const newEvents = firstSeenSince(ledger.events, since);

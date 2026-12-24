@@ -24,6 +24,8 @@ import {
 import { RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import { evidenceMatches } from "./doneWhen";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
  * Pure rules for handoffs: work handed between people and agents on one
  * Project, in the A2A task shape. Storage is handoffStore.ts. Only the asker
@@ -381,7 +383,7 @@ export function waitedMove(
     (handoff.state !== "submitted" && handoff.state !== "working") ||
     partyKey(handoff.from) === partyKey(handoff.to) ||
     movedByRule(last, "waited") ||
-    now.getTime() - Date.parse(handoff.updatedAt) < days * 86_400_000 ||
+    now.getTime() - Date.parse(handoff.updatedAt) < days * DAY_MS ||
     handoff.history.length >= HANDOFF_LIMITS.history
   ) {
     return null;

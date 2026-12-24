@@ -16,6 +16,8 @@ import {
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "./core";
 
+import { HOUR_MS, DAY_MS } from "@/time/duration";
+
 /*
  * Agent calls: one document per record tool an agent called through the
  * builder MCP, under its person (agentCalls/{holderId}/calls). Only
@@ -25,8 +27,7 @@ import { RecordRuleBroken, type ActorGrant } from "./core";
  * deleted with the account.
  */
 
-const KEEP_MS = 30 * 86_400_000;
-const HOUR_MS = 3_600_000;
+const KEEP_MS = 30 * DAY_MS;
 const HOURS = 24;
 /** Calls read for the 24-hour strip; past this the strip is a floor. */
 const HOURS_READ = 2000;

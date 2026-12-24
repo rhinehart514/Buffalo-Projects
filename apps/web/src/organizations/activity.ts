@@ -4,8 +4,7 @@ import { countLabel } from "./summary";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import type { RecordEvent } from "@/record/visitMemory";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 type LedgerDates = Pick<FirstSeenLedger, "updatedAt" | "jobs" | "events">;
 

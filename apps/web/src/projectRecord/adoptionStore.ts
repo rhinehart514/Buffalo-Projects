@@ -17,13 +17,14 @@ import {
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 
 import { adminEmails as parseAdminEmails } from "@/services/http/adminAuth";
+import { DAY_MS } from "@/time/duration";
 
 // Reads what adoption.ts counts. Read-only. Record events come from one
 // collection-group query on recordedAt (firestore.indexes.json carries the
 // COLLECTION_GROUP index); until that index is deployed the query fails with
 // FAILED_PRECONDITION and this reads each project's events instead.
 
-const WEEK_MS = 7 * 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
 const GET_USERS_LIMIT = 100;
 const FAILED_PRECONDITION = 9;
 

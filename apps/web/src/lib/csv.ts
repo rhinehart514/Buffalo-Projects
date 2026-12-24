@@ -1,3 +1,5 @@
+export type CsvValue = string | number | null | undefined;
+
 /**
  * Spreadsheet apps evaluate a cell that starts with one of these as a
  * formula (CSV/formula injection). Tab and carriage return are included
@@ -13,11 +15,21 @@ const NUMERIC_LITERAL = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/iu;
  * prefixed with a single quote so it renders as text. Plain numeric literals
  * pass through unchanged, so negative figures stay numeric.
  */
-export function csvCell(value: string | number | null | undefined): string {
+export function csvCell(value: CsvValue): string {
   const text = value === null || value === undefined ? "" : String(value);
   const safe =
     FORMULA_PREFIX.test(text) && !NUMERIC_LITERAL.test(text)
       ? `'${text}`
       : text;
   return `"${safe.replaceAll('"', '""')}"`;
+}
+
+/** A whole CSV file: the headings, then a line per row. */
+export function toCsv(
+  headings: readonly string[],
+  rows: readonly (readonly CsvValue[])[],
+): string {
+  return [headings, ...rows]
+    .map((row) => `${row.map(csvCell).join(",")}\n`)
+    .join("");
 }
