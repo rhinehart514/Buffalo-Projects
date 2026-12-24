@@ -38,6 +38,7 @@ import type {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { uidOfHandle } from "./accountStore";
 import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { People } from "./contracts";
 import {
@@ -291,17 +292,6 @@ function checkDoneWhen(doneWhen: DoneWhen, sources: readonly RecordSource[]) {
   }
 }
 
-const handleIndexSchema = z.object({ uid: z.string().min(1) });
-
-/** The account a handle names, or null: never said back to who asked. */
-async function personByHandle(
-  db: Firestore,
-  handle: string,
-): Promise<string | null> {
-  const snap = await db.collection("handleIndex").doc(handle).get();
-  return handleIndexSchema.safeParse(snap.data()).data?.uid ?? null;
-}
-
 const outsideBudgetSchema = z.object({ count: z.number().int().min(0) });
 
 /**
@@ -443,7 +433,7 @@ export async function createHandoff(
     token = outsideToken(from, handoffId(projectId, from, create.clientId));
     const handle =
       create.to.kind === "handle" ? handleKey(create.to.handle) : null;
-    const personId = handle ? await personByHandle(db, handle) : null;
+    const personId = handle ? await uidOfHandle(db, handle) : null;
     if (personId && personId === holder) {
       throw new RecordRuleBroken("invalid", "Hand it to someone else");
     }

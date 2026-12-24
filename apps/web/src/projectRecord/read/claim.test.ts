@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { RecordRuleBroken } from "../core";
+import { readProjectFacts } from "../sourceReadStore";
 import {
   changeProjectMembers,
   createProject,
   deleteProject,
   personGrant,
-  readProjectFacts,
 } from "../store";
 import {
   addAddressProject,

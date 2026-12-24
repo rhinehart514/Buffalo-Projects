@@ -1,4 +1,10 @@
-import { briefMarkdown, briefOpSchema, recordIdSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type briefAnswerSchema,
+  briefMarkdown,
+  briefOpSchema,
+  recordIdSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
@@ -36,13 +42,14 @@ export function GET(request: Request, context: RouteContext) {
         },
       });
     }
-    return buildJson({
+    const answer = {
       stage: read.state.stage,
       status: read.project.status,
       notes: read.project.brief.lines.filter((line) => line.state === "kept"),
       nextStage: read.state.nextStage,
       markdown,
-    });
+    };
+    return buildJson(answer satisfies Answer<typeof briefAnswerSchema>);
   });
 }
 

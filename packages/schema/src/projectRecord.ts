@@ -66,6 +66,14 @@ export const recordStageSchema = z.enum([
 ]);
 export type RecordStage = z.infer<typeof recordStageSchema>;
 
+/** The waits every reader of the record counts the same way. */
+export const RECORD_DAYS = {
+  /** Without evidence this long, a project is quiet. */
+  quiet: 14,
+  /** On someone else's move this long, a handoff is raised or handed back. */
+  waited: 3,
+} as const;
+
 /**
  * Boundaries (what agents could touch, by surface) were retired on 12/12.
  * Stored briefs still carry the owners' old settings, and the release before
@@ -626,6 +634,20 @@ export const agentScopeSchema = z.enum([
 ]);
 export type AgentScope = z.infer<typeof agentScopeSchema>;
 
+/** The scopes each kind of credential carries on the record. */
+export const AGENT_SCOPE_SETS = {
+  /** A pasted agent key, unless its person picks others. */
+  newKey: ["read", "record"],
+  /** Signing in from an agent. */
+  signIn: ["read", "record", "sources", "team"],
+  /** An account key (`bp_`, what `buffalo login` makes). */
+  accountKey: ["read", "record", "sources"],
+  /** A connected source's own reader. */
+  sourceReader: ["read", "record"],
+  /** Buffalo Projects' own jobs. */
+  system: ["read", "record", "sources", "manage"],
+} as const satisfies Record<string, readonly AgentScope[]>;
+
 export const agentKeySchema = z
   .object({
     id,
@@ -648,7 +670,7 @@ export const agentKeyInputSchema = z
     scopes: z
       .array(agentScopeSchema.exclude(["loops"]))
       .min(1)
-      .default(["read", "record"]),
+      .default([...AGENT_SCOPE_SETS.newKey]),
     projectIds: z.array(id).max(500).nullable().default(null),
   })
   .strict();

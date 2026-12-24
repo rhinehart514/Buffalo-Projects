@@ -13,6 +13,7 @@ import {
 import type { DocumentData, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { readHandleHolder, readStoredBuilder } from "./accountStore";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   countsInPublic,
@@ -22,7 +23,8 @@ import {
   unread,
 } from "./core";
 import { proofAsk, type ProofAsk } from "./read/proof";
-import { readProjectFacts, takenElsewhere, type SourceFacts } from "./store";
+import { takenElsewhere } from "./sourceProofStore";
+import { readProjectFacts, type SourceFacts } from "./sourceReadStore";
 
 import {
   BuilderHydrationError,
@@ -299,45 +301,20 @@ function toBuilder(
   };
 }
 
-const indexSchema = z.object({
-  uid: z.string().min(1),
-  retiredAt: z.unknown().optional(),
-});
-
 async function loadBuilder(
   db: Firestore,
   handle: string,
 ): Promise<LoadedBuilder | BuilderMoved | null> {
-  const index = await db.collection("handleIndex").doc(handle).get();
-  if (index.exists) {
-    const entry = indexSchema.safeParse(index.data());
-    if (!entry.success) {
-      return null;
-    }
-    const snap = await db.collection("builders").doc(entry.data.uid).get();
-    if (!snap.exists) {
-      return null;
-    }
-    const loaded = toBuilder(snap.id, snap.data());
-    if (!loaded) {
-      return null;
-    }
-    if (loaded.builder.handle !== handle) {
-      // A retired handle answers only with where its owner went.
-      return entry.data.retiredAt !== undefined && entry.data.retiredAt !== null
-        ? { movedTo: loaded.builder.handle }
-        : null;
-    }
-    return loaded;
+  const holder = await readHandleHolder(db, handle);
+  const loaded = holder ? toBuilder(holder.uid, holder.stored) : null;
+  if (!holder || !loaded) {
+    return null;
   }
-  // Builders from before handleIndex: one unambiguous owner, or nobody.
-  const legacy = await db
-    .collection("builders")
-    .where("handle", "==", handle)
-    .limit(2)
-    .get();
-  const only = legacy.docs.length === 1 ? legacy.docs[0] : undefined;
-  return only ? toBuilder(only.id, only.data()) : null;
+  if (holder.indexed && loaded.builder.handle !== handle) {
+    // A retired handle answers only with where its owner went.
+    return holder.indexed.retired ? { movedTo: loaded.builder.handle } : null;
+  }
+  return loaded;
 }
 
 /**
@@ -660,8 +637,8 @@ async function ownerOf(
     if (role !== "owner") {
       continue;
     }
-    const snap = await db.collection("builders").doc(uid).get();
-    const loaded = snap.exists ? toBuilder(uid, snap.data()) : null;
+    const stored = await readStoredBuilder(db, uid);
+    const loaded = stored ? toBuilder(uid, stored) : null;
     if (loaded) {
       return loaded;
     }
@@ -834,13 +811,11 @@ export async function readSharedProject(
   link: { readonly projectId: string; readonly ownerUid: string },
   now: Date = new Date(),
 ): Promise<ProjectPage | null> {
-  const [builderSnap, projectSnap] = await Promise.all([
-    db.collection("builders").doc(link.ownerUid).get(),
+  const [stored, projectSnap] = await Promise.all([
+    readStoredBuilder(db, link.ownerUid),
     projectRef(db, link.projectId).get(),
   ]);
-  const loaded = builderSnap.exists
-    ? toBuilder(builderSnap.id, builderSnap.data())
-    : null;
+  const loaded = stored ? toBuilder(link.ownerUid, stored) : null;
   const project = projectSnap.exists ? parseProject(projectSnap.data()) : null;
   if (!loaded || !project || project.members[loaded.uid] !== "owner") {
     return null;

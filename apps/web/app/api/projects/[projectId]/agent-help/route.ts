@@ -1,9 +1,13 @@
-import { recordIdSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type agentHelpAnswerSchema,
+  recordIdSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { agentHelp } from "@/projectRecord/agentHelp";
 import { recordRoute } from "@/projectRecord/http";
-import { readSourcedEvents } from "@/projectRecord/store";
+import { readSourcedEvents } from "@/projectRecord/sourceReadStore";
 import { adminDb } from "@/services/firebaseAdmin";
 import { DAY_MS } from "@/time/duration";
 
@@ -34,6 +38,8 @@ export function GET(request: Request, context: RouteContext) {
       new Date(now.getTime() - WINDOW_MS),
       COMMITS,
     );
-    return buildJson({ agentHelp: agentHelp(events, now) });
+    return buildJson({ agentHelp: agentHelp(events, now) } satisfies Answer<
+      typeof agentHelpAnswerSchema
+    >);
   });
 }

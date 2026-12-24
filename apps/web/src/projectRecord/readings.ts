@@ -53,7 +53,8 @@ import {
   USAGE_NAME,
   type SkeletonTrackSlots,
 } from "./skeleton";
-import { loadProject, readProjectFacts } from "./store";
+import { readProjectFacts } from "./sourceReadStore";
+import { loadProject } from "./store";
 
 import {
   buffaloDayNumber,

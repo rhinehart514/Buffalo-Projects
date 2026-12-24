@@ -1,10 +1,16 @@
-import { z } from "zod";
+import {
+  fundingAnswerSchema,
+  handoffsAnswerSchema,
+  projectAnswerSchema,
+} from "@buffalo/schema";
+import type { z } from "zod";
 
 import {
   addedOf,
   addedWords,
   buffaloDay,
   buffaloDayAfter,
+  DAY_MS,
   dayWord,
   programIdOf,
   type DatedItem,
@@ -24,47 +30,14 @@ import type { Json } from "./hosted.js";
 const CHANGED_DAYS = 7;
 /** How far ahead a deadline is worth a line. */
 const DEADLINE_DAYS = 30;
-const DAY_MS = 86_400_000;
 
 /** What moved, most telling first; a site check or a note is not a change. */
 const CHANGE_KINDS = ["release", "deploy", "done", "commit"];
 
-const recordRead = z.looseObject({
-  recent: z.array(
-    z.looseObject({
-      kind: z.string(),
-      title: z.string(),
-      at: z.string(),
-      url: z.string().nullish(),
-    }),
-  ),
-});
-
-const fundingRead = z.looseObject({
-  programs: z.array(
-    z.looseObject({
-      id: z.string(),
-      name: z.string(),
-      deadline: z.string().nullable(),
-      status: z.string(),
-      fit: z.string(),
-      sourceUrl: z.string(),
-      checkedAt: z.string(),
-      submitted: z.boolean(),
-    }),
-  ),
-  missing: z.array(
-    z.looseObject({ question: z.string(), programs: z.array(z.string()) }),
-  ),
-});
-type Funding = z.infer<typeof fundingRead>;
-
-const handoffsRead = z.looseObject({
-  forYourPerson: z.array(z.looseObject({ ask: z.string(), link: z.string() })),
-});
+type Funding = z.infer<typeof fundingAnswerSchema>;
 
 function changedLine(raw: Json | null, now: Date): string {
-  const read = recordRead.safeParse(raw).data;
+  const read = projectAnswerSchema.safeParse(raw).data;
   if (!read) {
     return "Changed: could not be read just now.";
   }
@@ -146,7 +119,7 @@ function questionLine(
   now: Date,
   site: string,
 ): string | null {
-  const read = handoffsRead.safeParse(handoffs).data;
+  const read = handoffsAnswerSchema.safeParse(handoffs).data;
   const waiting = read?.forYourPerson.at(0);
   if (waiting) {
     return `Needs you: "${waiting.ask}" (${waiting.link})`;
@@ -179,11 +152,9 @@ export function briefingText(input: {
 }): string {
   const { focus, handoffs, at, site } = input;
   const funding = focus
-    ? fundingRead.safeParse(focus.funding).data
+    ? fundingAnswerSchema.safeParse(focus.funding).data
     : undefined;
-  const added = focus
-    ? nextAdded(focus.record, focus.funding, at)
-    : undefined;
+  const added = focus ? nextAdded(focus.record, focus.funding, at) : undefined;
   return [
     focus
       ? `Buffalo Projects, ${focus.name}:`

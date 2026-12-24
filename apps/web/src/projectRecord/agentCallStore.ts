@@ -1,18 +1,17 @@
 import { randomBytes } from "node:crypto";
 
+import {
+  agentCallDetail,
+  agentCallDetailSchema,
+  agentCallDid,
+  agentCallWords,
+  type AgentCallArgs,
+} from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { reachableProjects, splitLabel } from "./agents";
-import {
-  agentCallDetailSchema,
-  callDid,
-  callWords,
-  triedWords,
-  type AgentCall,
-  type AgentCallDetail,
-  type AgentCallsView,
-} from "./agentsContract";
+import type { AgentCall, AgentCallsView } from "./agentsContract";
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "./core";
 
@@ -33,12 +32,6 @@ const HOURS = 24;
 const HOURS_READ = 2000;
 const SHOWN = 50;
 
-const idSchema = z
-  .string()
-  .min(1)
-  .max(128)
-  .regex(/^[A-Za-z0-9_-]+$/u);
-
 const storedCallSchema = z.object({
   id: z.string(),
   holderId: z.string(),
@@ -56,7 +49,7 @@ type StoredCall = z.infer<typeof storedCallSchema>;
 /** What the MCP route hands over for each tools/call it answered. */
 export interface AgentCallInput {
   readonly tool: string;
-  readonly args: CallArgs;
+  readonly args: AgentCallArgs;
   readonly ok: boolean;
 }
 
@@ -65,70 +58,6 @@ function calls(db: Firestore, holderId: string) {
     .collection(RECORD_COLLECTIONS.agentCalls)
     .doc(holderId)
     .collection("calls");
-}
-
-/** Only shapes and ids from a call's arguments; anything else is dropped. */
-export const callArgsSchema = z
-  .object({
-    projectId: idSchema.optional().catch(undefined),
-    teamId: idSchema.optional().catch(undefined),
-    events: z.array(z.unknown()).optional().catch(undefined),
-    projects: z.array(z.unknown()).optional().catch(undefined),
-    candidates: z.array(z.unknown()).optional().catch(undefined),
-    kind: z.string().max(40).optional().catch(undefined),
-    handoffId: idSchema.optional().catch(undefined),
-    connector: z.string().max(40).optional().catch(undefined),
-    key: z.string().optional().catch(undefined),
-    // buffalo.share: only whether they were sent, never their text.
-    text: z.string().optional().catch(undefined),
-    off: z.string().optional().catch(undefined),
-    name: z.string().optional().catch(undefined),
-    line: z.string().optional().catch(undefined),
-  })
-  .catch({});
-export type CallArgs = z.infer<typeof callArgsSchema>;
-
-/** The record a call named, and a few counts; a key's text is never kept. */
-export function callTarget(
-  tool: string,
-  a: CallArgs,
-): {
-  projectId: string | null;
-  teamId: string | null;
-  detail: AgentCallDetail;
-} {
-  const detail: AgentCallDetail = {};
-  if (tool === "buffalo.record") {
-    detail.count = Math.min(1000, a.events?.length ?? 0);
-  } else if (tool === "buffalo.start") {
-    detail.count = Math.min(1000, a.projects?.length ?? 0);
-  } else if (tool === "buffalo.onboard") {
-    detail.count = Math.min(1000, a.candidates?.length ?? 0);
-  } else if (
-    (tool === "buffalo.attach" || tool === "buffalo.team_ask") &&
-    a.kind
-  ) {
-    detail.kind = a.kind;
-  } else if (tool === "buffalo.share") {
-    // What it did, never the note's text.
-    detail.kind = a.off ? "off" : a.text ? "note" : "list";
-  } else if (tool === "buffalo.handoff" && a.handoffId) {
-    detail.kind = "move";
-  } else if (tool === "buffalo.connect") {
-    if (a.connector) {
-      detail.connector = a.connector;
-    }
-    detail.withKey = Boolean(a.key);
-  } else if (tool === "buffalo.update") {
-    detail.fields = (["name", "line"] as const).filter(
-      (field) => a[field] !== undefined,
-    );
-  }
-  return {
-    projectId: a.projectId ?? null,
-    teamId: a.teamId ?? null,
-    detail,
-  };
 }
 
 /** One document per call. Never throws: a log must not fail the call it logs. */
@@ -152,7 +81,9 @@ export async function recordAgentCalls(
       keyId,
       label,
       tool: call.tool.slice(0, 80),
-      ...callTarget(call.tool, call.args),
+      projectId: call.args.projectId ?? null,
+      teamId: call.args.teamId ?? null,
+      detail: agentCallDetail(call.tool, call.args),
       ok: call.ok,
       at,
     };
@@ -241,15 +172,12 @@ export async function readAgentCalls(
       agentId: call.keyId,
       agentName: names.get(call.keyId) || splitLabel(call.label).name,
       tool: call.tool,
-      did: callDid(call.tool),
-      words: (call.ok ? (w: string) => w : triedWords)(
-        callWords(
-          call.tool,
-          projectName,
-          call.projectId !== null || call.teamId !== null,
-          call.detail,
-        ),
-      ),
+      did: agentCallDid(call.tool),
+      words: agentCallWords({
+        ...call,
+        projectName,
+        named: call.projectId !== null || call.teamId !== null,
+      }),
       projectId: projectName === null ? null : call.projectId,
       projectName,
       ok: call.ok,

@@ -11,10 +11,11 @@ import {
   RecordRuleBroken,
   type ActorGrant,
 } from "./core";
+import { writeInternalEvent } from "./eventLogStore";
 import { readPeople } from "./people";
 import { projectForShareLink } from "./shareLinks";
 import { signalJoin } from "./signalStore";
-import { loadProject, projectRef, writeInternalEvent } from "./store";
+import { loadProject, projectRef } from "./store";
 
 /*
  * Joining a project takes two yeses. Someone an owner sent the project's link

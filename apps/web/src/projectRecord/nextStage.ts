@@ -2,6 +2,7 @@ import {
   checkDataSchema,
   measureDataSchema,
   orderDataSchema,
+  recordStageSchema,
   sourceKindSchema,
   type RecordEvent,
   type RecordProject,
@@ -14,13 +15,8 @@ import {
 // Pure and free of server imports, so the record (core.ts) and the Projects
 // board both read it.
 
-export const STAGE_ORDER: readonly RecordStage[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
+/** Stages in the order a project moves through them. */
+export const STAGE_ORDER = recordStageSchema.options;
 
 /**
  * Sources read from an outside service whose releases are people taking

@@ -1,16 +1,14 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
 import {
+  AGENT_SCOPE_SETS,
   EVENT_KIND_RULES,
   HANDOFF_LIMITS,
   handoffSchema,
   agentKeySchema,
-  commitDataSchema,
   recordEventSchema,
   recordProjectSchema,
   recordSourceSchema,
-  sourceKindSchema,
-  type Actor,
   type AgentKey,
   type EventInput,
   type RecordEvent,
@@ -27,27 +25,31 @@ import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { deleteAgentCalls } from "./agentCallStore";
-import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
-import { factLineSchema, trendSchema, type FactLine } from "./contracts";
+import {
+  child,
+  findProject,
+  projectRef,
+  RECORD_COLLECTIONS,
+} from "./collectionsStore";
 import {
   applyBriefOp,
   authorize,
   changeMembers,
-  storedTrendDay,
-  trendWith,
   type TrendDay,
   contentHash,
-  foldState,
+  ownersNotes,
   planEvent,
   RecordRuleBroken,
   sha256,
   sourceKey,
-  sourceStandsBehind,
   storedEventId,
   withoutPerson,
   type ActorGrant,
   type ProjectState,
+  type PublicReader,
 } from "./core";
+import { writeInternalEvent } from "./eventLogStore";
+import { currentState, foldNow, keepFold } from "./foldStore";
 import { forgetHandoffRulesOf, prepareSiteDown } from "./handoffRulesStore";
 import { closeQuietAsk } from "./handoffs";
 import {
@@ -61,42 +63,37 @@ import {
   writeEvidence,
   writeLeavingHandoffs,
 } from "./handoffStore";
-import { proofCodeFrom, PUBLIC_KINDS, type PublicReader } from "./read/public";
+import { prepareMembers } from "./membersStore";
+import { deleteProjectTree } from "./projectTreeStore";
+import { forgetBoardGrants, leaveSharedBoards } from "./sharedBoardsStore";
 import {
-  forgetBoardGrants,
-  leaveSharedBoards,
-  removeBoardPins,
-} from "./sharedBoardsStore";
-import { deleteProjectSignals } from "./signalStore";
+  githubOwnerOf,
+  mayWait,
+  needsProof,
+  proofCodeFrom,
+  waitingRepoRef,
+  waitsOnProof,
+} from "./sourceProofStore";
 import {
   deleteHolderSourceSecrets,
-  deleteProjectSourceSecrets,
   deleteSourceSecretIn,
-  heldSecretsIn,
 } from "./sourceSecretStore";
 
 import { counted } from "@/lib/counted";
 
 export { child, projectRef, RECORD_COLLECTIONS };
 
-const STATE_FRESH_MS = 5 * 60_000;
-/** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 11;
-const RECENT_EVENTS = 200;
-
-/** Reads a project, inside `tx` when one is given. (No duck-typing: the app's
- * Firestore is a lazy proxy that answers no `in` checks.) */
+/** A project someone asked for by id: not there is the caller's mistake to hear about. */
 export async function loadProject(
   db: Firestore,
   projectId: string,
   tx?: Transaction,
 ): Promise<RecordProject> {
-  const ref = projectRef(db, projectId);
-  const snap = tx ? await tx.get(ref) : await ref.get();
-  if (!snap.exists) {
+  const project = await findProject(db, projectId, tx);
+  if (!project) {
     throw new RecordRuleBroken("not-found", "Project is unavailable");
   }
-  return recordProjectSchema.parse(snap.data());
+  return project;
 }
 
 /**
@@ -270,257 +267,6 @@ export async function changeProjectMembers(
   });
 }
 
-/**
- * The reads a change of who is on a project needs, in a transaction, and the
- * writes that follow: what someone who left was handed, their keys and
- * board grants go with them, and open handoffs that waited on them are handed
- * on. Every read happens here, before any write. `touched` are the people
- * whose board grants are forgotten.
- */
-export async function prepareMembers(
-  tx: Transaction,
-  db: Firestore,
-  project: RecordProject,
-  members: RecordProject["members"],
-  touched: readonly string[],
-): Promise<(actor: Actor, now: Date, title: string) => RecordProject> {
-  const projectId = project.id;
-  {
-    // Work handed to someone who left (stored before 12/12) goes with them.
-    const gone = Object.keys(project.members).filter((uid) => !members[uid]);
-    const handed = await Promise.all(
-      gone.flatMap((uid) => [
-        tx.get(
-          db
-            .collection(RECORD_COLLECTIONS.inbox)
-            .where("projectId", "==", projectId)
-            .where("holderId", "==", uid),
-        ),
-        // Which of their agents read the brief, kept before 12/12, goes too.
-        tx.get(
-          projectRef(db, projectId)
-            .collection(RECORD_COLLECTIONS.briefReads)
-            .where("holderId", "==", uid),
-        ),
-      ]),
-    );
-    // Open handoffs that waited on someone who left are handed on.
-    const openHandoffs = gone.length
-      ? await readOpenHandoffs(db, tx, projectId)
-      : [];
-    // Keys someone brought leave the project with them.
-    const keys = await heldSecretsIn(tx, db, projectId, gone);
-    // forgetBoardGrants reads, then writes: it runs after every other read.
-    if (touched.length) {
-      await forgetBoardGrants(tx, db, projectId, [...touched]);
-    }
-    return (actor, now, title) => {
-      for (const doc of handed.flatMap((snap) => snap.docs)) {
-        tx.delete(doc.ref);
-      }
-      writeLeavingHandoffs(tx, openHandoffs, gone, members, now);
-      for (const ref of keys) {
-        tx.delete(ref);
-      }
-      const next = recordProjectSchema.parse({
-        ...project,
-        members,
-        memberIds: Object.keys(members),
-        updatedAt: now.toISOString(),
-        revision: project.revision + 1,
-      });
-      tx.set(projectRef(db, projectId), next);
-      writeInternalEvent(
-        tx,
-        db,
-        projectId,
-        actor,
-        now,
-        "project",
-        title,
-        `rev${next.revision}`,
-      );
-      return next;
-    };
-  }
-}
-
-export function writeInternalEvent(
-  tx: Transaction,
-  db: Firestore,
-  projectId: string,
-  actor: Actor,
-  now: Date,
-  kind: "project" | "source",
-  title: string,
-  discriminator: string,
-  extra: { sourceId?: string } = {},
-): void {
-  const id = sha256(`${projectId}\n${kind}\n${discriminator}`).slice(0, 40);
-  const event: RecordEvent = {
-    id,
-    projectId,
-    kind,
-    title,
-    body: null,
-    at: now.toISOString(),
-    recordedAt: now.toISOString(),
-    actor,
-    holderId:
-      actor.kind === "person"
-        ? actor.id
-        : actor.kind === "agent"
-          ? actor.holderId
-          : null,
-    sourceId: extra.sourceId ?? null,
-    url: null,
-    data: null,
-    contentHash: sha256(`${kind}\n${title}\n${discriminator}`),
-    supersedeKey: null,
-    loopId: null,
-    expiresAt: null,
-    published: false,
-  };
-  tx.set(child(db, projectId, RECORD_COLLECTIONS.events, id), event);
-}
-
-/**
- * Whether attaching this source asks for proof first: an outside service's
- * page (a channel, package, store, events page or campaign) at an address.
- * Pasting one proves nothing about who runs it, so it holds its address only
- * once its own page shows the code (`confirmSource`).
- */
-export function needsProof(kind: SourceKind, ref: string): boolean {
-  return PUBLIC_KINDS.includes(kind) && /^https?:\/\//u.test(ref.trim());
-}
-
-const GITHUB_REPO_KEY = "repo:github.com/";
-
-/** The GitHub account a repository sits under, from its key; null for anything that isn't one. */
-export function githubOwnerOf(key: string): string | null {
-  return key.startsWith(GITHUB_REPO_KEY)
-    ? (key.slice(GITHUB_REPO_KEY.length).split("/")[0] ?? null)
-    : null;
-}
-
-/**
- * Whether this person signed in with the GitHub account a repository sits
- * under: the one way a repository is theirs without a code. The login is the
- * one GitHub gave at sign-in (`users/{uid}.githubLogin`), never a profile
- * field a person types.
- */
-async function signedInAsOwner(
-  db: Firestore,
-  uid: string,
-  owner: string,
-): Promise<boolean> {
-  return (await githubLoginOf(db, uid)) === owner;
-}
-
-/**
- * The GitHub account a person signed in with, lowercased, or null when they
- * never signed in with GitHub.
- */
-export async function githubLoginOf(
-  db: Firestore,
-  uid: string,
-): Promise<string | null> {
-  const login = z
-    .string()
-    .min(1)
-    .safeParse(
-      (await db.collection("users").doc(uid).get()).get("githubLogin"),
-    );
-  return login.success ? login.data.toLowerCase() : null;
-}
-
-/**
- * A repository GitHub shows only through our GitHub App is private, so what
- * it says counts for the project's own people, as Stripe's does, and never
- * on a public page or in a team's table.
- */
-export async function keepSourcePrivate(
-  db: Firestore,
-  projectId: string,
-  sourceId: string,
-): Promise<void> {
-  await child(db, projectId, RECORD_COLLECTIONS.sources, sourceId).set(
-    { countsPublicly: false },
-    { merge: true },
-  );
-}
-
-/**
- * Whether a source of this kind can sit on a project holding no address: an
- * outside service's page, or a GitHub repository (12/18). Naming a public
- * repository proves nothing about whose it is either, so it holds its address
- * only for the account it sits under or once its description shows the code.
- * Unlike a page, it is read while it waits (`unread` in core.ts).
- */
-function mayWait(kind: SourceKind, ref: string): boolean {
-  return (
-    needsProof(kind, ref) ||
-    (kind === "repo" && githubOwnerOf(sourceKey(kind, ref)) !== null)
-  );
-}
-
-/**
- * Where a repository that holds no address yet says which project reads it,
- * so the nightly read still finds that project (`listReadableProjectIds`
- * lists by this collection). One per project and repository, beside the one
- * document per address that says who holds it; gone once the repository is
- * confirmed, taken off or detached, or its project is deleted.
- */
-function waitingRepoRef(db: Firestore, key: string, projectId: string) {
-  return db
-    .collection(RECORD_COLLECTIONS.sourceKeys)
-    .doc(sha256(`${key}\n${projectId}`));
-}
-
-/** Whether attaching this source, by this person, waits on proof. */
-async function waitsOnProof(
-  db: Firestore,
-  grant: ActorGrant,
-  kind: SourceKind,
-  ref: string,
-): Promise<boolean> {
-  if (needsProof(kind, ref)) {
-    return true;
-  }
-  const owner = kind === "repo" ? githubOwnerOf(sourceKey(kind, ref)) : null;
-  return (
-    owner !== null && !(await signedInAsOwner(db, grant.principalId, owner))
-  );
-}
-
-/**
- * attachSource, except that when another project confirmed the address first
- * this person's own unconfirmed copies of it come off, and the line says so.
- */
-export async function attachOrRelease(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  input: Parameters<typeof attachSource>[3],
-  now: Date,
-): Promise<RecordSource> {
-  try {
-    return await attachSource(db, grant, projectId, input, now);
-  } catch (error) {
-    if (
-      error instanceof RecordRuleBroken &&
-      error.code === "taken" &&
-      (await releaseTakenCopies(db, grant, input.kind, input.ref, now)) > 0
-    ) {
-      throw new RecordRuleBroken(
-        "taken",
-        "Someone confirmed that address on their own project first, so it was taken off this one",
-      );
-    }
-    throw error;
-  }
-}
-
 export async function attachSource(
   db: Firestore,
   grant: ActorGrant,
@@ -619,142 +365,6 @@ export async function attachSource(
     );
     return source;
   });
-}
-
-/** What came of confirming a source: it holds its address now, or someone else's project confirmed it first. */
-export type Confirmed = "confirmed" | "taken";
-
-/**
- * A source's own page showed its code: it holds its address from now on.
- * When another project confirmed the same address first, this one's
- * unconfirmed copy is taken off, and the caller says so in plain words.
- */
-export async function confirmSource(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  sourceId: string,
-  now: Date,
-): Promise<{ outcome: Confirmed; source: RecordSource }> {
-  const settled = await settleSource(db, grant, projectId, sourceId, now, true);
-  return {
-    outcome: settled.outcome === "taken" ? "taken" : "confirmed",
-    source: settled.source,
-  };
-}
-
-/**
- * Take an unconfirmed source off its project when another project has
- * confirmed the same address; anything else stays as it is. Whether it was.
- */
-export async function releaseIfTaken(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  sourceId: string,
-  now: Date,
-): Promise<boolean> {
-  const { outcome } = await settleSource(
-    db,
-    grant,
-    projectId,
-    sourceId,
-    now,
-    false,
-  );
-  return outcome === "taken";
-}
-
-async function settleSource(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  sourceId: string,
-  now: Date,
-  shown: boolean,
-): Promise<{ outcome: Confirmed | "waiting"; source: RecordSource }> {
-  return db.runTransaction(async (tx) => {
-    const project = await loadProject(db, projectId, tx);
-    authorize(grant, project, "sources");
-    const ref = child(db, projectId, RECORD_COLLECTIONS.sources, sourceId);
-    const snap = await tx.get(ref);
-    if (!snap.exists) {
-      throw new RecordRuleBroken("not-found", "That source is already gone");
-    }
-    const source = recordSourceSchema.parse(snap.data());
-    const keyRef = db
-      .collection(RECORD_COLLECTIONS.sourceKeys)
-      .doc(sha256(source.key));
-    const claimed = await tx.get(keyRef);
-    if (claimed.exists && claimed.get("projectId") !== projectId) {
-      tx.delete(ref);
-      tx.delete(waitingRepoRef(db, source.key, projectId));
-      writeInternalEvent(
-        tx,
-        db,
-        projectId,
-        grant.actor,
-        now,
-        "source",
-        `Took off ${source.label}: another project confirmed it first`,
-        `released:${source.id}:${now.getTime()}`,
-        { sourceId: source.id },
-      );
-      return { outcome: "taken" as const, source };
-    }
-    if (!source.proof) {
-      return { outcome: "confirmed" as const, source };
-    }
-    if (!shown) {
-      return { outcome: "waiting" as const, source };
-    }
-    const { proof, ...confirmed } = source;
-    tx.set(keyRef, { key: source.key, projectId, sourceId: source.id });
-    tx.delete(waitingRepoRef(db, source.key, projectId));
-    tx.set(ref, confirmed);
-    writeInternalEvent(
-      tx,
-      db,
-      projectId,
-      grant.actor,
-      now,
-      "source",
-      `Confirmed ${source.label}: its ${source.kind === "repo" ? "description" : "own page"} shows ${proof.code}`,
-      `confirm:${source.id}:${now.getTime()}`,
-      { sourceId: source.id },
-    );
-    return {
-      outcome: "confirmed" as const,
-      source: recordSourceSchema.parse(confirmed),
-    };
-  });
-}
-
-/**
- * Which of these unconfirmed sources another project has since confirmed:
- * they hold nothing here any more, and their project says so.
- */
-export async function takenElsewhere(
-  db: Firestore,
-  sources: readonly RecordSource[],
-): Promise<Set<string>> {
-  const waiting = sources.filter((source) => source.proof);
-  if (waiting.length === 0) {
-    return new Set();
-  }
-  const snaps = await db.getAll(
-    ...waiting.map((source) =>
-      db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
-    ),
-  );
-  return new Set(
-    waiting
-      .filter((source, index) => {
-        const snap = snaps[index];
-        return snap?.exists && snap.get("projectId") !== source.projectId;
-      })
-      .map((source) => source.id),
-  );
 }
 
 export async function detachSource(
@@ -955,93 +565,6 @@ export async function recordEvents(
 }
 
 /**
- * Adds which AI agents helped to commits a repository's own reader recorded
- * before the record kept that (12/14). Only a commit this same source wrote,
- * with no data yet and everything else it said unchanged, gains the agents
- * its message names; anything else is left as it is. Running it again
- * changes nothing. Returns how many commits it changed.
- */
-export async function addCommitAgents(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  inputs: readonly EventInput[],
-): Promise<number> {
-  const commits = inputs.filter(
-    (input) =>
-      input.kind === "commit" && commitDataSchema.safeParse(input.data).success,
-  );
-  if (grant.actor.kind !== "source" || commits.length === 0) {
-    return 0;
-  }
-  return db.runTransaction(async (tx) => {
-    const project = await loadProject(db, projectId, tx);
-    authorize(grant, project, "record");
-    const refs = commits.map((input) =>
-      child(
-        db,
-        projectId,
-        RECORD_COLLECTIONS.events,
-        storedEventId(projectId, grant.actor, input.clientId),
-      ),
-    );
-    const snaps = await tx.getAll(...refs);
-    let changed = 0;
-    snaps.forEach((snap, index) => {
-      const input = commits[index]!;
-      const { data: _agents, ...without } = input;
-      if (
-        snap.exists &&
-        snap.get("kind") === "commit" &&
-        snap.get("data") === null &&
-        snap.get("contentHash") === contentHash(without)
-      ) {
-        tx.update(snap.ref, {
-          data: commitDataSchema.parse(input.data),
-          contentHash: contentHash(input),
-        });
-        changed += 1;
-      }
-    });
-    return changed;
-  });
-}
-
-/**
- * Which of these events this actor already recorded, by clientId, with the
- * data each carries: how a dry run says what a write would add, writing nothing.
- */
-export async function readRecordedByClientId(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  clientIds: readonly string[],
-): Promise<Map<string, { readonly data: unknown }>> {
-  const project = await loadProject(db, projectId);
-  authorize(grant, project, "read");
-  const found = new Map<string, { readonly data: unknown }>();
-  for (let i = 0; i < clientIds.length; i += 200) {
-    const chunk = clientIds.slice(i, i + 200);
-    const snaps = await db.getAll(
-      ...chunk.map((clientId) =>
-        child(
-          db,
-          projectId,
-          RECORD_COLLECTIONS.events,
-          storedEventId(projectId, grant.actor, clientId),
-        ),
-      ),
-    );
-    snaps.forEach((snap, index) => {
-      if (snap.exists) {
-        found.set(chunk[index]!, { data: snap.get("data") ?? null });
-      }
-    });
-  }
-  return found;
-}
-
-/**
  * Change a project's brief: the owners' notes. Only a person writes a line,
  * and a kept change moves the version the release before 12/12 reads.
  */
@@ -1083,21 +606,6 @@ export async function changeBrief(
   });
 }
 
-/**
- * A project as readers see it: the brief's kept lines only. Stored proposed
- * lines and boundaries stay in storage for the release before 12/12.
- */
-function ownersNotes(project: RecordProject): RecordProject {
-  return {
-    ...project,
-    brief: {
-      version: project.brief.version,
-      lines: project.brief.lines.filter((line) => line.state === "kept"),
-      boundaries: {},
-    },
-  };
-}
-
 export interface ProjectBrief {
   readonly project: RecordProject;
   readonly sources: readonly RecordSource[];
@@ -1112,36 +620,6 @@ export interface ProjectBrief {
   } | null;
 }
 
-async function readParts(db: Firestore, project: RecordProject, now: Date) {
-  const base = projectRef(db, project.id);
-  const [sources, recent, latest] = await Promise.all([
-    base.collection(RECORD_COLLECTIONS.sources).get(),
-    base
-      .collection(RECORD_COLLECTIONS.events)
-      .orderBy("recordedAt", "desc")
-      .limit(RECENT_EVENTS)
-      .get(),
-    base.collection(RECORD_COLLECTIONS.latest).limit(500).get(),
-  ]);
-  const parsedSources = sources.docs.map((d) =>
-    recordSourceSchema.parse(d.data()),
-  );
-  const recentEvents = recent.docs.map((d) =>
-    recordEventSchema.parse(d.data()),
-  );
-  const recentIds = new Set(recentEvents.map((e) => e.id));
-  const latestEvents = latest.docs
-    .map((d) => recordEventSchema.parse(d.data()))
-    .filter((e) => !recentIds.has(e.id));
-  const state = foldState({
-    project,
-    sources: parsedSources,
-    events: [...recentEvents, ...latestEvents],
-    now,
-  });
-  return { sources: parsedSources, recent: recentEvents, state };
-}
-
 export async function readBrief(
   db: Firestore,
   grant: ActorGrant,
@@ -1151,7 +629,7 @@ export async function readBrief(
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
   const [parts, cursor] = await Promise.all([
-    readParts(db, project, now),
+    foldNow(db, project, now),
     grant.actor.kind === "person"
       ? child(
           db,
@@ -1176,19 +654,8 @@ export async function readBrief(
           ).length,
         }
       : null;
-  const trend = await rememberDay(db, projectId, parts.state, now);
-  void projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.state)
-    .doc("current")
-    .set({
-      state: parts.state,
-      trend,
-      foldedAt: now.toISOString(),
-      revision: project.revision,
-      fold: FOLD_VERSION,
-    })
-    .catch(() => undefined);
-  return { project: ownersNotes(project), ...parts, seen, trend };
+  void keepFold(db, project, parts, now);
+  return { project: ownersNotes(project), ...parts, seen };
 }
 
 /** When this person last looked at each project; null for never. */
@@ -1303,24 +770,6 @@ function laterCursor(a: string, b: string): string {
   return time(a) >= time(b) ? a : b;
 }
 
-/** A project's submissions, newest first: who applied where, so nobody applies twice. */
-export async function readSubmissions(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-): Promise<RecordEvent[]> {
-  const project = await loadProject(db, projectId);
-  authorize(grant, project, "read");
-  const snap = await projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.events)
-    .where("kind", "==", "submission")
-    .limit(200)
-    .get();
-  return snap.docs
-    .map((d) => recordEventSchema.parse(d.data()))
-    .sort((a, b) => b.at.localeCompare(a.at));
-}
-
 export interface PortfolioRow {
   readonly project: Pick<
     RecordProject,
@@ -1331,7 +780,6 @@ export interface PortfolioRow {
   readonly trend: readonly TrendDay[];
 }
 
-/** Every project an actor can reach, each with its cached state (at most 30 s old). */
 /** Every project a person is on, by name; nothing folded. */
 export async function projectsOf(
   db: Firestore,
@@ -1350,6 +798,7 @@ export async function projectsOf(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Every project an actor can reach, each with its state, folded at most five minutes ago. */
 export async function readPortfolio(
   db: Firestore,
   grant: ActorGrant,
@@ -1369,46 +818,7 @@ export async function readPortfolio(
   const queue = [...projects];
   const worker = async () => {
     for (let project = queue.shift(); project; project = queue.shift()) {
-      const cacheRef = projectRef(db, project.id)
-        .collection(RECORD_COLLECTIONS.state)
-        .doc("current");
-      // A cached state is good until anything is recorded after it was folded
-      // (every write appends an event), and for a few minutes at most, since
-      // agents' cursors lapse and projects go quiet with time.
-      const [cached, newest] = await Promise.all([
-        cacheRef.get(),
-        projectRef(db, project.id)
-          .collection(RECORD_COLLECTIONS.events)
-          .orderBy("recordedAt", "desc")
-          .limit(1)
-          .select("recordedAt")
-          .get(),
-      ]);
-      const foldedAt = cached.exists ? String(cached.get("foldedAt")) : "";
-      const lastWrite = newest.docs[0]
-        ? String(newest.docs[0].get("recordedAt"))
-        : "";
-      const fresh =
-        cached.exists &&
-        Date.parse(foldedAt) > now.getTime() - STATE_FRESH_MS &&
-        cached.get("revision") === project.revision &&
-        cached.get("fold") === FOLD_VERSION &&
-        lastWrite < foldedAt;
-      let state = fresh ? (cached.get("state") as ProjectState) : null;
-      let trend = fresh ? trendSchema.parse(cached.get("trend")) : [];
-      if (!state) {
-        state = (await readParts(db, project, now)).state;
-        trend = await rememberDay(db, project.id, state, now);
-        await cacheRef
-          .set({
-            state,
-            trend,
-            foldedAt: now.toISOString(),
-            revision: project.revision,
-            fold: FOLD_VERSION,
-          })
-          .catch(() => undefined);
-      }
+      const { state, trend } = await currentState(db, project, now);
       rows.push({
         project: {
           id: project.id,
@@ -1582,7 +992,7 @@ export function systemGrant(job: string, onBehalfOf: string): ActorGrant {
   return {
     actor: { kind: "system", job },
     principalId: onBehalfOf,
-    scopes: ["read", "record", "sources", "manage"],
+    scopes: AGENT_SCOPE_SETS.system,
     projectIds: null,
   };
 }
@@ -1603,7 +1013,7 @@ export async function findProjectBySource(
     return mayWait(kind, ref) ? findUnconfirmed(db, grant, key) : null;
   }
   const projectId = String(claimed.get("projectId"));
-  const project = await loadProject(db, projectId).catch(() => null);
+  const project = await findProject(db, projectId);
   if (!project || !project.members[grant.principalId]) {
     return null;
   }
@@ -1620,7 +1030,7 @@ export async function findProjectBySource(
 }
 
 /** This person's own projects waiting on proof for this address. */
-async function unconfirmedCopies(
+export async function unconfirmedCopies(
   db: Firestore,
   grant: ActorGrant,
   key: string,
@@ -1655,33 +1065,6 @@ async function findUnconfirmed(
   }
   authorize(grant, first.project, "read");
   return first;
-}
-
-/**
- * Someone else's project confirmed this address: this person's unconfirmed
- * copies of it are taken off, each project saying so. How many were.
- */
-export async function releaseTakenCopies(
-  db: Firestore,
-  grant: ActorGrant,
-  kind: SourceKind,
-  ref: string,
-  now: Date,
-): Promise<number> {
-  if (!mayWait(kind, ref)) {
-    return 0;
-  }
-  let released = 0;
-  for (const { project, source } of await unconfirmedCopies(
-    db,
-    grant,
-    sourceKey(kind, ref),
-  )) {
-    released += (await releaseIfTaken(db, grant, project.id, source.id, now))
-      ? 1
-      : 0;
-  }
-  return released;
 }
 
 /**
@@ -1732,30 +1115,6 @@ export async function setPublished(
     }
     return changed;
   });
-}
-
-/* Trends: one line per day per project, kept beside the cached state. */
-
-async function rememberDay(
-  db: Firestore,
-  projectId: string,
-  state: ProjectState,
-  now: Date,
-): Promise<TrendDay[]> {
-  const ref = projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.state)
-    .doc("trend");
-  try {
-    const before = trendSchema.parse((await ref.get()).get("days"));
-    const days = trendWith(before, state, now);
-    // Written only when today's line moved, so a screen polling doesn't write.
-    if (JSON.stringify(days.at(-1)) !== JSON.stringify(before.at(-1))) {
-      await ref.set({ days: days.map(storedTrendDay) });
-    }
-    return days;
-  } catch {
-    return [];
-  }
 }
 
 /* Leaving: when an account is deleted, its record goes with it. */
@@ -1927,50 +1286,6 @@ export async function leaveProjectRecords(
   };
 }
 
-/** A project nobody else is on: its source claims first, then the whole tree. */
-async function deleteProjectTree(db: Firestore, projectId: string) {
-  await removeBoardPins(db, projectId);
-  const base = projectRef(db, projectId);
-  const sources = await base.collection(RECORD_COLLECTIONS.sources).get();
-  const keyRefs = sources.docs.flatMap((d) => {
-    const source = recordSourceSchema.safeParse(d.data()).data;
-    return source
-      ? [
-          db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
-          // A repository still waiting holds no address, only this note.
-          waitingRepoRef(db, source.key, projectId),
-        ]
-      : [];
-  });
-  const keySnaps = keyRefs.length ? await db.getAll(...keyRefs) : [];
-  const batch = db.batch();
-  for (const snap of keySnaps) {
-    if (snap.exists && snap.get("projectId") === projectId) {
-      batch.delete(snap.ref);
-    }
-  }
-  await batch.commit();
-  // What lives beside the project and names it goes with it.
-  for (const [name, field] of [
-    [RECORD_COLLECTIONS.joins, "projectId"],
-    [RECORD_COLLECTIONS.shareLinks, "projectId"],
-    [RECORD_COLLECTIONS.cards, "projectId"],
-    [RECORD_COLLECTIONS.teamLinks, "projectId"],
-    [RECORD_COLLECTIONS.handoffs, "projectId"],
-    // A fork's link to where it came from, both ways: nowhere to go once gone.
-    [RECORD_COLLECTIONS.lineage, "childId"],
-    [RECORD_COLLECTIONS.lineage, "parentId"],
-  ] as const) {
-    const held = await db.collection(name).where(field, "==", projectId).get();
-    for (const doc of held.docs) {
-      await doc.ref.delete();
-    }
-  }
-  await deleteProjectSignals(db, projectId);
-  await deleteProjectSourceSecrets(db, projectId);
-  await db.recursiveDelete(base);
-}
-
 /* Reading public sources: what GitHub and a project's own site say. */
 
 /** A source's own adapter writing what it read: `sourceStandsBehind` counts it. */
@@ -1983,7 +1298,7 @@ export function sourceAdapterGrant(
   return {
     actor: { kind: "source", sourceId, adapter },
     principalId: uid,
-    scopes: ["read", "record"],
+    scopes: AGENT_SCOPE_SETS.sourceReader,
     projectIds: [projectId],
   };
 }
@@ -2008,88 +1323,8 @@ export async function readProjectSources(
   };
 }
 
-/** The most events one sourced read returns: twelve busy weeks fit. */
-const SOURCED_EVENTS_MAX = 5_000;
-
-/**
- * Events of these kinds that happened since `since` and that a source the
- * project holds itself stands behind (`sourceStandsBehind`), oldest first.
- * What a person or agent typed never comes back.
- */
-export async function readSourcedEvents(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  since: Date,
-  kinds: ReadonlySet<RecordEvent["kind"]>,
-): Promise<RecordEvent[]> {
-  const { sources } = await readProjectSources(db, grant, projectId);
-  const byId = new Map(sources.map((source) => [source.id, source]));
-  const snap = await projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.events)
-    .where("at", ">=", since.toISOString())
-    .orderBy("at", "asc")
-    .limit(SOURCED_EVENTS_MAX)
-    .get();
-  return snap.docs.flatMap((d) => {
-    const event = recordEventSchema.safeParse(d.data()).data;
-    return event &&
-      kinds.has(event.kind) &&
-      event.sourceId !== null &&
-      sourceStandsBehind(event, byId.get(event.sourceId) ?? null) !== null
-      ? [event]
-      : [];
-  });
-}
-
-/** Facts a source showed that are words, not numbers or events: language, license, a price. */
-const SOURCE_FACTS = "recordFacts";
 /** Repositories offered to a person to add with one tap, one document per person. */
 const REPO_CANDIDATES = "recordRepoCandidates";
-/** Where the nightly read of every source left off. */
-const READ_CURSORS = "recordReadCursors";
-
-const sourceFactsSchema = z.object({
-  sourceId: z.string(),
-  kind: sourceKindSchema,
-  readAt: z.string(),
-  lines: z.array(factLineSchema).max(40),
-  picture: z
-    .object({ url: z.string().max(2048), source: z.string().max(2048) })
-    .nullable(),
-  /** The last numbers recorded as measures, so a night only writes a change. */
-  values: z.record(z.string(), z.number()).default({}),
-});
-export type { FactLine };
-export type SourceFacts = z.infer<typeof sourceFactsSchema>;
-
-export async function writeSourceFacts(
-  db: Firestore,
-  grant: ActorGrant,
-  projectId: string,
-  facts: SourceFacts,
-): Promise<void> {
-  const project = await loadProject(db, projectId);
-  authorize(grant, project, "record");
-  await child(db, projectId, SOURCE_FACTS, facts.sourceId).set(
-    sourceFactsSchema.parse(facts),
-  );
-}
-
-/**
- * What each source showed in words, every line with its address. These are
- * public sources' own answers; the caller decides who may see the project.
- */
-export async function readProjectFacts(
-  db: Firestore,
-  projectId: string,
-): Promise<SourceFacts[]> {
-  const snap = await projectRef(db, projectId).collection(SOURCE_FACTS).get();
-  return snap.docs.flatMap((d) => {
-    const facts = sourceFactsSchema.safeParse(d.data()).data;
-    return facts ? [facts] : [];
-  });
-}
 
 const repoCandidateSchema = z.object({
   fullName: z.string().min(3).max(200),
@@ -2098,11 +1333,13 @@ const repoCandidateSchema = z.object({
   commits30d: z.number().int().nonnegative().nullable(),
   pushedAt: z.string().nullable(),
 });
+
 const repoCandidatesSchema = z.object({
   login: z.string(),
   readAt: z.string(),
   candidates: z.array(repoCandidateSchema).max(100),
 });
+
 export type RepoCandidate = z.infer<typeof repoCandidateSchema>;
 
 export async function saveRepoCandidates(
@@ -2141,46 +1378,6 @@ export async function attachedRepos(
   );
   const snaps = await db.getAll(...refs);
   return new Set(fullNames.filter((_, index) => snaps[index]?.exists));
-}
-
-/** Every project with a repository or a site attached, oldest id first. */
-export async function listReadableProjectIds(db: Firestore): Promise<string[]> {
-  const snap = await db.collection(RECORD_COLLECTIONS.sourceKeys).get();
-  const ids = new Set<string>();
-  for (const doc of snap.docs) {
-    const key = String(doc.get("key") ?? "");
-    if (
-      key.startsWith("repo:github.com/") ||
-      key.startsWith("site:") ||
-      PUBLIC_KINDS.some((kind) => key.startsWith(`${kind}:`))
-    ) {
-      ids.add(String(doc.get("projectId")));
-    }
-  }
-  return [...ids].sort();
-}
-
-export async function readCursor(
-  db: Firestore,
-  name: string,
-): Promise<string | null> {
-  const snap = await db.collection(READ_CURSORS).doc(name).get();
-  return (
-    z.object({ after: z.string().nullable() }).safeParse(snap.data()).data
-      ?.after ?? null
-  );
-}
-
-export async function saveReadCursor(
-  db: Firestore,
-  name: string,
-  after: string | null,
-  now: Date,
-): Promise<void> {
-  await db
-    .collection(READ_CURSORS)
-    .doc(name)
-    .set({ after, at: now.toISOString() });
 }
 
 /**

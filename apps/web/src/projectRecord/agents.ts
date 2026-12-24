@@ -3,6 +3,8 @@ import {
   recordEventSchema,
   recordProjectSchema,
   type AgentKey,
+  type agentsAnswerSchema,
+  type Answer,
   type RecordEvent,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
@@ -236,7 +238,7 @@ export async function readAgents(
     );
 
   return {
-    agents,
+    agents: agents satisfies Answer<typeof agentsAnswerSchema>["agents"],
     recent,
     projects: [...projects].map(([id, name]) => ({ id, name })),
     weeksEndAt: now.toISOString(),

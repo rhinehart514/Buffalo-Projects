@@ -8,6 +8,7 @@ import * as lineage from "@/projectRecord/lineage";
 import * as people from "@/projectRecord/people";
 import * as write from "@/projectRecord/read/write";
 import * as readings from "@/projectRecord/readings";
+import * as sourceClaims from "@/projectRecord/sourceClaimStore";
 import * as store from "@/projectRecord/store";
 import * as teamLinks from "@/projectRecord/teamLinksStore";
 import * as teams from "@/teams/store";
@@ -99,7 +100,7 @@ const spies = {
   record: vi
     .spyOn(store, "recordEvents")
     .mockResolvedValue([{ id: "e1", clientId: "c1", outcome: "recorded" }]),
-  attach: vi.spyOn(store, "attachOrRelease").mockResolvedValue({
+  attach: vi.spyOn(sourceClaims, "attachOrRelease").mockResolvedValue({
     id: "s1",
     projectId: "p1",
     kind: "repo",

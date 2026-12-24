@@ -14,8 +14,10 @@ import {
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
+import { findProject } from "../collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "../core";
 import { writeEvents } from "../read/write";
+import { readProjectFacts } from "../sourceReadStore";
 import {
   noteRead,
   openSourceKey,
@@ -26,10 +28,8 @@ import {
 } from "../sourceSecretStore";
 import {
   attachSource,
-  loadProject,
   personGrant,
   projectsOf,
-  readProjectFacts,
   readProjectSources,
   sourceAdapterGrant,
 } from "../store";
@@ -144,7 +144,7 @@ export async function readKeySource(
     return null;
   }
   const { key, connection, cursor, holderId } = opened;
-  const project = await loadProject(db, connection.projectId).catch(() => null);
+  const project = await findProject(db, connection.projectId);
   if (!project || project.status !== "active") {
     return connection;
   }

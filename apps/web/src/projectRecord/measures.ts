@@ -1,4 +1,4 @@
-import type { EventKind } from "@buffalo/schema";
+import { RECORD_DAYS, type EventKind } from "@buffalo/schema";
 
 import { median } from "@/lib/median";
 import { buffaloDayNumber, BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
@@ -18,7 +18,7 @@ const SESSION_GAP_MS = 90 * 60_000;
 /** A sitting with one piece of evidence still took some time. */
 const SESSION_PAD_MINUTES = 15;
 /** A quiet stretch this long greys a row. */
-export const QUIET_DAYS = 14;
+export const QUIET_DAYS: number = RECORD_DAYS.quiet;
 
 export interface MeasureEvent {
   readonly kind: EventKind;

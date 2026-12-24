@@ -9,21 +9,19 @@ import type { EventInput, RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RecordRuleBroken } from "../core";
+import { type FactLine } from "../contracts";
+import { RecordRuleBroken, type PublicReader } from "../core";
 import { pageCheckName, SITE_CHECK } from "../doneWhen";
 import { pagesWaitingOn } from "../handoffStore";
 import {
   addCommitAgents,
   keepSourcePrivate,
-  loadProject,
   readProjectFacts,
   readRecordedByClientId,
-  recordEvents,
-  sourceAdapterGrant,
   writeSourceFacts,
-  type FactLine,
   type SourceFacts,
-} from "../store";
+} from "../sourceReadStore";
+import { loadProject, recordEvents, sourceAdapterGrant } from "../store";
 
 import {
   GitHubMissing,
@@ -45,7 +43,6 @@ import {
   readPublicSource,
   recognizePublic,
   type Fetcher,
-  type PublicReader,
 } from "./public";
 
 import type { BuilderPatch } from "@/builders/service";

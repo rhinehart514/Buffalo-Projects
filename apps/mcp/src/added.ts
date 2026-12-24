@@ -1,4 +1,9 @@
-import { z } from "zod";
+import {
+  addedAnswerSchema,
+  fundingAnswerSchema,
+  projectAnswerSchema,
+} from "@buffalo/schema";
+import type { z } from "zod";
 
 import type { Json } from "./hosted.js";
 
@@ -9,7 +14,7 @@ import type { Json } from "./hosted.js";
  * it was the person being spoken to.
  */
 
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
 
 /** YYYY-MM-DD in Buffalo, the day events and deadlines are stated in. */
 export function buffaloDay(at: Date): string {
@@ -23,37 +28,12 @@ export function buffaloDayAfter(at: Date, days: number): string {
   return buffaloDay(new Date(at.getTime() + days * DAY_MS));
 }
 
-const itemRead = z.looseObject({
-  path: z.string().startsWith("/"),
-  kind: z.enum(["job", "event", "funding"]),
-  title: z.string(),
-  organization: z.string().default(""),
-  date: z.string().nullable().default(null),
-  /** The day a program not taking applications yet opens. */
-  opensAt: z.string().nullable().default(null),
-  state: z.string().default("open"),
-});
-export type AddedItem = z.infer<typeof itemRead>;
+export type AddedItem = z.infer<typeof addedAnswerSchema>;
 export type DatedItem = AddedItem & { readonly date: string };
-
-const recordRead = z.looseObject({ added: z.array(z.json()).default([]) });
-
-const submittedRead = z.looseObject({
-  programs: z
-    .array(
-      z.looseObject({
-        id: z.string(),
-        submitted: z.boolean().default(false),
-      }),
-    )
-    .default([]),
-});
 
 /** The funding program an added page is about; null for a job or an event. */
 export function programIdOf(item: AddedItem): string | null {
-  return item.kind === "funding"
-    ? (item.path.split("/").at(-1) ?? null)
-    : null;
+  return item.kind === "funding" ? (item.path.split("/").at(-1) ?? null) : null;
 }
 
 export interface Added {
@@ -72,13 +52,13 @@ export function addedOf(
   now: Date,
 ): Added {
   const applied = new Set(
-    (submittedRead.safeParse(funding).data?.programs ?? [])
+    (fundingAnswerSchema.safeParse(funding).data?.programs ?? [])
       .filter((program) => program.submitted)
       .map((program) => program.id),
   );
   const today = buffaloDay(now);
-  const items = (recordRead.safeParse(record).data?.added ?? [])
-    .flatMap((raw) => itemRead.safeParse(raw).data ?? [])
+  const items = (projectAnswerSchema.safeParse(record).data?.added ?? [])
+    .flatMap((raw) => addedAnswerSchema.safeParse(raw).data ?? [])
     .filter((item) => !applied.has(programIdOf(item) ?? ""));
   const listed = items.filter((item) => item.state !== "gone");
   return {

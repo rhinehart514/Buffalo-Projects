@@ -4,9 +4,11 @@ import { createHash } from "node:crypto";
 
 import {
   HANDOFF_LIMITS,
+  type Answer,
   type RecordProject,
   type TeamAsk,
   type TeamColumnInput,
+  type teamJoinAnswerSchema,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
@@ -89,7 +91,9 @@ type StoredChange =
   | { kind: "start"; name: string; projectIds: string[] };
 
 /** What a join link is for: the team's name and the page where the person says yes. */
-export interface TeamJoinRead {
+type TeamJoinAnswer = Answer<typeof teamJoinAnswerSchema>["join"];
+
+export interface TeamJoinRead extends TeamJoinAnswer {
   readonly name: string;
   readonly on: boolean;
   /** Only when the person is already on it. */

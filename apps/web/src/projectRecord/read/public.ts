@@ -16,15 +16,18 @@ import "server-only";
 // its address only once its own page shows the code its project was given
 // (`proofText`), in the description, bio or README its owner controls.
 
-import type { EventInput, SourceKind } from "@buffalo/schema";
+import {
+  decodeHtmlEntities,
+  type EventInput,
+  type SourceKind,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import type { FactLine } from "../contracts";
-import { OUTSIDE_KINDS, sha256 } from "../core";
+import { sha256, type PublicReader } from "../core";
 
 import { READ_USER_AGENT } from "./userAgent";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
 import { readRemoteResponseText } from "@/lib/http/responseBody";
@@ -35,22 +38,6 @@ const FETCH_TIMEOUT_MS = 8_000;
 const MAX_BYTES = 4_000_000;
 /** npm's document for a busy package holds every version ever: allow more. */
 const REGISTRY_BYTES = 40_000_000;
-
-/** The kinds of source only this module reads. */
-export const PUBLIC_KINDS: readonly SourceKind[] = OUTSIDE_KINDS;
-
-/** How a recognized address is read; null when its service refuses automated reads (refused at paste). */
-export type PublicReader =
-  | "youtube"
-  | "feed"
-  | "podcast"
-  | "shopify"
-  | "npm"
-  | "pypi"
-  | "huggingface"
-  | "luma"
-  | "meetup"
-  | "kickstarter";
 
 /** A pasted address, recognized as one service's public page. */
 export interface PublicSource {
@@ -1504,12 +1491,6 @@ export async function proofText(
     case "kickstarter":
       return pageDescription(await get(url, deps, "text/html"));
   }
-}
-
-/** A short code for a project to show on a page it says it runs: bp- and six letters or digits. */
-export function proofCodeFrom(bytes: Uint8Array): string {
-  const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
-  return `bp-${Array.from(bytes.slice(0, 6), (b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
 /** Whether a page's owner-written words carry the code, however it is cased. */

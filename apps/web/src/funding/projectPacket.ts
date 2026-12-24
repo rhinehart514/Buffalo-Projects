@@ -1,8 +1,10 @@
 import {
   COMPANY_FACT_HELP,
+  type Answer,
   type CompanyFactKey,
   type CompanyFactLine,
   type CompanyFacts,
+  type fundingAnswerSchema,
 } from "@buffalo/schema";
 
 import type { FundingProgram, FundingRule } from "./contracts";
@@ -223,7 +225,7 @@ export function fundingOverview(
         FUNDING_FIT_ORDER[a.fit.state] - FUNDING_FIT_ORDER[b.fit.state] ||
         a.index - b.index,
     );
-  return {
+  const overview = {
     company: companyLines(input.company.lines),
     programs: rows.map(({ program, fit }) => ({
       id: program.id,
@@ -248,6 +250,7 @@ export function fundingOverview(
     ),
     next: "Pick one with buffalo.funding programId to get its packet. " + HOW,
   };
+  return overview satisfies Answer<typeof fundingAnswerSchema>;
 }
 
 /** For fit "check": what to read before drafting, in the page's own words. */

@@ -18,12 +18,20 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { connect } from "node:tls";
 
+import {
+  CERTIFICATE_WARN_DAYS,
+  onPlatform,
+  pageAnswer,
+  pageSignals,
+  SLOW_ANSWER_MS,
+  type PageSignals,
+} from "@buffalo/schema";
+
 import { recognizePublic, readPublicSource } from "../read/public";
 
 import { githubRepoOf, nameFor, normalizeAddress } from "./linkAddress";
-import { productState, type ProductState } from "./productState";
+import { CHECK_DAYS, productState, type ProductState } from "./productState";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { fetchPinnedHttp } from "@/lib/http/pinnedHttpFetch";
 import { isPublicAddress, isPublicSiteName } from "@/lib/http/publicAddress";
 import { timeAgo } from "@/time/ago";
@@ -34,74 +42,13 @@ const USER_AGENT =
 const FETCH_TIMEOUT_MS = 8_000;
 const MAX_HOPS = 3;
 const MAX_HTML_BYTES = 1_000_000;
-const SLOW_MS = 3_000;
-const CERTIFICATE_WARN_DAYS = 14;
 const CACHE_MS = 10 * 60_000;
 const CACHE_LIMIT = 300;
 /** Fresh checks one server runs in an hour, whoever asks: each reads a few pages elsewhere. */
 const FRESH_CHECKS_PER_HOUR = 240;
 
-/**
- * Hosts whose pages belong to a platform, not the person: a channel, a shop, a
- * profile. Their certificate, sitemap and redirects are the platform's, so a
- * check of one of their pages reports only what the page itself showed.
- */
-const PLATFORM_HOSTS = new Set([
-  "youtube.com",
-  "instagram.com",
-  "tiktok.com",
-  "x.com",
-  "twitter.com",
-  "facebook.com",
-  "linkedin.com",
-  "threads.net",
-  "bsky.app",
-  "etsy.com",
-  "indiegogo.com",
-  "kickstarter.com",
-  "eventbrite.com",
-  "meetup.com",
-  "lu.ma",
-  "luma.com",
-  "npmjs.com",
-  "pypi.org",
-  "huggingface.co",
-  "substack.com",
-  "medium.com",
-  "podcasts.apple.com",
-  "open.spotify.com",
-  "bandcamp.com",
-  "itch.io",
-  "patreon.com",
-  "gumroad.com",
-  "linktr.ee",
-  "behance.net",
-  "dribbble.com",
-  "soundcloud.com",
-  "twitch.tv",
-]);
-
-/** True when the address is a page on someone else's platform. */
-export function onPlatform(url: URL): boolean {
-  const host = url.hostname.toLowerCase().replace(/^(?:www|m)\./u, "");
-  for (const platform of PLATFORM_HOSTS) {
-    if (host === platform || host.endsWith(`.${platform}`)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 const SIGN_IN_TITLE =
   /^(?:log ?in|sign ?in|sign up)\b|\b(?:log ?in|sign ?in) (?:to|•|\||-)/iu;
-
-// Hosts that mean "a stranger can pay here". Read from the raw HTML, so a
-// checkout drawn by script can be missed; the line says what was found, never
-// that nothing exists. Each host must end where the address's host ends, so
-// `buy.stripe.com.example.net` is not read as Stripe.
-const CHECKOUT_RE =
-  /https?:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|[a-z0-9-]+\.gumroad\.com|gumroad\.com\/l|[a-z0-9-]+\.lemonsqueezy\.com|checkout\.paddle\.com|(?:www\.)?paypal\.com\/(?:cgi-bin|checkoutnow|ncp)|square\.link|checkout\.square\.site|buy\.polar\.sh|polar\.sh\/checkout|[a-z0-9-]+\.myshopify\.com|(?:www\.)?etsy\.com\/(?:shop|listing))(?=[/?#"'\s<>)]|$)[^\s"'<>)]*/gi;
-const PRICE_RE = /\$\s?\d{1,5}(?:\.\d{2})?/g;
 
 export type CheckLineTone = "good" | "problem" | "fact";
 
@@ -352,73 +299,15 @@ function defaultCertificateDaysLeft(
 // ---------------------------------------------------------------------------
 // What a page shows
 
-export interface PageSignals {
-  readonly title: string | null;
-  readonly description: string | null;
-  readonly picture: boolean;
-  readonly checkout: readonly string[];
-  readonly price: string | null;
-}
-
-function metaContent(html: string, key: string): string | null {
-  for (const pattern of [
-    new RegExp(
-      `<meta[^>]+(?:name|property)=["']${key}["'][^>]*content=["']([^"']*)["']`,
-      "i",
-    ),
-    new RegExp(
-      `<meta[^>]+content=["']([^"']*)["'][^>]*(?:name|property)=["']${key}["']`,
-      "i",
-    ),
-  ]) {
-    const value = html.match(pattern)?.[1]?.trim();
-    if (value) {
-      return value;
-    }
-  }
-  return null;
-}
-
-function visibleText(html: string): string {
-  return decodeHtmlEntities(
-    html
-      .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<[^>]+>/g, " "),
-  ).replace(/\s+/g, " ");
-}
-
-/** Title, description, preview picture, a price and checkout links, as the HTML has them. */
-export function pageSignals(html: string): PageSignals {
-  const rawTitle = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
-  const title = rawTitle
-    ? decodeHtmlEntities(rawTitle).replace(/\s+/g, " ").trim().slice(0, 160)
-    : "";
-  const price =
-    [...visibleText(html).matchAll(PRICE_RE)]
-      .map((match) => match[0].replace(/\s+/g, ""))
-      .find((text) => Number(text.replace(/[^\d.]/g, "")) > 0) ?? null;
-  const checkout = [
-    ...new Set(
-      (html.match(CHECKOUT_RE) ?? []).map((link) => {
-        try {
-          return new URL(link).hostname;
-        } catch {
-          return link;
-        }
-      }),
-    ),
-  ].slice(0, 3);
-  const description =
-    metaContent(html, "description") ?? metaContent(html, "og:description");
-  return {
-    title: title || null,
-    description: description
-      ? decodeHtmlEntities(description).slice(0, 300)
-      : null,
-    picture: metaContent(html, "og:image") !== null,
-    checkout,
-    price,
-  };
+/**
+ * Up to three hosts a page takes payment through. The links are the page's own
+ * text, so one whose host doesn't parse is named whole.
+ */
+function checkoutHosts(page: PageSignals): string[] {
+  const hosts = page.checkoutLinks.map(
+    (link) => URL.parse(link)?.hostname ?? link,
+  );
+  return [...new Set(hosts)].slice(0, 3);
 }
 
 // ---------------------------------------------------------------------------
@@ -458,7 +347,7 @@ async function readRepository(
     "X-GitHub-Api-Version": "2022-11-28",
   };
   const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-  const since = new Date(now.getTime() - 30 * DAY_MS).toISOString();
+  const since = new Date(now.getTime() - CHECK_DAYS * DAY_MS).toISOString();
   try {
     const [repoResponse, commitsResponse] = await Promise.all([
       fetcher(base, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }),
@@ -540,11 +429,6 @@ interface SiteRead {
   readonly lines: CheckLine[];
 }
 
-/** A sign-in or bot wall: the page is there, it just won't be read. */
-function isWall(status: number): boolean {
-  return status === 401 || status === 403 || status === 429;
-}
-
 async function readSite(
   url: URL,
   deps: SiteDeps,
@@ -574,17 +458,17 @@ async function readSite(
   const { response, address } = read;
   const finalUrl = read.url.href;
   const status = response.status;
-  const wall = isWall(status);
-  if (status < 400) {
+  const answer = pageAnswer(status);
+  if (answer === "answers") {
     lines.push({
-      tone: ms > SLOW_MS ? "problem" : "good",
+      tone: ms > SLOW_ANSWER_MS ? "problem" : "good",
       text:
-        ms > SLOW_MS
+        ms > SLOW_ANSWER_MS
           ? `Answers ${status}, but took ${(ms / 1000).toFixed(1)} seconds`
           : `Answers ${status} in ${ms} ms`,
       source: finalUrl,
     });
-  } else if (wall) {
+  } else if (answer === "wall") {
     lines.push({
       tone: "fact",
       text: `Answers ${status}: a sign-in or bot wall, so the page is there but couldn’t be read`,
@@ -603,6 +487,7 @@ async function readSite(
       ? await textOf(response).catch(() => "")
       : (await response.body?.cancel().catch(() => undefined), "");
   const page = html ? pageSignals(html) : null;
+  const checkout = page ? checkoutHosts(page) : [];
 
   if (platform) {
     // The platform's certificate, sitemap and meta tags aren't the person's.
@@ -616,10 +501,10 @@ async function readSite(
     } else if (title) {
       lines.push({ tone: "fact", text: `Titled “${title}”`, source: finalUrl });
     }
-    if (page && page.checkout.length > 0) {
+    if (checkout.length > 0) {
       lines.push({
         tone: "good",
-        text: `Takes payment through ${page.checkout.join(", ")}`,
+        text: `Takes payment through ${checkout.join(", ")}`,
         source: finalUrl,
       });
     }
@@ -711,10 +596,10 @@ async function readSite(
         source: finalUrl,
       });
     }
-    if (page.checkout.length > 0) {
+    if (checkout.length > 0) {
       lines.push({
         tone: "good",
-        text: `Takes payment through ${page.checkout.join(", ")}`,
+        text: `Takes payment through ${checkout.join(", ")}`,
         source: finalUrl,
       });
     } else if (page.price) {
@@ -790,7 +675,6 @@ export function forgetAddressChecks(): void {
   budget = { hourStartedAt: 0, used: 0 };
 }
 
-/** The address a pasted line stands for, as the check will read it; null when unreadable. */
 /** A package named the way people say it: "npm zod", "pypi:requests". */
 const PACKAGE_NAME = /^(npm|pypi)[\s:]+(@?[\w.-]+(?:\/[\w.-]+)?)$/iu;
 
@@ -804,6 +688,7 @@ function packagePage(input: string): string | null {
     : `https://pypi.org/project/${name}/`;
 }
 
+/** The address a pasted line stands for, as the check will read it; null when unreadable. */
 export function checkableAddress(input: string): URL | null {
   const trimmed = packagePage(input.trim()) ?? input.trim();
   if (!trimmed || trimmed.length > 500) {
@@ -909,8 +794,8 @@ export async function checkAddress(
               tone: commits30d > 0 ? "good" : "fact",
               text:
                 commits30d > 0
-                  ? `${commitsCapped ? "100 or more" : commits30d} ${commits30d === 1 ? "commit" : "commits"} in the last 30 days`
-                  : "No commits in the last 30 days",
+                  ? `${commitsCapped ? "100 or more" : commits30d} ${commits30d === 1 ? "commit" : "commits"} in the last ${CHECK_DAYS} days`
+                  : `No commits in the last ${CHECK_DAYS} days`,
               source: `${repository.url}/commits`,
             },
       );
@@ -980,7 +865,7 @@ export async function checkAddress(
         .flatMap((event) => (event.at ? [event.at] : []))
         .sort()
         .reverse();
-      const monthAgo = now.getTime() - 30 * DAY_MS;
+      const monthAgo = now.getTime() - CHECK_DAYS * DAY_MS;
       published = {
         count30d: times.filter((at) => Date.parse(at) >= monthAgo).length,
         latestAt: times[0] ?? null,
@@ -1008,7 +893,7 @@ export async function checkAddress(
     // on the page a person opens says nothing more: npm's page answers 403
     // to every reader while the registry reads fine.
     lines.push(
-      ...(published && site?.status != null && isWall(site.status)
+      ...(published && pageAnswer(site.status) === "wall"
         ? read.lines.filter((line) => !line.text.includes("bot wall"))
         : read.lines),
     );
@@ -1016,8 +901,7 @@ export async function checkAddress(
   const readFromService =
     known !== null &&
     published !== null &&
-    site?.status != null &&
-    isWall(site.status);
+    pageAnswer(site?.status ?? null) === "wall";
 
   const checkedAt = now.toISOString();
   const stage = productState({

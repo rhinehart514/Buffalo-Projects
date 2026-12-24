@@ -1,10 +1,18 @@
+import {
+  personAnswerSchema,
+  planAnswerSchema,
+  portfolioAnswerSchema,
+  weekAnswerSchema,
+  type AgentToolName,
+} from "@buffalo/schema";
+import { recordRoutes } from "@buffalo/project-client";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { addedOf, programIdOf, type Added } from "./added.js";
 import { briefingText } from "./briefing.js";
 import { resolveBaseUrl } from "./context.js";
-import { READS } from "./annotations.js";
+import { hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, projectIdInputSchema, type Json } from "./hosted.js";
 import {
@@ -35,35 +43,9 @@ import {
  * writes nothing.
  */
 
-export const NOW_TOOL_NAMES = ["buffalo.now"] as const;
-
-const portfolioRead = z.looseObject({
-  projects: z
-    .array(
-      z.looseObject({
-        project: z.looseObject({ id: z.string(), name: z.string() }),
-        state: z
-          .looseObject({ activity: z.array(z.number()).optional() })
-          .optional(),
-      }),
-    )
-    .default([]),
-});
-
-const weekRead = z.looseObject({
-  since: z.string().nullable().default(null),
-  searches: z
-    .array(
-      z.looseObject({
-        rows: z.array(z.looseObject({ firstSeenAt: z.string() })).default([]),
-      }),
-    )
-    .default([]),
-  savedChanges: z
-    .array(z.looseObject({ change: z.string().optional() }))
-    .default([]),
-  applications: z.array(z.json()).default([]),
-});
+export const NOW_TOOL_NAMES = [
+  "buffalo.now",
+] as const satisfies readonly AgentToolName[];
 
 /** What its people added that no goal names, counted in one line; null when nothing is left over. */
 function restOfAdded(added: Added, projectId: string): NowItem | null {
@@ -112,40 +94,16 @@ function undecidedProgram(
 /** Nights and interests the first answer names; the rest are counted. */
 const PERSON_LIMIT = 5;
 
-const personRead = z.looseObject({
-  going: z
-    .array(
-      z.looseObject({
-        event: z.string(),
-        date: z.string(),
-        venue: z.string().nullable().default(null),
-        link: z.string(),
-        bringing: z.string().nullable().default(null),
-      }),
-    )
-    .default([]),
-  interests: z
-    .array(
-      z.looseObject({
-        kind: z.string(),
-        what: z.string(),
-        level: z.string(),
-        link: z.string(),
-      }),
-    )
-    .default([]),
-});
-
 /** What their person already said about themselves: where they're going, what they asked to hear about. */
 export interface NowPerson {
-  readonly going: z.infer<typeof personRead>["going"];
-  readonly interests: z.infer<typeof personRead>["interests"];
+  readonly going: z.infer<typeof personAnswerSchema>["going"];
+  readonly interests: z.infer<typeof personAnswerSchema>["interests"];
   /** Nights and interests past the ones listed. */
   readonly more: number;
 }
 
 function personOf(raw: Json | null): NowPerson | null {
-  const person = personRead.safeParse(raw).data;
+  const person = personAnswerSchema.safeParse(raw).data;
   if (!person) {
     return null;
   }
@@ -199,17 +157,6 @@ export interface NowHere {
   } | null;
 }
 
-const herePlan = z.object({
-  candidates: z
-    .array(
-      z.looseObject({
-        status: z.enum(["new", "yours", "taken", "invalid"]),
-        projectId: z.string().nullable().default(null),
-      }),
-    )
-    .min(1),
-});
-
 /** One candidate for POST /api/projects/plan: the repo an agent says it is in. */
 export function hereCandidate(repo: string) {
   const path = repo
@@ -223,29 +170,39 @@ export function hereCandidate(repo: string) {
   };
 }
 
+/** The two fields asked of a plan here: a candidate missing others still answers. */
+const hereSchema = z.object({
+  candidates: z.array(
+    planAnswerSchema.shape.candidates.element.pick({
+      status: true,
+      projectId: true,
+    }),
+  ),
+});
+
 /**
  * How a new repo gets picked up without an import: the agent names the repo
  * it is in, and the first read says whether it is already theirs. Null when
  * the plan could not be read, so the first call never fails on it.
  */
 export function hereOf(repo: string, raw: Json | null): NowHere | null {
-  const [planned] = herePlan.safeParse(raw).data?.candidates ?? [];
-  if (!planned) {
+  const [plan] = hereSchema.safeParse(raw).data?.candidates ?? [];
+  if (!plan) {
     return null;
   }
   const candidate = hereCandidate(repo);
-  if (planned.status === "yours") {
+  if (plan.status === "yours") {
     return {
       repo,
       status: "yours",
-      projectId: planned.projectId,
-      says: planned.projectId
+      projectId: plan.projectId,
+      says: plan.projectId
         ? `${repo} is on one of their projects, and the facts here are about it.`
         : `${repo} is on one of their projects, outside this key's reach.`,
       call: null,
     };
   }
-  if (planned.status === "new") {
+  if (plan.status === "new") {
     return {
       repo,
       status: "new",
@@ -256,10 +213,10 @@ export function hereOf(repo: string, raw: Json | null): NowHere | null {
   }
   return {
     repo,
-    status: planned.status === "taken" ? "taken" : "unread",
+    status: plan.status === "taken" ? "taken" : "unread",
     projectId: null,
     says:
-      planned.status === "taken"
+      plan.status === "taken"
         ? `${repo} is on someone else's project; whose stays private. If it is a teammate's, their team's join link brings it to your person: buffalo.team_ask { kind: "join", link }.`
         : `${repo} is not a GitHub repository address, so nothing says whether it is theirs. Send it as owner/name or a github.com URL; a private repo is fine.`,
     call: null,
@@ -302,7 +259,7 @@ export interface NowAnswer {
 }
 
 function weekOf(raw: Json | null): NowWeek | null {
-  const week = weekRead.safeParse(raw).data;
+  const week = weekAnswerSchema.safeParse(raw).data;
   if (!week) {
     return null;
   }
@@ -344,7 +301,8 @@ export function nowAnswer(input: {
   } | null;
   readonly at?: Date;
 }): NowAnswer {
-  const rows = portfolioRead.safeParse(input.portfolio).data?.projects ?? [];
+  const rows =
+    portfolioAnswerSchema.safeParse(input.portfolio).data?.projects ?? [];
   const nameOf = new Map(rows.map((row) => [row.project.id, row.project.name]));
   const at = input.at ?? new Date();
   const goals = goalsOf({ ...input, at, names: nameOf });
@@ -414,10 +372,10 @@ function nextOf(input: {
 async function readBriefing(projectId: string | undefined): Promise<string> {
   // Without the project list there is nothing true to say, so this one throws.
   const [portfolio, handoffs] = await Promise.all([
-    call("/api/projects", "read your projects"),
-    call("/api/handoffs", "read your handoffs").catch(() => null),
+    call(recordRoutes.projects(), "read your projects"),
+    call(recordRoutes.handoffs(), "read your handoffs").catch(() => null),
   ]);
-  const rows = portfolioRead.parse(portfolio).projects;
+  const rows = portfolioAnswerSchema.parse(portfolio).projects;
   const row = projectId
     ? rows.find((candidate) => candidate.project.id === projectId)
     : busiestRow(rows);
@@ -428,10 +386,10 @@ async function readBriefing(projectId: string | undefined): Promise<string> {
   }
   const [record, funding] = row
     ? await Promise.all([
-        call(`/api/projects/${row.project.id}`, "read the project").catch(
+        call(recordRoutes.project(row.project.id), "read the project").catch(
           () => null,
         ),
-        call(`/api/projects/${row.project.id}/funding`, "read funding").catch(
+        call(recordRoutes.funding(row.project.id), "read funding").catch(
           () => null,
         ),
       ])
@@ -476,7 +434,7 @@ export function registerNowTool(server: McpServer): void {
       description:
         "Call this first in a session: one short answer across everything your person has here, as text and JSON. `goals`: what is in play (open handoffs, the next Stage of `project`, dated things its people added to it, program deadlines, tracked applications, and what another agent is on right now, so you don't start it too), added ones first, then by date. Each says whose `turn` it is (yours: act with `call`; your-person: give them `link`; a-source: it closes when a connected source shows the work), what is `left` and what `closes` it. `cards`: the Needs you cards on their Projects screen, in the same order; act on one only when they say so. `done`: finished in the last two weeks. `now`: facts about the project. `week`: how much is new for their saved searches. `person`: nights they're going to and what they follow, so you don't offer those as new. A part is null when this key may not read it. Pass `repo`, the one you are working in: `here` says whether it is already a project, or new (ask your person once, then send its `call`). For a morning brief or a scheduled check-in, pass `brief: true`: a few lines instead of all this. Facts and calls, never advice. Reads only.",
       inputSchema: schema.shape,
-      annotations: READS,
+      annotations: hintsFor("buffalo.now"),
     },
     async (rawInput) => {
       const { projectId, repo, brief } = schema.parse(rawInput);
@@ -489,31 +447,34 @@ export function registerNowTool(server: McpServer): void {
       // leaves its part out and never fails the first call.
       const [portfolio, handoffs, week, person, queue, planned] =
         await Promise.all([
-        call("/api/projects", "read your projects").catch(() => null),
-        call("/api/handoffs", "read your handoffs").catch(() => null),
-        call("/api/week", "read your person's week").catch(() => null),
-        call("/api/agents/person", "read your person").catch(() => null),
-        call("/api/queue", "read their cards").catch(() => null),
-        repo
-          ? call("/api/projects/plan", "check the repo you are in", {
-              method: "POST",
-              body: JSON.stringify({ candidates: [hereCandidate(repo)] }),
-              timeoutMs: 15_000,
-            }).catch(() => null)
-          : null,
-      ]);
+          call(recordRoutes.projects(), "read your projects").catch(() => null),
+          call(recordRoutes.handoffs(), "read your handoffs").catch(() => null),
+          call(recordRoutes.week(), "read your person's week").catch(
+            () => null,
+          ),
+          call(recordRoutes.person(), "read your person").catch(() => null),
+          call(recordRoutes.queue(), "read their cards").catch(() => null),
+          repo
+            ? call(recordRoutes.plan(), "check the repo you are in", {
+                method: "POST",
+                body: JSON.stringify({ candidates: [hereCandidate(repo)] }),
+                timeoutMs: 15_000,
+              }).catch(() => null)
+            : null,
+        ]);
       const here = repo ? hereOf(repo, planned) : null;
       const focusId =
         projectId ??
         here?.projectId ??
-        busiestRow(portfolioRead.safeParse(portfolio).data?.projects ?? [])
-          ?.project.id;
+        busiestRow(
+          portfolioAnswerSchema.safeParse(portfolio).data?.projects ?? [],
+        )?.project.id;
       const [record, funding] = focusId
         ? await Promise.all([
-            call(`/api/projects/${focusId}`, "read the project").catch(
+            call(recordRoutes.project(focusId), "read the project").catch(
               () => null,
             ),
-            call(`/api/projects/${focusId}/funding`, "read funding").catch(
+            call(recordRoutes.funding(focusId), "read funding").catch(
               () => null,
             ),
           ])

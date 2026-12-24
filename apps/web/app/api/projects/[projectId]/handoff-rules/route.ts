@@ -1,4 +1,9 @@
-import { recordIdSchema, switchboardChangeSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type handoffRuleAnswerSchema,
+  recordIdSchema,
+  switchboardChangeSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { changeRules } from "@/projectRecord/handoffRulesAsks";
@@ -41,9 +46,10 @@ export function POST(request: Request, context: RouteContext) {
       body,
       new Date(),
     );
-    return buildJson({
+    const answer = {
       ...result,
       rules: await readProjectRules(adminDb, grant, projectId),
-    });
+    };
+    return buildJson(answer satisfies Answer<typeof handoffRuleAnswerSchema>);
   });
 }

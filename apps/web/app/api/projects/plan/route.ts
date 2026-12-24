@@ -1,4 +1,8 @@
-import { RECORD_LIMITS } from "@buffalo/schema";
+import {
+  type Answer,
+  type planAnswerSchema,
+  RECORD_LIMITS,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import { buildJson } from "@/lib/http/response";
@@ -96,7 +100,7 @@ export function POST(request: Request) {
       own.map((project) => project.id),
     );
     const names = new Map(teams.map((team) => [team.id, team.name]));
-    return buildJson({
+    const plan = {
       candidates: planned,
       projects: own.map((project) => {
         const teamId = inTeam.get(project.id);
@@ -113,6 +117,7 @@ export function POST(request: Request) {
         link: teamLink(team.id),
       })),
       wants,
-    });
+    };
+    return buildJson(plan satisfies Answer<typeof planAnswerSchema>);
   });
 }
