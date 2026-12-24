@@ -6,49 +6,15 @@
 
 import type { Transition, Variants } from "motion/react";
 
-import { DURATION, EASE, FOUNDATIONS } from "@/tokens/foundations";
+import { DURATION, EASE } from "@/tokens/foundations";
 
-// Settle: enter decelerates hard, exit leaves fast and shorter, move is symmetric.
-
-export { EASE };
-
-// `default`/`gentle`/`snappy` settle cleanly (no overshoot). Exactly one
-// bouncy spring exists — `bouncy` — quarantined for `emphasize` only.
-
-export const SPRING = {
-  default: {
-    type: "spring" as const,
-    stiffness: 300,
-    damping: 30,
-    mass: 1,
-  },
-
-  gentle: {
-    type: "spring" as const,
-    stiffness: 200,
-    damping: 26,
-    mass: 1,
-  },
-
-  // Reserved for swipe-to-dismiss; settles without overshoot.
-  snappy: {
-    type: "spring" as const,
-    stiffness: 400,
-    damping: 35,
-    mass: 0.8,
-  },
-
-  // Bouncy — THE quarantined overshoot. Reserved exclusively for `emphasize`
-  // (true success only). Do not reach for this directly elsewhere.
-  bouncy: {
-    type: "spring" as const,
-    stiffness: 400,
-    damping: 22,
-    mass: 1,
-  },
-} as const;
-
-export { DURATION };
+// The one spring that overshoots, for `emphasize` alone.
+const BOUNCY_SPRING = {
+  type: "spring" as const,
+  stiffness: 400,
+  damping: 22,
+  mass: 1,
+};
 
 // Small travel distances (px) — motion is felt, not flung.
 const TRAVEL = {
@@ -108,28 +74,12 @@ export const enter: IntentToken = withResolve(
   },
 );
 
-// exit — content leaves: ease-out, shorter than enter, small travel.
-const exitTransition: Transition = { duration: DURATION.exit, ease: EASE.out };
-const exit: IntentToken = withResolve(
-  exitTransition,
-  {
-    initial: { opacity: 1 },
-    animate: { opacity: 1 },
-    exit: { opacity: 0, y: -TRAVEL.enter, transition: exitTransition },
-  },
-  {
-    initial: { opacity: 1 },
-    animate: { opacity: 1 },
-    exit: { opacity: 0, transition: { duration: DURATION.exit } },
-  },
-);
-
 // move — reposition / reflow: easeInOut, the view-transition + list-reorder curve.
 const moveTransition: Transition = {
   duration: DURATION.move,
   ease: EASE.inOut,
 };
-const move: IntentToken = withResolve(
+export const move: IntentToken = withResolve(
   moveTransition,
   {
     initial: { opacity: 0, y: TRAVEL.settle },
@@ -149,7 +99,7 @@ const settleTransition: Transition = {
   duration: DURATION.settle,
   ease: EASE.gentle,
 };
-const settle: IntentToken = withResolve(
+export const settle: IntentToken = withResolve(
   settleTransition,
   {
     initial: { y: TRAVEL.settle, opacity: 0 },
@@ -169,10 +119,10 @@ const settle: IntentToken = withResolve(
 
 // emphasize — TRUE SUCCESS ONLY. The single quarantined bouncy spring. Rare.
 export const emphasize: IntentToken = withResolve(
-  SPRING.bouncy,
+  BOUNCY_SPRING,
   {
     initial: { scale: 0.9, opacity: 0 },
-    animate: { scale: 1, opacity: 1, transition: SPRING.bouncy },
+    animate: { scale: 1, opacity: 1, transition: BOUNCY_SPRING },
     exit: {
       scale: 0.96,
       opacity: 0,
@@ -186,259 +136,5 @@ export const emphasize: IntentToken = withResolve(
   },
 );
 
-export const MOTION = { enter, exit, move, settle, emphasize } as const;
-
-// These do NOT introduce new timing. They COMPOSE the five intent tokens
-// above into the three named feelings the product is allowed to express:
-//   CATCH      work enters the record, lands, and settles with weight; the
-//              trust marker confirms blue then settles neutral. (Signature.)
-//   CONTINUITY a record/project element persists + morphs across surfaces —
-//              owned by view transitions, the same viewTransitionName on
-//              both pages. (No framer variant; the browser drives it.)
-//   REVEAL     scattered pieces resolve into one record / a through-line; a
-//              real stat settles straight to its TRUE value (never counts up);
-// Every gesture is transform + opacity (+ a one-shot color tween on the trust
-// marker only), spring/ease-out, interruptible, with a reduced-motion answer.
-// The feeling to protect: relief + pride — caught, at rest, seen. Not confetti.
-
-// The trust-marker color arc, in token primitives (framer tweens hex, not CSS
-// vars). Blue = the live/active signal (`--success` is brand blue); neutral =
-// at rest. The two ramps are kept in sync with the semantic tokens by hand.
-const TRUST_BLUE = FOUNDATIONS.live;
-const TRUST_NEUTRAL = FOUNDATIONS.ink3;
-
-// CATCH — the row lands (settle travel + fade), holds, then comes to rest.
-// Spring, no overshoot. The companion trust-marker arc is `catchTrustMarker`.
-const catchLandTransition: Transition = SPRING.default;
-const catchVariants: Variants = {
-  initial: { opacity: 0, y: TRAVEL.settle },
-  animate: { opacity: 1, y: 0, transition: catchLandTransition },
-  exit: {
-    opacity: 0,
-    y: -TRAVEL.enter,
-    transition: { duration: DURATION.exit, ease: EASE.out },
-  },
-};
-const catchReduced: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: DURATION.enter } },
-  exit: { opacity: 0, transition: { duration: DURATION.exit } },
-};
-
-/**
- * The trust marker's "confirmed → at rest" color arc. Apply to the element
- * whose `color` carries the marker glyph. Blue for a beat, then settles
- * neutral. One-shot; never loops. Pass the resolved value to a motion element:
- *   <m.span initial={reduced ? false : catchTrustMarker.initial}
- *           animate={catchTrustMarker.animate} />
- */
-const catchTrustMarker = {
-  initial: { color: TRUST_BLUE },
-  animate: {
-    color: TRUST_NEUTRAL,
-    transition: { duration: 1.1, ease: EASE.gentle, delay: 0.15 },
-  },
-  reduced: { color: TRUST_NEUTRAL },
-} as const;
-
-// REVEAL — a stat/line resolves into place: settle travel, decelerate to rest.
-// The number is rendered at its TRUE value and mounted; it never counts up.
-const revealVariants: Variants = {
-  initial: { opacity: 0, y: TRAVEL.settle },
-  animate: { opacity: 1, y: 0, transition: settleTransition },
-  exit: {
-    opacity: 0,
-    transition: { duration: DURATION.exit, ease: EASE.out },
-  },
-};
-const revealReduced: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: DURATION.settle } },
-  exit: { opacity: 0, transition: { duration: DURATION.exit } },
-};
-
-// The blue underline draws once, left-to-right, then rests. scaleX only.
-const throughLineUnderline: Variants = {
-  initial: { scaleX: 0, opacity: 0 },
-  animate: {
-    scaleX: 1,
-    opacity: 1,
-    transition: { duration: DURATION.settle, ease: EASE.gentle },
-  },
-};
-const throughLineUnderlineReduced: Variants = {
-  initial: { scaleX: 1, opacity: 1 },
-  animate: { scaleX: 1, opacity: 1 },
-};
-
-const catchToken: IntentToken = withResolve(
-  catchLandTransition,
-  catchVariants,
-  catchReduced,
-);
-
-const revealToken: IntentToken = withResolve(
-  settleTransition,
-  revealVariants,
-  revealReduced,
-);
-
-/**
- * Compose record arrivals and evidence reveals from the intent tokens.
- * Continuity is the browser's view transitions, not a variant here.
- */
-export const GESTURES = {
-  catch: catchToken,
-  catchTrustMarker,
-  reveal: revealToken,
-  throughLineUnderline,
-  throughLineUnderlineReduced,
-  resolveThroughLineUnderline: (prefersReduced: boolean): Variants =>
-    prefersReduced ? throughLineUnderlineReduced : throughLineUnderline,
-} as const;
-
-export const butterTransition: Transition = {
-  duration: DURATION.enter,
-  ease: EASE.out,
-};
-
-export const cardTransition: Transition = enterTransition;
-
-export const modalTransition: Transition = enterTransition;
-
-export const modalExitTransition: Transition = exitTransition;
-
-export const microTransition: Transition = {
-  duration: DURATION.micro,
-  ease: EASE.out,
-};
-
-export const hoverTransition: Transition = {
-  duration: 0.2,
-  ease: EASE.out,
-};
-
-const springTransition: Transition = SPRING.default;
-
-// Snappy spring — the swipe-to-dismiss gesture exception only.
-const snapTransition: Transition = SPRING.snappy;
-
-const staggerContainer: Variants = {
-  initial: {},
-  animate: {
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0,
-    },
-  },
-};
-
-export const workspaceStagger: Variants = {
-  initial: {},
-  animate: {
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-// Aliases with hidden/show state names for whileInView patterns.
-const staggerContainerInView: Variants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0,
-    },
-  },
-};
-
-const staggerItemInView: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: DURATION.enter,
-      ease: EASE.out,
-    },
-  },
-};
-
-// Single sweep — does NOT repeat. Mark a load resolving once, then rest.
-const shimmer: Variants = {
-  initial: { backgroundPosition: "200% 0" },
-  animate: {
-    backgroundPosition: "-200% 0",
-    transition: {
-      duration: 1.1,
-      ease: "linear",
-    },
-  },
-};
-
-const getStaggerDelay = (index: number, baseDelay = 0.06) => ({
-  transition: {
-    delay: index * baseDelay,
-    duration: DURATION.enter,
-    ease: EASE.out,
-  },
-});
-
-const createSpring = (
-  stiffness: number,
-  damping: number,
-  mass = 1,
-): Transition => ({
-  type: "spring",
-  stiffness,
-  damping,
-  mass,
-});
-
-const createEase = (duration: number, ease: readonly number[]): Transition => ({
-  duration,
-  ease: ease as unknown as Transition["ease"],
-});
-
-export const ANIMATIONS = {
-  spring: SPRING,
-  ease: EASE,
-  duration: DURATION,
-
-  motion: MOTION,
-  enter,
-  exit,
-  move,
-  settle,
-  emphasize,
-
-  gestures: GESTURES,
-
-  variants: {
-    staggerContainer,
-    staggerContainerInView,
-    staggerItemInView,
-    workspaceStagger,
-    shimmer,
-  },
-
-  transition: {
-    butter: butterTransition,
-    card: cardTransition,
-    modal: modalTransition,
-    modalExit: modalExitTransition,
-    micro: microTransition,
-    hover: hoverTransition,
-    spring: springTransition,
-    snap: snapTransition,
-  },
-
-  utils: {
-    getStaggerDelay,
-    createSpring,
-    createEase,
-  },
-} as const;
+/** For app/cli/login; anything else imports a token by its name. */
+export const ANIMATIONS = { emphasize } as const;
