@@ -35,7 +35,25 @@ export function fundingCheckedAt(
  * the source check flags it for the next round.
  */
 export function isFundingOpen(program: FundingProgram, today: string): boolean {
-  return program.status !== "deadline" || (program.deadline ?? "") >= today;
+  return program.deadline === null || program.deadline >= today;
+}
+
+/**
+ * A program as it stands today: one announced with both its dates takes
+ * applications from its opening day, with its closing date as the deadline.
+ */
+function asOf(program: FundingProgram, today: string): FundingProgram {
+  return program.status === "upcoming" &&
+    program.deadline &&
+    program.opensAt &&
+    program.opensAt <= today
+    ? { ...program, status: "deadline", opensAt: null }
+    : program;
+}
+
+/** The one date a list sorts it by: the day it opens until then, else its deadline. */
+export function fundingKeyDate(program: FundingProgram): string | null {
+  return program.status === "upcoming" ? program.opensAt : program.deadline;
 }
 
 /** Soonest deadline first, then rolling, then what opens later; names break ties. */
@@ -44,9 +62,7 @@ function byUrgency(left: FundingProgram, right: FundingProgram): number {
     program.status === "deadline" ? 0 : program.status === "rolling" ? 1 : 2;
   return (
     rank(left) - rank(right) ||
-    (left.deadline ?? left.opensAt ?? "").localeCompare(
-      right.deadline ?? right.opensAt ?? "",
-    ) ||
+    (fundingKeyDate(left) ?? "").localeCompare(fundingKeyDate(right) ?? "") ||
     left.name.localeCompare(right.name)
   );
 }
@@ -62,6 +78,7 @@ export function listOpenFunding(
         isFundingOpen(program, today) &&
         !isEmployerNameOptedOut(program.organizer.name),
     )
+    .map((program) => asOf(program, today))
     .sort(byUrgency);
 }
 

@@ -1008,7 +1008,9 @@ export function ProjectsHome({
         {all.length && !askingWants && yourWants.wants?.length ? (
           <div className={styles["around"]}>
             <WantsRoute
+              key={lead?.project.id}
               yours={yourWants}
+              projectId={lead?.project.id ?? null}
               from={from}
               today={today}
               around={around}

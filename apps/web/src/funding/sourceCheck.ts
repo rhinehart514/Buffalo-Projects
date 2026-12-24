@@ -71,6 +71,6 @@ export function checkFundingQuotes(
     missing: program.facts
       .map((fact) => fact.quote)
       .filter((quote) => !text.includes(comparable(quote))),
-    closed: program.status === "deadline" && (program.deadline ?? "") < today,
+    closed: program.deadline !== null && program.deadline < today,
   };
 }
