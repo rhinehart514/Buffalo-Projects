@@ -101,7 +101,6 @@ const READ_ONLY = {
   openWorldHint: true,
 } as const;
 
-/** One public endpoint, composed from the owning modules' approved read projections. */
 /**
  * The plain-language request is `query` here, as on search_jobs and
  * search_events: an agent that learned one search calls the others the same way.
@@ -110,6 +109,7 @@ const findWhatMattersToolInputSchema = findWhatMattersInputSchema
   .omit({ request: true })
   .extend({ query: findWhatMattersInputSchema.shape.request });
 
+/** One public endpoint, composed from the owning modules' approved read projections. */
 export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   const {
     discoveryDependencies,

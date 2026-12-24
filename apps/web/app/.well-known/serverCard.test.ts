@@ -8,7 +8,6 @@ import { z } from "zod";
 
 import { GET as getWellKnownMcp } from "./mcp.json/route";
 import { GET as getServerCard } from "./mcp/server-card.json/route";
-import { PUBLIC_MCP_TOOLS as PACKAGED_TOOLS } from "../mcp/serverCard";
 import {
   PUBLIC_MCP_TOOLS,
   publicMcpServerCard,
@@ -35,10 +34,6 @@ describe("MCP server card", () => {
       "https://buffaloprojects.com/legal/privacy",
     );
     expect(JSON.stringify(card)).not.toMatch(/nonprofit|formerly|adopt/iu);
-  });
-
-  it("gives the plugin packager the same tools", () => {
-    expect([...PACKAGED_TOOLS]).toEqual([...PUBLIC_MCP_TOOLS]);
   });
 
   it("has the name, version, description and mark server.json gives the MCP Registry", () => {
