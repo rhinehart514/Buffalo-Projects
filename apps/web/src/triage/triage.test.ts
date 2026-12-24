@@ -117,6 +117,49 @@ describe("bot challenges", () => {
   });
 });
 
+describe("typed collector failures", () => {
+  const failure = {
+    kind: "listing",
+    url: null,
+    externalId: null,
+  } as const;
+
+  it("name the cause by code, whatever the message says", () => {
+    expect(
+      ruleCause(
+        ["The board asked us to come back later"],
+        [
+          {
+            ...failure,
+            code: "http",
+            httpStatus: 429,
+            message: "The board asked us to come back later",
+          },
+        ],
+      ),
+    ).toEqual({
+      cause: "rate-limited",
+      evidence: ["The board asked us to come back later"],
+    });
+  });
+
+  it("count only when the report gave them as its reason", () => {
+    expect(
+      ruleCause(
+        ["source count increased beyond the publication gate"],
+        [
+          {
+            ...failure,
+            code: "timeout",
+            httpStatus: null,
+            message: "Collector request timed out after 45000ms",
+          },
+        ],
+      )?.cause,
+    ).toBe("validation");
+  });
+});
+
 describe("rule triage (Jev unavailable)", () => {
   it("maps each build-log failure to a runbook cause with report quotes", async () => {
     const entries = await triageCases(

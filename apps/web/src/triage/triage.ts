@@ -111,7 +111,7 @@ export function ruleAnalysis(
   triageCase: TriageCase,
   severity: number | null = null,
 ): TriageAnalysis {
-  const matched = ruleCause(triageCase.failureText);
+  const matched = ruleCause(triageCase.failureText, triageCase.failures);
   if (matched) {
     return runbookAnalysis("rules", matched.cause, matched.evidence, {
       confidence: null,
@@ -206,7 +206,11 @@ export async function triageCase(
       jevFallback: `Jev unsure (${described})`,
     };
   }
-  const evidence = evidenceFor(choice, triageCase.failureText);
+  const evidence = evidenceFor(
+    choice,
+    triageCase.failureText,
+    triageCase.failures,
+  );
   if (evidence.length === 0 && rules.basis === "rules") {
     // Jev is confident, but the report shows a different known shape and
     // nothing for Jev's cause. Report text outranks a decision about it.

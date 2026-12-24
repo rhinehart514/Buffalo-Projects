@@ -37,7 +37,9 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PREFIX = "[mcp-usage]";
+import LOG from "../src/ops/mcpUsageLog.json" with { type: "json" };
+
+export const PREFIX = LOG.prefix;
 export const SELF_CHECK_CLIENT = "buffalo-usage-selfcheck";
 const SELF_FILE = join(homedir(), ".buffalo-projects", "mcp-self-callers.json");
 // The production Firebase project (.firebaserc) and its App Hosting service.
@@ -49,12 +51,12 @@ export const USAGE_BUCKET = "mcp-usage";
 /** Called by directories on connect, so it isn't evidence of use. */
 export const CONNECT_TOOLS = new Set(["get_buffalo_projects_vision"]);
 /** Feed, calendar and JSON API reads (`logFeedRead`), counted apart from MCP calls. */
-export const FEED_READ_METHOD = "feed/read";
+export const FEED_READ_METHOD = LOG.methods.feedRead;
 /** A call turned away before it reached a tool (`logMcpRefusal`). */
-export const REFUSED_METHOD = "refused";
+export const REFUSED_METHOD = LOG.methods.refused;
 /** Account steps (`logAccountStep`): no caller, only the account's hash. */
-export const ACCOUNT_CREATED = "account/created";
-export const KEY_CREATED = "account/key-created";
+export const ACCOUNT_CREATED = LOG.methods.accountCreated;
+export const KEY_CREATED = LOG.methods.keyCreated;
 const isAccountStep = (event) => String(event.method).startsWith("account/");
 /**
  * Names the apps people talk to give themselves when they connect. Everything
@@ -431,7 +433,7 @@ function readLogs(since, bucketArgs) {
   const filter = [
     'resource.type="cloud_run_revision"',
     `resource.labels.service_name="${SERVICE}"`,
-    'textPayload:"[mcp-usage]"',
+    `textPayload:"${PREFIX}"`,
   ].join(" AND ");
   const out = execFileSync(
     "gcloud",

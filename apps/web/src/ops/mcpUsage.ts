@@ -2,6 +2,9 @@ import { createHmac } from "node:crypto";
 
 import { z } from "zod";
 
+// Shared with scripts/mcp-usage.mjs, which reads the lines back.
+import LOG from "./mcpUsageLog.json";
+
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { ipIdentifier } from "@/services/http/rateLimit";
 
@@ -33,7 +36,7 @@ const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
  * with method `refused` and why (`logMcpRefusal`); when a caller without a key
  * reached for a person's own tool, it names that tool.
  */
-export const MCP_USAGE_LOG_PREFIX = "[mcp-usage]";
+export const MCP_USAGE_LOG_PREFIX = LOG.prefix;
 
 export interface McpUsageEvent {
   endpoint: string;
@@ -308,7 +311,7 @@ export async function logMcpUsage(
   }
 }
 
-export const MCP_REFUSED_METHOD = "refused";
+export const MCP_REFUSED_METHOD = LOG.methods.refused;
 
 /**
  * One line for a call turned away before it reached a tool: no key, a key
@@ -339,8 +342,8 @@ export function logMcpRefusal(
 
 /** Steps an account takes on its way to using an agent, in the usage log. */
 export const ACCOUNT_STEP_METHODS = {
-  created: "account/created",
-  keyCreated: "account/key-created",
+  created: LOG.methods.accountCreated,
+  keyCreated: LOG.methods.keyCreated,
 } as const;
 export type AccountStep = keyof typeof ACCOUNT_STEP_METHODS;
 
@@ -368,7 +371,7 @@ export function logAccountStep(
 }
 
 /** Feed and calendar reads share the usage log, as method `feed/read`. */
-export const FEED_READ_METHOD = "feed/read";
+export const FEED_READ_METHOD = LOG.methods.feedRead;
 
 /**
  * One usage line per read of a public feed, calendar or JSON API (jobs,
