@@ -91,7 +91,9 @@ export function SavedScreen({
         .map((item) => accountLine(item, today))
     : [...device].flatMap(([id, name]) => {
         const found = lookup.found.get(id);
-        return found === undefined ? [] : [deviceLine(id, name, found, today)];
+        const line =
+          found === undefined ? null : deviceLine(id, name, found, today);
+        return line ? [line] : [];
       });
   const { changed, kept } = sortLines(lines);
 
@@ -232,7 +234,7 @@ function SavedRow({ row, onRemove }: { row: SavedLine; onRemove: () => void }) {
         {row.news ? (
           <span
             className={styles["news"]}
-            data-gone={row.state === "gone" ? "" : undefined}
+            data-gone={row.path ? undefined : ""}
           >
             {row.news}
           </span>

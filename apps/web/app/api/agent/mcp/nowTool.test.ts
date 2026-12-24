@@ -319,6 +319,28 @@ describe("buffalo.now", () => {
       expect(JSON.stringify(answer).length).toBeLessThan(6_000);
     });
 
+    it("keeps every handoff ahead of things added for later", () => {
+      const answer = answerFor(
+        ["a", "b", "c"].map((id) => item("event", id, "2027-03-01")),
+        [],
+        { waiting: Array.from({ length: 7 }, (_, n) => ({ ask: `Do ${n}` })) },
+      );
+      expect(answer.goals.map((goal) => goal.goal)).toEqual(
+        Array.from({ length: 7 }, (_, n) => `Do ${n}`),
+      );
+    });
+
+    it("says when a program opens, and that one we can't check may still be on", () => {
+      const answer = answerFor([
+        { ...item("funding", "later", "2027-02-10"), opensAt: "2027-01-11" },
+        item("event", "quiet", "2027-02-11", "unchecked"),
+      ]);
+      expect(answer.goals.map((goal) => goal.goal)).toEqual([
+        "Funding added to it: The later, A host, applications open 2027-01-11",
+        "Event added to it: The quiet, A host, we can't check it right now",
+      ]);
+    });
+
     it("never presents a program whose page we can't decide as one the project meets", () => {
       const answer = answerFor([], [program("grant", "2027-01-15", "check")]);
       expect(answer.goals).toEqual([]);
@@ -551,7 +573,10 @@ describe("buffalo.now", () => {
             ],
           },
         ],
-        savedChanges: [{ title: "Came down" }],
+        savedChanges: [
+          { title: "Came down", change: "closed" },
+          { title: "Can't tell", change: "unchecked" },
+        ],
         applications: [],
       },
       focus: null,

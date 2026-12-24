@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   agentState,
   failed,
-  PROOF,
+  proofOf,
   shortAgo,
   shortDate,
   type FrameModel,
@@ -311,7 +311,7 @@ export function ProjectInspector({
               }
               data-rose={rose && index === at ? "" : undefined}
             >
-              <span>{PROOF[step]}</span>
+              <span>{proofOf(step)}</span>
               <span className={styles["figure"]}>
                 {index === at
                   ? frame.stage === "idea" && item.since

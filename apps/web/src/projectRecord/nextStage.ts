@@ -169,15 +169,21 @@ function firstReadOf(kind: SourceKind): string | undefined {
   return STAGE_RULES.find((rule) => rule.from[kind])?.from[kind];
 }
 
+const said = (rules: readonly StageRule[]): string =>
+  rules.flatMap((rule) => (rule.shows ? [rule.shows] : [])).join(", or ");
+
+const sentence = (words: string): string =>
+  `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+
 /** The evidence left for one Stage, as one open step. */
 function evidenceStep(rules: readonly StageRule[]): NextStageItem {
-  const said = rules
-    .flatMap((rule) => (rule.shows ? [rule.shows] : []))
-    .join(", or ");
-  return {
-    label: `${said.charAt(0).toUpperCase()}${said.slice(1)}`,
-    done: false,
-  };
+  return { label: sentence(said(rules)), done: false };
+}
+
+/** What moves a project to a Stage, as its page lists it; an Idea needs none. */
+export function stageProof(stage: RecordStage): string | null {
+  const words = said(STAGE_RULES.filter((rule) => rule.to === stage));
+  return words ? sentence(words) : null;
 }
 
 /**

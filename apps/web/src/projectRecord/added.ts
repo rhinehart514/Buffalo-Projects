@@ -11,8 +11,13 @@ export const ADDED_MAX = 100;
 
 export type AddedItem = AroundItem & {
   readonly addedAt: string;
-  /** `moved`: its date changed since it was added; `gone`: its source took it down. */
-  readonly state: "open" | "moved" | "gone";
+  /**
+   * `moved`: its date changed since it was added; `gone`: its source took it
+   * down; `unchecked`: it isn't listed here now and no source showed why.
+   */
+  readonly state: "open" | "moved" | "gone" | "unchecked";
+  /** For `unchecked`, when its source last listed it; null when not known. */
+  readonly seenAt?: string | null;
 };
 
 export interface AddedRead {

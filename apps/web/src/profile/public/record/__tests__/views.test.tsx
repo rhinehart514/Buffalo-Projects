@@ -546,7 +546,7 @@ describe("ProjectRoom", () => {
     for (const name of [
       "Project settings",
       "Share",
-      "Add its repo",
+      "Add its address",
       "Add its site",
       "Delete this project",
     ]) {

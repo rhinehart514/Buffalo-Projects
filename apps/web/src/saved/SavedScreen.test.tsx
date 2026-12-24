@@ -201,7 +201,11 @@ it("lists what changed first, then the rest by the day it closes", async () => {
     save("job:undated"),
     save("job:later", { now: source("job:later", { date: "2027-02-01" }) }),
     save("job:sooner", { now: source("job:sooner", { date: "2026-12-20" }) }),
-    save("job:down", { title: "Night porter", now: null }),
+    save("job:down", {
+      title: "Night porter",
+      now: null,
+      missing: { state: "closed", at: null },
+    }),
     save("job:raise", { changed: ["new pay"] }),
   ];
   signedIn(fakeApi());
@@ -224,14 +228,75 @@ it("lists what changed first, then the rest by the day it closes", async () => {
   expect(within(kept).getByText("Closes Dec 20")).toBeVisible();
 });
 
+it("says it can't check a listing whose source couldn't be read, not that it closed", async () => {
+  server.items = [
+    save("job:unread", {
+      title: "Baker",
+      now: null,
+      missing: { state: "unchecked", seenAt: "2026-12-03T17:00:00.000Z" },
+    }),
+  ];
+  const [first] = view().applications;
+  signedIn(
+    fakeApi(() => ({
+      ...view(),
+      applications: [
+        {
+          ...first!,
+          answer: "applied",
+          posting: {
+            state: "unchecked",
+            at: null,
+            pay: null,
+            source: "amherstclinic.example",
+            seenAt: "2026-12-03T17:00:00.000Z",
+            checkedAt: null,
+          },
+        },
+      ],
+    })),
+  );
+  const kept = await screen.findByRole("region", { name: /^Saved/u });
+  expect(
+    within(kept).getByText("We can’t check this right now. Last seen Dec 3"),
+  ).toBeVisible();
+  // Not being able to tell is no change.
+  expect(
+    screen.queryByRole("region", { name: /Changed since you saved it/u }),
+  ).toBeNull();
+  const applied = await screen.findByRole("region", { name: /^Applied/u });
+  expect(
+    within(applied).getByText("We can’t check this right now"),
+  ).toBeVisible();
+  expect(
+    within(applied).getByText("Last seen on amherstclinic.example Dec 3"),
+  ).toBeVisible();
+  expect(screen.queryByText(/came down|no longer listed/iu)).toBeNull();
+});
+
+it("shows when a saved program opens", async () => {
+  server.items = [
+    save("funding:reach", {
+      kind: "funding",
+      now: source("funding:reach", {
+        kind: "funding",
+        path: "/funding/reach",
+        opensAt: "2027-01-11",
+      }),
+    }),
+  ];
+  signedIn(fakeApi());
+  expect(await screen.findByText("Opens Jan 11")).toBeVisible();
+});
+
 it("signed out, lists and removes what this device kept", async () => {
   as(null);
   window.localStorage.setItem(
     "buffalo-projects:public-map:saved:v1",
     JSON.stringify({
       version: 1,
-      ids: ["job:cook", "job:gone"],
-      names: { "job:gone": "Night porter" },
+      ids: ["job:cook", "job:gone", "organization:floe"],
+      names: { "job:gone": "Night porter", "organization:floe": "Floe" },
     }),
   );
   server.device = [source("job:cook", { title: "Line cook" })];
@@ -239,6 +304,7 @@ it("signed out, lists and removes what this device kept", async () => {
   render(<SavedScreen api={api} now={NOW} />);
   expect(await screen.findByRole("link", { name: "Line cook" })).toBeVisible();
   expect(screen.getByText("Night porter")).toBeVisible();
+  expect(screen.queryByText("Floe")).toBeNull();
   expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
     "href",
     "/signin?redirect=%2Fsaved",

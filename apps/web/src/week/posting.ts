@@ -1,12 +1,12 @@
 import type { PostingState } from "./contracts";
 
+import type { MissingListing } from "@/listings/missing";
+
 /** What was true of a posting when its apply link was opened. */
 export interface OpenedPosting {
   readonly openedAt: string;
   /** The pay the listing showed then; null when it showed none. */
   readonly payAtOpen: string | null;
-  /** How many listed spans the jobs record held for it then. */
-  readonly spansAtOpen: number;
 }
 
 /** A listed span from the jobs record, oldest first. */
@@ -18,23 +18,26 @@ export interface ListedSpan {
 /**
  * What the posting's own listing says now, compared with when the link was
  * opened. Only the jobs record decides: still listed, taken down, listed
- * again after coming down, or pay that appeared or moved. Never a guess
- * about the employer's process.
+ * again after coming down, or pay that appeared or moved. A source that
+ * couldn't be read decides nothing. Never a guess about the employer's process.
  */
 export function postingNow(
   opened: OpenedPosting,
-  listed: { readonly pay: string | null } | null,
+  listed: { readonly pay: string | null } | MissingListing,
   spans: readonly ListedSpan[],
-): { state: PostingState; at: string | null; pay: string | null } {
-  const last = spans.at(-1) ?? null;
-  if (!listed || (last && last.removedAt !== null)) {
-    return { state: "closed", at: last?.removedAt ?? null, pay: null };
+): {
+  state: PostingState;
+  at: string | null;
+  pay: string | null;
+  seenAt?: string | null;
+} {
+  if ("state" in listed) {
+    return listed.state === "closed"
+      ? { state: "closed", at: listed.at, pay: null }
+      : { state: "unchecked", at: null, pay: null, seenAt: listed.seenAt };
   }
-  if (
-    last &&
-    spans.length > opened.spansAtOpen &&
-    last.listedAt > opened.openedAt
-  ) {
+  const last = spans.length > 1 ? spans.at(-1) : null;
+  if (last && last.listedAt > opened.openedAt) {
     return { state: "reposted", at: last.listedAt, pay: listed.pay };
   }
   if (listed.pay && opened.payAtOpen === null) {

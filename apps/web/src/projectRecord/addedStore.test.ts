@@ -4,19 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as addable from "@/listings/resolve";
 import type { AroundItem } from "@/listings/item";
 import { ADDED_MAX, picksOf, withPicks } from "./added";
-import {
-  addedNow,
-  addToProject,
-  readAdded,
-  takeOffProject,
-} from "./addedStore";
+import { addToProject, readAdded, takeOffProject } from "./addedStore";
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { createProject, deleteProject, personGrant, projectRef } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const NOW = new Date("2026-12-21T17:00:00Z");
-const TODAY = "2026-12-21";
 
 const item = (over: Partial<AroundItem> = {}): AroundItem => ({
   path: "/funding/reach",
@@ -146,24 +140,55 @@ describe("what a project's people add to it", () => {
 });
 
 describe("a row against its page now", () => {
-  const stored = { ...item(), addedAt: NOW.toISOString() };
-  it("reads the page's current facts and says when the date moved", () => {
+  /** What the project reads of one stored row, given what its page is now. */
+  async function read(stored: AroundItem, now: AroundItem | null, at = NOW) {
+    const { db, id, ana } = await project(now ? [now] : []);
+    await projectRef(db, id)
+      .collection(RECORD_COLLECTIONS.added)
+      .doc("row")
+      .set({ ...stored, addedAt: NOW.toISOString() });
+    return readAdded(db, ana, id, at);
+  }
+
+  it("reads the page's current facts and says when the date moved", async () => {
     const now = item({ date: "2027-01-22", detail: "$10,000" });
-    expect(addedNow(stored, now, TODAY)).toMatchObject({
-      date: "2027-01-22",
-      detail: "$10,000",
-      state: "moved",
+    expect(await read(item(), now)).toMatchObject([
+      { date: "2027-01-22", detail: "$10,000", state: "moved" },
+    ]);
+  });
+  it("a weekly night rolling to its next date hasn't moved", async () => {
+    expect(
+      await read(item({ date: "2026-12-21" }), item({ date: "2026-12-28" })),
+    ).toMatchObject([{ state: "open" }]);
+  });
+  it("drops one whose day has passed", async () => {
+    expect(await read(item({ date: "2026-12-20" }), null)).toEqual([]);
+  });
+  it("doesn't call an event nobody saw close taken down", async () => {
+    expect(await read(night, null)).toMatchObject([
+      { title: "Night", state: "unchecked", seenAt: null },
+    ]);
+  });
+  it("leaves out an organization that asked to be, by the map's words too", async () => {
+    expect(await read({ ...night, organization: "Floe" }, null)).toEqual([]);
+    expect(
+      await read({ ...night, organization: "Hosted by Floe" }, night),
+    ).toEqual([]);
+  });
+  it("keeps when a program opens, in its place among the dated", async () => {
+    const opens = item({
+      path: "/funding/later",
+      title: "Later",
+      date: null,
+      opensAt: "2027-01-11",
     });
-  });
-  it("a weekly night rolling to its next date hasn't moved", () => {
-    const past = { ...stored, date: TODAY };
-    expect(addedNow(past, item({ date: "2026-12-28" }), TODAY)?.state).toBe(
-      "open",
-    );
-  });
-  it("says a taken-down listing is gone, and drops one whose day has passed", () => {
-    expect(addedNow(stored, null, TODAY)?.state).toBe("gone");
-    expect(addedNow({ ...stored, date: "2026-12-20" }, null, TODAY)).toBeNull();
+    const { db, id, ana } = await project([item(), night, opens]);
+    for (const path of ["/funding/reach", "/events/night", "/funding/later"]) {
+      await addToProject(db, ana, id, path, NOW);
+    }
+    const rows = await readAdded(db, ana, id, NOW);
+    expect(rows.map(({ title }) => title)).toEqual(["Night", "Later", "Reach"]);
+    expect(rows[1]).toMatchObject({ opensAt: "2027-01-11", state: "open" });
   });
 });
 

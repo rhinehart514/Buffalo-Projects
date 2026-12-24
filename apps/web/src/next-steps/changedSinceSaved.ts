@@ -30,6 +30,8 @@ export const savedWatchSchema = z.discriminatedUnion("kind", [
     kind: z.enum(["opening", "funding"]),
     date: z.string().max(40).nullable(),
     detail: z.string().max(400).nullable(),
+    /** The day a program said it opens; absent on saves from before 12/24. */
+    opensAt: z.string().max(40).nullable().optional(),
   }),
 ]);
 export type SavedWatch = z.infer<typeof savedWatchSchema>;
@@ -65,22 +67,28 @@ export function watchOf(item: WatchedItem): SavedWatch | null {
 /** What a save of one job or one program remembers of it. */
 export function watchListing(
   kind: "job" | "funding",
-  listing: { date: string | null; detail: string | null },
+  listing: {
+    date: string | null;
+    detail: string | null;
+    opensAt?: string | null | undefined;
+  },
 ): SavedWatch {
-  return {
-    kind: kind === "job" ? "opening" : "funding",
-    date: listing.date,
-    detail: listing.detail,
-  };
+  const { date, detail, opensAt } = listing;
+  return kind === "job"
+    ? { kind: "opening", date, detail }
+    : { kind, date, detail, opensAt: opensAt ?? null };
 }
 
 /**
  * What is different now from what was saved, in a few words each
  * ("new time", "2 new roles", "closes sooner"). Empty when nothing changed.
+ * A role that isn't listed now counts as closed only when `roleClosed` says
+ * its source showed that.
  */
 export function changedSinceSaved(
   saved: SavedWatch,
   current: SavedWatch | null,
+  roleClosed: (id: string) => boolean,
 ): string[] {
   if (!current || current.kind !== saved.kind) {
     return [];
@@ -103,6 +111,9 @@ export function changedSinceSaved(
               : "closes later",
           ]
         : []),
+      ...(saved.opensAt && current.opensAt && current.opensAt !== saved.opensAt
+        ? [current.opensAt < saved.opensAt ? "opens sooner" : "opens later"]
+        : []),
       ...(current.detail && current.detail !== saved.detail
         ? [saved.kind === "opening" ? "new pay" : "new amount"]
         : []),
@@ -114,7 +125,9 @@ export function changedSinceSaved(
   const before = new Map(saved.openings.map((o) => [o.id, o.deadline]));
   const after = new Set(current.openings.map((o) => o.id));
   const added = current.openings.filter((o) => !before.has(o.id)).length;
-  const gone = saved.openings.filter((o) => !after.has(o.id)).length;
+  const gone = saved.openings.filter(
+    (o) => !after.has(o.id) && roleClosed(o.id),
+  ).length;
   let sooner = false;
   let later = false;
   for (const opening of current.openings) {

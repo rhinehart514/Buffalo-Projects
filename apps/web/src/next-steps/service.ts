@@ -6,9 +6,11 @@ import {
   type nextStepMutationSchema,
   type SavedOpportunity,
 } from "./contracts";
+import { savedPathOf } from "./savedId";
 import { savedSources, type SavedSource } from "./savedNow";
 
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import { jobStanding } from "@/listings/jobStanding";
+import { readKept } from "@/listings/kept";
 import { ownsProject } from "@/projectRecord/owned";
 import { adminDb } from "@/services/firebaseAdmin";
 function outcome<T>(body: T, status = 200) {
@@ -34,10 +36,13 @@ function savedOpportunityRecord(
   return watched ? { ...record, watched } : record;
 }
 
+const roleClosed = (id: string, at: Date) =>
+  jobStanding({ slug: null, ids: [id] }, at, at).state === "closed";
+
 /**
  * Everything this person saved, newest first, each against its source now.
- * One its source took down is still listed from what the save kept, unless
- * its employer has since asked to be left out.
+ * One that isn't listed now is still here from what the save kept, with what
+ * can be said of it, unless its employer has since asked to be left out.
  */
 export async function loadNextSteps(actorId: string, at = new Date()) {
   const home = adminDb.collection("builders").doc(actorId);
@@ -60,25 +65,33 @@ export async function loadNextSteps(actorId: string, at = new Date()) {
     intention: intention.exists
       ? intention.data()
       : { text: "", projectId: null },
-    items: items.flatMap((item) => {
-      const source = current.get(item.id);
-      if (
-        !source &&
-        [item.title, item.organization].some(isEmployerNameOptedOut)
-      ) {
-        return [];
-      }
-      return [
-        {
-          ...item,
-          changed:
-            source && item.watched
-              ? changedSinceSaved(item.watched, source.watched)
-              : [],
-          now: source?.now ?? null,
-        },
-      ];
-    }),
+    items: readKept(
+      items,
+      (item) => ({
+        path: savedPathOf(item.id),
+        title: item.title,
+        organization: item.organization,
+        keptAt: item.savedAt,
+        date: item.date,
+        // A hiring organization's save names the roles it had.
+        jobIds:
+          item.watched?.kind === "job"
+            ? item.watched.openings.map(({ id }) => id)
+            : undefined,
+      }),
+      (item) => current.get(item.id) ?? null,
+      at,
+    ).map(({ row: item, now: source, missing }) => ({
+      ...item,
+      changed:
+        source && item.watched
+          ? changedSinceSaved(item.watched, source.watched, (id) =>
+              roleClosed(id, at),
+            )
+          : [],
+      now: source?.now ?? null,
+      missing,
+    })),
   };
 }
 

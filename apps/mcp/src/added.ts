@@ -29,6 +29,8 @@ const itemRead = z.looseObject({
   title: z.string(),
   organization: z.string().default(""),
   date: z.string().nullable().default(null),
+  /** The day a program not taking applications yet opens. */
+  opensAt: z.string().nullable().default(null),
   state: z.string().default("open"),
 });
 export type AddedItem = z.infer<typeof itemRead>;
@@ -108,7 +110,9 @@ export function addedWords(item: AddedItem): string {
   return [
     `${KIND_WORD[item.kind]} added to it: ${item.title}`,
     item.organization || null,
+    item.opensAt ? `applications open ${item.opensAt}` : null,
     item.state === "moved" ? "its date changed since" : null,
+    item.state === "unchecked" ? "we can't check it right now" : null,
   ]
     .filter((part) => part !== null)
     .join(", ");

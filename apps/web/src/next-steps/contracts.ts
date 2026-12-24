@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { savedWatchSchema } from "./changedSinceSaved";
 
+import { missingListingSchema } from "@/listings/missing";
+
 export const mapIdentity = z.string().regex(/^[a-z0-9][a-z0-9:.-]{1,180}$/u);
 const projectId = z
   .string()
@@ -28,6 +30,8 @@ export const savedNowSchema = z.object({
   path: z.string(),
   /** The day it happens or closes, YYYY-MM-DD; null when the source gives none. */
   date: z.string().nullable(),
+  /** The day a program not taking applications yet says it opens. */
+  opensAt: z.string().nullable().optional(),
   /** The pay, amount or open roles its source states; null when none. */
   detail: z.string().nullable(),
   facts: z.array(z.string()),
@@ -48,12 +52,16 @@ export const savedOpportunitySchema = z.object({
   /** Its day and what it paid when saved; absent on saves from before 12/21. */
   date: z.string().nullable().optional(),
   detail: z.string().nullable().optional(),
+  /** When a program said it opens; absent on saves from before 12/24. */
+  opensAt: z.string().nullable().optional(),
   /** The facts this save remembers to compare against; absent on older saves. */
   watched: savedWatchSchema.optional(),
   /** What differs now from when it was saved, worked out on read. */
   changed: z.array(z.string()).optional(),
-  /** As its source has it now, worked out on read; null once it is gone. */
+  /** As its source has it now, worked out on read; null when not listed. */
   now: savedNowSchema.nullable().optional(),
+  /** What we can say of one that isn't listed now, worked out on read. */
+  missing: missingListingSchema.nullable().optional(),
 });
 export const nextStepMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("intention"), ...intentionSchema.shape }),
@@ -74,11 +82,13 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
   // note and remembered facts come back with it.
   z.object({
     action: z.literal("restore"),
-    item: savedOpportunitySchema.omit({ changed: true, now: true }).extend({
-      id: mapIdentity,
-      title: z.string().max(400),
-      summary: z.string().max(4000),
-    }),
+    item: savedOpportunitySchema
+      .omit({ changed: true, now: true, missing: true })
+      .extend({
+        id: mapIdentity,
+        title: z.string().max(400),
+        summary: z.string().max(4000),
+      }),
   }),
   z.object({
     action: z.literal("context"),

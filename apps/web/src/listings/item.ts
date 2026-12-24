@@ -17,6 +17,8 @@ export const aroundItemSchema = z.object({
   organization: z.string(),
   /** The day it happens or closes, YYYY-MM-DD; null when the source gives none. */
   date: z.iso.date().nullable(),
+  /** The day a program not taking applications yet says it opens, YYYY-MM-DD. */
+  opensAt: z.iso.date().nullable().optional(),
   /** The amount or pay its source states; null when it states none. */
   detail: z.string().nullable(),
 });
@@ -24,3 +26,12 @@ export type AroundItem = z.infer<typeof aroundItemSchema> & {
   /** The organization's own logo, when we hold one. */
   readonly mark?: string | null | undefined;
 };
+
+/**
+ * The day a listing stands under: the day a program not taking applications
+ * yet says it opens, else the day it happens or closes. Null when its source
+ * gives neither.
+ */
+export const aheadDay = (
+  item: Pick<AroundItem, "date" | "opensAt">,
+): string | null => item.opensAt ?? item.date;

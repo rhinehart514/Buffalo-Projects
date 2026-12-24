@@ -11,6 +11,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Freshness, type FreshnessState } from "@/components/ui/Freshness";
 import { Check } from "@/icons";
+import { UNCHECKED } from "@/listings/missing";
 import type { WeekApplication } from "@/week/contracts";
 import type { WeekApi } from "@/week/weekApi";
 
@@ -200,13 +201,16 @@ const POSTING_MARK: Record<
   reposted: "new",
   "pay-posted": "new",
   "pay-changed": "new",
+  unchecked: "stale",
 };
 
 function postingWords(application: WeekApplication, now: number): string {
   const { state, at, pay } = application.posting;
   switch (state) {
     case "closed":
-      return at ? `Posting came down ${dayWord(at, now)}` : "Posting came down";
+      return at ? `Posting came down ${dayWord(at, now)}` : "Posting closed";
+    case "unchecked":
+      return UNCHECKED;
     case "reposted":
       return at ? `Reposted ${dayWord(at, now)}` : "Reposted";
     case "pay-posted":
@@ -220,12 +224,14 @@ function postingWords(application: WeekApplication, now: number): string {
 
 /** Where the listing's state was read, and when: never our own judgment. */
 function sourceWords(application: WeekApplication, now: number): string {
-  const { source, checkedAt, state } = application.posting;
+  const { source, checkedAt, seenAt, state } = application.posting;
+  if (state === "unchecked") {
+    const last = source ? `Last seen on ${source}` : "Last seen";
+    return seenAt ? `${last} ${dayWord(seenAt, now)}` : source ? last : "";
+  }
   const where =
     state === "closed"
-      ? source
-        ? `Gone from ${source}`
-        : "Gone from the employer’s listing"
+      ? `${application.posting.at ? "Gone from" : "Was on"} ${source ?? "the employer’s listing"}`
       : source
         ? `On ${source}`
         : "On the employer’s listing";
@@ -241,13 +247,14 @@ function AppliedRow({
   now: number;
   onMark: (application: WeekApplication, mark: WeekApplication["mark"]) => void;
 }) {
-  const changed = application.posting.state !== "open";
+  const { state } = application.posting;
+  const changed = state !== "open" && state !== "unchecked";
   const heard = application.mark === "heard-back";
   return (
     <li className={styles["line"]} data-applied="">
       <span className={styles["mark"]}>
         <Freshness
-          state={POSTING_MARK[application.posting.state]}
+          state={POSTING_MARK[state]}
           size="sm"
           label={postingWords(application, now)}
         />
@@ -268,7 +275,7 @@ function AppliedRow({
           className={styles["state"]}
           data-changed={changed ? "" : undefined}
         >
-          {changed ? null : <Check aria-hidden />}
+          {state === "open" ? <Check aria-hidden /> : null}
           {postingWords(application, now)}
         </span>
         <span className={styles["meta"]}>{sourceWords(application, now)}</span>

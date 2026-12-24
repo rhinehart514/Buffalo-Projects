@@ -6,6 +6,7 @@ import { onMap, savedPathOf } from "./savedId";
 
 import { findPublicEvent } from "@/events/publicIndex";
 import type { AroundItem } from "@/listings/item";
+import { staysOut } from "@/listings/optOut";
 import { resolveListing } from "@/listings/resolve";
 import { getPublicMapObjectInspectors } from "@/search/publicMapRead";
 import type { PublicMapItem } from "@/search/types";
@@ -33,6 +34,7 @@ function fromMap(item: PublicMapItem, page: AroundItem | null): SavedSource {
         item.detailPath ??
         `/map?item=${encodeURIComponent(item.id)}`,
       date: page?.date ?? null,
+      opensAt: page?.opensAt ?? null,
       detail: page?.detail ?? null,
       facts: [...item.facts],
     },
@@ -47,9 +49,11 @@ function fromPage(id: string, page: AroundItem): SavedSource {
     page.kind === "event" ? findPublicEvent(id.replace(/^event:/u, "")) : null;
   const facts = event
     ? [event.dateOrCadence, event.venue]
-    : [page.date && `Closes ${page.date}`, page.detail].filter(
-        (fact) => fact !== null,
-      );
+    : [
+        page.opensAt ? `Opens ${page.opensAt}` : null,
+        page.date && `Closes ${page.date}`,
+        page.detail,
+      ].filter((fact) => fact !== null);
   return {
     now: {
       id,
@@ -60,6 +64,7 @@ function fromPage(id: string, page: AroundItem): SavedSource {
         : page.organization,
       path: page.path,
       date: page.date,
+      opensAt: page.opensAt ?? null,
       detail: page.detail,
       facts,
     },
@@ -77,7 +82,7 @@ function fromPage(id: string, page: AroundItem): SavedSource {
   };
 }
 
-/** Each saved id against today's public record; one its source took down is absent. */
+/** Each saved id against today's public record; one not listed now is absent. */
 export async function savedSources(
   ids: readonly string[],
   now: Date,
@@ -102,7 +107,7 @@ export async function savedSources(
         : page
           ? fromPage(id, page)
           : null;
-      return source ? [[id, source] as const] : [];
+      return source && !staysOut(source.now) ? [[id, source] as const] : [];
     }),
   );
 }

@@ -664,7 +664,7 @@ function markWordsOf(kinds: Parameters<typeof kindMarks>[0]): string {
 
 /**
  * In the ladder's next rung, the only place the page asks for a source: the one that
- * fills the next rung. A repo or a site is added here; people using it and
+ * fills the next rung. Any address is added here; people using it and
  * payments connect on Sources.
  */
 function NextRung({
@@ -676,7 +676,7 @@ function NextRung({
 }) {
   const word =
     stage === "idea"
-      ? "Add its repo"
+      ? "Add its address"
       : stage === "building"
         ? "Add its site"
         : stage === "live"

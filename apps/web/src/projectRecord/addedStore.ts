@@ -11,12 +11,13 @@ import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
 import { child, loadProject, projectRef } from "./store";
 
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import {
   addedPathSchema,
+  aheadDay,
   aroundItemSchema,
   type AroundItem,
 } from "@/listings/item";
+import { type KeptNow, readKept } from "@/listings/kept";
 import { resolveListing } from "@/listings/resolve";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -28,6 +29,7 @@ import { todayIso } from "@/time/buffaloDate";
  */
 
 const storedSchema = aroundItemSchema.extend({ addedAt: z.string() });
+type StoredItem = z.infer<typeof storedSchema>;
 
 const refOf = (db: Firestore, projectId: string, path: string) =>
   child(
@@ -38,29 +40,58 @@ const refOf = (db: Firestore, projectId: string, path: string) =>
   );
 
 /** One stored row against its page now; null once its day has passed. */
-export function addedNow(
-  stored: z.infer<typeof storedSchema>,
-  now: AroundItem | null,
+function addedNow(
+  stored: StoredItem,
+  { now, missing }: KeptNow<AroundItem>,
   today: string,
 ): AddedItem | null {
   if (now) {
     // A weekly night rolling on to its next date hasn't moved.
     const moved =
-      stored.date !== null && stored.date > today && stored.date !== now.date;
+      (stored.date !== null &&
+        stored.date > today &&
+        stored.date !== now.date) ||
+      Boolean(stored.opensAt && now.opensAt && stored.opensAt !== now.opensAt);
     return {
       ...now,
       addedAt: stored.addedAt,
       state: moved ? "moved" : "open",
     };
   }
-  if (
-    (stored.date !== null && stored.date < today) ||
-    isEmployerNameOptedOut(stored.organization)
-  ) {
+  if (stored.date !== null && stored.date < today) {
     return null;
   }
-  return { ...stored, state: "gone" };
+  return missing.state === "closed"
+    ? { ...stored, state: "gone" }
+    : { ...stored, state: "unchecked", seenAt: missing.seenAt };
 }
+
+/** Each stored row still ahead of the project, as its page has it now. */
+async function stillAhead<Row extends { readonly stored: StoredItem }>(
+  rows: readonly Row[],
+  now: Date,
+): Promise<Array<{ readonly row: Row; readonly item: AddedItem }>> {
+  const current = await resolveListing(
+    rows.map(({ stored }) => stored.path),
+    now,
+  );
+  const today = todayIso(now);
+  return readKept(
+    rows,
+    ({ stored }) => ({ ...stored, keptAt: stored.addedAt }),
+    ({ stored }) => current.get(stored.path) ?? null,
+    now,
+  ).flatMap((kept) => {
+    const item = addedNow(kept.row.stored, kept, today);
+    return item ? [{ row: kept.row, item }] : [];
+  });
+}
+
+const storedRows = (docs: readonly QueryDocumentSnapshot[]) =>
+  docs.flatMap((doc) => {
+    const stored = storedSchema.safeParse(doc.data()).data;
+    return stored ? [{ doc, stored }] : [];
+  });
 
 /** Everything on the project still ahead of it, soonest first, then undated. */
 export async function readAdded(
@@ -74,24 +105,12 @@ export async function readAdded(
     .collection(RECORD_COLLECTIONS.added)
     .limit(ADDED_MAX)
     .get();
-  const stored = snap.docs.flatMap((doc) => {
-    const row = storedSchema.safeParse(doc.data()).data;
-    return row ? [row] : [];
-  });
-  const current = await resolveListing(
-    stored.map((row) => row.path),
-    now,
-  );
-  const today = todayIso(now);
-  return stored
-    .flatMap((row) => {
-      const item = addedNow(row, current.get(row.path) ?? null, today);
-      return item ? [item] : [];
-    })
+  const dayOf = (item: AddedItem) => aheadDay(item) ?? "9999";
+  return (await stillAhead(storedRows(snap.docs), now))
+    .map(({ item }) => item)
     .sort(
       (a, b) =>
-        (a.date ?? "9999").localeCompare(b.date ?? "9999") ||
-        a.title.localeCompare(b.title),
+        dayOf(a).localeCompare(dayOf(b)) || a.title.localeCompare(b.title),
     );
 }
 
@@ -100,18 +119,11 @@ async function pastRows(
   docs: readonly QueryDocumentSnapshot[],
   now: Date,
 ): Promise<QueryDocumentSnapshot[]> {
-  const rows = docs.flatMap((doc) => {
-    const row = storedSchema.safeParse(doc.data()).data;
-    return row ? [{ doc, row }] : [];
-  });
-  const current = await resolveListing(
-    rows.map(({ row }) => row.path),
-    now,
+  const rows = storedRows(docs);
+  const ahead = new Set(
+    (await stillAhead(rows, now)).map(({ row }) => row.doc.id),
   );
-  const today = todayIso(now);
-  return rows
-    .filter(({ row }) => !addedNow(row, current.get(row.path) ?? null, today))
-    .map(({ doc }) => doc);
+  return rows.filter(({ doc }) => !ahead.has(doc.id)).map(({ doc }) => doc);
 }
 
 /** Add what is on a page. Adding it twice keeps the first; a viewer can't. */

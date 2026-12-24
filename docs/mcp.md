@@ -200,7 +200,7 @@ Facts and calls, never advice. A key that can't read handoffs still gets the pro
 
 `buffalo.project` with a `projectId` also returns:
 
-- `record.added`: the jobs, events and funding its people added from Buffalo's pages, each with its address, date, stated amount or pay, and whether it is `open`, `moved` or `gone` from its source.
+- `record.added`: the jobs, events and funding its people added from Buffalo's pages, each with its address, date, stated amount or pay, and whether it is `open`, `moved`, `gone` from its source, or `unchecked` when no source shows which.
 - `agentHelp`: the share of commits in the last twelve weeks that an AI agent co-wrote, week by week. A failed read is `null`, never a failed call.
 - `record.measures`: the readings the signed-in Projects table charts (days worked, pace, quiet stretches, work sessions, `focus`), from only the evidence a connected source's own reader wrote, private sources such as Stripe and Plausible included (a public card and a Team's table read public sources only). It also holds `funding` (open programs its facts meet, and how many wait on company facts), `skeleton` (each slot filled or empty, its evidence and `fills`) and `backBurner`. The health score is in no MCP answer.
 - `record.lineage`: the project it was forked from and the ones forked from it that the caller may read.
@@ -237,7 +237,7 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 
 **`buffalo.account`** answers "what do you know about me?" and reads only: `holds` (each kind of thing kept, with the tool that reads it in full and the page where the person changes it), `wants`, `you`, `agents` (every connected agent, what it may do, when last used), `notRead` (parts this key may not read), `publicly` (nothing about a person is public) and `change` (only the person removes an agent, a project or their account). There is no export file: the tools named in `holds` return every part.
 
-**`buffalo.week`** (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/saved` page shows: each saved search's rows from the last two weeks, their last look as `since`, new matches a day for twelve weeks, saved things whose listing changed or came down, and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), where it was read, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking and forgetting are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#saved).
+**`buffalo.week`** (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/saved` page shows: each saved search's rows from the last two weeks, their last look as `since`, new matches a day for twelve weeks, saved things whose listing changed or came down (or that we can’t check right now, marked `unchecked`), and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), where it was read, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking and forgetting are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#saved).
 
 ### Jobs, for a person who hires
 

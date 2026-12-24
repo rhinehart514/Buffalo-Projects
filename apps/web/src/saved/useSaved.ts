@@ -138,7 +138,12 @@ export function useSaved() {
           if (!record) {
             return change({ action: "save", id });
           }
-          const { changed: _changed, now: _now, ...item } = record;
+          const {
+            changed: _changed,
+            now: _now,
+            missing: _missing,
+            ...item
+          } = record;
           return change({ action: "restore", item });
         });
     },

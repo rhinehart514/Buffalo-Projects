@@ -490,14 +490,27 @@ export function goalsOf(input: {
 }
 
 /**
- * The goals the answer names. When they don't all fit, what the project's
- * people added takes the place of programs nobody chose before a handoff's.
+ * The goals the answer names. When they don't all fit, programs nobody chose
+ * give way to what the project's people added, and both give way to a handoff.
  */
 export function goalsNamed(goals: readonly Goal[]): Goal[] {
-  const added = goals.filter((goal) => goal.from === "added").length;
-  const over = Math.min(added, Math.max(0, goals.length - GOAL_LIMIT));
+  const added = goals.filter((goal) => goal.from === "added");
   const programs = goals.filter((goal) => goal.from === "program");
-  const cut = new Set(programs.slice(Math.max(0, programs.length - over)));
+  const over = Math.max(0, goals.length - GOAL_LIMIT);
+  const cut = new Set(
+    programs.slice(Math.max(0, programs.length - Math.min(added.length, over))),
+  );
+  const handoffLeftOut = () =>
+    goals
+      .filter((goal) => !cut.has(goal))
+      .slice(GOAL_LIMIT)
+      .some((goal) => goal.from === "handoff");
+  for (const goal of [...added, ...programs].reverse()) {
+    if (!handoffLeftOut()) {
+      break;
+    }
+    cut.add(goal);
+  }
   return goals.filter((goal) => !cut.has(goal)).slice(0, GOAL_LIMIT);
 }
 

@@ -59,7 +59,9 @@ const weekRead = z.looseObject({
       }),
     )
     .default([]),
-  savedChanges: z.array(z.json()).default([]),
+  savedChanges: z
+    .array(z.looseObject({ change: z.string().optional() }))
+    .default([]),
   applications: z.array(z.json()).default([]),
 });
 
@@ -311,7 +313,10 @@ function weekOf(raw: Json | null): NowWeek | null {
     new: since
       ? rows.filter((row) => row.firstSeenAt > since).length
       : rows.length,
-    savedChanges: week.savedChanges.length,
+    // One we could not check is not known to have changed.
+    savedChanges: week.savedChanges.filter(
+      ({ change }) => change !== "unchecked",
+    ).length,
     applications: week.applications.length,
   };
 }
