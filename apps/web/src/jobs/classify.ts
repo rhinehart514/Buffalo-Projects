@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { JOB_DECISION_GATES } from "./decisionGates";
 import { descriptionMarkdown } from "./description";
+import { readOrKeep, type EnrichmentFailures } from "./enrichmentFailures";
 import {
   DEGREE_CLASSES,
   SENIORITY_CLASSES,
@@ -232,15 +233,13 @@ export const MAX_JEV_IN_FLIGHT = 20;
 
 type OutcomeCounts = Record<GateOutcome, number>;
 
-export interface JobClassificationReport {
+export interface JobClassificationReport extends EnrichmentFailures {
   /** Jobs asked all four questions / only seniority and builder fit. */
   withDescription: number;
   titleOnly: number;
   classified: number;
   /** No runner and no cached answer: the previous snapshot's decisions were kept. */
   kept: number;
-  failed: number;
-  failureSamples: string[];
   calls: number;
   cacheHits: number;
   inputTokens: number;
@@ -336,27 +335,24 @@ export async function refreshJobClassifications(
     } else {
       report.titleOnly += 1;
     }
-    try {
-      const gated = await classifyJob(classificationInput(job), {
-        run: options.run,
-        cache: options.cache,
-        stats,
-      });
-      if (gated === null) {
-        report.kept += 1;
-        return { ...job, classified: previous };
-      }
-      record(report, gated);
-      return { ...job, classified: { ...previous, ...gated.classified } };
-    } catch (error) {
-      report.failed += 1;
-      if (report.failureSamples.length < 20) {
-        report.failureSamples.push(
-          `${job.id}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-      return { ...job, classified: previous };
-    }
+    return readOrKeep(
+      report,
+      job.id,
+      () => ({ ...job, classified: previous }),
+      async () => {
+        const gated = await classifyJob(classificationInput(job), {
+          run: options.run,
+          cache: options.cache,
+          stats,
+        });
+        if (gated === null) {
+          report.kept += 1;
+          return { ...job, classified: previous };
+        }
+        record(report, gated);
+        return { ...job, classified: { ...previous, ...gated.classified } };
+      },
+    );
   });
 
   Object.assign(report, stats);

@@ -145,33 +145,6 @@ function endedFacts(record: EventIdentity): FirstSeenEntry["ended"] | null {
 }
 
 /**
- * Labels entries that left after their date but were folded without the
- * facts, from an older artifact that still lists them. Only fills a missing
- * `ended`; nothing else in the ledger changes.
- */
-export function backfillEndedEntries(
-  entries: FirstSeenEntries,
-  records: readonly EventIdentity[],
-): FirstSeenEntries {
-  const next = { ...entries };
-  for (const record of records) {
-    const entry = next[record.id];
-    const { date } = eventIdDate(record.id);
-    const ended = endedFacts(record);
-    if (
-      entry?.removedAt &&
-      !entry.ended &&
-      ended &&
-      date !== null &&
-      date < entry.removedAt.slice(0, 10)
-    ) {
-      next[record.id] = { ...entry, ended };
-    }
-  }
-  return next;
-}
-
-/**
  * Typed changes between two committed states of both published artifacts,
  * plus the first-seen ledger advanced to the newer state.
  */

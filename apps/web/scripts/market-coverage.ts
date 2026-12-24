@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import {
   correctJobHistory,
   JobHistorySchema,
@@ -40,7 +41,11 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataFile = (name: string): string =>
   readFileSync(join(appRoot, "src", "data", name), "utf8");
 
-const raw = JobHistorySchema.parse(JSON.parse(dataFile("job-history.json")));
+const raw = JobHistorySchema.parse(
+  JSON.parse(
+    readFileSync(join(appRoot, bundledSnapshotFile("jobHistory")), "utf8"),
+  ),
+);
 const history = correctJobHistory(raw, raw);
 const benchmarks = LaborBenchmarksSchema.parse(
   JSON.parse(dataFile("labor-benchmarks.json")),

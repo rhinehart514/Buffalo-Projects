@@ -27,6 +27,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { parseCuratedEvents } from "../src/events/curated";
 import { refreshEvents, type RegistryRead } from "../src/events/refreshEvents";
 import { EventsArtifactSchema } from "../src/events/schema";
@@ -43,7 +44,7 @@ import { atomicJsonWrite } from "./atomic-write";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const csvPath = join(appRoot, "scripts", "data", "local-events-directory.csv");
-const artifactPath = join(appRoot, "src", "data", "buffalo-events.json");
+const artifactPath = join(appRoot, bundledSnapshotFile("events"));
 const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),

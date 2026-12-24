@@ -16,9 +16,9 @@ import {
 } from "./publicPresentation";
 import {
   getPublicJobs,
-  getPublicJobsEvidenceStatus,
   isPublicJobActive,
   isKnownPublicJob,
+  readPublicJobs,
 } from "./read";
 import type { PublishedJob } from "./publishedSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
@@ -131,7 +131,7 @@ describe("public jobs index", () => {
 
     expect(findKnownJob(slug, new Date(), BUNDLED_JOBS)).toEqual(sample);
     expect(findPublicJob(slug, expiredAt, BUNDLED_JOBS)).toBeNull();
-    expect(getPublicJobsEvidenceStatus(expiredAt, fixture)).toMatchObject({
+    expect(readPublicJobs(expiredAt, fixture).evidence).toMatchObject({
       checkedAt: sample.checkedAt,
       status: "expired",
       currentPostingCount: 0,

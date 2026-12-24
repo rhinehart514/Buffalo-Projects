@@ -76,7 +76,3 @@ export function traineeReadyCredentials(job: PublishedJob): Credential[] {
   }
   return CREDENTIALS.filter((credential) => credentialMatches(job, credential));
 }
-
-export function isTraineeReady(job: PublishedJob): boolean {
-  return traineeReadyCredentials(job).length > 0;
-}

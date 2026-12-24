@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import {
   ALERT_LAYERS,
   DIGEST_FREQUENCIES,
@@ -64,7 +65,7 @@ import {
 import { getSiteUrl } from "@/lib/siteOrigin";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");
+const LEDGER_PATH = join(appRoot, bundledSnapshotFile("firstSeen"));
 const CHANGES_PATH = join(appRoot, "artifacts", "data-changes.json");
 const OUTPUT_PATH = join(appRoot, "artifacts", "alerts-digest.json");
 

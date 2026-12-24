@@ -1,5 +1,6 @@
 import { descriptionMarkdown } from "./description";
 import { scoreJobFacts, selectJobFacts } from "./descriptionFacts";
+import { readOrKeep, type EnrichmentFailures } from "./enrichmentFailures";
 import { combineFacts, descriptionFactsOf } from "./facts";
 import type { PublishedJob } from "./schema";
 
@@ -11,14 +12,12 @@ import {
   type JevStats,
 } from "@/services/jev";
 
-export interface JobFactsReport extends JevStats {
+export interface JobFactsReport extends JevStats, EnrichmentFailures {
   /** Jobs whose description was available to read this run. */
   withDescription: number;
   read: number;
   /** No runner and no cached answer: the previous snapshot's facts were kept. */
   kept: number;
-  failed: number;
-  failureSamples: string[];
   wallMs: number;
   /** Jobs whose description facts gained each field this run, versus the previous snapshot. */
   gained: Coverage;
@@ -113,16 +112,17 @@ export async function refreshJobFacts(
         descriptionMarkdown,
       ),
     });
-    if (!job.description || !job.title) {
+    const { title, description } = job;
+    if (!description || !title) {
       return keepPrevious();
     }
     report.withDescription += 1;
-    try {
+    return readOrKeep(report, job.id, keepPrevious, async () => {
       const scores = await scoreJobFacts(
         {
-          title: job.title,
+          title,
           location: job.location.display,
-          description: job.description,
+          description,
           reference: options.now,
         },
         { run: options.run, cache: options.cache, stats },
@@ -142,15 +142,7 @@ export async function refreshJobFacts(
         report.gained[field as keyof Coverage] += gain ? 1 : 0;
       }
       return { ...job, facts };
-    } catch (error) {
-      report.failed += 1;
-      if (report.failureSamples.length < 20) {
-        report.failureSamples.push(
-          `${job.id}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-      return keepPrevious();
-    }
+    });
   });
 
   Object.assign(report, stats);

@@ -1,9 +1,9 @@
 /**
- * Every change to what the jobs board covers: the employer source list (the
- * coverage universe: the 43North portfolio board plus the employer registry
- * in sourceDefinitions.json; collectorConfigs.ts is generated) and the rules that admit or count a posting. The
- * methodology page publishes this list, newest first. Add an entry in the same
- * change that moves a source or a rule.
+ * Every change to what the jobs board covers: the sources in
+ * `sourceDefinitions.json` and the rules that admit or count a posting
+ * (`jobScope.ts`). The methodology page publishes this list, newest first.
+ * Add an entry in the same change that moves a source or a rule;
+ * `coverageLog.test.ts` fails when the source list moves without one.
  */
 export interface CoverageChange {
   /** ISO date the change took effect. */

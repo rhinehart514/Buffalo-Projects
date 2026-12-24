@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { BundledSnapshot } from "./bundledSnapshots";
+
 /** Keys below the store prefix. */
 export const CURRENT_KEY = "current.json";
 export const DEFAULT_STORE_PREFIX = "public-data/snapshots/";
@@ -10,6 +12,18 @@ const StoredFileSchema = z.strictObject({
   bytes: z.number().int().nonnegative(),
 });
 
+/**
+ * The snapshots published together as one version. The others in
+ * `snapshotFiles.json` are built from these or have a pointer of their own.
+ */
+const VERSIONED_SNAPSHOTS = [
+  "jobs",
+  "descriptions",
+  "events",
+  "firstSeen",
+  "jobHistory",
+] as const satisfies readonly BundledSnapshot[];
+
 /** `current.json`: the live version and a checksum for every file in it. */
 export const SnapshotPointerSchema = z.strictObject({
   schemaVersion: z.literal(1),
@@ -19,13 +33,7 @@ export const SnapshotPointerSchema = z.strictObject({
   jobsGeneratedAt: z.iso.datetime(),
   eventsGeneratedAt: z.iso.datetime(),
   previousVersion: z.string().nullable(),
-  files: z.strictObject({
-    jobs: StoredFileSchema,
-    descriptions: StoredFileSchema,
-    events: StoredFileSchema,
-    firstSeen: StoredFileSchema,
-    jobHistory: StoredFileSchema,
-  }),
+  files: z.record(z.enum(VERSIONED_SNAPSHOTS), StoredFileSchema),
 });
 export type SnapshotPointer = z.infer<typeof SnapshotPointerSchema>;
 

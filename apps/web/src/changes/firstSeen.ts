@@ -125,7 +125,8 @@ export function advanceLedger(
   );
 }
 
-function earlier(left: string, right: string): string {
+/** The earlier of two dates, so a fold never moves a first-seen date later. */
+export function earlier(left: string, right: string): string {
   return Date.parse(right) < Date.parse(left) ? right : left;
 }
 

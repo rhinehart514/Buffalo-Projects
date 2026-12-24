@@ -32,6 +32,7 @@ import { fileURLToPath } from "node:url";
 
 import { atomicJsonWrite } from "./atomic-write";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { classifyJob, shownJob } from "../src/jobs/accuracy/classify";
 import {
   renderedPageMismatches,
@@ -140,11 +141,18 @@ async function main(): Promise<void> {
   );
 
   const snapshot = PublishedJobsSnapshotSchema.parse(
-    JSON.parse(readFileSync(join(dataDir, "jobs-snapshot.json"), "utf8")),
+    JSON.parse(
+      readFileSync(join(appRoot, bundledSnapshotFile("jobs")), "utf8"),
+    ),
   );
   const descriptionIds = new Set(
     JobDescriptionsSchema.parse(
-      JSON.parse(readFileSync(join(dataDir, "job-descriptions.json"), "utf8")),
+      JSON.parse(
+        readFileSync(
+          join(appRoot, bundledSnapshotFile("descriptions")),
+          "utf8",
+        ),
+      ),
     ).descriptions.map((description) => description.id),
   );
   const population = snapshot.jobs.filter((job) => !isEmployerOptedOut(job));

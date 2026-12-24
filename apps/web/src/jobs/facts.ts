@@ -1,4 +1,4 @@
-import { isTechOpening, majorGroup, socCode } from "./occupations";
+import { isTechOpening, socCode } from "./occupations";
 import { employerPayRange, sourceFieldPay } from "./payFactAdmission";
 import { ANNUAL_FACTOR } from "./payUnits";
 import {
@@ -279,12 +279,6 @@ export function jobOccupation(job: PublishedJob): JobOccupation | null {
         confidence: decision.confidence,
       }
     : null;
-}
-
-/** The 2018 SOC major group, e.g. "15" (Computer and Mathematical), or null. */
-export function occupationMajorGroup(job: PublishedJob): string | null {
-  const occupation = jobOccupation(job);
-  return occupation ? majorGroup(occupation.code) : null;
 }
 
 /**

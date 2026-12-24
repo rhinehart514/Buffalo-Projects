@@ -14,6 +14,7 @@ import { isRepublisher } from "./sourceRegistry";
 import { isEmployerOwnTier } from "./sourceTier";
 import { canonicalListingKey } from "./urlIdentity";
 
+import { shrankPast, type ShrinkLimit } from "@/changes/shrink";
 import {
   type JobRemoval,
   type JobRemovalReason,
@@ -301,19 +302,12 @@ function suspiciousIncrease(previous: number, next: number): boolean {
  * ordinary churn (2 of 5 postings closing) from tripping the gate.
  */
 export const SOURCE_DROP_LIMITS = {
-  /** Largest share of postings one refresh may lose. */
-  jobs: 0.15,
-  /** Largest share of distinct employers one refresh may lose. */
-  employers: 0.25,
-  /** Sources with fewer previous postings are not checked for job loss. */
-  minJobs: 20,
-  /** Largest share of postings a source below `minJobs` may lose at once. */
-  collapse: 0.7,
-  /** Sources with fewer previous postings are not checked for a collapse. */
-  minCollapseJobs: 5,
-  /** Sources with fewer previous employers are not checked for employer loss. */
-  minEmployers: 4,
-} as const;
+  postings: { share: 0.15, minimum: 20 },
+  /** A source too small for `postings` may still not collapse at once. */
+  collapse: { share: 0.7, minimum: 5 },
+  /** Distinct employers. */
+  employers: { share: 0.25, minimum: 4 },
+} as const satisfies Record<string, ShrinkLimit>;
 
 export const SUSPICIOUS_DROP_REASON = "suspicious drop";
 
@@ -331,24 +325,14 @@ export function suspiciousSourceDrop(
   next: readonly PublishedJob[],
 ): string | null {
   const reasons: string[] = [];
-  const largest =
-    previous.length >= SOURCE_DROP_LIMITS.minJobs
-      ? SOURCE_DROP_LIMITS.jobs
-      : previous.length >= SOURCE_DROP_LIMITS.minCollapseJobs
-        ? SOURCE_DROP_LIMITS.collapse
-        : null;
-  if (
-    largest !== null &&
-    previous.length - next.length > previous.length * largest
-  ) {
+  const { postings, collapse, employers } = SOURCE_DROP_LIMITS;
+  const limit = previous.length >= postings.minimum ? postings : collapse;
+  if (shrankPast(previous.length, next.length, limit)) {
     reasons.push(`postings ${previous.length} to ${next.length}`);
   }
   const before = new Set(previous.map(employerKey)).size;
   const after = new Set(next.map(employerKey)).size;
-  if (
-    before >= SOURCE_DROP_LIMITS.minEmployers &&
-    after < before * (1 - SOURCE_DROP_LIMITS.employers)
-  ) {
+  if (shrankPast(before, after, employers)) {
     reasons.push(`employers ${before} to ${after}`);
   }
   return reasons.length > 0

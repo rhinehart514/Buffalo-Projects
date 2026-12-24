@@ -319,13 +319,6 @@ function round1(value) {
   return Math.round(value * 10) / 10;
 }
 
-/** Values of a table sorted by count, then value. */
-export function topValues(table, limit = 10) {
-  return Object.entries(table)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, limit);
-}
-
 /**
  * Diff two measure-ui results: distinct values and counts per table, per
  * width (site-wide) and per page, plus focus and animation summaries.

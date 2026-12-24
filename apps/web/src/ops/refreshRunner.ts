@@ -151,32 +151,6 @@ export function releaseLease(
   });
 }
 
-export function memoryLeaseStore(
-  initial: LeaseState | null = null,
-): LeaseStore & {
-  state: () => LeaseState | null;
-} {
-  let current = initial;
-  let queue = Promise.resolve();
-  return {
-    state: () => current,
-    update(change) {
-      const run = queue.then(() => {
-        const { next, result } = change(current ? { ...current } : null);
-        if (next) {
-          current = next;
-        }
-        return result;
-      });
-      queue = run.then(
-        () => undefined,
-        () => undefined,
-      );
-      return run;
-    },
-  };
-}
-
 export interface RefreshRunRecord {
   runId: string;
   runner: RefreshRunner;

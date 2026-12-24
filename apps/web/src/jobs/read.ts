@@ -123,14 +123,6 @@ export function getPublicJobs(
   return readPublicJobs(now, snapshot).jobs;
 }
 
-/** Read-time evidence state for surfaces that must explain an expired corpus. */
-export function getPublicJobsEvidenceStatus(
-  now: Date | string,
-  snapshot: PublishedJobsSnapshot,
-): PublicJobsEvidenceStatus {
-  return readPublicJobs(now, snapshot).evidence;
-}
-
 /** Search keeps the existing agent admission contract until a public policy change is approved. */
 export function readSearchJobs(
   now: Date,

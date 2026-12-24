@@ -72,18 +72,10 @@ const {
 } = JobFactsSchema.shape;
 
 /**
- * The posting statements published (`PUBLISHED_STATEMENTS`). Gated ones are
- * left out rather than served as null, which would read as "not stated".
+ * The posting statements published are those in `PUBLISHED_STATEMENTS`. Gated
+ * ones are left out rather than served as null, which would read as "not
+ * stated".
  */
-export const PUBLIC_STATEMENT_FIELDS = [
-  "shifts",
-  "hoursPerWeek",
-  "licenses",
-  "entryLevel",
-  "benefits",
-  "signOnBonus",
-] as const;
-
 export const PublicJobFactsSchema = z
   .object({
     pay,

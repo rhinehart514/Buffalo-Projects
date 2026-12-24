@@ -9,12 +9,15 @@ import type { JobClassifications, JobFacts, PublishedJob } from "../schema";
 import {
   credentialMatches,
   isItSupportTitle,
-  isTraineeReady,
   traineeReadyCredentials,
 } from "../traineeReady";
 
 function decision<T extends string>(value: T) {
   return { value, confidence: 0.9 };
+}
+
+function isTraineeReady(posting: PublishedJob): boolean {
+  return traineeReadyCredentials(posting).length > 0;
 }
 
 function job(
