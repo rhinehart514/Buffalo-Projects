@@ -1,3 +1,4 @@
+import { type StatedTime, wallClock, writeEventWords } from "./eventTiming";
 import type { EventRecordsVersion } from "./liveRecords";
 import { eventOccurrence } from "./occurrence";
 import {
@@ -10,7 +11,7 @@ import { eventPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type { OrganizationRecordRead } from "@/organizationRecord/said";
 import { organizationIdentity } from "@/publicData/identity";
-import { localTimeLabel, todayIso } from "@/time/buffaloDate";
+import { todayIso } from "@/time/buffaloDate";
 
 /**
  * What Organizations say about events (ADR 0006), applied when the events
@@ -106,21 +107,23 @@ export function postedEventPageUrl(offeringId: string): string {
 }
 
 /**
- * The Organization's start and end as the wording event records carry, read
- * in Buffalo time: "2026-12-03 6:00 PM to 8:00 PM", or with both dates when it
- * runs past midnight.
+ * The Organization's start and end, read in Buffalo time. An end on another
+ * day keeps its date, even just past midnight.
  */
+function postedTime(startsAt: string, endsAt: string | null): StatedTime {
+  const start = wallClock(new Date(startsAt));
+  const end = endsAt ? wallClock(new Date(endsAt)) : null;
+  return {
+    startDate: start.date,
+    startMinutes: start.minutes,
+    endDate: end && end.date !== start.date ? end.date : null,
+    endMinutes: end?.minutes ?? null,
+  };
+}
+
+/** The same start and end in the words event records carry. */
 export function eventWording(startsAt: string, endsAt: string | null): string {
-  const start = new Date(startsAt);
-  const day = todayIso(start);
-  if (!endsAt) {
-    return `${day} ${localTimeLabel(start)}`;
-  }
-  const end = new Date(endsAt);
-  const endDay = todayIso(end);
-  return endDay === day
-    ? `${day} ${localTimeLabel(start)} to ${localTimeLabel(end)}`
-    : `${day} ${localTimeLabel(start)} to ${endDay} ${localTimeLabel(end)}`;
+  return writeEventWords(postedTime(startsAt, endsAt));
 }
 
 function truncated(text: string): string {
@@ -137,14 +140,14 @@ export function postedEventRecord(
   record: Pick<OrganizationEventRecord, "readAt">,
   alsoListedAt: string | null = null,
 ): EventSourceRecord | null {
-  const wording = eventWording(posting.startsAt, posting.endsAt);
+  const time = postedTime(posting.startsAt, posting.endsAt);
   const candidate: EventSourceRecord = {
     id: postedEventId(posting.offeringId),
     name: posting.name,
     eventFamily: party.name,
     type: "event",
     status: "upcoming",
-    dateOrCadence: wording,
+    dateOrCadence: writeEventWords(time),
     host: party.name,
     venue: posting.venue ?? "",
     audience: posting.audience,
@@ -152,7 +155,7 @@ export function postedEventRecord(
     imagePath: null,
     imageAlt: null,
     imageSourceUrl: null,
-    startDate: wording.slice(0, 10),
+    startDate: time.startDate,
     isRecurring: false,
     feedId: null,
     sourceCheckedAt: record.readAt,
@@ -263,7 +266,7 @@ export function composeOrganizationEvents<Source extends EventSourceVersion>(
       continue;
     }
     const name = normalizedEventName(posting.name);
-    const date = eventWording(posting.startsAt, null).slice(0, 10);
+    const date = todayIso(new Date(posting.startsAt));
     const same = kept.filter(
       (event) =>
         !replaced.has(event) &&

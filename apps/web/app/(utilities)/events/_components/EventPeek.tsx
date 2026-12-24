@@ -1,4 +1,4 @@
-import { longEventDate, sourceDescription } from "../[eventId]/eventPageMeta";
+import { sourceDescription } from "../[eventId]/eventPageMeta";
 
 import { eventRowAction } from "./eventRowAction";
 
@@ -15,10 +15,11 @@ import {
   type PeekFact,
 } from "@/components/patterns/Peek";
 import { ButtonLink } from "@/components/ui/Button";
+import { eventTimeLabel } from "@/events/eventLabels";
+import { longDate } from "@/events/pageText";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { eventOrganizerUrl } from "@/events/topicPages";
-import { eventTimeLabel } from "@/events/topics";
 import { eventVenueLabel } from "@/events/venues";
 import { displayHost } from "@/lib/displayHost";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
@@ -66,7 +67,7 @@ export function EventPeek({
   const description = sourceDescription(event);
   const facts: PeekFact[] = [
     date
-      ? { label: "Date", value: longEventDate(date) }
+      ? { label: "Date", value: longDate(date) }
       : { label: "Date or cadence", value: event.dateOrCadence },
     {
       label: "Time",

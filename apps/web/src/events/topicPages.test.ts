@@ -197,25 +197,18 @@ describe("topic answers", () => {
 });
 
 describe("indexableEventListPages", () => {
-  it("lists only pages with enough events, dated by the newest source read", () => {
-    expect(indexableEventListPages(events, today)).toEqual([
-      { path: "/events/topic/tech", lastModified: "2026-11-01T12:00:00.000Z" },
-      {
-        path: "/events/topic/meetups",
-        lastModified: "2026-11-01T12:00:00.000Z",
-      },
+  it("lists only pages with enough events, each with its events", () => {
+    expect(
+      indexableEventListPages(events, today).map((page) => [
+        page.path,
+        page.events.length,
+      ]),
+    ).toEqual([
+      ["/events/topic/tech", 3],
+      ["/events/topic/meetups", 3],
     ]);
     expect(
       summarizeTopics(events, today).find((t) => t.slug === "maker"),
     ).toMatchObject({ count: 0, indexable: false });
-  });
-
-  it("dates a page by its newest listing's first appearance, not the daily source read", () => {
-    const firstSeen = "2026-10-20T08:00:00.000Z";
-    const pages = indexableEventListPages(events, today, () => firstSeen);
-    expect(pages.map((page) => page.lastModified)).toEqual([
-      firstSeen,
-      firstSeen,
-    ]);
   });
 });

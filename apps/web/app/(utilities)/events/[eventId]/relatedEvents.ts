@@ -2,8 +2,11 @@ import { shortEventDate } from "./eventPageMeta";
 
 import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { eventVenueLabel } from "@/events/venues";
-import { findKnownVenue, isVenueUnknown } from "@/events/venues";
+import {
+  eventVenueLabel,
+  findKnownVenue,
+  isVenueUnknown,
+} from "@/events/venues";
 import { eventPath } from "@/lib/pagePaths";
 
 export interface RelatedEventLink {

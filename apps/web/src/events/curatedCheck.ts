@@ -8,9 +8,8 @@ import type {
 } from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
 import { matchPageEvent, type SourcePageRead } from "./sourcePage";
-import { isMeetupFeed } from "./sourcePlatforms";
-import { venueFlag } from "./venues";
-import { pageFactsVenue } from "./venues";
+import { isOnPlatform, platformOf } from "./sourcePlatforms";
+import { pageFactsVenue, venueFlag } from "./venueCheck";
 
 import { displayHost } from "@/lib/displayHost";
 import { sourceCalendarDate } from "@/time/buffaloDate";
@@ -80,7 +79,11 @@ export function groupListings(
   for (const feed of feeds) {
     const run = runs.find((candidate) => candidate.feedId === feed.id);
     const records = recordsByFeed.get(feed.id) ?? [];
-    if (!isMeetupFeed(feed) || run?.status !== "healthy" || !records.length) {
+    if (
+      !isOnPlatform(feed, "meetup") ||
+      run?.status !== "healthy" ||
+      !records.length
+    ) {
       continue;
     }
     const slug = new URL(feed.url).pathname.split("/").filter(Boolean)[0];
@@ -215,9 +218,8 @@ export function checkCuratedRecord(
     let path = "";
     try {
       const url = new URL(record.sourceUrl);
-      path = /(^|\.)meetup\.com$/.test(url.hostname)
-        ? url.pathname.toLowerCase()
-        : "";
+      path =
+        platformOf(url.hostname) === "meetup" ? url.pathname.toLowerCase() : "";
     } catch {
       // An unreadable URL has no group.
     }

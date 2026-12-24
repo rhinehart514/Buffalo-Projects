@@ -1,7 +1,13 @@
+import { eventTimeLabel } from "@/events/eventLabels";
+import { longDate } from "@/events/pageText";
 import type { EventSourceRecord } from "@/events/schema";
-import { eventTimeLabel } from "@/events/topics";
-import { addressLine, eventVenueLabel, venueAddress } from "@/events/venues";
-import { findKnownVenue, isVenueUnknown } from "@/events/venues";
+import {
+  addressLine,
+  eventVenueLabel,
+  findKnownVenue,
+  isVenueUnknown,
+  venueAddress,
+} from "@/events/venues";
 import { metaDescription, TITLE_LIMIT } from "@/lib/searchSnippet";
 
 /** UB athletics names start with their own date: "10/30 12:30 PM …". */
@@ -58,17 +64,6 @@ export function shortEventDate(date: string, today: string): string {
     year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
     timeZone: "UTC",
   }).format(value);
-}
-
-/** "Saturday, November 14, 2026". */
-export function longEventDate(date: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T12:00:00Z`));
 }
 
 function cutToWords(text: string, limit: number): string {
@@ -175,7 +170,7 @@ export function eventMetaDescription(input: EventMetaInput): string {
     ? eventTimeLabel(input.dateOrCadence, input.date)
     : null;
   const when = input.date
-    ? `${longEventDate(input.date)}${time ? `, ${time}` : ""}`
+    ? `${longDate(input.date)}${time ? `, ${time}` : ""}`
     : input.schedule;
   const place = eventPlace(input.venue, input.name, input.host);
   const where = !place

@@ -52,7 +52,6 @@ async function loadPage(slug: string) {
     context.today,
     context.past,
     context.hostSlug,
-    context.firstSeenAt,
   );
   return page.summary.listed ? page : null;
 }

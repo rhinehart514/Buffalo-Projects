@@ -1,12 +1,14 @@
 import { isForBuilders } from "./builderEvents";
-import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
+import { eventTimeLabel } from "./eventLabels";
+import { calendarOccurrenceTiming, eventSchedule } from "./occurrence";
+import { longDay } from "./pageText";
 import type { PublishedEvent } from "./schema";
 import {
   eventOrganizerUrl,
   topicLink,
   type HostSlugLookup,
 } from "./topicPages";
-import { eventTimeLabel, eventTopicsFor, nextSevenDays } from "./topics";
+import { eventTopicsFor } from "./topics";
 import { eventVenueLabel } from "./venues";
 import { WEEK_FOLD_AT } from "./weekView";
 
@@ -120,7 +122,7 @@ function cardOf(
   hostSlug: HostSlugLookup,
   topicIndex: Map<string, WeekTopic>,
 ): WeekCard {
-  const timing = parseLocalEventTiming(event.dateOrCadence, date);
+  const timing = calendarOccurrenceTiming(event, date);
   const timeLabel = eventTimeLabel(event.dateOrCadence, date);
   const timed = timing !== null && timing.startDate === date && timeLabel;
   const slug = hostSlug(event.organization.id);
@@ -141,7 +143,7 @@ function cardOf(
       timed &&
       timing.endMinutes !== null &&
       timing.endDate === date &&
-      statesEndTime(event.dateOrCadence)
+      eventSchedule(event).endMinutes !== null
         ? timing.endMinutes
         : null,
     timeLabel: timed ? timeLabel : null,
@@ -214,8 +216,9 @@ export function buildEventWeek(
   today: string,
   hostSlug: HostSlugLookup,
 ): EventWeek {
-  const { start, end } = nextSevenDays(today);
   const dates = Array.from({ length: 7 }, (_, index) => addDays(today, index));
+  const start = today;
+  const end = addDays(today, 6);
   const perDay = new Map<string, WeekCard[]>(dates.map((date) => [date, []]));
   const running: WeekCard[] = [];
   const topicIndex = new Map<string, WeekTopic>();
@@ -274,12 +277,7 @@ export function buildEventWeek(
         year: undefined,
       }),
       day: String(Number(date.slice(8, 10))),
-      label: formatBuffaloDate(date, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: undefined,
-      }),
+      label: longDay(date),
       count: cards.length,
       allDay: allDay.sort(
         (a, b) =>

@@ -1,4 +1,13 @@
+import {
+  type DatedEvent,
+  groupByWeek,
+  hostsOf,
+  type IndexableListPage,
+  weekBucket,
+} from "./datedEvents";
+import { eventTimeLabel } from "./eventLabels";
 import { historySentence, hostHistory } from "./hostHistory";
+import { type EventAnswer, longDate, shortDay } from "./pageText";
 import type { PublishedEvent } from "./schema";
 import {
   MIN_INDEXABLE_SERIES_UPCOMING,
@@ -9,19 +18,11 @@ import {
 import {
   EVENT_TOPICS,
   MIN_INDEXABLE_TOPIC_EVENTS,
-  eventTimeLabel,
   eventTopicPath,
   eventTopicsFor,
-  groupByWeek,
-  newestCheckedAt,
-  newestFirstSeen,
-  topicHosts,
   upcomingTopicEvents,
-  weekBucket,
-  type DatedTopicEvent,
   type EventTopic,
   type EventTopicSlug,
-  type WeekBucket,
 } from "./topics";
 import { isIndexableVenue, listEventVenues, venuePath } from "./venuePages";
 import { eventVenueLabel } from "./venues";
@@ -30,7 +31,6 @@ import { displayHost } from "@/lib/displayHost";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export type HostSlugLookup = (organizationId: string) => string | null;
 
@@ -104,7 +104,7 @@ export function topicLink(topic: EventTopic): TopicLink {
 }
 
 export function toRow(
-  { event, date }: DatedTopicEvent,
+  { event, date }: DatedEvent,
   hostSlug: HostSlugLookup,
 ): EventListRow {
   const slug = hostSlug(event.organization.id);
@@ -113,12 +113,7 @@ export function toRow(
     name: event.name,
     path: eventPath(event.id),
     date,
-    dateLabel: formatBuffaloDate(date, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: undefined,
-    }),
+    dateLabel: shortDay(date),
     timeLabel: eventTimeLabel(event.dateOrCadence, date),
     venue: eventVenueLabel(event.venue, event.name),
     host: event.host,
@@ -130,6 +125,16 @@ export function toRow(
   };
 }
 
+export function hostLinks(
+  rows: readonly DatedEvent[],
+  hostSlug: HostSlugLookup,
+): HostLink[] {
+  return hostsOf(rows).map(({ organizationId, name, eventCount }) => {
+    const slug = hostSlug(organizationId);
+    return { name, path: slug ? organizationPath(slug) : null, eventCount };
+  });
+}
+
 export interface TopicPageModel {
   readonly topic: EventTopic;
   readonly count: number;
@@ -138,6 +143,7 @@ export interface TopicPageModel {
   readonly description: string;
   readonly groups: readonly EventListGroup[];
   readonly hosts: readonly HostLink[];
+  /** The newest source read among the listed events. */
   readonly lastModified: string | undefined;
   /** Every listed event's page, in order, for the ItemList. */
   readonly rows: readonly EventListRow[];
@@ -145,12 +151,7 @@ export interface TopicPageModel {
   readonly series: readonly IndexLink[];
   readonly venues: readonly IndexLink[];
   /** Questions a searcher asks about this topic, answered from listed and past dates only. */
-  readonly answers: readonly TopicAnswer[];
-}
-
-export interface TopicAnswer {
-  readonly question: string;
-  readonly answer: string;
+  readonly answers: readonly EventAnswer[];
 }
 
 export interface IndexLink {
@@ -224,17 +225,11 @@ export function buildTopicPage(
 ): TopicPageModel {
   const dated = upcomingTopicEvents(topic, events, today);
   const rows = dated.map((entry) => toRow(entry, hostSlug));
-  const groups = groupByWeek(dated, today).map(
-    (group: {
-      bucket: WeekBucket;
-      label: string;
-      rows: DatedTopicEvent[];
-    }) => ({
-      id: group.bucket,
-      label: group.label,
-      rows: group.rows.map((entry) => toRow(entry, hostSlug)),
-    }),
-  );
+  const groups = groupByWeek(dated, today).map((group) => ({
+    id: group.bucket,
+    label: group.label,
+    rows: group.rows.map((entry) => toRow(entry, hostSlug)),
+  }));
   return {
     topic,
     count: dated.length,
@@ -242,15 +237,11 @@ export function buildTopicPage(
     title: topicPageTitle(topic, dated.length),
     description: topicPageDescription(topic, dated.length),
     groups,
-    hosts: topicHosts(dated).map((host) => {
-      const slug = hostSlug(host.organizationId);
-      return {
-        name: host.name,
-        path: slug ? organizationPath(slug) : null,
-        eventCount: host.eventCount,
-      };
-    }),
-    lastModified: newestCheckedAt(dated),
+    hosts: hostLinks(dated, hostSlug),
+    lastModified: dated
+      .map(({ event }) => event.checkedAt)
+      .sort()
+      .at(-1),
     rows,
     ...topicHubLinks(topic, events, today),
     answers: topicAnswers(topic, dated, events, today, past),
@@ -268,24 +259,6 @@ function listSentence(items: readonly string[]): string {
   return `${items.slice(0, -1).join("; ")}; and ${items.at(-1)}`;
 }
 
-function shortDate(date: string): string {
-  return formatBuffaloDate(date, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: undefined,
-  });
-}
-
-function longDate(date: string): string {
-  return formatBuffaloDate(date, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 /**
  * The questions people ask an assistant about a kind of event in Buffalo,
  * answered only from the dates hosts listed and the past dates on record.
@@ -293,11 +266,11 @@ function longDate(date: string): string {
  */
 export function topicAnswers(
   topic: EventTopic,
-  dated: readonly DatedTopicEvent[],
+  dated: readonly DatedEvent[],
   events: readonly PublishedEvent[],
   today: string,
   past: readonly PastEventEntry[],
-): TopicAnswer[] {
+): EventAnswer[] {
   if (dated.length === 0) {
     return [];
   }
@@ -306,7 +279,7 @@ export function topicAnswers(
     ? topic.heading.charAt(0).toLowerCase() + topic.heading.slice(1)
     : topic.heading;
   const where = "in Buffalo and Western New York";
-  const answers: TopicAnswer[] = [];
+  const answers: EventAnswer[] = [];
 
   if (topic.slug === "careers") {
     const fairs = dated.filter(({ event }) => JOB_FAIR.test(event.name));
@@ -328,12 +301,11 @@ export function topicAnswers(
   const thisWeek = dated.filter(
     ({ date }) => weekBucket(date, today) === "this-week",
   );
-  const named = (rows: readonly DatedTopicEvent[]) =>
+  const named = (rows: readonly DatedEvent[]) =>
     rows
       .slice(0, ANSWER_EVENTS)
       .map(
-        ({ event, date }) =>
-          `${event.name} (${event.host}, ${shortDate(date)})`,
+        ({ event, date }) => `${event.name} (${event.host}, ${shortDay(date)})`,
       );
   const later = dated.length - thisWeek.length;
   answers.push({
@@ -389,35 +361,29 @@ export function topicAnswers(
 export interface TopicSummary extends TopicLink {
   readonly count: number;
   readonly indexable: boolean;
-  readonly lastModified: string | undefined;
 }
 
 export function summarizeTopics(
   events: readonly PublishedEvent[],
   today: string,
-  firstSeenAt?: (event: PublishedEvent) => string | undefined,
 ): TopicSummary[] {
   return EVENT_TOPICS.map((topic) => {
-    const dated = upcomingTopicEvents(topic, events, today);
+    const count = upcomingTopicEvents(topic, events, today).length;
     return {
       ...topicLink(topic),
-      count: dated.length,
-      indexable: dated.length >= MIN_INDEXABLE_TOPIC_EVENTS,
-      lastModified: newestFirstSeen(dated, firstSeenAt),
+      count,
+      indexable: count >= MIN_INDEXABLE_TOPIC_EVENTS,
     };
   });
 }
 
-/**
- * The topic pages a sitemap should list: only those with enough upcoming
- * events to be indexable, each dated by its newest listing's first appearance.
- */
+/** The topic pages a sitemap should list: only those worth indexing. */
 export function indexableEventListPages(
   events: readonly PublishedEvent[],
   today: string,
-  firstSeenAt?: (event: PublishedEvent) => string | undefined,
-): { path: string; lastModified: string | undefined }[] {
-  return summarizeTopics(events, today, firstSeenAt)
-    .filter((topic) => topic.indexable)
-    .map((topic) => ({ path: topic.path, lastModified: topic.lastModified }));
+): IndexableListPage[] {
+  return EVENT_TOPICS.map((topic) => ({
+    path: eventTopicPath(topic.slug),
+    events: upcomingTopicEvents(topic, events, today).map(({ event }) => event),
+  })).filter((page) => page.events.length >= MIN_INDEXABLE_TOPIC_EVENTS);
 }

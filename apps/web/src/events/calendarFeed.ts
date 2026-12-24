@@ -1,10 +1,7 @@
 import type { EventSourceRecord } from "./schema";
 
-import {
-  eventOccurrenceDates,
-  type LocalEventTiming,
-} from "@/events/eventTiming";
-import { calendarOccurrenceTiming } from "@/events/occurrence";
+import type { LocalEventTiming } from "@/events/eventTiming";
+import { calendarOccurrenceTiming, eventOccurrence } from "@/events/occurrence";
 import { eventPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
@@ -62,7 +59,7 @@ export function buildCalendarFeed(
   const stamp = icsStamp(generatedAt);
   const upcoming = rooms
     .flatMap((room) =>
-      (room.occurrenceDates ?? eventOccurrenceDates(room.dateOrCadence))
+      (room.occurrenceDates ?? eventOccurrence(room).dates)
         .filter((date) => {
           const timing = calendarOccurrenceTiming(room, date);
           return date >= today || Boolean(timing && timing.endDate >= today);

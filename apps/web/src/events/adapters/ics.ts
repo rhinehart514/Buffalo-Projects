@@ -1,6 +1,6 @@
 import { JSDOM } from "jsdom";
 
-import { LUMA_HOSTS, MEETUP_HOSTS, type EventFeed } from "../feeds";
+import type { EventFeed } from "../feeds";
 import { parseIcsFeed } from "../ics";
 import {
   LUMA_MAX_PAGES,
@@ -12,7 +12,12 @@ import {
 import { fillMeetupVenues } from "../meetupVenues";
 import type { EventSourceAdapter, EventReaderOptions } from "../readerContract";
 import { completeFeed } from "../readerContract";
-import { isMeetupFeed } from "../sourcePlatforms";
+import {
+  isOnPlatform,
+  LUMA_HOSTS,
+  MEETUP_HOSTS,
+  platformOf,
+} from "../sourcePlatforms";
 import { fetchEventText } from "../sourceTransport";
 import type { StatedLocation } from "../venues";
 
@@ -72,17 +77,13 @@ export function isCalendar(text: string): boolean {
   return /^\s*BEGIN:VCALENDAR/i.test(text);
 }
 
-function withoutWww(host: string): string {
-  return host.replace(/^www\./, "");
-}
-
 /** Platform feeds link events on sibling hosts (lu.ma pages, api.lu.ma feed). */
 function hostsFor(feedUrl: URL, pageUrl: URL): string[] {
-  const host = withoutWww(feedUrl.hostname);
-  if (host === "lu.ma" || host.endsWith("luma.com") || host === "api.lu.ma") {
+  const platform = platformOf(feedUrl.hostname);
+  if (platform === "luma") {
     return [...LUMA_HOSTS];
   }
-  if (host === "meetup.com") {
+  if (platform === "meetup") {
     return [...MEETUP_HOSTS];
   }
   return [...new Set([feedUrl.hostname, pageUrl.hostname])];
@@ -91,14 +92,14 @@ function hostsFor(feedUrl: URL, pageUrl: URL): string[] {
 /** Calendar feeds a page advertises, most specific first. */
 export function calendarCandidates(html: string, pageUrl: URL): string[] {
   const candidates: string[] = [];
-  const host = withoutWww(pageUrl.hostname);
-  if (host === "meetup.com") {
+  const platform = platformOf(pageUrl.hostname);
+  if (platform === "meetup") {
     const group = pageUrl.pathname.split("/").filter(Boolean)[0];
     if (group) {
       candidates.push(`https://www.meetup.com/${group}/events/ical/`);
     }
   }
-  if (host === "lu.ma" || host === "luma.com") {
+  if (platform === "luma") {
     const calendarId =
       /"api_id"\s*:\s*"(cal-[A-Za-z0-9]+)"/.exec(html)?.[1] ??
       /\b(cal-[A-Za-z0-9]{10,})\b/.exec(html)?.[1];
@@ -146,7 +147,7 @@ export const icsAdapter: EventSourceAdapter = {
     const result = parseIcsFeed(text, feed, options.now, {
       locations: enrichment?.locations,
     });
-    if (options.enrich && isMeetupFeed(feed)) {
+    if (options.enrich && isOnPlatform(feed, "meetup")) {
       await fillMeetupVenues(
         result,
         options.enrich.pages,

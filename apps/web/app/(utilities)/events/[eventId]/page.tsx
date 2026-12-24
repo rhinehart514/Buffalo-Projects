@@ -7,7 +7,6 @@ import {
   eventPageTitle,
   eventPlace,
   type EventPlace,
-  longEventDate,
   sourceDescription,
 } from "./eventPageMeta";
 import { EventFacts, EventRecord, SourceSays } from "./EventRecord";
@@ -29,33 +28,28 @@ import {
 } from "@/composition/objects";
 import { findEndedEvent, type EndedEvent } from "@/events/endedEvent";
 import {
+  admissionWord,
+  eventDayLabel,
+  eventScheduleLabel,
+  eventStartLabel,
+  eventTimeLabel,
+} from "@/events/eventLabels";
+import {
   endedEventStructuredData,
   eventStructuredData,
 } from "@/events/eventStructuredData";
-import {
-  eventDateRange,
-  parseLocalEventTiming,
-  statesEndTime,
-} from "@/events/eventTiming";
+import { readEventSchedule, scheduleTiming } from "@/events/eventTiming";
 import { collectPastEventEntries } from "@/events/history";
 import type { ClosedEvent } from "@/events/organizationRecord";
+import { longDate } from "@/events/pageText";
 import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { seriesForEvent, seriesPath } from "@/events/series";
-import {
-  eventTimeLabel,
-  eventTopicPath,
-  eventTopicsFor,
-} from "@/events/topics";
+import { eventTopicPath, eventTopicsFor } from "@/events/topics";
 import { venueForEvent, venuePath } from "@/events/venuePages";
-import {
-  admissionWord,
-  eventDayLabel,
-  eventStartLabel,
-  venuePhoto,
-} from "@/events/venuePhoto";
+import { venuePhoto } from "@/events/venuePhoto";
 import { eventVenueLabel } from "@/events/venues";
 import { targetIdFromHref } from "@/interest/contracts";
 import { InterestControl } from "@/interest/InterestControl";
@@ -99,31 +93,10 @@ function eventDescription({ record, view }: ComposedEvent, today: string) {
     host: view.host,
     dateOrCadence: view.dateOrCadence,
     date: pageDate(record, today),
-    schedule: readableSchedule(view.dateOrCadence),
+    schedule: eventScheduleLabel(view.dateOrCadence),
     admission: record.admission,
     description: sourceDescription(record),
   });
-}
-
-function readableSchedule(value: string): string {
-  const range = eventDateRange(value);
-  if (range) {
-    return `${formatBuffaloDate(range.startDate, { weekday: "short", month: "short" })} to ${formatBuffaloDate(range.endDate, { weekday: "short", month: "short" })}`;
-  }
-  const match = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(.+))?$/.exec(value);
-  if (!match) {
-    return value;
-  }
-  const [, year, month, day, time] = match;
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  const label = new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-  return time ? `${label} · ${time}` : label;
 }
 
 /** "From sheas.org · checked Dec 10, 11:05 AM", under the source's words. */
@@ -238,7 +211,7 @@ function endedEventMetadata(ended: EndedEvent, today: string): Metadata {
     today,
   });
   const description = metaDescription(
-    `${ended.name} took place on ${longEventDate(ended.date)}${
+    `${ended.name} took place on ${longDate(ended.date)}${
       place && place.label !== "Online" ? ` at ${place.label}` : ""
     }, hosted by ${ended.host}. See what ${ended.host} has coming up in Buffalo and Western New York.`,
   );
@@ -277,7 +250,7 @@ function EndedEventListing({
     context.firstSeen,
   );
   const links = endedEventLinks(ended, context.events, today, past);
-  const dateLabel = longEventDate(ended.date);
+  const dateLabel = longDate(ended.date);
   const eventSchema = endedEventStructuredData({
     pageUrl,
     name: ended.name,
@@ -477,10 +450,11 @@ export default async function EventDetailPage({ params }: Props) {
     ? eventTimeLabel(view.dateOrCadence, upcomingDate)
     : null;
   // Only a published start and end can make it "happening now".
-  const timing = upcomingDate
-    ? parseLocalEventTiming(view.dateOrCadence, upcomingDate)
-    : null;
-  const span = timing && statesEndTime(view.dateOrCadence) ? timing : null;
+  const schedule = readEventSchedule(view.dateOrCadence);
+  const span =
+    upcomingDate && schedule.endMinutes !== null
+      ? scheduleTiming(schedule, upcomingDate)
+      : null;
   const publicEvents = context.events;
   const related = relatedEvents(record, publicEvents, today);
   const series = seriesForEvent(record, publicEvents, today);
@@ -536,12 +510,13 @@ export default async function EventDetailPage({ params }: Props) {
           ...(time?.includes(" to ") ? ([["Time", time]] as const) : []),
           // One date written out is the figure above, said again.
           ...((record.isRecurring || record.occurrenceDates.length > 1) &&
-          (eventDateRange(view.dateOrCadence) ||
-            !/^\d{4}-\d{2}-\d{2}/u.test(view.dateOrCadence))
-            ? ([["Schedule", readableSchedule(view.dateOrCadence)]] as const)
+          (schedule.lastDate || !schedule.opensWithDate)
+            ? ([["Schedule", eventScheduleLabel(view.dateOrCadence)]] as const)
             : []),
         ] as const)
-      : ([["Date or cadence", readableSchedule(view.dateOrCadence)]] as const)),
+      : ([
+          ["Date or cadence", eventScheduleLabel(view.dateOrCadence)],
+        ] as const)),
     ...(place
       ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
       : []),
@@ -581,7 +556,7 @@ export default async function EventDetailPage({ params }: Props) {
       <GoingPanel
         eventId={record.id}
         date={upcomingDate}
-        dateLabel={longEventDate(upcomingDate)}
+        dateLabel={longDate(upcomingDate)}
         secondary={!native}
       />
     ) : null;
@@ -609,7 +584,7 @@ export default async function EventDetailPage({ params }: Props) {
       subtitle={
         upcomingDate
           ? `Hosted by ${view.host}`
-          : `Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`
+          : `Hosted by ${view.host} · ${eventScheduleLabel(view.dateOrCadence)}`
       }
       summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)}${view.audience.trim() ? ` for ${view.audience}` : ""}.`}
       host={host?.displayName ?? view.host}
@@ -838,9 +813,7 @@ function RelatedList({
       <h3 className={styles["asideTitle"]}>{title}</h3>
       {rows.map((row) => (
         <Link key={row.id} href={row.path}>
-          {showName
-            ? `${row.name} · ${row.dateLabel}`
-            : longEventDate(row.date)}
+          {showName ? `${row.name} · ${row.dateLabel}` : longDate(row.date)}
         </Link>
       ))}
     </nav>

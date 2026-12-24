@@ -18,12 +18,13 @@ export function eventPageDescriptors(context: {
   firstSeen: FirstSeenEntries;
 }): PublicPageDescriptor[] {
   const { events, records, today, firstSeen } = context;
-  const firstSeenAt = (event: { id: string }) =>
-    firstSeen[event.id]?.firstSeenAt;
+  // A page changes when a listing is added, not on each daily source read.
+  const firstSeenAt = (event: PublishedEvent) =>
+    firstSeen[event.id]?.firstSeenAt ?? event.checkedAt;
   const past = collectPastEventEntries(today, records, firstSeen);
-  const lists = indexableEventListPages(events, today, firstSeenAt);
-  const hubs = indexableEventHubPages(events, today, past, firstSeenAt);
-  const holidays = indexableHolidayPages(events, today, firstSeenAt);
+  const lists = indexableEventListPages(events, today);
+  const hubs = indexableEventHubPages(events, today, past);
+  const holidays = indexableHolidayPages(events, today);
   const indexed = searchIndexedEventIds(events, today);
   // Pages for events that already happened keep answering, so recent ones
   // stay offered. lastmod is when the event left its source, never today.
@@ -42,7 +43,7 @@ export function eventPageDescriptors(context: {
     ...[...lists, ...hubs, ...holidays].map(
       (page): PublicPageDescriptor => ({
         path: page.path,
-        lastModified: page.lastModified,
+        lastModified: page.events.map(firstSeenAt).sort().at(-1),
         changeFrequency: "daily",
         priority: 0.7,
       }),
@@ -52,7 +53,7 @@ export function eventPageDescriptors(context: {
       .map(
         (event): PublicPageDescriptor => ({
           path: eventPath(event.id),
-          lastModified: firstSeenAt(event) ?? event.checkedAt,
+          lastModified: firstSeenAt(event),
           changeFrequency: event.isRecurring ? "weekly" : "monthly",
           priority: event.startDate ? 0.65 : 0.55,
         }),

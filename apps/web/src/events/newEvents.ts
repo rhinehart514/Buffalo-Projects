@@ -1,4 +1,5 @@
 import { isForBuilders } from "./builderEvents";
+import { shortDate, shortDay } from "./pageText";
 import type { PublishedEvent } from "./schema";
 import {
   type EventSeriesGroup,
@@ -12,7 +13,7 @@ import { eventVenueLabel } from "./venues";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { eventPath } from "@/lib/pagePaths";
-import { dayNumber, formatBuffaloDate } from "@/time/buffaloDate";
+import { dayNumber } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
 const NEW_WINDOW_MS = 7 * DAY_MS;
@@ -31,10 +32,6 @@ export interface NewEvent {
   readonly next: string;
   readonly forBuilders: boolean;
 }
-
-/** "Jan 1" */
-const shortDate = (date: string) =>
-  formatBuffaloDate(date, { month: "short", year: undefined });
 
 /** How often a series comes round, read from its dates alone. */
 export function cadence(dates: readonly string[]): string {
@@ -72,11 +69,7 @@ function rowOf(series: EventSeriesGroup): NewEvent {
     when:
       dates.length > 1
         ? `${cadence(dates)}, next ${shortDate(dates[0]!)}`
-        : formatBuffaloDate(dates[0]!, {
-            weekday: "short",
-            month: "short",
-            year: undefined,
-          }),
+        : shortDay(dates[0]!),
     next: dates[0]!,
     forBuilders: isForBuilders(event),
   };

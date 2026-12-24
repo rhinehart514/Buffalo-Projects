@@ -1,7 +1,7 @@
+import { eventDayLabel, eventTimeLabel } from "./eventLabels";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
-import { eventTimeLabel, type EventTopic } from "./topics";
-import { eventDayLabel } from "./venuePhoto";
+import type { EventTopic } from "./topics";
 
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
 import { eventPath } from "@/lib/pagePaths";

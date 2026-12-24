@@ -19,7 +19,7 @@ const httpsUrl = z.url({
 
 export const RELEVANCE_CATEGORIES = EVENT_CATEGORIES;
 
-export type RelevanceCategory = (typeof RELEVANCE_CATEGORIES)[number];
+export type RelevanceCategory = (typeof EVENT_CATEGORIES)[number];
 
 export const RELEVANCE_CATEGORY_LABELS: Record<RelevanceCategory, string> = {
   startups: "Founders and startups",
@@ -69,7 +69,7 @@ export const EventOrganizationRecordSchema = z.strictObject({
 });
 
 export const EventRelevanceSchema = z.strictObject({
-  category: z.enum(RELEVANCE_CATEGORIES),
+  category: z.enum(EVENT_CATEGORIES),
   /** Jev's probability that the event is public; it passed RELEVANCE_GATE. */
   probability: z.number().min(0).max(1),
   /**

@@ -1,7 +1,7 @@
 import {
   buffaloDateTime,
-  parseLocalEventTiming,
-  statesEndTime,
+  readEventSchedule,
+  scheduleTiming,
 } from "./eventTiming";
 import { eventLocation, hasPhysicalVenue } from "./venues";
 
@@ -78,7 +78,8 @@ function admissionFields(
  * Event node; their pages still describe them.
  */
 export function eventStructuredData(input: EventStructuredDataInput) {
-  const timing = parseLocalEventTiming(input.dateOrCadence, input.upcomingDate);
+  const schedule = readEventSchedule(input.dateOrCadence);
+  const timing = scheduleTiming(schedule, input.upcomingDate);
   if (
     !input.upcomingDate ||
     !timing ||
@@ -87,7 +88,6 @@ export function eventStructuredData(input: EventStructuredDataInput) {
   ) {
     return null;
   }
-  const endStated = statesEndTime(input.dateOrCadence);
   // A date range without times; a timed start with no stated end has none.
   const multiDay =
     timing.startMinutes === null && timing.endDate !== timing.startDate;
@@ -97,11 +97,12 @@ export function eventStructuredData(input: EventStructuredDataInput) {
     name: input.name,
     description: input.description,
     startDate: buffaloDateTime(timing.startDate, timing.startMinutes),
-    endDate: endStated
-      ? buffaloDateTime(timing.endDate, timing.endMinutes)
-      : multiDay
-        ? timing.endDate
-        : undefined,
+    endDate:
+      schedule.endMinutes !== null
+        ? buffaloDateTime(timing.endDate, timing.endMinutes)
+        : multiDay
+          ? timing.endDate
+          : undefined,
     eventStatus: "https://schema.org/EventScheduled",
     ...eventLocation(input.venue, input.registrationUrl, input.host),
     organizer: { "@type": "Organization", ...input.organizer },
