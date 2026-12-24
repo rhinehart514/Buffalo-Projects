@@ -56,13 +56,13 @@ import {
   FigureGrid,
   RowHead,
   SinceMark,
-  SourceStamp,
   StageGlyph,
   StageIcon,
   STAGES,
   stageWord,
   type StageName,
 } from "@/components/patterns/Instrument";
+import { SourceStamp } from "@/components/patterns/PageHead";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekAction, PeekNote } from "@/components/patterns/Peek";
 import { Sheet } from "@/components/patterns/Sheet";
@@ -1209,7 +1209,7 @@ function ProjectPeek({
         </section>
       ) : null}
       <ProjectLadder stage={item.project.stage} r={r} compact />
-      {stamp ? <SourceStamp {...stamp} /> : null}
+      {stamp ? <SourceStamp {...stamp} look="frame" /> : null}
       {r && r.connected.length ? (
         <>
           <FigureGrid label="Measures" columns={2}>

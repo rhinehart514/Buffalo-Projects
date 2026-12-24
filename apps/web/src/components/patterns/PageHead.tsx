@@ -162,6 +162,13 @@ export interface SourceStampProps {
   readonly ask?: boolean;
   /** Fixed in tests and fixtures; the page's render time otherwise. */
   readonly now?: Date;
+  /**
+   * `frame`: one unbroken line with the exact time and no "ago", for the
+   * signed-in frame. `row`: inside a row that already names the source, only
+   * the time shows, amber once stale; the whole line stays its accessible
+   * name.
+   */
+  readonly look?: "page" | "frame" | "row";
 }
 
 /** Where a person adds Buffalo Projects to Claude or ChatGPT. */
@@ -196,6 +203,7 @@ export function SourceStamp({
   staleAfterHours = 48,
   ask = false,
   now = new Date(),
+  look = "page",
 }: SourceStampProps) {
   const dayOnly = checkedAt ? DAY_ONLY.test(checkedAt) : false;
   const checked = checkedAt
@@ -208,20 +216,33 @@ export function SourceStamp({
     ? (dayOnly ? DAY_FORMAT : TIME_FORMAT).format(valid)
     : null;
   return (
-    <p className={styles["stamp"]} data-slot="source-stamp">
+    <p
+      className={styles["stamp"]}
+      data-slot="source-stamp"
+      data-look={look}
+      data-stale={stale ? "" : undefined}
+    >
       <Freshness
         state={stale ? "stale" : "current"}
         size="sm"
         label={stale ? "Checked on an earlier day" : "Checked recently"}
       />
       <span>
-        From {from}
+        {look === "row" ? (
+          <span className="sr-only">From {from} · checked </span>
+        ) : (
+          <>From {from}</>
+        )}
         {when && checkedAt ? (
           <>
-            {" · checked "}
+            {look === "row" ? null : " · checked "}
             <time dateTime={checkedAt}>{when}</time>
-            <CheckedAgo at={checkedAt} dayOnly={dayOnly} />
+            {look === "page" ? (
+              <CheckedAgo at={checkedAt} dayOnly={dayOnly} />
+            ) : null}
           </>
+        ) : look === "row" ? (
+          "Not read yet"
         ) : null}
         {ask ? (
           <>

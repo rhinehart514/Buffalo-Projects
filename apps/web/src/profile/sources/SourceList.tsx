@@ -14,8 +14,8 @@ import {
   ChartRow,
   ChartTable,
   RowHead,
-  SourceStamp,
 } from "@/components/patterns/Instrument";
+import { SourceStamp } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { kindMark, kindMarks } from "@/profile/marks";
 import { dayWord, times } from "@/profile/projects/measures/words";
@@ -79,7 +79,7 @@ function Stamp({ row }: { row: SourceRow }) {
   if (needsYou(row)) {
     return <span className={styles["stateWord"]}>{STATE_WORD[row.state]}</span>;
   }
-  return <SourceStamp from={row.label} checkedAt={row.lastReadAt} size="row" />;
+  return <SourceStamp from={row.label} checkedAt={row.lastReadAt} look="row" />;
 }
 
 export function SourceList({

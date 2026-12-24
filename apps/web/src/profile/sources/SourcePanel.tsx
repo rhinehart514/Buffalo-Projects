@@ -9,11 +9,8 @@ import { CoverageTiles } from "./CoverageMap";
 import styles from "./sources.module.css";
 
 import { Link } from "@/components/common/Link";
-import {
-  BrandMark,
-  SourceStamp,
-  StageGlyph,
-} from "@/components/patterns/Instrument";
+import { BrandMark, StageGlyph } from "@/components/patterns/Instrument";
+import { SourceStamp } from "@/components/patterns/PageHead";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekSection } from "@/components/patterns/Peek";
 import { Sheet } from "@/components/patterns/Sheet";
@@ -197,7 +194,7 @@ export function SourcePanel({
                     <SourceStamp
                       from={row.label}
                       checkedAt={row.lastReadAt}
-                      size="row"
+                      look="row"
                     />
                   )}
                   {row.canChange ? (

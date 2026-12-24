@@ -3,11 +3,15 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { PageCrumbs, type PageCrumb } from "./PageHead";
+import {
+  PageCrumbs,
+  type PageCrumb,
+  SourceStamp,
+  type SourceStampProps,
+} from "./PageHead";
 
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
-import { Freshness } from "@/components/ui/Freshness";
 import { Popover } from "@/components/ui/Popover";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -37,86 +41,6 @@ import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
  * (StageGlyph), and an EmptySlot that names the source that would fill it.
  * The charts are in Chart.tsx.
  */
-
-/* ---------- the proof stamp ---------- */
-
-/**
- * Interim copy of `SourceStamp` from branch t3/brand-sections-features
- * (components/patterns/PageHead), same props, signed-in use only (no
- * `ask`). Once that branch merges, replace this function and its
- * interface with `export { SourceStamp, type SourceStampProps } from
- * "./PageHead";` and every page keeps working.
- */
-export interface SourceStampProps {
-  /** Whose word it is, after "From": "GitHub". */
-  readonly from: string;
-  /** When we last read those sources: an instant, or a calendar day. */
-  readonly checkedAt: string | null;
-  /** Hours before the check counts as an earlier one. Default 48. */
-  readonly staleAfterHours?: number;
-  /** Fixed in tests and fixtures; the page's render time otherwise. */
-  readonly now?: Date;
-  /**
-   * `row`: inside a row that already names the source (Sources), only the
-   * time shows; the whole line stays its accessible name.
-   */
-  readonly size?: "line" | "row";
-}
-
-const STAMP_TIME = new Intl.DateTimeFormat("en-US", {
-  timeZone: BUFFALO_TIME_ZONE,
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
-export function SourceStamp({
-  from,
-  checkedAt,
-  staleAfterHours = 48,
-  now = new Date(),
-  size = "line",
-}: SourceStampProps) {
-  const checked = checkedAt ? new Date(checkedAt) : null;
-  const valid = checked && !Number.isNaN(checked.getTime()) ? checked : null;
-  const stale =
-    !valid || now.getTime() - valid.getTime() > staleAfterHours * 3_600_000;
-  return (
-    <p
-      className={styles["stamp"]}
-      data-slot="source-stamp"
-      data-size={size}
-      data-stale={stale ? "" : undefined}
-    >
-      <Freshness
-        state={stale ? "stale" : "current"}
-        size="sm"
-        label={stale ? "Checked on an earlier day" : "Checked recently"}
-      />
-      {size === "row" ? (
-        <span>
-          <span className="sr-only">From {from} · checked </span>
-          {valid && checkedAt ? (
-            <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
-          ) : (
-            "Not read yet"
-          )}
-        </span>
-      ) : (
-        <span>
-          From {from}
-          {valid && checkedAt ? (
-            <>
-              {" · checked "}
-              <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
-            </>
-          ) : null}
-        </span>
-      )}
-    </p>
-  );
-}
 
 /* ---------- the page bar ---------- */
 
@@ -160,7 +84,7 @@ export function PageBar({
           <div className={styles["barEnd"]}>
             {stamp ? (
               <span className={styles["barStamp"]}>
-                <SourceStamp {...stamp} />
+                <SourceStamp {...stamp} look="frame" />
               </span>
             ) : null}
             {tools}
