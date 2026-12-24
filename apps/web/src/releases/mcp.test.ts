@@ -5,9 +5,17 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
+import { RELEASES_RESOURCE } from "./mcp";
+
 import { createPublicMcpServer } from "../../app/mcp/publicServer";
 
 describe("buffalo://releases on the public MCP", () => {
+  it("says the run in the words agents already read", () => {
+    expect(RELEASES_RESOURCE.metadata.description).toContain(
+      "One release every weekday from Dec 18, 2026 to Jan 1, 2027:",
+    );
+  });
+
   it("is listed, and reads back only the releases live today", async () => {
     const server = createPublicMcpServer({
       events: { today: () => "2026-12-18" },

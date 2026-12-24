@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { SEND_LABEL, type FeedbackKind, type FeedbackNote } from "./feedback";
 import type { ShipEntry } from "./log";
 import type { WhatsNewTab } from "./store";
 import styles from "./WhatsNew.module.css";
@@ -14,6 +13,11 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Textarea } from "@/components/ui/Textarea";
 import { Bug, Lightbulb, X } from "@/icons";
 import { cn } from "@/lib/utils";
+import {
+  SEND_LABEL,
+  type FeedbackKind,
+  type FeedbackNote,
+} from "@/releases/feedback/feedback";
 
 export interface WhatsNewDialogProps {
   open: boolean;

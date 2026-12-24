@@ -1,5 +1,5 @@
 import { liveReleases, RELEASE_RUN, type Release } from "@/releases/releases";
-import { isWeekend, addDays } from "@/time/buffaloDate";
+import { addDays, formatBuffaloDate, isWeekend } from "@/time/buffaloDate";
 
 /*
  * Where the holiday card stands for the workspace (canvas: Explore ·
@@ -10,6 +10,17 @@ import { isWeekend, addDays } from "@/time/buffaloDate";
 
 /** The last door. The card stays one click away until this day. */
 export const SEASON_LAST_DOOR = "2027-01-05";
+
+/** "Dec 18". */
+function monthDay(date: string): string {
+  return formatBuffaloDate(date, { month: "short", year: undefined });
+}
+
+/** "Jan 5". */
+export const LAST_DOOR_WORDS = monthDay(SEASON_LAST_DOOR);
+
+/** "Dec 18 – Jan 5". */
+export const SEASON_RUN_WORDS = `${monthDay(RELEASE_RUN.from)} – ${LAST_DOOR_WORDS}`;
 
 /** Every door's date on the calendar, Dec 18 to Jan 1, then Jan 5. Weekends included: they are drawn, and marked off. */
 export function seasonDoorDates(): string[] {

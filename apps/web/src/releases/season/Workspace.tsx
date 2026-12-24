@@ -11,7 +11,12 @@ import {
 } from "react";
 
 import { EarlyBuilderPass } from "./EarlyBuilderPass";
-import { insideLabel, nextDoorSentence, type SeasonNow } from "./handoff";
+import {
+  insideLabel,
+  LAST_DOOR_WORDS,
+  nextDoorSentence,
+  type SeasonNow,
+} from "./handoff";
 import { isPassDay } from "./season";
 import { SeasonCard } from "./SeasonCard";
 import styles from "./Workspace.module.css";
@@ -167,7 +172,8 @@ export function SeasonPanel({
           <span className={styles["bannerKicker"]}>Season’s</span>
           <span className={styles["bannerTitle"]}>Launchings</span>
           <p className={styles["bannerSub"]}>
-            A door every weekday until Jan 5. {nextDoorSentence(now)}
+            A door every weekday until {LAST_DOOR_WORDS}.{" "}
+            {nextDoorSentence(now)}
           </p>
         </div>
         <div ref={envelope} className={styles["bannerEnvelope"]}>

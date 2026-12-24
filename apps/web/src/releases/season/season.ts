@@ -1,4 +1,9 @@
-import { doorNumber, SEASON_LAST_DOOR, seasonDoorDates } from "./handoff";
+import {
+  doorNumber,
+  SEASON_LAST_DOOR,
+  SEASON_RUN_WORDS,
+  seasonDoorDates,
+} from "./handoff";
 
 import { counted } from "@/lib/counted";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
@@ -116,7 +121,7 @@ export function countLine(doors: readonly SeasonDoor[]): string {
   const open = doors.filter((door) => door.state === "open").length;
   const togo = all - open;
   const tail = togo === 0 ? `all ${all} open` : `${open} open, ${togo} to go`;
-  return `Dec 18 – Jan 5 · ${tail}`;
+  return `${SEASON_RUN_WORDS} · ${tail}`;
 }
 
 /** The door a returning visitor wants: today's on a weekday, else the newest open, else the first. */
@@ -302,5 +307,3 @@ export function weeklyDoors(today: string): WeeklyDoor[] {
     };
   });
 }
-
-export { SEASON_LAST_DOOR };

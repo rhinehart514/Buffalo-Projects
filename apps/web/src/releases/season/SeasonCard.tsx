@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { LAST_DOOR_WORDS } from "./handoff";
 import {
   countLine,
   doorByNumber,
@@ -417,7 +418,7 @@ function DoorCell({
             </span>
             {last ? (
               <span className={styles["lastText"]}>
-                <span className={styles["lastNumber"]}>Jan 5</span>
+                <span className={styles["lastNumber"]}>{LAST_DOOR_WORDS}</span>
                 <span className={styles["lastLine"]}>
                   {open
                     ? "Open: you're an early builder"
@@ -680,8 +681,8 @@ function Tag({
               <div className={styles["optInText"]}>
                 <p className={styles["optInTitle"]}>Be an early builder</p>
                 <p className={styles["optInNote"]}>
-                  Sign up before Jan 5. After that, new capabilities reach you
-                  first.
+                  Sign up before {LAST_DOOR_WORDS}. After that, new capabilities
+                  reach you first.
                 </p>
               </div>
               <a className={styles["countMeIn"]} href={SEASON_JOIN_PATH}>
