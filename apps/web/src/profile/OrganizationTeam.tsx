@@ -13,6 +13,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import type { z } from "zod";
 
 import instrument from "./Instrument.module.css";
 import { Line } from "./OfferingComposer";
@@ -38,10 +39,11 @@ import { postedJobKeyIn, postedJobPath } from "@/jobs/jobSlugs";
 import { displayHost } from "@/lib/displayHost";
 import { eventPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
-import type {
-  AdjustedRecordType,
-  AdjustmentFields,
-  OrganizationAdjustment,
+import {
+  adjustmentFieldsSchema,
+  type AdjustedRecordType,
+  type AdjustmentFields,
+  type OrganizationAdjustment,
 } from "@/organizationRecord/adjustmentContracts";
 import {
   ANSWER_LABELS,
@@ -52,11 +54,28 @@ import type { OrganizationOffering } from "@/organizationRecord/offeringContract
 import { standingLine } from "@/organizationRecord/postedJobStanding";
 import type { OpenRole } from "@/organizations/openRolesRead";
 import { teamOnPageClient } from "@/organizations/teamOnPageClient";
-import type {
-  TeamOnPageCommand,
-  TeamOnPageRecord,
+import {
+  describeCommandSchema,
+  type TeamOnPageCommand,
+  type TeamOnPageRecord,
 } from "@/organizations/teamOnPageContracts";
 import { watchSignedIn } from "@/services/http/clientAuth";
+
+/** How long each line may run, from the contract the route checks it against. */
+const LIMITS = {
+  pay: longest(adjustmentFieldsSchema.shape.pay),
+  location: longest(adjustmentFieldsSchema.shape.location),
+  note: longest(adjustmentFieldsSchema.shape.note),
+  description: longest(describeCommandSchema.shape.description),
+  website: longest(describeCommandSchema.shape.website),
+  linkName:
+    describeCommandSchema.shape.links.element.shape.label.maxLength ??
+    undefined,
+};
+
+function longest(field: z.ZodNullable<z.ZodString>): number | undefined {
+  return field.unwrap().maxLength ?? undefined;
+}
 
 /**
  * The Organization's page as its own people see it. The page is cached for
@@ -845,7 +864,7 @@ function AdjustmentSheet({
                 variant="surface"
                 className={composer["text"]}
                 aria-label="Pay, as you state it"
-                maxLength={120}
+                maxLength={LIMITS.pay}
                 placeholder="$62,000–$70,000 a year"
                 value={fields.pay ?? ""}
                 onChange={(event) =>
@@ -863,7 +882,7 @@ function AdjustmentSheet({
               variant="surface"
               className={composer["text"]}
               aria-label="Where it really is"
-              maxLength={160}
+              maxLength={LIMITS.location}
               placeholder="East Aurora, NY"
               value={fields.location ?? ""}
               onChange={(event) =>
@@ -879,7 +898,7 @@ function AdjustmentSheet({
               variant="surface"
               className={composer["text"]}
               aria-label="A line with it"
-              maxLength={280}
+              maxLength={LIMITS.note}
               placeholder={role ? "Hiring two for spring" : "Doors at 6"}
               value={fields.note ?? ""}
               onChange={(event) =>
@@ -1167,7 +1186,7 @@ export function TeamAbout({ children }: { children: ReactNode }) {
             ref={area}
             className={t["ledeField"]}
             rows={2}
-            maxLength={4000}
+            maxLength={LIMITS.description}
             value={description}
             placeholder={`What ${team.organizationName} does, and for whom`}
             onChange={(event) => setDescription(event.target.value)}
@@ -1181,7 +1200,7 @@ export function TeamAbout({ children }: { children: ReactNode }) {
             inputMode="url"
             autoCapitalize="none"
             spellCheck={false}
-            maxLength={2000}
+            maxLength={LIMITS.website}
             placeholder="acme.com"
             value={website}
             onChange={(event) => setWebsite(event.target.value)}
@@ -1195,7 +1214,7 @@ export function TeamAbout({ children }: { children: ReactNode }) {
                 variant="surface"
                 className={t["field"]}
                 aria-label={`Link ${index + 1} name`}
-                maxLength={100}
+                maxLength={LIMITS.linkName}
                 placeholder="Careers"
                 value={link.label}
                 onChange={(event) =>
