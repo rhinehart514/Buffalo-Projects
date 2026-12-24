@@ -7,8 +7,8 @@ import { z } from "zod";
 import { RECORD_COLLECTIONS, findProject } from "./collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "./core";
 import { prepareMembers } from "./membersStore";
+import { deleteProjectTree } from "./projectTreeStore";
 import { readReadingsAfterCheck, type ProjectReadings } from "./readings";
-import {} from "./store";
 
 // Which Team a Project is in (docs/product.md). One document per
 // project, keyed by its id, so a project is in one team at most. Only a person
@@ -142,13 +142,29 @@ export async function unlinkProjectFromTeam(
 /**
  * A project leaves its team: the teammates the team put on it come off first,
  * then the link goes, so nobody keeps the project after the team lets it go.
+ * One whose owner has gone (a deleted account) and that only the team was on
+ * has nobody left, so it is deleted.
  */
 export async function releaseLink(
   db: Firestore,
   projectId: string,
   now: Date,
 ): Promise<void> {
-  await syncTeamAccess(db, projectId, null, now);
+  const link = linkSchema.safeParse(
+    (await links(db).doc(projectId).get()).data(),
+  ).data;
+  const project = link ? await findProject(db, projectId) : null;
+  if (
+    link &&
+    project &&
+    Object.entries(project.members).every(
+      ([uid, role]) => role === "contributor" && link.granted.includes(uid),
+    )
+  ) {
+    await deleteProjectTree(db, projectId);
+  } else {
+    await syncTeamAccess(db, projectId, null, now);
+  }
   await links(db).doc(projectId).delete();
 }
 

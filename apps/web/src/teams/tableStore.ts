@@ -159,17 +159,22 @@ export async function readTeamTable(
   const projects = reach
     ? all.filter((row) => reach.includes(row.project.id))
     : all;
-  const inTeam = new Set(projects.map((row) => row.project.id));
+  const inTeam = new Set(all.map((row) => row.project.id));
+  const readable = new Set(projects.map((row) => row.project.id));
   const columnIds = new Set(settings.columns.map((column) => column.id));
   const values: TeamValue[] = [];
   const stale: DocumentReference[] = [];
   for (const doc of valueSnap.docs) {
     const value = teamValueSchema.safeParse(doc.data()).data;
     // A project that left the team, or a column since removed: drop what was written.
-    if (value && inTeam.has(value.projectId) && columnIds.has(value.columnId)) {
-      values.push(value);
-    } else if (value) {
+    // One this key doesn't reach is still the team's, so it is only left out.
+    if (!value) {
+      continue;
+    }
+    if (!inTeam.has(value.projectId) || !columnIds.has(value.columnId)) {
       stale.push(doc.ref);
+    } else if (readable.has(value.projectId)) {
+      values.push(value);
     }
   }
   await Promise.all(stale.map((ref) => ref.delete().catch(() => undefined)));
