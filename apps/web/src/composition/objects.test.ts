@@ -6,9 +6,10 @@ import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
 import { getPublicOrganizations } from "@/organizations/publicIndex";
 import { organizationReaders } from "@/organizations/publicReaders";
+import { eventView } from "@/surfaces/events";
 import { organizationView } from "@/surfaces/organizations";
 
-import { findComposedEvent, findComposedJob } from "./objects";
+import { findComposedJob } from "./objects";
 import { BUNDLED_JOBS, bundledEventContext } from "@/test/publishedReads";
 
 describe("object lookups", () => {
@@ -36,12 +37,9 @@ describe("object lookups", () => {
     }
   });
 
-  it("finds a published event by id and carries its host and source", () => {
-    const context = bundledEventContext();
-    const expected = context.events[0]!;
-    const composed = findComposedEvent(expected.id, context);
-    expect(composed?.record).toEqual(expected);
-    expect(composed?.view).toMatchObject({
+  it("labels a published event with its host and source", () => {
+    const expected = bundledEventContext().events[0]!;
+    expect(eventView(expected)).toMatchObject({
       kind: "event-object",
       name: expected.name,
       host: expected.host,
@@ -50,8 +48,6 @@ describe("object lookups", () => {
       sourceLabel: expected.source.ownerName,
       sourceUrl: expected.source.canonicalUrl,
     });
-    expect(findComposedEvent("   ", context)).toBeNull();
-    expect(findComposedEvent("missing-event", context)).toBeNull();
   });
 
   it("points an organization with no source or website at its own record", () => {

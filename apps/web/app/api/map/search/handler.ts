@@ -74,7 +74,7 @@ export function createPublicMapSearchHandler({
       now(),
     );
     await within(
-      record(request, observePublicMapSearch(response, items, "ask")),
+      record(request, observePublicMapSearch(response, items)),
       DEMAND_BUDGET_MS,
     );
     const headers = new Headers({

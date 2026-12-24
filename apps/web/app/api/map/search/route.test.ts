@@ -99,7 +99,6 @@ describe("POST /api/map/search", () => {
     expect(record).toHaveBeenCalledWith(
       expect.any(Request),
       expect.objectContaining({
-        surface: "ask",
         query: "beginner build event",
         resultCount: 1,
         vocabulary: expect.any(Set),

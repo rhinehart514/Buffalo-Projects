@@ -37,7 +37,7 @@ const response: PublicSearchResponse = {
   ],
   relaxations: [],
 };
-const search = observePublicMapSearch(response, [], "ask");
+const search = observePublicMapSearch(response, []);
 const request = (headers: HeadersInit = { "user-agent": FIREFOX }) =>
   new Request("http://localhost/api/map/search", { method: "POST", headers });
 
@@ -86,19 +86,18 @@ it("writes the typed signal, without the raw query", async () => {
   expect(JSON.stringify(signals[0])).not.toMatch(/jane|doe|firefox/iu);
 });
 
-it("records a miss's redacted words, marked with where the search came from", async () => {
+it("records a miss's redacted words", async () => {
   void recorder()(
     request(),
     observePublicMapSearch(
       { ...response, query: "Welding near 14201", results: [] },
       [],
-      "filter",
     ),
   );
   await tasks[0]?.();
   expect(signals[0]).toMatchObject({
     resultCount: 0,
-    surface: "filter",
+    surface: "ask",
     zeroResultText: "welding near",
   });
 });

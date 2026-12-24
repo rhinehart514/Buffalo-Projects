@@ -8,6 +8,7 @@ import {
   listOpenFunding,
 } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS, type FundingProgram } from "@/funding/contracts";
+import { noun } from "@/lib/counted";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type { OpenRolesRead } from "@/organizations/openRolesRead";
@@ -242,7 +243,7 @@ function upFor({ days, floor }: OpenRolesRead["roles"][number]): string {
   }
   return days === 0
     ? "New today"
-    : `Up ${days}${floor ? "+" : ""} ${days === 1 ? "day" : "days"}`;
+    : `Up ${days}${floor ? "+" : ""} ${noun(days, "day")}`;
 }
 
 /** One Organization's open jobs, in the order its page lists them. */

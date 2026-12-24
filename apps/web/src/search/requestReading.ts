@@ -1,6 +1,7 @@
 // Reads the time and event-topic words of a plain request as filters. Shared
 // by find_what_matters and /api/map/search, so both mean the same dates.
 
+import { EVENT_NOUNS, EVENT_WORDS, JOB_WORDS } from "./requestWords";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
 import { EVENT_TOPIC_WORDS, topicsNamedIn } from "@/events/topicWords";
@@ -284,25 +285,17 @@ function spanOf(one: RequestWindow, other: RequestWindow): RequestWindow {
   };
 }
 
-/** Words that ask for events in general, not a topic or a required term. */
-const EVENT_NOUNS =
-  /\b(?:events?|meetups?|meet-ups?|happenings?|things to do|stuff to do|going on|happening)\b/gu;
 /** "where can I meet other founders" asks for events without saying so. */
 const MEET_WORDS = /\b(?:meet|meeting up|network with|hang ?out)\b/u;
 /** The words around such a request, none of which an event must contain. */
 const ASKING_WORDS =
   /\b(?:where|what's|whats|what|who|which|how|can|could|do|is|are|there|i|we|my|me|to|go|going|attend|find|show|see|any|some|other|new|local|good|best|people|folks|meet|meeting up|network with|hang ?out|with|upcoming|about|for)\b/gu;
-/** Kinds of event: naming one asks for events, as "events" does. */
-const EVENT_KINDS =
-  /\b(?:hackathons?|workshops?|concerts?|festivals?|lectures?|mixers?|fairs?|activities|open mics?|pitch (?:nights?|competitions?|events?))\b/u;
 /**
  * Words with a topic that still name something narrower. They stay required,
  * so a request for a hackathon is not answered with any tech event as if it
  * were one; when none is listed, `easier` offers the topic and says so.
  */
 const NARROW_WORDS = /\b(?:hackathons?|pitch|makerspace|open mics?)\b/gu;
-const JOB_WORDS =
-  /\b(?:jobs?|roles?|hiring|careers? at|positions?|openings?)\b/u;
 const REGION_WORDS =
   /\b(?:in|near|around|across)?\s*(?:buffalo|wny|western new york|erie county)\b/gu;
 
@@ -389,9 +382,7 @@ export function readTopics(
   read: (topic: string) => boolean = () => true,
 ): ParsedRequest {
   let rest = text;
-  const asksForEvents =
-    EVENT_NOUNS.test(rest) || EVENT_KINDS.test(rest) || MEET_WORDS.test(rest);
-  EVENT_NOUNS.lastIndex = 0;
+  const asksForEvents = EVENT_WORDS.test(rest) || MEET_WORDS.test(rest);
   const eventsOnly = kinds
     ? kinds.length === 1 && kinds[0] === "event"
     : !JOB_WORDS.test(rest) && (asksForEvents || window !== null);

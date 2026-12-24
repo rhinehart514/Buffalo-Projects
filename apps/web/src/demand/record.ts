@@ -19,13 +19,7 @@ interface RecorderDependencies {
 
 export type SearchDemandInput = Pick<
   Parameters<typeof demandSignal>[0],
-  | "query"
-  | "filters"
-  | "mode"
-  | "layers"
-  | "resultCount"
-  | "vocabulary"
-  | "surface"
+  "query" | "filters" | "mode" | "layers" | "resultCount" | "vocabulary"
 >;
 
 export type RecordSearchDemand = (
@@ -65,7 +59,6 @@ export function createDemandRecorder({
         vocabulary: search.vocabulary,
         connection: `${ipIdentifier(request)}|${request.headers.get("user-agent") ?? ""}`,
         day: new Date().toISOString().slice(0, 10),
-        surface: search.surface,
         query: search.query,
       });
       return schedule(async () => {

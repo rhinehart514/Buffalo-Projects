@@ -54,7 +54,6 @@ function signal(
       vocabulary: publicVocabulary(items),
       connection: "ip:203.0.113.9|Firefox",
       day: "2026-09-25",
-      surface: "ask",
       query,
     }),
     ...overrides,
@@ -100,7 +99,6 @@ describe("demandSignal", () => {
         vocabulary: publicVocabulary(items),
         connection,
         day,
-        surface: "filter",
         query,
       }).visitorBucket;
     const first = bucket("maker events", "2026-09-25", "ip:a");

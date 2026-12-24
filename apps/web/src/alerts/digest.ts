@@ -7,16 +7,14 @@ import type { Interest, InterestMatch } from "@/interest/contracts";
 import { matchInterests } from "@/interest/matches";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import type { BuffaloNowProjection } from "@/queries/buffaloNow";
+import { renderBuffaloNowMap } from "@/search/data";
 import {
   interpretPublicSearchQuery,
   RERANK,
   rerankPublicSearchHits,
 } from "@/search/publicSearchJev";
 import type { PublicSearchIntent } from "@/search/searchContract";
-import {
-  matchPublicSearch,
-  publicSearchInventory,
-} from "@/search/searchMatching";
+import { matchPublicSearch } from "@/search/searchMatching";
 import {
   hitKey,
   type PublicSearchHit,
@@ -175,7 +173,7 @@ export function newMapItems(
 ): PublicMapItem[] {
   const jobs = presentSince(ledger.jobs, since);
   const events = presentSince(ledger.events, since);
-  return publicSearchInventory({
+  return renderBuffaloNowMap({
     ...projection,
     data: {
       ...projection.data,

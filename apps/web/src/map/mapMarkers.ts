@@ -4,6 +4,7 @@ import { getImageProps } from "next/image";
 import { mapGeometryLocationKey, markerInitials } from "./geometryValues";
 import styles from "./PublicMapCanvas.module.css";
 
+import { counted } from "@/lib/counted";
 import type { PublicMapFieldItem, PublicMapGeometry } from "@/search/types";
 
 /**
@@ -138,19 +139,13 @@ export function updateAreaMarkerContent(
     ({ item }) => item.kind === "job",
   ).length;
   const summary = [
-    group.jobCount
-      ? `${group.jobCount.toLocaleString("en-US")} ${group.jobCount === 1 ? "job" : "jobs"}`
-      : null,
-    group.eventCount
-      ? `${group.eventCount.toLocaleString("en-US")} ${group.eventCount === 1 ? "event" : "events"}`
-      : null,
+    group.jobCount ? counted(group.jobCount, "job") : null,
+    group.eventCount ? counted(group.eventCount, "event") : null,
   ]
     .filter((value): value is string => Boolean(value))
     .join(" · ");
   const identitySummary = [
-    jobOrganizations
-      ? `${jobOrganizations.toLocaleString("en-US")} ${jobOrganizations === 1 ? "organization" : "organizations"}`
-      : null,
+    jobOrganizations ? counted(jobOrganizations, "organization") : null,
     group.eventCount
       ? `${group.eventCount.toLocaleString("en-US")} event series`
       : null,

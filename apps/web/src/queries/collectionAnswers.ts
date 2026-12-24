@@ -1,5 +1,5 @@
 import { isPlausibleJobPay } from "@/jobs/payPlausibility";
-import { listOf } from "@/lib/counted";
+import { counted, listOf } from "@/lib/counted";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import {
   formatPayRange,
@@ -46,10 +46,10 @@ export function collectionSummary(projection: JobCollectionProjection): string {
   const { jobs, facts } = projection.data;
   const recent = collectionRecentPostings(projection);
   const dates = recent.dated
-    ? `${count(recent.recent, "posting is", "postings are")} dated in the last 7 days (${formatBuffaloDate(recent.since, { year: undefined })}–${formatBuffaloDate(recent.through)}).`
+    ? `${counted(recent.recent, "posting is", "postings are")} dated in the last 7 days (${formatBuffaloDate(recent.since, { year: undefined })}–${formatBuffaloDate(recent.through)}).`
     : "Employer posting dates are not available.";
   const missing = jobs.length - recent.dated;
-  return `${count(jobs.length, "current opening")} from ${count(facts.employers, "employer")}. ${dates}${recent.dated && missing ? ` ${count(missing, "listing has", "listings have")} no current posting date.` : ""}`;
+  return `${counted(jobs.length, "current opening")} from ${counted(facts.employers, "employer")}. ${dates}${recent.dated && missing ? ` ${counted(missing, "listing has", "listings have")} no current posting date.` : ""}`;
 }
 
 export interface CollectionRolePay extends PostedPayRange {
@@ -125,12 +125,8 @@ export function collectionPayAnswer(
 ): string | null {
   const pay = collectionRolePay(jobs);
   return pay.length
-    ? `${pay.map((range) => `${range.role}: ${formatPayRange(range)} across ${count(range.listings, "distinct posting")}`).join(". ")}. These are employer-posted pay ranges, not what workers earn. Each group has at least 5 distinct postings with both ends of the range stated in US dollars. Hourly and yearly pay stay separate; no pay is estimated.`
+    ? `${pay.map((range) => `${range.role}: ${formatPayRange(range)} across ${counted(range.listings, "distinct posting")}`).join(". ")}. These are employer-posted pay ranges, not what workers earn. Each group has at least 5 distinct postings with both ends of the range stated in US dollars. Hourly and yearly pay stay separate; no pay is estimated.`
     : null;
-}
-
-function count(n: number, one: string, many = `${one}s`): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
 function topHiring(projection: JobCollectionProjection, limit = 3) {
@@ -182,7 +178,7 @@ export function collectionAnswers(
   const answers: HiringAnswer[] = [
     {
       question: `Who is hiring ${scope}?`,
-      answer: `${count(jobs.length, "current opening")} from ${count(facts.employers, "employer")}${
+      answer: `${counted(jobs.length, "current opening")} from ${counted(facts.employers, "employer")}${
         facts.employers > 1 && top.length > 1
           ? `. The most are at ${listOf(top.map(([employer, openings]) => `${employer} (${openings.toLocaleString("en-US")})`))}`
           : top[0]
@@ -195,7 +191,7 @@ export function collectionAnswers(
     const other = jobs.length - facts.partTime - facts.fullTime;
     answers.push({
       question: `Are there part-time jobs ${scope}?`,
-      answer: `${facts.partTime ? "Yes." : "Not right now."} ${count(facts.partTime, "opening is", "openings are")} labeled part-time and ${count(facts.fullTime, "is", "are")} labeled full-time${other ? `; ${count(other, "listing is", "listings are")} not labeled full-time or part-time` : ""}.`,
+      answer: `${facts.partTime ? "Yes." : "Not right now."} ${counted(facts.partTime, "opening is", "openings are")} labeled part-time and ${counted(facts.fullTime, "is", "are")} labeled full-time${other ? `; ${counted(other, "listing is", "listings are")} not labeled full-time or part-time` : ""}.`,
     });
   }
   const pay = collectionPayAnswer(jobs);

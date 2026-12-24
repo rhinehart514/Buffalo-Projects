@@ -4,24 +4,13 @@
 import { z } from "zod";
 
 import {
-  SEARCH_SECTORS,
-  SEARCH_WORK_MODES,
-} from "@/queries/publicJobProjectionContract";
-export {
-  SEARCH_EMPLOYMENT_TYPES,
-  SEARCH_SECTORS,
-  SEARCH_WORK_MODES,
-  type SearchEmploymentType,
-  type SearchSector,
-  type SearchWorkMode,
-} from "@/queries/publicJobProjectionContract";
-import { SEARCH_GOALS } from "@/queries/searchJudgmentContract";
-export {
   SEARCH_GOALS,
-  type SearchGoal,
-} from "@/queries/searchJudgmentContract";
+  SEARCH_LAYERS,
+  SEARCH_SECTORS,
+  SEARCH_WORK_MODES,
+} from "@/queries/searchVocabulary";
 
-export const PublicMapLayerSchema = z.enum(["job", "event", "place"]);
+export const PublicMapLayerSchema = z.enum(SEARCH_LAYERS);
 
 /** `jev` when TypeSafe's Jev interpreted the request, `local` for the parser alone. */
 export const PublicSearchModeSchema = z.enum(["jev", "local"]);
