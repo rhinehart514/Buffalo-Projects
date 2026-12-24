@@ -106,17 +106,6 @@ export async function teamsOf(
   });
 }
 
-/** The team that speaks for an Organization, if one does. */
-export async function teamForOrganization(
-  organizationId: string,
-  db: Firestore = adminDb,
-): Promise<string | null> {
-  const parsed = organizationTeamSchema.safeParse(
-    (await organizationTeams(db).doc(organizationId).get()).data(),
-  );
-  return parsed.success ? parsed.data.teamId : null;
-}
-
 /**
  * Someone the Organization's record now names (a claim granted, by reply or
  * by review) joins the team that speaks for it, which starts with them when

@@ -6,8 +6,6 @@ import type { ProjectReadings } from "./readings";
 
 /** Progress days not yet live past which Unshipped asks for a look. */
 export const UNSHIPPED_AFTER = 5;
-/** Pace under this share of usual asks for a look. */
-export const PACE_LOW = 0.5;
 
 /** A count this week beside the week before. */
 export interface WeekCount {

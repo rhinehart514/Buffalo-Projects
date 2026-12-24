@@ -16,7 +16,7 @@ import {
   claimFromGitHub,
   listRepoCandidates,
 } from "./claim";
-import { refreshAllPublicSources, refreshProjectSources } from "./refresh";
+import { refreshAllPublicSources } from "./refresh";
 import { fakeWeb, json, repoAnswer, text } from "./testWeb";
 
 import type { BuilderPatch } from "@/builders/service";
@@ -231,16 +231,17 @@ describe("the nightly read", () => {
       site: w.site,
       patchBuilder,
     };
-    const { projectIds } = await claimFromGitHub(
+    await claimFromGitHub(
       fixture.db,
       { uid: "ana", login: "ana", address: "ana/live" },
       now,
       deps,
     );
     forgetAddressChecks();
-    expect(
-      await refreshProjectSources(fixture.db, projectIds[0]!, now, deps),
-    ).toEqual({ events: 0 });
+    expect(await refreshAllPublicSources(fixture.db, now, 10, deps)).toEqual({
+      projects: 3,
+      events: 0,
+    });
 
     const later = web({
       [commitsUrl("live")]: json([

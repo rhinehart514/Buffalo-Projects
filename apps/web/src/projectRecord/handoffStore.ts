@@ -1118,8 +1118,6 @@ export async function readProjectRules(
   };
 }
 
-export type WaitingHandoff = HandoffRead;
-
 export interface Waiting {
   /** Your move now, oldest first. */
   readonly waiting: readonly HandoffRead[];

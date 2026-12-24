@@ -355,14 +355,6 @@ export function queueOf(input: {
   );
 }
 
-/** A project's next action: its first item in the queue's order. */
-export function nextActionOf(
-  projectId: string,
-  queue: readonly QueueItem[],
-): QueueItem | null {
-  return queue.find((item) => item.projectId === projectId) ?? null;
-}
-
 /** Whose court, in words: "you", "Sam", "Claude (Sam's)". */
 export function holderWords(holder: QueueHolder): string {
   switch (holder.kind) {

@@ -9,7 +9,6 @@ import {
   expressInterest,
   interestsFor,
   listInterests,
-  summarizeInterest,
   withdrawInterest,
 } from "./store";
 
@@ -34,8 +33,6 @@ function input(
     ...extra,
   };
 }
-
-const names = async (uid: string) => ({ ana: "Ana", ben: "Ben" })[uid] ?? "";
 
 describe("interest", () => {
   it("keeps one document per person per target and expires in 90 days", async () => {
@@ -127,68 +124,5 @@ describe("interest", () => {
     expect(Object.keys(found)).toEqual(["job:j1"]);
     expect(parseTargetKey("job:j1")).toEqual({ kind: "job", id: "j1" });
     expect(parseTargetKey("nope")).toBeNull();
-  });
-
-  it("summarizes counts per level and names only people who shared", async () => {
-    const { db } = createFirestoreFixture();
-    await expressInterest("ana", input("organization", "org-moog"), {
-      db,
-      now,
-    });
-    await expressInterest("ben", input("organization", "org-moog"), {
-      db,
-      now,
-    });
-    await expressInterest(
-      "ana",
-      input("job", "j1", { shared: true, note: "Welder, 6 years" }),
-      { db, now },
-    );
-    await expressInterest("ben", input("job", "j1", { level: "notify" }), {
-      db,
-      now,
-    });
-    await expressInterest("cat", input("job", "j1"), {
-      db,
-      now: later(-100),
-    });
-    await expressInterest(
-      "ben",
-      {
-        ...input("job", "other"),
-        target: { kind: "job", id: "other", organizationId: "org-other" },
-      },
-      { db, now },
-    );
-    const summary = await summarizeInterest("org-moog", names, { db, now });
-    expect(summary).toEqual({
-      followers: 2,
-      perTarget: {
-        "job:j1": {
-          notify: 1,
-          interested: 1,
-          named: [{ name: "Ana", note: "Welder, 6 years" }],
-        },
-      },
-    });
-  });
-
-  it("never names a person who stopped sharing", async () => {
-    const { db } = createFirestoreFixture();
-    await expressInterest("ana", input("event", "e1", { shared: true }), {
-      db,
-      now,
-    });
-    await expressInterest(
-      "ana",
-      input("event", "e1", { shared: false, note: "private thought" }),
-      { db, now },
-    );
-    const summary = await summarizeInterest("org-moog", names, { db, now });
-    expect(summary.perTarget["event:e1"]).toEqual({
-      notify: 0,
-      interested: 1,
-      named: [],
-    });
   });
 });

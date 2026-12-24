@@ -7,9 +7,7 @@ import {
   isSafeRemoteUrl,
   resolvePublicAddresses,
 } from "@/lib/http/publicFetch";
-import { httpResponse } from "@/lib/http/response";
 
-const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_HOPS = 2;
 
 /** An https address on a public hostname: never an IP, never an internal name. */
@@ -76,32 +74,4 @@ export async function publicFetch(
     return upstream;
   }
   return null;
-}
-
-/**
- * A project's own picture, served from our origin so the page's CSP stays as
- * it is. The address comes from the project's own page at import. Each hop of
- * a redirect is checked again, so it can't be walked to an internal address.
- */
-export async function pictureResponse(
-  pictureUrl: string | null | undefined,
-  fetcher: typeof fetch = fetch,
-  lookupAddresses?: AddressLookup,
-): Promise<Response> {
-  const upstream = await publicFetch(pictureUrl, fetcher, lookupAddresses);
-  const type = upstream?.headers.get("Content-Type") ?? "";
-  if (!upstream?.ok || !/^image\/(png|jpeg|webp|gif|avif)/i.test(type)) {
-    return httpResponse(null, { status: 404 });
-  }
-  const bytes = await upstream.arrayBuffer();
-  if (bytes.byteLength > MAX_BYTES) {
-    return httpResponse(null, { status: 404 });
-  }
-  return httpResponse(bytes, {
-    headers: {
-      "Content-Type": type,
-      "Cache-Control": "private, max-age=3600, stale-while-revalidate=86400",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
 }

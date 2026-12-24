@@ -13,12 +13,10 @@ import { organizationManagementDescriptor } from "./managementDescriptor";
 const RETIRED_RESOURCES = {
   space: {
     collection: "spacesV2",
-    subjectField: "subjectKind",
     resourceIdField: "spaceId",
   },
   cohort: {
     collection: "cohortsV2",
-    subjectField: "subjectType",
     resourceIdField: "resourceId",
   },
 } as const satisfies Record<string, ManagedNetworkResourceDescriptor>;

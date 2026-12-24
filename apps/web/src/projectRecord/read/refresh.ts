@@ -115,17 +115,6 @@ async function refreshOne(
   return { events, limited };
 }
 
-/** Read one project's repository and site again; returns how many new events it wrote. */
-export async function refreshProjectSources(
-  db: Firestore,
-  projectId: string,
-  now: Date,
-  deps: ReadDeps = {},
-): Promise<{ events: number }> {
-  const { events } = await refreshOne(db, projectId, now, deps);
-  return { events };
-}
-
 /**
  * Read up to `budget` projects, starting after where the last night stopped
  * and wrapping around. Stops early when GitHub says stop.
