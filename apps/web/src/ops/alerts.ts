@@ -1,34 +1,30 @@
 import { adminEmails } from "@/services/http/adminAuth";
 import { configuredMailer } from "@/services/mailer";
+import { HOUR_MS } from "@/time/duration";
 
-export async function prepareOperationalAlert(
+/**
+ * Emails ADMIN_EMAILS through the shared mailer (Resend, else SMTP). With
+ * nobody to tell it only logs. It throws when admins exist but no provider
+ * does, or when the send fails, so a cron reports the failure.
+ */
+export async function alertAdmins(
+  source: string,
   message: { subject: string; text: string },
   env: Readonly<Record<string, string | undefined>>,
-) {
+): Promise<"sent" | "no-recipients"> {
   const to = adminEmails(env["ADMIN_EMAILS"]);
   if (!to.length) {
-    return { status: "no-recipients" as const };
+    console.error(`${source}: ${message.subject}; no ADMIN_EMAILS to alert`);
+    return "no-recipients";
   }
   const mailer = await configuredMailer(env);
   if (!mailer) {
-    return { status: "no-provider" as const };
+    throw new Error(
+      `${source}: no mail provider (RESEND_API_KEY or SMTP_USER/SMTP_PASS) to alert`,
+    );
   }
-  return {
-    status: "ready" as const,
-    send: () => mailer.send({ to, ...message }),
-  };
-}
-
-export async function sendOperationalAlert(
-  message: { subject: string; text: string },
-  env: Readonly<Record<string, string | undefined>>,
-) {
-  const delivery = await prepareOperationalAlert(message, env);
-  if (delivery.status !== "ready") {
-    return delivery.status;
-  }
-  await delivery.send();
-  return "sent" as const;
+  await mailer.send({ to, ...message });
+  return "sent";
 }
 
 export async function sendAfterQuietPeriod(input: {
@@ -41,7 +37,7 @@ export async function sendAfterQuietPeriod(input: {
   const last = await input.lastAlertAt();
   if (
     last &&
-    input.now.getTime() - last.getTime() < input.quietHours * 3_600_000
+    input.now.getTime() - last.getTime() < input.quietHours * HOUR_MS
   ) {
     return "already-sent";
   }

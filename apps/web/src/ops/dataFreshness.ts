@@ -4,7 +4,7 @@
  * emails the maintainers once they are older than the limit. An alert is sent
  * at most once per quiet period, so repeated calls can't flood an inbox.
  */
-import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
+import { alertAdmins, sendAfterQuietPeriod } from "./alerts";
 
 import { HOUR_MS } from "@/time/duration";
 
@@ -72,33 +72,18 @@ export async function checkDataFreshness(
   return { snapshots, stale: true, alert };
 }
 
-/**
- * Emails ADMIN_EMAILS through the shared mailer (Resend, else SMTP). Throws
- * when a provider is set up but the send fails, or when admins exist but no
- * provider does, so the cron reports the failure.
- */
 export async function sendFreshnessAlert(
   stale: SnapshotAge[],
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
-  const result = await sendOperationalAlert(
+  await alertAdmins(
+    "Data freshness",
     {
       subject: "Buffalo Projects data is stale",
       text: freshnessAlertText(stale),
     },
     env,
   );
-  if (result === "no-recipients") {
-    console.error(
-      "Data freshness: stale snapshots and no ADMIN_EMAILS to alert",
-    );
-    return;
-  }
-  if (result === "no-provider") {
-    throw new Error(
-      "Data freshness: no mail provider (RESEND_API_KEY or SMTP_USER/SMTP_PASS) to alert",
-    );
-  }
 }
 
 export function freshnessAlertText(stale: SnapshotAge[]): string {

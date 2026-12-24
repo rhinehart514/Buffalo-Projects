@@ -9,7 +9,7 @@
  * The repository is public, so the GitHub lookup works without a token;
  * DEPLOY_WATCH_GITHUB_TOKEN or REFRESH_GITHUB_TOKEN only raises the rate limit.
  */
-import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
+import { alertAdmins, sendAfterQuietPeriod } from "./alerts";
 import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
 
 import { counted } from "@/lib/counted";
@@ -242,28 +242,16 @@ export function deployLagAlertText(
     .join("\n");
 }
 
-/**
- * Emails ADMIN_EMAILS through the shared mailer. Throws when admins exist but
- * no provider does, so the cron reports the failure.
- */
 export async function sendDeployLagAlert(
   lag: Extract<DeployLagResult, { status: "lagging" }>,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
-  const result = await sendOperationalAlert(
+  await alertAdmins(
+    "Deploy lag",
     {
       subject: "Buffalo Projects production is not serving main",
       text: deployLagAlertText(lag),
     },
     env,
   );
-  if (result === "no-recipients") {
-    console.error("Deploy lag: production is behind main and no ADMIN_EMAILS");
-    return;
-  }
-  if (result === "no-provider") {
-    throw new Error(
-      "Deploy lag: no mail provider (RESEND_API_KEY or SMTP_USER/SMTP_PASS) to alert",
-    );
-  }
 }
