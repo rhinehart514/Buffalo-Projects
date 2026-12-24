@@ -4,7 +4,7 @@ import styles from "./WeekAhead.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Briefcase, CalendarDots, CurrencyDollar } from "@/icons";
-import type { AroundItem } from "@/listings/item";
+import { aheadDay, type AroundItem } from "@/listings/item";
 import { addDays, formatBuffaloDate, weekStart } from "@/time/buffaloDate";
 
 /*
@@ -22,23 +22,29 @@ const ICON = {
 export interface AheadItem extends AroundItem {
   /** Something changed about it since it was added: the one line in blue. */
   readonly news?: string | null | undefined;
+  /** That we can't check it now, in grey: nothing is known to have changed. */
+  readonly unsure?: string | null | undefined;
   /** What is known of it for this project, in grey under its facts. */
   readonly note?: string | null | undefined;
 }
 
-/** "Tue, Jan 5" for a day to be somewhere; "Closes Jan 15" for a deadline. */
-const whenOf = (item: AheadItem, date: string) =>
+/**
+ * "Tue, Jan 5" for a day to be somewhere; "Closes Jan 15" for a deadline;
+ * "Opens Jan 11" for a program that isn't taking applications yet.
+ */
+const whenOf = (item: AheadItem, day: string) =>
   item.kind === "event"
-    ? formatBuffaloDate(date, {
+    ? formatBuffaloDate(day, {
         weekday: "short",
         month: "short",
         year: undefined,
       })
-    : `Closes ${formatBuffaloDate(date, { month: "short", year: undefined })}`;
+    : `${item.date ? "Closes" : "Opens"} ${formatBuffaloDate(day, { month: "short", year: undefined })}`;
 
 /** "Closes Jan 15 · Up to $5,000", "ACV Auctions": when, then what it states. */
 function facts(item: AheadItem): string {
-  const when = item.date ? whenOf(item, item.date) : null;
+  const day = aheadDay(item);
+  const when = day ? whenOf(item, day) : null;
   return (
     item.kind === "job"
       ? [item.organization, when]
@@ -74,6 +80,9 @@ function Card({
           <span className={styles["facts"]}>{facts(item)}</span>
           {item.note ? (
             <span className={styles["facts"]}>{item.note}</span>
+          ) : null}
+          {item.unsure ? (
+            <span className={styles["facts"]}>{item.unsure}</span>
           ) : null}
           {item.news ? (
             <span className={styles["news"]}>{item.news}</span>
@@ -122,7 +131,8 @@ export function WeekAhead({
     addDays(monday, i * 7),
   );
   const last = addDays(monday, weeks * 7);
-  const later = items.filter((item) => !item.date || item.date >= last);
+  const dated = items.map((item) => ({ item, day: aheadDay(item) }));
+  const later = dated.filter(({ day }) => !day || day >= last);
   const columns = [
     ...starts.map((start, i) => ({
       key: start,
@@ -130,18 +140,16 @@ export function WeekAhead({
         i === 0
           ? "This week"
           : formatBuffaloDate(start, { month: "short", year: undefined }),
-      items: items.filter(
-        (item) =>
-          item.date &&
-          item.date < addDays(start, 7) &&
-          (i === 0 || item.date >= start),
+      items: dated.filter(
+        ({ day }) =>
+          day && day < addDays(start, 7) && (i === 0 || day >= start),
       ),
     })),
     ...(later.length
       ? [
           {
             key: "later",
-            name: later.some((item) => item.date) ? "Later" : "Any time",
+            name: later.some(({ day }) => day) ? "Later" : "Any time",
             items: later,
           },
         ]
@@ -166,7 +174,7 @@ export function WeekAhead({
             <p className={styles["when"]}>{column.name}</p>
             <ul className={styles["cards"]}>
               {lead}
-              {column.items.slice(0, perWeek).map((item) => (
+              {column.items.slice(0, perWeek).map(({ item }) => (
                 <Card
                   key={item.path}
                   item={item}

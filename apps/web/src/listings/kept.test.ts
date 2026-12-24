@@ -16,6 +16,7 @@ import {
   type PublishedJob,
 } from "@/jobs/publishedSnapshot";
 import * as served from "@/jobs/organizationRecord";
+import { jobSourcePolicy } from "@/jobs/sourceRegistry";
 import * as organizations from "@/lib/organizationRecordSync";
 
 const DAY = 86_400_000;
@@ -23,9 +24,17 @@ const NOW = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
 const ago = (days: number) =>
   new Date(NOW.getTime() - days * DAY).toISOString();
 
-const posting = PUBLISHED_JOBS_SNAPSHOT.jobs.find((job) =>
-  Boolean(job.id && job.employer && job.title),
-)!;
+/** A posting read from an employer's own full list, and one a board republishes. */
+const postingWhere = (authoritative: boolean) =>
+  PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+    (job) =>
+      job.id &&
+      job.employer &&
+      job.title &&
+      jobSourcePolicy(job.sourceId)?.authoritative === authoritative,
+  )!;
+const posting = postingWhere(true);
+const republished = postingWhere(false);
 const kept: KeptListing = {
   path: `/jobs/${jobSlug(posting)}`,
   title: posting.title!,
@@ -39,36 +48,39 @@ function record({
   run,
   spans,
   others = [],
+  job = posting,
 }: {
   jobs?: PublishedJob[];
   run: Partial<JobSourceRun> | null;
   spans: Array<{ listedAt: string; removedAt: string | null }>;
   /** Spans of another posting at the same source. */
   others?: Array<{ listedAt: string; removedAt: string | null }>;
+  job?: PublishedJob;
 }) {
   const base = PUBLISHED_JOBS_SNAPSHOT.sourceRuns.find(
-    (each) => each.sourceId === posting.sourceId,
+    (each) => each.sourceId === job.sourceId,
   )!;
   vi.spyOn(served, "currentJobsSnapshot").mockReturnValue({
     ...PUBLISHED_JOBS_SNAPSHOT,
     jobs,
-    sourceRuns: run ? [{ ...base, ...run }] : [],
+    // Everything the source listed is here unless a test says otherwise.
+    sourceRuns: run ? [{ ...base, observed: 9, published: 9, ...run }] : [],
   });
   const row = {
-    sourceId: posting.sourceId,
-    employer: posting.employer,
-    canonicalEmployer: posting.canonicalEmployer,
-    title: posting.title,
+    sourceId: job.sourceId,
+    employer: job.employer,
+    canonicalEmployer: job.canonicalEmployer,
+    title: job.title,
     regional: true,
-    sector: posting.sector,
-    workMode: posting.workMode,
+    sector: job.sector,
+    workMode: job.workMode,
     seniority: null,
     degree: null,
     occupation: null,
     pay: null,
   };
   const recorded: JobHistory["jobs"] = {
-    [jobKey(posting)]: { ...row, intervals: spans },
+    [jobKey(job)]: { ...row, intervals: spans },
   };
   if (others.length) {
     recorded["other"] = { ...row, title: "Another role", intervals: others };
@@ -143,6 +155,37 @@ describe("a kept job that left the site", () => {
     expect(missingOf(kept)).toEqual({ state: "unchecked", seenAt: null });
   });
 
+  it("isn't closed because a board that republishes it dropped it", () => {
+    record({
+      job: republished,
+      run: { status: "healthy", lastSuccessfulAt: NOW.toISOString() },
+      spans: left,
+      others: [{ listedAt: ago(30), removedAt: null }],
+    });
+    expect(
+      missingOf({
+        ...kept,
+        path: `/jobs/${jobSlug(republished)}`,
+        title: republished.title!,
+        organization: republished.employer!,
+      }),
+    ).toEqual({ state: "unchecked", seenAt: null });
+  });
+
+  it("isn't closed while its source lists jobs we leave out, such as one moved out of town", () => {
+    record({
+      run: {
+        status: "healthy",
+        lastSuccessfulAt: NOW.toISOString(),
+        observed: 10,
+        published: 9,
+      },
+      spans: left,
+      others: [{ listedAt: ago(30), removedAt: null }],
+    });
+    expect(missingOf(kept)).toEqual({ state: "unchecked", seenAt: null });
+  });
+
   it("isn't closed when the whole record is too old to show it", () => {
     record({
       jobs: [{ ...posting, checkedAt: ago(20) }],
@@ -190,6 +233,21 @@ it("a source coming back after an outage is no repost; coming back after a real 
     others: [{ listedAt: ago(30), removedAt: null }],
   });
   expect(jobSpans(jobKey(posting))).toEqual(spans);
+});
+
+it("a board listing a posting again after dropping it is no repost", () => {
+  record({
+    job: republished,
+    run: { status: "healthy" },
+    spans: [
+      { listedAt: ago(30), removedAt: ago(8) },
+      { listedAt: ago(3), removedAt: null },
+    ],
+    others: [{ listedAt: ago(30), removedAt: null }],
+  });
+  expect(jobSpans(jobKey(republished))).toEqual([
+    { listedAt: ago(30), removedAt: null },
+  ]);
 });
 
 it("leaves out whoever asked to be, before reading anything else of them", () => {

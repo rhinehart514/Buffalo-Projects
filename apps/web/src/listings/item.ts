@@ -26,3 +26,11 @@ export type AroundItem = z.infer<typeof aroundItemSchema> & {
   /** The organization's own logo, when we hold one. */
   readonly mark?: string | null | undefined;
 };
+
+/**
+ * The day a listing stands under: the day it happens or closes, else the day a
+ * program says it opens. Null when its source gives neither.
+ */
+export const aheadDay = (
+  item: Pick<AroundItem, "date" | "opensAt">,
+): string | null => item.date ?? item.opensAt ?? null;

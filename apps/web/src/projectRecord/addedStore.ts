@@ -13,6 +13,7 @@ import { child, loadProject, projectRef } from "./store";
 
 import {
   addedPathSchema,
+  aheadDay,
   aroundItemSchema,
   type AroundItem,
 } from "@/listings/item";
@@ -104,7 +105,7 @@ export async function readAdded(
     .collection(RECORD_COLLECTIONS.added)
     .limit(ADDED_MAX)
     .get();
-  const dayOf = (item: AddedItem) => item.date ?? item.opensAt ?? "9999";
+  const dayOf = (item: AddedItem) => aheadDay(item) ?? "9999";
   return (await stillAhead(storedRows(snap.docs), now))
     .map(({ item }) => item)
     .sort(

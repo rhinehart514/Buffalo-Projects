@@ -14,14 +14,17 @@ import type {
   PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
 import { isKnownPublicJob } from "@/jobs/read";
+import type { JobSourceRun } from "@/jobs/schema";
+import { jobSourcePolicy } from "@/jobs/sourceRegistry";
 
 /*
  * Whether a posting that left the jobs record closed, or only its source
  * stopped answering. The record keeps when each posting left, never why, and
  * a source we can't read for five days drops its postings the same way a
- * closing does. Two things the record does hold tell them apart: how the
- * source's last read went, and whether the source still listed anything else
- * when the posting left.
+ * closing does. So does a board that only republishes an employer's jobs, and
+ * a job placed outside Western New York. What the record does hold tells them
+ * apart: whether the source is the employer's own full list, how its last read
+ * went, and whether it still listed anything else when the posting left.
  */
 
 /** A snapshot reaches the site some time after it was read. */
@@ -110,6 +113,24 @@ const sourceAnswered = (history: JobHistory, sourceId: string, at: string) =>
     listedThrough(record, at),
   );
 
+/**
+ * Whether a posting missing from this source has closed. Only the employer's
+ * own full list shows that; a board republishing it can drop it any day.
+ */
+const listsEveryOpening = (sourceId: string) =>
+  jobSourcePolicy(sourceId)?.authoritative === true;
+
+/**
+ * Whether a source's last read shows a posting we don't hold isn't on it: a
+ * complete read ("partial" and "retained" aren't) of the employer's own list,
+ * with nothing on it that we left out. Where something was, such as a job
+ * outside Western New York, the missing posting may be that one.
+ */
+const showsAbsence = (run: JobSourceRun) =>
+  run.status === "healthy" &&
+  listsEveryOpening(run.sourceId) &&
+  run.observed <= run.published;
+
 /** One posting that left the record. */
 function leftRecord(
   record: JobHistoryRecord,
@@ -128,9 +149,9 @@ function leftRecord(
     (other) =>
       other.sourceId !== record.sourceId && listedThrough(other, removedAt),
   );
-  // Only a complete read proves an absence; "partial" and "retained" don't.
   if (
-    run?.status === "healthy" &&
+    run &&
+    showsAbsence(run) &&
     readAt !== null &&
     readAt >= removedAt &&
     !elsewhere
@@ -222,8 +243,9 @@ export function jobStanding(
 }
 
 /**
- * When a posting was listed, oldest first. A gap its source wasn't answering
- * through is no gap: coming back after one is not a repost.
+ * When a posting was listed, oldest first. A gap that doesn't show it closed,
+ * at a board that only republishes it or a source that wasn't answering, is no
+ * gap: coming back after one is not a repost.
  */
 export function jobSpans(id: string): readonly Span[] {
   const history = jobHistory();
@@ -236,7 +258,10 @@ export function jobSpans(id: string): readonly Span[] {
     const last = spans.at(-1);
     if (
       last?.removedAt &&
-      !sourceAnswered(history, record.sourceId, last.removedAt)
+      !(
+        listsEveryOpening(record.sourceId) &&
+        sourceAnswered(history, record.sourceId, last.removedAt)
+      )
     ) {
       spans[spans.length - 1] = { ...last, removedAt: span.removedAt };
     } else {
