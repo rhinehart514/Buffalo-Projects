@@ -17,9 +17,9 @@ import {
 import {
   directoryBackend,
   publishSnapshots,
-  SNAPSHOT_FILES,
   SNAPSHOT_NAMES,
 } from "@/composition/publicReadsSnapshots";
+import snapshotFiles from "@/data/snapshotFiles.json";
 import { JOBS_SNAPSHOT_SCHEMA_VERSION } from "@/jobs/schema";
 import { bundledEvents } from "@/test/publishedReads";
 
@@ -66,7 +66,7 @@ function writeData(dir: string, at: string): void {
   };
   for (const name of SNAPSHOT_NAMES) {
     writeFileSync(
-      join(dir, SNAPSHOT_FILES[name].file),
+      join(dir, snapshotFiles[name]),
       `${JSON.stringify(files[name])}\n`,
     );
   }

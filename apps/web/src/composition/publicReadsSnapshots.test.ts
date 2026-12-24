@@ -18,10 +18,10 @@ import {
   ensureBundledSnapshots,
   publishSnapshots,
   pullSnapshots,
-  SNAPSHOT_FILES,
   SNAPSHOT_NAMES,
   validateSnapshot,
 } from "@/composition/publicReadsSnapshots";
+import snapshotFiles from "@/data/snapshotFiles.json";
 import {
   CURRENT_KEY,
   readPointer,
@@ -79,7 +79,7 @@ function writeData(
   const files = { ...minimalFiles(at), ...overrides };
   for (const name of SNAPSHOT_NAMES) {
     writeFileSync(
-      join(dir, SNAPSHOT_FILES[name].file),
+      join(dir, snapshotFiles[name]),
       `${JSON.stringify(files[name])}\n`,
     );
   }
@@ -130,16 +130,14 @@ describe("snapshotSource", () => {
 describe("bundled mode", () => {
   it("accepts every committed snapshot, so the backfill can publish them", () => {
     for (const name of SNAPSHOT_NAMES) {
-      const body = readFileSync(
-        join(bundledDataDir, SNAPSHOT_FILES[name].file),
-      );
+      const body = readFileSync(join(bundledDataDir, snapshotFiles[name]));
       expect(() => validateSnapshot(name, body)).not.toThrow();
     }
   });
 
   it("leaves committed files byte-for-byte alone", () => {
     const before = SNAPSHOT_NAMES.map((name) => {
-      const path = join(bundledDataDir, SNAPSHOT_FILES[name].file);
+      const path = join(bundledDataDir, snapshotFiles[name]);
       return [sha(path), statSync(path).mtimeMs];
     });
     const copied = ensureBundledSnapshots({
@@ -149,7 +147,7 @@ describe("bundled mode", () => {
     expect(copied).toEqual([]);
     expect(
       SNAPSHOT_NAMES.map((name) => {
-        const path = join(bundledDataDir, SNAPSHOT_FILES[name].file);
+        const path = join(bundledDataDir, snapshotFiles[name]);
         return [sha(path), statSync(path).mtimeMs];
       }),
     ).toEqual(before);
@@ -207,7 +205,7 @@ describe("storage mode", () => {
     });
     expect(pulled.version).toBe(first.pointer.version);
     for (const name of SNAPSHOT_NAMES) {
-      const { file } = SNAPSHOT_FILES[name];
+      const file = snapshotFiles[name];
       expect(sha(join(pulledInto, file))).toBe(sha(join(dataDir, file)));
       expect(sha(join(baseDir, file))).toBe(sha(join(dataDir, file)));
     }
@@ -246,7 +244,7 @@ describe("storage mode", () => {
       runId: "good",
     });
     const before = SNAPSHOT_NAMES.map((name) =>
-      sha(join(dataDir, SNAPSHOT_FILES[name].file)),
+      sha(join(dataDir, snapshotFiles[name])),
     );
 
     writeData(dataDir, "2026-10-21T11:00:00.000Z");
@@ -272,9 +270,7 @@ describe("storage mode", () => {
       first.pointer,
     );
     expect(
-      SNAPSHOT_NAMES.map((name) =>
-        sha(join(target, SNAPSHOT_FILES[name].file)),
-      ),
+      SNAPSHOT_NAMES.map((name) => sha(join(target, snapshotFiles[name]))),
     ).toEqual(before);
   });
 
@@ -341,14 +337,14 @@ describe("storage mode", () => {
     writeData(target, "2026-10-19T11:00:00.000Z");
     writeData(baseDir, "2026-10-19T11:00:00.000Z");
     const before = [target, baseDir].flatMap((dir) =>
-      SNAPSHOT_NAMES.map((name) => sha(join(dir, SNAPSHOT_FILES[name].file))),
+      SNAPSHOT_NAMES.map((name) => sha(join(dir, snapshotFiles[name]))),
     );
     await expect(
       pullSnapshots({ backend: store, dataDir: target, baseDir }),
     ).rejects.toThrow(/Checksum mismatch/u);
     expect(
       [target, baseDir].flatMap((dir) =>
-        SNAPSHOT_NAMES.map((name) => sha(join(dir, SNAPSHOT_FILES[name].file))),
+        SNAPSHOT_NAMES.map((name) => sha(join(dir, snapshotFiles[name]))),
       ),
     ).toEqual(before);
   });
