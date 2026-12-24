@@ -14,6 +14,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Bug, Lightbulb, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import {
+  FEEDBACK_MAX,
+  REPLY_PROMISE,
   SEND_LABEL,
   type FeedbackKind,
   type FeedbackNote,
@@ -279,7 +281,7 @@ function FeedbackTab({ onSend }: { onSend: WhatsNewDialogProps["onSend"] }) {
           className={styles["message"]}
           aria-label="Your note"
           value={text}
-          maxLength={2000}
+          maxLength={FEEDBACK_MAX}
           onChange={(event) => {
             setText(event.target.value);
             setState("idle");
@@ -298,7 +300,7 @@ function FeedbackTab({ onSend }: { onSend: WhatsNewDialogProps["onSend"] }) {
             </p>
             <p data-end>
               <strong>A person replies</strong>
-              <span>Within 24–48 hours</span>
+              <span>Within {REPLY_PROMISE.long}</span>
             </p>
           </div>
         </div>

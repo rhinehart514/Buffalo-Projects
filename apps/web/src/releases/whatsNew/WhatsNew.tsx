@@ -15,7 +15,11 @@ import { WhatsNewDialog } from "./WhatsNewDialog";
 
 import { Button } from "@/components/ui/Button";
 import { ChatCircleDots, Sparkle } from "@/icons";
-import { repliedIn, type FeedbackNote } from "@/releases/feedback/feedback";
+import {
+  repliedIn,
+  REPLY_PROMISE,
+  type FeedbackNote,
+} from "@/releases/feedback/feedback";
 import {
   sendFeedbackNote,
   useFeedbackNotes,
@@ -77,7 +81,9 @@ export function SidebarShipped({
   const latest = notes?.[0];
   return (
     <section aria-label="Shipped daily" className={styles["rail"]}>
-      <p className={styles["railHead"]}>SHIPPED DAILY · DAY {streak.days}</p>
+      <p className={styles["railHead"]}>
+        SHIPPED DAILY{streak.days ? ` · DAY ${streak.days}` : null}
+      </p>
       {extra}
       {hideNew ? null : (
         <Button
@@ -113,7 +119,7 @@ export function SidebarShipped({
             {replies} {replies === 1 ? "reply" : "replies"}
           </span>
         ) : (
-          <span className={styles["railMeta"]}>24–48h</span>
+          <span className={styles["railMeta"]}>{REPLY_PROMISE.short}</span>
         )}
       </Button>
       {latest ? <NoteCard note={latest} /> : null}
@@ -134,7 +140,9 @@ export function NoteCard({ note }: { note: FeedbackNote }) {
           </p>
         </div>
       ) : (
-        <p className={styles["pending"]}>A person replies within 24–48 hours</p>
+        <p className={styles["pending"]}>
+          A person replies within {REPLY_PROMISE.long}
+        </p>
       )}
     </div>
   );

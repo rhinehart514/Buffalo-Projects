@@ -1,5 +1,7 @@
 import {
+  changelogPath,
   liveReleases,
+  releaseDay,
   RELEASES,
   type Release,
   type ReleaseLink,
@@ -51,7 +53,7 @@ export function shipLog(
         title: item.title,
         says: item.says,
         area: areaOf(first?.href),
-        href: `/changelog#${release.date}-${item.id}`,
+        href: changelogPath(release.date, item),
         links: item.links,
       };
     }),
@@ -141,7 +143,11 @@ export function stampParts(day: string): { day: string; month: string } {
   };
 }
 
-/** Weekdays since the first ship, before today, with nothing shipped. */
+/**
+ * Weekdays of the holiday run, before today, with nothing shipped since the
+ * first ship. A daily release was only promised for the run, so no day after
+ * it can be missed.
+ */
 export function missedDays(
   log: readonly ShipEntry[],
   today: string = todayIso(),
@@ -150,7 +156,7 @@ export function missedDays(
   const first = log[log.length - 1]?.date;
   let missed = 0;
   for (let day = first; day && day < today; day = addDays(day, 1)) {
-    if (!days.has(day) && !isWeekend(day)) {
+    if (!days.has(day) && releaseDay(day) !== null) {
       missed += 1;
     }
   }

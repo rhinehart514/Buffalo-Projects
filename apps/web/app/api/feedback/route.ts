@@ -51,7 +51,7 @@ export function GET(request: Request) {
   );
 }
 
-/** POST /api/feedback { kind, text }: a note a person reads within 24–48 hours. */
+/** POST /api/feedback { kind, text }: a note for a person to answer. */
 export function POST(request: Request) {
   return asPerson(request, true, async (uid) => {
     const input = feedbackInputSchema.parse(await request.json());
