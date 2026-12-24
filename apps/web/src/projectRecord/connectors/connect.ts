@@ -15,7 +15,12 @@ import {
 import type { Firestore } from "firebase-admin/firestore";
 
 import { findProject } from "../collectionsStore";
-import { RecordRuleBroken, type ActorGrant } from "../core";
+import {
+  OUTSIDE_KINDS,
+  RecordRuleBroken,
+  unread,
+  type ActorGrant,
+} from "../core";
 import { writeEvents } from "../read/write";
 import { readProjectFacts } from "../sourceReadStore";
 import {
@@ -43,6 +48,8 @@ import {
 } from "./types";
 
 import { KEY_CONNECTORS } from "./index";
+
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
 export const WAITING_REASON =
   "Buffalo Projects can't open stored keys right now, so this source isn't read. Nothing you need to do.";
@@ -231,7 +238,7 @@ export function connectLink(
   projectId: string,
   connector: string,
 ): string {
-  const url = new URL("/projects?view=sources", origin);
+  const url = new URL(`${PROJECTS_PATH}?view=sources`, origin);
   url.searchParams.set("connect", connector);
   url.searchParams.set("project", projectId);
   return url.toString();
@@ -334,7 +341,10 @@ export async function readSourcesOf(
         }
         const fills = READ_FILLS[source.kind] ?? [];
         const githubRepo = source.key.startsWith("repo:github.com/");
-        const reads = source.kind === "site" || githubRepo;
+        const reads =
+          source.kind === "site" ||
+          githubRepo ||
+          (OUTSIDE_KINDS.includes(source.kind) && !unread(source));
         return {
           ...base,
           fills: reads ? fills : [],

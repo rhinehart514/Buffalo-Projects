@@ -472,12 +472,6 @@ export function stageFrom(
 }
 
 /**
- * Whether a source itself stands behind this event: the source's own adapter
- * wrote it. Anyone with
- * access can set `sourceId` on a note or a typed measure, so naming a source
- * proves nothing; only who wrote it does.
- */
-/**
  * A waiting source nothing is read from: an outside service's page before its
  * code shows. A GitHub repository is read while it waits, so its own
  * people see its work the day they add it; only its address and what counts
@@ -494,6 +488,11 @@ export function countsInPublic(
   return source.countsPublicly && !source.proof;
 }
 
+/**
+ * Whether a source itself stands behind this event: the source's own adapter
+ * wrote it. Anyone with access can set `sourceId` on a note or a typed
+ * measure, so naming a source proves nothing; only who wrote it does.
+ */
 export function sourceStandsBehind(
   event: RecordEvent,
   source: RecordSource | null,

@@ -19,6 +19,10 @@ describe("what a request asks for", () => {
     ["electrician apprenticeship workshops", true],
     ["apprentice open house this week", true],
     ["night shift events this week", true],
+    ["apprenticeship info session this week", true],
+    ["apprenticeship class this week", true],
+    ["apprentices networking tonight", true],
+    ["class A driver apprenticeship this week", false],
   ])("reads %j as only events: %s", (request, eventsOnly) => {
     expect(parseRequest(request, undefined, "2026-12-14").eventsOnly).toBe(
       eventsOnly,
@@ -31,6 +35,7 @@ describe("what a request asks for", () => {
     ["lecture jobs this week", true],
     ["fair apprenticeships this week", true],
     ["weekend work", true],
+    ["networking jobs this week", true],
     ["job fairs this week", false],
     ["career fair jobs this week", false],
     ["night shift events this week", false],

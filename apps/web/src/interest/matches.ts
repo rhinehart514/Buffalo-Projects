@@ -6,6 +6,7 @@
 
 import {
   interestExpired,
+  targetIdFromHref,
   targetKey,
   type Interest,
   type InterestMatch,
@@ -156,7 +157,7 @@ export function matchInterests(input: MatchInput): InterestMatch[] {
         if (
           !listedAt ||
           job.organizationId !== interest.target.organizationId ||
-          job.id === interest.target.id ||
+          targetIdFromHref(job.detailPath) === interest.target.id ||
           !sameTitle(job.title, role.title) ||
           isEmployerNameOptedOut(job.employer) ||
           told.has(job.id)

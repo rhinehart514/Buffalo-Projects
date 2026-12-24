@@ -1,4 +1,9 @@
-import type { KeyConnector, SourceKind } from "@buffalo/schema";
+import {
+  connectorForKind,
+  KEY_CONNECTORS,
+  type KeyConnector,
+  type SourceKind,
+} from "@buffalo/schema";
 
 import { kindMark, type Marked } from "@/profile/marks";
 import { FORMULAS, type MeasureKey } from "@/profile/projects/measures/words";
@@ -45,12 +50,6 @@ export const COVERAGE: readonly CoverageColumn[] = [
   { key: "reached", label: "Reached", fedBy: ["analytics"] },
 ];
 
-/** The two sources Sources connects with a key, and the kind each one is. */
-export const KEYED: Readonly<Record<KeyConnector, SourceKind>> = {
-  stripe: "payments",
-  plausible: "analytics",
-};
-
 export function isFilled(
   column: CoverageColumn,
   connected: readonly SourceKind[],
@@ -60,12 +59,8 @@ export function isFilled(
 
 /** The connector a person would paste a key for to fill this column, if any. */
 export function keyFor(column: CoverageColumn): KeyConnector | null {
-  const kind = column.fedBy[0];
-  return kind === "payments"
-    ? "stripe"
-    : kind === "analytics"
-      ? "plausible"
-      : null;
+  const [kind] = column.fedBy;
+  return kind ? connectorForKind(kind) : null;
 }
 
 /** The marks an empty column names: GitHub, a site, Stripe or Plausible. */
@@ -99,7 +94,7 @@ export function wouldFill(
   connector: KeyConnector,
   connected: readonly SourceKind[],
 ): readonly ColumnKey[] {
-  const after = [...connected, KEYED[connector]];
+  const after = [...connected, KEY_CONNECTORS[connector].kind];
   return COVERAGE.filter(
     (column) => !isFilled(column, connected) && isFilled(column, after),
   ).map((column) => column.key);

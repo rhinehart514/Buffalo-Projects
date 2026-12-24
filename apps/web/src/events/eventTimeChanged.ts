@@ -77,6 +77,26 @@ const named = (words: string, pattern: RegExp) =>
     /^2/u.test(word) ? word : word.slice(0, 3).toLowerCase(),
   );
 
+/** "The 5th of each month"; 1st to 4th are in CADENCE, by word or number. */
+const ORDINAL = /\b(?:[5-9]|[12]\d|3[01])(?:st|nd|rd|th)\b/giu;
+const CALLED_OFF = /\b(?:postponed|rescheduled|cancell?ed)\b/iu;
+const CLOCK = /\b(\d{1,2})(?::(\d{2}))? ?([ap])m\b/giu;
+
+/** Times past the first stretch: a second session on the same or another day. */
+function laterTimes(
+  words: string,
+  first: ReadonlyArray<number | null>,
+): number[] {
+  return [...words.matchAll(CLOCK)]
+    .map(
+      ([, hour, minute, half]) =>
+        (Number(hour) % 12) * 60 +
+        Number(minute ?? 0) +
+        (half?.toLowerCase() === "p" ? 12 * 60 : 0),
+    )
+    .filter((minutes) => !first.includes(minutes));
+}
+
 /** One date says its own weekday; several, or a cadence, need the words. */
 function cadenceOf(words: string, dates: number): string[] {
   const said =
@@ -90,6 +110,7 @@ function cadenceOf(words: string, dates: number): string[] {
                 ...CADENCE.flatMap(([name, says]) =>
                   says.test(words) ? [name] : [],
                 ),
+                ...(words.match(ORDINAL) ?? []).map((day) => day.toLowerCase()),
                 ...named(words, MONTH_OR_YEAR),
                 ...named(words, /\bMay\b/gu),
               ]),
@@ -109,6 +130,8 @@ function meaningOf(words: string, yearless: boolean): string {
     startMinutes,
     endMinutes,
     unbroken,
+    later: laterTimes(read, [startMinutes, endMinutes]),
+    calledOff: CALLED_OFF.exec(read)?.[0].toLowerCase().slice(0, 6),
     cadence: cadenceOf(read, dates.length + (lastDate ? 1 : 0)),
   });
 }

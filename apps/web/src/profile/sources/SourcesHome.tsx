@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyConnector } from "@buffalo/schema";
+import { KEY_CONNECTORS, type KeyConnector } from "@buffalo/schema";
 import {
   useCallback,
   useEffect,
@@ -12,13 +12,7 @@ import {
 import { createPortal } from "react-dom";
 
 import { removeYourSource, type YourSources } from "./actions";
-import {
-  byWeek,
-  COVERAGE,
-  evidenceByDay,
-  filledCount,
-  KEYED,
-} from "./coverage";
+import { byWeek, COVERAGE, evidenceByDay, filledCount } from "./coverage";
 import { CoverageList, CoverageTable, type Opening } from "./CoverageMap";
 import { SourceList, type ListedSource } from "./SourceList";
 import { needsYou, SourcePanel } from "./SourcePanel";
@@ -111,7 +105,7 @@ type Loaded =
 const NONE: Readonly<Record<string, ProjectReadings>> = {};
 
 function isKeyed(connector: string): connector is KeyConnector {
-  return connector in KEYED;
+  return connector in KEY_CONNECTORS;
 }
 
 export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {

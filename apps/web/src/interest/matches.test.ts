@@ -49,7 +49,7 @@ function event(id: string, over: Partial<MatchableEvent> = {}): MatchableEvent {
 
 function job(id: string, over: Partial<MatchableJob> = {}): MatchableJob {
   return {
-    id,
+    id: `greenhouse:${id}`,
     title: "Machinist",
     employer: "Moog",
     organizationId: "org-moog",
@@ -62,7 +62,7 @@ function job(id: string, over: Partial<MatchableJob> = {}): MatchableJob {
 
 const ledgerOf = (ids: string[], at = AFTER) => ({
   jobs: Object.fromEntries(
-    ids.map((id) => [id, { firstSeenAt: at, removedAt: null }]),
+    ids.map((id) => [`greenhouse:${id}`, { firstSeenAt: at, removedAt: null }]),
   ),
   events: Object.fromEntries(
     ids.map((id) => [id, { firstSeenAt: at, removedAt: null }]),
@@ -158,7 +158,7 @@ describe("job notify", () => {
       ledger: ledgerOf(["moog-2", "moog-3"]),
       now,
     });
-    expect(match).toMatchObject({ kind: "job", id: "moog-2" });
+    expect(match).toMatchObject({ kind: "job", id: "greenhouse:moog-2" });
   });
 
   it("does not match another employer, the same job, or a person's own label without a title", () => {
@@ -207,7 +207,7 @@ describe("expiry, dedupe, level", () => {
       matchInterests({
         ...args,
         interests: [jobInterest],
-        told: { "job:moog-1": ["moog-2"] },
+        told: { "job:moog-1": ["greenhouse:moog-2"] },
       }),
     ).toEqual([]);
   });
@@ -247,7 +247,7 @@ describe("the role an interest is about", () => {
       now,
     });
     expect(match).toMatchObject({
-      id: "wbc-2",
+      id: "greenhouse:wbc-2",
       because: "Women's Business Center at Canisius posted Program Lead again",
     });
   });

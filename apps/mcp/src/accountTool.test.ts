@@ -63,7 +63,7 @@ describe("what buffalo.account counts", () => {
       "Saved jobs and events searches": 3,
       "Jobs whose apply link they opened": 120,
       "Nights they said they're going to or went to (others see a count, never their name)": 12,
-      "Organizations they follow and jobs or events they asked to hear about, each kept 90 days": 4,
+      "Organizations they follow and jobs or events they asked to hear about, each active for 90 days": 4,
       "Record tools their agents called lately, from a log kept 30 days": 140,
       "Links they made to share a project": 2,
       "Requests to keep an Organization's page": 1,

@@ -8,6 +8,7 @@ import { readProjectReadings, type ProjectReadings } from "./readings";
 import { personGrant, projectsOf } from "./store";
 
 import { getBuilder } from "@/builders/service";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
 /*
  * Needs you, read on the server (12/18, Jacob: "more of environement for
@@ -89,7 +90,7 @@ export async function readQueue(
         return {
           id: project.id,
           name: project.name,
-          href: handle ? `/b/${handle}/${project.id}` : "/projects",
+          href: handle ? `/b/${handle}/${project.id}` : PROJECTS_PATH,
           owner: owner === uid ? null : (people[owner]?.name ?? "its owner"),
         };
       }),

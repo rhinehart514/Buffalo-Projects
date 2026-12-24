@@ -97,7 +97,7 @@ const LINES = {
     page: "/events",
   },
   follows: {
-    what: "Organizations they follow and jobs or events they asked to hear about, each kept 90 days",
+    what: "Organizations they follow and jobs or events they asked to hear about, each active for 90 days",
     read: "buffalo.now",
     page: "/app/settings",
   },
@@ -209,25 +209,13 @@ export function accountAnswer(input: {
   const person = personAnswerSchema
     .pick({ profile: true })
     .safeParse(input.person).data;
-  const going = listed<typeof personAnswerSchema>(input.person, "going");
-  const went = listed<typeof personAnswerSchema>(input.person, "went");
   const kept = accountKeptSchema.safeParse(input.kept).data;
-  const unread = input.kept !== undefined && !kept;
   const rows: Partial<Record<Line, readonly unknown[] | undefined>> = {
     projects,
     teams,
     yourMove: waiting && forYourPerson && [...waiting, ...forYourPerson],
     asked: handoffs("asked"),
     searches,
-    // These reads show only the newest, so they stand in only where nobody
-    // asked for the counts.
-    ...(input.kept === undefined && {
-      finished: handoffs("delivered"),
-      applications: listed<typeof weekAnswerSchema>(input.week, "applications"),
-      nights: going && went && [...going, ...went],
-      follows: listed<typeof personAnswerSchema>(input.person, "interests"),
-      calls: agents?.calls?.calls,
-    }),
   };
   const counts = kept ? countsOf(kept) : {};
   const holds = (Object.keys(LINES) as Line[]).flatMap((line): Held[] => {
@@ -258,7 +246,7 @@ export function accountAnswer(input: {
       searches ? null : "their week",
       agents ? null : "their agents",
       person ? null : "their profile, nights and interests",
-      unread
+      !kept
         ? "how much is kept of what they saved, followed, shared, opened, finished and signed up for"
         : null,
     ].filter((part) => part !== null),

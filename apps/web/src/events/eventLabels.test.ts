@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   admissionWord,
   eventDayLabel,
-  eventScheduleLabel,
   eventStartLabel,
   eventTimeLabel,
 } from "./eventLabels";
@@ -49,20 +48,5 @@ describe("event figures", () => {
     expect(admissionWord("free")).toBe("Free");
     expect(admissionWord("paid")).toBe("Paid");
     expect(admissionWord(undefined)).toBeNull();
-  });
-});
-
-describe("eventScheduleLabel", () => {
-  it("writes out the opening date and keeps the host's words", () => {
-    expect(eventScheduleLabel("2026-10-13 6:00 PM to 9:00 PM")).toBe(
-      "Tue, Oct 13, 2026 · 6:00 PM to 9:00 PM",
-    );
-    expect(eventScheduleLabel("2026-10-13")).toBe("Tue, Oct 13, 2026");
-    expect(eventScheduleLabel("2026-10-13 7:00 PM to 2026-10-15")).toBe(
-      "Tue, Oct 13, 2026 to Thu, Oct 15, 2026",
-    );
-    expect(eventScheduleLabel("First Tuesday monthly")).toBe(
-      "First Tuesday monthly",
-    );
   });
 });

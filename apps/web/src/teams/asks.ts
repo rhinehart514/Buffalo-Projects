@@ -25,6 +25,7 @@ import {
 } from "./store";
 import { defineColumn, moveProjectIn, teamLink } from "./tableStore";
 
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import {
@@ -355,7 +356,7 @@ async function inviteToTeam(
     label,
     now,
   );
-  const back = `/projects?join=${token}`;
+  const back = `${PROJECTS_PATH}?join=${token}`;
   return {
     invite: {
       team: name,
@@ -425,7 +426,7 @@ async function readJoinLink(
     );
   }
   const preview = await joinPreview(db, grant.principalId, token, now);
-  const page = `${getSiteUrl()}/projects?join=${token}`;
+  const page = `${getSiteUrl()}${PROJECTS_PATH}?join=${token}`;
   return {
     join: preview.on
       ? {

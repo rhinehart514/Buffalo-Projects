@@ -33,6 +33,16 @@ describe("eventTimeChanged", () => {
     ["Fall 2026", "Spring 2027"],
     ["Cadence TBD", "2026-11-10 6:00 PM"],
     ["2026-05-13; 2026-09-16", "2026-05-13; 2026-09-23"],
+    [
+      "2026-12-05 6:00 PM; 2026-12-12 6:00 PM",
+      "2026-12-05 6:00 PM; 2026-12-12 7:00 PM",
+    ],
+    [
+      "2026-12-05 9:00 AM to 11:00 AM; 2:00 PM to 4:00 PM",
+      "2026-12-05 9:00 AM to 11:00 AM; 3:00 PM to 5:00 PM",
+    ],
+    ["2026-11-10 6:00 PM", "Postponed; was 2026-11-10 6:00 PM"],
+    ["The 5th of each month", "The 12th of each month"],
   ])("reads %j and %j as different times", (was, now) => {
     expect(eventTimeChanged(was, now)).toBe(true);
   });

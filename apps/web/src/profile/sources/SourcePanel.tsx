@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyConnector } from "@buffalo/schema";
+import { KEY_CONNECTORS, type KeyConnector } from "@buffalo/schema";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { connectYourSource, type ConnectorOffer } from "./actions";
@@ -50,9 +50,10 @@ export function needsYou(row: SourceRow): boolean {
   );
 }
 
-const NAMES: Record<KeyConnector, string> = {
-  stripe: "Stripe",
-  plausible: "Plausible",
+/** What each service calls its read-only key, and how one looks. */
+const KEYS: Record<KeyConnector, { label: string; placeholder: string }> = {
+  stripe: { label: "Restricted key", placeholder: "rk_live_…" },
+  plausible: { label: "Stats API key", placeholder: "Paste the key" },
 };
 
 export function SourcePanel({
@@ -142,7 +143,7 @@ export function SourcePanel({
                 onClick={() => onPick(item.project.id, o.connector)}
               >
                 <BrandMark name={o.connector} label={o.name} size={16} />
-                {NAMES[o.connector]}
+                {KEY_CONNECTORS[o.connector].name}
               </Button>
             ))}
           </div>
@@ -310,7 +311,7 @@ function KeyForm({
     <form className={styles["keyForm"]} onSubmit={(e) => void submit(e)}>
       <label className={styles["line"]}>
         <span className={styles["lineLabel"]}>
-          {offer.connector === "stripe" ? "Restricted key" : "Stats API key"}
+          {KEYS[offer.connector].label}
         </span>
         <Input
           ref={field}
@@ -319,9 +320,7 @@ function KeyForm({
           spellCheck={false}
           value={key}
           onChange={(e) => setKey(e.target.value)}
-          placeholder={
-            offer.connector === "stripe" ? "rk_live_…" : "Paste the key"
-          }
+          placeholder={KEYS[offer.connector].placeholder}
         />
       </label>
       {offer.needsSite ? (

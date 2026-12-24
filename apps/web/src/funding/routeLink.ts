@@ -14,6 +14,7 @@ import {
   type FundingAnswers,
 } from "@/funding/fit";
 import { fundingAnswersOf } from "@/funding/projectPacket";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
 /*
  * Where a person said their projects are going, and the answers they tapped
@@ -106,7 +107,7 @@ export function bringHref(
 ): string {
   const facts = factsWord(answers);
   return [
-    `/projects?bring=${repos.map(encodeURIComponent).join(",")}`,
+    `${PROJECTS_PATH}?bring=${repos.map(encodeURIComponent).join(",")}`,
     wants.length ? `&want=${wants.join(",")}` : "",
     heading ? `&heading=${heading}` : "",
     facts ? `&facts=${encodeURIComponent(facts)}` : "",
@@ -122,7 +123,7 @@ export function ideaHref(
 ): string {
   const facts = factsWord(answers);
   return [
-    `/projects?idea=${encodeURIComponent(said)}`,
+    `${PROJECTS_PATH}?idea=${encodeURIComponent(said)}`,
     wants.length ? `&want=${wants.join(",")}` : "",
     heading ? `&heading=${heading}` : "",
     facts ? `&facts=${encodeURIComponent(facts)}` : "",

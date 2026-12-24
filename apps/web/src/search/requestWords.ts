@@ -84,6 +84,22 @@ const NAMES_JOBS_OR_WORK = anyOf([...OPENING_NOUNS, "(?<!after )work"]);
 const NAMES_TRAINING_OR_SHIFTS = anyOf([...APPRENTICES, "shifts?"]);
 const NAMES_EVENT_BESIDE_JOBS = anyOf(EVENTS_BESIDE_JOBS);
 const NAMES_EVENT_KIND = anyOf([...EVENT_KINDS, "open houses?"]);
+/**
+ * Beside apprentices or shifts these name an event too. Beside "jobs" they
+ * are the work ("networking jobs"), so only that question reads them. A
+ * "class A" driver is a license.
+ */
+const EVENT_FOR_TRAINEES = anyOf([
+  "workshops?",
+  "class(?:es)?(?! [a-c]\\b)",
+  "(?:info(?:rmation)?|q&a) (?:sessions?|nights?)",
+  "seminars?",
+  "webinars?",
+  "expos?",
+  "orientations?",
+  "networking",
+  "meet and greets?",
+]);
 
 /**
  * Whether a request asks for openings. Apprentices and shifts can also be who
@@ -93,7 +109,9 @@ const NAMES_EVENT_KIND = anyOf([...EVENT_KINDS, "open houses?"]);
 export function asksForOpenings(request: string): boolean {
   return (
     NAMES_JOBS.test(request) ||
-    (NAMES_TRAINING_OR_SHIFTS.test(request) && !NAMES_EVENT_KIND.test(request))
+    (NAMES_TRAINING_OR_SHIFTS.test(request) &&
+      !NAMES_EVENT_KIND.test(request) &&
+      !EVENT_FOR_TRAINEES.test(request))
   );
 }
 

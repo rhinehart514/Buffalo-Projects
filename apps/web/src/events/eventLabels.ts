@@ -62,21 +62,6 @@ export function eventTimeLabel(
     : `${label} to ${formatClock(end.minutes, "6:00 PM")}`;
 }
 
-/** A schedule as published, with the date it opens on written out. */
-export function eventScheduleLabel(dateOrCadence: string): string {
-  const { dates, lastDate } = readEventSchedule(dateOrCadence);
-  if (dates[0] && lastDate) {
-    return `${formatBuffaloDate(dates[0], { weekday: "short", month: "short" })} to ${formatBuffaloDate(lastDate, { weekday: "short", month: "short" })}`;
-  }
-  const [, date, rest] =
-    /^(\d{4}-\d{2}-\d{2})(?:\s+(.+))?$/u.exec(dateOrCadence) ?? [];
-  if (!date) {
-    return dateOrCadence;
-  }
-  const day = formatBuffaloDate(date, { weekday: "short", month: "short" });
-  return rest ? `${day} · ${rest}` : day;
-}
-
 /** What the source said about cost, in a word, or null when it was silent. */
 export function admissionWord(
   admission: "free" | "paid" | undefined,

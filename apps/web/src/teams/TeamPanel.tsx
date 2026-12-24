@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { whyFailed } from "@/lib/http/whyFailed";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { clientRequest } from "@/services/http/clientRequest";
 
 /*
@@ -53,7 +54,7 @@ const JOIN_OPENED = "buffalo:team-join-opened";
 
 /** Through sign-in, which sends someone already signed in straight on. */
 export function joinAddress(token: string): string {
-  const back = `/projects?join=${enc(token)}`;
+  const back = `${PROJECTS_PATH}?join=${enc(token)}`;
   return `${window.location.origin}/signin?redirect=${enc(back)}`;
 }
 

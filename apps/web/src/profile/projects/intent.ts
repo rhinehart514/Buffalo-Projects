@@ -2,6 +2,12 @@
 // action by fixed rules (docs/product.md): no model reads it, nothing
 // is guessed beyond matching a project's name. Pure, so tests hold it.
 
+import {
+  KEY_CONNECTORS,
+  keyConnectorSchema,
+  type KeyConnector,
+} from "@buffalo/schema";
+
 export interface IntentProject {
   readonly id: string;
   readonly name: string;
@@ -9,17 +15,13 @@ export interface IntentProject {
   readonly backBurner: boolean;
 }
 
-/** The services a person connects with a key on Sources. */
-export const KEY_SERVICES = ["stripe", "plausible"] as const;
-export type KeyService = (typeof KEY_SERVICES)[number];
-
 export type Intent =
   | { readonly kind: "filter"; readonly text: string }
   | { readonly kind: "quiet"; readonly days: number }
   | { readonly kind: "moving" }
   | {
       readonly kind: "connect";
-      readonly service: KeyService;
+      readonly service: KeyConnector;
       readonly project: IntentProject;
     }
   | {
@@ -36,11 +38,6 @@ export interface Suggestion {
   /** What it does, in the person's words: "Connect Stripe to RodentRadar". */
   readonly label: string;
 }
-
-const SERVICE_NAMES: Readonly<Record<KeyService, string>> = {
-  stripe: "Stripe",
-  plausible: "Plausible",
-};
 
 /** Lowercase words, punctuation dropped: "RodentRadar-rat index" → "rodentradar rat index". */
 export function words(text: string): string {
@@ -96,12 +93,19 @@ export function matchProject(
   return best;
 }
 
+const SERVICES = keyConnectorSchema.options.join("|");
+
 const QUIET =
   /^(?:show )?quiet(?: (?:over|for|more than|past|at least))?(?: (\d{1,3}))?(?: ?(?:d|days?))?(?: or more)?$/u;
 const MOVING = /^(?:show )?(?:moving|active)(?: this week)?$/u;
-const CONNECT_TO =
-  /^(?:connect|add|link) (stripe|plausible) (?:to|for|on) (.+)$/u;
-const CONNECT_WITH = /^(?:connect|link) (.+?) (?:to|with) (stripe|plausible)$/u;
+const CONNECT_TO = new RegExp(
+  `^(?:connect|add|link) (${SERVICES}) (?:to|for|on) (.+)$`,
+  "u",
+);
+const CONNECT_WITH = new RegExp(
+  `^(?:connect|link) (.+?) (?:to|with) (${SERVICES})$`,
+  "u",
+);
 const BURNER_ON =
   /^(?:back ?burner|put on (?:the )?back ?burner|pause|shelve) (.+)$/u;
 const BURNER_OFF =
@@ -140,9 +144,9 @@ export function suggest(
   const to = CONNECT_TO.exec(said);
   const withService = CONNECT_WITH.exec(said);
   const connect = to
-    ? { service: to[1] as KeyService, name: to[2]! }
+    ? { service: to[1] as KeyConnector, name: to[2]! }
     : withService
-      ? { service: withService[2] as KeyService, name: withService[1]! }
+      ? { service: withService[2] as KeyConnector, name: withService[1]! }
       : null;
   if (connect) {
     const project = matchProject(
@@ -152,7 +156,7 @@ export function suggest(
     if (project) {
       out.push({
         intent: { kind: "connect", service: connect.service, project },
-        label: `Connect ${SERVICE_NAMES[connect.service]} to ${project.name}`,
+        label: `Connect ${KEY_CONNECTORS[connect.service].name} to ${project.name}`,
       });
     }
   }

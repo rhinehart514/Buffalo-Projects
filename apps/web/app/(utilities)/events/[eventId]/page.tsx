@@ -1,3 +1,4 @@
+import { eventScheduleLabel } from "@buffalo/schema/eventSchedule";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -30,7 +31,6 @@ import { findEndedEvent, type EndedEvent } from "@/events/endedEvent";
 import {
   admissionWord,
   eventDayLabel,
-  eventScheduleLabel,
   eventStartLabel,
   eventTimeLabel,
 } from "@/events/eventLabels";

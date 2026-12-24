@@ -13,6 +13,7 @@ import { needOf, needWords } from "./needs";
 import type { ProjectReadings } from "./readings";
 import { repoFullName } from "./repoName";
 
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { DAY_MS } from "@/time/duration";
 
 // The action queue (12/16, Jacob: "Projects is my action queue"): one list
@@ -313,7 +314,7 @@ function projectItems(
       move: connector
         ? {
             label: `Connect ${KEY_CONNECTORS[connector].name}`,
-            href: `/projects?view=sources&connect=${connector}&project=${encodeURIComponent(project.id)}`,
+            href: `${PROJECTS_PATH}?view=sources&connect=${connector}&project=${encodeURIComponent(project.id)}`,
           }
         : { label: "Add it", href: project.href },
       act: { kind: "source", fills: gap.fills },
