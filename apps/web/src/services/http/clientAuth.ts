@@ -5,12 +5,6 @@
 
 import type { User } from "firebase/auth";
 
-import { getIdToken } from "./getIdToken";
-
-export async function currentIdToken(): Promise<string | null> {
-  return getIdToken();
-}
-
 /**
  * Firebase Auth loads when something first watches, not with the page: these
  * islands sit on every job, event and organization page, where most visitors

@@ -2,8 +2,11 @@
 
 import type { CohortGroup } from "@buffalo/schema";
 
+import type { cohortDoor } from "../doorIntent";
+
 import { forgetCohortMembership } from "./useCohortMembership";
 
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import AnalyticsService from "@/services/analyticsService";
 
@@ -25,7 +28,7 @@ export function tuesdayNightsPayload(
         : ("open_cohorts_landing" as const),
   };
   return groups.length
-    ? { ...said, groups, participation: "in_person" as const }
+    ? { ...said, groups: [...groups], participation: "in_person" as const }
     : said;
 }
 
@@ -44,10 +47,10 @@ export function TuesdayNightsSignup({
     <EmailDoorField
       startOpen
       submitLabel="Send me Tuesday nights"
-      intent={{
-        kind: "cohortInterest",
-        payload: tuesdayNightsPayload(source, groups),
-      }}
+      intent={doorIntent<typeof cohortDoor>(
+        "cohortInterest",
+        tuesdayNightsPayload(source, groups),
+      )}
       sentNote="Open the link and you’ll get Tuesday night emails. Unsubscribe any time."
       onSent={() => {
         forgetCohortMembership();

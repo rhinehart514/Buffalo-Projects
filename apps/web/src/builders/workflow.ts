@@ -742,3 +742,28 @@ export async function ensureMinimalBuilder(
   }
   return false;
 }
+
+export interface EnsureBuilderPorts {
+  readonly hasBuilder?: ((uid: string) => Promise<boolean>) | undefined;
+  /** Makes the minimal Builder; false when it couldn't. */
+  readonly make?:
+    | ((subject: BuilderWorkflowIdentity) => Promise<boolean>)
+    | undefined;
+}
+
+/**
+ * Make sure a signed-in account has a Builder: the one it has, left as it is,
+ * or the minimal one. Whether this account may have one is the caller's check.
+ */
+export async function ensureBuilder(
+  subject: BuilderWorkflowIdentity,
+  {
+    hasBuilder = async (uid) => Boolean(await getBuilder(uid)),
+    make = (who) => ensureMinimalBuilder(who),
+  }: EnsureBuilderPorts = {},
+): Promise<"had" | "made" | "failed"> {
+  if (await hasBuilder(subject.uid)) {
+    return "had";
+  }
+  return (await make(subject)) ? "made" : "failed";
+}

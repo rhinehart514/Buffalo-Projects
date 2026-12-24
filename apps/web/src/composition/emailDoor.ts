@@ -4,11 +4,9 @@ import { jobAskDoor } from "./jobAskDoor";
 import { keepProjectDoor } from "./keepProjectDoor";
 
 import { alertDoor } from "@/alerts/doorIntent";
-import { getBuilder } from "@/builders/service";
-import { ensureMinimalBuilder } from "@/builders/workflow";
 import { ensureDoorAccount } from "@/emailDoor/account";
 import type { DoorCompleteDependencies } from "@/emailDoor/complete";
-import type { DoorIntents } from "@/emailDoor/contracts";
+import { accountDoor, doorIntents } from "@/emailDoor/contracts";
 import type { DoorRequestDependencies } from "@/emailDoor/requestHandler";
 import { firestoreDoorStore } from "@/emailDoor/store";
 import { cohortDoor } from "@/incubator/doorIntent";
@@ -28,31 +26,16 @@ import { configuredMailer } from "@/services/mailer";
 import { joinOrganizationTeam } from "@/teams/store";
 import { isProduction } from "@/utils/env";
 
-/**
- * What finishing each door intent does once the person has opened their link
- * and is signed in.
- */
-const DOOR_INTENTS: DoorIntents = new Map([
-  ["account", { finish: () => Promise.resolve(), phrase: null }],
-  ["interest", { finish: interestDoor, phrase: "keep this on your list" }],
-  ["jobAsk", { finish: jobAskDoor, phrase: "ask if a role is still open" }],
-  ["alert", { finish: alertDoor, phrase: "get new matches by email" }],
-  [
-    "cohortInterest",
-    { finish: cohortDoor, phrase: "hear about Tuesday nights" },
-  ],
-  ["keepProject", { finish: keepProjectDoor, phrase: "keep your project" }],
-  [
-    "organizationClaim",
-    {
-      finish: organizationClaimDoor(joinOrganizationTeam),
-      phrase: "keep your organization's page",
-    },
-  ],
-  [
-    "jobPost",
-    { finish: jobPostDoor(joinOrganizationTeam), phrase: "post your job" },
-  ],
+/** Every door, declared by the module that finishes it. */
+const DOOR_INTENTS = doorIntents([
+  accountDoor,
+  interestDoor,
+  jobAskDoor,
+  alertDoor,
+  cohortDoor,
+  keepProjectDoor,
+  organizationClaimDoor(joinOrganizationTeam),
+  jobPostDoor(joinOrganizationTeam),
 ]);
 
 /**
@@ -90,14 +73,7 @@ export function doorCompleteDependencies(): DoorCompleteDependencies {
     verify: (request) => verifyNetworkSubject(request),
     limit: (uid) => enforce("api.write", uid),
     store: firestoreDoorStore(adminDb),
-    ensureAccount: ensureDoorAccount({
-      hasBuilder: async (uid) => {
-        return Boolean(await getBuilder(uid));
-      },
-      createBuilder: async (subject) => {
-        return ensureMinimalBuilder(subject);
-      },
-    }),
+    ensureAccount: ensureDoorAccount(),
     now: () => new Date(),
   };
 }

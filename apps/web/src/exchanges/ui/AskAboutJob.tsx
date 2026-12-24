@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { exchangeSchema, type Exchange, type OpenExchange } from "../contracts";
+import { exchangeSchema, type Exchange } from "../contracts";
 import { isClosed } from "../core";
+import { aboutRole, questionAbout, type JOB_ASK_DOOR } from "../roleQuestion";
 
 import styles from "./AskAboutJob.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import {
   ClientRequestError,
@@ -109,10 +111,12 @@ export function AskAboutJob({
           fill
           actionLabel="Ask if it’s still open"
           submitLabel="Email me a link"
-          intent={{
-            kind: "jobAsk",
-            payload: { jobId, title, employer, organizationSlug },
-          }}
+          intent={doorIntent<typeof JOB_ASK_DOOR>("jobAsk", {
+            jobId,
+            title,
+            employer,
+            organizationSlug,
+          })}
           sentNote={
             organizationSlug
               ? `Open the link and we’ll ask ${employer}, along with everyone else who wondered. Their answer lands on your profile.`
@@ -126,7 +130,7 @@ export function AskAboutJob({
     return null;
   }
 
-  const asked = mine.find((exchange) => exchange.kind === "question");
+  const asked = questionAbout(mine, jobId);
   const applied = mine.find((exchange) => exchange.kind === "application");
 
   async function makeLink(exchangeId: string): Promise<string> {
@@ -153,13 +157,6 @@ export function AskAboutJob({
   }
 
   async function open(kind: "question" | "application") {
-    const input: OpenExchange = {
-      kind,
-      subject: kind === "question" ? `Is ${title} still open?` : title,
-      with: { kind: "organization", name: employer, organizationSlug },
-      about: { jobId },
-      sent: true,
-    };
     setBusy(true);
     setFailed(null);
     try {
@@ -167,7 +164,9 @@ export function AskAboutJob({
         await clientRequest<unknown>("/api/builder/exchanges", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify(input),
+          body: JSON.stringify(
+            aboutRole(kind, { jobId, title, employer, organizationSlug }),
+          ),
         }),
       );
       setMine((current) => [...(current ?? []), exchange]);

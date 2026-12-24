@@ -17,8 +17,8 @@ import {
   type InboxMessage,
 } from "@/inbox/contracts";
 import { TIP_HOST } from "@/inbox/extract";
+import { applyExtraction, extractMessage } from "@/inbox/extract";
 import { inboxExtractionRunner } from "@/inbox/extractionRuntime";
-import { applyExtraction, extractMessage } from "@/inbox/intake";
 import {
   createInboxStore,
   decideCandidate,

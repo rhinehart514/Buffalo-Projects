@@ -14,10 +14,7 @@ import {
 import { grantsOnDomain } from "./employerRead";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { displayHost } from "@/lib/displayHost";
 import type { JobPosting } from "@/organizationRecord/offeringContracts";
 
@@ -192,28 +189,34 @@ export function claimDoorSaid(outcome: ClaimDoorOutcome): string {
 }
 
 /**
- * The door intent, registered in `emailDoor/intents.ts`, which hands in the
+ * The door intent, listed in `composition/emailDoor.ts`, which hands in the
  * Team's join so Organizations need not reach into Teams.
  */
 export function organizationClaimDoor(
   joinTeam: ClaimDoorDependencies["joinTeam"],
   overrides: Partial<ClaimDoorDependencies> = {},
-): DoorIntentHandler {
-  return async (payload, context) => {
-    const parsed = claimDoorPayloadSchema.safeParse(payload);
-    if (!parsed.success) {
-      return { said: claimDoorSaid({ kind: "missing" }) };
-    }
-    const outcome = await claimFromPage(parsed.data, context, {
-      findOrganization: (organizationId) =>
-        findPublicOrganization({ idOrSlug: organizationId }),
-      store: createOrganizationClaimRequestStore(),
-      admitted: (email) =>
-        admittedToProfilesBeta({ email, emailVerified: true, isAdmin: false }),
-      now: () => new Date(),
-      joinTeam,
-      ...overrides,
-    });
-    return { said: claimDoorSaid(outcome) };
-  };
+) {
+  return defineDoor({
+    kind: "organizationClaim",
+    phrase: "keep your organization's page",
+    payload: claimDoorPayloadSchema,
+    unreadable: claimDoorSaid({ kind: "missing" }),
+    finish: async (payload, context) => {
+      const outcome = await claimFromPage(payload, context, {
+        findOrganization: (organizationId) =>
+          findPublicOrganization({ idOrSlug: organizationId }),
+        store: createOrganizationClaimRequestStore(),
+        admitted: (email) =>
+          admittedToProfilesBeta({
+            email,
+            emailVerified: true,
+            isAdmin: false,
+          }),
+        now: () => new Date(),
+        joinTeam,
+        ...overrides,
+      });
+      return { said: claimDoorSaid(outcome) };
+    },
+  });
 }

@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 
+import type { alertDoor } from "./doorIntent";
 import { EmailSignupSchema } from "./emailSubscriptions";
 import { alertLayers } from "./searchIdentity";
 
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { PublicMapLayer } from "@/search/types";
 
@@ -52,10 +54,11 @@ export function EmailAlertForm({
       />
       <EmailDoorField
         actionLabel="Email me"
-        intent={{
-          kind: "alert",
-          payload: { query: words, layers: alertLayers(layers), frequency },
-        }}
+        intent={doorIntent<typeof alertDoor>("alert", {
+          query: words,
+          layers: alertLayers(layers),
+          frequency,
+        })}
         sentNote={`Open the link and we’ll start emailing new matches for “${words}”, ${frequency === "daily" ? "daily" : "weekly"}. Nothing is sent before that.`}
       />
     </div>

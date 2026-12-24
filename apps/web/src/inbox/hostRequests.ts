@@ -3,14 +3,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import {
-  INBOX_CONTENT_RETENTION_DAYS,
+  contentExpiresAt,
   type InboxCandidate,
   type InboxMessage,
 } from "./contracts";
 
 import { eventWording } from "@/events/organizationRecord";
 import type { EventSourceRecord } from "@/events/schema";
-import { DAY_MS } from "@/time/duration";
 
 /**
  * A person asks to host an event (ADR 0008). The request is an Inbox message
@@ -123,9 +122,7 @@ export function hostRequestMessage(
     extractionNote:
       "Asked to host from Buffalo Projects; reviewed before it goes live.",
     content: request.description,
-    contentExpiresAt: new Date(
-      now.getTime() + INBOX_CONTENT_RETENTION_DAYS * DAY_MS,
-    ).toISOString(),
+    contentExpiresAt: contentExpiresAt(now),
     candidates: [candidate],
     receivedAt: at,
     updatedAt: at,

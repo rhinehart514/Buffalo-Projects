@@ -21,9 +21,8 @@ export const doorPathSchema = z
 
 /**
  * What the person asked for when they typed their email. Each kind is owned
- * by its module, which validates `payload` with its own schema; the kinds are
- * listed in `composition/emailDoor.ts`. "account" means nothing beyond
- * signing in.
+ * by its module, which declares its payload, email phrase and handler together
+ * (`defineDoor`); `composition/emailDoor.ts` lists the doors.
  */
 export const doorIntentSchema = z.object({
   kind: z.string().trim().min(1).max(40),
@@ -31,9 +30,17 @@ export const doorIntentSchema = z.object({
 });
 export type DoorIntent = z.infer<typeof doorIntentSchema>;
 
+/** Nothing beyond signing in. */
+export const accountDoor = defineDoor({
+  kind: "account",
+  phrase: null,
+  payload: z.unknown(),
+  finish: () => Promise.resolve(),
+});
+
 export const requestDoorInputSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
-  intent: doorIntentSchema.default({ kind: "account", payload: null }),
+  intent: doorIntentSchema.default({ kind: accountDoor.kind, payload: null }),
   /** Where the person lands once the link is opened. */
   returnTo: doorPathSchema.default("/app"),
   /** Honeypot; must stay empty. */
@@ -75,7 +82,7 @@ export interface DoorIntentContext {
 }
 
 /**
- * What finishing one intent does, run server-side. Validate `payload` with the owning module's schema, then act.
+ * What finishing one intent does, run server-side.
  * Idempotent. `returnTo` lands the person somewhere other than the page the
  * link was asked for on, once what they asked for has an address of its own.
  */
@@ -84,15 +91,81 @@ export type DoorIntentHandler = (
   context: DoorIntentContext,
 ) => Promise<{ said: string; returnTo?: string } | void>;
 
-export interface DoorIntentDefinition {
-  readonly finish: DoorIntentHandler;
+/**
+ * One kind of intent as a page may name it: safe to import where the handler,
+ * which runs server-side, is not.
+ */
+export interface DoorDeclaration<
+  Kind extends string = string,
+  Payload extends z.ZodType = z.ZodType,
+> {
+  readonly kind: Kind;
   /**
    * A fixed phrase that finishes "Your link to ...", or null for the plain
    * subject. Never built from visitor input: a stranger's words must not
    * headline an inbox.
    */
   readonly phrase: string | null;
+  readonly payload: Payload;
 }
 
-/** Every kind of intent the door finishes. */
-export type DoorIntents = ReadonlyMap<string, DoorIntentDefinition>;
+/** One kind of intent, declared once by the module that finishes it. */
+export interface Door<
+  Kind extends string = string,
+  Payload extends z.ZodType = z.ZodType,
+> extends DoorDeclaration<Kind, Payload> {
+  readonly finish: DoorIntentHandler;
+}
+
+export function defineDoor<
+  const Kind extends string,
+  Payload extends z.ZodType,
+>({
+  kind,
+  phrase,
+  payload,
+  finish,
+  unreadable,
+}: DoorDeclaration<Kind, Payload> & {
+  readonly finish: (
+    payload: z.output<Payload>,
+    context: DoorIntentContext,
+  ) => ReturnType<DoorIntentHandler>;
+  /** Said when the payload can't be read. Without it the link fails, and can be tried again. */
+  readonly unreadable?: string;
+}): Door<Kind, Payload> {
+  return {
+    kind,
+    phrase,
+    payload,
+    finish: async (stored, context) => {
+      const parsed = await payload.safeParseAsync(stored);
+      if (parsed.success) {
+        return finish(parsed.data, context);
+      }
+      if (unreadable === undefined) {
+        throw parsed.error;
+      }
+      return { said: unreadable };
+    },
+  };
+}
+
+/**
+ * What a page hands `EmailDoorField`. Name the door as the type
+ * (`doorIntent<typeof alertDoor>`), so the page is checked against the kind
+ * and payload the server finishes without downloading either.
+ */
+export function doorIntent<Named extends DoorDeclaration>(
+  kind: Named["kind"],
+  payload: z.input<Named["payload"]>,
+): DoorIntent {
+  return { kind, payload };
+}
+
+/** Every kind of intent the door finishes, by its kind. */
+export type DoorIntents = ReadonlyMap<string, Pick<Door, "phrase" | "finish">>;
+
+export function doorIntents(doors: readonly Door[]): DoorIntents {
+  return new Map(doors.map((door) => [door.kind, door]));
+}

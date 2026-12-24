@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  generateCohortInterestRemovalToken,
-  verifyCohortInterestRemovalToken,
+  generateCohortInterestToken,
+  verifyCohortInterestToken,
 } from "../interestToken";
 
 describe("cohort interest removal token", () => {
@@ -18,17 +18,17 @@ describe("cohort interest removal token", () => {
   });
 
   it("round-trips an opaque interest id without email PII", () => {
-    const token = generateCohortInterestRemovalToken("ci_abc123");
+    const token = generateCohortInterestToken("ci_abc123", "remove");
 
     expect(token).not.toContain("@");
-    expect(verifyCohortInterestRemovalToken(token)).toEqual({
+    expect(verifyCohortInterestToken(token, "remove")).toEqual({
       valid: true,
       interestId: "ci_abc123",
     });
   });
 
   it("rejects a modified signature", () => {
-    const token = generateCohortInterestRemovalToken("ci_abc123");
+    const token = generateCohortInterestToken("ci_abc123", "remove");
     const decoded = Buffer.from(token, "base64url").toString("utf8");
     const parts = decoded.split(":");
     const signature = parts.at(-1) ?? "";
@@ -36,17 +36,17 @@ describe("cohort interest removal token", () => {
       `${signature[0] === "x" ? "y" : "x"}${signature.slice(1)}`;
     const tampered = Buffer.from(parts.join(":"), "utf8").toString("base64url");
 
-    expect(verifyCohortInterestRemovalToken(tampered)).toEqual({
+    expect(verifyCohortInterestToken(tampered, "remove")).toEqual({
       valid: false,
       error: "invalid_signature",
     });
   });
 
   it("expires after one year", () => {
-    const token = generateCohortInterestRemovalToken("ci_abc123");
+    const token = generateCohortInterestToken("ci_abc123", "remove");
     vi.setSystemTime(new Date("2027-08-01T12:00:00Z"));
 
-    expect(verifyCohortInterestRemovalToken(token)).toEqual({
+    expect(verifyCohortInterestToken(token, "remove")).toEqual({
       valid: false,
       error: "expired",
     });

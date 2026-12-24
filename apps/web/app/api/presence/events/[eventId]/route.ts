@@ -14,8 +14,7 @@ const OPEN = {
 
 /**
  * GET /api/presence/events/{eventId}?date=YYYY-MM-DD: how many people are
- * going to one night, and the names and projects of those who chose to be
- * shown. Open to any site, bot or agent; no key needed.
+ * going to one night, never who. Open to any site, bot or agent; no key needed.
  */
 export async function GET(
   request: Request,

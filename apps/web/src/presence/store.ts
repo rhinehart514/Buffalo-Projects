@@ -10,13 +10,12 @@ import {
   presenceId,
   presenceMarkSchema,
 } from "./model";
+import { PRESENCE_MARKS_COLLECTION } from "./personalData";
 
 import { readEventContext } from "@/events/readContext";
 import { eventPath } from "@/lib/pagePaths";
 import { readOwnedProjects } from "@/projectRecord/owned";
 import { adminDb } from "@/services/firebaseAdmin";
-
-const MARKS = "presenceMarks";
 
 export class PresenceError extends Error {
   constructor(
@@ -68,7 +67,7 @@ export async function savePresence(
     }
   }
   const ref = adminDb
-    .collection(MARKS)
+    .collection(PRESENCE_MARKS_COLLECTION)
     .doc(presenceId(uid, input.eventId, input.date));
   const existing = await ref.get();
   const now = new Date().toISOString();
@@ -98,14 +97,14 @@ export async function removePresence(
   date: string,
 ): Promise<void> {
   await adminDb
-    .collection(MARKS)
+    .collection(PRESENCE_MARKS_COLLECTION)
     .doc(presenceId(uid, eventId, date))
     .delete();
 }
 
 export async function marksFor(uid: string): Promise<PresenceMark[]> {
   const snap = await adminDb
-    .collection(MARKS)
+    .collection(PRESENCE_MARKS_COLLECTION)
     .where("uid", "==", uid)
     .limit(500)
     .get();
@@ -121,7 +120,7 @@ export async function eventPresence(
   date: string,
 ): Promise<EventPresence> {
   const snap = await adminDb
-    .collection(MARKS)
+    .collection(PRESENCE_MARKS_COLLECTION)
     .where("eventId", "==", eventId)
     .limit(1000)
     .get();

@@ -1,11 +1,10 @@
 import type { NextRequest } from "next/server";
 
+import { handOffToken } from "../../handoff";
 import {
-  CLAUDE_HANDOFF_COOKIE,
   CLAUDE_ISSUER,
   CLAUDE_SIGN_IN_STATE_COOKIE,
   ClaudeSignInRefused,
-  claudeHandoffCookieOptions,
   completeClaudeSignIn,
   exchangeClaudeCode,
   verifyClaudeIdToken,
@@ -78,13 +77,7 @@ export async function GET(request: NextRequest) {
 
     const completion = new URL("/claude-complete", oauthSiteUrl());
     completion.searchParams.set("redirect", state.returnTo ?? "/projects");
-    const response = redirectResponse(completion);
-    response.headers.set("Cache-Control", "no-store");
-    response.cookies.set(
-      CLAUDE_HANDOFF_COOKIE,
-      customToken,
-      claudeHandoffCookieOptions(60),
-    );
+    const response = handOffToken("claude", completion, customToken);
     response.cookies.set(
       CLAUDE_SIGN_IN_STATE_COOKIE,
       "",

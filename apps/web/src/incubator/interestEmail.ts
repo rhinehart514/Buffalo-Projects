@@ -1,5 +1,5 @@
-import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
 import { renderCohortInterestVerification } from "@/incubator/interestEmailTemplates";
+import { generateCohortInterestToken } from "@/incubator/interestToken";
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { mailProvider } from "@/services/mailConfig";
 import { configuredMailer } from "@/services/mailer";
@@ -62,7 +62,7 @@ export async function sendCohortInterestVerification({
 
   let token: string;
   try {
-    token = generateCohortInterestConfirmationToken(id);
+    token = generateCohortInterestToken(id, "confirm");
   } catch (error) {
     logger.error(
       "Cohort interest confirmation link could not be signed",

@@ -13,7 +13,7 @@ const noSession = {
 
 describe("builderRequest for a signed-in account with no Builder", () => {
   it("makes the minimal Builder and runs the operation", async () => {
-    const ensureBuilder = vi.fn(async () => true);
+    const ensureBuilder = vi.fn(async () => "made" as const);
     const response = await builderRequest(
       new Request("http://localhost/api/x", {
         headers: { Authorization: "Bearer id-token" },
@@ -39,7 +39,7 @@ describe("builderRequest for a signed-in account with no Builder", () => {
   });
 
   it("still refuses when nobody is signed in", async () => {
-    const ensureBuilder = vi.fn(async () => true);
+    const ensureBuilder = vi.fn(async () => "made" as const);
     const response = await builderRequest(
       new Request("http://localhost/api/x"),
       ok,
@@ -51,7 +51,7 @@ describe("builderRequest for a signed-in account with no Builder", () => {
   });
 
   it("never makes a Builder for an agent key", async () => {
-    const ensureBuilder = vi.fn(async () => true);
+    const ensureBuilder = vi.fn(async () => "made" as const);
     const subject = vi.fn();
     const response = await builderRequest(
       new Request("http://localhost/api/x", {
@@ -80,7 +80,7 @@ describe("builderRequest for a signed-in account with no Builder", () => {
           emailVerified: false,
           isAdmin: false,
         }),
-        ensureBuilder: async () => false,
+        ensureBuilder: async () => "failed",
       },
     );
     expect(response.status).toBe(401);

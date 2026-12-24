@@ -5,6 +5,7 @@ import { readJsonBody } from "@/lib/http/body";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import { hasRecentAuth } from "@/lib/http/recentAuth";
+import { authErrorSchema } from "@/services/authErrors";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { configuredMailer } from "@/services/mailer";
@@ -86,10 +87,7 @@ export async function POST(request: Request) {
     });
     return noStoreJson({ ok: true });
   } catch (err) {
-    const providerError = z
-      .object({ code: z.string().optional() })
-      .safeParse(err);
-    const code = providerError.success ? providerError.data.code : undefined;
+    const code = authErrorSchema.safeParse(err).data?.code;
     if (code === "auth/email-already-exists") {
       // Don't reveal whether the email exists — return ok.
       return noStoreJson({ ok: true });

@@ -23,10 +23,7 @@ import {
 } from "./requestIdentity";
 
 import { admittedToProfilesBeta } from "@/domain/profilesBeta";
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { organizationPath } from "@/lib/pagePaths";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { createOrganizationRepository } from "@/organizationRecord/repository";
@@ -186,20 +183,20 @@ export function employerPostDependencies(
   };
 }
 
-/** The door intent, registered in `emailDoor/intents.ts`. */
-export function jobPostDoor(
-  joinTeam: ClaimDoorDependencies["joinTeam"],
-): DoorIntentHandler {
-  return async (payload, person) => {
-    const parsed = employerPostSchema.safeParse(payload);
-    if (!parsed.success) {
-      return { said: "That job didn’t come through whole. Post it once more." };
-    }
-    const { said, returnTo } = await postEmployerJob(
-      parsed.data,
-      person,
-      employerPostDependencies(joinTeam),
-    );
-    return { said, returnTo };
-  };
+/** The door intent, listed in `composition/emailDoor.ts`. */
+export function jobPostDoor(joinTeam: ClaimDoorDependencies["joinTeam"]) {
+  return defineDoor({
+    kind: "jobPost",
+    phrase: "post your job",
+    payload: employerPostSchema,
+    unreadable: "That job didn’t come through whole. Post it once more.",
+    finish: async (payload, person) => {
+      const { said, returnTo } = await postEmployerJob(
+        payload,
+        person,
+        employerPostDependencies(joinTeam),
+      );
+      return { said, returnTo };
+    },
+  });
 }

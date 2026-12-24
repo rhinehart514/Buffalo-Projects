@@ -12,10 +12,7 @@ import {
 import { titleFromLabel } from "./matches";
 import { expressInterest, interestsFor } from "./store";
 
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 
 /**
  * What a signed-out visitor asked for through the email door on a role or
@@ -76,8 +73,9 @@ export async function finishInterestDoor(
   return { said: said(payload) };
 }
 
-/** The registered handler: validates the payload from the link, then finishes. */
-export const interestDoor: DoorIntentHandler = (payload, context) =>
-  interestDoorPayloadSchema
-    .parseAsync(payload)
-    .then((valid) => finishInterestDoor(valid, context));
+export const interestDoor = defineDoor({
+  kind: "interest",
+  phrase: "keep this on your list",
+  payload: interestDoorPayloadSchema,
+  finish: (payload, context) => finishInterestDoor(payload, context),
+});

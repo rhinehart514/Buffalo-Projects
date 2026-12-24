@@ -10,8 +10,7 @@ import type {
 import { z } from "zod";
 
 import { DOOR_LINK_LIFETIME_MS, type DoorIntent } from "./contracts";
-
-export const DOOR_REQUESTS_COLLECTION = "emailDoorRequests";
+import { DOOR_REQUESTS_COLLECTION } from "./personalData";
 
 /**
  * A sign-in request lives an hour (`expiresAt`). Once its link is used, the

@@ -14,6 +14,7 @@ import {
   type InterestTarget,
   type OrganizationInterest,
 } from "./contracts";
+import { INTERESTS_COLLECTION } from "./personalData";
 
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -21,13 +22,12 @@ import { DAY_MS } from "@/time/duration";
 
 // interests/{kind}:{targetId}_{uid}   one document per person per target
 // Each document also carries `organizationId` at the top level so an
-// Organization's summary is one equality query. Account deletion removes a
-// person's interests by `uid` (account/deletion.ts).
+// Organization's summary is one equality query.
 //
 // Interest is only ever written by the person, from a button. A page view
 // never creates or changes one.
 
-const interests = (db: Firestore) => db.collection("interests");
+const interests = (db: Firestore) => db.collection(INTERESTS_COLLECTION);
 const docId = (target: Pick<InterestTarget, "kind" | "id">, uid: string) =>
   `${targetKey(target)}_${uid}`;
 
@@ -86,22 +86,6 @@ export async function withdrawInterest(
   { db = adminDb }: Options = {},
 ): Promise<void> {
   await interests(db).doc(docId(target, uid)).delete();
-}
-
-/** Start the 90 days again, changing nothing else. Null when there is nothing live to renew. */
-export async function renewInterest(
-  uid: string,
-  target: TargetRef,
-  { db = adminDb, now = new Date() }: Options = {},
-): Promise<Interest | null> {
-  const ref = interests(db).doc(docId(target, uid));
-  const existing = parse((await ref.get()).data());
-  if (!existing || interestExpired(existing, now)) {
-    return null;
-  }
-  const renewed = { ...existing, expiresAt: expiry(now) };
-  await ref.set(stored(renewed));
-  return renewed;
 }
 
 /** One person's live interests, newest first. */

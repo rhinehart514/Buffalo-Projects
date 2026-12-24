@@ -1,37 +1,27 @@
 import "server-only";
 
-import { z } from "zod";
+import type { z } from "zod";
 
 import { openExchangeAndAsk, type AskAboutRoleResult } from "./askAboutRole";
 
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
-import { counterpartySchema, openExchangeSchema } from "@/exchanges/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
+import { openExchangeSchema } from "@/exchanges/contracts";
+import {
+  aboutRole,
+  JOB_ASK_DOOR,
+  questionAbout,
+} from "@/exchanges/roleQuestion";
 import { listExchanges } from "@/exchanges/store";
 
 /**
- * "Is this still open?" asked from a role's page by someone who was not
- * signed in. The page names the role and the employer, exactly as the
- * signed-in button does. With the employer's page here the ask joins the
- * role's pool and reaches them; without one it is saved for the person, who
- * gets a link to send the employer themselves.
- */
-export const jobAskDoorPayloadSchema = z.object({
-  jobId: z.string().trim().min(1).max(200),
-  title: z.string().trim().min(1).max(200),
-  employer: counterpartySchema.shape.name,
-  organizationSlug: counterpartySchema.shape.organizationSlug,
-});
-
-/**
- * Open the same ask the signed-in button opens (an ask exchange, joined to
- * the role's pool, with the employer's reply link made on the first ask).
+ * "Is this still open?", asked by someone who was not signed in: open the
+ * same ask the signed-in button opens (an ask exchange, joined to the role's
+ * pool, with the employer's reply link made on the first ask). Without a page
+ * for the employer it is saved for the person, who gets a link to send.
  * Asking twice about one role leaves the first ask standing.
  */
 export async function finishJobAskDoor(
-  payload: z.output<typeof jobAskDoorPayloadSchema>,
+  payload: z.output<typeof JOB_ASK_DOOR.payload>,
   { uid }: DoorIntentContext,
   open: (
     uid: string,
@@ -39,23 +29,13 @@ export async function finishJobAskDoor(
   ) => Promise<AskAboutRoleResult> = openExchangeAndAsk,
   list: typeof listExchanges = listExchanges,
 ): Promise<{ said: string }> {
-  const { jobId, title, employer, organizationSlug } = payload;
-  const earlier = (await list(uid)).find(
-    (exchange) =>
-      exchange.kind === "question" && exchange.about?.jobId === jobId,
-  );
-  if (earlier) {
+  const { jobId, employer } = payload;
+  if (questionAbout(await list(uid), jobId)) {
     return { said: `You already asked ${employer}. It's on your profile.` };
   }
   const result = await open(
     uid,
-    openExchangeSchema.parse({
-      kind: "question",
-      subject: `Is ${title} still open?`,
-      with: { kind: "organization", name: employer, organizationSlug },
-      about: { jobId },
-      sent: true,
-    }),
+    openExchangeSchema.parse(aboutRole("question", payload)),
   );
   if (result.kind === "closed") {
     return {
@@ -75,8 +55,7 @@ export async function finishJobAskDoor(
   };
 }
 
-/** The registered handler: validates the payload from the link, then finishes. */
-export const jobAskDoor: DoorIntentHandler = (payload, context) =>
-  jobAskDoorPayloadSchema
-    .parseAsync(payload)
-    .then((valid) => finishJobAskDoor(valid, context));
+export const jobAskDoor = defineDoor({
+  ...JOB_ASK_DOOR,
+  finish: (payload, context) => finishJobAskDoor(payload, context),
+});

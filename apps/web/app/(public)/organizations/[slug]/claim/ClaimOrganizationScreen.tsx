@@ -10,8 +10,10 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { organizationPath } from "@/lib/pagePaths";
+import type { organizationClaimDoor } from "@/organizations/claimDoor";
 import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -354,10 +356,10 @@ export function ClaimOrganizationFlow({
           </div>
           <EmailDoorField
             startOpen
-            intent={{
-              kind: "organizationClaim",
-              payload: { organizationId: organization.id },
-            }}
+            intent={doorIntent<ReturnType<typeof organizationClaimDoor>>(
+              "organizationClaim",
+              { organizationId: organization.id },
+            )}
             returnTo={recordHref}
           />
         </section>

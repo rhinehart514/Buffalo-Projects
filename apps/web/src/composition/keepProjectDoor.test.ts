@@ -25,7 +25,7 @@ it("opening the emailed link keeps the project with what was picked, one gone si
     .mockRejectedValueOnce(new Error("Not listed any more."))
     .mockResolvedValue(undefined);
   await expect(
-    keepProjectDoor(
+    keepProjectDoor.finish(
       { said: "A kiln you can rent", picks: ["/jobs/gone", "/funding/reach"] },
       { uid: "ana", email: "ana@example.com" },
     ),
@@ -50,7 +50,7 @@ it("saves what they want from Buffalo only for the opener, and never over what t
     .spyOn(week, "mutateWeek")
     .mockResolvedValue({ status: 200, body: { ok: true } });
   const door = { uid: "ana", email: "ana@example.com" };
-  await keepProjectDoor(
+  await keepProjectDoor.finish(
     { said: "A kiln you can rent", wants: ["funding"] },
     door,
   );
@@ -59,7 +59,7 @@ it("saves what they want from Buffalo only for the opener, and never over what t
     ["ana", { action: "wants", wants: ["funding"] }],
   ]);
   read.mockResolvedValue(["jobs"]);
-  await keepProjectDoor(
+  await keepProjectDoor.finish(
     { said: "A kiln you can rent", wants: ["funding"] },
     door,
   );
