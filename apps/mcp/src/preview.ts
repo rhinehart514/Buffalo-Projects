@@ -1,3 +1,4 @@
+import { recordRoutes } from "@buffalo/project-client";
 import type {
   McpServer,
   ToolCallback,
@@ -46,7 +47,7 @@ export async function seenBy(projectId: Json | undefined): Promise<string> {
     return "Your person, and the people on whatever project or team it lands on, with their agents. Attributed to this key. Nothing here is public.";
   }
   const read = projectRead.parse(
-    await call(`/api/projects/${encodeURIComponent(id)}`, "read the project"),
+    await call(recordRoutes.project(id), "read the project"),
   );
   const names = Object.values(read.people).flatMap((person) =>
     person.name ? [person.name] : [],

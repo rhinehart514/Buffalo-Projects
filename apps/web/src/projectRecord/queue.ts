@@ -1,4 +1,4 @@
-import type { SourceKind } from "@buffalo/schema";
+import { RECORD_DAYS, type SourceKind } from "@buffalo/schema";
 
 import type { People } from "./contracts";
 import type { HandoffRead } from "./handoffStore";
@@ -15,7 +15,7 @@ import { DAY_MS } from "@/time/duration";
 // clears itself when the evidence changes. Facts only, never advice.
 
 /** A handoff sitting this long in someone else's court rises to the top. */
-export const ESCALATE_DAYS = 3;
+export const ESCALATE_DAYS: number = RECORD_DAYS.waited;
 /** Items named before "N more". */
 export const QUEUE_SHOWN = 5;
 

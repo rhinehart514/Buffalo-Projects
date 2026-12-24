@@ -1,4 +1,5 @@
 import {
+  RECORD_DAYS,
   type AgentKey,
   type DoneWhen,
   type Handoff,
@@ -20,14 +21,6 @@ import {
  * needs a person: a route only picks who takes the ask.
  */
 
-/**
- * Days a handoff sits on someone else's move before the waited rule hands it
- * back: the same 3 days after which Needs you raises it (ESCALATE_DAYS in
- * queue.ts, kept equal by a test).
- */
-export const WAITED_DAYS = 3;
-/** Days with no source evidence before the quiet rule asks. */
-export const QUIET_RULE_DAYS = 14;
 /** Where a person turns rules off and removes routes. */
 export const RULES_PATH = "/app/settings#handoff-rules";
 
@@ -46,13 +39,13 @@ export const RULES: readonly RuleWords[] = [
   },
   {
     id: "waited",
-    name: `When a handoff waits ${WAITED_DAYS} days`,
-    says: `A handoff that has waited ${WAITED_DAYS} days on someone's move goes back to who asked, with "Waited ${WAITED_DAYS} days on <who>", and rises in their Needs you.`,
+    name: `When a handoff waits ${RECORD_DAYS.waited} days`,
+    says: `A handoff that has waited ${RECORD_DAYS.waited} days on someone's move goes back to who asked, with "Waited ${RECORD_DAYS.waited} days on <who>", and rises in their Needs you.`,
   },
   {
     id: "quiet",
-    name: `When a project goes quiet for ${QUIET_RULE_DAYS} days`,
-    says: `With no source evidence for ${QUIET_RULE_DAYS} days, asks the project's owner "Keep <project> going or move it to the back burner?". It closes itself on new source evidence or when the project moves to the back burner.`,
+    name: `When a project goes quiet for ${RECORD_DAYS.quiet} days`,
+    says: `With no source evidence for ${RECORD_DAYS.quiet} days, asks the project's owner "Keep <project> going or move it to the back burner?". It closes itself on new source evidence or when the project moves to the back burner.`,
   },
 ];
 
@@ -163,13 +156,6 @@ export function routesFor(
     }
   }
   return found;
-}
-
-/** A route's target as a handoff's to input. */
-export function routeTo(target: RouteTarget): RouteTarget {
-  return target.kind === "person"
-    ? { kind: "person", id: target.id }
-    : { kind: "agent", keyId: target.keyId };
 }
 
 export function targetKey(target: RouteTarget): string {

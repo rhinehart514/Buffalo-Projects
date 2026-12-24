@@ -11,7 +11,14 @@
 // The state is the highest step the evidence holds. "Quiet" is not a step: it
 // is a modifier for a project nothing has moved on in 30 days.
 
-import type { StoredCheck } from "@buffalo/schema";
+import {
+  highestStage,
+  pageAnswer,
+  recordStageSchema,
+  STAGE_WORD,
+  type RecordStage,
+  type StoredCheck,
+} from "@buffalo/schema";
 
 import { REVENUE_CHECK_KEYS, USERS_CHECK_KEYS } from "./productStateKeys";
 
@@ -24,31 +31,13 @@ import { DAY_MS } from "@/time/duration";
 export const USED_DAYS = 30;
 /** How far back revenue counts. */
 export const PAID_DAYS = 90;
-/** How long without movement before a project is Quiet. */
-export const QUIET_DAYS = 30;
+/** How far back an address check counts commits and movement. */
+export const CHECK_DAYS = 30;
 
-export const PRODUCT_STAGES = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-] as const;
-export type ProductStage = (typeof PRODUCT_STAGES)[number];
-
-const WORD: Record<ProductStage, string> = {
-  idea: "Idea",
-  building: "Building",
-  live: "Live",
-  used: "Used",
-  paid: "Paid",
-};
-
-/** Statuses a sign-in or bot wall answers with: the page is there. */
-const WALL_STATUSES: ReadonlySet<number> = new Set([401, 403, 429]);
+const STAGES = recordStageSchema.options;
 
 /** What would prove a step, in words that finish "Live next: ...". */
-const NEEDS: Record<ProductStage, string> = {
+const NEEDS: Record<RecordStage, string> = {
   idea: "a name",
   building: "a repo with commits, an address, or a photo of it",
   live: "a working link to it",
@@ -86,7 +75,7 @@ export interface ProductStateInput {
 }
 
 export interface ProductStep {
-  readonly stage: ProductStage;
+  readonly stage: RecordStage;
   readonly word: string;
   /** True for this step and every step before it. */
   readonly reached: boolean;
@@ -95,7 +84,7 @@ export interface ProductStep {
 }
 
 export interface ProductState {
-  readonly stage: ProductStage;
+  readonly stage: RecordStage;
   readonly word: string;
   /** What the evidence says, after the word: "answered 6 h ago". */
   readonly proof: string;
@@ -107,7 +96,7 @@ export interface ProductState {
   readonly path: readonly ProductStep[];
   /** The step after this one and what proves it; null once Paid. */
   readonly next: {
-    readonly stage: ProductStage;
+    readonly stage: RecordStage;
     readonly word: string;
     readonly needs: string;
     /** "Live next: a working link to it" */
@@ -172,18 +161,13 @@ function counting(
 }
 
 function answered(input: ProductStateInput): string | null {
-  const ok = input.siteStatus !== null && input.siteStatus < 400;
-  if (input.address && ok) {
+  const page = pageAnswer(input.siteStatus);
+  if (input.address && page === "answers") {
     return input.siteCheckedAt
       ? `answered ${timeAgo(input.siteCheckedAt, input.nowMs, "short")}`
       : "answered the last check";
   }
-  // A sign-in or bot wall answered: the page exists, it just won't be read.
-  if (
-    input.address &&
-    input.siteStatus !== null &&
-    WALL_STATUSES.has(input.siteStatus)
-  ) {
+  if (input.address && page === "wall") {
     return `listed at ${displayHost(input.address) ?? input.address}, behind a wall`;
   }
   const { deploy } = input;
@@ -264,53 +248,40 @@ function lastMoved(input: ProductStateInput): string | null {
 export function productState(input: ProductStateInput): ProductState {
   const { nowMs } = input;
   const revenue = counting(input.checks, REVENUE_CHECK_KEYS, nowMs, PAID_DAYS);
-  const used = usedProof(input);
-  const live = answered(input);
-  const building = buildingProof(input);
+  const { stage, proof } = highestStage(
+    {
+      paid: revenue ? sourced(revenue, "Revenue") : null,
+      used: usedProof(input),
+      live: answered(input),
+      building: buildingProof(input),
+    },
+    "no repo, address or photo yet",
+  );
 
-  let stage: ProductStage;
-  let proof: string;
-  if (revenue) {
-    stage = "paid";
-    proof = sourced(revenue, "Revenue");
-  } else if (used) {
-    stage = "used";
-    proof = used;
-  } else if (live) {
-    stage = "live";
-    proof = live;
-  } else if (building) {
-    stage = "building";
-    proof = building;
-  } else {
-    stage = "idea";
-    proof = "no repo, address or photo yet";
-  }
-
-  const at = PRODUCT_STAGES.indexOf(stage);
-  const path = PRODUCT_STAGES.map(
+  const at = STAGES.indexOf(stage);
+  const path = STAGES.map(
     (step, index): ProductStep => ({
       stage: step,
-      word: WORD[step],
+      word: STAGE_WORD[step],
       reached: index <= at,
       needs: NEEDS[step],
     }),
   );
-  const after = PRODUCT_STAGES[at + 1];
+  const after = STAGES[at + 1];
   const lastAt = lastMoved(input);
   return {
     stage,
-    word: WORD[stage],
+    word: STAGE_WORD[stage],
     proof,
-    line: `${WORD[stage]} · ${proof}`,
-    quiet: !lastAt || !within(lastAt, nowMs, QUIET_DAYS),
+    line: `${STAGE_WORD[stage]} · ${proof}`,
+    quiet: !lastAt || !within(lastAt, nowMs, CHECK_DAYS),
     path,
     next: after
       ? {
           stage: after,
-          word: WORD[after],
+          word: STAGE_WORD[after],
           needs: NEEDS[after],
-          line: `${WORD[after]} next: ${NEEDS[after]}`,
+          line: `${STAGE_WORD[after]} next: ${NEEDS[after]}`,
         }
       : null,
     lastAt,

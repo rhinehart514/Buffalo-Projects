@@ -1,5 +1,6 @@
 import "server-only";
 
+import { AGENT_SCOPE_SETS } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -50,7 +51,7 @@ export async function authenticateRecord(
       ? {
           actor: accountKeyActor(legacy.uid),
           principalId: legacy.uid,
-          scopes: ["read", "record", "sources"],
+          scopes: AGENT_SCOPE_SETS.accountKey,
           projectIds: null,
         }
       : null;

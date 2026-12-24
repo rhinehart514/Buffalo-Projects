@@ -25,13 +25,6 @@ export type Need =
   | { readonly kind: "nearly"; readonly id: string; readonly inDays: number }
   | { readonly kind: "quiet"; readonly id: string; readonly days: number };
 
-/** The order a need is said in: what can still be saved first. */
-const RANK: Readonly<Record<Need["kind"], number>> = {
-  nearly: 0,
-  slow: 1,
-  quiet: 2,
-};
-
 /** A project's one need, or null when its sources say it is going as usual. */
 export function needOf(id: string, r: NeedReading | undefined): Need | null {
   if (!r || !r.reports.progress || r.sinceEvidence === null) {
@@ -50,29 +43,6 @@ export function needOf(id: string, r: NeedReading | undefined): Need | null {
     return { kind: "slow", id, pace };
   }
   return null;
-}
-
-/** Every project's need, most urgent first; the rest go unsaid. */
-export function needsOf(
-  ids: readonly string[],
-  read: Readonly<Record<string, NeedReading>>,
-): Need[] {
-  return ids
-    .flatMap((id) => {
-      const need = needOf(id, read[id]);
-      return need ? [need] : [];
-    })
-    .sort(
-      (a, b) =>
-        RANK[a.kind] - RANK[b.kind] ||
-        (a.kind === "nearly" && b.kind === "nearly"
-          ? a.inDays - b.inDays
-          : a.kind === "slow" && b.kind === "slow"
-            ? a.pace - b.pace
-            : a.kind === "quiet" && b.kind === "quiet"
-              ? a.days - b.days
-              : 0),
-    );
 }
 
 /** What a need says beside the project's name. A gap carries its own days. */

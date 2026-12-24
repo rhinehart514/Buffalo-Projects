@@ -16,7 +16,11 @@ import "server-only";
 // its address only once its own page shows the code its project was given
 // (`proofText`), in the description, bio or README its owner controls.
 
-import type { EventInput, SourceKind } from "@buffalo/schema";
+import {
+  decodeHtmlEntities,
+  type EventInput,
+  type SourceKind,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import type { FactLine } from "../contracts";
@@ -24,7 +28,6 @@ import { OUTSIDE_KINDS, sha256 } from "../core";
 
 import { READ_USER_AGENT } from "./userAgent";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
 import { readRemoteResponseText } from "@/lib/http/responseBody";

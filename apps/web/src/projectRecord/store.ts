@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
 import {
+  AGENT_SCOPE_SETS,
   EVENT_KIND_RULES,
   HANDOFF_LIMITS,
   handoffSchema,
@@ -1582,7 +1583,7 @@ export function systemGrant(job: string, onBehalfOf: string): ActorGrant {
   return {
     actor: { kind: "system", job },
     principalId: onBehalfOf,
-    scopes: ["read", "record", "sources", "manage"],
+    scopes: AGENT_SCOPE_SETS.system,
     projectIds: null,
   };
 }
@@ -1983,7 +1984,7 @@ export function sourceAdapterGrant(
   return {
     actor: { kind: "source", sourceId, adapter },
     principalId: uid,
-    scopes: ["read", "record"],
+    scopes: AGENT_SCOPE_SETS.sourceReader,
     projectIds: [projectId],
   };
 }

@@ -1,13 +1,14 @@
+import { recordRoutes } from "@buffalo/project-client";
 import {
   changesCursorSchema,
+  RECORD_DAYS,
   TEAM_FORMULA_FIELDS,
   teamCellValueSchema,
-  teamColumnInputSchema,
-} from "@buffalo/schema";
+  teamColumnInputSchema, type AgentToolName } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { READS, WRITES, WRITES_OUTSIDE } from "./annotations.js";
+import { hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, jsonSchema, projectIdInputSchema, type Json } from "./hosted.js";
 
@@ -27,7 +28,7 @@ export const TEAM_TOOL_NAMES = [
   "buffalo.team",
   "buffalo.column",
   "buffalo.team_ask",
-] as const;
+] as const satisfies readonly AgentToolName[];
 
 const idSchema = z
   .string()
@@ -168,7 +169,7 @@ export function statesSummary(
     const stage = project.stage
       ? `${project.stage[0]!.toUpperCase()}${project.stage.slice(1)}`
       : "Stage not read";
-    const quiet = project.quiet ? ", quiet for 14+ days" : "";
+    const quiet = project.quiet ? `, quiet for ${RECORD_DAYS.quiet}+ days` : "";
     const held = project.holding[0] ? ` Held back: ${project.holding[0]}.` : "";
     return `- ${project.name}: ${stage}${quiet}. ${project.focus}${held}`;
   });
@@ -181,7 +182,7 @@ export function statesSummary(
 async function readStates(teamId: string) {
   try {
     return teamStates(
-      await call(`/api/teams/${encodeURIComponent(teamId)}`, "read the team"),
+      await call(recordRoutes.team(teamId), "read the team"),
     );
   } catch {
     // The list still answers when one team's table doesn't read.
@@ -275,7 +276,7 @@ export function registerTeamTools(server: McpServer, appUri?: string): void {
     {
       title: "Read your teams, or one team's table",
       description: `Without teamId: the teams your person is on, each with where every project in it stands (stage, focus, quiet, holding) and link. For a standup this one call is enough.
-With teamId: the team's table. rows: each project with focus (one fact), quiet (14+ days without progress), stage, holding (what holds it back, biggest first), measures (${FIELDS}; read only from connected sources), weekDays and weekEvents over twelve weeks, and cells, one per column with who wrote it. columns: value (people and agents write it) or formula (computed). readings: how many projects the team is really working on and where its days went. groupings: saved views; pass grouping to get view.groups. people: everyone here works on every project in the team. open: every open handoff. cursor: pass it back as since to also get changes across the team (skip ids you have). To add a column or a project, use buffalo.team_ask. Nothing here measures a person. Needs the team scope.`,
+With teamId: the team's table. rows: each project with focus (one fact), quiet (${RECORD_DAYS.quiet}+ days without progress), stage, holding (what holds it back, biggest first), measures (${FIELDS}; read only from connected sources), weekDays and weekEvents over twelve weeks, and cells, one per column with who wrote it. columns: value (people and agents write it) or formula (computed). readings: how many projects the team is really working on and where its days went. groupings: saved views; pass grouping to get view.groups. people: everyone here works on every project in the team. open: every open handoff. cursor: pass it back as since to also get changes across the team (skip ids you have). To add a column or a project, use buffalo.team_ask. Nothing here measures a person. Needs the team scope.`,
       inputSchema: {
         teamId: teamIdSchema.optional(),
         grouping: idSchema
@@ -287,23 +288,22 @@ With teamId: the team's table. rows: each project with focus (one fact), quiet (
           )
           .optional(),
       },
-      annotations: READS,
+      annotations: hintsFor("buffalo.team"),
       _meta: appUri
         ? { ui: { resourceUri: appUri, visibility: ["model", "app"] } }
         : undefined,
     },
     async ({ teamId, grouping, since }) => {
       if (!teamId) {
-        return teamsWithStates(await call("/api/teams", "read your teams"));
+        return teamsWithStates(await call(recordRoutes.teams(), "read your teams"));
       }
-      const base = `/api/teams/${encodeURIComponent(teamId)}`;
       const [table, catchUp] = await Promise.all([
         call(
-          `${base}${grouping ? `?grouping=${encodeURIComponent(grouping)}` : ""}`,
+          recordRoutes.team(teamId, { grouping }),
           "read the team",
         ),
         call(
-          `${base}/changes${since ? `?since=${encodeURIComponent(since)}` : ""}`,
+          recordRoutes.teamChanges(teamId, { since }),
           "read what changed on the team",
         ),
       ]);
@@ -380,7 +380,7 @@ Everyone on a team reads and records on every project in it and takes its handof
           )
           .optional(),
       },
-      annotations: WRITES_OUTSIDE,
+      annotations: hintsFor("buffalo.team_ask"),
     },
     async ({ teamId, kind, projectIds, column, name, label, link }) => {
       const onTeam = kind === "invite" || kind === "put-in" || kind === "column";
@@ -411,8 +411,8 @@ Everyone on a team reads and records on every project in it and takes its handof
               : { kind, link };
       const answer = await call(
         onTeam
-          ? `/api/teams/${encodeURIComponent(teamId!)}/asks`
-          : "/api/teams/asks",
+          ? recordRoutes.teamAsks(teamId!)
+          : recordRoutes.newTeamAsks(),
         kind === "join"
           ? "read the join link"
           : kind === "invite"
@@ -439,12 +439,12 @@ Everyone on a team reads and records on every project in it and takes its handof
         ),
         value: teamCellValueSchema.nullable(),
       },
-      annotations: WRITES,
+      annotations: hintsFor("buffalo.column"),
     },
     async ({ teamId, columnId, projectId, value }) =>
       content(
         await call(
-          `/api/teams/${encodeURIComponent(teamId)}/values`,
+          recordRoutes.teamValues(teamId),
           "write the value",
           {
             method: "PUT",

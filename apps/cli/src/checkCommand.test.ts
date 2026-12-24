@@ -111,6 +111,40 @@ describe("decideStage", () => {
   });
 });
 
+describe("the site's own check rules", () => {
+  it("counts a sign-in or bot wall as a live page, never something to fix", () => {
+    const walled = site({ status: 403, page: null });
+    expect(decideStage({ commits: 0, site: walled })).toMatchObject({
+      stage: "live",
+      quiet: false,
+    });
+    const findings = findingsFor({ repo, site: walled, days: 7 });
+    expect(findings.map((finding) => finding.level)).toEqual(["info"]);
+  });
+
+  it("reads a Shopify or Etsy checkout, and calls an address with no answer Building", () => {
+    expect(
+      analyzeHtml(`<a href="https://kiln.myshopify.com/cart">Buy</a>`)
+        .checkoutLinks,
+    ).toEqual(["https://kiln.myshopify.com/cart"]);
+    expect(
+      decideStage({ commits: 0, site: site({ status: null, page: null }) })
+        .stage,
+    ).toBe("building");
+  });
+
+  it("leaves a platform's own certificate, sitemap and tags out", () => {
+    const channel = site({
+      url: "https://www.youtube.com/@kiln",
+      finalUrl: "https://www.youtube.com/@kiln",
+      tlsDaysLeft: 3,
+      sitemap: false,
+      page: { ...site().page!, description: null, ogImage: false },
+    });
+    expect(findingsFor({ repo, site: channel, days: 7 })).toEqual([]);
+  });
+});
+
 describe("findings and next step", () => {
   it("puts a broken site first and makes fixing it the next step", () => {
     const down = site({

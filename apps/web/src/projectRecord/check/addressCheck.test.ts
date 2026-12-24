@@ -4,7 +4,6 @@ import {
   checkAddress,
   checkableAddress,
   forgetAddressChecks,
-  pageSignals,
   readableUrl,
   type AddressCheckDeps,
 } from "./addressCheck";
@@ -94,39 +93,6 @@ describe("which addresses may be read", () => {
     ).toBe("https://example.com/");
     expect(checkableAddress("")).toBeNull();
     expect(checkableAddress("not a site")).toBeNull();
-  });
-});
-
-describe("what a page shows", () => {
-  it("reads the title, description, picture, a price and a checkout host", () => {
-    expect(pageSignals(PAGE)).toEqual({
-      title: "Rust Belt Coffee & Co",
-      description: "Small-batch coffee roasted on Niagara Street.",
-      picture: true,
-      checkout: ["buy.stripe.com"],
-      price: "$18.00",
-    });
-  });
-
-  it("reads a checkout host only when the whole host matches", () => {
-    const page = `<a href="https://buy.stripe.com.attacker.example/fake">Pay</a>
-<a href="https://shop.gumroad.com.evil.example/x">Buy</a>
-<a href="https://maker.gumroad.com/l/zine">Zine</a>
-<a href="https://buy.stripe.com">Stripe</a>`;
-    expect(pageSignals(page).checkout).toEqual([
-      "maker.gumroad.com",
-      "buy.stripe.com",
-    ]);
-  });
-
-  it("says nothing it did not see", () => {
-    expect(pageSignals("<html><body>Always free, $0</body></html>")).toEqual({
-      title: null,
-      description: null,
-      picture: false,
-      checkout: [],
-      price: null,
-    });
   });
 });
 

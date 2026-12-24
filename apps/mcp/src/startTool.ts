@@ -1,8 +1,9 @@
+import { recordRoutes } from "@buffalo/project-client";
 import { RECORD_LIMITS } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { WRITES_OUTSIDE } from "./annotations.js";
+import { hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, type Json } from "./hosted.js";
 
@@ -187,7 +188,7 @@ export function registerStartTool(server: McpServer): void {
       inputSchema: {
         projects: z.array(startItemSchema).min(1).max(START_MAX),
       },
-      annotations: WRITES_OUTSIDE,
+      annotations: hintsFor("buffalo.start"),
     },
     async (rawInput) => {
       const { projects } = z
@@ -202,7 +203,7 @@ export function registerStartTool(server: McpServer): void {
           continue;
         }
         try {
-          const raw = await call("/api/projects", "start the project", {
+          const raw = await call(recordRoutes.projects(), "start the project", {
             method: "POST",
             body: JSON.stringify(item),
             timeoutMs: START_TIMEOUT_MS,

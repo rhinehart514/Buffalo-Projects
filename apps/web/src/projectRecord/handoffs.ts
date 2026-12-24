@@ -4,6 +4,7 @@ import {
   HANDOFF_TERMINAL,
   handoffSchema,
   type Actor,
+  type AgentToolName,
   type Handoff,
   type HandoffAnswer,
   type HandoffArtifact,
@@ -519,7 +520,7 @@ const ASSIGNEE_MOVES: ReadonlySet<HandoffState> = new Set([
 ]);
 
 /** The tool an agent calls to move a handoff, named in every refusal. */
-const MOVE = "buffalo.handoff";
+const MOVE: AgentToolName = "buffalo.handoff";
 
 /**
  * Move a handoff, as A2A moves a task. The assignee works, asks for a

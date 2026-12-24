@@ -1,8 +1,10 @@
+import type { AgentToolName } from "@buffalo/schema";
+import { recordRoutes } from "@buffalo/project-client";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { resolveBaseUrl } from "./context.js";
-import { READS } from "./annotations.js";
+import { hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, type Json } from "./hosted.js";
 
@@ -14,7 +16,7 @@ import { call, type Json } from "./hosted.js";
  * whole answer; only they delete, on the site.
  */
 
-export const ACCOUNT_TOOL_NAMES = ["buffalo.account"] as const;
+export const ACCOUNT_TOOL_NAMES = ["buffalo.account"] as const satisfies readonly AgentToolName[];
 
 const list = z.array(z.json()).default([]);
 const portfolioRead = z.looseObject({ projects: list });
@@ -235,19 +237,19 @@ export function registerAccountTool(server: McpServer): void {
       description:
         "What Buffalo Projects knows about your person, who can see it and how to remove it. `you`: their name, handle, line and page. `holds`: each kind of thing kept for them, counted, with the tool that reads it and the page where they change it. `wants`: what they said they want. `agents`: every agent connected to their account, what each may do and when it was last used (you: true is you). `notRead`: parts not read this time; never say those are empty. `publicly` says what is public and `change` where only they remove an agent, a project or their account. Reads only; you never delete for them.",
       inputSchema: {},
-      annotations: READS,
+      annotations: hintsFor("buffalo.account"),
     },
     async () => {
       const read = (path: string, action: string) =>
         call(path, action).catch(() => null);
       const [portfolio, teams, handoffs, week, agents, person] =
         await Promise.all([
-          read("/api/projects", "read your projects"),
-          read("/api/teams", "read your teams"),
-          read("/api/handoffs", "read your handoffs"),
-          read("/api/week", "read your person's week"),
-          read("/api/agents", "read your agents"),
-          read("/api/agents/person", "read your person"),
+          read(recordRoutes.projects(), "read your projects"),
+          read(recordRoutes.teams(), "read your teams"),
+          read(recordRoutes.handoffs(), "read your handoffs"),
+          read(recordRoutes.week(), "read your person's week"),
+          read(recordRoutes.agents(), "read your agents"),
+          read(recordRoutes.person(), "read your person"),
         ]);
       const answer = accountAnswer({
         site: resolveBaseUrl().replace(/\/+$/u, ""),

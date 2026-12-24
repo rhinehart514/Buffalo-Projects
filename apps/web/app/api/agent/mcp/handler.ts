@@ -1,3 +1,4 @@
+import { agentCallArgsSchema } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { withHostedRequestContext } from "buffalo-projects-mcp/servers";
@@ -18,7 +19,6 @@ import {
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { logMcpRefusal, logMcpUsage } from "@/ops/mcpUsage";
 import {
-  callArgsSchema,
   recordAgentCalls,
   type AgentCallInput,
 } from "@/projectRecord/agentCallStore";
@@ -202,7 +202,7 @@ const toolCallSchema = z.object({
   method: z.literal("tools/call"),
   params: z.object({
     name: z.string().startsWith("buffalo."),
-    arguments: callArgsSchema.optional(),
+    arguments: agentCallArgsSchema.optional(),
   }),
 });
 const answerSchema = z.object({

@@ -1,5 +1,6 @@
 import {
   HANDOFF_LIMITS,
+  RECORD_DAYS,
   handoffSchema,
   recordEventSchema,
   recordProjectSchema,
@@ -12,12 +13,10 @@ import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   ownerFor,
   openRuleAsk,
-  QUIET_RULE_DAYS,
   ruleDetail,
   ruleMessage,
   runsToday,
   waitedOnName,
-  WAITED_DAYS,
 } from "./handoffRules";
 import {
   parsedHandoffs,
@@ -111,7 +110,7 @@ export async function handBackWaited(
   now: Date,
 ): Promise<number> {
   const due = (await openHandoffs(db, projectId)).filter(
-    (handoff) => waitedMove(handoff, "", WAITED_DAYS, now) !== null,
+    (handoff) => waitedMove(handoff, "", RECORD_DAYS.waited, now) !== null,
   );
   if (!due.length) {
     return 0;
@@ -128,7 +127,7 @@ export async function handBackWaited(
         ? waitedMove(
             handoff,
             waitedOnName(handoff.to, people),
-            WAITED_DAYS,
+            RECORD_DAYS.waited,
             now,
           )
         : null;
@@ -205,7 +204,7 @@ export async function askIfQuiet(
   }
   if (
     readings.sinceEvidence === null ||
-    readings.sinceEvidence < QUIET_RULE_DAYS
+    readings.sinceEvidence < RECORD_DAYS.quiet
   ) {
     return null;
   }
@@ -235,7 +234,7 @@ export async function askIfQuiet(
   return db.runTransaction(async (tx) => {
     const runs = parseRuns(await tx.get(runsRef(db, project.id)));
     const last = runs?.last[key];
-    if (last && now.getTime() - Date.parse(last) < QUIET_RULE_DAYS * DAY_MS) {
+    if (last && now.getTime() - Date.parse(last) < RECORD_DAYS.quiet * DAY_MS) {
       return null;
     }
     const again = openRuleAsk(

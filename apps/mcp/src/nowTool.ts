@@ -1,10 +1,12 @@
+import type { AgentToolName } from "@buffalo/schema";
+import { recordRoutes } from "@buffalo/project-client";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { addedOf, programIdOf, type Added } from "./added.js";
 import { briefingText } from "./briefing.js";
 import { resolveBaseUrl } from "./context.js";
-import { READS } from "./annotations.js";
+import { hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { call, projectIdInputSchema, type Json } from "./hosted.js";
 import {
@@ -35,7 +37,7 @@ import {
  * writes nothing.
  */
 
-export const NOW_TOOL_NAMES = ["buffalo.now"] as const;
+export const NOW_TOOL_NAMES = ["buffalo.now"] as const satisfies readonly AgentToolName[];
 
 const portfolioRead = z.looseObject({
   projects: z
@@ -414,8 +416,8 @@ function nextOf(input: {
 async function readBriefing(projectId: string | undefined): Promise<string> {
   // Without the project list there is nothing true to say, so this one throws.
   const [portfolio, handoffs] = await Promise.all([
-    call("/api/projects", "read your projects"),
-    call("/api/handoffs", "read your handoffs").catch(() => null),
+    call(recordRoutes.projects(), "read your projects"),
+    call(recordRoutes.handoffs(), "read your handoffs").catch(() => null),
   ]);
   const rows = portfolioRead.parse(portfolio).projects;
   const row = projectId
@@ -428,10 +430,10 @@ async function readBriefing(projectId: string | undefined): Promise<string> {
   }
   const [record, funding] = row
     ? await Promise.all([
-        call(`/api/projects/${row.project.id}`, "read the project").catch(
+        call(recordRoutes.project(row.project.id), "read the project").catch(
           () => null,
         ),
-        call(`/api/projects/${row.project.id}/funding`, "read funding").catch(
+        call(recordRoutes.funding(row.project.id), "read funding").catch(
           () => null,
         ),
       ])
@@ -476,7 +478,7 @@ export function registerNowTool(server: McpServer): void {
       description:
         "Call this first in a session: one short answer across everything your person has here, as text and JSON. `goals`: what is in play (open handoffs, the next Stage of `project`, dated things its people added to it, program deadlines, tracked applications, and what another agent is on right now, so you don't start it too), added ones first, then by date. Each says whose `turn` it is (yours: act with `call`; your-person: give them `link`; a-source: it closes when a connected source shows the work), what is `left` and what `closes` it. `cards`: the Needs you cards on their Projects screen, in the same order; act on one only when they say so. `done`: finished in the last two weeks. `now`: facts about the project. `week`: how much is new for their saved searches. `person`: nights they're going to and what they follow, so you don't offer those as new. A part is null when this key may not read it. Pass `repo`, the one you are working in: `here` says whether it is already a project, or new (ask your person once, then send its `call`). For a morning brief or a scheduled check-in, pass `brief: true`: a few lines instead of all this. Facts and calls, never advice. Reads only.",
       inputSchema: schema.shape,
-      annotations: READS,
+      annotations: hintsFor("buffalo.now"),
     },
     async (rawInput) => {
       const { projectId, repo, brief } = schema.parse(rawInput);
@@ -489,13 +491,13 @@ export function registerNowTool(server: McpServer): void {
       // leaves its part out and never fails the first call.
       const [portfolio, handoffs, week, person, queue, planned] =
         await Promise.all([
-        call("/api/projects", "read your projects").catch(() => null),
-        call("/api/handoffs", "read your handoffs").catch(() => null),
-        call("/api/week", "read your person's week").catch(() => null),
-        call("/api/agents/person", "read your person").catch(() => null),
-        call("/api/queue", "read their cards").catch(() => null),
+        call(recordRoutes.projects(), "read your projects").catch(() => null),
+        call(recordRoutes.handoffs(), "read your handoffs").catch(() => null),
+        call(recordRoutes.week(), "read your person's week").catch(() => null),
+        call(recordRoutes.person(), "read your person").catch(() => null),
+        call(recordRoutes.queue(), "read their cards").catch(() => null),
         repo
-          ? call("/api/projects/plan", "check the repo you are in", {
+          ? call(recordRoutes.plan(), "check the repo you are in", {
               method: "POST",
               body: JSON.stringify({ candidates: [hereCandidate(repo)] }),
               timeoutMs: 15_000,
@@ -510,10 +512,10 @@ export function registerNowTool(server: McpServer): void {
           ?.project.id;
       const [record, funding] = focusId
         ? await Promise.all([
-            call(`/api/projects/${focusId}`, "read the project").catch(
+            call(recordRoutes.project(focusId), "read the project").catch(
               () => null,
             ),
-            call(`/api/projects/${focusId}/funding`, "read funding").catch(
+            call(recordRoutes.funding(focusId), "read funding").catch(
               () => null,
             ),
           ])

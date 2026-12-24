@@ -1,3 +1,4 @@
+import { recordRoutes } from "@buffalo/project-client";
 import {
   agentEventInputSchema,
   agentEventKindSchema,
@@ -6,13 +7,13 @@ import {
   keyConnectorSchema,
   SHARED_NOTE_LIMITS,
   sourceKindSchema,
+  type AgentToolName,
 } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
 import { resolveBaseUrl } from "./context.js";
-import { READS, WRITES, WRITES_OUTSIDE } from "./annotations.js";
+import { hintsFor } from "./annotations.js";
 import { content } from "./format.js";
 import { registerFundingTools } from "./fundingTools.js";
 import { registerHandoffTools } from "./handoffTools.js";
@@ -57,9 +58,8 @@ const briefReadSchema = z.looseObject({ markdown: z.string() });
 const agentHelpReadSchema = z.object({ agentHelp: z.json() });
 
 interface RecordTool<Schema extends z.ZodObject<z.ZodRawShape>> {
-  readonly name: string;
+  readonly name: AgentToolName;
   readonly title: string;
-  readonly annotations: ToolAnnotations;
   readonly description: string;
   readonly schema: Schema;
   readonly handler: (input: z.output<Schema>) => Promise<Json>;
@@ -79,7 +79,7 @@ function register<Schema extends z.ZodObject<z.ZodRawShape>>(
       title: tool.title,
       description: tool.description,
       inputSchema: tool.schema.shape,
-      annotations: tool.annotations,
+      annotations: hintsFor(tool.name),
       _meta: tool.appUri
         ? { ui: { resourceUri: tool.appUri, visibility: ["model", "app"] } }
         : undefined,
@@ -132,7 +132,7 @@ export const RECORD_TOOL_NAMES = [
   "buffalo.connect",
   "buffalo.update",
   "buffalo.share",
-] as const;
+] as const satisfies readonly AgentToolName[];
 
 const connectLinksSchema = z.looseObject({
   connectLinks: z.record(z.string(), z.string()),
@@ -192,7 +192,6 @@ export function registerRecordTools(
   register(server, {
     name: "buffalo.project",
     title: "Read your projects, or one project",
-    annotations: READS,
     appUri: options.projectsAppUri,
     summarize: (result) => {
       const now = z
@@ -243,10 +242,10 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
         // read never blocks the portfolio.
         const [portfolio, agents] = await Promise.all([
           call(
-            `/api/projects${teamId ? `?teamId=${encodeURIComponent(teamId)}` : ""}`,
+            recordRoutes.projects({ teamId }),
             "read your projects",
           ),
-          call("/api/agents", "read your agents").catch(() => null),
+          call(recordRoutes.agents(), "read your agents").catch(() => null),
         ]);
         const read = withNext(leanPortfolio(portfolio));
         const fields = z.record(z.string(), z.json()).safeParse(read);
@@ -254,12 +253,12 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
           ? { ...fields.data, agents: leanAgents(agents, fullAgents ?? false) }
           : read;
       }
-      const changesPath = `/api/projects/${projectId}/changes${since ? `?since=${encodeURIComponent(since)}` : ""}`;
+      const changesPath = recordRoutes.changes(projectId, { since });
       const [brief, record, changes, agentHelp, handoffs] = await Promise.all([
-        call(`/api/projects/${projectId}/brief`, "read the brief").then(
+        call(recordRoutes.brief(projectId), "read the brief").then(
           (raw) => briefReadSchema.parse(raw).markdown,
         ),
-        call(`/api/projects/${projectId}`, "read the project"),
+        call(recordRoutes.project(projectId), "read the project"),
         since
           ? call(changesPath, "read the changes").then((raw) =>
               changesReadSchema.parse(raw),
@@ -270,12 +269,12 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
               () => null,
             ),
         // A reading, not the record: a missed one is null, never a failed read.
-        call(`/api/projects/${projectId}/agent-help`, "read agent help").then(
+        call(recordRoutes.agentHelp(projectId), "read agent help").then(
           (raw) => agentHelpReadSchema.safeParse(raw).data?.agentHelp ?? null,
           () => null,
         ),
         // Only feeds now: a key without handoffs still reads its project.
-        call("/api/handoffs", "read your handoffs").catch(() => null),
+        call(recordRoutes.handoffs(), "read your handoffs").catch(() => null),
       ]);
       const read = {
         now: nowOf(projectId, record, handoffs),
@@ -292,7 +291,6 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
   register(server, {
     name: "buffalo.record",
     title: "Record events on a project",
-    annotations: WRITES,
     description: `Record what happened on one project, up to 50 events a call. Give each a clientId you would reuse on retry (a run id, commit sha): retries never duplicate. Kinds you can write: ${agentEventKindSchema.options.join(", ")}. focus says what you are on now and expires in 30 minutes; submission is for after a person sent an application, with data { programId, receiptUrl }. Decisions are a person's and work items stay in your own tracker: record a note instead. What you record is your claim: Stage and anything public move only on what a source shows. On a source we can't read (attach it with buffalo.attach and pass its sourceId), a commit, release, deploy or measure counts in your person's own charts, marked as reported. ${RECORD_RULE}`,
     schema: z
       .object({
@@ -301,7 +299,7 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
       })
       .strict(),
     handler: ({ projectId, events }) =>
-      call(`/api/projects/${projectId}/events`, "record events", {
+      call(recordRoutes.events(projectId), "record events", {
         method: "POST",
         body: JSON.stringify({ events }),
       }),
@@ -309,7 +307,6 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
   register(server, {
     name: "buffalo.attach",
     title: "Attach a source to a project",
-    annotations: WRITES_OUTSIDE,
     description: `Attach a source to a project, read now and every night with no key: a GitHub repo (twelve weeks of history), a site, a channel (YouTube, Substack, Medium, a podcast, any RSS), a package (npm, PyPI, Hugging Face), a store (Shopify), events (a Luma calendar or Meetup group), a campaign (Kickstarter), a doc, tool, device or business. Not sure which? Pass kind site with the address (kind repo for a repository) and it is attached as what it is. Attach one again to read it now.
 The answer's history says what happened: read, nightly, unreadable, unconfirmed or null.
 - unconfirmed, with a confirm code: your person puts the code in its public description, README or bio, then you attach it again. Channels, packages, events, stores and campaigns aren't read until then. A GitHub repo is read right away but counts for your person alone until then (gh repo edit --description, with their yes).
@@ -324,7 +321,7 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
       })
       .strict(),
     handler: ({ projectId, kind, ref, label }) =>
-      call(`/api/projects/${projectId}/sources`, "attach the source", {
+      call(recordRoutes.sources(projectId), "attach the source", {
         method: "POST",
         // A repo or site the record reads itself stands behind its charts,
         // as when a person adds it on the site.
@@ -348,7 +345,6 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
   register(server, {
     name: "buffalo.connect",
     title: "Connect a source Buffalo Projects reads itself",
-    annotations: WRITES_OUTSIDE,
     description: `Connect Stripe (payments, customers) or Plausible (people reached) so Buffalo Projects reads it every night. Without key: returns connectLink, the page where your person pastes the key themselves; prefer this. With key: a read-only key your person gave you (Stripe: a restricted key, rk_live_ or rk_test_, with Read on Charges and Customers, never an sk_ secret key; Plausible: a Stats API key plus site, e.g. example.com). It is checked, stored sealed and never shown again. Once connected, numbers you report for that source are never charted. Needs the sources scope and a project your person owns. ${RECORD_RULE}`,
     schema: z
       .object({
@@ -362,7 +358,7 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
       if (!key) {
         const read = connectLinksSchema.parse(
           await call(
-            `/api/projects/${projectId}/connections`,
+            recordRoutes.connections(projectId),
             "read the project's sources",
           ),
         );
@@ -373,7 +369,7 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
         };
       }
       return call(
-        `/api/projects/${projectId}/connections`,
+        recordRoutes.connections(projectId),
         "connect the source",
         {
           method: "POST",
@@ -387,7 +383,6 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
   register(server, {
     name: "buffalo.share",
     title: "Share a note about a project by link, without the project",
-    annotations: WRITES_OUTSIDE,
     description: `Share one note about a project (an update, a milestone, a question) on an unlisted link, without sharing the project. With text, and up to ${SHARED_NOTE_LIMITS.links} links: returns note.link for your person to send; you never send it. Whoever opens it sees the project's name, the note, its links and who wrote it, nothing else. Write only what your person asked to share and the record supports. With off (a note's token): that link stops working. With neither: the notes shared so far. Your person must own the project. Attributed to this key; you still cannot publish the project or change its ownership or status.`,
     schema: z
       .object({
@@ -416,7 +411,6 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
       })
       .strict(),
     handler: async ({ projectId, text, links, off }) => {
-      const base = `/api/projects/${projectId}/shared-notes`;
       if (off && text) {
         throw new Error(
           "Pass text to share a note or off to turn one off, not both.",
@@ -424,7 +418,7 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
       }
       if (off) {
         return call(
-          `${base}?token=${encodeURIComponent(off)}`,
+          recordRoutes.sharedNotes(projectId, { token: off }),
           "turn the note off",
           {
             method: "DELETE",
@@ -432,9 +426,9 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
         );
       }
       if (!text) {
-        return call(base, "read the shared notes");
+        return call(recordRoutes.sharedNotes(projectId), "read the shared notes");
       }
-      return call(base, "share the note", {
+      return call(recordRoutes.sharedNotes(projectId), "share the note", {
         method: "POST",
         body: JSON.stringify({ text, links: links ?? [] }),
       });
@@ -458,7 +452,6 @@ function registerUpdateTool(server: McpServer): void {
   register(server, {
     name: "buffalo.update",
     title: "Rename a project",
-    annotations: WRITES,
     description: `Change a project's name or one line. Needs the project's current revision from buffalo.project (record.project.revision). Only a person moves a project to the back burner (status paused), brings it back, or forks it: to suggest it, record a note. ${RECORD_RULE}`,
     schema: z
       .object({
@@ -469,7 +462,7 @@ function registerUpdateTool(server: McpServer): void {
       })
       .strict(),
     handler: ({ projectId, ...patch }) =>
-      call(`/api/projects/${projectId}`, "update the project", {
+      call(recordRoutes.project(projectId), "update the project", {
         method: "PATCH",
         body: JSON.stringify(patch),
       }),
