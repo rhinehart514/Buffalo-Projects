@@ -86,7 +86,19 @@ describe("an Organization with a lot to say", () => {
           asOf: null,
           historyStart: null,
           closedMedian: null,
-          roles: [],
+          roles: Array.from({ length: 501 }, (_, index) => ({
+            id: `role:${index}`,
+            jobId: `job:${index}`,
+            title: "Machinist",
+            place: "Buffalo",
+            href: `/jobs/${index}`,
+            days: 3,
+            floor: false,
+            returns: 0,
+            pay: null,
+            applyHref: null,
+            said: null,
+          })),
         },
         pulse: { lines: [], checked: null, standsBehind: "Public listings" },
       }),
@@ -122,6 +134,16 @@ describe("an Organization with a lot to say", () => {
     expect(read.structuredContent).toMatchObject({
       organization: { slug: record.slug, summary: description },
     });
+    const { organization } = z
+      .object({
+        organization: z.object({
+          openRoles: z.object({ roles: z.array(z.unknown()) }),
+          pulse: z.object({ standsBehind: z.string() }),
+        }),
+      })
+      .parse(read.structuredContent);
+    expect(organization.openRoles.roles).toHaveLength(500);
+    expect(organization.pulse.standsBehind).toBe("Public listings");
     await client.close();
   });
 });

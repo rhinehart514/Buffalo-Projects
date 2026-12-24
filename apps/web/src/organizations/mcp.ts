@@ -41,7 +41,7 @@ const CARD_SUMMARY_LIMIT = 1000;
 /** A title, a place or a name, as sources write them. */
 const LABEL_LIMIT = 240;
 const SOURCE_NAME_LIMIT = 200;
-/** Placements and sources, then Jobs and Events, one Organization's answer lists. */
+/** Placements, sources and offerings, then Jobs, Events and open roles, one Organization's answer lists. */
 const REFERENCE_LIMIT = 100;
 const ACTIVITY_LIMIT = 500;
 
@@ -254,7 +254,7 @@ const publicOpenRolesSchema = z
           })
           .strict(),
       )
-      .max(500),
+      .max(ACTIVITY_LIMIT),
   })
   .strict();
 
@@ -306,7 +306,7 @@ const publicOrganizationSchema = z
     events: z.array(publicEventSummarySchema).max(ACTIVITY_LIMIT),
     offerings: z
       .array(publicOfferingSchema)
-      .max(100)
+      .max(REFERENCE_LIMIT)
       .optional()
       .describe(
         "What the Organization published itself: programs, spaces, volunteer asks, project briefs. get_organization only.",
@@ -471,7 +471,7 @@ function publicPageReads(
 ): Pick<PublicOrganization, "offerings" | "openRoles" | "pulse"> {
   const page = organizationPath(organization.slug);
   return {
-    offerings: reads.offerings.map((offering) => ({
+    offerings: reads.offerings.slice(0, REFERENCE_LIMIT).map((offering) => ({
       id: offering.id,
       kind: offering.kind,
       kindLabel: offeringKindLabels[offering.kind],
@@ -494,7 +494,7 @@ function publicPageReads(
       asOf: timestamp(reads.openRoles.asOf),
       historyStart: timestamp(reads.openRoles.historyStart),
       closedMedian: reads.openRoles.closedMedian,
-      roles: reads.openRoles.roles.map((role) => ({
+      roles: reads.openRoles.roles.slice(0, ACTIVITY_LIMIT).map((role) => ({
         id: role.id,
         jobId: role.jobId,
         title: role.title,
@@ -714,7 +714,7 @@ function publicOrganization(
     kind: "organization",
     id: networkId(organization.id, "organization"),
     slug: organization.slug,
-    name: organization.displayName,
+    name: shown(organization.displayName, LABEL_LIMIT),
     summary: organization.authoredDescription,
     canonicalUrl: absoluteUrl(organization.canonicalWebsite),
     participationUrl: null,
