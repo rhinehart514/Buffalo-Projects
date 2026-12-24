@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { jobPageTitle, shortPay } from "./jobPageTitle";
+import { jobPageTitle, titlePay } from "./jobPageTitle";
 
 describe("jobPageTitle", () => {
   it("adds town and posted pay when they fit", () => {
@@ -50,7 +50,7 @@ describe("jobPageTitle", () => {
         pay: null,
       }),
     ).toBe("Machinist at Moog, East Aurora");
-    expect(shortPay("$4,500 per 3 credit hour course (as posted)")).toBeNull();
+    expect(titlePay("$4,500 per 3 credit hour course (as posted)")).toBeNull();
   });
 
   it("names what sets a posting apart before pay and town", () => {
