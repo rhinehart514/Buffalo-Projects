@@ -65,7 +65,6 @@ beforeEach(() => {
     (fn: (tx: typeof mocks.transaction) => unknown) => fn(mocks.transaction),
   );
   mocks.transaction.get.mockResolvedValue({ exists: false });
-  // No project record exists, so none is the viewer's.
   mocks.ref.get.mockResolvedValue({ exists: false });
   mocks.projection.mockResolvedValue({
     data: {
@@ -93,29 +92,6 @@ it("rejects unsigned reads and writes before touching persistence", async () => 
   expect(mocks.collection).not.toHaveBeenCalled();
   expect(mocks.projection).not.toHaveBeenCalled();
 });
-it("rejects links to projects the viewer does not own", async () => {
-  expect(
-    (
-      await PUT(
-        req({
-          action: "context",
-          id: "event:one",
-          projectId: "other-project",
-          note: "private",
-        }),
-      )
-    ).status,
-  ).toBe(404);
-  expect(
-    (
-      await PUT(
-        req({ action: "intention", projectId: "vault", text: "Find work" }),
-      )
-    ).status,
-  ).toBe(404);
-  expect(mocks.ref.set).not.toHaveBeenCalled();
-  expect(mocks.transaction.set).not.toHaveBeenCalled();
-});
 it("saves canonical public facts under the authenticated account and is idempotent", async () => {
   expect(
     (
@@ -132,18 +108,14 @@ it("saves canonical public facts under the authenticated account and is idempote
   expect(mocks.doc).toHaveBeenCalledWith("viewer");
   expect(mocks.transaction.set).toHaveBeenCalledWith(
     mocks.ref,
-    expect.objectContaining({
-      title: "Public title",
-      projectId: null,
-      note: "",
-    }),
+    expect.objectContaining({ title: "Public title" }),
   );
   mocks.transaction.set.mockClear();
   mocks.transaction.get.mockResolvedValue({ exists: true });
   await PUT(req({ action: "save", id: "event:one" }));
   expect(mocks.transaction.set).not.toHaveBeenCalled();
 });
-it("imports guest saves idempotently without overwriting account context", async () => {
+it("imports guest saves idempotently without overwriting a save already there", async () => {
   mocks.projection.mockImplementation(async (id: string) =>
     Promise.resolve(
       id === "event:gone"
@@ -164,7 +136,10 @@ it("imports guest saves idempotently without overwriting account context", async
     ),
   );
   mocks.transaction.get
-    .mockResolvedValueOnce({ exists: true, data: () => ({ note: "Keep me" }) })
+    .mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ id: "event:existing" }),
+    })
     .mockResolvedValueOnce({ exists: false })
     .mockResolvedValueOnce({ exists: false });
 
@@ -184,7 +159,7 @@ it("imports guest saves idempotently without overwriting account context", async
   expect(mocks.transaction.set).toHaveBeenCalledTimes(1);
   expect(mocks.transaction.set).toHaveBeenCalledWith(
     mocks.ref,
-    expect.objectContaining({ id: "event:new", note: "", projectId: null }),
+    expect.objectContaining({ id: "event:new" }),
   );
 });
 
@@ -207,33 +182,6 @@ it("rejects duplicate or oversized save imports", async () => {
     ).status,
   ).toBe(400);
   expect(mocks.projection).not.toHaveBeenCalled();
-});
-it("validates private note size and does not recreate a concurrently removed item", async () => {
-  expect(
-    (
-      await PUT(
-        req({
-          action: "context",
-          id: "event:one",
-          projectId: null,
-          note: "x".repeat(4001),
-        }),
-      )
-    ).status,
-  ).toBe(400);
-  expect(
-    (
-      await PUT(
-        req({
-          action: "context",
-          id: "event:one",
-          projectId: null,
-          note: "Keep this private",
-        }),
-      )
-    ).status,
-  ).toBe(404);
-  expect(mocks.transaction.update).not.toHaveBeenCalled();
 });
 it("remembers an event's when and where at save time, to compare later", async () => {
   mocks.projection.mockResolvedValue({
@@ -267,8 +215,6 @@ const restored = {
   facts: [],
   href: "/events?item=event%3Aone",
   savedAt: "2026-12-01T00:00:00.000Z",
-  projectId: null,
-  note: "bring a friend",
   watched: { kind: "event", when: "Fri, Dec 18, 6 PM", venue: "Silo City" },
 };
 it("undoes a remove under the viewer's own account, keeping when it was saved", async () => {
@@ -283,14 +229,12 @@ it("undoes a remove under the viewer's own account, keeping when it was saved", 
   await PUT(req({ action: "restore", item: restored }));
   expect(mocks.transaction.set).not.toHaveBeenCalled();
 });
-it("refuses an undo that links someone else's project or is unsigned", async () => {
-  expect(
-    (
-      await PUT(
-        req({ action: "restore", item: { ...restored, projectId: "theirs" } }),
-      )
-    ).status,
-  ).toBe(404);
+it("reads and puts back a save from when it held a project and a note, without them", async () => {
+  const older = { ...restored, projectId: "theirs", note: "bring a friend" };
+  expect((await PUT(req({ action: "restore", item: older }))).status).toBe(200);
+  expect(mocks.transaction.set).toHaveBeenCalledWith(mocks.ref, restored);
+});
+it("refuses an undo that is unsigned", async () => {
   mocks.verifyBuilderSubject.mockResolvedValue(null);
   expect((await PUT(req({ action: "restore", item: restored }))).status).toBe(
     401,
@@ -377,8 +321,6 @@ it("still lists a saved job after its source took it down", async () => {
     facts: [],
     href: path,
     savedAt: "2026-12-01T00:00:00.000Z",
-    projectId: null,
-    note: "",
   };
   mocks.collection.mockImplementation((name: string) =>
     name === "savedOpportunities"

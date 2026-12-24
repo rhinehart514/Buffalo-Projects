@@ -3,6 +3,7 @@ import "server-only";
 import type { AroundItem } from "./item";
 import { jobAtAddress } from "./jobStanding";
 import type { ListingReads } from "./kept";
+import { listingAt } from "./kinds";
 import { staysOut } from "./optOut";
 
 import { eventUpcomingDate, findPublicEvent } from "@/events/publicIndex";
@@ -98,13 +99,17 @@ function resolveOne(
   now: Date,
   { jobs, events }: ListingReads,
 ): AroundItem | null {
-  if (path === WEEKLY_COHORT_NIGHT.path) {
+  const listing = listingAt(path);
+  if (!listing) {
+    return null;
+  }
+  const { kind, id } = listing;
+  if (id === null) {
     return nightItem(now);
   }
   const today = todayIso(now);
-  const [, section, id = ""] = path.split("/");
-  switch (section) {
-    case "jobs": {
+  switch (kind) {
+    case "job": {
       // An address kept before its employer reworded the title still names it.
       const renamed = findPublicJob(id, now, jobs)
         ? null
@@ -112,7 +117,7 @@ function resolveOne(
       const job = findPublicJob(renamed ? jobSlug(renamed) : id, now, jobs);
       return job ? jobItem(job) : null;
     }
-    case "events": {
+    case "event": {
       const event = findPublicEvent(id, events);
       return event ? eventItem(event, today) : null;
     }
@@ -122,8 +127,6 @@ function resolveOne(
         ? fundingItem(program)
         : null;
     }
-    default:
-      return null;
   }
 }
 

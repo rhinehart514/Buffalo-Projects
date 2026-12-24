@@ -1,7 +1,5 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
-
 import type { Auth } from "firebase-admin/auth";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
@@ -20,7 +18,7 @@ import { postingNow } from "./posting";
 import { newMapItems } from "@/alerts/digest";
 import { firestoreAlertsStore } from "@/alerts/store";
 import { lastLook, lookAt } from "@/builders/projectsVisit";
-import { type Want, wantsOf } from "@/builders/wants";
+import { readWants, writeWants } from "@/builders/wantsStore";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { readEventContext } from "@/events/readContext";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
@@ -30,19 +28,21 @@ import { displayHost } from "@/lib/displayHost";
 import { jobSpans } from "@/listings/jobStanding";
 import { type ListingReads, readKept } from "@/listings/kept";
 import type { MissingListing } from "@/listings/missing";
+import {
+  hideRow,
+  readHiddenKeys,
+  unhideRow,
+  weekDocId,
+} from "@/next-steps/hiddenRows";
 import { loadNextSteps } from "@/next-steps/service";
 import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { DAY_MS } from "@/time/duration";
 
+// `composition/keepProjectDoor.ts` and `/api/projects/plan` read it from here.
+export { readWants } from "@/builders/wantsStore";
+
 /** Applications a person keeps on their week; the oldest fall off. */
 const MAX_APPLICATIONS = 100;
-
-/** Firestore ids from row keys and job ids, which may hold any character. */
-export function weekDocId(value: string): string {
-  return createHash("sha256").update(value).digest("hex").slice(0, 40);
-}
-
-const hiddenSchema = z.object({ key: z.string(), hiddenAt: z.string() });
 
 const applicationSchema = z.object({
   jobId: z.string(),
@@ -65,65 +65,52 @@ type StoredApplication = z.infer<typeof applicationSchema>;
 function home(db: Firestore, uid: string) {
   const builder = db.collection("builders").doc(uid);
   return {
-    hidden: builder.collection("weekHidden"),
     applications: builder.collection("applications"),
     visit: builder.collection("privateContext").doc("weekVisit"),
-    wants: builder.collection("privateContext").doc("wants"),
   };
 }
 
-/** The keys of the rows this person said are not for them. */
-export async function readHiddenKeys(
-  db: Firestore,
+/**
+ * What they saved that has changed or come down since, by the same reading
+ * the Saved page shows (`changedSinceSaved`).
+ */
+async function savedChanges(
   uid: string,
-): Promise<Set<string>> {
-  const snapshot = await home(db, uid).hidden.get();
-  return new Set(
-    snapshot.docs.flatMap((doc) => {
-      const parsed = hiddenSchema.safeParse(doc.data());
-      return parsed.success ? [parsed.data.key] : [];
-    }),
-  );
-}
-
-/** What a saved item's source says now against what it said when saved. */
-async function savedChanges(uid: string, at: Date): Promise<WeekSavedChange[]> {
-  const saved = (await loadNextSteps(uid, at)).items;
-  return saved.flatMap((item): WeekSavedChange[] => {
-    const now = item.now?.facts ?? null;
-    if (now === null) {
-      return [
-        {
-          id: item.id,
-          kind: item.kind,
-          title: item.title,
-          organization: item.organization,
-          href: item.href,
-          ...(item.missing?.state === "unchecked"
-            ? { change: "unchecked", seenAt: item.missing.seenAt }
-            : { change: "gone" }),
-          was: item.facts,
-          now: [],
-        },
-      ];
+  published: ListingReads,
+  at: Date,
+): Promise<WeekSavedChange[]> {
+  const { items } = await loadNextSteps(uid, published, at);
+  return items.flatMap((item): WeekSavedChange[] => {
+    const saved = {
+      id: item.id,
+      kind: item.kind,
+      title: item.title,
+      organization: item.organization,
+      href: item.href,
+      was: item.facts,
+    };
+    if (item.now) {
+      return item.changed.length
+        ? [
+            {
+              ...saved,
+              change: "changed",
+              changed: item.changed,
+              now: item.now.facts,
+            },
+          ]
+        : [];
     }
-    const same =
-      now.length === item.facts.length &&
-      now.every((fact, index) => fact === item.facts[index]);
-    return same
-      ? []
-      : [
-          {
-            id: item.id,
-            kind: item.kind,
-            title: item.title,
-            organization: item.organization,
-            href: item.href,
-            change: "changed",
-            was: item.facts,
-            now: [...now],
-          },
-        ];
+    return [
+      item.missing?.state === "unchecked"
+        ? {
+            ...saved,
+            change: "unchecked",
+            seenAt: item.missing.seenAt,
+            now: [],
+          }
+        : { ...saved, change: "gone", now: [] },
+    ];
   });
 }
 
@@ -206,7 +193,7 @@ export async function readWeek(
       lastLook(home(db, uid).visit),
       firestoreAlertsStore(db, auth).listSearches(uid),
       readHiddenKeys(db, uid),
-      savedChanges(uid, now),
+      savedChanges(uid, { jobs, events }, now),
       readApplications(db, uid, now, { jobs, events }),
       readWants(db, uid),
     ]);
@@ -235,14 +222,6 @@ export async function readWeek(
   };
 }
 
-/** What this person said they want from Buffalo; empty until they say. */
-export async function readWants(db: Firestore, uid: string): Promise<Want[]> {
-  const snapshot = await home(db, uid).wants.get();
-  return wantsOf(storedWantsSchema.safeParse(snapshot.data()).data?.wants);
-}
-
-const storedWantsSchema = z.object({ wants: z.array(z.string()) });
-
 /** The outcome of a change, as the route answers it. */
 export type WeekOutcome =
   | { status: 200; body: { ok: true } | { since: string | null } }
@@ -258,7 +237,7 @@ export async function mutateWeek(
   const at = now.toISOString();
   switch (body.action) {
     case "wants":
-      await place.wants.set({ wants: wantsOf(body.wants), at });
+      await writeWants(db, uid, body.wants, now);
       return { status: 200, body: { ok: true } };
     case "look":
       return {
@@ -266,12 +245,10 @@ export async function mutateWeek(
         body: { since: await lookAt(db, place.visit, now) },
       };
     case "hide":
-      await place.hidden
-        .doc(weekDocId(body.key))
-        .set({ key: body.key, hiddenAt: at });
+      await hideRow(db, uid, body.key, at);
       return { status: 200, body: { ok: true } };
     case "unhide":
-      await place.hidden.doc(weekDocId(body.key)).delete();
+      await unhideRow(db, uid, body.key);
       return { status: 200, body: { ok: true } };
     case "forget":
       await place.applications.doc(weekDocId(body.jobId)).delete();

@@ -2,6 +2,7 @@ import type { WeekRow, WeekSearch } from "./contracts";
 
 import type { SavedSearch } from "@/alerts/contracts";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
+import { listingSavedAs } from "@/listings/kinds";
 import { roleKeyOf, roleTitle } from "@/queries/jobListingPresentation";
 import { matchPublicSearch } from "@/search/searchMatching";
 import { hitKey } from "@/search/searchResults";
@@ -25,7 +26,7 @@ function firstSeenOf(
   if (jobId !== null) {
     return ledger.jobs[jobId]?.firstSeenAt ?? null;
   }
-  const eventId = item.id.startsWith("event:") ? item.id.slice(6) : item.id;
+  const eventId = listingSavedAs(item.id)?.id ?? item.id;
   return ledger.events[eventId]?.firstSeenAt ?? null;
 }
 

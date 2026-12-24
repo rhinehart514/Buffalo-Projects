@@ -1,13 +1,19 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { readWeek, weekDocId } from "./service";
+import { readWeek } from "./service";
 
 import type { Auth } from "firebase-admin/auth";
 
+import { findPublicJob } from "@/jobs/publicIndex";
+import { jobPath, jobSlug } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { jobItem } from "@/listings/resolve";
+import { weekDocId } from "@/next-steps/hiddenRows";
+import { savedIdOf } from "@/next-steps/savedId";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
+import { BUNDLED_JOBS } from "@/test/publishedReads";
 
 const NOW = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
 const live = PUBLISHED_JOBS_SNAPSHOT.jobs.find((job) => job.id)!;
@@ -46,8 +52,6 @@ const saved = (id: string, organization: string, over = {}) =>
     facts: ["Fri 6 PM"],
     href: `/events/${id}`,
     savedAt: "2026-10-10T12:00:00.000Z",
-    projectId: null,
-    note: "",
     ...over,
   });
 
@@ -80,5 +84,30 @@ it("says a saved event whose day has passed is gone, not that it can't be checke
   saved("event:other-night", "Hosted by Northland", { date: "2026-10-12" });
   expect((await week()).savedChanges).toMatchObject([
     { id: "event:other-night", change: "gone" },
+  ]);
+});
+
+it("says a save changed when the Saved page does, in the same words", async () => {
+  const paid = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+    (job) =>
+      findPublicJob(jobSlug(job), NOW, BUNDLED_JOBS) && jobItem(job).detail,
+  )!;
+  const { date, title, organization } = jobItem(paid);
+  const kept = { kind: "job", title, facts: ["worded another way"] };
+  const id = savedIdOf(jobPath(paid))!;
+  const other = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+    (job) => job !== paid && findPublicJob(jobSlug(job), NOW, BUNDLED_JOBS),
+  )!;
+  saved(id, organization, {
+    ...kept,
+    watched: { kind: "opening", date, detail: "$1/hr" },
+  });
+  // It remembered nothing to compare, so nothing says it changed.
+  saved(savedIdOf(jobPath(other))!, jobItem(other).organization, kept);
+  const jobs = (await week()).savedChanges.filter(
+    (change) => change.kind === "job",
+  );
+  expect(jobs).toEqual([
+    expect.objectContaining({ id, change: "changed", changed: ["new pay"] }),
   ]);
 });

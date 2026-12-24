@@ -2,14 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  changeDeviceSaves,
-  deviceSaves,
-  SAVED_BATCH,
-  useDeviceSaves,
-} from "./deviceSaves";
+import { changeDeviceSaves, deviceSaves, useDeviceSaves } from "./deviceSaves";
 
 import { say } from "@/components/patterns/Say/say";
+import { SAVED_BATCH } from "@/next-steps/contracts";
 import { useNextSteps } from "@/next-steps/useNextSteps";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -116,7 +112,7 @@ export function useSaved() {
 
   /**
    * Unsave at once. Resolves to the undo, which puts the save back as it was
-   * (saved time, note and remembered facts), or null if the remove failed.
+   * (saved time and remembered facts), or null if the remove failed.
    */
   const unsave = useCallback(
     async (id: string): Promise<(() => Promise<boolean>) | null> => {
