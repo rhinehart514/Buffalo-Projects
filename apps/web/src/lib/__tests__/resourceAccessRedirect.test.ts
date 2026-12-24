@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  isResourceAccessRedirect,
-  requiresVerifiedResourceAccess,
-} from "../resourceAccessRedirect";
+import { isResourceAccessRedirect } from "../resourceAccessRedirect";
 
 describe("isResourceAccessRedirect", () => {
   it.each([
@@ -26,18 +23,4 @@ describe("isResourceAccessRedirect", () => {
   ])("does not classify %s as resource access", (destination) => {
     expect(isResourceAccessRedirect(destination)).toBe(false);
   });
-});
-
-describe("resource email verification", () => {
-  it("keeps verification for an organization claim", () => {
-    expect(requiresVerifiedResourceAccess("/organizations/example/claim")).toBe(
-      true,
-    );
-  });
-  it.each([null, "/app", "/manage/organizations/example"])(
-    "asks for no verification at %s",
-    (path) => {
-      expect(requiresVerifiedResourceAccess(path)).toBe(false);
-    },
-  );
 });

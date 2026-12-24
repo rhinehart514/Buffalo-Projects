@@ -172,26 +172,6 @@ export async function readTextWithinLimit(
   }
 }
 
-export async function readJsonWithinLimit(
-  request: Request,
-  maxBytes: number,
-): Promise<
-  { kind: "ok"; value: unknown } | { kind: "invalid" } | { kind: "too-large" }
-> {
-  const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > maxBytes) {
-    return { kind: "too-large" };
-  }
-  try {
-    const text = await readTextWithinLimit(request, maxBytes, "bytes");
-    return text === null
-      ? { kind: "too-large" }
-      : { kind: "ok", value: JSON.parse(text) };
-  } catch {
-    return { kind: "invalid" };
-  }
-}
-
 export function readFormBody(request: Request): Promise<FormData> {
   return request.formData();
 }
