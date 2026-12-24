@@ -85,13 +85,17 @@ describe("what is kept about a person", () => {
     ...ACCOUNT_DOCUMENTS,
     ...ACCOUNT_LINKS.map((link) => link.collection),
     ...EMAIL_KEYED_COLLECTIONS,
-    // The project record leaves by its own rules: leaveProjectRecords.
-    ...Object.values(RECORD_COLLECTIONS),
   ]);
+
+  // RECORD_HOLDINGS answers for each of these; recordPersonalData.test.ts checks it.
+  const recordCollections = new Set<string>(Object.values(RECORD_COLLECTIONS));
 
   it("has an answer for every collection the server opens", () => {
     const forgotten = openedCollections().filter(
-      (name) => !deleted.has(name) && !HANDLED_ELSEWHERE.has(name),
+      (name) =>
+        !deleted.has(name) &&
+        !HANDLED_ELSEWHERE.has(name) &&
+        !recordCollections.has(name),
     );
     expect(
       forgotten,

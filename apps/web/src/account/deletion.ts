@@ -7,6 +7,8 @@ import {
 import { getStorage } from "firebase-admin/storage";
 import { z } from "zod";
 
+import { RECORD_PERSONAL_DATA } from "./recordPersonalData";
+
 import { EMAIL_SUBSCRIPTIONS_COLLECTION } from "@/alerts/emailSubscriptions";
 import { BUILDERS_PERSONAL_DATA } from "@/builders/personalData";
 import {
@@ -22,7 +24,6 @@ import { INCUBATOR_PERSONAL_DATA } from "@/incubator/personalData";
 import { INTEREST_PERSONAL_DATA } from "@/interest/personalData";
 import { ORGANIZATION_CLAIM_REQUESTS_COLLECTION } from "@/organizations/claimRequests";
 import { PRESENCE_PERSONAL_DATA } from "@/presence/personalData";
-import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /** Storage prefixes that are owned directly by an account. */
@@ -140,16 +141,6 @@ const UNDECLARED_PERSONAL_DATA: PersonalData = {
     { collection: "teamAsks", fields: ["holderId"] },
     // The notes a person sent from the Feedback tab, with any reply.
     { collection: "feedbackNotes", fields: ["uid"] },
-    // Agent keys go, not only switched off: label, reach and secret hash
-    // included (`leaveProjectRecords` switches them off first).
-    { collection: RECORD_COLLECTIONS.agentKeys, fields: ["holderId"] },
-    // Share links the person turned on. One on a project others keep stops
-    // opening once its owner is gone, so it goes rather than keep their id.
-    {
-      collection: RECORD_COLLECTIONS.shareLinks,
-      fields: ["ownerUid"],
-      shownAs: "shareLinks",
-    },
     // Requests to keep an Organization's page; `forgetSubject` withdraws and
     // deletes them first, this catches one made in between.
     {
@@ -249,6 +240,7 @@ const PERSONAL_DATA: readonly PersonalData[] = [
   INCUBATOR_PERSONAL_DATA,
   INTEREST_PERSONAL_DATA,
   PRESENCE_PERSONAL_DATA,
+  RECORD_PERSONAL_DATA,
   UNDECLARED_PERSONAL_DATA,
   RETIRED_PERSONAL_DATA,
 ];
