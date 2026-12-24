@@ -6,9 +6,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { GET as getWellKnownMcp } from "../.well-known/mcp.json/route";
-import { GET as getServerCard } from "../.well-known/mcp/server-card.json/route";
-import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
+import { GET as getWellKnownMcp } from "./mcp.json/route";
+import { GET as getServerCard } from "./mcp/server-card.json/route";
+import { PUBLIC_MCP_TOOLS as PACKAGED_TOOLS } from "../mcp/serverCard";
+import {
+  PUBLIC_MCP_TOOLS,
+  publicMcpServerCard,
+} from "@/adapters/mcp/serverCard";
 
 describe("MCP server card", () => {
   it("serves identical JSON with open CORS at both well-known paths", async () => {
@@ -31,6 +35,10 @@ describe("MCP server card", () => {
       "https://buffaloprojects.com/legal/privacy",
     );
     expect(JSON.stringify(card)).not.toMatch(/nonprofit|formerly|adopt/iu);
+  });
+
+  it("gives the plugin packager the same tools", () => {
+    expect([...PACKAGED_TOOLS]).toEqual([...PUBLIC_MCP_TOOLS]);
   });
 
   it("has the name, version, description and mark server.json gives the MCP Registry", () => {

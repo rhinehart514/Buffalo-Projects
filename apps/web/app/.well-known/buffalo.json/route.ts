@@ -1,6 +1,6 @@
 import { BUILDER_TOOLS } from "../../(public)/developers/content";
-import { PUBLIC_MCP_TOOLS } from "../../mcp/serverCard";
 
+import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { publicPageUrl } from "@/lib/publicPages";

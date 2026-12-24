@@ -10,7 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { createPublicMcpServer } from "../../../mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 afterEach(() => {
   vi.unstubAllEnvs();

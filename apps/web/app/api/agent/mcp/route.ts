@@ -1,4 +1,7 @@
-import { agentMcpMethodNotAllowed, createAgentMcpPostHandler } from "./handler";
+import {
+  agentMcpMethodNotAllowed,
+  createAgentMcpPostHandler,
+} from "@/adapters/mcp/endpoint";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

@@ -2,8 +2,11 @@
 
 import { describe, expect, it } from "vitest";
 
-import { POST as eventsMcpPost } from "../api/events/mcp/route";
-import { GET as jobsMcpGet, POST as jobsMcpPost } from "../api/jobs/mcp/route";
+import { POST as eventsMcpPost } from "../../../app/api/events/mcp/route";
+import {
+  GET as jobsMcpGet,
+  POST as jobsMcpPost,
+} from "../../../app/api/jobs/mcp/route";
 
 import { signedInMcp } from "@/test/signedInMcp";
 import { createPublicMcpServer } from "./publicServer";

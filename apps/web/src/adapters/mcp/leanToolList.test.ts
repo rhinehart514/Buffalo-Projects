@@ -3,7 +3,7 @@ import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { createAgentMcpPostHandler } from "../api/agent/mcp/handler";
+import { createAgentMcpPostHandler } from "./endpoint";
 
 import { signedInMcp } from "@/test/signedInMcp";
 import {

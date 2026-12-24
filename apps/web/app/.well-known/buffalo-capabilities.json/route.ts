@@ -1,6 +1,5 @@
-import { describePublicMcp } from "../../mcp/manifest";
-import { createPublicMcpServer } from "../../mcp/publicServer";
-
+import { describePublicMcp } from "@/adapters/mcp/manifest";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";

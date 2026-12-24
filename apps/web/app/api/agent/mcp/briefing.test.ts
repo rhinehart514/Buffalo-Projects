@@ -5,7 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { briefingText, type Json } from "buffalo-projects-mcp/servers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createPublicMcpServer } from "../../../mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 afterEach(() => {
   vi.unstubAllEnvs();

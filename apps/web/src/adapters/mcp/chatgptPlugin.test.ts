@@ -20,7 +20,7 @@ import { normalizeJobPosting } from "@/jobs/normalize";
 import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
-import { runPluginAcceptance } from "../../scripts/chatgpt-plugin-smoke.mjs";
+import { runPluginAcceptance } from "../../../scripts/chatgpt-plugin-smoke.mjs";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 
 pinClockToJobsSnapshot();

@@ -9,8 +9,8 @@ import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-
 import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
-import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
+import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
 import { feedLinksMarkdown } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";

@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import type { JSONRPCRequest } from "@modelcontextprotocol/sdk/types.js";
 import { describe, expect, it } from "vitest";
 
 import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
@@ -13,14 +14,7 @@ import {
 import { createPublicMcpServer } from "./publicServer";
 import { signedInMcp } from "@/test/signedInMcp";
 
-type JsonRpcRequest = {
-  jsonrpc: "2.0";
-  id: number;
-  method: string;
-  params?: Record<string, unknown>;
-};
-
-function mcpRequest(body: JsonRpcRequest): Request {
+function mcpRequest(body: JSONRPCRequest): Request {
   return new Request("https://buffaloprojects.com/mcp", {
     method: "POST",
     headers: {
@@ -89,7 +83,7 @@ function reader(): PublicOrganizationMcpReader {
   };
 }
 
-async function post(body: JsonRpcRequest): Promise<Response> {
+async function post(body: JSONRPCRequest): Promise<Response> {
   return signedInMcp(mcpRequest(body), {
     limitIp: async () => ({ allowed: true }),
     createServer: () => createPublicMcpServer({ publicReader: reader() }),

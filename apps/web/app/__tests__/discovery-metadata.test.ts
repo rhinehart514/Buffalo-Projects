@@ -14,7 +14,7 @@ import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
 import { GET as getLlmsText } from "../llms.txt/route";
-import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
+import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
 import manifest from "../manifest";
 import HomePage from "../(map)/(home)/page";
 import PublicMapPageRoute from "../(map)/map/page";
