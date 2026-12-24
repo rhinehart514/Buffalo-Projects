@@ -10,8 +10,11 @@ import type { EventFeedRunReport } from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
 import { isVenueUnknown } from "./venues";
 
-import { addDays as calendarAddDays } from "@/time/buffaloDate";
-import { todayIso } from "@/time/buffaloDate";
+import { shrankPast, type ShrinkLimit } from "@/changes/shrink";
+import { addDays as calendarAddDays, todayIso } from "@/time/buffaloDate";
+
+/** Even one listed event is judged: a feed that reads empty is doubted. */
+const FEED_LIMIT: ShrinkLimit = { share: 0.3, minimum: 1 };
 
 export interface FeedAttempt {
   feed: EventFeed;
@@ -126,8 +129,11 @@ export function mergeEventRecords(input: {
       const expected = previousUpcoming.filter((record) =>
         isUpcoming(record, calendarAddDays(today, 1)),
       ).length;
-      const suspiciousDrop =
-        expected > 0 && result.records.length < expected * 0.7;
+      const suspiciousDrop = shrankPast(
+        expected,
+        result.records.length,
+        FEED_LIMIT,
+      );
       // A healthy read stamps its records; retained ones keep their last read.
       const fresh = result.records.map((record) => ({
         ...record,
