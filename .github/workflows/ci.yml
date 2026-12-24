@@ -4,7 +4,7 @@
 #   small  app code only: fast checks plus the unit tests that import what
 #          changed. A few minutes.
 #   full   dependencies, config, contracts, data, routes or a big diff: fast
-#          checks, the deep checks, every unit test in three shards and the
+#          checks, the deep checks, every unit test in five shards and the
 #          production build, all in parallel. E2E runs beside them but is
 #          report-only, so the gate doesn't wait for it.
 # The one required check is `gate`, which passes when every job the tier ran
@@ -78,7 +78,7 @@ jobs:
       - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --changed "${{ github.event.pull_request.base.sha }}" --passWithNoTests
 
   tests:
-    name: unit tests (${{ matrix.shard }}/3)
+    name: unit tests (${{ matrix.shard }}/5)
     needs: plan
     if: needs.plan.outputs.tier == 'full'
     runs-on: ubuntu-latest
@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -97,7 +97,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
       - run: pnpm --filter @buffalo/web mcp:build:discovery
-      - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --shard=${{ matrix.shard }}/3
+      - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --shard=${{ matrix.shard }}/5
 
   deep:
     name: deep checks

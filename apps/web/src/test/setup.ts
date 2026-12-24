@@ -1,12 +1,19 @@
-import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
-import "@testing-library/jest-dom";
 
 import { clearLiveServiceKeys } from "./live-service-env";
 
-// Test files run in parallel, so a loaded machine can take longer than
-// Testing Library's 1s default to settle a findBy or waitFor.
-configure({ asyncUtilTimeout: 5000 });
+// Only a test with a DOM can render, and loading Testing Library for the plain
+// logic tests cost most of their setup time.
+if (typeof document !== "undefined") {
+  const { cleanup, configure } = await import("@testing-library/react");
+  await import("@testing-library/jest-dom");
+  // Test files run in parallel, so a loaded machine can take longer than
+  // Testing Library's 1s default to settle a findBy or waitFor.
+  configure({ asyncUtilTimeout: 5000 });
+  afterEach(() => {
+    cleanup();
+  });
+}
 
 // Unit tests never talk to live AI or admin services, whatever the shell or a
 // local env file holds. Tests opt in per case with vi.stubEnv.
@@ -30,10 +37,6 @@ process.stderr.write = ((chunk, encoding, callback) => {
 
   return originalStderrWrite(chunk, encoding as never, callback);
 }) as typeof process.stderr.write;
-
-afterEach(() => {
-  cleanup();
-});
 
 const createMemoryStorage = (): Storage => {
   const store = new Map<string, string>();
