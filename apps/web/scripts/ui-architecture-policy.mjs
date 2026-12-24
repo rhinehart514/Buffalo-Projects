@@ -4,9 +4,8 @@ const UI_PREFIX = "src/components/ui/";
 const UI_SLOT_EXEMPT_FILES = new Set([
   `${UI_PREFIX}fieldShared.tsx`,
   `${UI_PREFIX}index.ts`,
-  // No element of their own to name: a bare figure, a glyph whose svg the
+  // No element of their own to name: a glyph whose svg the
   // surrounding stylesheet strokes, and a picture drawn into the caller's frame.
-  `${UI_PREFIX}Count.tsx`,
   `${UI_PREFIX}Icon.tsx`,
   `${UI_PREFIX}CoverImage.tsx`,
 ]);
@@ -24,8 +23,6 @@ const PROFILE_PARTS_LEFT = new Set(["useReturnFocus", "AnswerPanel"]);
 const PROFILE_PART_HOMES = {
   Icon: "@/components/ui/Icon",
   Key: "@/components/ui/Key",
-  Check: "@/components/ui/Check",
-  Count: "@/components/ui/Count",
   ConfirmButton: "@/components/ui/ConfirmButton",
   Face: "@/components/ui/Face",
   AgentFace: "@/components/ui/AgentFace",

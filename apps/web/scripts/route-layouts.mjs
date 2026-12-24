@@ -17,9 +17,8 @@
  *
  * Index is IndexPage, Detail is DetailPage, Read (Detail without its rail)
  * is ReadPage or a DetailPage with no side, and Form is FormPage, all in
- * components/patterns. Workspace is ProfileShell (src/profile): the site's
- * sidebar around the signed-in field, whose styles belong to the profile
- * app; it moves to components/patterns once a second domain needs it.
+ * components/patterns. Workspace is Screen (src/shell): the site's
+ * sidebar around the signed-in field.
  *
  * A route is done when it renders the layout it is meant to become. The
  * routes not yet there are the baseline, which may only shrink.
@@ -49,7 +48,7 @@ export const LIBRARY_LAYOUTS = {
   Index: "IndexPage",
   Detail: "DetailPage",
   Read: "ReadPage",
-  Workspace: "ProfileShell",
+  Workspace: "Screen",
   Form: "FormPage",
 };
 

@@ -146,7 +146,7 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 - Quiet is a modifier: no movement in 14 days (`core.ts`, `QUIET_DAYS` in `measures.ts`); the no-account check uses 30. A site check running is not movement.
 - Checking an address with no account (`projectRecord/check/addressCheck.ts`, MCP `check_project_address`) runs the same `productState` on what the address shows now and stores nothing. It reaches Live at most; Used and Paid need the owner's record. Each line names its source and states a fact, never advice. A pasted address is read only over http(s) on a public hostname; every redirect hop and every resolved address is checked, and a private, loopback or link-local address is refused before anything is sent.
 - A reading with no account (`projectRecord/read/preview.ts`, `GET /api/projects/preview?repo=owner/name`, 60 an hour per IP) reads one public repository's twelve weeks with the same `readingsFrom` and `stageFrom` a kept project uses, and stores nothing.
-- Pictures are fetched server-side and served from our origin; `projectRecord/check/picture.ts` refuses any address that is not public https, on every redirect hop.
+- `projectRecord/check/picture.ts` holds the fetch `projectRecord/read/github.ts` uses for an address somebody else wrote; it refuses any address that is not public https, on every redirect hop.
 - `/projects?bring=owner/name,…` takes at most six repositories (`projectRecord/repoName.ts`) and opens `profile/projects/Onboarding.tsx`. Nothing is kept until the person keeps it.
 
 ### Project record

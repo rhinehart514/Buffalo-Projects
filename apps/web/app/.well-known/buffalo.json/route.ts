@@ -4,6 +4,7 @@ import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
 import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
@@ -53,8 +54,8 @@ const MANIFEST = {
     jobs_api: publicPageUrl("/api/jobs"),
     developer_docs: publicPageUrl("/developers"),
     read_about: publicPageUrl("/about"),
-    check_a_project: publicPageUrl("/projects"),
-    connect_a_project: publicPageUrl("/projects"),
+    check_a_project: publicPageUrl(PROJECTS_PATH),
+    connect_a_project: publicPageUrl(PROJECTS_PATH),
     mcp_server_card: publicPageUrl("/.well-known/mcp.json"),
     agent_card: publicPageUrl("/.well-known/agent-card.json"),
   },

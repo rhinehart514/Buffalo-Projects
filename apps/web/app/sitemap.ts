@@ -26,6 +26,7 @@ import {
   MIN_INDEXABLE_COLLECTION_JOBS,
 } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { sitemapEntries, type PublicPageDescriptor } from "@/lib/publicPages";
 import {
   employersPage,
@@ -67,7 +68,7 @@ function staticPublicPages(
     },
     // The builder door, Your projects: it takes an idea or an address from
     // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
-    { path: "/projects", changeFrequency: "daily", priority: 0.7 },
+    { path: PROJECTS_PATH, changeFrequency: "daily", priority: 0.7 },
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
     aboutPage,
