@@ -10,21 +10,14 @@ import {
 } from "./topicPages";
 import { eventTopicsFor } from "./topics";
 import { eventVenueLabel } from "./venues";
-import { WEEK_FOLD_AT } from "./weekView";
+import { itemCards, itemStart, WEEK_FOLD_AT } from "./weekView";
 
 import { displayHost } from "@/lib/displayHost";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { addDays, formatBuffaloDate } from "@/time/buffaloDate";
 
-// The browser's share of this module lives in weekView, which imports no
-// event data; these names stay importable from here for the server.
-export {
-  isFreeCard,
-  WEEK_FOLD_AT,
-  WEEK_WHEN,
-  type WeekWhen,
-  weekDatesFor,
-} from "./weekView";
+// The home page reads this one from here.
+export { itemCards } from "./weekView";
 
 /**
  * The week as a canvas (picked 2026-12-09): seven days side by side, every
@@ -197,14 +190,6 @@ function fold(cards: readonly WeekCard[]): WeekItem[] {
     }
   }
   return items.sort((a, b) => itemStart(a) - itemStart(b));
-}
-
-export function itemStart(item: WeekItem): number {
-  return (item.kind === "card" ? item.card.start : item.stack.start) ?? -1;
-}
-
-export function itemCards(item: WeekItem): readonly WeekCard[] {
-  return item.kind === "card" ? [item.card] : item.stack.cards;
 }
 
 /**

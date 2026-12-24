@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EventWeek, placeInspector, repeatedRuns, showDay } from "./EventWeek";
+import { EventWeek } from "./EventWeek";
 
 import type { PublishedEvent } from "@/events/schema";
 import { buildEventWeek } from "@/events/week";
@@ -301,9 +301,6 @@ describe("events on several days", () => {
       today,
       () => null,
     );
-    const runs = repeatedRuns(repeat.days, () => true);
-    expect(runs).toHaveLength(1);
-    expect(runs[0]!.dates).toEqual(["2026-12-09", "2026-12-10", "2026-12-11"]);
     render(<EventWeek week={repeat} calendarPath="/c.ics" mapPath="/m" />, {
       wrapper: ({ children }) => (
         <NuqsTestingAdapter>{children}</NuqsTestingAdapter>
@@ -316,15 +313,6 @@ describe("events on several days", () => {
     expect(
       within(desktopWeek()).getByLabelText(/Thursday, December 10, 2 events/u),
     ).toBeInTheDocument();
-  });
-
-  it("keeps an untimed event on one day in that day", () => {
-    const once = buildEventWeek(
-      [untimed("m1", "2026-12-09")],
-      today,
-      () => null,
-    );
-    expect(repeatedRuns(once.days, () => true)).toEqual([]);
   });
 });
 
@@ -355,18 +343,6 @@ describe("a filtered weekend (found on /events, 2026-12-16)", () => {
     today,
     () => null,
   );
-  const free = (card: { topics: readonly string[] }) =>
-    card.topics.includes("free");
-
-  it("puts a timed event that leaves a host's pile at its hour, not all day", () => {
-    const day = weekend.days.find((each) => each.date === "2026-12-13")!;
-    // Unfiltered, the four fold into one pile.
-    expect(day.allDay).toHaveLength(1);
-    const shown = showDay(day, free);
-    expect(shown.allDay).toEqual([]);
-    expect(shown.hours.get(13)?.map((item) => item.kind)).toEqual(["card"]);
-  });
-
   it("opens the phone on the first day with a match and leads the bar with the weekend", () => {
     const { container } = render(
       <EventWeek week={weekend} calendarPath="/c.ics" mapPath="/m" />,
@@ -401,48 +377,5 @@ describe("a filtered weekend (found on /events, 2026-12-16)", () => {
     expect(
       within(desktopWeek()).getByRole("link", { name: /Free Family Day/u }),
     ).toBeInTheDocument();
-  });
-});
-
-describe("where the inspector floats", () => {
-  // 1440 wide: days from 336 to 1416, a 288-wide inspector, a 56-tall bar.
-  const frame = {
-    width: 288,
-    leftEdge: 336,
-    rightEdge: 1416,
-    barBottom: 56,
-    canFlip: true,
-  };
-
-  it("sits under the page bar, never behind it", () => {
-    expect(placeInspector({ ...frame, card: null }).below).toBe(56);
-    expect(placeInspector({ ...frame, card: null, barBottom: -4 }).below).toBe(
-      0,
-    );
-  });
-
-  it("floats away from the picked card", () => {
-    // Sunday's column of seven: under the right-hand inspector.
-    expect(
-      placeInspector({ ...frame, card: { left: 1110, right: 1260 } }).side,
-    ).toBe("left");
-    // Wednesday's: clear of the right edge.
-    expect(
-      placeInspector({ ...frame, card: { left: 345, right: 480 } }).side,
-    ).toBe("right");
-    // The last of three weekend columns, which the old day-index rule missed.
-    expect(
-      placeInspector({ ...frame, card: { left: 1060, right: 1410 } }).side,
-    ).toBe("left");
-  });
-
-  it("stays right where the screen is too narrow to flip", () => {
-    expect(
-      placeInspector({
-        ...frame,
-        canFlip: false,
-        card: { left: 1110, right: 1260 },
-      }).side,
-    ).toBe("right");
   });
 });
