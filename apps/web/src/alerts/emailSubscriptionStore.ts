@@ -1,5 +1,6 @@
 import type { DocumentData, Firestore } from "firebase-admin/firestore";
 
+import type { EmailFrequency } from "./alertDoorPayload";
 import {
   confirmSearch,
   EMAIL_SUBSCRIPTIONS_COLLECTION,
@@ -10,7 +11,6 @@ import {
   toDigestSubscriber,
   unsubscribeAll,
   type ConfirmOutcome,
-  type EmailFrequency,
   type EmailSubscription,
 } from "./emailSubscriptions";
 import type { Subscriber } from "./store";

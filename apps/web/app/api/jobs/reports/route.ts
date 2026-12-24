@@ -6,8 +6,6 @@ import { publicJobReporting } from "@/jobs/reports/reporting";
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { ipIdentifier } from "@/services/http/rateLimit";
 
-export const runtime = "nodejs";
-
 export const POST = createJobReportHandler({
   channel: (request) =>
     reportRequestChannel(

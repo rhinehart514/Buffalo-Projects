@@ -3,7 +3,6 @@ import { projectCardsOpen, readPublicCard } from "@/projectRecord/cards";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 interface RouteContext {
   params: Promise<{ cardId: string }>;

@@ -5,7 +5,8 @@ import {
   type AlertPreferences,
   type SavedSearch,
 } from "./contracts";
-import { alertDoorPayloadSchema, finishAlertDoor } from "./doorIntent";
+import { alertDoorPayloadSchema } from "./alertDoorPayload";
+import { finishAlertDoor } from "./doorIntent";
 import type { AlertsStore } from "./store";
 
 const context = { uid: "ana", email: "ana@example.com" };

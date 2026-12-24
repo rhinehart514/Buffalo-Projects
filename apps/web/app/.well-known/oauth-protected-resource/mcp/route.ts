@@ -7,7 +7,6 @@ import {
 } from "@/projectRecord/oauth";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /** RFC 9728 for /mcp: the same sign-in as /api/agent/mcp, so one address does both. */
 export function GET(): Response {

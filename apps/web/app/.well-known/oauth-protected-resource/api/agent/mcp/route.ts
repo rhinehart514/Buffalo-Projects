@@ -6,7 +6,6 @@ import {
 } from "@/projectRecord/oauth";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /** RFC 9728 for the hosted builder MCP: this site issues its tokens. */
 export function GET(): Response {

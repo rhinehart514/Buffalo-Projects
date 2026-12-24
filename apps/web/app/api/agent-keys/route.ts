@@ -13,7 +13,6 @@ import {
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /** GET /api/agent-keys: the signed-in person's keys, labels and last use. */
 export function GET(request: Request) {

@@ -8,7 +8,6 @@ import {
   shortCardDate,
 } from "@/lib/shareCard";
 
-export const runtime = "nodejs";
 export const alt = "Job in Buffalo on Buffalo Projects";
 export const size = SHARE_CARD_SIZE;
 export const contentType = SHARE_CARD_TYPE;

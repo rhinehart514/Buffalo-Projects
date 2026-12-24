@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { EMAIL_FREQUENCIES, type EmailFrequency } from "./alertDoorPayload";
 import {
-  ALERT_LAYERS,
   MAX_SAVED_SEARCHES,
   SavedSearchSchema,
   type SavedSearch,
@@ -21,9 +21,6 @@ export const EMAIL_SUBSCRIPTIONS_COLLECTION = "alertEmailSubscriptions";
 
 /** Digest subscribers from this store carry `email:<subscriberId>` as uid. */
 export const EMAIL_SUBSCRIBER_PREFIX = "email:";
-
-export const EMAIL_FREQUENCIES = ["daily", "weekly"] as const;
-export type EmailFrequency = (typeof EMAIL_FREQUENCIES)[number];
 
 export const EmailSearchSchema = SavedSearchSchema.extend({
   /** The cadence chosen with this search; it becomes the address's on confirm. */
@@ -49,26 +46,6 @@ export const EmailSubscriptionSchema = z.object({
   unsubscribedAt: z.iso.datetime().nullable(),
 });
 export type EmailSubscription = z.infer<typeof EmailSubscriptionSchema>;
-
-// eslint-disable-next-line no-control-regex -- control characters are the point
-const LINK_LIKE = /https?:|www\.|@|\.[a-z]{2,}\/|[\u0000-\u001f\u007f]/iu;
-
-export const EmailSignupSchema = z.object({
-  // The words are quoted back in email, so they cannot carry links,
-  // addresses, or line breaks.
-  query: z
-    .string()
-    .trim()
-    .min(2)
-    .max(120)
-    .refine((query) => !LINK_LIKE.test(query)),
-  layers: z
-    .array(z.enum(ALERT_LAYERS))
-    .min(1)
-    .max(ALERT_LAYERS.length)
-    .transform((layers) => [...new Set(layers)]),
-  frequency: z.enum(EMAIL_FREQUENCIES).default("weekly"),
-});
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();

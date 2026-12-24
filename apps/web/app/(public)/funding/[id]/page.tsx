@@ -52,7 +52,6 @@ import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
-export const dynamicParams = true;
 
 export function generateStaticParams() {
   return listOpenFunding().map((program) => ({ id: program.id }));

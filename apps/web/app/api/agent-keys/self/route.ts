@@ -2,7 +2,6 @@ import { buildJson } from "@/lib/http/response";
 import { recordRoute } from "@/projectRecord/http";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/agent-keys/self: who this credential acts as. An agent learns the

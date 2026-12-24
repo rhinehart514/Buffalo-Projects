@@ -10,7 +10,6 @@ import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { enforce } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/alerts   the viewer's saved searches and alert preferences

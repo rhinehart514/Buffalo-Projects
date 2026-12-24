@@ -38,14 +38,6 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 export const revalidate = 86400;
 
 /**
- * Every occupation the state reports is built, and no other code is a page:
- * under the public layout's streaming shell an unknown code that rendered on
- * demand would answer 200 with a not-found body, which a citation must not.
- * Occupations with no posting today are built too and stay out of the index.
- */
-export const dynamicParams = true;
-
-/**
  * Nothing is prebuilt: pages render on first request and stay cached (ISR).
  * Prebuilding every one made App Hosting deploys spend ten minutes rendering
  * pages most visitors never open. Unknown params still 404 through notFound().

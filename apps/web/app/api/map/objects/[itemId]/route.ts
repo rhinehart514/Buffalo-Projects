@@ -3,7 +3,6 @@ import { createPublicMapObjectHandler } from "./handler";
 import { getPublicMapObjectInspector } from "@/search/publicMapRead";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
 const getObject = createPublicMapObjectHandler({
   getProjection: getPublicMapObjectInspector,

@@ -6,8 +6,6 @@ import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
-export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export const POST = createPublicMapSearchHandler({

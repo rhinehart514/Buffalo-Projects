@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
+import { alertDoorPayloadSchema } from "./alertDoorPayload";
 import type { alertDoor } from "./doorIntent";
-import { EmailSignupSchema } from "./emailSubscriptions";
 import { alertLayers } from "./searchIdentity";
 
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -33,7 +33,8 @@ export function EmailAlertForm({
 }) {
   const [frequency, setFrequency] = useState<Frequency>("weekly");
   const words = query.trim();
-  const searchable = EmailSignupSchema.shape.query.safeParse(words).success;
+  const searchable =
+    alertDoorPayloadSchema.shape.query.safeParse(words).success;
 
   if (!searchable) {
     return (

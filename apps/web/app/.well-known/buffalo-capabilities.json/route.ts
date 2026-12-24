@@ -3,7 +3,6 @@ import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 export async function GET(request: Request): Promise<Response> {
   const rate = await enforceApiRateLimit(request);

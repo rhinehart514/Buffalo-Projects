@@ -5,7 +5,6 @@ import { recordRoute } from "@/projectRecord/http";
 import { adminAuth } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 const handlers: AgentRolesHandlers = {
   person: async (uid) => {

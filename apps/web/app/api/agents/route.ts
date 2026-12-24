@@ -7,7 +7,6 @@ import { recordRoute } from "@/projectRecord/http";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/agents: the agents a person connected, what each may do and reach,
