@@ -19,3 +19,4 @@ export * from "./team";
 export * from "./agentTools";
 export * from "./pageCheck";
 export * from "./htmlEntities";
+export * from "./recordAnswers";

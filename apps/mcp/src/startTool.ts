@@ -1,5 +1,5 @@
 import { recordRoutes } from "@buffalo/project-client";
-import { RECORD_LIMITS } from "@buffalo/schema";
+import { startedAnswerSchema, RECORD_LIMITS } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -91,28 +91,6 @@ const startItemSchema = z
       .describe("The project's public site (https://...). Checked now."),
   })
   .strict();
-
-const startedSchema = z.looseObject({
-  project: z.looseObject({
-    id: z.string(),
-    name: z.string(),
-    line: z.string().optional(),
-  }),
-  started: z.boolean(),
-  sources: z
-    .array(
-      z.looseObject({
-        label: z.string(),
-        history: z.string().nullable(),
-        confirm: z
-          .object({ code: z.string(), service: z.string(), place: z.string() })
-          .nullable()
-          .optional(),
-        install: z.string().nullable().optional(),
-      }),
-    )
-    .default([]),
-});
 
 type Outcome =
   | {
@@ -208,7 +186,7 @@ export function registerStartTool(server: McpServer): void {
             body: JSON.stringify(item),
             timeoutMs: START_TIMEOUT_MS,
           });
-          const started = startedSchema.parse(raw);
+          const started = startedAnswerSchema.parse(raw);
           outcomes.push({
             clientId: item.clientId,
             projectId: started.project.id,

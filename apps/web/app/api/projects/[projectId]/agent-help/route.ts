@@ -1,4 +1,8 @@
-import { recordIdSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type agentHelpAnswerSchema,
+  recordIdSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { agentHelp } from "@/projectRecord/agentHelp";
@@ -34,6 +38,8 @@ export function GET(request: Request, context: RouteContext) {
       new Date(now.getTime() - WINDOW_MS),
       COMMITS,
     );
-    return buildJson({ agentHelp: agentHelp(events, now) });
+    return buildJson({ agentHelp: agentHelp(events, now) } satisfies Answer<
+      typeof agentHelpAnswerSchema
+    >);
   });
 }

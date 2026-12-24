@@ -1,4 +1,13 @@
-import type { AgentToolName } from "@buffalo/schema";
+import {
+  agentsAnswerSchema,
+  handoffsAnswerSchema,
+  personAnswerSchema,
+  portfolioAnswerSchema,
+  teamsAnswerSchema,
+  weekAnswerSchema,
+  type Answer,
+  type AgentToolName,
+} from "@buffalo/schema";
 import { recordRoutes } from "@buffalo/project-client";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -16,52 +25,21 @@ import { call, type Json } from "./hosted.js";
  * whole answer; only they delete, on the site.
  */
 
-export const ACCOUNT_TOOL_NAMES = ["buffalo.account"] as const satisfies readonly AgentToolName[];
+/**
+ * A list in an answer, read only to count it: a row this version can't read
+ * still counts. Undefined when the answer wasn't read.
+ */
+function listed<Schema extends z.ZodType>(
+  answer: Json | null | undefined,
+  key: keyof Answer<Schema> & string,
+): readonly unknown[] | undefined {
+  const read = z.record(z.string(), z.unknown()).safeParse(answer).data;
+  return read && z.array(z.unknown()).default([]).safeParse(read[key]).data;
+}
 
-const list = z.array(z.json()).default([]);
-const portfolioRead = z.looseObject({ projects: list });
-const teamsRead = z.looseObject({ teams: list });
-const handoffsRead = z.looseObject({
-  waiting: list,
-  asked: list,
-  forYourPerson: list,
-  delivered: list,
-});
-const weekRead = z.looseObject({
-  searches: list,
-  applications: list,
-  wants: z.array(z.string()).default([]),
-});
-const agentsRead = z.looseObject({
-  agents: z
-    .array(
-      z.looseObject({
-        name: z.string(),
-        via: z.string().nullish(),
-        scopes: z.array(z.string()).default([]),
-        lastUsedAt: z.string().nullish(),
-        you: z.boolean().default(false),
-      }),
-    )
-    .default([]),
-  // Null when that read failed. Read as a bare list this failed the whole
-  // parse, and a person with two agents was told they had none (12/22).
-  calls: z.looseObject({ calls: list }).nullish(),
-});
-
-const personRead = z.looseObject({
-  profile: z
-    .looseObject({
-      name: z.string(),
-      handle: z.string().nullable(),
-      line: z.string().nullable(),
-      page: z.string().nullable(),
-    })
-    .nullable(),
-  going: list,
-  went: list,
-  interests: list,
-});
+export const ACCOUNT_TOOL_NAMES = [
+  "buffalo.account",
+] as const satisfies readonly AgentToolName[];
 
 export interface Held {
   readonly what: string;
@@ -74,7 +52,7 @@ export interface Held {
 
 export interface AccountAnswer {
   /** Who they are here: name, handle, their one line and their page. Null when unread or not set up. */
-  readonly you: z.infer<typeof personRead>["profile"];
+  readonly you: z.infer<typeof personAnswerSchema>["profile"];
   readonly holds: readonly Held[];
   /** What they told Buffalo Projects they want from it; empty until they say. */
   readonly wants: readonly string[];
@@ -106,15 +84,25 @@ export function accountAnswer(input: {
   readonly person?: Json | null;
 }): AccountAnswer {
   const { site } = input;
-  const portfolio = portfolioRead.safeParse(input.portfolio).data;
-  const teams = teamsRead.safeParse(input.teams).data;
-  const handoffs = handoffsRead.safeParse(input.handoffs).data;
-  const week = weekRead.safeParse(input.week).data;
-  const agents = agentsRead.safeParse(input.agents).data;
-  const person = personRead.safeParse(input.person).data;
+  const projects = listed<typeof portfolioAnswerSchema>(
+    input.portfolio,
+    "projects",
+  );
+  const teams = listed<typeof teamsAnswerSchema>(input.teams, "teams");
+  const handoffs = (key: keyof Answer<typeof handoffsAnswerSchema>) =>
+    listed<typeof handoffsAnswerSchema>(input.handoffs, key);
+  const waiting = handoffs("waiting");
+  const forYourPerson = handoffs("forYourPerson");
+  const searches = listed<typeof weekAnswerSchema>(input.week, "searches");
+  const agents = agentsAnswerSchema.safeParse(input.agents).data;
+  const person = personAnswerSchema
+    .pick({ profile: true })
+    .safeParse(input.person).data;
+  const going = listed<typeof personAnswerSchema>(input.person, "going");
+  const went = listed<typeof personAnswerSchema>(input.person, "went");
   const held = (
     what: string,
-    rows: readonly Json[] | undefined,
+    rows: readonly unknown[] | undefined,
     read: string,
     page: string,
   ): Held[] =>
@@ -124,50 +112,50 @@ export function accountAnswer(input: {
     holds: [
       ...held(
         "Projects, each with its sources, recorded events and owners' notes",
-        portfolio?.projects,
+        projects,
         "buffalo.project",
         "/projects",
       ),
-      ...held("Teams they are on", teams?.teams, "buffalo.team", "/projects"),
+      ...held("Teams they are on", teams, "buffalo.team", "/projects"),
       ...held(
         "Open handoffs that are theirs or their agents' move",
-        handoffs && [...handoffs.waiting, ...handoffs.forYourPerson],
+        waiting && forYourPerson && [...waiting, ...forYourPerson],
         "buffalo.handoffs",
         "/projects",
       ),
       ...held(
         "Open handoffs they asked of someone else",
-        handoffs?.asked,
+        handoffs("asked"),
         "buffalo.handoffs",
         "/projects",
       ),
       ...held(
         "Finished handoffs kept as their own private lines",
-        handoffs?.delivered,
+        handoffs("delivered"),
         "buffalo.handoffs",
         "/projects",
       ),
       ...held(
         "Saved jobs and events searches",
-        week?.searches,
+        searches,
         "buffalo.week",
         "/saved",
       ),
       ...held(
         "Jobs whose apply link they opened",
-        week?.applications,
+        listed<typeof weekAnswerSchema>(input.week, "applications"),
         "buffalo.week",
         "/saved",
       ),
       ...held(
         "Nights they said they're going to or went to (others see a count, never their name)",
-        person && [...person.going, ...person.went],
+        going && went && [...going, ...went],
         "buffalo.now",
         "/events",
       ),
       ...held(
         "Organizations they follow and jobs or events they asked to hear about, each kept 90 days",
-        person?.interests,
+        listed<typeof personAnswerSchema>(input.person, "interests"),
         "buffalo.now",
         "/app/settings",
       ),
@@ -178,7 +166,9 @@ export function accountAnswer(input: {
         "/agents",
       ),
     ],
-    wants: week?.wants ?? [],
+    wants:
+      weekAnswerSchema.pick({ wants: true }).safeParse(input.week).data
+        ?.wants ?? [],
     agents:
       agents?.agents.map((agent) => ({
         name: agent.name,
@@ -188,10 +178,10 @@ export function accountAnswer(input: {
         you: agent.you,
       })) ?? null,
     notRead: [
-      portfolio ? null : "projects",
+      projects ? null : "projects",
       teams ? null : "teams",
-      handoffs ? null : "handoffs",
-      week ? null : "their week",
+      waiting ? null : "handoffs",
+      searches ? null : "their week",
       agents ? null : "their agents",
       person ? null : "their profile, nights and interests",
     ].filter((part) => part !== null),

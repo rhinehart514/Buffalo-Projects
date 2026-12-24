@@ -1,8 +1,16 @@
+import {
+  fundingAnswerSchema,
+  handoffsAnswerSchema,
+  projectAnswerSchema,
+  weekAnswerSchema,
+  type HandoffAnswerLine,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import {
   addedOf,
   addedWords,
+  DAY_MS,
   dayWord,
   programIdOf,
   type DatedItem,
@@ -85,113 +93,16 @@ export const doneSchema = z.object({
 });
 export type Done = z.infer<typeof doneSchema>;
 
-const handoffRead = z.looseObject({
-  id: z.string().optional(),
-  projectId: z.string().optional(),
-  projectName: z.string().optional(),
-  ask: z.string().optional(),
-  next: z.string().optional(),
-  link: z.string().optional(),
-  closesWhen: z.string().nullish(),
-});
-
-const handoffsRead = z.looseObject({
-  waiting: z.array(handoffRead).default([]),
-  forYourPerson: z.array(handoffRead).default([]),
-  asked: z.array(handoffRead).default([]),
-  delivered: z
-    .array(
-      z.looseObject({
-        ask: z.string(),
-        projectName: z.string().nullable().default(null),
-        closedAt: z.string(),
-        closedBy: z.string(),
-        evidence: z
-          .looseObject({
-            title: z.string(),
-            url: z.string().nullable().default(null),
-          })
-          .nullable()
-          .default(null),
-      }),
-    )
-    .default([]),
-});
-
-const recordRead = z.looseObject({
-  project: z.looseObject({ name: z.string() }).optional(),
-  recent: z
-    .array(
-      z.looseObject({
-        kind: z.string(),
-        title: z.string().default(""),
-        at: z.string(),
-        actor: z
-          .looseObject({ kind: z.string(), label: z.string().optional() })
-          .optional(),
-      }),
-    )
-    .default([]),
-  state: z
-    .looseObject({
-      nextStage: z
-        .looseObject({
-          to: z.string(),
-          items: z
-            .array(
-              z.looseObject({
-                label: z.string(),
-                done: z.boolean(),
-                kinds: z.array(z.string()).optional(),
-              }),
-            )
-            .default([]),
-        })
-        .nullish(),
-    })
-    .optional(),
-  measures: z.looseObject({ backBurner: z.boolean().optional() }).nullish(),
-});
-
-const fundingRead = z.looseObject({
-  programs: z
-    .array(
-      z.looseObject({
-        id: z.string(),
-        name: z.string(),
-        deadline: z.string().nullable().default(null),
-        status: z.string().optional(),
-        fit: z.string(),
-        sourceUrl: z.string().nullable().default(null),
-        submitted: z.boolean().default(false),
-      }),
-    )
-    .default([]),
-});
-type Program = z.infer<typeof fundingRead>["programs"][number];
-
-const weekRead = z.looseObject({
-  applications: z
-    .array(
-      z.looseObject({
-        title: z.string(),
-        employer: z.string(),
-        answer: z.string(),
-        mark: z.string().nullable().default(null),
-        posting: z.looseObject({ state: z.string() }).optional(),
-      }),
-    )
-    .default([]),
-});
+type Program = z.infer<typeof fundingAnswerSchema>["programs"][number];
 
 function handoffGoals(
   raw: Json | null,
   names: ReadonlyMap<string, string>,
 ): Goal[] {
-  const read = handoffsRead.safeParse(raw).data;
+  const read = handoffsAnswerSchema.safeParse(raw).data;
   const goal =
     (turn: Goal["turn"]) =>
-    (item: z.infer<typeof handoffRead>): Goal => ({
+    (item: HandoffAnswerLine): Goal => ({
       from: "handoff",
       goal: item.ask ?? "A handoff",
       project: item.projectName ?? names.get(item.projectId ?? "") ?? null,
@@ -204,7 +115,7 @@ function handoffGoals(
     });
   // One a person asked of themselves is in two lists; it is one goal.
   const seen = new Set<string>();
-  const once = (item: z.infer<typeof handoffRead>) => {
+  const once = (item: HandoffAnswerLine) => {
     if (item.id && seen.has(item.id)) {
       return false;
     }
@@ -237,7 +148,7 @@ function stageGoal(
   project: string | null,
   raw: Json,
 ): Goal | null {
-  const record = recordRead.safeParse(raw).data;
+  const record = projectAnswerSchema.safeParse(raw).data;
   const next = record?.state?.nextStage;
   // A project on the back burner is one its person said isn't a goal now.
   if (!next || record.measures?.backBurner === true) {
@@ -272,7 +183,7 @@ const FOCUS_MS = 30 * 60_000;
 function focusGoals(project: string | null, raw: Json, now: Date): Goal[] {
   const after = new Date(now.getTime() - FOCUS_MS).toISOString();
   const newest = new Map<string, string>();
-  for (const event of recordRead.safeParse(raw).data?.recent ?? []) {
+  for (const event of projectAnswerSchema.safeParse(raw).data?.recent ?? []) {
     const who = event.actor?.kind === "agent" ? event.actor.label : undefined;
     if (
       event.kind !== "focus" ||
@@ -351,7 +262,7 @@ function programGoals(
   raw: Json | null,
   chosen: ReadonlySet<string | null>,
 ): Goal[] {
-  const programs = fundingRead.safeParse(raw).data?.programs ?? [];
+  const programs = fundingAnswerSchema.safeParse(raw).data?.programs ?? [];
   return programs
     .filter(
       (program) =>
@@ -385,7 +296,7 @@ export function soonestUndecided(
   raw: Json | null,
   chosen: ReadonlySet<string | null>,
 ): Program | null {
-  const programs = fundingRead.safeParse(raw).data?.programs ?? [];
+  const programs = fundingAnswerSchema.safeParse(raw).data?.programs ?? [];
   return (
     programs
       .filter(
@@ -400,7 +311,9 @@ export function soonestUndecided(
 }
 
 function applicationsGoal(raw: Json | null): Goal | null {
-  const waiting = (weekRead.safeParse(raw).data?.applications ?? []).filter(
+  const waiting = (
+    weekAnswerSchema.safeParse(raw).data?.applications ?? []
+  ).filter(
     (application) =>
       application.answer === "applied" &&
       application.mark === null &&
@@ -466,7 +379,7 @@ export function goalsOf(input: {
   const names = input.names ?? new Map<string, string>();
   const name = focus
     ? (names.get(focus.id) ??
-      recordRead.safeParse(focus.record).data?.project?.name ??
+      projectAnswerSchema.safeParse(focus.record).data?.project?.name ??
       null)
     : null;
   const stage = focus ? stageGoal(focus.id, name, focus.record) : null;
@@ -516,8 +429,8 @@ export function goalsNamed(goals: readonly Goal[]): Goal[] {
 
 /** What their person and their agents finished lately, newest first. */
 export function doneOf(handoffs: Json | null, now: Date): Done[] {
-  const after = new Date(now.getTime() - DONE_DAYS * 86_400_000).toISOString();
-  return (handoffsRead.safeParse(handoffs).data?.delivered ?? [])
+  const after = new Date(now.getTime() - DONE_DAYS * DAY_MS).toISOString();
+  return (handoffsAnswerSchema.safeParse(handoffs).data?.delivered ?? [])
     .filter((line) => line.closedAt >= after)
     .sort((a, b) => b.closedAt.localeCompare(a.closedAt))
     .slice(0, DONE_LIMIT)

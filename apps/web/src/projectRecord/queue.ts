@@ -1,4 +1,9 @@
-import { RECORD_DAYS, type SourceKind } from "@buffalo/schema";
+import {
+  RECORD_DAYS,
+  type Answer,
+  type queueCardAnswerSchema,
+  type SourceKind,
+} from "@buffalo/schema";
 
 import type { People } from "./contracts";
 import type { HandoffRead } from "./handoffStore";
@@ -57,7 +62,10 @@ export type QueueAct =
   /** A source to connect or fix: the kinds of evidence that would fill it. */
   | { readonly kind: "source"; readonly fills: readonly SourceKind[] };
 
-export interface QueueItem {
+export interface QueueItem extends Omit<
+  Answer<typeof queueCardAnswerSchema>,
+  "button" | "link"
+> {
   /** Stable across reads: the same item keeps its key while it is open. */
   readonly key: string;
   /** Changes when the evidence behind it changes: a snooze lasts until then. */

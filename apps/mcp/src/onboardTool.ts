@@ -1,5 +1,5 @@
 import { recordRoutes } from "@buffalo/project-client";
-import { RECORD_LIMITS } from "@buffalo/schema";
+import { planAnswerSchema, RECORD_LIMITS } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -60,7 +60,9 @@ const candidateSchema = z
     fork: z
       .boolean()
       .optional()
-      .describe("True when it is a fork (gh's isFork). Set aside, not offered first."),
+      .describe(
+        "True when it is a fork (gh's isFork). Set aside, not offered first.",
+      ),
     archived: z
       .boolean()
       .optional()
@@ -70,41 +72,7 @@ const candidateSchema = z
 
 type Candidate = z.infer<typeof candidateSchema>;
 
-const planSchema = z.object({
-  candidates: z.array(
-    z.looseObject({
-      clientId: z.string(),
-      name: z.string(),
-      line: z.string().optional(),
-      repo: z.string().optional(),
-      site: z.string().optional(),
-      pushedAt: z.string().optional(),
-      status: z.enum(["new", "yours", "taken", "invalid"]),
-      projectId: z.string().nullable(),
-      note: z.string(),
-    }),
-  ),
-  projects: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      team: z
-        .object({ id: z.string(), name: z.string().nullable() })
-        .nullable(),
-    }),
-  ),
-  teams: z.array(
-    z.looseObject({
-      id: z.string(),
-      name: z.string(),
-      role: z.string(),
-      link: z.string(),
-    }),
-  ),
-  wants: z.array(z.string()),
-});
-
-type Plan = z.infer<typeof planSchema>;
+type Plan = z.infer<typeof planAnswerSchema>;
 type PlannedCandidate = Plan["candidates"][number];
 
 interface Step {
@@ -427,7 +395,7 @@ export function registerOnboardTool(server: McpServer, appUri?: string): void {
     async (rawInput) => {
       const candidates: Candidate[] =
         z.object(inputSchema).parse(rawInput).candidates ?? [];
-      const plan = planSchema.parse(
+      const plan = planAnswerSchema.parse(
         await call(recordRoutes.plan(), "plan bringing projects in", {
           method: "POST",
           body: JSON.stringify({

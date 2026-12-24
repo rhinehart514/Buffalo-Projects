@@ -1,5 +1,10 @@
 import { recordRoutes } from "@buffalo/project-client";
 import {
+  agentHelpAnswerSchema,
+  briefAnswerSchema,
+  changesAnswerSchema,
+  connectionsAnswerSchema,
+  portfolioAnswerSchema,
   agentEventInputSchema,
   agentEventKindSchema,
   changesCursorSchema,
@@ -44,19 +49,6 @@ import { withYourMove } from "./yourMove.js";
 const RECORD_RULE =
   "Private and attributed to this key; you cannot publish or change a project's ownership or status.";
 
-/** What a changes read returns, kept as JSON for the agent. */
-const changesReadSchema = z.object({
-  changes: z.array(z.json()),
-  cursor: z.string().nullable(),
-  more: z.boolean(),
-});
-
-/** The brief route's answer: only the Markdown rides along to the agent. */
-const briefReadSchema = z.looseObject({ markdown: z.string() });
-
-/** The agent help route's answer; only `agentHelp` rides along. */
-const agentHelpReadSchema = z.object({ agentHelp: z.json() });
-
 interface RecordTool<Schema extends z.ZodObject<z.ZodRawShape>> {
   readonly name: AgentToolName;
   readonly title: string;
@@ -91,18 +83,7 @@ function register<Schema extends z.ZodObject<z.ZodRawShape>>(
   );
 }
 
-const portfolioSchema = z.looseObject({
-  projects: z
-    .array(
-      z.looseObject({
-        project: z.looseObject({ id: z.string(), name: z.string() }),
-        state: z
-          .looseObject({ activity: z.array(z.number()).optional() })
-          .optional(),
-      }),
-    )
-    .default([]),
-});
+const jsonObjectSchema = z.record(z.string(), jsonSchema);
 
 /**
  * The portfolio with the next call spelled out, so a new agent's first result
@@ -110,7 +91,7 @@ const portfolioSchema = z.looseObject({
  * project to read first.
  */
 function withNext(raw: Json): Json {
-  const parsed = portfolioSchema.safeParse(raw);
+  const parsed = portfolioAnswerSchema.safeParse(raw);
   if (!parsed.success) {
     return raw;
   }
@@ -120,7 +101,7 @@ function withNext(raw: Json): Json {
   const next = first
     ? `Read a project before working on it: buffalo.project { projectId: "${first.id}" } (${first.name}) returns its record, its owners' notes and what moves its Stage next.`
     : `No projects reach this key yet. To bring your person's projects in, call buffalo.onboard with their repos and sites, then buffalo.start with the ones they pick; they can also add one at ${site}/projects. If they have projects, this key was limited to ones that are gone; see ${site}/agents.`;
-  return jsonSchema.parse({ ...parsed.data, next });
+  return { ...jsonObjectSchema.parse(raw), next };
 }
 
 export const RECORD_TOOL_NAMES = [
@@ -134,15 +115,11 @@ export const RECORD_TOOL_NAMES = [
   "buffalo.share",
 ] as const satisfies readonly AgentToolName[];
 
-const connectLinksSchema = z.looseObject({
-  connectLinks: z.record(z.string(), z.string()),
-});
-
 /** What the store keeps to dedupe and supersede events: nothing an agent acts on. */
 const STORAGE_FIELDS = ["contentHash", "supersedeKey", "projectId"];
 
 const recentEventsSchema = z.looseObject({
-  recent: z.array(z.record(z.string(), z.json())),
+  recent: z.array(jsonObjectSchema),
 });
 
 /** The record's recent events without their storage bookkeeping. */
@@ -241,10 +218,7 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
         // Who else works here, read through this key's own reach. A missed
         // read never blocks the portfolio.
         const [portfolio, agents] = await Promise.all([
-          call(
-            recordRoutes.projects({ teamId }),
-            "read your projects",
-          ),
+          call(recordRoutes.projects({ teamId }), "read your projects"),
           call(recordRoutes.agents(), "read your agents").catch(() => null),
         ]);
         const read = withNext(leanPortfolio(portfolio));
@@ -256,21 +230,24 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
       const changesPath = recordRoutes.changes(projectId, { since });
       const [brief, record, changes, agentHelp, handoffs] = await Promise.all([
         call(recordRoutes.brief(projectId), "read the brief").then(
-          (raw) => briefReadSchema.parse(raw).markdown,
+          (raw) => briefAnswerSchema.parse(raw).markdown,
         ),
         call(recordRoutes.project(projectId), "read the project"),
         since
           ? call(changesPath, "read the changes").then((raw) =>
-              changesReadSchema.parse(raw),
+              changesAnswerSchema.parse(raw),
             )
           : // Only the cursor is wanted here: a missed one never blocks the read.
             call(changesPath, "read the changes").then(
-              (raw) => changesReadSchema.safeParse(raw).data ?? null,
+              (raw) => changesAnswerSchema.safeParse(raw).data ?? null,
               () => null,
             ),
         // A reading, not the record: a missed one is null, never a failed read.
         call(recordRoutes.agentHelp(projectId), "read agent help").then(
-          (raw) => agentHelpReadSchema.safeParse(raw).data?.agentHelp ?? null,
+          (raw) =>
+            jsonSchema.parse(
+              agentHelpAnswerSchema.safeParse(raw).data?.agentHelp ?? null,
+            ),
           () => null,
         ),
         // Only feeds now: a key without handoffs still reads its project.
@@ -284,7 +261,11 @@ record.measures is twelve weeks as facts, read from its connected sources: recor
         agentHelp,
       };
       return since && changes
-        ? { ...read, changes: changes.changes, moreChanges: changes.more }
+        ? {
+            ...read,
+            changes: z.array(jsonSchema).parse(changes.changes),
+            moreChanges: changes.more,
+          }
         : read;
     },
   });
@@ -356,7 +337,7 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
       .strict(),
     handler: async ({ projectId, connector, key, site }) => {
       if (!key) {
-        const read = connectLinksSchema.parse(
+        const read = connectionsAnswerSchema.parse(
           await call(
             recordRoutes.connections(projectId),
             "read the project's sources",
@@ -368,16 +349,12 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
           next: "Give your person connectLink. They paste the key there; nothing is read until they do.",
         };
       }
-      return call(
-        recordRoutes.connections(projectId),
-        "connect the source",
-        {
-          method: "POST",
-          body: JSON.stringify(
-            site ? { connector, key, site } : { connector, key },
-          ),
-        },
-      );
+      return call(recordRoutes.connections(projectId), "connect the source", {
+        method: "POST",
+        body: JSON.stringify(
+          site ? { connector, key, site } : { connector, key },
+        ),
+      });
     },
   });
   register(server, {
@@ -426,7 +403,10 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
         );
       }
       if (!text) {
-        return call(recordRoutes.sharedNotes(projectId), "read the shared notes");
+        return call(
+          recordRoutes.sharedNotes(projectId),
+          "read the shared notes",
+        );
       }
       return call(recordRoutes.sharedNotes(projectId), "share the note", {
         method: "POST",

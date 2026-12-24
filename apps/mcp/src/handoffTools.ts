@@ -1,12 +1,18 @@
 import { recordRoutes } from "@buffalo/project-client";
 import {
+  handoffsAnswerSchema,
+  oneHandoffAnswerSchema,
+  handoffRuleAnswerSchema,
+  type HandoffAnswerLine,
   handoffCreateSchema,
   handoffRuleIdSchema,
   handoffStateSchema,
   handoffUpdateSchema,
   RECORD_DAYS,
   routeKindSchema,
-  routeTargetSchema, type AgentToolName } from "@buffalo/schema";
+  routeTargetSchema,
+  type AgentToolName,
+} from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -48,33 +54,18 @@ const sinceSchema = z
     "The cursor from your last buffalo.handoffs read: adds changed, every handoff of yours that moved since, finished ones too.",
   );
 
-const handoffLine = z.looseObject({
-  ask: z.string().optional(),
-  projectName: z.string().optional(),
-  next: z.string().optional(),
-  link: z.string().optional(),
-});
-type HandoffLineRead = z.infer<typeof handoffLine>;
-
 /** The handoff's own next line rides first, so an agent reads it before the JSON. */
 function withNext(result: Json) {
-  const parsed = z.looseObject({ handoff: handoffLine }).safeParse(result);
+  const parsed = oneHandoffAnswerSchema.safeParse(result);
   const handoff = parsed.success ? parsed.data.handoff : null;
   return content(result, handoff?.next ? `Next: ${handoff.next}` : undefined);
 }
 
-const waitingRead = z.looseObject({
-  waiting: z.array(handoffLine).default([]),
-  forYourPerson: z.array(handoffLine).default([]),
-  changed: z.array(handoffLine).nullable().default(null),
-  delivered: z.array(z.looseObject({})).default([]),
-});
-
 const SHOWN = 5;
 
 function listed(
-  items: readonly HandoffLineRead[],
-  line: (item: HandoffLineRead) => string,
+  items: readonly HandoffAnswerLine[],
+  line: (item: HandoffAnswerLine) => string,
 ) {
   const shown = items
     .slice(0, SHOWN)
@@ -90,7 +81,7 @@ function listed(
  * its next call, and each link its person needs.
  */
 function waitingSummary(result: Json): string | undefined {
-  const parsed = waitingRead.safeParse(result);
+  const parsed = handoffsAnswerSchema.safeParse(result);
   if (!parsed.success) {
     return undefined;
   }
@@ -181,17 +172,17 @@ export function registerHandoffTools(server: McpServer, appUri?: string): void {
     async ({ projectId, all, handoffId, since }) => {
       if (handoffId) {
         return withNext(
-          await call(
-            recordRoutes.handoff(handoffId),
-            "read the handoff",
-          ),
+          await call(recordRoutes.handoff(handoffId), "read the handoff"),
         );
       }
       if (projectId) {
         return content(
           compactHandoffList(
             await call(
-              recordRoutes.projectHandoffs(projectId, all ? { state: "all" } : {}),
+              recordRoutes.projectHandoffs(
+                projectId,
+                all ? { state: "all" } : {},
+              ),
               "read the project's handoffs",
             ),
           ),
@@ -323,12 +314,7 @@ Only a signed-in person approves consent, at the handoff's link; you cannot. Onc
         method: "POST",
         body: JSON.stringify(body),
       });
-      const parsed = z
-        .looseObject({
-          link: z.string().nullable().optional(),
-          note: z.string().optional(),
-        })
-        .safeParse(result);
+      const parsed = handoffRuleAnswerSchema.safeParse(result);
       const note = parsed.success ? parsed.data.note : undefined;
       const link = parsed.success ? parsed.data.link : null;
       return content(
