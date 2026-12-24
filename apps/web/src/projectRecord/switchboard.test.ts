@@ -428,7 +428,7 @@ describe("who can take it", () => {
   it("shows each person's and agent's closed history and an agent's scopes, never a score", async () => {
     const { db, projectId, repo } = await setup();
     const koda = await agentOf(db, "bo");
-    const made = await createHandoff(
+    await createHandoff(
       db,
       ana,
       projectId,
@@ -459,7 +459,6 @@ describe("who can take it", () => {
         last: [{ ask: "Fix the login bug", closedBy: "evidence" }],
       },
     });
-    expect(made.id).toBeTruthy();
     expect(JSON.stringify(canHandTo)).not.toMatch(/score|rank/u);
   });
 });
@@ -1057,13 +1056,12 @@ describe("outside the project: what leaks and who may finish", () => {
       { name: "Elsewhere", line: "", status: "active" },
       T0,
     );
-    const { key, token } = await mintAgentKey(
+    const { token } = await mintAgentKey(
       db,
       "bo",
       { label: "scoped", scopes: ["read", "record"], projectIds: [other.id] },
       T0,
     );
-    expect(key.id).toBeTruthy();
     const scoped = (await verifyAgentKey(db, token, T0))!;
     await createHandoff(
       db,

@@ -7,6 +7,7 @@ import {
   changeProjectMembers,
   createProject,
   deleteProject,
+  loadProject,
   personGrant,
 } from "../store";
 import {
@@ -359,7 +360,9 @@ describe("deleting a project", () => {
       now,
       deps,
     );
-    expect(again.projectId).toBeTruthy();
+    expect((await loadProject(fixture.db, again.projectId)).members).toEqual({
+      ana: "owner",
+    });
   });
 });
 
