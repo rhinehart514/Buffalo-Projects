@@ -111,6 +111,28 @@ describe("planSearchNotifications", () => {
     expect(plan.indexNow).not.toContain(url(kept));
   });
 
+  it("announces the entry-level IT page when an opening with no id joins it", () => {
+    const technician = (id: string, overrides: Partial<PublishedJob> = {}) =>
+      job(id, {
+        title: `Help Desk Technician ${id}`,
+        facts: {
+          ...template.facts,
+          deadline: null,
+          experience: null,
+          degree: null,
+        },
+        classified: { ...template.classified, seniority: null, degree: null },
+        ...overrides,
+      });
+    const listed = ["a", "b", "c", "d", "e"].map((id) => technician(id));
+    const plan = planSearchNotifications(
+      state(listed),
+      state([...listed, technician("f", { id: null })], listed),
+    );
+
+    expect(plan.indexNow).toContain(`${SITE}/jobs/entry-level-it`);
+  });
+
   it("deletes a listed job whose evidence aged out of the public window", () => {
     const listed = job("aging");
     const aged = { ...listed, checkedAt: "2026-09-01T00:00:00.000Z" };
