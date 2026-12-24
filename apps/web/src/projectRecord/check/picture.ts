@@ -1,6 +1,7 @@
 import "server-only";
 
 import { fetchPinnedHttp } from "@/lib/http/pinnedHttpFetch";
+import { isPublicSiteName } from "@/lib/http/publicAddress";
 import {
   type AddressLookup,
   isSafeRemoteUrl,
@@ -8,8 +9,6 @@ import {
 } from "@/lib/http/publicFetch";
 import { httpResponse } from "@/lib/http/response";
 
-const HOSTNAME =
-  /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/i;
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_HOPS = 2;
 
@@ -17,13 +16,10 @@ const MAX_HOPS = 2;
 function publicUrl(value: string, base?: string): URL | null {
   try {
     const url = new URL(value, base);
-    const host = url.hostname;
     return url.protocol === "https:" &&
       !url.username &&
       !url.port &&
-      HOSTNAME.test(host) &&
-      !/^[\d.]+$/.test(host) &&
-      !/(^localhost$|\.local$|\.internal$)/i.test(host)
+      isPublicSiteName(url.hostname)
       ? url
       : null;
   } catch {

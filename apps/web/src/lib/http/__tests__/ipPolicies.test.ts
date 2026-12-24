@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { isSafeUrl } from "@/lib/http/collectionUrl";
+import { isPublicAddress } from "@/lib/http/publicAddress";
 import { isSafeRemoteUrl } from "@/lib/http/publicFetch";
 
 const ipv4Cases: readonly (readonly [string, boolean])[] = [
@@ -72,57 +73,81 @@ describe("collection and remote-fetch IP policies", () => {
     ]),
   )("classifies IPv4 and mapped IPv4 %s as %s", (host, allowed) => {
     const url = `https://${host}/`;
+    expect(isPublicAddress(host.replace(/[[\]]/g, ""))).toBe(allowed);
     expect(isSafeUrl(url)).toBe(allowed);
     expect(isSafeRemoteUrl(new URL(url))).toBe(allowed);
   });
 
   it.each([
-    ["::", false, false],
-    ["::1", false, false],
-    ["::8.8.8.8", false, false],
-    ["::127.0.0.1", false, false],
-    ["::ffff:808:808", true, true],
-    ["0:0:0:0:0:FFFF:c0a8:101", false, false],
-    ["::ffff:0:8.8.8.8", true, true],
-    ["ff00::", false, false],
-    ["ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false, false],
-    ["feff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true, false],
-    ["fe7f:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true, true],
-    ["fe80::", false, false],
-    ["febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false, false],
-    ["fec0::", true, false],
-    ["fbff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true, true],
-    ["fc00::", false, false],
-    ["fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false, false],
-    ["fe00::", true, true],
-    ["2001:db7:ffff:ffff:ffff:ffff:ffff:ffff", true, true],
-    ["2001:db8::", false, false],
-    ["2001:db8:ffff:ffff:ffff:ffff:ffff:ffff", false, false],
-    ["2001:db9::", true, true],
-    ["ff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true, true],
-    ["100::", true, false],
-    ["100::ffff:ffff:ffff:ffff", true, false],
-    ["100:0:0:1::", true, true],
-    ["64:ff9a:ffff:ffff:ffff:ffff:ffff:ffff", true, true],
-    ["64:ff9b::808:808", true, false],
-    ["64:ff9b::a9fe:a9fe", true, false],
-    ["64:ff9b:1::a00:8", true, false],
-    ["64:ff9b:ffff:ffff:ffff:ffff:ffff:ffff", true, false],
-    ["64:ff9c::", true, true],
-    ["2001::", true, false],
-    ["2001:0:ffff:ffff:ffff:ffff:ffff:ffff", true, false],
-    ["2001:1::", true, true],
-    ["2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true, true],
-    ["2002::", true, false],
-    ["2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true, false],
-    ["2003::", true, true],
-    ["2001:4860:4860::8888", true, true],
-  ])(
-    "classifies IPv6 %s: collection=%s, fetch=%s",
-    (address, collectionAllowed, fetchAllowed) => {
-      const url = `https://[${address}]/`;
-      expect(isSafeUrl(url)).toBe(collectionAllowed);
-      expect(isSafeRemoteUrl(new URL(url))).toBe(fetchAllowed);
+    ["::", false],
+    ["::1", false],
+    ["::8.8.8.8", false],
+    ["::127.0.0.1", false],
+    ["::ffff:808:808", true],
+    ["0:0:0:0:0:FFFF:c0a8:101", false],
+    ["::ffff:0:8.8.8.8", true],
+    ["ff00::", false],
+    ["ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["feff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["fe7f:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true],
+    ["fe80::", false],
+    ["febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["fec0::", false],
+    ["fbff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true],
+    ["fc00::", false],
+    ["fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["fe00::", true],
+    ["2001:db7:ffff:ffff:ffff:ffff:ffff:ffff", true],
+    ["2001:db8::", false],
+    ["2001:db8:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["2001:db9::", true],
+    ["ff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true],
+    ["100::", false],
+    ["100::ffff:ffff:ffff:ffff", false],
+    ["100:0:0:1::", true],
+    ["64:ff9a:ffff:ffff:ffff:ffff:ffff:ffff", true],
+    ["64:ff9b::808:808", false],
+    ["64:ff9b::a9fe:a9fe", false],
+    ["64:ff9b:1::a00:8", false],
+    ["64:ff9b:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["64:ff9c::", true],
+    ["2001::", false],
+    ["2001:0:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["2001:1::", true],
+    ["2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff", true],
+    ["2002::", false],
+    ["2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff", false],
+    ["2003::", true],
+    ["2001:4860:4860::8888", true],
+  ])("classifies IPv6 %s as %s", (address, allowed) => {
+    const url = `https://[${address}]/`;
+    expect(isPublicAddress(address)).toBe(allowed);
+    expect(isSafeUrl(url)).toBe(allowed);
+    expect(isSafeRemoteUrl(new URL(url))).toBe(allowed);
+  });
+
+  it.each([
+    ["example.com", true],
+    ["jobs_portal.example.com", true],
+    ["localhost", false],
+    ["jobs.localhost", false],
+    ["localhost.", false],
+    ["intranet", false],
+    ["printer.local", false],
+    ["db.internal", false],
+    ["metadata.google.internal", false],
+    ["metadata.google.com", false],
+    ["router.home.arpa", false],
+  ])("classifies the name %s as %s", (host, allowed) => {
+    const url = `https://${host}/`;
+    expect(isSafeUrl(url)).toBe(allowed);
+    expect(isSafeRemoteUrl(new URL(url))).toBe(allowed);
+  });
+
+  it.each(["", "not an ip", "fe80::1%eth0", "1.2.3", "300.1.1.1"])(
+    "never calls %j a public address",
+    (address) => {
+      expect(isPublicAddress(address)).toBe(false);
     },
   );
 });

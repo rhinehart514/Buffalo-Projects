@@ -4,7 +4,6 @@ import {
   checkAddress,
   checkableAddress,
   forgetAddressChecks,
-  isPrivateAddress,
   pageSignals,
   readableUrl,
   type AddressCheckDeps,
@@ -57,27 +56,6 @@ beforeEach(() => {
 });
 
 describe("which addresses may be read", () => {
-  it("refuses loopback, private, link-local and mapped private addresses", () => {
-    for (const address of [
-      "127.0.0.1",
-      "10.2.3.4",
-      "172.20.1.1",
-      "192.168.0.10",
-      "169.254.169.254",
-      "100.64.0.1",
-      "0.0.0.0",
-      "::1",
-      "fd00::1",
-      "fe80::1",
-      "::ffff:10.0.0.1",
-      "not an ip",
-    ]) {
-      expect(isPrivateAddress(address), address).toBe(true);
-    }
-    expect(isPrivateAddress("93.184.216.34")).toBe(false);
-    expect(isPrivateAddress("2606:2800:220:1:248:1893:25c8:1946")).toBe(false);
-  });
-
   it("reads only http(s) on a public hostname, never an IP, port, login or internal name", () => {
     expect(readableUrl("https://example.com/a")?.href).toBe(
       "https://example.com/a",
