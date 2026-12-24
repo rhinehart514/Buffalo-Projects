@@ -1,13 +1,16 @@
 import { z } from "zod";
 
+import { eventTimeChanged } from "@/events/eventTimeChanged";
 import { counted } from "@/lib/counted";
+import { moneyChanged } from "@/listings/statedMoney";
 import type { PublicMapItem } from "@/search/types";
 
 /**
  * The few public facts a save remembers so the Saved view can say what
  * changed since: an event's when and where, an organization's open roles and
  * their closing dates, one job's or program's closing date and pay or amount. Copied from the record at save time, never guessed;
- * a save from before this field has none and shows no change.
+ * a save from before this field has none and shows no change. `when` and
+ * `detail` are the words shown that day, compared by what they state.
  */
 export const savedWatchSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -95,7 +98,7 @@ export function changedSinceSaved(
   }
   if (saved.kind === "event" && current.kind === "event") {
     return [
-      ...(saved.when !== current.when ? ["new time"] : []),
+      ...(eventTimeChanged(saved.when, current.when) ? ["new time"] : []),
       ...(saved.venue !== current.venue ? ["new place"] : []),
     ];
   }
@@ -114,7 +117,8 @@ export function changedSinceSaved(
       ...(saved.opensAt && current.opensAt && current.opensAt !== saved.opensAt
         ? [current.opensAt < saved.opensAt ? "opens sooner" : "opens later"]
         : []),
-      ...(current.detail && current.detail !== saved.detail
+      ...(current.detail &&
+      (!saved.detail || moneyChanged(saved.detail, current.detail))
         ? [saved.kind === "opening" ? "new pay" : "new amount"]
         : []),
     ];

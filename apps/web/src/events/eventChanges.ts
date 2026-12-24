@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { diffRecords, type FieldChange } from "@/changes/diff";
 import type { FirstSeenEntry } from "@/changes/firstSeen";
+import { eventTimeChanged } from "@/events/eventTimeChanged";
 import { eventIdDate } from "@/events/identity";
 import { eventUrlKey } from "@/events/merge";
 import type { EventSourceRecord } from "@/events/schema";
@@ -139,6 +140,10 @@ export function diffEvents(
     key: eventKey,
     rekey: eventRekey,
     fields: EVENT_FIELDS,
+    sameMeaning: {
+      dateOrCadence: (old, now) =>
+        !eventTimeChanged(old.dateOrCadence, now.dateOrCadence),
+    },
   });
   return {
     added: diff.added.map(summarizeEvent),
