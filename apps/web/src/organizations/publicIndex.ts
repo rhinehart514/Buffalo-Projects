@@ -75,5 +75,3 @@ export function findDerivedPublicOrganization(
   }
   return createDerivedPublicOrganizationLookup(options)(idOrSlug);
 }
-
-export const getPublicOrganizations = derivePublicOrganizations;

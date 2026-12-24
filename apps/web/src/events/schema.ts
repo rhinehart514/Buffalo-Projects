@@ -17,8 +17,6 @@ const httpsUrl = z.url({
   error: "Use a full https:// link",
 });
 
-export const RELEVANCE_CATEGORIES = EVENT_CATEGORIES;
-
 export type RelevanceCategory = (typeof EVENT_CATEGORIES)[number];
 
 export const RELEVANCE_CATEGORY_LABELS: Record<RelevanceCategory, string> = {

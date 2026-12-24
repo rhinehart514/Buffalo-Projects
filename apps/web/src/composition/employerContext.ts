@@ -4,9 +4,9 @@ import { normalizedRoleTitle } from "@/jobs/organizationRecord";
 import { organizationPath } from "@/lib/pagePaths";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
+import { instantClaimDomain, isClaimable } from "@/organizations/claimRules";
 import { organizationNamed } from "@/organizations/employerPost";
 import type { EmployerContext } from "@/organizations/employerPostContracts";
-import { instantClaimDomain } from "@/organizations/employerRead";
 import { listedMatches, sameRole } from "@/organizations/listedRole";
 import {
   readBuffaloNowProjection,
@@ -41,9 +41,7 @@ export function employerContextFrom(
           name: found.organization.displayName,
           href: organizationPath(found.organization.slug),
           domain: instantClaimDomain(found.organization.canonicalWebsite),
-          kept: !["unclaimed", "pending"].includes(
-            found.organization.stewardship,
-          ),
+          kept: !isClaimable(found.organization),
           listed: matches.slice(0, 3).map((job) => ({
             title: job.title,
             href: job.href,

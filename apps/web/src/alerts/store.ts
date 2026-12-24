@@ -1,6 +1,5 @@
 import type { Auth } from "firebase-admin/auth";
 import type { DocumentData, Firestore } from "firebase-admin/firestore";
-import { z } from "zod";
 
 import {
   AlertPreferencesSchema,
@@ -11,6 +10,7 @@ import {
   type SavedSearch,
 } from "./contracts";
 
+import { HIDDEN_ROWS, hiddenRowSchema } from "@/next-steps/hiddenRows";
 import { savedOpportunityOwners } from "@/next-steps/savedOwners";
 import type {
   PublicSearchIntent,
@@ -57,9 +57,6 @@ export interface AlertsStore {
 }
 
 const GET_USERS_LIMIT = 100;
-
-/** A row marked "not for me" on Saved (builders/{uid}/weekHidden). */
-const HiddenRowSchema = z.object({ key: z.string() });
 
 function chunks<T>(values: readonly T[], size: number): T[][] {
   const result: T[][] = [];
@@ -173,10 +170,10 @@ export function firestoreAlertsStore(db: Firestore, auth: Auth): AlertsStore {
         entry(uid).saved.push(id);
       }
       const hidden = new Map<string, string[]>();
-      const rows = await db.collectionGroup("weekHidden").get();
+      const rows = await db.collectionGroup(HIDDEN_ROWS).get();
       for (const doc of rows.docs) {
         const uid = doc.ref.parent.parent?.id;
-        const marked = HiddenRowSchema.safeParse(doc.data());
+        const marked = hiddenRowSchema.safeParse(doc.data());
         if (uid && byUid.has(uid) && marked.success) {
           hidden.set(uid, [...(hidden.get(uid) ?? []), marked.data.key]);
         }

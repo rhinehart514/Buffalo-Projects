@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { LEGAL_FORMS } from "@/publicData/employerNames";
+
 /**
  * Organizations known to employ people in Western New York because they
  * filed a benefit-plan annual report (Form 5500 or 5500-SF) with the U.S.
@@ -39,8 +41,7 @@ export const EmployerFilingsSchema = z.strictObject({
 });
 export type EmployerFilings = z.infer<typeof EmployerFilingsSchema>;
 
-const LEGAL_SUFFIX =
-  /[,.]?\s+(?:incorporated|corporation|company|limited|inc|llc|l\.l\.c|corp|co|ltd|lp|llp|pllc|pc|p\.c)\.?$/iu;
+const LEGAL_SUFFIX = new RegExp(`[,.]?\\s+(?:${LEGAL_FORMS})\\.?$`, "iu");
 
 /** "MOOG, INC." is the organization "MOOG": trailing legal forms drop. */
 export function filedOrganizationName(name: string): string {

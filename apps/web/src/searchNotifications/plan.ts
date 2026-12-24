@@ -15,7 +15,7 @@ import { eventPageDescriptors } from "@/events/pageDescriptors";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import { searchIndexedEventIds } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
-import { mergeEmployerSpellings } from "@/jobs/employerIdentity";
+import { mergeEmployerSpellings } from "@/jobs/employerSpellings";
 import { jobDeadline } from "@/jobs/facts";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import {

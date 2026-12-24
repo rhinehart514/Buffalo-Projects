@@ -89,9 +89,12 @@ export const RECORD_HOLDINGS: Record<RecordCollection, RecordHolding> = {
 const holdings = new Map(Object.entries(RECORD_HOLDINGS));
 
 export const RECORD_PERSONAL_DATA: PersonalData = {
-  documents: Object.entries(RECORD_COLLECTIONS).flatMap(([key, collection]) =>
-    holdings.get(key)?.person === "document" ? [collection] : [],
-  ),
+  documents: [
+    "recordRepoCandidates", // repositories offered to the person to add
+    ...Object.entries(RECORD_COLLECTIONS).flatMap(([key, collection]) =>
+      holdings.get(key)?.person === "document" ? [collection] : [],
+    ),
+  ],
   linked: Object.entries(RECORD_COLLECTIONS).flatMap(([key, collection]) => {
     const holding = holdings.get(key);
     return holding?.person === "linked"

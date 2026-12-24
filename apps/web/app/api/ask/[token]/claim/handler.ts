@@ -14,13 +14,10 @@ import {
 } from "@/services/http/networkAuth";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { joinOrganizationTeam } from "@/teams/store";
-import { logger } from "@/utils/logger";
 
 export interface ReplyClaimRouteDependencies extends ReplyClaimDependencies {
   readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
   readonly rateLimit: typeof enforceApiRateLimit;
-  /** Puts whoever was granted the page on the team that speaks for it. */
-  readonly joinTeam: typeof joinOrganizationTeam;
 }
 
 const defaults = (): ReplyClaimRouteDependencies => {
@@ -85,23 +82,6 @@ export function createReplyClaimHandler(
       },
       resolved,
     );
-    // The page is theirs: they join its team and land on the page, where the
-    // team's controls for its roles and events are. A failure here never
-    // takes the grant back.
-    if (outcome.kind === "granted") {
-      try {
-        await resolved.joinTeam({
-          organizationId: outcome.organizationId,
-          name: outcome.organizationName,
-          uid: subject.uid,
-        });
-      } catch (error) {
-        logger.warn("Organization team not joined after a granted claim", {
-          organizationId: outcome.organizationId,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    }
     const body =
       outcome.kind === "granted" || outcome.kind === "pending"
         ? {

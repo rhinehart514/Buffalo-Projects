@@ -12,6 +12,7 @@ import {
   JOBS_EDITION_CSV_HEADINGS,
   jobsEditionCsv,
   listingAgeDays,
+  samePayBasis,
   withCountedPay,
   withoutPausedSources,
 } from "./jobsEdition";
@@ -237,6 +238,20 @@ describe("withCountedPay", () => {
     expect(pay.listed).toBe(2);
     expect(pay.salaried).toMatchObject({ count: 1, medianLow: 60_000 });
     expect(pay.hourly).toMatchObject({ count: 1, medianHigh: 24 });
+  });
+
+  it("records on the edition which way its pay was counted", () => {
+    const published = (publishedOn: string) =>
+      buildJobsEdition(withCountedPay(snapshot, publishedOn), {
+        ...identity,
+        publishedOn,
+      });
+    const before = published("2026-12-23");
+    const after = published("2026-12-24");
+    expect(before.payBasis).toBeUndefined();
+    expect(after.payBasis).toBe("employer-stated");
+    expect(samePayBasis(before, after)).toBe(false);
+    expect(samePayBasis(after, published("2027-02-01"))).toBe(true);
   });
 
   it("leaves editions published before the rule as they were", () => {

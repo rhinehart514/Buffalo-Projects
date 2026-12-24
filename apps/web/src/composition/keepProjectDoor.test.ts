@@ -5,7 +5,7 @@ import { keepProjectDoor } from "./keepProjectDoor";
 
 import * as addedStore from "@/projectRecord/addedStore";
 import * as store from "@/projectRecord/store";
-import * as week from "@/week/service";
+import * as wantsStore from "@/builders/wantsStore";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -45,10 +45,8 @@ it("saves what they want from Buffalo only for the opener, and never over what t
     new Date("2026-12-21T17:00:00Z"),
   );
   vi.spyOn(store, "createProject").mockResolvedValue(made);
-  const read = vi.spyOn(week, "readWants").mockResolvedValue([]);
-  const write = vi
-    .spyOn(week, "mutateWeek")
-    .mockResolvedValue({ status: 200, body: { ok: true } });
+  const read = vi.spyOn(wantsStore, "readWants").mockResolvedValue([]);
+  const write = vi.spyOn(wantsStore, "writeWants").mockResolvedValue();
   const door = { uid: "ana", email: "ana@example.com" };
   await keepProjectDoor.finish(
     { said: "A kiln you can rent", wants: ["funding"] },
@@ -56,7 +54,7 @@ it("saves what they want from Buffalo only for the opener, and never over what t
   );
   expect(read.mock.calls[0]?.[1]).toBe("ana");
   expect(write.mock.calls.map((call) => [call[1], call[2]])).toEqual([
-    ["ana", { action: "wants", wants: ["funding"] }],
+    ["ana", ["funding"]],
   ]);
   read.mockResolvedValue(["jobs"]);
   await keepProjectDoor.finish(

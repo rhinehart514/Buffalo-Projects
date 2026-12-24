@@ -1,6 +1,7 @@
 import { HOME_LIMITS } from "./limits";
 
-import { type EventWeek, itemCards, type WeekCard } from "@/events/week";
+import type { EventWeek, WeekCard } from "@/events/week";
+import { itemCards } from "@/events/weekView";
 import { countFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";

@@ -4,7 +4,7 @@ import { jobSlug } from "@/jobs/publicPresentation";
 import { getPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
-import { getPublicOrganizations } from "@/organizations/publicIndex";
+import { derivePublicOrganizations } from "@/organizations/publicIndex";
 import { organizationReaders } from "@/organizations/publicReaders";
 import { eventView } from "@/surfaces/events";
 import { organizationView } from "@/surfaces/organizations";
@@ -51,7 +51,7 @@ describe("object lookups", () => {
   });
 
   it("points an organization with no source or website at its own record", () => {
-    const organization = getPublicOrganizations({
+    const organization = derivePublicOrganizations({
       readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
     })[0]!;
     const projection = buildOrganizationPublicProjection(organization, {

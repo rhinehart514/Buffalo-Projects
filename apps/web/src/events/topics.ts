@@ -16,7 +16,6 @@ import type { EventRelevance, PublishedEvent } from "./schema";
  * is not is worse than leaving it out.
  */
 export { EVENT_TOPIC_SLUGS };
-export { eventTimeLabel } from "./eventLabels";
 
 export type EventTopicSlug = (typeof EVENT_TOPIC_SLUGS)[number];
 

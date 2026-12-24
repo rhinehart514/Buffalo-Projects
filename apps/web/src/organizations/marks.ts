@@ -2,7 +2,7 @@ import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import { VERIFIED_JOB_BRAND_BY_EMPLOYER } from "@/data/jobBrands";
 import { ORGANIZATION_MARKS } from "@/data/organizationMarks";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
-import { jobImageOrganizationKey } from "@/jobs/sourceImages";
+import { employerNameKey } from "@/publicData/employerNames";
 
 /** An organization's logo, cached on our origin from its own public pages. */
 export interface OrganizationMark {
@@ -20,14 +20,14 @@ const LOGO_KIND = /(?:logo|mark|favicon|icon|brand)/u;
 // (scripts/fetch-organization-marks.ts).
 const HOMEPAGE_MARK_BY_ORGANIZATION = new Map<string, OrganizationMark>(
   Object.entries(ORGANIZATION_MARKS).map(([name, mark]) => [
-    jobImageOrganizationKey(name),
+    employerNameKey(name),
     { src: mark.file, sourceUrl: mark.sourceUrl },
   ]),
 );
 
 const MARK_BY_ORGANIZATION = new Map<string, OrganizationMark>();
 for (const image of JOB_SOURCE_IMAGES) {
-  const key = jobImageOrganizationKey(image.organization);
+  const key = employerNameKey(image.organization);
   if (
     key &&
     LOGO_KIND.test(image.kind) &&
@@ -68,7 +68,7 @@ export function organizationMark(
   }
   for (const marks of [HOMEPAGE_MARK_BY_ORGANIZATION, MARK_BY_ORGANIZATION]) {
     for (const each of names) {
-      const mark = marks.get(jobImageOrganizationKey(each));
+      const mark = marks.get(employerNameKey(each));
       if (mark) {
         return mark;
       }
@@ -149,7 +149,7 @@ const LOCAL_HOMEPAGE_BY_NAME = new Map(
     "TCC Health": "https://www.tcchealth.org/",
     Viridi: "https://viridiparente.com/",
     Woodmark: "https://www.woodmarkpharmacy.com/",
-  }).map(([name, homepage]) => [jobImageOrganizationKey(name), homepage]),
+  }).map(([name, homepage]) => [employerNameKey(name), homepage]),
 );
 
 /**
@@ -162,7 +162,7 @@ export function organizationHomepage(names: readonly string[]): string | null {
     return null;
   }
   for (const each of names) {
-    const key = jobImageOrganizationKey(each);
+    const key = employerNameKey(each);
     const checked = LOCAL_HOMEPAGE_BY_NAME.get(key);
     if (checked) {
       return checked;

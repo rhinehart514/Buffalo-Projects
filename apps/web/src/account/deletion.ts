@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { RECORD_PERSONAL_DATA } from "./recordPersonalData";
 
-import { EMAIL_SUBSCRIPTIONS_COLLECTION } from "@/alerts/emailSubscriptions";
+import { ALERTS_PERSONAL_DATA } from "@/alerts/personalData";
 import { BUILDERS_PERSONAL_DATA } from "@/builders/personalData";
 import {
   isBuilderAccountDeleting,
@@ -24,7 +24,9 @@ import { INCUBATOR_PERSONAL_DATA } from "@/incubator/personalData";
 import { INTEREST_PERSONAL_DATA } from "@/interest/personalData";
 import { ORGANIZATIONS_PERSONAL_DATA } from "@/organizations/personalData";
 import { PRESENCE_PERSONAL_DATA } from "@/presence/personalData";
+import { FEEDBACK_PERSONAL_DATA } from "@/releases/feedback/personalData";
 import { adminDb } from "@/services/firebaseAdmin";
+import { TEAMS_PERSONAL_DATA } from "@/teams/personalData";
 
 /** Storage prefixes that are owned directly by an account. */
 const ACCOUNT_STORAGE_PREFIXES = [
@@ -128,23 +130,6 @@ export const BUILDING_ACCOUNT_LINKS: readonly LinkedCollection[] = [
   { collection: "projectExchanges", fields: ["responderId", "ownerId"] },
 ];
 
-/** What other owners keep about a person, until they declare it beside their stores. */
-const UNDECLARED_PERSONAL_DATA: PersonalData = {
-  documents: ["recordRepoCandidates"], // repositories offered to the person to add
-  linked: [
-    // A person's place on each team, the invite links they made, and what they
-    // or their agents wrote in a team's value columns. The team itself stays
-    // with the people still on it (teams/store.ts departTeams runs first).
-    { collection: "teamMembers", fields: ["uid"] },
-    { collection: "teamInvites", fields: ["invitedBy"] },
-    { collection: "teamValues", fields: ["byUid"] },
-    { collection: "teamAsks", fields: ["holderId"] },
-    // The notes a person sent from the Feedback tab, with any reply.
-    { collection: "feedbackNotes", fields: ["uid"] },
-  ],
-  byEmail: [EMAIL_SUBSCRIPTIONS_COLLECTION],
-};
-
 /**
  * Collections of retired products. Nothing writes them; they stay here until
  * a production count confirms that no records remain. Keep the list explicit:
@@ -235,7 +220,9 @@ const PERSONAL_DATA: readonly PersonalData[] = [
   ORGANIZATIONS_PERSONAL_DATA,
   PRESENCE_PERSONAL_DATA,
   RECORD_PERSONAL_DATA,
-  UNDECLARED_PERSONAL_DATA,
+  ALERTS_PERSONAL_DATA,
+  FEEDBACK_PERSONAL_DATA,
+  TEAMS_PERSONAL_DATA,
   RETIRED_PERSONAL_DATA,
 ];
 

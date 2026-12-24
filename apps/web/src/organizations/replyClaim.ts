@@ -22,10 +22,7 @@ export interface ReplyClaimSubject {
   readonly emailVerified: boolean;
 }
 
-export interface ReplyClaimDependencies extends Pick<
-  FileClaimDependencies,
-  "store"
-> {
+export interface ReplyClaimDependencies extends FileClaimDependencies {
   readonly openLink: (token: string) => Promise<EmployerReadLink | null>;
   readonly findOrganization: (slug: string) => Promise<FindOrganizationResult>;
   readonly now: () => Date;
@@ -104,8 +101,7 @@ export async function claimFromReply(
         grant: grantsAtOnce(subject.email, link) ? REPLY_LINK_GRANT : null,
         now: dependencies.now(),
       },
-      // Its route joins the team, so nobody is joined twice.
-      { store: dependencies.store },
+      dependencies,
     );
     return granted
       ? {

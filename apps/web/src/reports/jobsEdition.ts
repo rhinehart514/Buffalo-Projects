@@ -136,8 +136,19 @@ export const JobsEditionSchema = z.object({
     salaried: PayRangeSchema,
     hourly: PayRangeSchema,
   }),
+  /**
+   * How `pay` was counted (see `EMPLOYER_PAY_COUNTED_FROM`). Absent on editions
+   * that counted only the hiring system's pay field. Shares counted two ways
+   * are not a trend: compare them only where `samePayBasis` holds.
+   */
+  payBasis: z.literal("employer-stated").optional(),
 });
 export type JobsEdition = z.infer<typeof JobsEditionSchema>;
+
+/** True when two editions counted pay the same way. */
+export function samePayBasis(left: JobsEdition, right: JobsEdition): boolean {
+  return left.payBasis === right.payBasis;
+}
 
 interface JobsEditionIdentity {
   edition: string;
@@ -220,12 +231,18 @@ export function correctEditionSnapshot(
  */
 const EMPLOYER_PAY_COUNTED_FROM = "2026-12-24";
 
+function payBasisOf(publishedOn: string): JobsEdition["payBasis"] {
+  return publishedOn < EMPLOYER_PAY_COUNTED_FROM
+    ? undefined
+    : "employer-stated";
+}
+
 /** Each job with the pay an edition published on `publishedOn` counts. */
 export function withCountedPay(
   snapshot: EditionSnapshot,
   publishedOn: string,
 ): EditionSnapshot {
-  if (publishedOn < EMPLOYER_PAY_COUNTED_FROM) {
+  if (payBasisOf(publishedOn) === undefined) {
     return snapshot;
   }
   return {
@@ -412,6 +429,7 @@ export function buildJobsEdition(
       salaried: payRange(jobs, "year"),
       hourly: payRange(jobs, "hour"),
     },
+    payBasis: payBasisOf(identity.publishedOn),
   });
 }
 

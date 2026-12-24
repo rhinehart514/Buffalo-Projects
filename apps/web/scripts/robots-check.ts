@@ -15,6 +15,7 @@
  * Do not change a collector config to get around a block; list it for the
  * source owner (docs/operations.md#robotstxt).
  */
+import { EVENTS_USER_AGENT } from "../src/events/sourceTransport";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { AUTOMATED_COLLECTOR_CONFIGS } from "../src/jobs/collectorConfigs";
 import {
@@ -29,7 +30,6 @@ import {
 import { EVENT_FEEDS } from "../src/events/feeds";
 import { readEventFeed } from "../src/events/sourceReader";
 
-const EVENTS_USER_AGENT = "BuffaloProjectsEventsCollector/1.0";
 /** Gap between robots.txt requests, so the check itself stays polite. */
 const ROBOTS_GAP_MS = 500;
 

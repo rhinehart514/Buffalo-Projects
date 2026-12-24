@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { change, editionCoverage, editionGrowth } from "./editionGrowth";
 import { findJobsEdition, JOBS_EDITIONS } from "./editions";
+import type { JobsEdition } from "./jobsEdition";
 
 const SEPTEMBER = findJobsEdition("2026-09")!;
 const OCTOBER = findJobsEdition("2026-10")!;
@@ -18,6 +19,22 @@ describe("editionGrowth", () => {
     expect(growth.matchedAfter + growth.addedOpenings).toBe(OCTOBER.openings);
     expect(growth.dropped).toEqual([]);
     expect(growth.grew + growth.held + growth.fell).toBe(17);
+  });
+
+  it("compares pay only between editions that counted it the same way", () => {
+    const next: JobsEdition = {
+      ...OCTOBER,
+      edition: "2026-11",
+      payBasis: "employer-stated",
+    };
+    expect(editionGrowth(OCTOBER, JOBS_EDITIONS)!.payShareBefore).toBeCloseTo(
+      27 / 1004,
+    );
+    expect(editionGrowth(next, [next, OCTOBER])!.payShareBefore).toBeNull();
+    const later: JobsEdition = { ...next, edition: "2026-12" };
+    expect(editionGrowth(later, [next, OCTOBER])!.payShareBefore).toBeCloseTo(
+      721 / 2416,
+    );
   });
 
   it("has nothing to compare for the first edition", () => {

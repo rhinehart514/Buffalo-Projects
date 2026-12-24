@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 // `composition/employerContext.ts` reads it from here.
-export { instantClaimDomain } from "./claimRules";
 
 import type { OpenRole } from "./openRolesRead";
 

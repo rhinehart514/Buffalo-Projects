@@ -109,8 +109,6 @@ export const weekApplicationSchema = z.object({
     pay: z.string().nullable(),
     /** The site the listing was read from, as a host; null when unknown. */
     source: z.string().nullable(),
-    /** For `changed`, what differs: "new time", "closes sooner". */
-    changed: z.array(z.string()).optional(),
     /** For `unchecked`, when its source last listed it; null when not known. */
     seenAt: z.string().nullable().optional(),
     /** When that listing was last checked; null once it is no longer listed. */

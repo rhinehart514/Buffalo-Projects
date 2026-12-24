@@ -6,7 +6,7 @@ import * as store from "@/projectRecord/store";
 import * as teamLinks from "@/projectRecord/teamLinksStore";
 import * as tableStore from "@/teams/tableStore";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
-import * as week from "@/week/service";
+import * as wantsStore from "@/builders/wantsStore";
 
 const access = stubBuildRouteAccess();
 
@@ -69,7 +69,7 @@ const spies = {
       role: "owner",
     },
   ]),
-  wants: vi.spyOn(week, "readWants").mockResolvedValue(["funding"]),
+  wants: vi.spyOn(wantsStore, "readWants").mockResolvedValue(["funding"]),
 };
 
 const route = await import("./route");

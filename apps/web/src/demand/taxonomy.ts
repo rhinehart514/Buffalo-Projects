@@ -1,11 +1,12 @@
-import { RELEVANCE_CATEGORIES } from "@/events/schema";
+import { EVENT_CATEGORIES } from "@buffalo/schema";
+
 import { SEARCH_SECTORS, type SearchSector } from "@/queries/searchVocabulary";
 
 // A fixed ballot built from the record contracts: one job intent per search
 // sector, one event intent per event relevance category, plus places, making
 // something, and "unclear". Adding a sector or category adds an intent.
 
-type EventCategory = (typeof RELEVANCE_CATEGORIES)[number];
+type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
 export type DemandIntent =
   | `jobs_${SearchSector}`
@@ -58,7 +59,7 @@ export const DEMAND_INTENT_LABELS: Record<DemandIntent, string> = {
   ) as Record<`jobs_${SearchSector}`, string>),
   jobs_any: "Jobs in no particular field",
   ...(Object.fromEntries(
-    RELEVANCE_CATEGORIES.map((category) => [
+    EVENT_CATEGORIES.map((category) => [
       `events_${category}`,
       EVENT_LABELS[category],
     ]),

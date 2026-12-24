@@ -27,7 +27,7 @@ import {
   type EditionGrowth,
 } from "@/reports/editionGrowth";
 import { JOBS_EDITIONS } from "@/reports/editions";
-import type { JobsEdition } from "@/reports/jobsEdition";
+import { samePayBasis, type JobsEdition } from "@/reports/jobsEdition";
 import {
   JOBS_EDITIONS_PATH,
   jobsEditionPath,
@@ -590,9 +590,11 @@ function SimpleBars({
 }
 
 function PayFigure({ n, edition }: { n: number; edition: JobsEdition }) {
-  const editions = [...JOBS_EDITIONS]
-    .filter((entry) => entry.edition <= edition.edition)
-    .reverse();
+  const earlier = JOBS_EDITIONS.filter(
+    (entry) => entry.edition < edition.edition,
+  );
+  const comparable = earlier.filter((entry) => samePayBasis(entry, edition));
+  const editions = [edition, ...comparable].reverse();
   const shares = editions.map((entry) => entry.pay.listed / entry.openings);
   const max = Math.max(...shares);
   return (
@@ -603,6 +605,9 @@ function PayFigure({ n, edition }: { n: number; edition: JobsEdition }) {
         <>
           Listings with an employer-stated pay range, as a share of each
           edition&rsquo;s openings. Ranges a job board estimated are left out.
+          {comparable.length < earlier.length
+            ? " Some earlier editions counted only pay from the hiring system’s pay field, so they are not shown."
+            : null}
           <Footnote n={3} />
         </>
       }
@@ -854,7 +859,7 @@ function findingsFor(
         </>,
       );
     }
-    const payBefore = growth.previous.pay.listed / growth.previous.openings;
+    const payBefore = growth.payShareBefore;
     const payNow = edition.pay.listed / edition.openings;
     findings.push(
       <>
@@ -862,8 +867,9 @@ function findingsFor(
           {share(edition.pay.listed, edition.openings)} of listings published
           pay.
         </strong>{" "}
-        {payNow > payBefore ? "Up" : "Down"} from {percent(payBefore)} in{" "}
-        {growth.previous.monthLabel}.
+        {payBefore === null
+          ? `This edition also counts pay stated only in a posting’s text, so its share does not compare with ${growth.previous.monthLabel}.`
+          : `${payNow > payBefore ? "Up" : "Down"} from ${percent(payBefore)} in ${growth.previous.monthLabel}.`}
         {salaried.count > 0
           ? ` The median salaried range ran ${dollars(salaried.medianLow)} to ${dollars(salaried.medianHigh)}.`
           : null}
@@ -1211,9 +1217,10 @@ export function JobsEditionReport({
     {
       value: share(edition.pay.listed, edition.openings),
       label: "of listings publish pay",
-      delta: growth
-        ? `from ${share(growth.previous.pay.listed, growth.previous.openings)}`
-        : null,
+      delta:
+        growth && growth.payShareBefore !== null
+          ? `from ${percent(growth.payShareBefore)}`
+          : null,
     },
   ];
   const openings = number(edition.openings);

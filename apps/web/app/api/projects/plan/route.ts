@@ -5,6 +5,7 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
+import { readWants } from "@/builders/wantsStore";
 import { buildJson } from "@/lib/http/response";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
@@ -13,7 +14,6 @@ import { projectsOf } from "@/projectRecord/store";
 import { teamOfProjects } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
 import { listTeams, teamLink } from "@/teams/tableStore";
-import { readWants } from "@/week/service";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

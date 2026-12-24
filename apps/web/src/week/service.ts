@@ -39,7 +39,6 @@ import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { DAY_MS } from "@/time/duration";
 
 // `composition/keepProjectDoor.ts` and `/api/projects/plan` read it from here.
-export { readWants } from "@/builders/wantsStore";
 
 /** Applications a person keeps on their week; the oldest fall off. */
 const MAX_APPLICATIONS = 100;

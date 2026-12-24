@@ -23,6 +23,7 @@
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
  */
+import { EVENTS_USER_AGENT } from "../src/events/sourceTransport";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,8 +57,7 @@ const sourcePageCache = fileSourcePageCache(
 /** Network page reads per run; the rest wait for the next run's cache misses. */
 const MAX_SOURCE_PAGE_READS = 250;
 const sourcePages = sourcePageReader({
-  userAgent:
-    "BuffaloProjectsEventsCollector/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)",
+  userAgent: `${EVENTS_USER_AGENT} (+https://buffaloprojects.com/methodology/jobs-and-events)`,
   cache: sourcePageCache,
   maxReads: MAX_SOURCE_PAGE_READS,
 });

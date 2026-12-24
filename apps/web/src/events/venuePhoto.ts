@@ -33,5 +33,3 @@ export function venuePhoto(event: VenueFacts): PlacePhoto | null {
     )?.photo;
   return photo ? landmarkPhoto(photo) : null;
 }
-
-export { eventDayLabel } from "./eventLabels";

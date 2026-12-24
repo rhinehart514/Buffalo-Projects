@@ -1,7 +1,7 @@
+import { eventDayLabel, eventTimeLabel } from "@/events/eventLabels";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { eventTimeLabel, type EventTopic } from "@/events/topics";
-import { eventDayLabel } from "@/events/venuePhoto";
+import type { EventTopic } from "@/events/topics";
 import {
   FUNDING_PATH,
   fundingProgramPath,

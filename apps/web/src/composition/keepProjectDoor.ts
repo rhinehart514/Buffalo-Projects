@@ -4,6 +4,7 @@ import { PROJECT_HEADINGS } from "@buffalo/schema";
 import { z } from "zod";
 
 import { WANTS } from "@/builders/wants";
+import { readWants, writeWants } from "@/builders/wantsStore";
 import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { addedPathSchema } from "@/listings/item";
 import { PICKS_MAX } from "@/projectRecord/added";
@@ -12,7 +13,6 @@ import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
 import { repoFullName } from "@/projectRecord/repoName";
 import { changeBrief, personGrant } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
-import { mutateWeek, readWants } from "@/week/service";
 
 /**
  * What the start flow sends with an emailed link: the sentence or the
@@ -86,7 +86,7 @@ async function finishKeepProjectDoor(
   }
   // Theirs only, and never over what their account already holds.
   if (kept && wants.length && !(await readWants(adminDb, uid)).length) {
-    await mutateWeek(adminDb, uid, { action: "wants", wants }, now);
+    await writeWants(adminDb, uid, wants, now);
   }
   return {
     said:

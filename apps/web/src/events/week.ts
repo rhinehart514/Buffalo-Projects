@@ -17,7 +17,6 @@ import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { addDays, formatBuffaloDate } from "@/time/buffaloDate";
 
 // The home page reads this one from here.
-export { itemCards } from "./weekView";
 
 /**
  * The week as a canvas (picked 2026-12-09): seven days side by side, every
