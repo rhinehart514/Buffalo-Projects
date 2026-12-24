@@ -133,8 +133,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-e2e --strict
 
-  # Report-only until main passes its own E2E suite (8 failures when CI first
-  # ran, 2026-12-07). It builds on its own so the gate never waits on it:
+  # Report-only until main passes its own E2E suite. It builds on its own so the gate never waits on it:
   # failing specs retry to their timeouts and the suite runs about 15 minutes.
   # Once it is green, add it to the gate's needs and drop continue-on-error.
   e2e:
