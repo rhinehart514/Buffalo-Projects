@@ -30,7 +30,7 @@ import {
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import sharp from "sharp";
+import sharp, { type Metadata, type Sharp } from "sharp";
 import { z } from "zod";
 
 import {
@@ -381,6 +381,10 @@ interface Prepared {
   readonly wide: boolean;
 }
 
+interface Refused {
+  readonly refused: string;
+}
+
 const UNSAFE_SVG =
   /<script|<foreignObject|\son[a-z]+\s*=|javascript:|(?:xlink:)?href\s*=\s*["']\s*(?:https?:|\/\/|data:text)/iu;
 
@@ -398,7 +402,7 @@ function svgAspect(svg: string): number | null {
 }
 
 /** Blank, invisible on the light well, or a photograph: not a usable mark. */
-async function rejectRaster(image: sharp.Sharp): Promise<string | null> {
+async function rejectRaster(image: Sharp): Promise<string | null> {
   const { data, info } = await image
     .clone()
     .resize(64, 64, { fit: "inside" })
@@ -466,8 +470,8 @@ async function prepare(
     }
     // Too large or not clean: draw it once and keep only the pixels.
   }
-  let image: sharp.Sharp;
-  let metadata: sharp.Metadata;
+  let image: Sharp;
+  let metadata: Metadata;
   try {
     image = sharp(bytes, {
       density: isSvg ? 300 : 72,

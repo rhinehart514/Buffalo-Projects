@@ -80,7 +80,7 @@ async function latestQuarter(): Promise<{ year: number; quarter: number }> {
     const quarter = (index % 4) + 1;
     const body = await text(qcewUrl(year, quarter, WNY_COUNTY_FIPS[0]!.fips));
     const first = body ? parseCsv(body)[0] : undefined;
-    if (first?.year === String(year) && first.qtr === String(quarter)) {
+    if (first?.["year"] === String(year) && first["qtr"] === String(quarter)) {
       return { year, quarter };
     }
   }
@@ -94,8 +94,8 @@ if (!titlesBody) {
 // "NAICS 3345 Navigational, measuring ..." and "NAICS07 1111 ..." lose the prefix.
 const allTitles = new Map(
   parseCsv(titlesBody).map((row) => [
-    row.industry_code!,
-    row.industry_title!.replace(/^(?:NAICS\d* )?[\d-]+ /u, ""),
+    row["industry_code"]!,
+    row["industry_title"]!.replace(/^(?:NAICS\d* )?[\d-]+ /u, ""),
   ]),
 );
 
@@ -109,40 +109,41 @@ for (const county of WNY_COUNTY_FIPS) {
   }
   const rows = parseCsv(body);
   const levels = (row: Record<string, string>) => ({
-    establishments: Number(row.qtrly_estabs),
-    employment: Number(row.month3_emplvl),
-    avgWeeklyWage: Number(row.avg_wkly_wage),
+    establishments: Number(row["qtrly_estabs"]),
+    employment: Number(row["month3_emplvl"]),
+    avgWeeklyWage: Number(row["avg_wkly_wage"]),
   });
-  const total = rows.find((row) => row.agglvl_code === COUNTY_TOTAL);
+  const total = rows.find((row) => row["agglvl_code"] === COUNTY_TOTAL);
   const privateTotal = rows.find(
-    (row) => row.agglvl_code === BY_OWNERSHIP && row.own_code === PRIVATE,
+    (row) => row["agglvl_code"] === BY_OWNERSHIP && row["own_code"] === PRIVATE,
   );
   if (!total || !privateTotal) {
     throw new Error(`QCEW totals missing for ${county.name}`);
   }
   const government = rows.filter(
-    (row) => row.agglvl_code === BY_OWNERSHIP && GOVERNMENT.has(row.own_code!),
+    (row) =>
+      row["agglvl_code"] === BY_OWNERSHIP && GOVERNMENT.has(row["own_code"]!),
   );
   const industries: IndustryRow[] = [];
   for (const row of rows) {
-    if (row.own_code !== PRIVATE || !NAICS_LEVELS.has(row.agglvl_code!)) {
+    if (row["own_code"] !== PRIVATE || !NAICS_LEVELS.has(row["agglvl_code"]!)) {
       continue;
     }
-    const code = row.industry_code!;
+    const code = row["industry_code"]!;
     const title = allTitles.get(code);
     if (!title) {
       throw new Error(`No BLS title for industry ${code}`);
     }
     titles[code] = title;
-    const withheld = row.disclosure_code !== "";
+    const withheld = row["disclosure_code"] !== "";
     industries.push([
       code,
-      Number(row.qtrly_estabs),
-      withheld ? null : Number(row.month3_emplvl),
-      withheld ? null : Number(row.avg_wkly_wage),
-      withheld || row.oty_disclosure_code !== ""
+      Number(row["qtrly_estabs"]),
+      withheld ? null : Number(row["month3_emplvl"]),
+      withheld ? null : Number(row["avg_wkly_wage"]),
+      withheld || row["oty_disclosure_code"] !== ""
         ? null
-        : Number(row.oty_month3_emplvl_chg),
+        : Number(row["oty_month3_emplvl_chg"]),
     ]);
   }
   counties.push({
@@ -152,11 +153,11 @@ for (const county of WNY_COUNTY_FIPS) {
     private: levels(privateTotal),
     government: {
       establishments: government.reduce(
-        (sum, row) => sum + Number(row.qtrly_estabs),
+        (sum, row) => sum + Number(row["qtrly_estabs"]),
         0,
       ),
       employment: government.reduce(
-        (sum, row) => sum + Number(row.month3_emplvl),
+        (sum, row) => sum + Number(row["month3_emplvl"]),
         0,
       ),
     },

@@ -10,7 +10,7 @@ CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the 
 
 ### Gate
 
-The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/check.mjs` and `scripts/check-plan.mjs` (`scripts/check` and `pnpm check`), `.github/workflows/ci.yml` and the nightly `.github/workflows/hygiene.yml`. Dead code and unused dependencies never hold a release. `pnpm check` is CI's fast job: lints, typecheck and script tests, no unit tests; `scripts/check` is a shorter local subset. Unit tests run in CI's related or sharded jobs, and locally in `pnpm verify:quick`.
+The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/check.mjs` and `scripts/check-plan.mjs` (`pnpm check`), `.github/workflows/ci.yml` and the nightly `.github/workflows/hygiene.yml`. Dead code and unused dependencies never hold a release. `pnpm check` is CI's fast job: lints, typecheck and script tests, no unit tests. Unit tests run in CI's related or sharded jobs, and locally in `pnpm verify:quick`.
 
 - The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.

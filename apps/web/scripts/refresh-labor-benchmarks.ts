@@ -67,11 +67,11 @@ for (const county of WNY_COUNTY_FIPS) {
     throw new Error(`QCEW ${year}Q${quarter} missing for ${county.name}`);
   }
   for (const row of parseCsv(body)) {
-    const level = Number(row.month3_emplvl ?? 0);
+    const level = Number(row["month3_emplvl"] ?? 0);
     for (const [industry, match] of Object.entries(BENCHMARK_INDUSTRIES)) {
       if (
-        (match.ownership as readonly string[]).includes(row.own_code!) &&
-        row.industry_code === match.naics
+        (match.ownership as readonly string[]).includes(row["own_code"]!) &&
+        row["industry_code"] === match.naics
       ) {
         employment[industry] = (employment[industry] ?? 0) + level;
       }
@@ -115,5 +115,5 @@ const benchmarks: LaborBenchmarks = LaborBenchmarksSchema.parse({
 });
 atomicJsonWrite(OUTPUT, benchmarks);
 console.log(
-  `Wrote ${OUTPUT}: QCEW ${year}-Q${quarter}, JOLTS ${month}, ${employment.total} WNY jobs`,
+  `Wrote ${OUTPUT}: QCEW ${year}-Q${quarter}, JOLTS ${month}, ${employment["total"]} WNY jobs`,
 );

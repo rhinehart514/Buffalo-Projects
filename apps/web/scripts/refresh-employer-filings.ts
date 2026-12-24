@@ -16,8 +16,7 @@ import { createWriteStream } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
+import { Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
 import { parse } from "csv-parse";
@@ -89,7 +88,7 @@ try {
       throw new Error(`${url} answered HTTP ${response.status}`);
     }
     const zipPath = join(workDir, `${form.file}.zip`);
-    await pipeline(Readable.fromWeb(response.body), createWriteStream(zipPath));
+    await response.body.pipeTo(Writable.toWeb(createWriteStream(zipPath)));
 
     // The archive also carries a layout file; only the CSV is the data.
     const unzip = spawn("unzip", ["-p", zipPath, "*.csv"], {

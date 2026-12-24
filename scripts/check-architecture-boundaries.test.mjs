@@ -380,7 +380,7 @@ for (const { serializer, imports = "" } of [
       "packages/core/package.json": JSON.stringify({ dependencies: {} }),
       "apps/web/app/api/builders/route.ts": `${imports}\nexport const GET = () => ${serializer}({ builder, shareToken });\n`,
       "apps/web/app/api/builders/safe/route.ts": `${imports}\nexport const GET = () => { getBuilderByHandle(handle, { shareToken }); return ${serializer}({ builder }); };\n`,
-      "apps/web/app/api/builder/projects/route.ts": `${imports}\nexport const POST = () => ${serializer}({ project, shareToken });\n`,
+      "apps/web/app/api/builder/me/privacy/route.ts": `${imports}\nexport const POST = () => ${serializer}({ project, shareToken });\n`,
     });
 
     const violations = await collectArchitectureViolations(root);
@@ -478,13 +478,13 @@ test("permits the explicit account reset script without admitting other retired-
     'const collections = ["discoveryEvents", "proof_clicks", "builderSearchIndex", "rawWorkEvents"];\n';
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/scripts/wipe-all-accounts.ts": source,
+    "apps/web/scripts/delete-legacy-accounts.ts": source,
     "apps/web/scripts/rebuild-retired-data.ts": source,
   });
   const violations = await collectArchitectureViolations(root);
   assert.equal(
     violations.filter(
-      (item) => item.file === "apps/web/scripts/wipe-all-accounts.ts",
+      (item) => item.file === "apps/web/scripts/delete-legacy-accounts.ts",
     ).length,
     0,
   );

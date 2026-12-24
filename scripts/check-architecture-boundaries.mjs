@@ -185,22 +185,18 @@ const RETIRED_ENDPOINTS = [
 const RETIRED_GITHUB_SYNC_PATTERN =
   /\b(?:createWorkEntriesFromCommits|createWorkEntriesFromReleases|fetchGitHubStats)\b/u;
 
+/**
+ * The retired Project store, Vouches and the waitlist keep their stored rows,
+ * and only account deletion by uid may touch them.
+ */
+const ACCOUNT_DELETION = "apps/web/src/account/deletion.ts";
+
 const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
   ["Builder", new Set(["apps/web/src/domain/builderHydration.ts"])],
   // The retired Project store's data stays; no code hydrates it any more.
   ["Project", new Set()],
-  ["Vouch", new Set(["apps/web/src/account/deletion.ts"])],
+  ["Vouch", new Set([ACCOUNT_DELETION])],
 ]);
-
-// The old Project store is retired (one Project lives in projectRecord/); its
-// stored data stays, and only account deletion by uid may touch it.
-const PROJECT_STORAGE_OWNERS = new Set(["apps/web/src/account/deletion.ts"]);
-
-const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/account/deletion.ts"]);
-
-// The waitlist and Vouches are retired (12/8); their stored data stays, and only
-// account deletion by uid may touch it.
-const WAITLIST_STORAGE_OWNERS = new Set(["apps/web/src/account/deletion.ts"]);
 
 // The project record's collections belong to its stores alone: store.ts, and
 // one named store per capability (signalStore.ts, oauthStore.ts, ...) built on
@@ -217,63 +213,33 @@ const MCP_RAW_FETCH_OWNERS = new Set(["apps/mcp/src/hosted.ts"]);
 // other JSON response may serialize the stored credential directly.
 const LINK_TOKEN_RESPONSE_ALLOWLIST = new Set([
   "apps/web/app/api/builder/me/privacy/route.ts",
-  "apps/web/app/api/builder/projects/[projectId]/route.ts",
-  "apps/web/app/api/builder/projects/route.ts",
 ]);
 
-const RETIRED_STORAGE_REFERENCES = new Map([
-  [
-    "discoveryEvents",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/src/account/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/account/deletion.ts",
-    ]),
-  ],
-  [
-    "invite_events",
-    new Set([
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/account/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/account/deletion.ts",
-    ]),
-  ],
-  [
-    "proof_clicks",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/account/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/account/deletion.ts",
-    ]),
-  ],
-  [
-    "builderSearchIndex",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/account/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/account/deletion.ts",
-      "apps/web/src/test/integration/firestore.retired-ops.rules.test.ts",
-    ]),
-  ],
-  [
-    "rawWorkEvents",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/account/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/account/deletion.ts",
-      "apps/web/src/test/integration/firestore.retired-ops.rules.test.ts",
-    ]),
-  ],
-  [
-    "projectExchanges",
-    new Set([
-      "apps/web/src/account/deletion.ts",
-      "apps/web/tests/building/deletion.integration.test.ts",
-    ]),
-  ],
+/** Collections with no product left; their stored rows wait for deletion. */
+const RETIRED_COLLECTIONS = [
+  "discoveryEvents",
+  "invite_events",
+  "proof_clicks",
+  "builderSearchIndex",
+  "rawWorkEvents",
+  "projectExchanges",
+];
+/** Who may still name one: account deletion, its tests and the reset script. */
+const RETIRED_COLLECTION_OWNERS = new Set([
+  ACCOUNT_DELETION,
+  "apps/web/src/account/__tests__/accountDeletionService.test.ts",
+  "apps/web/scripts/delete-legacy-accounts.ts",
+  "apps/web/tests/building/deletion.integration.test.ts",
+]);
+
+/** Every file excused from a rule by name. Each must exist. */
+const EXCUSED_FILES = new Set([
+  ...[...CANONICAL_RECORD_ASSERTION_OWNERS.values()].flatMap((owners) => [
+    ...owners,
+  ]),
+  ...RETIRED_COLLECTION_OWNERS,
+  ...MCP_RAW_FETCH_OWNERS,
+  ...LINK_TOKEN_RESPONSE_ALLOWLIST,
 ]);
 
 function normalizePath(path) {
@@ -985,8 +951,8 @@ async function checkRetiredProductSurfaces(root, files) {
       }
     }
 
-    for (const [collection, allowedFiles] of RETIRED_STORAGE_REFERENCES) {
-      if (source.includes(collection) && !allowedFiles.has(file)) {
+    for (const collection of RETIRED_COLLECTIONS) {
+      if (source.includes(collection) && !RETIRED_COLLECTION_OWNERS.has(file)) {
         violations.push(
           violation(
             "retired-storage-owner",
@@ -1065,7 +1031,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
     const touchesProjectStorage =
       /\bprojectCollection\s*\(/u.test(source) ||
       /\.collection\s*\(\s*["']projects["']\s*\)/u.test(source);
-    if (touchesProjectStorage && !PROJECT_STORAGE_OWNERS.has(file)) {
+    if (touchesProjectStorage && file !== ACCOUNT_DELETION) {
       violations.push(
         violation(
           "project-storage-owner",
@@ -1077,7 +1043,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
 
     if (
       /\.collection\s*\(\s*["']vouches["']\s*\)/u.test(source) &&
-      !VOUCH_STORAGE_OWNERS.has(file)
+      file !== ACCOUNT_DELETION
     ) {
       violations.push(
         violation(
@@ -1090,7 +1056,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
 
     if (
       /["'`]waitlistEntries["'`]/u.test(source) &&
-      !WAITLIST_STORAGE_OWNERS.has(file)
+      file !== ACCOUNT_DELETION
     ) {
       violations.push(
         violation(
@@ -1202,6 +1168,17 @@ async function checkWebFolderRegistry(root) {
           "web-folder-dead-entry",
           self,
           `WEB_LAYERS names ${folder}, which is not a folder in apps/web/src; delete the entry`,
+        ),
+      );
+    }
+  }
+  for (const file of EXCUSED_FILES) {
+    if (!(await pathExists(root, file))) {
+      violations.push(
+        violation(
+          "excused-file-missing",
+          self,
+          `${file} is excused from a rule here and does not exist; delete the entry`,
         ),
       );
     }
