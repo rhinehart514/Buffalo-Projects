@@ -10,7 +10,7 @@ import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
 } from "./claimRequests";
-import { claimsAtOnce, isClaimable } from "./claimRules";
+import { grantAtOnce, isClaimable } from "./claimRules";
 import {
   fileClaim,
   type FileClaimDependencies,
@@ -25,8 +25,8 @@ import type { JobPosting } from "@/organizationRecord/offeringContracts";
  * "Is this <Organization>?" answered on an unclaimed page with a work email.
  * The email door proves the address (the person opened the link it sent), so
  * by the time this runs the address is verified. An address on the
- * Organization's own website domain takes the page at once, by the same
- * domain rule a reply link uses; any other address goes to the review queue
+ * Organization's own website domain takes the page at once (`grantAtOnce`);
+ * any other address goes to the review queue
  * that has always decided claims. Either way the person is told on the page
  * and in their Team, in our words.
  */
@@ -34,12 +34,6 @@ import type { JobPosting } from "@/organizationRecord/offeringContracts";
 export const claimDoorPayloadSchema = z.object({
   organizationId: z.string().trim().min(1).max(200),
 });
-
-/** The grant a verified email on the Organization's own domain earns. */
-export const WORK_EMAIL_GRANT = {
-  reviewerId: "work-email",
-  reason: "A verified email on the organization's own website domain.",
-} as const;
 
 export type ClaimDoorOutcome =
   | { readonly kind: "granted"; readonly organizationName: string }
@@ -86,10 +80,12 @@ export async function claimFromPage(
         claimant: { uid, email },
         reason: `Asked on ${organizationName}'s page with the verified work email ${email}.`,
         posting,
-        grant:
-          admitted && claimsAtOnce(email, organization.canonicalWebsite)
-            ? WORK_EMAIL_GRANT
-            : null,
+        grant: grantAtOnce({
+          from: "work-email",
+          email,
+          website: organization.canonicalWebsite,
+          admitted,
+        }),
         now: dependencies.now(),
       },
       dependencies,

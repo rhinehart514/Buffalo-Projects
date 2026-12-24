@@ -2,7 +2,7 @@ import "server-only";
 
 import type { FindOrganizationResult } from "./capabilities";
 import { OrganizationClaimRequestError } from "./claimRequests";
-import { grantsOnDomain, isClaimable } from "./claimRules";
+import { grantAtOnce, isClaimable } from "./claimRules";
 import type { EmployerReadLink } from "./employerRead";
 import { fileClaim, type FileClaimDependencies } from "./fileClaim";
 
@@ -46,21 +46,6 @@ export type ReplyClaimOutcome =
   /** Their name is on it, waiting on a person to confirm. */
   | { readonly kind: "pending"; readonly organizationSlug: string };
 
-/** The grant answering the link from the address it went to earns. */
-export const REPLY_LINK_GRANT = {
-  reviewerId: "reply-link",
-  reason:
-    "Answered from the reply link sent to this verified address, on the organization's own website domain.",
-} as const;
-
-/** Whether answering from this address is enough to hand over the page. */
-export function grantsAtOnce(email: string, link: EmployerReadLink): boolean {
-  return (
-    email.trim().toLowerCase() === link.recipientEmail &&
-    grantsOnDomain(email, link.siteDomain)
-  );
-}
-
 export async function claimFromReply(
   token: string,
   subject: ReplyClaimSubject,
@@ -98,7 +83,12 @@ export async function claimFromReply(
         page: projection,
         claimant: { uid: subject.uid, email: subject.email },
         reason: `Answered ${organization.displayName}'s questions from the reply link on ${shortDay(answered)}. The link went to ${link.recipientEmail}.`,
-        grant: grantsAtOnce(subject.email, link) ? REPLY_LINK_GRANT : null,
+        grant: grantAtOnce({
+          from: "reply-link",
+          email: subject.email,
+          sentTo: link.recipientEmail,
+          siteDomain: link.siteDomain,
+        }),
         now: dependencies.now(),
       },
       dependencies,
