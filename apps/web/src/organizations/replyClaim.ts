@@ -1,11 +1,10 @@
 import "server-only";
 
 import type { FindOrganizationResult } from "./capabilities";
-import {
-  OrganizationClaimRequestError,
-  type OrganizationClaimRequestStore,
-} from "./claimRequests";
-import { grantsOnDomain, type EmployerReadLink } from "./employerRead";
+import { OrganizationClaimRequestError } from "./claimRequests";
+import { grantsOnDomain, isClaimable } from "./claimRules";
+import type { EmployerReadLink } from "./employerRead";
+import { fileClaim, type FileClaimDependencies } from "./fileClaim";
 
 import { shortDay } from "@/organizationRecord/employerAnswer";
 
@@ -23,13 +22,12 @@ export interface ReplyClaimSubject {
   readonly emailVerified: boolean;
 }
 
-export interface ReplyClaimDependencies {
+export interface ReplyClaimDependencies extends Pick<
+  FileClaimDependencies,
+  "store"
+> {
   readonly openLink: (token: string) => Promise<EmployerReadLink | null>;
   readonly findOrganization: (slug: string) => Promise<FindOrganizationResult>;
-  readonly store: Pick<
-    OrganizationClaimRequestStore,
-    "createPending" | "review"
-  >;
   readonly now: () => Date;
 }
 
@@ -51,8 +49,12 @@ export type ReplyClaimOutcome =
   /** Their name is on it, waiting on a person to confirm. */
   | { readonly kind: "pending"; readonly organizationSlug: string };
 
-/** The reviewer recorded on a grant that answering the link earned. */
-export const REPLY_LINK_REVIEWER = "reply-link";
+/** The grant answering the link from the address it went to earns. */
+export const REPLY_LINK_GRANT = {
+  reviewerId: "reply-link",
+  reason:
+    "Answered from the reply link sent to this verified address, on the organization's own website domain.",
+} as const;
 
 /** Whether answering from this address is enough to hand over the page. */
 export function grantsAtOnce(email: string, link: EmployerReadLink): boolean {
@@ -83,62 +85,38 @@ export async function claimFromReply(
   if (!subject.emailVerified || !subject.email) {
     return { kind: "verify-email" };
   }
-  const found = await dependencies.findOrganization(link.organizationSlug);
-  if (
-    !found.found ||
-    !found.projection ||
-    found.projection.organization.id !== link.organizationId
-  ) {
+  const { projection } = await dependencies.findOrganization(
+    link.organizationSlug,
+  );
+  if (projection?.organization.id !== link.organizationId) {
     return { kind: "closed" };
   }
-  const { organization } = found.projection;
-  if (
-    organization.stewardship !== "unclaimed" &&
-    organization.stewardship !== "pending"
-  ) {
+  const { organization } = projection;
+  if (!isClaimable(organization)) {
     return { kind: "held" };
   }
-  const now = dependencies.now();
-  const atOnce = grantsAtOnce(subject.email, link);
   try {
-    const { request } = await dependencies.store.createPending({
-      organizationId: organization.id,
-      organizationSlug: organization.slug,
-      organizationRevision: organization.revision,
-      organization: {
-        schemaVersion: 1,
-        ...organization,
-        createdAt: found.projection.generatedAt,
-        updatedAt: found.projection.generatedAt,
+    const { granted } = await fileClaim(
+      {
+        page: projection,
+        claimant: { uid: subject.uid, email: subject.email },
+        reason: `Answered ${organization.displayName}'s questions from the reply link on ${shortDay(answered)}. The link went to ${link.recipientEmail}.`,
+        grant: grantsAtOnce(subject.email, link) ? REPLY_LINK_GRANT : null,
+        now: dependencies.now(),
       },
-      claimantSubjectId: subject.uid,
-      claimantEmail: subject.email,
-      reason: `Answered ${organization.displayName}'s questions from the reply link on ${shortDay(answered)}. The link went to ${link.recipientEmail}.`,
-      evidenceUrls: [],
-      now,
-    });
-    if (!atOnce) {
-      return { kind: "pending", organizationSlug: organization.slug };
-    }
-    await dependencies.store.review({
-      requestId: request.id,
-      reviewerId: REPLY_LINK_REVIEWER,
-      decision: "approve",
-      reason:
-        "Answered from the reply link sent to this verified address, on the organization's own website domain.",
-      now,
-    });
-    return {
-      kind: "granted",
-      organizationSlug: organization.slug,
-      organizationId: organization.id,
-      organizationName: organization.displayName,
-    };
+      // Its route joins the team, so nobody is joined twice.
+      { store: dependencies.store },
+    );
+    return granted
+      ? {
+          kind: "granted",
+          organizationSlug: organization.slug,
+          organizationId: organization.id,
+          organizationName: organization.displayName,
+        }
+      : { kind: "pending", organizationSlug: organization.slug };
   } catch (error) {
-    if (
-      error instanceof OrganizationClaimRequestError &&
-      (error.code === "unavailable" || error.code === "already_exists")
-    ) {
+    if (error instanceof OrganizationClaimRequestError && error.pageTaken) {
       return { kind: "held" };
     }
     throw error;

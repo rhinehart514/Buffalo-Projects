@@ -8,12 +8,12 @@ import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
-import { profilesBetaOpen } from "@/domain/profilesBeta";
 import { organizationPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
-import { instantClaimDomain } from "@/organizations/employerRead";
+import { instantClaimDomain } from "@/organizations/claimRules";
 import { loadOrganizationPage } from "@/organizations/pageRead";
+import { profilesBetaOpen } from "@/organizations/profilesBeta";
 import { BetaScreen } from "@/profile/BetaScreen";
 
 export const dynamic = "force-dynamic";

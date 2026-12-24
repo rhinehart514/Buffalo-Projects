@@ -15,8 +15,10 @@ import type {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { isClaimable } from "./claimRules";
 import { invalidateOrganizationPublicReads } from "./invalidation";
 import { createOrganizationOfferings } from "./offerings";
+import { ORGANIZATION_CLAIM_REQUESTS_COLLECTION } from "./personalData";
 import { credentialFreeHttpUrlSchema } from "./urls";
 
 import {
@@ -208,10 +210,12 @@ export class OrganizationClaimRequestError extends Error {
     super(message);
     this.name = "OrganizationClaimRequestError";
   }
-}
 
-export const ORGANIZATION_CLAIM_REQUESTS_COLLECTION =
-  "organizationClaimRequestsV1" as const;
+  /** Someone already keeps the page, or this request was already decided. */
+  get pageTaken(): boolean {
+    return this.code === "unavailable" || this.code === "already_exists";
+  }
+}
 
 /** Who a change-log entry names once its claimant withdrew or left: nobody. */
 export const FORMER_CLAIMANT_ACTOR = "former-claimant" as const;
@@ -585,10 +589,7 @@ export function createOrganizationClaimRequestStore(
                 "Organization changed; reload before retrying",
               );
             }
-            if (
-              organization.stewardship !== "unclaimed" &&
-              organization.stewardship !== "pending"
-            ) {
+            if (!isClaimable(organization)) {
               throw new OrganizationClaimRequestError(
                 "unavailable",
                 "Organization stewardship is not available",

@@ -9,13 +9,16 @@ import {
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
-  type OrganizationClaimRequestStore,
 } from "./claimRequests";
-import { grantsOnDomain } from "./employerRead";
+import { claimsAtOnce, isClaimable } from "./claimRules";
+import {
+  fileClaim,
+  type FileClaimDependencies,
+  type JoinTeam,
+} from "./fileClaim";
+import { claimAdmitted } from "./profilesBeta";
 
-import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
-import { displayHost } from "@/lib/displayHost";
 import type { JobPosting } from "@/organizationRecord/offeringContracts";
 
 /**
@@ -32,39 +35,11 @@ export const claimDoorPayloadSchema = z.object({
   organizationId: z.string().trim().min(1).max(200),
 });
 
-/** The reviewer recorded on a grant that a work email on the domain earned. */
-export const WORK_EMAIL_REVIEWER = "work-email";
-
-/**
- * Addresses anyone can have. A page whose website sits on one of these is
- * never taken over by an address there.
- */
-const SHARED_MAILBOXES = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "yahoo.com",
-  "outlook.com",
-  "hotmail.com",
-  "live.com",
-  "msn.com",
-  "icloud.com",
-  "me.com",
-  "aol.com",
-  "proton.me",
-  "protonmail.com",
-]);
-
-/** Whether this verified address may take the page without a person reviewing it. */
-export function claimsAtOnce(
-  email: string,
-  canonicalWebsite: string | null,
-): boolean {
-  const domain = email.split("@").at(-1)?.trim().toLowerCase() ?? "";
-  return (
-    !SHARED_MAILBOXES.has(domain) &&
-    grantsOnDomain(email, displayHost(canonicalWebsite))
-  );
-}
+/** The grant a verified email on the Organization's own domain earns. */
+export const WORK_EMAIL_GRANT = {
+  reviewerId: "work-email",
+  reason: "A verified email on the organization's own website domain.",
+} as const;
 
 export type ClaimDoorOutcome =
   | { readonly kind: "granted"; readonly organizationName: string }
@@ -73,38 +48,14 @@ export type ClaimDoorOutcome =
   | { readonly kind: "beta"; readonly organizationName: string }
   | { readonly kind: "missing" };
 
-export interface ClaimDoorDependencies {
+export interface ClaimDoorDependencies extends FileClaimDependencies {
   readonly findOrganization: (
     organizationId: string,
   ) => Promise<FindOrganizationResult>;
-  readonly store: Pick<
-    OrganizationClaimRequestStore,
-    "createPending" | "review"
-  >;
   /** Keeping a page leads into the Organization's Team, which is in beta. */
   readonly admitted: (email: string) => boolean;
-  /** Puts whoever was granted the page on the team that speaks for it. */
-  readonly joinTeam: (input: {
-    organizationId: string;
-    name: string;
-    uid: string;
-  }) => Promise<object | void>;
+  readonly joinTeam: JoinTeam;
   readonly now: () => Date;
-}
-
-/** Grants a request whose verified email is on the Organization's own domain. */
-export async function approveWorkEmail(
-  store: Pick<OrganizationClaimRequestStore, "review">,
-  requestId: string,
-  now: Date,
-): Promise<void> {
-  await store.review({
-    requestId,
-    reviewerId: WORK_EMAIL_REVIEWER,
-    decision: "approve",
-    reason: "A verified email on the organization's own website domain.",
-    now,
-  });
 }
 
 export async function claimFromPage(
@@ -117,59 +68,42 @@ export async function claimFromPage(
   // Outside the beta the request is still kept for a person to review, but
   // nothing is granted at once: a grant leads into the Team, which is in beta.
   const admitted = dependencies.admitted(email);
-  const found = await dependencies.findOrganization(payload.organizationId);
-  if (!found.found || !found.projection) {
+  const { projection } = await dependencies.findOrganization(
+    payload.organizationId,
+  );
+  if (!projection) {
     return { kind: "missing" };
   }
-  const { organization } = found.projection;
-  const name = organization.displayName;
-  if (
-    organization.stewardship !== "unclaimed" &&
-    organization.stewardship !== "pending"
-  ) {
-    return { kind: "held", organizationName: name };
+  const { organization } = projection;
+  const organizationName = organization.displayName;
+  if (!isClaimable(organization)) {
+    return { kind: "held", organizationName };
   }
-  const now = dependencies.now();
-  const atOnce = admitted && claimsAtOnce(email, organization.canonicalWebsite);
   try {
-    const { request } = await dependencies.store.createPending({
-      organizationId: organization.id,
-      organizationSlug: organization.slug,
-      organizationRevision: organization.revision,
-      organization: {
-        schemaVersion: 1,
-        ...organization,
-        createdAt: found.projection.generatedAt,
-        updatedAt: found.projection.generatedAt,
+    const { granted } = await fileClaim(
+      {
+        page: projection,
+        claimant: { uid, email },
+        reason: `Asked on ${organizationName}'s page with the verified work email ${email}.`,
+        posting,
+        grant:
+          admitted && claimsAtOnce(email, organization.canonicalWebsite)
+            ? WORK_EMAIL_GRANT
+            : null,
+        now: dependencies.now(),
       },
-      claimantSubjectId: uid,
-      claimantEmail: email,
-      reason: `Asked on ${name}'s page with the verified work email ${email}.`,
-      evidenceUrls: [],
-      posting,
-      now,
-    });
-    if (!admitted) {
-      return { kind: "beta", organizationName: name };
-    }
-    if (!atOnce) {
-      return { kind: "pending", organizationName: name };
-    }
-    await approveWorkEmail(dependencies.store, request.id, now);
+      dependencies,
+    );
+    return {
+      kind: granted ? "granted" : admitted ? "pending" : "beta",
+      organizationName,
+    };
   } catch (error) {
-    if (
-      error instanceof OrganizationClaimRequestError &&
-      (error.code === "unavailable" || error.code === "already_exists")
-    ) {
-      return { kind: "held", organizationName: name };
+    if (error instanceof OrganizationClaimRequestError && error.pageTaken) {
+      return { kind: "held", organizationName };
     }
     throw error;
   }
-  // A failure here never takes the grant back; the page's grant decides.
-  await dependencies
-    .joinTeam({ organizationId: organization.id, name, uid })
-    .catch(() => undefined);
-  return { kind: "granted", organizationName: name };
 }
 
 /** The one dark line the person reads when the link lands them back on the page. */
@@ -193,7 +127,7 @@ export function claimDoorSaid(outcome: ClaimDoorOutcome): string {
  * Team's join so Organizations need not reach into Teams.
  */
 export function organizationClaimDoor(
-  joinTeam: ClaimDoorDependencies["joinTeam"],
+  joinTeam: JoinTeam,
   overrides: Partial<ClaimDoorDependencies> = {},
 ) {
   return defineDoor({
@@ -206,12 +140,7 @@ export function organizationClaimDoor(
         findOrganization: (organizationId) =>
           findPublicOrganization({ idOrSlug: organizationId }),
         store: createOrganizationClaimRequestStore(),
-        admitted: (email) =>
-          admittedToProfilesBeta({
-            email,
-            emailVerified: true,
-            isAdmin: false,
-          }),
+        admitted: claimAdmitted,
         now: () => new Date(),
         joinTeam,
         ...overrides,

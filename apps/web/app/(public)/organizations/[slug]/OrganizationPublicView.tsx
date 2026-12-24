@@ -27,7 +27,7 @@ import {
 } from "@/organizationRecord/offeringContracts";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
-import { instantClaimDomain } from "@/organizations/employerRead";
+import { instantClaimDomain, isClaimable } from "@/organizations/claimRules";
 import { organizationMark } from "@/organizations/marks";
 import {
   undatedOpenRoles,
@@ -442,10 +442,7 @@ export function OrganizationPublicView({
 
   // A page nobody keeps is claimed right here; a kept page tells visitors
   // who keeps it. That is all the rail holds: the moves sit under the name.
-  const claimable =
-    aroundTheReader &&
-    (organization.stewardship === "unclaimed" ||
-      organization.stewardship === "pending");
+  const claimable = aroundTheReader && isClaimable(organization);
   const side = (
     <TeamSide
       fallback={

@@ -1,16 +1,16 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { FindOrganizationResult } from "./capabilities";
 import {
   claimDoorSaid,
   claimFromPage,
-  claimsAtOnce,
-  WORK_EMAIL_REVIEWER,
+  WORK_EMAIL_GRANT,
   type ClaimDoorDependencies,
 } from "./claimDoor";
 import type { OrganizationClaimRequestStore } from "./claimRequests";
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
+import { logger } from "@/utils/logger";
 
 const NOW = new Date("2026-11-18T15:00:00.000Z");
 
@@ -93,9 +93,28 @@ describe("claiming an Organization's page on the page", () => {
     expect(outcome.kind).toBe("granted");
     expect(calls.pending).toHaveLength(1);
     expect(calls.reviews).toMatchObject([
-      { decision: "approve", reviewerId: WORK_EMAIL_REVIEWER },
+      { decision: "approve", reviewerId: WORK_EMAIL_GRANT.reviewerId },
     ]);
     expect(calls.joined).toEqual(["person:maria"]);
+  });
+
+  it("keeps the grant and says so in the log when joining the team fails", async () => {
+    const warned = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+    const { dependencies } = setup();
+    const outcome = await claimFromPage(
+      payload,
+      { uid: "person:maria", email: "maria@lakesiderobotics.com" },
+      {
+        ...dependencies,
+        joinTeam: () => Promise.reject(new Error("store down")),
+      },
+    );
+    expect(outcome.kind).toBe("granted");
+    expect(warned).toHaveBeenCalledWith(
+      expect.stringContaining("team not joined"),
+      { organizationId: "org:lakeside", error: "store down" },
+    );
+    warned.mockRestore();
   });
 
   it("sends any other address to the review queue, granting nothing", async () => {
@@ -145,32 +164,5 @@ describe("claiming an Organization's page on the page", () => {
     expect(calls.reviews).toEqual([]);
     expect(calls.joined).toEqual([]);
     expect(claimDoorSaid(outcome)).toMatch(/saved for review/u);
-  });
-});
-
-describe("claimsAtOnce", () => {
-  it("takes the Organization's domain and its subdomains", () => {
-    expect(
-      claimsAtOnce("a@lakesiderobotics.com", "https://lakesiderobotics.com"),
-    ).toBe(true);
-    expect(
-      claimsAtOnce(
-        "a@hr.lakesiderobotics.com",
-        "https://www.lakesiderobotics.com",
-      ),
-    ).toBe(true);
-  });
-
-  it("never takes a shared mailbox, even when the website sits on it", () => {
-    expect(claimsAtOnce("a@gmail.com", "https://lakesiderobotics.com")).toBe(
-      false,
-    );
-    expect(claimsAtOnce("a@gmail.com", "https://gmail.com")).toBe(false);
-  });
-
-  it("never takes a lookalike domain", () => {
-    expect(
-      claimsAtOnce("a@notlakesiderobotics.com", "https://lakesiderobotics.com"),
-    ).toBe(false);
   });
 });

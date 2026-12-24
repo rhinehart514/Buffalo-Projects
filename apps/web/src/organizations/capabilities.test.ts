@@ -18,7 +18,7 @@ import {
   organizationRecordFixture,
   organizationSourceFixture,
 } from "@/organizationRecord/testFixtures";
-import { getPublicOrganizations } from "./publicIndex";
+import { derivePublicOrganizations } from "./publicIndex";
 import { organizationReaders } from "./publicReaders";
 import { BUNDLED_JOBS, bundledEventContext } from "@/test/publishedReads";
 
@@ -30,7 +30,7 @@ function organizationRepositoryFixture(
 
 describe("Organization public capability", () => {
   it("keeps source-backed Organizations readable after a successful canonical miss", async () => {
-    const expected = getPublicOrganizations({
+    const expected = derivePublicOrganizations({
       readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
     })[0];
     expect(expected).toBeDefined();
@@ -63,7 +63,7 @@ describe("Organization public capability", () => {
   });
 
   it("surfaces a canonical read failure instead of bypassing publication state", async () => {
-    const expected = getPublicOrganizations({
+    const expected = derivePublicOrganizations({
       readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
     })[0];
     expect(expected).toBeDefined();
@@ -95,7 +95,7 @@ describe("Organization public capability", () => {
   });
 
   it("surfaces a canonical read timeout instead of bypassing publication state", async () => {
-    const expected = getPublicOrganizations({
+    const expected = derivePublicOrganizations({
       readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
     })[0];
     expect(expected).toBeDefined();

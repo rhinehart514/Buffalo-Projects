@@ -14,19 +14,20 @@ import {
   type EmployerPost,
   type EmployerPostResult,
 } from "./employerPostContracts";
+import type { JoinTeam } from "./fileClaim";
 import { OrganizationTeamError } from "./managementErrors";
 import { createOrganizationOfferings } from "./offerings";
+import { claimAdmitted } from "./profilesBeta";
 import {
   requestedOrganization,
   requestedOrganizationIdentity,
-  requestedOrganizationKey,
 } from "./requestIdentity";
 
-import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
 import { organizationPath } from "@/lib/pagePaths";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { createOrganizationRepository } from "@/organizationRecord/repository";
+import { canonicalIdentityKey } from "@/publicData/identity";
 
 /**
  * A job written at `/employers`, posted by someone whose email is proven.
@@ -55,11 +56,11 @@ export function organizationNamed(
   projections: readonly OrganizationPublicProjectionV1[],
   name: string,
 ): OrganizationPublicProjectionV1 | null {
-  const key = requestedOrganizationKey(name);
+  const key = canonicalIdentityKey(name);
   return key
     ? (projections.find(({ organization }) =>
         [organization.displayName, ...organization.aliases].some(
-          (known) => requestedOrganizationKey(known) === key,
+          (known) => canonicalIdentityKey(known) === key,
         ),
       ) ?? null)
     : null;
@@ -167,7 +168,7 @@ async function requestEmployer(
 }
 
 export function employerPostDependencies(
-  joinTeam: ClaimDoorDependencies["joinTeam"],
+  joinTeam: JoinTeam,
 ): EmployerPostDependencies {
   return {
     listPublic: listPublicOrganizationProjections,
@@ -176,15 +177,14 @@ export function employerPostDependencies(
     repository: createOrganizationRepository(),
     offerings: createOrganizationOfferings(),
     store: createOrganizationClaimRequestStore(),
-    admitted: (email) =>
-      admittedToProfilesBeta({ email, emailVerified: true, isAdmin: false }),
+    admitted: claimAdmitted,
     joinTeam,
     now: () => new Date(),
   };
 }
 
 /** The door intent, listed in `composition/emailDoor.ts`. */
-export function jobPostDoor(joinTeam: ClaimDoorDependencies["joinTeam"]) {
+export function jobPostDoor(joinTeam: JoinTeam) {
   return defineDoor({
     kind: "jobPost",
     phrase: "post your job",

@@ -22,7 +22,7 @@ import { EXCHANGES_PERSONAL_DATA } from "@/exchanges/personalData";
 import { leavePools } from "@/exchanges/poolStore";
 import { INCUBATOR_PERSONAL_DATA } from "@/incubator/personalData";
 import { INTEREST_PERSONAL_DATA } from "@/interest/personalData";
-import { ORGANIZATION_CLAIM_REQUESTS_COLLECTION } from "@/organizations/claimRequests";
+import { ORGANIZATIONS_PERSONAL_DATA } from "@/organizations/personalData";
 import { PRESENCE_PERSONAL_DATA } from "@/presence/personalData";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -141,13 +141,6 @@ const UNDECLARED_PERSONAL_DATA: PersonalData = {
     { collection: "teamAsks", fields: ["holderId"] },
     // The notes a person sent from the Feedback tab, with any reply.
     { collection: "feedbackNotes", fields: ["uid"] },
-    // Requests to keep an Organization's page; `forgetSubject` withdraws and
-    // deletes them first, this catches one made in between.
-    {
-      collection: ORGANIZATION_CLAIM_REQUESTS_COLLECTION,
-      fields: ["claimantSubjectId"],
-      shownAs: "organizationRequests",
-    },
   ],
   byEmail: [EMAIL_SUBSCRIPTIONS_COLLECTION],
 };
@@ -239,6 +232,7 @@ const PERSONAL_DATA: readonly PersonalData[] = [
   EXCHANGES_PERSONAL_DATA,
   INCUBATOR_PERSONAL_DATA,
   INTEREST_PERSONAL_DATA,
+  ORGANIZATIONS_PERSONAL_DATA,
   PRESENCE_PERSONAL_DATA,
   RECORD_PERSONAL_DATA,
   UNDECLARED_PERSONAL_DATA,
