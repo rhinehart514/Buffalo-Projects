@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { LOOKED_FOR_KINDS } from "./lookedFor";
 import { DEMAND_INTENTS } from "./taxonomy";
 
 import {
@@ -67,6 +68,33 @@ export const DemandSignatureSchema = SearchDemandSignalSchema.omit({
 
 export type DemandSignature = z.infer<typeof DemandSignatureSchema>;
 
+const total = z.number().int().min(0);
+
+/** One kind's searches over the window, and the listed terms that came up short. */
+export const LookedForReportSchema = z.object({
+  kind: z.enum(LOOKED_FOR_KINDS),
+  /** Every search counted, made on the site and by agents. */
+  site: total,
+  agent: total,
+  /** Searches that found nothing, and that found one or two results. */
+  none: total,
+  few: total,
+  terms: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      none: total,
+      few: total,
+      /** Its misses, none and few together, by where they were made. */
+      site: total,
+      agent: total,
+      /** Different days with a miss. */
+      days: total,
+    }),
+  ),
+});
+export type LookedForReport = z.infer<typeof LookedForReportSchema>;
+
 const intent = z.enum(DEMAND_INTENTS);
 
 export const DemandReportSchema = z.object({
@@ -115,5 +143,7 @@ export const DemandReportSchema = z.object({
       }),
     )
     .default([]),
+  /** "Looked for, not found" by kind (`lookedForStore.ts`), site and agent. */
+  lookedFor: z.array(LookedForReportSchema).default([]),
 });
 export type DemandReport = z.infer<typeof DemandReportSchema>;

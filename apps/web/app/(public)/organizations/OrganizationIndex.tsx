@@ -19,6 +19,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Mark } from "@/components/ui/Mark";
+import { LookedForBeacon } from "@/demand/LookedForBeacon";
 import { counted } from "@/lib/counted";
 import { organizationPath } from "@/lib/pagePaths";
 import { eventDateLabel } from "@/organizations/summary";
@@ -285,6 +286,12 @@ function OrganizationIndexBody({
 
   return (
     <>
+      {/* Most look one up by name, so one match is the one they wanted. */}
+      <LookedForBeacon
+        kind="organization"
+        query={query}
+        results={found.length ? Number.POSITIVE_INFINITY : 0}
+      />
       <div className={styles["toolbar"]}>
         <Field.Root className={styles["search"]}>
           <Field.Label className="sr-only">Filter organizations</Field.Label>

@@ -37,11 +37,13 @@ const getItems = () => [
   },
 ];
 const record = vi.fn();
+const count = vi.fn(async () => undefined);
 const POST = createPublicMapSearchHandler({
   enforceRateLimit,
   getItems,
   jev,
   record,
+  count,
 });
 
 describe("POST /api/map/search", () => {
@@ -160,6 +162,49 @@ describe("POST /api/map/search", () => {
     expect(body.clarification).toBeNull();
     expect(body.results[0].id).toBe("event:build-night");
     expect(spendBudget).not.toHaveBeenCalled();
+  });
+
+  it("counts a search that missed by listed topics, and not its follow-ups or crawlers", async () => {
+    const search = (
+      body: { clarified?: { workMode: string } },
+      headers: Record<string, string> = {},
+    ) =>
+      createPublicMapSearchHandler({
+        enforceRateLimit,
+        getItems,
+        jev: () => ({ run: null, spendBudget }),
+        record,
+        count,
+      })(
+        new Request("http://localhost/api/map/search", {
+          method: "POST",
+          headers: {
+            "user-agent": "Google",
+            "sec-fetch-mode": "cors",
+            ...headers,
+          },
+          body: JSON.stringify({ query: "remote welding jobs", ...body }),
+        }),
+      );
+    expect((await search({})).status).toBe(200);
+    expect(count.mock.calls).toEqual([
+      [
+        expect.any(Request),
+        "site",
+        [
+          {
+            kind: "job",
+            outcome: "none",
+            terms: expect.arrayContaining(["work-remote"]),
+          },
+        ],
+      ],
+    ]);
+
+    await search({ clarified: { workMode: "remote" } });
+    await search({}, { "user-agent": "Googlebot/2.1" });
+    expect(count).toHaveBeenCalledOnce();
+    expect(record).toHaveBeenCalledTimes(3);
   });
 
   it("rejects an unknown clarification answer", async () => {

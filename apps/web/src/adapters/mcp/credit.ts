@@ -39,6 +39,7 @@ const CREDITED_TOOLS = {
   search_arts_awards: ARTS_AWARDS_PATH,
   search_business_filings: FILINGS_PATH,
   check_project_address: PROJECTS_PATH,
+  list_search_gaps: "/",
 } as const;
 
 type CreditedTool = keyof typeof CREDITED_TOOLS;

@@ -1,9 +1,15 @@
+import { countSearches, type CountSearches } from "@/demand/lookedForStore";
 import {
   DEMAND_BUDGET_MS,
   recordSearchDemand,
   type RecordSearchDemand,
 } from "@/demand/record";
-import { observePublicMapSearch } from "@/demand/searchObservation";
+import {
+  countRecords,
+  finishedPublicSearch,
+  observePublicMapSearch,
+} from "@/demand/searchObservation";
+import { isLikelyBotRequest } from "@/lib/botTraffic";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
@@ -30,6 +36,7 @@ interface PublicMapSearchDependencies {
   /** Jev access charged to the requesting visitor's daily budget. */
   jev: (request: Request) => PublicSearchJev;
   record?: RecordSearchDemand;
+  count?: CountSearches;
   /** The moment asked; tests pin it. */
   now?: () => Date;
 }
@@ -39,6 +46,7 @@ export function createPublicMapSearchHandler({
   getItems,
   jev,
   record = recordSearchDemand,
+  count = countSearches,
   now = () => new Date(),
 }: PublicMapSearchDependencies) {
   return async function handlePublicMapSearch(request: Request) {
@@ -73,10 +81,27 @@ export function createPublicMapSearchHandler({
       jev(request),
       now(),
     );
-    await within(
-      record(request, observePublicMapSearch(response, items)),
-      DEMAND_BUDGET_MS,
-    );
+    // An answer to our question, or a filter taken off, is the same search.
+    const followUp =
+      parsed.data.removed.length > 0 ||
+      Object.keys(parsed.data.clarified).length > 0;
+    await Promise.all([
+      within(
+        record(request, observePublicMapSearch(response, items)),
+        DEMAND_BUDGET_MS,
+      ),
+      followUp || isLikelyBotRequest(request.headers)
+        ? undefined
+        : within(
+            count(request, "site", [
+              finishedPublicSearch({
+                ...response,
+                results: countRecords(response.results),
+              }),
+            ]),
+            DEMAND_BUDGET_MS,
+          ),
+    ]);
     const headers = new Headers({
       "Cache-Control": CACHE_CONTROL.privateNoStore,
       "X-Content-Type-Options": "nosniff",

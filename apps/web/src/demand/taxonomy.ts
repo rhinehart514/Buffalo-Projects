@@ -17,7 +17,7 @@ export type DemandIntent =
   | "make_something"
   | "unclear";
 
-const SECTOR_LABELS: Record<SearchSector, string> = {
+export const SECTOR_LABELS: Record<SearchSector, string> = {
   education: "Education jobs",
   healthcare: "Healthcare jobs",
   public_service: "Government and public service jobs",

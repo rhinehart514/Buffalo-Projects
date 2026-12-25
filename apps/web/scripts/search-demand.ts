@@ -1,11 +1,12 @@
 #!/usr/bin/env tsx
 /**
  * Aggregates the last 28 days of public search demand into typed intents and
- * zero/low-result gaps.
+ * zero/low-result gaps, and adds up the daily counts of searches that found
+ * little or nothing on every public search.
  *
  *   pnpm data:demand            write artifacts/search-demand.json and the admin
  *                               report (searchDemandReports/latest); delete logs
- *                               older than 30 days
+ *                               and counts older than 30 days
  *   pnpm data:demand --dry-run  write the artifact only
  *
  * Needs FIREBASE_SERVICE_ACCOUNT_BASE64. TYPESAFE_API_KEY lets Jev classify
@@ -20,6 +21,11 @@ import {
   DEMAND,
   DEMAND_REPORT_PATH,
 } from "../src/demand/aggregate";
+import { aggregateLookedFor } from "../src/demand/lookedForReport";
+import {
+  SEARCH_MISS_COLLECTION,
+  SearchMissDaySchema,
+} from "../src/demand/lookedForStore";
 import {
   DEMAND_RETENTION_DAYS,
   SEARCH_DEMAND_COLLECTION,
@@ -55,10 +61,23 @@ async function main(): Promise<void> {
     return [parsed.data];
   });
 
+  const counts = adminDb.collection(SEARCH_MISS_COLLECTION);
+  const missDays = (await counts.where("day", ">=", since).get()).docs.flatMap(
+    (doc) => {
+      const parsed = SearchMissDaySchema.safeParse(doc.data());
+      if (!parsed.success) {
+        unreadable += 1;
+        return [];
+      }
+      return [parsed.data];
+    },
+  );
+
   const stats = emptyJevStats();
   const live = jevRunner();
   const report = await aggregateDemand({
     signals,
+    lookedFor: aggregateLookedFor(missDays),
     since,
     until,
     generatedAt: now.toISOString(),
@@ -75,21 +94,23 @@ async function main(): Promise<void> {
   let deleted = 0;
   if (!dryRun) {
     await adminDb.doc(DEMAND_REPORT_PATH).set(report);
-    const expired = await logs
-      .where("day", "<", daysBefore(now, DEMAND_RETENTION_DAYS))
-      .get();
-    for (let index = 0; index < expired.docs.length; index += 400) {
-      const batch = adminDb.batch();
-      for (const doc of expired.docs.slice(index, index + 400)) {
-        batch.delete(doc.ref);
+    for (const collection of [logs, counts]) {
+      const expired = await collection
+        .where("day", "<", daysBefore(now, DEMAND_RETENTION_DAYS))
+        .get();
+      for (let index = 0; index < expired.docs.length; index += 400) {
+        const batch = adminDb.batch();
+        for (const doc of expired.docs.slice(index, index + 400)) {
+          batch.delete(doc.ref);
+        }
+        await batch.commit();
       }
-      await batch.commit();
+      deleted += expired.size;
     }
-    deleted = expired.size;
   }
 
   console.log(
-    `${report.searches} searches, ${report.shapes} shapes, ${report.gaps.length} gaps (classifier ${report.classifier}; Jev calls ${stats.calls}, cache hits ${stats.cacheHits}); ${unreadable} unreadable, ${deleted} expired logs deleted -> ${OUTPUT_PATH}`,
+    `${report.searches} searches, ${report.shapes} shapes, ${report.gaps.length} gaps (classifier ${report.classifier}; Jev calls ${stats.calls}, cache hits ${stats.cacheHits}); ${unreadable} unreadable, ${deleted} expired records deleted -> ${OUTPUT_PATH}`,
   );
 }
 

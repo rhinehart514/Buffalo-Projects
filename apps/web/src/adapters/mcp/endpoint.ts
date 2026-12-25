@@ -8,6 +8,10 @@ import { asksForToolList, leanToolListBody } from "./leanToolList";
 import { readOpenRequest, withSecuritySchemes } from "./openCalls";
 import { createPublicMcpServer } from "./publicServer";
 
+import { agentSearches } from "@/demand/agentSearches";
+import { countSearches } from "@/demand/lookedForStore";
+import { searchGapsOptions } from "@/demand/publicGaps";
+import { DEMAND_BUDGET_MS } from "@/demand/record";
 import { publicFinds } from "@/inbox/findsRuntime";
 import { publicJobReporting } from "@/jobs/reports/reporting";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
@@ -17,6 +21,7 @@ import {
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
 import { getSiteUrl } from "@/lib/siteOrigin";
+import { within } from "@/lib/within";
 import { logMcpRefusal, logMcpUsage } from "@/ops/mcpUsage";
 import {
   recordAgentCalls,
@@ -168,6 +173,12 @@ export interface AgentMcpDependencies {
     grant: ActorGrant,
     calls: readonly AgentCallInput[],
   ) => Promise<void>;
+  /** Adds the searches in an answered request to the day's counts. Never throws. */
+  countSearches: (
+    request: Request,
+    body: string,
+    answer: string,
+  ) => Promise<void>;
 }
 
 const defaultDependencies: AgentMcpDependencies = {
@@ -184,6 +195,7 @@ const defaultDependencies: AgentMcpDependencies = {
         canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
         waitingCount: () => countWaiting(adminDb, grant),
       },
+      searchGaps: searchGapsOptions(),
     }),
   createOpenServer: (request, listsOwnTools) =>
     createPublicMcpServer({
@@ -193,10 +205,13 @@ const defaultDependencies: AgentMcpDependencies = {
       finds: publicFinds(ipIdentifier(request)),
       record: listsOwnTools ? { canManage: false } : false,
       signedOut: true,
+      searchGaps: searchGapsOptions(),
     }),
   baseUrl: getSiteUrl,
   recordCalls: (grant, calls) =>
     recordAgentCalls(adminDb, grant, calls, new Date()),
+  countSearches: (request, body, answer) =>
+    countSearches(request, "agent", agentSearches(request, body, answer)),
 };
 
 const toolCallSchema = z.object({
@@ -331,6 +346,10 @@ export function createAgentMcpPostHandler(
       await dependencies
         .recordCalls(grant, answeredRecordCalls(body, raw))
         .catch(() => undefined);
+      await within(
+        dependencies.countSearches(request, body, raw),
+        DEMAND_BUDGET_MS,
+      );
       return response;
     } finally {
       await logMcpUsage(request, endpoint, {
@@ -411,6 +430,10 @@ async function answerOpen(
   try {
     const { response, raw } = await runMcp(server, request, body, true);
     answered = raw;
+    await within(
+      dependencies.countSearches(request, body, raw),
+      DEMAND_BUDGET_MS,
+    );
     return response;
   } finally {
     await logMcpUsage(request, endpoint, {

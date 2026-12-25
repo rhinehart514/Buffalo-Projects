@@ -107,6 +107,12 @@ const RATE_LIMITS = {
     limit: 60,
     windowSeconds: HOUR,
   },
+  // One finished list search each, added to a daily count. Per IP.
+  "api.search-miss-public": {
+    backend: "local",
+    limit: 60,
+    windowSeconds: HOUR,
+  },
   // Each lookup may ask the city or the state several questions. Per IP.
   "api.public-records": { backend: "local", limit: 30, windowSeconds: MINUTE },
   // Each paste reads a service's pages (or GitHub) for the person; a busy

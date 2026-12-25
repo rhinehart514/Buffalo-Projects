@@ -38,6 +38,7 @@ const HANDLED_ELSEWHERE: ReadonlyMap<string, string> = new Map([
   ["health", "the uptime probe"],
   ["systemLogs", "admin log lines"],
   ["searchDemand", "counts only"],
+  ["searchMissDays", "counts only"],
   ["teams", "departTeams deletes one nobody else is on"],
   // Names a person and stays today. Deleting these is an open decision.
   ["employerReads", "keeps the address an employer's link was sent to"],
