@@ -1,12 +1,15 @@
-import { shortEventDate } from "./eventPageMeta";
+import { shortEventDate, titleVenue } from "./eventPageMeta";
 
+import { HOLIDAY_THEMES } from "@/events/holidays";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
+import { eventTopicsFor } from "@/events/topics";
 import {
   eventVenueLabel,
   findKnownVenue,
   isVenueUnknown,
 } from "@/events/venues";
+import { nextInRing } from "@/jobs/relatedJobs";
 import { eventPath } from "@/lib/pagePaths";
 
 export interface RelatedEventLink {
@@ -15,6 +18,8 @@ export interface RelatedEventLink {
   readonly name: string;
   readonly date: string;
   readonly dateLabel: string;
+  /** The venue's short name, where a list shows it. */
+  readonly place?: string | null;
 }
 
 export interface RelatedEvents {
@@ -24,6 +29,8 @@ export interface RelatedEvents {
   readonly atVenue: readonly RelatedEventLink[];
   /** Other upcoming programs by the same host. */
   readonly byHost: readonly RelatedEventLink[];
+  /** Events of the same kind that day, at other venues by other hosts. */
+  readonly sameDay: readonly RelatedEventLink[];
 }
 
 const SERIES_LIMIT = 6;
@@ -42,6 +49,14 @@ function venueKey(event: PublishedEvent): string | null {
   return (
     findKnownVenue(label, event.host)?.name ?? label.replace(/\s+/gu, " ")
   ).toLowerCase();
+}
+
+/** The topics and holidays an event belongs to. */
+function kindsOf(event: PublishedEvent): string[] {
+  return [
+    ...eventTopicsFor(event),
+    ...HOLIDAY_THEMES.filter((theme) => theme.matches(event)),
+  ].map(({ slug }) => slug);
 }
 
 /**
@@ -117,5 +132,32 @@ export function relatedEvents(
     .slice(0, LIST_LIMIT)
     .map(link);
   const atVenue = venueRows.map(link);
-  return { seriesDates, atVenue, byHost };
+  // The host's own page can't say what else like it is on that day. One row
+  // per host, or a library's branches would fill the list. Each page starts
+  // at its own place in the day, so the links spread over every event.
+  const day = eventUpcomingDate(event, today);
+  const kinds = new Set(kindsOf(event));
+  const hosts = new Set([event.organization.id]);
+  const elsewhere = others.filter(({ candidate, date }) => {
+    if (
+      date !== day ||
+      hosts.has(candidate.organization.id) ||
+      (place !== null && venueKey(candidate) === place) ||
+      !kindsOf(candidate).some((kind) => kinds.has(kind))
+    ) {
+      return false;
+    }
+    hosts.add(candidate.organization.id);
+    return true;
+  });
+  const sameDay = nextInRing(
+    elsewhere,
+    ({ candidate }) => candidate.id,
+    event.id,
+    LIST_LIMIT,
+  ).map((row) => ({
+    ...link(row),
+    place: titleVenue(row.candidate.venue, row.candidate.host),
+  }));
+  return { seriesDates, atVenue, byHost, sameDay };
 }

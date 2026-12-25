@@ -81,9 +81,11 @@ import {
   isIndexableJobPage,
   jobDescriptionHtml,
 } from "@/jobs/publishedDescriptions";
+import { getPublicJobs } from "@/jobs/read";
 import { nextInRing } from "@/jobs/relatedJobs";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
 import { rolePath } from "@/jobs/roles";
+import { sameWorkElsewhere } from "@/jobs/sameWork";
 import { employerPayWords, shortPay } from "@/jobs/shortPay";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { counted } from "@/lib/counted";
@@ -506,6 +508,11 @@ export default async function JobDetailPage({ params }: Props) {
         5,
       )
     : [];
+  // What the employer's own page can't show: who else here hires for it.
+  const sameWork = sameWorkElsewhere(
+    composed.record,
+    getPublicJobs(new Date(), jobs),
+  );
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     ...breadcrumbList([
@@ -666,17 +673,39 @@ export default async function JobDetailPage({ params }: Props) {
       cover={cover}
       figures={figures}
       after={
-        skills.length > 0 || descriptionHtml ? (
-          <DetailSection id="posting-says" title="What the posting says">
-            <PostingSkills skills={skills} />
-            {descriptionHtml ? (
-              <div className={styles["description"]}>
-                <h3 className={styles["descriptionTitle"]}>Full description</h3>
-                <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
-              </div>
-            ) : null}
-          </DetailSection>
-        ) : null
+        <>
+          {skills.length > 0 || descriptionHtml ? (
+            <DetailSection id="posting-says" title="What the posting says">
+              <PostingSkills skills={skills} />
+              {descriptionHtml ? (
+                <div className={styles["description"]}>
+                  <h3 className={styles["descriptionTitle"]}>
+                    Full description
+                  </h3>
+                  <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+                </div>
+              ) : null}
+            </DetailSection>
+          ) : null}
+          {sameWork.length > 0 ? (
+            <DetailSection id="same-work" title="Same kind of work elsewhere">
+              <nav
+                className={styles["links"]}
+                aria-label="Same kind of work elsewhere"
+              >
+                {sameWork.map((job) => (
+                  <Link
+                    key={jobPath(job)}
+                    href={jobPath(job)}
+                    className="focus-blue"
+                  >
+                    {job.title} · {employerName(job)}
+                  </Link>
+                ))}
+              </nav>
+            </DetailSection>
+          ) : null}
+        </>
       }
       structuredData={[
         breadcrumbSchema,

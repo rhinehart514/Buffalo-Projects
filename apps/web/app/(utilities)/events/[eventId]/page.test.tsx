@@ -1,7 +1,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import EventDetailPage, { generateStaticParams } from "./page";
+import EventDetailPage, {
+  generateMetadata,
+  generateStaticParams,
+} from "./page";
 
 import * as runtime from "@/composition/objects";
 import * as eventRead from "@/events/readContext";
@@ -319,6 +322,10 @@ describe("event detail page", () => {
       },
     });
     eventId = endedId;
+    // Two weeks on, people still land on it, but search is asked to let go.
+    await expect(
+      generateMetadata({ params: Promise.resolve({ eventId }) }),
+    ).resolves.toMatchObject({ robots: { index: false, follow: true } });
     await renderPage();
     expect(
       screen.getByRole("heading", { level: 1, name: "Blue October" }),

@@ -3,6 +3,7 @@ import { eventIdDate } from "./identity";
 import type { EventSourceRecord } from "./schema";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
+import { addDays } from "@/time/buffaloDate";
 
 /**
  * An event that already happened, with the facts its source stated. The page
@@ -73,17 +74,26 @@ export function findEndedEvent(
   };
 }
 
-/** Ended pages stay in the sitemap this long after the date. */
-export const ENDED_SITEMAP_DAYS = 180;
+/**
+ * An ended page stays in search this many days after its date. Searches for
+ * an event stop with it: pages for December 10 to 12 went from 178 Google
+ * impressions on the 12th to 10 on the 14th. By December 25 the sitemap
+ * offered 1,778 ended pages against 767 upcoming ones.
+ */
+const ENDED_SEARCH_DAYS = 3;
+
+/** Whether search may still hold the page of an event that ended on `date`. */
+export function endedEventInSearch(date: string, today: string): boolean {
+  return date >= addDays(today, -ENDED_SEARCH_DAYS);
+}
 
 /**
  * Ended events worth listing in the sitemap: those whose page says more than
  * a name and a date (a venue or the organizer's link), and whose date is
- * recent. Older pages keep answering; they just stop being offered.
+ * days old. Older pages keep answering, noindex.
  */
 export function listEndedEventsForSitemap(
   context: EndedEventContext,
-  earliestDate: string,
 ): EndedEvent[] {
   const ids = new Set<string>([
     ...context.records.map((record) => record.id),
@@ -94,7 +104,7 @@ export function listEndedEventsForSitemap(
     const ended = findEndedEvent(id, context);
     if (
       ended &&
-      ended.date >= earliestDate &&
+      endedEventInSearch(ended.date, context.today) &&
       (ended.venue !== null || ended.sourceUrl !== null)
     ) {
       found.push(ended);

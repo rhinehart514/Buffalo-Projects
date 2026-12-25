@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { findEndedEvent, listEndedEventsForSitemap } from "./endedEvent";
+import {
+  endedEventInSearch,
+  findEndedEvent,
+  listEndedEventsForSitemap,
+} from "./endedEvent";
 import { endedEventStructuredData } from "./eventStructuredData";
 import { eventPageDescriptors } from "./pageDescriptors";
 import type { EventSourceRecord } from "./schema";
@@ -93,20 +97,29 @@ describe("findEndedEvent", () => {
 });
 
 describe("ended events in the sitemap", () => {
-  it("lists recent ended events that have more than a name and date", () => {
-    const listed = listEndedEventsForSitemap(context, "2026-06-01");
-    expect(listed.map((event) => event.id)).toEqual([
-      "blue-october-foiled-2026-11-11",
-      "kept-show-2026-11-05",
-    ]);
-    expect(listEndedEventsForSitemap(context, "2026-11-10")).toHaveLength(1);
+  it("lists an ended event for three days, then drops it", () => {
+    const listedOn = (day: string) =>
+      listEndedEventsForSitemap({ ...context, today: day }).map(
+        (event) => event.id,
+      );
+    expect(listedOn("2026-11-08")).toEqual(["kept-show-2026-11-05"]);
+    expect(listedOn("2026-11-14")).toEqual(["blue-october-foiled-2026-11-11"]);
+    expect(listedOn("2026-11-15")).toEqual([]);
+    expect(endedEventInSearch("2026-11-11", "2026-11-14")).toBe(true);
+    expect(endedEventInSearch("2026-11-11", "2026-11-15")).toBe(false);
+  });
+
+  it("never lists one with only a name and date", () => {
+    expect(
+      listEndedEventsForSitemap({ ...context, today: "2026-10-02" }),
+    ).toEqual([]);
   });
 
   it("dates each entry by when the event left its source", () => {
     const pages = eventPageDescriptors({
       events: [],
       records: [record],
-      today,
+      today: "2026-11-13",
       firstSeen: ledger,
     });
     const blue = pages.find(

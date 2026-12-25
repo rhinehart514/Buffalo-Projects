@@ -63,6 +63,43 @@ describe("relatedEvents", () => {
     expect(byHost.map((row) => row.id)).toEqual(["crafts"]);
   });
 
+  it("lists the same topic that day, once per host, at other venues", () => {
+    const third = { id: "org-third", name: "Third" };
+    const show = event("band", "Live concert", "Town Ballroom", "2026-11-07");
+    const { sameDay } = relatedEvents(
+      show,
+      [
+        show,
+        event("gig", "Jazz concert", "Kleinhans", "2026-11-07", other),
+        event("gig-2", "Rock concert", "Babeville", "2026-11-07", other),
+        event("late", "Folk concert", "Babeville", "2026-11-08", third),
+        event("same-room", "Concert", "Town Ballroom", "2026-11-07", third),
+        event("same-host", "Choir concert", "Kleinhans", "2026-11-07"),
+        event("tax", "Tax filing help", "Babeville", "2026-11-07", third),
+      ].map((row) => ({ ...row, type: "event", audience: "" })),
+      today,
+    );
+    expect(sameDay.map((row) => row.id)).toEqual(["gig"]);
+    expect(sameDay[0]?.dateLabel).toBe("Nov 7");
+  });
+
+  it("puts a New Year's party beside the other parties, not a book sale", () => {
+    const party = event("party", "Best NYE Party", "RiverWorks", "2026-12-31");
+    const { sameDay } = relatedEvents(
+      { ...party, type: "event", audience: "" },
+      [
+        party,
+        event("gala", "New Year's Eve Gala", "Statler", "2026-12-31", other),
+        event("sale", "Book Sale", "Central Library", "2026-12-31", {
+          id: "org-third",
+          name: "Third",
+        }),
+      ].map((row) => ({ ...row, type: "event", audience: "" })),
+      today,
+    );
+    expect(sameDay.map((row) => row.id)).toEqual(["gala"]);
+  });
+
   it("lists no venue neighbors for an online event", () => {
     const online = event("talk", "Talk", "Zoom", "2026-11-07");
     expect(
