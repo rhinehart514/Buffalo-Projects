@@ -6,8 +6,11 @@ import {
   goalsSummary,
   nowAnswer,
   personSummary,
+  type Json,
 } from "buffalo-projects-mcp/servers";
 import { describe, expect, it } from "vitest";
+
+import { nextStageOf } from "@/projectRecord/nextStage";
 
 const SITE = "https://buffaloprojects.com";
 
@@ -49,7 +52,11 @@ describe("buffalo.now", () => {
             nextStage: {
               to: "live",
               items: [
-                { label: "A site linked", done: false },
+                {
+                  label: "A site or package linked",
+                  done: false,
+                  kinds: ["site", "package"],
+                },
                 {
                   label: "The site passes a real check, or a deploy is read",
                   done: false,
@@ -113,7 +120,7 @@ describe("buffalo.now", () => {
     // The next Stage carries what is left and the call that links a source.
     expect(answer.goals[3]).toMatchObject({
       left: [
-        "A site linked",
+        "A site or package linked",
         "The site passes a real check, or a deploy is read",
       ],
       call: 'buffalo.attach { projectId: "p1", kind: "site", ref: <its address> }',
@@ -136,6 +143,211 @@ describe("buffalo.now", () => {
       '1. Apply to Launch NY Seed (Koda) · by 2027-01-15 · your person\'s move · left: A draft from its packet; A person reviews it and sends it to the program · closes on: A submission recorded with its receipt: buffalo.record kind submission · give them https://example.org/seed: buffalo.funding { projectId: "p1", programId: "launch-ny-seed" }',
     );
     expect(text).not.toMatch(/\b(should|try|consider|you need)\b/iu);
+  });
+
+  it("lets an Idea show its work anywhere it is, not only in a repo", () => {
+    const answer = nowAnswer({
+      site: SITE,
+      portfolio,
+      handoffs: null,
+      week: null,
+      focus: {
+        id: "p1",
+        record: {
+          state: {
+            nextStage: nextStageOf({ status: "active" }, "idea", []),
+          },
+        },
+      },
+    });
+    expect(answer.goals[0]?.left[0]).toContain("site, shop, channel or repo");
+    expect(answer.goals[0]?.call).toBe(
+      'buffalo.attach { projectId: "p1", kind: <"repo" for a repository, "site" for any other address>, ref: <its address> }',
+    );
+    // Once a shop is linked, the read is what is left, not another source.
+    const linked = nowAnswer({
+      site: SITE,
+      portfolio,
+      handoffs: null,
+      week: null,
+      focus: {
+        id: "p1",
+        record: {
+          state: {
+            nextStage: nextStageOf({ status: "active" }, "idea", [
+              { kind: "store" },
+            ]),
+          },
+        },
+      },
+    });
+    expect(linked.goals[0]).toMatchObject({
+      left: ["Read from it: a product listed"],
+      call: 'buffalo.project { projectId: "p1" }',
+    });
+  });
+
+  describe("what a project's people added to it", () => {
+    const item = (
+      kind: "event" | "job" | "funding",
+      slug: string,
+      date: string | null,
+      state = "open",
+    ) => ({
+      path: `/${kind === "funding" ? kind : `${kind}s`}/${slug}`,
+      kind,
+      title: `The ${slug}`,
+      organization: "A host",
+      date,
+      detail: null,
+      addedAt: "2026-12-10T00:00:00.000Z",
+      state,
+    });
+    const program = (
+      id: string,
+      deadline: string,
+      fit = "open",
+      more = {},
+    ) => ({
+      id,
+      name: `The ${id}`,
+      deadline,
+      status: "deadline",
+      fit,
+      sourceUrl: `https://example.org/${id}`,
+      ...more,
+    });
+    const answerFor = (
+      added: Json[],
+      programs: Json[] = [],
+      handoffs: Json | null = null,
+    ) =>
+      nowAnswer({
+        site: SITE,
+        at: AT,
+        portfolio,
+        handoffs,
+        week: null,
+        focus: {
+          id: "p1",
+          record: { added },
+          funding: { programs },
+        },
+      });
+
+    it("comes before a sooner program nobody chose, each with its own date and link", () => {
+      const answer = answerFor(
+        [
+          item("funding", "seed", "2027-01-20"),
+          item("event", "build-night", "2026-12-29"),
+          item("event", "over", "2026-12-16"),
+        ],
+        [program("other", "2026-12-18"), program("seed", "2027-01-20")],
+      );
+      expect(
+        answer.goals.map((goal) => [goal.from, goal.kind, goal.by, goal.link]),
+      ).toEqual([
+        ["added", "event", "2026-12-29", `${SITE}/events/build-night`],
+        ["added", "funding", "2027-01-20", `${SITE}/funding/seed`],
+        ["program", undefined, "2026-12-18", "https://example.org/other"],
+      ]);
+      expect(answer.goals[1]?.call).toBe(
+        'buffalo.funding { projectId: "p1", programId: "seed" }',
+      );
+      const text = goalsSummary(answer.goals, answer.done);
+      expect(text).toContain(
+        "1. Event added to it: The build-night, A host (Koda) · on 2026-12-29",
+      );
+      expect(text).toContain("· closes 2027-01-20 ·");
+      expect(text).not.toMatch(/\b(recommend|should|for you)/iu);
+    });
+
+    it("counts what has no date, and never says one we no longer list has closed", () => {
+      const answer = answerFor([
+        item("event", "first", "2026-12-20"),
+        item("event", "second", "2026-12-21"),
+        item("job", "third", "2026-12-22"),
+        item("event", "fourth", "2026-12-23"),
+        item("job", "open-ended", null),
+        item("event", "vanished", "2026-12-30", "gone"),
+      ]);
+      expect(answer.goals.map((goal) => goal.by)).toEqual([
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+      ]);
+      expect(answer.now).toEqual([
+        {
+          kind: "added",
+          what: "Also added to it: 1 later; 1 with no date; The vanished, not listed on Buffalo Projects now",
+          call: 'buffalo.project { projectId: "p1" }',
+        },
+      ]);
+    });
+
+    it("drops one someone already applied to, and says when a date changed", () => {
+      const answer = answerFor(
+        [
+          item("funding", "sent", "2027-01-05"),
+          item("event", "shifted", "2027-01-06", "moved"),
+        ],
+        [program("sent", "2027-01-05", "open", { submitted: true })],
+      );
+      expect(answer.goals.map((goal) => goal.goal)).toEqual([
+        "Event added to it: The shifted, A host, its date changed since",
+      ]);
+    });
+
+    it("keeps the answer at seven goals and takes a program's place, never a handoff's", () => {
+      const answer = answerFor(
+        Array.from({ length: 40 }, (_, n) =>
+          item("event", `e${n}`, "2026-12-20"),
+        ),
+        ["a", "b", "c", "d", "e"].map((id) => program(id, "2027-01-15")),
+        { waiting: [{ ask: "Review the page" }, { ask: "Check the copy" }] },
+      );
+      expect(answer.goals.map((goal) => goal.from)).toEqual([
+        "added",
+        "added",
+        "added",
+        "program",
+        "program",
+        "handoff",
+        "handoff",
+      ]);
+      expect(answer.next).toMatch(/^3 more goals are in play/u);
+      expect(JSON.stringify(answer).length).toBeLessThan(6_000);
+    });
+
+    it("keeps every handoff ahead of things added for later", () => {
+      const answer = answerFor(
+        ["a", "b", "c"].map((id) => item("event", id, "2027-03-01")),
+        [],
+        { waiting: Array.from({ length: 7 }, (_, n) => ({ ask: `Do ${n}` })) },
+      );
+      expect(answer.goals.map((goal) => goal.goal)).toEqual(
+        Array.from({ length: 7 }, (_, n) => `Do ${n}`),
+      );
+    });
+
+    it("says when a program opens, and that one we can't check may still be on", () => {
+      const answer = answerFor([
+        { ...item("funding", "later", "2027-02-10"), opensAt: "2027-01-11" },
+        item("event", "quiet", "2027-02-11", "unchecked"),
+      ]);
+      expect(answer.goals.map((goal) => goal.goal)).toEqual([
+        "Funding added to it: The later, A host, applications open 2027-01-11",
+        "Event added to it: The quiet, A host, we can't check it right now",
+      ]);
+    });
+
+    it("never presents a program whose page we can't decide as one the project meets", () => {
+      const answer = answerFor([], [program("grant", "2027-01-15", "check")]);
+      expect(answer.goals).toEqual([]);
+      expect(answer.now[0]?.what).toBe(
+        "The grant closes 2027-01-15; we can't tell from its page whether it takes this project, so a person reads it first",
+      );
+    });
   });
 
   it("leaves a project on the back burner without a Stage goal", () => {
@@ -361,7 +573,10 @@ describe("buffalo.now", () => {
             ],
           },
         ],
-        savedChanges: [{ title: "Came down" }],
+        savedChanges: [
+          { title: "Came down", change: "closed" },
+          { title: "Can't tell", change: "unchecked" },
+        ],
         applications: [],
       },
       focus: null,

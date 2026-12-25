@@ -1,4 +1,4 @@
-import { accountDeletionPreview } from "@/builders/deletionPreview";
+import { accountDeletionPreview } from "@/account/deletionPreview";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";

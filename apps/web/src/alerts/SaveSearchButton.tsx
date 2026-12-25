@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { BellSimple } from "@/icons";
-import type { PublicMapLayer } from "@/map/types";
+import type { PublicMapLayer } from "@/search/types";
 
 export function SaveSearchButtonContent({
   query,

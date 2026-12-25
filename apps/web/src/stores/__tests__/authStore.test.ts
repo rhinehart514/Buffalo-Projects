@@ -13,7 +13,6 @@ const mocks = vi.hoisted(() => ({
   waitForAuthInit: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
-  register: vi.fn(),
   onAuthStateChange: vi.fn(),
   isFirebaseConfigured: true,
 }));
@@ -23,7 +22,6 @@ vi.mock("@/services/firebaseAuth", () => ({
     waitForAuthInit: (...a: unknown[]) => mocks.waitForAuthInit(...a),
     signIn: (...a: unknown[]) => mocks.signIn(...a),
     signOut: (...a: unknown[]) => mocks.signOut(...a),
-    register: (...a: unknown[]) => mocks.register(...a),
     onAuthStateChange: (cb: (u: unknown) => void) =>
       mocks.onAuthStateChange(cb),
   },
@@ -174,7 +172,6 @@ describe("authStore", () => {
     // Stale session survived in zustand but Firebase resolved to null.
     useAuthStore.setState({
       user: mockUser as any,
-      builderHandle: "stale-handle",
     });
     mocks.waitForAuthInit.mockResolvedValueOnce({
       user: null,
@@ -185,7 +182,6 @@ describe("authStore", () => {
     await useAuthStore.getState().initialize();
 
     expect(useAuthStore.getState().user).toBeNull();
-    expect(useAuthStore.getState().builderHandle).toBeNull();
     expect(useAuthStore.getState().initialized).toBe(true);
   });
 
@@ -193,7 +189,6 @@ describe("authStore", () => {
     // Slow network: Firebase didn't answer. Keep the optimistic session.
     useAuthStore.setState({
       user: mockUser as any,
-      builderHandle: "kept-handle",
     });
     mocks.waitForAuthInit.mockResolvedValueOnce({
       user: null,
@@ -204,7 +199,6 @@ describe("authStore", () => {
     await useAuthStore.getState().initialize();
 
     expect(useAuthStore.getState().user?.uid).toBe("user-abc");
-    expect(useAuthStore.getState().builderHandle).toBe("kept-handle");
   });
 
   it("signs in and updates state", async () => {
@@ -234,38 +228,20 @@ describe("authStore", () => {
     expect(useAuthStore.getState().error).toBe("Sign in failed");
   });
 
-  it("signs up and sets user", async () => {
-    mocks.register.mockResolvedValueOnce(mockUser);
-    await useAuthStore.getState().signUp("email", "pw", {});
-    expect(useAuthStore.getState().user?.email).toBe("user@example.com");
-  });
-
-  it("sets error and re-throws on sign up failure", async () => {
-    mocks.register.mockRejectedValueOnce(
-      new Error("Email address is already registered"),
-    );
-    await expect(
-      useAuthStore.getState().signUp("dup@email.com", "pw", {}),
-    ).rejects.toThrow("Email address is already registered");
-    expect(useAuthStore.getState().error).toBe(
-      "Email address is already registered",
-    );
-  });
-
-  it("keeps auth resolution complete while sign up is pending", async () => {
-    let rejectRegistration: ((error: Error) => void) | undefined;
-    mocks.register.mockImplementation(
+  it("keeps auth resolution complete while sign in is pending", async () => {
+    let rejectSignIn: ((error: Error) => void) | undefined;
+    mocks.signIn.mockImplementation(
       () =>
         new Promise((_resolve, reject) => {
-          rejectRegistration = reject;
+          rejectSignIn = reject;
         }),
     );
-    const signup = useAuthStore.getState().signUp("email", "pw", {});
+    const signIn = useAuthStore.getState().signIn("email", "pw");
     expect(useAuthStore.getState().loading).toBe(false);
     expect(useAuthStore.getState().submitting).toBe(true);
-    await vi.waitFor(() => expect(rejectRegistration).toBeDefined());
-    rejectRegistration!(new Error("Already registered"));
-    await expect(signup).rejects.toThrow("Already registered");
+    await vi.waitFor(() => expect(rejectSignIn).toBeDefined());
+    rejectSignIn!(new Error("Wrong password"));
+    await expect(signIn).rejects.toThrow("Wrong password");
     expect(useAuthStore.getState().submitting).toBe(false);
   });
 

@@ -2,6 +2,7 @@ import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
+import { annualMinimumPay } from "../facts";
 import {
   applyDestination,
   confirmationPlace,
@@ -9,13 +10,11 @@ import {
   isAlwaysHiring,
   possessive,
 } from "../listingTrust";
+import { employerPayRange } from "../payFactAdmission";
 import { PUBLISHED_JOBS_SNAPSHOT } from "../publishedSnapshot";
 import type { JobSourceRun, PublishedJob } from "../schema";
-import {
-  employerPostedPayRange,
-  employerStatedPay,
-  jobSourceConfirmation,
-} from "../trust";
+import { toPublicJob } from "../searchHelpers";
+import { employerStatedPay, jobSourceConfirmation } from "../trust";
 
 import { groupRequisitions } from "@/queries/jobListingPresentation";
 
@@ -345,7 +344,7 @@ describe("applyDestination", () => {
   });
 });
 
-describe("employerPostedPayRange", () => {
+describe("employerPayRange", () => {
   const disclosed = {
     original: "$22 - $25 per hour",
     currency: "USD",
@@ -359,14 +358,14 @@ describe("employerPostedPayRange", () => {
   } as const;
 
   it("returns the amounts behind the posted pay", () => {
-    expect(employerPostedPayRange(job({ compensation: disclosed }))).toEqual({
+    expect(employerPayRange(job({ compensation: disclosed }))).toEqual({
       min: 22,
       max: 25,
       period: "hour",
       currency: "USD",
     });
     expect(
-      employerPostedPayRange(
+      employerPayRange(
         job({
           facts: {
             ...base.facts,
@@ -383,12 +382,12 @@ describe("employerPostedPayRange", () => {
 
   it("never returns an estimate or pay that is not a rate", () => {
     expect(
-      employerPostedPayRange(
+      employerPayRange(
         job({ compensation: { ...disclosed, provenance: "estimated" } }),
       ),
     ).toBeNull();
     expect(
-      employerPostedPayRange(
+      employerPayRange(
         job({
           compensation: {
             ...disclosed,
@@ -400,7 +399,7 @@ describe("employerPostedPayRange", () => {
         }),
       ),
     ).toBeNull();
-    expect(employerPostedPayRange(job())).toBeNull();
+    expect(employerPayRange(job())).toBeNull();
   });
 });
 
@@ -490,5 +489,48 @@ describe("employerStatedPay wording without an amount", () => {
         }),
       ),
     ).toBeNull();
+  });
+});
+
+describe("one rule for the employer's own pay", () => {
+  const commission = {
+    original: "$2,003 average monthly commission",
+    currency: "USD",
+    min: 2003,
+    max: null,
+    period: "month",
+    provenance: "disclosed",
+    annualMin: null,
+    annualMax: null,
+    annualization: "not_available",
+  } as const;
+  const hourly = {
+    value: { min: 18, max: 18, period: "hour", currency: "USD" },
+    quote: "The base rate is $18 an hour",
+    origin: "description",
+  } as const;
+
+  it("shows, serves and compares the same pay when the field is not base pay", () => {
+    const opening = job({
+      compensation: commission,
+      facts: { ...base.facts, pay: hourly },
+    });
+    expect(employerStatedPay(opening)).toBe("$18 an hour");
+    expect(employerPayRange(opening)).toEqual(hourly.value);
+    expect(annualMinimumPay(opening)).toBe(18 * 2080);
+    expect(toPublicJob(opening, GENERATED_AT).facts.pay).toEqual(hourly);
+  });
+
+  it("serves no pay the site would not show", () => {
+    const opening = job({
+      compensation: null,
+      facts: {
+        ...base.facts,
+        pay: { ...hourly, quote: "$18 an hour average with tips" },
+      },
+    });
+    expect(employerStatedPay(opening)).toBeNull();
+    expect(annualMinimumPay(opening)).toBeNull();
+    expect(toPublicJob(opening, GENERATED_AT).facts.pay).toBeNull();
   });
 });

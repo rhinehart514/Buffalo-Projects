@@ -3,7 +3,7 @@ import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 
 import { Checkbox } from "./Checkbox";
-import { Plate, plateClassName } from "./Plate";
+import { Plate } from "./Plate";
 import { Skeleton } from "./Skeleton";
 import { StatusWord } from "./StatusWord";
 import { Tag, tagVariants } from "./Tag";
@@ -55,9 +55,6 @@ describe("surface primitive contracts", () => {
     expect(sheet).not.toHaveClass("ui-surface");
     // Its geometry is fixed, so it carries no padding or radius state.
     expect(sheet).not.toHaveAttribute("data-padding");
-    expect(plateClassName({ variant: "raised" })).toBe(
-      "ui-surface ui-surface-raised",
-    );
   });
 
   it("gives every tag tone the one tag recipe", () => {

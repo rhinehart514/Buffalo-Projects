@@ -11,7 +11,7 @@ if (
   process.env["RECORD_EMULATOR_PROJECT"] !== "demo-buffalo-record"
 ) {
   throw new Error(
-    "Run these through scripts/test-project-record-isolated.mjs; they need their own emulator",
+    "Run these with `pnpm test:record`; they need their own emulator",
   );
 }
 
@@ -41,7 +41,10 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/projectRecord/*.integration.test.ts"],
+    include: [
+      "tests/projectRecord/*.integration.test.ts",
+      "tests/building/*.integration.test.ts",
+    ],
     fileParallelism: false,
     testTimeout: 180_000,
     hookTimeout: 60_000,

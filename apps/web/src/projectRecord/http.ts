@@ -1,5 +1,6 @@
 import "server-only";
 
+import { AGENT_SCOPE_SETS } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -11,12 +12,12 @@ import {
 import { personGrant, verifyAgentKey } from "./store";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
-import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 import { BodyReadError, parseJsonBody } from "@/lib/http/body";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
+import { verifyApiKey } from "@/services/http/apiKeyAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export { projectRecordEnabledFor } from "./core";
 
@@ -50,7 +51,7 @@ export async function authenticateRecord(
       ? {
           actor: accountKeyActor(legacy.uid),
           principalId: legacy.uid,
-          scopes: ["read", "record", "sources"],
+          scopes: AGENT_SCOPE_SETS.accountKey,
           projectIds: null,
         }
       : null;

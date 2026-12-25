@@ -3,11 +3,12 @@ import type { z } from "zod";
 import { curatedCheckStatus } from "@/events/curatedCheck";
 import type { EventsRefreshReportSchema } from "@/events/refreshReport";
 import type { JobsRefreshReportSchema } from "@/jobs/refreshReport";
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
 
 export type JobsRefreshReport = z.infer<typeof JobsRefreshReportSchema>;
 export type EventsRefreshReport = z.infer<typeof EventsRefreshReportSchema>;
 
-export type TriageStatus = "failed" | "partial" | "retained" | "skipped";
+type TriageStatus = "failed" | "partial" | "retained" | "skipped";
 
 export interface TriageCase {
   pipeline: "jobs" | "events";
@@ -22,6 +23,8 @@ export interface TriageCase {
   lastSuccessfulAt: string | null;
   /** The report's own failure strings; the only text a quote may come from. */
   failureText: string[];
+  /** The typed failures the collector recorded; events reports carry none. */
+  failures: readonly CollectorFailure[];
 }
 
 const SEVERITY: Record<TriageStatus, number> = {
@@ -58,6 +61,7 @@ export function selectTriageCases(
         previous: run.previous,
         lastSuccessfulAt: run.lastSuccessfulAt,
         failureText: run.reason ? [run.reason] : [],
+        failures: jobs?.sourceFailures?.[run.sourceId] ?? [],
       });
     }
   }
@@ -74,6 +78,7 @@ export function selectTriageCases(
         previous: null,
         lastSuccessfulAt: null,
         failureText: [...(run.reason ? [run.reason] : []), ...run.rejected],
+        failures: [],
       });
     }
   }
@@ -97,6 +102,7 @@ export function selectTriageCases(
         ...(check.heldBack ? [check.heldBack] : []),
         `source: ${check.sourceUrl}`,
       ],
+      failures: [],
     });
   }
   return cases.sort(

@@ -12,7 +12,8 @@ import {
 import { Mark } from "@/components/ui/Mark";
 import { fundingProgramPath, getOpenFunding } from "@/funding/catalog";
 import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
-import { fundingActionProps, fundingWhen, sourceHost } from "@/funding/display";
+import { fundingActionProps, fundingWhen } from "@/funding/display";
+import { displayHost } from "@/lib/displayHost";
 import { organizationMark } from "@/organizations/marks";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { SaveButton } from "@/saved/SaveButton";
@@ -86,7 +87,7 @@ export function FundingPeek({ id }: { id: string }) {
       <PeekNote>
         Every line comes from{" "}
         <a href={program.sourceUrl} target="_blank" rel="noreferrer">
-          {sourceHost(program.sourceUrl)}
+          {displayHost(program.sourceUrl)}
         </a>
         , checked {formatBuffaloDate(program.checkedAt)}.{" "}
         <Link href={fundingProgramPath(program.id)}>See the quotes</Link>

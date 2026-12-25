@@ -1,13 +1,11 @@
 import type { ProjectReadings } from "./readings";
 
-// What one Projects row says (12/16, redrawn dense on 12/18): each cell a
+// What one Projects row says: each cell a
 // number worked out from the project's own readings, with the line past
 // which it asks for attention. Facts, never advice. Pure, so tests hold it.
 
 /** Progress days not yet live past which Unshipped asks for a look. */
 export const UNSHIPPED_AFTER = 5;
-/** Pace under this share of usual asks for a look. */
-export const PACE_LOW = 0.5;
 
 /** A count this week beside the week before. */
 export interface WeekCount {

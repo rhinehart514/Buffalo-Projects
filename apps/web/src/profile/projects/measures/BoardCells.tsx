@@ -19,7 +19,7 @@ import { boardCells, UNSHIPPED_AFTER } from "@/projectRecord/board";
 import { nextStageOf } from "@/projectRecord/nextStage";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
-// A Projects row's cells (12/18, columns follow sources): how the last twelve
+// A Projects row's cells (columns follow sources): how the last twelve
 // weeks went, the newest thing a source wrote, when it last went live, what
 // funding is open to it and what stands before its next Stage, each from the
 // project's own readings. People and Sales are columns only once a project

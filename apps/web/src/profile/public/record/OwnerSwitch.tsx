@@ -13,21 +13,22 @@ import { readOwnPage, readOwnProject, type OwnerResult } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 
 import { Button } from "@/components/ui/Button";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import {
   useProfileOwnership,
   useReaderHandle,
   type SubscribeToOwnerAuth,
 } from "@/profile/owner";
 import { projectKey } from "@/profile/ownerData";
+import { ProjectRoom } from "@/profile/projects/ProjectRoom";
+import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
+import { useAuthStore } from "@/stores/authStore";
 import {
   peekOwnerRead,
   sourceOf,
   useOwnerReads,
   writeOwner,
-} from "@/profile/ownerReads";
-import { ProjectRoom } from "@/profile/projects/ProjectRoom";
-import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
-import { useAuthStore } from "@/stores/authStore";
+} from "@/stores/ownerReads";
 
 export interface OwnerReads {
   readonly page: (
@@ -191,7 +192,7 @@ export function OwnerSwitch({
   const toProjects = owned?.kind === "builder";
   useEffect(() => {
     if (toProjects) {
-      router.replace("/projects");
+      router.replace(PROJECTS_PATH);
     }
   }, [toProjects, router]);
 

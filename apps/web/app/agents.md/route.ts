@@ -5,19 +5,21 @@ import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-
 import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
-import { PUBLIC_MCP_TOOLS } from "../mcp/serverCard";
 
+import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
+import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import {
   AGENT_SUBSCRIBE_PROMPTS,
   FEED_CREDIT,
   feedLinksMarkdown,
 } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
+import { OPEN_WIDGET_PATHS } from "@/embeds/snippets";
 import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { jobIndexPage } from "@/jobs/publicPages";
-import { PUBLIC_SITE_URL, agentPageLinks } from "@/lib/publicPages";
-import { SITE_STATEMENT } from "@/lib/siteIdentity";
+import { agentPageLinks } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   employersPage,
   organizationIndexPage,
@@ -34,9 +36,9 @@ const SITE_URL = PUBLIC_SITE_URL;
 
 const AGENTS_MD = `# Buffalo Projects
 
-${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices.
+${PUBLIC_FACTS.benefit} It exists to increase what people can make happen here. ${PUBLIC_FACTS.free}. ${PUBLIC_FACTS.personalControl}
 
-Jobs, Events, Funding and source-backed Organization pages are the current public releases. Public MCP reads and Organization embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. Signed-in builders keep private Projects at /projects and choose what to share, by a link they send. This does not provide autonomous work execution or open-ended project support.
+Jobs, Events, Funding and source-backed Organization pages are the current public releases. ${PUBLIC_FACTS.notAdoption} Public discovery does not require an account. Signed-in builders keep private Projects at /projects and choose what to share, by a link they send. ${PUBLIC_FACTS.noAutonomousWork}
 
 ## Organizations
 
@@ -48,19 +50,19 @@ ${agentPageLinks([organizationIndexPage(), employersPage()])}
 
 These pages compile published Jobs and Events without replacing the credited source. An Organization page does not imply a partnership, customer relationship, endorsement, legal verification, or authority to edit a source-owned Job or Event. A signed-in person with a verified email may request stewardship at /organizations/{slug}/claim. Where the page says so, a verified email on the organization's own website domain is approved at once; every other request is reviewed by a person.
 
-Organizations can keep their own websites and participation routes. Buffalo Projects provides discovery, related public activity, and optional technology; listing an Organization does not transfer its operations to Buffalo Projects.
+${PUBLIC_FACTS.organizationsKeepTheirs}
 
 ## Tuesday nights
 
-Startup people and business leaders meet in person every Tuesday, 6–9 pm, at 469 Franklin Makerspace in Buffalo. 469 Franklin is independently operated; Buffalo Projects does not own or run it. Its operator controls the building, access, schedule, capacity, equipment and safety. Free; no registration is needed to attend. The /tuesdays form records interest for updates. It does not create a membership, application, selection decision, or confirmed seat. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
+Startup people and business leaders ${PUBLIC_FACTS.tuesday.meet} in Buffalo. ${PUBLIC_FACTS.tuesday.independent} Its operator controls the building, access, schedule, capacity, equipment and safety. ${PUBLIC_FACTS.tuesday.free} The /tuesdays form records interest for updates. It ${PUBLIC_FACTS.tuesday.interestIsNot} ${PUBLIC_FACTS.tuesday.noClaims}
 
 ## Accounts, management, MCP, and embeds
 
-People authenticate individually when they need account recovery, repeated private access, or authority to work on an Organization's record. Organizations are not account types and do not share logins. People an Organization grants access work its record on its own page, /organizations/{slug}, where they see it. Creating that account does not create a handle, profile, or Project.
+${PUBLIC_FACTS.signInWhen} Organizations are not account types and do not share logins. People an Organization grants access work its record on its own page, /organizations/{slug}, where they see it. Creating that account does not create a handle, profile, or Project.
 
 The /mcp endpoint (Streamable HTTP) serves jobs, events, organizations, funding and project checks with no account, rate-limited. Beside them are the buffalo.* tools for a person's own projects and account: calling one without a sign-in answers 401, and an MCP client opens sign-in (OAuth 2.1 with PKCE, free) and retries, or a client sends an agent key from ${SITE_URL}/agents. Every public tool reads except report_job_issue, which files a report that a listing looks wrong for maintainers to review and never changes the listing. Its ${PUBLIC_MCP_TOOLS.length} public tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
 
-Three widgets are open to any site: ${SITE_URL}/embed/funding (open startup funding, soonest deadline first), ${SITE_URL}/embed/events?topic=startups (upcoming events for one topic) and ${SITE_URL}/embed/jobs?org={slug} (one organization's open jobs). All are plain HTML for an iframe, run no script, show only what the site already publishes, and take ?rows= (up to 30) and ?via=<site>. Snippets: ${SITE_URL}/developers#widgets.
+Three widgets are open to any site: ${SITE_URL}${OPEN_WIDGET_PATHS.funding} (open startup funding, soonest deadline first), ${SITE_URL}${OPEN_WIDGET_PATHS.events}?topic=startups (upcoming events for one topic) and ${SITE_URL}${OPEN_WIDGET_PATHS.jobs}?org={slug} (one organization's open jobs). All are plain HTML for an iframe, run no script, show only what the site already publishes, and take ?rows= (up to 30) and ?via=<site>. Snippets: ${SITE_URL}/developers#widgets.
 
 ## Feeds and calendars
 
@@ -84,17 +86,17 @@ ${agentPageLinks(fundingPublicPages().slice(0, 1))}
 - Markdown copy of any job or event page: add .md to its address (${SITE_URL}/jobs/{slug}.md, ${SITE_URL}/events/{id}.md). Noindex; cite the HTML page.
 - Public MCP: ${SITE_URL}/mcp
 - Your projects: ${SITE_URL}/projects
-- Jobs widget: ${SITE_URL}/embed/jobs?org={slug}
+- Jobs widget: ${SITE_URL}${OPEN_WIDGET_PATHS.jobs}?org={slug}
 ${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}
 ${agentPageLinks([methodologyPage])}
 ${agentPageLinks([aboutPage])}
 ${agentPageLinks([mapIndexPage()])}
 
-Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the Tuesday nights page as the source of truth for current schedule. Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when they are not published by the relevant owner.
+Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the Tuesday nights page as the source of truth for current schedule. ${PUBLIC_FACTS.notInferred} when they are not published by the relevant owner.
 
 \`/projects\` holds a signed-in builder's private Projects, and \`/app/settings\` holds the account and what is shared. Public discovery does not require a profile. Existing invitation links remain supported.
 
-Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
+Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} ${PUBLIC_FACTS.sourceKeepsAuthority}
 `;
 
 export function GET() {

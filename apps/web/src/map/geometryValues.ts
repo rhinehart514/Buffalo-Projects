@@ -1,6 +1,5 @@
-import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
-
 import { initials } from "@/components/ui/initials";
+import type { PublicMapFieldItem, PublicMapGeometry } from "@/search/types";
 
 export function mapGeometryLocationKey(geometry: PublicMapGeometry): string {
   return [

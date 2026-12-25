@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-import { PublicMeasurement } from "@/components/common/PublicMeasurement";
-import { PublicShell } from "@/components/public/PublicShell";
-import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
 import { SignedInWarmup } from "@/profile/SignedInWarmup";
 import { readPublicCounts } from "@/queries/readPublicCounts";
+import { PublicMeasurement } from "@/shell/PublicMeasurement";
+import { PublicShell } from "@/shell/PublicShell";
+import { PublicShellFooter } from "@/shell/PublicShellFooter";
 
 export default async function PublicLayout({
   children,

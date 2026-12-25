@@ -5,6 +5,8 @@ import {
   widgetRows,
   widgetVia,
 } from "@/embeds/openWidgets";
+import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import { readOrganizationPageReads } from "@/organizations/pageReads";
 
@@ -21,7 +23,14 @@ export async function GET(request: Request): Promise<Response> {
       404,
     );
   }
-  const { openRoles } = await readOrganizationPageReads(projection);
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  const { openRoles } = await readOrganizationPageReads(projection, {
+    jobs,
+    events,
+  });
   return openWidgetResponse(
     renderJobsWidget({
       via: widgetVia(url),

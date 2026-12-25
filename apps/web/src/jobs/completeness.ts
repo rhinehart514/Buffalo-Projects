@@ -1,9 +1,10 @@
 import { factWorkMode } from "./facts";
+import { employerPayRange } from "./payFactAdmission";
 import type { PublishedJob } from "./schema";
 
 /**
  * How completely each source's postings state the facts people filter on.
- * "Stated" follows the public API: pay is the quote-backed pay fact that
+ * "Stated" follows the public API: pay is the employer's own posted rate that
  * `payDisclosed=true` filters on, work mode is the published `workMode`
  * (posting first, accepted classification second), employment type is not
  * "unknown", and the posted date is the source's own `postedAt`. The rest
@@ -21,9 +22,9 @@ export const COMPLETENESS_FIELDS = [
   "benefits",
   "signOnBonus",
 ] as const;
-export type CompletenessField = (typeof COMPLETENESS_FIELDS)[number];
+type CompletenessField = (typeof COMPLETENESS_FIELDS)[number];
 
-export const COMPLETENESS_FIELD_LABELS: Record<CompletenessField, string> = {
+const COMPLETENESS_FIELD_LABELS: Record<CompletenessField, string> = {
   pay: "pay",
   workMode: "work mode",
   employmentType: "employment type",
@@ -38,7 +39,7 @@ export const COMPLETENESS_FIELD_LABELS: Record<CompletenessField, string> = {
 
 export type FieldCounts = Record<CompletenessField, number>;
 
-export interface SourceCompleteness {
+interface SourceCompleteness {
   sourceId: string;
   /** The source's credited organization, as the first posting names it. */
   organization: string | null;
@@ -56,7 +57,7 @@ export function statedFields(
   job: PublishedJob,
 ): Record<CompletenessField, boolean> {
   return {
-    pay: job.facts.pay !== null,
+    pay: employerPayRange(job) !== null,
     workMode: factWorkMode(job) !== "unknown",
     employmentType: job.employmentType !== "unknown",
     postedDate: Boolean(job.postedAt),
@@ -121,9 +122,9 @@ export function totalCompleteness(sources: readonly SourceCompleteness[]): {
 }
 
 /** A drop of more than 20 percentage points in one field's stated share... */
-export const COMPLETENESS_DRIFT_POINTS = 0.2;
+const COMPLETENESS_DRIFT_POINTS = 0.2;
 /** ...in a source with at least this many postings both before and after. */
-export const COMPLETENESS_DRIFT_MIN_POSTINGS = 10;
+const COMPLETENESS_DRIFT_MIN_POSTINGS = 10;
 
 export interface CompletenessDrift {
   sourceId: string;

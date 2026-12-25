@@ -1,9 +1,11 @@
+import type { DatedEvent } from "./datedEvents";
 import {
   eventIdDate,
   seriesKey,
   sourceKey,
   seriesSlug as slugify,
 } from "./identity";
+import { mostCommon } from "./pageText";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 
@@ -25,11 +27,6 @@ export const MIN_INDEXABLE_SERIES_UPCOMING = 2;
 /** …or this many dates counting the ones already past. */
 export const MIN_INDEXABLE_SERIES_TOTAL = 3;
 
-export interface SeriesOccurrence {
-  readonly event: PublishedEvent;
-  readonly date: string;
-}
-
 export interface EventSeriesGroup {
   readonly key: string;
   readonly slug: string;
@@ -39,7 +36,7 @@ export interface EventSeriesGroup {
   /** Published events in the series, earliest upcoming first. */
   readonly members: readonly PublishedEvent[];
   /** Every upcoming date across the members, ascending. */
-  readonly upcoming: readonly SeriesOccurrence[];
+  readonly upcoming: readonly DatedEvent[];
   /** Event ids with their date suffix removed: "lego-club". */
   readonly idBases: ReadonlySet<string>;
   /** Lowercased host and name as sources wrote them, for raw records. */
@@ -72,16 +69,6 @@ export function upcomingDates(event: PublishedEvent, today: string): string[] {
   }
   // A continuous multi-day event is one occurrence, however long it runs.
   return event.occurrenceDates.filter((date) => date >= first);
-}
-
-function mostCommon(values: readonly string[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return [...counts.entries()].sort(
-    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-  )[0]![0];
 }
 
 const cache = new WeakMap<
@@ -130,7 +117,7 @@ export function listEventSeries(
       const ordered = [
         ...new Map(upcoming.map(({ event }) => [event.id, event])).values(),
       ];
-      const name = mostCommon(members.map((event) => event.name.trim()));
+      const name = mostCommon(members.map((event) => event.name.trim())) ?? key;
       const host = members[0]!.organization.name;
       return {
         key,
@@ -255,14 +242,12 @@ export interface SeriesSummary {
   /** A page exists: at least two dates, one of them upcoming. */
   readonly listed: boolean;
   readonly indexable: boolean;
-  readonly lastModified: string | undefined;
 }
 
 export function summarizeSeries(
   series: EventSeriesGroup,
   all: readonly EventSeriesGroup[],
   past: readonly PastEventEntry[],
-  firstSeenAt: (event: PublishedEvent) => string | undefined = () => undefined,
 ): SeriesSummary {
   const upcomingCount = series.upcoming.length;
   const pastCount = pastOccurrences(series, all, past).length;
@@ -276,12 +261,6 @@ export function summarizeSeries(
     indexable:
       upcomingCount >= MIN_INDEXABLE_SERIES_UPCOMING ||
       (upcomingCount > 0 && total >= MIN_INDEXABLE_SERIES_TOTAL),
-    // The page changes when a date is added; the newest listing's first
-    // appearance says when, without moving on every refresh.
-    lastModified: series.members
-      .map((event) => firstSeenAt(event) ?? event.checkedAt)
-      .sort()
-      .at(-1),
   };
 }
 
@@ -290,11 +269,10 @@ export function listSeriesSummaries(
   events: readonly PublishedEvent[],
   today: string,
   past: readonly PastEventEntry[],
-  firstSeenAt?: (event: PublishedEvent) => string | undefined,
 ): SeriesSummary[] {
   const all = listEventSeries(events, today);
   return all
-    .map((series) => summarizeSeries(series, all, past, firstSeenAt))
+    .map((series) => summarizeSeries(series, all, past))
     .filter((summary) => summary.listed)
     .sort(
       (a, b) =>

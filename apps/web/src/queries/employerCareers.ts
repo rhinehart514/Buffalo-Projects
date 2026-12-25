@@ -8,6 +8,8 @@ import { possessive, formatPay, isEmployerWording } from "@/jobs/listingTrust";
 import { isPlausiblePay } from "@/jobs/payPlausibility";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { counted } from "@/lib/counted";
+import { displayHost } from "@/lib/displayHost";
+import { employerJobsPath } from "@/lib/pagePaths";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -19,17 +21,11 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
  * listings; nothing is estimated.
  */
 
-/** Same floor as the employer, town and sector collections. */
-export const MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS =
-  MIN_INDEXABLE_COLLECTION_JOBS;
-
-/** Google's description cut, as `metaDescription` applies it. */
-
 export function employerLocationPath(
   employerSlug: string,
   locationSlug: string,
 ): string {
-  return `/jobs/employer/${employerSlug}/${locationSlug}`;
+  return `${employerJobsPath(employerSlug)}/${locationSlug}`;
 }
 
 /** "Amherst, NY" when nearly every opening there says New York, as searchers type it. */
@@ -96,14 +92,14 @@ export function employerTowns(
  * from the employer page: a town holding over 90% of the employer's openings
  * would repeat that page nearly word for word.
  */
-export const MAX_EMPLOYER_TOWN_SHARE = 0.9;
+const MAX_EMPLOYER_TOWN_SHARE = 0.9;
 
 function isIndexableEmployerTown(
   count: number,
   employerTotal: number,
 ): boolean {
   return (
-    count >= MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS &&
+    count >= MIN_INDEXABLE_COLLECTION_JOBS &&
     count <= employerTotal * MAX_EMPLOYER_TOWN_SHARE
   );
 }
@@ -240,12 +236,28 @@ const NAMED_STORE = /^(?:Store|Fuel) Associate\s*#\s*0*(\d{1,4})\s+(.+)$/iu;
 /** "Teller - Fountain Plaza Branch". */
 const NAMED_BRANCH = /[-–—]\s*([A-Z][\w .'’/&]*?)\s+Branch\s*$/u;
 /**
- * Wegmans' application system files each opening under its store
- * ("…/Wegmans/job/Transit-Road/…"). Other Workday employers use that slot
- * for a city, a building or "Hybrid-Career", so only this one is read.
+ * Employers whose application links name the store: "…/Wegmans/job/
+ * Transit-Road/…". Other Workday employers use that slot for a city, a
+ * building or "Hybrid-Career", so each one is read only once it is checked
+ * and listed here.
  */
-const WEGMANS_STORE_URL =
-  /^https:\/\/wegmans\.wd1\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?Wegmans\/job\/([A-Za-z][A-Za-z-]*)\//u;
+const STORE_LINKS: readonly {
+  readonly employer: string;
+  readonly store: RegExp;
+}[] = [
+  {
+    employer: "Wegmans",
+    store:
+      /^https:\/\/wegmans\.wd1\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?Wegmans\/job\/([A-Za-z][A-Za-z-]*)\//u,
+  },
+];
+
+/** The store an application link names, for the employers above. */
+function linkedStore(applicationUrl: string | null): string | undefined {
+  return STORE_LINKS.flatMap(
+    ({ store }) => store.exec(applicationUrl ?? "")?.[1] ?? [],
+  )[0];
+}
 
 function storeNames(
   jobs: readonly BuffaloNowJob[],
@@ -277,9 +289,7 @@ export function storeOf(
   if (branch) {
     return { key: `branch-${branch.toLowerCase()}`, label: `${branch} Branch` };
   }
-  const segment = job.applicationUrl
-    ? WEGMANS_STORE_URL.exec(job.applicationUrl)?.[1]
-    : undefined;
+  const segment = linkedStore(job.applicationUrl);
   if (segment) {
     return {
       key: `store-${segment.toLowerCase()}`,
@@ -428,17 +438,6 @@ export interface ApplyRoute {
   readonly foundThrough: string | null;
 }
 
-function hostOf(url: string | null): string | null {
-  if (!url) {
-    return null;
-  }
-  try {
-    return new URL(url).hostname.replace(/^www\./u, "");
-  } catch {
-    return null;
-  }
-}
-
 export function applyRoute(
   employer: string,
   jobs: readonly BuffaloNowJob[],
@@ -457,13 +456,15 @@ export function applyRoute(
       );
   return {
     careersUrl,
-    applicationHost: mostCommon(jobs.map((job) => hostOf(job.applicationUrl))),
+    applicationHost: mostCommon(
+      jobs.map((job) => displayHost(job.applicationUrl)),
+    ),
     foundThrough,
   };
 }
 
 export function careersHost(route: ApplyRoute): string | null {
-  return hostOf(route.careersUrl);
+  return displayHost(route.careersUrl);
 }
 
 function fits(title: string): boolean {

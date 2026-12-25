@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { PublicSearchIntentSchema } from "@/map/searchContract";
+import { PublicSearchIntentSchema } from "@/search/searchContract";
 
 // Firestore (server-owned; browsers go through /api/alerts):
 //   builders/{uid}/savedSearches/{searchId}   SavedSearch

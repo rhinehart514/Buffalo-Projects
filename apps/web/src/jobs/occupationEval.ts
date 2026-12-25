@@ -43,7 +43,7 @@ const LabeledOccupationSchema = z.strictObject({
   /** Every code a careful coder could defend; empty means none fits. */
   expected: z.array(z.string().regex(/^\d{2}-\d{4}\.\d{2}$/)),
 });
-export type LabeledOccupation = z.infer<typeof LabeledOccupationSchema>;
+type LabeledOccupation = z.infer<typeof LabeledOccupationSchema>;
 
 export function loadOccupationCases(
   directory = JOB_OCCUPATION_FIXTURE_DIR,
@@ -59,7 +59,7 @@ export function loadOccupationCases(
     );
 }
 
-export interface OccupationCaseResult {
+interface OccupationCaseResult {
   id: string;
   expected: string[];
   /** Codes the proposer offered, best first. */
@@ -71,7 +71,7 @@ export interface OccupationCaseResult {
   published: string | null;
 }
 
-export interface OccupationEvalResult {
+interface OccupationEvalResult {
   results: OccupationCaseResult[];
   total: number;
   /** An acceptable code was among the proposals. */

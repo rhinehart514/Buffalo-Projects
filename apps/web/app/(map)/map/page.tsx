@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
 
-import { loadPublishedMapContext } from "@/composition/publicMap";
 import { holidayBrowseLinks } from "@/events/holidayPages";
 import { readEventContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
-import { MAP_PATH } from "@/map/view";
 import {
   jobFacetHeading,
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
+import { loadPublishedMapContext } from "@/search/publicMapRead";
+import { MAP_PATH } from "@/search/view";
 
 export const revalidate = 3600;
 const TITLE = "Map of Buffalo Jobs & Events | Buffalo Projects";
@@ -53,12 +51,10 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 export default async function PublicMapPageRoute() {
-  const eventContext = await readEventContext();
-  const context = await loadPublishedMapContext(
-    eventContext.today,
-    undefined,
-    eventContext,
-  );
+  const [eventContext, context] = await Promise.all([
+    readEventContext(),
+    loadPublishedMapContext(),
+  ]);
   const questions = homeQuestions(context.sourceProjection);
   const jsonLd = {
     "@context": "https://schema.org",

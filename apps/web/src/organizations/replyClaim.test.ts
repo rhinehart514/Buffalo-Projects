@@ -3,14 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import type { FindOrganizationResult } from "./capabilities";
 import type { OrganizationClaimRequestStore } from "./claimRequests";
-import type { OrganizationRecordV1 } from "./contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import type { EmployerReadLink } from "./employerRead";
-import {
-  claimFromReply,
-  grantsAtOnce,
-  REPLY_LINK_REVIEWER,
-  type ReplyClaimDependencies,
-} from "./replyClaim";
+import { claimFromReply, type ReplyClaimDependencies } from "./replyClaim";
 
 const NOW = new Date("2026-11-13T15:00:00.000Z");
 
@@ -108,7 +103,7 @@ describe("answering is the claim", () => {
     expect(calls.reviews[0]).toMatchObject({
       requestId: "claim:1",
       decision: "approve",
-      reviewerId: REPLY_LINK_REVIEWER,
+      reviewerId: "reply-link",
     });
   });
 
@@ -123,9 +118,22 @@ describe("answering is the claim", () => {
     ).toEqual({ kind: "pending", organizationSlug: "acme" });
     expect(calls.pending).toHaveLength(1);
     expect(calls.reviews).toHaveLength(0);
-    expect(grantsAtOnce("jane@acme.org", link({ siteDomain: null }))).toBe(
-      false,
-    );
+  });
+
+  it("sends a shared mailbox to review even when the site sits on it", async () => {
+    const shared = link({
+      siteDomain: "gmail.com",
+      recipientEmail: "jane@gmail.com",
+    });
+    const { dependencies, calls } = setup({ link: shared });
+    expect(
+      await claimFromReply(
+        "t",
+        { uid: "u1", email: "jane@gmail.com", emailVerified: true },
+        dependencies,
+      ),
+    ).toEqual({ kind: "pending", organizationSlug: "acme" });
+    expect(calls.reviews).toEqual([]);
   });
 
   it("refuses before anything is answered, without a verified email, or once the page is held", async () => {

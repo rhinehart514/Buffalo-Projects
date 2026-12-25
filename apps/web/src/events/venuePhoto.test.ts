@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  admissionWord,
-  eventDayLabel,
-  eventStartLabel,
-  venuePhoto,
-} from "./venuePhoto";
+import { venuePhoto } from "./venuePhoto";
 
 import { landmarkPhoto } from "@/places/photos";
 
@@ -52,26 +47,5 @@ describe("venuePhoto", () => {
     expect(at("Zoom")).toBeNull();
     expect(at("")).toBeNull();
     expect(at("Venue on Meetup")).toBeNull();
-  });
-});
-
-describe("event figures", () => {
-  it("says the day short, with the year only outside this one", () => {
-    expect(eventDayLabel("2026-12-11", "2026-12-10")).toBe("Fri, Dec 11");
-    expect(eventDayLabel("2027-01-08", "2026-12-10")).toBe("Fri, Jan 8, 2027");
-  });
-
-  it("gives the stated start time and nothing when none was stated", () => {
-    expect(eventStartLabel("2026-12-11 7:30 PM to 9:00 PM", "2026-12-11")).toBe(
-      "7:30 PM",
-    );
-    expect(eventStartLabel("2026-12-11 7:00 PM", "2026-12-11")).toBe("7 PM");
-    expect(eventStartLabel("2026-12-11", "2026-12-11")).toBeNull();
-  });
-
-  it("names the cost only when the source stated it", () => {
-    expect(admissionWord("free")).toBe("Free");
-    expect(admissionWord("paid")).toBe("Paid");
-    expect(admissionWord(undefined)).toBeNull();
   });
 });

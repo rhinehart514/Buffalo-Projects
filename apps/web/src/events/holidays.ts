@@ -1,3 +1,4 @@
+import { byDateThenName, type DatedEvent } from "./datedEvents";
 import type { PublishedEvent } from "./schema";
 
 /**
@@ -514,25 +515,12 @@ export function occurrenceWithin(
   return null;
 }
 
-export interface DatedHolidayEvent {
-  readonly event: PublishedEvent;
-  readonly date: string;
-}
-
-function byDateThenName(a: DatedHolidayEvent, b: DatedHolidayEvent): number {
-  return (
-    a.date.localeCompare(b.date) ||
-    a.event.name.localeCompare(b.event.name) ||
-    a.event.id.localeCompare(b.event.id)
-  );
-}
-
 /** Upcoming events in a theme: one row per event, at its next date in the window. */
 export function upcomingHolidayEvents(
   theme: HolidayTheme,
   events: readonly PublishedEvent[],
   today: string,
-): DatedHolidayEvent[] {
+): DatedEvent[] {
   const window = themeWindow(theme, today);
   const from = today > window.start ? today : window.start;
   if (from > window.end) {

@@ -15,13 +15,13 @@ import { AdminSeries, byDateAscending } from "../components/AdminSeries";
 
 import { Link } from "@/components/common/Link";
 import { Mark } from "@/components/ui/Mark";
-import { getIdToken } from "@/lib/http/getIdToken";
 import {
   OutboundClickReportSchema,
   type OutboundClickReport,
 } from "@/lib/outboundClickReport";
 import { cn } from "@/lib/utils";
 import { organizationMark } from "@/organizations/marks";
+import { getIdToken } from "@/services/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 function clicks(count: number): string {

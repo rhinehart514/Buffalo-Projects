@@ -4,10 +4,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import {
-  adoptEventRecords,
-  resetEventRecordsForTests,
-} from "@/events/liveRecords";
 import * as eventSync from "@/events/syncLiveEvents";
 import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
@@ -22,7 +18,7 @@ import {
   type DiscoveryAppOptions,
 } from "./discoveryApp";
 import { registerEventsMcpTools } from "@/events/mcp";
-import { registerJobsMcpTools } from "@/jobs/jobsMcpService";
+import { registerJobsMcpTools } from "@/search/jobs/jobsMcpService";
 
 const job = toPublicJob(
   publishedJob(
@@ -78,7 +74,6 @@ const clients: Client[] = [];
 afterEach(async () => {
   await Promise.all(clients.splice(0).map((client) => client.close()));
   vi.restoreAllMocks();
-  resetEventRecordsForTests();
 });
 
 async function connected(options: DiscoveryAppOptions = {}) {
@@ -230,19 +225,15 @@ describe("decoupled discovery MCP App", () => {
   });
 
   it("loads the current Events version without an HTTP handler initializing it", async () => {
-    const sync = vi
-      .spyOn(eventSync, "syncLiveEvents")
-      .mockImplementation(async () => {
-        adoptEventRecords({
-          version: "shortlist-live",
-          generatedAt: "2030-01-01T12:00:00.000Z",
-          records: snapshot.events.map((event) => ({
-            ...event,
-            startDate: "2030-01-02",
-            dateOrCadence: "2030-01-02 6 PM to 9 PM",
-          })),
-        });
-      });
+    const sync = vi.spyOn(eventSync, "syncLiveEvents").mockResolvedValue({
+      version: "shortlist-live",
+      generatedAt: "2030-01-01T12:00:00.000Z",
+      records: snapshot.events.map((event) => ({
+        ...event,
+        startDate: "2030-01-02",
+        dateOrCadence: "2030-01-02 6 PM to 9 PM",
+      })),
+    });
     const client = await connected({ events: { today: () => "2030-01-01" } });
     expect(sync).not.toHaveBeenCalled();
     const response = await client.callTool({

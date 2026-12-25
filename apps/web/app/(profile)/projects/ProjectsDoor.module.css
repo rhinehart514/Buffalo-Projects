@@ -72,24 +72,9 @@
   }
 }
 
-/* The other two ways in, under the field: GitHub and your agent. */
-.others {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 3);
-  margin-top: calc(var(--spacing) * 4);
-}
-
 /* What is open in Buffalo, a section below the question. */
 .around {
   margin-top: calc(var(--spacing) * 12);
-}
-
-/* Under the field they are ghost buttons, quieter than Start: pulled out by
-   their own inset so their icons sit on the column's edge. */
-.ask + .others {
-  gap: calc(var(--spacing) * 1);
-  margin-inline-start: calc(var(--spacing) * -2);
 }
 
 /* What was picked on the way in, on the list's own hairlines. */

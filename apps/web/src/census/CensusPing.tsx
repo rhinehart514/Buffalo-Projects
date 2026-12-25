@@ -21,6 +21,7 @@ import {
   analyticsPrivacySignal,
   isAnalyticsHostAllowed,
 } from "@/services/analyticsPolicy";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /** The same promise as Analytics: off for a decline, GPC or Do Not Track. */
 export function censusAllowed(): boolean {
@@ -61,7 +62,7 @@ export function firstPing(
 /** Today in Buffalo, as the server counts days. */
 function buffaloToday(): string {
   return new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
   });
 }
 

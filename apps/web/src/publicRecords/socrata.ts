@@ -7,7 +7,7 @@ import { SOCRATA_HOST } from "./sources";
  * token is optional and only raises the anonymous rate limit; it is sent as
  * a header, never in a URL that could reach a log or a record.
  */
-export type FetchLike = (
+type FetchLike = (
   url: string,
   init: { headers: Headers; signal: AbortSignal },
 ) => Promise<Pick<Response, "ok" | "status" | "json">>;

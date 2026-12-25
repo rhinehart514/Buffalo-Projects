@@ -8,8 +8,9 @@ import { AuthInitialization } from "@/components/auth/AuthInitialization";
 import { PublicAnalytics } from "@/components/common/PublicAnalytics";
 
 /**
- * Auth state and visual behavior without PWA or scroll. Page views count here
- * for anyone who already accepted analytics; these pages ask no one.
+ * Sign-in state for the pages that sign someone in or approve an agent. Page
+ * views count here for anyone who already accepted analytics; unlike the rest
+ * of the site (Providers), these pages ask no one.
  */
 export function AuthProviders({ children }: { children: ReactNode }) {
   return (

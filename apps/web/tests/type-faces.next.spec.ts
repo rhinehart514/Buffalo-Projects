@@ -11,6 +11,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 const ROUTES = [
   "/",
+  "/map",
   "/jobs",
   "/events",
   "/organizations",
@@ -113,7 +114,7 @@ for (const width of [390, 1440]) {
               .find((h) => new RegExp(pattern).test(h)) ?? null,
           link,
         );
-        test.skip(!href, `no record linked from ${list}`);
+        expect(href, `a record linked from ${list}`).not.toBeNull();
         await page.goto(href!, { waitUntil: "load" });
         const offences = await displayFaceOffences(page);
         expect(

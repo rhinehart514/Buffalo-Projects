@@ -1,13 +1,20 @@
 import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
+import {
+  eventOccurrence,
+  eventSchedule,
+  occurrenceIsUpcoming,
+} from "./occurrence";
 import type { FeedCompleteness } from "./readerContract";
 import type { EventFeedRunReport } from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
 import { isVenueUnknown } from "./venues";
 
-import { addDays as calendarAddDays } from "@/time/buffaloDate";
-import { todayIso } from "@/time/buffaloDate";
+import { shrankPast, type ShrinkLimit } from "@/changes/shrink";
+import { addDays as calendarAddDays, todayIso } from "@/time/buffaloDate";
+
+/** Even one listed event is judged: a feed that reads empty is doubted. */
+const FEED_LIMIT: ShrinkLimit = { share: 0.3, minimum: 1 };
 
 export interface FeedAttempt {
   feed: EventFeed;
@@ -122,8 +129,11 @@ export function mergeEventRecords(input: {
       const expected = previousUpcoming.filter((record) =>
         isUpcoming(record, calendarAddDays(today, 1)),
       ).length;
-      const suspiciousDrop =
-        expected > 0 && result.records.length < expected * 0.7;
+      const suspiciousDrop = shrankPast(
+        expected,
+        result.records.length,
+        FEED_LIMIT,
+      );
       // A healthy read stamps its records; retained ones keep their last read.
       const fresh = result.records.map((record) => ({
         ...record,
@@ -181,7 +191,7 @@ export function mergeEventRecords(input: {
     }
     for (const record of records) {
       const url = eventUrlKey(record.sourceUrl);
-      const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}|${record.dateOrCadence.match(/\b\d{1,2}(?::\d{2})?\s*(?:AM|PM)\b/i)?.[0]?.toLowerCase() ?? "all-day"}`;
+      const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}|${eventSchedule(record).startMinutes ?? "all-day"}`;
       if (seenEvents.has(eventKey)) {
         continue;
       }

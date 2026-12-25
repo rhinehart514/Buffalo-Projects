@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { PublishedEventSchema } from "@/events/schema";
 import { PublicJobSchema } from "@/jobs/publicJobSchema";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * Published record contracts, served as JSON Schema at /schemas/{name}.

@@ -5,15 +5,16 @@ import { listOrder } from "../_components/JobCollectionPage";
 import { ENTRY_LEVEL_IT_PATH, EntryLevelItView } from "./EntryLevelItView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { readEventContext } from "@/events/readContext";
 import { findCredential } from "@/jobs/credentials";
 import { readPage } from "@/jobs/jobsAddress";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 interface Props {
@@ -31,10 +32,10 @@ const DESCRIPTION =
 const META_DESCRIPTION =
   "Help desk, desktop support, and other first IT jobs in Buffalo for Per Scholas, Trocaire, BCAT, Goodwill, Google IT Support, and CompTIA grads.";
 
-export function generateMetadata(): Metadata {
-  const url = `https://buffaloprojects.com${ENTRY_LEVEL_IT_PATH}`;
+export async function generateMetadata(): Promise<Metadata> {
+  const url = publicPageUrl(ENTRY_LEVEL_IT_PATH);
   const { total } = getEntryLevelItJobs(
-    getPublicJobs(),
+    getPublicJobs(new Date(), await readJobsSnapshot()),
     FIRST_SEEN_LEDGER.jobs,
   );
   return publicPageMetadata({
@@ -61,14 +62,15 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function EntryLevelItJobsPage({ searchParams }: Props) {
-  const [, { credential, page }] = await Promise.all([
-    ensureOrganizationRecord(),
+  const [jobs, events, { credential, page }] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
     searchParams,
   ]);
   // A repeated parameter joins to a slug that matches nothing.
   const selected = credential ? findCredential(String(credential)) : null;
   const data = getEntryLevelItJobs(
-    getPublicJobs(),
+    getPublicJobs(new Date(), jobs),
     FIRST_SEEN_LEDGER.jobs,
     selected,
   );
@@ -78,7 +80,7 @@ export default async function EntryLevelItJobsPage({ searchParams }: Props) {
       title={HEADING}
       description={DESCRIPTION}
       data={data}
-      jobs={getBuffaloNowProjection()
+      jobs={buffaloNowProjection(jobs, events)
         .data.jobs.filter((job) => listed.has(job.detailPath))
         .sort(listOrder)}
       page={readPage(String(page ?? ""))}

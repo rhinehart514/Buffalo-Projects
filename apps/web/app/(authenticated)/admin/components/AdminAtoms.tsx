@@ -6,8 +6,8 @@ import type { BuilderItem } from "../types";
 import { SectionHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import type { FacePerson } from "@/components/ui/Face";
+import { initials } from "@/components/ui/initials";
 import { cn } from "@/lib/utils";
-import { githubPhoto, initials } from "@/profile/modelShared";
 import { timeAgo } from "@/time/ago";
 
 // Admin is an operator's tool: sections lie flat on the canvas under their
@@ -160,6 +160,11 @@ export function formatTimestamp(iso: string | null): string {
   } catch {
     return "";
   }
+}
+
+/** A GitHub login's own picture. The host is one the page already allows. */
+function githubPhoto(login: string): string {
+  return `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=112`;
 }
 
 /**

@@ -2,9 +2,9 @@ import "server-only";
 
 import { claimOutcomeLine, type ClaimOutcome } from "./claimOutcomes";
 
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { escapeHtml } from "@/services/emailHtml";
 import { configuredMailer, type Mailer } from "@/services/mailer";
-import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 type Env = Readonly<Record<string, string | undefined>>;

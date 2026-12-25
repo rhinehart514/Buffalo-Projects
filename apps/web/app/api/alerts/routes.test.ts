@@ -10,7 +10,7 @@ import {
 } from "@/alerts/emailSubscriptions";
 import { adminDb } from "@/services/firebaseAdmin";
 import { pendingEmailSubscription } from "@/test/pendingEmailSubscription";
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 
 /**
  * The legacy manage route end to end, on their real wiring and

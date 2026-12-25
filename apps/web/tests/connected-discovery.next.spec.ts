@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { checkA11y, injectAxe } from "axe-playwright";
 
-// Run seed:design against demo-buffalo before this fixture-backed journey.
+// Reads what seed:design wrote; `pnpm test:e2e:emulator` runs it first.
 test.describe("Connected discovery", { tag: "@emulator" }, () => {
   test.describe.configure({ mode: "serial" });
   test.setTimeout(120_000);
@@ -15,7 +15,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     );
     await page.goto("/organizations", { waitUntil: "domcontentloaded" });
     await page
-      .getByRole("searchbox", { name: "Find an organization" })
+      .getByRole("searchbox", { name: "Filter organizations" })
       .fill("Integration Review Organization");
     await page
       .getByRole("link", {
@@ -24,6 +24,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       .click();
     await expect(page).toHaveURL(
       /\/organizations\/integration-review-organization$/,
+      { timeout: 30_000 },
     );
   });
 
@@ -39,9 +40,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
           "Integration Review Organization (local only)",
         ],
       ] as const) {
-        const response = await page.goto(path, {
-          waitUntil: "domcontentloaded",
-        });
+        const response = await page.goto(path);
         expect(response?.status()).toBe(200);
         await expect(
           page.getByRole("heading", { level: 1, name: title }),

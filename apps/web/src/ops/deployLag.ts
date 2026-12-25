@@ -9,15 +9,15 @@
  * The repository is public, so the GitHub lookup works without a token;
  * DEPLOY_WATCH_GITHUB_TOKEN or REFRESH_GITHUB_TOKEN only raises the rate limit.
  */
-import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
+import { alertAdmins, sendAfterQuietPeriod } from "./alerts";
 import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
 
 import { counted } from "@/lib/counted";
+import { HOUR_MS } from "@/time/duration";
 /** A build takes ~10 minutes; anything undeployed past this is stuck. */
-export const LAG_ALERT_HOURS = 3;
-export const LAG_ALERT_QUIET_HOURS = 20;
+const LAG_ALERT_HOURS = 3;
+const LAG_ALERT_QUIET_HOURS = 20;
 
-const HOUR = 60 * 60 * 1000;
 const GITHUB_TIMEOUT_MS = 8_000;
 
 export interface MainHead {
@@ -57,7 +57,7 @@ export interface DeployLagDependencies {
   ) => Promise<void>;
 }
 
-export function deployWatchToken(
+function deployWatchToken(
   env: Readonly<Record<string, string | undefined>>,
 ): string | null {
   return (
@@ -97,7 +97,7 @@ export async function checkDeployLag(
     ? Number.POSITIVE_INFINITY
     : deps.now.getTime() - since;
   const lagHours = Number.isFinite(lagMs)
-    ? Math.round((lagMs / HOUR) * 10) / 10
+    ? Math.round((lagMs / HOUR_MS) * 10) / 10
     : -1;
   const base = {
     status: "lagging" as const,
@@ -107,7 +107,7 @@ export async function checkDeployLag(
     compareStatus: main.compareStatus,
     lagHours,
   };
-  if (lagMs <= LAG_ALERT_HOURS * HOUR) {
+  if (lagMs <= LAG_ALERT_HOURS * HOUR_MS) {
     return { ...base, alert: "not-yet" };
   }
   const result = { ...base, alert: "sent" as const };
@@ -242,28 +242,16 @@ export function deployLagAlertText(
     .join("\n");
 }
 
-/**
- * Emails ADMIN_EMAILS through the shared mailer. Throws when admins exist but
- * no provider does, so the cron reports the failure.
- */
 export async function sendDeployLagAlert(
   lag: Extract<DeployLagResult, { status: "lagging" }>,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
-  const result = await sendOperationalAlert(
+  await alertAdmins(
+    "Deploy lag",
     {
       subject: "Buffalo Projects production is not serving main",
       text: deployLagAlertText(lag),
     },
     env,
   );
-  if (result === "no-recipients") {
-    console.error("Deploy lag: production is behind main and no ADMIN_EMAILS");
-    return;
-  }
-  if (result === "no-provider") {
-    throw new Error(
-      "Deploy lag: no mail provider (RESEND_API_KEY or SMTP_USER/SMTP_PASS) to alert",
-    );
-  }
 }

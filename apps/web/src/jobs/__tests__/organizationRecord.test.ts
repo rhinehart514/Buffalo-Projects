@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   PUBLIC_JOBS_READ_AT,
@@ -7,14 +7,11 @@ import {
 } from "../__fixtures__/publicJobs";
 import { isEmployerOwnTier } from "../sourceTier";
 
-import { employerPostedPayRange } from "@/jobs/trust";
+import { employerPayRange } from "@/jobs/payFactAdmission";
 import {
-  adoptOrganizationJobRecord,
   composeOrganizationJobs,
-  currentJobsSnapshot,
-  EMPTY_ORGANIZATION_JOB_RECORD,
   findClosedJob,
-  resetOrganizationJobRecordForTests,
+  jobsSnapshotFrom,
   type OrganizationJobParty,
   type OrganizationJobRecord,
   type OrganizationPostedJob,
@@ -29,13 +26,18 @@ import {
   JOB_SEARCH_DEFAULT_LIMIT,
   searchJobs,
   type JobSearchQuery,
-} from "@/jobs/jobSearchService";
+} from "@/search/jobs/jobSearchService";
 import { postedJobKeyIn, postedJobPath } from "@/jobs/jobSlugs";
 import { findKnownJob } from "@/jobs/publicIndex";
 import { retiredJobDestination } from "@/jobs/retiredJobRedirects";
 import { getPublicJobs, readPublicJobs } from "@/jobs/read";
 import { jobSlug, publicLocationName } from "@/jobs/publicPresentation";
 import { employerStatedPay } from "@/jobs/trust";
+import {
+  EMPTY_ORGANIZATION_RECORD_READ,
+  type OrganizationRecordRead,
+} from "@/organizationRecord/said";
+import { NO_ROLE_ANSWER } from "@/organizationRecord/adjustmentContracts";
 import { organizationIdentity } from "@/publicData/identity";
 
 const NOW = PUBLIC_JOBS_READ_AT;
@@ -110,14 +112,39 @@ function query(): JobSearchQuery {
 const sourceJob = publicJobFixture();
 const base = publicSnapshotFixture([sourceJob]);
 
-afterEach(() => resetOrganizationJobRecordForTests());
+/** `jobs` as Organizations say it: the one record both indexes are given. */
+function organizationsSay(jobs: OrganizationJobRecord): OrganizationRecordRead {
+  return {
+    readAt: jobs.readAt,
+    organizations: jobs.organizations,
+    offerings: jobs.postings.map(({ offeringId, ...posting }) => ({
+      ...posting,
+      id: offeringId,
+      kind: "job" as const,
+      audience: "",
+      applyEmail: posting.applyEmail ?? null,
+      applyPhone: posting.applyPhone ?? null,
+      startsAt: null,
+      endsAt: null,
+      venue: null,
+      off: posting.off ?? null,
+    })),
+    adjustments: jobs.adjustments.map((adjustment) => ({
+      ...NO_ROLE_ANSWER,
+      ...adjustment,
+      recordType: "jobs.opening" as const,
+      updatedBy: "team:steward",
+      revision: 1,
+    })),
+  };
+}
 
 describe("with nothing from Organizations", () => {
   it("reads exactly the source snapshot", () => {
-    expect(currentJobsSnapshot(base)).toBe(base);
-    adoptOrganizationJobRecord(EMPTY_ORGANIZATION_JOB_RECORD);
-    expect(currentJobsSnapshot(base)).toBe(base);
-    expect(findClosedJob("anything", base)).toBeNull();
+    const snapshot = jobsSnapshotFrom(base, EMPTY_ORGANIZATION_RECORD_READ);
+    expect(snapshot).toEqual({ ...base, closed: new Map() });
+    expect(snapshot.jobs).toBe(base.jobs);
+    expect(findClosedJob("anything", snapshot)).toBeNull();
   });
 });
 
@@ -165,10 +192,13 @@ describe("a job Offering posted by an Organization", () => {
     );
     expect(retiredJobDestination(slug, closedJobs)).toBeNull();
 
-    adoptOrganizationJobRecord(record({ postings: [posting()] }));
+    const said = jobsSnapshotFrom(
+      base,
+      organizationsSay(record({ postings: [posting()] })),
+    );
     const reworded = `${employer}-welder-${postedJobKeyIn(slug)!}`;
-    expect(findKnownJob(reworded, NOW)?.title).toBe("Welding Apprentice");
-    expect(findKnownJob(`${employer}-welder-p0000000`, NOW)).toBeNull();
+    expect(findKnownJob(reworded, NOW, said)?.title).toBe("Welding Apprentice");
+    expect(findKnownJob(`${employer}-welder-p0000000`, NOW, said)).toBeNull();
   });
 
   it("becomes an opening attributed to it, applied for at its own link", () => {
@@ -248,7 +278,7 @@ describe("a job Offering posted by an Organization", () => {
     expect(
       payWithDate(opening, "$24 - $28 per hour", (value) => value.slice(0, 10)),
     ).toBe("$24 - $28 per hour (stated 2026-10-20)");
-    expect(employerPostedPayRange(opening)).toMatchObject({
+    expect(employerPayRange(opening)).toMatchObject({
       min: 24,
       max: 28,
     });
@@ -390,18 +420,19 @@ describe("an Adjustment to a role a source listed", () => {
     );
   });
 
-  it("serves the closed role through the adopted record, and nothing once it is gone", () => {
-    adoptOrganizationJobRecord(
+  it("serves the closed role while the record says so, and nothing once it is gone", () => {
+    const said = organizationsSay(
       record({ adjustments: [{ ...adjustment, closed: true }] }),
     );
-    expect(currentJobsSnapshot(base).jobs).toHaveLength(0);
-    expect(findClosedJob(jobSlug(sourceJob), base)?.organizationName).toBe(
+    const closed = jobsSnapshotFrom(base, said);
+    expect(closed.jobs).toHaveLength(0);
+    expect(findClosedJob(jobSlug(sourceJob), closed)?.organizationName).toBe(
       "Fixture Employer",
     );
-    expect(getPublicJobs(NOW)).not.toContain(sourceJob);
-    adoptOrganizationJobRecord(EMPTY_ORGANIZATION_JOB_RECORD);
-    expect(currentJobsSnapshot(base)).toBe(base);
-    expect(findClosedJob(jobSlug(sourceJob), base)).toBeNull();
+    expect(getPublicJobs(NOW, closed)).not.toContain(sourceJob);
+    const open = jobsSnapshotFrom(base, EMPTY_ORGANIZATION_RECORD_READ);
+    expect(open.jobs).toBe(base.jobs);
+    expect(findClosedJob(jobSlug(sourceJob), open)).toBeNull();
   });
 
   it("applies only to roles of the Organization that made it", () => {

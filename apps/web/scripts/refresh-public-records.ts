@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 
 import { atomicJsonWrite } from "./atomic-write";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { publicRecordCounts } from "../src/publicRecords/counts";
 import { refreshPublicRecords } from "../src/publicRecords/refresh";
 import { PublicRecordsSnapshotSchema } from "../src/publicRecords/schema";
@@ -39,7 +40,7 @@ if (unknown.length > 0) {
 const dryRun = args.includes("--dry-run");
 const output = resolve(
   args.find((argument) => argument.startsWith("--output="))?.slice(9) ??
-    join(appRoot, "src", "data", "public-records.json"),
+    join(appRoot, bundledSnapshotFile("publicRecords")),
 );
 
 const previous = existsSync(output)

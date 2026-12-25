@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { OwnPageRedirect } from "./OwnPageRedirect";
 
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+
 const projectParam = z.string().nullable().catch(null);
 
 export const metadata: Metadata = { title: "Your projects" };
@@ -23,7 +25,9 @@ export default async function AppHomePage({
   if (!one) {
     const address = projectParam.parse(add ?? null);
     redirect(
-      address ? `/projects?add=${encodeURIComponent(address)}` : "/projects",
+      address
+        ? `${PROJECTS_PATH}?add=${encodeURIComponent(address)}`
+        : PROJECTS_PATH,
     );
   }
   return <OwnPageRedirect project={one} />;

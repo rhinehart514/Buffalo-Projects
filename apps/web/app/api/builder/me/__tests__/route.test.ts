@@ -12,46 +12,6 @@ vi.mock("@/builders/service", () => ({
   }),
 }));
 
-vi.mock("@/builders/deletion", () => ({
-  beginAccountDeletion: vi.fn(),
-  completeAccountDeletion: vi.fn(),
-  deleteAccountData: vi.fn(),
-  deleteEmailRecordsOf: vi.fn(),
-  getAccountDeletionIntent: vi.fn(),
-  AccountDeletionOwnershipError: class extends Error {
-    readonly projectIds: string[];
-
-    constructor(projectIds: string[]) {
-      super("ownership transfer required");
-      this.projectIds = projectIds;
-    }
-  },
-}));
-
-const networkMocks = vi.hoisted(() => ({
-  mockRevokeAndLeaveNetworkIdentities: vi.fn(),
-  preflight: vi.fn(),
-  begin: vi.fn(),
-  complete: vi.fn(),
-  getIntent: vi.fn(),
-  OwnershipError: class extends Error {
-    readonly code = "NETWORK_IDENTITY_TRANSFER_REQUIRED";
-    constructor(readonly blockers: readonly Record<string, unknown>[]) {
-      super("transfer required");
-    }
-  },
-}));
-
-vi.mock("@/publicData/networkIdentityDeletion", () => ({
-  revokeAndLeaveNetworkIdentities:
-    networkMocks.mockRevokeAndLeaveNetworkIdentities,
-  preflightNetworkIdentityDeletion: networkMocks.preflight,
-  beginNetworkAccountDeletion: networkMocks.begin,
-  completeNetworkAccountDeletion: networkMocks.complete,
-  getNetworkAccountDeletionIntent: networkMocks.getIntent,
-  NetworkIdentityDeletionOwnershipError: networkMocks.OwnershipError,
-}));
-
 const { mockDeleteUser, mockGetUser } = vi.hoisted(() => ({
   mockDeleteUser: vi.fn(),
   mockGetUser: vi.fn(),
@@ -75,11 +35,33 @@ import {
   deleteAccountData,
   deleteEmailRecordsOf,
   getAccountDeletionIntent,
-} from "@/builders/deletion";
-import { AccountDeletionOwnershipError } from "@/builders/deletion";
+} from "@/account/deletion";
+import { AccountDeletionOwnershipError } from "@/account/deletion";
+import * as accountDeletion from "@/account/deletion";
+import * as networkIdentities from "@/account/networkIdentityDeletion";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 import { logger } from "@/utils/logger";
+
+for (const step of [
+  "beginAccountDeletion",
+  "completeAccountDeletion",
+  "deleteAccountData",
+  "deleteEmailRecordsOf",
+  "getAccountDeletionIntent",
+] as const) {
+  vi.spyOn(accountDeletion, step);
+}
+const networkMocks = {
+  revokeAndLeave: vi.spyOn(
+    networkIdentities,
+    "revokeAndLeaveNetworkIdentities",
+  ),
+  preflight: vi.spyOn(networkIdentities, "preflightNetworkIdentityDeletion"),
+  begin: vi.spyOn(networkIdentities, "beginNetworkAccountDeletion"),
+  complete: vi.spyOn(networkIdentities, "completeNetworkAccountDeletion"),
+  getIntent: vi.spyOn(networkIdentities, "getNetworkAccountDeletionIntent"),
+};
 
 const decoded = {
   uid: "builder-1",
@@ -120,7 +102,7 @@ describe("DELETE /api/builder/me", () => {
       requestedAt: "2026-09-02T12:00:00.000Z",
     });
     networkMocks.complete.mockResolvedValue(undefined);
-    networkMocks.mockRevokeAndLeaveNetworkIdentities.mockResolvedValue({
+    networkMocks.revokeAndLeave.mockResolvedValue({
       grantsDeleted: 0,
       participantsDeleted: 0,
       aggregatesRevised: 0,
@@ -176,9 +158,7 @@ describe("DELETE /api/builder/me", () => {
       "builder-1",
       "builder-one",
     );
-    expect(
-      networkMocks.mockRevokeAndLeaveNetworkIdentities,
-    ).toHaveBeenCalledWith(
+    expect(networkMocks.revokeAndLeave).toHaveBeenCalledWith(
       "builder-1",
       expect.objectContaining({
         plan: expect.objectContaining({ subjectId: "builder-1" }),
@@ -329,7 +309,7 @@ describe("DELETE /api/builder/me", () => {
   });
 
   it("does not start Builder or network deletion when aggregate authority must transfer", async () => {
-    const blockers = [
+    const blockers: networkIdentities.NetworkIdentityDeletionBlocker[] = [
       {
         code: "cohort-convener-transfer-required",
         resourceType: "cohort",
@@ -339,7 +319,7 @@ describe("DELETE /api/builder/me", () => {
       },
     ];
     networkMocks.preflight.mockRejectedValueOnce(
-      new networkMocks.OwnershipError(blockers),
+      new networkIdentities.NetworkIdentityDeletionOwnershipError(blockers),
     );
 
     const response = await DELETE(makeRequest("builder-one"));

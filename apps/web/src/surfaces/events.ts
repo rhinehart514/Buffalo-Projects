@@ -1,4 +1,5 @@
 import type { PublishedEvent } from "@/events/schema";
+import { eventPath } from "@/lib/pagePaths";
 
 export interface EventObjectViewModel {
   readonly kind: "event-object";
@@ -32,7 +33,7 @@ export function eventView(event: PublishedEvent): EventObjectViewModel {
     status: event.status,
     checkedAt: event.checkedAt,
     occurrenceDates: event.occurrenceDates,
-    detailPath: `/events/${event.id}`,
+    detailPath: eventPath(event.id),
     imagePath: event.imagePath,
     imageAlt: event.imageAlt,
     sourceLabel: event.source.ownerName,

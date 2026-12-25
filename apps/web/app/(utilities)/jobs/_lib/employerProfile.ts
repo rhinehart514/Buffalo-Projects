@@ -1,8 +1,8 @@
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { jobImageOrganizationKey } from "@/jobs/sourceImages";
 import { isEmployerOwnTier } from "@/jobs/sourceTier";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { organizationMark } from "@/organizations/marks";
+import { employerNameKey } from "@/publicData/employerNames";
 
 /**
  * An absolute URL to the employer's own logo, for JobPosting
@@ -31,7 +31,6 @@ export function employerSameAs(
   const ownSource =
     isEmployerOwnTier(job.sourceTier) &&
     Boolean(job.employer && organization) &&
-    jobImageOrganizationKey(job.employer!) ===
-      jobImageOrganizationKey(organization!);
+    employerNameKey(job.employer!) === employerNameKey(organization!);
   return ownSource ? (careersUrl ?? sourceUrl ?? null) : null;
 }

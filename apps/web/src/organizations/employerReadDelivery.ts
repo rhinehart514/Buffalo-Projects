@@ -7,13 +7,14 @@ import {
   employerReadDefaults,
   type FirstAskDependencies,
 } from "./employerReadComposition";
-import { isOrganizationGrantActive } from "./policy";
-import { parseGrantSnapshot } from "./repository";
+
+import { getSiteUrl } from "@/lib/siteOrigin";
+import { isOrganizationGrantActive } from "@/organizationRecord/policy";
+import { parseGrantSnapshot } from "@/organizationRecord/repository";
 import {
   ORGANIZATION_GRANTS_SUBCOLLECTION,
   ORGANIZATIONS_COLLECTION,
-} from "./storagePaths";
-
+} from "@/organizationRecord/storagePaths";
 import { escapeHtml } from "@/services/emailHtml";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {
@@ -21,7 +22,7 @@ import {
   oneClickUnsubscribeHeaders,
   type Mailer,
 } from "@/services/mailer";
-import { getSiteUrl } from "@/utils/env";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -87,7 +88,7 @@ function named(titles: readonly string[]): string {
 
 const longDay = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", {
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
     dateStyle: "long",
   });
 

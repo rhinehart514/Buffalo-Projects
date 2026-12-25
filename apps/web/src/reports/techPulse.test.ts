@@ -10,7 +10,7 @@ import {
   techPulseCsv,
 } from "./techPulse";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 
 const SEP_24 = "2026-09-24T15:00:00.000Z";
 const SEP_25 = "2026-09-25T15:00:00.000Z";

@@ -8,7 +8,7 @@
 import { LazyMotion, MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 
-import { DURATION, EASE } from "@/lib/animations";
+import { DURATION, EASE } from "@/tokens/foundations";
 
 const TWEEN_EASE = EASE.out as [number, number, number, number];
 

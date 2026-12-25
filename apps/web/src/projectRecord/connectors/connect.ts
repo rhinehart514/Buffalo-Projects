@@ -6,7 +6,7 @@ import "server-only";
 // writes what the source says. Nothing a caller reports is written here.
 
 import {
-  KEY_CONNECTOR_KIND,
+  KEY_CONNECTORS as CONNECTOR_FACTS,
   keyConnectorSchema,
   type KeyConnector,
   type RecordSource,
@@ -14,8 +14,15 @@ import {
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import { RecordRuleBroken, type ActorGrant } from "../core";
+import { findProject } from "../collectionsStore";
+import {
+  OUTSIDE_KINDS,
+  RecordRuleBroken,
+  unread,
+  type ActorGrant,
+} from "../core";
 import { writeEvents } from "../read/write";
+import { readProjectFacts } from "../sourceReadStore";
 import {
   noteRead,
   openSourceKey,
@@ -26,10 +33,8 @@ import {
 } from "../sourceSecretStore";
 import {
   attachSource,
-  loadProject,
   personGrant,
   projectsOf,
-  readProjectFacts,
   readProjectSources,
   sourceAdapterGrant,
 } from "../store";
@@ -43,6 +48,8 @@ import {
 } from "./types";
 
 import { KEY_CONNECTORS } from "./index";
+
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
 export const WAITING_REASON =
   "Buffalo Projects can't open stored keys right now, so this source isn't read. Nothing you need to do.";
@@ -80,7 +87,7 @@ export async function connectKeySource(
     grant,
     projectId,
     {
-      kind: KEY_CONNECTOR_KIND[input.connector],
+      kind: CONNECTOR_FACTS[input.connector].kind,
       ref: identity.ref,
       label: identity.label,
       countsPublicly: false,
@@ -144,7 +151,7 @@ export async function readKeySource(
     return null;
   }
   const { key, connection, cursor, holderId } = opened;
-  const project = await loadProject(db, connection.projectId).catch(() => null);
+  const project = await findProject(db, connection.projectId);
   if (!project || project.status !== "active") {
     return connection;
   }
@@ -231,7 +238,7 @@ export function connectLink(
   projectId: string,
   connector: string,
 ): string {
-  const url = new URL("/projects?view=sources", origin);
+  const url = new URL(`${PROJECTS_PATH}?view=sources`, origin);
   url.searchParams.set("connect", connector);
   url.searchParams.set("project", projectId);
   return url.toString();
@@ -272,9 +279,11 @@ const READ_FILLS: Partial<Record<RecordSource["kind"], readonly string[]>> = {
 };
 
 function connectorOf(source: RecordSource): KeyConnector | null {
-  const match = /^(?:payments|analytics):([a-z]+)\//u.exec(source.key);
-  const parsed = keyConnectorSchema.safeParse(match?.[1]);
-  return parsed.success ? parsed.data : null;
+  return (
+    keyConnectorSchema.options.find((connector) =>
+      source.key.startsWith(`${CONNECTOR_FACTS[connector].kind}:${connector}/`),
+    ) ?? null
+  );
 }
 
 /** Every source a person has brought across the projects they're on. */
@@ -332,7 +341,10 @@ export async function readSourcesOf(
         }
         const fills = READ_FILLS[source.kind] ?? [];
         const githubRepo = source.key.startsWith("repo:github.com/");
-        const reads = source.kind === "site" || githubRepo;
+        const reads =
+          source.kind === "site" ||
+          githubRepo ||
+          (OUTSIDE_KINDS.includes(source.kind) && !unread(source));
         return {
           ...base,
           fills: reads ? fills : [],

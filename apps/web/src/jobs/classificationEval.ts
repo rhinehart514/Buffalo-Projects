@@ -28,7 +28,7 @@ import {
  */
 
 /** Relative to apps/web, where vitest and the package scripts run. */
-export const JOB_CLASSIFICATION_FIXTURE_DIR = join(
+const JOB_CLASSIFICATION_FIXTURE_DIR = join(
   process.cwd(),
   "src",
   "jobs",
@@ -50,7 +50,7 @@ const LabeledPostingSchema = z.strictObject({
   expected: ExpectedClassesSchema,
 });
 
-export interface ClassificationCase {
+interface ClassificationCase {
   id: string;
   set: "golden" | "labeled";
   input: ClassificationInput;
@@ -100,11 +100,10 @@ export function loadClassificationCases(
   return [...golden, ...labeled];
 }
 
-
 export const EVAL_FIELDS = ["degree", "workMode", "seniority"] as const;
-export type EvalField = (typeof EVAL_FIELDS)[number];
+type EvalField = (typeof EVAL_FIELDS)[number];
 
-export interface FieldDecision {
+interface FieldDecision {
   expected: string;
   /** Jev's top choice before gating. */
   choice: string;
@@ -113,13 +112,13 @@ export interface FieldDecision {
   published: string;
 }
 
-export interface CaseResult {
+interface CaseResult {
   id: string;
   set: ClassificationCase["set"];
   fields: Record<EvalField, FieldDecision>;
 }
 
-export interface FieldAccuracy {
+interface FieldAccuracy {
   total: number;
   /** Top choice equals the label. */
   rawCorrect: number;
@@ -155,9 +154,7 @@ function ratio(hits: number, total: number): number {
   return total === 0 ? 1 : hits / total;
 }
 
-export function fieldAccuracy(
-  decisions: readonly FieldDecision[],
-): FieldAccuracy {
+function fieldAccuracy(decisions: readonly FieldDecision[]): FieldAccuracy {
   const rawCorrect = decisions.filter((d) => d.choice === d.expected).length;
   const publishedCorrect = decisions.filter(
     (d) => d.published === d.expected,
@@ -198,8 +195,7 @@ export function calibration(
   });
 }
 
-
-export interface ClassificationEvalResult {
+interface ClassificationEvalResult {
   results: CaseResult[];
   fields: Record<EvalField, FieldAccuracy>;
   calibration: CalibrationBucket[];

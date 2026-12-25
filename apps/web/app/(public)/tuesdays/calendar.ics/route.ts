@@ -1,12 +1,10 @@
 import { buildWeeklyNightCalendar } from "@/incubator/weeklyNightCalendar";
+import { calendarResponse } from "@/lib/feeds";
 
 export function GET() {
-  return new Response(buildWeeklyNightCalendar(), {
-    headers: {
-      "Cache-Control": "public, max-age=3600",
-      "Content-Disposition":
-        'attachment; filename="buffalo-projects-tuesday-nights.ics"',
-      "Content-Type": "text/calendar; charset=utf-8",
-    },
+  return calendarResponse(buildWeeklyNightCalendar(), {
+    filename: "buffalo-projects-tuesday-nights",
+    cache: "public, max-age=3600",
+    download: true,
   });
 }

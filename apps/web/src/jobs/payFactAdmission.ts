@@ -1,7 +1,12 @@
-import type { JobPay } from "@buffalo/schema";
+import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
 
-import { isPlausibleJobPay } from "./payPlausibility";
-import type { PublishedJob } from "./schema";
+import { isPlausibleJobPay, isPlausiblePay } from "./payPlausibility";
+import type { Compensation, JobFacts } from "./schema";
+
+/**
+ * What counts as the employer's own pay. The site, the jobs API, MCP, the CSV
+ * files, the job history and the monthly editions all read it from here.
+ */
 
 /**
  * Money that is not the employer's base pay: commission, an average, on-target
@@ -24,13 +29,74 @@ export function quotesNonBasePay(text: string | null | undefined): boolean {
   return Boolean(text) && NOT_BASE_PAY.test(text!.replace(ON_TOP_OF_BASE, ""));
 }
 
-export function admittedPayFact(
-  pay: PublishedJob["facts"]["pay"],
-): JobPay | null {
+/** The parts of a hiring system's pay field every snapshot version carries. */
+export type PayField = Pick<
+  Compensation,
+  "original" | "currency" | "min" | "max" | "period" | "provenance"
+>;
+
+/** A job's pay field and the pay read from its posting, as a snapshot holds them. */
+export interface PayEvidence {
+  readonly compensation: PayField | null;
+  readonly facts: { readonly pay: JobFacts["pay"] };
+}
+
+/** The pay field, unless it is an estimate or its words describe other money. */
+export function employerPayField(field: PayField | null): PayField | null {
+  return field &&
+    field.provenance !== "estimated" &&
+    !quotesNonBasePay(field.original)
+    ? field
+    : null;
+}
+
+function isPayPeriod(value: string): value is JobPay["period"] {
+  return PAY_PERIODS.some((period) => period === value);
+}
+
+/** The employer's pay field as a fact, when it states a real rate. */
+export function sourceFieldPay(compensation: PayField | null): JobFacts["pay"] {
+  const field = employerPayField(compensation);
+  if (
+    field === null ||
+    field.currency === null ||
+    !isPayPeriod(field.period) ||
+    !isPlausiblePay(field.min, field.max, field.period)
+  ) {
+    return null;
+  }
+  return {
+    value: {
+      min: field.min,
+      max: field.max,
+      period: field.period,
+      currency: field.currency,
+    },
+    quote: field.original,
+    origin: "source-field",
+  };
+}
+
+/**
+ * Pay the employer posted, as amounts a reader can compare, with where it was
+ * read: the hiring system's pay field when it is a rate, else the range quoted
+ * from the employer's description. Null when the employer posted no pay, or
+ * posted it in a form that is not a rate. Never an estimate.
+ */
+export function employerPayFact(job: PayEvidence): JobFacts["pay"] {
+  const field = sourceFieldPay(job.compensation);
+  if (field) {
+    return field;
+  }
+  const { pay } = job.facts;
   return pay &&
     (pay.origin === "source-field" || pay.quote) &&
     !quotesNonBasePay(pay.quote) &&
     isPlausibleJobPay(pay.value)
-    ? pay.value
+    ? pay
     : null;
+}
+
+export function employerPayRange(job: PayEvidence): JobPay | null {
+  return employerPayFact(job)?.value ?? null;
 }

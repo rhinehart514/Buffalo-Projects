@@ -26,7 +26,7 @@ describe("the card in the workspace", () => {
 
   it("once a door is live, names it open and the next one by when it opens", () => {
     const now = seasonNow("2026-12-19");
-    expect(now.open?.day).toBe(1);
+    expect(now.open?.date).toBe("2026-12-18");
     expect(insideLabel(now)).toBe("Behind Door 18 · Open now");
     expect(now.next?.number).toBe(21);
     expect(nextDoorSentence(now)).toBe("Door 21 opens on Mon Dec 21.");

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { relatedEvents } from "./relatedEvents";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 const library = { id: "org-library", name: "Library" };
 const other = { id: "org-other", name: "Other" };
 

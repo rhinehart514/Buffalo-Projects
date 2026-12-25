@@ -1,16 +1,5 @@
-import type { OrganizationPublicProjectionV1 } from "./contracts";
-
-import { publicPageUrl } from "@/lib/publicPages";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
-
-export function organizationPageUrl(slug: string): string {
-  return publicPageUrl(`/organizations/${encodeURIComponent(slug)}`);
-}
-
-/** The JSON-LD node every page about this organization points at. */
-export function organizationEntityId(slug: string): string {
-  return `${organizationPageUrl(slug)}#organization`;
-}
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 
 /**
  * A page earns a place in search when it says something beyond the name:

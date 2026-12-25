@@ -1,13 +1,17 @@
 import {
   doorNumber,
-  isWeekend,
+  doorReleases,
   SEASON_LAST_DOOR,
+  SEASON_RUN_WORDS,
   seasonDoorDates,
 } from "./handoff";
 
 import { counted } from "@/lib/counted";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { liveReleases, RELEASES_PATH, type Release } from "@/releases/releases";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import { releaseDay, RELEASES_PATH, type Release } from "@/releases/releases";
+import { isWeekend } from "@/time/buffaloDate";
+import { icsText, icsStamp, icsAllDay, buildCalendar } from "@/time/calendar";
 
 /*
  * Season's Launchings (canvas: Explore · Holiday card + advent calendar).
@@ -73,7 +77,7 @@ function format(date: string, options: Intl.DateTimeFormatOptions): string {
 }
 
 /** Where a person who opens the card can start an account. */
-export const SEASON_JOIN_PATH = "/projects";
+export const SEASON_JOIN_PATH = PROJECTS_PATH;
 
 /** From Jan 5 the last door is open and the early builder pass shows. */
 export function isPassDay(today: string): boolean {
@@ -81,22 +85,18 @@ export function isPassDay(today: string): boolean {
 }
 
 export function seasonDoors(today: string): SeasonDoor[] {
-  const live = new Map(liveReleases(today).map((r) => [r.date, r]));
-  let releaseDay = 0;
+  const live = new Map(doorReleases(today).map((r) => [r.date, r]));
   return seasonDoorDates().map((date) => {
     const number = doorNumber(date);
     const release = live.get(date) ?? null;
     const last = date === SEASON_LAST_DOOR;
     const weekend = isWeekend(date);
-    if (!last && !weekend) {
-      releaseDay += 1;
-    }
     const open = last ? isPassDay(today) : release !== null;
     const drawn = DRAWN.get(number) ?? { area: [1, 1, 1, 1], tone: "green" };
     return {
       date,
       number,
-      day: last || weekend ? null : releaseDay,
+      day: releaseDay(date),
       weekend,
       last,
       weekday: format(date, { weekday: "short" }),
@@ -119,7 +119,7 @@ export function countLine(doors: readonly SeasonDoor[]): string {
   const open = doors.filter((door) => door.state === "open").length;
   const togo = all - open;
   const tail = togo === 0 ? `all ${all} open` : `${open} open, ${togo} to go`;
-  return `Dec 18 – Jan 5 · ${tail}`;
+  return `${SEASON_RUN_WORDS} · ${tail}`;
 }
 
 /** The door a returning visitor wants: today's on a weekday, else the newest open, else the first. */
@@ -248,10 +248,6 @@ export function doorCalendarPath(door: Pick<SeasonDoor, "date">): string {
   return `${RELEASES_PATH}/door.ics?date=${door.date}`;
 }
 
-function icsText(value: string): string {
-  return value.replace(/[\\;,]/gu, (match) => `\\${match}`);
-}
-
 /** An all-day event for the day a door opens, or null for a date with no door or a weekend. */
 export function doorCalendar(
   date: string,
@@ -261,31 +257,24 @@ export function doorCalendar(
     return null;
   }
   const number = doorNumber(date);
-  const next = at(date);
-  next.setUTCDate(next.getUTCDate() + 1);
-  const compact = (iso: string) => iso.slice(0, 10).replaceAll("-", "");
   const last = date === SEASON_LAST_DOOR;
   const summary = last
     ? "Buffalo Projects: the last door, Tuesday nights are back"
     : `Buffalo Projects: Door ${number} opens`;
   const url = `${PUBLIC_SITE_URL}${RELEASES_PATH}?door=${number}`;
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Buffalo Projects//Season's Launchings//EN",
-    "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    `UID:season-door-${date}@buffaloprojects.com`,
-    `DTSTAMP:${stamp.toISOString().replace(/[-:]/gu, "").slice(0, 15)}Z`,
-    `DTSTART;VALUE=DATE:${compact(date)}`,
-    `DTEND;VALUE=DATE:${compact(next.toISOString())}`,
-    `SUMMARY:${icsText(summary)}`,
-    `DESCRIPTION:${icsText(`What's behind the door, once it ships: ${url}`)}`,
-    `URL:${url}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-    "",
-  ].join("\r\n");
+  return buildCalendar({
+    product: "Season's Launchings",
+    events: [
+      [
+        `UID:season-door-${date}@buffaloprojects.com`,
+        `DTSTAMP:${icsStamp(stamp)}`,
+        ...icsAllDay(date),
+        `SUMMARY:${icsText(summary)}`,
+        `DESCRIPTION:${icsText(`What's behind the door, once it ships: ${url}`)}`,
+        `URL:${url}`,
+      ],
+    ],
+  });
 }
 
 export interface WeeklyDoor {
@@ -316,5 +305,3 @@ export function weeklyDoors(today: string): WeeklyDoor[] {
     };
   });
 }
-
-export { SEASON_LAST_DOOR };

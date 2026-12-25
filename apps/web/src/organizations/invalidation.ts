@@ -1,9 +1,10 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 
-import type { OrganizationRecordV1 } from "./contracts";
-
-import { expireOrganizationRecordWindow } from "@/lib/organizationRecordSync";
+import { organizationPath } from "@/lib/pagePaths";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
+import { expireOrganizationRecordWindow } from "@/organizationRecord/said";
+import { logger } from "@/utils/logger";
 
 /**
  * The pages and reads that show an Organization. Every job page
@@ -15,7 +16,7 @@ export function organizationProjectionPaths(
 ): ReadonlyArray<readonly [string, ("page" | "layout")?]> {
   return [
     ["/organizations"],
-    [`/organizations/${organization.slug}`],
+    [organizationPath(organization.slug)],
     [`/api/organizations/${organization.slug}`],
     [`/api/organizations/${organization.id}`],
     // Cache tags carry the route group: "/jobs/[jobId]" matched no page.
@@ -34,8 +35,12 @@ export function invalidateOrganizationProjection(
     for (const [path, type] of organizationProjectionPaths(organization)) {
       revalidatePath(path, type);
     }
-  } catch {
-    // Unit tests and dynamic handlers may not have a Next cache context.
+  } catch (error) {
+    // The write stands. Its pages stay as they were until they next expire.
+    logger.warn("Organization pages not cleared after a write", {
+      organizationId: organization.id,
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 }
 

@@ -1,6 +1,6 @@
 import { type FeedParseResult } from "./feedResult";
 import { matchPageEvent, type SourcePageReader } from "./sourcePage";
-import { pageFactsVenue } from "./venues";
+import { pageFactsVenue } from "./venueCheck";
 import { VENUE_ON_MEETUP } from "./venues";
 
 import { todayIso as localDate } from "@/time/buffaloDate";

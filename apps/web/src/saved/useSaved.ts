@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { changeDeviceSaves, deviceSaves, useDeviceSaves } from "./deviceSaves";
 
 import { say } from "@/components/patterns/Say/say";
+import { SAVED_BATCH } from "@/next-steps/contracts";
 import { useNextSteps } from "@/next-steps/useNextSteps";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -111,7 +112,7 @@ export function useSaved() {
 
   /**
    * Unsave at once. Resolves to the undo, which puts the save back as it was
-   * (saved time, note and remembered facts), or null if the remove failed.
+   * (saved time and remembered facts), or null if the remove failed.
    */
   const unsave = useCallback(
     async (id: string): Promise<(() => Promise<boolean>) | null> => {
@@ -138,7 +139,12 @@ export function useSaved() {
           if (!record) {
             return change({ action: "save", id });
           }
-          const { changed: _changed, now: _now, ...item } = record;
+          const {
+            changed: _changed,
+            now: _now,
+            missing: _missing,
+            ...item
+          } = record;
           return change({ action: "restore", item });
         });
     },
@@ -244,8 +250,11 @@ export function useDeviceImport({
     let notDone = 0;
     setStatus("importing");
     try {
-      for (let start = 0; start < ids.length; start += 100) {
-        const result = await importSaves(ids.slice(start, start + 100), uid);
+      for (let start = 0; start < ids.length; start += SAVED_BATCH) {
+        const result = await importSaves(
+          ids.slice(start, start + SAVED_BATCH),
+          uid,
+        );
         imported += result.imported.length;
         confirmed.push(...result.imported, ...result.alreadySaved);
         unavailable.push(...result.unavailable);

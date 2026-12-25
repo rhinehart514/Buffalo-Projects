@@ -1,7 +1,14 @@
-import { lookedLabel } from "@/jobs/SinceYouLooked";
 import { formatBuffaloDate } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
-const DAY_MS = 86_400_000;
+const weekday = (iso: string) =>
+  formatBuffaloDate(iso, {
+    weekday: "long",
+    month: undefined,
+    day: undefined,
+    year: undefined,
+  });
+
 const shortDay = (ms: number) =>
   formatBuffaloDate(new Date(ms).toISOString(), {
     month: "short",
@@ -18,5 +25,5 @@ export function dayWord(iso: string, now: number): string {
   if (day === shortDay(now - DAY_MS)) {
     return "yesterday";
   }
-  return now - at < 6 * DAY_MS ? lookedLabel(at, now) : day;
+  return now - at < 6 * DAY_MS ? weekday(iso) : day;
 }

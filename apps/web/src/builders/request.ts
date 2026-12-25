@@ -4,13 +4,14 @@ import {
   type BuilderCredentialMode,
   type BuilderIdentityPorts,
 } from "./requestIdentity";
+import { ensureBuilder } from "./workflow";
 
 import {
   operationErrorResponse,
   type OperationErrorPolicy,
 } from "@/lib/http/operationError";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 /**
  * The signed-in app reads its shell (you, your teams, your access) on every
@@ -39,12 +40,7 @@ export async function builderRequest(
     readonly limit?: (
       request: Request,
     ) => Promise<{ allowed: boolean; response?: Response }>;
-    /** Makes the minimal Builder for a signed-in account that has none. */
-    readonly ensureBuilder?: (subject: {
-      uid: string;
-      email?: string | null;
-      emailVerified?: boolean;
-    }) => Promise<boolean>;
+    readonly ensureBuilder?: typeof ensureBuilder;
     readonly subject?: typeof verifyBuilderSubject;
   } = {},
 ): Promise<Response> {
@@ -82,11 +78,7 @@ export async function builderRequest(
 async function firstBuilderFromSession(
   request: Request,
   ports: {
-    readonly ensureBuilder?: (subject: {
-      uid: string;
-      email?: string | null;
-      emailVerified?: boolean;
-    }) => Promise<boolean>;
+    readonly ensureBuilder?: typeof ensureBuilder;
     readonly subject?: typeof verifyBuilderSubject;
   },
 ): Promise<{ uid: string; actor: "owner" } | null> {
@@ -97,9 +89,8 @@ async function firstBuilderFromSession(
   if (!subject) {
     return null;
   }
-  const ensure =
-    ports.ensureBuilder ??
-    (async (who) => (await import("./workflow")).ensureMinimalBuilder(who));
-  const made = await ensure(subject).catch(() => false);
-  return made ? { uid: subject.uid, actor: "owner" } : null;
+  const ensured = await (ports.ensureBuilder ?? ensureBuilder)(subject).catch(
+    () => "failed",
+  );
+  return ensured === "failed" ? null : { uid: subject.uid, actor: "owner" };
 }

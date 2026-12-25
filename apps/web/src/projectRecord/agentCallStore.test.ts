@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  callArgsSchema,
-  callTarget,
   deleteAgentCalls,
-  type CallArgs,
   readAgentCalls,
   recordAgentCalls,
 } from "./agentCallStore";
-import { callWords } from "./agentsContract";
 import type { ActorGrant } from "./core";
 import {
   createProject,
@@ -50,82 +46,6 @@ async function setup() {
   };
   return { db, zod: zod.id, ky: ky.id, key };
 }
-
-const target = (tool: string, args: CallArgs | string) =>
-  callTarget(tool, callArgsSchema.parse(args));
-
-describe("callTarget", () => {
-  it("keeps ids, counts and kinds, never a key or a line's text", () => {
-    expect(
-      target("buffalo.connect", {
-        projectId: "p1",
-        connector: "stripe",
-        key: "rk_live_secret",
-      }),
-    ).toEqual({
-      projectId: "p1",
-      teamId: null,
-      detail: { connector: "stripe", withKey: true },
-    });
-    expect(
-      target("buffalo.update", { projectId: "p1", line: "a secret plan" }),
-    ).toEqual({ projectId: "p1", teamId: null, detail: { fields: ["line"] } });
-    expect(
-      target("buffalo.record", { projectId: "bad id!", events: [1, 2] }),
-    ).toEqual({ projectId: null, teamId: null, detail: { count: 2 } });
-    expect(
-      target("buffalo.onboard", {
-        candidates: [{ repo: "ana/live" }, { repo: "ana/tool" }],
-      }),
-    ).toEqual({ projectId: null, teamId: null, detail: { count: 2 } });
-    expect(target("buffalo.project", "nonsense")).toEqual({
-      projectId: null,
-      teamId: null,
-      detail: {},
-    });
-  });
-});
-
-describe("callWords", () => {
-  it("says what each call did in one plain line", () => {
-    expect(callWords("buffalo.project", "zod", true, {})).toBe(
-      "Read zod’s page",
-    );
-    expect(callWords("buffalo.project", null, false, {})).toBe(
-      "Read your projects",
-    );
-    expect(callWords("buffalo.attach", "ky", true, { kind: "site" })).toBe(
-      "Attached a site to ky",
-    );
-    expect(callWords("buffalo.team_ask", null, false, { kind: "start" })).toBe(
-      "Asked you to start a team",
-    );
-    expect(callWords("buffalo.team_ask", null, false, { kind: "join" })).toBe(
-      "Read a team’s join link",
-    );
-    expect(callWords("buffalo.team_ask", null, false, { kind: "put-in" })).toBe(
-      "Asked you to change a team",
-    );
-    expect(callWords("buffalo.record", "zod", true, { count: 1 })).toBe(
-      "Added 1 update to zod",
-    );
-    expect(
-      callWords("buffalo.connect", "ky", true, {
-        connector: "stripe",
-        withKey: false,
-      }),
-    ).toBe("Asked for a link to connect Stripe to ky");
-    expect(callWords("buffalo.onboard", null, false, { count: 3 })).toBe(
-      "Checked 3 repos and sites to bring in",
-    );
-    expect(callWords("buffalo.onboard", null, false, { count: 0 })).toBe(
-      "Read what to bring in",
-    );
-    expect(callWords("buffalo.project", null, true, {})).toBe(
-      "Read a project’s page",
-    );
-  });
-});
 
 describe("readAgentCalls", () => {
   it("shows a person every call, newest first, with the 24-hour strip", async () => {

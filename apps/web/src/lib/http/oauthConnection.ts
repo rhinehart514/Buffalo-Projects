@@ -6,35 +6,6 @@ import {
   verifyOAuthState,
 } from "./oauthState";
 
-/** Preserve the registered callback origin, including the existing local fallback. */
-export function oauthSiteUrl(): string {
-  return process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
-}
-
-/**
- * Where a provider sends the person back. `github-signin` is the GitHub door
- * (sign in or create a Builder); `github` is the older connect flow, whose
- * URI can be overridden by GITHUB_REDIRECT_URI.
- */
-export function oauthRedirectUri(
-  provider: "github" | "github-signin" | "linear" | "linkedin",
-  importCallback = false,
-): string {
-  const configured =
-    provider === "github"
-      ? process.env["GITHUB_REDIRECT_URI"]
-      : provider === "linear"
-        ? process.env["LINEAR_REDIRECT_URI"]
-        : undefined;
-  const path =
-    provider === "linkedin"
-      ? "/api/auth/linkedin/callback"
-      : provider === "github-signin"
-        ? "/api/github/callback/signin"
-        : `/api/${provider}/callback`;
-  return `${configured || `${oauthSiteUrl()}${path}`}${importCallback ? "/import" : ""}`;
-}
-
 export function oauthCookieOptions(maxAge = OAUTH_STATE_MAX_AGE_MS / 1000) {
   return {
     path: "/",

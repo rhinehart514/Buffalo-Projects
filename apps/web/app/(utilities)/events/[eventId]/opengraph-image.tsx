@@ -5,14 +5,11 @@ import { ImageResponse } from "next/og";
 
 import { cleanEventName, titleVenue } from "./eventPageMeta";
 
+import { eventDayLabel, eventStartLabel } from "@/events/eventLabels";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { eventOrganizerUrl } from "@/events/topicPages";
-import {
-  eventDayLabel,
-  eventStartLabel,
-  venuePhoto,
-} from "@/events/venuePhoto";
+import { venuePhoto } from "@/events/venuePhoto";
 import { clipText, SHARE_CARD_SIZE, SHARE_CARD_TYPE } from "@/lib/shareCard";
 import { landmarkPhoto } from "@/places/photos";
 import { eventView } from "@/surfaces/events";

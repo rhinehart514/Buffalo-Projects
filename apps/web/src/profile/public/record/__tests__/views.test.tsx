@@ -12,7 +12,6 @@ const actions = vi.hoisted(() => ({
   repositoryCandidates: vi.fn(),
   unlinkSource: vi.fn(),
   relinkSource: vi.fn(),
-  projectShareLink: vi.fn(),
   setProjectShareLink: vi.fn(),
   readYourProjects: vi.fn(),
   attachToProject: vi.fn(),
@@ -43,7 +42,7 @@ vi.mock("@/components/patterns/Say/say", () => ({
 }));
 
 const { ProjectView } = await import("../ProjectView");
-const { forgetOwnerReads } = await import("@/profile/ownerReads");
+const { forgetOwnerReads } = await import("@/stores/ownerReads");
 const { useAuthStore } = await import("@/stores/authStore");
 const { ProjectRoom } = await import("@/profile/projects/ProjectRoom");
 
@@ -175,10 +174,6 @@ describe("ProjectRoom", () => {
       },
     });
     actions.repositoryCandidates.mockResolvedValue({ ok: true, value: [] });
-    actions.projectShareLink.mockResolvedValue({
-      ok: true,
-      value: { link: null },
-    });
     actions.readYourSharing.mockResolvedValue({
       ok: true,
       value: [
@@ -546,7 +541,7 @@ describe("ProjectRoom", () => {
     for (const name of [
       "Project settings",
       "Share",
-      "Add its repo",
+      "Add its address",
       "Add its site",
       "Delete this project",
     ]) {

@@ -1,3 +1,7 @@
+import type { PublishedEvent } from "@/events/schema";
+import { jobPath, locationName } from "@/jobs/publicPresentation";
+import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import {
   ORGANIZATION_CONTRACT_VERSION,
   type OrganizationEventReferenceV1,
@@ -7,14 +11,11 @@ import {
   type OrganizationRecordV1,
   type OrganizationSourceConnectionV1,
   type OrganizationSourceReferenceV1,
-} from "./contracts";
-import { isPublicOrganization, validateOrganizationPolicy } from "./policy";
-
-import { eventPath, getIndexableEvents } from "@/events/publicIndex";
-import type { PublishedEvent } from "@/events/schema";
-import { jobPath, locationName } from "@/jobs/publicPresentation";
-import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { getPublicJobs } from "@/jobs/read";
+} from "@/organizationRecord/contracts";
+import {
+  isPublicOrganization,
+  validateOrganizationPolicy,
+} from "@/organizationRecord/policy";
 import { organizationIdentity } from "@/publicData/identity";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -26,7 +27,7 @@ export interface OrganizationProjectionReaders {
 }
 
 export interface OrganizationProjectionOptions {
-  readonly readers?: Partial<OrganizationProjectionReaders>;
+  readonly readers: OrganizationProjectionReaders;
   readonly resolutions?: readonly OrganizationIdentityResolutionV1[];
   readonly connectedSources?: readonly OrganizationSourceConnectionV1[];
   readonly generatedAt?: string;
@@ -43,11 +44,6 @@ export type OrganizationProjectionResult =
       readonly reason: OrganizationProjectionFailureReason;
       readonly issues?: readonly string[];
     };
-
-const DEFAULT_READERS: OrganizationProjectionReaders = {
-  listJobs: () => getPublicJobs(),
-  listEvents: () => getIndexableEvents(),
-};
 
 function sourceIdForJob(job: PublishedJob): string {
   return job.sourceId.trim();
@@ -130,7 +126,7 @@ function publicEventReference(
     recordType: "events.event",
     recordId: event.id,
     name: event.name.trim(),
-    href: eventPath(event),
+    href: eventPath(event.id),
     occurrenceDates: Object.freeze([...event.occurrenceDates]),
     dateOrCadence: event.dateOrCadence,
     venueLabel: event.place?.label ?? (event.venue.trim() || null),
@@ -265,12 +261,9 @@ function projectionIndex(
  * and events are read and indexed once rather than once per Organization.
  */
 export function pinProjectionReaders<
-  T extends { readonly readers?: Partial<OrganizationProjectionReaders> },
->(options: T): T & { readonly readers: OrganizationProjectionReaders } {
-  const readers: OrganizationProjectionReaders = {
-    ...DEFAULT_READERS,
-    ...options.readers,
-  };
+  T extends { readonly readers: OrganizationProjectionReaders },
+>(options: T): T {
+  const { readers } = options;
   let jobs: readonly PublishedJob[] | undefined;
   let events: readonly PublishedEvent[] | undefined;
   return {
@@ -286,10 +279,7 @@ function organizationProjection(
   organization: OrganizationRecordV1,
   options: OrganizationProjectionOptions,
 ): OrganizationPublicProjectionV1 {
-  const readers: OrganizationProjectionReaders = {
-    ...DEFAULT_READERS,
-    ...options.readers,
-  };
+  const { readers } = options;
   const resolutions = options.resolutions ?? NO_RESOLUTIONS;
   const canonicalId = resolveOrganizationIdentityId(
     organization.id,
@@ -338,7 +328,7 @@ function organizationProjection(
     ),
   );
   const generatedAt = options.generatedAt ?? new Date().toISOString();
-  const correctionHref = `/organizations/${organization.slug}/corrections`;
+  const correctionHref = `${organizationPath(organization.slug)}/corrections`;
 
   return Object.freeze({
     schemaVersion: ORGANIZATION_CONTRACT_VERSION,
@@ -373,7 +363,7 @@ function organizationProjection(
 /** Build a public Organization Object from the existing published reads. */
 export function buildOrganizationPublicProjection(
   organization: OrganizationRecordV1,
-  options: OrganizationProjectionOptions = {},
+  options: OrganizationProjectionOptions,
 ): OrganizationPublicProjectionV1 {
   const issues = validateOrganizationPolicy(organization);
   if (issues.length > 0) {
@@ -392,7 +382,7 @@ export function buildOrganizationPublicProjection(
 /** Result form for route and adapter callers that prefer fail-closed reads. */
 export function projectPublicOrganization(
   organization: OrganizationRecordV1,
-  options: OrganizationProjectionOptions = {},
+  options: OrganizationProjectionOptions,
 ): OrganizationProjectionResult {
   const issues = validateOrganizationPolicy(organization);
   if (issues.length > 0) {

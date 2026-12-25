@@ -10,42 +10,19 @@ import { Checkbox } from "./Checkbox";
 import { Collapsible } from "./Collapsible";
 import { RadioChoiceCard, RadioChoiceGroup } from "./ChoiceCard";
 import { ConfirmDialog, Dialog } from "./Dialog";
-import { Display } from "./Display";
 import { Field } from "./Field";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuGroupLabel,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./DropdownMenu";
 import { Select } from "./Select";
 import { Popover } from "./Popover";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { Switch } from "./Switch";
 import { Input } from "./Input";
 
 describe("shared primitive contracts", () => {
-  it("keeps display typography semantic and exposes its scale", () => {
-    render(
-      <Display as="h1" size="xl">
-        Build what should exist.
-      </Display>,
-    );
-
-    const heading = screen.getByRole("heading", {
-      level: 1,
-      name: "Build what should exist.",
-    });
-    expect(heading).toHaveAttribute("data-slot", "display");
-    expect(heading).toHaveAttribute("data-size", "xl");
-  });
-
   it("exposes a radio choice selection to assistive technology", () => {
     render(
       <RadioChoiceGroup defaultValue="jobs">
@@ -174,58 +151,6 @@ describe("shared primitive contracts", () => {
     expect(link).toHaveTextContent("Find work");
   });
 
-  it("keeps tabs and their panels connected through keyboard-ready values", async () => {
-    const user = userEvent.setup();
-    render(
-      <Tabs defaultValue="first">
-        <TabsList aria-label="Examples">
-          <TabsTrigger value="first">First</TabsTrigger>
-          <TabsTrigger value="second">Second</TabsTrigger>
-        </TabsList>
-        <TabsContent value="first">First panel</TabsContent>
-        <TabsContent value="second">Second panel</TabsContent>
-      </Tabs>,
-    );
-
-    expect(screen.getByRole("tab", { name: "First" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(
-      screen.getByRole("tablist").querySelector('[data-slot="tabs-indicator"]'),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Second" }));
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Second panel");
-
-    await user.keyboard("{ArrowLeft}");
-    expect(screen.getByRole("tab", { name: "First" })).toHaveFocus();
-    await user.keyboard("{Enter}");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("First panel");
-  });
-
-  it("supports controlled tabs", async () => {
-    const user = userEvent.setup();
-    function Harness() {
-      const [tab, setTab] = useState("first");
-      return (
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList aria-label="Controlled examples">
-            <TabsTrigger value="first">Controlled first</TabsTrigger>
-            <TabsTrigger value="second">Controlled second</TabsTrigger>
-          </TabsList>
-          <TabsContent value="first">Controlled first panel</TabsContent>
-          <TabsContent value="second">Controlled second panel</TabsContent>
-        </Tabs>
-      );
-    }
-
-    render(<Harness />);
-    await user.click(screen.getByRole("tab", { name: "Controlled second" }));
-    expect(screen.getByRole("tabpanel")).toHaveTextContent(
-      "Controlled second panel",
-    );
-  });
-
   it("supports controlled and uncontrolled form primitives", async () => {
     const user = userEvent.setup();
     const onSelectChange = vi.fn();
@@ -346,43 +271,6 @@ describe("shared primitive contracts", () => {
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Two chains")).toBeVisible();
-  });
-
-  it("lets a menu hold one choice among several and on-or-off choices", async () => {
-    const user = userEvent.setup();
-    const onChoose = vi.fn();
-    const onWatch = vi.fn();
-    render(
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button>Money</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuRadioGroup value="ask" onValueChange={onChoose}>
-            <DropdownMenuRadioItem value="free">Free</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="ask">Ask first</DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuGroupLabel>Nightly</DropdownMenuGroupLabel>
-            <DropdownMenuCheckboxItem checked={false} onCheckedChange={onWatch}>
-              The site
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Money" }));
-    expect(
-      await screen.findByRole("menuitemradio", { name: "Ask first" }),
-    ).toHaveAttribute("aria-checked", "true");
-    expect(
-      screen.getByRole("menuitemcheckbox", { name: "The site" }),
-    ).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByRole("separator")).toBeInTheDocument();
-    await user.click(screen.getByRole("menuitemradio", { name: "Free" }));
-    expect(onChoose).toHaveBeenCalledWith("free", expect.anything());
   });
 
   it("positions and dismisses rich contextual popovers", async () => {

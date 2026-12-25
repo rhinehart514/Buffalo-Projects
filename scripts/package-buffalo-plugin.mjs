@@ -88,14 +88,17 @@ function https(value, label) {
   );
 }
 
-/** PUBLIC_MCP_TOOLS, read from its TypeScript source: the tools `/mcp` registers. */
-export async function readPublicMcpTools(
-  source = new URL("../apps/web/app/mcp/serverCard.ts", import.meta.url),
-) {
-  const text = await readFile(source, "utf8");
-  const list = /export const PUBLIC_MCP_TOOLS = \[([^\]]*)\]/.exec(text);
-  assert(list, "serverCard.ts: PUBLIC_MCP_TOOLS array not found");
-  return [...list[1].matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
+/** The tools `/mcp` registers: the one list the server card and docs read. */
+export async function readPublicMcpTools() {
+  return JSON.parse(
+    await readFile(
+      new URL(
+        "../apps/web/src/adapters/mcp/publicTools.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
 }
 
 /** Validate only this package's supported contract, offline; not an OpenAI review substitute. */

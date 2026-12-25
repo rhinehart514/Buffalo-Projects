@@ -2,6 +2,12 @@ import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
 
+import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
@@ -13,7 +19,7 @@ import {
   locationInput,
   stringValue,
 } from "./http";
-import { type CollectorResult, type FindlyCollectorConfig } from "./types";
+import { type CollectorResult } from "./types";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -22,6 +28,28 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const findlyConfig = {
+  /** Symphony Talent (Findly) Google-Jobs search endpoint. */
+  apiUrl: z.string(),
+  /** Google Talent company, e.g. `companies/e4ff9e54-…`. */
+  companyName: z.string(),
+  query: z.string().optional(),
+  /** ATS portals the employer's public career site shows; others are internal. */
+  atsPortalIds: strings,
+  /** Keep only rows whose `primary_state` is one of these. */
+  regions: strings.optional(),
+  pageSize: count.optional(),
+  maxPages: count.optional(),
+};
+
+type FindlyCollectorConfig = CollectorConfig<typeof findlyConfig>;
+
+export const findlyCollector = defineCollector({
+  name: "findly-search-api",
+  config: findlyConfig,
+  collect: collectFindlyJobsResult,
+});
 
 const findlyJobSchema = z.object({
   id: z.union([z.number(), z.string()]),

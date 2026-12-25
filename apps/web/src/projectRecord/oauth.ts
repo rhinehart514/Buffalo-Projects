@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { AGENT_SCOPE_SETS } from "@buffalo/schema";
 import { z } from "zod";
 
 /**
@@ -19,7 +20,6 @@ export type McpPath = (typeof MCP_PATHS)[number];
 export const AUTHORIZE_PATH = "/oauth/authorize";
 export const TOKEN_PATH = "/api/oauth/token";
 export const REGISTER_PATH = "/api/oauth/register";
-export const PROTECTED_RESOURCE_METADATA_PATH = `/.well-known/oauth-protected-resource${AGENT_MCP_PATH}`;
 
 /** RFC 9728 puts each resource's metadata under its own path. */
 export function protectedResourceMetadataPath(
@@ -38,8 +38,8 @@ export function mcpPathOf(url: string): McpPath {
 /** A code is good for five minutes and one exchange. */
 export const CODE_TTL_MS = 5 * 60_000;
 
-/** What a signed-in agent may do: the same default every new agent key gets. */
-export const OAUTH_SCOPES = ["read", "record", "sources", "team"] as const;
+/** What a signed-in agent may do. */
+export const OAUTH_SCOPES = AGENT_SCOPE_SETS.signIn;
 
 export function resourceUrl(
   site: string,

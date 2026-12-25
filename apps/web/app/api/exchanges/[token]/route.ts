@@ -3,8 +3,8 @@ import { ExchangeRuleError, linkView } from "@/exchanges/core";
 import { senderName } from "@/exchanges/http";
 import { exchangeForLink, linkMove } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

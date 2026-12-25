@@ -11,8 +11,8 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
 import { getPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
+import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
 
 const structuredDataSchema = z.object({
   "@graph": z.array(
@@ -20,7 +20,10 @@ const structuredDataSchema = z.object({
   ),
 });
 
-const SNAPSHOT_JOBS = getPublicJobs(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
+const SNAPSHOT_JOBS = getPublicJobs(
+  PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+  BUNDLED_JOBS,
+);
 
 function renderView(data: ReturnType<typeof getEntryLevelItJobs>) {
   const listed = new Set(data.openings.map((opening) => opening.detailPath));
@@ -29,7 +32,7 @@ function renderView(data: ReturnType<typeof getEntryLevelItJobs>) {
       title="Entry-level IT jobs"
       description="First IT jobs."
       data={data}
-      jobs={getBuffaloNowProjection().data.jobs.filter((job) =>
+      jobs={bundledProjection().data.jobs.filter((job) =>
         listed.has(job.detailPath),
       )}
       checkedAt={PUBLISHED_JOBS_SNAPSHOT.generatedAt}

@@ -24,17 +24,17 @@ import { SharingSection } from "./sections/SharingSection";
 import {
   accountDeletionPreviewSchema,
   deletionPreviewWords,
-} from "@/builders/deletionPreviewContract";
+} from "@/account/deletionPreviewContract";
+import { ensureOwnBuilder } from "@/builders/ensureBuilder";
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
-import { clientRequest } from "@/lib/http/clientRequest";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import fi from "@/profile/Instrument.module.css";
+import { clientRequest } from "@/services/http/clientRequest";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 

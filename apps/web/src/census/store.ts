@@ -14,9 +14,9 @@ import { CENSUS_COLLECTION, CENSUS_WEEKS_COLLECTION } from "./report";
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { proxyAddress } from "@/lib/http/proxyAddress";
-import { checkRateLimit } from "@/lib/http/rateLimit";
 import { ipBucket } from "@/lib/ipBucket";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
+import { checkRateLimit } from "@/services/http/rateLimit";
 import { todayIso } from "@/time/buffaloDate";
 
 const censusKey = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");

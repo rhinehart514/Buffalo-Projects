@@ -1,5 +1,20 @@
+import {
+  byDateThenName,
+  type DatedEvent,
+  groupByWeek,
+  type IndexableListPage,
+} from "./datedEvents";
+import { eventTimeLabel } from "./eventLabels";
 import { eventStructuredData } from "./eventStructuredData";
 import { historySentence, seriesHistory } from "./hostHistory";
+import {
+  dateRangeLabel,
+  type EventAnswer,
+  firstFitting,
+  longDay,
+  mostCommon,
+  shortDate,
+} from "./pageText";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
@@ -12,21 +27,13 @@ import {
   type SeriesSummary,
 } from "./series";
 import {
-  organizationPath,
+  hostLinks,
   toRow,
   type EventListGroup,
   type EventListRow,
   type HostLink,
   type HostSlugLookup,
 } from "./topicPages";
-import {
-  eventTimeLabel,
-  groupByWeek,
-  newestCheckedAt,
-  newestFirstSeen,
-  topicHosts,
-  type DatedTopicEvent,
-} from "./topics";
 import {
   eventVenue,
   isIndexableVenue,
@@ -36,21 +43,15 @@ import {
 } from "./venuePages";
 import { eventVenueLabel } from "./venues";
 
-import { counted } from "@/lib/counted";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
-import { TITLE_LIMIT, metaDescription, pageTitle } from "@/lib/searchSnippet";
+import { listOf, counted } from "@/lib/counted";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
+import { metaDescription, pageTitle } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import {
   organizationEntityId,
   organizationPageUrl,
-} from "@/organizations/search";
-import { addDays } from "@/time/buffaloDate";
-import { formatBuffaloDate } from "@/time/buffaloDate";
-
-/** A question a searcher asks, answered from the listings on the page. */
-export interface EventAnswer {
-  readonly question: string;
-  readonly answer: string;
-}
+} from "@/publicData/organizationPage";
+import { addDays, formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface PlaceLink {
   readonly name: string;
@@ -59,52 +60,9 @@ export interface PlaceLink {
   readonly path: string | null;
 }
 
-function listOf(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
-
-function longDay(date: string): string {
-  return formatBuffaloDate(date, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: undefined,
-  });
-}
-
-function shortDate(date: string): string {
-  return formatBuffaloDate(date, {
-    month: "short",
-    day: "numeric",
-    year: undefined,
-  });
-}
-
-/** "Oct 31–Nov 2", or "Nov 7–9" within one month. */
-export function dateRangeLabel(start: string, end: string): string {
-  if (start === end) {
-    return shortDate(start);
-  }
-  const from = shortDate(start);
-  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
-  return sameMonth
-    ? `${from}–${formatBuffaloDate(end, { month: undefined, year: undefined })}`
-    : `${from}–${shortDate(end)}`;
-}
-
-function firstFitting(candidates: readonly string[]): string {
-  return (
-    candidates.find((candidate) => candidate.length <= TITLE_LIMIT) ??
-    candidates.at(-1)!
-  );
-}
-
 /** Rows with one entry per date; an event with several dates repeats. */
 function datedRows(
-  rows: readonly DatedTopicEvent[],
+  rows: readonly DatedEvent[],
   hostSlug: HostSlugLookup,
 ): EventListRow[] {
   return rows.map((entry) => ({
@@ -114,7 +72,7 @@ function datedRows(
 }
 
 function weekGroups(
-  rows: readonly DatedTopicEvent[],
+  rows: readonly DatedEvent[],
   today: string,
   hostSlug: HostSlugLookup,
 ): EventListGroup[] {
@@ -123,20 +81,6 @@ function weekGroups(
     label: group.label,
     rows: datedRows(group.rows, hostSlug),
   }));
-}
-
-function hostLinks(
-  rows: readonly DatedTopicEvent[],
-  hostSlug: HostSlugLookup,
-): HostLink[] {
-  return topicHosts(rows).map((host) => {
-    const slug = hostSlug(host.organizationId);
-    return {
-      name: host.name,
-      path: slug ? organizationPath(slug) : null,
-      eventCount: host.eventCount,
-    };
-  });
 }
 
 /** What the event is, in the host's words when the source gave any. */
@@ -158,7 +102,7 @@ export function occurrenceJsonLd(
 ) {
   const slug = hostSlug(event.organization.id);
   return eventStructuredData({
-    pageUrl: `${SITE_URL}/events/${event.id}`,
+    pageUrl: `${SITE_URL}${eventPath(event.id)}`,
     name: event.name,
     description: eventDescription(event),
     venue: eventVenueLabel(event.venue, event.name) ?? "",
@@ -236,18 +180,6 @@ export interface SeriesPageModel {
   readonly answers: readonly EventAnswer[];
   /** Event JSON-LD for the next upcoming dates. */
   readonly events: readonly NonNullable<ReturnType<typeof occurrenceJsonLd>>[];
-}
-
-function mostCommon(values: readonly string[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return (
-    [...counts.entries()].sort(
-      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-    )[0]?.[0] ?? ""
-  );
 }
 
 export function seriesPageTitle(
@@ -334,10 +266,9 @@ export function buildSeriesPage(
   today: string,
   past: readonly PastEventEntry[],
   hostSlug: HostSlugLookup,
-  firstSeenAt?: (event: PublishedEvent) => string | undefined,
 ): SeriesPageModel {
   const all = listEventSeries(events, today);
-  const summary = summarizeSeries(series, all, past, firstSeenAt);
+  const summary = summarizeSeries(series, all, past);
   const venues = listEventVenues(events, today);
   const places = placesOf(series.members, venues);
   const single = places.length === 1 ? places[0]!.name : null;
@@ -403,7 +334,6 @@ export interface VenuePageModel {
   /** Recurring programs at this venue that have their own page. */
   readonly series: readonly { name: string; path: string; count: number }[];
   readonly answers: readonly EventAnswer[];
-  readonly lastModified: string | undefined;
 }
 
 /**
@@ -429,7 +359,7 @@ export function venuePageTitle(
 }
 
 /** "Next: Swan Lake (Dec 22), Jersey Boys (Jan 3) and Annie (Jan 9)." */
-function nextUp(upcoming: readonly DatedTopicEvent[]): string {
+function nextUp(upcoming: readonly DatedEvent[]): string {
   const next = upcoming
     .slice(0, 3)
     .map(({ event, date }) => `${event.name} (${shortDate(date)})`);
@@ -499,7 +429,6 @@ export function buildVenuePage(
     hosts,
     series,
     answers,
-    lastModified: newestCheckedAt(venue.upcoming),
   };
 }
 
@@ -524,7 +453,7 @@ export function weekendRange(today: string): {
 export function weekendEvents(
   events: readonly PublishedEvent[],
   today: string,
-): DatedTopicEvent[] {
+): DatedEvent[] {
   const { from, sunday } = weekendRange(today);
   return events
     .flatMap((event) => {
@@ -535,12 +464,7 @@ export function weekendEvents(
       // A multi-day event under way lists on the first day it is open.
       return [{ event, date: date < from ? from : date }];
     })
-    .sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) ||
-        a.event.name.localeCompare(b.event.name) ||
-        a.event.id.localeCompare(b.event.id),
-    );
+    .sort(byDateThenName);
 }
 
 /**
@@ -579,22 +503,21 @@ export function indexableEventHubPages(
   events: readonly PublishedEvent[],
   today: string,
   past: readonly PastEventEntry[],
-  firstSeenAt?: (event: PublishedEvent) => string | undefined,
-): { path: string; lastModified: string | undefined }[] {
+): IndexableListPage[] {
   const all = listEventSeries(events, today);
   return [
     ...all
-      .map((series) => summarizeSeries(series, all, past, firstSeenAt))
+      .map((series) => summarizeSeries(series, all, past))
       .filter((summary) => summary.listed && summary.indexable)
       .map((summary) => ({
         path: summary.path,
-        lastModified: summary.lastModified,
+        events: summary.series.members,
       })),
     ...listEventVenues(events, today)
       .filter(isIndexableVenue)
       .map((venue) => ({
         path: venuePath(venue.slug),
-        lastModified: newestFirstSeen(venue.upcoming, firstSeenAt),
+        events: venue.upcoming.map(({ event }) => event),
       })),
   ];
 }

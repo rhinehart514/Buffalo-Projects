@@ -13,7 +13,7 @@ import { todayIso } from "@/time/buffaloDate";
  * Projects and on the reading an agent's link opens: the next Tuesday night
  * and the funding deadlines closing soonest, each from its own page. It is
  * the same for every builder: nothing here is matched, ranked or picked for
- * anyone (docs/product.md, 12/12: connecting is the foundation's job).
+ * anyone (docs/product.md: connecting is the foundation's job).
  */
 
 /** How many deadlines are shown: the soonest, all open to WNY founders. */

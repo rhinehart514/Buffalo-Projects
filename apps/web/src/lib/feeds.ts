@@ -1,4 +1,4 @@
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * One list, two formats: JSON Feed 1.1 for agents and automations, RSS 2.0
@@ -130,4 +130,18 @@ export function feedResponse(
           "Access-Control-Allow-Origin": "*",
         },
       });
+}
+
+/** A calendar file to subscribe to, or with `download` to add once. */
+export function calendarResponse(
+  body: string,
+  options: { filename: string; cache: string; download?: boolean },
+): Response {
+  return new Response(body, {
+    headers: {
+      "Cache-Control": options.cache,
+      "Content-Disposition": `${options.download ? "attachment" : "inline"}; filename="${options.filename}.ics"`,
+      "Content-Type": "text/calendar; charset=utf-8",
+    },
+  });
 }

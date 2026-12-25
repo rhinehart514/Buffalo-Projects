@@ -18,7 +18,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
-import { correctJobHistory, JobHistorySchema } from "../src/changes/jobHistory";
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
+import {
+  correctJobHistory,
+  JobHistorySchema,
+} from "../src/jobs/history/jobHistory";
 import {
   TechPulseEditionSchema,
   buildTechPulseEdition,
@@ -28,7 +32,7 @@ import {
 import { techPulseReport } from "../src/reports/techPulseRegistry";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const HISTORY_PATH = "apps/web/src/data/job-history.json";
+const HISTORY_PATH = `apps/web/${bundledSnapshotFile("jobHistory")}`;
 
 function argument(name: string): string {
   const prefix = `--${name}=`;
@@ -54,7 +58,7 @@ const sourceCommit = execFileSync("git", ["rev-parse", commit], {
 }).trim();
 const verified = JobHistorySchema.parse(
   JSON.parse(
-    readFileSync(join(appRoot, "src", "data", "job-history.json"), "utf8"),
+    readFileSync(join(appRoot, bundledSnapshotFile("jobHistory")), "utf8"),
   ),
 );
 const history = correctJobHistory(

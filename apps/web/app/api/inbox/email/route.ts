@@ -4,9 +4,9 @@ import { inboxExtractionRunner } from "@/inbox/extractionRuntime";
 import { createInboxWebhookHandler } from "@/inbox/intake";
 import { resendReceivedEmailFetcher } from "@/inbox/resend";
 import { createInboxStore } from "@/inbox/store";
-import { enforce } from "@/lib/http/rateLimit";
-import { createOrganizationRepository } from "@/organizations/repository";
+import { createOrganizationRepository } from "@/organizationRecord/repository";
 import { adminDb } from "@/services/firebaseAdmin";
+import { enforce } from "@/services/http/rateLimit";
 import { resendApiKey } from "@/services/mailConfig";
 import { systemLogger } from "@/services/systemLogger";
 

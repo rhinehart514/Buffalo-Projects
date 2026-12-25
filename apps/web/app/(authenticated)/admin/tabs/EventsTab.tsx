@@ -20,7 +20,7 @@ import {
   EventSourceSubmissionSchema,
   type EventSourceSubmission,
 } from "@/events/sourceContracts";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 
 const READER_LABEL: Record<EventSourceSubmission["feed"]["format"], string> = {
   ics: "Calendar feed",
@@ -229,10 +229,9 @@ export function EventsTab() {
   }
 
   async function remove(record: EventSourceRecord) {
-    const response = await adminFetch(
-      `/api/admin/events/${encodeURIComponent(record.id)}`,
-      { method: "DELETE" },
-    );
+    const response = await adminFetch(`/api/admin/events/${record.id}`, {
+      method: "DELETE",
+    });
     setNotice(
       response.ok
         ? `Removed ${record.name}. It leaves the site at the next refresh.`

@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { readProjectFacts, readSourcedEvents } from "../sourceReadStore";
 import {
   detachSource,
   loadProject,
   personGrant,
-  readProjectFacts,
   readProjectSources,
-  readSourcedEvents,
 } from "../store";
 
 import { addAddressProject, attachAddress } from "./claim";

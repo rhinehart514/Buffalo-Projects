@@ -12,7 +12,7 @@ import {
 import { FilterToggleGroup } from "@/components/ui/Filter";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Toggle } from "@/components/ui/toggle";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 interface AdminLog {

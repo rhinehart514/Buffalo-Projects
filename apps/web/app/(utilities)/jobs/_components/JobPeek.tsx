@@ -20,8 +20,8 @@ import { jobOccupation } from "@/jobs/facts";
 import { applyDestination, applyLabel } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { payLabel, payWithDate } from "@/jobs/organizationPresentation";
-import { currentJobsSnapshot } from "@/jobs/organizationRecord";
 import { jobDescriptionHtml } from "@/jobs/publishedDescriptions";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { cn } from "@/lib/utils";
@@ -45,8 +45,14 @@ function isUnstated(value: string): boolean {
  * place, the source check, the posting itself) and the way to apply. The
  * full page at the same address keeps everything else.
  */
-export function JobPeek({ jobId }: { jobId: string }) {
-  const composed = findComposedJob(jobId);
+export function JobPeek({
+  jobId,
+  jobs,
+}: {
+  jobId: string;
+  jobs: PublishedJobsSnapshot;
+}) {
+  const composed = findComposedJob(jobId, jobs);
   if (!composed) {
     return (
       <PeekNote>
@@ -57,7 +63,7 @@ export function JobPeek({ jobId }: { jobId: string }) {
     );
   }
   const { view, record } = composed;
-  const confirmation = jobSourceConfirmation(record, currentJobsSnapshot());
+  const confirmation = jobSourceConfirmation(record, jobs);
   const pay = employerStatedPay(record);
   const occupation = jobOccupation(record);
   const descriptionHtml = jobDescriptionHtml(record.id, record);

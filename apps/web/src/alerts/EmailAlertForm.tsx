@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 
-import { EmailSignupSchema } from "./emailSubscriptions";
+import { alertDoorPayloadSchema } from "./alertDoorPayload";
+import type { alertDoor } from "./doorIntent";
 import { alertLayers } from "./searchIdentity";
 
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import type { PublicMapLayer } from "@/map/types";
+import type { PublicMapLayer } from "@/search/types";
 
 type Frequency = "daily" | "weekly";
 
@@ -31,7 +33,8 @@ export function EmailAlertForm({
 }) {
   const [frequency, setFrequency] = useState<Frequency>("weekly");
   const words = query.trim();
-  const searchable = EmailSignupSchema.shape.query.safeParse(words).success;
+  const searchable =
+    alertDoorPayloadSchema.shape.query.safeParse(words).success;
 
   if (!searchable) {
     return (
@@ -52,10 +55,11 @@ export function EmailAlertForm({
       />
       <EmailDoorField
         actionLabel="Email me"
-        intent={{
-          kind: "alert",
-          payload: { query: words, layers: alertLayers(layers), frequency },
-        }}
+        intent={doorIntent<typeof alertDoor>("alert", {
+          query: words,
+          layers: alertLayers(layers),
+          frequency,
+        })}
         sentNote={`Open the link and we’ll start emailing new matches for “${words}”, ${frequency === "daily" ? "daily" : "weekly"}. Nothing is sent before that.`}
       />
     </div>

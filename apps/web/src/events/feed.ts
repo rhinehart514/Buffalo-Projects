@@ -1,10 +1,11 @@
-import { eventPath, eventUpcomingDate } from "./publicIndex";
+import { eventDayLabel, eventTimeLabel } from "./eventLabels";
+import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
-import { eventTimeLabel, type EventTopic } from "./topics";
-import { eventDayLabel } from "./venuePhoto";
+import type { EventTopic } from "./topics";
 
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 export const EVENTS_FEED_PATH = "/events/feed";
 
@@ -53,7 +54,7 @@ export function eventsFeedItems(
             : null;
       return {
         id: `event:${event.id}:${date}`,
-        url: `${PUBLIC_SITE_URL}${eventPath(event)}`,
+        url: `${PUBLIC_SITE_URL}${eventPath(event.id)}`,
         sourceUrl: event.sourceUrl,
         title: `${event.name}: ${whenLine}`,
         summary: `${whenLine} at ${event.venue}. Hosted by ${event.host}.`,

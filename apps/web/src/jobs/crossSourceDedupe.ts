@@ -1,6 +1,6 @@
 import { JOB_DECISION_GATES } from "./decisionGates";
 import type { PublishedJob } from "./schema";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
+import { isRepublisher } from "./sourceRegistry";
 
 import {
   candidatePairs,
@@ -48,7 +48,7 @@ function employerTokens(job: PublishedJob): Set<string> {
 }
 
 function isBoard(job: PublishedJob): boolean {
-  return job.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
+  return isRepublisher(job.sourceId);
 }
 
 /**
@@ -90,17 +90,14 @@ function listing(job: PublishedJob) {
   };
 }
 
-export function samePostingRequest(
-  board: PublishedJob,
-  employer: PublishedJob,
-) {
+function samePostingRequest(board: PublishedJob, employer: PublishedJob) {
   return {
     state: { A: listing(employer), B: listing(board) },
     questions: { same: SAME_POSTING_QUESTION },
   };
 }
 
-export interface JobPairVerdict {
+interface JobPairVerdict {
   /** The employer's own record: the one kept on a merge. */
   kept: { id: string | null; sourceId: string; title: string | null };
   /** The 43North copy. */

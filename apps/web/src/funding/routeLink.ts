@@ -1,4 +1,9 @@
-import { PROJECT_HEADINGS, type ProjectHeading } from "@buffalo/schema";
+import {
+  type CompanyFacts,
+  parseCompanyLine,
+  PROJECT_HEADINGS,
+  type ProjectHeading,
+} from "@buffalo/schema";
 
 import { FUNDING_SECTORS } from "@/funding/contracts";
 import {
@@ -8,6 +13,8 @@ import {
   FUNDING_TEAMS,
   type FundingAnswers,
 } from "@/funding/fit";
+import { fundingAnswersOf } from "@/funding/projectPacket";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
 /*
  * Where a person said their projects are going, and the answers they tapped
@@ -100,7 +107,7 @@ export function bringHref(
 ): string {
   const facts = factsWord(answers);
   return [
-    `/projects?bring=${repos.map(encodeURIComponent).join(",")}`,
+    `${PROJECTS_PATH}?bring=${repos.map(encodeURIComponent).join(",")}`,
     wants.length ? `&want=${wants.join(",")}` : "",
     heading ? `&heading=${heading}` : "",
     facts ? `&facts=${encodeURIComponent(facts)}` : "",
@@ -116,7 +123,7 @@ export function ideaHref(
 ): string {
   const facts = factsWord(answers);
   return [
-    `/projects?idea=${encodeURIComponent(said)}`,
+    `${PROJECTS_PATH}?idea=${encodeURIComponent(said)}`,
     wants.length ? `&want=${wants.join(",")}` : "",
     heading ? `&heading=${heading}` : "",
     facts ? `&facts=${encodeURIComponent(facts)}` : "",
@@ -126,15 +133,29 @@ export function ideaHref(
 /**
  * The company fact lines a kept project gets from these answers: only those
  * with an exact form. A team bucket or an age range isn't a number or a date,
- * so it is used for the route and not saved as a fact.
+ * so it is used for the route and not saved as a fact; "not operating yet" is
+ * exact.
  */
 export function companyLinesOf(answers: FundingAnswers): string[] {
   return [
     answers.place ? `place: ${answers.place}` : null,
     answers.sector ? `sector: ${answers.sector}` : null,
+    answers.age === "not-started" ? "founded: not-started" : null,
     answers.raised === "none" ? "raised: 0" : null,
     answers.mwbeCertified === undefined
       ? null
       : `certifications: ${answers.mwbeCertified ? "mwbe" : "none"}`,
   ].filter((line): line is string => line !== null);
+}
+
+/** A project's kept company lines as the route's answers; a later line wins. */
+export function answersOfCompanyLines(
+  lines: readonly string[],
+  today: string,
+): FundingAnswers {
+  const facts = lines.reduce<CompanyFacts>((held, text) => {
+    const line = parseCompanyLine(text);
+    return line.ok ? { ...held, ...line.facts } : held;
+  }, {});
+  return fundingAnswersOf(facts, today);
 }

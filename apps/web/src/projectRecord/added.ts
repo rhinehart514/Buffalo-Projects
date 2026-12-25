@@ -1,6 +1,6 @@
 import { type AroundItem, addedPathSchema } from "@/listings/item";
 
-// What a project's people added to it from Buffalo's own pages (12/21): a job,
+// What a project's people added to it from Buffalo's own pages: a job,
 // an event or a funding program, named by the address of its page here. Safe
 // in the browser and on the server.
 
@@ -11,8 +11,13 @@ export const ADDED_MAX = 100;
 
 export type AddedItem = AroundItem & {
   readonly addedAt: string;
-  /** `moved`: its date changed since it was added; `gone`: its source took it down. */
-  readonly state: "open" | "moved" | "gone";
+  /**
+   * `moved`: its date changed since it was added; `gone`: its source took it
+   * down; `unchecked`: it isn't listed here now and no source showed why.
+   */
+  readonly state: "open" | "moved" | "gone" | "unchecked";
+  /** For `unchecked`, when its source last listed it; null when not known. */
+  readonly seenAt?: string | null;
 };
 
 export interface AddedRead {

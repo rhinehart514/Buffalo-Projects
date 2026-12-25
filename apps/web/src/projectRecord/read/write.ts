@@ -9,21 +9,19 @@ import type { EventInput, RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RecordRuleBroken } from "../core";
+import { type FactLine } from "../contracts";
+import { RecordRuleBroken, type PublicReader } from "../core";
 import { pageCheckName, SITE_CHECK } from "../doneWhen";
 import { pagesWaitingOn } from "../handoffStore";
 import {
   addCommitAgents,
   keepSourcePrivate,
-  loadProject,
   readProjectFacts,
   readRecordedByClientId,
-  recordEvents,
-  sourceAdapterGrant,
   writeSourceFacts,
-  type FactLine,
   type SourceFacts,
-} from "../store";
+} from "../sourceReadStore";
+import { loadProject, recordEvents, sourceAdapterGrant } from "../store";
 
 import {
   GitHubMissing,
@@ -45,7 +43,6 @@ import {
   readPublicSource,
   recognizePublic,
   type Fetcher,
-  type PublicReader,
 } from "./public";
 
 import type { BuilderPatch } from "@/builders/service";
@@ -55,6 +52,7 @@ import {
   checkAddress,
   type AddressCheckDeps,
 } from "@/projectRecord/check/addressCheck";
+import { DAY_MS } from "@/time/duration";
 
 /** What reading needs from the outside world; tests pass their own. */
 export interface ReadDeps extends GitHubReadDeps {
@@ -71,7 +69,6 @@ export interface ReadDeps extends GitHubReadDeps {
   readonly githubApp?: GitHubAppConfig | null;
 }
 
-const DAY_MS = 86_400_000;
 /** A nightly read always covers the last 30 days, so its counts stay whole. */
 const NIGHTLY_DAYS = 30;
 /** And a week before its last read, so commits pushed late are still caught. */

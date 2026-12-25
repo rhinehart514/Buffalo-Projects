@@ -124,8 +124,22 @@ function PopoverContent({
   );
 }
 
-function PopoverTitle(props: ComponentProps<typeof PopoverPrimitive.Title>) {
-  return <PopoverPrimitive.Title data-slot="popover-title" {...props} />;
+/** `srOnly` names the popover for screen readers when its content needs no title. */
+function PopoverTitle({
+  srOnly,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof PopoverPrimitive.Title>, "className"> & {
+  className?: string;
+  srOnly?: boolean;
+}) {
+  return (
+    <PopoverPrimitive.Title
+      data-slot="popover-title"
+      className={srOnly ? "sr-only" : className}
+      {...props}
+    />
+  );
 }
 
 function PopoverDescription(

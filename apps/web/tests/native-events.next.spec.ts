@@ -2,6 +2,8 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
+import { signInWithPassword } from "./support/signIn";
+
 /**
  * Hosted events end to end on the emulators: a person's request to host,
  * with the link people sign up on, waits for review until an admin approves
@@ -41,14 +43,7 @@ async function person(email: string, name: string, admin = false) {
 async function signIn(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto("/signin");
-  await page.getByRole("button", { name: "Use a password" }).click();
-  await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: /^sign in$/i }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/signin"), {
-    timeout: 30_000,
-  });
+  await signInWithPassword(page, { email, password: PASSWORD });
   return page;
 }
 
@@ -101,12 +96,7 @@ test.describe("native events", { tag: "@emulator" }, () => {
     });
 
     const admin = await signIn(browser, adminEmail);
-    await admin.goto("/admin");
-    await admin
-      .getByRole("tab", { name: "Events" })
-      .or(admin.getByRole("button", { name: "Events", exact: true }))
-      .first()
-      .click();
+    await admin.goto("/admin?tab=events");
     const queued = admin
       .locator("article, li, section")
       .filter({ hasText: "Vic Visitor asks to host" })
@@ -117,7 +107,16 @@ test.describe("native events", { tag: "@emulator" }, () => {
       .getByPlaceholder("What you checked: public, date, link")
       .fill("A public build night; date and place checked.");
     await queued.getByRole("button", { name: "Review and approve" }).click();
-    await queued.getByRole("button", { name: "Approve event" }).click();
+    await Promise.all([
+      admin.waitForResponse(
+        (response) =>
+          response.url().includes("/api/admin/inbox/") &&
+          response.request().method() === "POST" &&
+          response.ok(),
+        { timeout: 60_000 },
+      ),
+      queued.getByRole("button", { name: "Approve event" }).click(),
+    ]);
     await expect(queued).toHaveCount(0, { timeout: 60_000 });
 
     await asker.reload();

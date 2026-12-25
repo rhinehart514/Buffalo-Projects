@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from "@/time/duration";
 
 const TIME = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,

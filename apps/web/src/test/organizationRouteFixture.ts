@@ -5,7 +5,7 @@ import {
   organizationGrantFixture,
   organizationRecordFixture,
   ORGANIZATION_ACTOR,
-} from "@/organizations/testFixtures";
+} from "@/organizationRecord/testFixtures";
 import {
   adminAuth,
   adminDb,

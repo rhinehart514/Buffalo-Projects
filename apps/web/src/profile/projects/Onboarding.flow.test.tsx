@@ -6,7 +6,7 @@ import { Onboarding, quoted } from "./Onboarding";
 import { MOVES_TO } from "./Wants";
 
 import type { Around } from "@/profile/projects/around";
-import type { Want } from "@/week/wants";
+import type { Want } from "@/builders/wants";
 
 const around: Around = {
   night: {

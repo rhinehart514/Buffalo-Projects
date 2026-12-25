@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { ExchangeRuleError, openExchange } from "./core";
+import { aboutRole } from "./roleQuestion";
 import {
+  clearAttention,
   createExchange,
   createLink,
   exchangeForLink,
   ExchangeNotFound,
   linkMove,
   listExchanges,
+  otherSideMove,
   peopleNeedingAttention,
 } from "./store";
 
@@ -16,6 +19,13 @@ import { createFirestoreFixture } from "@/test/firestoreFixture";
 const T0 = new Date("2026-11-10T15:00:00.000Z");
 const days = (count: number) =>
   new Date(T0.getTime() + count * 24 * 60 * 60 * 1000);
+
+const question = aboutRole("question", {
+  jobId: "job:nurse",
+  title: "Night nurse",
+  employer: "Kaleida Health",
+  organizationSlug: "kaleida-health",
+});
 
 const agreement = {
   kind: "agreement" as const,
@@ -28,9 +38,45 @@ const agreement = {
 describe("the exchange store", () => {
   it("keeps one person's exchanges apart from another's", async () => {
     const { db } = createFirestoreFixture();
-    await createExchange("u1", agreement, { db, now: T0 });
-    expect(await listExchanges("u1", db)).toHaveLength(1);
+    await createExchange("u1", question, { db, now: T0 });
+    expect(await listExchanges("u1", db)).toMatchObject([
+      { subject: "Is Night nurse still open?", about: { jobId: "job:nurse" } },
+    ]);
     expect(await listExchanges("u2", db)).toEqual([]);
+  });
+
+  it("keeps an employer's answer, and marks its owner as having news until told", async () => {
+    const { db } = createFirestoreFixture();
+    const { id } = await createExchange("u1", question, { db, now: T0 });
+    expect(await peopleNeedingAttention(db)).toEqual([]);
+
+    await otherSideMove(
+      "u1",
+      id,
+      { did: "answered", note: "Yes, two shifts open." },
+      { db, now: days(2) },
+    );
+    expect((await listExchanges("u1", db))[0]?.moves).toMatchObject([
+      { did: "sent", by: "you" },
+      { did: "answered", by: "them", note: "Yes, two shifts open." },
+    ]);
+    expect(await peopleNeedingAttention(db)).toEqual(["u1"]);
+
+    await clearAttention("u1", db);
+    expect(await peopleNeedingAttention(db)).toEqual([]);
+  });
+
+  it("takes one answer to a question, never a second over it", async () => {
+    const { db } = createFirestoreFixture();
+    const { id } = await createExchange("u1", question, { db, now: T0 });
+    const options = { db, now: days(1) };
+    await otherSideMove("u1", id, { did: "declined" }, options);
+    await expect(
+      otherSideMove("u1", id, { did: "answered", note: "Yes" }, options),
+    ).rejects.toBeInstanceOf(ExchangeRuleError);
+    expect((await listExchanges("u1", db))[0]?.moves.at(-1)?.did).toBe(
+      "declined",
+    );
   });
 
   it("lets the other side sign through a link, and stores only the link's hash", async () => {

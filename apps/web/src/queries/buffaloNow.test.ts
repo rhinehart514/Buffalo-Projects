@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-
-import { getBuffaloNowProjection } from "./buffaloNow";
+import { bundledProjection } from "@/test/publishedReads";
 
 const SNAPSHOT_READ_AT = new Date(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
@@ -12,10 +11,7 @@ const SNAPSHOT_READ_ISO = SNAPSHOT_READ_AT.toISOString();
 
 describe("BuffaloNowProjection", () => {
   it("compiles current domain truth into an evidence-backed public read model", () => {
-    const projection = getBuffaloNowProjection(
-      SNAPSHOT_READ_DATE,
-      SNAPSHOT_READ_ISO,
-    );
+    const projection = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
 
     expect(projection.kind).toBe("buffalo-now");
     expect(projection.scope).toEqual({ kind: "public" });
@@ -36,10 +32,7 @@ describe("BuffaloNowProjection", () => {
   });
 
   it("keeps Jobs and Events as distinct domain projections", () => {
-    const projection = getBuffaloNowProjection(
-      SNAPSHOT_READ_DATE,
-      SNAPSHOT_READ_ISO,
-    );
+    const projection = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
 
     expect(projection.data.jobs[0]).toMatchObject({
       title: expect.any(String),
@@ -60,10 +53,7 @@ describe("BuffaloNowProjection", () => {
   });
 
   it("preserves reviewed Organization identity across public projections", () => {
-    const projection = getBuffaloNowProjection(
-      SNAPSHOT_READ_DATE,
-      SNAPSHOT_READ_ISO,
-    );
+    const projection = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     const bonadio = projection.data.jobs.find(
       (job) => job.employer === "The Bonadio Group",
     );
@@ -74,10 +64,7 @@ describe("BuffaloNowProjection", () => {
   });
 
   it("leaves archived Event lifecycle records out of Buffalo Now", () => {
-    const projection = getBuffaloNowProjection(
-      SNAPSHOT_READ_DATE,
-      SNAPSHOT_READ_ISO,
-    );
+    const projection = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
 
     expect(
       projection.data.events.some(

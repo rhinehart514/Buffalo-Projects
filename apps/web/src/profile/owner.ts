@@ -3,21 +3,15 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
+import { watchSignedIn } from "@/services/http/clientAuth";
+
 interface OwnerAuthUser {
   getIdToken(): Promise<string>;
 }
 
 export type SubscribeToOwnerAuth = (
   onUser: (user: OwnerAuthUser | null) => void,
-) => Promise<() => void>;
-
-export const subscribeToFirebaseAuth: SubscribeToOwnerAuth = async (onUser) => {
-  const [{ onAuthStateChanged }, { requireFirebaseAuth }] = await Promise.all([
-    import("firebase/auth"),
-    import("@/services/firebaseAuthClient"),
-  ]);
-  return onAuthStateChanged(requireFirebaseAuth(), onUser);
-};
+) => () => void;
 
 const ownerResponse = z.object({
   builder: z
@@ -32,72 +26,47 @@ interface OwnerState {
 }
 const UNSETTLED: OwnerState = { owner: null, settled: false };
 
+async function readOwnBuilder(user: OwnerAuthUser): Promise<Owner> {
+  const response = await fetch("/api/builder", {
+    headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+  });
+  return response.ok
+    ? ownerResponse.parse(await response.json()).builder
+    : null;
+}
+
 function createOwnerStore(subscribeToAuth: SubscribeToOwnerAuth) {
   // `settled`: auth has answered and, for a signed-in reader, their builder was read.
   let state: OwnerState = UNSETTLED;
-  let generation = 0;
+  // Counts what auth has said; an answer to an older one is dropped.
+  let latest = 0;
   let detach: (() => void) | undefined;
   const listeners = new Set<() => void>();
   const publish = (value: Owner, settled: boolean) => {
     state = { owner: value, settled };
     listeners.forEach((listener) => listener());
   };
+  const read = async (user: OwnerAuthUser, asked: number) => {
+    const owner = await readOwnBuilder(user).catch(() => null);
+    if (asked === latest) {
+      publish(owner, true);
+    }
+  };
   const subscribe = (listener: () => void) => {
     listeners.add(listener);
     if (listeners.size === 1) {
-      const attachedGeneration = ++generation;
-      let request = 0;
-      void subscribeToAuth((user) => {
-        if (generation !== attachedGeneration) {
-          return;
-        }
-        const currentRequest = ++request;
+      detach = subscribeToAuth((user) => {
+        const asked = ++latest;
         publish(null, !user);
-        if (!user) {
-          return;
+        if (user) {
+          void read(user, asked);
         }
-        void (async () => {
-          try {
-            const token = await user.getIdToken();
-            const response = await fetch("/api/builder", {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-            const parsed = response.ok
-              ? ownerResponse.safeParse(await response.json())
-              : null;
-            if (
-              generation === attachedGeneration &&
-              request === currentRequest
-            ) {
-              publish(parsed?.success ? parsed.data.builder : null, true);
-            }
-          } catch {
-            if (
-              generation === attachedGeneration &&
-              request === currentRequest
-            ) {
-              publish(null, true);
-            }
-          }
-        })();
-      })
-        .then((unsubscribe) => {
-          if (generation === attachedGeneration) {
-            detach = unsubscribe;
-          } else {
-            unsubscribe();
-          }
-        })
-        .catch(() => {
-          if (generation === attachedGeneration) {
-            publish(null, true);
-          }
-        });
+      });
     }
     return () => {
       listeners.delete(listener);
       if (!listeners.size) {
-        generation++;
+        latest++;
         detach?.();
         detach = undefined;
         state = UNSETTLED;
@@ -120,7 +89,7 @@ const serverSnapshot = () => UNSETTLED;
  */
 export function useProfileOwnership(
   handle: string,
-  subscribeToAuth: SubscribeToOwnerAuth = subscribeToFirebaseAuth,
+  subscribeToAuth: SubscribeToOwnerAuth = watchSignedIn,
 ): "checking" | "owner" | "visitor" {
   const { owner, settled } = useOwnerState(subscribeToAuth);
   if (handle !== "" && owner?.handle === handle) {
@@ -143,7 +112,7 @@ function useOwnerState(subscribeToAuth: SubscribeToOwnerAuth): OwnerState {
  * nobody is signed in or they have no Builder yet.
  */
 export function useReaderHandle(
-  subscribeToAuth: SubscribeToOwnerAuth = subscribeToFirebaseAuth,
+  subscribeToAuth: SubscribeToOwnerAuth = watchSignedIn,
 ): string | null | undefined {
   const { owner, settled } = useOwnerState(subscribeToAuth);
   if (owner?.handle) {

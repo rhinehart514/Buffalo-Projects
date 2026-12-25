@@ -7,11 +7,13 @@ import {
   type RecordEvent,
   type RecordSource,
   type SourceKind,
+  SOURCE_KIND_FACTS,
+  sourceKindsWhere,
 } from "@buffalo/schema";
 
 import { releaseCounts, sourceStandsBehind } from "./core";
 
-// Skeleton slots (docs/product.md, 12/14): the places a project's evidence
+// Skeleton slots (docs/product.md): the places a project's evidence
 // lands, each filled only by something a connected source wrote itself. A
 // slot never says what to build or do next; an empty one names only the kind
 // of source whose evidence would fill it. Pure, so tests hold it.
@@ -53,6 +55,9 @@ export const USAGE_NAME =
   /^(users?|customers?|installs?|units in field|visitors?|people reached)$/iu;
 /** A deploy stored before 12/14 may be a preview: progress, not going live. */
 export const NOT_PRODUCTION = /\b(preview|staging|development|dev|test)\b/iu;
+
+/** Where a first sale shows: a store or a business's own records. */
+const SELLS = sourceKindsWhere(({ money }) => money === "sales");
 
 interface SlotRule {
   readonly label: string;
@@ -101,7 +106,7 @@ const RULES: Readonly<Record<SlotId, SlotRule>> = {
   },
   sold: {
     label: "A first sale",
-    fills: ["store", "business"],
+    fills: SELLS,
     matches: (event) => {
       if (event.kind !== "order") {
         return false;
@@ -112,9 +117,9 @@ const RULES: Readonly<Record<SlotId, SlotRule>> = {
   },
   shop: {
     label: "A store or business read",
-    fills: ["store", "business"],
+    fills: SELLS,
     matches: (_event, source) =>
-      source.kind === "store" || source.kind === "business",
+      SOURCE_KIND_FACTS[source.kind].money === "sales",
   },
 };
 
@@ -123,19 +128,6 @@ const TRACK_SLOTS: Readonly<Record<SkeletonTrack, readonly SlotId[]>> = {
   made: ["shop", "sold", "counted"],
 };
 
-const SOFTWARE_KINDS: ReadonlySet<SourceKind> = new Set([
-  "repo",
-  "deploy",
-  "site",
-  "doc",
-  "tool",
-]);
-const MADE_KINDS: ReadonlySet<SourceKind> = new Set([
-  "store",
-  "business",
-  "device",
-]);
-
 /**
  * Which tracks a project shows, from the kinds of source it connected: none
  * connected yet, both, since nothing says which it is.
@@ -143,8 +135,10 @@ const MADE_KINDS: ReadonlySet<SourceKind> = new Set([
 export function skeletonTracks(
   sources: readonly Pick<RecordSource, "kind">[],
 ): readonly SkeletonTrack[] {
-  const software = sources.some((s) => SOFTWARE_KINDS.has(s.kind));
-  const made = sources.some((s) => MADE_KINDS.has(s.kind));
+  const software = sources.some(
+    (s) => SOURCE_KIND_FACTS[s.kind].track === "software",
+  );
+  const made = sources.some((s) => SOURCE_KIND_FACTS[s.kind].track === "made");
   if (software === made) {
     return ["software", "made"];
   }

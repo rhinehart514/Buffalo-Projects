@@ -1,12 +1,12 @@
 import { ZodError } from "zod";
 
 import { selectBuilderIdentity } from "@/builders/requestIdentity";
-import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { feedbackInputSchema } from "@/releases/feedback/feedback";
+import { listFeedback, sendFeedback } from "@/releases/feedback/feedbackStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import { enforce } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";
-import { feedbackInputSchema } from "@/whatsNew/feedback";
-import { listFeedback, sendFeedback } from "@/whatsNew/feedbackStore";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -51,7 +51,7 @@ export function GET(request: Request) {
   );
 }
 
-/** POST /api/feedback { kind, text }: a note a person reads within 24–48 hours. */
+/** POST /api/feedback { kind, text }: a note for a person to answer. */
 export function POST(request: Request) {
   return asPerson(request, true, async (uid) => {
     const input = feedbackInputSchema.parse(await request.json());

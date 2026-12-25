@@ -50,6 +50,17 @@ const items = [
       },
     ],
   }),
+  item("noted", {
+    name: "Noted Loan",
+    searchText: "noted loan",
+    rules: [
+      {
+        kind: "note",
+        line: "Not for retail.",
+        quote: "may not be used for retail facilities",
+      },
+    ],
+  }),
   item("pitch", {
     name: "Pitch Night",
     group: "competitions",
@@ -113,7 +124,28 @@ describe("the funding list's address", () => {
     ).toHaveValue("erie");
     expect(programs()).toEqual(["County Loan"]);
     // The search narrows the rows; the count is across every program.
-    expect(screen.getByText("1 whose stated rules fit")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Which programs fit you" }),
+    ).toHaveTextContent("Check their page first: 2");
+  });
+
+  it("says to check their page, with what to look for, and never counts it as a fit", () => {
+    renderAt("?where=chautauqua");
+    const row = screen.getByRole("row", { name: /Noted Loan/u });
+    expect(within(row).getByText("Check their page first")).toBeInTheDocument();
+    expect(within(row).getByText("Not for retail.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Stated rules fit 1" }),
+    ).toHaveAttribute("href", "/funding?show=fits&where=chautauqua");
+    expect(
+      screen.getByRole("link", { name: "Check their page first 2" }),
+    ).toHaveAttribute("href", "/funding?show=check&where=chautauqua");
+  });
+
+  it("says nothing about fit until something is answered", () => {
+    renderAt("");
+    expect(screen.queryByText(/Check their page first/u)).toBeNull();
+    expect(screen.queryByText("Not for retail.")).toBeNull();
   });
 
   it("writes each change to the address and clears it on Any", async () => {

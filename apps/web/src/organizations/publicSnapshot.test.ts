@@ -13,7 +13,7 @@ import {
   ORGANIZATION_NOW,
   organizationRecordFixture,
   organizationSourceFixture,
-} from "./testFixtures";
+} from "@/organizationRecord/testFixtures";
 
 const options = {
   generatedAt: ORGANIZATION_NOW,

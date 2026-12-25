@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { PublicShell } from "@/components/public/PublicShell";
+import { PublicShell } from "@/shell/PublicShell";
 
 /**
  * Admin sits in the same sidebar as every other signed-in page, so an

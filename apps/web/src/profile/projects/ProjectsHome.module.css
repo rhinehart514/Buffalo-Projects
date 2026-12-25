@@ -1,4 +1,4 @@
-/* Projects, the signed-in home (12/14): the page bar, the add panel when
+/* Projects, the signed-in home: the page bar, the add panel when
    open, then the lead row and the table across the whole pane. */
 
 .page {
@@ -106,7 +106,7 @@
   font-size: var(--text-meta);
 }
 
-/* Nothing yet (12/15): one title, one field, two other ways in, in one
+/* Nothing yet: one title, one field, two other ways in, in one
    column on the gutter, with no rule under it. */
 .add[data-starting] {
   gap: calc(var(--spacing) * 4);
@@ -124,12 +124,6 @@
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-meta);
-}
-
-.others {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 3);
 }
 
 /* Under your repositories, the other ways in keep the same column. */
@@ -178,7 +172,6 @@
   white-space: nowrap;
 }
 
-/* What they want from Buffalo, asked once under the projects. */
 /* What follows it brings its own space above: one section gap, not two. */
 .wants {
   margin-top: var(--page-section);

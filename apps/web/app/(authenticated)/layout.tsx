@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { Providers } from "../providers";
 
+import { ensureOwnBuilder } from "@/builders/ensureBuilder";
 import {
   type BuilderPresence,
   type OrganizationTeamAccess,
@@ -13,10 +14,9 @@ import {
   builderProfileNeedsMaking,
   requiresBuilderProfile,
 } from "@/lib/builderProfileGuard";
-import { getIdToken } from "@/lib/http/getIdToken";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import { LoadingScreen } from "@/profile/LoadingScreen";
 import { Standby } from "@/profile/Standby";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { teamClient } from "@/teams/client";
 
@@ -112,7 +112,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
  */
 function useBuilderPresence(pathname: string): BuilderPresence {
   const uid = useAuthStore((state) => state.user?.uid);
-  const knownHandle = useAuthStore((state) => state.builderHandle);
   const [result, setResult] = useState<{
     uid: string;
     presence: Exclude<BuilderPresence, "checking">;
@@ -121,7 +120,7 @@ function useBuilderPresence(pathname: string): BuilderPresence {
   const settled = Boolean(uid && result?.uid === uid);
 
   useEffect(() => {
-    if (!uid || !needed || knownHandle || settled) {
+    if (!uid || !needed || settled) {
       return;
     }
     let active = true;
@@ -153,11 +152,8 @@ function useBuilderPresence(pathname: string): BuilderPresence {
     return () => {
       active = false;
     };
-  }, [uid, needed, knownHandle, settled]);
+  }, [uid, needed, settled]);
 
-  if (knownHandle) {
-    return "present";
-  }
   if (uid && result?.uid === uid) {
     return result.presence;
   }

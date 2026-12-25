@@ -1,4 +1,4 @@
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * How an agent reaches a builder's work: one hosted URL and one key, nothing

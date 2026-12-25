@@ -7,27 +7,10 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
+import PUBLIC_TOOLS from "../src/adapters/mcp/publicTools.json" with { type: "json" };
+
 export const discoveryResourceUri = "ui://buffalo-projects/discovery/v2.html";
-export const publicToolNames = [
-  "find_what_matters",
-  "find_organizations",
-  "get_organization",
-  "search_jobs",
-  "get_job",
-  "list_job_sources",
-  "report_job_issue",
-  "get_jobs_report",
-  "get_pay_by_role",
-  "get_industry_employment",
-  "search_events",
-  "get_event",
-  "list_event_sources",
-  "show_buffalo_opportunities",
-  "search_funding",
-  "check_funding_fit",
-  "find_funding_calls",
-  "check_project_address",
-].sort();
+export const publicToolNames = [...PUBLIC_TOOLS].sort();
 
 export function assertToolContract(listed) {
   // Signed in, the person's own buffalo.* tools are listed too; the rest is
@@ -167,7 +150,7 @@ export function assertBoundedTimestamps(value, now = Date.now()) {
   }
 }
 
-export function assertTextFallback(result, name) {
+function assertTextFallback(result, name) {
   assert(result.structuredContent, `${name} needs structured output`);
   assert(
     result.content?.some((block) => block.type === "text" && block.text.trim()),

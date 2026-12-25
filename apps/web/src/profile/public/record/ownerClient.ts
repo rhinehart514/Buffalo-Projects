@@ -1,8 +1,8 @@
 "use client";
 
 import { UNDO_FOR_MS } from "@/components/patterns/Say/say";
-import { authorizedRequest } from "@/lib/http/clientRequest";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { authorizedRequest } from "@/services/http/clientRequest";
+import { getIdToken } from "@/services/http/getIdToken";
 
 /** The signed-in person's ID token, or an error that says to sign in. */
 export async function ownerToken(): Promise<string> {

@@ -2,13 +2,14 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { readPublishedBuffalo } from "@/composition/publicReads";
+import { readEventContext } from "@/events/readContext";
 import { recordRequest } from "@/exchanges/http";
 import { matchInterests, type MatchInput } from "@/interest/matches";
 import { listInterests } from "@/interest/store";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { buildJson } from "@/lib/http/response";
+import { publishedBuffalo } from "@/queries/publicReads";
 import { adminDb } from "@/services/firebaseAdmin";
-import { todayIso } from "@/time/buffaloDate";
 
 export interface InterestMatchDependencies {
   readonly run: (
@@ -17,11 +18,19 @@ export interface InterestMatchDependencies {
   ) => Promise<Response>;
   readonly db: Firestore;
   readonly ledger: FirstSeenLedger;
-  readonly published: (today: string) => Pick<MatchInput, "jobs" | "events">;
+  readonly published: () => Promise<Pick<MatchInput, "jobs" | "events">>;
   readonly now: () => Date;
 }
 
 const MOST = 12;
+
+async function loadPublished() {
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  return publishedBuffalo(jobs, events);
+}
 
 /**
  * Signed-in only. What a person asked to be told about, answered from the
@@ -35,7 +44,7 @@ export function createInterestMatchHandlers(
     run: recordRequest,
     db: adminDb,
     ledger: FIRST_SEEN_LEDGER,
-    published: readPublishedBuffalo,
+    published: loadPublished,
     now: () => new Date(),
     ...overrides,
   };
@@ -44,7 +53,7 @@ export function createInterestMatchHandlers(
     return run(request, async (uid) => {
       const at = now();
       const interests = await listInterests(uid, { db, now: at });
-      const { jobs, events } = published(todayIso());
+      const { jobs, events } = await published();
       const matches = matchInterests({
         interests,
         jobs,

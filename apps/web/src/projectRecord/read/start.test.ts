@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import type { ActorGrant } from "../core";
+import { listReadableProjectIds } from "../sourceReadStore";
 import {
   deleteProject,
-  listReadableProjectIds,
   mintAgentKey,
   personGrant,
   revokeAgentKey,
@@ -481,6 +481,21 @@ describe("a repository its person isn't shown to own", () => {
     ).rejects.toMatchObject({ code: "taken" });
   });
 
+  it("is attached as a repository when an agent sends its address as a site", async () => {
+    const fixture = createFirestoreFixture();
+    const cy = await startProject(
+      fixture.db,
+      agent("cy"),
+      { ...live, repo: undefined, site: live.repo },
+      now,
+      deps(),
+    );
+    expect(cy.sources[0]).toMatchObject({
+      kind: "repo",
+      label: "ana/live",
+    });
+  });
+
   it("becomes theirs when they sign in with its GitHub account afterwards", async () => {
     const fixture = createFirestoreFixture();
     const ana = await startProject(fixture.db, agent("ana"), live, now, deps());
@@ -632,7 +647,7 @@ describe("attaching through an agent", () => {
       fixture.db,
       agent("ana"),
       idea.project.id,
-      { kind: "repo", ref: "ana/live", countsPublicly: true },
+      { kind: "repo", ref: live.repo, countsPublicly: true },
       now,
       deps(),
     );

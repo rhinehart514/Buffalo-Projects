@@ -1,4 +1,3 @@
-import { localDateTimeRange } from "./feedFormatting";
 /**
  * Regression tests from the 2026-10-19 events trust audit
  * (founder/trust/audit-2026-10-19.md). Every fixture under
@@ -23,6 +22,7 @@ import { parseIcsFeed } from "./ics";
 import { readPageEventFacts } from "./jsonLd";
 import { lumaLocations } from "./luma";
 import { fillMeetupVenues } from "./meetupVenues";
+import { stretchBetween, writeEventWords } from "./eventTiming";
 import type { FeedRun } from "./merge";
 import { buildPublishedEventsSnapshot, normalizeEventRecord } from "./pipeline";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
@@ -622,15 +622,19 @@ describe("5. Multi-day events keep their full range", () => {
 
   it("keeps a late night on one date and a 24-hour event as a range", () => {
     expect(
-      localDateTimeRange(
-        new Date("2026-10-23T23:00:00Z"),
-        new Date("2026-10-24T05:00:00Z"),
+      writeEventWords(
+        stretchBetween(
+          new Date("2026-10-23T23:00:00Z"),
+          new Date("2026-10-24T05:00:00Z"),
+        ),
       ),
     ).toBe("2026-10-23 7:00 PM to 1:00 AM");
     expect(
-      localDateTimeRange(
-        new Date("2026-10-23T23:00:00Z"),
-        new Date("2026-10-24T23:00:00Z"),
+      writeEventWords(
+        stretchBetween(
+          new Date("2026-10-23T23:00:00Z"),
+          new Date("2026-10-24T23:00:00Z"),
+        ),
       ),
     ).toBe("2026-10-23 7:00 PM to 2026-10-24 7:00 PM");
   });

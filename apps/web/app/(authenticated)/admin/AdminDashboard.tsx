@@ -12,7 +12,7 @@ import type { BuilderItem } from "./types";
 import { PageHead } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 

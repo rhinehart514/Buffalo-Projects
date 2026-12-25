@@ -17,7 +17,7 @@ import { EVENT_TOPICS } from "@/events/topics";
 import { findVenue } from "@/events/venuePages";
 import { counted } from "@/lib/counted";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 
 // Venues come and go with the data; a slug nobody lists is a 404.
 export const dynamicParams = true;

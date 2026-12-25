@@ -37,6 +37,7 @@ import { useWaitingOnYou } from "./useWaitingOnYou";
 import { useYourWants, WantsAsk, WantsRoute } from "./Wants";
 import { YourAhead } from "./YourAhead";
 
+import type { Want } from "@/builders/wants";
 import { Link } from "@/components/common/Link";
 import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
@@ -47,8 +48,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CaretRight } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { whyFailed } from "@/lib/http/whyFailed";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import {
   fetchLookedAt,
   fetchYourProjects,
@@ -59,7 +60,6 @@ import {
   useHeldReads,
   useYourProjects,
 } from "@/profile/ownerData";
-import { peekOwnerRead, readOwner } from "@/profile/ownerReads";
 import {
   addRepository,
   keepYourProject,
@@ -70,15 +70,16 @@ import {
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { JoinRequests } from "@/profile/public/record/Share";
-import { useShellYoursStore } from "@/profile/shellYoursStore";
+import { useShellYoursStore } from "@/profile/yourProjectsStore";
 import { queueOf } from "@/projectRecord/queue";
 import { repoFullName } from "@/projectRecord/repoName";
+import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
-import { TeamJoin, TeamPanel } from "@/teams/TeamPanel";
-import type { Want } from "@/week/wants";
+import { peekOwnerRead, readOwner } from "@/stores/ownerReads";
+import { TeamJoin, TeamPanel, teamInAddress } from "@/teams/TeamPanel";
 
 /*
- * Projects, the signed-in home (12/14, the Instrument frame): the bar with
+ * Projects, the signed-in home (the Instrument frame): the bar with
  * one blue "Start a project", four figures across every project, then one table
  * of every project you are on, each column a chart of our own measures read
  * from its connected sources. Starting opens under the bar.
@@ -286,10 +287,9 @@ export function ProjectsHome({
   /** A repository or site address, read right away into a private project. */
   const addAddress = useCallback(
     async (address: string) => {
-      const added = await addRepository(
-        await ownerToken(),
-        address.trim(),
-      ).catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
+      const added = await ownerToken()
+        .then((token) => addRepository(token, address.trim()))
+        .catch(() => ({ ok: false as const, error: "Couldn’t add it." }));
       if (!added.ok) {
         failed(added.error);
         return;
@@ -299,6 +299,7 @@ export function ProjectsHome({
         text: added.value.line ?? "Added. Only you see it.",
         irreversible: true,
       });
+      setSaid((now) => (now.trim() === address.trim() ? "" : now));
       setWay(null);
       setAdding(false);
       await load();
@@ -406,12 +407,12 @@ export function ProjectsHome({
     ran.current = true;
     if (keep) {
       if (takeKeepHandoff(keep)) {
-        void keepIt(keep).then(() => router.replace("/projects"));
+        void keepIt(keep).then(() => router.replace(PROJECTS_PATH));
       } else {
         // A link someone sent: put the words in the field and let them choose.
         setSaid(keep);
         setAdding(true);
-        router.replace("/projects");
+        router.replace(PROJECTS_PATH);
         field.current?.focus();
         say({
           look: "toast",
@@ -435,12 +436,14 @@ export function ProjectsHome({
       if (document.visibilityState !== "visible") {
         return;
       }
-      const token = await ownerToken();
-      const after = polled.current;
-      polled.current = new Date().toISOString();
-      const news = await readYourNews(token, readingIds, after).catch(
-        () => null,
-      );
+      const asked = new Date().toISOString();
+      const news = await ownerToken()
+        .then((token) => readYourNews(token, readingIds, polled.current))
+        .catch(() => null);
+      if (news?.ok) {
+        // A check that failed is asked again from the same moment.
+        polled.current = asked;
+      }
       if (!news?.ok || !news.value.length) {
         setBeat((beat) => beat + 1);
         return;
@@ -462,7 +465,11 @@ export function ProjectsHome({
 
   const moveToBackBurner = useCallback(
     async (projectId: string, name: string, on: boolean) => {
-      const moved = await setBackBurner(await ownerToken(), projectId, on);
+      const put = (paused: boolean) =>
+        ownerToken()
+          .then((token) => setBackBurner(token, projectId, paused))
+          .catch(() => ({ ok: false as const, error: "Couldn’t move it." }));
+      const moved = await put(on);
       if (!moved.ok) {
         failed(moved.error);
         return;
@@ -475,11 +482,7 @@ export function ProjectsHome({
           : `${name} is back in the table.`,
         undo: () =>
           void (async () => {
-            const back = await setBackBurner(
-              await ownerToken(),
-              projectId,
-              !on,
-            );
+            const back = await put(!on);
             if (back.ok) {
               await load();
             } else {
@@ -620,9 +623,7 @@ export function ProjectsHome({
       // A repository or a site is read now, not kept as an idea named after
       // its address.
       setReadingAddress(true);
-      void addAddress(words)
-        .then(() => setSaid(""))
-        .finally(() => setReadingAddress(false));
+      void addAddress(words).finally(() => setReadingAddress(false));
     } else if (words.length >= 3) {
       void keepIt(words);
     }
@@ -1008,7 +1009,9 @@ export function ProjectsHome({
         {all.length && !askingWants && yourWants.wants?.length ? (
           <div className={styles["around"]}>
             <WantsRoute
+              key={lead?.project.id}
               yours={yourWants}
+              projectId={lead?.project.id ?? null}
               from={from}
               today={today}
               around={around}
@@ -1019,7 +1022,10 @@ export function ProjectsHome({
         ) : null}
         <Delivered lines={waiting?.delivered ?? []} />
         {uid && !reading ? (
-          <Collapsible.Root className={styles["team"]}>
+          <Collapsible.Root
+            className={styles["team"]}
+            defaultOpen={teamInAddress() !== null}
+          >
             <Collapsible.Trigger
               render={
                 <Button variant="ghost" className={styles["teamLine"]}>

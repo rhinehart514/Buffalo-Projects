@@ -1,4 +1,7 @@
-import { organizationMatches } from "../employerIdentity";
+import { z } from "zod";
+
+import { canonicalizeText } from "../canonicalText";
+import { FreshnessSchema } from "../schema";
 import type {
   RawCompensation,
   RawJobPosting,
@@ -6,6 +9,7 @@ import type {
   RawLocation,
 } from "../types";
 
+import { type CollectorConfig, defineCollector } from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   buildSource,
@@ -21,11 +25,7 @@ import {
   stringValue,
   workModeFromText,
 } from "./http";
-import type {
-  JsonLdCollectorConfig,
-  JsonLdExtractionOptions,
-  CollectorResult,
-} from "./types";
+import type { JsonLdExtractionOptions, CollectorResult } from "./types";
 
 import {
   CollectorError,
@@ -34,6 +34,19 @@ import {
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
+
+const jsonLdConfig = {
+  url: z.string(),
+  freshness: FreshnessSchema.optional(),
+};
+
+type JsonLdCollectorConfig = CollectorConfig<typeof jsonLdConfig>;
+
+export const jsonLdCollector = defineCollector({
+  name: "jsonld",
+  config: jsonLdConfig,
+  collect: collectJsonLdJobsResult,
+});
 
 type JsonRecord = Record<string, unknown>;
 
@@ -288,6 +301,20 @@ function jsonLdPay(value: unknown): RawCompensation | string | null {
     period: salaryPeriod(salaryValue["unitText"] ?? salary["unitText"]),
     provenance: "disclosed",
   };
+}
+
+/** The same words, whatever their case, spacing and punctuation. */
+function organizationMatches(
+  actual: string,
+  expected: string,
+  aliases: readonly string[] = [],
+): boolean {
+  const key = (name: string) => canonicalizeText(name)?.replaceAll(" ", "");
+  const named = key(actual);
+  return (
+    named !== undefined &&
+    [expected, ...aliases].some((candidate) => key(candidate) === named)
+  );
 }
 
 function jsonLdJobPosting(

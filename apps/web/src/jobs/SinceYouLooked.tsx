@@ -8,10 +8,10 @@ import { Link } from "@/components/common/Link";
 import { dayLabel } from "@/record/freshness";
 import { visitRecord } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** One memory for the jobs list, wherever it is read (home, /jobs). */
 const JOBS_KEY = "jobs";
-const DAY_MS = 86_400_000;
 
 /**
  * When this browser last looked at the jobs: undefined until mounted (the
@@ -19,7 +19,7 @@ const DAY_MS = 86_400_000;
  * Reading it stamps this visit; within one visit it stays put, so every
  * reader on the page and the next page agree.
  */
-export function useJobsLastLooked(): number | null | undefined {
+function useJobsLastLooked(): number | null | undefined {
   const [since, setSince] = useState<number | null | undefined>(undefined);
   useEffect(() => {
     try {
@@ -40,7 +40,7 @@ export function useJobsLastLooked(): number | null | undefined {
 }
 
 /** "Tuesday" within the week, else "Dec 2". */
-export function lookedLabel(since: number, now: number): string {
+function lookedLabel(since: number, now: number): string {
   return now - since < 6 * DAY_MS
     ? new Intl.DateTimeFormat("en-US", {
         timeZone: BUFFALO_TIME_ZONE,

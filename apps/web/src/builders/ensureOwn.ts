@@ -1,14 +1,13 @@
-import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { ensureBuilder, type EnsureBuilderPorts } from "./workflow";
+
 import { jsonResponse } from "@/lib/http/response";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 import { logger } from "@/utils/logger";
 
-export interface EnsureOwnBuilderDependencies {
+export interface EnsureOwnBuilderDependencies extends EnsureBuilderPorts {
   /** The signed-in account, or null; a disabled account is null too. */
   readonly verify: (request: Request) => Promise<NetworkSubject | null>;
   readonly limit: (uid: string) => Promise<Response | null>;
-  readonly hasBuilder: (uid: string) => Promise<boolean>;
-  /** Makes the minimal Builder; false when it couldn't. */
-  readonly make: (subject: NetworkSubject) => Promise<boolean>;
 }
 
 /**
@@ -28,10 +27,8 @@ export function createEnsureOwnBuilderHandler(
     if (limited) {
       return limited;
     }
-    if (await deps.hasBuilder(subject.uid)) {
-      return jsonResponse({ created: false });
-    }
-    if (!(await deps.make(subject))) {
+    const ensured = await ensureBuilder(subject, deps);
+    if (ensured === "failed") {
       logger.error("Could not make a Builder for a signed-in account", {
         uid: subject.uid,
       });
@@ -40,6 +37,8 @@ export function createEnsureOwnBuilderHandler(
         { status: 500 },
       );
     }
-    return jsonResponse({ created: true }, { status: 201 });
+    return ensured === "had"
+      ? jsonResponse({ created: false })
+      : jsonResponse({ created: true }, { status: 201 });
   };
 }

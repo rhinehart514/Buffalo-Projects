@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import { TEAM_LIMITS, type TeamRole } from "@buffalo/schema";
 import type {
@@ -19,6 +19,7 @@ import {
   type TeamMember,
 } from "./contracts";
 
+import { hashToken } from "@/lib/hashToken";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import {
   releaseOwnerlessProjects,
@@ -26,6 +27,7 @@ import {
   unlinkTeam,
 } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 // teams/{teamId}                     the team's name, its columns and saved views,
 //                                    and its join link while it is on
@@ -41,8 +43,6 @@ const invites = (db: Firestore) => db.collection("teamInvites");
 export const teamValues = (db: Firestore) => db.collection("teamValues");
 const organizationTeams = (db: Firestore) => db.collection("organizationTeams");
 const memberId = (teamId: string, uid: string) => `${teamId}_${uid}`;
-const tokenHash = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
 /** 32 url-safe characters; nobody finds a team by guessing one. */
 const newToken = () =>
   randomBytes(24)
@@ -78,7 +78,7 @@ export async function teamMembers(
 }
 
 /**
- * Everyone on the team is on its projects (12/15): brings each project in the
+ * Everyone on the team is on its projects: brings each project in the
  * team in line with who is on it now, leaving out `without` (someone on their
  * way off, taken off first so they never keep a project after the team).
  */
@@ -104,17 +104,6 @@ export async function teamsOf(
     const parsed = teamMemberSchema.safeParse(doc.data());
     return parsed.success ? [parsed.data] : [];
   });
-}
-
-/** The team that speaks for an Organization, if one does. */
-export async function teamForOrganization(
-  organizationId: string,
-  db: Firestore = adminDb,
-): Promise<string | null> {
-  const parsed = organizationTeamSchema.safeParse(
-    (await organizationTeams(db).doc(organizationId).get()).data(),
-  );
-  return parsed.success ? parsed.data.teamId : null;
 }
 
 /**
@@ -201,7 +190,6 @@ async function ownerOf(db: Firestore, teamId: string, uid: string) {
   return member;
 }
 
-/** A person starts a team, as its owner. */
 export async function createTeam(
   db: Firestore,
   uid: string,
@@ -269,10 +257,10 @@ export async function makeInvite(
     reusable: false,
     createdAt: now.toISOString(),
     expiresAt: new Date(
-      now.getTime() + TEAM_LIMITS.inviteDays * 86_400_000,
+      now.getTime() + TEAM_LIMITS.inviteDays * DAY_MS,
     ).toISOString(),
   });
-  const id = tokenHash(token);
+  const id = hashToken(token);
   await invites(db).doc(id).create(invite);
   return { token, invite: { ...invite, id } };
 }
@@ -346,11 +334,11 @@ export async function setJoinLink(
     const current = joinLinkSchema.safeParse((await tx.get(teamRef)).data())
       .data?.joinLink;
     if (current) {
-      tx.delete(invites(db).doc(tokenHash(current)));
+      tx.delete(invites(db).doc(hashToken(current)));
     }
     if (token) {
       tx.set(
-        invites(db).doc(tokenHash(token)),
+        invites(db).doc(hashToken(token)),
         teamInviteSchema.parse({
           teamId,
           invitedBy: uid,
@@ -370,7 +358,7 @@ async function inviteFor(db: Firestore, token: string, now: Date) {
   if (!teamTokenSchema.safeParse(token).success) {
     return null;
   }
-  const ref = invites(db).doc(tokenHash(token));
+  const ref = invites(db).doc(hashToken(token));
   const invite = teamInviteSchema.safeParse((await ref.get()).data()).data;
   if (
     !invite ||
@@ -633,7 +621,7 @@ async function removeTeam(db: Firestore, teamId: string) {
  * An account being deleted leaves every team. A team it alone owned passes to
  * whoever joined it first; a team it was alone on is deleted. Its projects
  * that no one left on a team owns go back (to nobody else). Their place on
- * each team, invites and values then go with the account (builders/deletion.ts).
+ * each team, invites and values then go with the account (account/deletion.ts).
  */
 export async function departTeams(
   db: Firestore,
@@ -664,11 +652,11 @@ export async function departTeams(
     const link = joinLinkSchema.safeParse((await ref.get()).data()).data;
     if (
       link &&
-      (await invites(db).doc(tokenHash(link.joinLink)).get()).get(
+      (await invites(db).doc(hashToken(link.joinLink)).get()).get(
         "invitedBy",
       ) === uid
     ) {
-      await invites(db).doc(tokenHash(link.joinLink)).delete();
+      await invites(db).doc(hashToken(link.joinLink)).delete();
       await ref.update({ joinLink: null });
     }
     await syncTeam(db, membership.teamId, { without: uid });

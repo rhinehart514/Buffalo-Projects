@@ -6,6 +6,7 @@ import styles from "./PageHead.module.css";
 import { Link } from "@/components/common/Link";
 import { Freshness } from "@/components/ui/Freshness";
 import { cn } from "@/lib/utils";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 export interface PageCrumb {
   readonly label: string;
@@ -161,13 +162,19 @@ export interface SourceStampProps {
   readonly ask?: boolean;
   /** Fixed in tests and fixtures; the page's render time otherwise. */
   readonly now?: Date;
+  /**
+   * `frame`: one unbroken line with the exact time and no "ago", for the
+   * signed-in frame. `row`: inside a row that already names the source, only
+   * the time shows, amber once stale; the whole line stays its accessible
+   * name.
+   */
+  readonly look?: "page" | "frame" | "row";
 }
 
 /** Where a person adds Buffalo Projects to Claude or ChatGPT. */
 export const ASK_AGENT_HREF = "/developers#mcp";
 
 // Buffalo's clock; a pattern can't import the domain's time module.
-const BUFFALO_TIME_ZONE = "America/New_York";
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/u;
 const DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,
@@ -183,7 +190,7 @@ const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
 });
 
 /**
- * The proof stamp (12/14): whose word a page or record is and when we last
+ * The proof stamp: whose word a page or record is and when we last
  * checked it, the same on every section, record and reading. "From 180
  * employers' own sites · checked Dec 14, 6:12 AM". The mark says whether the
  * check is recent; an old check is shown as old, never hidden. The server
@@ -196,6 +203,7 @@ export function SourceStamp({
   staleAfterHours = 48,
   ask = false,
   now = new Date(),
+  look = "page",
 }: SourceStampProps) {
   const dayOnly = checkedAt ? DAY_ONLY.test(checkedAt) : false;
   const checked = checkedAt
@@ -208,20 +216,33 @@ export function SourceStamp({
     ? (dayOnly ? DAY_FORMAT : TIME_FORMAT).format(valid)
     : null;
   return (
-    <p className={styles["stamp"]} data-slot="source-stamp">
+    <p
+      className={styles["stamp"]}
+      data-slot="source-stamp"
+      data-look={look}
+      data-stale={stale ? "" : undefined}
+    >
       <Freshness
         state={stale ? "stale" : "current"}
         size="sm"
         label={stale ? "Checked on an earlier day" : "Checked recently"}
       />
       <span>
-        From {from}
+        {look === "row" ? (
+          <span className="sr-only">From {from} · checked </span>
+        ) : (
+          <>From {from}</>
+        )}
         {when && checkedAt ? (
           <>
-            {" · checked "}
+            {look === "row" ? null : " · checked "}
             <time dateTime={checkedAt}>{when}</time>
-            <CheckedAgo at={checkedAt} dayOnly={dayOnly} />
+            {look === "page" ? (
+              <CheckedAgo at={checkedAt} dayOnly={dayOnly} />
+            ) : null}
           </>
+        ) : look === "row" ? (
+          "Not read yet"
         ) : null}
         {ask ? (
           <>

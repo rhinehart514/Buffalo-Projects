@@ -25,7 +25,7 @@ import {
  * open (`z.object`), so an added field is not a breaking change; the fact
  * objects stay closed because the snapshot schema defines them strictly.
  */
-export const PublicJobLocationSchema = z.object({
+const PublicJobLocationSchema = z.object({
   display: z.string().nullable(),
   city: z.string().nullable(),
   region: z.string().nullable(),
@@ -72,18 +72,10 @@ const {
 } = JobFactsSchema.shape;
 
 /**
- * The posting statements published (`PUBLISHED_STATEMENTS`). Gated ones are
- * left out rather than served as null, which would read as "not stated".
+ * The posting statements published are those in `PUBLISHED_STATEMENTS`. Gated
+ * ones are left out rather than served as null, which would read as "not
+ * stated".
  */
-export const PUBLIC_STATEMENT_FIELDS = [
-  "shifts",
-  "hoursPerWeek",
-  "licenses",
-  "entryLevel",
-  "benefits",
-  "signOnBonus",
-] as const;
-
 export const PublicJobFactsSchema = z
   .object({
     pay,
@@ -161,7 +153,7 @@ export const PublicJobSourceSchema = z.object({
   verifiedAt: JobSourceSchema.shape.verifiedAt,
 });
 
-export const PublicJobOrganizationRecordSchema = z
+const PublicJobOrganizationRecordSchema = z
   .object({
     organizationName: z.string(),
     posted: z

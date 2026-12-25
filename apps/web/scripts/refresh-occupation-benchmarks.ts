@@ -97,7 +97,7 @@ const [wageRows, projectionRows, wageNotes, projectionNotes] =
 if (!wageNotes.period) {
   throw new Error("The wage dataset no longer states its time period");
 }
-const periods = new Set(projectionRows.map((row) => row.period));
+const periods = new Set(projectionRows.map((row) => row["period"]));
 if (periods.size !== 1) {
   throw new Error(`Expected one projection period, found ${periods.size}`);
 }
@@ -117,32 +117,37 @@ function detailed(code: string | undefined): code is string {
 
 const projections = new Map(
   projectionRows.flatMap((row) => {
-    const base = figure(row.baseyear);
-    const projected = figure(row.projyear);
-    const annualOpenings = figure(row.aopent);
-    const changePercent = Number(row.percent);
-    return detailed(row.soc) &&
+    const base = figure(row["baseyear"]);
+    const projected = figure(row["projyear"]);
+    const annualOpenings = figure(row["aopent"]);
+    const changePercent = Number(row["percent"]);
+    return detailed(row["soc"]) &&
       base !== null &&
       projected !== null &&
       annualOpenings !== null &&
       Number.isFinite(changePercent)
-      ? [[row.soc, { base, projected, changePercent, annualOpenings }] as const]
+      ? [
+          [
+            row["soc"],
+            { base, projected, changePercent, annualOpenings },
+          ] as const,
+        ]
       : [];
   }),
 );
 
 const occupations: Record<string, OccupationBenchmark> = {};
 for (const row of wageRows) {
-  const code = row.standard_occupational_code;
-  if (!detailed(code) || !row.occupational_title) {
+  const code = row["standard_occupational_code"];
+  if (!detailed(code) || !row["occupational_title"]) {
     continue;
   }
   occupations[code] = {
-    title: row.occupational_title.trim(),
-    employment: figure(row.employment),
-    medianWage: figure(row.median),
-    entryWage: figure(row.entry_wage),
-    experiencedWage: figure(row.experienced_wage),
+    title: row["occupational_title"].trim(),
+    employment: figure(row["employment"]),
+    medianWage: figure(row["median"]),
+    entryWage: figure(row["entry_wage"]),
+    experiencedWage: figure(row["experienced_wage"]),
     projection: projections.get(code) ?? null,
   };
 }

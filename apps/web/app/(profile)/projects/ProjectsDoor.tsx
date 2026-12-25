@@ -10,12 +10,14 @@ import {
 
 import styles from "./ProjectsDoor.module.css";
 
+import { type Want, WANTS } from "@/builders/wants";
 import { PageHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
 import { X } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import type { AroundItem } from "@/listings/item";
 import { AgentWay } from "@/profile/projects/AgentWay";
 import type { Around } from "@/profile/projects/around";
@@ -23,11 +25,10 @@ import { AroundYou } from "@/profile/projects/AroundYou";
 import { Onboarding, type OnboardingStep } from "@/profile/projects/Onboarding";
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import { stashWants } from "@/profile/projects/Wants";
-import { weekApi } from "@/profile/week/weekApi";
 import { withPicks } from "@/projectRecord/added";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-import { type Want, WANTS } from "@/week/wants";
+import { weekApi } from "@/week/weekApi";
 
 /**
  * Whether to show the door: once auth has read, whether anyone is signed in;
@@ -95,7 +96,7 @@ export function Projects({
         null,
         "",
         withPicks(
-          "/projects",
+          PROJECTS_PATH,
           left.map((each) => each.path),
         ),
       );
@@ -150,7 +151,7 @@ export function Projects({
   );
   const startSaid = (said: string) =>
     setOpened({ start: "keep", repos: [], said });
-  const close = (kept: boolean, path = "/projects") => {
+  const close = (kept: boolean, path = PROJECTS_PATH) => {
     setOpened(null);
     if (kept) {
       // Kept: Projects, or the one project, reads again with them in it.
@@ -160,7 +161,7 @@ export function Projects({
         null,
         "",
         withPicks(
-          "/projects",
+          PROJECTS_PATH,
           picks.map((each) => each.path),
         ),
       );

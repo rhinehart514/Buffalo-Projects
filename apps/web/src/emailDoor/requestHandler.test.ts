@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import type { RequestDoorInput } from "./contracts";
-import { DOOR_INTENT_HANDLERS } from "./intents";
 import {
   createDoorRequestHandler,
   ourLink,
@@ -17,6 +16,10 @@ function setup(over: Partial<DoorRequestDependencies> = {}) {
   const sent: Parameters<Mailer["send"]>[0][] = [];
   const created: unknown[] = [];
   const deps: DoorRequestDependencies = {
+    intents: new Map([
+      ["account", { finish: async () => undefined, phrase: null }],
+      ["ask", { finish: async () => undefined, phrase: "ask about a role" }],
+    ]),
     isTrustedOrigin: () => true,
     identify: () => "ip:1",
     limitIp: async () => null,
@@ -108,18 +111,13 @@ describe("POST /api/auth/door", () => {
   });
 
   it("uses a fixed phrase from the intent's owner, never visitor words", async () => {
-    DOOR_INTENT_HANDLERS["test-intent"] = async () => undefined;
-    try {
-      const { post, sent } = setup();
-      await post({
-        email: "a@b.co",
-        intent: { kind: "test-intent", payload: "<script>" },
-      });
-      expect(sent[0]?.subject).toBe("Your Buffalo Projects link");
-      expect(sent[0]?.text).not.toContain("script");
-    } finally {
-      delete DOOR_INTENT_HANDLERS["test-intent"];
-    }
+    const { post, sent } = setup();
+    await post({
+      email: "a@b.co",
+      intent: { kind: "ask", payload: "<script>" },
+    });
+    expect(sent[0]?.subject).toBe("Your link to ask about a role");
+    expect(sent[0]?.text).not.toContain("script");
   });
 });
 

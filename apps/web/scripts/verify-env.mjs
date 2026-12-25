@@ -103,7 +103,7 @@ export function loadDotenvFile(envPath, target = process.env) {
   }
 }
 
-export function loadDotenvFiles(
+function loadDotenvFiles(
   baseDirectory = join(__dirname, ".."),
   target = process.env,
 ) {

@@ -34,13 +34,12 @@ const validateFirebaseConfig = () => {
 
   const apiKey = firebaseConfig.apiKey;
   const isProd = process.env.NODE_ENV === "production";
-  const isBuild = process.env["NEXT_PHASE"] === "phase-production-build";
 
   const hasPlaceholderValues =
     apiKey.includes("your_") || apiKey.includes("_here") || apiKey === "";
 
   if (!useEmulator && hasPlaceholderValues) {
-    if (isProd && !isBuild) {
+    if (isProd && !isBuildPhase) {
       throw new Error(
         "Invalid Firebase API key format - placeholder values detected",
       );
@@ -51,7 +50,7 @@ const validateFirebaseConfig = () => {
     return false;
   }
 
-  if (!useEmulator && isProd && !isBuild && !apiKey.startsWith("AIza")) {
+  if (!useEmulator && isProd && !isBuildPhase && !apiKey.startsWith("AIza")) {
     throw new Error("Invalid Firebase API key format");
   }
 

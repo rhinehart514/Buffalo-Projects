@@ -1,11 +1,9 @@
 import {
-  eventDateRange,
-  eventOccurrenceDates,
-  parseLocalEventTiming,
+  type EventSchedule,
   type LocalEventTiming,
+  readEventSchedule,
+  scheduleTiming,
 } from "./eventTiming";
-
-import { addDays, dayNumber } from "@/time/buffaloDate";
 
 export interface EventOccurrence {
   readonly dates: readonly string[];
@@ -13,37 +11,22 @@ export interface EventOccurrence {
 }
 
 type OccurrenceRecord = { dateOrCadence: string };
-const decoded = new WeakMap<
-  OccurrenceRecord,
-  {
-    occurrence: EventOccurrence;
-    calendarTiming: LocalEventTiming | null;
-    fixedRange: boolean;
-  }
->();
+const schedules = new WeakMap<OccurrenceRecord, EventSchedule>();
 
-/** Legacy wire records keep display wording; decode it once per record. */
-export function eventOccurrence(record: OccurrenceRecord): EventOccurrence {
-  const cached = decoded.get(record);
-  if (cached) {
-    return cached.occurrence;
+/** What a record's words state, read once per record. */
+export function eventSchedule(record: OccurrenceRecord): EventSchedule {
+  const known = schedules.get(record);
+  if (known) {
+    return known;
   }
-  const dates = eventOccurrenceDates(record.dateOrCadence);
-  const range = eventDateRange(record.dateOrCadence);
-  const calendarTiming = parseLocalEventTiming(
-    record.dateOrCadence,
-    dates[0] ?? null,
-  );
-  const occurrence: EventOccurrence = {
-    dates,
-    rangeEndDate: range?.endDate ?? null,
-  };
-  decoded.set(record, {
-    occurrence,
-    calendarTiming,
-    fixedRange: range !== null,
-  });
-  return occurrence;
+  const schedule = readEventSchedule(record.dateOrCadence);
+  schedules.set(record, schedule);
+  return schedule;
+}
+
+export function eventOccurrence(record: OccurrenceRecord): EventOccurrence {
+  const { dates, lastDate } = eventSchedule(record);
+  return { dates, rangeEndDate: lastDate };
 }
 
 export function nextOccurrenceDate(
@@ -69,26 +52,10 @@ export function occurrenceIsUpcoming(
   );
 }
 
-/** Export policy supplies the existing one-hour duration without declaring a source fact. */
+/** The occurrence on `date`; a calendar gets an hour where no end was stated. */
 export function calendarOccurrenceTiming(
   record: OccurrenceRecord,
   date: string | null,
 ): LocalEventTiming | null {
-  eventOccurrence(record);
-  const cached = decoded.get(record)!;
-  const timing = cached.calendarTiming;
-  if (!date || date === timing?.startDate) {
-    return timing;
-  }
-  if (!timing || cached.fixedRange) {
-    return parseLocalEventTiming(record.dateOrCadence, date);
-  }
-  return {
-    ...timing,
-    startDate: date,
-    endDate: addDays(
-      date,
-      dayNumber(timing.endDate) - dayNumber(timing.startDate),
-    ),
-  };
+  return scheduleTiming(eventSchedule(record), date);
 }

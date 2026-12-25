@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pictureResponse } from "./picture";
+import { publicFetch } from "./picture";
 
 /** A pretend resolver: listed names answer their address, the rest one public address. */
 function resolver(names: Readonly<Record<string, string | null>>) {
@@ -16,18 +16,17 @@ const png = (init: ResponseInit = {}) =>
     ...init,
   });
 
-describe("a project's picture", () => {
-  it("is served from our origin when the address is public and an image", async () => {
+describe("reading a public address", () => {
+  it("reads an https address on a public name", async () => {
     const asked: string[] = [];
-    const response = await pictureResponse(
+    const response = await publicFetch(
       "https://puckapi.dev/og.png",
       async (url) => {
         asked.push(String(url));
         return png();
       },
     );
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toBe("image/png");
+    expect(response).toMatchObject({ status: 200 });
     expect(asked).toEqual(["https://puckapi.dev/og.png"]);
   });
 
@@ -48,22 +47,11 @@ describe("a project's picture", () => {
       "https://puckapi.dev:8443/a.png",
       null,
     ]) {
-      expect((await pictureResponse(address, fetcher)).status).toBe(404);
+      expect(await publicFetch(address, fetcher)).toBeNull();
     }
     expect(asked).toEqual([]);
-    expect(
-      (await pictureResponse("https://puckapi.dev/og.png", fetcher)).status,
-    ).toBe(404);
+    expect(await publicFetch("https://puckapi.dev/og.png", fetcher)).toBeNull();
     expect(asked).toEqual(["https://puckapi.dev/og.png"]);
-  });
-
-  it("refuses what is not an image", async () => {
-    const response = await pictureResponse(
-      "https://puckapi.dev/og.png",
-      async () =>
-        new Response("<html>", { headers: { "Content-Type": "text/html" } }),
-    );
-    expect(response.status).toBe(404);
   });
 
   it("never asks a public name that resolves to an internal address", async () => {
@@ -73,31 +61,27 @@ describe("a project's picture", () => {
       return png();
     };
     for (const address of ["127.0.0.1", "10.0.0.5", "169.254.169.254"]) {
-      const response = await pictureResponse(
+      const response = await publicFetch(
         "https://rebind.example.org/og.png",
         fetcher,
         resolver({ "rebind.example.org": address }),
       );
-      expect(response.status).toBe(404);
+      expect(response).toBeNull();
     }
     expect(
-      (
-        await pictureResponse(
-          "https://unresolvable.example.org/og.png",
-          fetcher,
-          resolver({ "unresolvable.example.org": null }),
-        )
-      ).status,
-    ).toBe(404);
+      await publicFetch(
+        "https://unresolvable.example.org/og.png",
+        fetcher,
+        resolver({ "unresolvable.example.org": null }),
+      ),
+    ).toBeNull();
     expect(
-      (
-        await pictureResponse(
-          "https://public.example.org/og.png",
-          fetcher,
-          resolver({}),
-        )
-      ).status,
-    ).toBe(200);
+      await publicFetch(
+        "https://public.example.org/og.png",
+        fetcher,
+        resolver({}),
+      ),
+    ).toMatchObject({ status: 200 });
     expect(asked).toEqual(["https://public.example.org/og.png"]);
   });
 
@@ -112,12 +96,12 @@ describe("a project's picture", () => {
           })
         : png();
     };
-    const response = await pictureResponse(
+    const response = await publicFetch(
       "https://first.example.org/og.png",
       fetcher,
       resolver({ "second.example.org": "192.168.1.10" }),
     );
-    expect(response.status).toBe(404);
+    expect(response).toBeNull();
     expect(asked).toEqual(["https://first.example.org/og.png"]);
   });
 });

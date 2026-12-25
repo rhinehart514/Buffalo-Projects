@@ -2,15 +2,15 @@ import { z } from "zod";
 
 import { jobsEditionMonthLabel as monthLabel } from "./jobsEditionPaths";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import {
   isTechRecord,
   jobTrends,
   type DateRange,
   type JobGroup,
   type JobTrends,
-} from "@/changes/jobTrends";
-import { csvCell } from "@/lib/csvCell";
+} from "@/jobs/history/jobTrends";
+import { toCsv } from "@/lib/csv";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
@@ -25,7 +25,7 @@ import { todayIso } from "@/time/buffaloDate";
  * never daily flows, because a missed daily run piles its openings and
  * closings onto the next observed day.
  */
-export const PULSE_BASELINE_EDITION = "2026-09";
+const PULSE_BASELINE_EDITION = "2026-09";
 export const PULSE_COMPARABLE_FROM = "2026-09-25";
 
 const TOP = 10;
@@ -95,7 +95,7 @@ export const TechPulseEditionSchema = z.object({
 });
 export type TechPulseEdition = z.infer<typeof TechPulseEditionSchema>;
 
-export interface TechPulseIdentity {
+interface TechPulseIdentity {
   edition: string;
   publishedOn: string;
   rebuiltOn: string;
@@ -276,8 +276,6 @@ function sliceRows(scope: "tech" | "all", data: PulseSlice): CsvRow[] {
   ];
 }
 
-const cell = csvCell;
-
 /**
  * The edition's aggregate tables, one table row per line. Opened and closed
  * are blank in the baseline edition, which reports no movement.
@@ -304,12 +302,12 @@ export function techPulseCsv(edition: TechPulseEdition): string {
       employer.active,
     ]),
   ];
-  return `${[
-    TECH_PULSE_CSV_HEADINGS.map(cell).join(","),
-    ...rows.map((row) =>
+  return toCsv(
+    TECH_PULSE_CSV_HEADINGS,
+    rows.map((row) =>
       TECH_PULSE_CSV_HEADINGS.map((_, index) =>
-        cell(index === 0 ? edition.edition : (row[index - 1] ?? null)),
-      ).join(","),
+        index === 0 ? edition.edition : (row[index - 1] ?? null),
+      ),
     ),
-  ].join("\n")}\n`;
+  );
 }

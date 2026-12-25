@@ -107,7 +107,15 @@ describe("fundingRoute", () => {
   ];
 
   it("adds stated amounts by kind, so a loan ceiling never reads as grant money", () => {
-    const route = fundingRoute("money", {}, TODAY, catalog);
+    const route = fundingRoute(
+      "money",
+      { place: "erie" },
+      TODAY,
+      ["grant-a", "loan-a", "angels", "accel"].map((id) => ({
+        ...catalog.find((each) => each.id === id)!,
+        rules: [inErie],
+      })),
+    );
     expect(route.totals).toEqual([
       { kind: "grants", amount: 70_000, programs: 1 },
       // A program that states no amount counts, adding nothing.
@@ -115,6 +123,28 @@ describe("fundingRoute", () => {
       { kind: "loans", amount: 3_000_000, programs: 1 },
     ]);
     expect(route.meets.map((s) => s.id)).not.toContain("accel");
+  });
+
+  it("keeps programs to look at in their own list, never in what is met or its money", () => {
+    const note = {
+      kind: "note" as const,
+      line: "Not for retail.",
+      quote: "may not be used for retail facilities",
+    };
+    const route = fundingRoute("money", { place: "erie" }, TODAY, [
+      program("noted", "loan", "Loans up to $100,000", [inErie, note], TODAY),
+      program("met", "loan", "Loans up to $5,000", [inErie]),
+    ]);
+    expect(route.meets.map((s) => s.id)).toEqual(["met"]);
+    expect(route.open).toEqual([]);
+    expect(route.check).toMatchObject([
+      { id: "noted", fit: "check", notes: [{ line: "Not for retail." }] },
+    ]);
+    expect(route.totals).toEqual([
+      { kind: "loans", amount: 5_000, programs: 1 },
+    ]);
+    // Its deadline still counts: a look at the page is worth doing in time.
+    expect(route.next?.id).toBe("noted");
   });
 
   it("names the one answer that decides the most, then re-routes on it", () => {
@@ -126,7 +156,7 @@ describe("fundingRoute", () => {
     const erie = fundingRoute("money", { place: "erie" }, TODAY, catalog);
     expect(erie.meets.map((s) => s.id)).toContain("loan-erie");
     expect(erie.nextFact).toBeNull();
-    expect(erie.totals.find((t) => t.kind === "grants")?.amount).toBe(95_000);
+    expect(erie.totals.find((t) => t.kind === "grants")?.amount).toBe(25_000);
 
     const away = fundingRoute("money", { place: "outside-ny" }, TODAY, catalog);
     expect(away.ruledOut).toBe(2);
@@ -134,9 +164,7 @@ describe("fundingRoute", () => {
 
   it("keeps programs on their own heading", () => {
     const route = fundingRoute("programs", {}, TODAY, catalog);
-    expect(route.meets.map((s) => s.id)).toEqual(["accel"]);
-    expect(route.totals).toEqual([
-      { kind: "programs", amount: 100_000, programs: 1 },
-    ]);
+    expect(route.check.map((s) => s.id)).toEqual(["accel"]);
+    expect(route.catalog).toBe(1);
   });
 });

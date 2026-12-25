@@ -21,18 +21,23 @@ import {
 
 import {
   SEARCH_EMPLOYMENT_TYPES,
+  SEARCH_GOALS,
+  SEARCH_LAYERS,
   SEARCH_SECTORS,
   SEARCH_WORK_MODES,
   type SearchEmploymentType,
+  type SearchLayer,
   type SearchSector,
   type SearchWorkMode,
-} from "./publicJobProjectionContract";
-import { SEARCH_GOALS } from "./searchJudgmentContract";
-const SEARCH_LAYERS = ["job", "event", "place"] as const;
-type SearchLayer = (typeof SEARCH_LAYERS)[number];
-interface PublicSearchDecision<T extends string> {
-  accepted: T[];
-  rejected: T[];
+} from "./searchVocabulary";
+
+/**
+ * A decision over one enum: values with strong evidence for and against.
+ * Values in neither list are unsure and leave the parser's reading alone.
+ */
+export interface PublicSearchDecision<T extends string> {
+  accepted: readonly T[];
+  rejected: readonly T[];
 }
 
 export const INTERPRETATION_GATES = {
@@ -128,7 +133,7 @@ function interpretationQuestions(): Questions {
       ]),
     ),
     ...Object.fromEntries(
-      (Object.keys(LAYER_MEANINGS) as SearchLayer[]).map((layer) => [
+      SEARCH_LAYERS.map((layer) => [
         `layer_${layer}`,
         ask(`Does the person explicitly ask for ${LAYER_MEANINGS[layer]}?`),
       ]),

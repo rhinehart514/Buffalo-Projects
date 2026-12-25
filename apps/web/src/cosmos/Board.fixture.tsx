@@ -10,7 +10,6 @@ import {
   WeekBars,
 } from "@/components/patterns/Chart";
 import { Empty } from "@/components/patterns/Empty";
-import { EventItem, EventItemLoading } from "@/components/patterns/EventItem";
 import { IndexFilters } from "@/components/patterns/IndexFilters";
 import {
   IndexGroup,
@@ -27,13 +26,11 @@ import {
   LeadSentence,
   PageBar,
 } from "@/components/patterns/Instrument";
-import { Note, Notice } from "@/components/patterns/Note";
-import { Slot } from "@/components/patterns/Slot";
-import { PhoneBar } from "@/components/public/PhoneBar";
-import { IndexSearch } from "@/components/public/PublicShellSearch";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { BookmarkSimple, Briefcase, Globe, Plus } from "@/icons";
+import { PhoneBar } from "@/shell/PhoneBar";
+import { IndexSearch } from "@/shell/PublicShellSearch";
 
 /*
  * Fixture values only, from a fixed pattern so every capture matches. The
@@ -235,90 +232,6 @@ function Board() {
 function States() {
   return (
     <Screen>
-      <FixtureSection title="Note: one line on its tone">
-        <div className="grid gap-2">
-          <Note>Slots lock while the host confirms.</Note>
-          <Note tone="warn">All 16 slots are booked.</Note>
-          <Note tone="error">3:20 was just taken. 4:20 is open.</Note>
-          <Note tone="done">Booked for 3:20 PM.</Note>
-        </div>
-      </FixtureSection>
-      <FixtureSection title="Notice: a Note with the one thing to do">
-        <Notice
-          tone="warn"
-          action={
-            <Button variant="secondary" size="sm">
-              Try again
-            </Button>
-          }
-        >
-          A career site didn&apos;t answer at 10:44 AM. Up to 300 jobs may be
-          missing.
-        </Notice>
-        <Notice
-          action={
-            <Button variant="secondary" size="sm">
-              Undo
-            </Button>
-          }
-        >
-          Saved. We&apos;ll remind you 3 days before it closes.
-        </Notice>
-      </FixtureSection>
-      <FixtureSection title="Slot: rest, picked, taken, disabled">
-        <div
-          role="radiogroup"
-          aria-label="Times"
-          className="flex flex-wrap gap-2"
-        >
-          <Slot>3:20 PM</Slot>
-          <Slot picked>3:20 PM</Slot>
-          <Slot taken>3:20 PM</Slot>
-          <Slot disabled>3:20 PM</Slot>
-        </div>
-      </FixtureSection>
-      <FixtureSection title="EventItem: every state">
-        <div className="grid grid-cols-4 gap-2">
-          <EventItem href="/events" time="2:00 PM" title="Office hours" />
-          <EventItem
-            href="/events"
-            time="2:00 PM"
-            title="Office hours"
-            picked
-          />
-          <EventItem
-            href="/events"
-            time="2:00 PM"
-            title="Office hours"
-            status={{ kind: "host", by: "A project" }}
-          />
-          <EventItem
-            href="/events"
-            time="2:00 PM"
-            title="Office hours"
-            status={{ kind: "going" }}
-          />
-          <EventItem
-            href="/events"
-            time="2:00 PM"
-            title="Office hours"
-            status={{ kind: "booked", time: "3:20" }}
-          />
-          <EventItem
-            href="/events"
-            time="2:00 PM"
-            title="Office hours"
-            status={{ kind: "cancelled" }}
-          />
-          <EventItem
-            href="/events"
-            time="2:00 PM"
-            title="Office hours"
-            status={{ kind: "happened", went: 12 }}
-          />
-          <EventItemLoading />
-        </div>
-      </FixtureSection>
       <FixtureSection title="Empty and loading">
         <Empty
           variant="nothing-yet"

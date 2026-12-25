@@ -6,11 +6,12 @@ import { POST } from "./route";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { findReportedJob } from "@/jobs/reports/published";
+import { BUNDLED_JOBS } from "@/test/publishedReads";
 
 // A job the snapshot still lists, by the id /api/jobs returns. Read from the
 // snapshot, since any fixed id closes on some refresh.
 const JOB_ID = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
-  (job) => job.id && findReportedJob(job.id),
+  (job) => job.id && findReportedJob(job.id, new Date(), BUNDLED_JOBS),
 )!.id!;
 
 interface ReportBody {

@@ -40,6 +40,7 @@ import {
   type TeamRow,
 } from "./table";
 
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import { readPeople } from "@/projectRecord/people";
 import {
@@ -49,9 +50,8 @@ import {
   syncTeamAccess,
   unlinkProjectFromTeam,
 } from "@/projectRecord/teamLinksStore";
-import { getSiteUrl } from "@/utils/env";
 
-// A team's table (docs/product.md, 12/14): its Projects with their readings,
+// A team's table (docs/product.md): its Projects with their readings,
 // the columns the team defines and the views it saves. Every function checks
 // the caller with authorizeTeam first.
 
@@ -159,17 +159,22 @@ export async function readTeamTable(
   const projects = reach
     ? all.filter((row) => reach.includes(row.project.id))
     : all;
-  const inTeam = new Set(projects.map((row) => row.project.id));
+  const inTeam = new Set(all.map((row) => row.project.id));
+  const readable = new Set(projects.map((row) => row.project.id));
   const columnIds = new Set(settings.columns.map((column) => column.id));
   const values: TeamValue[] = [];
   const stale: DocumentReference[] = [];
   for (const doc of valueSnap.docs) {
     const value = teamValueSchema.safeParse(doc.data()).data;
     // A project that left the team, or a column since removed: drop what was written.
-    if (value && inTeam.has(value.projectId) && columnIds.has(value.columnId)) {
-      values.push(value);
-    } else if (value) {
+    // One this key doesn't reach is still the team's, so it is only left out.
+    if (!value) {
+      continue;
+    }
+    if (!inTeam.has(value.projectId) || !columnIds.has(value.columnId)) {
       stale.push(doc.ref);
+    } else if (readable.has(value.projectId)) {
+      values.push(value);
     }
   }
   await Promise.all(stale.map((ref) => ref.delete().catch(() => undefined)));
@@ -435,7 +440,7 @@ export async function moveProjectIn(
   personOnly(grant);
   await allowed(db, grant, teamId, "read");
   await linkProjectToTeam(db, grant, projectId, teamId, now);
-  // In the team is shared with the team: everyone on it works on it (12/15).
+  // In the team is shared with the team: everyone on it works on it.
   const people = new Set((await teamMembers(teamId, db)).map((m) => m.uid));
   await syncTeamAccess(db, projectId, people, now);
 }

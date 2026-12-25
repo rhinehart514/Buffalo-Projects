@@ -46,7 +46,7 @@ import { emptyJevStats, type JevRunner, type JevStats } from "@/services/jev";
  */
 
 /** Relative to apps/web, where vitest and the package scripts run. */
-export const JOB_FACTS_FIXTURE_DIR = join(
+const JOB_FACTS_FIXTURE_DIR = join(
   process.cwd(),
   "src",
   "jobs",
@@ -65,7 +65,7 @@ const ExpectedFactsSchema = z.strictObject({
     }),
   ),
 });
-export type ExpectedFacts = z.infer<typeof ExpectedFactsSchema>;
+type ExpectedFacts = z.infer<typeof ExpectedFactsSchema>;
 
 /** Degree, work mode, and seniority labels, for the classification eval. */
 export const ExpectedClassesSchema = z.strictObject({
@@ -89,7 +89,7 @@ const FixtureSchema = z.strictObject({
   /** Present on the postings also labeled for Jev classification. */
   classes: ExpectedClassesSchema.optional(),
 });
-export type JobFactsFixture = z.infer<typeof FixtureSchema>;
+type JobFactsFixture = z.infer<typeof FixtureSchema>;
 
 export function loadJobFactsFixtures(
   directory = JOB_FACTS_FIXTURE_DIR,
@@ -133,9 +133,9 @@ export function assignSplits(
 }
 
 export const FACT_FIELDS = ["pay", "experience", "deadline", "skills"] as const;
-export type FactField = (typeof FACT_FIELDS)[number];
+type FactField = (typeof FACT_FIELDS)[number];
 
-export interface Predicted {
+interface Predicted {
   pay: ExpectedFacts["pay"];
   experience: ExpectedFacts["experience"];
   deadline: string | null;
@@ -252,7 +252,7 @@ export function scorePredictions(
   };
 }
 
-export function predictionOf(facts: DescriptionFacts): Predicted {
+function predictionOf(facts: DescriptionFacts): Predicted {
   return {
     pay: facts.pay?.value ?? null,
     experience: facts.experience?.value ?? null,
@@ -284,7 +284,7 @@ const BUCKETS: readonly [number, number][] = [
 ];
 
 /** One span Jev scored, and whether it is (part of) the labeled answer. */
-export interface CalibrationPoint {
+interface CalibrationPoint {
   field: Exclude<FactField, "experience">;
   probability: number;
   positive: boolean;
@@ -296,7 +296,7 @@ export interface CalibrationPoint {
  * experience spans that are not the published minimum, so "matches the
  * label" would misstate Jev's calibration there.
  */
-export function calibrationPoints(
+function calibrationPoints(
   scores: JobFactScores,
   expected: ExpectedFacts,
 ): CalibrationPoint[] {
@@ -325,7 +325,7 @@ export function calibrationPoints(
   return [...pay, ...deadline, ...skills];
 }
 
-export function calibrationTable(
+function calibrationTable(
   points: readonly CalibrationPoint[],
 ): CalibrationBucket[] {
   return BUCKETS.map(([min, max]) => {
@@ -349,7 +349,7 @@ export interface FixtureResult {
   predicted: Predicted;
 }
 
-export interface JobFactsEvalResult {
+interface JobFactsEvalResult {
   results: FixtureResult[];
   all: EvalScore;
   tune: EvalScore;
@@ -488,7 +488,7 @@ export function tuneRules(results: readonly FixtureResult[]): JobFactRules {
  * labeled by readers who never saw the code (see its README). Code reads
  * every statement, so the eval needs no recordings.
  */
-export const POSTING_STATEMENTS_FIXTURE_DIR = join(
+const POSTING_STATEMENTS_FIXTURE_DIR = join(
   process.cwd(),
   "src",
   "jobs",
@@ -510,7 +510,7 @@ const ExpectedStatementsSchema = z.strictObject({
     .strictObject({ amount: z.number(), upTo: z.boolean() })
     .nullable(),
 });
-export type ExpectedStatements = z.infer<typeof ExpectedStatementsSchema>;
+type ExpectedStatements = z.infer<typeof ExpectedStatementsSchema>;
 
 const StatementFixtureSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -525,14 +525,14 @@ const StatementFixtureSchema = z.strictObject({
   /** Where a label was corrected after scoring, and why. */
   adjudication: z.string().optional(),
 });
-export type StatementFixture = z.infer<typeof StatementFixtureSchema>;
+type StatementFixture = z.infer<typeof StatementFixtureSchema>;
 
 /**
  * "tune" (postings/) is the half the readers were written against;
  * "holdout" (holdout/) was labeled after the readers were frozen and is the
  * honest precision.
  */
-export type StatementSplit = "tune" | "holdout";
+type StatementSplit = "tune" | "holdout";
 
 export function loadStatementFixtures(
   split: StatementSplit,
@@ -550,10 +550,10 @@ export function loadStatementFixtures(
 }
 
 export const STATEMENT_EVAL_FIELDS = ["workMode", ...STATEMENT_FIELDS] as const;
-export type StatementEvalField = (typeof STATEMENT_EVAL_FIELDS)[number];
+type StatementEvalField = (typeof STATEMENT_EVAL_FIELDS)[number];
 
 /** What code reads from one posting, quote-checked and ungated, in the labels' shape. */
-export function statementPrediction(fixture: {
+function statementPrediction(fixture: {
   title: string;
   description: string;
 }): ExpectedStatements {
@@ -588,14 +588,14 @@ function statementItems(
   return raw === null || raw === false ? [] : [JSON.stringify(raw)];
 }
 
-export interface StatementMiss {
+interface StatementMiss {
   fixture: string;
   field: StatementEvalField;
   kind: "false-positive" | "false-negative";
   item: string;
 }
 
-export interface StatementScore {
+interface StatementScore {
   postings: number;
   fields: Record<StatementEvalField, FieldScore>;
   misses: StatementMiss[];
@@ -620,7 +620,7 @@ export function runStatementEval(
   };
 }
 
-export function scoreStatements(
+function scoreStatements(
   fixtures: readonly StatementFixture[],
 ): StatementScore {
   const counts = Object.fromEntries(

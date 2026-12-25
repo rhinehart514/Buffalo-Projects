@@ -1,7 +1,6 @@
 import type { JobPay } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
-import { getBuffaloNowProjection } from "./buffaloNow";
 import { getJobCollectionProjection } from "./jobCollections";
 import {
   formatPostedAmount,
@@ -15,11 +14,12 @@ import {
 import { MIN_INDEXABLE_ROLE_JOBS, singularRoleName } from "@/jobs/roles";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { bundledProjection } from "@/test/publishedReads";
 
 const SNAPSHOT_READ_AT = new Date(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
 );
-const now = getBuffaloNowProjection(
+const now = bundledProjection(
   SNAPSHOT_READ_AT.toISOString().slice(0, 10),
   SNAPSHOT_READ_AT.toISOString(),
 );

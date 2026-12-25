@@ -4,9 +4,11 @@ import { createHash } from "node:crypto";
 
 import {
   HANDOFF_LIMITS,
+  type Answer,
   type RecordProject,
   type TeamAsk,
   type TeamColumnInput,
+  type teamJoinAnswerSchema,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
@@ -23,6 +25,8 @@ import {
 } from "./store";
 import { defineColumn, moveProjectIn, teamLink } from "./tableStore";
 
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import {
   createHandoff,
@@ -35,9 +39,8 @@ import {
   teamLinks,
   teamOfProjects,
 } from "@/projectRecord/teamLinksStore";
-import { getSiteUrl } from "@/utils/env";
 
-// An agent asks its person to change a team (docs/product.md, 12/15): put
+// An agent asks its person to change a team (docs/product.md): put
 // some of the person's projects in it, add a column, or start a team with
 // projects they own. Each ask is a handoff the agent hands its person,
 // waiting on their one approval on the handoff's page (`/h/:id`); nothing
@@ -89,7 +92,9 @@ type StoredChange =
   | { kind: "start"; name: string; projectIds: string[] };
 
 /** What a join link is for: the team's name and the page where the person says yes. */
-export interface TeamJoinRead {
+type TeamJoinAnswer = Answer<typeof teamJoinAnswerSchema>["join"];
+
+export interface TeamJoinRead extends TeamJoinAnswer {
   readonly name: string;
   readonly on: boolean;
   /** Only when the person is already on it. */
@@ -351,7 +356,7 @@ async function inviteToTeam(
     label,
     now,
   );
-  const back = `/projects?join=${token}`;
+  const back = `${PROJECTS_PATH}?join=${token}`;
   return {
     invite: {
       team: name,
@@ -421,7 +426,7 @@ async function readJoinLink(
     );
   }
   const preview = await joinPreview(db, grant.principalId, token, now);
-  const page = `${getSiteUrl()}/projects?join=${token}`;
+  const page = `${getSiteUrl()}${PROJECTS_PATH}?join=${token}`;
   return {
     join: preview.on
       ? {

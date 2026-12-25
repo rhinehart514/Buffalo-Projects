@@ -63,7 +63,7 @@ export const ImageProvenanceSchema = z.enum([
 ]);
 export type ImageProvenance = z.infer<typeof ImageProvenanceSchema>;
 
-export const ImageReviewStateSchema = z.enum([
+const ImageReviewStateSchema = z.enum([
   "unreviewed",
   "reviewed",
   "rejected",
@@ -71,7 +71,7 @@ export const ImageReviewStateSchema = z.enum([
 ]);
 export type ImageReviewState = z.infer<typeof ImageReviewStateSchema>;
 
-export const CompensationProvenanceSchema = z.enum([
+const CompensationProvenanceSchema = z.enum([
   "disclosed",
   "estimated",
   "unknown",
@@ -80,15 +80,15 @@ export type CompensationProvenance = z.infer<
   typeof CompensationProvenanceSchema
 >;
 
-export const CompensationPeriodSchema = z.enum(COMPENSATION_PERIODS);
+const CompensationPeriodSchema = z.enum(COMPENSATION_PERIODS);
 export type CompensationPeriod = z.infer<typeof CompensationPeriodSchema>;
 
-export const AnnualizationStateSchema = z.enum([
+const AnnualizationStateSchema = z.enum([
   "disclosed",
   "estimated",
   "not_available",
 ]);
-export const ImageReferenceSchema = z.strictObject({
+const ImageReferenceSchema = z.strictObject({
   url: z.string().nullable(),
   sourceUrl: z.string().nullable(),
   provenance: ImageProvenanceSchema,
@@ -96,7 +96,7 @@ export const ImageReferenceSchema = z.strictObject({
 });
 export type ImageReference = z.infer<typeof ImageReferenceSchema>;
 
-export const NormalizedLocationSchema = z.strictObject({
+const NormalizedLocationSchema = z.strictObject({
   /** The source value, retained for auditability. */
   original: z.string().nullable(),
   display: z.string().nullable(),
@@ -284,14 +284,14 @@ export const BENEFITS = [
   "parental_leave",
 ] as const;
 
-export const HoursPerWeekSchema = z
+const HoursPerWeekSchema = z
   .strictObject({
     min: z.number().positive().max(80),
     max: z.number().positive().max(80),
   })
   .refine((hours) => hours.min <= hours.max);
 
-export const SignOnBonusSchema = z.strictObject({
+const SignOnBonusSchema = z.strictObject({
   amount: z.number().positive().max(100_000),
   currency: z.literal("USD"),
   /** "Up to $10,000": the most the posting offers. */
@@ -315,7 +315,7 @@ export const SkillTagSchema = z
   .max(40)
   .regex(/^[a-z0-9][a-z0-9 +#./&-]*$/);
 
-export const JobSkillSchema = z.strictObject({
+const JobSkillSchema = z.strictObject({
   value: SkillTagSchema,
   requirement: z.enum(SKILL_REQUIREMENTS),
   quote: z.string().min(1),
@@ -393,7 +393,7 @@ export const OccupationSchema = z.strictObject({
  * field was never asked (degree and work mode need a description; occupation
  * needs a title that matches some O*NET title).
  */
-export const JobClassificationsSchema = z.strictObject({
+const JobClassificationsSchema = z.strictObject({
   degree: decision(z.enum(DEGREE_CLASSES)).nullable(),
   workMode: decision(z.enum(WORK_MODE_CLASSES)).nullable(),
   seniority: decision(z.enum(SENIORITY_CLASSES)).nullable(),
@@ -409,7 +409,7 @@ export type JobClassifications = z.infer<typeof JobClassificationsSchema>;
 
 export const JOBS_SNAPSHOT_SCHEMA_VERSION = 4 as const;
 
-export const JobEvidenceBasisSchema = z.enum([
+const JobEvidenceBasisSchema = z.enum([
   "source-reported",
   "checked-at-source",
   "retained-after-failure",
@@ -419,7 +419,7 @@ export const JobEvidenceBasisSchema = z.enum([
  * team posted it, or corrected pay, place or a note on a role a source listed.
  * Read from Organizations at read time and never stored in a source snapshot.
  */
-export const JobOrganizationRecordSchema = z.strictObject({
+const JobOrganizationRecordSchema = z.strictObject({
   organizationId: z.string().min(1),
   organizationName: z.string().min(1),
   /** The Organization's own team posted this opening; no source listed it. */

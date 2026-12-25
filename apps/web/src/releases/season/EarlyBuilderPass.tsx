@@ -1,11 +1,13 @@
 import Image from "next/image";
 
 import styles from "./EarlyBuilderPass.module.css";
+import { LAST_DOOR_WORDS, SEASON_LAST_DOOR } from "./handoff";
 import { SEASON_JOIN_PATH, weeklyDoors } from "./season";
 
 import { seasonFonts } from "@/fonts/season";
 import { Armchair, KeyRound, Lock, Signature, Ticket } from "@/icons";
 import { cn } from "@/lib/utils";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const PERKS = [
   {
@@ -115,7 +117,8 @@ export function EarlyBuilderPass({ today }: { today: string }) {
               </div>
             </dl>
             <p className={styles["footer"]}>
-              Buffalo Projects · issued Jan 5, 2027
+              Buffalo Projects · issued{" "}
+              {formatBuffaloDate(SEASON_LAST_DOOR, { month: "short" })}
             </p>
           </div>
           <div className={styles["stub"]}>
@@ -129,7 +132,9 @@ export function EarlyBuilderPass({ today }: { today: string }) {
               />
             </span>
             <p className={styles["admit"]}>Admit one</p>
-            <p className={styles["stubLine"]}>Tuesday nights, from Jan 5</p>
+            <p className={styles["stubLine"]}>
+              Tuesday nights, from {LAST_DOOR_WORDS}
+            </p>
           </div>
         </div>
         <section className={styles["perks"]} aria-labelledby="season-perks">

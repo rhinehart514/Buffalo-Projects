@@ -30,7 +30,10 @@ import type { OutgoingEmail } from "@/services/mailer";
 let db: Firestore;
 const jo = personGrant("sig-jo");
 const nia = personGrant("sig-nia");
-const at = (minutes: number) => new Date(Date.UTC(2026, 11, 7, 12, minutes));
+// Counted from an hour ago: news lapses after two weeks and the notices email
+// reads the clock.
+const BEGAN = Date.now() - 3_600_000;
+const at = (minutes: number) => new Date(BEGAN + minutes * 60_000);
 const START = "0.000000000";
 
 beforeAll(() => {

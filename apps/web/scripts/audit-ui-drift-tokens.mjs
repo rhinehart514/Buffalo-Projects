@@ -43,7 +43,7 @@ export const RUNTIME_CUSTOM_PROPERTIES = new Map([
 ]);
 const RUNTIME_PREFIXES = [["--tw-", "Tailwind utility internals"]];
 
-export function isRuntimeCustomProperty(name) {
+function isRuntimeCustomProperty(name) {
   return (
     RUNTIME_CUSTOM_PROPERTIES.has(name) ||
     RUNTIME_PREFIXES.some(([prefix]) => name.startsWith(prefix))
@@ -51,7 +51,7 @@ export function isRuntimeCustomProperty(name) {
 }
 
 /** Generated CSS and the token CSS layer: where unread definitions matter. */
-export function isTokenDefinitionFile(file) {
+function isTokenDefinitionFile(file) {
   return (
     /\.css$/u.test(file) &&
     (/(?:^|\/)[^/]+\.generated\.[^/]+$/u.test(file) ||
@@ -226,7 +226,7 @@ const toOklch = converter("oklch");
 const toHsl = converter("hsl");
 
 /** Blue = a saturated colour whose OKLCH hue is 200–270 or HSL hue 200–260. */
-export const BLUE_GRADIENT_POLICY = Object.freeze({
+const BLUE_GRADIENT_POLICY = Object.freeze({
   minChroma: 0.04,
   oklchHue: [200, 270],
   hslHue: [200, 260],
@@ -418,7 +418,7 @@ const CSS_WIDE_KEYWORDS = new Set([
 const TIME_LITERAL = /(?<![\w.-])(\d*\.?\d+)(ms|s)\b/giu;
 
 /** CSS modules outside the token layer and generated output. */
-export function isLiteralScaleScope(file) {
+function isLiteralScaleScope(file) {
   return (
     file.endsWith(".module.css") &&
     !file.startsWith("src/tokens/") &&
@@ -671,7 +671,7 @@ const LENGTH_LITERAL =
   /(?<![\w.#-])(-?\d*\.?\d+)(px|rem|em|vw|vh|dvh|svh|ch)(?![\w-])/giu;
 
 /** The Library's layout and pattern CSS: src/components/patterns/**. */
-export function isPatternCss(file) {
+function isPatternCss(file) {
   return (
     file.startsWith("src/components/patterns/") && file.endsWith(".module.css")
   );
@@ -711,7 +711,7 @@ export function findPatternFrameLiterals({ file, source }) {
 }
 
 /** CSS modules and the component foundation: where a fallback is drift. */
-export function isFallbackScope(file) {
+function isFallbackScope(file) {
   return (
     file === "src/styles/component-foundation.css" ||
     (file.endsWith(".module.css") && !isGeneratedFile(file))

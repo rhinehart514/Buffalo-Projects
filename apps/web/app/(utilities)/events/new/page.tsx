@@ -10,7 +10,8 @@ import {
 } from "@/components/patterns/IndexPage";
 import type { NewEvent } from "@/events/newEvents";
 import { readEventContext } from "@/events/readContext";
-import { PUBLIC_SITE_URL, publicPageMetadata } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 // /events?new=1 lands here through the proxy (events/eventsAddress.ts): one
 // view of /events, never a page of its own in search results.

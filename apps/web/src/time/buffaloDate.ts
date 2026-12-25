@@ -1,3 +1,5 @@
+import { DAY_MS } from "./duration";
+
 export const BUFFALO_TIME_ZONE = "America/New_York";
 
 const calendarFormatter = new Intl.DateTimeFormat("en-US", {
@@ -56,22 +58,34 @@ export function dayNumber(day: string): number {
   ) {
     throw new RangeError("Invalid calendar day");
   }
-  return date.getTime() / 86_400_000;
+  return date.getTime() / DAY_MS;
+}
+
+/** The Buffalo calendar day of an instant, counted so differences are whole days. */
+export function buffaloDayNumber(instant: number): number {
+  return dayNumber(todayIso(new Date(instant)));
+}
+
+/** Saturday or Sunday. */
+export function isWeekend(day: string): boolean {
+  return [0, 6].includes(weekday(day));
+}
+
+/** 0 is Sunday, as JavaScript counts. */
+export function weekday(day: string): number {
+  return new Date(dayNumber(day) * DAY_MS).getUTCDay();
 }
 
 export function addDays(day: string, count: number): string {
   if (!Number.isInteger(count)) {
     throw new RangeError("Days must be integers");
   }
-  return new Date((dayNumber(day) + count) * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
+  return new Date((dayNumber(day) + count) * DAY_MS).toISOString().slice(0, 10);
 }
 
 /** Monday through Sunday, in Buffalo. This is the displayed operating convention. */
 export function weekStart(day: string): string {
-  const date = new Date(dayNumber(day) * 86_400_000);
-  return addDays(day, -((date.getUTCDay() + 6) % 7));
+  return addDays(day, -((weekday(day) + 6) % 7));
 }
 
 export function calendarDay(now: Date): string {
@@ -80,12 +94,6 @@ export function calendarDay(now: Date): string {
   }
   return todayIso(now);
 }
-
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: BUFFALO_TIME_ZONE,
-  hour: "numeric",
-  minute: "2-digit",
-});
 
 /** Minutes past midnight on the Buffalo wall clock. */
 export function localWallMinutes(date: Date): number {
@@ -101,13 +109,31 @@ export function localWallMinutes(date: Date): number {
 }
 
 export function localTimeLabel(date: Date): string {
-  return timeFormat.format(date);
+  return formatClock(localWallMinutes(date), "6:00 PM");
 }
 
+export type ClockStyle = "6:00 PM" | "6 PM" | "6:00 pm" | "6 pm";
+
+/** Minutes past midnight, said the way `style` says six in the evening. */
+export function formatClock(minutes: number, style: ClockStyle): string {
+  const hour = Math.floor(minutes / 60) % 24;
+  const minute = minutes % 60;
+  const half = hour < 12 ? "am" : "pm";
+  const past =
+    minute || style.includes(":") ? `:${String(minute).padStart(2, "0")}` : "";
+  return `${hour % 12 || 12}${past} ${style.endsWith("PM") ? half.toUpperCase() : half}`;
+}
+
+/** Minutes past midnight in "18:30" or "2026-10-24T18:30:00". */
+export function minutesIn(time: string): number {
+  const [, hour = "0", minute = "0"] =
+    /(?:^|T)(\d{1,2}):(\d{2})/u.exec(time) ?? [];
+  return Number(hour) * 60 + Number(minute);
+}
+
+/** "18:30" as "6:30 PM". */
 export function clockLabel(time: string): string {
-  const [hourText = "0", minute = "00"] = time.split(":");
-  const hour = Number(hourText);
-  return `${hour % 12 || 12}:${minute.padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+  return formatClock(minutesIn(time), "6:00 PM");
 }
 
 /** Epoch ms for a wall-clock time on `date` in Buffalo, DST included. */
@@ -139,12 +165,4 @@ export function thanksgivingDay(year: number): string {
   const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
   const firstThursday = 1 + ((4 - first + 7) % 7);
   return `${year}-11-${String(firstThursday + 21).padStart(2, "0")}`;
-}
-
-/** "6 pm" or "6:30 pm". */
-export function shortClockLabel(minutes: number): string {
-  const hour = Math.floor(minutes / 60) % 24;
-  const minute = minutes % 60;
-  const twelve = hour % 12 || 12;
-  return `${twelve}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour < 12 ? "am" : "pm"}`;
 }

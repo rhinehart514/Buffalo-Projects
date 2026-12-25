@@ -67,7 +67,6 @@ type ListParse =
   | { readonly ok: true; readonly values: string[] }
   | { readonly ok: false; readonly error: string };
 
-/** Lowercased, trimmed, de-empty tags; any tag over the length cap fails. */
 function parseTags(raw: readonly unknown[]): ListParse {
   const tags = raw
     .filter((t): t is string => typeof t === "string")
@@ -82,7 +81,6 @@ function parseTags(raw: readonly unknown[]): ListParse {
   return { ok: true, values: tags.slice(0, MAX_TAGS) };
 }
 
-/** Seeking types must come from the fixed vocabulary. */
 function parseSeekingTypes(raw: readonly unknown[]): ListParse {
   const values = raw
     .filter((t): t is string => typeof t === "string")
@@ -741,4 +739,29 @@ export async function ensureMinimalBuilder(
     }
   }
   return false;
+}
+
+export interface EnsureBuilderPorts {
+  readonly hasBuilder?: ((uid: string) => Promise<boolean>) | undefined;
+  /** Makes the minimal Builder; false when it couldn't. */
+  readonly make?:
+    | ((subject: BuilderWorkflowIdentity) => Promise<boolean>)
+    | undefined;
+}
+
+/**
+ * Make sure a signed-in account has a Builder: the one it has, left as it is,
+ * or the minimal one. Whether this account may have one is the caller's check.
+ */
+export async function ensureBuilder(
+  subject: BuilderWorkflowIdentity,
+  {
+    hasBuilder = async (uid) => Boolean(await getBuilder(uid)),
+    make = (who) => ensureMinimalBuilder(who),
+  }: EnsureBuilderPorts = {},
+): Promise<"had" | "made" | "failed"> {
+  if (await hasBuilder(subject.uid)) {
+    return "had";
+  }
+  return (await make(subject)) ? "made" : "failed";
 }

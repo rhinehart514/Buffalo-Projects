@@ -1,23 +1,13 @@
 import "server-only";
 
 import {
-  parseOrganizationAuthoredFields,
-  parseOrganizationGrant,
-  parseOrganizationIdentityResolution,
-  parseOrganizationSourceConnection,
-  type OrganizationGrantV1,
-  type OrganizationIdentityResolutionV1,
-  type OrganizationPublicProjectionV1,
-  type OrganizationRecordV1,
-  type OrganizationSourceConnectionV1,
-} from "./contracts";
+  organizationAuthoredFieldsSchema,
+  organizationGrantSchema,
+  organizationIdentityResolutionSchema,
+  organizationSourceConnectionSchema,
+} from "@buffalo/schema";
+
 import { organizationById, resolveOrganizationIdentifier } from "./identity";
-import {
-  authorizeOrganizationOperation,
-  canPublishOrganization,
-  type OrganizationActor,
-  type OrganizationOperation,
-} from "./policy";
 import {
   buildOrganizationPublicProjection,
   pinProjectionReaders,
@@ -30,7 +20,23 @@ import {
   derivePublicOrganizations,
   findDerivedPublicOrganization,
 } from "./publicIndex";
+import { readOrganizationReaders } from "./publicReaders";
 import { createPublicOrganizationRepository } from "./publicSnapshot";
+
+import { boundedRead } from "@/lib/boundedRead";
+import {
+  type OrganizationGrantV1,
+  type OrganizationIdentityResolutionV1,
+  type OrganizationPublicProjectionV1,
+  type OrganizationRecordV1,
+  type OrganizationSourceConnectionV1,
+} from "@/organizationRecord/contracts";
+import {
+  authorizeOrganizationOperation,
+  canPublishOrganization,
+  type OrganizationActor,
+  type OrganizationOperation,
+} from "@/organizationRecord/policy";
 import {
   createOrganizationRepository,
   OrganizationRepositoryError,
@@ -38,9 +44,7 @@ import {
   type OrganizationGrantMutationOptions,
   type OrganizationRepository,
   type OrganizationRepositoryMutationOptions,
-} from "./repository";
-
-import { boundedRead } from "@/lib/boundedRead";
+} from "@/organizationRecord/repository";
 
 export interface FindOrganizationInput {
   readonly idOrSlug: string;
@@ -263,7 +267,7 @@ export interface OrganizationCapabilities {
   publishOrganization(
     organizationId: string,
     actor: OrganizationActor,
-    options?: OrganizationProjectionOptions,
+    options?: OrganizationReadOptions,
   ): Promise<ReturnType<typeof buildOrganizationPublicProjection>>;
   manageGrant(
     organizationId: string,
@@ -328,6 +332,19 @@ function optionalOrganizationList<T>(
     return Promise.resolve([]);
   }
   return Promise.resolve().then(read);
+}
+
+/** Projection options before their readers are loaded; a caller may pass its own. */
+type OrganizationReadOptions = Omit<OrganizationProjectionOptions, "readers"> &
+  Partial<Pick<OrganizationProjectionOptions, "readers">>;
+
+async function withReaders(
+  options: OrganizationReadOptions,
+): Promise<OrganizationProjectionOptions> {
+  return {
+    ...options,
+    readers: options.readers ?? (await readOrganizationReaders()),
+  };
 }
 
 async function hydratedProjectionOptions(
@@ -423,11 +440,11 @@ async function boundedPersistedOrganizationProjection(
  */
 export async function listPublicOrganizationProjections(
   repository: OrganizationPublicRepository = createPublicOrganizationRepository(),
-  requestedOptions: OrganizationProjectionOptions = {},
+  requestedOptions: OrganizationReadOptions = {},
   readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
 ): Promise<readonly OrganizationPublicProjectionV1[]> {
   // Every Organization below reads the same published jobs and events.
-  const options = pinProjectionReaders(requestedOptions);
+  const options = pinProjectionReaders(await withReaders(requestedOptions));
   if (!repository.list) {
     return derivedOrganizationProjections(options);
   }
@@ -556,7 +573,7 @@ export async function findOrganization(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability validates adapter input before resolving an Organization.
   input: unknown,
   repository: OrganizationPublicRepository,
-  defaultProjectionOptions: OrganizationProjectionOptions = {},
+  defaultProjectionOptions: OrganizationReadOptions = {},
 ): Promise<FindOrganizationResult> {
   try {
     const candidate =
@@ -568,21 +585,16 @@ export async function findOrganization(
       identifier,
       repository,
     );
+    const options = await withReaders(defaultProjectionOptions);
     const publicOrganization =
       organization ??
-      findDerivedPublicOrganization(identifier, {
-        readers: defaultProjectionOptions.readers,
-      });
+      findDerivedPublicOrganization(identifier, { readers: options.readers });
     if (!publicOrganization) {
       return { found: false, projection: null };
     }
     const result = organization
-      ? await projectPersistedOrganization(
-          organization,
-          repository,
-          defaultProjectionOptions,
-        )
-      : projectPublicOrganization(publicOrganization, defaultProjectionOptions);
+      ? await projectPersistedOrganization(organization, repository, options)
+      : projectPublicOrganization(publicOrganization, options);
     if (!result.ok) {
       return { found: false, projection: null };
     }
@@ -599,7 +611,7 @@ export async function findOrganization(
  */
 export function createOrganizationCapabilities(
   repository: OrganizationRepository = createOrganizationRepository(),
-  defaultProjectionOptions: OrganizationProjectionOptions = {},
+  defaultProjectionOptions: OrganizationReadOptions = {},
 ): OrganizationCapabilities {
   async function getOrganization(id: string): Promise<OrganizationRecordV1> {
     const organization = await repository.get(id);
@@ -660,7 +672,7 @@ export function createOrganizationCapabilities(
       command,
     ): Promise<OrganizationMutationResult> {
       try {
-        const parsedFields = parseOrganizationAuthoredFields(fields);
+        const parsedFields = organizationAuthoredFieldsSchema.parse(fields);
         const { organization } = await authorize(
           organizationId,
           actor,
@@ -690,7 +702,7 @@ export function createOrganizationCapabilities(
       command,
     ) {
       try {
-        const parsedSource = parseOrganizationSourceConnection(source);
+        const parsedSource = organizationSourceConnectionSchema.parse(source);
         const { organization } = await authorize(
           organizationId,
           actor,
@@ -736,12 +748,15 @@ export function createOrganizationCapabilities(
           repository.listSourceConnections(organization.id),
           repository.listIdentityResolutions(),
         ]);
-        return buildOrganizationPublicProjection(organization, {
-          ...defaultProjectionOptions,
-          ...options,
-          connectedSources: connections,
-          resolutions,
-        });
+        return buildOrganizationPublicProjection(
+          organization,
+          await withReaders({
+            ...defaultProjectionOptions,
+            ...options,
+            connectedSources: connections,
+            resolutions,
+          }),
+        );
       } catch (error) {
         throw mapRepositoryError(error, "publish", organizationId);
       }
@@ -755,7 +770,7 @@ export function createOrganizationCapabilities(
       command,
     ) {
       try {
-        const parsedGrant = parseOrganizationGrant(grant);
+        const parsedGrant = organizationGrantSchema.parse(grant);
         const { organization } = await authorize(
           organizationId,
           actor,
@@ -841,7 +856,7 @@ export function createOrganizationCapabilities(
       administrativeReason: string,
     ): Promise<OrganizationIdentityResolutionV1> {
       try {
-        const parsed = parseOrganizationIdentityResolution(resolution);
+        const parsed = organizationIdentityResolutionSchema.parse(resolution);
         const decision = authorizeOrganizationOperation({
           actor,
           organizationId: parsed.organizationId,
@@ -938,7 +953,7 @@ export async function findPublicOrganization(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving an Organization.
   input: unknown,
   repository: OrganizationPublicRepository = createPublicOrganizationRepository(),
-  options: OrganizationProjectionOptions = {},
+  requestedOptions: OrganizationReadOptions = {},
   readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
 ): Promise<FindOrganizationResult> {
   let identifier: string;
@@ -952,12 +967,15 @@ export async function findPublicOrganization(
     return { found: false, projection: null };
   }
 
-  const persisted = await boundedRead(
-    Promise.resolve().then(() =>
-      readPersistedOrganization(identifier, repository),
+  const [persisted, options] = await Promise.all([
+    boundedRead(
+      Promise.resolve().then(() =>
+        readPersistedOrganization(identifier, repository),
+      ),
+      readDeadlineMs,
     ),
-    readDeadlineMs,
-  );
+    withReaders(requestedOptions),
+  ]);
   if (persisted.status !== "resolved") {
     throw new OrganizationCapabilityError(
       "repository_error",

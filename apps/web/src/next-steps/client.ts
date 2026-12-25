@@ -1,4 +1,4 @@
-import { z } from "zod";
+import type { z } from "zod";
 
 import {
   type NextStepsData,
@@ -9,9 +9,9 @@ import {
   savedOpportunityImportResultSchema,
 } from "./contracts";
 
-import { authenticatedFetch } from "@/lib/http/clientFetch";
-import { getIdToken } from "@/lib/http/getIdToken";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
+import { withOwnBuilder } from "@/builders/ensureBuilder";
+import { clientRequest } from "@/services/http/clientRequest";
+import { getIdToken } from "@/services/http/getIdToken";
 
 type NextStepMutation = z.infer<typeof nextStepMutationSchema>;
 /** Every change but the import, which has its own request and answer. */
@@ -20,87 +20,53 @@ export type NextStepChange = Exclude<
   { action: "import-saves" }
 >;
 
-const errorBodySchema = z.object({ error: z.string() });
+const SIGN_IN = "Sign in to keep your next steps.";
+const NOT_SAVED = "Could not save your changes. Try again.";
 
-async function authenticatedRequest(
-  mutation: NextStepMutation | undefined,
+async function request<T>(
+  answer: z.ZodType<T>,
+  mutation: NextStepMutation | null,
+  fallback = NOT_SAVED,
   expectedUid?: string,
-): Promise<Response> {
-  const tokenOptions = {
-    requiredMessage: "Sign in to keep your next steps.",
+): Promise<T> {
+  const options = {
+    requiredMessage: SIGN_IN,
     changedMessage: "Your signed-in account changed. Try again.",
   };
   const token = await getIdToken(
-    expectedUid ? { ...tokenOptions, expectedUid } : tokenOptions,
+    expectedUid ? { ...options, expectedUid } : options,
   );
   if (!token) {
-    throw new Error("Sign in to keep your next steps.");
+    throw new Error(SIGN_IN);
   }
-  const ask = () =>
-    authenticatedFetch(
+  const body = await withOwnBuilder(() =>
+    clientRequest<unknown>(
       "/api/builder/next-steps",
       {
+        token,
         method: mutation ? "PUT" : "GET",
         body: mutation ? JSON.stringify(mutation) : null,
         signal: AbortSignal.timeout(20000),
       },
-      { token, json: true },
-    );
-  let response = await ask();
-  // A new account's record is made on the way, as Projects does.
-  if (response?.status === 401 && (await ensureOwnBuilder())) {
-    response = await ask();
-  }
-  if (!response) {
-    throw new Error("Sign in to keep your next steps.");
-  }
-  return response;
+      fallback,
+    ),
+  );
+  return answer.parse(body);
 }
 
-export async function loadNextStepsRequest(): Promise<NextStepsData> {
-  const response = await authenticatedRequest(undefined);
-  const body: unknown = await response.json();
-  if (!response.ok) {
-    const failure = errorBodySchema.safeParse(body);
-    throw new Error(
-      failure.success
-        ? failure.data.error
-        : "Could not save your changes. Try again.",
-    );
-  }
-  return nextStepsDataSchema.parse(body);
-}
+export const loadNextStepsRequest = (): Promise<NextStepsData> =>
+  request(nextStepsDataSchema, null);
 
-export async function nextStepsRequest(mutation: NextStepChange) {
-  const response = await authenticatedRequest(mutation);
-  const body: unknown = await response.json();
-  if (!response.ok) {
-    const failure = errorBodySchema.safeParse(body);
-    throw new Error(
-      failure.success
-        ? failure.data.error
-        : "Could not save your changes. Try again.",
-    );
-  }
-  return nextStepsAcknowledgementSchema.parse(body);
-}
+export const nextStepsRequest = (mutation: NextStepChange) =>
+  request(nextStepsAcknowledgementSchema, mutation);
 
-export async function importGuestSavesRequest(
+export const importGuestSavesRequest = (
   ids: string[],
   expectedUid: string,
-): Promise<SavedOpportunityImportResult> {
-  const response = await authenticatedRequest(
+): Promise<SavedOpportunityImportResult> =>
+  request(
+    savedOpportunityImportResultSchema,
     { action: "import-saves", ids },
+    "Could not add these saves to your account.",
     expectedUid,
   );
-  const body: unknown = await response.json();
-  if (!response.ok) {
-    const failure = errorBodySchema.safeParse(body);
-    throw new Error(
-      failure.success
-        ? failure.data.error
-        : "Could not add these saves to your account.",
-    );
-  }
-  return savedOpportunityImportResultSchema.parse(body);
-}

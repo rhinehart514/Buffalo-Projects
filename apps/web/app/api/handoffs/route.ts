@@ -1,3 +1,4 @@
+import type { Answer, handoffsAnswerSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { buildJson } from "@/lib/http/response";
@@ -20,6 +21,10 @@ export function GET(request: Request) {
     const since = sinceSchema.parse(
       new URL(request.url).searchParams.get("since"),
     );
-    return buildJson(await readWaiting(adminDb, grant, { since }));
+    return buildJson(
+      (await readWaiting(adminDb, grant, { since })) satisfies Answer<
+        typeof handoffsAnswerSchema
+      >,
+    );
   });
 }

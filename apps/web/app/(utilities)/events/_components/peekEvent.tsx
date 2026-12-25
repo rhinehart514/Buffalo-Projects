@@ -3,8 +3,10 @@
 import type { ReactNode } from "react";
 
 import { EventPeek } from "./EventPeek";
+import { hostSlugLookup } from "./topicData";
 
 import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 
 /** The event hubs that share the `/events/<segment>` shape with an event. */
 const HUBS = new Set(["holidays", "host", "new", "this-week", "this-weekend"]);
@@ -21,12 +23,19 @@ export async function peekEvent(href: string): Promise<ReactNode> {
   if (!id || HUBS.has(id)) {
     throw new Error("Only an event's own page opens beside the grid.");
   }
-  const context = await readEventContext();
+  const [jobs, context] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  const event = context.events.find((candidate) => candidate.id === id);
   return (
     <EventPeek
       eventId={id}
-      event={context.events.find((event) => event.id === id) ?? null}
+      event={event ?? null}
       today={context.today}
+      hostSlug={
+        event ? hostSlugLookup(jobs, context)(event.organization.id) : null
+      }
     />
   );
 }

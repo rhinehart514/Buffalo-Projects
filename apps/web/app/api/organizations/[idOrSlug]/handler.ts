@@ -1,10 +1,10 @@
 import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
+import { organizationPublicProjectionSchema } from "@/organizationRecord/contracts";
 import {
   OrganizationCapabilityError,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
-import { organizationPublicProjectionSchema } from "@/organizations/contracts";
 
 const IDENTIFIER_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,199}$/u;
 // Public source visibility must be checked for every read.

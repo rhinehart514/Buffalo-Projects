@@ -17,14 +17,11 @@
  *
  * Index is IndexPage, Detail is DetailPage, Read (Detail without its rail)
  * is ReadPage or a DetailPage with no side, and Form is FormPage, all in
- * components/patterns. Workspace is ProfileShell (src/profile): the site's
- * sidebar around the signed-in field, whose styles belong to the profile
- * app; it moves to components/patterns once a second domain needs it.
+ * components/patterns. Workspace is Screen (src/shell): the site's
+ * sidebar around the signed-in field.
  *
  * A route is done when it renders the layout it is meant to become. The
- * routes not yet there are the baseline, which may only shrink. Shapes that
- * exist in code but are not one of the four are reported, so each can be
- * folded into one.
+ * routes not yet there are the baseline, which may only shrink.
  *
  * A route on Index, Detail, Read or Form gets its title from the layout, so
  * its page.tsx renders no <h1> of its own. Routes that still do are the
@@ -51,7 +48,7 @@ export const LIBRARY_LAYOUTS = {
   Index: "IndexPage",
   Detail: "DetailPage",
   Read: "ReadPage",
-  Workspace: "ProfileShell",
+  Workspace: "Screen",
   Form: "FormPage",
 };
 
@@ -63,12 +60,6 @@ export const INTENDED_LAYOUTS = [
   "Special",
   "Retire",
 ];
-
-/** Page frames in code that are not one of the four, and where each folds. */
-export const OUTSIDE_LIBRARY = {
-  PageShell:
-    "a gutter and an optional rail; folds into Detail (with rail) or Index",
-};
 
 /** Art-directed routes that stay off the four layouts on purpose. They are
  * not debt, so they never enter the baseline. */
@@ -135,7 +126,7 @@ const COMMENT_OR_STRING =
 
 /** Source with comments and string literals blanked, so a layout named in a
  * comment or a string does not count as rendered. */
-export function codeOf(source) {
+function codeOf(source) {
   return source.replace(COMMENT_OR_STRING, (match) =>
     match.startsWith("/") ? "" : '""',
   );
@@ -159,7 +150,7 @@ function openingTags(code, name) {
   return tags;
 }
 
-/** The Library layout and other shapes a route's files render, from JSX use.
+/** The Library layouts a route's files render, from JSX use.
  * `read` is true when every DetailPage it renders has no side rail. */
 export function layoutsOf(sources) {
   const code = sources.map(codeOf);
@@ -168,13 +159,12 @@ export function layoutsOf(sources) {
   const layouts = Object.entries(LIBRARY_LAYOUTS)
     .filter(([, component]) => component && uses(component))
     .map(([layout]) => layout);
-  const other = Object.keys(OUTSIDE_LIBRARY).filter(uses);
   const read = !code.some((source) =>
     openingTags(source, LIBRARY_LAYOUTS.Detail).some((props) =>
       /(^|\s)side[\s=]/.test(stripBraces(props)),
     ),
   );
-  return { layouts, other, read };
+  return { layouts, read };
 }
 
 /** Props with every {...} expression removed, so only top-level names remain. */
@@ -191,15 +181,15 @@ function stripBraces(props) {
 
 /** Layouts whose component renders the page title (and its crumbs), so a
  * page on one must not render its own. */
-export const TITLED_LAYOUTS = ["Index", "Detail", "Read", "Form"];
+const TITLED_LAYOUTS = ["Index", "Detail", "Read", "Form"];
 
 /** The fix a page with its own title gets. */
-export const OWN_TITLE_FIX =
+const OWN_TITLE_FIX =
   "pass the title to the layout (IndexPage title, DetailHead title, ReadPage title, FormPage title)";
 
 /** Whether a route's page.tsx, on its own, renders a literal <h1>. Imported
  * components are not read: a layout's own heading lives in them. */
-export function pageOwnsTitle(pageSource) {
+function pageOwnsTitle(pageSource) {
   return /<h1[\s>/]/.test(codeOf(pageSource));
 }
 
@@ -212,7 +202,7 @@ export function doublesTitle({ layouts }, pageSource) {
 }
 
 /** The layout an intended name is drawn with: Read is Detail without a rail. */
-export function layoutFor(intended) {
+function layoutFor(intended) {
   return intended === "Read" ? "Detail" : intended;
 }
 
@@ -229,7 +219,7 @@ const IMPORT = /from\s+["']((?:@\/|\.{1,2}\/)[^"']+)["']/g;
 /** A route file and the app's own modules it imports, a few levels deep, so a
  * page that renders a domain component which renders DetailPage counts. The
  * walk stops at components/ui and components/patterns: those are the shapes. */
-export function sourcesFor(files, depth = 4) {
+function sourcesFor(files, depth = 4) {
   const seen = new Set();
   const sources = [];
   const read = (file, level) => {
@@ -286,12 +276,6 @@ if (isMain) {
     const on = rows.filter((row) => row.layouts.includes(layout));
     const component = LIBRARY_LAYOUTS[layout] ?? "no component yet";
     console.log(`  ${layout} (${component}): ${on.length}`);
-  }
-  for (const [component, what] of Object.entries(OUTSIDE_LIBRARY)) {
-    const on = rows.filter((row) => row.other.includes(component));
-    console.log(
-      `  not a Library layout · ${component}, ${what}: ${on.map((r) => r.route).join(", ") || "none"}`,
-    );
   }
   console.log(`  exempt, art-directed: ${EXEMPT.length}`);
   console.log(`  not yet on their intended layout: ${off.length}`);

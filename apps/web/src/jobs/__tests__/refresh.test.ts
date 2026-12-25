@@ -15,12 +15,11 @@ import {
   summarizeRemovals,
   validatePublishedSnapshot,
   MAX_RETAINED_SOURCE_AGE_DAYS,
-  SOURCE_DROP_LIMITS,
   suspiciousSourceDrop,
   type CollectedSourcePartition,
 } from "../refresh";
 import { canonicalListingKey } from "../urlIdentity";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../sourceRegistry";
+import { FORTY_THREE_NORTH_SOURCE } from "../sourceRegistry";
 
 const NOW = new Date("2026-08-10T12:00:00.000Z");
 
@@ -521,8 +520,8 @@ describe("dead job removal", () => {
       const base = job(id);
       return {
         ...base,
-        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-        id: `${FORTY_THREE_NORTH_SOURCE_ID}:${id}`,
+        sourceId: FORTY_THREE_NORTH_SOURCE.sourceId,
+        id: `${FORTY_THREE_NORTH_SOURCE.sourceId}:${id}`,
         location: {
           ...base.location,
           original: place,
@@ -542,7 +541,7 @@ describe("dead job removal", () => {
     const result = applyCollectedPartition(
       [pakistan, buffalo],
       partition({
-        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        sourceId: FORTY_THREE_NORTH_SOURCE.sourceId,
         organization: "43North",
         collector: "consider",
         authoritative: false,
@@ -555,7 +554,7 @@ describe("dead job removal", () => {
     expect(result.jobs.map((entry) => entry.externalId)).toEqual(["37612"]);
     expect(result.run).toMatchObject({ status: "healthy", published: 1 });
     expect([...result.removals]).toEqual([
-      [`${FORTY_THREE_NORTH_SOURCE_ID}:8021088002`, "outside-region"],
+      [`${FORTY_THREE_NORTH_SOURCE.sourceId}:8021088002`, "outside-region"],
     ]);
   });
 
@@ -564,8 +563,8 @@ describe("dead job removal", () => {
       const base = job(id);
       return {
         ...base,
-        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-        id: `${FORTY_THREE_NORTH_SOURCE_ID}:${id}`,
+        sourceId: FORTY_THREE_NORTH_SOURCE.sourceId,
+        id: `${FORTY_THREE_NORTH_SOURCE.sourceId}:${id}`,
         workMode: "remote" as const,
         location: {
           ...base.location,
@@ -586,7 +585,7 @@ describe("dead job removal", () => {
     const result = applyCollectedPartition(
       [],
       partition({
-        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        sourceId: FORTY_THREE_NORTH_SOURCE.sourceId,
         organization: "43North",
         collector: "consider",
         authoritative: false,
@@ -676,7 +675,6 @@ describe("suspicious source drop", () => {
   });
 
   it("leaves small sources to ordinary churn", () => {
-    expect(SOURCE_DROP_LIMITS.minJobs).toBe(20);
     expect(suspiciousSourceDrop(many(10), many(3))).toBeNull();
     expect(suspiciousSourceDrop(many(5), many(2))).toBeNull();
     expect(suspiciousSourceDrop(many(4), many(0))).toBeNull();

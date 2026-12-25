@@ -1,14 +1,9 @@
 // @vitest-environment node
+import { AGENT_SCOPE_SETS } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
-import {
-  ACCOUNT_KEY_RECORD_SCOPES,
-  CLI_CONSENT,
-  OAUTH_CONSENT,
-  SIGN_IN_SCOPES,
-} from "./consentLines";
+import { CLI_CONSENT, OAUTH_CONSENT } from "./consentLines";
 import { authenticateRecord } from "./http";
-import { OAUTH_SCOPES } from "./oauth";
 
 describe("consent lines", () => {
   it("lists one line for every scope sign-in grants, and none it doesn't", () => {
@@ -17,8 +12,7 @@ describe("consent lines", () => {
       .filter((icon) =>
         ["read", "record", "sources", "team", "manage"].includes(icon),
       );
-    expect(scopeIcons).toEqual([...OAUTH_SCOPES]);
-    expect([...SIGN_IN_SCOPES]).toEqual([...OAUTH_SCOPES]);
+    expect(scopeIcons).toEqual([...AGENT_SCOPE_SETS.signIn]);
   });
 
   it("matches what an account key gets on the record", async () => {
@@ -32,10 +26,10 @@ describe("consent lines", () => {
         session: async () => null,
       },
     );
-    expect(grant?.scopes).toEqual([...ACCOUNT_KEY_RECORD_SCOPES]);
+    expect(grant?.scopes).toEqual([...AGENT_SCOPE_SETS.accountKey]);
     expect(grant?.projectIds).toBeNull();
     expect(CLI_CONSENT.can.map((line) => line.icon).slice(0, 3)).toEqual([
-      ...ACCOUNT_KEY_RECORD_SCOPES,
+      ...AGENT_SCOPE_SETS.accountKey,
     ]);
   });
 });

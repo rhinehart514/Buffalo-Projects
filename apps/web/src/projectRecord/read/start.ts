@@ -19,10 +19,11 @@ import {
   sourceKey,
   unread,
   type ActorGrant,
+  OUTSIDE_KINDS,
 } from "../core";
+import { attachOrRelease } from "../sourceClaimStore";
 import {
   assertCanStart,
-  attachOrRelease,
   createProject,
   findProjectBySource,
   loadProject,
@@ -35,7 +36,7 @@ import {
 import { GitHubLimited, GitHubMissing, repoFullName } from "./github";
 import { githubAppConfig, githubAppInstallLink } from "./githubApp";
 import { checkProof, proofAsk, settleRepoProof, type ProofAsk } from "./proof";
-import { classifyAddress, PUBLIC_KINDS, refusedAtPaste } from "./public";
+import { classifyAddress, refusedAtPaste } from "./public";
 import {
   readPublicInto,
   readRepoInto,
@@ -148,7 +149,7 @@ async function readNow(
       const read = await readSiteInto(db, uid, projectId, source, now, deps);
       return { history: read.read ? "read" : "unreadable" };
     }
-    if (PUBLIC_KINDS.includes(source.kind)) {
+    if (OUTSIDE_KINDS.includes(source.kind)) {
       const read = await readPublicInto(db, uid, projectId, source, now, deps);
       return {
         history: read.read ? "read" : null,
@@ -204,34 +205,43 @@ export async function attachAndRead(
 }
 
 /**
- * A "site" that is really a channel, package, store, events page or campaign
- * is attached as that, so it is read for what it is.
+ * What a public address really is: a repository, channel, package, store,
+ * events page or campaign is read as that, and anything else as a site.
  */
-async function asRecognized<
-  T extends { kind: SourceKind; ref: string; label?: string },
->(input: T, deps: ReadDeps): Promise<T> {
-  if (input.kind !== "site") {
-    return input;
+async function recognized(url: URL, deps: ReadDeps): Promise<Wanted> {
+  const fullName = repoFullName(url.href);
+  if (fullName) {
+    return {
+      kind: "repo",
+      ref: `https://github.com/${fullName}`,
+      label: fullName,
+    };
   }
-  const url = checkableAddress(input.ref);
-  const known = url
-    ? await classifyAddress(url, {
-        fetcher: deps.publicFetcher,
-        robots: deps.robots,
-      })
-    : null;
+  const known = await classifyAddress(url, {
+    fetcher: deps.publicFetcher,
+    robots: deps.robots,
+  });
   const refused = refusedAtPaste(known);
   if (refused) {
     throw new RecordRuleBroken("invalid", refused);
   }
   return known
-    ? {
-        ...input,
-        kind: known.kind,
-        ref: known.ref,
-        label: input.label ?? known.label,
-      }
-    : input;
+    ? { kind: known.kind, ref: known.ref, label: known.label }
+    : { kind: "site", ref: url.href };
+}
+
+/** A source attached as a "site", as what its address really is. */
+async function asRecognized<
+  T extends { kind: SourceKind; ref: string; label?: string },
+>(input: T, deps: ReadDeps): Promise<T> {
+  const url = input.kind === "site" ? checkableAddress(input.ref) : null;
+  if (!url) {
+    return input;
+  }
+  const found = await recognized(url, deps);
+  return found.kind === "site"
+    ? input
+    : { ...input, ...found, label: input.label ?? found.label };
 }
 
 export interface Wanted {
@@ -269,29 +279,7 @@ async function wantedSources(
         "site: use a public http(s) address",
       );
     }
-    const fullName = repoFullName(url.href);
-    // A channel, package, store, events page or campaign is read as what it is.
-    const known = fullName
-      ? null
-      : await classifyAddress(url, {
-          fetcher: deps.publicFetcher,
-          robots: deps.robots,
-        });
-    const refused = refusedAtPaste(known);
-    if (refused) {
-      throw new RecordRuleBroken("invalid", `site: ${refused}`);
-    }
-    wanted.push(
-      fullName
-        ? {
-            kind: "repo",
-            ref: `https://github.com/${fullName}`,
-            label: fullName,
-          }
-        : known
-          ? { kind: known.kind, ref: known.ref, label: known.label }
-          : { kind: "site", ref: url.href },
-    );
+    wanted.push(await recognized(url, deps));
   }
   return wanted;
 }

@@ -1,20 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
+import type { EventRecordsVersion } from "./liveRecords";
 import {
-  adoptEventRecords,
-  BUNDLED_EVENT_RECORDS,
-  currentEventRecords,
-  findClosedEventRecord,
-  resetEventRecordsForTests,
-  type EventRecordsVersion,
-} from "./liveRecords";
-import {
-  adoptOrganizationEventRecord,
   composeOrganizationEvents,
-  EMPTY_ORGANIZATION_EVENT_RECORD,
+  eventRecordsFrom,
   eventWording,
   postedEventId,
-  resetOrganizationEventRecordForTests,
   type OrganizationEventParty,
   type OrganizationEventRecord,
   type OrganizationPostedEvent,
@@ -25,6 +16,11 @@ import {
 } from "./pipeline";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 
+import { NO_ROLE_ANSWER } from "@/organizationRecord/adjustmentContracts";
+import {
+  EMPTY_ORGANIZATION_RECORD_READ,
+  type OrganizationRecordRead,
+} from "@/organizationRecord/said";
 import { organizationIdentity } from "@/publicData/identity";
 
 const READ_AT = "2026-11-10T15:00:00.000Z";
@@ -110,11 +106,6 @@ function publishedNames(records: readonly EventSourceRecord[]) {
   assertValidPublishedEventsSnapshot(snapshot);
   return snapshot.events.map((event) => event.name);
 }
-
-afterEach(() => {
-  resetOrganizationEventRecordForTests();
-  resetEventRecordsForTests();
-});
 
 describe("an event Offering's time", () => {
   it("is written the way event records carry it, in Buffalo time", () => {
@@ -304,21 +295,54 @@ describe("an Adjustment to an event a feed listed", () => {
   });
 });
 
+/** `events` as Organizations say it: the one record both indexes are given. */
+function organizationsSay(
+  events: OrganizationEventRecord,
+): OrganizationRecordRead {
+  return {
+    readAt: events.readAt,
+    organizations: events.organizations,
+    offerings: events.postings.map(({ offeringId, name, ...posting }) => ({
+      ...posting,
+      id: offeringId,
+      kind: "event" as const,
+      title: name,
+      deadline: null,
+      pay: null,
+      applyEmail: null,
+      applyPhone: null,
+      location: null,
+      publishedAt: posting.updatedAt,
+      off: null,
+    })),
+    adjustments: events.adjustments.map((adjustment) => ({
+      ...NO_ROLE_ANSWER,
+      ...adjustment,
+      recordType: "events.event" as const,
+      pay: null,
+      updatedBy: "team:steward",
+      revision: 1,
+    })),
+  };
+}
+
 describe("what every reader of the events index receives", () => {
   it("reads exactly the feeds with nothing from Organizations", () => {
-    expect(currentEventRecords()).toBe(BUNDLED_EVENT_RECORDS);
-    adoptOrganizationEventRecord(EMPTY_ORGANIZATION_EVENT_RECORD);
-    expect(currentEventRecords()).toBe(BUNDLED_EVENT_RECORDS);
-    expect(findClosedEventRecord("anything")).toBeNull();
+    const { source, closed } = eventRecordsFrom(
+      base,
+      EMPTY_ORGANIZATION_RECORD_READ,
+    );
+    expect(source).toBe(base);
+    expect(closed.size).toBe(0);
   });
 
-  it("applies the adopted record to whatever feeds are current", () => {
-    adoptEventRecords({
+  it("applies the record to whatever feeds are given", () => {
+    const feeds = {
       version: "feeds-2",
       generatedAt: "2099-01-01T00:00:00.000Z",
       records: [sourceEvent()],
-    });
-    adoptOrganizationEventRecord(
+    };
+    const said = organizationsSay(
       record({
         postings: [posting()],
         adjustments: [
@@ -333,16 +357,19 @@ describe("what every reader of the events index receives", () => {
         ],
       }),
     );
-    expect(currentEventRecords().records.map((entry) => entry.name)).toEqual([
-      "Demo Day",
-    ]);
-    expect(findClosedEventRecord("pitch-night-2026-12-03")?.record.name).toBe(
+    const { source, closed } = eventRecordsFrom(feeds, said);
+    expect(source.records.map((entry) => entry.name)).toEqual(["Demo Day"]);
+    expect(closed.get("pitch-night-2026-12-03")?.record.name).toBe(
       "Pitch Night",
     );
+    // The same feeds and the same say build nothing again.
+    expect(eventRecordsFrom(feeds, said).source).toBe(source);
     // The feeds' own copy is untouched: closing is a layer, not an edit.
-    adoptOrganizationEventRecord(EMPTY_ORGANIZATION_EVENT_RECORD);
-    expect(currentEventRecords().records.map((entry) => entry.name)).toEqual([
-      "Pitch Night",
-    ]);
+    expect(
+      eventRecordsFrom(
+        feeds,
+        EMPTY_ORGANIZATION_RECORD_READ,
+      ).source.records.map((entry) => entry.name),
+    ).toEqual(["Pitch Night"]);
   });
 });

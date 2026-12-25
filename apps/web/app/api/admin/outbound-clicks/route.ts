@@ -1,5 +1,4 @@
 import { OUTBOUND_CLICKS_COLLECTION } from "@/adapters/outboundClicks";
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
@@ -8,7 +7,9 @@ import {
   summarizeOutboundClicks,
 } from "@/lib/outboundClickReport";
 import { adminDb } from "@/services/firebaseAdmin";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 import { logger } from "@/utils/logger";
 
 const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
     const until = todayIso();
     const since = new Date(
       Date.parse(`${until}T00:00:00Z`) -
-        (OUTBOUND_CLICK_WINDOW_DAYS - 1) * 86_400_000,
+        (OUTBOUND_CLICK_WINDOW_DAYS - 1) * DAY_MS,
     )
       .toISOString()
       .slice(0, 10);

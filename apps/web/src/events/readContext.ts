@@ -1,16 +1,26 @@
 import "server-only";
 
-import { currentEventRecords, type EventRecordsVersion } from "./liveRecords";
+import type { EventRecordsVersion } from "./liveRecords";
+import { eventRecordsFrom, type ClosedEvent } from "./organizationRecord";
 import { getEventsSnapshot, searchIndexedEventIds } from "./publicIndex";
 import { syncLiveEvents } from "./syncLiveEvents";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { ensureOrganizationRecord } from "@/organizationRecord/said";
 import { todayIso } from "@/time/buffaloDate";
 
-/** A read captures one version; callers never synchronize mutable indexes themselves. */
+/**
+ * The one way to get the events to read: the feeds' latest records with what
+ * Organizations said applied. Load it once at the entry (a page, a route, a
+ * tool) and pass it down: every read of events takes it, or what it holds.
+ */
 export async function readEventContext(today = todayIso()) {
-  await syncLiveEvents();
-  return eventContextFromSource(today, currentEventRecords());
+  const [records, said] = await Promise.all([
+    syncLiveEvents(),
+    ensureOrganizationRecord(),
+  ]);
+  const { source, closed } = eventRecordsFrom(records, said);
+  return eventContextFromSource(today, source, closed);
 }
 
 export type EventReadContext = ReturnType<typeof eventContextFromSource>;
@@ -40,12 +50,15 @@ function searchIndexedEvents(
 export function eventContextFromSource(
   today: string,
   source: EventRecordsVersion,
+  closed: ReadonlyMap<string, ClosedEvent> = new Map(),
 ) {
   const snapshot = getEventsSnapshot(today, source);
   return {
     today,
     version: source.version,
     records: source.records,
+    /** Events their Organization closed, by id: their pages say so instead of 404ing. */
+    closed,
     snapshot,
     events: snapshot.events,
     searchIndexedEvents: searchIndexedEvents(snapshot, today),

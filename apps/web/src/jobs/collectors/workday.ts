@@ -1,6 +1,13 @@
-import { isWnyLocationText } from "../geography";
+import { z } from "zod";
+
 import type { RawJobPosting } from "../types";
 
+import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
 import {
   arrayValue,
   boundedInteger,
@@ -18,11 +25,7 @@ import {
   trimEndSlash,
   workModeFromText,
 } from "./http";
-import {
-  DEFAULT_MAX_PAGES,
-  type CollectorResult,
-  type WorkdayCollectorConfig,
-} from "./types";
+import { DEFAULT_MAX_PAGES, type CollectorResult } from "./types";
 import { parseXmlDocument, xmlChildText, xmlChildren } from "./xml";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
@@ -34,6 +37,40 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText, mayBeWnyListing } from "@/places/geography";
+
+const workdayConfig = {
+  host: z.string(),
+  tenant: z.string(),
+  board: z.string(),
+  locale: z.string().optional(),
+  searchText: z.string().optional(),
+  appliedFacets: z.record(z.string(), strings).optional(),
+  pageSize: count.optional(),
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+  includeDetails: z.boolean().optional(),
+  /**
+   * "sitemap" reads the board's robots-listed sitemap instead of the search,
+   * for tenants whose search answers with a bot challenge.
+   */
+  discovery: z.enum(["search", "sitemap"]).optional(),
+  /**
+   * Tenants that name locations after their own buildings ("Hospital",
+   * "Carlton House"): the address each such name stands for.
+   */
+  siteLocations: z.record(z.string(), z.string()).optional(),
+};
+
+type WorkdayCollectorConfig = CollectorConfig<typeof workdayConfig>;
+
+export const workdayCollector = defineCollector({
+  name: "workday-cxs",
+  config: workdayConfig,
+  collect: collectWorkdayJobsResult,
+  lane: "workday",
+  listingScope: mayBeWnyListing,
+});
 
 function workdaySearchUrl(config: WorkdayCollectorConfig): string {
   return `${trimEndSlash(config.host)}/wday/cxs/${encodeURIComponent(
@@ -244,7 +281,7 @@ export async function fetchWorkdayPosting(
 }
 
 /** The board's sitemap, the one each tenant's robots.txt names for crawlers. */
-export function workdaySitemapUrl(config: WorkdayCollectorConfig): string {
+function workdaySitemapUrl(config: WorkdayCollectorConfig): string {
   return `${trimEndSlash(config.host)}/${workdayLocale(config)}/${config.board}/siteMap.xml`;
 }
 
@@ -252,7 +289,7 @@ export function workdaySitemapUrl(config: WorkdayCollectorConfig): string {
  * The posting paths a board's sitemap lists, as "/job/{place}/{title}_{req}",
  * with the place the path names ("Buffalo-NY" reads "Buffalo, NY").
  */
-export function workdaySitemapPostings(
+function workdaySitemapPostings(
   xml: string,
   config: WorkdayCollectorConfig,
 ): { externalPath: string; place: string | null }[] {
@@ -394,7 +431,10 @@ export async function collectWorkdayJobsResult(
     "Workday CXS",
   );
   if (config.discovery === "sitemap") {
-    return collectWorkdaySitemapJobs(config, source, options);
+    return {
+      ...(await collectWorkdaySitemapJobs(config, source, options)),
+      verifiedSitemap: true,
+    };
   }
   const pageSize = boundedInteger(config.pageSize, 20, 100);
   const maxPages = boundedInteger(config.maxPages, DEFAULT_MAX_PAGES, 50);

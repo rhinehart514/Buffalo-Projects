@@ -1,3 +1,9 @@
+export interface RenderedEmail {
+  subject: string;
+  text: string;
+  html: string;
+}
+
 export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
     switch (character) {

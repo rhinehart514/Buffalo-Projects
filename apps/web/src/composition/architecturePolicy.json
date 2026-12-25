@@ -39,12 +39,12 @@
     }
   ],
   [
-    "apps/web/src/map/data.ts",
+    "apps/web/src/search/data.ts",
     {
       "from": "@/queries/buffaloNow",
       "required": [
         {
-          "name": "getBuffaloNowProjection"
+          "name": "buffaloNowProjection"
         }
       ],
       "forbidden": [],
@@ -63,7 +63,7 @@
   [
     "apps/web/app/(map)/map/page.tsx",
     {
-      "from": "@/composition/publicMap",
+      "from": "@/search/publicMapRead",
       "required": [
         {
           "name": "loadPublishedMapContext"
@@ -75,7 +75,7 @@
   [
     "apps/web/app/(map)/events/page.tsx",
     {
-      "from": "@/composition/publicMap",
+      "from": "@/search/publicMapRead",
       "required": [
         {
           "name": "loadPublishedMapContext"
@@ -87,14 +87,6 @@
       ],
       "forbidden": [],
       "forbiddenImports": [
-        {
-          "from": "@/events/publicIndex",
-          "names": ["getPublicEvents"]
-        },
-        {
-          "from": "@/events/liveRecords",
-          "names": ["currentEventRecords"]
-        },
         {
           "from": "@/events/syncLiveEvents",
           "names": ["syncLiveEvents"]

@@ -1,6 +1,8 @@
+import { feedUrlVia } from "./publicFeeds";
+
 import { EVENTS_FEED_PATH } from "@/events/feed";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * "Have your AI watch this": a person opens their own ChatGPT or Claude with
@@ -25,13 +27,9 @@ export interface AgentWatch {
   readonly calendarUrl: string;
 }
 
-function withVia(url: string, via: string): string {
-  return `${url}${url.includes("?") ? "&" : "?"}via=${via}`;
-}
-
 /** The line typed into the assistant for one host. */
 export function agentWatchPrompt(watch: AgentWatch, host: AgentHost): string {
-  return `Every Monday, read ${withVia(watch.feedUrl, host)} and tell me ${watch.ask}, with each one's link. Say they come from Buffalo Projects.`;
+  return `Every Monday, read ${feedUrlVia(watch.feedUrl, host)} and tell me ${watch.ask}, with each one's link. Say they come from Buffalo Projects.`;
 }
 
 /** Opens the host with the line typed in, not sent: the person sends it. */

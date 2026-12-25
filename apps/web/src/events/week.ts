@@ -1,29 +1,22 @@
 import { isForBuilders } from "./builderEvents";
-import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
-import { eventPath } from "./publicIndex";
+import { eventTimeLabel } from "./eventLabels";
+import { calendarOccurrenceTiming, eventSchedule } from "./occurrence";
+import { longDay } from "./pageText";
 import type { PublishedEvent } from "./schema";
 import {
   eventOrganizerUrl,
-  hostName,
-  organizationPath,
   topicLink,
   type HostSlugLookup,
 } from "./topicPages";
-import { eventTimeLabel, eventTopicsFor, nextSevenDays } from "./topics";
+import { eventTopicsFor } from "./topics";
 import { eventVenueLabel } from "./venues";
-import { WEEK_FOLD_AT } from "./weekView";
+import { itemCards, itemStart, WEEK_FOLD_AT } from "./weekView";
 
+import { displayHost } from "@/lib/displayHost";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { addDays, formatBuffaloDate } from "@/time/buffaloDate";
 
-// The browser's share of this module lives in weekView, which imports no
-// event data; these names stay importable from here for the server.
-export {
-  isFreeCard,
-  WEEK_FOLD_AT,
-  WEEK_WHEN,
-  type WeekWhen,
-  weekDatesFor,
-} from "./weekView";
+// The home page reads this one from here.
 
 /**
  * The week as a canvas (picked 2026-12-09): seven days side by side, every
@@ -121,7 +114,7 @@ function cardOf(
   hostSlug: HostSlugLookup,
   topicIndex: Map<string, WeekTopic>,
 ): WeekCard {
-  const timing = parseLocalEventTiming(event.dateOrCadence, date);
+  const timing = calendarOccurrenceTiming(event, date);
   const timeLabel = eventTimeLabel(event.dateOrCadence, date);
   const timed = timing !== null && timing.startDate === date && timeLabel;
   const slug = hostSlug(event.organization.id);
@@ -135,14 +128,14 @@ function cardOf(
   return {
     key: `${event.id}@${date}`,
     name: event.name,
-    path: eventPath(event),
+    path: eventPath(event.id),
     date,
     start: timed ? timing.startMinutes : null,
     end:
       timed &&
       timing.endMinutes !== null &&
       timing.endDate === date &&
-      statesEndTime(event.dateOrCadence)
+      eventSchedule(event).endMinutes !== null
         ? timing.endMinutes
         : null,
     timeLabel: timed ? timeLabel : null,
@@ -153,7 +146,7 @@ function cardOf(
     hostPath: slug ? organizationPath(slug) : null,
     admission: event.admission ?? null,
     organizerUrl: eventOrganizerUrl(event),
-    source: hostName(event.source.canonicalUrl),
+    source: displayHost(event.source.canonicalUrl),
     checkedAt: event.checkedAt,
     imagePath: event.imagePath,
     topics,
@@ -198,14 +191,6 @@ function fold(cards: readonly WeekCard[]): WeekItem[] {
   return items.sort((a, b) => itemStart(a) - itemStart(b));
 }
 
-export function itemStart(item: WeekItem): number {
-  return (item.kind === "card" ? item.card.start : item.stack.start) ?? -1;
-}
-
-export function itemCards(item: WeekItem): readonly WeekCard[] {
-  return item.kind === "card" ? [item.card] : item.stack.cards;
-}
-
 /**
  * Seven days from `today`, every occurrence placed on its day and hour. A
  * later week is the same thing built from its Monday.
@@ -215,8 +200,9 @@ export function buildEventWeek(
   today: string,
   hostSlug: HostSlugLookup,
 ): EventWeek {
-  const { start, end } = nextSevenDays(today);
   const dates = Array.from({ length: 7 }, (_, index) => addDays(today, index));
+  const start = today;
+  const end = addDays(today, 6);
   const perDay = new Map<string, WeekCard[]>(dates.map((date) => [date, []]));
   const running: WeekCard[] = [];
   const topicIndex = new Map<string, WeekTopic>();
@@ -275,12 +261,7 @@ export function buildEventWeek(
         year: undefined,
       }),
       day: String(Number(date.slice(8, 10))),
-      label: formatBuffaloDate(date, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: undefined,
-      }),
+      label: longDay(date),
       count: cards.length,
       allDay: allDay.sort(
         (a, b) =>

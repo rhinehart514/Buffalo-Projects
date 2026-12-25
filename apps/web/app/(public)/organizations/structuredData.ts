@@ -1,11 +1,11 @@
 import { BUFFALO_PROJECTS_ORGANIZATION } from "@/lib/jsonLd";
 import { publicPageUrl } from "@/lib/publicPages";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import { isIndexableOrganization } from "@/organizations/search";
 import {
-  isIndexableOrganization,
   organizationEntityId,
   organizationPageUrl,
-} from "@/organizations/search";
+} from "@/publicData/organizationPage";
 
 export const ORGANIZATIONS_PAGE_URL = publicPageUrl("/organizations");
 

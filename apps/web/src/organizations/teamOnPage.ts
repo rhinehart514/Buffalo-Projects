@@ -4,17 +4,17 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import { createOrganizationAdjustments } from "./adjustments";
 import { findPublicOrganization } from "./capabilities";
-import type { OrganizationLinkV1 } from "./contracts";
 import { createEmployerReadStore } from "./employerReadStore";
 import { createOrganizationOfferings } from "./offerings";
-import { isOrganizationGrantActive } from "./policy";
-import { postedJobs } from "./postedJobs";
 import { readRoleAnswers } from "./roleAnswersRead";
 import type { TeamOnPageRecord } from "./teamOnPageContracts";
 import { readOrganizationAuthority } from "./transactionAuthority";
 
-import type { NetworkSubject } from "@/lib/http/networkAuth";
+import type { OrganizationLinkV1 } from "@/organizationRecord/contracts";
+import { isOrganizationGrantActive } from "@/organizationRecord/policy";
+import { postedJobs } from "@/organizationRecord/postedJobs";
 import { adminDb } from "@/services/firebaseAdmin";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 
 /**
  * What an Organization's own people see on its public page and nobody else

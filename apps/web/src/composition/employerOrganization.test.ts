@@ -80,8 +80,8 @@ describe("organizationPathForEmployer", () => {
 });
 
 describe("employerCollectionJobs", () => {
-  it("reads only the openings an employer's collection lists", () => {
-    const listed = employerCollectionJobs("/jobs/employer/nobody-at-all");
+  it("reads only the openings an employer's collection lists", async () => {
+    const listed = await employerCollectionJobs("/jobs/employer/nobody-at-all");
     expect(listed).toEqual([]);
   });
 });

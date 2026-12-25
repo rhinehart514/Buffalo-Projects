@@ -2,13 +2,7 @@ import type { ReportedJob } from "./submit";
 
 import { findKnownJob } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-
-const SLUGS_BY_RECORD_ID = new Map(
-  PUBLISHED_JOBS_SNAPSHOT.jobs.flatMap((job) =>
-    job.id ? [[job.id, jobSlug(job)] as const] : [],
-  ),
-);
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 
 /**
  * The employer and source a report is filed against, read from the published
@@ -18,11 +12,13 @@ const SLUGS_BY_RECORD_ID = new Map(
  */
 export function findReportedJob(
   slugOrId: string,
-  now: Date | string = new Date(),
+  now: Date | string,
+  snapshot: PublishedJobsSnapshot,
 ): ReportedJob | null {
+  const byId = snapshot.jobs.find((job) => job.id === slugOrId);
   const job =
-    findKnownJob(slugOrId, now) ??
-    findKnownJob(SLUGS_BY_RECORD_ID.get(slugOrId) ?? "", now);
+    findKnownJob(slugOrId, now, snapshot) ??
+    (byId ? findKnownJob(jobSlug(byId), now, snapshot) : null);
   return job
     ? {
         slug: jobSlug(job),

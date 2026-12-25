@@ -1,4 +1,4 @@
-import type { NetworkSubject } from "@/lib/http/networkAuth";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 
 export class OrganizationTeamError extends Error {
   constructor(

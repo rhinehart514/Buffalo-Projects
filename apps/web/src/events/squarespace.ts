@@ -2,7 +2,7 @@ import { JSDOM } from "jsdom";
 import { z } from "zod";
 
 import { eventDescription } from "./description";
-import { localDateTimeRange } from "./feedFormatting";
+import { stretchBetween, writeEventWords } from "./eventTiming";
 import { publishedHttpsUrl } from "./feedRecords";
 import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
@@ -143,7 +143,7 @@ export function parseSquarespaceEvents(
       status: "upcoming",
       dateOrCadence: start.allDay
         ? startDate
-        : localDateTimeRange(start.date, end.date),
+        : writeEventWords(stretchBetween(start.date, end.date)),
       host: feed.organization,
       venue: cleanVenueText([address, location]),
       audience: feed.defaults.audience,

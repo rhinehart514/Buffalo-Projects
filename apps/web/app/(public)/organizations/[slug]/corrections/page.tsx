@@ -7,6 +7,7 @@ import styles from "../../OrganizationForms.module.css";
 import { Link } from "@/components/common/Link";
 import { FormPage } from "@/components/patterns/FormPage";
 import { ButtonLink } from "@/components/ui/Button";
+import { organizationPath } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { loadOrganizationPage } from "@/organizations/pageRead";
@@ -54,7 +55,7 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
   const subject = encodeURIComponent(
     `Correction for ${organization.displayName} on Buffalo Projects`,
   );
-  const page = `/organizations/${encodeURIComponent(organization.slug)}`;
+  const page = organizationPath(organization.slug);
   const kept = organization.stewardship === "stewarded";
   const team = kept
     ? {

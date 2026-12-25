@@ -1,4 +1,9 @@
-import { projectCreateSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type startedAnswerSchema,
+  type portfolioAnswerSchema,
+  projectCreateSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
@@ -48,7 +53,8 @@ export function GET(request: Request) {
         ...row.state.activeAgents.map((agent) => agent.holderId),
       ]),
     );
-    return buildJson({ projects, people });
+    const read = { projects, people };
+    return buildJson(read satisfies Answer<typeof portfolioAnswerSchema>);
   });
 }
 
@@ -61,6 +67,9 @@ export function POST(request: Request) {
   return recordRoute(request, async (grant) => {
     const input = await readRecordBody(request, projectCreateSchema);
     const started = await startProject(adminDb, grant, input, new Date());
-    return buildJson(started, started.started ? 201 : 200);
+    return buildJson(
+      started satisfies Answer<typeof startedAnswerSchema>,
+      started.started ? 201 : 200,
+    );
   });
 }

@@ -2,44 +2,73 @@ import type { EventSourceRecord, PublishedEvent } from "./schema";
 
 import { canonicalIdentityKey } from "@/publicData/identity";
 
-export function slug(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
+/** Published ids and addresses carry these slugs: never change a rule. */
+function slugOf(
+  value: string,
+  {
+    limit,
+    foldAccents = true,
+    spellOutAnd = false,
+  }: { limit: number; foldAccents?: boolean; spellOutAnd?: boolean },
+): string {
+  const folded = foldAccents
+    ? value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    : value;
+  const lower = folded.toLowerCase();
+  return (spellOutAnd ? lower.replace(/&/g, " and ") : lower)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
+    .slice(0, limit)
     .replace(/-+$/g, "");
 }
 
-export function eventSeriesId(record: EventSourceRecord): string {
-  if (
-    record.eventFamily === "WNY Venture Association" &&
-    /company presentation forums?/i.test(record.name)
-  ) {
-    return "wnyva-company-presentation-forum";
-  }
-  if (record.eventFamily === "Infosec 716" && /\bmeetup\b/i.test(record.name)) {
-    return "infosec-716-meetup";
-  }
-  if (/campus connect happy hour/i.test(record.name)) {
-    return "bnmc-campus-connect-happy-hour";
-  }
-  return (
-    canonicalIdentityKey(record.eventFamily || record.name).replace(
-      /\s+/g,
-      "-",
-    ) || record.id
-  );
+/** The name part of an event id. */
+export function slug(value: string): string {
+  return slugOf(value, { limit: 60 });
+}
+
+/** Ids of events read from plain pages, first published without folding. */
+function pageSlug(value: string): string {
+  return slugOf(value, { limit: 60, foldAccents: false });
+}
+
+/** The name part of a series or venue page's address. */
+export function seriesSlug(value: string): string {
+  return slugOf(value, { limit: 72, spellOutAnd: true });
 }
 
 /** Series whose dates are one event, though each is named or placed differently. */
-const ONE_EVENT_SERIES: ReadonlySet<string> = new Set([
-  "wnyva-company-presentation-forum",
-  "infosec-716-meetup",
-  "bnmc-campus-connect-happy-hour",
-]);
+const ONE_EVENT_SERIES: readonly {
+  readonly id: string;
+  readonly includes: (record: EventSourceRecord) => boolean;
+}[] = [
+  {
+    id: "wnyva-company-presentation-forum",
+    includes: ({ eventFamily, name }) =>
+      eventFamily === "WNY Venture Association" &&
+      /company presentation forums?/i.test(name),
+  },
+  {
+    id: "infosec-716-meetup",
+    includes: ({ eventFamily, name }) =>
+      eventFamily === "Infosec 716" && /\bmeetup\b/i.test(name),
+  },
+  {
+    id: "bnmc-campus-connect-happy-hour",
+    includes: ({ name }) => /campus connect happy hour/i.test(name),
+  },
+];
+
+export function eventSeriesId(record: EventSourceRecord): string {
+  return (
+    ONE_EVENT_SERIES.find((series) => series.includes(record))?.id ??
+    (canonicalIdentityKey(record.eventFamily || record.name).replace(
+      /\s+/g,
+      "-",
+    ) ||
+      record.id)
+  );
+}
 
 /**
  * One event across its dates, wherever events are listed or counted once. A
@@ -50,7 +79,7 @@ const ONE_EVENT_SERIES: ReadonlySet<string> = new Set([
 export function recurringEventKey(
   event: Pick<PublishedEvent, "seriesId" | "name" | "venue">,
 ): string {
-  return ONE_EVENT_SERIES.has(event.seriesId)
+  return ONE_EVENT_SERIES.some(({ id }) => id === event.seriesId)
     ? event.seriesId
     : [
         event.seriesId,
@@ -90,27 +119,6 @@ export function occurrenceId(input: {
   return id;
 }
 
-function pageSlug(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/g, "");
-}
-
-/** The established hub slug has a 72-character budget and spells out ampersands. */
-export function seriesSlug(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 72)
-    .replace(/-+$/g, "");
-}
 export function normalizedName(name: string): string {
   return name
     .normalize("NFKC")

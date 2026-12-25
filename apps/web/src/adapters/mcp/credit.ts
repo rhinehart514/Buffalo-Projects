@@ -5,7 +5,8 @@ import type {
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * Agents repeat what a result says more than what instructions ask, so every
@@ -31,7 +32,7 @@ const CREDITED_TOOLS = {
   search_funding: "/funding",
   check_funding_fit: "/funding",
   find_funding_calls: "/funding",
-  check_project_address: "/projects",
+  check_project_address: PROJECTS_PATH,
 } as const;
 
 type CreditedTool = keyof typeof CREDITED_TOOLS;

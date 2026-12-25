@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 
 /** Named projections of the fields whose changes matter to a reader. */
-export type FieldProjections<T> = Record<
+type FieldProjections<T> = Record<
   string,
   (record: T) => string | number | boolean | object | null
 >;
@@ -23,13 +23,13 @@ export interface RecordChange<T, P extends FieldProjections<T>> {
   fields: FieldChange<P>[];
 }
 
-export interface RecordDiff<T, P extends FieldProjections<T>> {
+interface RecordDiff<T, P extends FieldProjections<T>> {
   added: T[];
   removed: T[];
   changed: RecordChange<T, P>[];
 }
 
-export interface DiffInput<T, P extends FieldProjections<T>> {
+interface DiffInput<T, P extends FieldProjections<T>> {
   before: readonly T[];
   after: readonly T[];
   key: (record: T) => string;
@@ -40,6 +40,10 @@ export interface DiffInput<T, P extends FieldProjections<T>> {
    */
   rekey?: (record: T) => string | null;
   fields: P;
+  /** For a field that is words: whether two records' words mean the same. */
+  sameMeaning?: Readonly<
+    Partial<Record<string, (before: T, after: T) => boolean>>
+  >;
 }
 
 function indexByKey<T>(
@@ -131,7 +135,10 @@ export function diffRecords<T, P extends FieldProjections<T>>(
         ([field, project]) => {
           const previousValue = project(before);
           const nextValue = project(after);
-          return isDeepStrictEqual(previousValue, nextValue)
+          const same =
+            isDeepStrictEqual(previousValue, nextValue) ||
+            input.sameMeaning?.[field]?.(before, after);
+          return same
             ? []
             : [{ field, before: previousValue, after: nextValue }];
         },

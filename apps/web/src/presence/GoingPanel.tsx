@@ -4,19 +4,21 @@
 
 import { useCallback, useEffect, useState, useRef } from "react";
 
-import { currentIdToken, watchSignedIn } from "./clientAuth";
 import {
   type BringableProject,
-  type EventPresence,
   type PresenceMark,
   eventPresenceSchema,
   presenceOwnerSchema,
 } from "./model";
 
 import styles from "@/components/public/PublicDetail.module.css";
-import { initials } from "@/components/ui/initials";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { cn } from "@/lib/utils";
+import { watchSignedIn } from "@/services/http/clientAuth";
+import { getIdToken } from "@/services/http/getIdToken";
+
+/** What the last press did; a saved night links to the person's own list. */
+type Note = { kind: "saved" | "error"; text: string };
 
 const mineSchema = presenceOwnerSchema.pick({ upcoming: true, projects: true });
 
@@ -28,8 +30,6 @@ interface Props {
   secondary?: boolean;
 }
 
-const idToken = currentIdToken;
-
 export function GoingPanel({
   eventId,
   date,
@@ -38,30 +38,30 @@ export function GoingPanel({
 }: Props) {
   const authGeneration = useRef(0);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [presence, setPresence] = useState<EventPresence | null>(null);
+  const [going, setGoing] = useState(0);
   const [mine, setMine] = useState<PresenceMark | null>(null);
   const [projects, setProjects] = useState<BringableProject[]>([]);
   const [open, setOpen] = useState(false);
   const [projectRepo, setProjectRepo] = useState<string>("");
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
 
   const loadPublic = useCallback(async () => {
     const response = await fetch(
-      `/api/presence/events/${encodeURIComponent(eventId)}?date=${date}`,
+      `/api/presence/events/${eventId}?date=${date}`,
       { cache: "no-store" },
     );
     if (response.ok) {
       const parsed = eventPresenceSchema.safeParse(await response.json());
       if (parsed.success) {
-        setPresence(parsed.data);
+        setGoing(parsed.data.going);
       }
     }
   }, [eventId, date]);
 
   const loadMine = useCallback(async () => {
     const generation = authGeneration.current;
-    const token = await idToken();
+    const token = await getIdToken();
     if (!token) {
       return;
     }
@@ -116,7 +116,7 @@ export function GoingPanel({
   }, [loadPublic, loadMine]);
 
   const save = async () => {
-    const token = await idToken();
+    const token = await getIdToken();
     if (!token) {
       return;
     }
@@ -139,11 +139,17 @@ export function GoingPanel({
         const body = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
-        setNote(body.error ?? "That didn't save. Try again.");
+        setNote({
+          kind: "error",
+          text: body.error ?? "That didn't save. Try again.",
+        });
         return;
       }
       setOpen(false);
-      setNote("It's on your calendar in Buffalo Projects.");
+      setNote({
+        kind: "saved",
+        text: "It's on your calendar in Buffalo Projects.",
+      });
       await Promise.all([loadMine(), loadPublic()]).catch(() => undefined);
     } finally {
       setBusy(false);
@@ -151,7 +157,7 @@ export function GoingPanel({
   };
 
   const remove = async () => {
-    const token = await idToken();
+    const token = await getIdToken();
     if (!token) {
       return;
     }
@@ -172,8 +178,6 @@ export function GoingPanel({
     }
   };
 
-  const going = presence?.going ?? 0;
-  const people = presence?.people ?? [];
   /** Back to this page with the panel open, once the emailed link is used. */
   const goingPath = `${typeof window === "undefined" ? "/" : window.location.pathname}?going=1`;
 
@@ -191,52 +195,6 @@ export function GoingPanel({
             <span className="tabular-nums">{going}</span> going · {dateLabel}
           </p>
         </div>
-      ) : null}
-
-      {people.length > 0 ? (
-        <ul className="flex flex-col gap-1.5" aria-label="Going">
-          {people.slice(0, 8).map((person, index) => (
-            <li
-              key={`${person.name}-${index}`}
-              className="flex min-w-0 items-center gap-2 text-meta"
-            >
-              {person.avatarUrl ? (
-                <img
-                  src={person.avatarUrl}
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="size-5 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="flex size-5 shrink-0 items-center justify-center rounded-full bg-hover text-micro font-medium text-ink-2"
-                >
-                  {initials(person.name)}
-                </span>
-              )}
-              <span className="truncate font-medium">{person.name}</span>
-              {person.project ? (
-                <span className="truncate text-ink-2">
-                  ·{" "}
-                  {person.project.url ? (
-                    <a
-                      href={person.project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-ink"
-                    >
-                      {person.project.title}
-                    </a>
-                  ) : (
-                    person.project.title
-                  )}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
       ) : null}
 
       {signedIn === false ? (
@@ -307,7 +265,12 @@ export function GoingPanel({
               type="button"
               disabled={busy}
               onClick={() =>
-                void save().catch(() => setNote("That didn’t save. Try again."))
+                void save().catch(() =>
+                  setNote({
+                    kind: "error",
+                    text: "That didn’t save. Try again.",
+                  }),
+                )
               }
               className={cn(styles["primary"], "flex-1 disabled:opacity-60")}
             >
@@ -337,8 +300,8 @@ export function GoingPanel({
 
       {note ? (
         <p role="status" className="text-meta text-ink-2">
-          {note}{" "}
-          {note.startsWith("It's on") ? (
+          {note.text}{" "}
+          {note.kind === "saved" ? (
             <a href="/app" className="underline">
               See your nights
             </a>

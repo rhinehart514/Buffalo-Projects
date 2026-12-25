@@ -6,12 +6,10 @@ import { OccupationPicker } from "@/citations/OccupationPicker";
 import { SavedOccupations } from "@/citations/SavedOccupations";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { breadcrumbList, serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
-import {
-  publicPageMetadata,
-  publicPageUrl,
-  PUBLIC_SITE_URL,
-} from "@/lib/publicPages";
+import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { STATE_REGION_COUNTIES } from "@/reports/occupationBenchmarks";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 
@@ -32,8 +30,8 @@ const row = "grid gap-4 lg:grid-cols-4 lg:gap-8";
 const label = "font-display text-title leading-snug tracking-display text-ink";
 const muted = "text-control text-ink-2";
 
-export default function Page() {
-  const occupations = citationOccupations();
+export default async function Page() {
+  const occupations = citationOccupations(await readBuffaloNowProjection());
   const breadcrumbs = breadcrumbList([
     { name: "Buffalo Projects", url: PUBLIC_SITE_URL },
     { name: "Buffalo Jobs Data", url: publicPageUrl(DATA_JOBS_PATH) },

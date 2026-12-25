@@ -25,7 +25,7 @@ import { statedWorkMode } from "./statedWorkMode";
 
 export type Shift = (typeof SHIFTS)[number];
 export type License = (typeof LICENSES)[number];
-export type DegreeLevel = (typeof DEGREE_LEVELS)[number];
+type DegreeLevel = (typeof DEGREE_LEVELS)[number];
 export type Benefit = (typeof BENEFITS)[number];
 type StatedEmploymentType = (typeof STATED_EMPLOYMENT_TYPES)[number];
 
@@ -89,7 +89,7 @@ export const BENEFIT_LABELS: Record<Benefit, string> = {
 };
 
 /** What a posting states, and the words it was read from. */
-export type StatementRow = readonly [
+type StatementRow = readonly [
   label: string,
   value: string,
   quotes: readonly (string | null)[],
@@ -169,7 +169,7 @@ export type StatementFacts = Pick<
   | "benefits"
   | "signOnBonus"
 >;
-export type StatementField = keyof StatementFacts;
+type StatementField = keyof StatementFacts;
 
 export const STATEMENT_FIELDS = [
   "employmentType",
@@ -193,7 +193,7 @@ export const STATEMENT_FIELDS = [
  * Gated on 2026-11-17 (held-out precision):
  * - employmentType, 93% (14 of 15): a Workday posting whose "Time Type: Full
  *   time" sits beside a temporary appointment. The hiring-system field
- *   `employmentType` still comes from the same reader, as before.
+ *   `employmentType` still comes from the same reader.
  * - requiredDegree, 89% (17 of 19): "may be required", and a degree that 15
  *   years of experience can replace several lines away.
  * - union, 25% (1 of 4): "Some jobs are covered by a collective bargaining
@@ -304,7 +304,7 @@ function headingOf(raw: string): string | null {
   return /^[A-Z][^.!?]{0,60}:$/u.test(text) ? text : null;
 }
 
-export function postingLines(markdown: string): Line[] {
+function postingLines(markdown: string): Line[] {
   const raw = markdown.split("\n").filter((line) => line.trim());
   const lines: Line[] = [];
   let heading = "";
@@ -1148,7 +1148,7 @@ function readSignOnBonus(
   return null;
 }
 
-export interface PostingText {
+interface PostingText {
   title: string | null | undefined;
   /** The published description Markdown (`descriptionMarkdown`). */
   markdown: string | null | undefined;
@@ -1216,7 +1216,7 @@ export function checkedStatements(
 }
 
 /** Empties every field `PUBLISHED_STATEMENTS` gates off. */
-export function gatedStatements(
+function gatedStatements(
   statements: StatementFacts,
   published: Record<StatementField, boolean> = PUBLISHED_STATEMENTS,
 ): StatementFacts {

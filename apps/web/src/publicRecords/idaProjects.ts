@@ -37,7 +37,7 @@ function reportedCount(field: string | undefined): number | null {
 
 export type NormalizedIdaProject = Omit<IdaProjectReport, "ledger">;
 
-export type IdaRowOutcome =
+type IdaRowOutcome =
   | { kind: "record"; record: NormalizedIdaProject }
   | { kind: "outside-wny"; authority: string | null }
   | { kind: "unreadable"; reason: string };

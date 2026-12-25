@@ -16,41 +16,28 @@ import "server-only";
 // its address only once its own page shows the code its project was given
 // (`proofText`), in the description, bio or README its owner controls.
 
-import type { EventInput, SourceKind } from "@buffalo/schema";
+import {
+  decodeHtmlEntities,
+  type EventInput,
+  type SourceKind,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import type { FactLine } from "../contracts";
-import { OUTSIDE_KINDS, sha256 } from "../core";
+import { sha256, type PublicReader } from "../core";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
+import { READ_USER_AGENT } from "./userAgent";
+
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
 import { readRemoteResponseText } from "@/lib/http/responseBody";
 import { defaultRobotsGuard, type RobotsGuard } from "@/lib/http/robots";
+import { DAY_MS } from "@/time/duration";
 
-const USER_AGENT =
-  "BuffaloProjectsRead/1.0 (+https://buffaloprojects.com/check)";
 const FETCH_TIMEOUT_MS = 8_000;
 const MAX_BYTES = 4_000_000;
 /** npm's document for a busy package holds every version ever: allow more. */
 const REGISTRY_BYTES = 40_000_000;
-const DAY_MS = 86_400_000;
-
-/** The kinds of source only this module reads. */
-export const PUBLIC_KINDS: readonly SourceKind[] = OUTSIDE_KINDS;
-
-/** How a recognized address is read; null when its service refuses automated reads (refused at paste). */
-export type PublicReader =
-  | "youtube"
-  | "feed"
-  | "podcast"
-  | "shopify"
-  | "npm"
-  | "pypi"
-  | "huggingface"
-  | "luma"
-  | "meetup"
-  | "kickstarter";
 
 /** A pasted address, recognized as one service's public page. */
 export interface PublicSource {
@@ -439,7 +426,7 @@ async function get(
   accept = "application/json",
   maxBytes = MAX_BYTES,
 ): Promise<string | null> {
-  const verdict = await robotsFor(deps).check(url, USER_AGENT);
+  const verdict = await robotsFor(deps).check(url, READ_USER_AGENT);
   if (!verdict.allowed) {
     const target = new URL(url);
     throw new ReadRefused({
@@ -454,7 +441,7 @@ async function get(
   const fetcher: Fetcher =
     deps.fetcher ?? ((target, init) => fetchPublic(target, init));
   const response = await fetcher(url, {
-    headers: { "User-Agent": USER_AGENT, Accept: accept },
+    headers: { "User-Agent": READ_USER_AGENT, Accept: accept },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   }).catch(() => null);
   if (!response?.ok) {
@@ -1504,12 +1491,6 @@ export async function proofText(
     case "kickstarter":
       return pageDescription(await get(url, deps, "text/html"));
   }
-}
-
-/** A short code for a project to show on a page it says it runs: bp- and six letters or digits. */
-export function proofCodeFrom(bytes: Uint8Array): string {
-  const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
-  return `bp-${Array.from(bytes.slice(0, 6), (b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
 /** Whether a page's owner-written words carry the code, however it is cased. */

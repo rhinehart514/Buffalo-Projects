@@ -1,5 +1,8 @@
+import { z } from "zod";
+
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -8,10 +11,7 @@ import {
   collectorResult,
   employmentTypeFromText,
 } from "./http";
-import {
-  type CollectorResult,
-  type PeopleAdminAtomCollectorConfig,
-} from "./types";
+import { type CollectorResult } from "./types";
 import {
   feedTimestamp,
   parseXmlDocument,
@@ -27,6 +27,28 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const peopleAdminAtomConfig = {
+  /** Applicant-portal origin, e.g. `https://www.ubjobs.buffalo.edu`. */
+  siteUrl: z.string(),
+  /** Where every posting on this portal is; entries and pages carry no location. */
+  location: z.string().optional(),
+  /** Read each posting page for its employment type and deadline. */
+  includeDetails: z.boolean().optional(),
+  /** Bounds Atom `rel="next"` pages; current portals return one page. */
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+};
+
+type PeopleAdminAtomCollectorConfig = CollectorConfig<
+  typeof peopleAdminAtomConfig
+>;
+
+export const peopleAdminAtomCollector = defineCollector({
+  name: "peopleadmin-atom",
+  config: peopleAdminAtomConfig,
+  collect: collectPeopleAdminAtomJobsResult,
+});
 
 /** The portal's search heading: "View Results (286)". */
 const SEARCH_TOTAL_PATTERN = /View Results\s*\(\s*([\d,]+)\s*\)/i;

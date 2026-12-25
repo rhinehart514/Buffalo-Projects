@@ -1,6 +1,5 @@
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { askEmployers } from "@/organizations/monthlyQuestion";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +17,6 @@ export async function GET(request: Request) {
   if (!cronAuthorized(request)) {
     return buildJson({ error: "Unauthorized" }, 401);
   }
-  await ensureOrganizationRecord();
   // Counts by outcome only: who was asked stays out of the cron log.
   return buildJson({ outcomes: await askEmployers() });
 }

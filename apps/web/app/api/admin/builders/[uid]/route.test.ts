@@ -1,20 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyAdminMock, softDeleteBuilderAccountMock, LifecycleError } =
-  vi.hoisted(() => ({
-    verifyAdminMock: vi.fn(),
-    softDeleteBuilderAccountMock: vi.fn(),
-    LifecycleError: class BuilderAccountLifecycleError extends Error {
-      constructor(
-        readonly code: "BUILDER_NOT_FOUND" | "INVALID_TRANSITION",
-        message: string,
-      ) {
-        super(message);
-      }
-    },
-  }));
+const { softDeleteBuilderAccountMock, LifecycleError } = vi.hoisted(() => ({
+  softDeleteBuilderAccountMock: vi.fn(),
+  LifecycleError: class BuilderAccountLifecycleError extends Error {
+    constructor(
+      readonly code: "BUILDER_NOT_FOUND" | "INVALID_TRANSITION",
+      message: string,
+    ) {
+      super(message);
+    }
+  },
+}));
 
-vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
 vi.mock("@/builders/accountLifecycle", () => ({
   BuilderAccountLifecycleError: LifecycleError,
   softDeleteBuilderAccount: softDeleteBuilderAccountMock,
@@ -22,19 +19,19 @@ vi.mock("@/builders/accountLifecycle", () => ({
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
 import { DELETE } from "./route";
-
-const admin = { uid: "admin-1" };
+import { signInAsAdmin } from "@/test/adminNetworkFixture";
 
 function request(): Request {
   return new Request("http://localhost/api/admin/builders/builder-1", {
     method: "DELETE",
+    headers: { Authorization: "Bearer admin-token" },
   });
 }
 
 describe("DELETE /api/admin/builders/[uid]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAdminMock.mockResolvedValue(admin);
+    signInAsAdmin();
     softDeleteBuilderAccountMock.mockResolvedValue(undefined);
   });
 

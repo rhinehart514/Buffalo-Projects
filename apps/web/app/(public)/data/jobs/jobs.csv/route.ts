@@ -1,11 +1,12 @@
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { liveJobsCsv } from "@/reports/openJobsData";
 import { liveOpenJobs } from "@/reports/openJobsDataLive";
 
 /** Built with each deploy; the daily refresh deploys a new snapshot. */
 export const dynamic = "force-static";
 
-export function GET() {
-  return new Response(liveJobsCsv(liveOpenJobs()), {
+export async function GET() {
+  return new Response(liveJobsCsv(liveOpenJobs(await readJobsSnapshot())), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": 'inline; filename="buffalo-jobs.csv"',

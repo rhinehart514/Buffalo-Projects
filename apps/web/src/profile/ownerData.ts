@@ -1,20 +1,12 @@
 "use client";
 
-import {
-  peekOwnerRead,
-  readOwner,
-  readOwnerMany,
-  useOwnerRead,
-  useOwnerReads,
-} from "./ownerReads";
-
+import { withOwnBuilder } from "@/builders/ensureBuilder";
 import {
   agentHelpKey,
   agentsApi,
   agentsViewKey,
   readAgentHelp,
 } from "@/profile/agents/agentsApi";
-import { ensureOwnBuilder } from "@/profile/ensureBuilder";
 import {
   lookAtYourProjects,
   readOwnProject,
@@ -25,14 +17,28 @@ import {
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { readYourSources, type YourSources } from "@/profile/sources/actions";
 import type { AgentsView } from "@/projectRecord/agentsContract";
+import type { People } from "@/projectRecord/contracts";
+import type { Closer } from "@/projectRecord/doneWhen";
+import type { HandoffRead, HandoffTarget } from "@/projectRecord/handoffStore";
 import type { ProjectPage } from "@/projectRecord/publicRead";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import {
+  clientRequest,
+  ClientRequestError,
+} from "@/services/http/clientRequest";
+import {
+  peekOwnerRead,
+  readOwner,
+  readOwnerMany,
+  useOwnerRead,
+  useOwnerReads,
+} from "@/stores/ownerReads";
 
 /*
  * The reads every signed-in page shares, by name, on the one cache in
- * ownerReads: your projects, each project's readings, your sources and one
- * project's own page. Each throws when the server says no, so a failed read
- * keeps the last good one on screen.
+ * ownerReads: your projects, each project's readings and handoffs, your
+ * sources and one project's own page. Each throws when the server says no, so
+ * a failed read keeps the last good one on screen.
  */
 
 export const PROJECTS = "projects";
@@ -54,15 +60,14 @@ function idOf(key: string): string {
 }
 
 /** Your projects; a new account gets its Builder made on the way. */
-export async function fetchYourProjects(): Promise<YourProjects | null> {
-  let result = await readYourProjects(await ownerToken());
-  if ((!result.ok || result.value === null) && (await ensureOwnBuilder())) {
-    result = await readYourProjects(await ownerToken());
-  }
-  if (!result.ok) {
-    throw new Error(result.error);
-  }
-  return result.value;
+export function fetchYourProjects(): Promise<YourProjects | null> {
+  return withOwnBuilder(async () => {
+    const result = await readYourProjects(await ownerToken());
+    if (!result.ok) {
+      throw new ClientRequestError(result.error, result.unknown ? 401 : 500);
+    }
+    return result.value;
+  });
 }
 
 /**
@@ -165,12 +170,46 @@ export function heldReadings(
     : { status: "ready", value };
 }
 
-/** Your projects from the cache, read again on arrival. */
+/** What GET /api/projects/:id/handoffs answers. */
+export interface HandoffsRead {
+  readonly handoffs: readonly HandoffRead[];
+  readonly canHandTo: readonly HandoffTarget[];
+  readonly closers: readonly Closer[];
+  readonly people: People;
+}
+
+/** Every handoff on a project, or only the open ones. */
+export type HandoffsAsked = "all" | "open";
+
+export function handoffsKey(projectId: string, state: HandoffsAsked) {
+  return `handoffs:${state}:${projectId}`;
+}
+
+/**
+ * Read a project's handoffs again. Always asks: a move made on the handoff's
+ * own page, or by the other side, has to show on the way back.
+ */
+export function readHandoffs(
+  uid: string,
+  projectId: string,
+  state: HandoffsAsked,
+): Promise<void> {
+  return readOwner(
+    uid,
+    handoffsKey(projectId, state),
+    () =>
+      clientRequest<HandoffsRead>(
+        `/api/projects/${encodeURIComponent(projectId)}/handoffs?state=${state}`,
+        { cache: "no-store" },
+      ),
+    { force: true },
+  );
+}
+
 export function useYourProjects(uid: string | null) {
   return useOwnerRead(uid, uid ? PROJECTS : null, fetchYourProjects);
 }
 
-/** Your sources from the cache, read again on arrival. */
 export function useYourSources(uid: string | null) {
   return useOwnerRead(uid, uid ? SOURCES : null, fetchYourSources);
 }

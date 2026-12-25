@@ -1,9 +1,11 @@
-import { PUBLIC_SITE_URL, publicPageUrl } from "./publicPages";
+import { publicPageUrl } from "./publicPages";
 import {
   SITE_CONTACT_EMAIL,
   SITE_SAME_AS,
   SITE_STATEMENT,
 } from "./siteIdentity";
+
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
  * Serialize structured data for an inline JSON-LD script.
