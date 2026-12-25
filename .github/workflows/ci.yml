@@ -4,7 +4,7 @@
 #   small  app code only: fast checks plus the unit tests that import what
 #          changed. A few minutes.
 #   full   dependencies, config, contracts, data, routes or a big diff: fast
-#          checks, the deep checks, every unit test in three shards and the
+#          checks, the deep checks, every unit test in five shards and the
 #          production build, all in parallel. E2E runs beside them but is
 #          report-only, so the gate doesn't wait for it.
 # The one required check is `gate`, which passes when every job the tier ran
@@ -29,10 +29,13 @@ jobs:
     timeout-minutes: 5
     outputs:
       tier: ${{ steps.tier.outputs.tier }}
+      coverage: ${{ steps.tier.outputs.coverage }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Every commit, but only this checkout's files.
+          filter: blob:none
       - id: tier
         env:
           # Nightly and manual runs check everything.
@@ -53,8 +56,29 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Typecheck, lint, anti-slop, launch surface, design system, script tests.
+      # Typecheck, anti-slop, launch surface, design system, script tests.
       - run: pnpm check
+        env:
+          CHECK_ESLINT: "off"
+
+  lint:
+    name: lint
+    needs: plan
+    if: needs.plan.outputs.tier != 'docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - run: pnpm --filter @buffalo/web mcp:build:discovery
+      # Two threads: each one loads the whole TypeScript program, so more is slower.
+      - run: pnpm --filter @buffalo/web lint --concurrency=2
 
   related:
     name: related tests
@@ -66,6 +90,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Every commit, but only this checkout's files.
+          filter: blob:none
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -78,7 +104,7 @@ jobs:
       - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --changed "${{ github.event.pull_request.base.sha }}" --passWithNoTests
 
   tests:
-    name: unit tests (${{ matrix.shard }}/3)
+    name: unit tests (${{ matrix.shard }}/5)
     needs: plan
     if: needs.plan.outputs.tier == 'full'
     runs-on: ubuntu-latest
@@ -86,7 +112,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -97,7 +123,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
       - run: pnpm --filter @buffalo/web mcp:build:discovery
-      - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --shard=${{ matrix.shard }}/3
+      - run: pnpm --filter @buffalo/web exec vitest run --fileParallelism --shard=${{ matrix.shard }}/5
 
   deep:
     name: deep checks
@@ -132,18 +158,38 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-e2e --strict
+      # E2E runs against this same build. Handing it over never fails the gate.
+      # The tar keeps the symlinks that upload-artifact drops.
+      - name: Share the build with E2E
+        id: share
+        continue-on-error: true
+        run: tar --create --zstd --file standalone.tar.zst apps/web/.next/standalone
+      - uses: actions/upload-artifact@v4
+        if: steps.share.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: standalone-build
+          path: standalone.tar.zst
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
 
-  # Report-only until main passes its own E2E suite. It builds on its own so the gate never waits on it:
-  # failing specs retry to their timeouts and the suite runs about 15 minutes.
+  # Report-only until main passes its own E2E suite, so the gate never waits on
+  # it. It tests the build the production build job made, split across four
+  # runners.
   # Once it is green, add it to the gate's needs and drop continue-on-error.
   e2e:
-    name: E2E (report-only)
-    needs: plan
+    name: E2E ${{ matrix.shard }}/4 (report-only)
+    needs: [plan, build]
     if: needs.plan.outputs.tier == 'full'
     # Playwright 1.58 can't install browser dependencies on ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 20
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -161,15 +207,17 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm --filter @buffalo/web exec playwright install --with-deps chromium
-      - name: Production build
-        run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-e2e --strict
+      - uses: actions/download-artifact@v4
+        with:
+          name: standalone-build
+      - run: tar --extract --zstd --file standalone.tar.zst
       - name: E2E
-        run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-build --strict
+        run: node scripts/verify.mjs --no-audit --no-deep --no-coverage --no-build --strict --shard=${{ matrix.shard }}/4
 
   coverage:
     name: changed-file coverage
     needs: plan
-    if: needs.plan.outputs.tier == 'full' && github.event_name == 'pull_request'
+    if: needs.plan.outputs.tier == 'full' && needs.plan.outputs.coverage == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Report-only: it never holds a merge.
@@ -178,20 +226,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Every commit, but only this checkout's files.
+          filter: blob:none
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test:coverage:changed
+      # Only the tests that reach the changed files, measuring only those files.
+      - if: github.event_name == 'pull_request'
+        run: pnpm test:coverage:changed
         env:
           COVERAGE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # The suite-wide floors need every test, so they are checked nightly.
+      - if: github.event_name != 'pull_request'
+        run: pnpm --filter @buffalo/web mcp:build:discovery && pnpm --filter @buffalo/web exec vitest run --coverage --fileParallelism
 
   # The only required check. Skipped jobs are fine; failed or cancelled ones
   # are not.
   gate:
-    needs: [plan, fast, related, tests, deep, build]
+    needs: [plan, fast, lint, related, tests, deep, build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2

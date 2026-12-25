@@ -28,6 +28,7 @@ import { Sheet } from "@/components/patterns/Sheet";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button } from "@/components/ui/Button";
 import { Key } from "@/components/ui/Key";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { BookmarkSimple, MagnifyingGlass, Menu } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useShellYours } from "@/profile/yourProjectsStore";
@@ -76,13 +77,15 @@ function PlaceLink({
       <PlaceIcon size={16} aria-hidden />
       <span className={styles["word"]}>{place.label}</span>
       {count === undefined || count.count === 0 ? null : (
-        <span
-          className={styles["count"]}
-          title={`${count.count.toLocaleString("en-US")} ${count.window}`}
+        <Tooltip
+          side="right"
+          label={`${count.count.toLocaleString("en-US")} ${count.window}`}
         >
-          {count.count.toLocaleString("en-US")}
-          <span className="sr-only"> {count.window}</span>
-        </span>
+          <span className={styles["count"]}>
+            {count.count.toLocaleString("en-US")}
+            <span className="sr-only"> {count.window}</span>
+          </span>
+        </Tooltip>
       )}
     </Link>
   );

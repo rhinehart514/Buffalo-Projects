@@ -1,6 +1,10 @@
 const pnpm = (name, ...args) => ({ name, run: ["pnpm", args] });
 
-export function checkPlan(profile) {
+export function checkPlan(
+  profile,
+  // CI runs ESLint, the longest check, in its own job (ci.yml "lint").
+  { eslint = process.env.CHECK_ESLINT !== "off" } = {},
+) {
   // `quick` runs beside other work on a laptop, so it starts fewer workers.
   const workerArgs =
     profile === "quick" ? ["--maxWorkers=4", "--minWorkers=1"] : [];
@@ -79,7 +83,7 @@ export function checkPlan(profile) {
       ? [pnpm("adapter packages", "verify:adapter-packages")]
       : []),
     typecheck,
-    web("lint"),
+    ...(eslint ? [web("lint")] : []),
     web("style:lint"),
     web("verify:launch-surface"),
     web("verify:design-system"),

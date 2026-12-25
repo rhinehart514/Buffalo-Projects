@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { checkPlan } from "./check-plan.mjs";
 
 test("deep checks retain the release obligations without duplicate web typechecks", () => {
-  const steps = checkPlan("deep");
+  const steps = checkPlan("deep", { eslint: true });
   const commands = steps.map((step) => step.run[1].join(" "));
   for (const required of [
     "test:scripts",
@@ -75,4 +75,13 @@ test("quick tests bound cold-start contention", () => {
     assert.ok(step.run[1].includes("--maxWorkers=4"));
     assert.ok(step.run[1].includes("--minWorkers=1"));
   }
+});
+
+test("only ESLint leaves the fast checks when CI runs it in its own job", () => {
+  const names = (options) => checkPlan("check", options).map((step) => step.name);
+  assert.ok(names({ eslint: true }).includes("web lint"));
+  assert.deepEqual(
+    names({ eslint: false }),
+    names({ eslint: true }).filter((name) => name !== "web lint"),
+  );
 });

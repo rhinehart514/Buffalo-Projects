@@ -21,7 +21,7 @@
     "lint:anti-slop": "node scripts/check-anti-slop-baseline.mjs",
     "lint:workspace": "node scripts/lint-workspace.mjs",
     "test:tools": "vitest run --config vitest.packages.config.ts --coverage && pnpm --filter buffalo-projects typecheck",
-    "test:coverage:changed": "pnpm --filter @buffalo/web mcp:build:discovery && pnpm --filter @buffalo/web exec vitest run --coverage --fileParallelism && node scripts/check-changed-coverage.mjs",
+    "test:coverage:changed": "node scripts/check-changed-coverage.mjs --run",
     "verify:adapter-packages": "node scripts/verify-adapter-packages.mjs",
     "test": "pnpm --filter @buffalo/web test",
     "test:e2e": "pnpm --filter @buffalo/web test:e2e",

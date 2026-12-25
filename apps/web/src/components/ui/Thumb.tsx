@@ -12,11 +12,13 @@ import {
   OwnPicture,
   shownPictures,
   type PictureState,
+  type ReadOwn,
 } from "./OwnPicture";
 
 export function Thumb({
   name,
   picture,
+  readPicture,
   mark,
   size = "row",
   morph,
@@ -25,6 +27,7 @@ export function Thumb({
   morph?: string | undefined;
   name: string;
   picture?: string | null | undefined;
+  readPicture: ReadOwn;
   mark?: string | null | undefined;
   size?: "row" | "cover" | "tile";
 }) {
@@ -48,7 +51,7 @@ export function Thumb({
     >
       {name.trim()[0]?.toUpperCase()}
       {picture ? (
-        <OwnPicture path={picture} />
+        <OwnPicture path={picture} read={readPicture} />
       ) : mark && showMark ? (
         <span
           style={{

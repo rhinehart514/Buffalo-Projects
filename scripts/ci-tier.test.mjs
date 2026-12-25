@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 
-import { ciTier, parseNameStatus, RISKY, SMALL_LIMIT } from "./ci-tier.mjs";
+import {
+  ciTier,
+  needsCoverage,
+  parseNameStatus,
+  RISKY,
+  SMALL_LIMIT,
+} from "./ci-tier.mjs";
 
 const m = (path) => ({ status: "M", path });
 
@@ -95,4 +101,18 @@ test("a moved route counts as removed and added", () => {
   );
   assert.deepEqual(rows.map((r) => r.status), ["D", "A", "M"]);
   assert.equal(ciTier(rows), "full");
+});
+
+test("coverage runs only when a file with a floor was added or edited", () => {
+  const service = "apps/web/src/projects/service.ts";
+  assert.equal(needsCoverage([m(service)]), true);
+  assert.equal(needsCoverage([{ status: "D", path: service }]), false);
+  assert.equal(
+    needsCoverage([
+      m(".github/workflows/ci.yml"),
+      m("apps/web/src/projects/service.test.ts"),
+      m("apps/web/src/components/Card.tsx"),
+    ]),
+    false,
+  );
 });

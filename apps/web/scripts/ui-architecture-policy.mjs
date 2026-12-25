@@ -47,6 +47,7 @@ const PATTERNS_FOUNDATION_IMPORT_PREFIXES = [
   "src/icons/",
   "src/lib/",
   "src/styles/",
+  "src/time/",
   "src/tokens/",
   "src/utils/",
 ];
@@ -186,7 +187,7 @@ export const UI_ARCHITECTURE_FINDING_NAMES = [
 /** The fix each finding names when it fails the ratchet. */
 export const UI_ARCHITECTURE_FINDING_FIXES = {
   "ui import outside foundation":
-    "ui imports only ui/, icons/, lib/ and styles/; patterns import only components/, icons/, lib/, styles/, tokens/ and utils/. Pass the domain value in as a prop, or move the shared part down",
+    "ui imports only ui/, icons/, lib/ and styles/; patterns import only components/, icons/, lib/, styles/, time/, tokens/ and utils/. Pass the domain value in as a prop, or move the shared part down",
   "ui primitive css module":
     "move the primitive's material into src/styles/component-foundation.css, keyed on its data-slot, and delete the module",
   "title tooltip":

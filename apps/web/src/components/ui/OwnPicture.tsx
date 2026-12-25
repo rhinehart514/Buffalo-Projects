@@ -8,8 +8,6 @@
 
 import { useEffect, useState } from "react";
 
-import { authorizedRequest } from "@/services/http/clientRequest";
-
 /** Picture addresses already drawn once on this visit. */
 export const shownPictures = new Set<string>();
 /** Marks that had no picture to give: not asked for again on this visit. */
@@ -52,17 +50,20 @@ export function Arriving({
   );
 }
 
+/** Reads one of our own addresses with the person's sign-in. */
+export type ReadOwn = (path: string) => Promise<Response>;
+
 const pictures = new Map<string, Promise<string | null>>();
 /** Pictures already loaded, so a screen arriving later draws them at once. */
 const loaded = new Map<string, string>();
 
 /** One of the person's own project pictures, read with their sign-in. */
-function ownPicture(path: string): Promise<string | null> {
+function ownPicture(path: string, read: ReadOwn): Promise<string | null> {
   const known = pictures.get(path);
   if (known) {
     return known;
   }
-  const loading = authorizedRequest(path)
+  const loading = read(path)
     .then((response) => response.blob())
     .then((blob) => {
       const url = URL.createObjectURL(blob);
@@ -78,7 +79,15 @@ function ownPicture(path: string): Promise<string | null> {
  * The picture a project's own page offers, filling whatever holds it. Draws
  * nothing until it has loaded, so what is under it shows meanwhile.
  */
-export function OwnPicture({ path, alt = "" }: { path: string; alt?: string }) {
+export function OwnPicture({
+  path,
+  read,
+  alt = "",
+}: {
+  path: string;
+  read: ReadOwn;
+  alt?: string;
+}) {
   // Only our own routes need the sign-in. A picture the owner put up is at an
   // address that shows it to whoever holds it.
   const own = path.startsWith("/api/");
@@ -90,7 +99,7 @@ export function OwnPicture({ path, alt = "" }: { path: string; alt?: string }) {
       return undefined;
     }
     let live = true;
-    void ownPicture(path).then((arrived) => {
+    void ownPicture(path, read).then((arrived) => {
       if (live) {
         setFetched(arrived);
       }
@@ -98,7 +107,7 @@ export function OwnPicture({ path, alt = "" }: { path: string; alt?: string }) {
     return () => {
       live = false;
     };
-  }, [own, path]);
+  }, [own, path, read]);
   const url = own ? fetched : path;
   return url ? <Arriving key={url} src={url} alt={alt} /> : null;
 }

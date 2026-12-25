@@ -344,12 +344,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "return {",
-        "message": "The explicit open dictionary type on return value of `revisionDocument` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
-        "count": 3
-      },
-      {
         "file": "apps/web/src/utils/__tests__/logger.test.ts",
         "context": "consoleSpy = {",
         "message": "The explicit anonymous object type on binding `consoleSpy` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
@@ -658,24 +652,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/builders/__tests__/accountDeletionLifecycle.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({ adminDb: fakeDb }));",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/__tests__/accountDeletionLifecycle.test.ts",
-        "context": "vi.mock(\"firebase-admin/firestore\", () => ({ FieldValue: fieldValue }));",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({ adminDb: fakeDb }));",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/builders/__tests__/builderAccountLifecycleService.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
@@ -750,24 +726,6 @@
       {
         "file": "apps/web/src/lib/__tests__/pinnedHttpFetch.test.ts",
         "context": "vi.mock(\"node:https\", async (importOriginal) => {",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/__tests__/rateLimitOutage.test.ts",
-        "context": "vi.mock(\"@/lib/http/firestoreRateLimit\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/__tests__/rateLimitOutage.test.ts",
-        "context": "vi.mock(\"@/services/rateLimitConfig\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/__tests__/rateLimitOutage.test.ts",
-        "context": "vi.mock(\"@/utils/logger\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -964,12 +922,6 @@
       {
         "file": "apps/web/src/builders/accountLifecycle.ts",
         "context": "typeof value !== \"string\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/deletion.ts",
-        "context": "typeof data[\"handle\"] !== \"string\" ||",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -1340,12 +1292,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/http/apiKeyAuth.ts",
-        "context": "email: typeof data.email === \"string\" ? data.email : \"\",",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/lib/http/body.ts",
         "context": "if (typeof value !== \"object\" || value === null || Array.isArray(value)) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
@@ -1372,18 +1318,6 @@
       {
         "file": "apps/web/src/lib/http/collectionUrl.ts",
         "context": "if (typeof value !== \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/http/firestoreRateLimit.ts",
-        "context": "typeof value === \"number\" && Number.isFinite(value),",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/http/networkAuth.ts",
-        "context": "typeof decoded.email === \"string\" && decoded.email.trim()",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -1416,36 +1350,6 @@
         "context": "typeof input === \"object\" && input !== null",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 2
-      },
-      {
-        "file": "apps/web/src/organizations/policy.ts",
-        "context": "if (typeof value === \"string\") {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "if (typeof value === \"string\" && Number.isFinite(Date.parse(value))) {",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "return typeof value === \"number\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "typeof (value as { toDate?: unknown }).toDate === \"function\"",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "typeof value === \"object\" &&",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
       },
       {
         "file": "apps/web/src/services/__tests__/firebaseAuth.test.ts",
@@ -1972,12 +1876,6 @@
         "count": 2
       },
       {
-        "file": "apps/web/src/lib/http/firestoreRateLimit.ts",
-        "context": "(value: unknown) =>",
-        "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/lib/jsonLd.ts",
         "context": "export function serializeJsonLd(value: unknown): string {",
         "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
@@ -2068,18 +1966,6 @@
       {
         "file": "apps/web/app/api/builder/me/__tests__/route.test.ts",
         "context": "toClientSafeBuilder: vi.fn((value: Record<string, unknown>) => {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/mcp/publicNetwork.test.ts",
-        "context": "params?: Record<string, unknown>;",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/builders/__tests__/accountDeletionLifecycle.test.ts",
-        "context": "type Data = Record<string, unknown>;",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -2332,12 +2218,6 @@
       {
         "file": "apps/web/src/lib/http/body.ts",
         "context": "): Promise<Record<string, unknown>> {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "): Record<string, unknown> {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -2788,30 +2668,6 @@
         "count": 2
       },
       {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "const data = snapshot.data() as Record<string, unknown>;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 4
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "const date = (value as { toDate: () => Date }).toDate();",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "const parent = parentSnapshot.data() as Record<string, unknown>;",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-        "context": "typeof (value as { toDate?: unknown }).toDate === \"function\"",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/services/__tests__/firebaseAuth.test.ts",
         "context": "mockAuth: {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -2868,12 +2724,6 @@
       {
         "file": "apps/web/tests/landing-home.next.spec.ts",
         "context": "const publicFacts = (await publicFactsResponse.json()) as {",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/tests/performance.next.spec.ts",
-        "context": "const lsEntry = entry as PerformanceEntry & {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -3143,36 +2993,6 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/organizations/contracts.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This parser validates untrusted contract input before it receives a domain type.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.",
-      "count": 7
-    },
-    {
-      "file": "apps/web/src/organizations/repository.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "Each persisted evidence entry is checked before projection.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Each persisted evidence entry is checked before projection.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/organizations/repository.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This normalizer validates a raw persisted timestamp before parsing the aggregate.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted timestamp before parsing the aggregate.",
-      "count": 1
-    },
-    {
       "file": "apps/web/src/profile/public/record/__tests__/ownerActions.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
@@ -3270,46 +3090,6 @@
       ],
       "reason": "toasts render through sonner outside this tree; the test reads what was said and calls its Undo",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- toasts render through sonner outside this tree; the test reads what was said and calls its Undo",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This guard narrows raw persisted data before deletion decisions.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows raw persisted data before deletion decisions.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This normalizer validates a raw persisted grant timestamp.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted grant timestamp.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This normalizer validates a raw persisted revision value.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted revision value.",
-      "count": 1
-    },
-    {
-      "file": "apps/web/src/publicData/networkIdentityDeletion.ts",
-      "directive": "oxlint-disable-next-line",
-      "rules": [
-        "anti-slop/no-unknown-parameters"
-      ],
-      "reason": "This normalizer validates a raw persisted timestamp.",
-      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted timestamp.",
       "count": 1
     },
     {
