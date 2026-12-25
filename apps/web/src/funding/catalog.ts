@@ -12,6 +12,13 @@ import { todayIso } from "@/time/buffaloDate";
 const CATALOG: readonly FundingProgram[] =
   fundingCatalogSchema.parse(catalogJson);
 
+/** Every program we hold, open or not. */
+export function fundingProgramIds(
+  programs: readonly FundingProgram[] = CATALOG,
+): string[] {
+  return programs.map(({ id }) => id);
+}
+
 export const FUNDING_PATH = "/funding";
 
 export function fundingProgramPath(id: string): string {

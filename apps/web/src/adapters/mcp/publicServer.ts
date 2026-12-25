@@ -84,6 +84,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         readonly canManage: boolean;
         /** How many handoffs wait on the caller's key or its person (in-band wake). */
         readonly waitingCount?: () => Promise<number>;
+        /** Whether buffalo.week takes a cursor; its gate is off by default. */
+        readonly weekCursor?: boolean;
       };
   /** The caller has no key: say what works now and what asks them to sign in. */
   readonly signedOut?: boolean;
@@ -94,6 +96,13 @@ const OWN_WORK =
 
 const SIGNED_OUT =
   "Buffalo Projects needs no account for anything public: jobs, events, organizations, funding, places to sell and project checks work right now. The buffalo.* tools reach a person's own projects, teams, handoffs, saved searches and account, so calling one asks them to sign in, free. Call one only when your person wants their own work.";
+
+/** The site and the mark ride along, so a chat app draws them without reading the card. */
+export const PUBLIC_MCP_SERVER_INFO = {
+  ...PUBLIC_MCP_IDENTITY,
+  websiteUrl: PUBLIC_SITE_URL,
+  icons: PUBLIC_MCP_ICONS,
+};
 
 /**
  * Clients cut long instructions: Claude Code dropped everything past about
@@ -143,24 +152,15 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     signedOut,
     ...organizationOptions
   } = options;
-  const server = new McpServer(
-    // The site and the mark ride in serverInfo, so a chat app can draw them
-    // beside the connector without reading the card.
-    {
-      ...PUBLIC_MCP_IDENTITY,
-      websiteUrl: PUBLIC_SITE_URL,
-      icons: PUBLIC_MCP_ICONS,
-    },
-    {
-      instructions: [
-        signedOut ? SIGNED_OUT : OWN_WORK,
-        LIVE_SERVICE,
-        ...(record ? [RECORD_INSTRUCTIONS] : []),
-        ...PUBLIC_INSTRUCTIONS,
-        ...(finds ? [SHARE_FIND_INSTRUCTION] : []),
-      ].join("\n"),
-    },
-  );
+  const server = new McpServer(PUBLIC_MCP_SERVER_INFO, {
+    instructions: [
+      signedOut ? SIGNED_OUT : OWN_WORK,
+      LIVE_SERVICE,
+      ...(record ? [RECORD_INSTRUCTIONS] : []),
+      ...PUBLIC_INSTRUCTIONS,
+      ...(finds ? [SHARE_FIND_INSTRUCTION] : []),
+    ].join("\n"),
+  });
   creditPublicResults(server);
   registerOrganizationMcpTools(server, organizationOptions);
   server.registerTool(

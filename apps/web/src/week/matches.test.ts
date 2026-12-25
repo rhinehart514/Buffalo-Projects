@@ -109,6 +109,20 @@ describe("weekMatches", () => {
     expect(week.days.reduce((sum, count) => sum + count, 0)).toBe(3);
   });
 
+  it("keeps as many rows a search as it is asked for", () => {
+    const rows = (rowsPerSearch: number) =>
+      weekMatches({
+        items,
+        ledger,
+        searches: [search],
+        hidden: new Set(),
+        asOf: AS_OF,
+        rowsPerSearch,
+      }).searches[0]?.rows.map((row) => row.jobId);
+    expect(rows(1)).toEqual(["sous"]);
+    expect(rows(Infinity)).toEqual(["sous", "line"]);
+  });
+
   it("matches openings by place when a place is all the search says", () => {
     const rows = (query: string) =>
       weekMatches({

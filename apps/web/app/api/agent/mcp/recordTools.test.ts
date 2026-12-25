@@ -15,17 +15,23 @@ import {
   WEEK_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
 
-import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
+import {
+  createPublicMcpServer,
+  type PublicMcpServerOptions,
+} from "@/adapters/mcp/publicServer";
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
-async function withClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
+async function withClient<T>(
+  run: (client: Client) => Promise<T>,
+  record: PublicMcpServerOptions["record"] = true,
+): Promise<T> {
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
-  const server = createPublicMcpServer({ record: true });
+  const server = createPublicMcpServer({ record });
   const client = new Client({ name: "record-protocol-test", version: "0.0.0" });
   try {
     await Promise.all([
@@ -272,6 +278,29 @@ describe("project record tools", () => {
       .map((block) => block.text)
       .join("");
     expect(text).toContain("2026-12-09T15:00:00.000Z");
+  });
+
+  it("ask for what is new since a cursor, once that is open", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_week.secret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    const news = { news: [], cursor: "1.b", more: false, missed: false };
+    const fetcher = vi.fn().mockResolvedValue(Response.json(news));
+    vi.stubGlobal("fetch", fetcher);
+
+    const result = await withClient(
+      (client) =>
+        client.callTool({ name: "buffalo.week", arguments: { cursor: "1.a" } }),
+      { canManage: false, weekCursor: true },
+    );
+
+    const [input, init] = fetcher.mock.calls[0] as [
+      string | URL | Request,
+      RequestInit | undefined,
+    ];
+    expect(new Request(input, init).url).toBe(
+      "https://buffaloprojects.com/api/week?cursor=1.a",
+    );
+    expect(JSON.stringify(result.content)).toContain("1.b");
   });
 
   it("pass the record's refusal of a retired kind back to the agent", async () => {
