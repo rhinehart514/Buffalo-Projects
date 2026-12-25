@@ -857,10 +857,20 @@ test("a project's evidence is written only through the writer that leaves the ma
       "const [project, events] = await Promise.all([projectRef(db, id).get(), projectRef(db, id).collection(RECORD_COLLECTIONS.events).get()]);\ntx.set(events.docs[0].ref, data);",
     added:
       "await projectRef(db, id).collection(RECORD_COLLECTIONS.events).add(data);",
+    helped:
+      "function eventAt(one) { return child(db, id, RECORD_COLLECTIONS.events, one); }\ntx.delete(eventAt(data.id));",
+    helpedByArrow:
+      "const found = async () => (await projectRef(db, id).collection(RECORD_COLLECTIONS.events).get()).docs;\nfor (const doc of await found()) tx.delete(doc.ref);",
+    factsRead: "await sourceFactsOf(db, id).doc(data.id).delete();",
+    wholeCollection:
+      "await db.recursiveDelete(projectRef(db, id).collection(RECORD_COLLECTIONS.events));",
   };
   const fine = {
     reads:
       "const found = await projectRef(db, id).collection(RECORD_COLLECTIONS.events).get();\nconst byId = new Map();\nfor (const doc of found.docs) byId.set(doc.id, doc.data());\nreturn byId;",
+    helpedRead:
+      "const titles = async () => (await projectRef(db, id).collection(RECORD_COLLECTIONS.events).get()).docs.map((doc) => doc.data().title);\nconst found = new Set(await titles());\nfound.delete('x');\nfor (const title of await titles()) tx.set(projectRef(db, id), { title });",
+    wholeProject: "await db.recursiveDelete(projectRef(db, id));",
     elsewhere:
       "const [project, events] = await Promise.all([projectRef(db, id).get(), projectRef(db, id).collection(RECORD_COLLECTIONS.events).get()]);\nif (events.docs.length) tx.set(project.ref, data);",
     otherRef:

@@ -37,7 +37,8 @@ function fieldAt(data: DocumentData | undefined, field: string) {
     .reduce<DocumentData | undefined>((value, key) => value?.[key], data);
 }
 
-const EVIDENCE = /^(projectRecords\/[^/]+)\/record(?:Events|Sources|Facts)\//u;
+const EVIDENCE =
+  /^(projectRecords\/[^/]+)\/record(?:Events|Sources|Facts)(?:\/|$)/u;
 
 /**
  * A commit that changes a project's evidence replaces the project's mark too
@@ -329,6 +330,7 @@ export function createFirestoreFixture() {
       targets.map((target) => snapshot(target.path)),
     /** A document and everything stored under it. */
     recursiveDelete: async (target: { path: string }) => {
+      assertMarked([target.path]);
       for (const path of [...values.keys()]) {
         if (path === target.path || path.startsWith(`${target.path}/`)) {
           values.delete(path);

@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 // Finds writes to a project's evidence (its events, sources and source facts)
 // that skip projectRecord/evidenceStore.ts, whose writer replaces the
 // project's mark in the same commit. It follows references through a file's
-// own variables, callbacks and snapshots. A reference handed in from another
+// own variables, helpers, callbacks and snapshots. A reference handed in from another
 // file is the test database's to catch (apps/web/src/test/firestoreFixture.ts).
 
 const ts = createRequire(new URL("../apps/web/package.json", import.meta.url))(
@@ -12,7 +12,16 @@ const ts = createRequire(new URL("../apps/web/package.json", import.meta.url))(
 
 const NAMES = new Set(["recordEvents", "recordSources", "recordFacts"]);
 const KEYS = new Set(["events", "sources"]);
-const WRITES = new Set(["set", "create", "update", "delete", "add"]);
+const WRITES = new Set([
+  "set",
+  "create",
+  "update",
+  "delete",
+  "add",
+  "recursiveDelete",
+]);
+/** The one reference evidenceStore.ts hands out, for reading. */
+const FACTS_READ = "sourceFactsOf";
 /** Members of a reference, query or snapshot that still lead to its documents. */
 const LEADS_ON = new Set(["ref", "docs", "parent"]);
 /** Calls on one of those that hand back something else. */
@@ -57,6 +66,9 @@ function declarationOf(identifier) {
         ? [scope.initializer]
         : []),
     ];
+    for (const statement of scope.statements ?? [])
+      if (ts.isFunctionDeclaration(statement) && statement.name?.text === name)
+        found = { declaration: statement, path: [] };
     for (const list of lists)
       for (const declaration of list.declarations)
         bind(declaration.name, declaration);
@@ -66,7 +78,7 @@ function declarationOf(identifier) {
   return found;
 }
 
-/** What an inline callback hands back. */
+/** What a callback or helper hands back. */
 function returnsOf(callback) {
   if (!ts.isBlock(callback.body)) return [callback.body];
   const returned = [];
@@ -81,6 +93,16 @@ function returnsOf(callback) {
 
 const isCallback = (node) =>
   ts.isArrowFunction(node) || ts.isFunctionExpression(node);
+
+/** The function in this file that a call by name runs. */
+function helperOf(call) {
+  if (!ts.isIdentifier(call.expression)) return null;
+  const declaration = declarationOf(call.expression)?.declaration;
+  if (!declaration) return null;
+  if (ts.isFunctionDeclaration(declaration)) return declaration;
+  const value = declaration.initializer;
+  return value && isCallback(value) ? value : null;
+}
 
 /** Whether a value is a reference to evidence, or leads to one. */
 function leadsToEvidence(node, seen = new Set()) {
@@ -131,6 +153,9 @@ function leadsToEvidence(node, seen = new Set()) {
   if (ts.isArrayLiteralExpression(node)) return node.elements.some(leads);
   if (ts.isCallExpression(node)) {
     if (node.arguments.some(namesEvidence)) return true;
+    if (node.expression.getText() === FACTS_READ) return true;
+    const helper = helperOf(node);
+    if (helper?.body && returnsOf(helper).some(leads)) return true;
     const callback = node.arguments.find(isCallback);
     const on = ts.isPropertyAccessExpression(node.expression)
       ? node.expression
@@ -162,7 +187,8 @@ function leadsToEvidence(node, seen = new Set()) {
 export function evidenceWrites(path, source) {
   if (
     ![...NAMES].some((name) => source.includes(name)) &&
-    !source.includes("RECORD_COLLECTIONS")
+    !source.includes("RECORD_COLLECTIONS") &&
+    !source.includes(FACTS_READ)
   )
     return [];
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
