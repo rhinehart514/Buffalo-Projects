@@ -19,6 +19,7 @@ import { CopyButton } from "@/components/common/CopyButton";
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import {
   breadcrumbList,
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -69,8 +70,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       absolute: `${kit.title} in Buffalo, NY: ${salary}, jobs and outlook`,
     },
     description: metaDescription(kit.paragraph),
-    // A page with none of our own postings only repeats the state's figures.
-    robots: { index: kit.openings > 0, follow: true },
+    // A page with hardly any postings of our own only repeats the state's figures.
+    robots: {
+      index: kit.openings >= MIN_INDEXABLE_COLLECTION_JOBS,
+      follow: true,
+    },
   });
 }
 

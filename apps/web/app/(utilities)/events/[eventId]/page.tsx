@@ -27,7 +27,11 @@ import {
   type ComposedEventObject,
   findComposedOrganization,
 } from "@/composition/objects";
-import { findEndedEvent, type EndedEvent } from "@/events/endedEvent";
+import {
+  type EndedEvent,
+  endedEventInSearch,
+  findEndedEvent,
+} from "@/events/endedEvent";
 import {
   admissionWord,
   eventDayLabel,
@@ -219,7 +223,7 @@ function endedEventMetadata(ended: EndedEvent, today: string): Metadata {
     path: eventPath(ended.id),
     title: { absolute: title },
     description,
-    robots: { index: true, follow: true },
+    robots: { index: endedEventInSearch(ended.date, today), follow: true },
     share: {
       title,
       description,
@@ -404,7 +408,8 @@ export default async function EventDetailPage({ params }: Props) {
     if (closed) {
       return <ClosedEventListing closed={closed} />;
     }
-    // A past event keeps its page, and its rankings, while we hold its facts.
+    // A past event keeps its page while we hold its facts; search drops it
+    // after a few days (endedEventInSearch).
     const ended = findEndedEvent(eventId, {
       today: context.today,
       records: context.records,
@@ -766,6 +771,14 @@ export default async function EventDetailPage({ params }: Props) {
         label={`More events from ${view.host}`}
         rows={related.byHost}
       />
+      {upcomingDate ? (
+        <RelatedList
+          title={`Also on ${longDate(upcomingDate)}`}
+          label={`Other events on ${longDate(upcomingDate)}`}
+          rows={related.sameDay}
+          showDate={false}
+        />
+      ) : null}
     </EventRecord>
   );
 }
@@ -799,11 +812,14 @@ function RelatedList({
   label,
   rows,
   showName = true,
+  showDate = true,
 }: {
   title: string;
   label: string;
   rows: readonly RelatedEventLink[];
   showName?: boolean;
+  /** Off where the title already says the day; the venue stands instead. */
+  showDate?: boolean;
 }) {
   if (rows.length === 0) {
     return null;
@@ -813,7 +829,13 @@ function RelatedList({
       <h3 className={styles["asideTitle"]}>{title}</h3>
       {rows.map((row) => (
         <Link key={row.id} href={row.path}>
-          {showName ? `${row.name} · ${row.dateLabel}` : longDate(row.date)}
+          {!showName
+            ? longDate(row.date)
+            : showDate
+              ? `${row.name} · ${row.dateLabel}`
+              : row.place
+                ? `${row.name} · ${row.place}`
+                : row.name}
         </Link>
       ))}
     </nav>
