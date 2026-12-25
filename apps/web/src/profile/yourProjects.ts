@@ -28,8 +28,11 @@ export interface ShellYours {
   /** The builder's own name, for when the sign-in carries none. */
   readonly name: string | null;
   readonly projects: readonly ShellProject[];
-  /** Any project holds a connected source; without one the strip asks. */
-  readonly sourced: boolean;
+  /**
+   * Any project holds a connected source; without one the strip asks. Null
+   * when none was seen but a project couldn't be read, so nobody can say.
+   */
+  readonly sourced: boolean | null;
   /** Every project's days together, oldest first. */
   readonly strip: readonly (0 | 1)[];
   readonly daysWorked: number;
@@ -75,9 +78,10 @@ export function shellYours(
         : Array.from({ length: ROW_DAYS }, () => 0 as const),
       quiet: project.readings?.quiet ?? false,
     })),
-    sourced: projects.some(
-      (project) => (project.readings?.connected.length ?? 0) > 0,
-    ),
+    sourced:
+      projects.some(
+        (project) => (project.readings?.connected.length ?? 0) > 0,
+      ) || (projects.some((project) => !project.readings) ? null : false),
     strip,
     daysWorked: strip.filter((day) => day === 1).length,
     pace: paceOf(all).at(-1) ?? null,

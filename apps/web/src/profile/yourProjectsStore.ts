@@ -29,6 +29,8 @@ interface ShellYoursState {
 let reading = 0;
 /** Whose sidebar this page has already asked for: every part shares one read. */
 let askedFor: string | null = null;
+/** The last read failed, whole or in part: ask again at the next chance. */
+let missed = false;
 
 /**
  * The last read, kept for this tab only, so each page paints the sidebar at
@@ -115,11 +117,13 @@ export function createShellYoursStore(
         set({ yours: null });
         return;
       }
+      missed = false;
       await readOwner(uid, PROJECTS, reads.fetchYourProjects);
       const projects = peekOwnerRead<ShellProjectsRead | null>(uid, PROJECTS);
       if (!projects.at) {
         // The read failed with nothing held: the card waits.
         if (mine === reading) {
+          missed = true;
           set({ yours: null });
         }
         return;
@@ -137,6 +141,10 @@ export function createShellYoursStore(
       if (mine !== reading || useAuthStore.getState().user?.uid !== uid) {
         return;
       }
+      missed = due.some((id) => {
+        const held = heldFor(uid, id, looked);
+        return !held.at || held.error !== null;
+      });
       const yours = shellYours(
         projects.value?.name ?? null,
         items.map(({ project }) => ({
@@ -165,6 +173,10 @@ export function useShellYours(): ShellYours | null {
   useEffect(() => {
     if (uid) {
       if (askedFor === uid) {
+        // A phone's menu mounts this each time it opens: a second chance.
+        if (missed) {
+          void useShellYoursStore.getState().refresh();
+        }
         return;
       }
       askedFor = uid;
@@ -185,5 +197,17 @@ export function useShellYours(): ShellYours | null {
       }
     }
   }, [uid, initialized]);
+  useEffect(() => {
+    if (!uid) {
+      return undefined;
+    }
+    const back = () => {
+      if (missed) {
+        void useShellYoursStore.getState().refresh();
+      }
+    };
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [uid]);
   return uid ? yours : null;
 }

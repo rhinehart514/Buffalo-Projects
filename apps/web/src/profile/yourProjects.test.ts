@@ -69,9 +69,22 @@ describe("shellYours", () => {
   });
 
   it("asks for a source until one is connected, and says no pace below the floor", () => {
-    const yours = shellYours("Ada", [project("a", null)]);
+    const bare = project("a", []);
+    const yours = shellYours("Ada", [
+      {
+        ...bare,
+        readings: bare.readings && { ...bare.readings, connected: [] },
+      },
+    ]);
     expect(yours.sourced).toBe(false);
     expect(yours.daysWorked).toBe(0);
     expect(yours.pace).toBeNull();
+  });
+
+  it("doesn't claim nothing is connected when a project couldn't be read", () => {
+    expect(shellYours("Ada", [project("a", null)]).sourced).toBeNull();
+    // One that was read and has a source settles it.
+    const some = [project("a", null), project("b", [0])];
+    expect(shellYours("Ada", some).sourced).toBe(true);
   });
 });
