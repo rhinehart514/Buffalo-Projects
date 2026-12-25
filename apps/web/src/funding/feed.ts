@@ -6,10 +6,8 @@ import {
 } from "./contracts";
 
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
+import { FUNDING_FEED_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-
-export const FUNDING_FEED_PATH = `${FUNDING_PATH}/feed`;
-export const FUNDING_CALENDAR_PATH = `${FUNDING_PATH}/calendar.ics`;
 
 export const FUNDING_FEED_META: FeedMeta = {
   title: "Buffalo & WNY startup funding, accelerators and investors",

@@ -1122,6 +1122,110 @@ async function checkCanonicalRecordBoundaries(root, files) {
   return violations;
 }
 
+// Data files a browser module may carry on purpose: the module that computes
+// with the whole file, and nothing that only wants a constant beside it.
+const BROWSER_DATA_READERS = new Map([
+  [
+    "apps/web/src/funding/catalog.json",
+    // A project's funding route is worked out in the browser.
+    new Set([
+      "apps/web/src/profile/projects/Route.tsx",
+      "apps/web/src/profile/projects/Wants.tsx",
+    ]),
+  ],
+]);
+
+function hasDirective(source, directive) {
+  return new RegExp(
+    `^(?:\\s|/\\*[\\s\\S]*?\\*/|//[^\\n]*\\n)*["']${directive}["']`,
+    "u",
+  ).test(source);
+}
+
+/** The modules a file loads when it runs; TypeScript erases type-only imports. */
+function runtimeSpecifiers(source) {
+  const withoutTypes = source.replace(
+    /^[\t ]*(?:import|export)\s+(?:type\s+(?!from\b)[^"'`;]*?|\{(?:\s*type\s+[^,}]+,?)+\s*\}\s*)from\s*["'][^"']+["']/gmu,
+    "",
+  );
+  return extractModuleSpecifiers(withoutTypes);
+}
+
+// A data file (.json) imported anywhere below a "use client" module is sent to
+// every visitor of the pages using it, and grows with the data. The events
+// snapshot once rode the site header on every page for three path strings.
+async function checkBrowserData(root, files) {
+  const sources = new Map();
+  for (const file of files) {
+    if (file.startsWith("apps/web/") && isProductionSourceFile(file)) {
+      sources.set(file, await readFile(join(root, file), "utf8"));
+    }
+  }
+  const imports = new Map();
+  const importsOf = (file) => {
+    if (!imports.has(file)) {
+      const source = sources.get(file) ?? "";
+      // A server action's body stays on the server.
+      const specifiers = hasDirective(source, "use server")
+        ? []
+        : runtimeSpecifiers(source);
+      imports.set(
+        file,
+        specifiers.flatMap((specifier) => {
+          const path = importedPathForSpecifier(root, file, specifier);
+          if (!path) return [];
+          if (path.endsWith(".json")) return [path];
+          const found = [
+            path,
+            ...[...SOURCE_EXTENSIONS].flatMap((extension) => [
+              `${path}${extension}`,
+              `${path}/index${extension}`,
+            ]),
+          ].find((candidate) => sources.has(candidate));
+          return found ? [found] : [];
+        }),
+      );
+    }
+    return imports.get(file);
+  };
+
+  const clients = new Set(
+    [...sources]
+      .filter(([, source]) => hasDirective(source, "use client"))
+      .map(([file]) => file),
+  );
+  const violations = [];
+  for (const client of clients) {
+    const cameFrom = new Map([[client, null]]);
+    // Each client module answers for its own imports, so the walk stops at the
+    // next one. A Map takes additions while it is being walked.
+    for (const file of cameFrom.keys()) {
+      if (file !== client && clients.has(file)) continue;
+      for (const imported of importsOf(file)) {
+        if (!cameFrom.has(imported)) cameFrom.set(imported, file);
+      }
+    }
+    for (const data of cameFrom.keys()) {
+      if (
+        !data.endsWith(".json") ||
+        BROWSER_DATA_READERS.get(data)?.has(client)
+      ) {
+        continue;
+      }
+      const chain = [];
+      for (let at = data; at; at = cameFrom.get(at)) chain.unshift(at);
+      violations.push(
+        violation(
+          "browser-data-import",
+          client,
+          `this browser module carries the whole data file ${data} to every visitor (${chain.join(" -> ")}). Move the constant or function it needs into a module that doesn't import the data (like lib/pagePaths.ts), or read the data on the server and pass what's shown as props`,
+        ),
+      );
+    }
+  }
+  return violations;
+}
+
 const ARCHITECTURE_DOC = "docs/architecture.md";
 
 async function directoryNames(root, directory) {
@@ -1257,6 +1361,7 @@ export async function collectArchitectureViolations(root = process.cwd()) {
     ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),
     ...(await checkOpportunityContainment(absoluteRoot, files)),
     ...(await checkRetiredProductSurfaces(absoluteRoot, files)),
+    ...(await checkBrowserData(absoluteRoot, files)),
     ...(await checkWebFolderRegistry(absoluteRoot)),
   ].sort(
     (a, b) => a.file.localeCompare(b.file) || a.code.localeCompare(b.code),
