@@ -5,7 +5,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { say } from "@/components/patterns/Say/say";
 import { useYourProjects } from "@/profile/ownerData";
 import type { YourProject } from "@/profile/public/record/ownerActions";
-import type { AddedItem, AddedRead } from "@/projectRecord/added";
+import {
+  ADDED_PROJECTS_MAX,
+  type AddedAcrossRead,
+  type AddedItem,
+  type AddedRead,
+} from "@/projectRecord/added";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 import {
@@ -30,6 +35,48 @@ const fetchAdded = (projectId: string) =>
   clientRequest<AddedRead>(url(projectId), { cache: "no-store" }).then(
     (read) => read.added,
   );
+
+/** Many projects' added things, in one request for every ADDED_PROJECTS_MAX. */
+async function fetchAddedAcross(
+  projectIds: readonly string[],
+): Promise<AddedAcrossRead["added"]> {
+  const { added } = await clientRequest<AddedAcrossRead>(
+    "/api/projects/added",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ projectIds }),
+      cache: "no-store",
+    },
+  );
+  return added;
+}
+
+/**
+ * Reads these projects into the entry each one's own page reads, asking only
+ * for those not held fresh or already on their way.
+ */
+function readAcross(uid: string, projectIds: readonly string[]): void {
+  const due: string[] = [];
+  // Asked once the loop below has filled `due`.
+  const pages = Promise.resolve().then(() =>
+    Array.from({ length: Math.ceil(due.length / ADDED_PROJECTS_MAX) }, (_, n) =>
+      fetchAddedAcross(
+        due.slice(n * ADDED_PROJECTS_MAX, (n + 1) * ADDED_PROJECTS_MAX),
+      ),
+    ),
+  );
+  for (const id of projectIds) {
+    void readOwner(uid, addedKey(id), async () => {
+      const page = Math.floor((due.push(id) - 1) / ADDED_PROJECTS_MAX);
+      const items = (await (await pages)[page])?.[id];
+      if (!items) {
+        throw new Error("It didn’t load.");
+      }
+      return items;
+    });
+  }
+}
 
 const send = (method: "PUT" | "DELETE", projectId: string, path: string) =>
   clientRequest<{ ok: true }>(
@@ -103,10 +150,8 @@ export function useAddedAcross(
 ): Readonly<Record<string, readonly AddedItem[]>> | null {
   useOwnerReads();
   useEffect(() => {
-    if (uid) {
-      for (const id of projectIds ?? []) {
-        void readOwner(uid, addedKey(id), () => fetchAdded(id));
-      }
+    if (uid && projectIds) {
+      readAcross(uid, projectIds);
     }
   }, [uid, projectIds]);
   if (!uid || !projectIds) {

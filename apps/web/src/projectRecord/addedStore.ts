@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recordProjectSchema } from "@buffalo/schema";
 import type {
   Firestore,
   QueryDocumentSnapshot,
@@ -22,6 +23,7 @@ import {
 import { type KeptNow, readKept } from "@/listings/kept";
 import { resolveListing } from "@/listings/resolve";
 import { todayIso } from "@/time/buffaloDate";
+import { logger } from "@/utils/logger";
 
 /*
  * What a project's people added to it (docs/product.md). It sits under
@@ -103,6 +105,21 @@ const storedRows = (docs: readonly QueryDocumentSnapshot[]) =>
     return stored ? [{ doc, stored }] : [];
   });
 
+const addedRows = async (db: Firestore, projectId: string) =>
+  storedRows(
+    (
+      await projectRef(db, projectId)
+        .collection(RECORD_COLLECTIONS.added)
+        .limit(ADDED_MAX)
+        .get()
+    ).docs,
+  );
+
+const dayOf = (item: AddedItem) => aheadDay(item) ?? "9999";
+/** Soonest first, then undated. */
+const soonest = (a: AddedItem, b: AddedItem) =>
+  dayOf(a).localeCompare(dayOf(b)) || a.title.localeCompare(b.title);
+
 /** Everything on the project still ahead of it, soonest first, then undated. */
 export async function readAdded(
   db: Firestore,
@@ -111,17 +128,57 @@ export async function readAdded(
   now: Date,
 ): Promise<AddedItem[]> {
   authorize(grant, await loadProject(db, projectId), "read");
-  const snap = await projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.added)
-    .limit(ADDED_MAX)
-    .get();
-  const dayOf = (item: AddedItem) => aheadDay(item) ?? "9999";
-  return (await stillAhead(storedRows(snap.docs), now))
+  return (await stillAhead(await addedRows(db, projectId), now))
     .map(({ item }) => item)
-    .sort(
-      (a, b) =>
-        dayOf(a).localeCompare(dayOf(b)) || a.title.localeCompare(b.title),
-    );
+    .sort(soonest);
+}
+
+/**
+ * `readAdded` for many projects at once, by project. Each is authorized on
+ * its own: one this grant may not read, or that didn't load, is left out and
+ * never holds back the rest.
+ */
+export async function readAddedAcross(
+  db: Firestore,
+  grant: ActorGrant,
+  projectIds: readonly string[],
+  now: Date,
+): Promise<Record<string, AddedItem[]>> {
+  const ids = [...new Set(projectIds)];
+  if (!ids.length) {
+    return {};
+  }
+  const snaps = await db.getAll(...ids.map((id) => projectRef(db, id)));
+  const loaded = await Promise.allSettled(
+    snaps.map(async (snap) => {
+      if (!snap.exists) {
+        throw new RecordRuleBroken("not-found", "Project is unavailable");
+      }
+      authorize(grant, recordProjectSchema.parse(snap.data()), "read");
+      return { id: snap.id, rows: await addedRows(db, snap.id) };
+    }),
+  );
+  const read = loaded.flatMap((each) => {
+    if (each.status === "fulfilled") {
+      return [each.value];
+    }
+    if (!(each.reason instanceof RecordRuleBroken)) {
+      logger.error("[added] one project didn't load", each.reason);
+    }
+    return [];
+  });
+  const added = Object.fromEntries(
+    read.map(({ id }): [string, AddedItem[]] => [id, []]),
+  );
+  // Every project's rows against the listings in one pass.
+  const rows = read.flatMap(({ id, rows: own }) =>
+    own.map(({ stored }) => ({ id, stored })),
+  );
+  for (const { row, item } of await stillAhead(rows, now)) {
+    added[row.id]?.push(item);
+  }
+  Object.values(added).forEach((items) => items.sort(soonest));
+  return added;
 }
 
 /** The rows `readAdded` no longer shows, so nobody could take them off by hand. */
