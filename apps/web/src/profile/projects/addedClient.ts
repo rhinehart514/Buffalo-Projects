@@ -9,11 +9,10 @@ import type { AddedItem, AddedRead } from "@/projectRecord/added";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 import {
+  changeOwner,
   readOwner,
   useOwnerRead,
   useHeldReads,
-  writeOwner,
-  peekOwnerRead,
 } from "@/stores/ownerReads";
 
 /*
@@ -101,12 +100,9 @@ export function useAddedAcross(
   uid: string | null,
   projectIds: readonly string[] | null,
 ): Readonly<Record<string, readonly AddedItem[]>> | null {
-  const keys = useMemo(() => (projectIds ?? []).map(addedKey), [projectIds]);
   // Held back until every one has answered, so each landing alone draws nothing.
-  const reads = useHeldReads(keys, () => {
-    const all = keys.map((key) =>
-      peekOwnerRead<readonly AddedItem[]>(uid, key),
-    );
+  const reads = useHeldReads<readonly AddedItem[]>(uid, (held) => {
+    const all = (projectIds ?? []).map((id) => held(addedKey(id)));
     return all.every((read) => read.at || read.error) ? all : [];
   });
   useEffect(() => {
@@ -157,11 +153,7 @@ export function useAdded(projectId: string | null) {
       const move = async (add: boolean) => {
         await send(add ? "PUT" : "DELETE", projectId, path);
         if (!add) {
-          const key = addedKey(projectId);
-          const held = peekOwnerRead<readonly AddedItem[]>(uid, key).value;
-          writeOwner(
-            uid,
-            key,
+          changeOwner<readonly AddedItem[]>(uid, addedKey(projectId), (held) =>
             (held ?? []).filter((each) => each.path !== path),
           );
         }

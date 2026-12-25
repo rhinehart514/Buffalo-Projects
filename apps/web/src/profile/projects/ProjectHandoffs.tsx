@@ -45,10 +45,11 @@ export function useHandoffs(uid: string | null, projectId: string) {
     uid,
     handoffsKey(projectId, "all"),
   );
-  const load = useCallback(
-    () => (uid ? readHandoffs(uid, projectId, "all") : Promise.resolve()),
-    [uid, projectId],
-  );
+  const load = useCallback(async () => {
+    if (uid) {
+      await readHandoffs(uid, projectId, "all");
+    }
+  }, [uid, projectId]);
 
   useEffect(() => {
     void load();

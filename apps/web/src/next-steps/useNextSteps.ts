@@ -10,7 +10,7 @@ import {
 import { emptyNextSteps, type NextStepsData } from "./contracts";
 
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead, readOwner, useOwnerRead } from "@/stores/ownerReads";
+import { readOwner, useOwnerRead } from "@/stores/ownerReads";
 
 const KEY = "next-steps";
 
@@ -27,12 +27,12 @@ async function reread(uid: string): Promise<boolean> {
     return false;
   }
   const changedAt = performance.now();
-  await readOwner(uid, KEY, load, { force: true });
+  let read = await readOwner(uid, KEY, load, { force: true });
   if (readLeftAt < changedAt) {
     // That was a read already on its way when the change was made.
-    await readOwner(uid, KEY, load, { force: true });
+    read = await readOwner(uid, KEY, load, { force: true });
   }
-  return peekOwnerRead(uid, KEY).error === null;
+  return read.error === null;
 }
 
 /**

@@ -75,7 +75,7 @@ import { queueOf } from "@/projectRecord/queue";
 import { repoFullName } from "@/projectRecord/repoName";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead, readOwner, useHeldRead } from "@/stores/ownerReads";
+import { readOwner, useHeldRead } from "@/stores/ownerReads";
 import { TeamJoin, TeamPanel, teamInAddress } from "@/teams/TeamPanel";
 
 /*
@@ -218,10 +218,10 @@ export function ProjectsHome({
   const since = looked.at ? (looked.value ?? null) : undefined;
   const lookedAt = since ?? null;
   useEffect(() => {
-    if (uid && !peekOwnerRead(uid, LOOKED).at) {
+    if (uid && !looked.at) {
       void readOwner(uid, LOOKED, fetchLookedAt);
     }
-  }, [uid]);
+  }, [uid, looked.at]);
   // Until the marks are read, the plain readings (the same charts) show.
   const held = useReadings(uid, readingIds, lookedAt);
   const readings: Readings = projectsRead.value === undefined ? WAITING : held;
@@ -245,8 +245,9 @@ export function ProjectsHome({
     if (!uid) {
       return;
     }
-    await readOwner(uid, PROJECTS, fetchYourProjects, { force: true });
-    const value = peekOwnerRead<YourProjects | null>(uid, PROJECTS).value;
+    const { value } = await readOwner(uid, PROJECTS, fetchYourProjects, {
+      force: true,
+    });
     await readMeasures(
       (value?.projects ?? [])
         .filter((item) => item.project.status !== "paused")

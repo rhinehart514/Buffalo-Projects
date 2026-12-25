@@ -27,7 +27,7 @@ import { FromBuffaloItems } from "@/profile/projects/ProjectAhead";
 import { SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead, useHeldRead } from "@/stores/ownerReads";
+import { useHeldRead } from "@/stores/ownerReads";
 import type { MyTeam } from "@/teams/client";
 
 /*
@@ -155,8 +155,8 @@ export function RowHandOff({
       return;
     }
     let live = true;
-    void readHandoffs(uid, projectId, "open").then(() => {
-      if (live && !peekOwnerRead<HandoffsRead>(uid, key).value) {
+    void readHandoffs(uid, projectId, "open").then(({ value }) => {
+      if (live && !value) {
         failed("That project's people didn't load. Try again.");
         onClose();
       }

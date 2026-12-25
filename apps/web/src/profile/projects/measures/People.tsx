@@ -31,11 +31,7 @@ import {
   type LaneHandoff,
 } from "@/projectRecord/lanes";
 import { ESCALATE_DAYS } from "@/projectRecord/queue";
-import {
-  type OwnerRead,
-  peekOwnerRead,
-  useHeldReads,
-} from "@/stores/ownerReads";
+import { type OwnerRead, useHeldReads } from "@/stores/ownerReads";
 
 // The board by person: a lane for each person and agent holding a
 // move on the projects in view, read from each project's open handoffs,
@@ -112,9 +108,8 @@ function useOpenHandoffs(
   const [attempt, setAttempt] = useState(0);
   const key = projectIds.join(",");
   const ids = useMemo(() => (key ? key.split(",") : []), [key]);
-  const keys = useMemo(() => ids.map((id) => handoffsKey(id, "open")), [ids]);
-  const held = useHeldReads(keys, () =>
-    keys.map((each) => peekOwnerRead<HandoffsRead>(uid, each)),
+  const held = useHeldReads<HandoffsRead>(uid, (read) =>
+    ids.map((id) => read(handoffsKey(id, "open"))),
   );
   useEffect(() => {
     let live = true;

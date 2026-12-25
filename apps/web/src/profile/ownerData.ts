@@ -18,7 +18,6 @@ import {
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { readYourSources, type YourSources } from "@/profile/sources/actions";
-import type { AgentsView } from "@/projectRecord/agentsContract";
 import type { People } from "@/projectRecord/contracts";
 import type { Closer } from "@/projectRecord/doneWhen";
 import type { HandoffRead, HandoffTarget } from "@/projectRecord/handoffStore";
@@ -30,7 +29,6 @@ import {
 } from "@/services/http/clientRequest";
 import {
   type OwnerRead,
-  peekOwnerRead,
   readOwner,
   readOwnerMany,
   useHeldReads,
@@ -139,18 +137,15 @@ export type ReadingsState =
  * come a moment later.
  */
 function shownReading(
-  uid: string | null,
+  held: (key: string) => OwnerRead<ProjectReadings | null>,
   id: string,
   since: string | null,
 ): OwnerRead<ProjectReadings | null> {
-  const own = peekOwnerRead<ProjectReadings | null>(
-    uid,
-    readingsKey(id, since),
-  );
+  const own = held(readingsKey(id, since));
   if (own.at || !since) {
     return own;
   }
-  const plain = peekOwnerRead<ProjectReadings | null>(uid, readingsKey(id));
+  const plain = held(readingsKey(id));
   return plain.at ? plain : own;
 }
 
@@ -160,15 +155,8 @@ export function useReadings(
   projectIds: readonly string[],
   since: string | null = null,
 ): ReadingsState {
-  const keys = useMemo(
-    () =>
-      projectIds.flatMap((id) =>
-        since ? [readingsKey(id, since), readingsKey(id)] : [readingsKey(id)],
-      ),
-    [projectIds, since],
-  );
-  const reads = useHeldReads(keys, () =>
-    projectIds.map((id) => shownReading(uid, id, since)),
+  const reads = useHeldReads<ProjectReadings | null>(uid, (held) =>
+    projectIds.map((id) => shownReading(held, id, since)),
   );
   return useMemo(() => {
     const value: Record<string, ProjectReadings> = {};
@@ -214,7 +202,7 @@ export function readHandoffs(
   uid: string,
   projectId: string,
   state: HandoffsAsked,
-): Promise<void> {
+): Promise<OwnerRead<HandoffsRead>> {
   return readOwner(
     uid,
     handoffsKey(projectId, state),
@@ -240,19 +228,19 @@ export function useYourSources(uid: string | null) {
  * your projects and their readings, your sources, and your agents.
  */
 export function warmOwnerReads(uid: string): Promise<void> {
-  const projects = readOwner(uid, PROJECTS, fetchYourProjects).then(() => {
-    const held = peekOwnerRead<YourProjects | null>(uid, PROJECTS).value;
-    const ids = (held?.projects ?? [])
-      .filter((item) => item.project.status !== "paused")
-      .map((item) => item.project.id);
-    return ids.length ? readReadings(uid, ids) : undefined;
-  });
+  const projects = readOwner(uid, PROJECTS, fetchYourProjects).then(
+    ({ value }) => {
+      const ids = (value?.projects ?? [])
+        .filter((item) => item.project.status !== "paused")
+        .map((item) => item.project.id);
+      return ids.length ? readReadings(uid, ids) : undefined;
+    },
+  );
   const sources = readOwner(uid, SOURCES, fetchYourSources);
   const agents = readOwner(uid, agentsViewKey(agentsApi), () =>
     agentsApi.read(),
-  ).then(() => {
-    const view = peekOwnerRead<AgentsView>(uid, agentsViewKey(agentsApi)).value;
-    const ids = view?.projects.map((project) => project.id) ?? [];
+  ).then(({ value }) => {
+    const ids = value?.projects.map((project) => project.id) ?? [];
     return readOwner(uid, agentHelpKey(agentsApi, ids), () =>
       readAgentHelp(agentsApi, ids),
     );
