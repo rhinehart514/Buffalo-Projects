@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { boardConfig, boardSystemFromUrl, collectorSchema } from "./boards";
 import { detectEmployer, isPlanVehicle, type FinderDeps } from "./detect";
 import {
+  casedAs,
   displayName,
   domainGuesses,
   isDirectoryHost,
@@ -11,6 +12,7 @@ import {
   namesWesternNewYork,
   onlyWnyAddresses,
   ownsAddress,
+  publicName,
 } from "./names";
 import { openingsOnPage } from "./pages";
 import { registeredSources } from "./registered";
@@ -309,5 +311,81 @@ describe("a bot challenge", () => {
   it("is recognized, and an ordinary page is not", () => {
     expect(isChallengePage(403, "<title>Just a moment...</title>")).toBe(true);
     expect(isChallengePage(200, "<title>Careers</title> captcha")).toBe(false);
+  });
+});
+
+describe("a trade name", () => {
+  const filing: EmployerTarget = {
+    name: "NGB CORPORATION",
+    city: "Amherst",
+    zip: "14228",
+    businessCode: "334500",
+    website: "https://stellartech.com/",
+    tradeName: "Stellar Technology",
+  };
+  const site = (address: string) =>
+    deps(
+      fakeWeb({
+        "https://stellartech.com/": `<p>STELLAR TECHNOLOGY, ${address}. Stellar Technology</p><a href="/careers">Careers</a>`,
+        "https://stellartech.com/careers":
+          "<table><tr><td>&bull; <a href='/a.pdf'>Assembler</a></td><td><a href='/b.pdf'>Test Technician</a></td></tr></table><p>We are hiring</p>",
+      }),
+    );
+
+  it("names the source, keeps the filed name, and says how it is tied", async () => {
+    const check = await detectEmployer(filing, site("Amherst, NY 14228"));
+    expect(check.website?.tie).toBe("zip");
+    expect(check.candidate?.source.organization).toBe("Stellar Technology");
+    expect(check.candidate?.collector).toMatchObject({
+      organizationAliases: ["Ngb"],
+    });
+    const other = await detectEmployer(filing, site("Buffalo, NY 14202"));
+    expect(other.website?.tie).toBe("unverified");
+  });
+});
+
+describe("public names and places", () => {
+  it("drops the legal shell and keeps the site's capitals", () => {
+    expect(publicName("ACME OPERATING, LLC")).toBe("Acme");
+    expect(publicName("SMITH AND HOLDINGS")).toBe("Smith");
+    expect(casedAs("Pcb Piezotronics", "PCB Piezotronics, PCB sensors")).toBe(
+      "PCB Piezotronics",
+    );
+  });
+
+  it("is local only when no address is elsewhere", () => {
+    expect(onlyWnyAddresses("Visit us in Orchard Park, NY")).toBe(true);
+    expect(onlyWnyAddresses("Buffalo, NY 14202. Rochester, NY")).toBe(false);
+    expect(onlyWnyAddresses("Buffalo, NY 14202. Cleveland, OH")).toBe(false);
+  });
+});
+
+describe("public names from cut-off filings and shouting menus", () => {
+  it("drops the cut-off tail and legal form", () => {
+    expect(publicName("GIRL SCOUTS OF WESTERN NEW YORK, IN")).toBe(
+      "Girl Scouts of Western New York",
+    );
+    expect(publicName("WATTS ARCHITECTURE & ENGINEERING, D.P.C.")).toBe(
+      "Watts Architecture & Engineering",
+    );
+  });
+
+  it("keeps small words and hyphenated tails as they are", () => {
+    expect(
+      casedAs("Lexington Co-op School of Art", "CO-OP SCHOOL OF ART Lexington"),
+    ).toBe("Lexington CO-op SCHOOL of ART");
+  });
+});
+
+describe("another company's board and a place merely mentioned", () => {
+  it("still counts a site as local when it only mentions a city", () => {
+    expect(
+      onlyWnyAddresses(
+        "South Wales, NY 14139. A museum in Charlotte, NC used our tile.",
+      ),
+    ).toBe(true);
+    expect(
+      onlyWnyAddresses("Sanborn, NY 14132. 1122 Bethel Road Coppell, TX 75019"),
+    ).toBe(false);
   });
 });

@@ -4,12 +4,20 @@ import { SectorSchema, SourceTierSchema } from "../schema";
 
 /** What the finder is given about one employer, and what it hands back. */
 
+/** Where a source ties the filed company to the name or address proposed. */
+const EvidenceSchema = z.object({ url: z.string().url(), quote: z.string() });
+
 export const EmployerTargetSchema = z.object({
   /** The name as filed with the Department of Labor. */
   name: z.string().min(1),
   city: z.string().min(1),
   businessCode: z.string().nullable(),
   activeParticipants: z.number().int().optional(),
+  /** The ZIP the filing was made from. */
+  zip: z.string().optional(),
+  /** The name the public knows it by, when that is not the filed one. */
+  tradeName: z.string().optional(),
+  evidence: EvidenceSchema.optional(),
   /** A website someone proposed. It counts only once the site proves it. */
   website: z.string().url().optional(),
   careersUrl: z.string().url().optional(),
@@ -22,6 +30,8 @@ export const HintsSchema = z.array(
     name: z.string().min(1),
     website: z.string().url().nullish(),
     careersUrl: z.string().url().nullish(),
+    tradeName: z.string().nullish(),
+    evidence: EvidenceSchema.nullish().catch(null),
   }),
 );
 
@@ -65,7 +75,18 @@ export const EmployerCheckSchema = z.object({
   businessCode: z.string().nullable(),
   activeParticipants: z.number().int().optional(),
   checkedAt: z.string(),
-  website: z.object({ url: z.string(), how: z.string() }).nullable(),
+  website: z
+    .object({
+      url: z.string(),
+      how: z.string(),
+      /**
+       * What shows the site is the filed company's: it names it, prints its
+       * filing ZIP, or an evidence quote was found where the hint said.
+       * `unverified` is a trade name only the hint ties to the filing.
+       */
+      tie: z.enum(["filed-name", "zip", "quote", "unverified"]).optional(),
+    })
+    .nullable(),
   careersUrl: z.string().nullable(),
   /** The hiring system the status stands on. */
   system: z.string().nullable(),
