@@ -1,14 +1,23 @@
 import "server-only";
 
-import type { RecordChange } from "@buffalo/schema";
+import {
+  recordProjectSchema,
+  type RecordChange,
+  type RecordProject,
+} from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { authorizeTeam } from "./access";
 import { membershipOf, readTeam } from "./store";
 
-import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
-import { listProjectHandoffs } from "@/projectRecord/handoffStore";
-import { loadProject, readChanges } from "@/projectRecord/store";
+import { projectRef } from "@/projectRecord/collectionsStore";
+import {
+  authorize,
+  RecordRuleBroken,
+  type ActorGrant,
+} from "@/projectRecord/core";
+import { readOpenHandoffsOf } from "@/projectRecord/handoffStore";
+import { readChangesAfterCheck } from "@/projectRecord/store";
 import { teamLinks } from "@/projectRecord/teamLinksStore";
 
 // A team's catch-up (docs/mcp.md, Teams): what is open between its
@@ -61,6 +70,34 @@ function party(
     : (names.get(value.id) ?? "Someone");
 }
 
+/** The projects among these the caller may read, in order, from one read. */
+async function readableProjects(
+  db: Firestore,
+  grant: ActorGrant,
+  ids: readonly string[],
+): Promise<RecordProject[]> {
+  if (!ids.length) {
+    return [];
+  }
+  const snaps = await db.getAll(...ids.map((id) => projectRef(db, id)));
+  return snaps.flatMap((snap) => {
+    if (!snap.exists) {
+      return [];
+    }
+    const project = recordProjectSchema.parse(snap.data());
+    try {
+      authorize(grant, project, "read");
+      return [project];
+    } catch (error) {
+      // A project this caller can't read (yet) is left out, not an error.
+      if (error instanceof RecordRuleBroken) {
+        return [];
+      }
+      throw error;
+    }
+  });
+}
+
 export async function readTeamCatchUp(
   db: Firestore,
   grant: ActorGrant,
@@ -77,28 +114,19 @@ export async function readTeamCatchUp(
   const ids = (await teamLinks(db, teamId))
     .map((link) => link.projectId)
     .filter((id) => !reach || reach.includes(id));
-  const read = await Promise.all(
-    ids.map(async (projectId) => {
-      try {
-        const [project, listed, changed] = await Promise.all([
-          loadProject(db, projectId),
-          listProjectHandoffs(db, grant, projectId, { openOnly: true }),
-          readChanges(db, grant, projectId, {
-            since,
-            limit: PER_PROJECT,
-            now,
-          }),
-        ]);
-        return { projectId, projectName: project.name, listed, changed };
-      } catch (error) {
-        // A project this caller can't read (yet) is left out, not an error.
-        if (error instanceof RecordRuleBroken) {
-          return null;
-        }
-        throw error;
-      }
-    }),
-  );
+  const projects = await readableProjects(db, grant, ids);
+  const [{ open: handoffs, people }, changed] = await Promise.all([
+    readOpenHandoffsOf(db, grant, projects),
+    Promise.all(
+      projects.map((project) =>
+        readChangesAfterCheck(db, project.id, {
+          since,
+          limit: PER_PROJECT,
+          now,
+        }),
+      ),
+    ),
+  ]);
   const names = new Map<string, string>();
   const open: TeamHandoff[] = [];
   const changes: Array<
@@ -106,19 +134,17 @@ export async function readTeamCatchUp(
   > = [];
   let cursor = null as string | null;
   let more = false;
-  for (const entry of read) {
-    if (!entry) {
-      continue;
-    }
-    for (const target of entry.listed.canHandTo) {
-      if (target.to.kind === "person") {
-        names.set(target.to.id, target.name);
+  for (const [i, project] of projects.entries()) {
+    const recorded = changed[i]!;
+    // Only people who work on a project are named; a viewer is "Someone".
+    for (const [uid, role] of Object.entries(project.members)) {
+      if (role !== "viewer") {
+        names.set(uid, people[uid]?.name ?? "Someone");
       }
     }
-    const { projectName } = entry;
-    for (const handoff of entry.listed.handoffs) {
+    for (const handoff of handoffs.get(project.id) ?? []) {
       open.push({
-        projectId: entry.projectId,
+        projectId: project.id,
         projectName: handoff.projectName,
         id: handoff.id,
         ask: handoff.ask,
@@ -132,17 +158,19 @@ export async function readTeamCatchUp(
         updatedAt: handoff.updatedAt,
       });
     }
-    for (const change of entry.changed.changes) {
-      changes.push({ ...change, projectId: entry.projectId, projectName });
+    for (const change of recorded.changes) {
+      changes.push({
+        ...change,
+        projectId: project.id,
+        projectName: project.name,
+      });
     }
     // Where to pick up: the earliest point any project still has more after.
-    if (entry.changed.more && entry.changed.cursor) {
+    if (recorded.more && recorded.cursor) {
       more = true;
-      cursor =
-        cursor && cursor < entry.changed.cursor ? cursor : entry.changed.cursor;
-    } else if (!more && entry.changed.cursor) {
-      cursor =
-        cursor && cursor > entry.changed.cursor ? cursor : entry.changed.cursor;
+      cursor = cursor && cursor < recorded.cursor ? cursor : recorded.cursor;
+    } else if (!more && recorded.cursor) {
+      cursor = cursor && cursor > recorded.cursor ? cursor : recorded.cursor;
     }
   }
   changes.sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));

@@ -1069,6 +1069,53 @@ export async function listProjectHandoffs(
   };
 }
 
+/**
+ * The open handoffs of projects the caller was already let read, by project
+ * id: the same ones, read the same way, as listProjectHandoffs with openOnly,
+ * without the finished history, sources, rules and keys it also reads. Names
+ * come back once for everyone the handoffs mention.
+ */
+export async function readOpenHandoffsOf(
+  db: Firestore,
+  grant: ActorGrant,
+  projects: readonly RecordProject[],
+): Promise<{ open: Map<string, HandoffRead[]>; people: People }> {
+  const found = await Promise.all(
+    projects.map(async (project) => {
+      const snap = await handoffs(db)
+        .where("projectId", "==", project.id)
+        .where("open", "==", true)
+        .limit(HANDOFF_LIMITS.openPerProject)
+        .get();
+      return {
+        project,
+        listed: parsed(snap)
+          .map(({ handoff }) => handoff)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      };
+    }),
+  );
+  // readPeople names 200 at most, and a big team can mention more.
+  const uids = [
+    ...new Set(found.flatMap(({ listed }) => listed.flatMap(namesFor))),
+  ];
+  const people: People = {};
+  for (let i = 0; i < uids.length; i += 200) {
+    Object.assign(people, await readPeople(uids.slice(i, i + 200)));
+  }
+  return {
+    open: new Map(
+      found.map(({ project, listed }) => [
+        project.id,
+        listed.map((handoff) =>
+          readFor(handoff, grant.actor, project.name, people),
+        ),
+      ]),
+    ),
+    people,
+  };
+}
+
 /** A project's rules, routes and suggested routes, on their own. */
 export async function readProjectRules(
   db: Firestore,
