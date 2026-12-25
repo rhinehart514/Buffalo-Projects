@@ -578,6 +578,23 @@ function compose(
   };
 }
 
+/** A page reads each project's whole record, so it stops at this many. */
+export const PROJECTS_SHOWN = 200;
+
+/** Whether this person is on more projects than their pages read. */
+export async function pastProjectsShown(
+  db: Firestore,
+  uid: string,
+): Promise<boolean> {
+  const found = await db
+    .collection(RECORD_COLLECTIONS.projects)
+    .where("memberIds", "array-contains", uid)
+    .limit(PROJECTS_SHOWN + 1)
+    .count()
+    .get();
+  return found.data().count > PROJECTS_SHOWN;
+}
+
 async function projectsOf(
   db: Firestore,
   uid: string,
@@ -589,7 +606,7 @@ async function projectsOf(
   if (!owner) {
     query = query.where("visibility", "==", "public");
   }
-  const snap = await query.limit(200).get();
+  const snap = await query.limit(PROJECTS_SHOWN).get();
   return snap.docs.flatMap((d) => {
     const project = parseProject(d.data());
     // Only projects this builder owns are theirs to show.
@@ -662,7 +679,7 @@ export async function readProjectsYouAreOn(
   const snap = await db
     .collection(RECORD_COLLECTIONS.projects)
     .where("memberIds", "array-contains", uid)
-    .limit(200)
+    .limit(PROJECTS_SHOWN)
     .get();
   const theirs = snap.docs.flatMap((d) => {
     const project = parseProject(d.data());

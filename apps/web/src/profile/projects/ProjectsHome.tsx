@@ -990,6 +990,12 @@ export function ProjectsHome({
             }
           />
         ) : null}
+        {projectsRead.value?.stopsAt ? (
+          <p className={styles["note"]}>
+            Only {projectsRead.value.stopsAt} of your projects show here. The
+            rest are still saved, and each opens at its own link.
+          </p>
+        ) : null}
         {askingWants ? (
           <div className={styles["wants"]}>
             <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
