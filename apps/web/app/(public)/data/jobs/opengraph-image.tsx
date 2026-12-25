@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "@/lib/ogTheme";
+import { shareImageCache } from "@/lib/shareCard";
 import { liveOpenJobsSummary } from "@/reports/openJobsDataLive";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -71,6 +72,7 @@ export default function Image() {
         ))}
       </div>
     </div>,
-    size,
+    // Fixed per build, and a rollout empties the CDN.
+    { ...size, headers: shareImageCache(86400) },
   );
 }

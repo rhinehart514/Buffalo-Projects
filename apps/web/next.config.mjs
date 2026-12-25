@@ -263,6 +263,18 @@ const nextConfig = {
         ],
       },
       {
+        // Next fixes app/sitemap.ts at max-age=0, so every crawler visit sent
+        // 1.2 MB from the server. An hour, like the sitemap's own revalidate.
+        // A failed render carries this too, but the CDN never stores a 500.
+        source: "/sitemap.xml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=3600, must-revalidate",
+          },
+        ],
+      },
+      {
         source: "/assets/:path*",
         headers: [
           {

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "@/lib/ogTheme";
+import { shareImageCache } from "@/lib/shareCard";
 import type { JobsEdition } from "@/reports/jobsEdition";
 
 export const JOBS_EDITION_IMAGE_SIZE = { width: 1200, height: 630 };
@@ -57,6 +58,7 @@ export function jobsEditionImage(edition: JobsEdition): ImageResponse {
         ))}
       </div>
     </div>,
-    JOBS_EDITION_IMAGE_SIZE,
+    // Fixed per build, and a rollout empties the CDN.
+    { ...JOBS_EDITION_IMAGE_SIZE, headers: shareImageCache(86400) },
   );
 }

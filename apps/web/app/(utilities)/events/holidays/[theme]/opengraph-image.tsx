@@ -31,6 +31,7 @@ export default async function HolidayCard({
     return shareCardImage({
       kind: "Events",
       title: "Holiday events in Buffalo",
+      cacheSeconds: revalidate,
     });
   }
   const context = await readEventContext();
@@ -68,5 +69,6 @@ export default async function HolidayCard({
       : "Listed as organizers publish them",
     facts: first,
     footer: `Updated ${shortCardDate(page.updatedAt)}`,
+    cacheSeconds: revalidate,
   });
 }
