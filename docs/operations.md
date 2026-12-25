@@ -14,7 +14,7 @@ The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/
 
 - The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
-- The tests that need Firebase emulators run with one command, `pnpm --filter @buffalo/web test:emulator`: the project record's store, account deletion and the `@emulator` browser specs. It starts its own emulators and dev server and stops them, so stop `pnpm emulators` first; the agent onboarding spec also reads GitHub. `test:rules`, `test:record` and `test:e2e:emulator` run one suite each; CI runs only `test:rules`.
+- The tests that need Firebase emulators run with one command, `pnpm --filter @buffalo/web test:emulator`: the project record's store, account deletion and the `@emulator` browser specs. It starts its own emulators, builds the site and serves it, then stops them, so stop `pnpm emulators` first; the agent onboarding spec also reads GitHub. `test:rules`, `test:record` and `test:e2e:emulator` run one suite each; CI runs only `test:rules`.
 - `LEFTHOOK=0` skips the hooks (staged-file lint, the pre-push typecheck) in an emergency. CI still gates the merge.
 - Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms.
 - Never record test counts from another commit as evidence. Existing failures are recorded with provenance, not hidden by editing a baseline.
