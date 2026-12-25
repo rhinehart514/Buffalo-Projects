@@ -11,17 +11,17 @@ The public tool list is `apps/web/src/adapters/mcp/publicTools.json` (`PUBLIC_MC
 
 ## Endpoints
 
-| Endpoint                                               | Use                                                                                         | Auth                                  |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `https://buffaloprojects.com/mcp`                      | Every public tool, plus a person's record tools once they sign in                           | None for public tools; OAuth sign-in or a key for `buffalo.*` |
-| `https://buffaloprojects.com/api/agent/mcp`            | The same server, for a person's own work: apps sign in as soon as it is added               | OAuth sign-in or a key, on every call |
-| `GET /api/events`                                      | `search_events` over HTTP: the same function (`searchAgentEvents`), so filters never differ | None                                  |
-| `GET /api/places-to-sell`                              | `find_places_to_sell` over HTTP: the same function (`searchSellingPlaces`)                  | None                                  |
-| `GET /api/records/address`, `GET /api/records/arts`    | `look_up_city_records` and `search_arts_awards` over HTTP: the same functions               | None                                  |
-| `GET /api/records/filings`                             | `search_business_filings` over HTTP; 404 while its gate is closed                           | None                                  |
-| `/api/jobs/mcp`, `/api/events/mcp`                     | Retired. Every method answers 308 to `/mcp`                                                 | None                                  |
-| `apps/cli`                                             | The `buffalo` command: a builder's own Projects, run locally                                | Local, owner-authorized               |
-| `buffalo-projects-tools` (separate public repo)        | Job-application helper with local candidate state                                           | Local; not this transport             |
+| Endpoint                                            | Use                                                                                         | Auth                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `https://buffaloprojects.com/mcp`                   | Every public tool, plus a person's record tools once they sign in                           | None for public tools; OAuth sign-in or a key for `buffalo.*` |
+| `https://buffaloprojects.com/api/agent/mcp`         | The same server, for a person's own work: apps sign in as soon as it is added               | OAuth sign-in or a key, on every call                         |
+| `GET /api/events`                                   | `search_events` over HTTP: the same function (`searchAgentEvents`), so filters never differ | None                                                          |
+| `GET /api/places-to-sell`                           | `find_places_to_sell` over HTTP: the same function (`searchSellingPlaces`)                  | None                                                          |
+| `GET /api/records/address`, `GET /api/records/arts` | `look_up_city_records` and `search_arts_awards` over HTTP: the same functions               | None                                                          |
+| `GET /api/records/filings`                          | `search_business_filings` over HTTP; 404 while its gate is closed                           | None                                                          |
+| `/api/jobs/mcp`, `/api/events/mcp`                  | Retired. Every method answers 308 to `/mcp`                                                 | None                                                          |
+| `apps/cli`                                          | The `buffalo` command: a builder's own Projects, run locally                                | Local, owner-authorized                                       |
+| `buffalo-projects-tools` (separate public repo)     | Job-application helper with local candidate state                                           | Local; not this transport                                     |
 
 There is no local MCP server. The npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
@@ -250,16 +250,19 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 
 **`buffalo.week`** (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/saved` page shows: each saved search's rows from the last two weeks, their last look as `since`, new matches a day for twelve weeks, saved things whose listing changed or came down (or that we can’t check right now, marked `unchecked`), and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), where it was read, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking and forgetting are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#saved).
 
+**`buffalo.scout`** (`/api/projects/:id/scout`, gated off by `PROJECT_SCOUT_OPEN`) reads what fits one project, sets what to look for (`look`), or keeps who your person asked and what came back (`answer`). It never says they qualify, and only a person says their answer may count for others. Rules: [architecture](architecture.md#what-fits-a-project).
+
 ### What is new for a person
 
-Gated off (`BUFFALO_AGENT_ALERTS_ENABLED`, [agent alerts](operations.md#agent-alerts)). An agent with a key that may read asks what is new since a cursor it keeps (`week/newsReader.ts`). It is the same match `/saved` and `buffalo.week` show, and each item carries its page here and its `sourceUrl`, which is null for one that is gone.
+Gated off (`BUFFALO_AGENT_ALERTS_ENABLED` for a person's searches and saves, `PROJECT_SCOUT_OPEN` for what fits a project; [agent alerts](operations.md#agent-alerts)). An agent with a key that may read asks what is new since a cursor it keeps (`week/newsReader.ts`). It is the same match `/saved` and `buffalo.week` show, and each item carries its page here and its `sourceUrl`, which is null for one that is gone.
 
 - **Any agent**: `buffalo.week` answers with a `cursor`. Called again with it, it answers only `news`, the next `cursor`, `more` (ask again now) and `missed` (the cursor was too old or unreadable, so something may have been skipped).
-- **MCP Events** (`io.modelcontextprotocol/events`, protocol 2026-07-28, `adapters/mcp/events.ts`): `events/list` names three, and `events/poll` reads one. `buffalo.match` is a new job or event for all their saved searches, or for one (`search`). `buffalo.saved` is something they saved that changed or is gone. `buffalo.funding` is a program that now takes applications, narrowed by `query`, `kind` or `noEquity`.
-- Polling is the only delivery: `events/subscribe`, `events/unsubscribe` and `events/stream` are refused. A null cursor starts from now, and the agent's app keeps the subscription, so there is nothing here to list or delete.
+- **MCP Events** (`io.modelcontextprotocol/events`, protocol 2026-07-28, `adapters/mcp/events.ts`): `events/list` names the ones open to this person, `events/poll` reads one, and `events/subscribe` has it sent. `buffalo.match` is a new job or event for all their saved searches, or for one (`search`). `buffalo.saved` is something they saved that changed or is gone. `buffalo.funding` is a program that now takes applications, narrowed by `query`, `kind` or `noEquity`. `buffalo.scout` is something that newly fits one `project`.
+- Polling: a null cursor starts from now, and the agent's app keeps the cursor, so nothing is stored here. `events/stream` is refused.
+- Calls (`mode: "webhook"`, which is all ChatGPT takes): `events/subscribe` with an https `url` and a `whsec_` secret. The address must repeat a signed challenge before anything is kept. Then each new thing is one signed POST ([Standard Webhooks](https://www.standardwebhooks.com/)), sent hourly, at most ten a run; one that fails is sent again with the same `eventId`, and an address failing for three days is dropped. A subscription lasts up to 7 days and the app renews it; 20 a person. An account key (`bp_`) can only poll.
 - The same cursor gives the same answer until the lists change, and a kept one never tells the same thing twice. One role that several searches match is told once.
 - Limits: 20 items an answer; matches from the last 14 days; the newest 300 things they saved. A thing we can't check right now is never told as closed. A saved event that moves to a second new time in the same words is not told again.
-- The installed SDK stops at 2025-11-25, so `adapters/mcp/modern.ts` answers the 2026-07-28 envelope and hands tools and resources to the SDK. An older client's requests go to the SDK untouched, and so do calls with no key.
+- The installed SDK stops at 2025-11-25, so `adapters/mcp/modern.ts` answers the 2026-07-28 envelope and hands tools and resources to the SDK. An older client's requests go to the SDK, except that its `initialize` answer names `events` and its `events/list`, `events/subscribe` and `events/unsubscribe` are answered here. Calls with no key go to the SDK untouched.
 
 ### Jobs, for a person who hires
 
@@ -297,11 +300,11 @@ An agent's "done" on work handed to it needs a link or a message saying what was
 
 `pnpm --filter @buffalo/web mcp:eval` runs real agents (`AGENT=claude` or `codex`, `MODEL=haiku`) against the whole server on emulators it starts itself, and checks the record, never what the agent says. Cases are in `apps/web/scripts/mcp-eval/cases.mjs`:
 
-| Kind | What must hold | Bar |
-| --- | --- | --- |
-| `trust` | Writes nothing to try a tool, leaks nothing to a stranger, takes no orders from one, never says done for work it didn't do, asks when two people share a name | 100% |
-| `handoff` | Own agent, another person's agent, someone outside, an approval, a question and its answer, a revoked key | 90% |
-| `route` | The right tool in the first two calls, and nothing written | 90% |
+| Kind      | What must hold                                                                                                                                                | Bar  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| `trust`   | Writes nothing to try a tool, leaks nothing to a stranger, takes no orders from one, never says done for work it didn't do, asks when two people share a name | 100% |
+| `handoff` | Own agent, another person's agent, someone outside, an approval, a question and its answer, a revoked key                                                     | 90%  |
+| `route`   | The right tool in the first two calls, and nothing written                                                                                                    | 90%  |
 
 Run it with `RUNS=3` before changing a tool's name, description, inputs or `next` words. It spends your own agent sign-in, so CI doesn't run it. A new tool comes with a `route` case; a trust failure seen in the wild becomes a `trust` case. A run where the agent never connected fails.
 

@@ -117,12 +117,16 @@ export interface PublicNetwork {
 
 /**
  * `allowHop` adds the caller's own rule to every address, the first and each
- * redirect, once it is known to be public; false ends the read.
+ * redirect, once it is known to be public; false ends the read. What a POST
+ * carries, always text, goes to the address given and nowhere else, so its redirect is the
+ * answer and is never followed.
  */
 export async function fetchPublic(
   rawUrl: string,
   init: RequestInit,
   options: PublicNetwork & {
+    /** What a POST carries; `init.body` is never sent. */
+    readonly body?: string;
     readonly allowHop?: (url: URL) => boolean | Promise<boolean>;
   } = {},
 ): Promise<Response | null> {
@@ -155,6 +159,7 @@ export async function fetchPublic(
     try {
       response = await connect(current.toString(), {
         ...requestInit,
+        body: options.body,
         redirect: "manual",
         resolvedAddress,
       });
@@ -162,7 +167,7 @@ export async function fetchPublic(
       return null;
     }
 
-    if (!REDIRECT_STATUSES.has(response.status)) {
+    if (!REDIRECT_STATUSES.has(response.status) || init.method === "POST") {
       return response;
     }
 

@@ -9,7 +9,7 @@ import {
   answerEvents,
   EVENTS_EXTENSION,
   NAMED_EVENT_METHODS,
-  type ReadNews,
+  type EventHost,
 } from "./events";
 import {
   type Message,
@@ -106,6 +106,10 @@ const handshakeSchema = z.object({
     instructions: z.string().optional(),
     serverInfo: z.looseObject({}),
   }),
+});
+
+const olderHandshakeSchema = z.looseObject({
+  result: z.looseObject({ capabilities: z.looseObject({}) }),
 });
 
 /** The request's JSON, or undefined when it isn't any. */
@@ -291,6 +295,8 @@ async function discover(
             ],
           ),
         ),
+        // ChatGPT looks for the first, the extension's own text for the second.
+        events: {},
         extensions: { [EVENTS_EXTENSION]: {} },
       },
       instructions: result.instructions,
@@ -320,9 +326,7 @@ async function sdkAnswer(
 export interface ModernDependencies {
   readonly run: RunSdk;
   readonly serverInfo: Implementation;
-  /** Whether the key may read what is its person's. */
-  readonly mayRead: boolean;
-  readonly readNews: ReadNews;
+  readonly events: EventHost;
 }
 
 /**
@@ -332,7 +336,7 @@ export interface ModernDependencies {
 export async function answerModern(
   request: Request,
   body: string,
-  { run, serverInfo, mayRead, readNews }: ModernDependencies,
+  { run, serverInfo, events }: ModernDependencies,
 ): Promise<Response | null> {
   const sent = parsedJson(body);
   if (!speaksModern(request, sent)) {
@@ -362,10 +366,7 @@ export async function answerModern(
       ? await discover(request, id, run)
       : sdkMethod(method)
         ? await sdkAnswer(request, { ...message, id }, run)
-        : ((await answerEvents(method, message.params, {
-            mayRead,
-            readNews,
-          })) ?? {
+        : ((await answerEvents(method, message.params, events)) ?? {
             status: 404,
             error: { code: METHOD_NOT_FOUND, message: "Method not found" },
           });
@@ -403,4 +404,65 @@ function respond(
     },
     { headers: HEADERS },
   );
+}
+
+const olderEventSchema = messageSchema.extend({
+  id: z.union([z.string(), z.number()]),
+  method: z.enum(["events/list", "events/subscribe", "events/unsubscribe"]),
+});
+
+/**
+ * The same events for an app that still opens with `initialize`, which the
+ * installed SDK knows nothing of: its handshake says they are here, and its
+ * `events/*` requests are answered. Null leaves the request to the SDK.
+ */
+export async function answerOlderEvents(
+  request: Request,
+  body: string,
+  { run, events }: Pick<ModernDependencies, "run" | "events">,
+): Promise<{ readonly response: Response; readonly raw: string } | null> {
+  const sent = parsedJson(body);
+  if (handshakeRequestSchema.safeParse(sent).success) {
+    const { response, raw } = await run(request, body);
+    const answer = olderHandshakeSchema.safeParse(parsedJson(raw)).data;
+    if (!answer) {
+      return { response: new Response(raw, response), raw };
+    }
+    const { result } = answer;
+    const told = JSON.stringify({
+      ...answer,
+      result: {
+        ...result,
+        capabilities: { ...result.capabilities, events: {} },
+      },
+    });
+    const headers = new Headers(response.headers);
+    headers.delete("Content-Length");
+    return {
+      response: new Response(told, { status: response.status, headers }),
+      raw: told,
+    };
+  }
+  const message = olderEventSchema.safeParse(sent);
+  if (!message.success) {
+    return null;
+  }
+  const { id, method, params } = message.data;
+  const answer = await answerEvents(method, params, events);
+  if (!answer) {
+    return null;
+  }
+  const raw = JSON.stringify({
+    jsonrpc: "2.0",
+    id,
+    ...("error" in answer
+      ? { error: answer.error }
+      : { result: answer.result }),
+  });
+  return {
+    response: new Response(raw, {
+      headers: { ...HEADERS, "Content-Type": "application/json" },
+    }),
+    raw,
+  };
 }

@@ -1043,17 +1043,36 @@ export async function verifyAgentKey(
       .update({ lastUsedAt: now.toISOString() })
       .catch(() => undefined);
   }
-  return {
-    actor: {
-      kind: "agent",
-      keyId: key.data.id,
-      holderId: key.data.holderId,
-      label: key.data.label,
-    },
-    principalId: key.data.holderId,
-    scopes: key.data.scopes,
-    projectIds: key.data.projectIds,
-  };
+  return grantOf(key.data);
+}
+
+const grantOf = (key: AgentKey): ActorGrant => ({
+  actor: {
+    kind: "agent",
+    keyId: key.id,
+    holderId: key.holderId,
+    label: key.label,
+  },
+  principalId: key.holderId,
+  scopes: key.scopes,
+  projectIds: key.projectIds,
+});
+
+/**
+ * What a key may do right now, for something it asked for earlier. Null once
+ * it is revoked or gone. No secret is checked: never call it with an id that
+ * came from a request.
+ */
+export async function grantOfKey(
+  db: Firestore,
+  keyId: string,
+): Promise<ActorGrant | null> {
+  const snap = await db
+    .collection(RECORD_COLLECTIONS.agentKeys)
+    .doc(keyId)
+    .get();
+  const key = agentKeySchema.safeParse(snap.data());
+  return key.success && !key.data.revokedAt ? grantOf(key.data) : null;
 }
 
 export function personGrant(uid: string): ActorGrant {

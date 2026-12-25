@@ -37,6 +37,7 @@ const preview = {
   organizationRequests: 0,
   shareLinks: 0,
   orders: 0,
+  scoutAnswers: 0,
   emailSignups: 0,
   signInLinks: 0,
 };

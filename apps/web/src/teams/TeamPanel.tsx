@@ -21,7 +21,10 @@ import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
-import { clientRequest } from "@/services/http/clientRequest";
+import {
+  authorizedRequest,
+  clientRequest,
+} from "@/services/http/clientRequest";
 import { dayWords } from "@/time/buffaloDate";
 
 /*
@@ -494,6 +497,19 @@ function TeamBody({
           )}
         </div>
       ) : null}
+      {team.results && inTeam.size ? (
+        <p className={styles["note"]}>
+          <Button
+            size="xs"
+            variant="link"
+            disabled={busy === "results"}
+            onClick={() => act("results", () => download(`${base}/results`))}
+          >
+            Download results
+          </Button>{" "}
+          Who each project asked, and what came back.
+        </p>
+      ) : null}
       {error ? (
         <p className={styles["note"]} role="status">
           {error}
@@ -501,6 +517,17 @@ function TeamBody({
       ) : null}
     </section>
   );
+}
+
+/** Saves the file: a plain link would ask for it without the sign-in it needs. */
+async function download(address: string): Promise<void> {
+  const response = await authorizedRequest(address, { cache: "no-store" });
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "team-results.csv";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function joinTokenNow(): string | null {

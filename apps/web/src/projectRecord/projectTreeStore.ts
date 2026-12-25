@@ -42,6 +42,10 @@ export async function deleteProjectTree(db: Firestore, projectId: string) {
     // The page first: an order needs it, so none arrives behind this.
     [RECORD_COLLECTIONS.orderPages, "projectId"],
     [RECORD_COLLECTIONS.orders, "projectId"],
+    // The same: an answer and a wake-up both need the scout.
+    [RECORD_COLLECTIONS.scouts, "projectId"],
+    [RECORD_COLLECTIONS.scoutAnswers, "projectId"],
+    [RECORD_COLLECTIONS.eventCalls, "projectId"],
     [RECORD_COLLECTIONS.handoffs, "projectId"],
     // A fork's link to where it came from, both ways: nowhere to go once gone.
     [RECORD_COLLECTIONS.lineage, "childId"],
@@ -63,4 +67,5 @@ export async function deleteProjectTree(db: Firestore, projectId: string) {
   await deleteProjectPhotos(db, projectId);
   // The same for an order page someone was saving, under the project's own id.
   await db.collection(RECORD_COLLECTIONS.orderPages).doc(projectId).delete();
+  await db.collection(RECORD_COLLECTIONS.scouts).doc(projectId).delete();
 }

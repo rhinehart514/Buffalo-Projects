@@ -8,7 +8,13 @@ import { teamRoleSchema, teamSchema } from "./contracts";
 import { clientRequest } from "@/services/http/clientRequest";
 
 const myTeamsSchema = z.object({
-  teams: z.array(teamSchema.extend({ role: teamRoleSchema })),
+  teams: z.array(
+    teamSchema.extend({
+      role: teamRoleSchema,
+      /** Whether they can download what its projects asked for and got. */
+      results: z.boolean().default(false),
+    }),
+  ),
 });
 
 export type MyTeam = z.infer<typeof myTeamsSchema>["teams"][number];

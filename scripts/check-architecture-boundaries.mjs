@@ -105,6 +105,7 @@ const WEB_LAYERS = [
       "notices",
       "searchNotifications",
       "week",
+      "scout",
       "composition",
       "saved",
       "embeds",

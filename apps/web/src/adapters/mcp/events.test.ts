@@ -5,13 +5,18 @@ import type { Auth } from "firebase-admin/auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { eventCallsFor } from "./eventCalls";
+import { eventReadsFor } from "./eventReads";
+import type { EventReads } from "./eventTypes";
+
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type { ActorGrant } from "@/projectRecord/core";
+import { createProject, personGrant } from "@/projectRecord/store";
 import { buildLocalSearchIntent } from "@/search/publicSearch";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { signedInMcp } from "@/test/signedInMcp";
-import { readNews } from "@/week/newsReader";
+import * as newsReader from "@/week/newsReader";
 
 const MODERN = "2026-07-28";
 const META = "io.modelcontextprotocol/";
@@ -55,19 +60,45 @@ const post = (
       body: JSON.stringify({ jsonrpc: "2.0", ...message }),
     }),
     {
-      readNews: (grant, query) =>
-        readNews(
-          fixture.db,
-          // SAFETY: nothing read here touches sign-in.
-          {} as Auth,
-          grant.principalId,
-          query,
-          NOW,
-          ledger,
-        ),
+      events: (grant) => ({
+        // SAFETY: nothing read here touches sign-in.
+        ...eventReadsFor(fixture.db, {} as Auth, grant),
+        readNews: (query) =>
+          newsReader.readNews(
+            fixture.db,
+            // SAFETY: as above.
+            {} as Auth,
+            grant.principalId,
+            query,
+            NOW,
+            ledger,
+          ),
+      }),
+      eventCalls: (grant) =>
+        eventCallsFor(fixture.db, grant, NOW, {
+          lookupAddresses: async () => [
+            { address: "93.184.216.34", family: 4 },
+          ],
+          // It repeats the word it is asked to.
+          connect: async (_url, { body = "{}" }) =>
+            Response.json({
+              challenge: z
+                .object({ challenge: z.string() })
+                .parse(JSON.parse(body)).challenge,
+            }),
+        }),
       ...overrides,
     },
   );
+
+/** The key's own reads, with the week's news read by `read`. */
+const readingWith =
+  (read: EventReads["readNews"]): Overrides["events"] =>
+  (grant) => ({
+    // SAFETY: nothing read here touches sign-in.
+    ...eventReadsFor(fixture.db, {} as Auth, grant),
+    readNews: read,
+  });
 
 /** One request as a 2026-07-28 client sends it. */
 async function modern(
@@ -161,13 +192,13 @@ describe("MCP events", () => {
     expect(result).toMatchObject({
       resultType: "complete",
       supportedVersions: expect.arrayContaining([MODERN, "2025-11-25"]),
-      capabilities: { extensions: { [`${META}events`]: {} } },
+      capabilities: { events: {}, extensions: { [`${META}events`]: {} } },
       cacheScope: "private",
     });
     const listed = await modern("events/list");
     expect(listed.result).toMatchObject({
       events: ["buffalo.match", "buffalo.saved", "buffalo.funding"].map(
-        (name) => ({ name, delivery: ["poll"] }),
+        (name) => ({ name, delivery: ["poll", "webhook"] }),
       ),
     });
   });
@@ -223,16 +254,17 @@ describe("MCP events", () => {
     });
   });
 
-  it("refuses what it doesn't do: unknown events, bad arguments, callbacks and streams", async () => {
+  it("refuses what it doesn't do: unknown events, bad arguments and streams", async () => {
     const code = async (method: string, params: Params) =>
       (await modern(method, params)).error?.code;
     expect(await code("events/poll", { name: "buffalo.other" })).toBe(-32023);
     expect(
       await code("events/poll", { name: "buffalo.match", maxEvents: 0 }),
     ).toBe(-32602);
-    for (const method of ["events/subscribe", "events/stream"]) {
-      expect(await code(method, { name: "buffalo.match" })).toBe(-32026);
-    }
+    expect(await code("events/stream", { name: "buffalo.match" })).toBe(-32026);
+    expect(await code("events/subscribe", { name: "buffalo.match" })).toBe(
+      -32602,
+    );
   });
 
   it("answers only a live key that may read", async () => {
@@ -256,7 +288,10 @@ describe("MCP events", () => {
     const refused = await poll(
       {},
       {
-        overrides: { authenticate: async () => recordOnly, readNews: read },
+        overrides: {
+          authenticate: async () => recordOnly,
+          events: readingWith(read),
+        },
       },
     );
     expect(refused.error).toMatchObject({ code: -32024 });
@@ -269,9 +304,9 @@ describe("MCP events", () => {
       {},
       {
         overrides: {
-          readNews: async () => {
+          events: readingWith(async () => {
             throw new Error("secret detail");
-          },
+          }),
         },
       },
     );
@@ -355,6 +390,108 @@ describe("a 2026-07-28 client", () => {
   });
 });
 
+describe("being called", () => {
+  let mine = "";
+  let callback = {
+    name: "buffalo.scout",
+    arguments: { project: "p1" },
+    delivery: {
+      mode: "webhook",
+      url: "https://hooks.example.com/1",
+      secret: `whsec_${Buffer.alloc(32, 1).toString("base64")}`,
+    },
+  };
+  beforeEach(async () => {
+    vi.stubEnv("OAUTH_ENCRYPTION_KEY", "k".repeat(40));
+    vi.stubEnv("PROJECT_SCOUT_OPEN", "uid-test");
+    vi.stubEnv("BUFFALO_AGENT_ALERTS_ENABLED", "");
+    fixture.seed("recordAgentKeys/test", {
+      id: "test",
+      holderId: "uid-test",
+      label: "ChatGPT",
+      scopes: ["read", "record"],
+      projectIds: null,
+      secretHash: "0".repeat(64),
+      createdAt: NOW.toISOString(),
+      lastUsedAt: null,
+      revokedAt: null,
+    });
+    ({ id: mine } = await createProject(
+      fixture.db,
+      personGrant("uid-test"),
+      { name: "Murals", line: "", status: "active" },
+      NOW,
+    ));
+    callback = { ...callback, arguments: { project: mine } };
+    fixture.seed(`recordScouts/${mine}`, {
+      projectId: mine,
+      updatedAt: NOW.toISOString(),
+      look: {
+        making: "Murals",
+        kinds: ["buyer"],
+        goods: null,
+        eventWords: [],
+        buyerWords: ["mural"],
+      },
+    });
+  });
+
+  const body = async (sent: ReturnType<typeof older>) =>
+    answerSchema.parse(JSON.parse((await sent).body));
+
+  it("works for an app that opens with initialize, as ChatGPT may, and one that doesn't", async () => {
+    const hello = await body(
+      older("initialize", {
+        protocolVersion: "2025-11-25",
+        capabilities: {},
+        clientInfo: { name: "test", version: "1" },
+      }),
+    );
+    expect(hello.result).toMatchObject({ capabilities: { events: {} } });
+    const listed = await body(older("events/list"));
+    // Only what is open to this person: the week's own gate is off.
+    expect(listed.result).toMatchObject({
+      events: [{ name: "buffalo.scout", delivery: ["poll", "webhook"] }],
+    });
+    const first = await body(older("events/subscribe", callback));
+    const second = await modern("events/subscribe", callback);
+    expect(first.result).toMatchObject({
+      id: expect.stringMatching(/^sub_/u),
+      refreshBefore: expect.any(String),
+    });
+    expect(second.result?.["id"]).toBe(first.result?.["id"]);
+    expect((await body(older("events/unsubscribe", callback))).result).toEqual(
+      {},
+    );
+  });
+
+  it("isn't there for anyone the gate doesn't name", async () => {
+    vi.stubEnv("PROJECT_SCOUT_OPEN", "someone-else");
+    expect((await older("events/list")).body).toContain("-32601");
+    expect((await modern("events/list")).status).not.toBe(200);
+    const listed = await older("tools/list");
+    expect(listed.body).not.toContain("buffalo.scout");
+    vi.stubEnv("PROJECT_SCOUT_OPEN", "uid-test");
+    expect((await older("tools/list")).body).toContain('"buffalo.scout"');
+  });
+
+  it("knows no project that isn't theirs or isn't looking", async () => {
+    const { id: theirs } = await createProject(
+      fixture.db,
+      personGrant("other"),
+      { name: "Theirs", line: "", status: "active" },
+      NOW,
+    );
+    for (const project of [theirs, "nowhere"]) {
+      const { error } = await modern("events/subscribe", {
+        ...callback,
+        arguments: { project },
+      });
+      expect(error?.code).toBe(-32023);
+    }
+  });
+});
+
 describe("the gate", () => {
   const initialize = {
     protocolVersion: "2025-11-25",
@@ -362,7 +499,7 @@ describe("the gate", () => {
     clientInfo: { name: "test", version: "1" },
   };
 
-  it("changes nothing for an older client but buffalo.week's cursor", async () => {
+  it("changes nothing for an older client but events and buffalo.week's cursor", async () => {
     const read = async () => ({
       hello: await older("initialize", initialize),
       events: await older("events/list"),
@@ -371,10 +508,21 @@ describe("the gate", () => {
     const on = await read();
     vi.stubEnv("BUFFALO_AGENT_ALERTS_ENABLED", "");
     const off = await read();
-    expect(on.hello).toEqual(off.hello);
-    expect(on.hello.body).not.toContain(`${META}events`);
-    expect(on.events).toEqual(off.events);
-    expect(on.events.body).toContain("-32601");
+    const hello = ({ body }: { body: string }) => {
+      const { result } = answerSchema.parse(JSON.parse(body));
+      const { events, ...rest } = z
+        .looseObject({ events: z.unknown() })
+        .partial()
+        .parse(result?.["capabilities"]);
+      return { events, rest: { ...result, capabilities: rest } };
+    };
+    expect(hello(on.hello).rest).toEqual(hello(off.hello).rest);
+    expect([hello(on.hello).events, hello(off.hello).events]).toEqual([
+      {},
+      undefined,
+    ]);
+    expect(on.events.body).toContain("buffalo.match");
+    expect(off.events.body).toContain("-32601");
 
     const toolsSchema = z.object({
       result: z.object({
@@ -409,7 +557,7 @@ describe("the gate", () => {
         await modern(
           method,
           { name: "buffalo.match" },
-          { overrides: { readNews: read } },
+          { overrides: { events: readingWith(read) } },
         ),
       ).toMatchObject({
         status: 400,
@@ -421,4 +569,17 @@ describe("the gate", () => {
     }
     expect(read).not.toHaveBeenCalled();
   });
+});
+
+it("reads the week only as the person whose key it is", async () => {
+  const read = vi
+    .spyOn(newsReader, "readNews")
+    .mockRejectedValue(new Error("stop here"));
+  // SAFETY: nothing read here touches sign-in.
+  const reads = eventReadsFor(fixture.db, {} as Auth, personGrant("ana"));
+  // SAFETY: the reader is replaced, so the query is only passed along.
+  const query = {} as Parameters<EventReads["readNews"]>[0];
+  await expect(reads.readNews(query)).rejects.toThrow("stop here");
+  expect(read.mock.calls[0]?.[2]).toBe("ana");
+  read.mockRestore();
 });

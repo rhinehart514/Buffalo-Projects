@@ -45,6 +45,11 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   // Order pages and orders (12/25): read and changed only through their APIs.
   "recordOrderPages/project-1",
   "recordOrders/order-1",
+  // What a project looks for, who its people asked, and where their agents
+  // are called (12/25): only through /api/projects/:id/scout and MCP.
+  "recordScouts/project-1",
+  "recordScoutAnswers/answer-1",
+  "recordEventCalls/sub_1",
 ] as const;
 
 const RETIRED_PATHS = [
