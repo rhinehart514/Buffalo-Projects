@@ -10,8 +10,12 @@ if (typeof document !== "undefined") {
   // Test files run in parallel, so a loaded machine can take longer than
   // Testing Library's 1s default to settle a findBy or waitFor.
   configure({ asyncUtilTimeout: 5000 });
+  const { pagePerson } = await import("@/services/http/pagePerson");
   afterEach(() => {
     cleanup();
+    // Each test is a new page, whoever the last one had signed in.
+    pagePerson.newPage();
+    document.documentElement.style.removeProperty("display");
   });
 }
 

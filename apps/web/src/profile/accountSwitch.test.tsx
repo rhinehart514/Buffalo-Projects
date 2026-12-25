@@ -1,140 +1,293 @@
-import { act, render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import * as ownerClient from "./public/record/ownerClient";
-import { HandoffScreen } from "./public/record/HandoffScreen";
-import type { ShellYours } from "./yourProjects";
-import { useShellYours, useShellYoursStore } from "./yourProjectsStore";
+import { projectPage } from "./public/record/__tests__/fixtures";
 
-import { useSavedOccupations } from "@/citations/useSavedOccupations";
-import type { User } from "@/domain/authUser";
-import * as client from "@/services/http/clientRequest";
-import { useAuthStore } from "@/stores/authStore";
-import { forgetOwnerReads } from "@/stores/ownerReads";
+import type { Exchange } from "@/exchanges/contracts";
+import type { ProjectPage } from "@/projectRecord/publicRead";
+import {
+  mockAuth,
+  mockOnAuthStateChanged,
+  mockUser,
+} from "@/test/setup/firebase-mocks";
 
 /*
- * Someone else signs in without anyone signing out (another tab did it). From
- * that moment nothing of the last person's may show, even while the new
- * person's own reads are slow or fail.
+ * Ana has the page open; Bo signs in, in this tab or another. From that
+ * moment nothing of Ana's shows and nothing of hers goes out as Bo, on any
+ * screen, whatever it kept or was waiting for. The load that follows is a
+ * real browser's, so these check the page is left blank and silent for it.
  */
 
-const never = () => new Promise<never>(() => undefined);
+type OwnProject = { ok: true; value: ProjectPage | null };
+/** What each server action was asked with, and Ana's project when it comes. */
+const asked: string[] = [];
+let ownProject: () => Promise<OwnProject> = async () => ({
+  ok: true,
+  value: null,
+});
 
-function person(uid: string): User {
-  return {
-    uid,
-    email: null,
-    displayName: null,
-    photoURL: null,
-    emailVerified: true,
+/** Server actions call Firestore and Firebase Auth, which jsdom can't reach. */
+async function answerServerActions() {
+  const actions = await import("./public/record/ownerActions");
+  const sources = await import("./sources/actions");
+  const nothing = async (token: string) => {
+    asked.push(token);
+    return { ok: true as const, value: null };
   };
+  vi.spyOn(actions, "readYourProjects").mockImplementation(nothing);
+  vi.spyOn(actions, "readOwnPage").mockImplementation(nothing);
+  vi.spyOn(sources, "readYourSources").mockImplementation(async (token) => {
+    asked.push(token);
+    return { ok: false, error: "Not here" };
+  });
+  vi.spyOn(actions, "readOwnProject").mockImplementation(async (token) => {
+    asked.push(token);
+    return ownProject();
+  });
 }
-const signIn = (uid: string | null) =>
-  act(() =>
-    useAuthStore.setState({
-      user: uid ? person(uid) : null,
-      initialized: true,
-      loading: false,
-    }),
+
+type Person = typeof mockUser;
+const person = (uid: string): Person => ({
+  ...mockUser,
+  uid,
+  email: `${uid}@example.test`,
+  getIdToken: vi.fn(async () => `${uid}-token`),
+});
+
+let listeners: ((user: Person | null) => void)[] = [];
+/** Firebase's own account of who is signed in, told to everyone listening. */
+async function firebaseSays(user: Person | null) {
+  mockAuth.currentUser = user;
+  await act(async () => {
+    listeners.forEach((hear) => hear(user));
+  });
+}
+
+let sent: { what: string; as: string | null }[] = [];
+let answers: Record<string, () => Response | Promise<Response>> = {};
+const sentAs = (uid: string) =>
+  [...sent.map(({ as }) => as), ...asked].filter((as) =>
+    as?.includes(`${uid}-token`),
   );
 
-const yoursOf = (name: string): ShellYours => ({
-  name,
-  projects: [
-    {
-      id: name,
-      name: `${name}'s kiln`,
-      path: `/b/${name}/kiln`,
-      stage: "building",
-      picture: null,
-      week: [],
-      quiet: false,
-    },
-  ],
-  sourced: true,
-  strip: [],
-  daysWorked: 3,
-  pace: null,
-});
+function expectBlankAndSilent() {
+  expect(document.documentElement).not.toBeVisible();
+  expect(sentAs("bo")).toEqual([]);
+}
 
-beforeEach(() => {
-  vi.spyOn(ownerClient, "ownerToken").mockImplementation(never);
-  useAuthStore.setState({ initialize: async () => undefined });
-});
-afterEach(async () => {
-  await signIn(null);
-  forgetOwnerReads();
+beforeEach(async () => {
+  // A new page: its modules remember nobody.
+  vi.resetModules();
+  listeners = [];
+  sent = [];
+  asked.length = 0;
+  answers = {};
+  window.localStorage.clear();
   window.sessionStorage.clear();
-});
-
-it("empties the sidebar and menu of the last person's projects at once", async () => {
-  await signIn("ana");
-  const { result } = renderHook(() => useShellYours());
-  await act(() => useShellYoursStore.setState({ yours: yoursOf("ana") }));
-  expect(result.current?.projects[0]?.name).toBe("ana's kiln");
-  await signIn("bo");
-  expect(result.current).toBeNull();
-});
-
-it("paints what this tab kept for the new person, never the last one's", async () => {
-  window.sessionStorage.setItem(
-    "bp-shell-yours",
-    JSON.stringify({ uid: "bo", yours: yoursOf("bo") }),
-  );
-  await signIn("ana");
-  const { result } = renderHook(() => useShellYours());
-  await act(() => useShellYoursStore.setState({ yours: yoursOf("ana") }));
-  await signIn("bo");
-  expect(result.current?.name).toBe("bo");
-});
-
-it("drops the last person's saved occupations, even when the next read fails", async () => {
-  const view = {
-    occupations: [{ code: "51-4041", title: "Machinists", savedAt: "" }],
-  };
-  const request = vi.fn().mockResolvedValueOnce(view);
-  await signIn("ana");
-  const { result } = renderHook(() => useSavedOccupations(request));
-  await act(async () => undefined);
-  expect(result.current.occupations).toEqual(view.occupations);
-  request.mockRejectedValue(new Error("Offline"));
-  await signIn("bo");
-  await act(async () => undefined);
-  expect(result.current.occupations).toBeNull();
-});
-
-it("closes a handoff the last person had open", async () => {
-  const at = "2026-12-20T12:00:00Z";
-  const party = { kind: "person", id: "ana" };
-  vi.spyOn(client, "authorizedRequest").mockResolvedValueOnce(
-    Response.json({
-      handoff: {
-        id: "h1",
-        projectId: "p1",
-        projectName: "Kiln",
-        projectPath: null,
-        ask: "Glaze the test tiles",
-        detail: null,
-        url: null,
-        needsPerson: false,
-        from: party,
-        to: party,
-        state: "submitted",
-        turn: "yours",
-        history: [{ at, by: party, state: "submitted", note: null }],
-        artifacts: [],
-        consent: null,
-        closesWhen: null,
-        people: {},
-        createdAt: at,
-        updatedAt: at,
-      },
+  mockOnAuthStateChanged.mockImplementation((_auth, hear) => {
+    listeners.push(hear);
+    void Promise.resolve().then(() => hear(mockAuth.currentUser));
+    return vi.fn();
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const what = `${init?.method ?? "GET"} ${String(input)}`;
+      sent.push({ what, as: new Headers(init?.headers).get("authorization") });
+      return (await answers[what]?.()) ?? Response.json({});
     }),
   );
-  await signIn("ana");
-  render(<HandoffScreen handoffId="h1" />);
-  expect(await screen.findByText("Glaze the test tiles")).toBeInTheDocument();
-  vi.spyOn(client, "authorizedRequest").mockImplementation(never);
-  await signIn("bo");
-  expect(screen.queryByText("Glaze the test tiles")).toBeNull();
+  await answerServerActions();
+  mockAuth.currentUser = person("ana");
+  const { useAuthStore } = await import("@/stores/authStore");
+  await useAuthStore.getState().initialize();
 });
+afterEach(() => {
+  mockAuth.currentUser = mockUser;
+  document.documentElement.style.removeProperty("display");
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+it("shows no key the last person just made", async () => {
+  const user = userEvent.setup();
+  const { AgentsBody } = await import("./agents/AgentsScreen");
+  const api = {
+    read: async () => ({
+      agents: [],
+      recent: [],
+      projects: [],
+      weeksEndAt: new Date().toISOString(),
+    }),
+    mint: async () => "bpk_ana.secret",
+    change: async () => undefined,
+    revoke: async () => undefined,
+    help: async () => ({}),
+    readCalls: async () => ({
+      calls: [],
+      hours: null,
+      hoursCapped: false,
+      hourAt: new Date().toISOString(),
+      at: new Date().toISOString(),
+    }),
+  };
+  render(
+    <AgentsBody api={api} uid="ana" ready onSignedOut={() => undefined} />,
+  );
+  await screen.findByRole("region", { name: "Connect an agent" });
+  await user.click(screen.getByRole("button", { name: "Make a key" }));
+  await user.type(screen.getByRole("textbox", { name: "Name" }), "Laptop");
+  await user.click(screen.getByRole("button", { name: "Make key" }));
+  expect(await screen.findByText("bpk_ana.secret")).toBeVisible();
+
+  await firebaseSays(person("bo"));
+  expect(screen.queryByText("bpk_ana.secret")).not.toBeVisible();
+  expectBlankAndSilent();
+});
+
+it("opens no project that was still loading for the last person", async () => {
+  let arrive: (page: OwnProject) => void = () => undefined;
+  ownProject = () => new Promise((resolve) => (arrive = resolve));
+  answers["GET /api/builder"] = () =>
+    Response.json({ builder: { handle: "ada" } });
+  const { OwnerSwitch } = await import("./public/record/OwnerSwitch");
+  const { NextRouterFrame } = await import("@/test/NextRouterFrame");
+  render(
+    <NextRouterFrame pathname="/b/ada/truckmap">
+      <OwnerSwitch pending={<p>Opening</p>}>
+        <p>Not found</p>
+      </OwnerSwitch>
+    </NextRouterFrame>,
+  );
+  await vi.waitFor(() => expect(asked).toEqual(["ana-token"]));
+
+  await firebaseSays(person("bo"));
+  await act(async () => arrive({ ok: true, value: projectPage(true) }));
+  const late = screen.queryByRole("heading", { level: 1, hidden: true });
+  if (late) {
+    expect(late).not.toBeVisible();
+  }
+  expectBlankAndSilent();
+});
+
+it("shows nothing the last person has going with an employer", async () => {
+  const applied: Exchange = {
+    id: "e1",
+    kind: "application",
+    subject: "Registered Nurse",
+    with: { kind: "organization", name: "Kaleida Health" },
+    about: { jobId: "nurse-1" },
+    moves: [
+      {
+        by: "you",
+        did: "sent",
+        via: "owner",
+        at: "2026-12-01T12:00:00.000Z",
+      },
+    ],
+    seenAt: null,
+    createdAt: "2026-12-01T12:00:00.000Z",
+    updatedAt: "2026-12-01T12:00:00.000Z",
+  };
+  answers["GET /api/builder/exchanges"] = () =>
+    Response.json({ exchanges: [applied] });
+  const { AskAboutJob } = await import("@/exchanges/ui/AskAboutJob");
+  render(
+    <AskAboutJob
+      jobId="nurse-1"
+      title="Registered Nurse"
+      employer="Kaleida Health"
+    />,
+  );
+  expect(await screen.findByText("You applied Dec 1.")).toBeVisible();
+
+  await firebaseSays(person("bo"));
+  expect(screen.queryByText("You applied Dec 1.")).not.toBeVisible();
+  expectBlankAndSilent();
+});
+
+it("reads nothing more for the last person, and nothing of theirs as the next", async () => {
+  const { warmOwnerReads } = await import("./ownerData");
+  await firebaseSays(person("bo"));
+  await act(async () => warmOwnerReads("ana"));
+  expectBlankAndSilent();
+});
+
+it("sends a delete that was waiting as the person who chose it, never the next", async () => {
+  const { deleteWithUndo } = await import("./projects/leaving");
+  const { SayToaster } = await import("@/components/patterns/Say/SayToaster");
+  render(<SayToaster />);
+  await act(async () => deleteWithUndo({ id: "kiln", name: "Kiln" }));
+  expect(await screen.findByText("Kiln deleted")).toBeVisible();
+
+  await firebaseSays(person("bo"));
+  expect(screen.queryByText("Kiln deleted")).not.toBeVisible();
+  // The load that follows leaves the page, which is when the delete goes.
+  await act(async () => {
+    window.dispatchEvent(new Event("pagehide"));
+  });
+  expect(sent.filter(({ what }) => what.startsWith("DELETE"))).toEqual([
+    { what: "DELETE /api/projects/kiln", as: "Bearer ana-token" },
+  ]);
+  expectBlankAndSilent();
+});
+
+/** What a screen kept outside itself, the way a module cache does. */
+let keptByModule: string | null = null;
+
+/** Nobody planned for this one: it keeps things everywhere and saves late. */
+function ScreenNobodyThoughtOf({
+  save,
+}: {
+  save: (note: string) => Promise<Response | null>;
+}) {
+  const [note, setNote] = useState("");
+  return (
+    <label>
+      Note
+      <input
+        value={note}
+        onChange={(event) => {
+          const typed = event.target.value;
+          setNote(typed);
+          keptByModule = typed;
+          setTimeout(() => void save(typed), 2000);
+        }}
+      />
+      <output>{keptByModule}</output>
+    </label>
+  );
+}
+
+it.each([
+  ["straight after", false],
+  ["after the last person signed out", true],
+])(
+  "covers a new screen without being told about it: the next person %s",
+  async (_when, signsOutFirst) => {
+    const { authenticatedFetch } = await import("@/services/http/clientFetch");
+    vi.useFakeTimers();
+    render(
+      <ScreenNobodyThoughtOf
+        save={(note) =>
+          authenticatedFetch("/api/notes", { method: "PUT", body: note })
+        }
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Note"), {
+      target: { value: "Ana's idea" },
+    });
+    expect(screen.getByRole("status")).toBeVisible();
+
+    if (signsOutFirst) {
+      await firebaseSays(null);
+    }
+    await firebaseSays(person("bo"));
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(screen.getByRole("status", { hidden: true })).not.toBeVisible();
+    expect(sent.filter(({ what }) => what.includes("/api/notes"))).toEqual([]);
+    expectBlankAndSilent();
+  },
+);

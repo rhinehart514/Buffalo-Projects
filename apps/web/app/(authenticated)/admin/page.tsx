@@ -3,8 +3,6 @@ import { Suspense } from "react";
 
 import { AdminDashboard } from "./AdminDashboard";
 
-import { PerPerson } from "@/profile/PerPerson";
-
 export const metadata: Metadata = {
   title: "Admin",
   robots: { index: false, follow: false },
@@ -15,9 +13,7 @@ export default function AdminPage() {
   // browser for this static page.
   return (
     <Suspense fallback={null}>
-      <PerPerson>
-        <AdminDashboard />
-      </PerPerson>
+      <AdminDashboard />
     </Suspense>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { getAuth } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
@@ -14,6 +13,7 @@ import { say } from "@/components/patterns/Say/say";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
+import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -45,7 +45,7 @@ function LinkedInCompleteInner() {
     let cancelled = false;
     void (async () => {
       try {
-        const idToken = await getAuth().currentUser?.getIdToken();
+        const idToken = await getIdToken();
         if (!idToken) {
           setProfileLoading(false);
           return;
@@ -115,7 +115,7 @@ function LinkedInCompleteInner() {
     }
     setSubmitting(true);
     try {
-      const idToken = await getAuth().currentUser?.getIdToken();
+      const idToken = await getIdToken();
       if (!idToken) {
         say({
           look: "toast",

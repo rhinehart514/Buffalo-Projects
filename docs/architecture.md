@@ -233,6 +233,7 @@ How data reaches production: [operations](operations.md#refresh).
 ## HTTP boundary
 
 - `lib/http/` owns API serialization, body admission, token verification, rate limiting, same-origin and cron-bearer checks, OAuth connections and authenticated browser transport.
+- `services/http/pagePerson.ts` decides whose page this is. When somebody else is signed in, in this tab or another, the page goes blank, hands out no token and loads again as theirs, so a screen never clears the last person's things itself. Only browser storage outlives that: file it under the uid, or name it in `LEFT_IN_BROWSER`.
 - `builders/{requestAuth,requestIdentity,request}.ts` apply account lifecycle, verified-email sync and credential choice. Domain authorization stays with the domain.
 - Shared source acquisition (`lib/http/collection*.ts`, `hostThrottle.ts`, `robots.ts`) serves Jobs and Events; Jobs keeps extraction in `jobs/collectors/http.ts`.
 - Public pages go through `lib/publicPages.ts` (descriptors, canonical origin, sitemap, metadata). `apps/web/app/sitemap.ts` composes them; `lib/jsonLd.ts` shares the origin.

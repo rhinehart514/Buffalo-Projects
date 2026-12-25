@@ -25,6 +25,7 @@ import {
 import { setSessionCookie } from "@/lib/http/sessionCookie";
 import AnalyticsService from "@/services/analyticsService";
 import { requireFirebaseAuth } from "@/services/firebaseAuthClient";
+import { pagePerson } from "@/services/http/pagePerson";
 
 type Stage = "signing" | "ask" | "expired" | "failed";
 
@@ -89,6 +90,11 @@ export function LinkScreen() {
         rememberDoorEmail(email);
         if (user !== current) {
           AnalyticsService.signedIn("email", user);
+        }
+        if (!pagePerson.isFor(user)) {
+          // Someone else was signed in here. The page is loading again as
+          // this person, and finishes the link then.
+          return;
         }
         await setSessionCookie(true);
         const idToken = await user.getIdToken();

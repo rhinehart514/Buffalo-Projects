@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import { authReturnPath } from "@/lib/authReturnPath";
+import { LEFT_IN_BROWSER } from "@/services/http/pagePerson";
 
 /**
  * A same-site path, so a stored return link can never leave the product.
@@ -68,12 +69,12 @@ export type CompleteDoorResult =
   | { status: "error"; message: string };
 
 /** localStorage key holding the address a link was requested for. */
-export const DOOR_EMAIL_STORAGE_KEY = "bp.door.email";
+export const DOOR_EMAIL_STORAGE_KEY = LEFT_IN_BROWSER.doorEmail;
 /** How long a sign-in link works. */
 export const DOOR_LINK_LIFETIME_MS = 60 * 60 * 1000;
 
 /** sessionStorage key carrying the Say line across the redirect to returnTo. */
-export const DOOR_SAID_STORAGE_KEY = "bp.door.said";
+export const DOOR_SAID_STORAGE_KEY = LEFT_IN_BROWSER.doorSaid;
 
 /** Who opened the link: the signed-in person a door intent finishes for. */
 export interface DoorIntentContext {

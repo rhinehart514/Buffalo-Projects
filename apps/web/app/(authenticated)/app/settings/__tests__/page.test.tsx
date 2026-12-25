@@ -78,21 +78,6 @@ it("lays Profile, Account, Agents, Saved searches and Delete account down one co
   ).toBeNull();
   expect(screen.queryByText("Vouch policy")).not.toBeInTheDocument();
 });
-it("drops the last person's settings when someone else signs in, even if theirs don't load", async () => {
-  const view = render(<SettingsPage />);
-  expect(await screen.findByText("owner@test.local")).toBeVisible();
-  const before = state.user;
-  state.user = { uid: "next", email: "next@test.local" };
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => Promise.reject(new Error("Offline"))),
-  );
-  view.rerender(<SettingsPage />);
-  expect(screen.queryByText("owner@test.local")).toBeNull();
-  expect(await screen.findByRole("alert")).toBeVisible();
-  expect(screen.queryByText("owner@test.local")).toBeNull();
-  state.user = before;
-});
 it.each(["agents", "sources", "assistant-key"])(
   "sends old #%s links to Agents, where agents moved",
   async (hash) => {

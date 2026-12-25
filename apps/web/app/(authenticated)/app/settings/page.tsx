@@ -33,9 +33,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
 import fi from "@/profile/Instrument.module.css";
-import { PerPerson } from "@/profile/PerPerson";
 import { clientRequest } from "@/services/http/clientRequest";
 import { getIdToken } from "@/services/http/getIdToken";
+import { pagePerson } from "@/services/http/pagePerson";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -47,14 +47,6 @@ const MOVED_TO_AGENTS = new Set(["agents", "sources", "assistant-key"]);
 const FOLDED_INTO_ACCOUNT = new Set(["privacy", "vouches"]);
 
 export default function SettingsPage() {
-  return (
-    <PerPerson>
-      <Settings />
-    </PerPerson>
-  );
-}
-
-function Settings() {
   const user = useAuthStore((s) => s.user);
   const uid = user?.uid;
   const authLoading = useAuthStore((s) => s.loading);
@@ -178,7 +170,7 @@ function Settings() {
       const { getAuth, EmailAuthProvider, reauthenticateWithCredential } =
         await import("firebase/auth");
       const fb = getAuth().currentUser;
-      if (!fb || !fb.email) {
+      if (!fb?.email || !pagePerson.isFor(fb)) {
         return null;
       }
       const credential = EmailAuthProvider.credential(

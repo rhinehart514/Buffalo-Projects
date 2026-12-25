@@ -7,6 +7,7 @@ import { useYourProjects } from "@/profile/ownerData";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import type { AddedItem, AddedRead } from "@/projectRecord/added";
 import { clientRequest } from "@/services/http/clientRequest";
+import { LEFT_IN_BROWSER } from "@/services/http/pagePerson";
 import { useAuthStore } from "@/stores/authStore";
 import {
   readOwner,
@@ -52,7 +53,7 @@ export function whoSees(project: YourProject): string {
     : "Only you see it";
 }
 
-const LAST = "bp.projects.addTo";
+const LAST = LEFT_IN_BROWSER.addTo;
 
 function lastChosen(): string | null {
   try {
