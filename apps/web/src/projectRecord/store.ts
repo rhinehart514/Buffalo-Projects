@@ -719,6 +719,15 @@ export async function readChanges(
 ): Promise<ChangesResponse> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
+  return readChangesAfterCheck(db, projectId, options);
+}
+
+/** readChanges for a project the caller was already let read. */
+export async function readChangesAfterCheck(
+  db: Firestore,
+  projectId: string,
+  options: { since: string | undefined; limit: number; now: Date },
+): Promise<ChangesResponse> {
   // Event ids are hex, so "0" sorts before every one stamped at that time.
   const settled = changesCursorOf({
     recordedAt: new Date(
