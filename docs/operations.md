@@ -6,7 +6,7 @@ How Buffalo Projects is released, refreshed, watched and kept true. Safeguards (
 
 CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the change by `scripts/ci-tier.mjs`. The one required check is `gate`, so auto-merge waits for whatever the tier ran.
 
-`mise exec -- pnpm ship -m "type(scope): what" -- <paths>` is the whole path (`scripts/ship.mjs`). Nobody runs `firebase deploy` or watches a rollout by hand; merged is shipped once a `deploy.yml` run is green for that commit or a later one, about ten minutes after the merge. `gh workflow run deploy.yml` starts one by hand.
+`mise exec -- pnpm ship -m "type(scope): what" -m "why, and what you tested" -- <paths>` is the whole path (`scripts/ship.mjs`). The first `-m` is the title, 72 characters at most; the second is what a reviewer reads. It stops if another open pull request, or a commit on `main` newer than the checkout, changes the same code (docs count only when nothing else changed), because about fifteen pull requests repeated finished work; `--anyway` ships regardless. A machine without `mise` can run `pnpm ship` on any release of the pinned Node major. Nobody runs `firebase deploy` or watches a rollout by hand; merged is shipped once a `deploy.yml` run is green for that commit or a later one, about ten minutes after the merge. `gh workflow run deploy.yml` starts one by hand.
 
 ### Gate
 
@@ -280,6 +280,10 @@ Refresh-time checks that complement it:
 - `pnpm --filter @buffalo/web events:refresh` reads each Meetup event page for its venue and each Luma calendar's item list for location.
 - Every upcoming hand-curated row's cited page is re-read (`src/events/curatedCheck.ts`). A 404/410, a cancelled status, or a healthy Meetup calendar that no longer lists the date hides the row. A failed read never does. If more than 30% (and more than two) of one host's rows look removed in a run, none are hidden. Date and venue disagreements are flagged in `artifacts/events-refresh-report.json` and `data:triage`, not edited.
 - Page reads are cached 20 hours and capped at 250 a run. `sourceCheckedAt` means only "the last time a refresh successfully read this event's source"; a failed read never sets it. The published `checkedAt` prefers it and event pages show it as "Last checked".
+
+## Agent eval
+
+`node scripts/agent-eval/run.mjs` runs the real Claude Code on the mistakes our agents keep making and grades what it did with today's `AGENTS.md`, skills and scripts. Run the cases a change should move before and after changing any of those. It spends the operator's Claude allowance, so CI doesn't run it. How to run it and add a case: [its README](../scripts/agent-eval/README.md).
 
 ## Inbox
 
