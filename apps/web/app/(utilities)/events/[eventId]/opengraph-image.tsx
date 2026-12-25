@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
 import { cleanEventName, titleVenue } from "./eventPageMeta";
 
@@ -10,7 +11,7 @@ import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { eventOrganizerUrl } from "@/events/topicPages";
 import { venuePhoto } from "@/events/venuePhoto";
-import { clipText, SHARE_CARD_SIZE, SHARE_CARD_TYPE } from "@/lib/shareCard";
+import { clipText, SHARE_CARD_SIZE, shareImageCache } from "@/lib/shareCard";
 import { landmarkPhoto } from "@/places/photos";
 import { eventView } from "@/surfaces/events";
 import { FOUNDATIONS } from "@/tokens/foundations";
@@ -18,7 +19,9 @@ import { FOUNDATIONS } from "@/tokens/foundations";
 export const runtime = "nodejs";
 export const alt = "Event in Buffalo on Buffalo Projects";
 export const size = SHARE_CARD_SIZE;
-export const contentType = SHARE_CARD_TYPE;
+// Half this card is a photo: about 300 KB as the PNG the renderer draws, a
+// sixth of that as a JPEG. The cards that are only text stay PNG.
+export const contentType = "image/jpeg";
 // Rendered once per eventId and cached like the page beside it, not drawn
 // again on every unfurl: each render is server time billed by the second.
 export const revalidate = 3600;
@@ -99,7 +102,7 @@ export default async function EventCard({
       ? `Posted by ${clipText(record.host, 40)}`
       : `From ${clipText(record.host, 40)}’s own ${record.feedId === null ? "page" : "calendar"}`;
 
-  return new ImageResponse(
+  const card = new ImageResponse(
     <div
       style={{
         width: "100%",
@@ -184,4 +187,11 @@ export default async function EventCard({
     </div>,
     SHARE_CARD_SIZE,
   );
+  const jpeg = await sharp(await card.arrayBuffer())
+    // Full color detail, so a host's poster keeps its colored lettering clean.
+    .jpeg({ quality: 82, mozjpeg: true, chromaSubsampling: "4:4:4" })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: { "Content-Type": contentType, ...shareImageCache(revalidate) },
+  });
 }
