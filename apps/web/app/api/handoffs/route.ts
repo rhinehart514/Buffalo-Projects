@@ -1,9 +1,14 @@
-import type { Answer, handoffsAnswerSchema } from "@buffalo/schema";
+import {
+  handoffStepsSchema,
+  type Answer,
+  type handoffsAnswerSchema,
+  type handoffStepsAnswerSchema,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import { buildJson } from "@/lib/http/response";
-import { readWaiting } from "@/projectRecord/handoffStore";
-import { recordRoute } from "@/projectRecord/http";
+import { createSteps, readWaiting } from "@/projectRecord/handoffStore";
+import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -26,5 +31,18 @@ export function GET(request: Request) {
         typeof handoffsAnswerSchema
       >,
     );
+  });
+}
+
+/**
+ * POST /api/handoffs: suggest the next steps from one check-in, across the
+ * sender's projects. Steps only: no notes or transcript is taken.
+ */
+export function POST(request: Request) {
+  return recordRoute(request, async (grant) => {
+    const body = await readRecordBody(request, handoffStepsSchema);
+    return buildJson({
+      steps: await createSteps(adminDb, grant, body, new Date()),
+    } satisfies Answer<typeof handoffStepsAnswerSchema>);
   });
 }

@@ -118,6 +118,31 @@ describe("queueOf", () => {
     });
   });
 
+  it("puts a suggested next step in front of you, and never chases one you suggested", () => {
+    const checkIn = { on: "2026-12-08", accepted: false };
+    const queue = queueOf({
+      projects,
+      readings: { p1: reading(), p2: reading() },
+      waiting: {
+        waiting: [handoff({ id: "h2", checkIn })],
+        asked: [
+          handoff({ id: "h3", checkIn, updatedAt: ago(30) }),
+          handoff({
+            id: "h4",
+            checkIn: { ...checkIn, accepted: true },
+            updatedAt: ago(30),
+          }),
+        ],
+        people: {},
+      },
+      viewerUid: "me",
+      now: NOW,
+    });
+    expect(queue.map(({ key, fact }) => [key, fact])).toEqual([
+      ["handoff:h2", "Suggested next step: Draft the launch post"],
+    ]);
+  });
+
   it("keeps what waits on someone else calm until the timeout, then raises it", () => {
     const waiting = (days: number) => ({
       waiting: [],

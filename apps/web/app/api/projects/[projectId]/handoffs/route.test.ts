@@ -41,6 +41,9 @@ const create = vi.spyOn(handoffStore, "createHandoff").mockResolvedValue(view);
 const list = vi
   .spyOn(handoffStore, "listProjectHandoffs")
   .mockResolvedValue({ handoffs: [view], canHandTo: [] });
+const steps = vi
+  .spyOn(handoffStore, "createSteps")
+  .mockResolvedValue([{ ask: "Order clay", handoff: view, error: null }]);
 const update = vi.spyOn(handoffStore, "updateHandoff").mockResolvedValue(view);
 const waiting = vi.spyOn(handoffStore, "readWaiting").mockResolvedValue({
   waiting: [],
@@ -49,6 +52,7 @@ const waiting = vi.spyOn(handoffStore, "readWaiting").mockResolvedValue({
   asked: [],
   forYourPerson: [],
   changed: null,
+  lastCheckIn: [],
   cursor: "2026-12-14T14:59:00.000Z",
 });
 const read = vi
@@ -247,5 +251,48 @@ describe("handoff routes", () => {
       401,
     );
     expect(list).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/handoffs", () => {
+  const url = "https://buffaloprojects.com/api/handoffs";
+  const step = { projectId: "p1", ask: "Order clay", by: "2026-12-29" };
+
+  it("sends one check-in's next steps as whoever is asking", async () => {
+    const body = { checkIn: "2026-12-22", steps: [step] };
+    const response = await mineRoute.POST(
+      json("POST", JSON.stringify(body), url),
+    );
+    expect(response.status).toBe(200);
+    expect(steps.mock.calls[0]?.slice(1, 3)).toEqual([person, body]);
+    expect(await response.json()).toMatchObject({
+      steps: [{ ask: "Order clay", error: null }],
+    });
+  });
+
+  it.each([
+    ["notes along with them", { notes: "What everyone said", steps: [step] }],
+    ["a transcript on a step", { steps: [{ ...step, transcript: "So, um" }] }],
+    ["no steps", { steps: [] }],
+    ["no date", { checkIn: undefined, steps: [step] }],
+  ])("refuses %s", async (_what, body) => {
+    const response = await mineRoute.POST(
+      json("POST", JSON.stringify({ checkIn: "2026-12-22", ...body }), url),
+    );
+    expect(response.status).toBe(400);
+    expect(steps).not.toHaveBeenCalled();
+  });
+
+  it("asks someone signed out to sign in", async () => {
+    access.subject.mockResolvedValueOnce(null);
+    const response = await mineRoute.POST(
+      json(
+        "POST",
+        JSON.stringify({ checkIn: "2026-12-22", steps: [step] }),
+        url,
+      ),
+    );
+    expect(response.status).toBe(401);
+    expect(steps).not.toHaveBeenCalled();
   });
 });

@@ -21,7 +21,7 @@ import type { ProgramOpenToIt } from "@/profile/public/record/ownerActions";
 import type { AddedItem } from "@/projectRecord/added";
 import type { People } from "@/projectRecord/contracts";
 import type { HandoffRead } from "@/projectRecord/handoffStore";
-import { todayIso } from "@/time/buffaloDate";
+import { dayWords, todayIso } from "@/time/buffaloDate";
 
 const WEEKS = 4;
 
@@ -152,7 +152,11 @@ export function ProjectAhead({
                   <AheadAsk
                     key={handoff.id}
                     title={handoff.ask}
-                    facts={`${partyName(handoff.from, people)} asked, ${agoWords(daysSince(handoff.updatedAt, now))}`}
+                    facts={
+                      handoff.checkIn
+                        ? `${handoff.checkIn.accepted ? "Your next step" : "Suggested"} from the ${dayWords(handoff.checkIn.on)} check-in`
+                        : `${partyName(handoff.from, people)} asked, ${agoWords(daysSince(handoff.updatedAt, now))}`
+                    }
                     move={
                       <ButtonLink
                         size="sm"

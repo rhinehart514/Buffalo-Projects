@@ -1,8 +1,9 @@
-import type {
-  Actor,
-  HandoffMove,
-  HandoffPartyView,
-  HandoffView,
+import {
+  handoffStateWords,
+  type Actor,
+  type HandoffMove,
+  type HandoffPartyView,
+  type HandoffView,
 } from "@buffalo/schema";
 import { useEffect } from "react";
 
@@ -72,7 +73,14 @@ export function waitedWords(days: number): string {
 
 type Readable = Pick<
   HandoffView,
-  "state" | "from" | "to" | "closedBy" | "evidence" | "history" | "updatedAt"
+  | "state"
+  | "from"
+  | "to"
+  | "closedBy"
+  | "evidence"
+  | "history"
+  | "updatedAt"
+  | "checkIn"
 > & { readonly turn: "yours" | "theirs" | "a-person" | "done" };
 
 /** Whose move it is, in two words: "Your move", "Sam’s move", "Done". */
@@ -80,9 +88,11 @@ export function whoseMove(handoff: Readable, people: People): string {
   if (handoff.turn === "done") {
     return handoff.state === "completed"
       ? "Done"
-      : handoff.state === "failed"
-        ? "Declined"
-        : "Canceled";
+      : handoff.checkIn?.accepted === false
+        ? handoffStateWords(handoff)
+        : handoff.state === "failed"
+          ? "Declined"
+          : "Canceled";
   }
   if (handoff.turn === "yours") {
     return "Your move";
@@ -131,10 +141,13 @@ export function closedOf(handoff: Readable, people: People): Closed | null {
       ? partyName(handoff.to, people)
       : actorName(move.by, people)
     : "Someone";
+  const mover = move?.by.kind === "person" ? move.by.id : null;
+  // Your own next step is yours to finish: nobody accepts it.
   const asker =
-    move?.by.kind === "person" &&
+    mover !== null &&
     handoff.from.kind === "person" &&
-    move.by.id === handoff.from.id;
+    mover === handoff.from.id &&
+    !(handoff.to.kind === "person" && mover === handoff.to.id);
   return {
     by: "word",
     verb: asker ? "Accepted by" : "Marked done by",

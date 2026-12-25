@@ -47,6 +47,11 @@ export function formatBuffaloDate(
   }).format(date);
 }
 
+/** A calendar day ("2026-12-22") as people read it: "Dec 22". */
+export function dayWords(day: string): string {
+  return formatBuffaloDate(day, { month: "short", year: undefined });
+}
+
 export function dayNumber(day: string): number {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) {
     throw new RangeError("Use YYYY-MM-DD");

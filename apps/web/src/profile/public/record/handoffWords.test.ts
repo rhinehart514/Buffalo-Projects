@@ -8,6 +8,8 @@ import {
   whoseMove,
 } from "./handoffWords";
 
+import { dayWords } from "@/time/buffaloDate";
+
 const at = "2026-12-17T12:00:00.000Z";
 const base = {
   from: { kind: "person", id: "ana" },
@@ -46,6 +48,22 @@ describe("how a handoff reads", () => {
     });
   });
 
+  it("says a check-in's day as that day, and a dropped suggestion as dropped", () => {
+    expect(dayWords("2026-12-22")).toBe("Dec 22");
+    const over = (state: "failed" | "canceled") =>
+      whoseMove(
+        {
+          ...base,
+          state,
+          turn: "done",
+          checkIn: { on: "2026-12-22", accepted: false },
+        },
+        people,
+      );
+    expect(over("failed")).toBe("Dropped");
+    expect(over("canceled")).toBe("Taken back");
+  });
+
   it("says accepted only when who asked closed it", () => {
     const done = (by: string) =>
       closedOf(
@@ -67,6 +85,27 @@ describe("how a handoff reads", () => {
       );
     expect(done("ana")).toMatchObject({ verb: "Accepted by", who: "Ana" });
     expect(done("sam")).toMatchObject({ verb: "Marked done by", who: "Sam" });
+    // Your own next step: you finished it, nobody accepted it.
+    expect(
+      closedOf(
+        {
+          ...base,
+          to: { kind: "person", id: "ana" },
+          state: "completed",
+          turn: "done",
+          closedBy: "person",
+          history: [
+            {
+              state: "completed",
+              at,
+              by: { kind: "person", id: "ana" },
+              message: null,
+            },
+          ],
+        },
+        people,
+      ),
+    ).toMatchObject({ verb: "Marked done by", who: "Ana" });
   });
 
   it("says whose move, a question waiting on who asked", () => {

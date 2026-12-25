@@ -19,10 +19,12 @@ import {
   type DoneWhen,
   type Handoff,
   type HandoffAnswer,
+  type HandoffCheckIn,
   type HandoffClosedBy,
   type HandoffCreate,
   type HandoffOutsideMove,
   type HandoffParty,
+  type HandoffSteps,
   type HandoffUpdate,
   type HandoffView,
   type RecordEvent,
@@ -83,6 +85,7 @@ import {
   closeOnEvidence,
   handoffId,
   HANDOFF_OUTSIDE_JOB,
+  isSuggested,
   moveAsOutside,
   moveHandoff,
   nextFor,
@@ -91,6 +94,7 @@ import {
   partyHolder,
   partyKey,
   planHandoff,
+  shownTo,
   withoutMover,
   type HandoffTurn,
 } from "./handoffs";
@@ -108,6 +112,7 @@ import {
 
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { getSiteUrl } from "@/lib/siteOrigin";
+import { todayIso } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
 function site(): string {
@@ -403,6 +408,7 @@ export async function createHandoff(
   projectId: string,
   create: HandoffCreate,
   now: Date,
+  checkIn?: Pick<HandoffCheckIn, "on" | "by">,
 ): Promise<CreatedHandoff> {
   const holder =
     grant.actor.kind === "person"
@@ -459,7 +465,14 @@ export async function createHandoff(
         }
       : await routedAssignee(db, tx, project, grant, create.doneWhen);
     const to = routed.party;
-    const planned = planHandoff({ projectId, grant, create, to, now });
+    const planned = planHandoff({
+      projectId,
+      grant,
+      create,
+      to,
+      checkIn,
+      now,
+    });
     const ref = handoffs(db).doc(planned.id);
     const budget = outside && holder ? outsideBudget(db, holder, now) : null;
     const [existing, open, spent] = await Promise.all([
@@ -532,6 +545,65 @@ export async function createHandoff(
     // The same words whether or not a handle's account exists.
     next: `Nothing is sent: pass this private link on yourself to ${who}. ${url} It is shown only to you, now and on a retry with the same clientId. They see only the ask, its detail, address, done-when and moves, never the project. ${made.read.next}`,
   };
+}
+
+/** What became of one step sent from a check-in: suggested, or why it wasn't. */
+export interface SentStep {
+  readonly ask: string;
+  readonly handoff: CreatedHandoff | null;
+  readonly error: string | null;
+}
+
+/**
+ * Suggest the next steps from one check-in, each to one person on one
+ * project, by the same rules as any handoff. One that can't be handed over
+ * says why and never stops the rest. Sending the same step for the same
+ * check-in again returns the first, so a retry can't suggest it twice.
+ */
+export async function createSteps(
+  db: Firestore,
+  grant: ActorGrant,
+  { checkIn, steps }: HandoffSteps,
+  now: Date,
+): Promise<SentStep[]> {
+  if (checkIn > todayIso(now)) {
+    throw new RecordRuleBroken("invalid", "That check-in hasn't happened yet");
+  }
+  const sent: SentStep[] = [];
+  // One at a time: each reads how much the project and the sender have open.
+  for (const { projectId, ask, by, doneWhen, ...step } of steps) {
+    const to = step.to ?? { kind: "person", id: grant.principalId };
+    try {
+      if (to.kind === "agent") {
+        throw new RecordRuleBroken(
+          "invalid",
+          "A next step goes to a person; they hand it to an agent themselves",
+        );
+      }
+      const clientId = `checkin:${sha256(JSON.stringify([checkIn, ask, to])).slice(0, 40)}`;
+      const handoff = await createHandoff(
+        db,
+        grant,
+        projectId,
+        {
+          clientId,
+          ask,
+          to,
+          needsPerson: false,
+          ...(doneWhen && { doneWhen }),
+        },
+        now,
+        { on: checkIn, ...(by && { by }) },
+      );
+      sent.push({ ask, handoff, error: null });
+    } catch (error) {
+      if (!(error instanceof RecordRuleBroken)) {
+        throw error;
+      }
+      sent.push({ ask, handoff: null, error: error.message });
+    }
+  }
+  return sent;
 }
 
 /** Names for who asked and who does each handoff, read before any write. */
@@ -632,6 +704,37 @@ function writeClosedLines(
   }
 }
 
+/**
+ * Nothing closes a next step before it is accepted, so what a source showed
+ * meanwhile closes it as it is. Read before any write.
+ */
+async function closeOnAccept(
+  db: Firestore,
+  tx: Transaction,
+  ref: DocumentReference,
+  before: Handoff,
+  after: Handoff,
+  now: Date,
+): Promise<Handoff> {
+  if (!isSuggested(before) || isSuggested(after) || !after.doneWhen) {
+    return after;
+  }
+  const snap = await tx.get(
+    projectRef(db, after.projectId)
+      .collection(RECORD_COLLECTIONS.events)
+      .where("at", ">=", after.createdAt)
+      .orderBy("at", "desc")
+      .limit(WARM_EVENTS_MAX),
+  );
+  const events = snap.docs.flatMap((doc) => {
+    const event = recordEventSchema.safeParse(doc.data()).data;
+    return event ? [event] : [];
+  });
+  return (
+    planEvidence([{ ref, handoff: after }], events, now)[0]?.after ?? after
+  );
+}
+
 function justCompleted(before: Handoff, after: Handoff): boolean {
   return after.state === "completed" && before.state !== "completed";
 }
@@ -661,7 +764,11 @@ export async function updateHandoff(
       (handoff !== undefined &&
         projectId === OUTSIDE_PROJECT_ID &&
         actsAsOutside(grant.actor, handoff));
-    if (!handoff || !reached) {
+    const shown =
+      handoff !== undefined &&
+      (shownTo(handoff, grant.principalId) ||
+        actsAsOutside(grant.actor, handoff));
+    if (!handoff || !reached || !shown) {
       throw new RecordRuleBroken(
         "not-found",
         "That handoff is unavailable. List this project's with buffalo.handoffs { projectId }",
@@ -678,14 +785,23 @@ export async function updateHandoff(
     } else {
       authorize(grant, project, "record");
     }
-    const moved = moveHandoff(handoff, grant.actor, update, now);
+    const moved = await closeOnAccept(
+      db,
+      tx,
+      snap.ref,
+      handoff,
+      moveHandoff(handoff, grant.actor, update, now),
+      now,
+    );
     const people = await readPeople(namesFor(moved));
     if (moved !== handoff) {
       tx.set(snap.ref, moved);
       if (justCompleted(handoff, moved)) {
-        const closer: Actor = fromOutside
-          ? { kind: "system", job: HANDOFF_OUTSIDE_JOB }
-          : grant.actor;
+        const last = moved.history.at(-1)!.by;
+        const closer: Actor =
+          fromOutside && last.kind !== "source"
+            ? { kind: "system", job: HANDOFF_OUTSIDE_JOB }
+            : last;
         writeClosedLines(
           tx,
           db,
@@ -694,7 +810,7 @@ export async function updateHandoff(
           closer,
           people,
           now,
-          fromOutside,
+          fromOutside && last.kind !== "source",
         );
       }
     }
@@ -714,6 +830,7 @@ async function readWarmStart(
   project: RecordProject,
   handoff: Handoff,
   people: People,
+  principalId: string,
   now: Date,
 ): Promise<WarmStart> {
   const base = projectRef(db, project.id);
@@ -741,6 +858,7 @@ async function readWarmStart(
   const capped = eventSnap.docs.length >= WARM_EVENTS_MAX;
   const open = parsed(openSnap)
     .map(({ handoff: h }) => h)
+    .filter((h) => shownTo(h, principalId))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const openNames = await readPeople(open.flatMap(namesFor));
   const names = { ...openNames, ...people };
@@ -821,8 +939,18 @@ export async function readHandoff(
     };
   }
   authorize(grant, project, "read");
+  if (!shownTo(handoff, grant.principalId)) {
+    throw new RecordRuleBroken("not-found", "That handoff is unavailable");
+  }
   const people = await readPeople(namesFor(handoff));
-  const context = await readWarmStart(db, project, handoff, people, now);
+  const context = await readWarmStart(
+    db,
+    project,
+    handoff,
+    people,
+    grant.principalId,
+    now,
+  );
   return {
     ...readFor(handoff, actor, project.name, people),
     closesWhen: handoff.doneWhen
@@ -1064,6 +1192,7 @@ export async function listProjectHandoffs(
     }
   }
   const listed = [...byId.values()]
+    .filter((handoff) => shownTo(handoff, grant.principalId))
     .sort(
       (a, b) =>
         Number(b.open) - Number(a.open) ||
@@ -1132,6 +1261,11 @@ export interface Waiting {
   readonly forYourPerson: readonly HandoffRead[];
   /** With `since`: every handoff of yours that changed after it, finished ones too. */
   readonly changed: readonly HandoffRead[] | null;
+  /**
+   * What the person (or who holds the key) accepted from their last check-in,
+   * done or not, and older steps still open, oldest first. Only theirs.
+   */
+  readonly lastCheckIn: readonly HandoffRead[];
   /** Pass as `since` next time to get only what changed. */
   readonly cursor: string;
   /** Names for the people these handoffs mention, by uid: who asked, who has it, who moved it. */
@@ -1142,6 +1276,9 @@ export interface Waiting {
    */
   readonly delivered: readonly DeliveredLine[];
 }
+
+/** A finished step stops being read back once its check-in is this old. */
+const LAST_CHECK_IN_DAYS = 28;
 
 /** Names for every person a list of handoffs may show, read once. */
 function peopleIn(handoffs: Iterable<Handoff>): Promise<People> {
@@ -1212,6 +1349,7 @@ export async function readWaiting(
       asked: [],
       forYourPerson: [],
       changed: options.since ? [] : null,
+      lastCheckIn: [],
       cursor,
       people: {},
       delivered: [],
@@ -1219,25 +1357,34 @@ export async function readWaiting(
   }
   const mine = actor.kind === "person" ? `p:${actor.id}` : `a:${actor.keyId}`;
   const holder = actor.kind === "person" ? actor.id : actor.holderId;
-  const [personSnap, assignedSnap, askedSnap, involvedSnap, deliveredLines] =
-    await Promise.all([
-      handoffs(db)
-        .where("waitingOn", "array-contains", holder)
-        .limit(500)
-        .get(),
-      actor.kind === "agent"
-        ? handoffs(db).where("assignee", "==", mine).limit(500).get()
-        : null,
-      handoffs(db).where("asker", "==", mine).limit(500).get(),
-      options.since && actor.kind === "person"
-        ? handoffs(db)
-            .where("involved", "array-contains", holder)
-            .limit(500)
-            .get()
-        : null,
-      readDelivered(db, holder),
-    ]);
-  const byId = new Map<string, Handoff>();
+  const [
+    personSnap,
+    assignedSnap,
+    askedSnap,
+    involvedSnap,
+    checkInSnap,
+    deliveredLines,
+  ] = await Promise.all([
+    handoffs(db).where("waitingOn", "array-contains", holder).limit(500).get(),
+    actor.kind === "agent"
+      ? handoffs(db).where("assignee", "==", mine).limit(500).get()
+      : null,
+    handoffs(db).where("asker", "==", mine).limit(500).get(),
+    options.since && actor.kind === "person"
+      ? handoffs(db)
+          .where("involved", "array-contains", holder)
+          .limit(500)
+          .get()
+      : null,
+    handoffs(db)
+      .where("assignee", "==", `p:${holder}`)
+      .where("checkIn.accepted", "==", true)
+      .limit(500)
+      .get(),
+    readDelivered(db, holder),
+  ]);
+  const accepted = parsed(checkInSnap).map(({ handoff }) => handoff);
+  const byId = new Map(accepted.map((handoff) => [handoff.id, handoff]));
   for (const snap of [personSnap, assignedSnap, askedSnap, involvedSnap]) {
     for (const { handoff } of snap ? parsed(snap) : []) {
       byId.set(handoff.id, handoff);
@@ -1275,6 +1422,20 @@ export async function readWaiting(
     read: readFor(h, actor, names.get(h.projectId) ?? "", people),
   }));
   const party = (h: Handoff) => asksFor(actor, h) || actsFor(actor, h.to);
+  const theirs = new Set(accepted.map((h) => h.id));
+  const steps = reads.filter(({ handoff }) => theirs.has(handoff.id));
+  const lastOn = steps
+    .map(({ handoff }) => handoff.checkIn?.on ?? "")
+    .reduce(
+      (a, b) => (a > b ? a : b),
+      todayIso(new Date(now.getTime() - LAST_CHECK_IN_DAYS * DAY_MS)),
+    );
+  const lastCheckIn = steps
+    .filter(({ handoff }) => handoff.open || handoff.checkIn?.on === lastOn)
+    .sort((a, b) =>
+      (a.handoff.checkIn?.on ?? "").localeCompare(b.handoff.checkIn?.on ?? ""),
+    )
+    .map(({ read }) => read);
   const waiting = reads
     .filter(({ read }) => read.turn === "yours")
     .map(({ read }) => read);
@@ -1325,6 +1486,7 @@ export async function readWaiting(
     asked,
     forYourPerson,
     changed,
+    lastCheckIn,
     cursor,
     // Someone outside a project sees no names of its people.
     people: Object.fromEntries(
@@ -1609,7 +1771,14 @@ export async function moveByLink(
       throw new RecordRuleBroken("not-found", "This link isn't open");
     }
     const project = await loadProject(db, found.handoff.projectId, tx);
-    const moved = moveAsOutside(found.handoff, move, now);
+    const moved = await closeOnAccept(
+      db,
+      tx,
+      found.ref,
+      found.handoff,
+      moveAsOutside(found.handoff, move, now),
+      now,
+    );
     const people = await partyPeople([moved]);
     tx.set(found.ref, moved);
     if (justCompleted(found.handoff, moved)) {
@@ -1618,7 +1787,7 @@ export async function moveByLink(
         db,
         moved,
         project.name,
-        { kind: "system", job: HANDOFF_OUTSIDE_JOB },
+        moved.history.at(-1)!.by,
         people,
         now,
       );

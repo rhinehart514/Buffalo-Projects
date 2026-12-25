@@ -324,7 +324,9 @@ describe("handoff tools", () => {
     const seen = recordFetch();
     const calls = [
       // A move that also names new work.
-      { projectId: "p1", handoffId: "h1", state: "working", ask: "More" },
+      { projectId: "p1", handoffId: "h1", state: "working", detail: "More" },
+      // Words change only as a next step is accepted.
+      { projectId: "p1", handoffId: "h1", state: "canceled", ask: "More" },
       // A move with no state.
       { projectId: "p1", handoffId: "h1" },
       // New work with a state.
@@ -342,6 +344,157 @@ describe("handoff tools", () => {
       );
     }
     expect(seen).toEqual([]);
+  });
+
+  it("send a check-in's next steps in one call, and say who got what and what didn't go", async () => {
+    const steps = [
+      { projectId: "p1", ask: "Glaze mugs", to: { kind: "person", id: "bo" } },
+      {
+        projectId: "p2",
+        ask: "Send photos",
+        to: { kind: "link", name: "Sam" },
+      },
+      { projectId: "p3", ask: "Fix the site", by: "2026-12-29" },
+    ];
+    const seen = recordFetch({
+      steps: [
+        { ask: "Glaze mugs", handoff: { id: "h1" }, error: null },
+        {
+          ask: "Send photos",
+          handoff: {
+            id: "h2",
+            ask: "Send photos",
+            outsideLink: "https://x/o/t",
+          },
+          error: null,
+        },
+        {
+          ask: "Fix the site",
+          handoff: null,
+          error: "Project is unavailable",
+        },
+      ],
+    });
+    const result = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.handoff",
+        arguments: { checkIn: "2026-12-22", steps },
+      }),
+    );
+    expect(result.isError).toBeFalsy();
+    const said = JSON.stringify(result.content);
+    expect(said).toContain("2 of 3 next steps suggested");
+    expect(said).toContain("https://x/o/t");
+    expect(said).toContain("Project is unavailable");
+    expect(seen).toEqual([
+      {
+        method: "POST",
+        path: "/api/handoffs",
+        auth: `Bearer ${KEY}`,
+        body: { checkIn: "2026-12-22", steps },
+      },
+    ]);
+  });
+
+  it("refuse steps mixed with anything else, or with notes on one, before anything leaves", async () => {
+    const seen = recordFetch();
+    const steps = [{ projectId: "p1", ask: "Glaze mugs" }];
+    const answers = await withClient((client) =>
+      Promise.all(
+        [
+          { steps },
+          { checkIn: "2026-12-22" },
+          { checkIn: "2026-12-22", steps, projectId: "p1" },
+          { checkIn: "2026-12-22", steps, detail: "The whole transcript" },
+          {
+            checkIn: "2026-12-22",
+            steps: [{ ...steps[0], transcript: "So, um" }],
+          },
+          { clientId: "c1", ask: "Draft it" },
+        ].map((args) =>
+          client.callTool({ name: "buffalo.handoff", arguments: args }),
+        ),
+      ),
+    );
+    expect(answers.map(({ isError }) => isError)).toEqual(
+      answers.map(() => true),
+    );
+    expect(seen).toEqual([]);
+  });
+
+  it("accept a suggested step in the person's own words", async () => {
+    const seen = recordFetch();
+    await withClient((client) =>
+      client.callTool({
+        name: "buffalo.handoff",
+        arguments: {
+          projectId: "p1",
+          handoffId: "h1",
+          state: "working",
+          ask: "Glaze six mugs",
+        },
+      }),
+    );
+    expect(seen).toMatchObject([
+      {
+        path: "/api/projects/p1/handoffs/h1",
+        body: { state: "working", ask: "Glaze six mugs" },
+      },
+    ]);
+  });
+
+  it("read the last check-in back with how each step stands, from its evidence", async () => {
+    const line = (ask: string, state: string, closedBy: string | null) => ({
+      id: ask,
+      ask,
+      projectName: "Kiln",
+      state,
+      closedBy,
+      checkIn: { on: "2026-12-22", by: "2026-12-29", accepted: true },
+    });
+    recordFetch({
+      waiting: [],
+      forYourPerson: [
+        {
+          id: "s",
+          ask: "Sweep up",
+          link: "https://x/h/s",
+          checkIn: { on: "2026-12-22", accepted: false },
+        },
+      ],
+      lastCheckIn: [
+        line("Glaze mugs", "completed", "evidence"),
+        line("Order clay", "completed", "person"),
+        line("Fire the kiln", "working", null),
+      ],
+      cursor: "c",
+    });
+    const read = await withClient((client) =>
+      client.callTool({ name: "buffalo.handoffs", arguments: {} }),
+    );
+    const said = JSON.stringify(read.content);
+    expect(said).toMatch(/Glaze mugs.{0,60}done, a source shows it/u);
+    expect(said).toMatch(/Order clay.{0,60}done, they said/u);
+    expect(said).toMatch(/Fire the kiln.{0,60}still open/u);
+    expect(said).toMatch(/Sweep up.{0,80}accept, change or drop/u);
+  });
+
+  it("preview steps without sending them", async () => {
+    const seen = recordFetch();
+    const answer = await withClient((client) =>
+      client.callTool({
+        name: "buffalo.handoff",
+        arguments: {
+          checkIn: "2026-12-22",
+          steps: [{ projectId: "p1", ask: "Glaze mugs" }],
+          preview: true,
+        },
+      }),
+    );
+    expect(JSON.stringify(answer.content)).toContain(
+      "Each person sees only their own steps",
+    );
+    expect(seen.filter(({ method }) => method !== "GET")).toEqual([]);
   });
 
   it("refuse a link sent as url on a move, and a rule named without on, instead of dropping or writing", async () => {
