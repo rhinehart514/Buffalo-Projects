@@ -1,5 +1,6 @@
 "use client";
 
+import { handoffCheckInSchema } from "@buffalo/schema";
 import {
   useCallback,
   useEffect,
@@ -14,12 +15,14 @@ import { joinTokenIn } from "./contracts";
 import styles from "./TeamPanel.module.css";
 
 import { CopyButton } from "@/components/common/CopyButton";
+import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { clientRequest } from "@/services/http/clientRequest";
+import { dayWords } from "@/time/buffaloDate";
 
 /*
  * The Team on Projects (docs/product.md: "Team is a switcher on
@@ -32,6 +35,18 @@ import { clientRequest } from "@/services/http/clientRequest";
 const tableSchema = z.object({
   people: z.array(z.object({ uid: z.string(), name: z.string() })),
   rows: z.array(z.object({ project: z.object({ id: z.string() }) })),
+});
+/** What is open on the team's projects; this lists the next steps in it. */
+const openSchema = z.object({
+  open: z.array(
+    z.object({
+      id: z.string(),
+      projectName: z.string(),
+      ask: z.string(),
+      to: z.string(),
+      checkIn: handoffCheckInSchema.optional(),
+    }),
+  ),
 });
 const tokenSchema = z.object({ token: z.string().nullable() });
 const previewSchema = z.object({
@@ -256,6 +271,74 @@ function StartTeam({ onStarted }: { onStarted: () => void }) {
   );
 }
 
+/**
+ * What the team's people took on at check-ins and haven't finished, oldest
+ * first: who, what, on which project, by when. Never a count of anyone.
+ */
+function OpenSteps({ base }: { base: string }) {
+  const [read, setRead] = useState<Load<z.infer<typeof openSchema>["open"]>>({
+    status: "loading",
+  });
+
+  useEffect(() => {
+    let live = true;
+    clientRequest<unknown>(`${base}/changes`, { cache: "no-store" })
+      .then((raw) => {
+        if (live) {
+          setRead({ status: "ready", value: openSchema.parse(raw).open });
+        }
+      })
+      .catch((error: Error) => {
+        if (live) {
+          setRead({ status: "failed", error: message(error) });
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [base]);
+
+  if (read.status === "failed") {
+    return (
+      <p className={styles["note"]} role="status">
+        Next steps didn’t load. {read.error}
+      </p>
+    );
+  }
+  const steps = (read.status === "ready" ? read.value : [])
+    .flatMap(({ checkIn, ...step }) =>
+      checkIn?.accepted ? [{ ...step, checkIn }] : [],
+    )
+    .sort((a, b) => a.checkIn.on.localeCompare(b.checkIn.on));
+  if (!steps.length) {
+    return null;
+  }
+  return (
+    <div className={styles["steps"]}>
+      <h3 id="team-steps" className={styles["stepsTitle"]}>
+        Next steps still open
+      </h3>
+      <ul className={styles["projects"]} aria-labelledby="team-steps">
+        {steps.map((step) => (
+          <li key={step.id} className={styles["step"]}>
+            <Link href={`/h/${step.id}`}>{step.ask}</Link>
+            <span className={styles["note"]}>
+              {[
+                step.to,
+                step.projectName,
+                `said ${dayWords(step.checkIn.on)}`,
+                step.checkIn.by ? `by ${dayWords(step.checkIn.by)}` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** One team: its people, which of your projects are in it, and its join link. */
 function TeamBody({
   team,
@@ -353,6 +436,7 @@ function TeamBody({
           </Button>
         </p>
       ) : null}
+      <OpenSteps base={base} />
       {projects.length ? (
         <ul
           className={styles["projects"]}

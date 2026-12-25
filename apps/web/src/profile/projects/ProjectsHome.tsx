@@ -18,6 +18,7 @@ import { FirstStep } from "./FirstStep";
 import { failed } from "./frame";
 import { suggest, type Suggestion } from "./intent";
 import { takeKeepHandoff } from "./keepHandoff";
+import { LastCheckIn } from "./LastCheckIn";
 import { deleteWithUndo, useLeaving } from "./leaving";
 import {
   ProjectsTable,
@@ -1020,6 +1021,7 @@ export function ProjectsHome({
         ) : all.length || starting ? (
           <AroundYou around={around} className={styles["around"]} />
         ) : null}
+        <LastCheckIn steps={waiting?.lastCheckIn ?? []} />
         <Delivered lines={waiting?.delivered ?? []} />
         {uid && !reading ? (
           <Collapsible.Root

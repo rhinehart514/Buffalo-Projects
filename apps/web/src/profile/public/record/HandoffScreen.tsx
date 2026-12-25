@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  HANDOFF_LIMITS,
   HANDOFF_STATE_WORDS,
+  handoffStateWords,
   type HandoffState,
   type HandoffUpdate,
 } from "@buffalo/schema";
@@ -38,6 +40,7 @@ import {
   ClientRequestError,
 } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
+import { dayWords } from "@/time/buffaloDate";
 
 /*
  * One handoff, as a person opens it from the link an agent gave them: what
@@ -189,6 +192,9 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
   const open = handoff.turn !== "done";
   const asker = handoff.from.kind === "person" && handoff.from.id === uid;
   const doer = handoff.to.kind === "person" && handoff.to.id === uid;
+  const { checkIn } = handoff;
+  const suggested = checkIn?.accepted === false;
+  const own = asker && doer;
   const toNote = partyNote(handoff.to, people);
   const rule = ruleLine(handoff);
   const patch = (update: HandoffUpdate, done: string) =>
@@ -204,11 +210,18 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
       <p className="text-meta text-ink-2">
         {handoff.projectName} ·{" "}
         <StatusWord status={TONE[handoff.state]}>
-          {HANDOFF_STATE_WORDS[handoff.state]}
+          {handoffStateWords(handoff)}
         </StatusWord>
       </p>
       <h1 className="mt-2 text-page text-ink">{handoff.ask}</h1>
       {rule ? <p className="mt-2 text-body text-ink-2">{rule}</p> : null}
+      {checkIn ? (
+        <p className="mt-2 text-body text-ink-2">
+          {suggested && open
+            ? `Suggested from the ${dayWords(checkIn.on)} check-in. Nobody else on the project sees it unless it’s accepted.`
+            : `From the ${dayWords(checkIn.on)} check-in.`}
+        </p>
+      ) : null}
       <dl className="mt-6 grid grid-cols-[7rem_minmax(0,1fr)] border-t border-line text-body">
         <dt className="border-b border-line py-2 pr-4 text-ink-3">
           Whose move
@@ -222,20 +235,34 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
             </span>
           ) : null}
         </dd>
-        <dt className="border-b border-line py-2 pr-4 text-ink-3">Handed</dt>
+        <dt className="border-b border-line py-2 pr-4 text-ink-3">
+          {own ? "For" : "Handed"}
+        </dt>
         <dd className="border-b border-line py-2 text-ink">
-          {partyName(handoff.from, people)} to {partyName(handoff.to, people)}
+          {own ? "You" : handedWords(handoff, people)}
           {toNote ? <span className="text-ink-3"> ({toNote})</span> : null}
           <span className="text-ink-3">
             {" "}
             · {SHORT_DAY.format(new Date(handoff.createdAt))}
           </span>
         </dd>
+        {checkIn?.by ? (
+          <>
+            <dt className="border-b border-line py-2 pr-4 text-ink-3">By</dt>
+            <dd className="border-b border-line py-2 text-ink">
+              {dayWords(checkIn.by)}
+            </dd>
+          </>
+        ) : null}
         <dt className="border-b border-line py-2 pr-4 text-ink-3">Done when</dt>
         <dd className="border-b border-line py-2 text-ink">
           {handoff.closesWhen
             ? capital(doneWhenShort(handoff.closesWhen))
-            : "Who asked accepts it"}
+            : !checkIn
+              ? "Who asked accepts it"
+              : doer
+                ? "You mark it done"
+                : "Whoever has it marks it done"}
         </dd>
       </dl>
       {closed?.by === "evidence" ? (
@@ -285,7 +312,28 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
         </p>
       ) : null}
 
-      {open && (asker || doer) && consent?.status !== "pending" ? (
+      {suggested && doer && open ? (
+        <Suggested
+          key={handoff.updatedAt}
+          ask={handoff.ask}
+          busy={busy}
+          onMove={patch}
+        />
+      ) : null}
+      {suggested && !doer && open && sentBy(handoff, uid) ? (
+        <Button
+          className="mt-6"
+          variant="outline"
+          disabled={busy}
+          onClick={() => patch({ state: "canceled" }, "Taken back.")}
+        >
+          Take it back
+        </Button>
+      ) : null}
+      {!suggested &&
+      open &&
+      (asker || doer) &&
+      consent?.status !== "pending" ? (
         <div className="mt-6 flex flex-wrap gap-3">
           {doer && handoff.state === "submitted" ? (
             <Button
@@ -480,6 +528,76 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
         From this handoff’s history · checked {WHEN.format(at)}
       </p>
     </article>
+  );
+}
+
+type Update = Pick<HandoffUpdate, "state" | "ask">;
+
+/** Whether this person, or an agent of theirs, handed it over. */
+function sentBy({ from }: Pick<HandoffRead, "from">, uid: string | null) {
+  return (
+    (from.kind === "person" && from.id === uid) ||
+    (from.kind === "agent" && from.holderId === uid)
+  );
+}
+
+function handedWords(
+  { from, to }: Pick<HandoffRead, "from" | "to">,
+  people: People,
+) {
+  return `${partyName(from, people)} to ${partyName(to, people)}`;
+}
+
+/** A next step from a check-in, for you to accept in your own words or drop. */
+function Suggested({
+  ask,
+  busy,
+  onMove,
+}: {
+  ask: string;
+  busy: boolean;
+  onMove: (update: Update, done: string) => void;
+}) {
+  const [words, setWords] = useState(ask);
+  const yours = words.trim();
+  const accept = (state: "working" | "completed", done: string) =>
+    onMove({ state, ...(yours !== ask && { ask: yours }) }, done);
+  return (
+    <form
+      className="mt-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        accept("working", "Accepted. It’s in your open work.");
+      }}
+    >
+      <Field.Root>
+        <Field.Label>Next step, in your words</Field.Label>
+        <Input
+          value={words}
+          maxLength={HANDOFF_LIMITS.ask}
+          onChange={(event) => setWords(event.target.value)}
+        />
+      </Field.Root>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button type="submit" disabled={busy || !yours}>
+          Accept
+        </Button>
+        <Button
+          variant="outline"
+          disabled={busy || !yours}
+          onClick={() => accept("completed", "Marked done.")}
+        >
+          Already done
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={busy}
+          onClick={() => onMove({ state: "failed" }, "Dropped.")}
+        >
+          Drop it
+        </Button>
+      </div>
+    </form>
   );
 }
 

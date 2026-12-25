@@ -6,7 +6,7 @@ import { ACCOUNT_DOCUMENTS, ACCOUNT_LINKS } from "../deletion";
 import { RECORD_HOLDINGS } from "../recordPersonalData";
 
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
-import { createHandoff } from "@/projectRecord/handoffStore";
+import { createHandoff, createSteps } from "@/projectRecord/handoffStore";
 import { changeSharedBoard } from "@/projectRecord/sharedBoardsStore";
 import {
   createProject,
@@ -59,6 +59,18 @@ async function worldWithAna() {
       ask: "Write the launch post",
       to: { kind: "person", id: "ana" },
     }),
+    NOW,
+  );
+
+  await createSteps(
+    db,
+    bo,
+    {
+      checkIn: "2026-12-15",
+      steps: [
+        { projectId: id, ask: "Glaze", to: { kind: "person", id: "ana" } },
+      ],
+    },
     NOW,
   );
 

@@ -8,6 +8,7 @@ import {
   type Handoff,
   type HandoffAnswer,
   type HandoffArtifact,
+  type HandoffCheckIn,
   type HandoffConsent,
   type HandoffCreate,
   type HandoffEvidence,
@@ -169,6 +170,26 @@ export function worksFor(actor: Actor, handoff: Pick<Handoff, "to">): boolean {
   );
 }
 
+/**
+ * A next step from a check-in the person it is for hasn't accepted yet: a
+ * suggestion, nobody's open work.
+ */
+export function isSuggested(handoff: Pick<Handoff, "checkIn">): boolean {
+  return handoff.checkIn?.accepted === false;
+}
+
+/**
+ * Whether someone who can read the project reads this handoff there. A step
+ * not accepted, or dropped, is only between who sent it and who it is for:
+ * the rest of the project never sees that it was suggested.
+ */
+export function shownTo(
+  handoff: Pick<Handoff, "checkIn" | "holders">,
+  principalId: string,
+): boolean {
+  return !isSuggested(handoff) || handoff.holders.includes(principalId);
+}
+
 /** Sending the same clientId again from the same caller lands on one id. */
 export function handoffId(
   projectId: string,
@@ -282,11 +303,13 @@ export function planHandoff(input: {
   readonly create: HandoffCreate;
   /** The assignee, already checked to have access to the Project. */
   readonly to: HandoffParty;
+  /** The check-in it came out of: then it is a suggestion, and can be your own. */
+  readonly checkIn?: Pick<HandoffCheckIn, "on" | "by">;
   readonly now: Date;
 }): Handoff {
-  const { grant, create, now } = input;
+  const { grant, create, checkIn, now } = input;
   const from = actorParty(grant.actor);
-  if (partyKey(from) === partyKey(input.to)) {
+  if (!checkIn && partyKey(from) === partyKey(input.to)) {
     throw new RecordRuleBroken("invalid", "Hand it to someone else");
   }
   const at = now.toISOString();
@@ -308,6 +331,7 @@ export function planHandoff(input: {
       closedBy: null,
       evidence: null,
       rule: null,
+      ...(checkIn && { checkIn: { ...checkIn, accepted: false } }),
       createdAt: at,
       updatedAt: at,
     },
@@ -381,6 +405,8 @@ export function waitedMove(
   const last = handoff.history.at(-1);
   if (
     !handoff.open ||
+    // A next step runs to the next check-in, not back to who took the notes.
+    handoff.checkIn !== undefined ||
     (handoff.state !== "submitted" && handoff.state !== "working") ||
     partyKey(handoff.from) === partyKey(handoff.to) ||
     movedByRule(last, "waited") ||
@@ -482,7 +508,17 @@ function withMove(
   { by, ...move }: Pick<HandoffMove, "state" | "by" | "message">,
   now: Date,
   changes: Partial<
-    Pick<Handoff, "to" | "artifacts" | "consent" | "closedBy" | "evidence">
+    Pick<
+      Handoff,
+      | "ask"
+      | "from"
+      | "to"
+      | "artifacts"
+      | "consent"
+      | "closedBy"
+      | "evidence"
+      | "checkIn"
+    >
   > = {},
 ): Handoff {
   const at = now.toISOString();
@@ -556,6 +592,17 @@ export function moveHandoff(
       "Only who asked or who it is handed to moves a handoff. To ask for more work on this project, call buffalo.handoff",
     );
   }
+  const accepting =
+    assignee &&
+    handoff.to.kind !== "outside" &&
+    isSuggested(handoff) &&
+    (update.state === "working" || update.state === "completed");
+  if (update.ask && !accepting) {
+    throw new RecordRuleBroken(
+      "invalid",
+      "Only who a next step is for changes its words, as they accept it. For anything else, say it in message",
+    );
+  }
   if (!asker && handoff.to.kind === "outside") {
     if (update.consent) {
       throw new RecordRuleBroken(
@@ -601,6 +648,21 @@ export function moveHandoff(
       `This handoff is ${HANDOFF_STATE_WORDS[handoff.state].toLowerCase()} and stays that way. For more work, call buffalo.handoff with a new clientId`,
     );
   }
+  if (isSuggested(handoff)) {
+    checkSuggestedMove(handoff, assignee, asker, update);
+    // Answering an outsider's question leaves the step still theirs to take.
+    if (!assignee && update.state === "working") {
+      return withMove(
+        handoff,
+        {
+          state: "submitted",
+          by: actor,
+          message: update.message ?? null,
+        },
+        now,
+      );
+    }
+  }
   const allowed =
     (asker && ASKER_MOVES.has(update.state)) ||
     (assignee && ASSIGNEE_MOVES.has(update.state));
@@ -635,7 +697,7 @@ export function moveHandoff(
   if (
     update.state === "completed" &&
     actor.kind === "agent" &&
-    !asker &&
+    (!asker || (assignee && handoff.checkIn !== undefined)) &&
     !update.message &&
     !update.artifacts?.length &&
     !handoff.artifacts.length
@@ -679,8 +741,50 @@ export function moveHandoff(
         now.toISOString(),
       ),
       closedBy: update.state === "completed" ? wordOf(actor) : handoff.closedBy,
+      ...(update.ask && { ask: update.ask }),
+      ...acceptedBy(handoff, update.state),
     },
   );
+}
+
+/**
+ * What a suggested step takes: the person it is for (or their agent, on
+ * their word) accepts it, says it is already done, or drops it; who sent it
+ * takes it back, or answers someone outside who asked about it.
+ */
+function checkSuggestedMove(
+  handoff: Handoff,
+  assignee: boolean,
+  asker: boolean,
+  update: HandoffUpdate,
+): void {
+  if (assignee) {
+    if (update.state === "input-required") {
+      throw new RecordRuleBroken(
+        "invalid",
+        `This next step isn't accepted yet. Call ${MOVE} with state "working" to accept it (ask changes its words), "completed" if it is already done, or "failed" to drop it`,
+      );
+    }
+    return;
+  }
+  const answering =
+    update.state === "working" && handoff.state === "input-required";
+  if (asker && update.state !== "canceled" && !answering) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      `Only the person this next step is for accepts, changes or drops it. To take it back, call ${MOVE} with state "canceled"`,
+    );
+  }
+}
+
+/** Taking a suggested step on, or saying it is done, makes it theirs. */
+function acceptedBy(
+  handoff: Handoff,
+  state: HandoffState,
+): Partial<Pick<Handoff, "checkIn">> {
+  return handoff.checkIn && (state === "working" || state === "completed")
+    ? { checkIn: { ...handoff.checkIn, accepted: true } }
+    : {};
 }
 
 /**
@@ -736,6 +840,7 @@ export function moveAsOutside(
     {
       artifacts: mergeArtifacts(handoff.artifacts, move.artifacts ?? []),
       closedBy: move.state === "completed" ? "person" : handoff.closedBy,
+      ...acceptedBy(handoff, move.state),
     },
   );
 }
@@ -754,6 +859,7 @@ export function closeOnEvidence(
   const evidence = evidenceOf(event);
   if (
     !handoff.open ||
+    isSuggested(handoff) ||
     !handoff.doneWhen ||
     !evidence ||
     handoff.evidence?.eventId === event.id ||
@@ -941,6 +1047,18 @@ export function nextFor(
       next: `Waiting on who asked to answer. Read it again with buffalo.handoffs ${ref}.`,
     };
   }
+  if (isSuggested(handoff)) {
+    const call = `${MOVE} ${ref.slice(0, -2)}`;
+    return worksFor(viewer, handoff)
+      ? {
+          turn: assignee ? "yours" : "a-person",
+          next: `A next step suggested from the ${handoff.checkIn?.on} check-in, for this person to accept, change or drop: an agent asks them first, never decides. Accept: ${call}, state: "working" }, with ask to change its words. Drop: state "failed". Already done: state "completed" with artifacts or a message.`,
+        }
+      : {
+          turn: "theirs",
+          next: `Waiting for them to accept, change or drop it; nobody else on the project sees it. To take it back: ${call}, state: "canceled" }.`,
+        };
+  }
   if (!assignee) {
     const who =
       handoff.to.kind === "agent"
@@ -1046,8 +1164,26 @@ export function afterLeaving(
   }
   const by: Actor = { kind: "system", job: HANDOFF_ACCESS_JOB };
   const asker = askerHolder(handoff);
+  // A next step someone accepted is their own word: it outlasts who sent it.
+  if (
+    asker === uid &&
+    handoff.checkIn?.accepted &&
+    handoff.to.kind === "person" &&
+    handoff.to.id !== uid
+  ) {
+    return withMove(
+      handoff,
+      {
+        state: handoff.state,
+        by,
+        message: "Who suggested it left the project; it stays with who took it",
+      },
+      now,
+      { from: handoff.to },
+    );
+  }
   const owner =
-    asker === uid
+    asker === uid || isSuggested(handoff)
       ? undefined
       : Object.keys(members)
           .filter((id) => members[id] === "owner" && id !== uid && id !== asker)
@@ -1066,8 +1202,10 @@ export function afterLeaving(
       now,
     );
   }
+  // It was the one who left who said it at a check-in, not the owner.
+  const { checkIn: _checkIn, ...work } = handoff;
   return withMove(
-    handoff,
+    work,
     {
       state: "submitted",
       by,

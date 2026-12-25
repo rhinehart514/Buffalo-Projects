@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { RecordChange } from "@buffalo/schema";
+import type { HandoffCheckIn, RecordChange } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { authorizeTeam } from "./access";
@@ -32,6 +32,8 @@ export interface TeamHandoff {
   readonly next: string;
   readonly link: string;
   readonly updatedAt: string;
+  /** On a next step someone took on at a check-in: its date and due day. */
+  readonly checkIn?: HandoffCheckIn;
 }
 
 export interface TeamCatchUp {
@@ -130,6 +132,7 @@ export async function readTeamCatchUp(
         next: handoff.next,
         link: handoff.link,
         updatedAt: handoff.updatedAt,
+        ...(handoff.checkIn && { checkIn: handoff.checkIn }),
       });
     }
     for (const change of entry.changed.changes) {

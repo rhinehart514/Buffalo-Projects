@@ -854,6 +854,8 @@ describe("the switchboard's records, read by this one", () => {
       doneWhen: { kind: "commit", match: "login" },
       to: { kind: "outside", personId: "sam", linkHash: hash },
     });
+    // Written only on next steps, so an older release reads the rest as before.
+    expect(stored).not.toHaveProperty("checkIn");
     expect(EVENT_KIND_RULES.done.writers).toEqual([]);
     await expect(
       recordEvents(

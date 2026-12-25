@@ -191,7 +191,9 @@ function handoffItems(
     const fact =
       handoff.consent?.status === "pending"
         ? `Approve: ${handoff.consent.ask}`
-        : handoff.ask;
+        : handoff.checkIn?.accepted === false
+          ? `Suggested next step: ${handoff.ask}`
+          : handoff.ask;
     return {
       key: `handoff:${handoff.id}`,
       version: `${handoff.state}:${handoff.updatedAt}`,
@@ -209,7 +211,9 @@ function handoffItems(
   });
   const seen = new Set(yours.map((item) => item.key));
   const theirs = waiting.asked
-    .filter((handoff) => !seen.has(`handoff:${handoff.id}`))
+    // A next step is theirs to say how it went at the next check-in: it never
+    // turns into something to chase here.
+    .filter((handoff) => !seen.has(`handoff:${handoff.id}`) && !handoff.checkIn)
     .map((handoff): QueueItem => {
       const age = ageOf(handoff.updatedAt, now);
       const overdue = age >= ESCALATE_DAYS;
