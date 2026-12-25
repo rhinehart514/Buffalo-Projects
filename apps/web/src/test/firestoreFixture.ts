@@ -15,6 +15,7 @@ interface QueryState {
   }[];
   readonly order?: { field: string; direction: string };
   readonly limit?: number;
+  readonly offset?: number;
 }
 
 /** Atomic writes and create preconditions; conflicts fail explicitly instead of modeling retries. */
@@ -174,7 +175,10 @@ export function createFirestoreFixture() {
           );
         });
       }
-      const docs = paths.slice(0, state.limit).map(snapshot);
+      const from = state.offset ?? 0;
+      const docs = paths
+        .slice(from, state.limit === undefined ? undefined : from + state.limit)
+        .map(snapshot);
       return { docs, empty: docs.length === 0 };
     };
     return {
@@ -197,6 +201,7 @@ export function createFirestoreFixture() {
       orderBy: (field: string, direction: string) =>
         query({ ...state, order: { field, direction } }),
       limit: (limit: number) => query({ ...state, limit }),
+      offset: (offset: number) => query({ ...state, offset }),
       /** Picking fields only saves bytes; the fixture hands back whole documents. */
       select: () => query(state),
     };

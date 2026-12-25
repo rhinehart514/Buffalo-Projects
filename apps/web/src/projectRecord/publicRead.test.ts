@@ -1,5 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { ActorGrant } from "./core";
@@ -259,7 +259,7 @@ describe("publicRead", () => {
       db
         .collection(RECORD_COLLECTIONS.projects)
         .doc(id)
-        .set({ memberIds: ["ana"] });
+        .set({ memberIds: ["ana"], members: { ana: "owner" } });
     for (let i = 0; i < PROJECTS_SHOWN; i += 1) {
       await on(`p${i}`);
     }
@@ -267,6 +267,30 @@ describe("publicRead", () => {
     await on("one-more");
     expect(await pastProjectsShown(db, "ana")).toBe(true);
     expect(await pastProjectsShown(db, "ben")).toBe(false);
+  });
+
+  it("counts no project left without an owner, which no page shows", async () => {
+    const { db } = createFirestoreFixture();
+    const on = (id: string, role: "owner" | "contributor") =>
+      db
+        .collection(RECORD_COLLECTIONS.projects)
+        .doc(id)
+        .set({ memberIds: ["ana"], members: { ana: role } });
+    for (let i = 0; i < PROJECTS_SHOWN; i += 1) {
+      await on(`p${i}`, "owner");
+    }
+    await on("left-behind", "contributor");
+    expect(await pastProjectsShown(db, "ana")).toBe(false);
+    await on("one-more", "owner");
+    expect(await pastProjectsShown(db, "ana")).toBe(true);
+  });
+
+  it("still answers when counting fails, so the list itself loads", async () => {
+    const { db } = createFirestoreFixture();
+    vi.spyOn(db, "collection").mockImplementation(() => {
+      throw new Error("Count unavailable");
+    });
+    expect(await pastProjectsShown(db, "ana")).toBe(false);
   });
 
   it("shows the owner every project and line, marked as theirs", async () => {

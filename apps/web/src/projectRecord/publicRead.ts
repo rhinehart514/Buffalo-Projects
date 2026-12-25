@@ -581,18 +581,42 @@ function compose(
 /** A page reads each project's whole record, so it stops at this many. */
 export const PROJECTS_SHOWN = 200;
 
-/** Whether this person is on more projects than their pages read. */
+const membersOnly = z.object({
+  members: z.record(z.string(), z.string()),
+});
+
+/**
+ * Whether this person is on more projects than their pages read. One left
+ * with no owner is archived and on no page, so it doesn't count. Only a note
+ * hangs on this: when it can't be told, the list still loads without it.
+ */
 export async function pastProjectsShown(
   db: Firestore,
   uid: string,
 ): Promise<boolean> {
-  const found = await db
-    .collection(RECORD_COLLECTIONS.projects)
-    .where("memberIds", "array-contains", uid)
-    .limit(PROJECTS_SHOWN + 1)
-    .count()
-    .get();
-  return found.data().count > PROJECTS_SHOWN;
+  try {
+    const theirs = db
+      .collection(RECORD_COLLECTIONS.projects)
+      .where("memberIds", "array-contains", uid);
+    const found = await theirs
+      .limit(PROJECTS_SHOWN + 1)
+      .count()
+      .get();
+    if (found.data().count <= PROJECTS_SHOWN) {
+      return false;
+    }
+    const past = await theirs
+      .select("members")
+      .offset(PROJECTS_SHOWN)
+      .limit(PROJECTS_SHOWN)
+      .get();
+    return past.docs.some((each) => {
+      const read = membersOnly.safeParse(each.data());
+      return read.success && Object.values(read.data.members).includes("owner");
+    });
+  } catch {
+    return false;
+  }
 }
 
 async function projectsOf(
