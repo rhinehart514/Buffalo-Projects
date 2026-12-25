@@ -16,7 +16,6 @@ import {
   agentHelpKey,
   agentsApi,
   agentsViewKey,
-  heldAgentHelp,
   readAgentHelp,
   type AgentsApi,
 } from "./agentsApi";
@@ -65,7 +64,6 @@ import {
 } from "@/icons";
 import { counted } from "@/lib/counted";
 import { agentMarkOf } from "@/profile/marks";
-import { readingsKey } from "@/profile/ownerData";
 import { usePhone } from "@/profile/projects/measures/ProjectsTable";
 import { percent } from "@/profile/projects/measures/words";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
@@ -234,11 +232,8 @@ export function AgentsBody({
     ids ? agentHelpKey(api, ids) : null,
     () => readAgentHelp(api, ids ?? []),
   );
-  // Until it is read, what the readings another page already read say of it.
-  const helpNow =
-    helpRead.value ?? (ids ? heldAgentHelp(uid, ids, readingsKey) : null);
-  const help: Help = helpNow
-    ? { status: "ready", value: helpNow }
+  const help: Help = helpRead.value
+    ? { status: "ready", value: helpRead.value }
     : helpRead.error
       ? { status: "failed" }
       : { status: "loading" };

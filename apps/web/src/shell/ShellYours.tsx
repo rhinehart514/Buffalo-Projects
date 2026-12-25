@@ -10,7 +10,7 @@ import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { STAGE } from "@/profile/public/record/words";
 import type { ShellProject } from "@/profile/yourProjects";
-import { ROW_DAYS, STRIP_DAYS } from "@/profile/yourProjects";
+import { STRIP_DAYS } from "@/profile/yourProjects";
 import { useShellYours } from "@/profile/yourProjectsStore";
 
 /** Rows shown before "Your projects" has to hold the rest. */
@@ -20,8 +20,6 @@ const EMPTY_STRIP: readonly (0 | 1)[] = Array.from(
   { length: STRIP_DAYS },
   () => 0,
 );
-
-const EMPTY_WEEK = EMPTY_STRIP.slice(0, ROW_DAYS);
 
 /** Days as dots, a week to a group, oldest first; today is the last. */
 function Dots({
@@ -56,22 +54,17 @@ function Dots({
 }
 
 /** The four weeks of work every project's sources saw, under who you are. */
-export function YoursStrip({
-  menu = false,
-}: {
-  /** In a phone's menu: the days are read when it opens, not on every page. */
-  menu?: boolean;
-}) {
-  const yours = useShellYours(menu);
+export function YoursStrip() {
+  const yours = useShellYours();
   const strip = yours?.strip ?? EMPTY_STRIP;
   let says: ReactNode = null;
-  if (yours?.sourced === false) {
+  if (yours && !yours.sourced) {
     says = (
       <Link href={`${PROJECTS_PATH}?view=sources`} className={styles["ask"]}>
         Connect GitHub or your site to count your days
       </Link>
     );
-  } else if (yours?.sourced) {
+  } else if (yours) {
     says = (
       <>
         <b>{yours.daysWorked}</b> of {STRIP_DAYS} days worked
@@ -85,10 +78,7 @@ export function YoursStrip({
     );
   }
   return (
-    <div
-      className={styles["stripWrap"]}
-      data-ready={yours && yours.sourced !== null ? "" : undefined}
-    >
+    <div className={styles["stripWrap"]} data-ready={yours ? "" : undefined}>
       <Dots days={strip} size="strip" />
       <p className={styles["says"]}>
         {says}
@@ -112,7 +102,7 @@ function ProjectRow({
   current: boolean;
   onNavigate?: (() => void) | undefined;
 }) {
-  const worked = project.week?.filter((day) => day === 1).length;
+  const worked = project.week.filter((day) => day === 1).length;
   return (
     <Link
       href={project.path}
@@ -127,10 +117,9 @@ function ProjectRow({
       </span>
       <span className={styles["name"]}>{project.name}</span>
       <span className="sr-only">
-        , {STAGE[project.stage].word}
-        {worked === undefined ? null : `, worked ${worked} of the last 7 days`}
+        , {STAGE[project.stage].word}, worked {worked} of the last 7 days
       </span>
-      <Dots days={project.week ?? EMPTY_WEEK} size="row" />
+      <Dots days={project.week} size="row" />
     </Link>
   );
 }

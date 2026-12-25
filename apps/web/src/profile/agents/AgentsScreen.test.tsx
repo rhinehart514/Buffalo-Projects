@@ -5,8 +5,6 @@ import { expect, it, vi } from "vitest";
 import type { AgentsApi } from "./agentsApi";
 import { AgentsBody, shareWords } from "./AgentsScreen";
 
-import { readingsKey } from "@/profile/ownerData";
-import { forgetOwnerReads, writeOwner } from "@/stores/ownerReads";
 import type { AgentHelp } from "@/projectRecord/agentHelp";
 import type { AgentsView } from "@/projectRecord/agentsContract";
 
@@ -270,16 +268,4 @@ it("sends someone signed out to sign in", async () => {
   render(<AgentsBody api={api} uid={null} ready onSignedOut={onSignedOut} />);
   await waitFor(() => expect(onSignedOut).toHaveBeenCalledOnce());
   expect(api.read).not.toHaveBeenCalled();
-});
-
-it("shows agent help from the readings another page already read, while its own read is on the way", async () => {
-  for (const id of ["p1", "p2"]) {
-    writeOwner("ana", readingsKey(id), { agentHelp: helpOf(4, 1) });
-  }
-  try {
-    signedIn({ ...fakeApi(), help: () => new Promise(() => undefined) });
-    expect((await screen.findAllByText("25%"))[0]).toBeVisible();
-  } finally {
-    forgetOwnerReads();
-  }
 });

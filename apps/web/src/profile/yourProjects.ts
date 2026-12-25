@@ -18,11 +18,8 @@ export interface ShellProject {
   readonly path: string;
   readonly stage: RecordStage;
   readonly picture: string | null;
-  /**
-   * The last week, oldest first: 1 when a source saw work. Null while its
-   * days are not read, so nothing says there were none.
-   */
-  readonly week: readonly (0 | 1)[] | null;
+  /** The last week, oldest first: 1 when a source saw work. */
+  readonly week: readonly (0 | 1)[];
   /** Two weeks without evidence: the row steps back, as the table's greys. */
   readonly quiet: boolean;
 }
@@ -31,11 +28,8 @@ export interface ShellYours {
   /** The builder's own name, for when the sign-in carries none. */
   readonly name: string | null;
   readonly projects: readonly ShellProject[];
-  /**
-   * Any project holds a connected source; without one the strip asks. Null
-   * while only the projects are read, not yet their days.
-   */
-  readonly sourced: boolean | null;
+  /** Any project holds a connected source; without one the strip asks. */
+  readonly sourced: boolean;
   /** Every project's days together, oldest first. */
   readonly strip: readonly (0 | 1)[];
   readonly daysWorked: number;

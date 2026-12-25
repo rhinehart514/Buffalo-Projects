@@ -3,7 +3,6 @@
 import { withOwnBuilder } from "@/builders/ensureBuilder";
 import {
   agentHelpKey,
-  type AgentsApi,
   agentsApi,
   agentsViewKey,
   readAgentHelp,
@@ -219,105 +218,28 @@ export function useYourSources(uid: string | null) {
 export const useHeldReads = useOwnerReads;
 
 /**
- * Read `key` only while nothing is held for it: the page that shows it reads
- * it again on arrival, so warming what is held would only pay for it twice.
+ * Everything a signed-in page may open next, read once in the background:
+ * your projects and their readings, your sources, and your agents.
  */
-function warm<T>(
-  uid: string,
-  key: string,
-  read: () => Promise<T>,
-): Promise<void> {
-  return peekOwnerRead(uid, key).at
-    ? Promise.resolve()
-    : readOwner(uid, key, read);
-}
-
-/** What a project's row says of whether, and for which id, it is warmed. */
-interface WarmProjects {
-  readonly projects: readonly {
-    readonly project: Pick<
-      YourProjects["projects"][number]["project"],
-      "id" | "status"
-    >;
-  }[];
-}
-
-/** Where the warm-up's reads come from; a test passes its own. */
-export interface WarmReads {
-  readonly projects: () => Promise<WarmProjects | null>;
-  readonly readings: (
-    uid: string,
-    projectIds: readonly string[],
-  ) => Promise<void>;
-  readonly sources: () => Promise<object>;
-  readonly agents: AgentsApi;
-}
-
-const READS: WarmReads = {
-  projects: fetchYourProjects,
-  readings: readReadings,
-  sources: fetchYourSources,
-  agents: agentsApi,
-};
-
-async function warmProjects(uid: string, reads: WarmReads): Promise<void> {
-  await warm(uid, PROJECTS, reads.projects);
-  const held = peekOwnerRead<WarmProjects | null>(uid, PROJECTS).value;
-  const ids = (held?.projects ?? [])
-    .filter((item) => item.project.status !== "paused")
-    .map((item) => item.project.id)
-    .filter((id) => !peekOwnerRead(uid, readingsKey(id)).at);
-  if (ids.length) {
-    await reads.readings(uid, ids);
-  }
-}
-
-async function warmAgents(uid: string, { agents }: WarmReads): Promise<void> {
-  const key = agentsViewKey(agents);
-  await warm(uid, key, () => agents.read());
-  const view = peekOwnerRead<AgentsView>(uid, key).value;
-  if (view) {
-    const ids = view.projects.map((project) => project.id);
-    await warm(uid, agentHelpKey(agents, ids), () =>
-      readAgentHelp(agents, ids),
+export function warmOwnerReads(uid: string): Promise<void> {
+  const projects = readOwner(uid, PROJECTS, fetchYourProjects).then(() => {
+    const held = peekOwnerRead<YourProjects | null>(uid, PROJECTS).value;
+    const ids = (held?.projects ?? [])
+      .filter((item) => item.project.status !== "paused")
+      .map((item) => item.project.id);
+    return ids.length ? readReadings(uid, ids) : undefined;
+  });
+  const sources = readOwner(uid, SOURCES, fetchYourSources);
+  const agents = readOwner(uid, agentsViewKey(agentsApi), () =>
+    agentsApi.read(),
+  ).then(() => {
+    const view = peekOwnerRead<AgentsView>(uid, agentsViewKey(agentsApi)).value;
+    const ids = view?.projects.map((project) => project.id) ?? [];
+    return readOwner(uid, agentHelpKey(agentsApi, ids), () =>
+      readAgentHelp(agentsApi, ids),
     );
-  }
-}
-
-/** What one signed-in page shows, read before its link is followed. */
-export function warmOwnerPage(
-  uid: string,
-  page: URL,
-  reads: WarmReads = READS,
-): Promise<void> {
-  if (page.pathname === "/agents") {
-    return warmAgents(uid, reads);
-  }
-  if (page.pathname !== "/projects") {
-    return Promise.resolve();
-  }
-  return page.searchParams.get("view") === "sources"
-    ? Promise.all([
-        warmProjects(uid, reads),
-        warm(uid, SOURCES, reads.sources),
-      ]).then(() => undefined)
-    : warmProjects(uid, reads);
-}
-
-/**
- * Everything a signed-in page may open next, read in the background: your
- * projects and their readings, your sources, and your agents. It reads the
- * whole account, so only for someone already in their own pages.
- */
-export function warmOwnerReads(
-  uid: string,
-  reads: WarmReads = READS,
-): Promise<void> {
-  return Promise.all([
-    warmProjects(uid, reads),
-    warm(uid, SOURCES, reads.sources),
-    warmAgents(uid, reads),
-  ]).then(() => undefined);
+  });
+  return Promise.all([projects, sources, agents]).then(() => undefined);
 }
 
 /** One project's own page and readings, read before its link is followed. */
