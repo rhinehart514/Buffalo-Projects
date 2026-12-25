@@ -1,4 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { TeamPanel } from "./TeamPanel";
@@ -90,4 +96,47 @@ it("says so when they didn't load, and keeps the rest of the team", async () => 
     await screen.findByText(/Next steps didn’t load/u),
   ).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Potters" })).toBeInTheDocument();
+});
+
+it("gives an owner the results file, and offers it to nobody else", async () => {
+  const asked: string[] = [];
+  const answerAs = (results: boolean) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const { pathname } = new URL(
+          input instanceof Request ? input.url : String(input),
+          "https://buffaloprojects.com",
+        );
+        asked.push(pathname);
+        return pathname === "/api/teams"
+          ? Response.json({ teams: [{ ...team, results }] })
+          : pathname === "/api/teams/t1"
+            ? Response.json({ people: [], rows: [{ project: { id: "p1" } }] })
+            : pathname === "/api/teams/t1/results"
+              ? new Response("Project")
+              : Response.json({ open: [] });
+      }),
+    );
+  const name = "Download results";
+
+  answerAs(false);
+  const { unmount } = render(<TeamPanel projects={[]} />);
+  await screen.findByText(/Its projects are on/u);
+  expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+  unmount();
+
+  const saved = vi.fn(() => "blob:results");
+  vi.stubGlobal(
+    "URL",
+    Object.assign(class extends URL {}, {
+      createObjectURL: saved,
+      revokeObjectURL: vi.fn(),
+    }),
+  );
+  answerAs(true);
+  render(<TeamPanel projects={[]} />);
+  fireEvent.click(await screen.findByRole("button", { name }));
+  await waitFor(() => expect(saved).toHaveBeenCalled());
+  expect(asked).toContain("/api/teams/t1/results");
 });

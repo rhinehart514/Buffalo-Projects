@@ -350,6 +350,9 @@ describe("which project an exchange is about", () => {
 });
 
 describe("the notices run", () => {
+  /** No agent asked to be called. */
+  const NONE = { events: 0, outcomes: {} };
+
   it("needs the cron secret, stays off without the flag, and says so without a mail provider", async () => {
     await json(
       notices.GET(call("/api/cron/record-notices", { signedIn: false })),
@@ -358,12 +361,14 @@ describe("the notices run", () => {
     const run = () =>
       notices.GET(call("/api/cron/record-notices", { secret: "cron-secret" }));
     expect(await json(run())).toEqual({
+      calls: NONE,
       sent: 0,
       skipped: "RECORD_NOTICES is not 1",
     });
     vi.stubEnv("RECORD_NOTICES", "1");
     vi.spyOn(mail, "configuredMailer").mockResolvedValue(null);
     expect(await json(run())).toEqual({
+      calls: NONE,
       sent: 0,
       skipped: "no mail provider is set up",
     });
@@ -415,7 +420,7 @@ describe("the notices run", () => {
           call("/api/cron/record-notices", { secret: "cron-secret" }),
         ),
       ),
-    ).toEqual({ sent: 1, outcomes: { sent: 1 } });
+    ).toEqual({ calls: NONE, sent: 1, outcomes: { sent: 1 } });
     expect(sent).toEqual([
       expect.objectContaining({
         to: "owner@example.org",
@@ -463,7 +468,7 @@ describe("the notices run", () => {
           call("/api/cron/record-notices", { secret: "cron-secret" }),
         ),
       ),
-    ).toEqual({ sent: 0, outcomes: { held: 1 } });
+    ).toEqual({ calls: NONE, sent: 0, outcomes: { held: 1 } });
     expect(sent).toHaveLength(1);
   });
 

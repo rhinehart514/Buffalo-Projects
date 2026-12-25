@@ -88,6 +88,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         readonly weekCursor?: boolean;
         /** Order pages are open: buffalo.share reads and drafts them. */
         readonly orderPages?: boolean;
+        /** The scout is open to this caller: buffalo.scout is listed. */
+        readonly scout?: boolean;
       };
   /** The caller has no key: say what works now and what asks them to sign in. */
   readonly signedOut?: boolean;

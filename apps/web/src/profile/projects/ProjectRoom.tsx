@@ -30,6 +30,7 @@ import { ProjectOrders } from "./ProjectOrders";
 import { ProjectPhotos } from "./ProjectPhotos";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
+import { ProjectScout } from "./ProjectScout";
 import { SOURCES_TAB } from "./ProjectsTabs";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
@@ -417,6 +418,11 @@ export function ProjectRoom({
           {funding}
         </div>
         <div className={room["stepAhead"]}>{ahead}</div>
+        <ProjectScout
+          projectId={project.id}
+          name={project.name}
+          className={room["stepAhead"]}
+        />
         <ProjectOrders projectId={project.id} className={room["stepAhead"]} />
         <div className={room["stepAhead"]}>{photos}</div>
         {settingsSheet}
@@ -495,6 +501,7 @@ export function ProjectRoom({
             canHand={canAdd}
             held={handoffs}
           />
+          <ProjectScout projectId={project.id} name={project.name} />
           <ProjectOrders projectId={project.id} />
           {photos}
           <section className={room["part"]} aria-labelledby="facts-head">

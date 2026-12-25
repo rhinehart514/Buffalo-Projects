@@ -57,6 +57,7 @@ export async function accountDeletionPreview(
     organizationRequests,
     shareLinks,
     orders,
+    scoutAnswers,
     emailSignups,
     signInLinks,
   ] = await Promise.all([
@@ -82,6 +83,7 @@ export async function accountDeletionPreview(
     linkedCount(db, uid, "organizationRequests"),
     linkedCount(db, uid, "shareLinks"),
     linkedCount(db, uid, "orders"),
+    linkedCount(db, uid, "scoutAnswers"),
     address ? emailSignupsOf(db, address) : 0,
     address
       ? count(
@@ -117,6 +119,7 @@ export async function accountDeletionPreview(
     organizationRequests,
     shareLinks,
     orders,
+    scoutAnswers,
     emailSignups,
     signInLinks,
   };

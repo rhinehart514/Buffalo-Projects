@@ -32,6 +32,7 @@ describe("record routes", () => {
       recordRoutes.agentHelp("p1"),
       recordRoutes.sharedNotes("p1", { token: "a" }),
       recordRoutes.orderPage("p1"),
+      recordRoutes.scout("p1"),
       recordRoutes.funding("p1", { program: "x" }),
       recordRoutes.projectHandoffs("p1", { state: "all" }),
       recordRoutes.projectHandoff("p1", "h1"),

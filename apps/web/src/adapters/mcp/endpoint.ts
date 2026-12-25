@@ -4,9 +4,11 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { withHostedRequestContext } from "buffalo-projects-mcp/servers";
 import { z } from "zod";
 
-import type { ReadNews } from "./events";
+import { type EventCallsPort, eventCallsFor } from "./eventCalls";
+import { eventReadsFor } from "./eventReads";
+import { anyEventOpen, type EventReads } from "./eventTypes";
 import { asksForToolList, leanToolListBody } from "./leanToolList";
-import { answerModern } from "./modern";
+import { answerModern, answerOlderEvents } from "./modern";
 import { readOpenRequest, withSecuritySchemes } from "./openCalls";
 import { createPublicMcpServer, PUBLIC_MCP_SERVER_INFO } from "./publicServer";
 
@@ -39,6 +41,7 @@ import {
   type McpPath,
 } from "@/projectRecord/oauth";
 import { orderPagesOpen } from "@/projectRecord/orderPageStore";
+import { scoutOpenFor } from "@/scout/gate";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {
   enforceMcpIpLimit,
@@ -47,7 +50,6 @@ import {
 import { ipIdentifier } from "@/services/http/rateLimit";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { isAgentAlertsEnabled } from "@/week/config";
-import { readNews } from "@/week/newsReader";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */
 const BODY_LIMIT = 300_000;
@@ -173,11 +175,10 @@ export interface AgentMcpDependencies {
    */
   createOpenServer: (request: Request, listsOwnTools: boolean) => McpServer;
   baseUrl: () => string;
-  /** What is new for the key's person since a cursor, for MCP Events. */
-  readNews: (
-    grant: ActorGrant,
-    ...query: Parameters<ReadNews>
-  ) => ReturnType<ReadNews>;
+  /** What can wake this key's agent, for MCP Events. */
+  events: (grant: ActorGrant) => EventReads;
+  /** Calls to the agent's own address; null for a key that can't have them. */
+  eventCalls: (grant: ActorGrant) => EventCallsPort | null;
   /** One row per record tool called, for the person's Agents page. Never throws. */
   recordCalls: (
     grant: ActorGrant,
@@ -206,6 +207,7 @@ const defaultDependencies: AgentMcpDependencies = {
         waitingCount: () => countWaiting(adminDb, grant),
         weekCursor: isAgentAlertsEnabled(),
         orderPages: orderPagesOpen(),
+        scout: scoutOpenFor(grant.principalId),
       },
       searchGaps: searchGapsOptions(),
     }),
@@ -222,8 +224,8 @@ const defaultDependencies: AgentMcpDependencies = {
       searchGaps: searchGapsOptions(),
     }),
   baseUrl: getSiteUrl,
-  readNews: (grant, query) =>
-    readNews(adminDb, adminAuth, grant.principalId, query, new Date()),
+  events: (grant) => eventReadsFor(adminDb, adminAuth, grant),
+  eventCalls: (grant) => eventCallsFor(adminDb, grant, new Date()),
   recordCalls: (grant, calls) =>
     recordAgentCalls(adminDb, grant, calls, new Date()),
   countSearches: (request, body, answer) =>
@@ -359,18 +361,20 @@ export function createAgentMcpPostHandler(
         async () => {
           const run = (sent: Request, text: string) =>
             runMcp(server, sent, text, open);
-          const modern = isAgentAlertsEnabled()
-            ? await answerModern(request, body, {
-                run,
-                serverInfo: PUBLIC_MCP_SERVER_INFO,
-                mayRead:
-                  grant.scopes === "person" || grant.scopes.includes("read"),
-                readNews: (query) => dependencies.readNews(grant, query),
-              })
-            : null;
+          const reads = dependencies.events(grant);
+          if (!anyEventOpen(reads)) {
+            return run(request, body);
+          }
+          const events = { ...reads, calls: dependencies.eventCalls(grant) };
+          const modern = await answerModern(request, body, {
+            run,
+            serverInfo: PUBLIC_MCP_SERVER_INFO,
+            events,
+          });
           return modern
             ? { response: modern, raw: await modern.clone().text() }
-            : run(request, body);
+            : ((await answerOlderEvents(request, body, { run, events })) ??
+                run(request, body));
         },
       );
       answered = raw;

@@ -3,6 +3,7 @@ import type { Answer, teamsAnswerSchema } from "@buffalo/schema";
 import { recordRequest } from "@/exchanges/http";
 import { buildJson } from "@/lib/http/response";
 import { recordRoute, readRecordBody } from "@/projectRecord/http";
+import { scoutOpenFor } from "@/scout/gate";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createTeamInputSchema } from "@/teams/contracts";
 import { createTeam, readTeam, teamsOf } from "@/teams/store";
@@ -33,7 +34,9 @@ export function GET(request: Request) {
     );
     return buildJson({
       teams: teams.flatMap(({ team, role }) =>
-        team ? [{ ...team, role }] : [],
+        team
+          ? [{ ...team, role, results: role === "owner" && scoutOpenFor(uid) }]
+          : [],
       ),
     });
   });

@@ -72,6 +72,8 @@ function seeded() {
   seed("recordShareLinks/l2", { ownerUid: "them", projectId: "theirs" });
   seed("recordOrders/o1", { ownerUid: "me", projectId: "shared" });
   seed("recordOrders/o2", { ownerUid: "them", projectId: "theirs" });
+  seed("recordScoutAnswers/a1", { uid: "me", projectId: "shared" });
+  seed("recordScoutAnswers/a2", { uid: "them", projectId: "theirs" });
   seed("cohortInterest/ci_me", { email: "me@example.org", status: "active" });
   seed("cohortInterest/ci_gone", { status: "unsubscribed" });
   seed("alertEmailSubscriptions/a1", {
@@ -108,6 +110,7 @@ describe("accountDeletionPreview", () => {
       organizationRequests: 2,
       shareLinks: 1,
       orders: 1,
+      scoutAnswers: 1,
       emailSignups: 2,
       signInLinks: 1,
     });
@@ -131,6 +134,7 @@ describe("accountDeletionPreview", () => {
       organizationRequests: 0,
       shareLinks: 0,
       orders: 0,
+      scoutAnswers: 0,
       emailSignups: 0,
       signInLinks: 0,
     });
@@ -155,6 +159,7 @@ describe("deletionPreviewWords", () => {
     organizationRequests: 0,
     shareLinks: 0,
     orders: 0,
+    scoutAnswers: 0,
     emailSignups: 0,
     signInLinks: 0,
   };
@@ -184,6 +189,7 @@ describe("deletionPreviewWords", () => {
         photos: 3,
         shareLinks: 2,
         orders: 0,
+        scoutAnswers: 0,
         emailSignups: 1,
         signInLinks: 1,
       }).deleted,
