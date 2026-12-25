@@ -109,10 +109,24 @@ function headersForRedirect(
   return next;
 }
 
+/** The network a read goes over; the real one unless a test supplies one. */
+export interface PublicNetwork {
+  readonly lookupAddresses?: AddressLookup;
+  readonly connect?: typeof fetchPinnedHttp;
+}
+
+/**
+ * `allowHop` adds the caller's own rule to every address, the first and each
+ * redirect, once it is known to be public; false ends the read.
+ */
 export async function fetchPublic(
   rawUrl: string,
   init: RequestInit,
+  options: PublicNetwork & {
+    readonly allowHop?: (url: URL) => boolean | Promise<boolean>;
+  } = {},
 ): Promise<Response | null> {
+  const connect = options.connect ?? fetchPinnedHttp;
   let current: URL;
   try {
     current = new URL(rawUrl);
@@ -125,15 +139,21 @@ export async function fetchPublic(
     if (!isSafeRemoteUrl(current)) {
       return null;
     }
-    const addresses = await resolvePublicAddresses(current);
+    const addresses = await resolvePublicAddresses(
+      current,
+      options.lookupAddresses,
+    );
     const resolvedAddress = addresses?.[0];
     if (!resolvedAddress) {
+      return null;
+    }
+    if (options.allowHop && !(await options.allowHop(current))) {
       return null;
     }
 
     let response: Response;
     try {
-      response = await fetchPinnedHttp(current.toString(), {
+      response = await connect(current.toString(), {
         ...requestInit,
         redirect: "manual",
         resolvedAddress,

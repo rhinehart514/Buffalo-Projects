@@ -12,13 +12,17 @@ import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
 import type { EventSourceRecord } from "@/events/schema";
 import {
+  FIND_FACT_LABELS,
   InboxMessageSchema,
+  type FindKind,
+  type FindRoute,
   type InboxCandidate,
   type InboxCandidateReviewCommand,
   type InboxMessage,
   type InboxMessageCommand,
   type NeedsReviewReason,
 } from "@/inbox/contracts";
+import { findNextStep } from "@/inbox/findNextStep";
 import { getIdToken } from "@/services/http/getIdToken";
 
 const listSchema = z.object({ messages: z.array(InboxMessageSchema) });
@@ -50,6 +54,13 @@ const EVIDENCE_KEYS = [
   "venue",
   "url",
 ] as const satisfies readonly (keyof typeof EVIDENCE_LABEL)[];
+
+const FIND_LABEL: Record<FindKind, string> = {
+  event: "Shared event",
+  funding: "Shared funding",
+  "place-to-sell": "Shared place to sell",
+  organization: "Shared organization",
+};
 
 async function post(
   messageId: string,
@@ -85,6 +96,9 @@ async function post(
 function routeLabel(message: InboxMessage): string {
   if (message.route.kind === "person") {
     return `${message.route.name} asks to host`;
+  }
+  if (message.route.kind === "find") {
+    return FIND_LABEL[message.route.find];
   }
   return message.route.kind === "organization"
     ? `${message.route.organizationName} inbox`
@@ -170,7 +184,7 @@ function CandidateRow({
           <div key={key} className="flex gap-2">
             <dt className="w-12 shrink-0">{EVIDENCE_LABEL[key]}</dt>
             <dd className="min-w-0 break-words">
-              Email says “
+              {message.route.kind === "find" ? "Page" : "Email"} says “
               <span className="italic">{candidate.evidence[key]}</span>”
             </dd>
           </div>
@@ -218,6 +232,77 @@ function CandidateRow({
   );
 }
 
+/** What to add once a shared page is accepted; nothing here publishes. */
+function NextStep({
+  message,
+  route,
+}: {
+  message: InboxMessage;
+  route: FindRoute;
+}) {
+  const step = findNextStep(route, {
+    title: message.subject,
+    facts: message.facts ?? [],
+    readOn: message.receivedAt.slice(0, 10),
+  });
+  return (
+    <div className="mt-3 text-body text-ink-2">
+      <p>
+        <span className="font-medium text-ink">Next:</span> {step.text}
+      </p>
+      {step.starter ? (
+        <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-card border border-line p-3 text-meta">
+          {step.starter}
+        </pre>
+      ) : null}
+    </div>
+  );
+}
+
+/** A shared page: its link, the sharer's note, and what the page says. */
+function FindDetails({
+  message,
+  route,
+}: {
+  message: InboxMessage;
+  route: FindRoute;
+}) {
+  return (
+    <>
+      <p className="mt-1 text-body">
+        <a
+          href={route.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="break-all text-ink underline"
+        >
+          {route.url}
+        </a>
+      </p>
+      {route.note ? (
+        <p className="mt-2 text-body text-ink-2">
+          Note from who shared it, not checked and never published: “
+          {route.note}”
+        </p>
+      ) : null}
+      {message.facts && message.facts.length > 0 ? (
+        <dl className="mt-3 grid gap-2 text-body text-ink-2">
+          {message.facts.map((fact) => (
+            <div key={fact.field}>
+              <dt className="text-meta text-ink-3">
+                {FIND_FACT_LABELS[fact.field]}
+              </dt>
+              <dd className="min-w-0 break-words">
+                Page says “<span className="italic">{fact.quote}</span>”
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </>
+  );
+}
+
 function MessageCard({
   message,
   onChanged,
@@ -232,6 +317,8 @@ function MessageCard({
   const [error, setError] = useState<string | null>(null);
   const open = message.candidates.filter((item) => item.status === "pending");
   const auth = message.authentication;
+  const find = message.route.kind === "find" ? message.route : null;
+  const [accepted, setAccepted] = useState(false);
 
   async function act(action: InboxMessageCommand["action"]) {
     if (action !== "extract" && !reason.trim()) {
@@ -247,12 +334,34 @@ function MessageCard({
       );
       if (errors) {
         setError(errors.form);
+      } else if (action === "accept") {
+        // What to add stays on screen until the admin has it.
+        setAccepted(true);
       } else {
         onChanged();
       }
     } finally {
       setPending(null);
     }
+  }
+
+  if (find && accepted) {
+    return (
+      <li className="border-b border-line py-4">
+        <h3 className="font-medium text-ink" role="status">
+          Accepted: {message.subject}
+        </h3>
+        <NextStep message={message} route={find} />
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-3"
+          onClick={onChanged}
+        >
+          Done
+        </Button>
+      </li>
+    );
   }
 
   return (
@@ -263,22 +372,27 @@ function MessageCard({
       <h3 className="mt-1 font-medium text-ink">
         {message.subject || "(no subject)"}
       </h3>
-      <p className="mt-1 text-meta text-ink-3">
-        Sent from {message.senderDomain ?? "an unknown domain"}
-        {auth
-          ? ` · SPF ${auth.spf ?? "?"} · DKIM ${auth.dkim ?? "?"} · DMARC ${auth.dmarc ?? "?"}`
-          : ""}
-        {message.attachmentCount > 0
-          ? ` · ${message.attachmentCount} attachments not read`
-          : ""}
-      </p>
+      {find ? (
+        <FindDetails message={message} route={find} />
+      ) : (
+        <p className="mt-1 text-meta text-ink-3">
+          Sent from {message.senderDomain ?? "an unknown domain"}
+          {auth
+            ? ` · SPF ${auth.spf ?? "?"} · DKIM ${auth.dkim ?? "?"} · DMARC ${auth.dmarc ?? "?"}`
+            : ""}
+          {message.attachmentCount > 0
+            ? ` · ${message.attachmentCount} attachments not read`
+            : ""}
+        </p>
+      )}
       {message.extractionNote ? (
         <p className="mt-2 text-body text-ink-2">{message.extractionNote}</p>
       ) : null}
       {message.content ? (
         <details className="mt-3 text-body text-ink-2">
           <summary>
-            Email text (kept until {message.contentExpiresAt.slice(0, 10)})
+            {find ? "Page" : "Email"} text (kept until{" "}
+            {message.contentExpiresAt.slice(0, 10)})
           </summary>
           <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-card border border-line p-3 text-meta">
             {message.content}
@@ -297,9 +411,14 @@ function MessageCard({
           ))}
         </ul>
       ) : null}
+      {find && open.length === 0 ? (
+        <NextStep message={message} route={find} />
+      ) : null}
       <div className="mt-4 grid gap-3 border-t border-line pt-4">
         <Field.Root>
-          <Field.Label>Reason to dismiss or stop this inbox</Field.Label>
+          <Field.Label>
+            {find ? "Reason" : "Reason to dismiss or stop this inbox"}
+          </Field.Label>
           <Textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
@@ -313,6 +432,16 @@ function MessageCard({
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
+          {find && open.length === 0 ? (
+            <Button
+              type="button"
+              status={pending === "accept" ? "pending" : undefined}
+              disabled={pending !== null}
+              onClick={() => void act("accept")}
+            >
+              Accept
+            </Button>
+          ) : null}
           {message.status === "pending_extraction" ? (
             <Button
               type="button"
@@ -321,7 +450,7 @@ function MessageCard({
               disabled={pending !== null}
               onClick={() => void act("extract")}
             >
-              Read events now
+              {find ? "Read the page now" : "Read events now"}
             </Button>
           ) : null}
           <Button
@@ -331,7 +460,7 @@ function MessageCard({
             disabled={pending !== null}
             onClick={() => void act("dismiss")}
           >
-            Dismiss message
+            {find ? "Reject" : "Dismiss message"}
           </Button>
           <Button
             type="button"
@@ -341,7 +470,9 @@ function MessageCard({
             disabled={pending !== null}
             onClick={() => void act("opt-out")}
           >
-            Stop this inbox
+            {find
+              ? `Stop pages from ${new URL(find.url).hostname.replace(/^www\./, "")}`
+              : "Stop this inbox"}
           </Button>
         </div>
       </div>
@@ -350,9 +481,10 @@ function MessageCard({
 }
 
 /**
- * Buffalo Inbox review: forwarded newsletters and tips, with the events Jev
- * read from them. Nothing publishes until an admin approves one event; it
- * then joins the one-off events and the next daily refresh.
+ * Buffalo Inbox review: forwarded newsletters, tips and shared pages, with the
+ * events Jev read from them. Nothing publishes until an admin approves one
+ * event; it then joins the one-off events and the next daily refresh. Other
+ * shared pages are only marked accepted, with what to add by hand.
  */
 export function InboxQueue({ onApproved }: { onApproved: () => void }) {
   const [messages, setMessages] = useState<InboxMessage[]>([]);
@@ -388,7 +520,7 @@ export function InboxQueue({ onApproved }: { onApproved: () => void }) {
       title="Inbox to review"
       count={state === "ready" ? messages.length : undefined}
       busy={state === "loading"}
-      note="Newsletters organizations forward and tips people send. Approve only public events; each is credited to its organizer."
+      note="Newsletters organizations forward, tips people send and pages their agents share. Approve only what is public; each event is credited to its organizer."
     >
       {state === "error" ? (
         <AdminStatus kind="error" onRetry={() => void load()}>

@@ -29,6 +29,20 @@ const tools = () =>
     return tool;
   });
 
+test("acceptance allows share_find only as something a person reviews", () => {
+  const shareFind = (readOnlyHint) => ({
+    name: "share_find",
+    inputSchema: {},
+    outputSchema: {},
+    annotations: { readOnlyHint, destructiveHint: false },
+  });
+  assertToolContract([...tools(), shareFind(false)]);
+  assert.throws(
+    () => assertToolContract([...tools(), shareFind(true)]),
+    /share_find/,
+  );
+});
+
 test("acceptance rejects a protected command even when marked read-only", () => {
   assertToolContract(tools());
   assert.throws(

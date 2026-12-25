@@ -8,9 +8,10 @@ import {
   type ReceivedEmailFetcher,
 } from "./resend";
 import { routeRecipients } from "./routing";
-import { cleanSubject, sanitizeEmail } from "./sanitize";
+import { sanitizeEmail } from "./sanitize";
 import { signatureHeaders, verifySignature } from "./signature";
 import type { InboxStore } from "./store";
+import { cleanSubject } from "./text";
 
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";

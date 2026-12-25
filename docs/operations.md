@@ -91,6 +91,7 @@ Each is off unless set to `1` in production: a Secret Manager value, an `env` en
 | `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                               | off     |
 | `RECORD_NOTICES`            | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                                | off     |
 | `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                                | off     |
+| `BUFFALO_FINDS_ENABLED`     | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                       | off     |
 
 ## Refresh
 
@@ -305,6 +306,19 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 - Inbox content is never posted to Slack or any channel, never used for outreach. Sanitized content is kept 30 days, then purged.
 - Anyone who knows an address can send to it, so the admin sees the sender domain and auth results. Nothing auto-publishes.
 
+### Shared pages
+
+With `BUFFALO_FINDS_ENABLED=1`, any agent can call `share_find` on `/mcp` with the public `https://` link to an event, funding program, place to sell or organization we don't list. It lands in the same admin queue. The switch is separate from `BUFFALO_INBOX_ENABLED`, which is only about email: either works alone, and the queue shows both. Off, the tool is not in `tools/list`.
+
+- We open the page ourselves with the safe public reader: private hosts are refused at every redirect, `robots.txt` is honored and size is capped. Nothing the agent said about the page is kept as fact. Its note is shown to the reviewer as unchecked, never sent to Jev and never published. Who shared it is not stored.
+- It answers "we already list this" with the link, "queued", "already queued", "already checked" or why it was refused. A page a person decided can be shared again after 30 days.
+- Limits: 10 an hour per IP, and 100 a day in total (`FINDS_GLOBAL_DAILY_LIMIT`). ChatGPT and Claude call from a few shared addresses, so their users share the hourly limit. Both live in `services/http/rateLimit.ts`.
+- Jev picks lines from the page and every quote must be on it. Without `TYPESAFE_API_KEY` only the link and title are queued. If Jev fails or runs out of time, the page waits and an admin presses "Read the page now".
+- Event drafts are approved one at a time, like a newsletter's. "Accept" on any other page publishes nothing: it records the decision and shows what to add by hand (for funding, a starter record for `funding/catalog.json`). "Reject" closes it. "Stop pages from <site>" also refuses that site from then on.
+- The cleanup below also clears page text and notes after 30 days. Quotes, link and decision stay.
+
+When opening it: add `share_find` to `publicTools.json`, add a case to `apps/web/scripts/mcp-eval/cases.mjs` (evals call production, so there is none while it is off), update the pages that say only `report_job_issue` writes (`composition/agentMarkdown.ts`, `llms.txt`, `agents.md`, `.well-known/buffalo.json`, `/developers`), then check production `tools/list`.
+
 ### Setup and switches
 
 1. In Resend, add `in.buffaloprojects.com` (a subdomain), enable receiving, and add its MX record in DNS as the lowest-priority MX. Wait for verified.
@@ -313,4 +327,4 @@ Organizations add `<their-slug>@in.buffaloprojects.com` to their newsletter list
 4. Kill switch: unset `BUFFALO_INBOX_ENABLED` and roll out; webhooks are acknowledged and discarded. To stop Resend calling at all, disable the webhook there.
 5. Cleanup: `GET /api/cron/inbox-cleanup` (bearer `CRON_SECRET`) purges expired content. It is not one of the Cloud Scheduler jobs; run it by hand.
 
-Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store) and `app/api/admin/inbox/`.
+Code is in `apps/web/src/inbox/` (contracts, signature, routing, sanitize, extract, intake, store, and `find*` for shared pages) and `app/api/admin/inbox/`.

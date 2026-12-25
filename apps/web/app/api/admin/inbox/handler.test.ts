@@ -294,4 +294,95 @@ describe("admin inbox review", () => {
       true,
     );
   });
+
+  const shared = (overrides: Partial<InboxMessage> = {}) =>
+    message({
+      resendEmailId: `find:${MESSAGE_ID}`,
+      senderDomain: null,
+      route: {
+        kind: "find",
+        find: "funding",
+        url: "https://fund.example.org/apply",
+        note: null,
+      },
+      candidates: [],
+      ...overrides,
+    });
+  const accept = { action: "accept", reason: "Open to Erie County" };
+
+  it("marks a shared page accepted and publishes nothing", async () => {
+    const { handlers, store, events } = await harness(shared());
+    expect((await handlers.act(post(accept), MESSAGE_ID)).status).toBe(200);
+    expect(await store.get(MESSAGE_ID)).toMatchObject({
+      status: "closed",
+      review: {
+        outcome: "accepted",
+        reason: "Open to Erie County",
+        by: "admin-1",
+      },
+    });
+    expect(await events.listEventRecords()).toEqual([]);
+    expect((await handlers.act(post(accept), MESSAGE_ID)).status).toBe(409);
+    await handlers.act(
+      post({ action: "dismiss", reason: "Too late" }),
+      MESSAGE_ID,
+    );
+    expect((await store.get(MESSAGE_ID))?.review?.outcome).toBe("accepted");
+  });
+
+  it("rejects a shared page, and can stop its whole site", async () => {
+    const rejected = await harness(shared());
+    await rejected.handlers.act(
+      post({ action: "dismiss", reason: "Not in WNY" }),
+      MESSAGE_ID,
+    );
+    expect(await rejected.store.get(MESSAGE_ID)).toMatchObject({
+      status: "closed",
+      review: { outcome: "rejected" },
+    });
+    expect(await rejected.store.isOptedOut("find:fund.example.org")).toBe(
+      false,
+    );
+
+    const stopped = await harness(shared());
+    await stopped.handlers.act(
+      post({ action: "opt-out", reason: "They asked" }),
+      MESSAGE_ID,
+    );
+    expect(await stopped.store.isOptedOut("find:fund.example.org")).toBe(true);
+  });
+
+  it("accepts only shared pages, and only once their events are decided", async () => {
+    const newsletter = await harness();
+    expect(
+      (await newsletter.handlers.act(post(accept), MESSAGE_ID)).status,
+    ).toBe(409);
+
+    const event = await harness(
+      shared({
+        route: {
+          kind: "find",
+          find: "event",
+          url: "https://lakeside-makers.example/events",
+          note: null,
+        },
+        candidates: [candidate("laser-cutting-basics-2026-10-24")],
+      }),
+    );
+    expect((await event.handlers.act(post(accept), MESSAGE_ID)).status).toBe(
+      409,
+    );
+    const unnamed = await event.handlers.act(
+      post({
+        decision: "approve",
+        candidateId: "laser-cutting-basics-2026-10-24",
+        reason: "ok",
+        record: approved("laser-cutting-basics-2026-10-24", {
+          host: "Community tip",
+        }),
+      }),
+      MESSAGE_ID,
+    );
+    expect(unnamed.status).toBe(400);
+  });
 });

@@ -14,6 +14,7 @@ import {
   registerDiscoveryAppTools,
   type DiscoveryAppOptions,
 } from "@/adapters/mcp/discoveryApp";
+import { registerShareFindMcpTool } from "@/adapters/mcp/findsMcp";
 import {
   projectsAppResourceUri,
   registerProjectsAppResource,
@@ -30,6 +31,7 @@ import {
   type FederalFundingMcpOptions,
 } from "@/funding/federal/mcp";
 import { registerFundingMcpTools } from "@/funding/mcp";
+import type { PublicFinds } from "@/inbox/findsRuntime";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   registerOrganizationMcpTools,
@@ -57,6 +59,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly events?: EventsMcpServerOptions;
   readonly discoveryApp?: DiscoveryAppOptions;
   readonly federalFunding?: FederalFundingMcpOptions;
+  /** Turns on share_find for one request; undefined while its gate is off. */
+  readonly finds?: PublicFinds;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
   /**
@@ -94,6 +98,9 @@ const PUBLIC_INSTRUCTIONS = [
   `To keep someone current, read a feed on a schedule instead of searching again: ${PUBLIC_FEEDS.map((feed) => feedUrlVia(feed.url, "mcp")).join(", ")}.`,
 ];
 
+const SHARE_FIND_INSTRUCTION =
+  "share_find also writes: when your person finds a Buffalo event, funding program, place to sell or organization we don't list, ask whether to share its public link.";
+
 const READ_ONLY = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -118,6 +125,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     discoveryApp,
     federalFunding,
     projectCheck,
+    finds,
     record,
     signedOut,
     ...organizationOptions
@@ -136,6 +144,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
         LIVE_SERVICE,
         ...(record ? [RECORD_INSTRUCTIONS] : []),
         ...PUBLIC_INSTRUCTIONS,
+        ...(finds ? [SHARE_FIND_INSTRUCTION] : []),
       ].join("\n"),
     },
   );
@@ -173,6 +182,9 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   registerFundingMcpTools(server, { today: events?.today });
   registerFederalFundingMcpTools(server, federalFunding);
   registerProjectCheckMcpTool(server, projectCheck);
+  if (finds) {
+    registerShareFindMcpTool(server, finds);
+  }
   if (record) {
     registerProjectsAppResource(server);
     const projectsAppUri = projectsAppResourceUri;

@@ -1,13 +1,15 @@
 import { z } from "zod";
 
 import { EventSourceRecordSchema } from "@/events/schema";
+import { FUNDING_FACT_FIELDS, FUNDING_FACT_LABELS } from "@/funding/contracts";
 import { DAY_MS } from "@/time/duration";
 
 /**
  * Buffalo Inbox: organizations forward their newsletters, and anyone forwards
- * an event email, to an address on INBOX_DOMAIN. Messages land in an admin
- * review queue; nothing an email says is published until an admin approves
- * one event at a time. Client-safe: no server imports.
+ * an event email, to an address on INBOX_DOMAIN, and a person's agent shares
+ * a public page we don't list yet (a find). All land in one admin review
+ * queue; nothing an email or a page says is published until an admin approves
+ * it. Client-safe: no server imports.
  */
 export const INBOX_DOMAIN = "in.buffaloprojects.com";
 
@@ -38,6 +40,19 @@ export function contentExpiresAt(received: Date): string {
   ).toISOString();
 }
 
+const httpsUrl = z.url({ protocol: /^https$/ });
+
+/** What a shared page can be about. */
+export const FIND_KINDS = [
+  "event",
+  "funding",
+  "place-to-sell",
+  "organization",
+] as const;
+export type FindKind = (typeof FIND_KINDS)[number];
+
+export const MAX_FIND_NOTE_CHARS = 300;
+
 export const InboxRouteSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("organization"),
@@ -55,14 +70,34 @@ export const InboxRouteSchema = z.discriminatedUnion("kind", [
     uid: z.string().min(1),
     name: z.string().min(1).max(80),
   }),
+  /**
+   * A public page someone's agent shared. Who shared it is never stored, and
+   * their note is for the reviewer only: never published, never a fact.
+   */
+  z.strictObject({
+    kind: z.literal("find"),
+    find: z.enum(FIND_KINDS),
+    /** Where the page really is, after redirects. */
+    url: httpsUrl,
+    note: z.string().max(MAX_FIND_NOTE_CHARS).nullable(),
+  }),
 ]);
 
 export type InboxRoute = z.infer<typeof InboxRouteSchema>;
+export type FindRoute = Extract<InboxRoute, { kind: "find" }>;
+
+/** Stopping finds stops them for the whole site. */
+export function findSiteKey(url: string): string {
+  return `find:${new URL(url).hostname.replace(/^www\./, "")}`;
+}
 
 /** Opt-outs and rate limits are kept per route. */
 export function routeKey(route: InboxRoute): string {
   if (route.kind === "person") {
     return `person:${route.uid}`;
+  }
+  if (route.kind === "find") {
+    return findSiteKey(route.url);
   }
   return route.kind === "tip"
     ? TIPS_LOCAL_PART
@@ -72,8 +107,6 @@ export function routeKey(route: InboxRoute): string {
 const NEEDS_REVIEW_REASONS = ["publicness", "link", "duplicate"] as const;
 
 export type NeedsReviewReason = (typeof NEEDS_REVIEW_REASONS)[number];
-
-const httpsUrl = z.url({ protocol: /^https$/ });
 
 /**
  * A record drafted from an email. It is the admin-event shape except that the
@@ -124,6 +157,31 @@ export const InboxCandidateSchema = z.strictObject({
 
 export type InboxCandidate = z.infer<typeof InboxCandidateSchema>;
 
+/** What a find's page may be quoted on: the funding facts, and a few more. */
+export const FIND_FACT_FIELDS = [
+  ...FUNDING_FACT_FIELDS,
+  "who-can-sell",
+  "when",
+  "how-to-apply",
+  "what-it-does",
+] as const;
+export type FindFactField = (typeof FIND_FACT_FIELDS)[number];
+
+export const FIND_FACT_LABELS: Record<FindFactField, string> = {
+  ...FUNDING_FACT_LABELS,
+  "who-can-sell": "Who can sell",
+  when: "When",
+  "how-to-apply": "How to apply",
+  "what-it-does": "What it does",
+};
+
+/** One line of the page, word for word, and what it answers. */
+export const FindFactSchema = z.strictObject({
+  field: z.enum(FIND_FACT_FIELDS),
+  quote: z.string().min(8).max(400),
+});
+export type FindFact = z.infer<typeof FindFactSchema>;
+
 const authResult = z.string().max(40).nullable();
 
 export const InboxMessageSchema = z.strictObject({
@@ -149,6 +207,17 @@ export const InboxMessageSchema = z.strictObject({
   content: z.string().nullable(),
   contentExpiresAt: z.iso.datetime(),
   candidates: z.array(InboxCandidateSchema),
+  /** Finds that aren't events: what the page says, each a quote from it. */
+  facts: z.array(FindFactSchema).optional(),
+  /** Finds: the decision on the page itself. */
+  review: z
+    .strictObject({
+      outcome: z.enum(["accepted", "rejected"]),
+      reason: z.string(),
+      by: z.string().min(1),
+      at: z.iso.datetime(),
+    })
+    .optional(),
   receivedAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -179,6 +248,11 @@ export type InboxCandidateReviewCommand = z.infer<
 
 export const InboxMessageCommandSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("extract") }),
+  /** Finds only: the page is worth adding. Publishes nothing. */
+  z.strictObject({
+    action: z.literal("accept"),
+    reason: z.string().trim().min(1).max(1_000),
+  }),
   z.strictObject({
     action: z.literal("dismiss"),
     reason: z.string().trim().min(1).max(1_000),

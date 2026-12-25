@@ -1,6 +1,6 @@
-// Reuse events/pageEvents.ts so every drafted field is parsed from quoted email
-// text. Flag uncertain publicness and possible duplicates for admin review;
-// extraction never grants permission to publish.
+// Reuse events/pageEvents.ts so every drafted field is parsed from quoted text
+// of the email or the shared page. Flag uncertain publicness and possible
+// duplicates for admin review; extraction never grants permission to publish.
 
 import {
   InboxEvidenceSchema,
@@ -9,7 +9,8 @@ import {
   type InboxRoute,
   type NeedsReviewReason,
 } from "./contracts";
-import { INBOX_BASE_URL, linkedHosts } from "./sanitize";
+import { readFindFacts } from "./findFacts";
+import { INBOX_BASE_URL, linkedHosts } from "./text";
 
 import { eventCandidatePairs } from "@/events/dedupe";
 import type { EventFeed } from "@/events/feeds";
@@ -20,7 +21,7 @@ import { isQuoted } from "@/services/groundedExtraction";
 import type { JevRunner, JevStats } from "@/services/jev";
 import { todayIso as localDate } from "@/time/buffaloDate";
 
-/** Name used for a community tip until the reviewer names the host. */
+/** Name used for a tip or a shared page until the reviewer names the host. */
 export const TIP_HOST = "Community tip";
 
 /** The email says, in so many words, that the public can come. */
@@ -33,6 +34,19 @@ const PRIVATE_SIGNAL =
 export function inboxFeed(route: InboxRoute, markdown: string): EventFeed {
   const name =
     route.kind === "organization" ? route.organizationName : TIP_HOST;
+  if (route.kind === "find") {
+    // The page is its own source, and may only point to itself or its site.
+    return {
+      id: "inbox-finds",
+      organization: name,
+      format: "page",
+      url: route.url,
+      relevance: "all",
+      allowedHosts: [new URL(route.url).hostname],
+      scope: "wny-or-online",
+      defaults: { eventFamily: name, type: "", audience: "" },
+    };
+  }
   const hosts = linkedHosts(markdown);
   return {
     id:
@@ -120,6 +134,7 @@ export async function extractInboxEvents(input: {
   readonly stats?: JevStats;
 }): Promise<InboxExtraction> {
   const { markdown, route, now } = input;
+  const source = route.kind === "find" ? "page" : "email";
   const read = await readPageEvents({
     markdown,
     feed: inboxFeed(route, markdown),
@@ -131,7 +146,7 @@ export async function extractInboxEvents(input: {
   if (read.pending > 0) {
     return {
       candidates: null,
-      note: `${read.pending} of ${read.blocks} dated parts of the email await an AI decision`,
+      note: `${read.pending} of ${read.blocks} dated parts of the ${source} await an AI decision`,
     };
   }
   const today = localDate(now);
@@ -145,7 +160,7 @@ export async function extractInboxEvents(input: {
       !evidence.success ||
       !Object.values(evidence.data).every((quote) => isQuoted(quote, markdown))
     ) {
-      dropped.push(`${record.name}: a field does not quote the email`);
+      dropped.push(`${record.name}: a field does not quote the ${source}`);
       continue;
     }
     const hasLink = record.sourceUrl !== INBOX_BASE_URL;
@@ -203,11 +218,36 @@ export async function extractMessage(
   if (message.content === null) {
     return {
       ...message,
-      extractionNote: "The email content was purged; nothing to read.",
+      extractionNote: "The content was purged; nothing to read.",
       updatedAt: now.toISOString(),
     };
   }
   try {
+    if (message.route.kind === "find" && message.route.find !== "event") {
+      const facts = await readFindFacts({
+        find: message.route.find,
+        markdown: message.content,
+        run: dependencies.jev,
+      });
+      const updatedAt = now.toISOString();
+      if (facts === null) {
+        return {
+          ...message,
+          extractionNote: "The page awaits an AI decision",
+          updatedAt,
+        };
+      }
+      return {
+        ...message,
+        status: "in_review",
+        facts,
+        extractionNote:
+          facts.length === 0
+            ? "Nothing on the page answered what we look for."
+            : null,
+        updatedAt,
+      };
+    }
     const extraction = await extractInboxEvents({
       markdown: message.content,
       route: message.route,
@@ -255,11 +295,13 @@ export function applyExtraction(
   ) {
     return current;
   }
-  return {
+  const read: InboxMessage = {
     ...current,
     status: extracted.status,
     candidates: extracted.candidates,
     extractionNote: extracted.extractionNote,
     updatedAt: extracted.updatedAt,
   };
+  // Only a find has facts, and Firestore refuses an undefined field.
+  return extracted.facts ? { ...read, facts: extracted.facts } : read;
 }

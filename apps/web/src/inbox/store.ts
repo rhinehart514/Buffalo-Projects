@@ -64,12 +64,17 @@ export interface InboxStore {
     createdBy: string;
     now: Date;
   }): Promise<void>;
-  /** Clears content past its expiry; returns how many messages it purged. */
+  /** Clears content and a find's note past expiry; returns how many messages it purged. */
   purgeExpiredContent(now: Date): Promise<number>;
 }
 
 function optOutId(routeKey: string): string {
   return routeKey.replace(/[^a-zA-Z0-9_-]/g, "_");
+}
+
+/** Text still held for review that isn't a quote: the content, a find's note. */
+function holdsContent({ content, route }: InboxMessage): boolean {
+  return content !== null || (route.kind === "find" && route.note !== null);
 }
 
 export function decideCandidate(
@@ -215,7 +220,7 @@ export function createInboxStore(db: Firestore): InboxStore {
         ...(await byStatus("in_review")),
         ...(await byStatus("closed")),
       ].filter(
-        (message) => message.content !== null && message.contentExpiresAt <= at,
+        (message) => holdsContent(message) && message.contentExpiresAt <= at,
       );
       let purged = 0;
       for (const message of all) {
@@ -226,10 +231,17 @@ export function createInboxStore(db: Firestore): InboxStore {
             return false;
           }
           const current = InboxMessageSchema.parse(snapshot.data());
-          if (current.content === null || current.contentExpiresAt > at) {
+          if (!holdsContent(current) || current.contentExpiresAt > at) {
             return false;
           }
-          transaction.update(ref, { content: null, updatedAt: at });
+          transaction.update(ref, {
+            content: null,
+            route:
+              current.route.kind === "find"
+                ? { ...current.route, note: null }
+                : current.route,
+            updatedAt: at,
+          });
           return true;
         });
         if (changed) {

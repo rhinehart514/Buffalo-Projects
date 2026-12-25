@@ -11,20 +11,26 @@ import PUBLIC_TOOLS from "../src/adapters/mcp/publicTools.json" with { type: "js
 
 export const discoveryResourceUri = "ui://buffalo-projects/discovery/v2.html";
 export const publicToolNames = [...PUBLIC_TOOLS].sort();
+/** Listed only while BUFFALO_FINDS_ENABLED is on. */
+const GATED_TOOL = "share_find";
+/** Each leaves something for a person to review and changes no listing. */
+const REVIEW_TOOLS = ["report_job_issue", GATED_TOOL];
 
 export function assertToolContract(listed) {
   // Signed in, the person's own buffalo.* tools are listed too; the rest is
   // the public record and must stay exactly these reads.
   const tools = listed.filter(({ name }) => !name.startsWith("buffalo."));
   assert.deepEqual(
-    tools.map(({ name }) => name).sort(),
+    tools
+      .map(({ name }) => name)
+      .filter((name) => name !== GATED_TOOL)
+      .sort(),
     publicToolNames,
     "Public tool inventory changed; no protected/private commands may appear",
   );
   for (const tool of tools) {
-    // report_job_issue files a note for maintainers and changes no listing.
     assert(
-      tool.annotations?.readOnlyHint === (tool.name !== "report_job_issue"),
+      tool.annotations?.readOnlyHint === !REVIEW_TOOLS.includes(tool.name),
       `${tool.name} must be read-only`,
     );
     assert(
@@ -46,7 +52,7 @@ export function assertToolContract(listed) {
         "get_event",
         "list_event_sources",
         "show_buffalo_opportunities",
-        "report_job_issue",
+        ...REVIEW_TOOLS,
         "find_funding_calls",
       ].includes(tool.name)
     ) {

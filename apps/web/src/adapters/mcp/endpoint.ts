@@ -8,6 +8,7 @@ import { asksForToolList, leanToolListBody } from "./leanToolList";
 import { readOpenRequest, withSecuritySchemes } from "./openCalls";
 import { createPublicMcpServer } from "./publicServer";
 
+import { publicFinds } from "@/inbox/findsRuntime";
 import { publicJobReporting } from "@/jobs/reports/reporting";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
 import { mcpJsonRpcError } from "@/lib/http/mcp";
@@ -178,6 +179,7 @@ const defaultDependencies: AgentMcpDependencies = {
       jobs: {
         reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
       },
+      finds: publicFinds(ipIdentifier(request)),
       record: {
         canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
         waitingCount: () => countWaiting(adminDb, grant),
@@ -188,6 +190,7 @@ const defaultDependencies: AgentMcpDependencies = {
       jobs: {
         reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
       },
+      finds: publicFinds(ipIdentifier(request)),
       record: listsOwnTools ? { canManage: false } : false,
       signedOut: true,
     }),
