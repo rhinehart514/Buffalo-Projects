@@ -166,34 +166,62 @@ function safeUrl(url: string | null): string | null {
   return url && /^https?:\/\//iu.test(url) ? url : null;
 }
 
+/** Evidence recorded at one instant, by what it moves: enough to answer any `since`. */
+export interface Arrivals {
+  readonly at: string;
+  readonly progress: number;
+  readonly live: number;
+  readonly saved: number;
+}
+
+/** Every instant sourced evidence was recorded, oldest first, with what it moved. */
+export function arrivalsOf(
+  events: readonly RecordEvent[],
+  input: {
+    readonly isLive: (event: RecordEvent) => boolean;
+    readonly isProgress: (event: RecordEvent) => boolean;
+  },
+): Arrivals[] {
+  const byInstant = new Map<string, Arrivals>();
+  for (const event of events) {
+    if (!input.isProgress(event)) {
+      continue;
+    }
+    const at = event.recordedAt;
+    const so = byInstant.get(at) ?? { at, progress: 0, live: 0, saved: 0 };
+    byInstant.set(at, {
+      at,
+      progress: so.progress + 1,
+      live: so.live + (input.isLive(event) ? 1 : 0),
+      saved: so.saved + (event.kind === "commit" ? 1 : 0),
+    });
+  }
+  return [...byInstant.values()].sort((a, b) =>
+    a.at < b.at ? -1 : a.at > b.at ? 1 : 0,
+  );
+}
+
 /**
  * What arrived after `since`: sourced evidence recorded later than it, by
  * what it moves. Null when nothing did.
  */
 export function arrivedSince(
-  events: readonly RecordEvent[],
+  arrivals: readonly Arrivals[],
   since: string,
-  input: {
-    readonly isLive: (event: RecordEvent) => boolean;
-    readonly isProgress: (event: RecordEvent) => boolean;
-  },
 ): Arrived | null {
-  const after = events.filter(
-    (event) => event.recordedAt > since && input.isProgress(event),
-  );
-  if (!after.length) {
+  const after = arrivals.filter(({ at }) => at > since);
+  const latest = after.at(-1);
+  if (!latest) {
     return null;
   }
+  const total = (of: "progress" | "live" | "saved") =>
+    after.reduce((sum, arrival) => sum + arrival[of], 0);
   return {
     since,
-    progress: after.length,
-    live: after.filter(input.isLive).length,
-    saved: after.filter((event) => event.kind === "commit").length,
-    latest:
-      after
-        .map((event) => event.recordedAt)
-        .sort()
-        .at(-1) ?? null,
+    progress: total("progress"),
+    live: total("live"),
+    saved: total("saved"),
+    latest: latest.at,
   };
 }
 

@@ -198,7 +198,7 @@ export function createFirestoreFixture() {
         });
       }
       const docs = paths.slice(0, state.limit).map(snapshot);
-      return { docs, empty: docs.length === 0 };
+      return { docs, empty: docs.length === 0, size: docs.length };
     };
     return {
       get,
@@ -283,7 +283,9 @@ export function createFirestoreFixture() {
           }
           return value;
         },
-        getAll: async (...targets) => Promise.all(targets.map(tx.get)),
+        // A trailing field mask only saves bytes, like select().
+        getAll: async (...targets) =>
+          Promise.all(targets.filter((target) => "path" in target).map(tx.get)),
         create: (target, data) => {
           written.push(target.path);
           pending.push(() => transaction.create(target, data));
@@ -326,8 +328,10 @@ export function createFirestoreFixture() {
       }
       return result;
     },
-    getAll: async (...targets: Array<{ path: string }>) =>
-      targets.map((target) => snapshot(target.path)),
+    getAll: async (...targets: Array<{ path: string } | { fieldMask: [] }>) =>
+      targets.flatMap((target) =>
+        "path" in target ? [snapshot(target.path)] : [],
+      ),
     /** A document and everything stored under it. */
     recursiveDelete: async (target: { path: string }) => {
       assertMarked([target.path]);

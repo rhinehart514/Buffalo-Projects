@@ -3,6 +3,7 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { sha256 } from "./core";
+import { readingsRef } from "./evidenceStore";
 import { removeBoardPins } from "./sharedBoardsStore";
 import { deleteProjectSignals } from "./signalStore";
 import { waitingRepoRef } from "./sourceProofStore";
@@ -50,4 +51,7 @@ export async function deleteProjectTree(db: Firestore, projectId: string) {
   await deleteProjectSignals(db, projectId);
   await deleteProjectSourceSecrets(db, projectId);
   await db.recursiveDelete(base);
+  // A read still running may have kept its readings while the tree went; with
+  // the project gone nothing keeps them again.
+  await readingsRef(db, projectId).delete();
 }
