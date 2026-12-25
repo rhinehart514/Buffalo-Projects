@@ -29,6 +29,7 @@ import {
   type ProjectPerson,
 } from "@/projectRecord/joins";
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
+import { projectsWithNews } from "@/projectRecord/newsStore";
 import {
   readBuilderPage,
   readProjectPage,
@@ -857,10 +858,9 @@ export async function keepYourProject(
 const readingIdsSchema = z.array(recordIdSchema).max(200);
 
 /**
- * Which of these projects recorded anything after `after`: one small read
- * each (newest first, one record), so an open Projects page can re-read only
- * what moved instead of every chart. Projects the person may not read are
- * left out.
+ * Which of these projects recorded anything after `after`, so an open Projects
+ * page can re-read only what moved instead of every chart. Projects the person
+ * may not read are left out.
  */
 export async function readYourNews(
   token: string,
@@ -868,28 +868,14 @@ export async function readYourNews(
   after: string,
 ): Promise<OwnerResult<readonly string[]>> {
   const since = z.string().datetime().parse(after);
-  return asOwner(token, "check for news", async (subject) => {
-    const grant = personGrant(subject.uid);
-    const moved = await Promise.all(
-      readingIdsSchema.parse(projectIds).map(async (id) => {
-        try {
-          authorize(grant, await loadProject(adminDb, id), "read");
-        } catch (error) {
-          if (error instanceof RecordRuleBroken) {
-            return null;
-          }
-          throw error;
-        }
-        const snap = await projectRef(adminDb, id)
-          .collection(RECORD_COLLECTIONS.events)
-          .where("recordedAt", ">", since)
-          .limit(1)
-          .get();
-        return snap.empty ? null : id;
-      }),
-    );
-    return moved.filter((id): id is string => id !== null);
-  });
+  return asOwner(token, "check for news", (subject) =>
+    projectsWithNews(
+      adminDb,
+      personGrant(subject.uid),
+      readingIdsSchema.parse(projectIds),
+      since,
+    ),
+  );
 }
 
 /**
