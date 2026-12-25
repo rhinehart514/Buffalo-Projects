@@ -62,6 +62,7 @@ describe("record routes", () => {
       "/api/projects/p1/agent-help",
       "/api/projects/p1/shared-notes?token=a",
       "/api/projects/p1/order-page",
+      "/api/projects/p1/scout",
       "/api/projects/p1/funding?program=x",
       "/api/projects/p1/handoffs?state=all",
       "/api/projects/p1/handoffs/h1",
