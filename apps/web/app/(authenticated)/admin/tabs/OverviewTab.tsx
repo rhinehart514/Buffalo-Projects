@@ -14,9 +14,10 @@ import { adminHref, type AdminPlace } from "../sections";
 import { Link } from "@/components/common/Link";
 import { Freshness } from "@/components/ui/Freshness";
 import { StatusWord } from "@/components/ui/StatusWord";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { OutboundClickReportSchema } from "@/lib/outboundClickReport";
 import { cn } from "@/lib/utils";
+import { getIdToken } from "@/services/http/getIdToken";
+import { DAY_MS } from "@/time/duration";
 
 /** A read that failed says so; it never stands in as a zero. */
 type Read<T> =
@@ -92,7 +93,6 @@ const logsSchema = z.object({
     ),
   }),
 });
-const DAY_MS = 86_400_000;
 
 const adoptionSchema = z.object({
   data: z.object({

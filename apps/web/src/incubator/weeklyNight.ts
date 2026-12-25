@@ -1,4 +1,5 @@
 import { BUFFALO_TIME_ZONE, thanksgivingDay } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 const FIRST_NIGHT = "2026-10-13";
 const WEEKLY_DAY = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -28,7 +29,6 @@ export const WEEKLY_COHORT_NIGHT = {
 /** "Tuesdays, 6–9 pm" — the confirmed meeting time, for public copy. */
 export const WEEKLY_MEETING_TIME = `${WEEKLY_COHORT_NIGHT.day}s, ${WEEKLY_COHORT_NIGHT.hours}`;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 
 function isoDay(ms: number) {
@@ -55,7 +55,7 @@ const CANCELLED_NIGHTS = new Map<string, string>([
 ]);
 
 /** One-off cancellation first, then any holiday in this Tuesday's Monday–Sunday week. */
-export function holidayWeek(tuesday: string): string | null {
+function holidayWeek(tuesday: string): string | null {
   const cancelled = CANCELLED_NIGHTS.get(tuesday);
   if (cancelled) {
     return cancelled;
@@ -72,14 +72,20 @@ export function holidayWeek(tuesday: string): string | null {
   return holiday?.name ?? null;
 }
 
-export function isHolidayWeek(tuesday: string): boolean {
-  return holidayWeek(tuesday) !== null;
-}
-
 export interface CohortTuesday {
   readonly date: string;
   /** Cancellation reason, including one-off exceptions such as Election Day. */
   readonly holiday: string | null;
+}
+
+/** Every Tuesday from `from` on, cancelled ones included. It never ends. */
+function* tuesdays(from: string): Generator<CohortTuesday> {
+  for (let ms = utcDay(WEEKLY_COHORT_NIGHT.firstNight); ; ms += WEEK_MS) {
+    const date = isoDay(ms);
+    if (date >= from) {
+      yield { date, holiday: holidayWeek(date) };
+    }
+  }
 }
 
 /**
@@ -90,59 +96,34 @@ export function upcomingTuesdays(
   today: string,
   count: number,
 ): CohortTuesday[] {
-  const tuesdays: CohortTuesday[] = [];
+  const listed: CohortTuesday[] = [];
   let open = 0;
-  for (
-    let ms = utcDay(WEEKLY_COHORT_NIGHT.firstNight);
-    open < count;
-    ms += WEEK_MS
-  ) {
-    const date = isoDay(ms);
-    if (date < today) {
-      continue;
+  for (const tuesday of tuesdays(today)) {
+    if (open >= count) {
+      break;
     }
-    const holiday = holidayWeek(date);
-    tuesdays.push({ date, holiday });
-    if (!holiday) {
-      open += 1;
-    }
+    listed.push(tuesday);
+    open += tuesday.holiday ? 0 : 1;
   }
-  return tuesdays;
-}
-
-function* cohortNights(): Generator<string> {
-  for (let ms = utcDay(WEEKLY_COHORT_NIGHT.firstNight); ; ms += WEEK_MS) {
-    const date = isoDay(ms);
-    if (!isHolidayWeek(date)) {
-      yield date;
-    }
-  }
+  return listed;
 }
 
 /** The next `count` cohort nights on or after `today` (YYYY-MM-DD). */
 export function upcomingCohortNights(today: string, count: number): string[] {
-  const upcoming: string[] = [];
-  for (const date of cohortNights()) {
-    if (upcoming.length >= count) {
-      break;
-    }
-    if (date >= today) {
-      upcoming.push(date);
-    }
-  }
-  return upcoming;
+  return upcomingTuesdays(today, count).flatMap(({ date, holiday }) =>
+    holiday ? [] : [date],
+  );
 }
 
 /** Cancelled Tuesdays through `until`, inclusive, for calendar exceptions. */
 export function skippedCohortNights(until: string): string[] {
   const skipped: string[] = [];
-  for (
-    let ms = utcDay(WEEKLY_COHORT_NIGHT.firstNight);
-    isoDay(ms) <= until;
-    ms += WEEK_MS
-  ) {
-    if (isHolidayWeek(isoDay(ms))) {
-      skipped.push(isoDay(ms));
+  for (const { date, holiday } of tuesdays(WEEKLY_COHORT_NIGHT.firstNight)) {
+    if (date > until) {
+      break;
+    }
+    if (holiday) {
+      skipped.push(date);
     }
   }
   return skipped;

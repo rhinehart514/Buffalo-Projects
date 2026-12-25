@@ -1,4 +1,7 @@
-import { compactPay } from "@/map/compactPay";
+import { PAY_PERIODS } from "@buffalo/schema";
+
+import { compactPay } from "./compactPay";
+import { PAY_UNITS, withoutPayNote, withoutWordingNote } from "./listingTrust";
 
 /**
  * Pay on one line, the way every job row and headline shows it: the site's
@@ -17,16 +20,13 @@ const WORDING = new RegExp(
 );
 const LABEL =
   /^(?:salary|pay|wage|compensation)(?:\s+(?:range|rate))?\s*:\s*/iu;
-/** What this site adds after an employer's own words. */
-const NOTE = /\s*\((?:employer’s wording|posted as “[^”]*”)\)$/u;
 
-const UNITS: readonly (readonly [RegExp, string])[] = [
-  [/^h/iu, "/hr"],
-  [/^d/iu, "/day"],
-  [/^w/iu, "/wk"],
-  [/^m/iu, "/mo"],
-  [/^y/iu, "/yr"],
-];
+/** The short unit for a period as the employer wrote it: "Hourly", "yr". */
+function unitOf(period: string | undefined): string {
+  const initial = period?.[0]?.toLowerCase();
+  const known = PAY_PERIODS.find((each) => each[0] === initial);
+  return known ? PAY_UNITS[known] : "";
+}
 
 /** Longer than this and not an amount, it is a note about pay, not pay. */
 const LONGEST = 60;
@@ -40,7 +40,7 @@ function amount(text: string): string {
 }
 
 function wording(pay: string): string {
-  const text = pay.replace(NOTE, "").replace(LABEL, "").trim();
+  const text = withoutPayNote(pay).replace(LABEL, "").trim();
   const match = WORDING.exec(text);
   if (!match) {
     return text.length > LONGEST ? "In the posting" : text;
@@ -53,12 +53,11 @@ function wording(pay: string): string {
   }
   const dollars = /\$|\bUSD\b/u.test(text) ? "$" : "";
   const range = high ? `${amount(low)}–${amount(high)}` : amount(low);
-  const unit = UNITS.find(([pattern]) => said && pattern.test(said))?.[1] ?? "";
+  const unit = unitOf(said);
   // "USD a year" is a unit after the currency; any other word stays a word.
   const rest = tail.replace(/^\s*USD\b/u, "").trim();
   const later = new RegExp(`^${UNIT}$`, "iu").exec(` ${rest}`)?.[1];
-  const lateUnit =
-    UNITS.find(([pattern]) => later && pattern.test(later))?.[1] ?? "";
+  const lateUnit = unitOf(later);
   const words =
     rest && !lateUnit
       ? ` ${rest.replace(/^[A-Z](?=[a-z])/u, (first) => first.toLowerCase())}`
@@ -80,6 +79,6 @@ export function employerPayWords(pay: string): string | null {
   if (compactPay(pay) !== pay) {
     return null;
   }
-  const words = pay.replace(/\s*\(employer’s wording\)$/u, "").trim();
+  const words = withoutWordingNote(pay);
   return words === shortPay(pay) ? null : words;
 }

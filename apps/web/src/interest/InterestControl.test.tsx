@@ -1,9 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { InterestControl } from "./InterestControl";
 
-import type { watchSignedIn } from "@/presence/clientAuth";
+import type { watchSignedIn } from "@/services/http/clientAuth";
 
 /** Nobody is signed in. */
 const signedOut: typeof watchSignedIn = (callback) => {
@@ -19,7 +20,18 @@ const organization = {
 } as const;
 
 describe("InterestControl signed out", () => {
-  it("opens the email door on the chosen level", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+  });
+
+  it("asks for the chosen level through the email door", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        Response.json({ status: "sent", email: "jamie@example.com" }),
+      );
     render(
       <InterestControl
         target={event}
@@ -38,9 +50,29 @@ describe("InterestControl signed out", () => {
       />,
     );
     expect(screen.queryByRole("button", { name: "I’d come" })).toBeNull();
-    expect(
+    await user.click(
       screen.getByRole("button", { name: "Tell me about the next one" }),
-    ).toBeEnabled();
+    );
+    await user.type(
+      screen.getByLabelText("Email address"),
+      "jamie@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: "Send link" }));
+    expect(await screen.findByText("Open the link.")).toBeInTheDocument();
+    expect(JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))).toMatchObject(
+      {
+        email: "jamie@example.com",
+        intent: {
+          kind: "interest",
+          payload: {
+            target: event,
+            level: "notify",
+            label: "Maker night",
+            href: "/events/e1",
+          },
+        },
+      },
+    );
   });
 
   it("shows nothing when the page offers a door of its own", () => {

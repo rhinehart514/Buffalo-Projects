@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { sendCohortInterestVerification } from "../interestEmail";
-import { verifyCohortInterestConfirmationToken } from "../interestConfirmationToken";
-import { verifyCohortInterestRemovalToken } from "../interestToken";
+import { verifyCohortInterestToken } from "../interestToken";
 
 const outgoingSchema = z.object({
   to: z.array(z.string()),
@@ -56,11 +55,11 @@ describe("cohort interest notification service", () => {
       /https:\/\/buffaloprojects\.com\/api\/cohort-interest\/confirm\/([A-Za-z0-9_-]+)/,
     );
     expect(link).not.toBeNull();
-    expect(verifyCohortInterestConfirmationToken(link![1]!)).toEqual({
+    expect(verifyCohortInterestToken(link![1]!, "confirm")).toEqual({
       valid: true,
       interestId: "ci_1",
     });
-    expect(verifyCohortInterestRemovalToken(link![1]!)).toMatchObject({
+    expect(verifyCohortInterestToken(link![1]!, "remove")).toMatchObject({
       valid: false,
     });
     expect(delivered.html).toContain(link![0]!);

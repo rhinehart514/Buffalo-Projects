@@ -6,8 +6,8 @@ import EventDetailPage, { generateStaticParams } from "./page";
 import * as runtime from "@/composition/objects";
 import * as eventRead from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
-import { getPublicEvents } from "@/events/publicIndex";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
+import { bundledEvents } from "@/test/publishedReads";
 
 let eventId: string;
 let fixtureRecord: PublishedEvent;
@@ -17,7 +17,7 @@ let restoreSpies: Array<() => void> = [];
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-09-25T12:00:00.000Z"));
-  eventId = getPublicEvents()[0]!.id;
+  eventId = bundledEvents()[0]!.id;
   const context = await eventRead.readEventContext();
   fixtureRecord = context.events.find((event) => event.id === eventId)!;
   const eventSpy = vi

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import type { OrganizationClaimRequestStore } from "@/organizations/claimRequests";
 
 import {

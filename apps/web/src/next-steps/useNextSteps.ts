@@ -9,8 +9,8 @@ import {
 } from "./client";
 import { emptyNextSteps, type NextStepsData } from "./contracts";
 
-import { peekOwnerRead, readOwner, useOwnerRead } from "@/profile/ownerReads";
 import { useAuthStore } from "@/stores/authStore";
+import { peekOwnerRead, readOwner, useOwnerRead } from "@/stores/ownerReads";
 
 const KEY = "next-steps";
 

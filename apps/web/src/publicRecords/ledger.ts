@@ -1,5 +1,9 @@
 import type { LedgerFields } from "./schema";
 
+import { earlier } from "@/changes/firstSeen";
+import { shrankPast } from "@/changes/shrink";
+import { DAY_MS } from "@/time/duration";
+
 /**
  * The first-seen ledger for one source. Each read folds the records the
  * source lists now into what was known before:
@@ -16,7 +20,6 @@ import type { LedgerFields } from "./schema";
  * idempotent: the same read applied twice changes nothing but `lastSeenAt`.
  */
 export const RETAIN_LEFT_DAYS = 400;
-const DAY_MS = 86_400_000;
 
 export interface LedgerRecord {
   id: string;
@@ -62,9 +65,7 @@ export function advanceRecordLedger<Current extends { id: string }>(
   return next.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-function earlier(a: string, b: string): string {
-  return Date.parse(a) <= Date.parse(b) ? a : b;
-}
+const READ_LIMIT = { share: 0.5, minimum: 20 };
 
 /**
  * A read that suddenly lists far fewer records than the ledger holds as
@@ -74,14 +75,13 @@ function earlier(a: string, b: string): string {
 export function implausibleRead(
   listedBefore: number,
   listedNow: number,
-  { minimumShare = 0.5 }: { minimumShare?: number } = {},
 ): string | null {
   if (listedNow === 0 && listedBefore > 0) {
     return `the source listed no records; the ledger holds ${listedBefore}`;
   }
-  if (listedBefore >= 20 && listedNow < listedBefore * minimumShare) {
+  if (shrankPast(listedBefore, listedNow, READ_LIMIT)) {
     return `the source listed ${listedNow} records, under ${Math.round(
-      minimumShare * 100,
+      (1 - READ_LIMIT.share) * 100,
     )}% of the ${listedBefore} listed on the last read`;
   }
   return null;

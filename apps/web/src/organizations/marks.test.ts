@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { claimsAtOnce } from "./claimDoor";
-import { instantClaimDomain } from "./employerRead";
+import { grantAtOnce, instantClaimDomain } from "./claimRules";
 import { organizationHomepage, organizationMark } from "./marks";
 
 import { ORGANIZATION_MARKS } from "@/data/organizationMarks";
@@ -100,6 +99,9 @@ describe("organizationHomepage", () => {
 
   it("lets a work email take the page at once, and still reviews schools and governments", () => {
     const tapecon = organizationHomepage(["Tapecon"]);
+    const claimsAtOnce = (email: string, website: string | null) =>
+      grantAtOnce({ from: "work-email", email, website, admitted: true }) !==
+      null;
     expect(claimsAtOnce("maria@tapecon.com", tapecon)).toBe(true);
     expect(claimsAtOnce("maria@gmail.com", tapecon)).toBe(false);
     expect(claimsAtOnce("a@canisius.edu", "https://www.canisius.edu/")).toBe(

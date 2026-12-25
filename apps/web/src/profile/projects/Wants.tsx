@@ -1,5 +1,6 @@
 "use client";
 
+import { STAGE_WORD } from "@buffalo/schema";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ProjectLadder } from "./measures/MeasuresOpen";
@@ -11,12 +12,14 @@ import {
   KIND_WORD,
   RouteView,
   statedByKind,
+  StopFit,
 } from "./Route";
 import routeStyles from "./Route.module.css";
 import styles from "./Wants.module.css";
 
+import { type Want, WANT_WORDS, WANTS, wantsOf } from "@/builders/wants";
 import { Link } from "@/components/common/Link";
-import type { StageName } from "@/components/patterns/Instrument";
+import { STAGES, type StageName } from "@/components/patterns/Instrument";
 import { StageGlyph } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
@@ -24,13 +27,15 @@ import { CheckboxChoiceCard } from "@/components/ui/ChoiceCard";
 import { Toggle } from "@/components/ui/toggle";
 import type { FundingAnswers } from "@/funding/fit";
 import { type FundingRoute, fundingRoute } from "@/funding/route";
+import { answersOfCompanyLines } from "@/funding/routeLink";
 import type { Around } from "@/profile/projects/around";
-import { weekApi } from "@/profile/week/weekApi";
+import { companyFacts } from "@/profile/public/record/ownerActions";
+import { ownerToken } from "@/profile/public/record/ownerClient";
 import type { ProjectReadings } from "@/projectRecord/readings";
-import { type Want, WANT_WORDS, WANTS, wantsOf } from "@/week/wants";
+import { weekApi } from "@/week/weekApi";
 
 /*
- * What a person wants from Buffalo (12/15), asked the same way everywhere a
+ * What a person wants from Buffalo, asked the same way everywhere a
  * builder starts: on the door, while bringing projects in, and once on
  * Projects for a builder who was here before. Their answer chooses which
  * parts of the route they see; every part says only what its source said.
@@ -237,7 +242,9 @@ function FundingPart({
                 ? ` ${met === 1 ? "Its amount is" : "Amounts are"} the most each organizer’s own page states. ${amounts.join(" ")}`
                 : ""
             }`
-          : `${times(route.open.length, "program")} open now, each waiting on an answer its own page asks for.`}
+          : route.check.length
+            ? `${times(route.check.length, "program")} to check on their own page first${route.open.length ? `, ${route.open.length} more waiting on an answer` : ""}.`
+            : `${times(route.open.length, "program")} open now, each waiting on an answer its own page asks for.`}
         {route.next
           ? ` Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
           : ""}
@@ -341,26 +348,10 @@ function JobsPart({ around }: { around: Around }) {
 
 /* ---------- the route in one list, for the last step of bringing in ---------- */
 
-const STAGE_ORDER: readonly StageName[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
-
-const STAGE_WORD: Readonly<Record<StageName, string>> = {
-  idea: "Idea",
-  building: "Building",
-  live: "Live",
-  used: "Used",
-  paid: "Paid",
-};
-
 /**
  * What moves a project up to a Stage, in a builder's words: what they add or
  * what happens, never a service's name alone ("Moves when GitHub shows it"
- * read as jargon to a first-time visitor, 12/16).
+ * read as jargon to a first-time visitor).
  */
 export const MOVES_TO: Readonly<Record<Exclude<StageName, "idea">, string>> = {
   building: "Moves up once you add where its code lives",
@@ -370,7 +361,7 @@ export const MOVES_TO: Readonly<Record<Exclude<StageName, "idea">, string>> = {
 };
 
 function nextStage(stage: StageName): Exclude<StageName, "idea"> | null {
-  const next = STAGE_ORDER[STAGE_ORDER.indexOf(stage) + 1];
+  const next = STAGES[STAGES.indexOf(stage) + 1];
   return next && next !== "idea" ? next : null;
 }
 
@@ -414,7 +405,12 @@ export function routeLine(
       );
       return stated.length
         ? stated
-        : [times(route.open.length + route.meets.length, "funding program")];
+        : [
+            times(
+              route.meets.length + route.check.length + route.open.length,
+              "funding program",
+            ),
+          ];
     }
     if (want === "mentors") {
       return around.mentors.length
@@ -445,17 +441,20 @@ export function RouteRows({
   wants,
   from,
   route,
+  answers,
   around,
 }: {
   wants: readonly Want[];
   from: RouteFrom | null;
   route: FundingRoute | null;
+  /** What the route was read with; no fit is said without any. */
+  answers: FundingAnswers;
   around: Around;
 }) {
   const next = from ? nextStage(from.stage) : null;
   // Soonest deadline first, so the rows agree with the line above them.
   const stops = route
-    ? [...route.meets, ...route.open]
+    ? [...route.meets, ...route.check, ...route.open]
         .sort(
           (a, b) =>
             (a.daysLeft ?? Number.POSITIVE_INFINITY) -
@@ -490,14 +489,7 @@ export function RouteRows({
           >
             <span className={routeStyles["figure"]}>{figureOf(stop)}</span>
             <span className={routeStyles["name"]}>{stop.name}</span>
-            <span className={routeStyles["quiet"]}>
-              {[
-                stop.fit === "unknown" ? "Needs one answer" : null,
-                stop.organizer === stop.name ? null : stop.organizer,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <StopFit stop={stop} answers={answers} />
           </Link>
         </li>
       ))}
@@ -716,20 +708,72 @@ export function WantsAsk({ yours }: { yours: YourWants }) {
   );
 }
 
-/** Your route on Projects, under the table, with a way to change what you want. */
+/**
+ * What the project's people already said about it, as the route's answers.
+ * Undefined until read; a read that fails starts from no answers.
+ */
+function useSavedAnswers(
+  projectId: string | null,
+  today: string,
+): FundingAnswers | undefined {
+  const [read, setRead] = useState<{
+    readonly projectId: string;
+    readonly answers: FundingAnswers;
+  } | null>(null);
+  useEffect(() => {
+    if (!projectId) {
+      return;
+    }
+    let live = true;
+    void ownerToken()
+      .then((token) => companyFacts(token, projectId))
+      .catch(() => ({ ok: false as const }))
+      .then((result) => {
+        if (live) {
+          setRead({
+            projectId,
+            answers: result.ok
+              ? answersOfCompanyLines(
+                  result.value.map((row) => row.text),
+                  today,
+                )
+              : {},
+          });
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [projectId, today]);
+  if (!projectId) {
+    return {};
+  }
+  return read?.projectId === projectId ? read.answers : undefined;
+}
+
+/**
+ * Your route on Projects, under the table, with a way to change what you
+ * want. It starts from what the first project's company facts already say.
+ */
 export function WantsRoute({
   yours,
+  projectId,
   from,
   today,
   around,
 }: {
   yours: YourWants;
+  /** The project the route starts from. */
+  projectId: string | null;
   from: RouteFrom | null;
   today: string;
   around: Around;
 }) {
-  const [answers, setAnswers] = useState<FundingAnswers>({});
-  if (!yours.wants?.length) {
+  const saved = useSavedAnswers(projectId, today);
+  // What they tap here stands over what was saved, for this visit.
+  const [tapped, setTapped] = useState<FundingAnswers | null>(null);
+  const answers = tapped ?? saved;
+  if (!yours.wants?.length || !answers) {
     return null;
   }
   return (
@@ -746,7 +790,7 @@ export function WantsRoute({
         wants={yours.wants}
         from={from}
         answers={answers}
-        onAnswers={setAnswers}
+        onAnswers={setTapped}
         today={today}
         around={around}
       />

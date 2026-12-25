@@ -9,10 +9,12 @@ import {
   type EventsMcpServerOptions,
 } from "@/events/mcp";
 import { searchEvents } from "@/events/search";
-import { getPublishedJobById } from "@/jobs/jobSearchService";
-import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import type { PublicJob } from "@/jobs/publicJobSchema";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { eventPath } from "@/lib/pagePaths";
+import { publicPageUrl } from "@/lib/publicPages";
+import { getPublishedJobById } from "@/search/jobs/jobSearchService";
+import { AgentJobSchema, toAgentJob } from "@/search/jobs/jobsMcpService";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =
@@ -154,8 +156,9 @@ export function registerDiscoveryAppTools(
         };
       }
       const input = selection.data;
-      await ensureOrganizationRecord();
-      const getJob = options.getJob ?? getPublishedJobById;
+      const readJob = async (id: string) =>
+        getPublishedJobById(id, { snapshot: await readJobsSnapshot() });
+      const getJob = options.getJob ?? readJob;
       const [jobs, snapshot] = await Promise.all([
         Promise.all(
           input.jobs.map(async (id) => {
@@ -186,14 +189,14 @@ export function registerDiscoveryAppTools(
           ? {
               ...AgentEventSchema.parse({
                 ...match.event,
-                detailUrl: `https://buffaloprojects.com/events/${encodeURIComponent(id)}`,
+                detailUrl: publicPageUrl(eventPath(id)),
                 nextDate: match.nextDate,
                 ...agentEventTimes(match.event, match.nextDate),
               }),
               // Legacy Events snapshots stamp artifact generation, not source observation.
               // Keep source checks unknown when the snapshot provides no observation time.
               checkedAt: null,
-              detailUrl: `https://buffaloprojects.com/events/${encodeURIComponent(id)}`,
+              detailUrl: publicPageUrl(eventPath(id)),
               nextDate: match.nextDate,
             }
           : null;

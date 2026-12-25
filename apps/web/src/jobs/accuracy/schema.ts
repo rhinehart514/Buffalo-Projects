@@ -40,7 +40,7 @@ export const ACCURACY_FIELDS = [
 export const AccuracyFieldSchema = z.enum(ACCURACY_FIELDS);
 export type AccuracyField = z.infer<typeof AccuracyFieldSchema>;
 
-export const UNVERIFIABLE_REASONS = [
+const UNVERIFIABLE_REASONS = [
   "no-url",
   /** HTTP 401 or 403: the source refused an automated read. */
   "blocked",
@@ -53,10 +53,10 @@ export const UNVERIFIABLE_REASONS = [
   /** The source's robots.txt disallows, or would not say whether it allows, the read. */
   "robots-disallowed",
 ] as const;
-export const UnverifiableReasonSchema = z.enum(UNVERIFIABLE_REASONS);
+const UnverifiableReasonSchema = z.enum(UNVERIFIABLE_REASONS);
 export type UnverifiableReason = z.infer<typeof UnverifiableReasonSchema>;
 
-export const FieldErrorSchema = z.strictObject({
+const FieldErrorSchema = z.strictObject({
   type: AccuracyErrorTypeSchema,
   /** What Buffalo Projects showed. */
   shown: z.string(),

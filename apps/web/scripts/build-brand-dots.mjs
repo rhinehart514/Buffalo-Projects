@@ -20,12 +20,12 @@ const SOURCE = join(root, "public/brand/buffalo-projects-rocket.svg");
 const TARGET = join(root, "src/components/ui/buffaloMarkDots.ts");
 
 /** Dots across, per BuffaloMark size: sm 20px, md 32px, lg 64px. */
-export const GRIDS = [12, 16, 32];
+const GRIDS = [12, 16, 32];
 const SAMPLES = 4;
 const MIN_COVER = 0.12;
 
 /** Flattens one SVG path (M, L, C, A, Z; absolute or relative) to polygons. */
-export function polygons(d) {
+function polygons(d) {
   const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? [];
   const out = [];
   let current = [];

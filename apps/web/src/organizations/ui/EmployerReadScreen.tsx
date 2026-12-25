@@ -2,19 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  ANSWER_LABELS,
-  answerLine,
-  EMPLOYER_ANSWERS,
-  type EmployerAnswer,
-} from "../employerAnswer";
 import type { EmployerReadView } from "../employerRead";
 
 import styles from "./EmployerReadScreen.module.css";
 
 import { FormPage } from "@/components/patterns/FormPage";
 import { Button } from "@/components/ui/Button";
-import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
+import {
+  ANSWER_LABELS,
+  answerLine,
+  EMPLOYER_ANSWERS,
+  type EmployerAnswer,
+} from "@/organizationRecord/employerAnswer";
+import {
+  ClientRequestError,
+  clientRequest,
+} from "@/services/http/clientRequest";
 
 type Answers = Record<string, EmployerAnswer | null>;
 

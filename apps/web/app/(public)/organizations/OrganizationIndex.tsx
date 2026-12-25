@@ -20,6 +20,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Mark } from "@/components/ui/Mark";
 import { counted } from "@/lib/counted";
+import { organizationPath } from "@/lib/pagePaths";
 import { eventDateLabel } from "@/organizations/summary";
 
 export interface OrganizationIndexItem {
@@ -142,7 +143,7 @@ function shortDayLabel(value: string): string {
 function organizationRow(
   organization: OrganizationIndexItem,
 ): GridRow<OrganizationColumn> {
-  const href = `/organizations/${encodeURIComponent(organization.slug)}`;
+  const href = organizationPath(organization.slug);
   const contested = organization.identityState === "contested";
   const name: ReactNode = (
     <>

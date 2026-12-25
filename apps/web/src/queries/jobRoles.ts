@@ -11,6 +11,7 @@ import {
   singularRoleName,
   SOC_MAJOR_GROUPS,
 } from "@/jobs/roles";
+import { median } from "@/lib/median";
 
 /**
  * Posted pay is summarized only per pay period: an hourly rate and a salary
@@ -59,14 +60,6 @@ export interface JobRoleSummary {
   readonly pay: readonly PostedPaySummary[];
 }
 
-function median(values: readonly number[]): number {
-  const sorted = [...values].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2
-    ? sorted[middle]!
-    : (sorted[middle - 1]! + sorted[middle]!) / 2;
-}
-
 function lowEnd(pay: JobPay): number {
   return pay.min ?? pay.max!;
 }
@@ -98,7 +91,7 @@ export function summarizePostedPay(
     // registered nurse openings at "16.00 USD per hour", the state minimum,
     // beside staff nurses at $43–$59. It stays on its own job page as the
     // employer wrote it but never sets the role's lowest posted pay.
-    const floor = sampled ? median(lows) / 2 : 0;
+    const floor = sampled ? (median(lows) ?? 0) / 2 : 0;
     const typicalLows = lows.filter((low) => low >= floor);
     return [
       {

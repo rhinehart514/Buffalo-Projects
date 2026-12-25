@@ -1,21 +1,4 @@
-import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-
-import {
-  FacetJobsPage,
-  facetMetadata,
-  getBuffaloNow,
-  getPartTimeTown,
-  indexableFacetLinks,
-} from "../../_facets/FacetJobsPage";
-
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
-import { listJobCollectionSlugs } from "@/queries/jobCollections";
-
-interface Props {
-  params: Promise<{ town: string }>;
-}
+import { townFacetRoute } from "../../_facets/facetRoutes";
 
 // A day: jobs come from the deploy's snapshot, and an Organization's edit
 // clears every job page (organizationProjectionPaths).
@@ -31,43 +14,7 @@ export function generateStaticParams(): Array<{ town: string }> {
   return [];
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const page = getPartTimeTown(town);
-  return page
-    ? facetMetadata(page)
-    : { title: "Jobs not found", robots: { index: false, follow: true } };
-}
+const route = townFacetRoute("part-time");
 
-export default async function PartTimeTownJobsPage({ params }: Props) {
-  const [, { town }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const page = getPartTimeTown(town);
-  if (!page) {
-    // A town whose part-time openings all closed: its own jobs page, if any.
-    if (listJobCollectionSlugs("location", getBuffaloNow()).includes(town)) {
-      redirect(`/jobs/location/${town}`);
-    }
-    notFound();
-  }
-  const label = page.town?.label ?? town;
-  return (
-    <FacetJobsPage
-      page={page}
-      linksTitle={`More jobs in ${label}`}
-      links={[
-        { href: `/jobs/location/${town}`, label: `All jobs in ${label}` },
-        {
-          href: "/jobs/part-time",
-          label: "Part-time jobs across Buffalo & WNY",
-        },
-        ...indexableFacetLinks("part-time"),
-      ]}
-      trail={[
-        {
-          name: "Part-time jobs in Buffalo and Western New York",
-          url: `${SITE_URL}/jobs/part-time`,
-        },
-      ]}
-    />
-  );
-}
+export const generateMetadata = route.generateMetadata;
+export default route.Page;

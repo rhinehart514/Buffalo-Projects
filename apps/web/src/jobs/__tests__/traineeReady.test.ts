@@ -6,15 +6,14 @@ import { findCredential } from "../credentials";
 import { publishedJob } from "../facts";
 import { normalizeJobPosting } from "../normalize";
 import type { JobClassifications, JobFacts, PublishedJob } from "../schema";
-import {
-  credentialMatches,
-  isItSupportTitle,
-  isTraineeReady,
-  traineeReadyCredentials,
-} from "../traineeReady";
+import { isItSupportTitle, traineeReadyCredentials } from "../traineeReady";
 
 function decision<T extends string>(value: T) {
   return { value, confidence: 0.9 };
+}
+
+function isTraineeReady(posting: PublishedJob): boolean {
+  return traineeReadyCredentials(posting).length > 0;
 }
 
 function job(
@@ -95,15 +94,16 @@ describe("credential matching", () => {
   const networkPlus = findCredential("comptia-network-plus")!;
 
   it("matches on a shared skill tag", () => {
-    const posting = job("Operations Analyst", { skills: ["tcp/ip"] });
-    expect(credentialMatches(posting, networkPlus)).toBe(true);
-    expect(credentialMatches(posting, aPlus)).toBe(true);
+    const fits = traineeReadyCredentials(
+      job("Operations Analyst", { skills: ["tcp/ip"] }),
+    );
+    expect(fits).toEqual(expect.arrayContaining([aPlus, networkPlus]));
   });
 
   it("accepts a support title only for broad IT-support credentials", () => {
-    const posting = job("Help Desk Technician");
-    expect(credentialMatches(posting, aPlus)).toBe(true);
-    expect(credentialMatches(posting, networkPlus)).toBe(false);
+    const fits = traineeReadyCredentials(job("Help Desk Technician"));
+    expect(fits).toContain(aPlus);
+    expect(fits).not.toContain(networkPlus);
   });
 
   it("ignores office skills every clerical job asks for", () => {

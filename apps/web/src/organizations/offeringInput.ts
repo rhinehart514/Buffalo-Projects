@@ -1,3 +1,5 @@
+import { formatClock } from "@/time/buffaloDate";
+
 /**
  * Reading what someone types when they post a role or an event: a time said
  * the way people say it, pay as a figure and a unit, a link without its
@@ -36,9 +38,7 @@ export function parseTime(text: string): ClockTime | null {
 
 /** A time of day as the product says it: "6:00 pm". */
 export function timeLabel(time: ClockTime): string {
-  const half = time.hour >= 12 ? "pm" : "am";
-  const hour = time.hour % 12 === 0 ? 12 : time.hour % 12;
-  return `${hour}:${String(time.minute).padStart(2, "0")} ${half}`;
+  return formatClock(time.hour * 60 + time.minute, "6:00 pm");
 }
 
 /** A time of day as a datetime-local field holds it: "18:00". */

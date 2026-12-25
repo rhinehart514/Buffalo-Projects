@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { AGENT_LINE, pastedRepos } from "./Onboarding";
+import { pastedRepos } from "./Onboarding";
 import { amountWords } from "./Route";
+
+import { AGENT_LINE } from "@/builders/agentLine";
 
 describe("bringing projects in", () => {
   it("gives the agent the whole job in one line, so it needs no page", () => {

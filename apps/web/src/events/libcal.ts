@@ -24,7 +24,7 @@ import { addDays as addDaysIso } from "@/time/buffaloDate";
 
 /** The days a LibCal read covers when the feed sets no horizonDays. */
 export const LIBCAL_DEFAULT_HORIZON_DAYS = 30;
-/** LibCal's own page size limit. */
+/** The most events LibCal returns on a page. */
 export const LIBCAL_PAGE_SIZE = 100;
 /** A day with more pages than this is not a library calendar. */
 export const LIBCAL_MAX_PAGES_PER_DAY = 5;

@@ -4,11 +4,11 @@ import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { selectNewThisWeek } from "./newThisWeek";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { bundledProjection } from "@/test/publishedReads";
 
 // Project as of the committed snapshot: jobs checked after "now" are hidden,
 // and the snapshot is refreshed daily.
-const projection = getBuffaloNowProjection(
+const projection = bundledProjection(
   PUBLISHED_JOBS_SNAPSHOT.generatedAt.slice(0, 10),
   PUBLISHED_JOBS_SNAPSHOT.generatedAt,
 );

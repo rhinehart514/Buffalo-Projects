@@ -4,12 +4,12 @@
  * emails the maintainers once they are older than the limit. An alert is sent
  * at most once per quiet period, so repeated calls can't flood an inbox.
  */
-import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
+import { alertAdmins, sendAfterQuietPeriod } from "./alerts";
+
+import { HOUR_MS } from "@/time/duration";
 
 export const STALE_AFTER_HOURS = 36;
-export const ALERT_QUIET_HOURS = 20;
-
-const HOUR = 60 * 60 * 1000;
+const ALERT_QUIET_HOURS = 20;
 
 export interface SnapshotAge {
   name: "jobs" | "events";
@@ -33,7 +33,7 @@ export interface FreshnessDependencies {
   recordAlert: (at: Date) => Promise<void>;
 }
 
-export interface FreshnessResult {
+interface FreshnessResult {
   snapshots: SnapshotAge[];
   stale: boolean;
   alert: "not-needed" | "sent" | "already-sent";
@@ -46,7 +46,7 @@ export async function checkDataFreshness(
     const parsed = Date.parse(generatedAt);
     const ageHours = Number.isNaN(parsed)
       ? Number.POSITIVE_INFINITY
-      : (deps.now.getTime() - parsed) / HOUR;
+      : (deps.now.getTime() - parsed) / HOUR_MS;
     const published = deps.published?.[name];
     const newer =
       published !== undefined &&
@@ -72,33 +72,18 @@ export async function checkDataFreshness(
   return { snapshots, stale: true, alert };
 }
 
-/**
- * Emails ADMIN_EMAILS through the shared mailer (Resend, else SMTP). Throws
- * when a provider is set up but the send fails, or when admins exist but no
- * provider does, so the cron reports the failure.
- */
 export async function sendFreshnessAlert(
   stale: SnapshotAge[],
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
-  const result = await sendOperationalAlert(
+  await alertAdmins(
+    "Data freshness",
     {
       subject: "Buffalo Projects data is stale",
       text: freshnessAlertText(stale),
     },
     env,
   );
-  if (result === "no-recipients") {
-    console.error(
-      "Data freshness: stale snapshots and no ADMIN_EMAILS to alert",
-    );
-    return;
-  }
-  if (result === "no-provider") {
-    throw new Error(
-      "Data freshness: no mail provider (RESEND_API_KEY or SMTP_USER/SMTP_PASS) to alert",
-    );
-  }
 }
 
 export function freshnessAlertText(stale: SnapshotAge[]): string {

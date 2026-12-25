@@ -1,4 +1,7 @@
-import type { Firestore } from "firebase-admin/firestore";
+import { recordProjectSchema, type RecordProject } from "@buffalo/schema";
+import type { Firestore, Transaction } from "firebase-admin/firestore";
+
+import { RecordRuleBroken } from "./core";
 
 /**
  * Where the project record lives. Every store beside store.ts reads these. Collection names are
@@ -28,11 +31,11 @@ export const RECORD_COLLECTIONS = Object.freeze({
   signals: "recordSignals",
   /** Unlisted links an owner sends so someone can read one project; deleting one takes it back. */
   shareLinks: "recordShareLinks",
-  /** Work handed between people and agents on a project, A2A task-shaped (12/14). */
+  /** Work handed between people and agents on a project, A2A task-shaped. */
   handoffs: "recordHandoffs",
   /**
    * What each person (or their agent) finished, one private line per
-   * completed handoff (12/17); deleted with their account.
+   * completed handoff; deleted with their account.
    */
   delivered: "recordDelivered",
   /**
@@ -42,7 +45,7 @@ export const RECORD_COLLECTIONS = Object.freeze({
   outsideBudget: "recordOutsideBudget",
   /** Someone asking to work on a project, until an owner answers. */
   joins: "recordJoins",
-  /** Jobs, events and funding its people added, under the project; names nobody (12/21). */
+  /** Jobs, events and funding its people added, under the project; names nobody. */
   added: "recordAdded",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
   oauthClients: "recordOAuthClients",
@@ -60,11 +63,11 @@ export const RECORD_COLLECTIONS = Object.freeze({
   /** Which Team a project is in, one document per project, by its id; deleted with the project. */
   teamLinks: "recordTeamLinks",
   /**
-   * Which handoff rules are on (12/17), one document per team or per project
+   * Which handoff rules are on, one document per team or per project
    * in no team; server-only. Who turned each on is removed with their account.
    */
   handoffRules: "recordHandoffRules",
-  /** Standing routes (12/17): asks of one kind go to one person or agent, once a person confirmed it. */
+  /** Standing routes: asks of one kind go to one person or agent, once a person confirmed it. */
   handoffRoutes: "recordHandoffRoutes",
   /** What rules did on a project today, and when each key last opened, for the daily cap. */
   handoffRuleRuns: "recordHandoffRuleRuns",
@@ -83,4 +86,33 @@ export function child(
   id: string,
 ) {
   return projectRef(db, projectId).collection(collection).doc(id);
+}
+
+/**
+ * A project, inside `tx` when one is given; null only when there isn't one.
+ * A read that failed throws, so it is never taken for a project that is gone.
+ * (No duck-typing: the app's Firestore is a lazy proxy that answers no `in`
+ * checks.)
+ */
+export async function findProject(
+  db: Firestore,
+  projectId: string,
+  tx?: Transaction,
+): Promise<RecordProject | null> {
+  const ref = projectRef(db, projectId);
+  const snap = tx ? await tx.get(ref) : await ref.get();
+  return snap.exists ? recordProjectSchema.parse(snap.data()) : null;
+}
+
+/** A project someone asked for by id: not there is the caller's mistake to hear about. */
+export async function loadProject(
+  db: Firestore,
+  projectId: string,
+  tx?: Transaction,
+): Promise<RecordProject> {
+  const project = await findProject(db, projectId, tx);
+  if (!project) {
+    throw new RecordRuleBroken("not-found", "Project is unavailable");
+  }
+  return project;
 }

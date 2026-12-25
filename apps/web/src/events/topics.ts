@@ -1,11 +1,7 @@
 import { EVENT_TOPIC_SLUGS } from "@buffalo/schema";
 
-import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
-import { spansDays } from "./feedFormatting";
-import { nextOccurrenceDate } from "./occurrence";
+import { type DatedEvent, upcomingEvents } from "./datedEvents";
 import type { EventRelevance, PublishedEvent } from "./schema";
-
-import { addDays, dayNumber, weekStart } from "@/time/buffaloDate";
 
 /**
  * A small, curated set of event topics with real search demand ("tech events
@@ -375,206 +371,14 @@ export function eventTopicPath(slug: EventTopicSlug): string {
 /** A topic or week page is worth indexing only with this many events. */
 export const MIN_INDEXABLE_TOPIC_EVENTS = 3;
 
-/**
- * The Monday-to-Sunday week containing `today`, a Buffalo calendar day
- * (todayIso already resolves America/New_York).
- */
-export function buffaloWeek(today: string): { start: string; end: string } {
-  const start = weekStart(today);
-  return { start, end: addDays(start, 6) };
-}
-
-/**
- * Today and the six days after it. The "this week" page uses a rolling window
- * so it never empties out on a Friday, when people search for the weekend.
- */
-export function nextSevenDays(today: string): { start: string; end: string } {
-  return { start: today, end: addDays(today, 6) };
-}
-
-export type WeekBucket = "this-week" | "next-week" | "later";
-
-export const WEEK_BUCKET_LABELS: Record<WeekBucket, string> = {
-  "this-week": "This week",
-  "next-week": "Next week",
-  later: "Later",
-};
-
-export function weekBucket(date: string, today: string): WeekBucket {
-  const { end } = buffaloWeek(today);
-  if (date <= end) {
-    return "this-week";
-  }
-  return date <= addDays(end, 7) ? "next-week" : "later";
-}
-
-function clock(minutes: number): string {
-  const hour = Math.floor(minutes / 60) % 24;
-  const minute = minutes % 60;
-  const suffix = hour >= 12 ? "PM" : "AM";
-  return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${suffix}`;
-}
-
-/**
- * Minutes after midnight the event starts on `date`, as published; null when
- * the source gave no time for that day.
- */
-export function eventStartMinutes(
-  dateOrCadence: string,
-  date: string,
-): number | null {
-  const timing = parseLocalEventTiming(dateOrCadence, date);
-  return timing && timing.startDate >= date ? timing.startMinutes : null;
-}
-
-/**
- * The published start time, with the end only when the host stated one;
- * null when the source gave no time.
- */
-export function eventTimeLabel(
-  dateOrCadence: string,
-  date: string,
-): string | null {
-  const timing = parseLocalEventTiming(dateOrCadence, date);
-  if (!timing || timing.startMinutes === null) {
-    return null;
-  }
-  // A run listed after its opening night has no published time for that day.
-  if (timing.startDate < date) {
-    return null;
-  }
-  const start = clock(timing.startMinutes);
-  const days = dayNumber(timing.endDate) - dayNumber(timing.startDate);
-  const endsAnotherDay =
-    timing.endMinutes !== null &&
-    spansDays(
-      timing.startDate,
-      timing.endDate,
-      (days * 1440 + timing.endMinutes - timing.startMinutes) * 60_000,
-      timing.startMinutes,
-      timing.endMinutes,
-    );
-  return !endsAnotherDay &&
-    statesEndTime(dateOrCadence) &&
-    timing.endMinutes !== null
-    ? `${start} to ${clock(timing.endMinutes)}`
-    : start;
-}
-
-export interface DatedTopicEvent {
-  readonly event: PublishedEvent;
-  /** The occurrence this row lists. */
-  readonly date: string;
-}
-
-function byDateThenName(a: DatedTopicEvent, b: DatedTopicEvent): number {
-  return (
-    a.date.localeCompare(b.date) ||
-    a.event.name.localeCompare(b.event.name) ||
-    a.event.id.localeCompare(b.event.id)
-  );
-}
-
-/**
- * The day a list row sits under: the next occurrence, or today for a run
- * already under way, never a day that has passed.
- */
-function nextListingDate(event: PublishedEvent, today: string): string | null {
-  const date = nextOccurrenceDate(
-    event.occurrenceDates,
-    event.rangeEndDate,
-    today,
-  );
-  return date && date < today ? today : date;
-}
-
 /** Upcoming events in a topic, one row per event at its next occurrence. */
 export function upcomingTopicEvents(
   topic: EventTopic,
   events: readonly PublishedEvent[],
   today: string,
-): DatedTopicEvent[] {
-  return events
-    .filter((event) => topic.matches(event))
-    .flatMap((event) => {
-      const date = nextListingDate(event, today);
-      return date ? [{ event, date }] : [];
-    })
-    .sort(byDateThenName);
-}
-
-/** Every public event with an occurrence from today through Sunday. */
-export function thisWeekEvents(
-  events: readonly PublishedEvent[],
-  today: string,
-): DatedTopicEvent[] {
-  const { end } = nextSevenDays(today);
-  return events
-    .flatMap((event) => {
-      const date = nextListingDate(event, today);
-      return date && date <= end ? [{ event, date }] : [];
-    })
-    .sort(byDateThenName);
-}
-
-export function groupByWeek(
-  rows: readonly DatedTopicEvent[],
-  today: string,
-): { bucket: WeekBucket; label: string; rows: DatedTopicEvent[] }[] {
-  const buckets: WeekBucket[] = ["this-week", "next-week", "later"];
-  return buckets
-    .map((bucket) => ({
-      bucket,
-      label: WEEK_BUCKET_LABELS[bucket],
-      rows: rows.filter((row) => weekBucket(row.date, today) === bucket),
-    }))
-    .filter((group) => group.rows.length > 0);
-}
-
-export interface TopicHost {
-  readonly organizationId: string;
-  readonly name: string;
-  readonly eventCount: number;
-}
-
-/** Hosts that post this kind of event, most listings first. */
-export function topicHosts(rows: readonly DatedTopicEvent[]): TopicHost[] {
-  const hosts = new Map<string, { name: string; eventCount: number }>();
-  for (const { event } of rows) {
-    const current = hosts.get(event.organization.id);
-    if (current) {
-      current.eventCount += 1;
-    } else {
-      hosts.set(event.organization.id, {
-        name: event.organization.name,
-        eventCount: 1,
-      });
-    }
-  }
-  return [...hosts.entries()]
-    .map(([organizationId, host]) => ({ organizationId, ...host }))
-    .sort(
-      (a, b) => b.eventCount - a.eventCount || a.name.localeCompare(b.name),
-    );
-}
-
-/** The newest listing's first appearance, so lastmod moves only on a new event. */
-export function newestFirstSeen(
-  rows: readonly DatedTopicEvent[],
-  firstSeenAt: (event: PublishedEvent) => string | undefined = () => undefined,
-): string | undefined {
-  return rows
-    .map(({ event }) => firstSeenAt(event) ?? event.checkedAt)
-    .sort()
-    .at(-1);
-}
-
-/** The newest source read among the listed events, for sitemap lastModified. */
-export function newestCheckedAt(
-  rows: readonly DatedTopicEvent[],
-): string | undefined {
-  return rows
-    .map((row) => row.event.checkedAt)
-    .sort()
-    .at(-1);
+): DatedEvent[] {
+  return upcomingEvents(
+    events.filter((event) => topic.matches(event)),
+    today,
+  );
 }

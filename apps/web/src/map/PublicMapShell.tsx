@@ -20,39 +20,14 @@ import {
 } from "react";
 import type { RefObject } from "react";
 
-import {
-  eventTimePresentation,
-  groupEventResults,
-  matchesEventTimeScope,
-  type EventTimePresentation,
-  type EventOrder,
-  type EventTimeScope,
-} from "./eventPresentation";
 import { itemGeometries, mapGeometryLocationKey } from "./geometryValues";
 import type { MapQuestion } from "./mapQuestions";
 import { MapSearchResults } from "./MapSearchResults";
 import { OpeningPreview } from "./OpeningPreview";
-import {
-  filterPublicMapFieldItems,
-  isPublicMapObjectInspectorProjection,
-  narrowFieldItemToOpenings,
-  type PublicMapFieldProjection,
-  type PublicMapObjectInspectorProjection,
-} from "./projections";
 import styles from "./PublicMapShell.module.css";
-import type { PublicSearchResponse } from "./searchContract";
-import { stressField, stressInspector } from "./stressData";
-import { StressDataToggle, useStressDataset } from "./StressDataToggle";
-import type {
-  PublicMapBounds,
-  PublicMapFieldItem,
-  PublicMapItem,
-  PublicMapLayer,
-} from "./types";
+import { StressDataToggle, useMapField } from "./StressDataToggle";
 import { useMapMountWhenIdle } from "./useMapMountWhenIdle";
 import { useMapSearch } from "./useMapSearch";
-import { usePublicMapUrl } from "./usePublicMapUrl";
-import { MAP_PATH, publicMapItemLayers, readPublicMapView } from "./view";
 
 import { Link } from "@/components/common/Link";
 import {
@@ -60,7 +35,6 @@ import {
   Frame,
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
-import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Mark } from "@/components/ui/Mark";
@@ -80,10 +54,40 @@ import {
   MapTrifold,
   X,
 } from "@/icons";
+import { counted } from "@/lib/counted";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { cn } from "@/lib/utils";
 import { DeviceSavesOffer } from "@/saved/DeviceSavesOffer";
 import { useSaved } from "@/saved/useSaved";
+import {
+  eventTimePresentation,
+  groupEventResults,
+  matchesEventTimeScope,
+  type EventTimePresentation,
+  type EventOrder,
+  type EventTimeScope,
+} from "@/search/eventPresentation";
+import {
+  filterPublicMapFieldItems,
+  isPublicMapObjectInspectorProjection,
+  narrowFieldItemToOpenings,
+  type PublicMapFieldProjection,
+  type PublicMapObjectInspectorProjection,
+} from "@/search/projections";
+import type { PublicSearchResponse } from "@/search/searchContract";
+import type {
+  PublicMapBounds,
+  PublicMapFieldItem,
+  PublicMapItem,
+  PublicMapLayer,
+} from "@/search/types";
+import { usePublicMapUrl } from "@/search/usePublicMapUrl";
+import {
+  MAP_PATH,
+  publicMapItemLayers,
+  readPublicMapView,
+} from "@/search/view";
+import { MAP_SITE_LINKS } from "@/shell/publicNavigation";
 import { DURATION, EASE } from "@/tokens/foundations";
 
 const PublicMapCanvas = dynamic(
@@ -114,15 +118,6 @@ const MAP_LENSES = [
     label,
   })),
 ] as const;
-
-/** "1 event", "1,284 events": every count on the Map reads through this. */
-function countLabel(
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
-}
 
 const EVENT_TIME_SCOPES: ReadonlyArray<{
   id: EventTimeScope;
@@ -394,11 +389,9 @@ function answeredCountLabel(results: PublicSearchResponse["results"]): string {
   const listings = results.length - organizations;
   return [
     openings
-      ? `${openings.toLocaleString("en-US")} matching ${openings === 1 ? "opening" : "openings"} at ${organizations.toLocaleString("en-US")} ${organizations === 1 ? "organization" : "organizations"}`
+      ? `${counted(openings, "matching opening")} at ${counted(organizations, "organization")}`
       : null,
-    listings
-      ? `${listings.toLocaleString("en-US")} ${listings === 1 ? "event" : "events"}`
-      : null,
+    listings ? counted(listings, "event") : null,
   ]
     .filter((part): part is string => Boolean(part))
     .join(" · ");
@@ -586,9 +579,7 @@ const ResultRow = memo(function ResultRow({
         ) : null}
         {item.objectType === "organization" && item.recordCount > 0 ? (
           <span className={styles["openingCount"]}>
-            {item.recordCount.toLocaleString("en-US")}{" "}
-            {item.recordCount === 1 ? "open role" : "open roles"}{" "}
-            <ArrowRight aria-hidden />
+            {counted(item.recordCount, "open role")} <ArrowRight aria-hidden />
           </span>
         ) : null}
         {item.locationLabel ? (
@@ -972,21 +963,7 @@ export function PublicMapShell({
   /** Answers the page's FAQPage structured data repeats word for word. */
   questions?: readonly MapQuestion[];
 }) {
-  // Development only: `?data=worst|empty|one|huge` swaps in stressData.ts.
-  const stress = useStressDataset();
-  const field = useMemo(
-    () =>
-      // The NODE_ENV check is replaced at build time, so production bundles
-      // drop the fixtures entirely.
-      process.env.NODE_ENV !== "production" && stress
-        ? stressField(liveField, stress)
-        : liveField,
-    [stress, liveField],
-  );
-  const stressRef = useRef({ stress, field });
-  useEffect(() => {
-    stressRef.current = { stress, field };
-  }, [stress, field]);
+  const { field, readFixture } = useMapField(liveField);
   const items = field.data.items;
   const pathname = usePathname();
   const mapUrl = usePublicMapUrl(pathname);
@@ -1029,39 +1006,39 @@ export function PublicMapShell({
   // One request per item, shared by the tap that opens it and the press or
   // focus that came just before, so details start loading before the click.
   // A failed request is forgotten, so Try again asks once more.
-  const loadInspector = useCallback((id: string) => {
-    const pending = inspectorRequestsRef.current.get(id);
-    if (pending) {
-      return pending;
-    }
-    const fixture =
-      process.env.NODE_ENV !== "production" && stressRef.current.stress
-        ? stressInspector(stressRef.current.field, stressRef.current.stress, id)
-        : null;
-    if (fixture) {
-      inspectorCacheRef.current.set(id, fixture);
-      return Promise.resolve(fixture);
-    }
-    const request = fetch(`/api/map/objects/${encodeURIComponent(id)}`, {
-      headers: { Accept: "application/json" },
-    }).then(async (response) => {
-      if (!response.ok) {
-        throw new Error("Object Inspector unavailable");
+  const loadInspector = useCallback(
+    (id: string) => {
+      const pending = inspectorRequestsRef.current.get(id);
+      if (pending) {
+        return pending;
       }
-      const value: unknown = await response.json();
-      if (
-        !isPublicMapObjectInspectorProjection(value) ||
-        value.data.item.id !== id
-      ) {
-        throw new Error("Invalid Object Inspector projection");
+      const fixture = readFixture(id);
+      if (fixture) {
+        inspectorCacheRef.current.set(id, fixture);
+        return Promise.resolve(fixture);
       }
-      inspectorCacheRef.current.set(id, value);
-      return value;
-    });
-    request.catch(() => inspectorRequestsRef.current.delete(id));
-    inspectorRequestsRef.current.set(id, request);
-    return request;
-  }, []);
+      const request = fetch(`/api/map/objects/${encodeURIComponent(id)}`, {
+        headers: { Accept: "application/json" },
+      }).then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Object Inspector unavailable");
+        }
+        const value: unknown = await response.json();
+        if (
+          !isPublicMapObjectInspectorProjection(value) ||
+          value.data.item.id !== id
+        ) {
+          throw new Error("Invalid Object Inspector projection");
+        }
+        inspectorCacheRef.current.set(id, value);
+        return value;
+      });
+      request.catch(() => inspectorRequestsRef.current.delete(id));
+      inspectorRequestsRef.current.set(id, request);
+      return request;
+    },
+    [readFixture],
+  );
   const prefetchInspector = useCallback(
     (id: string) => {
       if (!inspectorCacheRef.current.has(id)) {
@@ -1379,16 +1356,16 @@ export function PublicMapShell({
         : layers.length === 1 && layers[0] === "job" && query.trim()
           ? // Matching is by employer until the question is asked, so an
             // opening count would claim every opening an employer has.
-            `${countLabel(resultItems.length, "organization")} match`
+            `${counted(resultItems.length, "organization")} match`
           : layers.length === 1 && layers[0] === "job"
-            ? `${countLabel(openingCount, "opening")} · ${countLabel(resultItems.length, "organization")}`
+            ? `${counted(openingCount, "opening")} · ${counted(resultItems.length, "organization")}`
             : layers.length === 1 && layers[0] === "event"
-              ? `${countLabel(eventCount, "event")} on the map`
+              ? `${counted(eventCount, "event")} on the map`
               : layers.length === 1 && layers[0] === "place"
-                ? countLabel(placeCount, "verified place")
+                ? counted(placeCount, "verified place")
                 : `${[
-                    openingCount ? countLabel(openingCount, "job") : null,
-                    eventCount ? countLabel(eventCount, "event") : null,
+                    openingCount ? counted(openingCount, "job") : null,
+                    eventCount ? counted(eventCount, "event") : null,
                   ]
                     .filter((value): value is string => Boolean(value))
                     .join(" · ")} on the map`;
@@ -2015,10 +1992,7 @@ export function PublicMapShell({
                 <span>{selectedTime.exactLabel}</span>
               ) : selected.objectType === "organization" &&
                 selected.recordCount > 0 ? (
-                <span>
-                  {selected.recordCount.toLocaleString("en-US")}{" "}
-                  {selected.recordCount === 1 ? "open role" : "open roles"}
-                </span>
+                <span>{counted(selected.recordCount, "open role")}</span>
               ) : null}
               {selectedTime ||
               (selected.objectType === "organization" &&

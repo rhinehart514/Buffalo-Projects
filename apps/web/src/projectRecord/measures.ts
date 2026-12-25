@@ -1,6 +1,9 @@
-import type { EventKind } from "@buffalo/schema";
+import { RECORD_DAYS, type EventKind } from "@buffalo/schema";
 
-// Our own measures of a Project and a Team (docs/product.md, 12/14). Pure: the
+import { median } from "@/lib/median";
+import { buffaloDayNumber, BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+
+// Our own measures of a Project and a Team (docs/product.md). Pure: the
 // caller hands it only evidence a connected source read (sourceStandsBehind),
 // never a typed note or a number someone stated. They measure Projects and
 // Teams, never people. Days are Buffalo days.
@@ -15,8 +18,7 @@ const SESSION_GAP_MS = 90 * 60_000;
 /** A sitting with one piece of evidence still took some time. */
 const SESSION_PAD_MINUTES = 15;
 /** A quiet stretch this long greys a row. */
-export const QUIET_DAYS = 14;
-const ZONE = "America/New_York";
+export const QUIET_DAYS: number = RECORD_DAYS.quiet;
 
 export interface MeasureEvent {
   readonly kind: EventKind;
@@ -64,34 +66,13 @@ export interface ProjectMeasures {
 const LIVE_KINDS: ReadonlySet<EventKind> = new Set(["deploy", "release"]);
 const SOLD_KINDS: ReadonlySet<EventKind> = new Set(["order"]);
 
-const dayFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
 const partsFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: ZONE,
+  timeZone: BUFFALO_TIME_ZONE,
   weekday: "short",
   hour: "numeric",
   hourCycle: "h23",
 });
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-/** Buffalo calendar day as a day number, so differences are whole days. */
-function dayNumber(instant: number): number {
-  return Math.floor(
-    Date.parse(`${dayFormat.format(instant)}T00:00:00Z`) / 86_400_000,
-  );
-}
-
-function median(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2
-    ? sorted[mid]!
-    : (sorted[mid - 1]! + sorted[mid]!) / 2;
-}
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 
@@ -116,7 +97,7 @@ export function projectMeasures(
   events: readonly MeasureEvent[],
   now: Date,
 ): ProjectMeasures {
-  const today = dayNumber(now.getTime());
+  const today = buffaloDayNumber(now.getTime());
   const first = today - MEASURE_DAYS + 1;
   const inWindow = events
     .map((event) => ({ kind: event.kind, at: Date.parse(event.at) }))
@@ -124,7 +105,7 @@ export function projectMeasures(
       (event) =>
         Number.isFinite(event.at) &&
         event.at <= now.getTime() &&
-        dayNumber(event.at) >= first,
+        buffaloDayNumber(event.at) >= first,
     )
     .sort((a, b) => a.at - b.at);
 
@@ -132,7 +113,7 @@ export function projectMeasures(
   const live = new Set<number>();
   const sold = new Set<number>();
   for (const event of inWindow) {
-    const index = dayNumber(event.at) - first;
+    const index = buffaloDayNumber(event.at) - first;
     days[index] = 1;
     if (LIVE_KINDS.has(event.kind)) {
       live.add(index);
@@ -172,7 +153,7 @@ export function projectMeasures(
   }
   const byWeek = Array.from({ length: WEEKS }, () => [] as number[]);
   for (const sitting of sittings) {
-    const w = Math.floor((dayNumber(sitting.start) - first) / 7);
+    const w = Math.floor((buffaloDayNumber(sitting.start) - first) / 7);
     byWeek[w]!.push(
       (sitting.end - sitting.start) / 60_000 + SESSION_PAD_MINUTES,
     );
@@ -211,7 +192,7 @@ export function projectMeasures(
     wentLive: everLive && active.length ? live.size / active.length : null,
     sessions: byWeek.map((w) => w.length),
     sessionMinutes: byWeek.map((w) =>
-      w.length ? Math.round(median(w)) : null,
+      w.length ? Math.round(median(w) ?? 0) : null,
     ),
     when,
     busiestHour: total ? hours.indexOf(Math.max(...hours)) : null,

@@ -8,7 +8,6 @@ import {
   isTechJob,
   jobOccupation,
   matchesFactFilters,
-  occupationMajorGroup,
   publishedJob,
   type JobFactFilters,
 } from "../facts";
@@ -243,7 +242,6 @@ describe("reading occupations", () => {
       title: "Computer Systems Engineers/Architects",
       confidence: 0.88,
     });
-    expect(occupationMajorGroup(coded)).toBe("15");
     expect(isTechJob(coded)).toBe(true);
   });
 
@@ -257,7 +255,6 @@ describe("reading occupations", () => {
     };
     for (const posting of [job(), gatedOut]) {
       expect(jobOccupation(posting)).toBeNull();
-      expect(occupationMajorGroup(posting)).toBeNull();
       expect(isTechJob(posting)).toBe(false);
     }
   });

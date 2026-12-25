@@ -1,14 +1,21 @@
 import { randomUUID } from "node:crypto";
 
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import {
   BUILDING_ACCOUNT_LINKS,
   beginAccountDeletion,
   completeAccountDeletion,
   deleteAccountData,
-} from "@/builders/deletion";
+} from "@/account/deletion";
 import { adminDb } from "@/services/firebaseAdmin";
+
+vi.hoisted(() => {
+  // Deletion goes through the app's own Admin SDK: point it at this suite's
+  // emulator before that module reads its configuration.
+  process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] = "1";
+  process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] = "demo-buffalo-record";
+});
 
 const prefix = `staged-delete-${randomUUID()}`;
 const deleting = `${prefix}-owner`;

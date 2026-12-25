@@ -545,13 +545,6 @@
         "count": 1
       },
       {
-        "file": "src/components/public/PublicShell.tsx",
-        "value": "<span title=>",
-        "context": "<span",
-        "sample": "<span",
-        "count": 1
-      },
-      {
         "file": "src/components/ui/Face.tsx",
         "value": "<span title=>",
         "context": "<span",

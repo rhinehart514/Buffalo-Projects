@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import {
-  INBOX_CONTENT_RETENTION_DAYS,
+  contentExpiresAt,
   type InboxCandidate,
   type InboxMessage,
 } from "./contracts";
@@ -122,9 +122,7 @@ export function hostRequestMessage(
     extractionNote:
       "Asked to host from Buffalo Projects; reviewed before it goes live.",
     content: request.description,
-    contentExpiresAt: new Date(
-      now.getTime() + INBOX_CONTENT_RETENTION_DAYS * 86_400_000,
-    ).toISOString(),
+    contentExpiresAt: contentExpiresAt(now),
     candidates: [candidate],
     receivedAt: at,
     updatedAt: at,

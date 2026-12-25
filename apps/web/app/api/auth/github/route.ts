@@ -1,14 +1,16 @@
 import type { NextRequest } from "next/server";
 
+import { githubRedirectUri } from "./signIn";
+
 import { authReturnPath } from "@/lib/authReturnPath";
 import {
   GITHUB_SIGN_IN_STATE_COOKIE,
   oauthCookieOptions,
-  oauthRedirectUri,
   signSignInState,
 } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
+import { signInErrorPath } from "@/lib/signInErrors";
 
 /**
  * GET /api/auth/github?address=&redirect= — Continue with GitHub.
@@ -28,12 +30,9 @@ export function GET(request: NextRequest) {
 
   const clientId = process.env["GITHUB_CLIENT_ID"];
   if (!clientId || !process.env["OAUTH_STATE_SECRET"]) {
-    const signIn = new URL("/signin", origin);
-    signIn.searchParams.set("error", "github_not_configured");
-    if (returnTo) {
-      signIn.searchParams.set("redirect", returnTo);
-    }
-    return redirectResponse(signIn);
+    return redirectResponse(
+      new URL(signInErrorPath("github_not_configured", returnTo), origin),
+    );
   }
 
   const address = searchParams.get("address")?.trim();
@@ -44,7 +43,7 @@ export function GET(request: NextRequest) {
   const authorize = new URL("https://github.com/login/oauth/authorize");
   authorize.search = new URLSearchParams({
     client_id: clientId,
-    redirect_uri: oauthRedirectUri("github-signin"),
+    redirect_uri: githubRedirectUri(),
     // Public profile plus the verified primary email, to find an account made
     // with the same address. Never repository access.
     scope: "read:user user:email",

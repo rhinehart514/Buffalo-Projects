@@ -17,19 +17,19 @@ import { SectionHead } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { X } from "@/icons";
-import { useOwnerRead } from "@/profile/ownerReads";
-import { weekApi, type WeekApi, weekKey } from "@/profile/week/weekApi";
 import { useAuthStore } from "@/stores/authStore";
+import { useOwnerRead } from "@/stores/ownerReads";
 import { todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
+import { weekApi, type WeekApi, weekKey } from "@/week/weekApi";
 
 /*
- * Saved (12/21): everything a person kept from Buffalo's own pages, in one
+ * Saved: everything a person kept from Buffalo's own pages, in one
  * list, with what changed at its source. Signed in it also holds what is new
  * for their saved searches and the jobs they applied to. Signed out it lists
  * what this device kept.
  */
 
-const DAY_MS = 86_400_000;
 /** A first look counts the last seven days as new. */
 const FIRST_LOOK_DAYS = 7;
 const SIGN_IN = `/signin?redirect=${encodeURIComponent("/saved")}`;
@@ -91,7 +91,9 @@ export function SavedScreen({
         .map((item) => accountLine(item, today))
     : [...device].flatMap(([id, name]) => {
         const found = lookup.found.get(id);
-        return found === undefined ? [] : [deviceLine(id, name, found, today)];
+        const line =
+          found === undefined ? null : deviceLine(id, name, found, today);
+        return line ? [line] : [];
       });
   const { changed, kept } = sortLines(lines);
 
@@ -232,7 +234,7 @@ function SavedRow({ row, onRemove }: { row: SavedLine; onRemove: () => void }) {
         {row.news ? (
           <span
             className={styles["news"]}
-            data-gone={row.state === "gone" ? "" : undefined}
+            data-gone={row.path ? undefined : ""}
           >
             {row.news}
           </span>

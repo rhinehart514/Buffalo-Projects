@@ -12,7 +12,7 @@ import { SharingChip } from "@/profile/public/record/Share";
 import { STAGE, STAGE_ORDER } from "@/profile/public/record/words";
 
 /**
- * A builder's first sitting (12/14): no project of theirs reads a source
+ * A builder's first sitting: no project of theirs reads a source
  * yet, so the measures table would be a row of blanks. Instead, one thing at
  * a time: the project they just kept, set large, its Stage as a track, and
  * one question, where it lives. Once a source is read, the track fills to

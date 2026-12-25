@@ -29,7 +29,8 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { atomicJsonWrite } from "./atomic-write";
 
-import { EventIdentityArtifactSchema } from "../src/changes/events";
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
+import { EventIdentityArtifactSchema } from "../src/events/eventChanges";
 import {
   assertFirstSeenStable,
   FirstSeenLedgerSchema,
@@ -42,26 +43,26 @@ import {
   JobHistorySchema,
   JobHistorySnapshotSchema,
   type JobHistory,
-} from "../src/changes/jobHistory";
+} from "../src/jobs/history/jobHistory";
 import {
   JobIdentitySnapshotSchema,
   JobRemovalSchema,
   parseJobsSnapshot,
   type JobRemovalReason,
-} from "../src/changes/jobs";
+} from "../src/jobs/history/jobChanges";
 import {
   advanceEvents,
   advanceJobs,
   computeDataChanges,
   type Snapshot,
-} from "../src/changes/snapshotChanges";
+} from "../src/reports/snapshotChanges";
 import { EventsArtifactSchema } from "../src/events/schema";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const JOBS_PATH = "src/data/jobs-snapshot.json";
-const EVENTS_PATH = "src/data/buffalo-events.json";
-const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");
-const HISTORY_PATH = join(appRoot, "src", "data", "job-history.json");
+const JOBS_PATH = bundledSnapshotFile("jobs");
+const EVENTS_PATH = bundledSnapshotFile("events");
+const LEDGER_PATH = join(appRoot, bundledSnapshotFile("firstSeen"));
+const HISTORY_PATH = join(appRoot, bundledSnapshotFile("jobHistory"));
 const OUTPUT_PATH = join(appRoot, "artifacts", "data-changes.json");
 const REFRESH_REPORT_PATH = join(
   appRoot,

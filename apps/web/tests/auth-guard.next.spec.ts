@@ -63,7 +63,7 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     });
     // The door should be visible, carrying the destination to GitHub.
     await expect(
-      page.getByRole("heading", { name: "Sign in or make your page." }),
+      page.getByRole("heading", { name: "Sign in or start a project." }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Continue with GitHub" }),
@@ -87,17 +87,16 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
   });
 });
 
-test.describe("The old sign-up doors land on /builders", () => {
-  // There is no separate sign-up (12/8): GitHub or an email link on /signin
-  // makes the account. /beta, /join and /signup go to /builders for good,
-  // dropping any return destination, except an Organization claim, which
-  // signs in on /signin and gets an account without a Builder.
-  for (const path of ["/signup", "/join", "/beta"]) {
-    test(`${path} goes to /builders`, async ({ page }) => {
+test.describe("The old sign-up doors land on /projects", () => {
+  // GitHub or an email link on /signin makes the account. The old doors drop
+  // any return destination, except an Organization claim, which signs in on
+  // /signin and gets an account without a Builder.
+  for (const path of ["/signup", "/join", "/beta", "/builders"]) {
+    test(`${path} goes to /projects`, async ({ page }) => {
       await page.goto(`${path}?redirect=%2Fapp`, {
         waitUntil: "domcontentloaded",
       });
-      await expect(page).toHaveURL(/\/builders$/);
+      await expect(page).toHaveURL(/\/projects$/);
     });
   }
 
@@ -107,7 +106,7 @@ test.describe("The old sign-up doors land on /builders", () => {
     await page.goto("/signup?redirect=%2F%5Cexample.com", {
       waitUntil: "domcontentloaded",
     });
-    await expect(page).toHaveURL(/\/builders$/);
+    await expect(page).toHaveURL(/\/projects$/);
   });
 
   test("/signup for an Organization claim signs in on /signin", async ({

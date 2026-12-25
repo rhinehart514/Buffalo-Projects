@@ -1,6 +1,7 @@
 import { type JobPay } from "@buffalo/schema";
 
 import { canonicalTitle } from "../normalize";
+import { employerPayRange } from "../payFactAdmission";
 import { isPlausibleJobPay } from "../payPlausibility";
 import type {
   EmploymentType,
@@ -17,7 +18,9 @@ import {
   type SourceObservation,
 } from "./sourceRead";
 
+import { jobKey } from "@/publicData/jobIds";
 import { moneyCandidates } from "@/services/propose";
+import { DAY_MS } from "@/time/duration";
 
 /** What a published job shows, as the audit compares it. */
 export interface ShownJob {
@@ -43,7 +46,7 @@ export function shownJob(
   job: PublishedJob,
   publishedDescriptionIds: ReadonlySet<string>,
 ): ShownJob {
-  const jobId = job.id ?? `${job.sourceId}:${job.externalId ?? ""}`;
+  const jobId = jobKey(job);
   return {
     jobId,
     sourceId: job.sourceId,
@@ -53,7 +56,7 @@ export function shownJob(
     location: job.location,
     employmentType: job.employmentType,
     postedAt: job.postedAt,
-    pay: job.facts.pay?.value ?? null,
+    pay: employerPayRange(job),
     payText: employerStatedPay(job),
     hasDescription:
       publishedDescriptionIds.has(jobId) || Boolean(job.description?.trim()),
@@ -61,11 +64,11 @@ export function shownJob(
 }
 
 /** Posted dates further apart than this are an error; time zones move a day. */
-export const POSTED_DATE_TOLERANCE_DAYS = 2;
+const POSTED_DATE_TOLERANCE_DAYS = 2;
 /** A source description shorter than this is a stub, not a missing description. */
-export const MIN_DESCRIPTION_CHARS = 200;
+const MIN_DESCRIPTION_CHARS = 200;
 /** Visible page text, chrome included, that clearly carries a description. */
-export const MIN_PAGE_DESCRIPTION_CHARS = 1_000;
+const MIN_PAGE_DESCRIPTION_CHARS = 1_000;
 
 function sameTitle(shown: string | null, source: string): boolean {
   const left = canonicalTitle(shown);
@@ -99,7 +102,7 @@ function differentPlace(
 }
 
 function dayGap(left: string, right: string): number {
-  return Math.abs(Date.parse(left) - Date.parse(right)) / 86_400_000;
+  return Math.abs(Date.parse(left) - Date.parse(right)) / DAY_MS;
 }
 
 function money(value: number): string {

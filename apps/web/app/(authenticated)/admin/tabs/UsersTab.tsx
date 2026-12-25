@@ -20,6 +20,7 @@ import { Face } from "@/components/ui/Face";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Ban, Trash2 } from "@/icons";
 import { cn } from "@/lib/utils";
+import { DAY_MS } from "@/time/duration";
 
 const BUILDER_RECORDS = ["builder record", "builder records"] as const;
 
@@ -69,7 +70,7 @@ export function UsersTab({
   );
   const activeThisWeek = builders.filter(
     (builder) =>
-      now - Date.parse(isoOf(builder.lastActiveAt) ?? "") < 7 * 86_400_000,
+      now - Date.parse(isoOf(builder.lastActiveAt) ?? "") < 7 * DAY_MS,
   ).length;
 
   return (

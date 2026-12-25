@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { todayIso as buffaloDay } from "../src/time/buffaloDate";
 /**
  * The daily refresh's monthly jobs edition. On any day, if last month's
@@ -37,7 +38,7 @@ function option(name: string): string | undefined {
 
 const today = option("today") ?? buffaloDay(new Date());
 const snapshotJson = readFileSync(
-  join(appRoot, "src", "data", "jobs-snapshot.json"),
+  join(appRoot, bundledSnapshotFile("jobs")),
   "utf8",
 );
 const { generatedAt } = EditionSnapshotSchema.pick({ generatedAt: true }).parse(

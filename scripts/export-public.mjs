@@ -47,11 +47,8 @@ export const INCLUDE = [
   ".nvmrc",
 ];
 
-// Inside INCLUDE but built from the private web app.
-export const EXCLUDE = [
-  "apps/mcp/scripts/build-discovery-app.mjs",
-  "apps/mcp/scripts/build-discovery-app.test.mjs",
-];
+// Inside INCLUDE, but only the private web app runs it.
+export const EXCLUDE = ["apps/mcp/scripts/build-discovery-app.mjs"];
 
 /** Content that must never reach the public repo, with the reason shown on a hit. */
 export const FORBIDDEN = [

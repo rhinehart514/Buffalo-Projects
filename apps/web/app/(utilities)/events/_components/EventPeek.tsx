@@ -1,7 +1,6 @@
-import { longEventDate, sourceDescription } from "../[eventId]/eventPageMeta";
+import { sourceDescription } from "../[eventId]/eventPageMeta";
 
 import { eventRowAction } from "./eventRowAction";
-import { hostSlugLookup } from "./topicData";
 
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
@@ -16,15 +15,14 @@ import {
   type PeekFact,
 } from "@/components/patterns/Peek";
 import { ButtonLink } from "@/components/ui/Button";
-import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
+import { eventTimeLabel } from "@/events/eventLabels";
+import { longDate } from "@/events/pageText";
+import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import {
-  eventOrganizerUrl,
-  hostName,
-  organizationPath,
-} from "@/events/topicPages";
-import { eventTimeLabel } from "@/events/topics";
+import { eventOrganizerUrl } from "@/events/topicPages";
 import { eventVenueLabel } from "@/events/venues";
+import { displayHost } from "@/lib/displayHost";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { SaveButton } from "@/saved/SaveButton";
 
@@ -39,37 +37,37 @@ export function EventPeek({
   eventId,
   event,
   today,
+  hostSlug,
 }: {
   eventId: string;
   /** Null once the event is no longer in the current listings. */
   event: PublishedEvent | null;
   /** The Buffalo calendar day the listings were read for. */
   today: string;
+  /** Its host's Organization page, when there is one. */
+  hostSlug: string | null;
 }) {
   if (!event) {
     return (
       <PeekNote>
         This event is no longer in the current listings.{" "}
-        <Link href={`/events/${encodeURIComponent(eventId)}`}>
-          Open its page
-        </Link>{" "}
-        for what we last saw.
+        <Link href={eventPath(eventId)}>Open its page</Link> for what we last
+        saw.
       </PeekNote>
     );
   }
   const date = eventUpcomingDate(event, today);
   const time = date ? eventTimeLabel(event.dateOrCadence, date) : null;
   const venue = eventVenueLabel(event.place?.label ?? event.venue, event.name);
-  const hostSlug = hostSlugLookup()(event.organization.id);
   const action = eventRowAction({
-    path: eventPath(event),
+    path: eventPath(event.id),
     organizerUrl: eventOrganizerUrl(event),
   });
-  const source = hostName(event.source.canonicalUrl);
+  const source = displayHost(event.source.canonicalUrl);
   const description = sourceDescription(event);
   const facts: PeekFact[] = [
     date
-      ? { label: "Date", value: longEventDate(date) }
+      ? { label: "Date", value: longDate(date) }
       : { label: "Date or cadence", value: event.dateOrCadence },
     {
       label: "Time",
@@ -117,7 +115,7 @@ export function EventPeek({
       action={
         action ? (
           <PeekAction
-            note={`Opens ${hostName(action.href) ?? "the organizer’s page"}`}
+            note={`Opens ${displayHost(action.href) ?? "the organizer’s page"}`}
           >
             <ButtonLink
               variant="primary"
@@ -135,8 +133,8 @@ export function EventPeek({
     >
       {date ? (
         <PeekKeep>
-          <SaveButton path={eventPath(event)} title={event.name} />
-          <AddToProject path={eventPath(event)} />
+          <SaveButton path={eventPath(event.id)} title={event.name} />
+          <AddToProject path={eventPath(event.id)} />
         </PeekKeep>
       ) : null}
       <PeekFacts facts={facts} />

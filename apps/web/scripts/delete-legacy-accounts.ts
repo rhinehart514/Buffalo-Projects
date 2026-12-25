@@ -14,7 +14,6 @@ import {
 import { getAuth } from "firebase-admin/auth";
 import {
   getFirestore,
-  type CollectionReference,
   type DocumentReference,
   type Query,
 } from "firebase-admin/firestore";

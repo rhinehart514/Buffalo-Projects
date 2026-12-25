@@ -31,10 +31,10 @@ describe("route-layouts", () => {
 
   it("reads which shapes a route renders from JSX, not from imports alone", () => {
     const found = layoutsOf([
-      'import { PageShell } from "@/components/ui/PageShell";',
+      'import { FormPage } from "@/components/patterns/FormPage";',
       "export default () => <IndexPage crumbs={[]} />;",
     ]);
-    assert.deepEqual(found, { layouts: ["Index"], other: [], read: true });
+    assert.deepEqual(found, { layouts: ["Index"], read: true });
   });
 
   it("ignores a layout named only in a comment or a string", () => {

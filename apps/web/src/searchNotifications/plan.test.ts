@@ -111,6 +111,28 @@ describe("planSearchNotifications", () => {
     expect(plan.indexNow).not.toContain(url(kept));
   });
 
+  it("announces the entry-level IT page when an opening with no id joins it", () => {
+    const technician = (id: string, overrides: Partial<PublishedJob> = {}) =>
+      job(id, {
+        title: `Help Desk Technician ${id}`,
+        facts: {
+          ...template.facts,
+          deadline: null,
+          experience: null,
+          degree: null,
+        },
+        classified: { ...template.classified, seniority: null, degree: null },
+        ...overrides,
+      });
+    const listed = ["a", "b", "c", "d", "e"].map((id) => technician(id));
+    const plan = planSearchNotifications(
+      state(listed),
+      state([...listed, technician("f", { id: null })], listed),
+    );
+
+    expect(plan.indexNow).toContain(`${SITE}/jobs/entry-level-it`);
+  });
+
   it("deletes a listed job whose evidence aged out of the public window", () => {
     const listed = job("aging");
     const aged = { ...listed, checkedAt: "2026-09-01T00:00:00.000Z" };
@@ -224,6 +246,42 @@ describe("planSearchNotifications", () => {
 
     expect(plan.indexNow).toContain(`${SITE}/jobs/employer/m-and-t-bank`);
     expect(plan.indexNow).toContain(`${SITE}/jobs/location/buffalo`);
+  });
+
+  it("announces facet and employer-by-town pages, not only employers and towns", () => {
+    const openings = [
+      ...Array.from({ length: 8 }, (_, index) =>
+        job(`remote-${index}`, { workMode: "remote" }),
+      ),
+      ...Array.from({ length: 5 }, (_, index) =>
+        job(`amherst-${index}`, {
+          location: {
+            ...template.location,
+            original: "Amherst, NY",
+            display: "Amherst, NY",
+            city: "Amherst",
+            region: "NY",
+          },
+        }),
+      ),
+    ];
+
+    const plan = planSearchNotifications(state([]), state(openings));
+
+    expect(plan.indexNow).toEqual(
+      expect.arrayContaining([
+        `${SITE}/jobs/remote`,
+        `${SITE}/jobs/employer/m-and-t-bank/amherst`,
+      ]),
+    );
+  });
+
+  it("leaves out a job page without the posting's text, as the sitemap does", () => {
+    const textless = job("textless");
+
+    const plan = planSearchNotifications(state([]), state([textless], []));
+
+    expect(plan.indexNow).not.toContain(url(textless));
   });
 
   it("announces every current page once when backfilling", () => {

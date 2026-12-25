@@ -282,17 +282,3 @@ export async function listBuildersForAdmin(): Promise<{
   }
   return { builders, skipped };
 }
-
-/** One Builder for an operator's join: null when missing, "unreadable" when malformed. */
-export async function getBuilderIfReadable(
-  uid: string,
-): Promise<BuilderReadModel | null | "unreadable"> {
-  try {
-    return await getBuilder(uid);
-  } catch (error) {
-    if (error instanceof BuilderHydrationError) {
-      return "unreadable";
-    }
-    throw error;
-  }
-}

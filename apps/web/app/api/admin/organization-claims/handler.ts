@@ -1,19 +1,20 @@
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
+import { organizationPath } from "@/lib/pagePaths";
 import { sendClaimOutcomeEmail } from "@/organizations/claimOutcomeEmail";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
+import { joinAfterGrant, type JoinTeam } from "@/organizations/fileClaim";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { joinOrganizationTeam } from "@/teams/store";
-import { logger } from "@/utils/logger";
 
 interface AdminIdentity {
   readonly uid: string;
@@ -24,7 +25,7 @@ interface Dependencies {
   readonly store: OrganizationClaimRequestStore;
   readonly now: () => Date;
   /** Puts the person a granted claim names on the team that speaks for it. */
-  readonly joinTeam: typeof joinOrganizationTeam;
+  readonly joinTeam: JoinTeam;
   /** Tells the claimant the outcome; sends nothing unless ORGANIZATION_CLAIM_EMAILS=1. */
   readonly tellClaimant: typeof sendClaimOutcomeEmail;
 }
@@ -168,23 +169,15 @@ export function createReviewOrganizationClaimHandler(
         reason: command.reason,
         now: resolved.now(),
       });
-      // An approved claim names a person on the record: they land on its team.
-      // A failure here never takes the approval back.
       if (
         command.decision === "approve" &&
         result.grant?.subjectKind === "person"
       ) {
-        await resolved
-          .joinTeam({
-            organizationId: result.organization.id,
-            name: result.organization.displayName,
-            uid: result.grant.subjectId,
-          })
-          .catch(() =>
-            logger.warn("Organization team not joined after approval", {
-              organizationId: result.organization.id,
-            }),
-          );
+        await joinAfterGrant(
+          result.organization,
+          result.grant.subjectId,
+          resolved.joinTeam,
+        );
       }
       // The claimant sees the outcome on the page and in their Team; an email
       // goes too only when sending is switched on.
@@ -194,7 +187,7 @@ export function createReviewOrganizationClaimHandler(
             to: result.request.claimantEmail,
             claim: {
               organizationName: result.organization.displayName,
-              pageHref: `/organizations/${encodeURIComponent(result.organization.slug)}`,
+              pageHref: organizationPath(result.organization.slug),
               status: result.request.status,
               at: result.request.reviewedAt ?? resolved.now().toISOString(),
               atOnce: false,

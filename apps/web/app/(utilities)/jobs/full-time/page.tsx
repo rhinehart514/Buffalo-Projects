@@ -1,37 +1,10 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-
-import {
-  FacetJobsPage,
-  facetMetadata,
-  getFacetPage,
-  indexableFacetLinks,
-} from "../_facets/FacetJobsPage";
+import { facetRoute } from "../_facets/facetRoutes";
 
 // A day: jobs come from the deploy's snapshot, and an Organization's edit
 // clears every job page (organizationProjectionPaths).
 export const revalidate = 86400;
 
-export function generateMetadata(): Metadata {
-  const page = getFacetPage("full-time");
-  return page
-    ? facetMetadata(page)
-    : { title: "Jobs not found", robots: { index: false, follow: true } };
-}
+const route = facetRoute("full-time");
 
-export default function FullTimeJobsPage() {
-  const page = getFacetPage("full-time");
-  if (!page) {
-    notFound();
-  }
-  return (
-    <FacetJobsPage
-      page={page}
-      linksTitle="More ways to browse Buffalo jobs"
-      links={[
-        ...indexableFacetLinks("full-time"),
-        { href: "/jobs?show=new", label: "New jobs this week" },
-      ]}
-    />
-  );
-}
+export const generateMetadata = route.generateMetadata;
+export default route.Page;

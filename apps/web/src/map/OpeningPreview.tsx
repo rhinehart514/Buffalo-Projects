@@ -1,5 +1,4 @@
 import styles from "./PublicMapShell.module.css";
-import type { PublicMapOpening } from "./types";
 
 import { Link } from "@/components/common/Link";
 import { ArrowRight } from "@/icons";
@@ -8,6 +7,7 @@ import {
   PAY_NOT_POSTED,
   type RequisitionGroup,
 } from "@/queries/jobListingPresentation";
+import type { PublicMapOpening } from "@/search/types";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 type GroupedOpening = PublicMapOpening & {

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { ensureOwnBuilder } from "./ensureBuilder";
 import styles from "./Instrument.module.css";
 
+import { ensureOwnBuilder } from "@/builders/ensureBuilder";
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 

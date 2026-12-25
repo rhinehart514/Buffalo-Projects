@@ -1,12 +1,15 @@
-import { completeDoorInputSchema, type CompleteDoorResult } from "./contracts";
-import { handlerFor } from "./intents";
+import {
+  completeDoorInputSchema,
+  type CompleteDoorResult,
+  type DoorIntents,
+} from "./contracts";
 import type { DoorStore } from "./store";
 
 import { authReturnPath } from "@/lib/authReturnPath";
 import { readTextWithinLimit } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 import { logger } from "@/utils/logger";
 
 function json(body: CompleteDoorResult | { error: string }, status: number) {
@@ -17,6 +20,7 @@ function json(body: CompleteDoorResult | { error: string }, status: number) {
 }
 
 export interface DoorCompleteDependencies {
+  intents: DoorIntents;
   verify: (request: Request) => Promise<NetworkSubject | null>;
   limit: (uid: string) => Promise<Response | null>;
   store: Pick<DoorStore, "claim" | "release" | "finish">;
@@ -79,13 +83,12 @@ export function createDoorCompleteHandler(deps: DoorCompleteDependencies) {
       if (!(await deps.ensureAccount(subject, door.returnTo))) {
         throw new Error("account_not_created");
       }
-      const handler = handlerFor(door.intent);
-      const outcome = handler
-        ? await handler(door.intent.payload, {
-            uid: subject.uid,
-            email: subject.email,
-          })
-        : undefined;
+      const outcome = await deps.intents
+        .get(door.intent.kind)
+        ?.finish(door.intent.payload, {
+          uid: subject.uid,
+          email: subject.email,
+        });
       // Done: the address and the answers in the link go now. A miss here
       // is swept once the link expires.
       await deps.store

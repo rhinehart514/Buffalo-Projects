@@ -12,7 +12,7 @@ import {
 import { FirstStep } from "./FirstStep";
 import { EditableName, projectFrame, whoseWords } from "./frame";
 import { deleteWithUndo } from "./leaving";
-import { CrosshairProvider, measureViews } from "./measures/charts";
+import { measureViews } from "./measures/charts";
 import { HealthOpen } from "./measures/HealthOpen";
 import {
   LEAD_KEYS,
@@ -32,7 +32,7 @@ import { SOURCES_TAB } from "./ProjectsTabs";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
-import { WeekBars } from "@/components/patterns/Chart";
+import { CrosshairProvider, WeekBars } from "@/components/patterns/Chart";
 import {
   BrandMark,
   FigureGrid,
@@ -48,8 +48,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
-import type { FundingFitState } from "@/funding/fit";
+import { FUNDING_FIT_LABELS } from "@/funding/fit";
 import { Settings } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { kindMark, kindMarks } from "@/profile/marks";
@@ -58,7 +59,6 @@ import {
   PROJECTS,
   useYourProjects,
 } from "@/profile/ownerData";
-import { readOwner } from "@/profile/ownerReads";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import { CompanyFacts } from "@/profile/public/record/CompanyFacts";
 import {
@@ -80,6 +80,7 @@ import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
+import { readOwner } from "@/stores/ownerReads";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export interface OwnerControls {
@@ -92,7 +93,7 @@ function failed(text: string) {
 }
 
 /**
- * One of your projects (12/21): the Stage ladder dated from evidence, then
+ * One of your projects: the Stage ladder dated from evidence, then
  * one line through today, its last twelve weeks on the left and what is ahead
  * on the right (the jobs, events and money its people added, after what waits
  * on you), then handoffs and its five latest facts. The bar's blue move adds
@@ -232,7 +233,7 @@ export function ProjectRoom({
 
   function remove() {
     deleteWithUndo(project, { onUndo: () => router.push(project.path) });
-    router.push("/projects");
+    router.push(PROJECTS_PATH);
   }
 
   // The link is how people join and how anyone else reads it: one pane.
@@ -245,15 +246,23 @@ export function ProjectRoom({
 
   const { programs, read: readFunding } = useFundingOpen(project.id);
   const readings = useProjectReadings(project.id);
-  const handoffs = useHandoffs(project.id);
+  const handoffs = useHandoffs(uid, project.id);
 
-  const own = (
+  // An idea has nothing to measure yet, so what's open to it and the facts
+  // that decide it are on the page; once it is built they move to settings.
+  const idea = mine && (stepping || project.stage === "idea");
+  const funding = (
     <>
       <FundingOpen programs={programs} />
       <section className={styles["pane"]} id="company-facts">
         <h3 className={styles["paneHead"]}>Company facts</h3>
         <CompanyFacts projectId={project.id} onSaved={readFunding} />
       </section>
+    </>
+  );
+  const own = (
+    <>
+      {idea ? null : funding}
       <section className={styles["pane"]}>
         <Button variant="ghost" size="xs" onClick={remove}>
           Delete this project
@@ -293,7 +302,7 @@ export function ProjectRoom({
     setSettings(true);
   };
 
-  const stage = project.stage as StageName;
+  const stage = project.stage;
   const r = readings.read.status === "ready" ? readings.read.value : null;
   const measured = Boolean(r && r.connected.length);
   const stamp =
@@ -360,9 +369,7 @@ export function ProjectRoom({
       name={project.name}
       canAdd={canAdd}
       yours={handoffs.yours}
-      people={
-        handoffs.read.status === "ready" ? handoffs.read.value.people : {}
-      }
+      people={handoffs.value?.people ?? {}}
       programs={Array.isArray(programs) ? programs : []}
       fitWord={fitWord}
     />
@@ -389,7 +396,7 @@ export function ProjectRoom({
     return (
       <div className={room["page"]}>
         <PageBar
-          crumbs={[{ label: "Projects", href: "/projects" }]}
+          crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
           title={project.name}
           purpose=""
           tools={tools}
@@ -402,6 +409,9 @@ export function ProjectRoom({
             onDone={() => setStepping(false)}
           />
         ) : null}
+        <div className={cn(room["ideaFunding"], room["stepAhead"])}>
+          {funding}
+        </div>
         <div className={room["stepAhead"]}>{ahead}</div>
         {settingsSheet}
       </div>
@@ -437,7 +447,7 @@ export function ProjectRoom({
   return (
     <div className={room["page"]}>
       <PageBar
-        crumbs={[{ label: "Projects", href: "/projects" }]}
+        crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
         title={project.name}
         purpose=""
         stamp={stamp}
@@ -469,6 +479,11 @@ export function ProjectRoom({
             {past}
             {ahead}
           </div>
+          {idea ? (
+            <div className={cn(room["ideaFunding"], room["stepAhead"])}>
+              {funding}
+            </div>
+          ) : null}
           <ProjectHandoffs
             projectId={project.id}
             canHand={canAdd}
@@ -648,7 +663,7 @@ function markWordsOf(kinds: Parameters<typeof kindMarks>[0]): string {
 
 /**
  * In the ladder's next rung, the only place the page asks for a source: the one that
- * fills the next rung. A repo or a site is added here; people using it and
+ * fills the next rung. Any address is added here; people using it and
  * payments connect on Sources.
  */
 function NextRung({
@@ -660,7 +675,7 @@ function NextRung({
 }) {
   const word =
     stage === "idea"
-      ? "Add its repo"
+      ? "Add its address"
       : stage === "building"
         ? "Add its site"
         : stage === "live"
@@ -792,17 +807,13 @@ function AllLines({
 const PROGRAMS = 5;
 
 /**
- * What a program's stated rules say of this project, never "eligible": the
- * rules it states fit what's known, or one fact would decide it.
+ * What a program's stated rules say of this project, never "eligible"; null
+ * while the project has no company fact to go on.
  */
-const FIT_WORDS: Readonly<Record<FundingFitState, string>> = {
-  open: "Stated rules fit",
-  unknown: "Needs one answer",
-  "not-for-you": "Doesn't meet a stated rule",
-};
-
 const fitWord = (program: ProgramOpenToIt) =>
-  program.submitted ? "Applied" : FIT_WORDS[program.fit];
+  program.submitted
+    ? "Applied"
+    : program.fit && FUNDING_FIT_LABELS[program.fit];
 
 /**
  * The programs open on Funding today that this project's company facts
@@ -853,19 +864,33 @@ function FundingOpen({
           Nothing open today fits its company facts.
         </p>
       ) : (
-        <ul className={cn(styles["list"], styles["programs"])}>
-          {programs.slice(0, PROGRAMS).map((program) => (
-            <li key={program.id}>
-              <span>
-                <Link href={program.path} className={styles["noteName"]}>
-                  {program.name}
-                </Link>
-                <small>{program.organizer}</small>
-              </span>
-              <span className={styles["figure"]}>{fitWord(program)}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          {programs.every((program) => program.fit === null) ? (
+            <p className={styles["quiet"]}>
+              Fill in the company facts to see which fit.
+            </p>
+          ) : null}
+          <ul className={cn(styles["list"], styles["programs"])}>
+            {programs.slice(0, PROGRAMS).map((program) => (
+              <li key={program.id}>
+                <span>
+                  <Link href={program.path} className={styles["noteName"]}>
+                    {program.name}
+                  </Link>
+                  <small>{program.organizer}</small>
+                  {program.checkFirst?.length ? (
+                    <small className={styles["checkFirst"]}>
+                      {program.checkFirst.join(" ")}
+                    </small>
+                  ) : null}
+                </span>
+                {fitWord(program) ? (
+                  <span className={styles["figure"]}>{fitWord(program)}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <Link href="/funding" className={styles["more"]}>
         {programs !== null &&

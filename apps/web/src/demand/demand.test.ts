@@ -6,7 +6,7 @@ import {
   describeDemandSignature,
 } from "./aggregate";
 import { DemandReportSchema } from "./contracts";
-import { countRecords, publicVocabulary } from "@/map/searchObservation";
+import { countRecords, publicVocabulary } from "./searchObservation";
 import {
   demandSignature,
   demandSignal,
@@ -16,9 +16,9 @@ import {
 import { SearchDemandSignalSchema, type SearchDemandSignal } from "./contracts";
 import { DEMAND_INTENTS } from "./taxonomy";
 
-import { buildLocalSearchIntent, intentFilters } from "@/map/publicSearch";
-import type { PublicSearchResult } from "@/map/searchContract";
-import type { PublicMapItem } from "@/map/types";
+import { buildLocalSearchIntent, intentFilters } from "@/search/publicSearch";
+import type { PublicSearchResult } from "@/search/searchContract";
+import type { PublicMapItem } from "@/search/types";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 
 const items: PublicMapItem[] = [
@@ -54,7 +54,6 @@ function signal(
       vocabulary: publicVocabulary(items),
       connection: "ip:203.0.113.9|Firefox",
       day: "2026-09-25",
-      surface: "ask",
       query,
     }),
     ...overrides,
@@ -100,7 +99,6 @@ describe("demandSignal", () => {
         vocabulary: publicVocabulary(items),
         connection,
         day,
-        surface: "filter",
         query,
       }).visitorBucket;
     const first = bucket("maker events", "2026-09-25", "ip:a");

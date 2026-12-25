@@ -8,13 +8,13 @@ import { renderDigestEmail } from "./email";
 
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import type { Interest } from "@/interest/contracts";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+import { bundledProjection } from "@/test/publishedReads";
 
 pinClockToJobsSnapshot();
 
 const now = new Date();
-const projection = getBuffaloNowProjection(
+const projection = bundledProjection(
   now.toISOString().slice(0, 10),
   now.toISOString(),
 );

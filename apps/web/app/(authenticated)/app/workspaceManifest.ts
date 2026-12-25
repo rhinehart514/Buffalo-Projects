@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { installIcon } from "@/icons/installIcons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
 /** Install metadata belongs to the inherited private workspace, not intake. */
@@ -10,7 +11,7 @@ export function workspaceManifest(): MetadataRoute.Manifest {
     short_name: "Buffalo Projects",
     description:
       "Your projects, checked from their sources, and the agents working on them.",
-    start_url: "/projects",
+    start_url: PROJECTS_PATH,
     display: "standalone",
     background_color: FOUNDATIONS.canvas,
     theme_color: FOUNDATIONS.canvas,
@@ -27,7 +28,7 @@ export function workspaceManifest(): MetadataRoute.Manifest {
       {
         name: "Open your projects",
         short_name: "Your projects",
-        url: "/projects",
+        url: PROJECTS_PATH,
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },
     ],

@@ -1,5 +1,5 @@
 /**
- * Audience - who can see what this screen shows (12/16), said beside it in
+ * Audience - who can see what this screen shows, said beside it in
  * the page bar, never hidden in a menu: "Only you", "Team · 4 people",
  * "Anyone with this link". One glyph, one line, quiet ink.
  */

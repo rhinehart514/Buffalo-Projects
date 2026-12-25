@@ -1,7 +1,5 @@
 import { readTextWithinLimit } from "@/lib/http/body";
-import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson as json } from "@/lib/http/noStoreJson";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import {
   employerPostDependencies,
   postEmployerJob,
@@ -10,6 +8,8 @@ import {
   employerPostSchema,
   type EmployerPost,
 } from "@/organizations/employerPostContracts";
+import { verifyNetworkSubject } from "@/services/http/networkAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { joinOrganizationTeam } from "@/teams/store";
 import { logger } from "@/utils/logger";
 

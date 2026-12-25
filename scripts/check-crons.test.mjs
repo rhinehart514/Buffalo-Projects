@@ -25,6 +25,14 @@ test("the job list is read from schedule-crons.sh, every row with a route", () =
   assert.ok(jobs.some((entry) => entry.name === "record-read"));
 });
 
+test("the scheduler waits at least as long as each route may run", () => {
+  for (const { path, deadline } of readScheduledJobs(readFileSync(SCHEDULE_SCRIPT, "utf8"))) {
+    const route = readFileSync(new URL(`../apps/web/app${path}/route.ts`, import.meta.url), "utf8");
+    const limit = Number(/^export const maxDuration = (\d+);/m.exec(route)?.[1]);
+    assert.ok(Number.parseInt(deadline, 10) >= limit, `${path} may run ${limit}s, the scheduler gives it ${deadline}`);
+  }
+});
+
 test("every scheduled job retries, so one outage minute does not cost a night", () => {
   const script = readFileSync(SCHEDULE_SCRIPT, "utf8");
   assert.doesNotMatch(script, /--max-retry-attempts=0/);

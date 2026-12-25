@@ -1,5 +1,6 @@
-import { isWnyLocationText } from "../geography";
 import type { RawLocation } from "../types";
+
+import { isWnyLocationText } from "@/places/geography";
 
 export function conflictingWnyPlaces(
   location: string,

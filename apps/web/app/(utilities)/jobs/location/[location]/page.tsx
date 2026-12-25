@@ -17,26 +17,24 @@ import {
   type IndexLink,
   IndexLinks,
 } from "@/components/patterns/IndexPage";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { locationJobsPath } from "@/lib/pagePaths";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import { PlacePhoto } from "@/places/PlacePhoto";
 import {
   type BuffaloNowProjection,
-  getBuffaloNowProjection,
+  readBuffaloNowProjection,
 } from "@/queries/buffaloNow";
 import {
   collectionAnswers,
   collectionSummary,
 } from "@/queries/collectionAnswers";
-import { hiringFaqPage } from "@/queries/employerCareers";
+import { hiringFaqPage, placeName } from "@/queries/employerCareers";
 import { type JobCollectionProjection } from "@/queries/jobCollections";
 import {
   listEmployerTownLinks,
   listIndexableTownHubs,
-  listPartTimeTowns,
-  listFullTimeTowns,
+  listFacetTowns,
   townJobsTitle,
-  townPlaceName,
 } from "@/queries/jobFacets";
 
 interface Props {
@@ -56,44 +54,38 @@ export function generateStaticParams(): Array<{ location: string }> {
   return [];
 }
 
-function placeName(projection: JobCollectionProjection): string {
+function townPlace(projection: JobCollectionProjection): string {
   const { collection, jobs } = projection.data;
-  return townPlaceName(collection.label, jobs);
+  return placeName(collection.label, jobs);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { location }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const projection = getJobCollection("location", location);
+  const { location } = await params;
+  const projection = await getJobCollection("location", location);
   if (!projection) {
     return publicPageMetadata({ title: "Location jobs not found" });
   }
   const title = townJobsTitle(projection);
-  const description = `${projection.data.jobs.length.toLocaleString("en-US")} current openings in ${placeName(projection)} from ${projection.data.facts.employers.toLocaleString("en-US")} ${projection.data.facts.employers === 1 ? "employer" : "employers"}. Compare full-time and part-time openings, employer-posted pay and apply at source.`;
+  const description = `${projection.data.jobs.length.toLocaleString("en-US")} current openings in ${townPlace(projection)} from ${projection.data.facts.employers.toLocaleString("en-US")} ${projection.data.facts.employers === 1 ? "employer" : "employers"}. Compare full-time and part-time openings, employer-posted pay and apply at source.`;
   return jobCollectionMetadata(projection, title, description);
 }
 
 export default async function LocationJobsPage({ params }: Props) {
-  const [, { location }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const projection = getJobCollection("location", location);
+  const { location } = await params;
+  const projection = await getJobCollection("location", location);
   if (!projection) {
     notFound();
   }
   const collection = projection.data.collection;
-  const canonicalPath = `/jobs/location/${collection.slug}`;
-  const buffaloNow = getBuffaloNowProjection();
-  const place = placeName(projection);
+  const canonicalPath = locationJobsPath(collection.slug);
+  const buffaloNow = await readBuffaloNowProjection();
+  const place = townPlace(projection);
   const answers = collectionAnswers(projection, `in ${place}`, {
     roles: true,
   });
   return (
     <JobCollectionPage
-      title={collectionHeading(projection)}
+      title={await collectionHeading(projection)}
       description={`${collectionSummary(projection)} Listed where the posting's location names ${collection.label}.`}
       projection={projection}
       canonicalPath={canonicalPath}
@@ -106,7 +98,11 @@ export default async function LocationJobsPage({ params }: Props) {
           />
           <IndexLinks
             title={`Hiring in ${collection.label}`}
-            links={townHubLinks(collection.slug, collection.label, buffaloNow)}
+            links={await townHubLinks(
+              collection.slug,
+              collection.label,
+              buffaloNow,
+            )}
           />
           <IndexLinks
             title="Jobs in other towns"
@@ -125,12 +121,7 @@ export default async function LocationJobsPage({ params }: Props) {
       }
       structuredData={
         answers.length
-          ? [
-              hiringFaqPage(
-                answers,
-                `https://buffaloprojects.com${canonicalPath}`,
-              ),
-            ]
+          ? [hiringFaqPage(answers, publicPageUrl(canonicalPath))]
           : []
       }
     />
@@ -144,8 +135,8 @@ function scheduleLinks(
   buffaloNow: BuffaloNowProjection,
 ): readonly IndexLink[] {
   return [
-    { word: "Part-time", towns: listPartTimeTowns(buffaloNow) },
-    { word: "Full-time", towns: listFullTimeTowns(buffaloNow) },
+    { word: "Part-time", towns: listFacetTowns("part-time", buffaloNow) },
+    { word: "Full-time", towns: listFacetTowns("full-time", buffaloNow) },
   ].flatMap(({ word, towns }) =>
     towns
       .filter((town) => town.slug === slug && town.indexable)
@@ -162,14 +153,14 @@ function scheduleLinks(
  * search engines may list it, and the Buffalo-wide pages. They link back here,
  * so the town page sits above them.
  */
-function townHubLinks(
+async function townHubLinks(
   slug: string,
   label: string,
   buffaloNow: BuffaloNowProjection,
-): readonly IndexLink[] {
+): Promise<readonly IndexLink[]> {
   return [
     ...scheduleLinks(slug, label, buffaloNow),
-    ...indexableFacetLinks()
+    ...(await indexableFacetLinks())
       .filter((link) => !link.href?.endsWith("part-time"))
       .map((link) => ({
         ...link,

@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
+import { type CollectorConfig, defineCollector } from "./adapter";
 import { buildSource, collectorFailure, collectorResult } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -13,6 +13,23 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
+
+const directEmployersConfig = {
+  siteUrl: z.string(),
+  company: z.string(),
+};
+
+type DirectEmployersCollectorConfig = CollectorConfig<
+  typeof directEmployersConfig
+>;
+
+export const directEmployersCollector = defineCollector({
+  name: "direct-employers",
+  config: directEmployersConfig,
+  collect: collectDirectEmployersJobsResult,
+  syndicated: true,
+});
 
 const searchPage = z.object({
   pagination: z.object({
@@ -87,7 +104,7 @@ const detailRecord = z.object({
  * location has a GUID, but only the employer requisition identifies a job.
  * date_new dates the syndication, so leave the employer posting date blank. */
 export async function collectDirectEmployersJobsResult(
-  config: CollectorSourceOptions & { siteUrl: string; company: string },
+  config: DirectEmployersCollectorConfig,
   options: CollectorFetchOptions = {},
 ): Promise<CollectorResult> {
   const { siteUrl, company } = config;

@@ -1,54 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+import { openMap } from "./support/openMap";
+
 test.describe("Buffalo Projects experience architecture", () => {
-  test("connects discovery to Tuesday nights while keeping the interest path accessible", async ({
+  test("the sign-in menu opens and closes without losing discovery", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-
-    await expect(
-      page.getByRole("heading", { name: "Explore Buffalo" }),
-    ).toBeVisible();
-    // Tuesday nights are a lens of the Map, not a promotion in the bar.
-    await expect(
-      page.getByRole("radio", { name: "Tuesday nights" }),
-    ).toBeVisible();
-    await page.goto("/tuesdays", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("heading", {
-        name: "Tuesday nights at 469 Franklin",
-      }),
-    ).toBeVisible({ timeout: 15_000 });
-
-    await page.goto("/about", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/about$/, { timeout: 15_000 });
-    await expect(
-      page.getByRole("heading", {
-        name: "People should be able to build more in Buffalo.",
-      }),
-    ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Find Jobs" })).toHaveAttribute(
-      "href",
-      "/jobs",
-    );
-    await expect(
-      page.getByRole("link", { name: "About Tuesday nights" }),
-    ).toHaveAttribute("href", "/tuesdays");
-  });
-
-  test("the account menu opens and closes without losing discovery", async ({
-    page,
-  }) => {
-    await page.goto("/?q=designer", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
-    // The streamed server copy of the shell lingers a moment after hydration.
-    await expect(page.locator("#map-layer-controls")).toHaveCount(1);
+    await openMap(page, "/map?q=designer");
 
     const search = page.getByRole("searchbox", {
       name: "Search the map of Buffalo",
     });
     await expect(search).toHaveValue("designer");
-    const account = page.getByRole("button", { name: "Your account" });
+    const account = page.getByRole("button", { name: "Sign in", exact: true });
     await account.focus();
     await page.keyboard.press("Enter");
     await expect(account).toHaveAttribute("aria-expanded", "true");
@@ -57,19 +21,4 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(search).toHaveValue("designer");
     await expect(page).toHaveURL(/q=designer/);
   });
-
-  for (const entry of [
-    { path: "/jobs", heading: "Jobs in Buffalo", activeLayer: "Jobs" },
-  ]) {
-    test(`${entry.path} remains a distinct Map entrance`, async ({ page }) => {
-      await page.goto(entry.path, { waitUntil: "domcontentloaded" });
-
-      await expect(
-        page.getByRole("heading", { name: entry.heading }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("radio", { name: entry.activeLayer }),
-      ).toBeVisible();
-    });
-  }
 });

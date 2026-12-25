@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { collectConfiguredSource } from "../acquisition";
 import { JOB_COLLECTOR_CONFIGS } from "../collectorConfigs";
-import type { RuntimeCollectorConfig } from "../collectorTypes";
+import type { RuntimeCollectorConfig } from "../collectorAdapters";
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 
 const offline: CollectorFetcher = async () => {
@@ -57,6 +57,7 @@ describe("collectConfiguredSource", () => {
     expect(ONE_PER_ADAPTER.map((config) => config.adapter).sort()).toEqual([
       "adp-workforce-now",
       "civicplus-jobs",
+      "consider",
       "crelate-rss",
       "direct-employers",
       "eightfold-career-site",

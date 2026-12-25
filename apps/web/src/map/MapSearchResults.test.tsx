@@ -6,7 +6,7 @@ import { MapSearchResults } from "./MapSearchResults";
 import type {
   OrganizationResult,
   PublicSearchResponse,
-} from "./searchContract";
+} from "@/search/searchContract";
 
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 

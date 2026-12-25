@@ -4,7 +4,11 @@ import { createHash } from "node:crypto";
 
 import { unstable_cache } from "next/cache";
 
-import { adoptEventRecords, type EventRecordsVersion } from "./liveRecords";
+import {
+  BUNDLED_EVENT_RECORDS,
+  newerEventRecords,
+  type EventRecordsVersion,
+} from "./liveRecords";
 import { EventsArtifactSchema } from "./schema";
 
 import { FirstSeenLedgerSchema } from "@/changes/firstSeen";
@@ -15,7 +19,6 @@ import {
   type SnapshotPointer,
   type SnapshotSource,
 } from "@/data/snapshotPointer";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { isMissingCacheContext } from "@/lib/publicReadCache";
 
 /** Invalidated by POST /api/snapshots/revalidate after a store publish. */
@@ -82,10 +85,13 @@ export async function loadPublishedEvents(
   };
 }
 
-/** The store version this instance last read, whether or not it was adopted. */
+/** The records this instance serves: the bundled copy until the store has a newer one. */
+let served: EventRecordsVersion = BUNDLED_EVENT_RECORDS;
+/** The store version this instance last read, whether or not it serves it. */
 let readVersion: string | null = null;
 
 export function resetLiveEventsForTests(): void {
+  served = BUNDLED_EVENT_RECORDS;
   readVersion = null;
 }
 
@@ -142,36 +148,24 @@ async function loadFromStorage(
 let inflight: Promise<EventRecordsVersion | null> | null = null;
 
 /**
- * Loader used by readEventContext to adopt newer published versions.
- * Bundled mode does nothing; a failed storage read keeps the records already
- * served, so the bundled copy is always the floor.
+ * The feeds' records, from the store when it has a newer version than this
+ * instance serves. Only `readEventContext` reads events from here, because
+ * what Organizations said is not applied yet. Bundled mode loads nothing, and
+ * a failed storage read keeps the records already served, so the bundled copy
+ * is always the floor.
  */
 export async function syncLiveEvents(
   env: Readonly<Record<string, string | undefined>> = process.env,
-): Promise<void> {
-  // What Organizations say about events (and jobs) comes in with the feeds.
-  // It never rejects, and it loads alongside the events file: callers only
-  // need both settled by the time this returns.
-  const organizationRecord = ensureOrganizationRecord();
-  try {
-    await adoptStoredEvents(env);
-  } finally {
-    await organizationRecord;
-  }
-}
-
-async function adoptStoredEvents(
-  env: Readonly<Record<string, string | undefined>>,
-): Promise<void> {
+): Promise<EventRecordsVersion> {
   let source: SnapshotSource;
   try {
     source = snapshotSource(env);
   } catch (error) {
     console.error("Live events: snapshot source misconfigured", error);
-    return;
+    return served;
   }
   if (source.kind !== "storage") {
-    return;
+    return served;
   }
   // Concurrent requests in one instance share one load.
   inflight ??= loadFromStorage(source).finally(() => {
@@ -180,9 +174,10 @@ async function adoptStoredEvents(
   try {
     const published = await inflight;
     if (published) {
-      adoptEventRecords(published);
+      served = newerEventRecords(served, published);
     }
   } catch (error) {
     console.error("Live events: kept the records already served", error);
   }
+  return served;
 }

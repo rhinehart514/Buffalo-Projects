@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { Freshness } from "@/components/ui/Freshness";
 import { BookmarkSimple, X } from "@/icons";
 import { savedIdOf } from "@/next-steps/savedId";
-import type { WeekApi } from "@/profile/week/weekApi";
 import type { WeekRow, WeekSearch } from "@/week/contracts";
+import type { WeekApi } from "@/week/weekApi";
 
 /** How far a row travels before letting go acts on it. */
 const SWIPE_ACT_PX = 96;

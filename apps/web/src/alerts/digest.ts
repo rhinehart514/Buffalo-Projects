@@ -1,34 +1,34 @@
 import type { DigestFrequency, SavedSearch } from "./contracts";
 import type { Subscriber } from "./store";
 
-import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
+import type { SavedEventAlert } from "@/events/changeAlerts";
 import type { Interest, InterestMatch } from "@/interest/contracts";
 import { matchInterests } from "@/interest/matches";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import type { BuffaloNowProjection } from "@/queries/buffaloNow";
+import { renderBuffaloNowMap } from "@/search/data";
 import {
   interpretPublicSearchQuery,
   RERANK,
   rerankPublicSearchHits,
-} from "@/map/publicSearchJev";
-import type { PublicSearchIntent } from "@/map/searchContract";
-import { matchPublicSearch, publicSearchInventory } from "@/map/searchMatching";
+} from "@/search/publicSearchJev";
+import type { PublicSearchIntent } from "@/search/searchContract";
+import { matchPublicSearch } from "@/search/searchMatching";
 import {
   hitKey,
   type PublicSearchHit,
   type SearchCatalog,
-} from "@/map/searchResults";
-import type { PublicMapItem } from "@/map/types";
-import type { BuffaloNowProjection } from "@/queries/buffaloNow";
+} from "@/search/searchResults";
+import type { PublicMapItem } from "@/search/types";
 import type { JevRunner } from "@/services/jev";
+import { DAY_MS } from "@/time/duration";
 import { logger } from "@/utils/logger";
 
 // New records come from the first-seen ledger (the typed diff folded over
 // time). Each saved search's stored intent filters them with the same ranker
 // Map search uses; Jev then judges every surviving candidate, and only
 // confident fits reach an inbox.
-
-const DAY_MS = 86_400_000;
 
 export const DIGEST = {
   maxEntriesPerSearch: 5,
@@ -173,7 +173,7 @@ export function newMapItems(
 ): PublicMapItem[] {
   const jobs = presentSince(ledger.jobs, since);
   const events = presentSince(ledger.events, since);
-  return publicSearchInventory({
+  return renderBuffaloNowMap({
     ...projection,
     data: {
       ...projection.data,

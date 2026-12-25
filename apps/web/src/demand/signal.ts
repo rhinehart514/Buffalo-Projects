@@ -6,7 +6,6 @@ import {
   MAX_LOCATIONS,
   MAX_ZERO_RESULT_TEXT,
   type DemandSignature,
-  type DemandSurface,
   type SearchDemandSignal,
 } from "./contracts";
 
@@ -14,10 +13,12 @@ import {
   SEARCH_EMPLOYMENT_TYPES,
   SEARCH_SECTORS,
   SEARCH_WORK_MODES,
-  type PublicSearchFilters,
-  type PublicSearchMode,
-} from "@/map/searchContract";
-import type { PublicMapLayer } from "@/map/types";
+} from "@/queries/searchVocabulary";
+import type {
+  PublicSearchFilters,
+  PublicSearchMode,
+} from "@/search/searchContract";
+import type { PublicMapLayer } from "@/search/types";
 
 // One public search, reduced to its typed interpretation and result count.
 // Never stored: the raw query, an IP address, a user agent, a cookie, or an
@@ -152,7 +153,6 @@ export function demandSignal(input: {
   /** Hashed with the day and signature, then truncated; never stored. */
   connection: string;
   day: string;
-  surface: DemandSurface;
   /** The visitor's text; only its redacted form, only on a miss, is kept. */
   query: string;
 }): SearchDemandSignal {
@@ -200,7 +200,7 @@ export function demandSignal(input: {
     ...signature,
     resultCount: input.resultCount,
     visitorBucket,
-    surface: input.surface,
+    surface: "ask",
   };
   if (zeroResultText !== undefined) {
     signal.zeroResultText = zeroResultText;

@@ -7,8 +7,10 @@ import {
 
 import { readBySource } from "./core";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
- * A warm start (12/17): a compact, sourced summary of a project for an agent
+ * A warm start: a compact, sourced summary of a project for an agent
  * picking up work on it. Only lines a source's own reader wrote; simulated
  * checks and anything a person or agent typed are left out and counted;
  * a source's repeated checks fold into one line with each failure kept;
@@ -19,7 +21,6 @@ import { readBySource } from "./core";
 
 export const WARM_START_DAYS = 28;
 
-const DAY_MS = 86_400_000;
 const NEWEST = 3;
 const OTHER_LINES = 8;
 
@@ -44,7 +45,6 @@ export interface WarmStart {
   readonly window: string;
   /** Each a fact a source wrote, with dates. */
   readonly record: readonly string[];
-  /** The project's open handoffs. */
   readonly openHandoffs: readonly WarmStartHandoff[];
   /** This handoff's moves so far, oldest first. */
   readonly moves: readonly WarmStartMove[];

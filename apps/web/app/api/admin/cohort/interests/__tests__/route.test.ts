@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
 vi.mock("@/incubator/interest", () => ({
   listCohortInterests: vi.fn(),
 }));
@@ -9,13 +8,13 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { GET } from "../route";
-import { verifyAdmin } from "@/lib/http/adminAuth";
+import { signInAsAdmin } from "@/test/adminNetworkFixture";
 import { listCohortInterests } from "@/incubator/interest";
 
 describe("GET /api/admin/cohort/interests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAdmin).mockResolvedValue({ uid: "admin-1" } as never);
+    signInAsAdmin();
     vi.mocked(listCohortInterests).mockResolvedValue({
       interests: [],
       nextCreatedAt: null,
@@ -23,8 +22,6 @@ describe("GET /api/admin/cohort/interests", () => {
   });
 
   it("requires an admin", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(null);
-
     const response = await GET(new Request("http://localhost"));
 
     expect(response.status).toBe(401);
@@ -50,7 +47,11 @@ describe("GET /api/admin/cohort/interests", () => {
       nextCreatedAt: null,
     });
 
-    const response = await GET(new Request("http://localhost"));
+    const response = await GET(
+      new Request("http://localhost", {
+        headers: { Authorization: "Bearer admin-token" },
+      }),
+    );
     const body = await response.json();
 
     expect(response.status).toBe(200);

@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { LINKEDIN_HANDOFF_COOKIE } from "@/lib/linkedinHandoff";
-
+import { handoffCookie } from "../../../handoff";
 import { POST } from "../route";
+
+const LINKEDIN_HANDOFF_COOKIE = handoffCookie("linkedin");
 
 function request(cookie?: string) {
   return new NextRequest("http://localhost/api/auth/linkedin/complete", {

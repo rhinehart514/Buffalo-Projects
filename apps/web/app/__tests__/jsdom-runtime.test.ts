@@ -12,12 +12,12 @@ import { describe, expect, it } from "vitest";
  */
 const WEB = path.resolve(__dirname, "../..");
 
-/** Routes that already reached jsdom before the guard; shrink, never grow. */
-const KNOWN = new Set([
+/** Inbox routes read an email's HTML with it. Nothing else may join them. */
+const INBOX = [
   "app/api/admin/inbox/[messageId]/route.ts",
   "app/api/admin/inbox/route.ts",
   "app/api/inbox/email/route.ts",
-]);
+];
 
 const IMPORT =
   /(?:^|\n)\s*(import|export)\s(?!type\s)[^;]*?from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
@@ -73,11 +73,10 @@ function entries(dir: string): string[] {
 }
 
 describe("server routes and jsdom", () => {
-  it("no request path loads jsdom beyond the known inbox routes", () => {
+  it("only the inbox routes load jsdom", () => {
     const reaching = entries(path.join(WEB, "app"))
       .filter(reachesJsdom)
-      .map((file) => path.relative(WEB, file))
-      .filter((file) => !KNOWN.has(file));
-    expect(reaching).toEqual([]);
+      .map((file) => path.relative(WEB, file));
+    expect(reaching.sort()).toEqual(INBOX);
   });
 });

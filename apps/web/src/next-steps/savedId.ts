@@ -1,6 +1,12 @@
 import { mapIdentity } from "./contracts";
 
 import { addedPathSchema } from "@/listings/item";
+import {
+  LISTING_KINDS,
+  listingAt,
+  listingSavedAs,
+  NIGHT,
+} from "@/listings/kinds";
 
 /*
  * One saved thing, one id. The map saves an item by its map id
@@ -10,37 +16,36 @@ import { addedPathSchema } from "@/listings/item";
  * `job:` and `funding:` belong to pages alone.
  */
 
-const SECTIONS = [
-  ["event:", "/events/"],
-  ["job:", "/jobs/"],
-  ["funding:", "/funding/"],
-] as const;
-const NIGHT_ID = "tuesdays";
-const NIGHT_PATH = "/tuesdays";
-
 /** The id a page is saved under, or null when it isn't something to save. */
 export function savedIdOf(path: string): string | null {
-  if (!addedPathSchema.safeParse(path).success) {
+  const listing = addedPathSchema.safeParse(path).success
+    ? listingAt(path)
+    : null;
+  if (!listing) {
     return null;
   }
-  if (path === NIGHT_PATH) {
-    return NIGHT_ID;
-  }
-  const section = SECTIONS.find(([, start]) => path.startsWith(start));
-  const id = section ? section[0] + path.slice(section[1].length) : null;
+  const id =
+    listing.id === null
+      ? NIGHT.saved
+      : LISTING_KINDS[listing.kind].saved + listing.id;
   return mapIdentity.safeParse(id).success ? id : null;
 }
 
 /** The page a saved id names, or null for an item only the map has. */
 export function savedPathOf(id: string): string | null {
-  if (id === NIGHT_ID) {
-    return NIGHT_PATH;
+  const listing = listingSavedAs(id);
+  if (!listing) {
+    return null;
   }
-  const section = SECTIONS.find(([prefix]) => id.startsWith(prefix));
-  const path = section ? section[1] + id.slice(section[0].length) : null;
+  const path =
+    listing.id === null
+      ? NIGHT.path
+      : LISTING_KINDS[listing.kind].pages + listing.id;
   return addedPathSchema.safeParse(path).success ? path : null;
 }
 
 /** Whether the map can hold this id: everything but a single job or program. */
-export const onMap = (id: string): boolean =>
-  id !== NIGHT_ID && !id.startsWith("job:") && !id.startsWith("funding:");
+export function onMap(id: string): boolean {
+  const listing = listingSavedAs(id);
+  return !listing || (listing.id !== null && LISTING_KINDS[listing.kind].onMap);
+}

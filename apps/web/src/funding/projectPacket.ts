@@ -1,12 +1,19 @@
 import {
   COMPANY_FACT_HELP,
+  type Answer,
   type CompanyFactKey,
   type CompanyFactLine,
   type CompanyFacts,
+  type fundingAnswerSchema,
 } from "@buffalo/schema";
 
 import type { FundingProgram, FundingRule } from "./contracts";
-import { fundingFit, type FundingAnswers, type FundingFitState } from "./fit";
+import {
+  FUNDING_FIT_ORDER,
+  type FundingAnswers,
+  type FundingFit,
+  fundingFit,
+} from "./fit";
 
 /**
  * A Project's funding packet: one program's stated requirements, each
@@ -62,6 +69,7 @@ const RULE_KEY: Readonly<
   "max-raised": "raised",
   sector: "sector",
   mwbe: "certifications",
+  operating: "founded",
 };
 
 function monthsBetween(
@@ -72,26 +80,34 @@ function monthsBetween(
   return (year - from.year) * 12 + (month - from.month);
 }
 
+/** The age a start date gives, or the ages it leaves possible when a year alone spans two. */
 function ageOf(
   founded: CompanyFacts["founded"],
   today: string,
-): FundingAnswers["age"] {
+): Pick<FundingAnswers, "age" | "ageIn"> {
   if (!founded) {
-    return undefined;
+    return {};
   }
   if (founded === "not-started") {
-    return "not-started";
+    return { age: "not-started" };
   }
-  const bucket = (months: number) =>
-    months < 6 ? "under-6m" : months < 48 ? "under-4y" : "4y-plus";
-  // A year alone spans twelve months: answer only when every month agrees.
-  const oldest = bucket(
-    monthsBetween({ year: founded.year, month: founded.month ?? 1 }, today),
+  // A year alone could be any of its months that have come.
+  const oldest = monthsBetween(
+    { year: founded.year, month: founded.month ?? 1 },
+    today,
   );
-  const newest = bucket(
+  if (oldest < 0) {
+    return { age: "not-started" };
+  }
+  const newest = Math.max(
+    0,
     monthsBetween({ year: founded.year, month: founded.month ?? 12 }, today),
   );
-  return oldest === newest ? oldest : undefined;
+  const bucket = (months: number) =>
+    months < 6 ? "under-6m" : months < 48 ? "under-4y" : "4y-plus";
+  return bucket(oldest) === bucket(newest)
+    ? { age: bucket(oldest) }
+    : { ageIn: [bucket(newest), bucket(oldest)] };
 }
 
 /** The company facts as the answers `/funding` rules decide on. */
@@ -99,13 +115,9 @@ export function fundingAnswersOf(
   facts: CompanyFacts,
   today: string,
 ): FundingAnswers {
-  const answers: FundingAnswers = {};
-  const age = ageOf(facts.founded, today);
+  const answers: FundingAnswers = ageOf(facts.founded, today);
   if (facts.place) {
     answers.place = facts.place;
-  }
-  if (age) {
-    answers.age = age;
   }
   const team = facts.teamSize;
   if (team !== undefined) {
@@ -141,6 +153,18 @@ export interface MissingFact {
   readonly programs: readonly string[];
 }
 
+/** One question and how to write its answer; a year already given needs its month. */
+function questionFor(key: CompanyFactKey, answers: FundingAnswers) {
+  return {
+    key,
+    question: QUESTION[key],
+    answerAs:
+      key === "founded" && answers.ageIn
+        ? "founded: YYYY-MM when the company started operating; the year alone doesn't decide this"
+        : `${key}: ${COMPANY_FACT_HELP[key]}`,
+  };
+}
+
 /** The company facts still unanswered for these programs, each with the programs it decides. */
 export function missingFor(
   programs: readonly FundingProgram[],
@@ -167,9 +191,7 @@ export function missingFor(
     });
   }
   return [...byKey.entries()].map(([key, ids]) => ({
-    key,
-    question: QUESTION[key],
-    answerAs: `${key}: ${COMPANY_FACT_HELP[key]}`,
+    ...questionFor(key, answers),
     programs: ids,
   }));
 }
@@ -192,19 +214,18 @@ export function fundingOverview(
   input: PacketInput,
 ) {
   const answers = fundingAnswersOf(input.company.facts, input.today);
-  const rank: Record<FundingFitState, number> = {
-    open: 0,
-    unknown: 1,
-    "not-for-you": 2,
-  };
   const rows = programs
     .map((program, index) => ({
       program,
       fit: fundingFit(program, answers),
       index,
     }))
-    .sort((a, b) => rank[a.fit.state] - rank[b.fit.state] || a.index - b.index);
-  return {
+    .sort(
+      (a, b) =>
+        FUNDING_FIT_ORDER[a.fit.state] - FUNDING_FIT_ORDER[b.fit.state] ||
+        a.index - b.index,
+    );
+  const overview = {
     company: companyLines(input.company.lines),
     programs: rows.map(({ program, fit }) => ({
       id: program.id,
@@ -214,6 +235,9 @@ export function fundingOverview(
       deadline: program.deadline,
       status: program.status,
       fit: fit.state,
+      /** For fit "check": what to read on its page before calling it met. */
+      checkFirst:
+        fit.state === "check" ? fit.notes.map((note) => note.line) : [],
       sourceUrl: program.sourceUrl,
       checkedAt: program.checkedAt,
       submitted: input.submissions.some((s) => s.programId === program.id),
@@ -226,6 +250,15 @@ export function fundingOverview(
     ),
     next: "Pick one with buffalo.funding programId to get its packet. " + HOW,
   };
+  return overview satisfies Answer<typeof fundingAnswerSchema>;
+}
+
+/** For fit "check": what to read before drafting, in the page's own words. */
+function readFirst(program: FundingProgram, notes: FundingFit["notes"]) {
+  const said = notes.map((note) => `"${note.quote}"`).join("; ");
+  return said
+    ? `Before you draft, read these conditions on ${program.sourceUrl} with a person, since we can't decide them: ${said}. If one rules the company out, stop there.`
+    : `Before you draft, read ${program.sourceUrl} with a person: it states no rule we can decide.`;
 }
 
 /** One program's packet: each requirement answered or asked, with evidence and prior submissions. */
@@ -249,14 +282,7 @@ export function fundingPacket(program: FundingProgram, input: PacketInput) {
         answeredBy: line
           ? { key, text: line.text, confirmedBy: line.by, confirmedAt: line.at }
           : null,
-        missing:
-          check.state === "unknown"
-            ? {
-                key,
-                question: QUESTION[key],
-                answerAs: `${key}: ${COMPANY_FACT_HELP[key]}`,
-              }
-            : null,
+        missing: check.state === "unknown" ? questionFor(key, answers) : null,
       };
     });
   const submitted = input.submissions.filter((s) => s.programId === program.id);
@@ -289,6 +315,8 @@ export function fundingPacket(program: FundingProgram, input: PacketInput) {
         ? `Someone on this project already sent this on ${submitted[0]!.at.slice(0, 10)}. Don't send it again unless a person says to. ${HOW}`
         : fit.state === "not-for-you"
           ? "A stated rule rules this program out for the company as its facts stand. Tell a person which one; don't draft."
-          : HOW,
+          : fit.state === "check"
+            ? `${readFirst(program, fit.notes)} ${HOW}`
+            : HOW,
   };
 }

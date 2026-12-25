@@ -1,15 +1,16 @@
 "use client";
 
 import styles from "./AgentWay.module.css";
-import { agentLine } from "./Onboarding";
 import { WantChips } from "./Wants";
 
+import { agentLine } from "@/builders/agentLine";
+import type { Want } from "@/builders/wants";
 import { CopyButton } from "@/components/common/CopyButton";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Bot, Github } from "@/icons";
-import type { Want } from "@/week/wants";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
-const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
+const GITHUB_IMPORT = `/api/auth/github?redirect=${encodeURIComponent(`${PROJECTS_PATH}?add=github`)}`;
 
 /**
  * Under the first question, the same on the door and on an empty Projects:

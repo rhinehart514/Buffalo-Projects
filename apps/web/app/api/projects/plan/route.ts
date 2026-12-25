@@ -1,6 +1,11 @@
-import { RECORD_LIMITS } from "@buffalo/schema";
+import {
+  type Answer,
+  type planAnswerSchema,
+  RECORD_LIMITS,
+} from "@buffalo/schema";
 import { z } from "zod";
 
+import { readWants } from "@/builders/wantsStore";
 import { buildJson } from "@/lib/http/response";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
@@ -9,7 +14,6 @@ import { projectsOf } from "@/projectRecord/store";
 import { teamOfProjects } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
 import { listTeams, teamLink } from "@/teams/tableStore";
-import { readWants } from "@/week/service";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -96,7 +100,7 @@ export function POST(request: Request) {
       own.map((project) => project.id),
     );
     const names = new Map(teams.map((team) => [team.id, team.name]));
-    return buildJson({
+    const plan = {
       candidates: planned,
       projects: own.map((project) => {
         const teamId = inTeam.get(project.id);
@@ -113,6 +117,7 @@ export function POST(request: Request) {
         link: teamLink(team.id),
       })),
       wants,
-    });
+    };
+    return buildJson(plan satisfies Answer<typeof planAnswerSchema>);
   });
 }

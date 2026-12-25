@@ -1,7 +1,5 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
-
 import type { Auth } from "firebase-admin/auth";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
@@ -16,28 +14,34 @@ import {
 } from "./contracts";
 import { WEEK_DAYS, weekMatches } from "./matches";
 import { postingNow } from "./posting";
-import { type Want, wantsOf } from "./wants";
 
 import { newMapItems } from "@/alerts/digest";
 import { firestoreAlertsStore } from "@/alerts/store";
 import { lastLook, lookAt } from "@/builders/projectsVisit";
+import { readWants, writeWants } from "@/builders/wantsStore";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { jobHistory } from "@/changes/jobHistoryLedger";
-import { currentJobsSnapshot } from "@/jobs/organizationRecord";
-import { readPublishedJob } from "@/jobs/publicRead";
+import { readEventContext } from "@/events/readContext";
+import { jobHistory } from "@/jobs/history/jobHistoryLedger";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
+import { type PublishedOpeningRead, readPublishedJob } from "@/jobs/publicRead";
+import { displayHost } from "@/lib/displayHost";
+import { jobSpans } from "@/listings/jobStanding";
+import { type ListingReads, readKept } from "@/listings/kept";
+import type { MissingListing } from "@/listings/missing";
+import {
+  hideRow,
+  readHiddenKeys,
+  unhideRow,
+  weekDocId,
+} from "@/next-steps/hiddenRows";
 import { loadNextSteps } from "@/next-steps/service";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { buffaloNowProjection } from "@/queries/buffaloNow";
+import { DAY_MS } from "@/time/duration";
 
-const DAY_MS = 86_400_000;
+// `composition/keepProjectDoor.ts` and `/api/projects/plan` read it from here.
+
 /** Applications a person keeps on their week; the oldest fall off. */
 const MAX_APPLICATIONS = 100;
-
-/** Firestore ids from row keys and job ids, which may hold any character. */
-export function weekDocId(value: string): string {
-  return createHash("sha256").update(value).digest("hex").slice(0, 40);
-}
-
-const hiddenSchema = z.object({ key: z.string(), hiddenAt: z.string() });
 
 const applicationSchema = z.object({
   jobId: z.string(),
@@ -46,6 +50,7 @@ const applicationSchema = z.object({
   href: z.string(),
   openedAt: z.string(),
   payAtOpen: z.string().nullable(),
+  /** Still written so an older version can read the row; nothing reads it now. */
   spansAtOpen: z.number().int().nonnegative(),
   answer: z.enum(APPLICATION_ANSWERS),
   answeredAt: z.string().nullable(),
@@ -59,84 +64,60 @@ type StoredApplication = z.infer<typeof applicationSchema>;
 function home(db: Firestore, uid: string) {
   const builder = db.collection("builders").doc(uid);
   return {
-    hidden: builder.collection("weekHidden"),
     applications: builder.collection("applications"),
     visit: builder.collection("privateContext").doc("weekVisit"),
-    wants: builder.collection("privateContext").doc("wants"),
   };
 }
 
-/** The keys of the rows this person said are not for them. */
-export async function readHiddenKeys(
-  db: Firestore,
+/**
+ * What they saved that has changed or come down since, by the same reading
+ * the Saved page shows (`changedSinceSaved`).
+ */
+async function savedChanges(
   uid: string,
-): Promise<Set<string>> {
-  const snapshot = await home(db, uid).hidden.get();
-  return new Set(
-    snapshot.docs.flatMap((doc) => {
-      const parsed = hiddenSchema.safeParse(doc.data());
-      return parsed.success ? [parsed.data.key] : [];
-    }),
-  );
-}
-
-/** What a saved item's source says now against what it said when saved. */
-async function savedChanges(uid: string): Promise<WeekSavedChange[]> {
-  const saved = (await loadNextSteps(uid)).items;
-  return saved.flatMap((item): WeekSavedChange[] => {
-    const now = item.now?.facts ?? null;
-    if (now === null) {
-      return [
-        {
-          id: item.id,
-          kind: item.kind,
-          title: item.title,
-          organization: item.organization,
-          href: item.href,
-          change: "gone",
-          was: item.facts,
-          now: [],
-        },
-      ];
+  published: ListingReads,
+  at: Date,
+): Promise<WeekSavedChange[]> {
+  const { items } = await loadNextSteps(uid, published, at);
+  return items.flatMap((item): WeekSavedChange[] => {
+    const saved = {
+      id: item.id,
+      kind: item.kind,
+      title: item.title,
+      organization: item.organization,
+      href: item.href,
+      was: item.facts,
+    };
+    if (item.now) {
+      return item.changed.length
+        ? [
+            {
+              ...saved,
+              change: "changed",
+              changed: item.changed,
+              now: item.now.facts,
+            },
+          ]
+        : [];
     }
-    const same =
-      now.length === item.facts.length &&
-      now.every((fact, index) => fact === item.facts[index]);
-    return same
-      ? []
-      : [
-          {
-            id: item.id,
-            kind: item.kind,
-            title: item.title,
-            organization: item.organization,
-            href: item.href,
-            change: "changed",
-            was: item.facts,
-            now: [...now],
-          },
-        ];
+    return [
+      item.missing?.state === "unchecked"
+        ? {
+            ...saved,
+            change: "unchecked",
+            seenAt: item.missing.seenAt,
+            now: [],
+          }
+        : { ...saved, change: "gone", now: [] },
+    ];
   });
-}
-
-/** A listing's site as a person would name it: its host, without `www.`. */
-function sourceHost(url: string | null | undefined): string | null {
-  if (!url) {
-    return null;
-  }
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
 }
 
 function applicationView(
   stored: StoredApplication,
-  now: Date,
+  now: PublishedOpeningRead | null,
+  missing: MissingListing | null,
 ): WeekApplication {
-  const listed = readPublishedJob(stored.jobId, now);
-  const spans = jobHistory().jobs[stored.jobId]?.intervals ?? [];
   return {
     jobId: stored.jobId,
     title: stored.title,
@@ -148,9 +129,13 @@ function applicationView(
     mark: stored.mark ?? null,
     markedAt: stored.markedAt ?? null,
     posting: {
-      ...postingNow(stored, listed, spans),
-      source: sourceHost(listed?.sourceUrl ?? stored.sourceUrl),
-      checkedAt: listed?.checkedAt ?? null,
+      ...postingNow(
+        stored,
+        now ?? missing ?? { state: "unchecked", seenAt: null },
+        jobSpans(stored.jobId),
+      ),
+      source: displayHost(now?.sourceUrl ?? stored.sourceUrl),
+      checkedAt: now?.checkedAt ?? null,
     },
   };
 }
@@ -159,17 +144,31 @@ async function readApplications(
   db: Firestore,
   uid: string,
   now: Date,
+  published: ListingReads,
 ): Promise<WeekApplication[]> {
   const snapshot = await home(db, uid)
     .applications.orderBy("openedAt", "desc")
     .limit(MAX_APPLICATIONS)
     .get();
-  return snapshot.docs.flatMap((doc) => {
+  const stored = snapshot.docs.flatMap((doc) => {
     const parsed = applicationSchema.safeParse(doc.data());
     return parsed.success && parsed.data.answer !== "not-applied"
-      ? [applicationView(parsed.data, now)]
+      ? [parsed.data]
       : [];
   });
+  return readKept(
+    stored,
+    (application) => ({
+      path: application.href,
+      title: application.title,
+      organization: application.employer,
+      keptAt: application.openedAt,
+      jobIds: [application.jobId],
+    }),
+    (application) => readPublishedJob(application.jobId, now, published.jobs),
+    now,
+    published,
+  ).map((kept) => applicationView(kept.row, kept.now, kept.missing));
 }
 
 /**
@@ -184,18 +183,22 @@ export async function readWeek(
   uid: string,
   now: Date,
 ): Promise<WeekView> {
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   const [since, searches, hidden, changes, applications, wants] =
     await Promise.all([
       lastLook(home(db, uid).visit),
       firestoreAlertsStore(db, auth).listSearches(uid),
       readHiddenKeys(db, uid),
-      savedChanges(uid),
-      readApplications(db, uid, now),
+      savedChanges(uid, { jobs, events }, now),
+      readApplications(db, uid, now, { jobs, events }),
       readWants(db, uid),
     ]);
   const items = searches.length
     ? newMapItems(
-        getBuffaloNowProjection(),
+        buffaloNowProjection(jobs, events),
         FIRST_SEEN_LEDGER,
         new Date(now.getTime() - WEEK_DAYS * DAY_MS).toISOString(),
       )
@@ -209,7 +212,7 @@ export async function readWeek(
   });
   return {
     since,
-    checkedAt: currentJobsSnapshot().generatedAt,
+    checkedAt: jobs.generatedAt,
     days: matched.days,
     searches: matched.searches,
     savedChanges: changes,
@@ -217,14 +220,6 @@ export async function readWeek(
     wants,
   };
 }
-
-/** What this person said they want from Buffalo; empty until they say. */
-export async function readWants(db: Firestore, uid: string): Promise<Want[]> {
-  const snapshot = await home(db, uid).wants.get();
-  return wantsOf(storedWantsSchema.safeParse(snapshot.data()).data?.wants);
-}
-
-const storedWantsSchema = z.object({ wants: z.array(z.string()) });
 
 /** The outcome of a change, as the route answers it. */
 export type WeekOutcome =
@@ -241,7 +236,7 @@ export async function mutateWeek(
   const at = now.toISOString();
   switch (body.action) {
     case "wants":
-      await place.wants.set({ wants: wantsOf(body.wants), at });
+      await writeWants(db, uid, body.wants, now);
       return { status: 200, body: { ok: true } };
     case "look":
       return {
@@ -249,18 +244,20 @@ export async function mutateWeek(
         body: { since: await lookAt(db, place.visit, now) },
       };
     case "hide":
-      await place.hidden
-        .doc(weekDocId(body.key))
-        .set({ key: body.key, hiddenAt: at });
+      await hideRow(db, uid, body.key, at);
       return { status: 200, body: { ok: true } };
     case "unhide":
-      await place.hidden.doc(weekDocId(body.key)).delete();
+      await unhideRow(db, uid, body.key);
       return { status: 200, body: { ok: true } };
     case "forget":
       await place.applications.doc(weekDocId(body.jobId)).delete();
       return { status: 200, body: { ok: true } };
     case "opened": {
-      const listed = readPublishedJob(body.jobId, now);
+      const listed = readPublishedJob(
+        body.jobId,
+        now,
+        await readJobsSnapshot(),
+      );
       if (!listed) {
         return {
           status: 404,

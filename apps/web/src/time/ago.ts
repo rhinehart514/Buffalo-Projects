@@ -1,6 +1,5 @@
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
+import { BUFFALO_TIME_ZONE } from "./buffaloDate";
+import { MINUTE_MS, HOUR_MS, DAY_MS } from "./duration";
 
 /**
  * - `words`: "just now", "3 hours ago", "yesterday", "4 days ago", then the
@@ -17,16 +16,16 @@ function count(value: number, one: string): string {
 }
 
 function words(gap: number, at: number): string {
-  if (gap < MINUTE) {
+  if (gap < MINUTE_MS) {
     return "just now";
   }
-  if (gap < HOUR) {
-    return count(Math.floor(gap / MINUTE), "minute");
+  if (gap < HOUR_MS) {
+    return count(Math.floor(gap / MINUTE_MS), "minute");
   }
-  if (gap < DAY) {
-    return count(Math.floor(gap / HOUR), "hour");
+  if (gap < DAY_MS) {
+    return count(Math.floor(gap / HOUR_MS), "hour");
   }
-  const days = Math.floor(gap / DAY);
+  const days = Math.floor(gap / DAY_MS);
   if (days === 1) {
     return "yesterday";
   }
@@ -37,22 +36,22 @@ function words(gap: number, at: number): string {
     month: "short",
     day: "numeric",
     year: days > 300 ? "numeric" : undefined,
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
   });
 }
 
 function short(gap: number, at: number, style: "short" | "shortDate"): string {
-  const minutes = Math.floor(gap / MINUTE);
+  const minutes = Math.floor(gap / MINUTE_MS);
   if (minutes < (style === "short" ? 1 : 2)) {
     return "just now";
   }
-  if (gap < HOUR) {
+  if (gap < HOUR_MS) {
     return `${minutes} min ago`;
   }
-  if (gap < DAY) {
-    return `${Math.floor(gap / HOUR)} h ago`;
+  if (gap < DAY_MS) {
+    return `${Math.floor(gap / HOUR_MS)} h ago`;
   }
-  const days = Math.floor(gap / DAY);
+  const days = Math.floor(gap / DAY_MS);
   if (style === "short") {
     return days < 60 ? `${days} d ago` : `${Math.floor(days / 30)} mo ago`;
   }

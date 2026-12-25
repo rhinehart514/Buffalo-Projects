@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { LUMA_HOSTS, MEETUP_HOSTS } from "./sourcePlatforms";
+
 export const EVENT_SOURCE_FORMATS = [
   "ics",
   "squarespace",
@@ -92,9 +94,6 @@ export const EventFeedSchema = z.object({
 });
 
 export type EventFeed = z.infer<typeof EventFeedSchema>;
-
-export const LUMA_HOSTS = ["api.lu.ma", "luma.com", "lu.ma"] as const;
-export const MEETUP_HOSTS = ["www.meetup.com", "meetup.com"] as const;
 
 function lumaCalendar(
   id: string,

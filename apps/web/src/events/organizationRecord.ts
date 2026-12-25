@@ -1,3 +1,5 @@
+import { type StatedTime, wallClock, writeEventWords } from "./eventTiming";
+import type { EventRecordsVersion } from "./liveRecords";
 import { eventOccurrence } from "./occurrence";
 import {
   EventSourceRecordSchema,
@@ -5,9 +7,11 @@ import {
   type EventSourceRecord,
 } from "./schema";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { eventPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import type { OrganizationRecordRead } from "@/organizationRecord/said";
 import { organizationIdentity } from "@/publicData/identity";
-import { localTimeLabel, todayIso } from "@/time/buffaloDate";
+import { todayIso } from "@/time/buffaloDate";
 
 /**
  * What Organizations say about events (ADR 0006), applied when the events
@@ -16,9 +20,8 @@ import { localTimeLabel, todayIso } from "@/time/buffaloDate";
  * listed. Neither is copied into a feed's records: the Organization stays the
  * author and the feeds stay exactly what their sources said.
  *
- * Organizations owns the records and Composition reads them, so this module
- * takes them as plain input and holds the one version this instance serves,
- * the way `liveRecords` holds the feeds' version.
+ * `readEventContext` loads the records from `organizationRecord/said` and
+ * applies them here.
  */
 
 export interface OrganizationEventParty {
@@ -64,13 +67,6 @@ export interface OrganizationEventRecord {
   readonly adjustments: readonly OrganizationEventAdjustment[];
 }
 
-export const EMPTY_ORGANIZATION_EVENT_RECORD: OrganizationEventRecord = {
-  readAt: "1970-01-01T00:00:00.000Z",
-  organizations: [],
-  postings: [],
-  adjustments: [],
-};
-
 export interface ClosedEvent {
   /** The event as its source listed it, marked closed by the Organization. */
   readonly record: EventSourceRecord;
@@ -107,30 +103,27 @@ export function postedEventId(offeringId: string): string {
 
 /** A native event's own page, its link when the Organization gave none. */
 export function postedEventPageUrl(offeringId: string): string {
-  return `${PUBLIC_SITE_URL}/events/${postedEventId(offeringId)}`;
-}
-
-function clock(date: Date): string {
-  // Newer ICU writes the space before AM/PM as a narrow no-break space.
-  return localTimeLabel(date).replace(/[\u202f\u00a0]/gu, " ");
+  return `${PUBLIC_SITE_URL}${eventPath(postedEventId(offeringId))}`;
 }
 
 /**
- * The Organization's start and end as the wording event records carry, read
- * in Buffalo time: "2026-12-03 6:00 PM to 8:00 PM", or with both dates when it
- * runs past midnight.
+ * The Organization's start and end, read in Buffalo time. An end on another
+ * day keeps its date, even just past midnight.
  */
+function postedTime(startsAt: string, endsAt: string | null): StatedTime {
+  const start = wallClock(new Date(startsAt));
+  const end = endsAt ? wallClock(new Date(endsAt)) : null;
+  return {
+    startDate: start.date,
+    startMinutes: start.minutes,
+    endDate: end && end.date !== start.date ? end.date : null,
+    endMinutes: end?.minutes ?? null,
+  };
+}
+
+/** The same start and end in the words event records carry. */
 export function eventWording(startsAt: string, endsAt: string | null): string {
-  const start = new Date(startsAt);
-  const day = todayIso(start);
-  if (!endsAt) {
-    return `${day} ${clock(start)}`;
-  }
-  const end = new Date(endsAt);
-  const endDay = todayIso(end);
-  return endDay === day
-    ? `${day} ${clock(start)} to ${clock(end)}`
-    : `${day} ${clock(start)} to ${endDay} ${clock(end)}`;
+  return writeEventWords(postedTime(startsAt, endsAt));
 }
 
 function truncated(text: string): string {
@@ -147,14 +140,14 @@ export function postedEventRecord(
   record: Pick<OrganizationEventRecord, "readAt">,
   alsoListedAt: string | null = null,
 ): EventSourceRecord | null {
-  const wording = eventWording(posting.startsAt, posting.endsAt);
+  const time = postedTime(posting.startsAt, posting.endsAt);
   const candidate: EventSourceRecord = {
     id: postedEventId(posting.offeringId),
     name: posting.name,
     eventFamily: party.name,
     type: "event",
     status: "upcoming",
-    dateOrCadence: wording,
+    dateOrCadence: writeEventWords(time),
     host: party.name,
     venue: posting.venue ?? "",
     audience: posting.audience,
@@ -162,7 +155,7 @@ export function postedEventRecord(
     imagePath: null,
     imageAlt: null,
     imageSourceUrl: null,
-    startDate: wording.slice(0, 10),
+    startDate: time.startDate,
     isRecurring: false,
     feedId: null,
     sourceCheckedAt: record.readAt,
@@ -273,7 +266,7 @@ export function composeOrganizationEvents<Source extends EventSourceVersion>(
       continue;
     }
     const name = normalizedEventName(posting.name);
-    const date = eventWording(posting.startsAt, null).slice(0, 10);
+    const date = todayIso(new Date(posting.startsAt));
     const same = kept.filter(
       (event) =>
         !replaced.has(event) &&
@@ -310,55 +303,75 @@ export function composeOrganizationEvents<Source extends EventSourceVersion>(
   };
 }
 
-let current: OrganizationEventRecord = EMPTY_ORGANIZATION_EVENT_RECORD;
-let composed: {
-  base: EventSourceVersion;
-  record: OrganizationEventRecord;
-  value: ComposedEvents<EventSourceVersion>;
+/**
+ * The part of what Organizations say that Events applies. An Adjustment's pay means nothing
+ * for an event, so it is not carried.
+ */
+export function organizationEventRecord(
+  read: OrganizationRecordRead,
+): OrganizationEventRecord {
+  return {
+    readAt: read.readAt,
+    organizations: read.organizations,
+    postings: read.offerings.flatMap((offering) =>
+      offering.kind === "event" && offering.startsAt
+        ? [
+            {
+              organizationId: offering.organizationId,
+              offeringId: offering.id,
+              name: offering.title,
+              description: offering.description,
+              audience: offering.audience,
+              url: offering.url,
+              startsAt: offering.startsAt,
+              endsAt: offering.endsAt,
+              venue: offering.venue,
+              updatedAt: offering.updatedAt,
+            },
+          ]
+        : [],
+    ),
+    adjustments: read.adjustments.flatMap((adjustment) =>
+      adjustment.recordType === "events.event"
+        ? [
+            {
+              organizationId: adjustment.organizationId,
+              recordId: adjustment.recordId,
+              closed: adjustment.closed,
+              location: adjustment.location,
+              note: adjustment.note,
+              updatedAt: adjustment.updatedAt,
+            },
+          ]
+        : [],
+    ),
+  };
+}
+
+let latest: {
+  base: EventRecordsVersion;
+  said: OrganizationRecordRead;
+  value: ComposedEvents<EventRecordsVersion>;
 } | null = null;
 
-/** Serve `next` from now on. Called by Composition after it reads Organizations. */
-export function adoptOrganizationEventRecord(
-  next: OrganizationEventRecord,
-): void {
-  current = next;
-}
-
-export function resetOrganizationEventRecordForTests(): void {
-  current = EMPTY_ORGANIZATION_EVENT_RECORD;
-  composed = null;
-}
-
-function currentComposed<Source extends EventSourceVersion>(
-  base: Source,
-): ComposedEvents<Source> | null {
-  if (current.postings.length === 0 && current.adjustments.length === 0) {
-    return null;
-  }
-  if (composed?.base !== base || composed.record !== current) {
-    composed = {
+/**
+ * The feeds' records with what Organizations have said applied. With nothing
+ * said it is `base` itself. The same base and record give the same object.
+ */
+export function eventRecordsFrom(
+  base: EventRecordsVersion,
+  said: OrganizationRecordRead,
+): ComposedEvents<EventRecordsVersion> {
+  if (latest?.base !== base || latest.said !== said) {
+    const record = organizationEventRecord(said);
+    latest = {
       base,
-      record: current,
-      value: composeOrganizationEvents(base, current),
+      said,
+      value:
+        record.postings.length === 0 && record.adjustments.length === 0
+          ? { source: base, closed: new Map() }
+          : composeOrganizationEvents(base, record),
     };
   }
-  return composed.value as ComposedEvents<Source>;
-}
-
-/**
- * The events every reader uses by default: the feeds' records with what
- * Organizations have said applied. With nothing said it is `base` itself.
- */
-export function withOrganizationEvents<Source extends EventSourceVersion>(
-  base: Source,
-): Source {
-  return currentComposed(base)?.source ?? base;
-}
-
-/** An event an Organization closed, found by its id. */
-export function findClosedEvent(
-  id: string,
-  base: EventSourceVersion,
-): ClosedEvent | null {
-  return currentComposed(base)?.closed.get(id) ?? null;
+  return latest.value;
 }

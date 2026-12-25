@@ -26,9 +26,9 @@ import {
   type JobReportReason,
   type JobReportSummary,
 } from "@/jobs/reports/schema";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
 import { organizationMark } from "@/organizations/marks";
+import { getIdToken } from "@/services/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 function reports(count: number): string {

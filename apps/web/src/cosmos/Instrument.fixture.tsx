@@ -10,7 +10,6 @@ import {
   CrosshairProvider,
   DayStrip,
   HeatGrid,
-  LineChart,
   ShareArea,
   SinceBullet,
   WeekBars,
@@ -35,10 +34,10 @@ import {
   RecordRows,
   RowHead,
   SinceMark,
-  SourceStamp,
   StageGlyph,
   StageLadder,
 } from "@/components/patterns/Instrument";
+import { SourceStamp } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 
@@ -48,9 +47,6 @@ import { RollingNumber } from "@/components/ui/RollingNumber";
  */
 const days = Array.from({ length: CHART_DAYS }, (_, d) =>
   (d * 7) % 5 < 3 ? 1 : 0,
-);
-const pace = Array.from({ length: CHART_DAYS }, (_, d) =>
-  d < 28 ? null : 0.8 + ((d * 13) % 9) / 20,
 );
 const weeks = Array.from({ length: CHART_WEEKS }, (_, w) => (w * 5) % 7);
 const behind = weeks.map((n) => Math.min(7, n + 2));
@@ -130,7 +126,6 @@ function InstrumentFrame() {
             head="Project"
             columns={[
               { key: "days", label: "Days worked" },
-              { key: "pace", label: "Pace" },
               { key: "live", label: "Went live" },
               { key: "agents", label: "Agent help" },
               { key: "when", label: "When" },
@@ -150,9 +145,6 @@ function InstrumentFrame() {
             >
               <ChartCell value="18/28">
                 <DayStrip label="Days" values={days} tip={tip} />
-              </ChartCell>
-              <ChartCell value="0.92×" tone="warn">
-                <LineChart label="Pace" values={pace} tip={tip} />
               </ChartCell>
               <ChartCell value="21">
                 <WeekBars
@@ -246,6 +238,13 @@ function InstrumentFrame() {
             from="GitHub"
             checkedAt="2026-12-10T11:12:00Z"
             now={NOW}
+            look="frame"
+          />
+          <SourceStamp
+            from="Stripe"
+            checkedAt="2026-12-10T11:12:00Z"
+            now={NOW}
+            look="row"
           />
         </div>
       </FixtureSection>

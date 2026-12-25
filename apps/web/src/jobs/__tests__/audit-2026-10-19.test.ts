@@ -26,7 +26,8 @@ import { postingPageFacts } from "../collectors/peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../collectors/successfactors";
 import { successFactorsSearchPage } from "../collectors/__tests__/feedFixtures";
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
-import { publishedJob, sourceFieldPay } from "../facts";
+import { publishedJob } from "../facts";
+import { sourceFieldPay } from "../payFactAdmission";
 import { jobPostingStructuredData } from "../jobPostingStructuredData";
 import { normalizeCompensation, normalizeJobPosting } from "../normalize";
 import { PLAUSIBLE_PAY, isPlausiblePay } from "../payPlausibility";
@@ -34,7 +35,7 @@ import type { Compensation, PublishedJob } from "../schema";
 import { statedEmploymentType } from "../statedEmploymentType";
 import { employerStatedPay } from "../trust";
 
-import { compactPay } from "@/map/compactPay";
+import { compactPay } from "@/jobs/compactPay";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function textResponse(body: string) {

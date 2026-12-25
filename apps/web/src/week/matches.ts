@@ -2,11 +2,13 @@ import type { WeekRow, WeekSearch } from "./contracts";
 
 import type { SavedSearch } from "@/alerts/contracts";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
-import { matchPublicSearch } from "@/map/searchMatching";
-import { hitKey } from "@/map/searchResults";
-import type { PublicMapItem } from "@/map/types";
+import { listingSavedAs } from "@/listings/kinds";
 import { roleKeyOf, roleTitle } from "@/queries/jobListingPresentation";
+import { matchPublicSearch } from "@/search/searchMatching";
+import { hitKey } from "@/search/searchResults";
+import type { PublicMapItem } from "@/search/types";
 import { dayNumber, todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** The day strip's span: twelve weeks, a tick a day (Chart's CHART_DAYS). */
 export const WEEK_DAYS = 84;
@@ -14,8 +16,6 @@ export const WEEK_DAYS = 84;
 export const ROWS_PER_SEARCH = 12;
 /** A search's rows reach back two weeks, as the digest's first email does. */
 export const ROW_WINDOW_DAYS = 14;
-
-const DAY_MS = 86_400_000;
 
 /** The ledger time a map item's record was first published, or null. */
 function firstSeenOf(
@@ -26,7 +26,7 @@ function firstSeenOf(
   if (jobId !== null) {
     return ledger.jobs[jobId]?.firstSeenAt ?? null;
   }
-  const eventId = item.id.startsWith("event:") ? item.id.slice(6) : item.id;
+  const eventId = listingSavedAs(item.id)?.id ?? item.id;
   return ledger.events[eventId]?.firstSeenAt ?? null;
 }
 

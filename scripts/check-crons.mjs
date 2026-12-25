@@ -47,8 +47,8 @@ export function readScheduledJobs(scriptText) {
   const block = scriptText.match(/^JOBS=\(\n([\s\S]*?)^\)/m);
   if (!block) throw new Error("schedule-crons.sh has no JOBS=( ... ) block");
   return [...block[1].matchAll(/^\s*"([^"]+)"/gm)].map((match) => {
-    const [name, schedule, path] = match[1].split("|");
-    return { name, schedule, path };
+    const [name, schedule, path, deadline] = match[1].split("|");
+    return { name, schedule, path, deadline };
   });
 }
 

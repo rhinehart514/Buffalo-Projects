@@ -4,7 +4,7 @@ import { createFirestoreFixture } from "@/test/firestoreFixture";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
-} from "./testFixtures";
+} from "@/organizationRecord/testFixtures";
 import { createOrganizationOfferings } from "./offerings";
 
 const owner = { uid: "owner", email: "owner@example.org", emailVerified: true };

@@ -7,6 +7,7 @@ import {
   type AddressCheckResult,
 } from "./addressCheck";
 
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { agentPageUrl } from "@/lib/publicPages";
 
 export const PROJECT_CHECK_MCP_TOOL = "check_project_address";
@@ -89,7 +90,7 @@ export function projectCheckForAgents(
     },
     lines: check.lines.map((line) => ({ ...line })),
     pageUrl: agentPageUrl(
-      `/projects?start=${encodeURIComponent(check.address)}`,
+      `${PROJECTS_PATH}?start=${encodeURIComponent(check.address)}`,
     ),
     guidance: GUIDANCE,
   };

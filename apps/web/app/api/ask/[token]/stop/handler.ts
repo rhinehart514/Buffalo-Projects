@@ -1,7 +1,7 @@
 import { alertPage, respondWithPage } from "@/alerts/pages";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { createEmployerEmailStore } from "@/organizations/employerEmailStore";
 import { createEmployerReadStore } from "@/organizations/employerReadStore";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 
 export interface StopDependencies {
   readonly about: (

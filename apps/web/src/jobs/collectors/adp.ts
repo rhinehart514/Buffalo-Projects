@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting, RawLocation } from "../types";
 
+import { type CollectorConfig, count, defineCollector } from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
@@ -13,7 +13,7 @@ import {
   employmentTypeFromText,
   isGoneDetail,
 } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -22,6 +22,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
 /**
  * ADP Workforce Now career centers. Each employer's public board
@@ -32,22 +33,26 @@ import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
  * board's full count. workforcenow.adp.com serves no robots.txt (it
  * redirects to a sign-in page), so the guard reads no rules for it.
  */
-export interface AdpWorkforceNowCollectorConfig extends CollectorSourceOptions {
+const adpWorkforceNowConfig = {
   /** The career center's client id, the `cid` in its public board URL. */
-  cid: string;
+  cid: z.string(),
   /** The career center id; every board seen uses the default. */
-  ccId?: string;
-  lang?: string;
-  maxPages?: number;
-  maxJobs?: number;
-  includeDetails?: boolean;
-  /**
-   * Scope by the requisition's stated locations, before its detail fetch.
-   * Defaults to "any location is in WNY"; a requisition that states no
-   * location stays in, and the refresh decides it by source policy.
-   */
-  listingInScope?: (location: string | null) => boolean;
-}
+  ccId: z.string().optional(),
+  lang: z.string().optional(),
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+  includeDetails: z.boolean().optional(),
+};
+
+export type AdpWorkforceNowCollectorConfig = CollectorConfig<
+  typeof adpWorkforceNowConfig
+>;
+
+export const adpWorkforceNowCollector = defineCollector({
+  name: "adp-workforce-now",
+  config: adpWorkforceNowConfig,
+  collect: collectAdpWorkforceNowJobsResult,
+});
 
 const ORIGIN = "https://workforcenow.adp.com";
 const API = `${ORIGIN}/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions`;
@@ -150,6 +155,8 @@ export async function collectAdpWorkforceNowJobsResult(
   const maxPages = boundedInteger(config.maxPages, 25, 50);
   const maxJobs = boundedInteger(config.maxJobs, 500, 1000);
   const includeDetails = config.includeDetails ?? true;
+  // A requisition that states no location stays in, and the refresh decides it
+  // by source policy.
   const inScope = config.listingInScope ?? defaultScope;
   const get = (url: string) =>
     fetchJsonWithStatus<unknown>(url, {

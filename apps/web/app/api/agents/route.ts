@@ -1,3 +1,5 @@
+import type { Answer, agentsAnswerSchema } from "@buffalo/schema";
+
 import { buildJson } from "@/lib/http/response";
 import { readAgentCalls } from "@/projectRecord/agentCallStore";
 import { readAgents } from "@/projectRecord/agents";
@@ -5,7 +7,6 @@ import { recordRoute } from "@/projectRecord/http";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/agents: the agents a person connected, what each may do and reach,
@@ -21,6 +22,8 @@ export function GET(request: Request) {
       readAgents(adminDb, grant, now),
       readAgentCalls(adminDb, grant, now).catch(() => null),
     ]);
-    return buildJson({ ...view, calls });
+    return buildJson({ ...view, calls } satisfies Answer<
+      typeof agentsAnswerSchema
+    >);
   });
 }

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
  * When a record first appeared in a committed snapshot, and when it left.
  * Timestamps are snapshot `generatedAt` values, never wall-clock time, so
@@ -62,7 +64,6 @@ export interface LedgerStep {
 
 /** Removed records are remembered this long so a return reads as a reopening. */
 export const REMOVED_RETENTION_DAYS = 90;
-const DAY_MS = 86_400_000;
 
 /**
  * Folds one snapshot diff into the ledger. Idempotent: applying the same step
@@ -124,14 +125,15 @@ export function advanceLedger(
   );
 }
 
-function earlier(left: string, right: string): string {
+/** The earlier of two dates, so a fold never moves a first-seen date later. */
+export function earlier(left: string, right: string): string {
   return Date.parse(right) < Date.parse(left) ? right : left;
 }
 
 /** Above this share of moved first-seen dates, a fold is refused. */
-export const MAX_MOVED_FIRST_SEEN_SHARE = 0.05;
+const MAX_MOVED_FIRST_SEEN_SHARE = 0.05;
 
-export interface FirstSeenMoves {
+interface FirstSeenMoves {
   /** Keys in both ledgers. */
   compared: number;
   /** Keys in both ledgers whose first-seen date differs. */

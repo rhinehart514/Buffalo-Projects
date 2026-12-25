@@ -7,6 +7,7 @@ import {
   type Values,
 } from "nuqs";
 import {
+  Fragment,
   Suspense,
   useEffect,
   useId,
@@ -43,6 +44,7 @@ import {
   FUNDING_RAISED,
   FUNDING_TEAMS,
   FUNDING_FIT_LABELS,
+  FUNDING_FIT_ORDER,
   FUNDING_PLACE_LABELS,
   FUNDING_RAISED_LABELS,
   FUNDING_SECTOR_LABELS,
@@ -51,6 +53,7 @@ import {
   fundingFit,
   hasFundingAnswers,
   type FundingAnswers,
+  type FundingFit,
   type FundingFitState,
 } from "@/funding/fit";
 import { ListFilter } from "@/icons";
@@ -81,6 +84,7 @@ export type Group = "money" | "competitions" | "programs";
 const FILTER_KEYS = [
   "all",
   "fits",
+  "check",
   "money",
   "competitions",
   "programs",
@@ -90,7 +94,8 @@ type Filter = (typeof FILTER_KEYS)[number];
 
 const FILTERS: readonly (readonly [Filter, string])[] = [
   ["all", "All"],
-  ["fits", "Meets the stated rules"],
+  ["fits", FUNDING_FIT_LABELS.open],
+  ["check", FUNDING_FIT_LABELS.check],
   ["money", "Grants, loans and investment"],
   ["competitions", "Competitions"],
   ["programs", "Accelerators and programs"],
@@ -101,13 +106,9 @@ type Column = "name" | "when" | "organizer" | "kind" | "award" | "fit";
 
 const FIT_TONE: Record<FundingFitState, TelemetryTone> = {
   open: "done",
+  check: "queued",
   unknown: "queued",
   "not-for-you": "idle",
-};
-const FIT_ORDER: Record<FundingFitState, number> = {
-  open: 0,
-  unknown: 1,
-  "not-for-you": 2,
 };
 
 const STORAGE_KEY = "buffalo-funding-fit";
@@ -137,9 +138,11 @@ function inFilter(
     ? true
     : filter === "fits"
       ? fit === "open"
-      : filter === "no-equity"
-        ? item.noEquity
-        : item.group === filter;
+      : filter === "check"
+        ? fit === "check"
+        : filter === "no-equity"
+          ? item.noEquity
+          : item.group === filter;
 }
 
 const MWBE_KEYS = ["yes", "no"] as const;
@@ -275,8 +278,9 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
 
 function fundingRow(
   item: FundingIndexItem,
-  fit: FundingFitState | null,
+  personalFit: FundingFit | null,
 ): GridRow<Column> {
+  const fit = personalFit?.state ?? null;
   const [, days, unit] = /^(\d+) (days?)$/u.exec(item.when) ?? [];
   return {
     id: item.id,
@@ -288,6 +292,11 @@ function fundingRow(
           <Link href={item.href}>{item.name}</Link>
           {item.place && item.place !== "Buffalo" ? (
             <span className={styles["rowPlace"]}> · {item.place}</span>
+          ) : null}
+          {fit === "check" && personalFit?.notes.length ? (
+            <span className={styles["rowNotes"]}>
+              {personalFit.notes.map((note) => note.line).join(" ")}
+            </span>
           ) : null}
         </>
       ),
@@ -326,7 +335,7 @@ function fundingRow(
       organizer: item.organizer,
       kind: item.kind,
       award: item.award,
-      fit: fit ? FIT_ORDER[fit] : null,
+      fit: fit ? FUNDING_FIT_ORDER[fit] : null,
       when: item.whenSort,
     },
   };
@@ -454,18 +463,14 @@ function FundingIndexBody({
   ).length;
 
   const fits = useMemo(
-    () =>
-      new Map(
-        items.map((item) => {
-          return [item.id, { state: fundingFit(item, answers).state }];
-        }),
-      ),
+    () => new Map(items.map((item) => [item.id, fundingFit(item, answers)])),
     [items, answers],
   );
   const counts = useMemo(() => {
     const states = [...fits.values()].map((fit) => fit.state);
     return {
       open: states.filter((state) => state === "open").length,
+      check: states.filter((state) => state === "check").length,
       unknown: states.filter((state) => state === "unknown").length,
     };
   }, [fits]);
@@ -478,11 +483,13 @@ function FundingIndexBody({
           value === "all" ||
           (value === "fits"
             ? personal && counts.open > 0
-            : items.some((item) =>
-                value === "no-equity" ? item.noEquity : item.group === value,
-              )),
+            : value === "check"
+              ? personal && counts.check > 0
+              : items.some((item) =>
+                  value === "no-equity" ? item.noEquity : item.group === value,
+                )),
       ),
-    [items, personal, counts.open],
+    [items, personal, counts.open, counts.check],
   );
   // What the search finds; each chip counts its share of it.
   const found = useMemo(() => {
@@ -503,12 +510,12 @@ function FundingIndexBody({
     const ordered = personal
       ? [...shown].sort(
           (left, right) =>
-            FIT_ORDER[fits.get(left.id)?.state ?? "unknown"] -
-            FIT_ORDER[fits.get(right.id)?.state ?? "unknown"],
+            FUNDING_FIT_ORDER[fits.get(left.id)?.state ?? "unknown"] -
+            FUNDING_FIT_ORDER[fits.get(right.id)?.state ?? "unknown"],
         )
       : shown;
     return ordered.map((item) =>
-      fundingRow(item, personal ? (fits.get(item.id)?.state ?? null) : null),
+      fundingRow(item, personal ? (fits.get(item.id) ?? null) : null),
     );
   }, [found, filter, fits, personal]);
 
@@ -643,11 +650,15 @@ function FundingIndexBody({
           </div>
           {personal ? (
             <p className={styles["fitSummary"]} aria-live="polite">
-              <strong>{counts.open} whose stated rules fit</strong>
-              {counts.unknown
-                ? `, ${counts.unknown} need another answer or a look at their page`
-                : ""}
-              .{" "}
+              {(["open", "check", "unknown"] as const)
+                .filter((state) => counts[state] > 0)
+                .map((state, index) => (
+                  <Fragment key={state}>
+                    {index ? " · " : null}
+                    {FUNDING_FIT_LABELS[state]}:{" "}
+                    <strong>{counts[state]}</strong>
+                  </Fragment>
+                ))}{" "}
               <Button
                 variant="ghost"
                 size="sm"
@@ -664,12 +675,15 @@ function FundingIndexBody({
         </Collapsible.Panel>
       </Collapsible.Root>
       {rows.length > 0 ? (
-        <Grid
-          label="Open programs"
-          columns={columns(personal)}
-          rows={rows}
-          peek={peek}
-        />
+        <div className={styles["list"]}>
+          {" "}
+          <Grid
+            label="Open programs"
+            columns={columns(personal)}
+            rows={rows}
+            peek={peek}
+          />
+        </div>
       ) : (
         <Empty
           headingAs="h2"

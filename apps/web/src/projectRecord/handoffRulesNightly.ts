@@ -1,5 +1,6 @@
 import {
   HANDOFF_LIMITS,
+  RECORD_DAYS,
   handoffSchema,
   recordEventSchema,
   recordProjectSchema,
@@ -12,12 +13,10 @@ import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   ownerFor,
   openRuleAsk,
-  QUIET_RULE_DAYS,
   ruleDetail,
   ruleMessage,
   runsToday,
   waitedOnName,
-  WAITED_DAYS,
 } from "./handoffRules";
 import {
   parsedHandoffs,
@@ -31,18 +30,17 @@ import { closeQuietAsk, planRuleHandoff, waitedMove } from "./handoffs";
 import { readPeople } from "./people";
 import { readReadingsAfterCheck } from "./readings";
 
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
+import { DAY_MS } from "@/time/duration";
 
 /**
- * The rules that need a clock (12/17), run once a night after the sources
+ * The rules that need a clock, run once a night after the sources
  * are read (/api/cron/record-read): a handoff waiting 3 days on someone goes
  * back to who asked, and a project quiet for 14 days asks its owner whether
  * to keep it going (closing that ask once evidence arrives). Only where a
  * rule is on; each write is its own transaction, read again inside it, and
  * counted against the project's daily cap.
  */
-
-const DAY_MS = 86_400_000;
 
 function site(): string {
   return getSiteUrl().replace(/\/$/u, "");
@@ -112,7 +110,7 @@ export async function handBackWaited(
   now: Date,
 ): Promise<number> {
   const due = (await openHandoffs(db, projectId)).filter(
-    (handoff) => waitedMove(handoff, "", WAITED_DAYS, now) !== null,
+    (handoff) => waitedMove(handoff, "", RECORD_DAYS.waited, now) !== null,
   );
   if (!due.length) {
     return 0;
@@ -129,7 +127,7 @@ export async function handBackWaited(
         ? waitedMove(
             handoff,
             waitedOnName(handoff.to, people),
-            WAITED_DAYS,
+            RECORD_DAYS.waited,
             now,
           )
         : null;
@@ -206,7 +204,7 @@ export async function askIfQuiet(
   }
   if (
     readings.sinceEvidence === null ||
-    readings.sinceEvidence < QUIET_RULE_DAYS
+    readings.sinceEvidence < RECORD_DAYS.quiet
   ) {
     return null;
   }
@@ -236,7 +234,7 @@ export async function askIfQuiet(
   return db.runTransaction(async (tx) => {
     const runs = parseRuns(await tx.get(runsRef(db, project.id)));
     const last = runs?.last[key];
-    if (last && now.getTime() - Date.parse(last) < QUIET_RULE_DAYS * DAY_MS) {
+    if (last && now.getTime() - Date.parse(last) < RECORD_DAYS.quiet * DAY_MS) {
       return null;
     }
     const again = openRuleAsk(

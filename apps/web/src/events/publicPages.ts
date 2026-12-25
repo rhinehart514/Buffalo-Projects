@@ -1,16 +1,15 @@
-import { currentEventRecords } from "./liveRecords";
 import { eventPageDescriptors } from "./pageDescriptors";
-import { readEventContext, type EventReadContext } from "./readContext";
+import type { EventReadContext } from "./readContext";
 
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
 export function eventIndexPage(
+  /** Dates the page in the sitemap; a list of links needs no date. */
   context?: EventReadContext,
 ): PublicPageDescriptor {
   return {
     path: "/events",
-    lastModified:
-      context?.snapshot.generatedAt ?? currentEventRecords().generatedAt,
+    lastModified: context?.snapshot.generatedAt,
     changeFrequency: "daily",
     priority: 0.8,
     discovery: {
@@ -24,8 +23,8 @@ export function eventIndexPage(
   };
 }
 
-export async function eventPublicPages(
-  context?: EventReadContext,
-): Promise<PublicPageDescriptor[]> {
-  return eventPageDescriptors(context ?? (await readEventContext()));
+export function eventPublicPages(
+  context: EventReadContext,
+): PublicPageDescriptor[] {
+  return eventPageDescriptors(context);
 }

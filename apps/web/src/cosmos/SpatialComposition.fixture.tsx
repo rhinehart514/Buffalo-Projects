@@ -2,7 +2,6 @@ import {
   Field,
   Frame,
   Inspector,
-  Inset,
 } from "@/components/composition/SystemComposition";
 import { Button } from "@/components/ui/Button";
 import { Plate, PlateDescription, PlateTitle } from "@/components/ui/Plate";
@@ -24,16 +23,16 @@ function SpatialComposition() {
           className="min-h-full [--bp-rail-width:0px]"
         >
           <Frame aria-label="Primary result" className="p-6 sm:p-6">
-            <Inset>
+            <div>
               <p className="eyebrow-strong">Buffalo now</p>
               <h2 className="mt-4 max-w-[18ch] text-page font-medium">
                 Current paths that can materially move this Project forward.
               </h2>
               <p className="mt-4 max-w-[60ch] text-body leading-body text-ink-2">
-                The frame owns the primary bounded working region. The inset
-                constrains readable material without centering every surface.
+                The frame owns the primary bounded working region. Prose keeps a
+                readable measure inside it.
               </p>
-            </Inset>
+            </div>
             <div className="mt-8 grid gap-4">
               <Plate variant="selected">
                 <Tag tone="success">Strongest move</Tag>

@@ -1,5 +1,3 @@
-import { clientRequest } from "@/lib/http/clientRequest";
-import { sourceOf } from "@/profile/ownerReads";
 import type { AgentHelp } from "@/projectRecord/agentHelp";
 import {
   agentCallsViewSchema,
@@ -8,6 +6,8 @@ import {
   type AgentsView,
 } from "@/projectRecord/agentsContract";
 import { mintedKeySchema } from "@/projectRecord/contracts";
+import { clientRequest } from "@/services/http/clientRequest";
+import { sourceOf } from "@/stores/ownerReads";
 
 /** What the Agents page asks of the server. Tests hand it a fake. */
 export interface AgentsApi {

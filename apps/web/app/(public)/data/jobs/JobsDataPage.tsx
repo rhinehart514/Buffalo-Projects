@@ -11,7 +11,7 @@ import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
 import type { PublicRecordCounts } from "@/publicRecords/counts";
 import type { JobsAccuracyWeek } from "@/reports/jobsAccuracy";

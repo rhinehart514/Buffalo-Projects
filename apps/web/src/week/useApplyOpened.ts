@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { authenticatedFetch } from "@/lib/http/clientFetch";
+import { authenticatedFetch } from "@/services/http/clientFetch";
 import { useAuthStore } from "@/stores/authStore";
 
 /** The attribute an apply link carries: the posting's id. */

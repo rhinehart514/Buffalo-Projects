@@ -10,20 +10,18 @@ import {
   collectionSummary,
 } from "./collectionAnswers";
 
-import {
-  getBuffaloNowProjection,
-  type BuffaloNowJob,
-} from "@/queries/buffaloNow";
+import { type BuffaloNowJob } from "@/queries/buffaloNow";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   listJobCollectionSlugs,
   getJobCollectionProjection,
 } from "@/queries/jobCollections";
+import { bundledProjection } from "@/test/publishedReads";
 
 const readAt = new Date(
   Date.parse(PUBLISHED_JOBS_SNAPSHOT.generatedAt) + 3_600_000,
 ).toISOString();
-const now = getBuffaloNowProjection(readAt.slice(0, 10), readAt);
+const now = bundledProjection(readAt.slice(0, 10), readAt);
 const [slug] = listJobCollectionSlugs("location", now);
 
 describe("collection answers", () => {

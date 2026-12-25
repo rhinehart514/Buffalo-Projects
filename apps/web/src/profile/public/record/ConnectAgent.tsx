@@ -8,10 +8,10 @@ import styles from "./Record.module.css";
 import { say } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
-import { clientRequest } from "@/lib/http/clientRequest";
-import { timeAgo } from "@/profile/public/components/checkedAgo";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import { agentKeysResponseSchema } from "@/projectRecord/contracts";
+import { clientRequest } from "@/services/http/clientRequest";
+import { timeAgo } from "@/time/ago";
 
 function copy(text: string, what: string) {
   void navigator.clipboard.writeText(text).then(

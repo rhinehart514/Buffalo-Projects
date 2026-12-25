@@ -1,4 +1,4 @@
-/* Agents (12/14, the Instrument frame): the bar, the connect panel when
+/* Agents (the Instrument frame): the bar, the connect panel when
    open, the lead row and the table across the whole pane, the panel beside
    it. The bar, lead row and chart table are components/patterns/Instrument;
    these are the page's own parts: glyph rows, phone rows, the panel. */

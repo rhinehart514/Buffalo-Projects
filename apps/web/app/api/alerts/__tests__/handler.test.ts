@@ -10,7 +10,7 @@ import {
   type SavedSearch,
 } from "@/alerts/contracts";
 import type { AlertsStore } from "@/alerts/store";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
 
 function memoryStore() {
   const searches = new Map<string, SavedSearch[]>();

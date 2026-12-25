@@ -1,4 +1,9 @@
-import { recordIdSchema, switchboardChangeSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type handoffRuleAnswerSchema,
+  recordIdSchema,
+  switchboardChangeSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { changeRules } from "@/projectRecord/handoffRulesAsks";
@@ -16,7 +21,7 @@ interface RouteContext {
 /**
  * GET /api/projects/:id/handoff-rules: the rules in force on a project (from
  * its team, or itself in no team), its standing routes, and routes its
- * history suggests (12/17).
+ * history suggests.
  */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
@@ -41,9 +46,10 @@ export function POST(request: Request, context: RouteContext) {
       body,
       new Date(),
     );
-    return buildJson({
+    const answer = {
       ...result,
       rules: await readProjectRules(adminDb, grant, projectId),
-    });
+    };
+    return buildJson(answer satisfies Answer<typeof handoffRuleAnswerSchema>);
   });
 }

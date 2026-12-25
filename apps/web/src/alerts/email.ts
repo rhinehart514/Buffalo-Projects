@@ -1,18 +1,16 @@
 import type { Digest, DigestEntry } from "./digest";
 
-import type { SavedEventAlert, SavedEventAlertKind } from "@/changes/alerts";
+import type {
+  SavedEventAlert,
+  SavedEventAlertKind,
+} from "@/events/changeAlerts";
 import type { InterestMatch } from "@/interest/contracts";
-import { escapeHtml } from "@/services/emailHtml";
+import { eventPath } from "@/lib/pagePaths";
+import { escapeHtml, type RenderedEmail } from "@/services/emailHtml";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
 // Every sentence in an alert email is fixed copy. Titles, names, dates, and
 // places are published record fields, escaped and never rewritten.
-
-export interface RenderedEmail {
-  subject: string;
-  text: string;
-  html: string;
-}
 
 export interface DigestLinks {
   site: string;
@@ -55,7 +53,7 @@ function change(alert: SavedEventAlert, kind: SavedEventAlertKind): string {
 
 function alertPath(alert: SavedEventAlert): string {
   return alert.currentEventId
-    ? `/events/${encodeURIComponent(alert.currentEventId)}`
+    ? eventPath(alert.currentEventId)
     : alert.sourceUrl;
 }
 

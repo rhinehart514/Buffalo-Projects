@@ -1,9 +1,9 @@
+import { organizationHomepage } from "./marks";
+
 import {
   ORGANIZATION_CONTRACT_VERSION,
   type OrganizationRecordV1,
-} from "./contracts";
-import { organizationHomepage } from "./marks";
-
+} from "@/organizationRecord/contracts";
 import { isReviewedOrganizationIdentity } from "@/publicData/identity";
 import {
   organizationSlugPart,

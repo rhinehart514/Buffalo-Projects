@@ -229,6 +229,19 @@
   line-height: var(--leading-ui);
   font-variant-numeric: tabular-nums;
 }
+.stamp:is([data-look="frame"], [data-look="row"]) {
+  display: inline-flex;
+  white-space: nowrap;
+}
+.stamp[data-look="frame"] {
+  font-variant-numeric: inherit;
+}
+.stamp[data-look="row"] {
+  font-family: var(--font-mono);
+}
+.stamp[data-look="row"][data-stale] {
+  color: var(--color-warn-ink);
+}
 /* Underlined at rest: it sits inside a sentence, and color alone does not
    mark a link there. */
 .stampAsk {

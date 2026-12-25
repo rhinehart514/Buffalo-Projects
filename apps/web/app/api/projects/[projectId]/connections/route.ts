@@ -1,4 +1,6 @@
 import {
+  type Answer,
+  type connectionsAnswerSchema,
   keyConnectorSchema,
   recordIdSchema,
   sourceConnectSchema,
@@ -31,7 +33,7 @@ export function GET(request: Request, context: RouteContext) {
     const projectId = recordIdSchema.parse((await context.params).projectId);
     const { connections } = await projectConnections(adminDb, grant, projectId);
     const origin = publicPageUrl("/");
-    return buildJson({
+    const answer = {
       connections,
       connectLinks: Object.fromEntries(
         keyConnectorSchema.options.map((connector) => [
@@ -39,7 +41,8 @@ export function GET(request: Request, context: RouteContext) {
           connectLink(origin, projectId, connector),
         ]),
       ),
-    });
+    };
+    return buildJson(answer satisfies Answer<typeof connectionsAnswerSchema>);
   });
 }
 

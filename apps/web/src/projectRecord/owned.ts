@@ -10,7 +10,7 @@ import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 /**
  * The projects one person owns, read from the record. Every surface that asks
  * "which of your projects?" (bringing one to an event, asking about a role,
- * a saved intention, reading postings against your work) reads this list, so
+ * reading postings against your work) reads this list, so
  * there is one answer. Private to that person: callers never show it to
  * anyone else.
  */

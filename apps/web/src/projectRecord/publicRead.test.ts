@@ -14,6 +14,7 @@ import {
   turnOffShareLink,
   turnOnShareLink,
 } from "./shareLinks";
+import { writeSourceFacts } from "./sourceReadStore";
 import {
   attachSource,
   createProject,
@@ -22,7 +23,6 @@ import {
   recordEvents,
   setPublished,
   updateProject,
-  writeSourceFacts,
 } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";

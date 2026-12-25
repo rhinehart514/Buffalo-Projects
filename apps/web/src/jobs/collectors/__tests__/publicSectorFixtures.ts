@@ -35,7 +35,7 @@ ${stateJobsRow("227700", "Highway Maintenance Worker 1", "10&#x2f;23&#x2f;26", "
 const row = (label: string, value: string) =>
   `<p class="row"><span class="leftCol"><a href="/assets/help/vacancyReviewHelp.cfm#x" title="help" class="help"></a>${label}</span><span class="rightCol">${value}</span></p><div class="spacer"></div>`;
 
-export function stateJobsVacancyPage({
+function stateJobsVacancyPage({
   agency,
   title,
   salary,

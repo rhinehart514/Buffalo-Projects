@@ -88,12 +88,18 @@ function Identity() {
           {thumbSizes.map((size) => (
             <div key={size} className="grid gap-2">
               <Thumb
+                readPicture={fetch}
                 name="Trailhead Ride Share"
                 picture={lakePicture}
                 size={size}
               />
-              <Thumb name="Lakeshore Ceramics" mark={lakePicture} size={size} />
-              <Thumb name="Elmwood Print Co." size={size} />
+              <Thumb
+                readPicture={fetch}
+                name="Lakeshore Ceramics"
+                mark={lakePicture}
+                size={size}
+              />
+              <Thumb readPicture={fetch} name="Elmwood Print Co." size={size} />
             </div>
           ))}
         </div>
@@ -141,7 +147,7 @@ function Identity() {
         note="Our own /api/ pictures read with a sign-in, so only the open-address case is shown."
       >
         <div className="relative size-24 overflow-hidden rounded-well bg-well">
-          <OwnPicture path={lakePicture} alt="Lake Erie at dusk" />
+          <OwnPicture read={fetch} path={lakePicture} alt="Lake Erie at dusk" />
         </div>
       </FixtureSection>
 

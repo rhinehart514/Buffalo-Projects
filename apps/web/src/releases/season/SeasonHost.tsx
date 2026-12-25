@@ -12,9 +12,9 @@ import {
   useSeasonFolded,
 } from "./Workspace";
 
+import { useWhatsNewStore } from "@/releases/whatsNew/store";
+import { WhatsNewHost } from "@/releases/whatsNew/WhatsNew";
 import { todayIso } from "@/time/buffaloDate";
-import { useWhatsNewStore } from "@/whatsNew/store";
-import { WhatsNewHost } from "@/whatsNew/WhatsNew";
 
 /*
  * The holiday card wired into the workspace (canvas: Explore · Releases as
@@ -65,7 +65,11 @@ function useSeason() {
 }
 
 /** In the sidebar's shipped-daily rail, once the card has been opened. */
-export function SeasonSidebarItem({ onOpen }: { onOpen?: () => void }) {
+export function SeasonSidebarItem({
+  onOpen,
+}: {
+  onOpen: (() => void) | undefined;
+}) {
   const { now, folded } = useSeason();
   const lift = useSeasonStore((state) => state.lift);
   if (!now.showing || !folded) {
@@ -92,10 +96,10 @@ export function useSeasonReplacesNew(): boolean {
 
 /** The pop-up (carrying the card until it is opened), the card, the toast. */
 export function SeasonHost({
-  greet = true,
+  greet,
 }: {
   /** Whether the pop-up may open by itself on this page. */
-  greet?: boolean;
+  greet: boolean;
 }) {
   const { today, now, folded } = useSeason();
   const {

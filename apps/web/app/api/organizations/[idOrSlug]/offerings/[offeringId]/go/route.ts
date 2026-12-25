@@ -2,8 +2,8 @@ import { createOfferingGoHandler } from "./handler";
 
 import { isCountableClick } from "@/adapters/outboundClicks";
 import { postedEventPageUrl } from "@/events/organizationRecord";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { createOrganizationOfferings } from "@/organizations/offerings";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 export const dynamic = "force-dynamic";
 
 export const GET = createOfferingGoHandler({

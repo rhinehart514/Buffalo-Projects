@@ -11,7 +11,6 @@ import {
 import { continuedCollection } from "../_lib/continuedCollection";
 
 import { JOBS_COLLECTION_PARAM, readPage } from "@/jobs/jobsAddress";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { PlacePhoto } from "@/places/PlacePhoto";
 
@@ -28,26 +27,22 @@ const NOINDEX = { index: false, follow: true } as const;
 export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
-  const [, params] = await Promise.all([
-    ensureOrganizationRecord(),
-    searchParams,
-  ]);
-  const collection = continuedCollection(first(params[JOBS_COLLECTION_PARAM]));
+  const params = await searchParams;
+  const collection = await continuedCollection(
+    first(params[JOBS_COLLECTION_PARAM]),
+  );
   return collection
     ? publicPageMetadata({ title: collection.title, robots: NOINDEX })
     : { ...jobsMetadata, robots: NOINDEX };
 }
 
 export default async function JobsSearchPage({ searchParams }: Props) {
-  const [, params] = await Promise.all([
-    ensureOrganizationRecord(),
-    searchParams,
-  ]);
+  const params = await searchParams;
   const address = first(params[JOBS_COLLECTION_PARAM]);
   if (!address) {
     return <JobsIndex params={params} />;
   }
-  const collection = continuedCollection(address);
+  const collection = await continuedCollection(address);
   if (!collection) {
     notFound();
   }

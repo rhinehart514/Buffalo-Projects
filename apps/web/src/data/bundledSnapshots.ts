@@ -19,6 +19,14 @@ const ROOTS = [
   join(process.cwd(), "apps/web/src/data"),
 ];
 
+/**
+ * The file from apps/web, whether or not it exists: for scripts that write it
+ * or read an older commit's copy.
+ */
+export function bundledSnapshotFile(name: BundledSnapshot): string {
+  return `src/data/${SNAPSHOT_FILES[name]}`;
+}
+
 export function bundledSnapshotPath(name: BundledSnapshot): string {
   const file = SNAPSHOT_FILES[name];
   const found = ROOTS.map((root) => join(root, file)).find((path) =>

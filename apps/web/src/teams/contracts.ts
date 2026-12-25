@@ -1,5 +1,5 @@
 // A team: a few people running Projects together, from two cofounders to a
-// venture studio or an Organization's program (docs/product.md, 12/14).
+// venture studio or an Organization's program (docs/product.md).
 // Membership is one document per person so an account's memberships leave
 // with the account and never take a team with them.
 

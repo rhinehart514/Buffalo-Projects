@@ -7,41 +7,44 @@ import type {
 } from "firebase-admin/firestore";
 import type { z } from "zod";
 
+import { invalidateOrganizationProjection } from "./invalidation";
+import { readOrganizationAuthority } from "./transactionAuthority";
+
+import { postedJobPath } from "@/jobs/jobSlugs";
+import { publicPageUrl } from "@/lib/publicPages";
 import {
   adjustmentDocumentId,
   adjustmentSchema,
   type OrganizationAdjustment,
-} from "./adjustmentContracts";
-import { invalidateOrganizationProjection } from "./invalidation";
+} from "@/organizationRecord/adjustmentContracts";
 import {
   offeringIsPublishable,
   offeringSchema,
   type JobPosting,
   type offeringCommandSchema,
-} from "./offeringContracts";
-import { isOrganizationGrantActive, isPublicOrganization } from "./policy";
+} from "@/organizationRecord/offeringContracts";
+import {
+  isOrganizationGrantActive,
+  isPublicOrganization,
+} from "@/organizationRecord/policy";
 import {
   isListed,
   postedJobRecordId,
   postedJobs,
   type PostedJob,
-} from "./postedJobs";
+} from "@/organizationRecord/postedJobs";
 import {
   publishedOffering,
   offeringDeadlinePassed,
-} from "./publishedOfferings";
-import { organizationFromSnapshot } from "./repository";
-import { readOrganizationAuthority } from "./transactionAuthority";
-
-import { postedJobPath } from "@/jobs/jobSlugs";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
-import { publicPageUrl } from "@/lib/publicPages";
+} from "@/organizationRecord/publishedOfferings";
+import { organizationFromSnapshot } from "@/organizationRecord/repository";
+import { ORGANIZATIONS_COLLECTION } from "@/organizationRecord/storagePaths";
 import {
   OrganizationTeamError,
   requireVerified,
 } from "@/organizations/managementErrors";
-import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 
 export function createOrganizationOfferings(db: Firestore = adminDb) {
   function ref(id: string) {

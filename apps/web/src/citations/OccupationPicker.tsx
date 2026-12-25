@@ -7,6 +7,7 @@ import { citationKitPath } from "./kit";
 
 import { Link } from "@/components/common/Link";
 import { Input } from "@/components/ui/Input";
+import { counted } from "@/lib/counted";
 
 interface PickerOccupation {
   readonly socCode: string;
@@ -58,8 +59,7 @@ export function OccupationPicker({
         />
       </div>
       <p role="status" className="mt-3 text-control text-ink-2">
-        {matches.length.toLocaleString("en-US")}{" "}
-        {matches.length === 1 ? "occupation" : "occupations"}
+        {counted(matches.length, "occupation")}
       </p>
       <ul className="mt-4 columns-1 gap-x-8 sm:columns-2 xl:columns-3">
         {matches.map((occupation) => (

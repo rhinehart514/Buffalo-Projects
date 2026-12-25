@@ -6,6 +6,7 @@ import { PrefetchKind } from "next/dist/client/components/router-reducer/router-
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { useAuthStore } from "@/stores/authStore";
 
 /*
@@ -19,7 +20,7 @@ import { useAuthStore } from "@/stores/authStore";
  */
 
 /** Your own pages: dynamic, so Next fetches them ahead only when asked. */
-const YOURS = ["/projects", "/saved", "/agents"] as const;
+const YOURS = [PROJECTS_PATH, "/saved", "/agents"] as const;
 /**
  * Buffalo's places in the sidebar. Links prefetch on intent only (server
  * cost, 12/04); for someone signed in, who moves between them all day, the

@@ -61,7 +61,7 @@ export function factsMarkdown(description: string): string {
   return descriptionMarkdown(description).slice(0, MAX_MARKDOWN_CHARS);
 }
 
-export interface PayCandidate extends MoneyCandidate {
+interface PayCandidate extends MoneyCandidate {
   /** "Starting at $19" states a minimum; "up to $30" a maximum. */
   bound: "min" | "max" | null;
   /** The amount sits under a pay field label: "Pay Rate Starting at:". */
@@ -180,7 +180,7 @@ const SKILL_REQUIREMENT_CHOICE = {
   },
 } as const;
 
-export function paySpec(
+function paySpec(
   input: JobFactsInput,
   candidates: readonly PayCandidate[],
 ): ProposalSpec<PayCandidate, typeof PAY_PERIODS> {
@@ -193,7 +193,7 @@ export function paySpec(
   };
 }
 
-export function experienceSpec(
+function experienceSpec(
   input: JobFactsInput,
   candidates: readonly YearsCandidate[],
 ): ProposalSpec<YearsCandidate> {
@@ -204,7 +204,7 @@ export function experienceSpec(
   };
 }
 
-export function skillsSpec(
+function skillsSpec(
   input: JobFactsInput,
   candidates: readonly TermCandidate[],
 ): ProposalSpec<TermCandidate, typeof SKILL_REQUIREMENTS> {
@@ -216,7 +216,7 @@ export function skillsSpec(
   };
 }
 
-export function deadlineSpec(
+function deadlineSpec(
   input: JobFactsInput,
   candidates: readonly DateCandidate[],
 ): ProposalSpec<DateCandidate> {
@@ -304,7 +304,7 @@ export function payValue(
   return parsed.success ? parsed.data : null;
 }
 
-export function experienceValue(
+function experienceValue(
   scored: ScoredCandidate<YearsCandidate>,
 ): Experience | null {
   const parsed = ExperienceSchema.safeParse({

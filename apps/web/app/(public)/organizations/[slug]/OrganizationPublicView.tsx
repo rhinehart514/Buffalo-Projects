@@ -17,16 +17,18 @@ import type { EventMonth } from "@/events/hostHistory";
 import { postedEventId } from "@/events/organizationRecord";
 import { InterestControl } from "@/interest/InterestControl";
 import { postedJobPath } from "@/jobs/jobSlugs";
+import { displayHost } from "@/lib/displayHost";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
-import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
-import type { OrganizationChanges } from "@/organizations/changes";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
-import { instantClaimDomain } from "@/organizations/employerRead";
-import { organizationMark } from "@/organizations/marks";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import {
   offeringKindLabels,
   type PublicOrganizationOffering,
-} from "@/organizations/offeringContracts";
+} from "@/organizationRecord/offeringContracts";
+import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
+import type { OrganizationChanges } from "@/organizations/changes";
+import { instantClaimDomain, isClaimable } from "@/organizations/claimRules";
+import { organizationMark } from "@/organizations/marks";
 import {
   undatedOpenRoles,
   type OpenRolesRead,
@@ -53,6 +55,7 @@ import { YouAndOrganization } from "@/profile/YouAndOrganization";
 import { SinceVisit } from "@/record/SinceVisit";
 import type { RecordEvent } from "@/record/visitMemory";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 function dateLabel(value: string): string {
   const timestamp = Date.parse(value);
@@ -63,7 +66,7 @@ function dateLabel(value: string): string {
     month: "short",
     day: "numeric",
     year: "numeric",
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
   }).format(new Date(timestamp));
 }
 
@@ -76,18 +79,6 @@ function sourceDateLabel(
   value: string,
 ): string {
   return `${status === "connected" ? "Updated" : "Checked"} ${dateLabel(value)}`;
-}
-
-/** "ub.edu" from a source address, or null when it isn't one. */
-function sourceHost(url: string | null): string | null {
-  if (!url) {
-    return null;
-  }
-  try {
-    return new URL(url).hostname.replace(/^www\./u, "");
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -125,7 +116,7 @@ function oneEventSite(
   events: OrganizationPublicProjectionV1["events"],
   sources: OrganizationPublicProjectionV1["sources"],
 ): { readonly host: string; readonly href: string } | null {
-  const hosts = new Set(events.map((event) => sourceHost(event.sourceUrl)));
+  const hosts = new Set(events.map((event) => displayHost(event.sourceUrl)));
   const [host] = hosts;
   if (hosts.size !== 1 || !host) {
     return null;
@@ -140,7 +131,7 @@ function oneEventSite(
   const read = sources.find(
     (source) =>
       eventSources.has(source.sourceId) &&
-      sourceHost(source.canonicalUrl) === host,
+      displayHost(source.canonicalUrl) === host,
   )?.canonicalUrl;
   return {
     host,
@@ -180,8 +171,6 @@ function sourceSites(
     }))
     .sort((left, right) => left.host.localeCompare(right.host));
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** When the newest source was last read, and whether that is within a day. */
 export function lastChecked(
@@ -453,10 +442,7 @@ export function OrganizationPublicView({
 
   // A page nobody keeps is claimed right here; a kept page tells visitors
   // who keeps it. That is all the rail holds: the moves sit under the name.
-  const claimable =
-    aroundTheReader &&
-    (organization.stewardship === "unclaimed" ||
-      organization.stewardship === "pending");
+  const claimable = aroundTheReader && isClaimable(organization);
   const side = (
     <TeamSide
       fallback={
@@ -501,14 +487,14 @@ export function OrganizationPublicView({
           organizationId: organization.id,
         }}
         label={organization.displayName}
-        href={`/organizations/${encodeURIComponent(organization.slug)}`}
+        href={organizationPath(organization.slug)}
         choices={[{ level: "follow", label: "Follow", pressed: "Following" }]}
       />
       {/* An employer starts here: claim the page, then post a job on it. */}
       {claimable ? (
         <Link
           className={styles["outLink"]}
-          href={`/organizations/${encodeURIComponent(organization.slug)}/claim`}
+          href={`${organizationPath(organization.slug)}/claim`}
         >
           Is this yours?
         </Link>
@@ -628,7 +614,7 @@ export function OrganizationPublicView({
                     href={
                       offering.kind === "job"
                         ? postedJobPath(organization, offering)
-                        : `/events/${postedEventId(offering.id)}`
+                        : eventPath(postedEventId(offering.id))
                     }
                   >
                     {offering.kind === "job"
@@ -681,7 +667,7 @@ export function OrganizationPublicView({
             <ul className={styles["eventRows"]}>
               {datedEvents.map(({ event, date }) => {
                 const venue = venueLabel(event.venueLabel);
-                const host = sourceHost(event.sourceUrl);
+                const host = displayHost(event.sourceUrl);
                 const day = calendarTile(date);
                 const cover = eventCovers[event.recordId];
                 return (

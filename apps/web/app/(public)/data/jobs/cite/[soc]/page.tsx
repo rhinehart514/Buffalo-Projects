@@ -26,26 +26,16 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import {
-  publicPageMetadata,
-  publicPageUrl,
-  PUBLIC_SITE_URL,
-} from "@/lib/publicPages";
+import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** Posting counts follow the daily refresh, which deploys. */
 export const revalidate = 86400;
-
-/**
- * Every occupation the state reports is built, and no other code is a page:
- * under the public layout's streaming shell an unknown code that rendered on
- * demand would answer 200 with a not-found body, which a citation must not.
- * Occupations with no posting today are built too and stay out of the index.
- */
-export const dynamicParams = true;
 
 /**
  * Nothing is prebuilt: pages render on first request and stay cached (ISR).
@@ -62,7 +52,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { soc } = await params;
-  const kit = citationKit(soc);
+  const kit = citationKit(soc, await readBuffaloNowProjection());
   if (!kit) {
     notFound();
   }
@@ -91,7 +81,7 @@ const muted = "text-control text-ink-2";
 
 export default async function Page({ params }: Props) {
   const { soc } = await params;
-  const kit = citationKit(soc);
+  const kit = citationKit(soc, await readBuffaloNowProjection());
   const diagrams = citationDiagrams(soc);
   if (!kit || !diagrams) {
     notFound();

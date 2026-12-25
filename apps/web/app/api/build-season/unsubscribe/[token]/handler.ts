@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
 import { alertPage, respondWithPage } from "@/alerts/pages";
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
 export interface RouteParams {

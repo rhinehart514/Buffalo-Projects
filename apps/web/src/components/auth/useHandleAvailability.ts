@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { validateHandle } from "@/lib/handle";
-import { authenticatedFetch } from "@/lib/http/clientFetch";
+import { authenticatedFetch } from "@/services/http/clientFetch";
 import { logger } from "@/utils/logger";
 
 export type HandleStatus =

@@ -1,12 +1,11 @@
+import { getSiteUrl } from "@/lib/siteOrigin";
 import {
   oauthJson,
   oauthPreflight,
   protectedResourceMetadata,
 } from "@/projectRecord/oauth";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /** RFC 9728 for the hosted builder MCP: this site issues its tokens. */
 export function GET(): Response {

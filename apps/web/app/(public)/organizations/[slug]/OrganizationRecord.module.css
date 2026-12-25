@@ -269,12 +269,6 @@
   line-height: var(--leading-body);
 }
 
-/* A credit both sides signed: the confirmation is a word in its tone. */
-.confirmedBy {
-  color: var(--color-link);
-  font-weight: var(--font-weight-medium);
-}
-
 /* ── The organization's own events: rows with a day tile, two across
    once the column is wide enough, one hairline between them ── */
 

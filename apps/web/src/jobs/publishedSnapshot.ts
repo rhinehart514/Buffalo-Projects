@@ -1,5 +1,5 @@
-import { mergeEmployerSpellings } from "./employerIdentity";
 import { isEmployerOptedOut } from "./employerOptOuts";
+import { mergeEmployerSpellings } from "./employerSpellings";
 import { PublishedJobsSnapshotSchema } from "./schema";
 
 import { readBundledSnapshot } from "@/data/bundledSnapshots";

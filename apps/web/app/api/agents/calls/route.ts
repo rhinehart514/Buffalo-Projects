@@ -6,7 +6,6 @@ import { recordRoute } from "@/projectRecord/http";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 const sinceSchema = z.iso.datetime().nullable().catch(null);
 

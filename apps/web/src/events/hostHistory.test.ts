@@ -9,13 +9,13 @@ import {
   organizationEventMonths,
   seriesHistory,
 } from "./hostHistory";
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import { listEventSeries, pastBySeries, pastOccurrences } from "./series";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 const today = "2026-11-17";
 
 function event(

@@ -2,11 +2,10 @@ import crypto from "crypto";
 
 import type { NextRequest } from "next/server";
 
+import { LINKEDIN_STATE_COOKIE, linkedinRedirectUri } from "./signIn";
+
 import { authReturnPath } from "@/lib/authReturnPath";
-import {
-  oauthCookieOptions,
-  oauthRedirectUri,
-} from "@/lib/http/oauthConnection";
+import { oauthCookieOptions } from "@/lib/http/oauthConnection";
 import { redirectResponse } from "@/lib/http/response";
 import {
   LINKEDIN_RETURN_COOKIE,
@@ -63,15 +62,13 @@ export function GET(request: NextRequest) {
     return redirectResponse(getLinkedInFallbackUrl(request));
   }
 
-  const redirectUri = oauthRedirectUri("linkedin");
-
   // CSRF protection: random state token verified in callback
   const state = crypto.randomBytes(16).toString("hex");
 
   const params = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
-    redirect_uri: redirectUri,
+    redirect_uri: linkedinRedirectUri(),
     scope: "openid profile email",
     state,
   });
@@ -81,7 +78,7 @@ export function GET(request: NextRequest) {
   );
 
   // Store state in a short-lived, httpOnly cookie for CSRF verification
-  response.cookies.set("linkedin_oauth_state", state, oauthCookieOptions());
+  response.cookies.set(LINKEDIN_STATE_COOKIE, state, oauthCookieOptions());
 
   response.cookies.set(
     LINKEDIN_RETURN_COOKIE,

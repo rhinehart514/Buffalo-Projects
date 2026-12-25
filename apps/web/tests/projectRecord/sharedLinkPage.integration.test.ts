@@ -3,7 +3,10 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import SharedProjectPage, { metadata } from "../../app/(link)/s/[token]/page";
+import { LinkOff } from "../../app/(link)/s/[token]/LinkOff";
+import SharedProjectPage, {
+  generateMetadata,
+} from "../../app/(link)/s/[token]/page";
 
 import { ProjectView } from "@/profile/public/record/ProjectView";
 import {
@@ -74,6 +77,7 @@ const projectSent = z.strictObject({
     lines: z.array(
       z.strictObject({ ...evidenceSent, kind: z.string(), title: z.string() }),
     ),
+    unconfirmed: z.boolean(),
   }),
 });
 
@@ -243,6 +247,9 @@ describe("the page a project link opens", () => {
         expect(payload).not.toContain(said);
       }
     }
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ token: sentHere }),
+    });
     expect(JSON.stringify(metadata)).not.toMatch(/rosalind|Lamplight/iu);
     expect(metadata.robots).toEqual({
       index: false,
@@ -251,7 +258,7 @@ describe("the page a project link opens", () => {
     });
   });
 
-  it("opens nothing for a result link, a turned-off link or a token that never existed", async () => {
+  it("says the link was turned off, and nothing else, for a result link, a turned-off link or a token that never existed", async () => {
     const project = await seededProject("garden");
     const token = await turnOnShareLink(
       db,
@@ -266,7 +273,9 @@ describe("the page a project link opens", () => {
       "x".repeat(32),
       "not a token",
     ]) {
-      await expect(open(gone)).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/u);
+      const page = await open(gone);
+      expect(page.type).toBe(LinkOff);
+      expect(page.props).toEqual({});
     }
   });
 });

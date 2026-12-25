@@ -11,11 +11,13 @@ import { Input } from "@/components/ui/Input";
 import { PenLine } from "@/icons";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { looksLikeAddress } from "@/profile/projectsHomeContracts";
-import { timeAgo } from "@/profile/public/components/checkedAgo";
 import type {
   ProjectAgent,
   YourProject,
 } from "@/profile/public/record/ownerActions";
+import { stageProof } from "@/projectRecord/nextStage";
+import { timeAgo } from "@/time/ago";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /*
  * One project as a frame: the same object on the canvas, in the phone stack
@@ -25,37 +27,30 @@ import type {
 /** An agent counts as at work for ten minutes after it last wrote. */
 export const WORKING_FOR_MS = 10 * 60 * 1000;
 
-/**
- * What moves a project to each Stage, word for word what the record reads
- * (`stageFrom` in projectRecord/core.ts). A typed sentence never moves it.
- */
-export const PROOF: Readonly<Record<RecordStage, string>> = {
-  idea: "Your words",
-  building: "A commit read from its repo",
-  live: "A deploy, or its site passing a check",
-  used: "A user count from its own source",
-  paid: "A live payment",
-};
+/** What moves a project to a Stage. A typed sentence never does. */
+export const proofOf = (stage: RecordStage): string =>
+  stageProof(stage) ?? "Your words";
 
-/** The step after each Stage, and what a person can paste to take it. */
-export const NEXT: Readonly<
-  Record<
-    RecordStage,
-    { readonly text: string; readonly paste: string | null } | null
-  >
-> = {
-  idea: {
-    text: "Building, once a commit is read from its repo.",
-    paste: "Paste its repo",
-  },
-  building: {
-    text: "Live, once it deploys or its site passes a check.",
-    paste: "Paste its site",
-  },
-  live: { text: "Used, once its own source counts a user.", paste: null },
-  used: { text: "Paid, once a live payment is recorded.", paste: null },
-  paid: null,
-};
+/** The step after a Stage, and what a person can paste to take it. */
+function nextOf(
+  stage: RecordStage,
+): { readonly text: string; readonly paste: string | null } | null {
+  switch (stage) {
+    case "idea":
+      return {
+        text: "Moves once something is read from a place the work shows up: a site, shop, channel or repo.",
+        paste: "Paste its address",
+      };
+    case "building":
+      return { text: `Live: ${proofOf("live")}.`, paste: "Paste its site" };
+    case "live":
+      return { text: `Used: ${proofOf("used")}.`, paste: null };
+    case "used":
+      return { text: `Paid: ${proofOf("paid")}.`, paste: null };
+    case "paid":
+      return null;
+  }
+}
 
 export interface Cursor {
   readonly id: string;
@@ -208,7 +203,7 @@ export function projectFrame(item: YourProject, index: number): FrameModel {
         : address
           ? "its address; nothing has passed a check yet"
           : `your words, ${item.since ? shortDate(item.since) : "kept"}`,
-    next: NEXT[project.stage],
+    next: nextOf(project.stage),
     cursors: item.agents
       .filter((agent) => agent.here)
       .slice(0, 3)
@@ -241,7 +236,7 @@ export function shortDate(iso: string): string {
     month: "short",
     day: "numeric",
     year: at.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
   });
 }
 

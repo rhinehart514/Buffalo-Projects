@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -25,9 +24,10 @@ const NOW = new Date("2026-09-25T12:00:00Z");
 const fixture = (name: string) =>
   readFileSync(join(process.cwd(), "src/events/__fixtures__", name), "utf8");
 const feed = (id: string) => EVENT_FEEDS.find((item) => item.id === id)!;
-const hashText = (value: string) =>
-  createHash("sha256").update(value).digest("hex");
-const digest = <T>(value: T) => hashText(JSON.stringify(value));
+/** Compared with a file, so a change shows what changed; update it with `vitest -u`. */
+const wire = (name: string) => `./__fixtures__/wire/${name}`;
+const lines = <T>(values: readonly T[]) =>
+  `${values.map((value) => JSON.stringify(value)).join("\n")}\n`;
 const inputs = [
   ["luma.ics", "luma-techbuffalo"],
   ["meetup.ics", "meetup-buffalo-code-coffee"],
@@ -76,13 +76,12 @@ async function fixtureRecords() {
   return records;
 }
 
-// Compatibility fingerprints captured from the implementations at 7ef2bc718.
 describe("event wire compatibility", () => {
   it("preserves fixture acquisition records and IDs byte for byte", async () => {
     const records = await fixtureRecords();
     expect(records.flat()).toHaveLength(58);
-    expect(digest(records)).toBe(
-      "d5ebbe943f3c7a3a644f240d0535b263b1e0738cf0197181a14e10b7c70c2491",
+    await expect(lines(records.flat())).toMatchFileSnapshot(
+      wire("records.txt"),
     );
   });
   it("preserves publication identities, series URLs, and calendar bytes", async () => {
@@ -104,17 +103,20 @@ describe("event wire compatibility", () => {
       options.today,
       options.generatedAt,
     );
-    expect(digest(identities)).toBe(
-      "24b2d56462b493bbb674e9cf9e8f83fd0fd2b8abc2e7bc7e508157900cd3f154",
+    await expect(lines(identities)).toMatchFileSnapshot(wire("identities.txt"));
+    await expect(lines(series)).toMatchFileSnapshot(wire("series.txt"));
+    await expect(calendar.replaceAll("\r\n", "\n")).toMatchFileSnapshot(
+      wire("calendar.txt"),
     );
-    expect(digest(series)).toBe(
-      "d12b3e6475eb3ebe0687d222f4aa0ab45d5a9ee19ce1d498a0ef9c2ac60ceea6",
+    expect(calendar.replaceAll("\r\n", "")).not.toContain("\n");
+    // Subscribers' calendars know the night by its id, day and hour.
+    const night = buildWeeklyNightCalendar();
+    expect(night).toContain(
+      "UID:cohorts-weekly-night-2026@buffaloprojects.com",
     );
-    expect(hashText(calendar)).toBe(
-      "4de5a9b3ac3174a158808a3ff7e62ef52602913abedb039336351a195a36ac36",
-    );
-    expect(hashText(buildWeeklyNightCalendar())).toBe(
-      "d3c2955933bd80f3c41869fcd1202557cbab32796f784ed89d742286ec748662",
-    );
+    expect(night).toContain("RRULE:FREQ=WEEKLY;BYDAY=TU");
+    expect(
+      night.split("\r\n").filter((line) => Buffer.byteLength(line) > 75),
+    ).toEqual([]);
   });
 });

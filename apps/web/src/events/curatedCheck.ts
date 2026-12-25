@@ -8,10 +8,10 @@ import type {
 } from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
 import { matchPageEvent, type SourcePageRead } from "./sourcePage";
-import { isMeetupFeed } from "./sourcePlatforms";
-import { venueFlag } from "./venues";
-import { pageFactsVenue } from "./venues";
+import { isOnPlatform, platformOf } from "./sourcePlatforms";
+import { pageFactsVenue, venueFlag } from "./venueCheck";
 
+import { displayHost } from "@/lib/displayHost";
 import { sourceCalendarDate } from "@/time/buffaloDate";
 
 /**
@@ -79,7 +79,11 @@ export function groupListings(
   for (const feed of feeds) {
     const run = runs.find((candidate) => candidate.feedId === feed.id);
     const records = recordsByFeed.get(feed.id) ?? [];
-    if (!isMeetupFeed(feed) || run?.status !== "healthy" || !records.length) {
+    if (
+      !isOnPlatform(feed, "meetup") ||
+      run?.status !== "healthy" ||
+      !records.length
+    ) {
       continue;
     }
     const slug = new URL(feed.url).pathname.split("/").filter(Boolean)[0];
@@ -214,9 +218,8 @@ export function checkCuratedRecord(
     let path = "";
     try {
       const url = new URL(record.sourceUrl);
-      path = /(^|\.)meetup\.com$/.test(url.hostname)
-        ? url.pathname.toLowerCase()
-        : "";
+      path =
+        platformOf(url.hostname) === "meetup" ? url.pathname.toLowerCase() : "";
     } catch {
       // An unreadable URL has no group.
     }
@@ -244,14 +247,6 @@ export function checkCuratedRecord(
   };
 }
 
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 /**
  * Decides which removal signals hide a row. Only dated, upcoming rows are
  * hidden (an undated directory row with a dead link is flagged); and when a
@@ -262,7 +257,7 @@ export function decideCuratedActions(
 ): CuratedCheck[] {
   const perHost = new Map<string, { checked: number; removals: number }>();
   for (const check of checks) {
-    const host = hostOf(check.sourceUrl);
+    const host = displayHost(check.sourceUrl) ?? check.sourceUrl;
     const entry = perHost.get(host) ?? { checked: 0, removals: 0 };
     entry.checked += 1;
     if (
@@ -280,7 +275,7 @@ export function decideCuratedActions(
     if (!removal) {
       return { ...check, action: "kept", heldBack: null };
     }
-    const host = perHost.get(hostOf(check.sourceUrl))!;
+    const host = perHost.get(displayHost(check.sourceUrl) ?? check.sourceUrl)!;
     if (
       host.removals > MIN_HOST_REMOVALS_HELD &&
       host.removals > host.checked * MAX_HOST_REMOVAL_SHARE
@@ -288,7 +283,7 @@ export function decideCuratedActions(
       return {
         ...check,
         action: "kept",
-        heldBack: `${host.removals} of ${host.checked} rows on ${hostOf(check.sourceUrl)} looked removed in one run; treated as a host failure`,
+        heldBack: `${host.removals} of ${host.checked} rows on ${displayHost(check.sourceUrl) ?? check.sourceUrl} looked removed in one run; treated as a host failure`,
       };
     }
     return { ...check, action: "hidden", heldBack: null };

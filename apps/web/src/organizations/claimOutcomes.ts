@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+
 export const claimOutcomeSchema = z.object({
   organizationName: z.string(),
   pageHref: z.string(),
@@ -16,7 +18,7 @@ export type ClaimOutcome = z.infer<typeof claimOutcomeSchema>;
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 /** The outcome as the person reads it: one sentence, in our words. */

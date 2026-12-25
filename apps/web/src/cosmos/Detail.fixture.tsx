@@ -3,8 +3,6 @@
 import { useState } from "react";
 
 import {
-  DetailEvent,
-  DetailFeed,
   DetailHead,
   DetailPage,
   DetailProperties,
@@ -87,22 +85,6 @@ function Detail() {
               href="/projects/trailhead-ride-share/handbook"
             />
           </DetailRows>
-        </DetailSection>
-        <DetailSection id="activity" title="Activity">
-          <DetailFeed>
-            <DetailEvent
-              mark="MO"
-              line="Logged work: Letchworth pickup plan"
-              when="2d"
-              note="Two Saturdays confirmed."
-            />
-            <DetailEvent
-              mark="WN"
-              line="Source check passed"
-              when="1w"
-              quote="Route page lists the Chautauqua pickup as running."
-            />
-          </DetailFeed>
         </DetailSection>
       </DetailPage>
     </div>

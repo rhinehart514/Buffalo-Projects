@@ -8,7 +8,7 @@ import "server-only";
 // then is it read, and only then may its service's name and description name
 // the project.
 //
-// A GitHub repository is the same question with one difference (12/18): it is
+// A GitHub repository is the same question with one difference: it is
 // read while it waits, so its own people see its work the day they add it.
 // It is theirs when they signed in with the account it sits under (decided at
 // attach, in store.ts) or when its description, which only its owners write,
@@ -17,15 +17,10 @@ import "server-only";
 import { RECORD_LIMITS, type RecordSource } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import type { ActorGrant } from "../core";
-import {
-  confirmSource,
-  githubOwnerOf,
-  loadProject,
-  releaseIfTaken,
-  systemGrant,
-  updateProject,
-} from "../store";
+import type { ActorGrant, PublicReader } from "../core";
+import { confirmSource, releaseIfTaken } from "../sourceClaimStore";
+import { githubOwnerOf } from "../sourceProofStore";
+import { loadProject, systemGrant, updateProject } from "../store";
 
 import {
   PROOF_PLACE,
@@ -33,7 +28,6 @@ import {
   ReadRefused,
   recognizePublic,
   showsCode,
-  type PublicReader,
 } from "./public";
 import { publicReaderOf, readPublicInto, type ReadDeps } from "./write";
 

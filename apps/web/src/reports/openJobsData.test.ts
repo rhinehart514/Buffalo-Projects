@@ -9,7 +9,7 @@ import {
   previewRows,
 } from "./openJobsData";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 
 const T0 = "2026-08-10T22:00:00.000Z";

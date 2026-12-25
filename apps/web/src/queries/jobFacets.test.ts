@@ -1,21 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { getBuffaloNowProjection, type BuffaloNowJob } from "./buffaloNow";
+import { type BuffaloNowJob } from "./buffaloNow";
 import { getJobCollectionProjection } from "./jobCollections";
 import {
   getJobFacetPage,
-  getPartTimeTownPage,
-  getFullTimeTownPage,
-  listFullTimeTowns,
+  getTownFacetPage,
   jobFacetDescription,
   isInternship,
   jobFacetAnswers,
   jobFacetTitle,
   listIndexableJobFacetPages,
   listIndexableTownHubs,
-  listPartTimeTowns,
+  listFacetTowns,
   MIN_INDEXABLE_FACET_JOBS,
-  MIN_INDEXABLE_PART_TIME_TOWN_JOBS,
+  MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS,
   needsNoDegree,
   townJobsTitle,
 } from "./jobFacets";
@@ -24,12 +22,13 @@ import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { retiredJobDestination } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { bundledProjection } from "@/test/publishedReads";
 
 // Read the committed snapshot an hour after it was made, so the data is current.
 const READ_AT = new Date(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
 );
-const now = getBuffaloNowProjection(
+const now = bundledProjection(
   READ_AT.toISOString().slice(0, 10),
   READ_AT.toISOString(),
 );
@@ -67,11 +66,11 @@ describe("job facet gating", () => {
   });
 
   it("indexes a part-time town page only at five part-time openings", () => {
-    for (const town of listPartTimeTowns(now)) {
+    for (const town of listFacetTowns("part-time", now)) {
       expect(town.indexable).toBe(
-        town.count >= MIN_INDEXABLE_PART_TIME_TOWN_JOBS,
+        town.count >= MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS,
       );
-      const page = getPartTimeTownPage(town.slug, now);
+      const page = getTownFacetPage("part-time", town.slug, now);
       expect(page?.projection.data.jobs).toHaveLength(town.count);
       expect(
         page?.projection.data.jobs.every(
@@ -79,7 +78,7 @@ describe("job facet gating", () => {
         ),
       ).toBe(true);
     }
-    expect(getPartTimeTownPage("no-such-town", now)).toBeNull();
+    expect(getTownFacetPage("part-time", "no-such-town", now)).toBeNull();
   });
 
   it("lists only indexable pages for the sitemap", () => {
@@ -89,7 +88,7 @@ describe("job facet gating", () => {
       expect(page.projection.data.collection.indexable).toBe(true);
       expect(page.projection.data.jobs.length).toBeGreaterThanOrEqual(
         page.town
-          ? MIN_INDEXABLE_PART_TIME_TOWN_JOBS
+          ? MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS
           : MIN_INDEXABLE_FACET_JOBS,
       );
     }
@@ -102,13 +101,15 @@ describe("job facet gating", () => {
     expect(listIndexableJobFacetPages(now)).toBe(
       listIndexableJobFacetPages(now),
     );
-    expect(listFullTimeTowns(now)).toBe(listFullTimeTowns(now));
+    expect(listFacetTowns("full-time", now)).toBe(
+      listFacetTowns("full-time", now),
+    );
     const fewer = withJobs(now.data.jobs.slice(0, 10));
     expect(listIndexableJobFacetPages(fewer)).not.toBe(
       listIndexableJobFacetPages(now),
     );
-    expect(listFullTimeTowns(fewer).length).toBeLessThan(
-      listFullTimeTowns(now).length,
+    expect(listFacetTowns("full-time", fewer).length).toBeLessThan(
+      listFacetTowns("full-time", now).length,
     );
   });
 
@@ -212,8 +213,10 @@ describe("job facet words", () => {
   });
 
   it("titles a part-time town page the way searchers type it", () => {
-    const town = listPartTimeTowns(now).find((entry) => entry.indexable)!;
-    const page = getPartTimeTownPage(town.slug, now)!;
+    const town = listFacetTowns("part-time", now).find(
+      (entry) => entry.indexable,
+    )!;
+    const page = getTownFacetPage("part-time", town.slug, now)!;
     expect(jobFacetTitle(page)).toMatch(
       new RegExp(`^Part-Time Jobs in ${town.label}(, NY)?: \\d+ openings`, "u"),
     );
@@ -253,28 +256,29 @@ describe("full-time town pages", () => {
       }),
     );
     expect(
-      getFullTimeTownPage("amherst", withJobs(jobs.slice(0, 4)))?.projection
-        .data.collection.indexable,
+      getTownFacetPage("full-time", "amherst", withJobs(jobs.slice(0, 4)))
+        ?.projection.data.collection.indexable,
     ).toBe(false);
     const projection = withJobs(jobs);
-    const page = getFullTimeTownPage("amherst", projection)!;
+    const page = getTownFacetPage("full-time", "amherst", projection)!;
     expect(page.path).toBe("/jobs/full-time/amherst");
     expect(page.projection.data.collection.indexable).toBe(true);
     expect(jobFacetTitle(page)).toBe(
       "Full-Time Jobs in Amherst, NY: 5 openings",
     );
-    expect(getFullTimeTownPage("buffalo", projection)).toBeNull();
+    expect(getTownFacetPage("full-time", "buffalo", projection)).toBeNull();
     expect(
-      getFullTimeTownPage(
+      getTownFacetPage(
+        "full-time",
         "amherst",
         withJobs(
           jobs.map((entry) => ({ ...entry, employmentType: "unknown" })),
         ),
       ),
     ).toBeNull();
-    expect(listFullTimeTowns(projection).map((town) => town.slug)).toEqual([
-      "amherst",
-    ]);
+    expect(
+      listFacetTowns("full-time", projection).map((town) => town.slug),
+    ).toEqual(["amherst"]);
     expect(
       listIndexableJobFacetPages(projection).map((entry) => entry.path),
     ).toContain(page.path);
@@ -341,8 +345,8 @@ it("links the two schedules within a pilot town and keeps nearby towns relevant"
     ...openings("Getzville", "part_time", 5),
     ...openings("Olean", "part_time", 20),
   ]);
-  const partTime = getPartTimeTownPage("amherst", projection)!;
-  const fullTime = getFullTimeTownPage("amherst", projection)!;
+  const partTime = getTownFacetPage("part-time", "amherst", projection)!;
+  const fullTime = getTownFacetPage("full-time", "amherst", projection)!;
   const links = (page: typeof partTime) =>
     page.projection.data.relatedGroups
       .flatMap((group) => group.links)

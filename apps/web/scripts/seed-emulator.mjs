@@ -50,14 +50,14 @@ function cohortSubjectDocumentId(prefix, subjectId) {
 // A real Auth-emulator account you can sign in with at /signin, attached to
 // a populated builder so every authed surface (hub, project workspace,
 // settings, modals) is verifiable in the browser.
-export const DEV_LOGIN = {
+const DEV_LOGIN = {
   email: "dev@buffaloprojects.test",
   password: "BuffaloDev1",
   handle: "dev-builder",
   name: "Dev Builder",
 };
 
-export const PARTICIPANT_LOGIN = {
+const PARTICIPANT_LOGIN = {
   email: "participant@buffaloprojects.test",
   password: "BuffaloParticipant1",
   name: "Invited Participant",

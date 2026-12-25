@@ -23,7 +23,7 @@ export const runtime = "nodejs";
 
 /** One read of the link per request, shared by the title and the page. */
 const linkOf = cache((token: string) => projectForShareLink(adminDb, token));
-/** A link that opens one shared note (12/18), never its project. */
+/** A link that opens one shared note, never its project. */
 const noteOf = cache((token: string) => noteForShareLink(adminDb, token));
 
 export async function generateMetadata({

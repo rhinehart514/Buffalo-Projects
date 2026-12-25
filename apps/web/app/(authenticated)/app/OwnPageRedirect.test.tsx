@@ -8,7 +8,7 @@ import type { User } from "@/services/firebaseAuth";
 import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- the request sends a live Firebase ID token to /api/builder
-vi.mock("@/lib/http/clientRequest", () => ({
+vi.mock("@/services/http/clientRequest", () => ({
   clientRequest: vi.fn(async () => ({ builder: { handle: "ada" } })),
 }));
 

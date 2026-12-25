@@ -39,6 +39,7 @@ import {
   retryAfterMs,
 } from "@/lib/http/hostThrottle";
 import { readResponseText } from "@/lib/http/responseBody";
+import { DAY_MS } from "@/time/duration";
 
 export type {
   RobotsCheckContext,
@@ -65,7 +66,7 @@ type RobotsFile =
 export const MAX_ROBOTS_BYTES = 512 * 1024;
 const ROBOTS_TIMEOUT_MS = 10_000;
 /** RFC 9309: a cached robots.txt SHOULD NOT be used for more than 24 hours. */
-const ROBOTS_CACHE_MS = 24 * 60 * 60 * 1000;
+const ROBOTS_CACHE_MS = DAY_MS;
 /** An unreadable robots.txt is asked again after this long. */
 const UNAVAILABLE_CACHE_MS = 10 * 60 * 1000;
 /** A robots.txt still answering 429 after the back-offs is asked again after this long. */

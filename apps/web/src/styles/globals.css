@@ -504,10 +504,6 @@
   animation: bp-page-fade var(--duration-settle) var(--ease-out);
 }
 
-[data-slot="tabs-content"]:not([hidden]) {
-  animation: bp-disclosure-in var(--duration-exit) var(--ease-out);
-}
-
 [data-slot="checkbox-indicator"][data-checked] {
   animation: bp-check-in var(--duration-micro) var(--ease-out);
 }

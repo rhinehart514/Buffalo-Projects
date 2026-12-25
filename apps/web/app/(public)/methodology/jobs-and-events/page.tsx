@@ -8,7 +8,8 @@ import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { correctionLog } from "@/reports/corrections";
 

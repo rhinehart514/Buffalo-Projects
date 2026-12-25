@@ -1,7 +1,7 @@
 "use client";
 
 import { handoffPartySchema, handoffStateSchema } from "@buffalo/schema";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
 import styles from "./ProjectsTable.module.css";
@@ -18,7 +18,12 @@ import { Face, type FacePerson } from "@/components/ui/Face";
 import { initials } from "@/components/ui/initials";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Bot } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
+import {
+  handoffsKey,
+  readHandoffs,
+  useHeldReads,
+  type HandoffsRead,
+} from "@/profile/ownerData";
 import { peopleSchema, type People } from "@/projectRecord/contracts";
 import {
   laneName,
@@ -27,8 +32,9 @@ import {
   type LaneHandoff,
 } from "@/projectRecord/lanes";
 import { ESCALATE_DAYS } from "@/projectRecord/queue";
+import { peekOwnerRead } from "@/stores/ownerReads";
 
-// The board by person (12/16): a lane for each person and agent holding a
+// The board by person: a lane for each person and agent holding a
 // move on the projects in view, read from each project's open handoffs,
 // which everyone on that project can already open. Moves, never hours.
 
@@ -69,53 +75,59 @@ type Read =
       readonly people: People;
     };
 
-/** Every open handoff on these projects; a project that fails to read is left out. */
-function useOpenHandoffs(projectIds: readonly string[]): {
-  read: Read;
-  retry: () => void;
-} {
-  const [read, setRead] = useState<Read>({ status: "loading" });
+/** What is held for these projects; one that failed or can't be parsed is left out. */
+function heldOpen(
+  uid: string,
+  projectIds: readonly string[],
+  reading: boolean,
+): Read {
+  const held = projectIds.map((id) =>
+    peekOwnerRead<HandoffsRead>(uid, handoffsKey(id, "open")),
+  );
+  if (held.some((each) => !each.at && (reading || !each.error))) {
+    return { status: "loading" };
+  }
+  const read = held.flatMap((each) => {
+    const parsed = openSchema.safeParse(each.value);
+    return parsed.success ? [parsed.data] : [];
+  });
+  if (held.length && !read.length) {
+    return { status: "failed" };
+  }
+  return {
+    status: "ready",
+    open: read.flatMap((each) => each.handoffs),
+    people: read.reduce<People>(
+      (all, each) => ({ ...all, ...each.people }),
+      {},
+    ),
+  };
+}
+
+/** Every open handoff on these projects, read again as the board opens. */
+function useOpenHandoffs(
+  uid: string,
+  projectIds: readonly string[],
+): { read: Read; retry: () => void } {
+  useHeldReads();
+  const [reading, setReading] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const key = projectIds.join(",");
+  const ids = useMemo(() => (key ? key.split(",") : []), [key]);
   useEffect(() => {
     let live = true;
-    const ids = key ? key.split(",") : [];
-    void Promise.allSettled(
-      ids.map((id) =>
-        clientRequest<unknown>(
-          `/api/projects/${encodeURIComponent(id)}/handoffs?state=open`,
-          { cache: "no-store" },
-        ).then((raw) => openSchema.parse(raw)),
-      ),
-    ).then((results) => {
-      if (!live) {
-        return;
-      }
-      const read = results.flatMap((result) =>
-        result.status === "fulfilled" ? [result.value] : [],
-      );
-      if (ids.length && !read.length) {
-        setRead({ status: "failed" });
-        return;
-      }
-      setRead({
-        status: "ready",
-        open: read.flatMap((each) => each.handoffs),
-        people: read.reduce<People>(
-          (all, each) => ({ ...all, ...each.people }),
-          {},
-        ),
-      });
-    });
+    setReading(true);
+    void Promise.all(ids.map((id) => readHandoffs(uid, id, "open"))).then(
+      () => live && setReading(false),
+    );
     return () => {
       live = false;
     };
-  }, [key, attempt]);
-  const retry = useCallback(() => {
-    setRead({ status: "loading" });
-    setAttempt((n) => n + 1);
-  }, []);
-  return { read, retry };
+  }, [uid, ids, attempt]);
+  return {
+    read: heldOpen(uid, ids, reading),
+    retry: () => setAttempt((n) => n + 1),
+  };
 }
 
 const COLUMNS = [
@@ -153,15 +165,8 @@ export function PeopleBoard({
   within: ReadonlySet<string> | null;
   phone: boolean;
 }) {
-  const { read, retry } = useOpenHandoffs(projectIds);
+  const { read, retry } = useOpenHandoffs(uid, projectIds);
   const [open, setOpen] = useState<string | null>(null);
-  const lanes = useMemo(
-    () =>
-      read.status === "ready"
-        ? lanesOf(read.open, uid, new Date(), within)
-        : [],
-    [read, uid, within],
-  );
   if (read.status === "loading") {
     return <Skeleton variant="block" />;
   }
@@ -175,6 +180,8 @@ export function PeopleBoard({
       </p>
     );
   }
+  const { people } = read;
+  const lanes = lanesOf(read.open, uid, new Date(), within);
   if (!lanes.length) {
     return (
       <p className={styles["note"]} role="status">
@@ -182,7 +189,6 @@ export function PeopleBoard({
       </p>
     );
   }
-  const people = read.people;
   const head = (lane: Lane, toggle?: () => void) => (
     <RowHead
       glyph={

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { needOf, needsOf, needWords, type NeedReading } from "./needs";
+import { needOf, needWords, type NeedReading } from "./needs";
 
 const reading = (
   sinceEvidence: number | null,
@@ -48,18 +48,6 @@ describe("needOf", () => {
     expect(needOf("a", reading(30, 0.1, false))).toBeNull();
     expect(needOf("a", undefined)).toBeNull();
     expect(needOf("a", reading(null))).toBeNull();
-  });
-});
-
-describe("needsOf", () => {
-  it("puts what can still be saved first", () => {
-    const needs = needsOf(["q", "s", "n", "ok"], {
-      q: reading(20),
-      s: reading(1, 0.5),
-      n: reading(12),
-      ok: reading(0),
-    });
-    expect(needs.map((need) => need.id)).toEqual(["n", "s", "q"]);
   });
 });
 

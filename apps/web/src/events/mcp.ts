@@ -28,6 +28,7 @@ import { eventTopicsFor } from "@/events/topics";
 import { topicsNamedIn } from "@/events/topicWords";
 import { eventVenue, venuePath, venueSlug } from "@/events/venuePages";
 import { findKnownVenue } from "@/events/venues";
+import { eventPath } from "@/lib/pagePaths";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords } from "@/lib/wordMatch";
 import {
@@ -36,7 +37,7 @@ import {
   SourcePageCursorSchema,
   SourcePageSchema,
 } from "@/publicData/sourceLedger";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 const isoDate = z.iso.date();
 
@@ -380,10 +381,6 @@ export interface EventsMcpServerOptions {
   firstSeen?: FirstSeenEntries;
 }
 
-function utcToday(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function eventsGuidance(): z.infer<typeof eventsGuidanceSchema> {
   return {
     organizerAuthority:
@@ -401,7 +398,7 @@ function toAgentEvent(
 ): AgentEvent {
   return {
     ...event,
-    detailUrl: agentPageUrl(`/events/${event.id}`),
+    detailUrl: agentPageUrl(eventPath(event.id)),
     nextDate,
     ...agentEventTimes(event, nextDate),
   };
@@ -470,7 +467,7 @@ function eventsReaders(options: EventsMcpServerOptions) {
   const readSnapshot = async () =>
     options.snapshot ??
     (await (await import("./readContext")).readEventContext()).snapshot;
-  const today = options.today ?? utcToday;
+  const today = options.today ?? (() => todayIso());
   /** Events first listed after `since`, by the ledger /events?new=1 reads. */
   const listedAfter = async <T extends { id: string }>(
     events: readonly T[],
@@ -493,10 +490,9 @@ function eventsReaders(options: EventsMcpServerOptions) {
 }
 
 /**
- * A way forward when no event matched. "hackathon" used to answer an empty
- * list and nothing else (12/22); now it says which filter emptied it and
- * shows the nearest events: the words without filler, then the topic they
- * name, then whichever words some event does use.
+ * A way forward when no event matched: which filter emptied the list, and the
+ * nearest events: the words without filler, then the topic they name, then
+ * whichever words some event does use.
  */
 async function noEventsMatched(
   events: readonly PublishedEvent[],

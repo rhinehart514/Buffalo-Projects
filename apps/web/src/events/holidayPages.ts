@@ -1,4 +1,10 @@
 import {
+  byDateThenName,
+  type DatedEvent,
+  type IndexableListPage,
+} from "./datedEvents";
+import { eventStartMinutes } from "./eventLabels";
+import {
   HOLIDAYS_PATH,
   HOLIDAY_THEMES,
   MIN_INDEXABLE_HOLIDAY_EVENTS,
@@ -9,11 +15,17 @@ import {
   occurrenceWithin,
   themeWindow,
   upcomingHolidayEvents,
-  type DatedHolidayEvent,
   type HolidayTheme,
   type HolidayThemeSlug,
 } from "./holidays";
-import { dateRangeLabel, occurrenceJsonLd, type EventAnswer } from "./hubPages";
+import { occurrenceJsonLd } from "./hubPages";
+import {
+  dateRangeLabel,
+  type EventAnswer,
+  firstFitting,
+  longDay,
+  shortDay,
+} from "./pageText";
 import type { PublishedEvent } from "./schema";
 import {
   toRow,
@@ -23,15 +35,17 @@ import {
   type IndexLink,
   type HostSlugLookup,
 } from "./topicPages";
-import { eventStartMinutes, newestCheckedAt } from "./topics";
 import { eventVenue } from "./venuePages";
 import { venueAddress } from "./venues";
 
-import { counted } from "@/lib/counted";
-import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
-import { addDays, shortClockLabel } from "@/time/buffaloDate";
-import { thanksgivingDay } from "@/time/buffaloDate";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import { listOf, counted } from "@/lib/counted";
+import { metaDescription, pageTitle } from "@/lib/searchSnippet";
+import {
+  addDays,
+  formatBuffaloDate,
+  formatClock,
+  thanksgivingDay,
+} from "@/time/buffaloDate";
 
 /** Event JSON-LD nodes per page: the soonest listings, each its own page's entity. */
 const MAX_EVENT_NODES = 30;
@@ -46,29 +60,6 @@ export interface HolidayThemeLink {
 }
 
 type EventNode = NonNullable<ReturnType<typeof occurrenceJsonLd>>;
-
-function listOf(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
-
-function longDay(date: string): string {
-  return formatBuffaloDate(date, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: undefined,
-  });
-}
-
-function firstFitting(candidates: readonly string[]): string {
-  return (
-    candidates.find((candidate) => candidate.length <= TITLE_LIMIT) ??
-    candidates.at(-1)!
-  );
-}
 
 /** "Shea's Performing Arts Center, Buffalo": the place and its town. */
 export function venueAndTown(event: PublishedEvent): string | null {
@@ -85,10 +76,7 @@ export function venueAndTown(event: PublishedEvent): string | null {
     : place.name;
 }
 
-function holidayRow(
-  entry: DatedHolidayEvent,
-  hostSlug: HostSlugLookup,
-): EventListRow {
+function holidayRow(entry: DatedEvent, hostSlug: HostSlugLookup): EventListRow {
   const row = toRow(entry, hostSlug);
   return {
     ...row,
@@ -98,7 +86,7 @@ function holidayRow(
 }
 
 function dayGroups(
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
   hostSlug: HostSlugLookup,
 ): EventListGroup[] {
   const days = [...new Set(rows.map((row) => row.date))];
@@ -106,12 +94,7 @@ function dayGroups(
     id: date,
     label: longDay(date),
     day: {
-      jumpLabel: formatBuffaloDate(date, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: undefined,
-      }),
+      jumpLabel: shortDay(date),
     },
     // A day reads in the order it happens; what gave no time comes last.
     rows: rows
@@ -130,27 +113,13 @@ function dayGroups(
 }
 
 function eventNodes(
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
   hostSlug: HostSlugLookup,
 ): EventNode[] {
   return rows
     .slice(0, MAX_EVENT_NODES)
     .map(({ event, date }) => occurrenceJsonLd(event, date, hostSlug))
     .filter((node) => node !== null);
-}
-
-/** The listing's first appearance, so lastmod moves only when an event is new. */
-function newestFirstSeen(
-  rows: readonly DatedHolidayEvent[],
-  firstSeenAt?: (event: PublishedEvent) => string | undefined,
-): string | undefined {
-  if (!firstSeenAt) {
-    return newestCheckedAt(rows);
-  }
-  return rows
-    .map(({ event }) => firstSeenAt(event) ?? event.checkedAt)
-    .sort()
-    .at(-1);
 }
 
 /** Every theme with its upcoming count, in taxonomy order. */
@@ -243,7 +212,7 @@ interface TimedEvent {
 
 /** New Year's Eve itself, in the order the day happens. */
 function newYearsEveDay(
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
   year: number,
 ): TimedEvent[] {
   const eve = `${year}-12-31`;
@@ -286,7 +255,7 @@ function timedList(events: readonly TimedEvent[], limit: number): string {
     if (place) {
       places.add(place);
     }
-    const detail = [start === null ? null : shortClockLabel(start), place]
+    const detail = [start === null ? null : formatClock(start, "6 pm"), place]
       .filter(Boolean)
       .join(", ");
     named.push(`${event.name}${detail ? ` (${detail})` : ""}`);
@@ -298,12 +267,12 @@ function timedList(events: readonly TimedEvent[], limit: number): string {
 function ballDropSentence(drop: TimedEvent): string {
   const place = venueAndTown(drop.event);
   return `Buffalo's ball drop celebration ${
-    drop.start === null ? "is" : `starts at ${shortClockLabel(drop.start)}`
+    drop.start === null ? "is" : `starts at ${formatClock(drop.start, "6 pm")}`
   } on ${longDay(drop.date)}${place ? `, at ${place}` : ""}.`;
 }
 
 function newYearsEveAnswers(
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
   year: number,
 ): EventAnswer[] {
   const day = newYearsEveDay(rows, year);
@@ -366,7 +335,7 @@ function newYearsEveAnswers(
 
 function countAnswer(
   question: string,
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
 ): EventAnswer | null {
   if (rows.length === 0) {
     return null;
@@ -384,7 +353,7 @@ function countAnswer(
 
 function freeAnswer(
   question: string,
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
 ): EventAnswer | null {
   const free = rows.filter(({ event }) => event.admission === "free");
   if (free.length === 0) {
@@ -398,10 +367,7 @@ function freeAnswer(
   };
 }
 
-function inMonth(
-  rows: readonly DatedHolidayEvent[],
-  yearMonth: string,
-): DatedHolidayEvent[] {
+function inMonth(rows: readonly DatedEvent[], yearMonth: string): DatedEvent[] {
   return rows.filter(({ date }) => date.startsWith(yearMonth));
 }
 
@@ -509,7 +475,7 @@ const THEME_QUESTIONS: Record<HolidayThemeSlug, readonly NamedQuestion[]> = {
 
 function themeAnswers(
   theme: HolidayTheme,
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
   events: readonly PublishedEvent[],
   today: string,
   year: number,
@@ -584,7 +550,7 @@ export function holidayThemeTitle(
 }
 
 function holidayIntro(
-  rows: readonly DatedHolidayEvent[],
+  rows: readonly DatedEvent[],
   today: string,
   window: { start: string; end: string },
   noun: string,
@@ -740,7 +706,7 @@ const HUB_ORDER: readonly HolidayThemeSlug[] = [
 export function seasonalEvents(
   events: readonly PublishedEvent[],
   today: string,
-): { theme: HolidayTheme; rows: DatedHolidayEvent[] }[] {
+): { theme: HolidayTheme; rows: DatedEvent[] }[] {
   const seen = new Set<string>();
   return HUB_ORDER.map((slug) => {
     const theme = HOLIDAY_THEMES.find((candidate) => candidate.slug === slug)!;
@@ -794,14 +760,7 @@ export function buildHolidayHubPage(
   const sections = seasonalEvents(events, today).filter(
     (section) => section.rows.length > 0,
   );
-  const all = sections
-    .flatMap((section) => section.rows)
-    .sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) ||
-        a.event.name.localeCompare(b.event.name) ||
-        a.event.id.localeCompare(b.event.id),
-    );
+  const all = sections.flatMap((section) => section.rows).sort(byDateThenName);
   const themes = summarizeHolidayThemes(events, today);
   const themeCounts = themes
     .filter((theme) => theme.count > 0 && HUB_ORDER.includes(theme.slug))
@@ -847,27 +806,18 @@ export function buildHolidayHubPage(
 export function indexableHolidayPages(
   events: readonly PublishedEvent[],
   today: string,
-  firstSeenAt?: (event: PublishedEvent) => string | undefined,
-): { path: string; lastModified: string | undefined }[] {
-  const all = seasonalEvents(events, today).flatMap((section) => section.rows);
-  const themes = HOLIDAY_THEMES.map((theme) => ({
-    theme,
-    rows: upcomingHolidayEvents(theme, events, today),
-  }));
+): IndexableListPage[] {
+  const hub = seasonalEvents(events, today).flatMap(({ rows }) => rows);
   return [
-    ...(all.length >= MIN_INDEXABLE_HOLIDAY_EVENTS
-      ? [
-          {
-            path: HOLIDAYS_PATH,
-            lastModified: newestFirstSeen(all, firstSeenAt),
-          },
-        ]
-      : []),
-    ...themes
-      .filter(({ rows }) => rows.length >= MIN_INDEXABLE_HOLIDAY_EVENTS)
-      .map(({ theme, rows }) => ({
-        path: holidayThemePath(theme.slug),
-        lastModified: newestFirstSeen(rows, firstSeenAt),
-      })),
-  ];
+    { path: HOLIDAYS_PATH, rows: hub },
+    ...HOLIDAY_THEMES.map((theme) => ({
+      path: holidayThemePath(theme.slug),
+      rows: upcomingHolidayEvents(theme, events, today),
+    })),
+  ]
+    .filter(({ rows }) => rows.length >= MIN_INDEXABLE_HOLIDAY_EVENTS)
+    .map(({ path, rows }) => ({
+      path,
+      events: rows.map(({ event }) => event),
+    }));
 }

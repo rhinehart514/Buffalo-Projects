@@ -9,6 +9,7 @@ import {
   type RecordProject,
   type RecordSource,
   type SourceKind,
+  SOURCE_KIND_FACTS,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
@@ -17,7 +18,6 @@ import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   authorize,
   countsInPublic,
-  OUTSIDE_KINDS,
   readBySource,
   releaseCounts,
   sourceStandsBehind,
@@ -53,18 +53,24 @@ import {
   USAGE_NAME,
   type SkeletonTrackSlots,
 } from "./skeleton";
-import { loadProject, readProjectFacts } from "./store";
+import { readProjectFacts } from "./sourceReadStore";
+import { loadProject } from "./store";
 
-import { calendarDay } from "@/time/buffaloDate";
+import {
+  buffaloDayNumber,
+  BUFFALO_TIME_ZONE,
+  calendarDay,
+} from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
-// A project's readings (docs/product.md, 12/14): our own measures, read only
+// A project's readings (docs/product.md): our own measures, read only
 // from evidence a connected source wrote itself (`readBySource`), plus the
 // one plain fact that heads it. What the table, the project page and
 // buffalo.project show to the project's own people. A private source
 // (Stripe, Plausible, a private repo) counts there only when the caller asks
 // for `privateSources`; a public card and a Team's table never do. For those
 // same people only, work their own agent reported on a source we never read
-// (12/17) counts too, and `reported` says how much of it there is. Stage, a
+// counts too, and `reported` says how much of it there is. Stage, a
 // public page and anything a reader of ours already read never take a word
 // for it.
 
@@ -129,7 +135,6 @@ const PAGE = 2000;
 const WINDOW_LIMIT = 20_000;
 /** Older evidence read per kind for the skeleton. */
 const HISTORY_PER_KIND = 200;
-const DAY_MS = 86_400_000;
 
 export interface ProjectReadings {
   /** The first day of the twelve-week window, Buffalo date (YYYY-MM-DD). */
@@ -223,31 +228,15 @@ export interface MeasureReports {
    * Went live: a deploy source; a package, whose every version is dated
    * going out; or a repository or shop that has ever shown a release (one
    * with none can't say). A channel, events page or campaign counts toward
-   * Used, never live (`AUDIENCE_KINDS`).
+   * Used, never live.
    */
   readonly live: boolean;
   /** Agent help: the share of saved work, read from a repository. */
   readonly saved: boolean;
 }
 
-/**
- * Kinds whose evidence counts as progress (visitors are a reading, not work).
- * A site is not one: all it records is that we checked it answered.
- */
-const PROGRESS_KINDS: ReadonlySet<SourceKind> = new Set([
-  "repo",
-  "deploy",
-  "device",
-  "store",
-  "business",
-  "doc",
-  "tool",
-  "payments",
-  ...OUTSIDE_KINDS,
-]);
-
-/** Kinds whose every read item is something shipped with its date: a package's versions. */
-const PUBLISHED_KINDS: ReadonlySet<SourceKind> = new Set(["package"]);
+const showsProgress = (kind: SourceKind) =>
+  SOURCE_KIND_FACTS[kind].work !== null;
 
 /** Which measures these sources can report, from what they have ever shown. */
 export function measureReports(
@@ -259,13 +248,14 @@ export function measureReports(
     track.slots.some((slot) => slot.id === "live" && slot.filled),
   );
   return {
-    progress: connected.some((kind) => PROGRESS_KINDS.has(kind)),
-    live:
-      connected.includes("deploy") ||
-      // Every version published is dated going live.
-      connected.some((kind) => PUBLISHED_KINDS.has(kind)) ||
-      ((connected.includes("repo") || connected.includes("store")) &&
-        (liveInWindow || liveSlot)),
+    progress: connected.some(showsProgress),
+    live: connected.some((kind) => {
+      const { wentLive } = SOURCE_KIND_FACTS[kind];
+      return (
+        wentLive === "always" ||
+        (wentLive !== null && (liveInWindow || liveSlot))
+      );
+    }),
     saved: connected.includes("repo"),
   };
 }
@@ -280,7 +270,7 @@ function laneDays(
   ) as Record<Lane, number[]>;
   for (const event of events) {
     const lane = laneOf(event, sourceOf);
-    const day = buffaloDay(Date.parse(event.at)) - first;
+    const day = buffaloDayNumber(Date.parse(event.at)) - first;
     if (lane && day >= 0 && day < MEASURE_DAYS) {
       lanes[lane][day]! += 1;
     }
@@ -288,21 +278,8 @@ function laneDays(
   return lanes;
 }
 
-const dayFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-function buffaloDay(instant: number): number {
-  return Math.floor(
-    Date.parse(`${dayFormat.format(instant)}T00:00:00Z`) / DAY_MS,
-  );
-}
-
 const longDate = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   weekday: "short",
   month: "short",
   day: "numeric",
@@ -337,7 +314,7 @@ export function focusLine(input: {
   if (input.connected.length === 0) {
     return "No source is connected, so nothing has been read yet.";
   }
-  if (!input.connected.some((kind) => PROGRESS_KINDS.has(kind))) {
+  if (!input.connected.some(showsProgress)) {
     return "Nothing connected shows work on it yet.";
   }
   if (!input.lastEvidenceAt) {
@@ -453,7 +430,7 @@ export function readingsFrom(
     sourced.flatMap((event) => asMeasureEvent(event, sourceOf)),
     now,
   );
-  const today = buffaloDay(now.getTime());
+  const today = buffaloDayNumber(now.getTime());
   const first = today - MEASURE_DAYS + 1;
   const lanes = laneDays(sourced, first, sourceOf);
   const sourceDays: Record<string, number[]> = Object.fromEntries(
@@ -464,7 +441,7 @@ export function readingsFrom(
   );
   const reached = Array.from({ length: MEASURE_DAYS }, () => 0);
   for (const event of sourced) {
-    const day = buffaloDay(Date.parse(event.at)) - first;
+    const day = buffaloDayNumber(Date.parse(event.at)) - first;
     if (day < 0 || day >= MEASURE_DAYS) {
       continue;
     }
@@ -500,7 +477,7 @@ export function readingsFrom(
       .sort()
       .at(-1) ?? null;
   const sinceEvidence = lastEvidenceAt
-    ? today - buffaloDay(Date.parse(lastEvidenceAt))
+    ? today - buffaloDayNumber(Date.parse(lastEvidenceAt))
     : null;
   const connected = [...new Set(counted.map((source) => source.kind))];
   const lastCheck = sourced
@@ -554,7 +531,7 @@ export function readingsFrom(
     ),
     evidence: evidenceOf(sourced, counted, {
       days: MEASURE_DAYS,
-      dayOf: (event) => buffaloDay(Date.parse(event.at)) - first,
+      dayOf: (event) => buffaloDayNumber(Date.parse(event.at)) - first,
       isLive,
       isProgress,
     }),

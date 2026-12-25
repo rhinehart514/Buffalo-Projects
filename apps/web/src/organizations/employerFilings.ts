@@ -1,8 +1,6 @@
 import { z } from "zod";
 
-import type { OrganizationIdentityEvidence } from "./identityEvidence";
-
-import { organizationIdentity } from "@/publicData/identity";
+import { LEGAL_FORMS } from "@/publicData/employerNames";
 
 /**
  * Organizations known to employ people in Western New York because they
@@ -43,8 +41,7 @@ export const EmployerFilingsSchema = z.strictObject({
 });
 export type EmployerFilings = z.infer<typeof EmployerFilingsSchema>;
 
-const LEGAL_SUFFIX =
-  /[,.]?\s+(?:incorporated|corporation|company|limited|inc|llc|l\.l\.c|corp|co|ltd|lp|llp|pllc|pc|p\.c)\.?$/iu;
+const LEGAL_SUFFIX = new RegExp(`[,.]?\\s+(?:${LEGAL_FORMS})\\.?$`, "iu");
 
 /** "MOOG, INC." is the organization "MOOG": trailing legal forms drop. */
 export function filedOrganizationName(name: string): string {
@@ -56,21 +53,4 @@ export function filedOrganizationName(name: string): string {
     }
     current = next;
   }
-}
-
-/**
- * The same identity evidence openings and events give, so a filed employer and
- * an employer with published openings resolve to one Organization.
- */
-export function employerFilingEvidence(
-  filings: EmployerFilings,
-): OrganizationIdentityEvidence[] {
-  return filings.filings.map((filing) => {
-    const identity = organizationIdentity(filedOrganizationName(filing.name));
-    return {
-      id: identity.id,
-      name: identity.name,
-      observedAt: filings.retrievedAt,
-    };
-  });
 }

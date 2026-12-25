@@ -30,13 +30,13 @@ import { Input } from "@/components/ui/Input";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
 import { CheckCircle, UserCheck } from "@/icons";
-import {
-  authorizedRequest,
-  ClientRequestError,
-} from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
 import type { People } from "@/projectRecord/contracts";
 import type { HandoffRead } from "@/projectRecord/handoffStore";
+import {
+  authorizedRequest,
+  ClientRequestError,
+} from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 /*

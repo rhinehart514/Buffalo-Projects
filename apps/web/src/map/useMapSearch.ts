@@ -6,9 +6,8 @@ import {
   type PublicSearchConversationTurn,
   type PublicSearchResponse,
   type RemovableCriterion,
-} from "./searchContract";
-import type { PublicMapLayer } from "./types";
-
+} from "@/search/searchContract";
+import type { PublicMapLayer } from "@/search/types";
 import { analyticsChoiceHeaders } from "@/services/analyticsConsent";
 
 /** Organizations, events, and places shown for one answered search. */

@@ -12,10 +12,10 @@ import {
   CLAUDE_ISSUER,
   completeClaudeSignIn,
   verifyClaudeIdToken,
-  type ClaudeAccountPorts,
   type ClaudeIdentity,
 } from "./signIn";
 
+import type { ProviderAccountPorts } from "@/builders/providerSignIn";
 import { isClaudeConnectorReturn, offerClaudeDoor } from "@/lib/claudeDoor";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -285,7 +285,7 @@ function accounts() {
     Object.assign(Object.create(null) as UserRecord, user);
   const notFound = () =>
     Object.assign(new Error("not found"), { code: "auth/user-not-found" });
-  const auth: ClaudeAccountPorts["auth"] = {
+  const auth: ProviderAccountPorts["auth"] = {
     getUserByEmail: async (email: string) => {
       const found = [...users.values()].find((user) => user.email === email);
       if (!found) {
@@ -315,7 +315,7 @@ function accounts() {
     },
     createCustomToken: async (uid: string) => `token-for-${uid}`,
   };
-  const ports: ClaudeAccountPorts = {
+  const ports: ProviderAccountPorts = {
     db,
     auth,
     createBuilder: async (uid, handle, builder) => {

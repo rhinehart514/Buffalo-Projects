@@ -1,6 +1,7 @@
 import { recordIdSchema, sharedNoteInputSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import {
   sharedNotesOf,
@@ -9,7 +10,6 @@ import {
   type SharedNoteRead,
 } from "@/projectRecord/shareLinks";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

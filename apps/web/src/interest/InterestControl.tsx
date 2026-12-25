@@ -16,14 +16,16 @@ import {
   type InterestState,
   type InterestTarget,
 } from "./contracts";
+import type { interestDoor } from "./doorIntent";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { Check } from "@/icons";
-import { watchSignedIn } from "@/presence/clientAuth";
+import { watchSignedIn } from "@/services/http/clientAuth";
 
 export interface InterestChoice {
   level: InterestLevel;
@@ -157,10 +159,12 @@ export function InterestControl({
           quiet
           fill
           actionLabel={choice.label}
-          intent={{
-            kind: "interest",
-            payload: { target, level: choice.level, label, href },
-          }}
+          intent={doorIntent<typeof interestDoor>("interest", {
+            target,
+            level: choice.level,
+            label,
+            href,
+          })}
           sentNote={signedOutDoor.sentNote}
         />
       </div>

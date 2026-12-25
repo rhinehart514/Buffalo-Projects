@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 
+import type { EventsRead } from "@/events/publicIndex";
 import type { EventListRow, HostSlugLookup } from "@/events/topicPages";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import { breadcrumbList } from "@/lib/jsonLd";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
+import { organizationReaders } from "@/organizations/publicReaders";
 
 /** Host organization pages derived from the same published events. */
-export function hostSlugLookup(): HostSlugLookup {
-  const find = createDerivedPublicOrganizationLookup();
+export function hostSlugLookup(
+  jobs: PublishedJobsSnapshot,
+  events: EventsRead,
+): HostSlugLookup {
+  const find = createDerivedPublicOrganizationLookup({
+    readers: organizationReaders(jobs, events),
+  });
   return (organizationId) => find(organizationId)?.slug ?? null;
 }
 

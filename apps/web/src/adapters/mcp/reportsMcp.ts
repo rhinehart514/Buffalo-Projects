@@ -12,9 +12,13 @@ import {
 } from "@/citations/live";
 import { ONET_ATTRIBUTION, socCode } from "@/jobs/occupations";
 import { JOBS_DATA_LICENSE_URL } from "@/lib/jsonLd";
-import { agentPageUrl, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { agentPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { matchesWords } from "@/lib/wordMatch";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  type BuffaloNowProjection,
+  readBuffaloNowProjection,
+} from "@/queries/buffaloNow";
 import {
   listJobRoles,
   MIN_PAY_SAMPLE,
@@ -706,8 +710,11 @@ export function readPayByRole(
   read: () => {
     roles: readonly JobRoleSummary[];
     checkedAt: string;
-  } = readJobRoles,
-  readOccupation: typeof readOccupationFigures = readOccupationFigures,
+  },
+  readOccupation: (
+    occupation: string,
+    limit: number,
+  ) => z.infer<typeof occupationResultSchema>,
 ): z.infer<typeof getPayByRoleOutputSchema> {
   const { roles, checkedAt } = read();
   // An occupation without a role narrows rows to the same occupation; its
@@ -763,11 +770,6 @@ export function readOccupationFigures(
     diagrams: (code: string) => CitationDiagrams | null;
     occupations: () => readonly { socCode: string; title: string }[];
     pathFor: (soc: string) => string | null;
-  } = {
-    kit: citationKit,
-    diagrams: citationDiagrams,
-    occupations: citationOccupations,
-    pathFor: citationKitPathFor,
   },
 ): z.infer<typeof occupationResultSchema> {
   const query = occupation.trim();
@@ -969,8 +971,7 @@ export function readIndustryEmployment(
 }
 
 /** The same role list /jobs/pay reads: current openings, newest check. */
-function readJobRoles() {
-  const projection = getBuffaloNowProjection();
+function readJobRoles(projection: BuffaloNowProjection) {
   let newestCheck: string | undefined;
   for (const job of projection.data.jobs) {
     if (newestCheck === undefined || job.checkedAt > newestCheck) {
@@ -981,6 +982,24 @@ function readJobRoles() {
     roles: listJobRoles(projection),
     checkedAt: newestCheck ?? projection.generatedAt,
   };
+}
+
+/** get_pay_by_role, read from what is published now. */
+export function publishedPayByRole(
+  input: z.infer<typeof getPayByRoleInputSchema>,
+  projection: BuffaloNowProjection,
+): z.infer<typeof getPayByRoleOutputSchema> {
+  return readPayByRole(
+    input,
+    () => readJobRoles(projection),
+    (occupation, limit) =>
+      readOccupationFigures(occupation, limit, {
+        kit: (code) => citationKit(code, projection),
+        diagrams: citationDiagrams,
+        occupations: () => citationOccupations(projection),
+        pathFor: citationKitPathFor,
+      }),
+  );
 }
 
 function jsonResult<T extends object>(result: T) {
@@ -1015,7 +1034,8 @@ export function registerReportsMcpTools(server: McpServer): void {
       outputSchema: getPayByRoleOutputSchema,
       annotations: READ_ONLY,
     },
-    (input) => jsonResult(readPayByRole(input)),
+    async (input) =>
+      jsonResult(publishedPayByRole(input, await readBuffaloNowProjection())),
   );
 
   server.registerTool(

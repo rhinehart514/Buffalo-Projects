@@ -3,11 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LearnAiBuffaloGuide from "../learn-ai-buffalo/page";
 
-import {
-  guideModifiedAt,
-  upcomingTechEvents,
-} from "@/components/public/guides/guideDates";
-import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
+import { guideModifiedAt, upcomingTechEvents } from "../_lib/guideDates";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "../_lib/guideReviews";
+
+import { bundledEventContext } from "@/test/publishedReads";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -30,7 +29,7 @@ describe("AI guide dates", () => {
   });
 
   it("lists upcoming tech events and dates the article by them", async () => {
-    const upcoming = upcomingTechEvents();
+    const upcoming = upcomingTechEvents(bundledEventContext());
     render(await LearnAiBuffaloGuide());
 
     const script = document.querySelector('script[type="application/ld+json"]');

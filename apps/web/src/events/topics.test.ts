@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
+import {
+  groupByWeek,
+  hostsOf,
+  upcomingEvents,
+  weekBucket,
+} from "./datedEvents";
 import {
   EVENT_TOPICS,
   EVENT_TOPIC_SLUGS,
-  buffaloWeek,
-  eventTimeLabel,
   eventTopicsFor,
   findEventTopic,
-  groupByWeek,
-  thisWeekEvents,
-  topicHosts,
   upcomingTopicEvents,
-  weekBucket,
   type EventTopicInput,
 } from "./topics";
+import { bundledEvents } from "@/test/publishedReads";
 
 function slugs(input: Partial<EventTopicInput>) {
   return eventTopicsFor({
@@ -30,7 +30,7 @@ function slugs(input: Partial<EventTopicInput>) {
 // A real published event for its shape, read on a fixed day so the fixture
 // is the same whichever day the tests run. Its name, type and host are blanked
 // so each row's topic comes only from what the row itself says.
-const base = getPublicEvents("2026-10-21")[0]!;
+const base = bundledEvents("2026-10-21")[0]!;
 function event(overrides: Partial<PublishedEvent>): PublishedEvent {
   return {
     ...base,
@@ -199,49 +199,18 @@ describe("event topic rules", () => {
 });
 
 describe("Buffalo weeks", () => {
-  it("runs Monday to Sunday", () => {
-    expect(buffaloWeek("2026-10-19")).toEqual({
-      start: "2026-10-19",
-      end: "2026-10-25",
-    });
-    expect(buffaloWeek("2026-10-25")).toEqual({
-      start: "2026-10-19",
-      end: "2026-10-25",
-    });
-    expect(buffaloWeek("2026-11-01")).toEqual({
-      start: "2026-10-26",
-      end: "2026-11-01",
-    });
-  });
-
   it("buckets dates into this week, next week, and later", () => {
     expect(weekBucket("2026-10-25", "2026-10-21")).toBe("this-week");
     expect(weekBucket("2026-10-26", "2026-10-21")).toBe("next-week");
     expect(weekBucket("2026-11-01", "2026-10-21")).toBe("next-week");
     expect(weekBucket("2026-11-02", "2026-10-21")).toBe("later");
   });
-});
 
-describe("eventTimeLabel", () => {
-  it("shows a stated range and a start alone when no end was published", () => {
-    expect(eventTimeLabel("2026-10-20 8:30 AM to 10:00 AM", "2026-10-20")).toBe(
-      "8:30 AM to 10:00 AM",
-    );
-    expect(eventTimeLabel("2026-10-20 6 PM", "2026-10-20")).toBe("6:00 PM");
-    expect(eventTimeLabel("2026-10-20", "2026-10-20")).toBeNull();
-  });
-
-  it("never ends a range on a different day than it starts", () => {
-    const run = "2026-11-13 7:30 PM to 2026-12-13 4:00 PM";
-    expect(eventTimeLabel(run, "2026-11-13")).toBe("7:30 PM");
-    expect(eventTimeLabel("2026-10-20 7:00 PM to 1:00 AM", "2026-10-20")).toBe(
-      "7:00 PM to 1:00 AM",
-    );
-  });
-
-  it("gives a run listed after its opening night no time", () => {
-    const run = "2026-11-13 7:30 PM to 2026-12-13 4:00 PM";
-    expect(eventTimeLabel(run, "2026-11-15")).toBeNull();
+  it("runs Monday to Sunday", () => {
+    expect(weekBucket("2026-10-25", "2026-10-19")).toBe("this-week");
+    expect(weekBucket("2026-10-25", "2026-10-25")).toBe("this-week");
+    expect(weekBucket("2026-10-26", "2026-10-25")).toBe("next-week");
+    expect(weekBucket("2026-11-01", "2026-11-01")).toBe("this-week");
   });
 });
 
@@ -292,12 +261,6 @@ describe("topic listings", () => {
     ]);
   });
 
-  it("lists the rest of this week for every topic", () => {
-    expect(thisWeekEvents(rows, today).map((row) => row.event.id)).toEqual([
-      "a",
-    ]);
-  });
-
   it("lists a run under way today, never under a day that has passed", () => {
     const run = event({
       id: "run",
@@ -307,13 +270,13 @@ describe("topic listings", () => {
       rangeEndDate: "2026-11-13",
     });
     expect(
-      thisWeekEvents([run], today).map((row) => [row.event.id, row.date]),
+      upcomingEvents([run], today).map((row) => [row.event.id, row.date]),
     ).toEqual([["run", today]]);
   });
 
   it("ranks hosts by how many listings they post", () => {
     const tech = upcomingTopicEvents(findEventTopic("tech")!, rows, today);
-    expect(topicHosts(tech)).toEqual([
+    expect(hostsOf(tech)).toEqual([
       {
         organizationId: base.organization.id,
         name: base.organization.name,

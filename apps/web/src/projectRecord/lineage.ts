@@ -8,11 +8,16 @@ import {
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import {
+  projectRef,
+  RECORD_COLLECTIONS,
+  findProject,
+} from "./collectionsStore";
 import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
-import { loadProject, writeInternalEvent } from "./store";
+import { writeInternalEvent } from "./eventLogStore";
+import { loadProject } from "./store";
 
-// Back burner and fork (docs/product.md, 12/14). A project on the back burner
+// Back burner and fork (docs/product.md). A project on the back burner
 // is stored as status "paused": its record stays, the nightly read skips it
 // (read/refresh.ts), and it leaves the main table. Forking starts a new
 // project from one: the owners' notes come along; sources, evidence and
@@ -136,7 +141,7 @@ async function readable(
   id: string,
   at: string,
 ): Promise<LineageLink | null> {
-  const project = await loadProject(db, id).catch(() => null);
+  const project = await findProject(db, id);
   if (!project) {
     return null;
   }

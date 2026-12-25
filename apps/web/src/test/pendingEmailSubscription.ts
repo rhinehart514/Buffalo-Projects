@@ -1,6 +1,6 @@
 import type { EmailSubscription } from "@/alerts/emailSubscriptions";
 import { normalizeEmail } from "@/alerts/emailSubscriptions";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
 
 /**
  * A legacy email-only subscription as the retired sign-up left it: one

@@ -1,9 +1,15 @@
 import { JSDOM } from "jsdom";
+import { z } from "zod";
 
 import { normalizeLocation } from "../normalize";
 import type { RawJobPosting } from "../types";
-import { findWnyMunicipality } from "../wnyMunicipalities";
 
+import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
 import {
   boundedInteger,
   buildSource,
@@ -12,7 +18,7 @@ import {
   collectorResult,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type { CollectorResult, RecruitFrontCollectorConfig } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -20,6 +26,27 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { findWnyMunicipality } from "@/places/wnyMunicipalities";
+
+const recruitFrontConfig = {
+  /**
+   * Any RecruitFront tenant origin, e.g. `https://ktufsd.recruitfront.com`.
+   * Every tenant's `/JobBoard` lists the openings of all RecruitFront
+   * districts in New York.
+   */
+  boardUrl: z.string(),
+  /** Tenant subdomains (districts and BOCES) whose openings are kept. */
+  tenants: strings,
+  maxJobs: count.optional(),
+};
+
+type RecruitFrontCollectorConfig = CollectorConfig<typeof recruitFrontConfig>;
+
+export const recruitFrontCollector = defineCollector({
+  name: "recruitfront-board",
+  config: recruitFrontConfig,
+  collect: collectRecruitFrontJobsResult,
+});
 
 /**
  * RecruitFront, the applicant system many New York school districts and
@@ -30,7 +57,7 @@ import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
  * named in each posting's JSON-LD is its employer.
  */
 
-export interface RecruitFrontBoardRow {
+interface RecruitFrontBoardRow {
   tenant: string;
   externalId: string;
   url: string;

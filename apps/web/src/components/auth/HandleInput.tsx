@@ -11,7 +11,7 @@ import {
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { CheckCircle, Loader2, XCircle } from "@/icons";
-import { ANIMATIONS } from "@/lib/animations";
+import { settle } from "@/lib/animations";
 import { sanitizeHandle } from "@/lib/handle";
 
 export type { HandleStatus };
@@ -101,7 +101,7 @@ export function HandleInput({
           {showAvailable && (
             <m.p
               key="available"
-              variants={ANIMATIONS.settle.resolve(reduce)}
+              variants={settle.resolve(reduce)}
               initial="initial"
               animate="animate"
               exit="exit"

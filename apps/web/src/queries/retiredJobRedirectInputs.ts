@@ -1,7 +1,7 @@
 import { listJobCollectionSlugs } from "./jobCollections";
 import { listJobRoles } from "./jobRoles";
 
-import type { JobHistory } from "@/changes/jobHistory";
+import type { JobHistory } from "@/jobs/history/jobHistory";
 import type { PublishedOpeningRead } from "@/jobs/publicRead";
 import type {
   RetiredJobRedirectInputs,

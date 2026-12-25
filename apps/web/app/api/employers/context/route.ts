@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { readEmployerContext } from "@/composition/employerContext";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

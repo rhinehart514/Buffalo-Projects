@@ -1,31 +1,30 @@
 import "server-only";
 
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import type { DocumentData, Firestore } from "firebase-admin/firestore";
 
-import {
-  isFreshAnswer,
-  type EmployerAnswer,
-  type PublishedAnswer,
-} from "./employerAnswer";
 import {
   employerReadLinkSchema,
   READ_LINK_DAYS,
   type EmployerReadLink,
   type ReadQuestion,
 } from "./employerRead";
-import { EMPLOYER_READS_COLLECTION } from "./storagePaths";
 
+import { hashToken } from "@/lib/hashToken";
+import {
+  isFreshAnswer,
+  type EmployerAnswer,
+  type PublishedAnswer,
+} from "@/organizationRecord/employerAnswer";
+import { EMPLOYER_READS_COLLECTION } from "@/organizationRecord/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 // employerReads/{sha256(token)}   one private link: who it went to, what it asks, what they published
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/u;
 const ID_PATTERN = /^[0-9a-f]{64}$/u;
-
-const digest = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
 
 export const isEmployerReadToken = (value: string): boolean =>
   TOKEN_PATTERN.test(value);
@@ -118,7 +117,7 @@ export function createEmployerReadStore(
   db: Firestore = adminDb,
 ): EmployerReadStore {
   const collection = () => db.collection(EMPLOYER_READS_COLLECTION);
-  const ref = (token: string) => collection().doc(digest(token));
+  const ref = (token: string) => collection().doc(hashToken(token));
 
   return {
     async create(input) {
@@ -134,7 +133,7 @@ export function createEmployerReadStore(
         createdBy: input.createdBy,
         createdAt: now.toISOString(),
         expiresAt: new Date(
-          now.getTime() + READ_LINK_DAYS * 86_400_000,
+          now.getTime() + READ_LINK_DAYS * DAY_MS,
         ).toISOString(),
         revokedAt: null,
         firstOpenedAt: null,

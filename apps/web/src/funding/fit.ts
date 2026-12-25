@@ -46,13 +46,13 @@ export const FUNDING_AGES = [
   "under-4y",
   "4y-plus",
 ] as const;
-export const FUNDING_AGE_LABELS: Record<(typeof FUNDING_AGES)[number], string> =
-  {
-    "not-started": "Not operating yet",
-    "under-6m": "Under 6 months",
-    "under-4y": "6 months to 4 years",
-    "4y-plus": "4 years or more",
-  };
+export type FundingAge = (typeof FUNDING_AGES)[number];
+export const FUNDING_AGE_LABELS: Record<FundingAge, string> = {
+  "not-started": "Not operating yet",
+  "under-6m": "Under 6 months",
+  "under-4y": "6 months to 4 years",
+  "4y-plus": "4 years or more",
+};
 
 export const FUNDING_TEAMS = ["up-to-5", "6-9", "10-100", "over-100"] as const;
 const TEAM_RANGES: Record<
@@ -129,7 +129,13 @@ export const fundingAnswersSchema = z
       ),
   })
   .strict();
-export type FundingAnswers = z.infer<typeof fundingAnswersSchema>;
+export type FundingAnswers = z.infer<typeof fundingAnswersSchema> & {
+  /**
+   * The ages a start year alone leaves possible, for a company already
+   * operating, when they differ. `age`, once known, stands over it.
+   */
+  ageIn?: readonly FundingAge[];
+};
 
 export type FundingCheckState = "pass" | "fail" | "unknown";
 
@@ -140,7 +146,18 @@ export interface FundingCheck {
   readonly quote: string;
 }
 
-export type FundingFitState = "open" | "unknown" | "not-for-you";
+/**
+ * `open`: every stated rule was decided and passed. `check`: every rule we
+ * can decide passes, or none is stated, and the page says something only a
+ * person can judge. `unknown`: a rule waits on an answer.
+ */
+export const FUNDING_FIT_STATES = [
+  "open",
+  "check",
+  "unknown",
+  "not-for-you",
+] as const;
+export type FundingFitState = (typeof FUNDING_FIT_STATES)[number];
 
 export interface FundingFit {
   readonly state: FundingFitState;
@@ -182,6 +199,18 @@ function placeState(
     : "fail";
 }
 
+/** Whether an age rule holds: decided only when every age still possible agrees. */
+function ageState(
+  answers: FundingAnswers,
+  holds: (age: FundingAge) => boolean,
+): FundingCheckState {
+  const ages = answers.age ? [answers.age] : (answers.ageIn ?? []);
+  if (!ages.length) {
+    return "unknown";
+  }
+  return ages.every(holds) ? "pass" : ages.some(holds) ? "unknown" : "fail";
+}
+
 /** Whether one stated rule holds for these answers. */
 export function checkFundingRule(
   rule: FundingRule,
@@ -191,15 +220,11 @@ export function checkFundingRule(
     case "place":
       return placeState(rule.places, answers.place);
     case "max-age":
-      if (!answers.age) {
-        return "unknown";
-      }
-      if (answers.age === "4y-plus") {
-        return "fail";
-      }
-      return rule.under === "6m" && answers.age === "under-4y"
-        ? "fail"
-        : "pass";
+      return ageState(
+        answers,
+        (age) =>
+          age !== "4y-plus" && !(rule.under === "6m" && age === "under-4y"),
+      );
     case "max-team": {
       if (!answers.team) {
         return "unknown";
@@ -222,6 +247,8 @@ export function checkFundingRule(
         return "unknown";
       }
       return answers.mwbeCertified ? "pass" : "fail";
+    case "operating":
+      return ageState(answers, (age) => age !== "not-started");
     case "note":
       return "unknown";
   }
@@ -229,8 +256,9 @@ export function checkFundingRule(
 
 /**
  * Which of a program's stated rules these answers meet. A failed rule rules
- * it out; an unanswered one leaves it open to check; notes are shown, never
- * decided. With no rules stated, nothing rules a founder out.
+ * it out, then an unanswered one waits on its answer. A note is shown, never
+ * decided, so a program with one left over, or with no rule to decide, is for
+ * the founder to check on its page and never reads as met.
  */
 export function fundingFit(
   program: { readonly rules: readonly FundingRule[] },
@@ -243,22 +271,27 @@ export function fundingFit(
       line: rule.line,
       quote: rule.quote,
     }));
+  const notes = program.rules
+    .filter((rule) => rule.kind === "note")
+    .map((rule) => ({ line: rule.line, quote: rule.quote }));
   return {
     state: checks.some((check) => check.state === "fail")
       ? "not-for-you"
       : checks.some((check) => check.state === "unknown")
         ? "unknown"
-        : "open",
+        : notes.length || !checks.length
+          ? "check"
+          : "open",
     checks,
-    notes: program.rules
-      .filter((rule) => rule.kind === "note")
-      .map((rule) => ({ line: rule.line, quote: rule.quote })),
+    notes,
   };
 }
 
+/** The one set of words for the answer, on every screen and to every agent. */
 export const FUNDING_FIT_LABELS: Record<FundingFitState, string> = {
-  open: "Meets the stated rules",
-  unknown: "Needs an answer",
+  open: "Stated rules fit",
+  check: "Check their page first",
+  unknown: "Needs one answer",
   "not-for-you": "Doesn't meet a stated rule",
 };
 
@@ -267,15 +300,25 @@ export function hasFundingAnswers(answers: FundingAnswers): boolean {
   return Object.values(answers).some((value) => value !== undefined);
 }
 
-const FIT_ORDER: Record<FundingFitState, number> = {
+/** The answer said to a person; nothing until they have given a fact to go on. */
+export function fundingFitLabel(
+  fit: FundingFitState,
+  answers: FundingAnswers,
+): string | null {
+  return hasFundingAnswers(answers) ? FUNDING_FIT_LABELS[fit] : null;
+}
+
+/** What they should look at first, before what needs an answer, before the rest. */
+export const FUNDING_FIT_ORDER: Record<FundingFitState, number> = {
   open: 0,
-  unknown: 1,
-  "not-for-you": 2,
+  check: 1,
+  unknown: 2,
+  "not-for-you": 3,
 };
 
 /**
- * Programs in the order a founder should look at them: open to them first,
- * then those needing fewest answers, then the rest; each group keeps the
+ * Programs in the order a founder should look at them: rules met first, then
+ * a page to check, then those needing fewest answers, then the rest; each group keeps the
  * list's soonest-deadline order. Orders programs for one founder, never people.
  */
 export function sortFundingByFit<
@@ -292,7 +335,8 @@ export function sortFundingByFit<
     }))
     .sort(
       (left, right) =>
-        FIT_ORDER[left.fit.state] - FIT_ORDER[right.fit.state] ||
+        FUNDING_FIT_ORDER[left.fit.state] -
+          FUNDING_FIT_ORDER[right.fit.state] ||
         left.fit.checks.filter((check) => check.state === "unknown").length -
           right.fit.checks.filter((check) => check.state === "unknown")
             .length ||

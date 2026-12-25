@@ -12,7 +12,7 @@ import { readTeamOnPage } from "./teamOnPage";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
-} from "./testFixtures";
+} from "@/organizationRecord/testFixtures";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 

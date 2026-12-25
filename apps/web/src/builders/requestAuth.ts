@@ -4,11 +4,11 @@ import {
   isBuilderAccountDeleting,
   isBuilderAccountDisabled,
 } from "@/domain/builderStatus";
+import { adminDb } from "@/services/firebaseAdmin";
 import {
   verifyNetworkSubject,
   type NetworkSubject,
-} from "@/lib/http/networkAuth";
-import { adminDb } from "@/services/firebaseAdmin";
+} from "@/services/http/networkAuth";
 
 /** Authenticate a Builder route while enforcing the current account lifecycle. */
 export async function verifyBuilderSubject(

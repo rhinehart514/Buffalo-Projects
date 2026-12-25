@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { AuthProviders } from "../auth-providers";
 
-import { PublicShell } from "@/components/public/PublicShell";
+import { PublicShell } from "@/shell/PublicShell";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },

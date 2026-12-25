@@ -51,6 +51,23 @@
 .rowPlace {
   color: var(--color-ink-2);
 }
+/* What to look for on its page, under the name, when that comes first. It is
+   read whole on every width: the last condition can be the one that matters. */
+.list td[data-phone] span:has(> .rowNotes) {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+  padding-block: calc(var(--spacing) * 2);
+  white-space: normal;
+}
+.rowNotes {
+  display: block;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-ui);
+  text-wrap: pretty;
+}
 /* A deadline inside two weeks is the one thing in the row that is urgent. */
 .soon {
   color: var(--color-ink);

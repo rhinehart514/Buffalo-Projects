@@ -3,11 +3,11 @@ import { createCitationKitHandlers } from "./handler";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { citationKit } from "@/citations/live";
 import { firestoreCitationKitStore } from "@/citations/store";
-import { enforce } from "@/lib/http/rateLimit";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { adminDb } from "@/services/firebaseAdmin";
+import { enforce } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/citation-kit   the viewer's saved occupations, with today's text
@@ -22,7 +22,10 @@ const handlers = createCitationKitHandlers({
     null,
   limit: (uid) => enforce("api.write", uid),
   store: firestoreCitationKitStore(adminDb),
-  kit: citationKit,
+  kits: async () => {
+    const projection = await readBuffaloNowProjection();
+    return (code) => citationKit(code, projection);
+  },
 });
 
 export const GET = handlers.GET;

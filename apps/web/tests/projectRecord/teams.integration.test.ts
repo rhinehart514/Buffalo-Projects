@@ -76,6 +76,8 @@ async function projectWithCommits(
   days: readonly number[],
 ) {
   const owner = personGrant(uid);
+  // The repo sits under the GitHub account they signed in with, so it is theirs.
+  await db.collection("users").doc(uid).set({ githubLogin: uid });
   const project = await createProject(
     db,
     owner,
@@ -282,7 +284,7 @@ describe("a team's table", () => {
       }),
       "forbidden",
     );
-    // A key without the team scope, or limited to projects, reads no team.
+    // A key without the team scope reads no team.
     const plain = (await verifyAgentKey(
       db,
       (
@@ -309,7 +311,10 @@ describe("a team's table", () => {
       ).token,
       NOW,
     ))!;
-    await rejected(readTeamTable(db, limited, team.id, NOW), "forbidden");
+    // One limited to some projects reads only their rows.
+    const narrow = await readTeamTable(db, limited, team.id, NOW);
+    expect(narrow.limitedTo).toEqual([loom.id]);
+    expect(narrow.rows.map((row) => row.project.id)).toEqual([loom.id]);
 
     const table = await readTeamTable(db, agent, team.id, NOW);
     expect(table.team).toMatchObject({ id: team.id, role: "member" });

@@ -1,18 +1,17 @@
 import "server-only";
 
+import { cachedPublicRead } from "@/lib/publicReadCache";
 import {
   freezeOrganizationRecord,
   type OrganizationIdentityResolutionV1,
   type OrganizationRecordV1,
   type OrganizationSourceConnectionV1,
-} from "./contracts";
+} from "@/organizationRecord/contracts";
 import {
   createOrganizationRepository,
   OrganizationRepositoryError,
   type OrganizationRepository,
-} from "./repository";
-
-import { cachedPublicRead } from "@/lib/publicReadCache";
+} from "@/organizationRecord/repository";
 import { adminPublicReadDb } from "@/services/firebaseAdmin";
 
 /**

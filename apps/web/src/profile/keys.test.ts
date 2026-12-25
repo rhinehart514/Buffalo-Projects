@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 
-import { SINGLE_KEYS_STORAGE, setSingleKeys, shortcutAllowed } from "./keys";
+import { shortcutAllowed } from "./keys";
 
 function press(key: string, init: KeyboardEventInit = {}, on?: Element) {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, ...init });
@@ -20,7 +20,6 @@ function allowed(key: string, init: KeyboardEventInit = {}, on?: Element) {
 }
 
 afterEach(() => {
-  window.localStorage.clear();
   document.body.innerHTML = "";
 });
 
@@ -40,25 +39,5 @@ describe("shortcutAllowed", () => {
     const button = document.createElement("button");
     document.body.append(button);
     expect(allowed("Enter", {}, button)).toBe(false);
-  });
-
-  it("with single keys off, refuses letters, digits, Space and Enter", () => {
-    setSingleKeys(false);
-    expect(window.localStorage.getItem(SINGLE_KEYS_STORAGE)).toBe("off");
-    for (const key of ["n", "1", "z", " ", "Enter", "x"]) {
-      expect(allowed(key)).toBe(false);
-    }
-  });
-
-  it("with single keys off, still opens Keys and moves with the arrows", () => {
-    setSingleKeys(false);
-    expect(allowed("?")).toBe(true);
-    expect(allowed("ArrowDown")).toBe(true);
-  });
-
-  it("turns back on", () => {
-    setSingleKeys(false);
-    setSingleKeys(true);
-    expect(allowed("n")).toBe(true);
   });
 });

@@ -50,7 +50,7 @@
 
   --color-line: oklch(
     92% 0.004 286.3
-  ); /* #E4E4E7 dividers, inputs, rows, card edges (canvas, 12/17) */
+  ); /* #E4E4E7 dividers, inputs, rows, card edges (canvas) */
   --color-outline: oklch(0% 0 0 / 10%); /* the 1px edge inside a photo */
   --color-line-strong: oklch(
     87.1% 0.005 286.3

@@ -10,12 +10,10 @@ import {
 } from "../../_components/EmployerHiring";
 
 import { possessive } from "@/jobs/listingTrust";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { employerJobsPath } from "@/lib/pagePaths";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   employerHiringFacts,
   employerLocationDescription,
@@ -36,8 +34,12 @@ interface Props {
 export const revalidate = 86400;
 
 // Share computation between metadata and rendering, without caching across requests.
-const getCollection = cache((employer: string, location: string) =>
-  getEmployerLocationCollection(employer, location, getBuffaloNowProjection()),
+const getCollection = cache(async (employer: string, location: string) =>
+  getEmployerLocationCollection(
+    employer,
+    location,
+    await readBuffaloNowProjection(),
+  ),
 );
 
 /** Pages worth prebuilding; any other town an employer lists renders on request. */
@@ -54,11 +56,8 @@ export function generateStaticParams(): Array<{
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { employer, location }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const found = getCollection(employer, location);
+  const { employer, location } = await params;
+  const found = await getCollection(employer, location);
   if (!found) {
     return publicPageMetadata({ title: "Employer jobs not found" });
   }
@@ -73,11 +72,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerLocationJobsPage({ params }: Props) {
-  const [, { employer, location }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const found = getCollection(employer, location);
+  const { employer, location } = await params;
+  const found = await getCollection(employer, location);
   if (!found) {
     notFound();
   }
@@ -103,7 +99,7 @@ export default async function EmployerLocationJobsPage({ params }: Props) {
       trail={[
         {
           name: `${label} careers`,
-          url: `${SITE_URL}/jobs/employer/${employer}`,
+          url: `${SITE_URL}${employerJobsPath(employer)}`,
         },
       ]}
       more={
@@ -115,7 +111,7 @@ export default async function EmployerLocationJobsPage({ params }: Props) {
             townsTitle={`${label} jobs in other towns`}
             links={[
               {
-                href: `/jobs/employer/${employer}`,
+                href: employerJobsPath(employer),
                 label: `All ${label} jobs`,
               },
               ...(townPath

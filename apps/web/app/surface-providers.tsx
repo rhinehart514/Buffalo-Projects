@@ -14,8 +14,8 @@ function ApplyOpened() {
 }
 
 /**
- * Visual behavior retained by inherited public utilities without starting
- * auth, analytics, smooth scrolling, or the service worker on the cohort path.
+ * What every page needs to draw: motion, tooltips and the toaster. It starts
+ * neither sign-in nor analytics.
  */
 export function SurfaceProviders({ children }: { children: ReactNode }) {
   return (

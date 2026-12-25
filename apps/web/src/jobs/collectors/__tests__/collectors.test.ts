@@ -20,7 +20,7 @@ import {
   dayforceStatedPay,
 } from "../consider";
 import { collectWorkdayJobsResult } from "../workday";
-import { mayBeWnyListing } from "../../geography";
+import { mayBeWnyListing } from "@/places/geography";
 import {
   greenhousePage,
   jsonLdHtml,

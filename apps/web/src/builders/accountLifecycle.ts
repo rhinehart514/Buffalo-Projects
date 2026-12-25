@@ -6,6 +6,7 @@ import {
 } from "firebase-admin/firestore";
 
 import type { BuilderAccountStatus } from "@/domain/builderStatus";
+import { authUserNotFoundSchema } from "@/services/authErrors";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 export type BuilderAccountLifecycleErrorCode =
@@ -89,20 +90,11 @@ async function readBuilderInTransaction(
   return { ref, data, status: currentStatus(data) };
 }
 
-function isAuthUserNotFound(error: unknown): boolean {
-  return (
-    error !== null &&
-    typeof error === "object" &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "auth/user-not-found"
-  );
-}
-
 async function disableFirebaseAuth(uid: string): Promise<void> {
   try {
     await adminAuth.updateUser(uid, { disabled: true });
   } catch (error) {
-    if (isAuthUserNotFound(error)) {
+    if (authUserNotFoundSchema.safeParse(error).success) {
       return;
     }
     throw error;
@@ -110,7 +102,7 @@ async function disableFirebaseAuth(uid: string): Promise<void> {
   try {
     await adminAuth.revokeRefreshTokens(uid);
   } catch (error) {
-    if (!isAuthUserNotFound(error)) {
+    if (!authUserNotFoundSchema.safeParse(error).success) {
       throw error;
     }
   }

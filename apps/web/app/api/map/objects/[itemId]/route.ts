@@ -1,6 +1,6 @@
 import { createPublicMapObjectHandler } from "./handler";
 
-import { getPublicMapObjectInspector } from "@/composition/publicMap";
+import { getPublicMapObjectInspector } from "@/search/publicMapRead";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

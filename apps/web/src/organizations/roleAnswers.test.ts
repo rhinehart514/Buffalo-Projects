@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { OrganizationAdjustment } from "./adjustmentContracts";
+import type { OrganizationAdjustment } from "@/organizationRecord/adjustmentContracts";
 import { mergeRoleAnswers, publicRoleAnswers } from "./roleAnswers";
 
 const NOW = Date.parse("2026-11-18T15:00:00.000Z");

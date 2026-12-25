@@ -8,6 +8,7 @@ import {
 import { z } from "zod";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   connectKeySource,
   readSourcesOf,
@@ -61,7 +62,7 @@ async function asPerson<T>(
   const parsed = tokenSchema.safeParse(token);
   const subject = parsed.success
     ? await verifyBuilderSubject(
-        new Request("https://buffaloprojects.com/sources", {
+        new Request(`${PUBLIC_SITE_URL}/sources`, {
           headers: { Authorization: `Bearer ${parsed.data}` },
         }),
         { requireBuilder: true },

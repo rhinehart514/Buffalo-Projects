@@ -5,6 +5,7 @@
 import {
   InboxEvidenceSchema,
   type InboxCandidate,
+  type InboxMessage,
   type InboxRoute,
   type NeedsReviewReason,
 } from "./contracts";
@@ -184,4 +185,81 @@ export async function extractInboxEvents(input: {
         ? `${dropped.length} not used: ${dropped.slice(0, 3).join("; ")}`
         : null;
   return { candidates, note: note ? note.slice(0, 500) : null };
+}
+
+export interface InboxReader {
+  /** Null without TYPESAFE_API_KEY: messages wait as pending extraction. */
+  readonly jev: JevRunner | null;
+  readonly published: () =>
+    | readonly EventSourceRecord[]
+    | Promise<readonly EventSourceRecord[]>;
+}
+
+export async function extractMessage(
+  message: InboxMessage,
+  dependencies: InboxReader,
+  now: Date,
+): Promise<InboxMessage> {
+  if (message.content === null) {
+    return {
+      ...message,
+      extractionNote: "The email content was purged; nothing to read.",
+      updatedAt: now.toISOString(),
+    };
+  }
+  try {
+    const extraction = await extractInboxEvents({
+      markdown: message.content,
+      route: message.route,
+      now,
+      run: dependencies.jev,
+      published: await dependencies.published(),
+    });
+    if (extraction.candidates === null) {
+      return {
+        ...message,
+        status: "pending_extraction",
+        extractionNote: extraction.note,
+        updatedAt: now.toISOString(),
+      };
+    }
+    return {
+      ...message,
+      status: "in_review",
+      candidates: extraction.candidates,
+      extractionNote: extraction.note,
+      updatedAt: now.toISOString(),
+    };
+  } catch (error) {
+    return {
+      ...message,
+      status: "pending_extraction",
+      extractionNote:
+        `Extraction failed: ${error instanceof Error ? error.message : String(error)}`.slice(
+          0,
+          500,
+        ),
+      updatedAt: now.toISOString(),
+    };
+  }
+}
+
+export function applyExtraction(
+  current: InboxMessage,
+  original: InboxMessage,
+  extracted: InboxMessage,
+): InboxMessage {
+  if (
+    current.status !== "pending_extraction" ||
+    current.updatedAt !== original.updatedAt
+  ) {
+    return current;
+  }
+  return {
+    ...current,
+    status: extracted.status,
+    candidates: extracted.candidates,
+    extractionNote: extracted.extractionNote,
+    updatedAt: extracted.updatedAt,
+  };
 }

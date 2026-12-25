@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { type GoogleNotification } from "../src/searchNotifications/notificationContract";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
 /**
@@ -40,7 +41,7 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
-import { parseJobsSnapshot } from "../src/changes/jobs";
+import { parseJobsSnapshot } from "../src/jobs/history/jobChanges";
 import { EventsArtifactSchema } from "../src/events/schema";
 import { employerName, jobPath } from "../src/jobs/publicPresentation";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
@@ -59,9 +60,9 @@ import {
 } from "../src/searchNotifications/plan";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const JOBS_PATH = "src/data/jobs-snapshot.json";
-const DESCRIPTIONS_PATH = "src/data/job-descriptions.json";
-const EVENTS_PATH = "src/data/buffalo-events.json";
+const JOBS_PATH = bundledSnapshotFile("jobs");
+const DESCRIPTIONS_PATH = bundledSnapshotFile("descriptions");
+const EVENTS_PATH = bundledSnapshotFile("events");
 
 function git(...args: string[]): string {
   return execFileSync("git", args, {
@@ -106,7 +107,7 @@ function siteState(read: Read): PublishedSiteState {
   const jobs = parseJobsSnapshot(JsonTextSchema.parse(read(JOBS_PATH)));
   const descriptionsText = read(DESCRIPTIONS_PATH);
   const eventsText = read(EVENTS_PATH);
-  const firstSeenText = read("src/data/first-seen.json");
+  const firstSeenText = read(bundledSnapshotFile("firstSeen"));
   const firstSeen =
     firstSeenText === null
       ? {}

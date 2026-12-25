@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { OG_THEME } from "@/lib/ogTheme";
 import { liveOpenJobsSummary } from "@/reports/openJobsDataLive";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -9,8 +10,8 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamic = "force-static";
 
-export default function Image() {
-  const { live, history } = liveOpenJobsSummary();
+export default async function Image() {
+  const { live, history } = liveOpenJobsSummary(await readJobsSnapshot());
   const pay = Math.round(
     (live.payPosted.count / Math.max(live.payPosted.of, 1)) * 100,
   );

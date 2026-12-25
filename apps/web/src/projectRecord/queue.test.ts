@@ -5,7 +5,6 @@ import {
   ageWords,
   ESCALATE_DAYS,
   holderWords,
-  nextActionOf,
   queueOf,
   type QueueReading,
 } from "./queue";
@@ -273,22 +272,6 @@ describe("queueOf", () => {
         now: NOW,
       }),
     ).toEqual([]);
-  });
-
-  it("gives each project its next action: its first item", () => {
-    const queue = queueOf({
-      projects,
-      readings: { p1: reading({ sinceEvidence: 10 }), p2: reading() },
-      waiting: {
-        waiting: [handoff({ projectId: "p1" })],
-        asked: [],
-        people: {},
-      },
-      viewerUid: "me",
-      now: NOW,
-    });
-    expect(nextActionOf("p1", queue)?.key).toBe("handoff:h1");
-    expect(nextActionOf("p2", queue)).toBeNull();
   });
 });
 

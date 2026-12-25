@@ -89,7 +89,7 @@ export function isUnderNaics(code: string, parent: string): boolean {
   return !code.includes("-") && sector >= low && sector <= high;
 }
 
-export type IndustryFigure = {
+type IndustryFigure = {
   naics: string;
   title: string;
   digits: number;

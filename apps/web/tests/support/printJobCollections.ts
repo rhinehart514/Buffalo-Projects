@@ -1,6 +1,6 @@
-import { collectionHoldsIndex } from "../../src/changes/jobHistoryLedger";
+import { collectionHoldsIndex } from "../../src/jobs/history/jobHistoryLedger";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "../../src/jobs/publicPresentation";
-import { getBuffaloNowProjection } from "../../src/queries/buffaloNow";
+import { bundledBuffaloNow } from "../../src/queries/buffaloNow";
 import {
   getJobCollectionProjection,
   listJobCollectionSlugs,
@@ -13,7 +13,7 @@ import {
  * tsx because Playwright's ESM loader cannot import the snapshot JSON modules.
  */
 function collections(kind: JobCollectionKind) {
-  const buffaloNow = getBuffaloNowProjection();
+  const buffaloNow = bundledBuffaloNow();
   return listJobCollectionSlugs(kind, buffaloNow).flatMap((slug) => {
     const projection = getJobCollectionProjection(kind, slug, buffaloNow);
     if (!projection) {

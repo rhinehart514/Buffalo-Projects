@@ -117,7 +117,7 @@ function main() {
   run("node", ["scripts/check-architecture-boundaries.mjs"]);
   run("node", ["scripts/check-anti-slop-growth.mjs"]);
   run("node", ["scripts/check-live-data-tests.mjs"]);
-  // The one run of the UI drift audit in both `scripts/check` and `pnpm check`.
+  // The one run of the UI drift audit in `pnpm check`.
   run("node", ["apps/web/scripts/audit-ui-drift.mjs", "--check"]);
 }
 

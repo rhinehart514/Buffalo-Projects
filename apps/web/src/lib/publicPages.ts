@@ -1,6 +1,6 @@
 import type { Metadata, MetadataRoute } from "next";
 
-export const PUBLIC_SITE_URL = "https://buffaloprojects.com";
+import { PUBLIC_SITE_URL } from "./siteOrigin";
 
 export function publicPageUrl(path: string): string {
   return `${PUBLIC_SITE_URL}${path}`;

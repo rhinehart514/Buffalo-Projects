@@ -1,4 +1,10 @@
-import { projectPatchSchema, recordIdSchema } from "@buffalo/schema";
+import {
+  type addedAnswerSchema,
+  type Answer,
+  type projectAnswerSchema,
+  projectPatchSchema,
+  recordIdSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { readAdded } from "@/projectRecord/addedStore";
@@ -57,9 +63,20 @@ export function GET(request: Request, context: RouteContext) {
         throw error;
       },
     );
-    const read = { ...brief, people, joinAsks, measures, lineage, added };
+    const read = {
+      ...brief,
+      people,
+      joinAsks,
+      measures,
+      lineage,
+      added: added satisfies readonly Answer<typeof addedAnswerSchema>[],
+    };
     // Off, the key is absent: nothing says cards exist.
-    return buildJson(card === undefined ? read : { ...read, card });
+    return buildJson(
+      card === undefined
+        ? (read satisfies Answer<typeof projectAnswerSchema>)
+        : { ...read, card },
+    );
   });
 }
 

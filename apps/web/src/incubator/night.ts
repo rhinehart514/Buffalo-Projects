@@ -2,19 +2,10 @@ import {
   WEEKLY_COHORT_NIGHT,
   upcomingCohortNights,
 } from "@/incubator/weeklyNight";
-import { todayIso } from "@/time/buffaloDate";
-import { buffaloEpoch } from "@/time/buffaloDate";
-
-/** Formats a YYYY-MM-DD date without shifting it across time zones. */
-export function formatDate(date: string, options: Intl.DateTimeFormatOptions) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
-    ...options,
-    timeZone: "UTC",
-  });
-}
+import { buffaloEpoch, formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const longDate = (date: string) =>
-  formatDate(date, { weekday: "long", month: "long", day: "numeric" });
+  formatBuffaloDate(date, { weekday: "long", year: undefined });
 
 export const nightTime = (date: string) =>
   `${date}T${WEEKLY_COHORT_NIGHT.startTime}`;

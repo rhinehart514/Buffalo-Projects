@@ -5,7 +5,6 @@ import { postingNow } from "./posting";
 const opened = {
   openedAt: "2026-12-02T15:00:00.000Z",
   payAtOpen: "$18/hr",
-  spansAtOpen: 1,
 };
 const listedSince = [{ listedAt: "2026-11-20T11:00:00.000Z", removedAt: null }];
 
@@ -19,22 +18,19 @@ describe("postingNow", () => {
   });
 
   it("says a listing the source took down is closed, and when", () => {
-    expect(
-      postingNow(opened, null, [
-        {
-          listedAt: "2026-11-20T11:00:00.000Z",
-          removedAt: "2026-12-11T11:00:00.000Z",
-        },
-      ]),
-    ).toEqual({ state: "closed", at: "2026-12-11T11:00:00.000Z", pay: null });
-  });
-
-  it("calls a listing missing from the record closed without a date", () => {
-    expect(postingNow(opened, null, [])).toEqual({
+    const at = "2026-12-11T11:00:00.000Z";
+    expect(postingNow(opened, { state: "closed", at }, [])).toEqual({
       state: "closed",
-      at: null,
+      at,
       pay: null,
     });
+  });
+
+  it("never calls a listing closed when its source couldn't be read", () => {
+    const seenAt = "2026-12-05T11:00:00.000Z";
+    expect(
+      postingNow(opened, { state: "unchecked", seenAt }, listedSince),
+    ).toEqual({ state: "unchecked", at: null, pay: null, seenAt });
   });
 
   it("says a listing that came down and went up again after opening was reposted", () => {
@@ -55,7 +51,7 @@ describe("postingNow", () => {
 
   it("does not call a span from before the link was opened a repost", () => {
     expect(
-      postingNow({ ...opened, spansAtOpen: 1 }, { pay: "$18/hr" }, [
+      postingNow(opened, { pay: "$18/hr" }, [
         {
           listedAt: "2026-10-01T11:00:00.000Z",
           removedAt: "2026-10-20T11:00:00.000Z",
@@ -79,6 +75,12 @@ describe("postingNow", () => {
     expect(postingNow(opened, { pay: "$20/hr" }, listedSince).state).toBe(
       "pay-changed",
     );
+  });
+
+  it("doesn't call a new way of writing the same pay a move", () => {
+    expect(
+      postingNow(opened, { pay: "$18.00 an hour" }, listedSince).state,
+    ).toBe("open");
   });
 
   it("never calls pay that disappeared a change it can stand behind", () => {

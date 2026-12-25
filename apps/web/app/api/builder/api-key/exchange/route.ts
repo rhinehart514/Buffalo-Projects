@@ -11,12 +11,12 @@ import {
   isCliLoginState,
   safeCliCallbackUrl,
 } from "@/lib/cliLogin";
-import { API_KEY_LIFETIME_MS } from "@/lib/http/apiKeyAuth";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
+import { API_KEY_LIFETIME_MS } from "@/services/http/apiKeyAuth";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";
 
 const CliExchangeRequest = z

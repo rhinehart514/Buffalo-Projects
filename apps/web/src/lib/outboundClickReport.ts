@@ -1,6 +1,9 @@
 import { z } from "zod";
 
+import { median } from "./median";
 import { OutboundKindSchema } from "./outboundLinks";
+
+import { DAY_MS } from "@/time/duration";
 
 export const OUTBOUND_CLICK_WINDOW_DAYS = 30;
 const TOP_LISTINGS = 25;
@@ -56,24 +59,13 @@ export const OutboundClickReportSchema = z.object({
 });
 export type OutboundClickReport = z.infer<typeof OutboundClickReportSchema>;
 
-function median(values: readonly number[]): number {
-  const sorted = [...values].sort((left, right) => left - right);
-  if (!sorted.length) {
-    return 0;
-  }
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2
-    ? (sorted[middle] ?? 0)
-    : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
-}
-
 /** Each calendar day from `since` to `until`, inclusive. */
 function eachDay(since: string, until: string): string[] {
   const days: string[] = [];
   for (
     let day = new Date(`${since}T00:00:00Z`);
     day.toISOString().slice(0, 10) <= until;
-    day = new Date(day.getTime() + 86_400_000)
+    day = new Date(day.getTime() + DAY_MS)
   ) {
     days.push(day.toISOString().slice(0, 10));
   }
@@ -137,9 +129,8 @@ export function summarizeOutboundClicks(input: {
   const rows = [...days.values()];
   // Days before the first recorded click predate the counter, not demand.
   const firstCounted = rows.findIndex((row) => row.total > 0);
-  const medianDaily = median(
-    rows.slice(Math.max(0, firstCounted)).map((row) => row.total),
-  );
+  const medianDaily =
+    median(rows.slice(Math.max(0, firstCounted)).map((row) => row.total)) ?? 0;
   // With a quiet baseline, a floor keeps an ordinary busy day from flagging.
   const spikeAt = Math.max(medianDaily * SPIKE_FACTOR, 50);
   return {

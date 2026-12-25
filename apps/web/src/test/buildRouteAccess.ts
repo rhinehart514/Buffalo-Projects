@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 
 import * as builderAuth from "@/builders/requestAuth";
-import * as adminAuth from "@/lib/http/adminAuth";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
-import * as rateLimit from "@/lib/http/requestRateLimit";
+import * as adminAuth from "@/services/http/adminAuth";
+import type { NetworkSubject } from "@/services/http/networkAuth";
+import * as rateLimit from "@/services/http/requestRateLimit";
 
 export const routeBuilder: NetworkSubject = {
   uid: "builder-1",

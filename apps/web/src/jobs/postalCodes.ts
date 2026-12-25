@@ -88,7 +88,7 @@ function plainText(html: string): string {
  * it gives exactly one. A second, different ZIP for the same town (two
  * offices) means the text doesn't settle it.
  */
-export function statedPostalCode(
+function statedPostalCode(
   town: string,
   descriptionHtml: string | null,
 ): string | null {
@@ -106,7 +106,7 @@ export function statedPostalCode(
 }
 
 /** The ZIP of a New York town that USPS delivers under one street ZIP. */
-export function singleZipTownPostalCode(town: string): string | null {
+function singleZipTownPostalCode(town: string): string | null {
   return SINGLE_ZIP_TOWNS.get(townKey(town)) ?? null;
 }
 

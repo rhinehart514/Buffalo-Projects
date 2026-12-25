@@ -14,7 +14,8 @@ import { Field } from "@/components/ui/Field";
 import { Mark } from "@/components/ui/Mark";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { organizationPath } from "@/lib/pagePaths";
+import { getIdToken } from "@/services/http/getIdToken";
 
 const claimSchema = z.object({
   id: z.string(),
@@ -100,7 +101,7 @@ function ClaimRow({
           <div className="min-w-0">
             <h3 className="font-medium text-ink">
               <a
-                href={`/organizations/${encodeURIComponent(claim.organizationSlug)}`}
+                href={organizationPath(claim.organizationSlug)}
                 target="_blank"
                 rel="noreferrer"
                 className="underline-offset-4 hover:underline"

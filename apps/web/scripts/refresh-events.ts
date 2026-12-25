@@ -23,10 +23,12 @@
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
  */
+import { EVENTS_USER_AGENT } from "../src/events/sourceTransport";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { parseCuratedEvents } from "../src/events/curated";
 import { refreshEvents, type RegistryRead } from "../src/events/refreshEvents";
 import { EventsArtifactSchema } from "../src/events/schema";
@@ -43,7 +45,7 @@ import { atomicJsonWrite } from "./atomic-write";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const csvPath = join(appRoot, "scripts", "data", "local-events-directory.csv");
-const artifactPath = join(appRoot, "src", "data", "buffalo-events.json");
+const artifactPath = join(appRoot, bundledSnapshotFile("events"));
 const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
@@ -55,8 +57,7 @@ const sourcePageCache = fileSourcePageCache(
 /** Network page reads per run; the rest wait for the next run's cache misses. */
 const MAX_SOURCE_PAGE_READS = 250;
 const sourcePages = sourcePageReader({
-  userAgent:
-    "BuffaloProjectsEventsCollector/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)",
+  userAgent: `${EVENTS_USER_AGENT} (+https://buffaloprojects.com/methodology/jobs-and-events)`,
   cache: sourcePageCache,
   maxReads: MAX_SOURCE_PAGE_READS,
 });

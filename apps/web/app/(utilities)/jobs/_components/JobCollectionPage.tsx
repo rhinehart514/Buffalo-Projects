@@ -8,7 +8,6 @@ import { LinkFold } from "./LinkFold";
 import { peekJob } from "./peekJob";
 import { ShowMore } from "./ShowMore";
 
-import type { DaysListed } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
 import {
   Grid,
@@ -25,14 +24,16 @@ import {
 } from "@/components/patterns/IndexPage";
 import { Freshness } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
+import type { DaysListed } from "@/jobs/history/listingTenure";
 import { shortPay } from "@/jobs/shortPay";
 import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { organizationPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { STALE_AFTER_HOURS } from "@/ops/dataFreshness";
 import { organizationMark } from "@/organizations/marks";
-import { organizationEntityId } from "@/organizations/search";
+import { organizationEntityId } from "@/publicData/organizationPage";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
 import {
@@ -43,8 +44,7 @@ import {
   type RequisitionGroup,
 } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-const HOUR_MS = 3_600_000;
+import { HOUR_MS } from "@/time/duration";
 
 /**
  * Stale when the latest run could not confirm the job at its source and the
@@ -613,9 +613,7 @@ export function JobCollectionPage({
       photo={photo}
       actions={
         organization ? (
-          <Link
-            href={`/organizations/${encodeURIComponent(organization.slug)}`}
-          >
+          <Link href={organizationPath(organization.slug)}>
             About {organization.displayName}
           </Link>
         ) : null

@@ -1,12 +1,10 @@
 import { draftRole, readRoles, type AgentRolesHandlers } from "./handler";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { draftAgentRole, readAgentRoles } from "@/organizations/agentRoles";
 import { recordRoute } from "@/projectRecord/http";
 import { adminAuth } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 const handlers: AgentRolesHandlers = {
   person: async (uid) => {
@@ -17,9 +15,6 @@ const handlers: AgentRolesHandlers = {
       emailVerified: user.emailVerified,
       isAdmin: false,
     };
-  },
-  ready: async () => {
-    await ensureOrganizationRecord();
   },
   read: (person) => readAgentRoles(person),
   draft: (person, role) => draftAgentRole(person, role),

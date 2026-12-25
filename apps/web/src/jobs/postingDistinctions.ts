@@ -10,7 +10,7 @@ import type { EmploymentType } from "./schema";
  * Nothing is inferred: a posting without such a line gains nothing.
  */
 
-export type DistinctionKind =
+type DistinctionKind =
   | "town"
   | "site"
   | "unit"
@@ -77,7 +77,7 @@ const LABEL_KINDS: ReadonlyMap<string, DistinctionKind> = new Map([
   ["req id", "requisition"],
 ]);
 
-export const EMPLOYMENT_TYPE_WORDS: Partial<Record<EmploymentType, string>> = {
+const EMPLOYMENT_TYPE_WORDS: Partial<Record<EmploymentType, string>> = {
   full_time: "Full-time",
   part_time: "Part-time",
   temporary: "Temporary",

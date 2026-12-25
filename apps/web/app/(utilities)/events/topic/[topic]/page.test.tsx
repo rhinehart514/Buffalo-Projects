@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventTopicPage, { generateMetadata, generateStaticParams } from "./page";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import {
   EVENT_TOPIC_SLUGS,
   findEventTopic,
   upcomingTopicEvents,
 } from "@/events/topics";
 import { todayIso } from "@/time/buffaloDate";
+import { bundledEvents } from "@/test/publishedReads";
 
 /** The events grid keeps its sort in the address, so pages render under nuqs. */
 function render(page: ReactElement) {
@@ -49,7 +49,7 @@ describe("event topic page", () => {
     for (const slug of EVENT_TOPIC_SLUGS) {
       const count = upcomingTopicEvents(
         findEventTopic(slug)!,
-        getPublicEvents(),
+        bundledEvents(),
         todayIso(),
       ).length;
       const metadata = await generateMetadata(params(slug));
@@ -82,7 +82,7 @@ describe("event topic page", () => {
 
     const rows = upcomingTopicEvents(
       findEventTopic("tech")!,
-      getPublicEvents(),
+      bundledEvents(),
       todayIso(),
     );
     const first = rows[0];

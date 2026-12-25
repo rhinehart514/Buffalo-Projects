@@ -6,13 +6,14 @@ import styles from "./Tuesdays.module.css";
 import { SendLink } from "@/components/common/SendLink";
 import { ReadPage } from "@/components/patterns/ReadPage";
 import { RecordActions } from "@/components/patterns/RecordActions";
-import { NextNightDate } from "@/components/public/cohort/NextNightDate";
-import { TuesdayNightsSignup } from "@/components/public/cohort/TuesdayNightsSignup";
 import { ButtonLink } from "@/components/ui/Button";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
+import { NextNightDate } from "@/incubator/ui/NextNightDate";
+import { TuesdayNightsSignup } from "@/incubator/ui/TuesdayNightsSignup";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { SaveButton } from "@/saved/SaveButton";
 

@@ -2,9 +2,9 @@ import {
   BuilderAccountLifecycleError,
   softDeleteBuilderAccount,
 } from "@/builders/accountLifecycle";
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { jsonResponse } from "@/lib/http/response";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { logger } from "@/utils/logger";
 
 /**

@@ -17,13 +17,13 @@ import {
  * and publishes no rate: the readable part would not stand for the rest.
  */
 
-export const JOBS_ACCURACY_SCHEMA_VERSION = 1 as const;
+const JOBS_ACCURACY_SCHEMA_VERSION = 1 as const;
 /** Above this share of unreadable jobs, the week publishes no rate. */
-export const UNVERIFIABLE_LIMIT = 0.25;
+const UNVERIFIABLE_LIMIT = 0.25;
 /** A source whose sampled jobs err more often than this is flagged. */
-export const SOURCE_ALERT_RATE = 0.15;
+const SOURCE_ALERT_RATE = 0.15;
 
-export const ACCURACY_METHODS = ["automated", "manual-agent baseline"] as const;
+const ACCURACY_METHODS = ["automated", "manual-agent baseline"] as const;
 
 const RateSchema = z.number().min(0).max(1).nullable();
 const CountSchema = z.number().int().nonnegative();
@@ -59,7 +59,7 @@ const AlertSchema = z.discriminatedUnion("kind", [
     previousWeek: z.string(),
   }),
 ]);
-export type AccuracyAlert = z.infer<typeof AlertSchema>;
+type AccuracyAlert = z.infer<typeof AlertSchema>;
 
 const ExampleSchema = z.strictObject({
   type: AccuracyErrorTypeSchema,
@@ -158,10 +158,7 @@ function share(count: number, of: number): number {
   return of === 0 ? 0 : Number((count / of).toFixed(4));
 }
 
-export function isUnverifiableWeek(
-  sampled: number,
-  unverifiable: number,
-): boolean {
+function isUnverifiableWeek(sampled: number, unverifiable: number): boolean {
   return sampled === 0 || unverifiable / sampled > UNVERIFIABLE_LIMIT;
 }
 
@@ -321,7 +318,6 @@ export function buildAccuracyReport(
   });
 }
 
-
 function percent(rate: number | null): string {
   return rate === null ? "n/a" : `${Math.round(rate * 100)}%`;
 }
@@ -421,23 +417,20 @@ export function sourceIssueBodies(
   });
 }
 
-
 /**
  * One source's part of a week's sample. The manual baseline recorded totals
  * only, so its sources carry how many jobs were sampled and null results.
  */
-export const JobsAccuracyWeekSourceSchema = z.strictObject({
+const JobsAccuracyWeekSourceSchema = z.strictObject({
   sourceId: z.string(),
   sampled: CountSchema,
   verified: CountSchema.nullable(),
   withError: CountSchema.nullable(),
   errorRate: RateSchema,
 });
-export type JobsAccuracyWeekSource = z.infer<
-  typeof JobsAccuracyWeekSourceSchema
->;
+type JobsAccuracyWeekSource = z.infer<typeof JobsAccuracyWeekSourceSchema>;
 
-export const JobsAccuracyWeekSchema = z.strictObject({
+const JobsAccuracyWeekSchema = z.strictObject({
   week: z.string(),
   checkedOn: z.iso.date(),
   method: z.enum(ACCURACY_METHODS),

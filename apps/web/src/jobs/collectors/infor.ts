@@ -3,6 +3,12 @@ import { z } from "zod";
 import type { RawJobPosting, RawLocation } from "../types";
 
 import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
+import {
   boundedInteger,
   buildSource,
   canonicalUrl,
@@ -11,10 +17,7 @@ import {
   employmentTypeFromText,
   stringValue,
 } from "./http";
-import {
-  type CollectorResult,
-  type InforLandmarkCollectorConfig,
-} from "./types";
+import { type CollectorResult } from "./types";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -27,6 +30,31 @@ import {
   type CollectorFetchOptions,
   type CollectorResponse,
 } from "@/lib/http/collectionTypes";
+
+const inforLandmarkConfig = {
+  /** The board's Jobs web app root, e.g. `https://css-….inforcloudsuite.com/hcm/Jobs`. */
+  appUrl: z.string(),
+  /** Landmark HROrganization context key, e.g. `1000` or `CHS`. */
+  hrOrganization: z.string(),
+  /**
+   * External boards to read, canonical first: a requisition posted to
+   * several keeps the first board's page.
+   */
+  jobBoards: strings,
+  /** Rows per list page; boards answer up to a few hundred. */
+  pageSize: count.optional(),
+  maxJobs: count.optional(),
+  /** Read each posting form for its description and posted salary. */
+  includeDetails: z.boolean().optional(),
+};
+
+type InforLandmarkCollectorConfig = CollectorConfig<typeof inforLandmarkConfig>;
+
+export const inforLandmarkCollector = defineCollector({
+  name: "infor-landmark-jobs",
+  config: inforLandmarkConfig,
+  collect: collectInforLandmarkJobsResult,
+});
 
 /**
  * Infor Landmark (CloudSuite HCM / Lawson GHR) "Candidate Experience" job
@@ -66,7 +94,7 @@ type InforFields = z.infer<typeof rowSchema>["fields"];
  * LOGINASSERT redirect; any other agent gets an empty 200. This is the usual
  * crawler form (as Googlebot's): it still names the collector and a contact.
  */
-export const INFOR_USER_AGENT = `Mozilla/5.0 (compatible; ${DEFAULT_USER_AGENT}; +https://buffaloprojects.com)`;
+const INFOR_USER_AGENT = `Mozilla/5.0 (compatible; ${DEFAULT_USER_AGENT}; +https://buffaloprojects.com)`;
 
 /** Same-host redirects one read may take: board → SSO servlet → board. */
 const MAX_REDIRECTS = 4;
@@ -391,7 +419,7 @@ function inforCompatibleUserAgent(userAgent: string | undefined): string {
     : `Mozilla/5.0 (compatible; ${userAgent})`;
 }
 
-export type InforPostingRead =
+type InforPostingRead =
   | { status: "open"; posting: RawJobPosting }
   /** The board answered that the posting record does not exist. */
   | { status: "missing"; message: string };
