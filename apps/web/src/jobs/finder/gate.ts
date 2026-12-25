@@ -569,6 +569,20 @@ async function readAndJudge(
         `The setup says every opening is local, but ${counted(elsewhere, "posting")} names a place outside New York.`,
       );
     }
+    const vague =
+      policy["localInventory"] === true
+        ? collected.filter(({ location }) =>
+            /^(?:US|USA|United States|Remote)$/iu.test(
+              (location.original ?? location.display ?? "").trim(),
+            ),
+          ).length
+        : 0;
+    if (vague > 0) {
+      note(
+        "review",
+        `The setup says every opening is local, but ${counted(vague, "posting")} names only the country.`,
+      );
+    }
     const sample = await checkSample(listed, source.sourceId, deps);
     verdict.sampled = sample.sampled;
     verdict.verified = sample.verified;
