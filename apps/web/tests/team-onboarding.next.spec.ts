@@ -460,7 +460,7 @@ test.describe(
       // Projects he works on through the team, not only ones he owns, are his
       // rows. Landed with the contributor-projects change to Projects.
       const table = samPage.getByRole("table", {
-        name: /^Your projects over twelve weeks/u,
+        name: /^Your projects by Stage over twelve weeks/u,
       });
       await expect(table).toBeVisible({ timeout: 90_000 });
       // Quiet projects fold under one row; whether these are quiet is GitHub's.
