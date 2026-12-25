@@ -12,17 +12,20 @@ const APP_NAME = "snapshot-store";
 export async function firebaseSnapshotBackend(
   source: Extract<SnapshotSource, { kind: "storage" }>,
 ): Promise<SnapshotBackend> {
-  const { cert, getApps, initializeApp } = await import("firebase-admin/app");
+  const { applicationDefault, cert, getApps, initializeApp } =
+    await import("firebase-admin/app");
   const { getStorage } = await import("firebase-admin/storage");
   const app =
     getApps().find((candidate) => candidate.name === APP_NAME) ??
     initializeApp(
       {
-        credential: cert(
-          JSON.parse(
-            Buffer.from(source.credentials, "base64").toString("utf8"),
-          ) as ServiceAccount,
-        ),
+        credential: source.credentials
+          ? cert(
+              JSON.parse(
+                Buffer.from(source.credentials, "base64").toString("utf8"),
+              ) as ServiceAccount,
+            )
+          : applicationDefault(),
         storageBucket: source.bucket,
       },
       APP_NAME,

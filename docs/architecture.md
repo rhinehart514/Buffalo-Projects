@@ -37,7 +37,7 @@ Keep a private project current and share it by choice. Check weekly evidence upd
 
 Find and save a local opportunity. Check searches with no results against source coverage before changing search.
 
-- **Jobs**: owns `jobs/` (`sourceDefinitions.json`, `collectorAdapters.ts`, `refreshJobs.ts`, `publicRead.ts`), `queries/jobCollections.ts`. Rules: Source-backed openings. Pay only if the employer posted it. Opt-outs in `jobs/employerOptOuts.ts`.
+- **Jobs**: owns `jobs/` (`sourceDefinitions.json`, `collectorAdapters.ts`, `refreshJobs.ts`, `publicRead.ts`), `jobs/finder/` (a filed employer's name to a candidate source, `pnpm jobs:find`; `gate.ts` judges it before it goes live), `triage/jobRepair.ts` (a broken source), `jobs/secondLook.ts` (a held drop), `queries/jobCollections.ts`. Rules: Source-backed openings. Pay only if the employer posted it. Opt-outs in `jobs/employerOptOuts.ts`.
 - **Events**: owns `events/` (`sourceAdapters.ts`, `readContext.ts`, `refreshEvents.ts`, `occurrence.ts`). Rules: One engine, one search path. Reviewed records with explicit occurrences.
 - **Funding**: owns `funding/` (`catalog.json`, `fit.ts`, `naturalAnswers.ts`, `projectPacket.ts`, `sourceCheck.ts`, `mcp.ts`), `/funding`, `projectRecord/funding.ts`, `/api/projects/:id/funding`, `apps/web/scripts/check-funding-sources.ts`. Rules: Reviewed programs for founders; every fact and eligibility rule is a verbatim quote from the organizer's page, re-read by `pnpm --filter @buffalo/web funding:check`. Fit answers stay in the browser and the page address; a Project's packet reads its confirmed company facts, private to its people and their agents; nothing applies for anyone.
 - **Federal money**: owns `funding/federal/`, the federal section of `/funding`. Rules: See [Federal money](#federal-money).
@@ -105,7 +105,7 @@ Keep shared components and delivery reliable. Check deploy lag and missed runs a
 
 - **Web UI**: owns `components/ui/`, `components/patterns/`, `components/public/`, `shell/` (the public and signed-in frame: nav, search box, footer), `components/common/`, `components/auth/`, `components/composition/`, `components/motion/`, `components/status/`, `tokens/`, `styles/`, `cosmos/`. Rules: Rules in the `design-system` skill and [DESIGN.md](../DESIGN.md), index in `components/INDEX.md`. Patterns import only `components/`, `icons/`, `lib/`, `styles/`, `tokens/` and `utils/`, never a domain folder.
 - **Infrastructure**: owns `lib/`, `services/`, `utils/`, `stores/`, `types/`, `fonts/`, `icons/`, `time/`, `middleware/` (tests for `apps/web/proxy.ts`), `test/` (fixtures), `data/` (bundled snapshots; production reads Cloud Storage). Rules: Shared plumbing with no domain of its own. Not a junk drawer: domain logic belongs to its domain.
-- **Operations**: owns `ops/`. Rules: Refresh runner, lease, freshness and deploy-lag checks.
+- **Operations**: owns `ops/`. Rules: Refresh runner (the Mac, or the Cloud Run job in the root folder deploy/refresh), lease, shadow comparison, freshness and deploy-lag checks.
 
 ### Trust and operations
 
@@ -133,6 +133,7 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 - Reply links (`/ask/[token]`) are keyed by the token's SHA-256. Nothing is public until the employer presses Publish; answers show for 30 days. Answering is the claim.
 - Whether a posted job is still open is worked out on each read, never stored (`organizationRecord/postedJobs.ts`), from when it was published, when we last asked (`askedAt`) and the latest answer. Filled takes it down at once, with the source copy it replaced. No answer takes it down a week after we ask, and any later answer puts it back. A job read from an employer's own site follows that site. A job nobody was asked about never comes down.
 - `/api/cron/employer-questions` (`organizations/monthlyQuestion.ts`) asks each kept Organization at most once every 30 days, sharing one count (`organizations/employerEmailStore.ts`) with the first-ask email. "Stop these emails" (`/api/ask/[token]/stop`) ends both.
+- A person on the team can let one of their agent keys post, change and close the Organization's posted jobs (`organizations/agentPosting.ts`; switches in `agentPosting`, the change log in `agentChanges` and repeated answers in `agentSyncs` under the Organization; server only). Off until the person turns it on, and until `AGENT_JOB_POSTING_OPEN=1`. The person's grant, their place on the team and the key are read inside every write (`teams/agentPostingHolder.ts`), so an agent never gives itself this and loses it at once. Each change keeps what was there, for the team's Undo. A switch is tied to the grant and team place it was turned on under, so restored access starts off. Deletion finds an account's Organizations through `agentPostingPeople` as well as its grants. Account deletion removes the person's switches and stored answers and takes their id and agent's name off the change log.
 - A signed-in person can host an event; it goes through the Inbox as a `person` message and publishes only when an admin approves it, as "Hosted by <name>". Their uid never reaches the record.
 
 ### Record, Profile
@@ -265,6 +266,7 @@ How data reaches production: [operations](operations.md#refresh).
 - One zod contract per record type. Every reader (feed, API, JSON-LD, page, model) must produce records that pass it; downstream code cannot tell which produced one.
 - Code proposes candidate spans; Jev (TypeSafe's decision model) picks among them and never writes or quotes (`services/propose.ts`, `services/jev.ts`). Confidence gates live in one reviewed place, `jobs/decisionGates.ts`.
 - Code owns facts. A value from a model is kept only if its quote is in the page text (`services/groundedExtraction.ts`).
+- Openings an employer writes on its own page, with no hosted board: `jobs/collectors/careersPage.ts` (collector `careers-page`). JSON-LD JobPosting wins; otherwise code proposes title lines (`careersPageBlocks.ts`), Jev says which are open jobs (`careersPagePick.ts`). The refresh hands collectors the runner and cache as `judge`; without an answer the read is partial, never empty.
 - No OpenAI dependency, ever (`scripts/lint-workspace.mjs` refuses one). Failure of Jev falls back to deterministic code, never to a guess.
 - Shared judgment (`queries/searchJudgment.ts`, `lib/jevContract.ts`) only fills typed fields; callers validate and never take facts from the model.
 
@@ -304,6 +306,7 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 | Project cards                       | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`          |
 | Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`               |
 | Order pages                         | `ORDER_PAGES_OPEN=1`                         | `projectRecord/orderPageStore.ts` |
+| Agents that keep jobs current       | `AGENT_JOB_POSTING_OPEN=1`                   | `organizations/agentPosting.ts`   |
 | What fits a project                 | `PROJECT_SCOUT_OPEN` (`1`, or account ids)   | `scout/`                          |
 | Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
 | Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`                  |

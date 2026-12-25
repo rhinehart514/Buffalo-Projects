@@ -249,9 +249,16 @@ function numberField(
     if (typeof value === "number" && Number.isFinite(value)) {
       return value;
     }
+    // isolved writes "220,000"; a range in words or a "DOE" states no number.
+    const text = stringValue(value)?.trim();
+    if (text && PLAIN_NUMBER.test(text)) {
+      return Number(text.replaceAll(",", ""));
+    }
   }
   return null;
 }
+
+const PLAIN_NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/u;
 
 function salaryPeriod(value: unknown): RawCompensation["period"] {
   const text = stringValue(value)?.toLowerCase() ?? "";

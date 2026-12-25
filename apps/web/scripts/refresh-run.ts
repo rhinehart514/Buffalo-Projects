@@ -2,9 +2,12 @@
 /**
  * Run bookkeeping for scripts/refresh-data.sh.
  *
- *   pnpm refresh:run acquire --runner=mac --run-id=<id> [--force]
+ *   pnpm refresh:run acquire --runner=mac|cloud --run-id=<id> [--force]
  *     exit 0: this run holds the lease; exit 3: stand down (another run holds
  *     the lease, or today's refresh already succeeded)
+ *   pnpm refresh:run check --runner=... --run-id=<id>
+ *     exit 0 while this run still holds the lease, 3 if not: asked right
+ *     before publishing
  *   pnpm refresh:run finish --runner=... --run-id=<id> --status=success|failure
  *       [--summary=<text>] [--log=<file>] [--unpublished]
  *       [--failed-sources=jobs,events --failure-detail=<file> [--published-others]]
@@ -15,13 +18,15 @@
  *     other one was still refreshed (and, with --published-others, pushed);
  *     --test-failure names the unit-test output that stopped the publish
  *
- * Without FIREBASE_SERVICE_ACCOUNT_BASE64 both commands do nothing, so a Mac
- * without Firestore credentials still refreshes, without the shared lease.
+ * Without Firestore credentials the Mac's commands do nothing, so it still
+ * refreshes without the shared lease. The cloud runner refuses to start: with
+ * two runners, no lease means both could publish.
  */
 import { existsSync, readFileSync } from "node:fs";
 
 import {
   acquireLease,
+  holdsLease,
   releaseLease,
   tail,
   type RefreshRunner,
@@ -40,8 +45,8 @@ function flag(name: string): string | undefined {
 
 function runnerFlag(): RefreshRunner {
   const value = flag("runner");
-  if (value !== "mac") {
-    console.error("--runner must be mac");
+  if (value !== "mac" && value !== "cloud") {
+    console.error("--runner must be mac or cloud");
     process.exit(2);
   }
   return value;
@@ -61,6 +66,9 @@ async function acquire(): Promise<number> {
   const runId = flag("run-id") ?? "";
   if (!runId) throw new Error("--run-id is required");
   const s = await stores();
+  if (!s && runner === "cloud") {
+    throw new Error("The cloud runner needs Firestore for the shared lease.");
+  }
   if (!s) {
     console.warn("No Firestore credentials: running without the shared lease.");
     return 0;
@@ -106,6 +114,20 @@ async function acquire(): Promise<number> {
   });
   console.log(`Lease held by ${runId} until ${decision.next.expiresAt}.`);
   return 0;
+}
+
+async function check(): Promise<number> {
+  const runner = runnerFlag();
+  const runId = flag("run-id") ?? "";
+  if (!runId) throw new Error("--run-id is required");
+  const s = await stores();
+  if (!s) return runner === "cloud" ? STAND_DOWN : 0;
+  const held = await s.lease.update((state) => ({
+    result: holdsLease(state, runId, new Date()),
+  }));
+  if (held) return 0;
+  console.error(`${runId} no longer holds the refresh lease.`);
+  return STAND_DOWN;
 }
 
 async function finish(): Promise<number> {
@@ -156,11 +178,10 @@ async function finish(): Promise<number> {
 }
 
 const command = process.argv[2];
-const run =
-  command === "acquire" ? acquire : command === "finish" ? finish : null;
+const run = { acquire, check, finish }[command ?? ""] ?? null;
 if (!run) {
   console.error(
-    "Usage: refresh-run.ts acquire|finish --runner=mac --run-id=<id>",
+    "Usage: refresh-run.ts acquire|check|finish --runner=mac|cloud --run-id=<id>",
   );
   process.exit(2);
 }

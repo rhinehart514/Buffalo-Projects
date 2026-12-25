@@ -133,6 +133,26 @@ function shownAmounts(text: string): number[] {
   );
 }
 
+/**
+ * On a page that lists several jobs, an amount we leave out may belong to
+ * another job, so only an amount the page never states is an error.
+ */
+function sharedPagePayErrors(
+  shownText: string | null,
+  amounts: readonly number[],
+): FieldError[] {
+  return shownText === null ||
+    shownAmounts(shownText).every((amount) => stated(amounts, amount))
+    ? []
+    : [
+        {
+          type: "pay-wrong",
+          shown: shownText,
+          source: amounts.map(money).join(", ") || "no pay stated",
+        },
+      ];
+}
+
 function payErrors(
   shown: JobPay | null,
   shownText: string | null,
@@ -303,13 +323,15 @@ export function classifyJob(
   if (source.payAmounts !== null) {
     checked.push("pay");
     errors.push(
-      ...payErrors(
-        job.pay,
-        job.payText,
-        source.payAmounts,
-        source.payBands,
-        source.payPeriod ?? null,
-      ),
+      ...(source.sharedPage && job.pay === null
+        ? sharedPagePayErrors(job.payText, source.payAmounts)
+        : payErrors(
+            job.pay,
+            job.payText,
+            source.payAmounts,
+            source.payBands,
+            source.payPeriod ?? null,
+          )),
     );
   }
   if (source.descriptionChars !== null) {

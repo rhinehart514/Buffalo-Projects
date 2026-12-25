@@ -33,6 +33,9 @@ export const JOB_DECISION_GATES = {
   // Not in the labeled eval. Only a reject counts as a dead signal, and a
   // job leaves after two in a row, so the reject bar is set low.
   acceptingApplications: { accept: 0.8, reject: 0.1 },
+  // A line of an employer's careers page read as a job it is hiring for now
+  // (collectors/careersPage.ts). Set on 11 development pages (2026-12-25).
+  careersPageOpening: { accept: 0.7, reject: 0.3 },
 } as const satisfies Record<string, ConfidenceGate>;
 
 /**

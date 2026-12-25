@@ -13,6 +13,11 @@ interface CoverageChange {
 
 export const COVERAGE_LOG: readonly CoverageChange[] = [
   {
+    date: "2026-12-25",
+    change:
+      "Added 59 employers, each read and checked against its own pages first: PCB Piezotronics, Allient, McGard, Capital Management Services, Stark Tech, Five Star Bank, Spectrum Human Services, National Airlines, National Air Cargo, Amherst Central School District, Dent Neurologic Institute, DiVal Safety Equipment, Creative Food Ingredients, Chapin International, Kee Safety, Brooks-TLC Hospital System, John W. Danforth, Hanes Supply, Orville's Appliance, Kreher's Farm Fresh Eggs, ConnectLife, Cornerstone Community Federal Credit Union, Stellar Technology, Good Carbon Co, Gerber Ciano Kelly Brady, Lexington Co-op, Pfannenberg, P&G Steel Products, Community Care of WNY, Thomann Asphalt, Lutheran Social Services Group, Voss Manufacturing, Neighborhood Legal Services, Power Drives, Firstsource Advantage, Weber Knapp, Sinatra Management, Pharmacy Innovations, Media Sales Plus, Zehnder Rittling, Irish Industrial Gases, Anderson Precision, VIA Visually Impaired Advancement, Snyder Industries, DWC Mechanical, Northtowns Ambulatory Surgery Center, OneBridge Benefits, Clarity Wellness Community, Complete Payroll, Health System Services, Avarint, Country Club of Buffalo, Girl Scouts of Western New York, Hohl Industrial Services, William S. Hein, Niagara's Choice Federal Credit Union, Hearty Helpings, Park Country Club and Orthodent Laboratory.",
+  },
+  {
     date: "2026-11-17",
     change:
       "Added 14 Western New York employers found by checking the careers pages of the largest employers with 2024 Department of Labor benefit-plan filings that we did not read yet: Astronics, JSC Management Group, Seneca Holdings, Reid Petroleum, LandPro Equipment, Maplevale Farms, Hunt Real Estate, RPCI Oncology, Chautauqua Opportunities, P&A Administrative Services, Dynabrade, Innovative Concepts in Entertainment, Medical Health Associates of Western New York and Dimar Manufacturing.",

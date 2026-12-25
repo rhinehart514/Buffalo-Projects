@@ -37,7 +37,7 @@ export const RUNBOOK: Record<FailureCause, RunbookStep> = {
   "robots-txt": {
     summary:
       "The source's robots.txt disallows a URL the collector needs, or could not be read, so nothing was fetched.",
-    step: "Disallowed: do not change the adapter or user agent to get around it. Give the source a `paused` date and reason in src/jobs/sourceDefinitions.json, or find an endpoint robots.txt allows or ask the owner for permission or a feed. Unreadable (5xx or no answer): wait for the next run; previous records are kept meanwhile.",
+    step: "Disallowed: do not change the adapter or user agent to get around it. Give the source a `paused` date and reason in src/jobs/sourceDefinitions.json, or find an endpoint robots.txt allows or ask the owner for permission or a feed. Unreadable (5xx or no answer): wait for the next run; previous records are kept meanwhile. For jobs, `pnpm jobs:repair` says whether the address still exists or moved.",
     evidence: [
       /robots\.txt on \S+ disallows [^;—]+/,
       /robots\.txt on \S+ could not be read[^;—]*/,
@@ -92,7 +92,7 @@ export const RUNBOOK: Record<FailureCause, RunbookStep> = {
   },
   "site-changed": {
     summary: "The source's URL, markup, or API shape changed under the reader.",
-    step: "Open the source URL and compare the response with the adapter's expectations; update the config or adapter, not the thresholds.",
+    step: "Run `pnpm jobs:repair` for a job source that moved. Otherwise open the source URL and compare the response with the adapter's expectations; update the config or adapter, not the thresholds.",
     evidence: [
       /request failed with HTTP 4(?:04|10)/,
       /not valid JSON[^;—]*/,

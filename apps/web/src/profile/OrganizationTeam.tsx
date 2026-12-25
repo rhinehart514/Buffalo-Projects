@@ -22,6 +22,7 @@ import {
   problemWords,
   type ListedRole,
 } from "./OfferingEditor";
+import { OrganizationAgents } from "./OrganizationAgents";
 import t from "./OrganizationTeam.module.css";
 
 import { useClipboard } from "@/components/common/useClipboard";
@@ -493,6 +494,9 @@ export function TeamRoles({
             ))}
           </ul>
         </>
+      ) : null}
+      {record.agentJobs ? (
+        <OrganizationAgents agentJobs={record.agentJobs} act={act} />
       ) : null}
       <div className={t["addLine"]}>
         <Button variant="move-quiet" onClick={() => setAdding(true)}>

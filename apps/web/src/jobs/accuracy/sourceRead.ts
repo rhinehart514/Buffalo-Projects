@@ -1,5 +1,6 @@
 import { type JobPay } from "@buffalo/schema";
 
+import { readAdpPosting } from "../collectors/adp";
 import {
   fetchGreenhousePostingWithMetadata,
   type GreenhouseMetadataField,
@@ -34,7 +35,7 @@ import { moneyCandidates } from "@/services/propose";
 
 /**
  * Reads one job's live source the way the collectors read it: the Workday,
- * Greenhouse and Infor Landmark APIs, the posting UKG embeds, JSON-LD,
+ * Greenhouse, Infor Landmark and ADP APIs, the posting UKG embeds, JSON-LD,
  * PeopleAdmin's and RecruitFront's labeled fields, and, failing those, the
  * page's visible text. A field the
  * source does not state, or this reader cannot see, is null and goes
@@ -46,12 +47,18 @@ type ClosedEvidence =
   | "http-410"
   | "redirected-to-listing"
   | "closed-notice"
-  | "source-marked-closed";
+  | "source-marked-closed"
+  /**
+   * The board's list no longer has it. The list is what a drop came from, so
+   * this never clears one (secondLook.ts).
+   */
+  | "off-the-list";
 
 type ReadVia =
   | "workday-api"
   | "greenhouse-api"
   | "infor-api"
+  | "adp-api"
   | "ukg-page"
   | "json-ld"
   | "peopleadmin-page"
@@ -81,6 +88,8 @@ export interface ObservedPosting {
   payPeriod?: PayPeriod | null;
   /** Length of the source's description text; null when unreadable. */
   descriptionChars: number | null;
+  /** The page lists other jobs too, so `payAmounts` may be another job's. */
+  sharedPage?: boolean;
 }
 
 export type PayPeriod = JobPay["period"];
@@ -423,6 +432,10 @@ async function readApi(
   if (infor !== null) {
     return infor;
   }
+  const adp = await readAdp(url, options);
+  if (adp !== null) {
+    return adp;
+  }
   const readers = [
     {
       via: "workday-api" as const,
@@ -499,6 +512,34 @@ async function readInfor(
     );
   } catch (error) {
     // The page is an Angular client: there is nothing else to read.
+    return caught(error instanceof Error ? error : String(error));
+  }
+}
+
+/** An ADP board renders in the browser; its own JSON is the source. */
+async function readAdp(
+  url: string,
+  options: CollectorFetchOptions,
+): Promise<SourceObservation | null> {
+  try {
+    const read = await readAdpPosting(url, options);
+    if (read === null) {
+      return null;
+    }
+    if (read === "missing") {
+      return closed(
+        "off-the-list",
+        "The ADP board no longer lists the posting.",
+      );
+    }
+    return posting(
+      withRawStatedType(
+        fromRaw(read, "adp-api"),
+        read.title ?? null,
+        read.description ?? null,
+      ),
+    );
+  } catch (error) {
     return caught(error instanceof Error ? error : String(error));
   }
 }
@@ -637,6 +678,13 @@ function visiblePageText(html: string): string {
     : htmlToText(html.replace(/<\/?form\b[^>]*>/giu, ""));
 }
 
+/**
+ * A Phenom posting page that found its job. Every such page also carries a
+ * hidden "the job you are trying to apply for has been filled" block (CVS and
+ * Excellus, 12/25/2026); a filled posting there answers 410.
+ */
+const PHENOM_LISTED = /"jobDetail":\{"status":200,"hits":[1-9]/u;
+
 function readPage(html: string, pageUrl: string): SourceObservation {
   const text = visiblePageText(html);
   const title = pageTitle(html);
@@ -651,7 +699,7 @@ function readPage(html: string, pageUrl: string): SourceObservation {
           withRawStatedType(fromRaw(ukg.posting, "ukg-page"), title, text),
         );
   }
-  if (CLOSED_NOTICE.test(text)) {
+  if (!PHENOM_LISTED.test(html) && CLOSED_NOTICE.test(text)) {
     return closed(
       "closed-notice",
       CLOSED_NOTICE.exec(text)?.[0] ?? "The page says the posting is closed.",
@@ -688,6 +736,20 @@ function readPage(html: string, pageUrl: string): SourceObservation {
       `The page serves ${text.length} characters of text and no structured posting.`,
     );
   }
+  // An employer's page that lists every job in full (careersPage.ts puts the
+  // job's id on its address): only what holds for the whole page is read.
+  if (new URL(pageUrl).searchParams.has("opening")) {
+    return posting({
+      via: "page-text",
+      titles: [],
+      location: null,
+      employmentType: null,
+      postedOn: null,
+      payAmounts: statedPayAmounts(text),
+      descriptionChars: null,
+      sharedPage: true,
+    });
+  }
   const bands = statedPayBands(text);
   return posting({
     via: "page-text",
@@ -701,6 +763,8 @@ function readPage(html: string, pageUrl: string): SourceObservation {
   });
 }
 
+const DOCUMENT_PATH = /\.(?:pdf|docx?|rtf|odt)$/iu;
+
 async function readUrl(
   url: string,
   options: CollectorFetchOptions,
@@ -708,6 +772,9 @@ async function readUrl(
   const api = await readApi(url, options);
   if (api !== null && api !== "blocked") {
     return api;
+  }
+  if (DOCUMENT_PATH.test(new URL(url).pathname)) {
+    return unverifiable("document", "The posting is a PDF or Word file.");
   }
   let page: { text: string; url: string };
   try {

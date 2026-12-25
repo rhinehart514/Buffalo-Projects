@@ -11,7 +11,10 @@ import { Plate } from "@/components/ui/Plate";
 import { Loader2 } from "@/icons";
 import { SourceMark } from "@/icons/SourceMark";
 import { ConsentCard } from "@/profile/agents/ConsentCard";
-import { OAUTH_CONSENT } from "@/projectRecord/consentLines";
+import {
+  CANNOT_PUBLISH_BUT_JOBS,
+  OAUTH_CONSENT,
+} from "@/projectRecord/consentLines";
 import { authenticatedFetch } from "@/services/http/clientFetch";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -30,12 +33,15 @@ export function AuthorizeScreen({
   returnsTo,
   query,
   claudeHref,
+  mayPostJobs = false,
 }: {
   clientName: string;
   returnsTo: string;
   query: string;
   /** Continue with Claude, when Claude sent the person and the door is set up. */
   claudeHref: string | null;
+  /** A person can later let an agent post jobs, so the card says so. */
+  mayPostJobs?: boolean;
 }) {
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
@@ -163,7 +169,11 @@ export function AuthorizeScreen({
           <ConsentCard
             agent={clientName}
             can={OAUTH_CONSENT.can}
-            cannot={OAUTH_CONSENT.cannot}
+            cannot={
+              mayPostJobs
+                ? [CANNOT_PUBLISH_BUT_JOBS, ...OAUTH_CONSENT.cannot.slice(1)]
+                : OAUTH_CONSENT.cannot
+            }
             signedInAs={user.email ?? "you"}
             note={
               <>

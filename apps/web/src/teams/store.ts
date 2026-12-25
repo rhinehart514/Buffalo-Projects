@@ -6,6 +6,7 @@ import { TEAM_LIMITS, type TeamRole } from "@buffalo/schema";
 import type {
   Firestore,
   QueryDocumentSnapshot,
+  Transaction,
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
@@ -165,6 +166,28 @@ export async function joinOrganizationTeam(
  * is a signed-in person's act; the routes refuse keys before reaching here,
  * except `makeInvite`, which a team owner's agent also reaches through
  * buffalo.team_ask (asks.ts). */
+
+/**
+ * A person's place on the team that speaks for an Organization, read inside
+ * a write: null when it has no team, "outside" when they aren't on it.
+ */
+export async function organizationPlaceIn(
+  tx: Transaction,
+  db: Firestore,
+  organizationId: string,
+  uid: string,
+): Promise<{ stamp: string } | "outside" | null> {
+  const link = organizationTeamSchema.safeParse(
+    (await tx.get(organizationTeams(db).doc(organizationId))).data(),
+  ).data;
+  if (!link) {
+    return null;
+  }
+  const member = teamMemberSchema.safeParse(
+    (await tx.get(members(db).doc(memberId(link.teamId, uid)))).data(),
+  ).data;
+  return member ? { stamp: `${link.teamId} ${member.joinedAt}` } : "outside";
+}
 
 /** A person's place on a team, or null. */
 export async function membershipOf(

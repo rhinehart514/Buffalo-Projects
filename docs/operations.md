@@ -110,7 +110,7 @@ When opening either: check production `server/discover`, `events/list` and `tool
 
 ## Refresh
 
-`scripts/refresh-data.sh` is the daily jobs and events refresh.
+`scripts/refresh-data.sh` is the daily jobs and events refresh. It runs on a maintainer's Mac; a [server runner](#server-refresh) is written and not turned on.
 
 1. Collect jobs and events, then validate the snapshots, including a unit-test pass (`scripts/check-live-data-tests.mjs` lists the few tests that read new data). Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
 2. Publish. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
@@ -128,7 +128,7 @@ Build `refresh.env` from Secret Manager (`gcloud secrets versions access latest 
 
 Guards live in `apps/web/src/ops/refreshRunner.ts`:
 
-- A Firestore lease (`systemState/refreshLease`, 90 minutes) blocks overlapping runs. A success in the last 6 hours blocks a second push. `--force` skips the second check, never an active lease.
+- A Firestore lease (`systemState/refreshLease`, 3 hours) blocks overlapping runs, and a run that no longer holds it publishes nothing. A success in the last 6 hours blocks a second push. `--force` skips the second check, never an active lease.
 
 ### Run by hand
 
@@ -142,6 +142,100 @@ pnpm --filter @buffalo/web data:triage                          # what needs att
 ```
 
 `--accept-growth` and `--accept-drop` on the local wrapper override the snapshot size guards. Do not use them to make a failing run pass.
+
+### Server refresh
+
+A Cloud Run job, `daily-refresh`, runs the same `scripts/refresh-data.sh` with `--runner=cloud` (`scripts/refresh-cloud.sh`, image `deploy/refresh/Dockerfile`). Nothing below exists until someone runs these commands.
+
+`REFRESH_MODE` is the switch. `live` publishes; anything else is shadow mode, which collects and validates, publishes nothing, takes no lease, and emails `ADMIN_EMAILS` a list of the sources it read differently from the published snapshot (also saved as `shadow/<run id>.json` in the state bucket). Jobs are compared source by source; events only by each feed's count, so a feed neither runner can read also shows. Run it in shadow until the differences are ones you accept: whether employers' sites answer a Google address as they answer a home one is not known until then.
+
+The job runs at 3:00 AM Buffalo time. Live, it has published before the Mac's 7:17 run, which then stands down (a success in the last 6 hours); if the server failed, the Mac publishes. Its task timeout (150 minutes) is under the lease (3 hours), and a lease it leaves behind has expired before 7:17.
+
+What differs on the server: no Google Indexing unless its key is added to Secret Manager (IndexNow still runs); the monthly jobs edition is committed only with `REFRESH_GITHUB_TOKEN` (without it the Mac does it); saved-search digests only with `REFRESH_DIGESTS=1`; the data-triage GitHub issue is not filed. A run killed by the platform sends no email: the next run reports it as abandoned, and the data-freshness check reports stale data.
+
+Cost, from a 55-minute run a day on 2 vCPU and 8 GiB at [Cloud Run's list prices](https://cloud.google.com/run/pricing) (checked 12/25/2026): about $5.20 a month before the free tier, about $1 if the job gets the free 240,000 vCPU-seconds and 450,000 GiB-seconds, which the billing account shares with other Cloud Run use. Storage, image, scheduler and secrets add under $1.
+
+#### Turn on shadow mode
+
+The code must be on `main` first: the image and every run check out `main`.
+
+```sh
+P=buffalo-projects-4ca32; R=us-central1
+RUN=refresh-runner@$P.iam.gserviceaccount.com
+TRIGGER=refresh-trigger@$P.iam.gserviceaccount.com
+STATE=$P-refresh-state
+BUCKET=$P.firebasestorage.app
+IMAGE=$R-docker.pkg.dev/$P/refresh/refresh:latest
+
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com --project=$P
+gcloud artifacts repositories create refresh --repository-format=docker --location=$R --project=$P
+gcloud builds submit deploy/refresh --tag=$IMAGE --project=$P
+
+gcloud storage buckets create gs://$STATE --location=$R --uniform-bucket-level-access --public-access-prevention --project=$P
+gcloud iam service-accounts create refresh-runner --display-name="Daily refresh job" --project=$P
+gcloud iam service-accounts create refresh-trigger --display-name="Starts the daily refresh" --project=$P
+
+# Shadow mode can read and cannot publish: these are all it gets.
+gcloud storage buckets add-iam-policy-binding gs://$STATE --member=serviceAccount:$RUN --role=roles/storage.objectUser
+gcloud storage buckets add-iam-policy-binding gs://$BUCKET --member=serviceAccount:$RUN --role=roles/storage.objectViewer
+gcloud projects add-iam-policy-binding $P --member=serviceAccount:$RUN --role=roles/datastore.viewer --condition=None
+for s in TYPESAFE_API_KEY ADMIN_EMAILS SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM; do
+  gcloud secrets add-iam-policy-binding $s --member=serviceAccount:$RUN --role=roles/secretmanager.secretAccessor --project=$P
+done
+
+# Seed the cache of paid decisions from the Mac, so the first run reuses them.
+COPYFILE_DISABLE=1 tar --no-xattrs -czf /tmp/extraction-cache.tar.gz -C ~/.buffalo-projects/refresh/apps/web/.cache extractions event-source-pages.json
+gcloud storage cp /tmp/extraction-cache.tar.gz gs://$STATE/extraction-cache.tar.gz
+
+gcloud run jobs create daily-refresh --image=$IMAGE --region=$R --project=$P \
+  --service-account=$RUN --cpu=2 --memory=8Gi --task-timeout=150m --max-retries=0 --tasks=1 \
+  --set-env-vars=REFRESH_MODE=shadow,FIREBASE_ADMIN_ADC=1,SNAPSHOT_SOURCE=storage,REFRESH_STATE_BUCKET=$STATE,NEXT_PUBLIC_FIREBASE_PROJECT_ID=$P,NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=$BUCKET,NEXT_PUBLIC_SITE_URL=https://buffaloprojects.com,APPHOSTING_BACKEND=web \
+  --set-secrets=TYPESAFE_API_KEY=TYPESAFE_API_KEY:latest,ADMIN_EMAILS=ADMIN_EMAILS:latest,SMTP_HOST=SMTP_HOST:latest,SMTP_PORT=SMTP_PORT:latest,SMTP_USER=SMTP_USER:latest,SMTP_PASS=SMTP_PASS:latest,SMTP_FROM=SMTP_FROM:latest
+
+gcloud run jobs add-iam-policy-binding daily-refresh --region=$R --project=$P --member=serviceAccount:$TRIGGER --role=roles/run.invoker
+gcloud scheduler jobs create http daily-refresh --location=$R --project=$P \
+  --schedule="0 3 * * *" --time-zone=America/New_York --http-method=POST \
+  --uri="https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/daily-refresh:run" \
+  --oauth-service-account-email=$TRIGGER
+
+gcloud run jobs execute daily-refresh --region=$R --project=$P   # first shadow run now
+```
+
+To try a few sources first: `gcloud run jobs execute daily-refresh --region=$R --project=$P --update-env-vars=REFRESH_SHADOW_SOURCES=<source id>,<source id>` (with more than one, write `--update-env-vars=^@^REFRESH_SHADOW_SOURCES=a,b`).
+
+#### Turn on live
+
+Once, the rights to publish, then the switch. Live replaces nothing on the Mac; leave its schedule on as the fallback.
+
+```sh
+gcloud storage buckets add-iam-policy-binding gs://$BUCKET --member=serviceAccount:$RUN --role=roles/storage.objectUser
+gcloud projects add-iam-policy-binding $P --member=serviceAccount:$RUN --role=roles/datastore.user --condition=None
+gcloud projects add-iam-policy-binding $P --member=serviceAccount:$RUN --role=roles/firebaseapphosting.developer --condition=None
+for s in UNSUBSCRIBE_SECRET CRON_SECRET INDEXNOW_KEY; do
+  gcloud secrets add-iam-policy-binding $s --member=serviceAccount:$RUN --role=roles/secretmanager.secretAccessor --project=$P
+done
+gcloud run jobs update daily-refresh --region=$R --project=$P \
+  --update-secrets=UNSUBSCRIBE_SECRET=UNSUBSCRIBE_SECRET:latest,CRON_SECRET=CRON_SECRET:latest,INDEXNOW_KEY=INDEXNOW_KEY:latest
+
+gcloud run jobs update daily-refresh --region=$R --project=$P --update-env-vars=REFRESH_MODE=live
+```
+
+`storage.objectUser` covers the whole Firebase bucket, profile images included: the bucket has no uniform access, so IAM cannot narrow it to the snapshot folder. `datastore.user` reads and writes all of Firestore.
+
+Digests email people outside the team, so they are their own decision: grant `roles/firebaseauth.viewer` on the project to `$RUN`, then `--update-env-vars=REFRESH_DIGESTS=1`.
+
+#### Roll back
+
+```sh
+gcloud run jobs update daily-refresh --region=$R --project=$P --update-env-vars=REFRESH_MODE=shadow   # stop publishing; keep comparing
+gcloud scheduler jobs pause daily-refresh --location=$R --project=$P                                  # stop it altogether
+```
+
+The Mac publishes at its next run; `launchctl kickstart gui/$(id -u)/com.buffaloprojects.refresh` runs it now (within 6 hours of a server success, run `scripts/refresh-data-local.sh --force` instead). A bad snapshot is rolled back like any other.
+
+#### Rehearse with no cloud
+
+With Docker, `REFRESH_STORE_DIR` stands a folder in for both buckets and only works in shadow mode. Publish a base into a folder with `pnpm --filter @buffalo/web snapshots publish --store-dir=<folder> --run-id=base`, then run the image with that folder mounted, `REFRESH_STORE_DIR`, `REFRESH_SHADOW_SOURCES`, `SNAPSHOT_SOURCE=storage`, `FIREBASE_ADMIN_ADC=1` and any bucket name in `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`.
 
 ### Snapshot archive
 
@@ -246,6 +340,15 @@ Discovery output is a candidate, not an approved source. Keep the source URL, te
 
 The runtime definition is `apps/web/src/jobs/sourceDefinitions.json`. `jobs/collectorConfigs.ts` parses it at load against each adapter's schema, so a bad key fails the first test run or build, not a refresh.
 
+A candidate from the finder (`artifacts/source-candidates.json`) goes through the gate before it is registered:
+
+```sh
+pnpm jobs:gate --review-page                      # read and judge each candidate; write the page of those needing a person
+pnpm jobs:gate --register --approve=<id>,<id>     # add every pass, plus the ones a person approved
+```
+
+The gate (`jobs/finder/gate.ts`) runs the refresh's collector and rules, then reads up to five would-be postings back from their pages with the accuracy audit's reader. It fails an opted-out employer, a paused or already-read board, a robots refusal, another company's board and a board with nothing in WNY. A healthy empty board passes. It asks a person when nothing on the board names the employer, a sampled posting is wrong, or none can be opened (ADP and other script-drawn boards). The first 50 `careers-page` sources need a person; the count is the `careers-page` entries already in `sourceDefinitions.json`, so never add one there by hand. `--register` writes the definitions, one coverage-log entry and its test's fingerprint, and does nothing the second time. `--registered=<id>` re-judges registered sources, to check the gate itself.
+
 ```sh
 pnpm --filter @buffalo/web jobs:robots                                  # every active source against robots.txt
 pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --source=<source-id>
@@ -260,6 +363,22 @@ pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline
 - To retire a source, set its `paused` entry in `sourceDefinitions.json` (`{ "pausedOn": "YYYY-MM-DD", "reason": "..." }`). Paused postings leave public reads.
 
 Not collected: Workable's global feed (HTTP 429, no closure evidence), Haley RSS, SUNY campus directories and Oracle recruiting (internal-use per Oracle). Their collectors were deleted 12/11; git history has them.
+
+### Finding sources
+
+```sh
+pnpm jobs:find                       # every filed employer not read and not yet checked
+pnpm jobs:find --hints=<file>        # [{ "name", "website"?, "careersUrl"? }]; the site must prove each
+pnpm jobs:find --only="<filed name>" --force
+```
+
+It works from `src/data/employer-filings.json` (less the employers we read and those opted out), reads many employers at once with one request at a time per host, and writes `apps/web/artifacts/source-candidates.json` (not committed), so a stopped run resumes. A site counts only when its own words name the employer and put it in Western New York. A candidate is not a source: it is gated and reviewed before it is registered.
+
+### Repairing a source
+
+`pnpm jobs:repair` (`--production` to start from the live source list) says what to do about each source the last refresh could not read: a wall needs the employer and is not probed; an address with no DNS record or no answer is waited out; a moved page is handed to the finder and the replacement gated, under the same `sourceId`, into `artifacts/source-repairs.json`. It changes no tracked file.
+
+A source that suddenly lists far fewer jobs is held. The refresh first takes a second look (`jobs/secondLook.ts`): it opens each missing posting's page and clears the hold only if at least four in five say they are gone (404, 410 or a closed notice; a redirect or an unreadable page never counts), a second read of the listing agrees and the rest is within the drop guard. Each decision is in the report's `secondLooks`. What stays held needs a person and `--accept-drop`.
 
 ### robots.txt
 

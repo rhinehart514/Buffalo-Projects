@@ -5,9 +5,23 @@ import { OpportunityKindSchema } from "../schema";
 import type { CollectorResult, CollectorSourceOptions } from "./types";
 
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import type { ExtractionCache } from "@/services/groundedExtraction";
+import type { JevRunner, JevStats } from "@/services/jev";
 
 export const strings = z.array(z.string()).readonly();
 export const count = z.number().int().positive();
+
+/**
+ * How a collector reads: the fetch options, and for a reader of free-form
+ * pages the Jev runner and decision cache. Without them it decides nothing.
+ */
+export interface CollectorOptions extends CollectorFetchOptions {
+  judge?: {
+    run: JevRunner | null;
+    cache?: ExtractionCache;
+    stats?: JevStats;
+  };
+}
 
 /** What one adapter reads: its own fields, plus the source they belong to. */
 export type CollectorConfig<S extends z.ZodRawShape> = CollectorSourceOptions &
@@ -19,7 +33,7 @@ interface CollectorDescription<N extends string, S extends z.ZodRawShape> {
   config: S;
   collect: (
     config: CollectorConfig<S>,
-    options: CollectorFetchOptions,
+    options: CollectorOptions,
   ) => Promise<CollectorResult>;
   /**
    * Sources sharing a lane are served by one rate-limited service and are

@@ -7,6 +7,8 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
+import { agentJobsSchema } from "./agentPostingContracts";
+
 import {
   adjustmentCommandSchema,
   adjustmentSchema,
@@ -50,6 +52,8 @@ export const teamOnPageRecordSchema = z.object({
       title: z.string(),
     }),
   ),
+  /** Agents keeping the jobs current; absent while that is closed. */
+  agentJobs: agentJobsSchema.optional(),
 });
 export type TeamOnPageRecord = z.infer<typeof teamOnPageRecordSchema>;
 
@@ -81,6 +85,17 @@ export const teamOnPageCommandSchema = z.discriminatedUnion("do", [
     .strict(),
   z
     .object({ do: z.literal("describe"), describe: describeCommandSchema })
+    .strict(),
+  z
+    .object({
+      do: z.literal("agent"),
+      agent: z
+        .object({ keyId: z.string().min(1).max(128), on: z.boolean() })
+        .strict(),
+    })
+    .strict(),
+  z
+    .object({ do: z.literal("undo"), changeId: z.string().min(1).max(128) })
     .strict(),
 ]);
 export type TeamOnPageCommand = z.infer<typeof teamOnPageCommandSchema>;

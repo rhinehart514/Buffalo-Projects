@@ -5,6 +5,7 @@ import {
   acquireLease,
   decideAcquire,
   decideRelease,
+  holdsLease,
   DEFAULT_LEASE_TTL_MS,
   refreshFailureAlertText,
   releaseLease,
@@ -185,6 +186,24 @@ describe("lease store", () => {
       now: minutes(60),
     });
     expect(again).toMatchObject({ ok: false, reason: "recent-success" });
+  });
+});
+
+describe("the Mac and the server", () => {
+  it("never both hold the lease, and a run that lost it may not publish", async () => {
+    const store = memoryLeaseStore();
+    await acquireLease(store, { runId: "cloud-1", runner: "cloud", now });
+    expect(
+      await acquireLease(store, {
+        runId: "mac-1",
+        runner: "mac",
+        now: minutes(100),
+        force: true,
+      }),
+    ).toMatchObject({ ok: false, reason: "busy" });
+    expect(holdsLease(store.state(), "cloud-1", minutes(100))).toBe(true);
+    expect(holdsLease(store.state(), "mac-1", minutes(100))).toBe(false);
+    expect(holdsLease(store.state(), "cloud-1", minutes(181))).toBe(false);
   });
 });
 

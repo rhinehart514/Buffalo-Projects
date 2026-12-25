@@ -27,6 +27,7 @@ import {
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { within } from "@/lib/within";
 import { logMcpRefusal, logMcpUsage } from "@/ops/mcpUsage";
+import { agentJobPostingOpen } from "@/organizations/agentPosting";
 import {
   recordAgentCalls,
   type AgentCallInput,
@@ -207,6 +208,7 @@ const defaultDependencies: AgentMcpDependencies = {
         waitingCount: () => countWaiting(adminDb, grant),
         weekCursor: isAgentAlertsEnabled(),
         orderPages: orderPagesOpen(),
+        agentPosting: agentJobPostingOpen(),
         scout: scoutOpenFor(grant.principalId),
       },
       searchGaps: searchGapsOptions(),
@@ -218,7 +220,11 @@ const defaultDependencies: AgentMcpDependencies = {
       },
       finds: publicFinds(ipIdentifier(request)),
       record: listsOwnTools
-        ? { canManage: false, orderPages: orderPagesOpen() }
+        ? {
+            canManage: false,
+            orderPages: orderPagesOpen(),
+            agentPosting: agentJobPostingOpen(),
+          }
         : false,
       signedOut: true,
       searchGaps: searchGapsOptions(),

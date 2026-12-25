@@ -61,6 +61,11 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/schema";
+import {
+  secondLook,
+  type ReadPosting,
+  type SecondLook,
+} from "@/jobs/secondLook";
 import { jobSourcePolicy } from "@/jobs/sourceRegistry";
 import type { RawJobPosting, RawJobSource } from "@/jobs/types";
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
@@ -68,7 +73,14 @@ import { jobKey, stableJobId } from "@/publicData/jobIds";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import { mapLimited, type JevRunner } from "@/services/jev";
 
-const MAX_CONCURRENCY = 4;
+/**
+ * Sources read at once; hostThrottle keeps each host to its own limit.
+ * Measured 12/25/2026 over 138 sources: 8 took 32 minutes against 35 at 4,
+ * with the same peak memory and no host asked twice at once. One source (22
+ * minutes, one request a second) sets the floor. Simulated at 500 sources
+ * from those timings, 4 takes about 39 minutes and 8 about 28.
+ */
+const MAX_CONCURRENCY = 8;
 const LIVENESS_TIMEOUT_MS = 15_000;
 
 export interface JobsRefreshOptions {
@@ -101,6 +113,8 @@ interface RefreshReport {
    * previous postings stay published until a person reruns with --accept-drop.
    */
   sourceDropFlags: string[];
+  /** Drops checked posting by posting, with what the pages said. */
+  secondLooks?: SecondLook[];
   /**
    * Sources whose share of postings stating pay, work mode, employment type,
    * or a posted date fell more than 20 points since the previous snapshot.
@@ -109,6 +123,8 @@ interface RefreshReport {
    */
   completenessDrift: CompletenessDrift[];
   sourceRuns: JobSourceRun[];
+  /** Wall time each source's collection took, retries included. */
+  sourceDurationsMs?: Record<string, number>;
   /** Sources that waited out HTTP 429s, with the waits and total wait. */
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
   facts: JobFactsReport | null;
@@ -143,7 +159,8 @@ function organizationFor(config: RuntimeCollectorConfig): string {
   );
 }
 
-function normalizedPublishedJobs(
+/** A source's raw postings as the refresh would publish them. */
+export function normalizedPublishedJobs(
   rawJobs: readonly RawJobPosting[],
   checkedAt: string,
   config: RuntimeCollectorConfig,
@@ -191,11 +208,12 @@ async function configuredPartition(
   acceptDrop: boolean,
   rateLimitWaits: RefreshReport["rateLimitWaits"],
   collectSource: typeof collectConfiguredSource,
+  judge: { run: JevRunner | null; cache: ExtractionCache },
 ): Promise<CollectedSourcePartition> {
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
   try {
-    const result = await collectSource(config);
+    const result = await collectSource(config, { judge });
     if (result.evidence?.rateLimitWaits) {
       // A retried source adds its second attempt's waits to its first's.
       const earlier = rateLimitWaits[sourceId];
@@ -393,6 +411,8 @@ export interface JobsRefreshInput {
   collectSource?: typeof collectConfiguredSource;
   /** Waits out the rate-limit cooldown; tests pass a virtual one. */
   sleep?: (ms: number) => Promise<void>;
+  /** Reads a posting's page for a second look at a drop; none, no second look. */
+  readPosting?: ReadPosting;
   options: JobsRefreshOptions;
   existing: PublishedJobsSnapshot | null;
   ledger: FirstSeenLedger | null;
@@ -412,6 +432,7 @@ export async function refreshJobs({
   now,
   run,
   extractionCache,
+  readPosting,
 }: JobsRefreshInput) {
   const rateLimitWaits: RefreshReport["rateLimitWaits"] = {};
   if (options.validateOnly) {
@@ -452,15 +473,24 @@ export async function refreshJobs({
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
-  const collectPartition = (config: RuntimeCollectorConfig) =>
-    configuredPartition(
+  const sourceDurationsMs: Record<string, number> = {};
+  const collectPartition = async (config: RuntimeCollectorConfig) => {
+    const started = performance.now();
+    const partition = await configuredPartition(
       config,
       attemptedAt,
       options.acceptGrowth,
       options.acceptDrop,
       rateLimitWaits,
       collectSource,
+      { run, cache: extractionCache },
     );
+    const sourceId = sourceIdFor(config);
+    sourceDurationsMs[sourceId] =
+      (sourceDurationsMs[sourceId] ?? 0) +
+      Math.round(performance.now() - started);
+    return partition;
+  };
   const partitions = (
     await mapLimited(
       collectionLanes(configs),
@@ -481,7 +511,23 @@ export async function refreshJobs({
   const priorRuns = new Map(
     baseline.sourceRuns.map((sourceRun) => [sourceRun.sourceId, sourceRun]),
   );
-  for (const partition of partitions) {
+  const secondLooks: SecondLook[] = [];
+  for (let partition of partitions) {
+    const config = configs.find(
+      (entry) => sourceIdFor(entry) === partition.sourceId,
+    );
+    const second =
+      readPosting && config
+        ? await secondLook(jobs, partition, {
+            now,
+            readPosting,
+            reread: () => collectPartition(config),
+          })
+        : null;
+    if (second) {
+      partition = second.partition;
+      secondLooks.push(second.look);
+    }
     const applied = applyCollectedPartition(
       jobs,
       partition,
@@ -645,6 +691,7 @@ export async function refreshJobs({
     sourceDropFlags,
     completenessDrift: drift,
     sourceRuns,
+    sourceDurationsMs,
     rateLimitWaits,
     facts: withFacts.report,
     dedupe: deduped.report,
@@ -656,6 +703,9 @@ export async function refreshJobs({
       0,
     ),
   };
+  if (secondLooks.length) {
+    report.secondLooks = secondLooks;
+  }
   if (Object.keys(sourceFailures).length) {
     report.sourceFailures = sourceFailures;
   }

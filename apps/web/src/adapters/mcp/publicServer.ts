@@ -88,6 +88,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         readonly weekCursor?: boolean;
         /** Order pages are open: buffalo.share reads and drafts them. */
         readonly orderPages?: boolean;
+        /** Agents may keep an employer's jobs current where a person let them. */
+        readonly agentPosting?: boolean;
         /** The scout is open to this caller: buffalo.scout is listed. */
         readonly scout?: boolean;
       };
@@ -121,6 +123,9 @@ const PUBLIC_INSTRUCTIONS = [
   ...EVENTS_MCP_INSTRUCTIONS,
   `To keep someone current, read a feed on a schedule instead of searching again: ${PUBLIC_FEEDS.map((feed) => feedUrlVia(feed.url, "mcp")).join(", ")}.`,
 ];
+
+const AGENT_POSTING_INSTRUCTION =
+  "One exception: where buffalo.roles says mayChange, your person let you post, change and close that employer's jobs with buffalo.role_sync.";
 
 const SHARE_FIND_INSTRUCTION =
   "share_find also writes: when your person finds a Buffalo event, funding program, place to sell or organization we don't list, ask whether to share its public link.";
@@ -161,6 +166,9 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       signedOut ? SIGNED_OUT : OWN_WORK,
       LIVE_SERVICE,
       ...(record ? [RECORD_INSTRUCTIONS] : []),
+      ...(record && record !== true && record.agentPosting
+        ? [AGENT_POSTING_INSTRUCTION]
+        : []),
       ...PUBLIC_INSTRUCTIONS,
       ...(finds ? [SHARE_FIND_INSTRUCTION] : []),
     ].join("\n"),

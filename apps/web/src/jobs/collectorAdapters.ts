@@ -1,4 +1,6 @@
+import type { CollectorOptions } from "./collectors/adapter";
 import { adpWorkforceNowCollector } from "./collectors/adp";
+import { careersPageCollector } from "./collectors/careersPage";
 import { civicPlusJobsCollector } from "./collectors/civicplus";
 import { considerCollector } from "./collectors/consider";
 import { targetCollector } from "./collectors/corporateJobSearch";
@@ -36,11 +38,10 @@ import { ukgRecruitingCollector } from "./collectors/ukg";
 import { wordPressRestCollector } from "./collectors/wordpress";
 import { workdayCollector } from "./collectors/workday";
 
-import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
-
 /** Every hiring system the refresh can read; each entry lives with its collector. */
 export const JOB_COLLECTORS = {
   [adpWorkforceNowCollector.name]: adpWorkforceNowCollector,
+  [careersPageCollector.name]: careersPageCollector,
   [civicPlusJobsCollector.name]: civicPlusJobsCollector,
   [considerCollector.name]: considerCollector,
   [targetCollector.name]: targetCollector,
@@ -93,7 +94,7 @@ type CollectByAdapter = {
   [A in JobAdapter]: {
     collect: (
       config: CollectorConfigByAdapter[A],
-      options: CollectorFetchOptions,
+      options: CollectorOptions,
     ) => Promise<CollectorResult>;
   };
 };
@@ -101,7 +102,7 @@ type CollectByAdapter = {
 /** One adapter's fetch, for a config that names it. */
 export function collectWithAdapter<A extends JobAdapter>(
   config: RuntimeCollectorConfig<A>,
-  options: CollectorFetchOptions,
+  options: CollectorOptions,
 ): Promise<CollectorResult> {
   const collectors: CollectByAdapter = JOB_COLLECTORS;
   return collectors[config.adapter].collect(config, options);

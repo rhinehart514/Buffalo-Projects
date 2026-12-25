@@ -53,6 +53,10 @@ export interface ConsentTerms {
   readonly cannot: readonly string[];
 }
 
+/** Once agents may keep jobs current, "Publish anything" has one exception. */
+export const CANNOT_PUBLISH_BUT_JOBS =
+  "Publish anything, unless you later let it post jobs on your organization’s page";
+
 export const OAUTH_CONSENT = {
   can: [
     ...scopeLines(AGENT_SCOPE_SETS.signIn),
