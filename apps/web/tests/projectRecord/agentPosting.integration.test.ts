@@ -2,11 +2,17 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { createFirestoreNetworkIdentityDeletionStore } from "@/account/networkIdentityDeletion";
+import {
+  createFirestoreNetworkIdentityDeletionStore,
+  revokeAndLeaveNetworkIdentities,
+} from "@/account/networkIdentityDeletion";
+import { postedJobRecordId } from "@/organizationRecord/postedJobs";
+import { FirestoreOrganizationRepository } from "@/organizationRecord/repository";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
 } from "@/organizationRecord/testFixtures";
+import { createOrganizationAdjustments } from "@/organizations/adjustments";
 import { createAgentPosting } from "@/organizations/agentPosting";
 import type { RoleSync } from "@/organizations/agentPostingContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
@@ -207,6 +213,39 @@ describe("who may turn it on, and what stops it", () => {
     expect((await posting.view(org, person(ned), [])).agents).toEqual([]);
   });
 
+  it("stays off when revoked access is given back, with no team", async () => {
+    const solo = `organization:solo${run}`;
+    await organization(solo);
+    await grant(solo, olive);
+    const agent = await key(olive);
+    await posting.turn(solo, person(olive), agent.keyId, true);
+    expect(await posting.mayPost(solo, agent)).toBe(true);
+    const repository = new FirestoreOrganizationRepository(db);
+    await repository.revokeGrant(solo, olive, {
+      actorId: "admin",
+      reason: "test",
+      requestId: `revoke-${run}`,
+      expectedRevision: (await db.doc(`organizationsV2/${solo}`).get()).get(
+        "revision",
+      ),
+      now: new Date(),
+    });
+    expect(await posting.mayPost(solo, agent)).toBe(false);
+    // Given back.
+    await db.doc(`organizationsV2/${solo}/grants/${olive}`).update({
+      status: "active",
+      revokedAt: null,
+      revision: 3,
+      updatedAt: new Date().toISOString(),
+    });
+    expect(await posting.mayPost(solo, agent)).toBe(false);
+    await expect(posting.sync(solo, agent, list("a", [cook]))).rejects.toThrow(
+      /hasn’t let/u,
+    );
+    await posting.turn(solo, person(olive), agent.keyId, true);
+    expect(await posting.mayPost(solo, agent)).toBe(true);
+  });
+
   it("stops when the grant is taken away", async () => {
     const agent = await switchedOn();
     await db.doc(`organizationsV2/${org}/grants/${olive}`).delete();
@@ -263,12 +302,71 @@ describe("a whole list", () => {
       }),
     );
     expect(third.filled).toMatchObject([{ title: "Host" }]);
+    // What it closed by leaving it off is its own to put back.
     expect(third.reopened).toMatchObject([{ title: "Baker" }]);
     expect(await states()).toEqual({
       "Line Cook": "live",
       Host: "filled",
       Baker: "live",
     });
+  });
+
+  it("leaves down what a person took down, however stale the list", async () => {
+    const agent = await switchedOn();
+    const stale = [cook, host, baker];
+    await posting.sync(org, agent, list("1", stale));
+    const id = async (title: string) =>
+      (await offerings().posted(org)).find(
+        ({ offering }) => offering.title === title,
+      )!.offering.id;
+    // Filled on the page, closed on the page, and undone on the page.
+    await createOrganizationAdjustments(db).answer(
+      org,
+      { kind: "team", subject: person(ned) },
+      [
+        {
+          recordId: postedJobRecordId(org, await id("Host")),
+          label: "Host",
+          answer: "filled",
+        },
+      ],
+    );
+    const bakerId = await id("Baker");
+    const stored = (await offerings().list(org, person(ned))).find(
+      (offering) => offering.id === bakerId,
+    )!;
+    await offerings().mutate(org, person(ned), {
+      action: "close",
+      id: bakerId,
+      expectedRevision: stored.revision,
+    });
+    const { changes } = await posting.view(org, person(ned), []);
+    await posting.undo(
+      org,
+      person(ned),
+      changes.find((c) => c.title === "Line Cook")!.id,
+    );
+    const again = await posting.sync(org, agent, list("2", stale));
+    expect(again.reopened).toEqual([]);
+    expect(again.posted).toEqual([]);
+    expect(again.stayedDown.map(({ title }) => title)).toEqual([
+      "Line Cook",
+      "Host",
+      "Baker",
+    ]);
+    expect(again.stayedDown[1]?.why).toMatch(/marked filled.*Still hiring/u);
+    expect(await states()).toEqual({ Host: "filled" });
+  });
+
+  it("reopens only what this agent closed by leaving it off", async () => {
+    const agent = await switchedOn();
+    await posting.sync(org, agent, list("1", [cook, host]));
+    await posting.sync(org, agent, list("2", [{ title: "Host" }]));
+    const other = await switchedOn(ned);
+    const theirs = await posting.sync(org, other, list("3", [cook, host]));
+    expect(theirs.stayedDown.map(({ title }) => title)).toEqual(["Line Cook"]);
+    const own = await posting.sync(org, agent, list("4", [cook, host]));
+    expect(own.reopened.map(({ title }) => title)).toEqual(["Line Cook"]);
   });
 
   it("refuses what breaks a rule and leaves that job, and any it may be, alone", async () => {
@@ -415,6 +513,35 @@ describe("the team's record and undo", () => {
       posting.undo(org, person(`stranger${run}`), changes[0]!.id),
     ).rejects.toThrow(/unavailable/u);
   });
+
+  it.each(["revoked", "gone"])(
+    "finds a deleted account's records when its grant is %s",
+    async (how) => {
+      const agent = await switchedOn();
+      await posting.sync(org, agent, list("1", [cook]));
+      const ref = db.doc(`organizationsV2/${org}/grants/${olive}`);
+      await leaveTeam(db, ned, teamId, olive);
+      await (how === "gone"
+        ? ref.delete()
+        : ref.update({
+            status: "revoked",
+            revokedAt: new Date().toISOString(),
+          }));
+      await revokeAndLeaveNetworkIdentities(olive, {
+        store: createFirestoreNetworkIdentityDeletionStore(db),
+      });
+      const root = db.doc(`organizationsV2/${org}`);
+      expect((await root.collection("agentPosting").get()).size).toBe(0);
+      expect((await root.collection("agentSyncs").get()).size).toBe(1); // the turn
+      const changes = (await root.collection("agentChanges").get()).docs;
+      expect(changes.map((doc) => doc.get("holderId"))).toEqual([
+        "deleted-account",
+      ]);
+      expect((await db.doc(`agentPostingPeople/${olive}`).get()).exists).toBe(
+        false,
+      );
+    },
+  );
 
   it("forgets a deleted account and keeps the jobs", async () => {
     const agent = await switchedOn();

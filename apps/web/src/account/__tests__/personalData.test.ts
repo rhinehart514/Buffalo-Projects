@@ -71,6 +71,7 @@ const NOT_A_LINE: ReadonlyMap<string, string> = new Map([
   ["recordEventCalls", "an agent app's own address, asked for again"],
   ["recordOrderPages", "part of a project; its orders are counted"],
   ["recordRepoCandidates", "repositories offered to them to add"],
+  ["agentPostingPeople", "a list of pages, to find what agents did there"],
 ]);
 
 function sources(folder: string): string[] {
