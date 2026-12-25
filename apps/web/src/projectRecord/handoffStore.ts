@@ -1173,6 +1173,34 @@ export async function forgetDeliveredOf(
 }
 
 /**
+ * An agent's finished handoffs that changed after a cursor. A first pass reads
+ * only when each last changed, so whole documents are fetched for the few that
+ * did. Firestore can't pick the newest here without a composite index, so past
+ * 500 finished on one side this is a sample.
+ */
+async function finishedSince(
+  db: Firestore,
+  key: string,
+  since: string,
+): Promise<{ docs: DocumentSnapshot[] }> {
+  const sides = await Promise.all(
+    ["assignee", "asker"].map((side) =>
+      handoffs(db)
+        .where(side, "==", key)
+        .where("open", "==", false)
+        .select("updatedAt")
+        .limit(500)
+        .get(),
+    ),
+  );
+  const refs = sides
+    .flatMap((snap) => snap.docs)
+    .filter((doc) => String(doc.get("updatedAt")) > since)
+    .map((doc) => doc.ref);
+  return { docs: refs.length ? await db.getAll(...refs) : [] };
+}
+
+/**
  * What waits on a caller, and with `since`, what changed. A person's move:
  * open work handed to them, and every approval or question that needs a
  * person they stand behind. An agent's move: work handed to its key that it
@@ -1203,26 +1231,31 @@ export async function readWaiting(
   }
   const mine = actor.kind === "person" ? `p:${actor.id}` : `a:${actor.keyId}`;
   const holder = actor.kind === "person" ? actor.id : actor.holderId;
-  const [personSnap, assignedSnap, askedSnap, involvedSnap, deliveredLines] =
+  // Only open ones, so a long finished history never crowds them out; a
+  // finished one waits on nobody. Two equality filters need no composite index.
+  const openOnes = handoffs(db).where("open", "==", true);
+  const [personSnap, assignedSnap, askedSnap, changedSnap, deliveredLines] =
     await Promise.all([
       handoffs(db)
         .where("waitingOn", "array-contains", holder)
         .limit(500)
         .get(),
       actor.kind === "agent"
-        ? handoffs(db).where("assignee", "==", mine).limit(500).get()
+        ? openOnes.where("assignee", "==", mine).limit(500).get()
         : null,
-      handoffs(db).where("asker", "==", mine).limit(500).get(),
-      options.since && actor.kind === "person"
-        ? handoffs(db)
-            .where("involved", "array-contains", holder)
-            .limit(500)
-            .get()
-        : null,
+      openOnes.where("asker", "==", mine).limit(500).get(),
+      !options.since
+        ? null
+        : actor.kind === "agent"
+          ? finishedSince(db, mine, options.since)
+          : handoffs(db)
+              .where("involved", "array-contains", holder)
+              .limit(500)
+              .get(),
       readDelivered(db, holder),
     ]);
   const byId = new Map<string, Handoff>();
-  for (const snap of [personSnap, assignedSnap, askedSnap, involvedSnap]) {
+  for (const snap of [personSnap, assignedSnap, askedSnap, changedSnap]) {
     for (const { handoff } of snap ? parsed(snap) : []) {
       byId.set(handoff.id, handoff);
     }
