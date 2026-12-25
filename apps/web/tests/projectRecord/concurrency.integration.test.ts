@@ -4,10 +4,13 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
+import { readProjectReadings } from "@/projectRecord/readings";
+import { readingsRef } from "@/projectRecord/evidenceStore";
 import {
   attachSource,
   changeProjectMembers,
   createProject,
+  deleteProject,
   mintAgentKey,
   personGrant,
   readBrief,
@@ -15,6 +18,7 @@ import {
   recordEvents,
   RECORD_COLLECTIONS,
   revokeAgentKey,
+  sourceAdapterGrant,
   verifyAgentKey,
 } from "@/projectRecord/store";
 
@@ -375,5 +379,110 @@ describe("identity and access", () => {
       `[record] portfolio of 100: cold ${coldMs} ms, warm ${warmMs} ms`,
     );
     await isolated.terminate();
+  });
+
+  it("keeps nobody waiting when eight look at once, on eight servers, and a write lands", async () => {
+    const servers = Array.from({ length: 8 }, (_, i) =>
+      getFirestore(
+        initializeApp({ projectId: "demo-buffalo-record" }, `looks-${i}`),
+      ),
+    );
+    const look = (server: Firestore, projectId: string) =>
+      readProjectReadings(server, ana, projectId, now(), {
+        privateSources: true,
+      });
+    const warm = await shared("Warm up");
+    await Promise.all(servers.map((server) => look(server, warm.id)));
+    for (const marked of [true, false]) {
+      const project = await shared("Everyone at once");
+      if (!marked) {
+        // Nothing recorded since marks began.
+        await readingsRef(db, project.id).delete();
+      }
+      const started = Date.now();
+      await Promise.all(servers.map((server) => look(server, project.id)));
+      // A lock two of them held would be waited on for two seconds.
+      expect(Date.now() - started).toBeLessThan(1_500);
+      expect((await readingsRef(db, project.id).get()).get("own")).toBeTruthy();
+    }
+    const project = await shared("Written while looked at");
+    const looks = Promise.all(
+      servers.map((server) => look(server, project.id)),
+    );
+    const started = Date.now();
+    await recordEvents(
+      db,
+      agent(1),
+      project.id,
+      [{ clientId: "n", kind: "note", title: "x" }],
+      now(),
+    );
+    expect(Date.now() - started).toBeLessThan(1_500);
+    await looks;
+    for (const marked of [true, false]) {
+      const leaving = await shared("Deleted while looked at");
+      if (!marked) {
+        await readingsRef(db, leaving.id).delete();
+      }
+      // Some are told it is gone; none may leave its readings behind.
+      const looking = Promise.allSettled(
+        servers.map((server) => look(server, leaving.id)),
+      );
+      await deleteProject(db, ana, leaving.id);
+      await looking;
+      expect((await readingsRef(db, leaving.id).get()).exists).toBe(false);
+    }
+    await Promise.all(servers.map((server) => server.terminate()));
+  });
+
+  it("never keeps readings older than the last write while two servers read and write at once", async () => {
+    const other = getFirestore(
+      initializeApp({ projectId: "demo-buffalo-record" }, "readings-other"),
+    );
+    const project = await shared("Read while written");
+    const repo = await attachSource(
+      db,
+      ana,
+      project.id,
+      { kind: "deploy", ref: "read-while-written", countsPublicly: true },
+      now(),
+    );
+    const reader = sourceAdapterGrant("ana", project.id, repo.id, "github");
+    const read = (server: Firestore) =>
+      readProjectReadings(server, ana, project.id, now(), {
+        privateSources: true,
+      });
+    const recorded = (r: Awaited<ReturnType<typeof read>>) =>
+      r.sourceDays[repo.id]?.reduce((a, b) => a + b, 0);
+    let written = 0;
+    for (let round = 0; round < 25; round += 1) {
+      const server = round % 2 ? other : db;
+      const { failed } = await settle([
+        recordEvents(
+          server,
+          reader,
+          project.id,
+          [
+            {
+              clientId: `w${round}`,
+              kind: "commit",
+              title: "x",
+              sourceId: repo.id,
+            },
+          ],
+          now(),
+        ),
+        read(db),
+        read(other),
+        read(server),
+      ]);
+      expect(failed).toEqual([]);
+      written += 1;
+      expect(recorded(await read(other))).toBe(written);
+      // Kept by now, and still every write.
+      expect(recorded(await read(db))).toBe(written);
+      expect((await readingsRef(db, project.id).get()).get("own")).toBeTruthy();
+    }
+    await other.terminate();
   });
 });

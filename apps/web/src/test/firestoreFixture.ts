@@ -37,6 +37,25 @@ function fieldAt(data: DocumentData | undefined, field: string) {
     .reduce<DocumentData | undefined>((value, key) => value?.[key], data);
 }
 
+const EVIDENCE =
+  /^(projectRecords\/[^/]+)\/record(?:Events|Sources|Facts)(?:\/|$)/u;
+
+/**
+ * A commit that changes a project's evidence replaces the project's mark too
+ * (projectRecord/evidenceStore.ts), or what was kept from before it stays on
+ * screen. A test that wants a document already there uses `seed`.
+ */
+function assertMarked(written: readonly string[]) {
+  for (const path of written) {
+    const project = EVIDENCE.exec(path)?.[1];
+    if (project && !written.includes(`${project}/recordState/readings`)) {
+      throw new Error(
+        `${path} was written without its project's mark: write it with evidenceWriter() in projectRecord/evidenceStore.ts, or seed() it in a test`,
+      );
+    }
+  }
+}
+
 export function createFirestoreFixture() {
   const values = new Map<string, DocumentData>();
   const created: Array<{ path: string; data: DocumentData }> = [];
@@ -98,6 +117,7 @@ export function createFirestoreFixture() {
         return snapshot(path);
       },
       create: async (data: DocumentData) => {
+        assertMarked([path]);
         if (values.has(path)) {
           throw new Error(`Fixture create already exists: ${path}`);
         }
@@ -105,12 +125,14 @@ export function createFirestoreFixture() {
         values.set(path, data);
       },
       set: async (data: DocumentData, options?: { merge?: boolean }) => {
+        assertMarked([path]);
         values.set(
           path,
           options?.merge ? mergeFields(values.get(path), data) : data,
         );
       },
       update: async (data: DocumentData) => {
+        assertMarked([path]);
         if (!values.has(path)) {
           throw new Error(`Fixture update missing document: ${path}`);
         }
@@ -118,6 +140,7 @@ export function createFirestoreFixture() {
         values.set(path, mergeFields(values.get(path), data));
       },
       delete: async () => {
+        assertMarked([path]);
         values.delete(path);
         deleted.push(path);
       },
@@ -180,7 +203,7 @@ export function createFirestoreFixture() {
         });
       }
       const docs = paths.slice(0, state.limit).map(snapshot);
-      return { docs, empty: docs.length === 0 };
+      return { docs, empty: docs.length === 0, size: docs.length };
     };
     return {
       get,
@@ -250,6 +273,7 @@ export function createFirestoreFixture() {
       operation: (tx: typeof transaction) => Promise<T>,
     ) => {
       const pending: Array<() => void> = [];
+      const written: string[] = [];
       const reads = new Map<string, DocumentData | undefined>();
       const tx: typeof transaction = {
         get: async (target) => {
@@ -264,21 +288,28 @@ export function createFirestoreFixture() {
           }
           return value;
         },
-        getAll: async (...targets) => Promise.all(targets.map(tx.get)),
+        // A trailing field mask only saves bytes, like select().
+        getAll: async (...targets) =>
+          Promise.all(targets.filter((target) => "path" in target).map(tx.get)),
         create: (target, data) => {
+          written.push(target.path);
           pending.push(() => transaction.create(target, data));
         },
         set: (target, data, options) => {
+          written.push(target.path);
           pending.push(() => transaction.set(target, data, options));
         },
         update: (target, data) => {
+          written.push(target.path);
           pending.push(() => transaction.update(target, data));
         },
         delete: (target) => {
+          written.push(target.path);
           pending.push(() => transaction.delete(target));
         },
       };
       const result = await operation(tx);
+      assertMarked(written);
       if ([...reads].some(([path, value]) => values.get(path) !== value)) {
         throw new Error(
           "Fixture transaction conflict; retry semantics require the Firestore emulator",
@@ -302,12 +333,15 @@ export function createFirestoreFixture() {
       }
       return result;
     },
-    getAll: async (...targets: Array<{ path: string }>) => {
+    getAll: async (...targets: Array<{ path: string } | { fieldMask: [] }>) => {
       trips += 1;
-      return targets.map((target) => snapshot(target.path));
+      return targets.flatMap((target) =>
+        "path" in target ? [snapshot(target.path)] : [],
+      );
     },
     /** A document and everything stored under it. */
     recursiveDelete: async (target: { path: string }) => {
+      assertMarked([target.path]);
       for (const path of [...values.keys()]) {
         if (path === target.path || path.startsWith(`${target.path}/`)) {
           values.delete(path);
@@ -317,8 +351,10 @@ export function createFirestoreFixture() {
     },
     batch: () => {
       const pending: Array<() => void> = [];
+      const written: string[] = [];
       return {
         delete: (target: { path: string }) => {
+          written.push(target.path);
           pending.push(() => transaction.delete(target));
         },
         set: (
@@ -326,12 +362,15 @@ export function createFirestoreFixture() {
           data: DocumentData,
           options?: { merge?: boolean },
         ) => {
+          written.push(target.path);
           pending.push(() => transaction.set(target, data, options));
         },
         update: (target: { path: string }, data: DocumentData) => {
+          written.push(target.path);
           pending.push(() => transaction.update(target, data));
         },
         commit: async () => {
+          assertMarked(written);
           for (const apply of pending) {
             apply();
           }

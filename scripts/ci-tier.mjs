@@ -47,6 +47,7 @@ export const RISKY = [
   /^apps\/web\/src\/adapters\/mcp\//u,
   // The headers and framing exception next.config.mjs and proxy.ts read.
   /^apps\/web\/src\/composition\/securityHeaders\.json$/u,
+  /^apps\/web\/src\/lib\/http\/gzippedPaths\.json$/u,
   /^scripts\/check[^/]*$/u,
   /^scripts\/verify[^/]*$/u,
   /^scripts\/ci-tier[^/]*$/u,

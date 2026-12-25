@@ -3,7 +3,7 @@ import {
   filterPublicMapFieldItems,
   projectPublicMapFieldItem,
 } from "./projections";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildPublicMapItems } from "./publicMap";
 import { readPublicMapView } from "./view";
@@ -356,6 +356,50 @@ describe("public map boundary", () => {
         layers: ["place"],
       }).map((item) => item.id),
     ).toContain(organization?.id);
+  });
+
+  it("says when each opening was checked, in UTC, without a formatter for each", () => {
+    // Late evening in Buffalo is already the next day in UTC.
+    const checked = [
+      ["2026-08-17T23:30:00-04:00", "Checked Aug 18"],
+      ["2026-08-17T12:00:00Z", "Checked Aug 17"],
+      ["2027-01-01T00:00:00Z", "Checked Jan 1"],
+      ["not a date", "Source checked"],
+    ] as const;
+    const jobs = Array.from({ length: 200 }, (_, index) => ({
+      id: `job-${index}`,
+      title: `Role ${index}`,
+      employer: "Example Works",
+      ...organizationIdentityFields("Example Works"),
+      location: "701 Seneca Street, Buffalo, NY",
+      sourceUrl: "https://example.com/jobs",
+      sourceName: "Example Works",
+      checkedAt: checked[index % checked.length]![0],
+      employerPath: "/jobs/employer/example-works",
+      applicationUrl: `https://example.com/jobs/${index}`,
+      detailPath: `/jobs/role-${index}`,
+      pay: null,
+      deadline: null,
+      image: null,
+    }));
+    const built = vi.spyOn(Intl, "DateTimeFormat");
+    try {
+      const labels = new Map(
+        buildPublicMapItems({ jobs, events: [] }).flatMap((item) =>
+          (item.openings ?? []).map((opening) => [
+            opening.id,
+            opening.freshnessLabel,
+          ]),
+        ),
+      );
+      expect(labels.size).toBe(jobs.length);
+      jobs.forEach((job, index) => {
+        expect(labels.get(job.id)).toBe(checked[index % checked.length]![1]);
+      });
+      expect(built).not.toHaveBeenCalled();
+    } finally {
+      built.mockRestore();
+    }
   });
 
   it("preserves every credited source on an aggregated hiring Organization", () => {

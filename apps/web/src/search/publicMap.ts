@@ -31,16 +31,18 @@ export interface PublicMapBuildInput {
   eachDate?: boolean;
 }
 
+const checkedDay = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 function formatCheckedAt(value: string): string {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.valueOf())) {
     return "Source checked";
   }
-  return `Checked ${new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(parsed)}`;
+  return `Checked ${checkedDay.format(parsed)}`;
 }
 
 function geometryRank(job: PublicMapJobInput): number {

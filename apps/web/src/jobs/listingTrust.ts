@@ -107,6 +107,33 @@ export interface PayAmounts {
   readonly currency: string | null;
 }
 
+const moneyFormatters = new Map<string, Intl.NumberFormat>();
+
+/**
+ * Building a formatter costs far more than using one, and one page can write
+ * thousands of amounts. Kept per real currency and precision, so the map is
+ * bounded by `CURRENCIES`.
+ */
+function moneyFormatter(
+  postedCurrency: string | null,
+  digits: 0 | 2,
+): Intl.NumberFormat {
+  const currency =
+    postedCurrency && CURRENCIES.has(postedCurrency) ? postedCurrency : "USD";
+  const key = `${currency}:${digits}`;
+  let money = moneyFormatters.get(key);
+  if (!money) {
+    money = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+    moneyFormatters.set(key, money);
+  }
+  return money;
+}
+
 /**
  * Every pay amount on the site, in one wording: "$27.89–$30.29 an hour",
  * "$24–$28 an hour", "$74,193 a year". Cents show only when an amount has
@@ -115,13 +142,7 @@ export interface PayAmounts {
 export function formatPay(pay: PayAmounts): string {
   const amounts = [pay.min, pay.max].filter((value) => value !== null);
   const cents = amounts.some((value) => !Number.isInteger(value));
-  const money = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency:
-      pay.currency && CURRENCIES.has(pay.currency) ? pay.currency : "USD",
-    minimumFractionDigits: cents ? 2 : 0,
-    maximumFractionDigits: cents ? 2 : 0,
-  });
+  const money = moneyFormatter(pay.currency, cents ? 2 : 0);
   const amount =
     pay.min !== null && pay.max !== null && pay.min !== pay.max
       ? `${money.format(pay.min)}–${money.format(pay.max)}`

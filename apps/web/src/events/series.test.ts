@@ -5,6 +5,8 @@ import type { PublishedEvent } from "./schema";
 import {
   listEventSeries,
   listSeriesSummaries,
+  pastBySeries,
+  type PastEventEntry,
   pastOccurrences,
   seriesForEvent,
   summarizeSeries,
@@ -169,5 +171,98 @@ describe("series grouping", () => {
       group.slug.endsWith("tonawanda-library"),
     )!;
     expect(pastOccurrences(tonawanda, all, kept)).toHaveLength(1);
+  });
+});
+
+describe("past dates of every series at once", () => {
+  const org = (id: string): PublishedEvent["organization"] => ({
+    ...base.organization,
+    id: `organization:${id}`,
+    name: id,
+  });
+  const yoga = (id: string, organization: string, host = organization) =>
+    fixtureEvent(id, "2026-11-10", {
+      name: `Yoga ${id}`,
+      host,
+      organization: org(organization),
+    });
+  const events = [
+    // One host and name filed under two organizations: both hold its key.
+    fixtureEvent("lego-club-2026-11-03", "2026-11-03"),
+    fixtureEvent("lego-night-2026-11-04", "2026-11-04", {
+      organization: org("other"),
+    }),
+    // An id base two programs share, and one three do.
+    yoga("yoga-2026-11-10", "a"),
+    yoga("yoga-2026-11-10-2", "b"),
+    yoga("chess-2026-11-10", "a"),
+    yoga("chess-2026-11-10-2", "b"),
+    yoga("chess-2026-11-10-3", "c"),
+    // A base only one program has.
+    yoga("choir-2026-11-10", "a"),
+  ];
+  const lego = "buffalo & erie county public library|lego club";
+  const entry = (id: string, key?: string): PastEventEntry => ({
+    id,
+    date: "2026-10-01",
+    sourceKey: key,
+  });
+  const cases = {
+    "nothing past": [],
+    "a source key two series hold": [entry("anything", lego)],
+    "a base two series share": [entry("yoga-2026-10-01")],
+    "a base three series share": [entry("chess-2026-10-01")],
+    "one id listed twice": [
+      entry("choir-2026-10-01"),
+      entry("choir-2026-10-01"),
+    ],
+    "one id listed twice, for two different series": [
+      entry("choir-2026-10-01"),
+      entry("choir-2026-10-01", lego),
+    ],
+    "an id whose key no series holds": [entry("choir-2026-10-01", "x|y")],
+  };
+
+  it.each(Object.entries(cases))(
+    "counts %s as one series at a time does",
+    (_label, past) => {
+      const all = listEventSeries(events, today);
+      const matched = pastBySeries(all, past);
+      for (const series of all) {
+        expect(matched.get(series.key) ?? []).toEqual(
+          pastOccurrences(series, all, past),
+        );
+      }
+      const summaries = listSeriesSummaries(events, today, past);
+      const alone = all
+        .map((series) => summarizeSeries(series, all, past))
+        .filter((summary) => summary.listed);
+      expect(summaries).toHaveLength(alone.length);
+      expect(summaries).toEqual(expect.arrayContaining(alone));
+    },
+  );
+
+  it("reads each past entry once however many series there are", () => {
+    const programs = Array.from({ length: 40 }, (_, n) =>
+      yoga(`program-${n}-2026-11-10`, `host-${n}`),
+    );
+    let reads = 0;
+    const past = Array.from({ length: 50 }, (_, n) => ({
+      get id() {
+        reads += 1;
+        return `program-${n % 40}-2026-10-${String((n % 28) + 1).padStart(2, "0")}`;
+      },
+      date: "2026-10-01",
+    }));
+    const readsFor = (events: readonly PublishedEvent[]) => {
+      reads = 0;
+      listSeriesSummaries(events, today, past);
+      return reads;
+    };
+    const one = readsFor(programs.slice(0, 1));
+    const forty = readsFor(programs);
+    // Matched entries are read again to be filed, never once per series.
+    expect(one).toBeGreaterThanOrEqual(past.length);
+    expect(forty).toBeLessThanOrEqual(past.length * 3);
   });
 });

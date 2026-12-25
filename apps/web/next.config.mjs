@@ -19,6 +19,21 @@ for (const file of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) {
   );
 }
 
+/**
+ * Next stores a route handler's Content-Type as a one-item array, and its own
+ * gzip step only reads strings, so no handler is compressed. Sending the same
+ * type from here first keeps it a string. Only big public answers are listed:
+ * signed-in JSON, sign-in, webhooks and MCP stay as they are, since a
+ * compressed answer that mixes a secret with a caller's text can leak it by
+ * size. ?topic= and ?holiday= can answer a plain-text 404, so those are out.
+ */
+const GZIPPED_PATHS = JSON.parse(
+  readFileSync(
+    new URL("./src/lib/http/gzippedPaths.json", import.meta.url),
+    "utf8",
+  ),
+);
+
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
@@ -271,6 +286,11 @@ const nextConfig = {
         ],
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
+      ...GZIPPED_PATHS.map(({ path, type, unlessQuery = [] }) => ({
+        source: path,
+        missing: unlessQuery.map((key) => ({ type: "query", key })),
+        headers: [{ key: "Content-Type", value: type }],
+      })),
     ];
   },
 };

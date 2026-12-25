@@ -6,6 +6,7 @@ import { unstable_cache } from "next/cache";
 
 import {
   BUNDLED_EVENT_RECORDS,
+  isNewerVersion,
   newerEventRecords,
   type EventRecordsVersion,
 } from "./liveRecords";
@@ -97,14 +98,22 @@ export function resetLiveEventsForTests(): void {
 
 /**
  * The published events, or null when this instance already read the version
- * the pointer names. The events file is a few megabytes, so it is downloaded
- * and validated once per version per instance, never once per request.
+ * the pointer names or already serves events as new. The events file is a few
+ * megabytes, so it is downloaded and validated once per version per instance,
+ * never once per request, and not at all when the build bundled it.
  */
 export async function loadUnreadEvents(
   backend: SnapshotBackend,
   pointer: SnapshotPointer | null,
 ): Promise<EventRecordsVersion | null> {
-  if (!pointer || pointer.version === readVersion) {
+  if (
+    !pointer ||
+    pointer.version === readVersion ||
+    !isNewerVersion(served, {
+      version: pointer.version,
+      generatedAt: pointer.eventsGeneratedAt,
+    })
+  ) {
     return null;
   }
   const published = await loadPublishedEvents(backend, pointer);
