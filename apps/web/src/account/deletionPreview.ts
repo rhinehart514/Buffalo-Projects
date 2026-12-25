@@ -33,7 +33,7 @@ async function linkedCount(db: Firestore, uid: string, shownAs: LinkedCount) {
  * team nobody else is on is deleted, one shared with others is left, agent
  * keys stop working and are deleted, and the builder tree (profile, saved
  * items, saved searches), every follow, Organization request, share link,
- * email sign-up and unused sign-in link go. Read only; it changes nothing.
+ * order sent to them, email sign-up and unused sign-in link go. Read only; it changes nothing.
  */
 export async function accountDeletionPreview(
   db: Firestore,
@@ -56,6 +56,7 @@ export async function accountDeletionPreview(
     teams,
     organizationRequests,
     shareLinks,
+    orders,
     emailSignups,
     signInLinks,
   ] = await Promise.all([
@@ -80,6 +81,7 @@ export async function accountDeletionPreview(
     teamsOf(uid, db),
     linkedCount(db, uid, "organizationRequests"),
     linkedCount(db, uid, "shareLinks"),
+    linkedCount(db, uid, "orders"),
     address ? emailSignupsOf(db, address) : 0,
     address
       ? count(
@@ -114,6 +116,7 @@ export async function accountDeletionPreview(
     teamsLeft: teams.length - teamsDeleted,
     organizationRequests,
     shareLinks,
+    orders,
     emailSignups,
     signInLinks,
   };

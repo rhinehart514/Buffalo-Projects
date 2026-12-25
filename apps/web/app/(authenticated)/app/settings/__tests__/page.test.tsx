@@ -36,6 +36,7 @@ const preview = {
   teamsLeft: 0,
   organizationRequests: 0,
   shareLinks: 0,
+  orders: 0,
   emailSignups: 0,
   signInLinks: 0,
 };

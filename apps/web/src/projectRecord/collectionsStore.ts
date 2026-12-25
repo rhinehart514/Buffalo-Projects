@@ -62,6 +62,10 @@ export const RECORD_COLLECTIONS = Object.freeze({
   lineage: "recordLineage",
   /** An owner's opt-in card for a project, behind PROJECT_CARDS_OPEN. */
   cards: "recordCards",
+  /** A project's order page, by the project's id, behind ORDER_PAGES_OPEN. Server-only. */
+  orderPages: "recordOrderPages",
+  /** Orders sent to a page, with the buyer's name and contact; server-only, deleted 60 days after they end. */
+  orders: "recordOrders",
   /** Which Team a project is in, one document per project, by its id; deleted with the project. */
   teamLinks: "recordTeamLinks",
   /**

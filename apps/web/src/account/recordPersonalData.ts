@@ -65,6 +65,9 @@ export const RECORD_HOLDINGS: Record<RecordCollection, RecordHolding> = {
     fields: ["ownerUid"],
     shownAs: "shareLinks",
   },
+  // The page they opened and the orders sent to it, with the buyers' contacts.
+  orderPages: { person: "linked", fields: ["ownerUid"] },
+  orders: { person: "linked", fields: ["ownerUid"], shownAs: "orders" },
 
   sources: {
     person: "stays",

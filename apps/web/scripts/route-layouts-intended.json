@@ -9,6 +9,8 @@
   "/employers": "Form",
   "/h/[handoffId]": "Form",
   "/o/[token]": "Form",
+  "/order/[token]": "Form",
+  "/order/yours/[token]": "Form",
   "/b/[handle]": "Detail",
   "/b/[handle]/[project]": "Detail",
   "/c/[cardId]": "Read",

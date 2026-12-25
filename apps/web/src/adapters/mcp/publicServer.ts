@@ -86,6 +86,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         readonly waitingCount?: () => Promise<number>;
         /** Whether buffalo.week takes a cursor; its gate is off by default. */
         readonly weekCursor?: boolean;
+        /** Order pages are open: buffalo.share reads and drafts them. */
+        readonly orderPages?: boolean;
       };
   /** The caller has no key: say what works now and what asks them to sign in. */
   readonly signedOut?: boolean;

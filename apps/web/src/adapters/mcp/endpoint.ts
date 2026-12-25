@@ -38,6 +38,7 @@ import {
   protectedResourceMetadataPath,
   type McpPath,
 } from "@/projectRecord/oauth";
+import { orderPagesOpen } from "@/projectRecord/orderPageStore";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {
   enforceMcpIpLimit,
@@ -204,6 +205,7 @@ const defaultDependencies: AgentMcpDependencies = {
         canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
         waitingCount: () => countWaiting(adminDb, grant),
         weekCursor: isAgentAlertsEnabled(),
+        orderPages: orderPagesOpen(),
       },
       searchGaps: searchGapsOptions(),
     }),
@@ -213,7 +215,9 @@ const defaultDependencies: AgentMcpDependencies = {
         reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
       },
       finds: publicFinds(ipIdentifier(request)),
-      record: listsOwnTools ? { canManage: false } : false,
+      record: listsOwnTools
+        ? { canManage: false, orderPages: orderPagesOpen() }
+        : false,
       signedOut: true,
       searchGaps: searchGapsOptions(),
     }),
