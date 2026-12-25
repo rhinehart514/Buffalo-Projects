@@ -9,6 +9,7 @@ import { RecordRuleBroken, type ActorGrant } from "./core";
 import { prepareMembers } from "./membersStore";
 import { deleteProjectTree } from "./projectTreeStore";
 import { readReadingsAfterCheck, type ProjectReadings } from "./readings";
+import { endKeys, type HeldKey } from "./sourceSecretStore";
 
 // Which Team a Project is in (docs/product.md). One document per
 // project, keyed by its id, so a project is in one team at most. Only a person
@@ -287,7 +288,9 @@ export async function syncTeamAccess(
   now: Date,
 ): Promise<{ added: string[]; removed: string[] }> {
   const ref = links(db).doc(projectId);
-  return db.runTransaction(async (tx) => {
+  let ended: readonly HeldKey[] = [];
+  const changed = await db.runTransaction(async (tx) => {
+    ended = [];
     const link = linkSchema.safeParse((await tx.get(ref)).data()).data;
     // Only a project that is really gone has no one to take off; any other
     // failure is thrown, so a link never goes while teammates keep the project.
@@ -324,7 +327,14 @@ export async function syncTeamAccess(
       }
       return { added, removed };
     }
-    const write = await prepareMembers(tx, db, project, members, removed);
+    const { write, held } = await prepareMembers(
+      tx,
+      db,
+      project,
+      members,
+      removed,
+    );
+    ended = held;
     tx.set(ref, { ...link, granted: teamMembers ? granted : [] });
     write(
       { kind: "system", job: "team" },
@@ -335,6 +345,8 @@ export async function syncTeamAccess(
     );
     return { added, removed };
   });
+  await endKeys(ended);
+  return changed;
 }
 
 /** syncTeamAccess for every project in a team. */

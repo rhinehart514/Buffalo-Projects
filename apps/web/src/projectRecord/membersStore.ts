@@ -9,14 +9,15 @@ import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { writeInternalEvent } from "./eventLogStore";
 import { readOpenHandoffs, writeLeavingHandoffs } from "./handoffStore";
 import { forgetBoardGrants } from "./sharedBoardsStore";
-import { heldSecretsIn } from "./sourceSecretStore";
+import { heldSecretsIn, type HeldKey } from "./sourceSecretStore";
 
 /**
  * The reads a change of who is on a project needs, in a transaction, and the
  * writes that follow: what someone who left was handed, their keys and
  * board grants go with them, and open handoffs that waited on them are handed
  * on. Every read happens here, before any write. `touched` are the people
- * whose board grants are forgotten.
+ * whose board grants are forgotten. `held` are the source keys deleted with
+ * them, for the caller to end (`endKeys`) once the transaction is through.
  */
 export async function prepareMembers(
   tx: Transaction,
@@ -24,7 +25,10 @@ export async function prepareMembers(
   project: RecordProject,
   members: RecordProject["members"],
   touched: readonly string[],
-): Promise<(actor: Actor, now: Date, title: string) => RecordProject> {
+): Promise<{
+  write: (actor: Actor, now: Date, title: string) => RecordProject;
+  held: readonly HeldKey[];
+}> {
   const projectId = project.id;
   {
     // Work handed to someone who left (stored before 12/12) goes with them.
@@ -55,12 +59,12 @@ export async function prepareMembers(
     if (touched.length) {
       await forgetBoardGrants(tx, db, projectId, [...touched]);
     }
-    return (actor, now, title) => {
+    const write = (actor: Actor, now: Date, title: string) => {
       for (const doc of handed.flatMap((snap) => snap.docs)) {
         tx.delete(doc.ref);
       }
       writeLeavingHandoffs(tx, openHandoffs, gone, members, now);
-      for (const ref of keys) {
+      for (const { ref } of keys) {
         tx.delete(ref);
       }
       const next = recordProjectSchema.parse({
@@ -83,5 +87,6 @@ export async function prepareMembers(
       );
       return next;
     };
+    return { write, held: keys };
   }
 }

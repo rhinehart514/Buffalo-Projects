@@ -6,6 +6,7 @@ import * as addedStore from "@/projectRecord/addedStore";
 import * as joins from "@/projectRecord/joins";
 import * as lineage from "@/projectRecord/lineage";
 import * as people from "@/projectRecord/people";
+import * as photoStore from "@/projectRecord/photoStore";
 import * as write from "@/projectRecord/read/write";
 import * as readings from "@/projectRecord/readings";
 import * as sourceClaims from "@/projectRecord/sourceClaimStore";
@@ -47,6 +48,13 @@ const state = {
 };
 const person = { kind: "person", id: "builder-1" };
 
+const photo = {
+  id: "0b0e2f0e-3f0f-4c57-9d0c-7f6a5f1f2a10",
+  day: "2026-12-12",
+  words: "First batch",
+  addedBy: "builder-2",
+  addedAt: "2026-12-13T00:00:00.000Z",
+};
 const addedItem = {
   path: "/funding/soon",
   kind: "funding" as const,
@@ -81,6 +89,7 @@ const spies = {
     .mockResolvedValue([{ project, state }]),
   create: vi.spyOn(store, "createProject").mockResolvedValue(project),
   added: vi.spyOn(addedStore, "readAdded").mockResolvedValue([addedItem]),
+  photos: vi.spyOn(photoStore, "readPhotos").mockResolvedValue([photo]),
   brief: vi.spyOn(store, "readBrief").mockResolvedValue({
     project,
     sources: [],
@@ -230,11 +239,12 @@ describe("project record routes", () => {
       params({ projectId: "p1" }),
     );
     expect(read.status).toBe(200);
-    expect(spies.people).toHaveBeenCalledWith(["builder-1"]);
+    expect(spies.people).toHaveBeenCalledWith(["builder-1", "builder-2"]);
     // The measures ride with the record, so buffalo.project carries them.
     expect(await read.json()).toMatchObject({
       // What its people added from Buffalo, so an agent reads it too.
       added: [addedItem],
+      photos: [photo],
       joinAsks: [],
       measures: {
         connected: [],

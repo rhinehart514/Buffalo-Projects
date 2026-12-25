@@ -34,6 +34,8 @@ function seeded() {
   for (let done = 1; done <= 25; done += 1) {
     seed(`recordDelivered/d${done}`, { holderId: "me" });
   }
+  seed("recordPhotos/ph1", { projectId: "shared", addedBy: "me" });
+  seed("recordPhotos/ph2", { projectId: "shared", addedBy: "them" });
   seed("interests/i1", { uid: "me" });
   seed("interests/i2", { uid: "them" });
   seed("teamMembers/t1_me", {
@@ -97,6 +99,7 @@ describe("accountDeletionPreview", () => {
       agentCalls: 2,
       nights: 7,
       finishedHandoffs: 25,
+      photos: 1,
       follows: 1,
       teamsDeleted: 1,
       teamsLeft: 1,
@@ -118,6 +121,7 @@ describe("accountDeletionPreview", () => {
       agentCalls: 0,
       nights: 0,
       finishedHandoffs: 0,
+      photos: 0,
       follows: 0,
       teamsDeleted: 0,
       teamsLeft: 0,
@@ -140,6 +144,7 @@ describe("deletionPreviewWords", () => {
     agentCalls: 0,
     nights: 0,
     finishedHandoffs: 0,
+    photos: 0,
     follows: 0,
     teamsDeleted: 0,
     teamsLeft: 0,
@@ -171,12 +176,13 @@ describe("deletionPreviewWords", () => {
       deletionPreviewWords({
         ...none,
         organizationRequests: 1,
+        photos: 3,
         shareLinks: 2,
         emailSignups: 1,
         signInLinks: 1,
       }).deleted,
     ).toBe(
-      "1 organization request, 2 share links, 1 email sign-up, 1 unused sign-in link and your profile",
+      "3 photos, 1 organization request, 2 share links, 1 email sign-up, 1 unused sign-in link and your profile",
     );
   });
 

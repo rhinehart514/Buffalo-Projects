@@ -40,6 +40,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "recordTeamLinks/project-1",
   // Handoffs (12/14): read and changed only through the handoff APIs.
   "recordHandoffs/handoff-1",
+  // Dated photos (12/25): read and changed only through /api/projects/:id/photos.
+  "recordPhotos/photo-1",
 ] as const;
 
 const RETIRED_PATHS = [

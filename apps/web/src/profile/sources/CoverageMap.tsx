@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyConnector } from "@buffalo/schema";
+import type { SourceConnector } from "@buffalo/schema";
 import { useState, type MouseEvent, type ReactNode } from "react";
 
 import {
@@ -31,7 +31,7 @@ import {
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { FILLS_PROJECT, kindMarks } from "@/profile/marks";
+import { FILLS_PROJECT, readMarks } from "@/profile/marks";
 import {
   LaneChart,
   measureViews,
@@ -51,10 +51,10 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 
 const ROW_CHART = 28;
 
-/** What the page opens when a cell is chosen: a project, maybe a key to paste. */
+/** What the page opens when a cell is chosen: a project, maybe a source to connect. */
 export interface Opening {
   readonly projectId: string | null;
-  readonly connector: KeyConnector | null;
+  readonly connector: SourceConnector | null;
   /** Opened from an agent's consent link. */
   readonly asked?: boolean;
 }
@@ -179,7 +179,7 @@ function FedMarks({ r }: { r: ProjectReadings | undefined }) {
   }
   return (
     <>
-      {kindMarks(r.connected).map((mark) => (
+      {readMarks(r).map((mark) => (
         <BrandMark
           key={mark.name}
           name={mark.name}
@@ -205,7 +205,7 @@ function FoldedSlot({
 }) {
   const missing = r
     ? FILLS_PROJECT.filter(
-        (mark) => !kindMarks(r.connected).some((m) => m.name === mark.name),
+        (mark) => !readMarks(r).some((m) => m.name === mark.name),
       )
     : FILLS_PROJECT;
   return (

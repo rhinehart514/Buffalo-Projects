@@ -19,7 +19,7 @@ import {
   StageLadder,
   type StageName,
 } from "@/components/patterns/Instrument";
-import { kindMark, type Marked } from "@/profile/marks";
+import { readMark, type Marked } from "@/profile/marks";
 import { readingsKey, readReadings, useHeldReads } from "@/profile/ownerData";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
@@ -162,7 +162,10 @@ export function ProjectLadder({
       .map((slot) => slot.evidence!)
       .sort((a, b) => a.at.localeCompare(b.at))[0];
     if (first) {
-      reached[rung] = { at: first.at, mark: kindMark(first.sourceKind) };
+      reached[rung] = {
+        at: first.at,
+        mark: readMark(first.sourceKind, r ?? {}),
+      };
     }
   }
   return (

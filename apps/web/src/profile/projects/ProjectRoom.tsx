@@ -26,6 +26,7 @@ import { times, weekWord } from "./measures/words";
 import { ProjectInspector } from "./panes";
 import { AddFromBuffalo, ProjectAhead } from "./ProjectAhead";
 import { ProjectHandoffs, useHandoffs } from "./ProjectHandoffs";
+import { ProjectPhotos } from "./ProjectPhotos";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
 import { SOURCES_TAB } from "./ProjectsTabs";
@@ -53,7 +54,7 @@ import { Settings } from "@/icons";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
-import { kindMark, kindMarks } from "@/profile/marks";
+import { readMarks, sourceMark } from "@/profile/marks";
 import {
   fetchYourProjects,
   PROJECTS,
@@ -96,8 +97,9 @@ function failed(text: string) {
  * One of your projects: the Stage ladder dated from evidence, then
  * one line through today, its last twelve weeks on the left and what is ahead
  * on the right (the jobs, events and money its people added, after what waits
- * on you), then handoffs and its five latest facts. The bar's blue move adds
- * from Buffalo; every measure, and Health, is one press away in a sheet.
+ * on you), then handoffs, its photos and its five latest facts. The bar's blue
+ * move adds from Buffalo; every measure, and Health, is one press away in a
+ * sheet.
  * Settings (name, sources, people, sharing, facts, delete) open in another.
  * Someone on it who doesn't own it (its team, or its owners added them)
  * reads the same record with one quiet line of whose it is, and none of the
@@ -306,9 +308,7 @@ export function ProjectRoom({
   const r = readings.read.status === "ready" ? readings.read.value : null;
   const measured = Boolean(r && r.connected.length);
   const stamp =
-    r && measured
-      ? { from: markWordsOf(r.connected), checkedAt: r.checkedAt }
-      : null;
+    r && measured ? { from: markWordsOf(r), checkedAt: r.checkedAt } : null;
   const views = r ? measureViews(r) : [];
   const view = (key: string) => views.find((each) => each.key === key);
   // Nothing it is connected to counts work (a site only says it is up):
@@ -374,6 +374,9 @@ export function ProjectRoom({
       fitWord={fitWord}
     />
   );
+  const photos = (
+    <ProjectPhotos projectId={project.id} canAdd={canAdd} owner={mine} />
+  );
   const tools = mine ? (
     <>
       {gear}
@@ -413,6 +416,7 @@ export function ProjectRoom({
           {funding}
         </div>
         <div className={room["stepAhead"]}>{ahead}</div>
+        <div className={room["stepAhead"]}>{photos}</div>
         {settingsSheet}
       </div>
     );
@@ -489,6 +493,7 @@ export function ProjectRoom({
             canHand={canAdd}
             held={handoffs}
           />
+          {photos}
           <section className={room["part"]} aria-labelledby="facts-head">
             <SectionHead
               id="facts-head"
@@ -586,7 +591,7 @@ export function ProjectRoom({
                     {project.sources
                       .filter((source) => !source.confirm)
                       .map((source) => {
-                        const mark = kindMark(source.kind);
+                        const mark = sourceMark(source);
                         return (
                           <li key={`${source.kind}-${source.label}`}>
                             <BrandMark name={mark.name} label={mark.label} />
@@ -654,8 +659,8 @@ function PastWeeks({ r }: { r: ProjectReadings }) {
   );
 }
 
-function markWordsOf(kinds: Parameters<typeof kindMarks>[0]): string {
-  const words = kindMarks(kinds).map((mark) => mark.label);
+function markWordsOf(r: ProjectReadings): string {
+  const words = readMarks(r).map((mark) => mark.label);
   return words.length > 1
     ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`
     : (words[0] ?? "your sources");
@@ -733,7 +738,7 @@ function recordRows(lines: readonly PublicLine[]): readonly RecordRowItem[] {
       href: line.url,
       live: LIVE_KINDS.has(line.kind),
       mark: line.source
-        ? kindMark(line.source.kind)
+        ? sourceMark(line.source)
         : { name: "source", label: "a source" },
     });
     if (rows.length === 5) {

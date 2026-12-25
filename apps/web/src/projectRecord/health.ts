@@ -494,7 +494,7 @@ export function projectHealth(input: HealthInput): ProjectHealth {
     const currency = [...currencies][0] ?? "USD";
     const total = (from: number, to: number) => {
       const some = orders.filter((o) => within(o.at, from, to));
-      return asMoney ? sum(some.map((o) => o.amount)) : some.length;
+      return sum(some.map((o) => (asMoney ? o.amount : (o.orders ?? 1))));
     };
     const words = (n: number) =>
       asMoney

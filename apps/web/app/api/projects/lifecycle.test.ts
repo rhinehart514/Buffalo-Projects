@@ -6,6 +6,7 @@ import * as cards from "@/projectRecord/cards";
 import * as joins from "@/projectRecord/joins";
 import * as lineage from "@/projectRecord/lineage";
 import * as people from "@/projectRecord/people";
+import * as photoStore from "@/projectRecord/photoStore";
 import * as readings from "@/projectRecord/readings";
 import * as store from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -56,6 +57,7 @@ const card = {
 
 const spies = {
   added: vi.spyOn(addedStore, "readAdded").mockResolvedValue([]),
+  photos: vi.spyOn(photoStore, "readPhotos").mockResolvedValue([]),
   brief: vi.spyOn(store, "readBrief").mockResolvedValue({
     project,
     sources: [],

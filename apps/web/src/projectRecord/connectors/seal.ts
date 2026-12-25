@@ -8,7 +8,8 @@ import {
 import { z } from "zod";
 
 /*
- * Envelope encryption for the read-only keys builders bring. Every key gets
+ * Envelope encryption for the read-only keys builders bring, and what a
+ * service gives us when they sign in there. Every key gets
  * its own random data key; the data key is sealed with a key-encryption key
  * derived (HKDF) from a server secret, and both seals are bound to the
  * project and source they belong to, so a sealed key copied onto another
@@ -33,8 +34,8 @@ export const sealedSchema = z
     kek: z.string().min(1).max(40),
     /** iv(12) | tag(16) | data key, base64. */
     dek: z.string().min(40).max(200),
-    /** iv(12) | tag(16) | the key itself, base64. */
-    data: z.string().min(30).max(2000),
+    /** iv(12) | tag(16) | the key itself, base64. Room for Square's two tokens. */
+    data: z.string().min(30).max(6000),
   })
   .strict();
 export type Sealed = z.infer<typeof sealedSchema>;

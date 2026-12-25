@@ -24,6 +24,8 @@ export interface MeasureEvent {
   readonly kind: EventKind;
   /** When it happened, as the source said. */
   readonly at: string;
+  /** The source gave the day and no hour: it counts in no sitting or hour. */
+  readonly wholeDay?: boolean;
 }
 
 export interface QuietStretch {
@@ -100,7 +102,11 @@ export function projectMeasures(
   const today = buffaloDayNumber(now.getTime());
   const first = today - MEASURE_DAYS + 1;
   const inWindow = events
-    .map((event) => ({ kind: event.kind, at: Date.parse(event.at) }))
+    .map((event) => ({
+      kind: event.kind,
+      at: Date.parse(event.at),
+      wholeDay: event.wholeDay === true,
+    }))
     .filter(
       (event) =>
         Number.isFinite(event.at) &&
@@ -142,8 +148,9 @@ export function projectMeasures(
     quiet.push({ start: last + 1, days: MEASURE_DAYS - 1 - last, open: true });
   }
 
+  const timed = inWindow.filter((event) => !event.wholeDay);
   const sittings: { start: number; end: number }[] = [];
-  for (const event of inWindow) {
+  for (const event of timed) {
     const open = sittings.at(-1);
     if (open && event.at - open.end <= SESSION_GAP_MS) {
       open.end = event.at;
@@ -160,7 +167,7 @@ export function projectMeasures(
   }
 
   const when = WEEKDAYS.map(() => Array.from({ length: 24 }, () => 0));
-  for (const event of inWindow) {
+  for (const event of timed) {
     const parts = partsFormat.formatToParts(event.at);
     const weekday = WEEKDAYS.indexOf(
       parts.find((p) => p.type === "weekday")!.value,

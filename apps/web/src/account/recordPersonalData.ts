@@ -54,6 +54,8 @@ export const RECORD_HOLDINGS: Record<RecordCollection, RecordHolding> = {
     shownAs: "finishedHandoffs",
   },
   joins: { person: "linked", fields: ["uid"] },
+  // The files go by their folder, `ACCOUNT_STORAGE_PREFIXES` in deletion.ts.
+  photos: { person: "linked", fields: ["addedBy"], shownAs: "photos" },
   oauthCodes: { person: "linked", fields: ["holderId"] },
   sourceSecrets: { person: "linked", fields: ["holderId"] },
   // One on a project others keep stops opening once its owner is gone, so it

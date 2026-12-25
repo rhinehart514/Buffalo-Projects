@@ -7,6 +7,7 @@ import {
   fetchJson,
   FIRST_READ_DAYS,
   KeyRefused,
+  moneyWords,
   SourceReadFailed,
   type ConnectorDeps,
   type ConnectorRead,
@@ -106,17 +107,6 @@ async function get<T>(
 
 function money(amount: number, currency: string): number {
   return ZERO_DECIMAL.has(currency.toLowerCase()) ? amount : amount / 100;
-}
-
-function moneyWords(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currency.toUpperCase(),
-    }).format(amount);
-  } catch {
-    return `${amount} ${currency.toUpperCase()}`;
-  }
 }
 
 async function countCustomers(

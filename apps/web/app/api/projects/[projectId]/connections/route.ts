@@ -13,6 +13,7 @@ import {
   connectLink,
   projectConnections,
 } from "@/projectRecord/connectors/connect";
+import { signInOffers } from "@/projectRecord/connectors/index";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -24,7 +25,7 @@ interface RouteContext {
 }
 
 /**
- * GET /api/projects/:id/connections: the sources read with a key, their
+ * GET /api/projects/:id/connections: the sources we read ourselves, their
  * state and the last four characters of each key, plus the link a person
  * opens to connect one themselves. Never a key.
  */
@@ -36,7 +37,10 @@ export function GET(request: Request, context: RouteContext) {
     const answer = {
       connections,
       connectLinks: Object.fromEntries(
-        keyConnectorSchema.options.map((connector) => [
+        [
+          ...keyConnectorSchema.options,
+          ...signInOffers().map((def) => def.connector),
+        ].map((connector) => [
           connector,
           connectLink(origin, projectId, connector),
         ]),

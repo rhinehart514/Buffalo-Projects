@@ -47,6 +47,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   joins: "recordJoins",
   /** Jobs, events and funding its people added, under the project; names nobody. */
   added: "recordAdded",
+  /** Dated photos its people added: whose, the day and a line; the file is in storage. */
+  photos: "recordPhotos",
   /** Apps that sign in to the builder MCP (OAuth clients): a name and redirects, no secret. */
   oauthClients: "recordOAuthClients",
   /** One-time sign-in codes, stored by hash, deleted when traded. */

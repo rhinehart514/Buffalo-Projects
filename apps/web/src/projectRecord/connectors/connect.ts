@@ -1,16 +1,19 @@
 import "server-only";
 
 // Connecting a source Buffalo Projects reads with a key, and reading it. A
-// person, or their agent with the sources scope, brings a read-only key; the
-// key is checked, sealed and stored, and from then on the source's own reader
-// writes what the source says. Nothing a caller reports is written here.
+// person, or their agent with the sources scope, brings a read-only key, or a
+// person signs in at the service and it gives us one; the key is checked,
+// sealed and stored, and from then on the source's own reader writes what the
+// source says. Nothing a caller reports is written here.
 
 import {
-  KEY_CONNECTORS as CONNECTOR_FACTS,
+  SOURCE_CONNECTORS as CONNECTOR_FACTS,
   keyConnectorSchema,
-  type KeyConnector,
+  sourceConnectorSchema,
   type RecordSource,
+  type SignInConnector,
   type SourceConnectInput,
+  type SourceConnector,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
@@ -18,6 +21,7 @@ import { findProject } from "../collectionsStore";
 import {
   OUTSIDE_KINDS,
   RecordRuleBroken,
+  sourceKey,
   unread,
   type ActorGrant,
 } from "../core";
@@ -27,16 +31,19 @@ import {
   noteRead,
   openSourceKey,
   readConnections,
+  replaceSourceKey,
   saveSourceSecret,
   listKeyedSources,
   type SourceConnection,
 } from "../sourceSecretStore";
 import {
   attachSource,
+  correctEvents,
   personGrant,
   projectsOf,
   readProjectSources,
   sourceAdapterGrant,
+  sourceIsHeld,
 } from "../store";
 
 import { canSeal, lastFour, seal, SealUnavailable } from "./seal";
@@ -47,9 +54,10 @@ import {
   type ReadState,
 } from "./types";
 
-import { KEY_CONNECTORS } from "./index";
+import { KEY_CONNECTORS, readerOf } from "./index";
 
 import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { logger } from "@/utils/logger";
 
 export const WAITING_REASON =
   "Buffalo Projects can't open stored keys right now, so this source isn't read. Nothing you need to do.";
@@ -66,12 +74,7 @@ export async function connectKeySource(
   now: Date,
   deps: ConnectorDeps = {},
 ): Promise<{ source: RecordSource; connection: SourceConnection }> {
-  if (!canSeal()) {
-    throw new RecordRuleBroken(
-      "conflict",
-      "Buffalo Projects can't store keys safely yet, so this source can't be connected. Nothing was stored.",
-    );
-  }
+  assertCanStore();
   const def = KEY_CONNECTORS[input.connector];
   let identity: { ref: string; label: string };
   try {
@@ -82,44 +85,184 @@ export async function connectKeySource(
     }
     throw error;
   }
+  const source = await attachAndKeep(
+    db,
+    grant,
+    projectId,
+    {
+      connector: input.connector,
+      ...identity,
+      key: input.key,
+      last4: lastFour(input.key),
+      site: def.needsSite
+        ? identity.ref.split("/").slice(1).join("/") || null
+        : null,
+    },
+    now,
+  );
+  const connection = await readKeySource(db, source.id, now, deps);
+  return { source, connection: connection! };
+}
+
+export function assertCanStore(): void {
+  if (!canSeal()) {
+    throw new RecordRuleBroken(
+      "conflict",
+      "Buffalo Projects can't store keys safely yet, so this source can't be connected. Nothing was stored.",
+    );
+  }
+}
+
+/** Attach what a key names, then seal the key and keep it. */
+async function attachAndKeep(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  held: {
+    connector: SourceConnector;
+    ref: string;
+    label: string;
+    key: string;
+    last4: string;
+    site: string | null;
+  },
+  now: Date,
+): Promise<RecordSource> {
   const source = await attachSource(
     db,
     grant,
     projectId,
     {
-      kind: CONNECTOR_FACTS[input.connector].kind,
-      ref: identity.ref,
-      label: identity.label,
+      kind: CONNECTOR_FACTS[held.connector].kind,
+      ref: held.ref,
+      label: held.label,
       countsPublicly: false,
     },
     now,
   );
   let sealed;
   try {
-    sealed = seal(input.key, projectId, source.id);
+    sealed = seal(held.key, projectId, source.id);
   } catch (error) {
     if (error instanceof SealUnavailable) {
       throw new RecordRuleBroken("conflict", error.message);
     }
     throw error;
   }
-  const site = def.needsSite
-    ? identity.ref.split("/").slice(1).join("/") || null
-    : null;
   await saveSourceSecret(
     db,
     grant,
     source,
     {
-      connector: input.connector,
-      site,
+      connector: held.connector,
+      site: held.site,
       sealed,
-      last4: lastFour(input.key),
+      last4: held.last4,
     },
     now,
   );
+  return source;
+}
+
+/** Ending something at the service, when nothing more depends on it. */
+async function endQuietly(
+  connector: SourceConnector,
+  key: string,
+  whole: boolean,
+  deps: ConnectorDeps,
+): Promise<void> {
+  try {
+    await readerOf(connector).end?.(key, whole, deps);
+  } catch (error) {
+    logger.error(
+      "[sources] not ended at the service",
+      connector,
+      error instanceof Error ? error.name : "UnknownError",
+    );
+  }
+}
+
+/**
+ * Keep what a service gave us when a person signed in there and said yes,
+ * and read it once. If it can't be kept, it is ended at the service, so a
+ * yes we don't use never stands; an account another project reads keeps its
+ * own.
+ */
+export async function connectSignedIn(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  given: {
+    connector: SignInConnector;
+    key: string;
+    ref: string;
+    label: string;
+  },
+  now: Date,
+  deps: ConnectorDeps = {},
+): Promise<{ source: RecordSource; connection: SourceConnection }> {
+  const kind = CONNECTOR_FACTS[given.connector].kind;
+  let source: RecordSource;
+  let before: Awaited<ReturnType<typeof openSourceKey>> = null;
+  try {
+    assertCanStore();
+    const already = (
+      await readProjectSources(db, grant, projectId)
+    ).sources.find((s) => s.key === sourceKey(kind, given.ref));
+    before = already ? await openSourceKey(db, already.id) : null;
+    source = await attachAndKeep(
+      db,
+      grant,
+      projectId,
+      { ...given, last4: "", site: null },
+      now,
+    );
+  } catch (error) {
+    const held = await sourceIsHeld(db, kind, given.ref).catch(() => true);
+    await endQuietly(given.connector, given.key, !held, deps);
+    throw error;
+  }
+  if (before) {
+    await endQuietly(given.connector, before.key, false, deps);
+  }
   const connection = await readKeySource(db, source.id, now, deps);
   return { source, connection: connection! };
+}
+
+/**
+ * The key to read with: the stored one, or a new one when a sign-in is due
+ * to be renewed. A renewed key is stored before it is used, because the one
+ * it replaces no longer works.
+ */
+async function currentKey(
+  db: Firestore,
+  opened: NonNullable<Awaited<ReturnType<typeof openSourceKey>>>,
+  now: Date,
+  deps: ConnectorDeps,
+): Promise<string | null> {
+  const { key, sealed, connection } = opened;
+  const { connector, sourceId } = connection;
+  let next: string | null | undefined;
+  try {
+    next = await readerOf(connector).renew?.(key, now, deps);
+  } catch (error) {
+    // Another read may have renewed it first: then its key is the good one.
+    const latest = await openSourceKey(db, sourceId);
+    if (latest && latest.sealed.data !== sealed.data) {
+      return latest.key;
+    }
+    throw error;
+  }
+  if (!next) {
+    return key;
+  }
+  const kept = await replaceSourceKey(db, connection, sealed, next);
+  if (kept === "kept") {
+    return next;
+  }
+  // Removed or connected again meanwhile: this one is nobody's now.
+  await endQuietly(connector, next, kept === "gone", deps);
+  return (await openSourceKey(db, sourceId))?.key ?? null;
 }
 
 /**
@@ -150,7 +293,7 @@ export async function readKeySource(
   if (!opened) {
     return null;
   }
-  const { key, connection, cursor, holderId } = opened;
+  const { connection, cursor, holderId } = opened;
   const project = await findProject(db, connection.projectId);
   if (!project || project.status !== "active") {
     return connection;
@@ -162,16 +305,24 @@ export async function readKeySource(
   if (!principal) {
     return connection;
   }
-  const def = KEY_CONNECTORS[connection.connector];
+  const def = readerOf(connection.connector);
   try {
+    const key = await currentKey(db, opened, now, deps);
+    if (key === null) {
+      return null;
+    }
     const read = await def.read(key, connection.site, cursor, now, deps);
-    await writeEvents(
-      db,
-      sourceAdapterGrant(principal, project.id, sourceId, connection.connector),
+    const reader = sourceAdapterGrant(
+      principal,
       project.id,
-      read.inputs.map((input) => ({ ...input, sourceId })),
-      now,
+      sourceId,
+      connection.connector,
     );
+    const inputs = read.inputs.map((input) => ({ ...input, sourceId }));
+    if (read.covers) {
+      await correctEvents(db, reader, project.id, read.covers, inputs, now);
+    }
+    await writeEvents(db, reader, project.id, inputs, now);
     await noteRead(
       db,
       sourceId,
@@ -262,7 +413,7 @@ export interface SourceRow {
   readonly kind: RecordSource["kind"];
   readonly label: string;
   readonly url: string | null;
-  readonly connector: KeyConnector | null;
+  readonly connector: SourceConnector | null;
   readonly fills: readonly string[];
   /** not-connected: a keyed source whose key is gone; idle: nothing reads it. */
   readonly state: ReadState | "not-connected" | "idle";
@@ -278,9 +429,9 @@ const READ_FILLS: Partial<Record<RecordSource["kind"], readonly string[]>> = {
   site: ["Went live"],
 };
 
-function connectorOf(source: RecordSource): KeyConnector | null {
+function connectorOf(source: RecordSource): SourceConnector | null {
   return (
-    keyConnectorSchema.options.find((connector) =>
+    sourceConnectorSchema.options.find((connector) =>
       source.key.startsWith(`${CONNECTOR_FACTS[connector].kind}:${connector}/`),
     ) ?? null
   );
@@ -330,11 +481,13 @@ export async function readSourcesOf(
         if (connector) {
           return {
             ...base,
-            fills: KEY_CONNECTORS[connector].fills,
+            fills: readerOf(connector).fills,
             state: connection?.state ?? "not-connected",
             reason: connection
               ? connection.reason
-              : "Its key was removed. Connect it again to keep reading.",
+              : keyConnectorSchema.safeParse(connector).success
+                ? "Its key was removed. Connect it again to keep reading."
+                : "The sign-in behind it was removed. Connect it again to keep reading.",
             lastReadAt: connection?.lastReadAt ?? null,
             last4: connection?.last4 ?? null,
           };

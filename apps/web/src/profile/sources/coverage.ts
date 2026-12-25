@@ -1,8 +1,9 @@
 import {
   connectorForKind,
-  KEY_CONNECTORS,
+  SOURCE_CONNECTORS,
   sourceKindsWhere,
   type KeyConnector,
+  type SourceConnector,
   type SourceKind,
 } from "@buffalo/schema";
 
@@ -98,10 +99,10 @@ export function folds(connected: readonly SourceKind[]): boolean {
 
 /** The columns a connector would fill for a project that lacks them now. */
 export function wouldFill(
-  connector: KeyConnector,
+  connector: SourceConnector,
   connected: readonly SourceKind[],
 ): readonly ColumnKey[] {
-  const after = [...connected, KEY_CONNECTORS[connector].kind];
+  const after = [...connected, SOURCE_CONNECTORS[connector].kind];
   return COVERAGE.filter(
     (column) => !isFilled(column, connected) && isFilled(column, after),
   ).map((column) => column.key);

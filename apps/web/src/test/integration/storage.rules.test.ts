@@ -24,6 +24,8 @@ const RETIRED_STORAGE_PATHS = [
   "submissions/class-1/assignment-1/student-1/work.pdf",
   "public_assets/asset-1.png",
   "temp_uploads/owner/upload.bin",
+  // Dated photos (12/25): read only through /api/projects/:id/photos.
+  "record-photos/owner/project-1/photo-1.webp",
   "system/export-1.json",
 ] as const;
 

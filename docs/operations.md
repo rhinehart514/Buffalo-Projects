@@ -173,6 +173,20 @@ Public repositories need neither permission. Without a webhook, a handoff tied t
 
 A token is made per read, for that one repository, and kept nowhere. It is made only for the person who attached the repository, while they are on the project and GitHub says the account they signed in with can read it. Uninstalling the app, or losing access on GitHub, stops the next read.
 
+### Square sales
+
+A project reads its sales from Square through Square's own sign-in (`projectRecord/connectors/square.ts`, `squareSignIn.ts`): each day's completed orders and takings, never a customer, a card or an item. Until both values below are set in production, Square is offered nowhere and nothing else changes.
+
+1. Sign in at developer.squareup.com/apps with the account that should own the app, and create an app named Buffalo Projects.
+2. Switch the app to **Production** (the switch at the top of its page). On **OAuth**, set the production redirect URL to `https://buffaloprojects.com/api/sources/square/callback`. Our code asks for `REPORTING_READ` and `MERCHANT_PROFILE_READ` at sign-in; there is nothing to tick, and neither can write.
+3. Copy the **production** Application ID and Application secret from the same page. The sandbox pair won't work: the reader calls Square's live address only.
+4. Put them in Secret Manager as `SQUARE_APPLICATION_ID` and `SQUARE_APPLICATION_SECRET`, and grant access. `OAUTH_ENCRYPTION_KEY`, which seals every source key, must already be there.
+5. Before turning it on, add Square to the sources named on the privacy page (`/legal/privacy`) and in what an agent's sign-in page says it can read (`projectRecord/consentLines.ts`).
+6. Name both values in `apphosting.yaml` and roll out.
+7. Check it with a real Square account that has sales: Projects, Sources, Square, **Sign in at Square**, say yes. Compare a week with Square's own Sales summary, refund one order and compare again after the next read. Then unlink it, and see that Buffalo Projects is gone from the account's connected apps at Square.
+
+A person stays connected while the nightly read runs. Square's access lasts 30 days and is renewed weekly; if Square refuses to renew it, the source says it needs reconnecting and the days already read stay. Unlinking the source, the person leaving, deleting the project and deleting the account each end the access at Square. If Square can't be reached then, the deletion still goes through and our copy is gone; the person can also end it in Square under their connected apps.
+
 ### Search engine notification
 
 After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify`, against the snapshot production served before (`--base-dir` in storage mode, `--base=HEAD~1` when bundled). It diffs previous and new data the way the sitemap does.

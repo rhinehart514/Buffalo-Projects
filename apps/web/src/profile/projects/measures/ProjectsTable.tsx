@@ -79,8 +79,8 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import {
   agentMark,
   FILLS_PROJECT,
-  kindMarks,
   markWords,
+  readMarks,
 } from "@/profile/marks";
 import type { Around } from "@/profile/projects/around";
 import { whoseWords } from "@/profile/projects/frame";
@@ -156,7 +156,7 @@ export function stampOf(
     return null;
   }
   return {
-    from: markWords(kindMarks(all.flatMap((r) => r.connected))),
+    from: markWords(readMarks(...all)),
     checkedAt:
       all
         .map((r) => r.checkedAt)
@@ -1072,7 +1072,7 @@ function ProjectHead({
       presence={presenceOf(r)}
       marks={
         r && r.connected.length
-          ? kindMarks(r.connected).map((m) => (
+          ? readMarks(r).map((m) => (
               <BrandMark
                 key={m.name}
                 name={m.name}
