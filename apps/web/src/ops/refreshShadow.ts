@@ -125,5 +125,6 @@ export function shadowReportText(input: {
     `Compared with the jobs snapshot published at ${input.publishedAt}.`,
     ...section("Jobs", input.jobs),
     ...section("Events", input.events),
+    "Events are compared by count: the published file does not say which feeds the Mac could not read either.",
   ].join("\n");
 }

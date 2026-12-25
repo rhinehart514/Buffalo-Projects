@@ -12,7 +12,10 @@ RUN apt-get update \
   && mkdir -p /srv/refresh && chown node:node /srv/refresh
 
 USER node
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NEXT_TELEMETRY_DISABLED=1 LEFTHOOK=0
+# The jobs refresh peaked at 3.8 GB on the Mac; Node's own default for an 8 GiB
+# container is lower than that.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NEXT_TELEMETRY_DISABLED=1 LEFTHOOK=0 \
+  NODE_OPTIONS=--max-old-space-size=4096
 ARG REPO_URL=https://github.com/rhinehart514/Buffalo-Projects.git
 ARG REPO_REF=main
 RUN git clone --quiet --depth 50 --branch "$REPO_REF" "$REPO_URL" /srv/refresh \

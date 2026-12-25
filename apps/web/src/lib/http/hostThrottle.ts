@@ -35,8 +35,12 @@ export function throttleGroup(hostname: string): string {
  * to cap the whole family at 150 requests a minute.
  */
 export const WORKDAY_LIMIT: HostLimit = { concurrency: 2, minIntervalMs: 400 };
-/** Other hosts serve one sequential source each; this only caps bursts. */
-export const DEFAULT_LIMIT: HostLimit = { concurrency: 4, minIntervalMs: 0 };
+/**
+ * One request at a time to any other host. Sources share hosts (Paylocity,
+ * Greenhouse, Ashby), so this, not the number of sources read at once, is what
+ * a host feels.
+ */
+export const DEFAULT_LIMIT: HostLimit = { concurrency: 1, minIntervalMs: 0 };
 
 /**
  * ADP Workforce Now serves every employer's public board from one host; its

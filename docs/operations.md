@@ -144,7 +144,7 @@ pnpm --filter @buffalo/web data:triage                          # what needs att
 
 A Cloud Run job, `daily-refresh`, runs the same `scripts/refresh-data.sh` with `--runner=cloud` (`scripts/refresh-cloud.sh`, image `deploy/refresh/Dockerfile`). Nothing below exists until someone runs these commands.
 
-`REFRESH_MODE` is the switch. `live` publishes; anything else is shadow mode, which collects and validates, publishes nothing, takes no lease, and emails `ADMIN_EMAILS` a list of the sources it read differently from the published snapshot (also saved as `shadow/<run id>.json` in the state bucket). Run it in shadow until the differences are ones you accept: whether employers' sites answer a Google address as they answer a home one is not known until then.
+`REFRESH_MODE` is the switch. `live` publishes; anything else is shadow mode, which collects and validates, publishes nothing, takes no lease, and emails `ADMIN_EMAILS` a list of the sources it read differently from the published snapshot (also saved as `shadow/<run id>.json` in the state bucket). Jobs are compared source by source; events only by each feed's count, so a feed neither runner can read also shows. Run it in shadow until the differences are ones you accept: whether employers' sites answer a Google address as they answer a home one is not known until then.
 
 The job runs at 3:00 AM Buffalo time. Live, it has published before the Mac's 7:17 run, which then stands down (a success in the last 6 hours); if the server failed, the Mac publishes. Its task timeout (150 minutes) is under the lease (3 hours), and a lease it leaves behind has expired before 7:17.
 
