@@ -4,7 +4,8 @@ import {
   FORWARDED_NEWSLETTER_HTML,
   PLAIN_TEXT_TIP,
 } from "./__fixtures__/emails";
-import { cleanLink, cleanSubject, decodeHtml, sanitizeEmail } from "./sanitize";
+import { cleanLink, decodeHtml, sanitizeEmail } from "./sanitize";
+import { cleanSubject } from "./text";
 
 describe("email sanitizing", () => {
   const { markdown, subject } = sanitizeEmail({

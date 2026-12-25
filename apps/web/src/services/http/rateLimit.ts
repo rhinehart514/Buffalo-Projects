@@ -76,6 +76,19 @@ const RATE_LIMITS = {
     limit: 20,
     windowSeconds: HOUR,
   },
+  // Pages agents share for review. Hosted agents call from few addresses, so
+  // this can't be much lower without turning away everyone on one of them.
+  "api.find-share-public": {
+    backend: "firestore",
+    limit: 10,
+    windowSeconds: HOUR,
+  },
+  // The same, all callers: a person reviews each one. GLOBAL_RATE_LIMIT_KEY.
+  "api.find-share-global-day": {
+    backend: "firestore",
+    limit: envLimit("FINDS_GLOBAL_DAILY_LIMIT", 100),
+    windowSeconds: DAY,
+  },
   // Each paste may open one page elsewhere. Per IP.
   "api.employer-read-public": {
     backend: "local",

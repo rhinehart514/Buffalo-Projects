@@ -3,7 +3,7 @@
 Any agent reads the Buffalo and Western New York record with no account: jobs, events, organizations, funding and project checks. A signed-in agent also reaches one person's projects, teams, handoffs, saved searches and account ([record tools](#project-record-tools)). Product rules are in [product](product.md).
 
 - It is the live service. There is no test mode or sandbox (`LIVE_SERVICE` in `apps/mcp/src/servers.ts` tells every connection so). An agent writes only what its person asked for. To see what a write would do, pass `preview: true`.
-- Every public tool reads, except `report_job_issue`, which files a note for maintainers. Every result carries its source and check time.
+- Every public tool reads, except `report_job_issue`, which files a note for maintainers, and `share_find` (gated off), which queues a public page for a person to check. Every result carries its source and check time.
 - There are no builder reads. Nothing about a builder is public.
 - `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page, through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed. A package named the way people say it ("npm zod") is read as its registry page.
 
@@ -67,6 +67,7 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 - Organizations: `find_organizations`, `get_organization` (`activity: true` adds its current Jobs and Events).
 - Funding: `search_funding` (`programId` reads one program), `check_funding_fit`, `find_funding_calls` (`buyers: true` lists the federal buyers).
 - Also `find_what_matters` (takes `query`), `check_project_address` and `show_buffalo_opportunities`.
+- Gated off: `share_find` offers us the public link to an event, funding program, place to sell or organization we don't list. It is listed only while `BUFFALO_FINDS_ENABLED=1`, and is left out of `publicTools.json` until then ([shared pages](operations.md#shared-pages)).
 
 **Search behaviour**
 
@@ -287,7 +288,7 @@ Run it with `RUNS=3` before changing a tool's name, description, inputs or `next
 2. Add a protocol test in `apps/web/src/adapters/mcp/publicServer.test.ts`.
 3. After deploy, confirm the tool in production `tools/list`. Merged is not shipped.
 4. Never register a private write or a protected command among the public tools: the set `createPublicMcpServer({ record: false })` builds, which `buffalo://capabilities` and the server card list.
-5. Every public read result carries `credit`, in structured content (declared optional in the output schema) and inside the text. `creditPublicResults` in `src/adapters/mcp/credit.ts` adds it to each tool registered after it, so a new read tool gets it by being added to that file's list. `report_job_issue` (a write), `show_buffalo_opportunities` (the ChatGPT card's strict contract) and the `buffalo.*` tools don't carry it.
+5. Every public read result carries `credit`, in structured content (declared optional in the output schema) and inside the text. `creditPublicResults` in `src/adapters/mcp/credit.ts` adds it to each tool registered after it, so a new read tool gets it by being added to that file's list. `report_job_issue` and `share_find` (writes), `show_buffalo_opportunities` (the ChatGPT card's strict contract) and the `buffalo.*` tools don't carry it.
 6. The A2A agent card at `/.well-known/agent-card.json` (`src/adapters/mcp/agentCard.ts`) describes the same reads as skills and points at `/mcp`; we serve MCP, not A2A, and the card says so.
 7. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging (needs gcloud, logged in). Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as ours.
    - Quote readers and real reads, not callers. A probe only connects. An agent lists or calls tools. A real read is any tool call except `CONNECT_TOOLS` (`scripts/mcp-usage.mjs`). Readers back another day is the retention number.

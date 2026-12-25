@@ -7,10 +7,10 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 /**
- * The one public tool that isn't a read: it files a note for maintainers and
- * changes no listing or record (folded in from the Jobs endpoint, 12/10).
+ * The public tools that aren't reads: each leaves something for a person to
+ * review and changes no listing or record.
  */
-const MAINTAINER_NOTE_TOOLS = new Set(["report_job_issue"]);
+const MAINTAINER_NOTE_TOOLS = new Set(["report_job_issue", "share_find"]);
 
 /** Reflect the actual registered public server, without invoking any tool or reading owner data. */
 export async function describePublicMcp(createServer: () => McpServer) {

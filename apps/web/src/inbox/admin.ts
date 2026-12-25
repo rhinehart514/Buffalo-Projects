@@ -16,8 +16,7 @@ import {
   type InboxCandidateReviewCommand,
   type InboxMessage,
 } from "@/inbox/contracts";
-import { TIP_HOST } from "@/inbox/extract";
-import { applyExtraction, extractMessage } from "@/inbox/extract";
+import { applyExtraction, extractMessage, TIP_HOST } from "@/inbox/extract";
 import { inboxExtractionRunner } from "@/inbox/extractionRuntime";
 import {
   createInboxStore,
@@ -86,8 +85,8 @@ function storeError(error: Error): Response {
 
 /**
  * The approved record is the admin's edit of the draft, held to the admin
- * event rules. An organization's event is always credited to it; a tip must
- * name its real host; every approval cites a public page.
+ * event rules. An organization's event is always credited to it; a tip or a
+ * shared page must name its real host; every approval cites a public page.
  */
 function approvedRecord(
   message: InboxMessage,
@@ -113,7 +112,10 @@ function approvedRecord(
       fieldErrors: { sourceUrl: "Link to the organizer's public page" },
     };
   }
-  if (message.route.kind === "tip" && parsed.data.host === TIP_HOST) {
+  if (
+    (message.route.kind === "tip" || message.route.kind === "find") &&
+    parsed.data.host === TIP_HOST
+  ) {
     return { ok: false, fieldErrors: { host: "Name who hosts the event" } };
   }
   if (message.route.kind === "person") {
@@ -131,6 +133,19 @@ function approvedRecord(
     };
   }
   return { ok: true, record: parsed.data };
+}
+
+/** Accepting says a find is worth adding; it never publishes or decides events. */
+function assertAcceptable(message: InboxMessage): void {
+  if (message.route.kind !== "find") {
+    throw new InboxStoreError("conflict", "Only a shared page is accepted.");
+  }
+  if (message.status === "closed") {
+    throw new InboxStoreError("conflict", "This page was already decided.");
+  }
+  if (message.candidates.some((item) => item.status === "pending")) {
+    throw new InboxStoreError("conflict", "Decide each event first.");
+  }
 }
 
 export function createAdminInboxHandlers(
@@ -249,9 +264,12 @@ export function createAdminInboxHandlers(
           });
         }
         const at = now.toISOString();
-        const closed = await dependencies.store.update(
-          messageId,
-          (current) => ({
+        const outcome = body.action === "accept" ? "accepted" : "rejected";
+        const closed = await dependencies.store.update(messageId, (current) => {
+          if (outcome === "accepted") {
+            assertAcceptable(current);
+          }
+          const decided: InboxMessage = {
             ...current,
             status: "closed",
             updatedAt: at,
@@ -266,8 +284,20 @@ export function createAdminInboxHandlers(
                   }
                 : item,
             ),
-          }),
-        );
+          };
+          return current.route.kind === "find"
+            ? {
+                ...decided,
+                // The first decision on a page is the one on record.
+                review: current.review ?? {
+                  outcome,
+                  reason: body.reason,
+                  by: admin.uid,
+                  at,
+                },
+              }
+            : decided;
+        });
         if (body.action === "opt-out") {
           await dependencies.store.optOut({
             routeKey: routeKey(closed.route),

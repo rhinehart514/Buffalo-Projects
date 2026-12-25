@@ -4,15 +4,11 @@
 
 import { JSDOM } from "jsdom";
 
-import { INBOX_DOMAIN } from "./contracts";
+import { BARE_URL, cleanSubject, INBOX_BASE_URL, redact } from "./text";
 
 import { htmlToMarkdown } from "@/services/pageText";
 
-/** Base for relative links; never a link the reader may pick. */
-export const INBOX_BASE_URL = `https://${INBOX_DOMAIN}/`;
-
 const MAX_MARKDOWN_CHARS = 100_000;
-const MAX_SUBJECT_CHARS = 300;
 
 const TRACKING_PARAMS = new Set([
   "fbclid",
@@ -84,10 +80,6 @@ const FORWARD_MARKER =
   /^[\\>\s*_]*(?:-{2,}\s*forwarded message\s*-{2,}|begin forwarded message:?|-{3,}\s*original message\s*-{3,})/i;
 const FORWARD_HEADER =
   /^[>\s*_]*(?:from|sent|date|subject|to|cc|reply-to)[*_]*\s*:/i;
-
-const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-const PHONE = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g;
-const BARE_URL = /https?:\/\/[^\s<>()[\]"']+/g;
 
 function hostMatches(host: string, suffixes: readonly string[]): boolean {
   return suffixes.some(
@@ -206,19 +198,6 @@ export function withoutFooter(lines: readonly string[]): string[] {
   return footer < 0 ? [...lines] : lines.slice(0, footer);
 }
 
-function redact(text: string): string {
-  return text
-    .replace(EMAIL, "[email removed]")
-    .replace(PHONE, "[phone removed]");
-}
-
-export function cleanSubject(subject: string): string {
-  return redact(subject.replace(/^(?:\s*(?:re|fwd?|fw)\s*:\s*)+/i, ""))
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, MAX_SUBJECT_CHARS);
-}
-
 export interface SanitizedEmail {
   readonly subject: string;
   readonly markdown: string;
@@ -250,20 +229,4 @@ export function sanitizeEmail(email: {
   const subject = cleanSubject(email.subject);
   const markdown = subject ? `# ${subject}\n\n${cleaned}` : cleaned;
   return { subject, markdown: markdown.slice(0, MAX_MARKDOWN_CHARS) };
-}
-
-/** Distinct https hosts the sanitized email links to. */
-export function linkedHosts(markdown: string): string[] {
-  const hosts = new Set<string>();
-  for (const match of markdown.matchAll(BARE_URL)) {
-    try {
-      const url = new URL(match[0]);
-      if (url.protocol === "https:" && url.hostname !== INBOX_DOMAIN) {
-        hosts.add(url.hostname);
-      }
-    } catch {
-      // Malformed links provide no host evidence.
-    }
-  }
-  return [...hosts];
 }

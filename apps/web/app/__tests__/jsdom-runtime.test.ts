@@ -12,12 +12,8 @@ import { describe, expect, it } from "vitest";
  */
 const WEB = path.resolve(__dirname, "../..");
 
-/** Inbox routes read an email's HTML with it. Nothing else may join them. */
-const INBOX = [
-  "app/api/admin/inbox/[messageId]/route.ts",
-  "app/api/admin/inbox/route.ts",
-  "app/api/inbox/email/route.ts",
-];
+/** The inbox reads an email's HTML with it. Nothing else may join it. */
+const INBOX = ["app/api/inbox/email/route.ts"];
 
 const IMPORT =
   /(?:^|\n)\s*(import|export)\s(?!type\s)[^;]*?from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;

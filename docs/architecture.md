@@ -109,7 +109,7 @@ Keep shared components and delivery reliable. Check deploy lag and missed runs a
 
 Review submissions and handle reports. Check the oldest pending item in the [Inbox](operations.md#inbox). Each domain enforces its own consent, deletion and opt-out rules.
 
-- **Inbox**: owns `inbox/`. Rules: Forwarded newsletters and person-hosted events into one review queue.
+- **Inbox**: owns `inbox/`. Rules: Forwarded newsletters, person-hosted events and public pages shared by a person's agent (`share_find`, gated off) into one review queue. A shared page keeps only quotes from it, and who shared it is never stored.
 
 ## Domain rules
 
@@ -280,3 +280,4 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 | Public records refresh            | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts` |
 | Project cards                     | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`   |
 | Continue with Claude for everyone | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`        |
+| Pages shared by any agent         | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`           |
