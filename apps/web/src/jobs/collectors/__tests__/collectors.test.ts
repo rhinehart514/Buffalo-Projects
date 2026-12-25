@@ -1226,6 +1226,27 @@ describe("public jobs collectors", () => {
     expect(completeness.reason).toContain("8-page safety bound");
   });
 
+  it("counts a row the board lists twice instead of calling the scan short", () => {
+    const completeness = considerScanCompleteness({
+      jobs: [],
+      status: "complete",
+      partial: false,
+      truncated: false,
+      httpStatus: 200,
+      pagesFetched: 1,
+      detailFailures: [],
+      goneDetails: [],
+      failures: [],
+      evidence: {
+        sourceTotal: 3,
+        acceptingCount: 2,
+        repeatedRowCount: 1,
+        policyRejectedCount: 2,
+      },
+    });
+    expect(completeness.complete).toBe(true);
+  });
+
   it("fails a board collection when the JSON request returns HTML", async () => {
     let call = 0;
     const result = await collectConsiderJobsResult(

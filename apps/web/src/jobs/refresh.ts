@@ -94,7 +94,7 @@ function timestamp(value: string | null | undefined): number | null {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
-function jobIdentity(job: PublishedJob): string {
+export function jobIdentity(job: PublishedJob): string {
   return (
     canonicalListingKey(job.applicationUrl) ??
     canonicalListingKey(job.url) ??
@@ -170,6 +170,11 @@ export function dedupePublishedJobs(
     byIdentity.set(identity, existing ? preferredJob(existing, job) : job);
   }
   return sortPublishedJobs([...byIdentity.values()]);
+}
+
+/** What of a read would be listed: publishable, in coverage, one per posting. */
+export function listableJobs(jobs: readonly PublishedJob[]): PublishedJob[] {
+  return dedupePublishedJobs(jobs.filter(publishableJob).filter(isInCoverage));
 }
 
 function publishableJob(job: PublishedJob): boolean {
@@ -372,9 +377,7 @@ export function applyCollectedPartition(
 } {
   const previous = sourceJobs(previousJobs, partition.sourceId);
   const gone = new Set(partition.goneJobIds);
-  const safeJobs = dedupePublishedJobs(
-    partition.jobs.filter(publishableJob).filter(isInCoverage),
-  );
+  const safeJobs = listableJobs(partition.jobs);
   const complete = partition.status === "complete";
   const noOpenings = partition.authoritative && partition.observed === 0;
   const isGone = (job: PublishedJob) => job.id !== null && gone.has(job.id);

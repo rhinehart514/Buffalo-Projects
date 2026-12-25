@@ -46,6 +46,8 @@
     "jobs:report": "tsx scripts/freeze-jobs-report.ts",
     "jobs:edition:monthly": "tsx scripts/monthly-jobs-edition.ts",
     "jobs:audit": "tsx scripts/jobs-accuracy-audit.ts",
+    "jobs:gate": "tsx scripts/jobs-gate.ts",
+    "jobs:repair": "tsx scripts/jobs-repair.ts",
     "jobs:pulse": "tsx scripts/freeze-tech-pulse.ts",
     "jobs:benchmarks": "tsx scripts/refresh-labor-benchmarks.ts",
     "jobs:industries": "tsx scripts/refresh-industry-employment.ts",

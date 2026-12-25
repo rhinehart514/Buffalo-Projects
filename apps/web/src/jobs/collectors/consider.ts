@@ -709,6 +709,7 @@ export async function collectConsiderJobsResult(
   let staleRejectedCount = 0;
   let unverifiedStaleCount = 0;
   let repostDuplicateCount = 0;
+  let repeatedRowCount = 0;
   const repostIndex = new Map<string, number>();
   const now = (config.now ?? new Date()).getTime();
   let canonicalDetailVerifiedCount = 0;
@@ -802,7 +803,9 @@ export async function collectConsiderJobsResult(
       }
       const externalId = considerJobId(row);
       if (!externalId || seenIds.has(externalId)) {
-        if (!externalId) {
+        if (externalId) {
+          repeatedRowCount += 1;
+        } else {
           failures.push({
             kind: "response",
             code: "invalid_response",
@@ -948,6 +951,7 @@ export async function collectConsiderJobsResult(
     staleRejectedCount,
     unverifiedStaleCount,
     repostDuplicateCount,
+    repeatedRowCount,
     partialReasons: [],
     notes: [
       "Consider applicationWindow.status=accepting is retained as source evidence but is not sufficient to mark a posting current.",
@@ -984,8 +988,9 @@ interface ConsiderScanCompleteness {
 }
 
 /**
- * A board scan is complete when every listing the board reported was either
- * collected or deliberately excluded (host policy, age, or a repost). One
+ * A board scan is complete when every row the board reported was either
+ * collected or deliberately left out (host policy, age, a repost) or repeats a
+ * posting already read: Consider's total counts a posting it lists twice. One
  * excluded listing must not demote the whole board to a partial scan.
  */
 export function considerScanCompleteness(
@@ -1000,6 +1005,7 @@ export function considerScanCompleteness(
     (result.evidence?.unverifiedStaleCount ?? 0) +
     (result.evidence?.repostDuplicateCount ?? 0);
   const collected = result.jobs.length;
+  const repeated = result.evidence?.repeatedRowCount ?? 0;
   const listingFailed = result.failures.some(
     (failure) => failure.kind === "listing",
   );
@@ -1007,8 +1013,9 @@ export function considerScanCompleteness(
     sourceTotal !== null &&
     !result.truncated &&
     !listingFailed &&
-    acceptingCount === sourceTotal &&
-    collected + excludedCount === sourceTotal;
+    acceptingCount !== null &&
+    acceptingCount + repeated === sourceTotal &&
+    collected + excludedCount + repeated === sourceTotal;
   if (complete) {
     return { complete, reason: null };
   }

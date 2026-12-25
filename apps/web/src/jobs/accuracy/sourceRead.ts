@@ -637,6 +637,13 @@ function visiblePageText(html: string): string {
     : htmlToText(html.replace(/<\/?form\b[^>]*>/giu, ""));
 }
 
+/**
+ * A Phenom posting page that found its job. Every such page also carries a
+ * hidden "the job you are trying to apply for has been filled" block (CVS and
+ * Excellus, 12/25/2026); a filled posting there answers 410.
+ */
+const PHENOM_LISTED = /"jobDetail":\{"status":200,"hits":[1-9]/u;
+
 function readPage(html: string, pageUrl: string): SourceObservation {
   const text = visiblePageText(html);
   const title = pageTitle(html);
@@ -651,7 +658,7 @@ function readPage(html: string, pageUrl: string): SourceObservation {
           withRawStatedType(fromRaw(ukg.posting, "ukg-page"), title, text),
         );
   }
-  if (CLOSED_NOTICE.test(text)) {
+  if (!PHENOM_LISTED.test(html) && CLOSED_NOTICE.test(text)) {
     return closed(
       "closed-notice",
       CLOSED_NOTICE.exec(text)?.[0] ?? "The page says the posting is closed.",
