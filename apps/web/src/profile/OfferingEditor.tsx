@@ -17,14 +17,14 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/toggle";
-import { ClientRequestError } from "@/lib/http/clientRequest";
-import { listedMatches } from "@/organizations/listedRole";
 import {
   OFFERING_DESCRIPTION_MAX,
   type OrganizationOffering,
   type offeringCommandSchema,
-} from "@/organizations/offeringContracts";
+} from "@/organizationRecord/offeringContracts";
+import { listedMatches } from "@/organizations/listedRole";
 import { readApply, tidyLink } from "@/organizations/offeringInput";
+import { ClientRequestError } from "@/services/http/clientRequest";
 
 /** What a team posts from its page: a role, an event or a program. */
 export type PostKind = "job" | "event" | "program";

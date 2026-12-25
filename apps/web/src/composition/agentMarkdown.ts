@@ -5,7 +5,8 @@ import type { ComposedEventObject, ComposedJobObject } from "./objects";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import { jobDescriptionText } from "@/jobs/jobDescriptionText";
 import { employerStatedPay } from "@/jobs/trust";
-import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
+import { publicPageUrl } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 /**

@@ -3,6 +3,7 @@ import styles from "./EmployerHiring.module.css";
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { IndexAnswers } from "@/components/patterns/IndexPage";
+import { counted } from "@/lib/counted";
 import type {
   EmployerHiringFacts,
   EmployerTown,
@@ -95,8 +96,7 @@ export function OpeningsByStore({
     <section className={styles["stores"]} aria-labelledby="openings-by-store">
       <h2 id="openings-by-store">Openings by store</h2>
       <p>
-        {named.toLocaleString("en-US")}{" "}
-        {named === 1 ? "opening names" : "openings name"} one of{" "}
+        {counted(named, "opening names", "openings name")} one of{" "}
         {breakdown.stores.length.toLocaleString("en-US")} {employer} locations
         in the listing title or application link.
         {breakdown.unassigned

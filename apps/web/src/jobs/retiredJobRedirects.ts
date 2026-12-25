@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { parseJobSlug, readableJobSlug, slugify, stableHash } from "./jobSlugs";
 
+import { employerJobsPath } from "@/lib/pagePaths";
+
 /**
  * Where a job URL goes once its posting leaves the snapshot. Job detail pages
  * are prebuilt from the snapshot, so a closed posting's URL would 404 and
@@ -83,7 +85,7 @@ function destinationFor(
   // "roswell park jobs"), so the employer's page comes before the role's.
   const employer = posting.employer ? slugify(posting.employer) : null;
   if (employer && employers.has(employer)) {
-    return `/jobs/employer/${employer}`;
+    return employerJobsPath(employer);
   }
   const role = posting.occupation
     ? inputs.rolePaths.get(posting.occupation.code)
@@ -197,7 +199,7 @@ export function retiredJobDestination(
   const employer = table.employers.find((candidate) =>
     parsed.readable.startsWith(`${candidate}-`),
   );
-  return employer ? `/jobs/employer/${employer}` : null;
+  return employer ? employerJobsPath(employer) : null;
 }
 
 /** Campaign tags describe the old visit, not the page a redirect lands on. */

@@ -18,9 +18,10 @@ import {
 } from "@/components/patterns/Detail";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Thumb } from "@/components/ui/Thumb";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
 import type { ProjectPage } from "@/projectRecord/publicRead";
+import { authorizedRequest } from "@/services/http/clientRequest";
+import { getIdToken } from "@/services/http/getIdToken";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function day(iso: string): string {
@@ -201,7 +202,12 @@ export function ProjectView({
       <DetailHead title={project.name} lede={ledeOf(project)}>
         {project.picture ? (
           <span className={styles["face"]}>
-            <Thumb name={project.name} picture={project.picture} size="tile" />
+            <Thumb
+              name={project.name}
+              picture={project.picture}
+              readPicture={authorizedRequest}
+              size="tile"
+            />
           </span>
         ) : null}
       </DetailHead>

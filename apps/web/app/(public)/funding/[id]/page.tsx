@@ -34,24 +34,24 @@ import {
   fundingPlace,
   fundingTown,
   fundingWhen,
-  sourceHost,
 } from "@/funding/display";
 import { organizerPage } from "@/funding/organizers";
+import { displayHost } from "@/lib/displayHost";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
   serializeJsonLd,
 } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { organizationEntityId } from "@/organizations/search";
+import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { landmarkPhoto, placePhoto, type PlacePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import { AddToProject } from "@/profile/projects/AddToProject";
+import { organizationEntityId } from "@/publicData/organizationPage";
 import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
-export const dynamicParams = true;
 
 export function generateStaticParams() {
   return listOpenFunding().map((program) => ({ id: program.id }));
@@ -121,7 +121,10 @@ export default async function FundingProgramPage({
     notFound();
   }
   const pageUrl = publicPageUrl(fundingProgramPath(program.id));
-  const organization = await organizerPage(program);
+  const organization = await organizerPage(
+    program,
+    listPublicOrganizationProjections,
+  );
   const daysLeft = fundingDaysLeft(program, today);
   const cover = coverPhoto(program);
   const path = fundingProgramPath(program.id);
@@ -213,7 +216,7 @@ export default async function FundingProgramPage({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      {sourceHost(program.organizer.url)}{" "}
+                      {displayHost(program.organizer.url)}{" "}
                       <span aria-hidden="true">↗</span>
                     </a>
                   </>
@@ -249,13 +252,13 @@ export default async function FundingProgramPage({
               className={styles["programDeadline"]}
               days={daysLeft}
               title={`apply by ${fundingWhen(program)}`}
-              detail={`On ${sourceHost(program.applyUrl ?? program.sourceUrl)}`}
+              detail={`On ${displayHost(program.applyUrl ?? program.sourceUrl)}`}
             />
           )}
           <p className={styles["sourceLine"]}>
             From{" "}
             <a href={program.sourceUrl} target="_blank" rel="noreferrer">
-              {sourceHost(program.sourceUrl)}
+              {displayHost(program.sourceUrl)}
             </a>{" "}
             · checked {formatBuffaloDate(program.checkedAt)}
           </p>
@@ -290,7 +293,7 @@ export default async function FundingProgramPage({
           <p className={styles["sourceNote"]}>
             Every quote above is from{" "}
             <a href={program.sourceUrl} target="_blank" rel="noreferrer">
-              {sourceHost(program.sourceUrl)}
+              {displayHost(program.sourceUrl)}
             </a>
             . {program.organizer.name} decides who gets in. Buffalo Projects
             applies for no one and takes no stake.

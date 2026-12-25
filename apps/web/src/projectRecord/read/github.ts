@@ -14,13 +14,13 @@ import { z } from "zod";
 
 import { repoFullName } from "../repoName";
 
+import { READ_USER_AGENT } from "./userAgent";
+
 import { publicFetch } from "@/projectRecord/check/picture";
+import { DAY_MS } from "@/time/duration";
 
 const API = "https://api.github.com";
-const USER_AGENT =
-  "BuffaloProjectsRead/1.0 (+https://buffaloprojects.com/check)";
 const FETCH_TIMEOUT_MS = 8_000;
-const DAY_MS = 86_400_000;
 /** Repositories pushed longer ago than this are not offered. */
 const ACTIVE_DAYS = 180;
 const COMMIT_DAYS = 30;
@@ -277,7 +277,7 @@ function readerOf(deps: GitHubReadDeps = {}): Reader {
     deps.token === undefined ? githubServerAuthorization() : deps.token;
   const headers = new Headers({
     Accept: "application/vnd.github+json",
-    "User-Agent": USER_AGENT,
+    "User-Agent": READ_USER_AGENT,
     "X-GitHub-Api-Version": "2022-11-28",
   });
   if (token) {
@@ -833,7 +833,7 @@ async function registryAnswer<T extends z.ZodType>(
 ): Promise<z.infer<T> | null> {
   try {
     const response = await fetcher(url, {
-      headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+      headers: { Accept: "application/json", "User-Agent": READ_USER_AGENT },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!response.ok) {

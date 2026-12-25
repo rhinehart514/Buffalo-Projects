@@ -3,7 +3,7 @@
  * edition published before the correction. Wording names our mistake and
  * never the employer that asked to be removed.
  */
-export interface ReportCorrection {
+interface ReportCorrection {
   /** The day the corrected figures were published. */
   on: string;
   /** Editions published before this day carry the correction. */
@@ -30,13 +30,13 @@ export function correctionsFor(publishedOn: string): ReportCorrection[] {
  * and job pages) that are not tied to a report edition. Add an entry the
  * day a fix changes data that was already public.
  */
-export interface DataCorrection {
+interface DataCorrection {
   /** The day the corrected data was published. */
   on: string;
   text: string;
 }
 
-export const DATA_CORRECTIONS: readonly DataCorrection[] = [
+const DATA_CORRECTIONS: readonly DataCorrection[] = [
   {
     on: "2026-10-26",
     text: 'We misread pay on a few dozen school district and Catholic Health listings: a daily rate shown as hourly, a word stored as the currency, and "$50-55,000" read as $50 to $55,000. We fixed how pay is read, and we now show pay amounts only when the posting states a period and the amount is plausible for it.',

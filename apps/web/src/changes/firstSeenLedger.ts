@@ -1,9 +1,9 @@
 import "server-only";
 
 import { FirstSeenLedgerSchema, type FirstSeenLedger } from "./firstSeen";
-import { jobKey, type JobIdentity } from "./jobs";
 
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
+import { jobKey } from "@/publicData/jobIds";
 
 /** The committed ledger. Server-only: it lists every job and event key. */
 export const FIRST_SEEN_LEDGER: FirstSeenLedger = readBundledSnapshot(
@@ -17,7 +17,7 @@ export const FIRST_SEEN_LEDGER: FirstSeenLedger = readBundledSnapshot(
  * yet, which is the time the ledger records for it.
  */
 export function jobFirstSeenAt(
-  job: JobIdentity,
+  job: Parameters<typeof jobKey>[0],
   snapshotGeneratedAt: string,
   ledger: FirstSeenLedger = FIRST_SEEN_LEDGER,
 ): string {

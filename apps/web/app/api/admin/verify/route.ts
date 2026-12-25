@@ -1,5 +1,5 @@
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { jsonResponse } from "@/lib/http/response";
+import { verifyAdmin } from "@/services/http/adminAuth";
 
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);

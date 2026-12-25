@@ -1,7 +1,7 @@
 import { listCohortInterests } from "@/incubator/interest";
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { jsonResponse } from "@/lib/http/response";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { logger } from "@/utils/logger";
 
 /** GET /api/admin/cohort/interests — admin-only pre-date interest intake. */

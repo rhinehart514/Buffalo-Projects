@@ -1,5 +1,3 @@
-import type { z } from "zod";
-
 interface BoundedResponse {
   headers?: { get(name: string): string | null };
   body?: unknown;
@@ -241,29 +239,4 @@ export async function readRemoteResponseText(
   } catch {
     return null;
   }
-}
-
-export type RemoteJsonResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; reason: "body" | "json" | "schema" };
-
-export async function readRemoteJson<T>(
-  response: Response,
-  schema: z.ZodType<T>,
-  maxBytes: number,
-): Promise<RemoteJsonResult<T>> {
-  const text = await readRemoteResponseText(response, maxBytes);
-  if (text === null) {
-    return { ok: false, reason: "body" };
-  }
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return { ok: false, reason: "json" };
-  }
-  const parsed = schema.safeParse(value);
-  return parsed.success
-    ? { ok: true, value: parsed.data }
-    : { ok: false, reason: "schema" };
 }

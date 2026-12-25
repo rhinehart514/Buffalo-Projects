@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cappedLimit } from "@buffalo/schema";
+import { cappedLimit, ORGANIZATION_DESCRIPTION_LIMIT } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -10,19 +10,21 @@ import {
   listPublicOrganizationProjections,
   type OrganizationPublicRepository,
 } from "./capabilities";
-import type {
-  OrganizationEventReferenceV1,
-  OrganizationPublicProjectionV1,
-} from "./contracts";
-import { offeringKindLabels } from "./offeringContracts";
 import type { OrganizationPageReads } from "./pageReads";
 
 import { buffaloDateTime, localEventTimes } from "@/events/eventTiming";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
 import { postedEventId } from "@/events/organizationRecord";
+import { readEventContext } from "@/events/readContext";
 import { postedJobPath } from "@/jobs/jobSlugs";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import type {
+  OrganizationEventReferenceV1,
+  OrganizationPublicProjectionV1,
+} from "@/organizationRecord/contracts";
+import { offeringKindLabels } from "@/organizationRecord/offeringContracts";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 /**
@@ -33,6 +35,26 @@ import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 /** The versioned wire boundary for the public Organization MCP reads. */
 const ORGANIZATION_MCP_CONTRACT_VERSION = "2.0.0" as const;
+
+/** How much of a description a search result carries; get_organization has it all. */
+const CARD_SUMMARY_LIMIT = 1000;
+/** A title, a place or a name, as sources write them. */
+const LABEL_LIMIT = 240;
+const SOURCE_NAME_LIMIT = 200;
+/** Placements, sources and offerings, then Jobs, Events and open roles, one Organization's answer lists. */
+const REFERENCE_LIMIT = 100;
+const ACTIVITY_LIMIT = 500;
+
+/**
+ * Text cut to what the answer allows. The answer's schema refuses anything
+ * longer, and one long line would take the whole Organization out with it.
+ */
+function shown(text: string, limit: number): string {
+  const clean = text.trim();
+  return clean.length > limit
+    ? `${clean.slice(0, limit - 1).trimEnd()}…`
+    : clean;
+}
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:_./-]{0,199}$/u;
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?$/u;
@@ -67,7 +89,7 @@ const timestampSchema = z.string().datetime({ offset: true });
 const publicSourceSchema = z
   .object({
     id: networkIdSchema,
-    name: z.string().trim().min(1).max(200),
+    name: z.string().trim().min(1).max(SOURCE_NAME_LIMIT),
     url: httpUrlSchema.nullable(),
     correctionUrl: httpUrlSchema.nullable(),
     observedAt: timestampSchema.nullable(),
@@ -86,7 +108,7 @@ const publicFreshnessSchema = z
 const publicPlacementSchema = z
   .object({
     id: networkIdSchema,
-    label: z.string().trim().min(1).max(240),
+    label: z.string().trim().min(1).max(LABEL_LIMIT),
     latitude: z.number().gte(-90).lte(90).nullable(),
     longitude: z.number().gte(-180).lte(180).nullable(),
     sourceId: networkIdSchema.nullable(),
@@ -96,8 +118,8 @@ const publicPlacementSchema = z
 const publicJobSummarySchema = z
   .object({
     id: networkIdSchema,
-    title: z.string().trim().min(1).max(240),
-    location: z.string().trim().max(240),
+    title: z.string().trim().min(1).max(LABEL_LIMIT),
+    location: z.string().trim().max(LABEL_LIMIT),
     detailsUrl: httpUrlSchema,
     source: publicSourceSchema,
     updatedAt: timestampSchema.nullable(),
@@ -107,8 +129,8 @@ const publicJobSummarySchema = z
 const publicEventSummarySchema = z
   .object({
     id: networkIdSchema,
-    title: z.string().trim().min(1).max(240),
-    location: z.string().trim().max(240),
+    title: z.string().trim().min(1).max(LABEL_LIMIT),
+    location: z.string().trim().max(LABEL_LIMIT),
     startsAt: timestampSchema
       .nullable()
       .describe(
@@ -232,7 +254,7 @@ const publicOpenRolesSchema = z
           })
           .strict(),
       )
-      .max(500),
+      .max(ACTIVITY_LIMIT),
   })
   .strict();
 
@@ -271,20 +293,20 @@ const publicOrganizationSchema = z
     kind: z.literal("organization"),
     id: networkIdSchema,
     slug: networkSlugSchema,
-    name: z.string().trim().min(1).max(240),
-    summary: z.string().trim().max(2000).nullable(),
+    name: z.string().trim().min(1).max(LABEL_LIMIT),
+    summary: z.string().trim().max(ORGANIZATION_DESCRIPTION_LIMIT).nullable(),
     canonicalUrl: httpUrlSchema.nullable(),
     participationUrl: httpUrlSchema.nullable(),
     detailsUrl: httpUrlSchema,
     correctionUrl: httpUrlSchema.nullable(),
-    sources: z.array(publicSourceSchema).max(100),
+    sources: z.array(publicSourceSchema).max(REFERENCE_LIMIT),
     freshness: publicFreshnessSchema,
-    placements: z.array(publicPlacementSchema).max(100),
-    jobs: z.array(publicJobSummarySchema).max(500),
-    events: z.array(publicEventSummarySchema).max(500),
+    placements: z.array(publicPlacementSchema).max(REFERENCE_LIMIT),
+    jobs: z.array(publicJobSummarySchema).max(ACTIVITY_LIMIT),
+    events: z.array(publicEventSummarySchema).max(ACTIVITY_LIMIT),
     offerings: z
       .array(publicOfferingSchema)
-      .max(100)
+      .max(REFERENCE_LIMIT)
       .optional()
       .describe(
         "What the Organization published itself: programs, spaces, volunteer asks, project briefs. get_organization only.",
@@ -367,8 +389,8 @@ const publicOrganizationCardSchema = z
     kind: z.literal("organization"),
     id: networkIdSchema,
     slug: networkSlugSchema,
-    name: z.string().trim().min(1).max(240),
-    summary: z.string().trim().max(1000).nullable(),
+    name: z.string().trim().min(1).max(LABEL_LIMIT),
+    summary: z.string().trim().max(CARD_SUMMARY_LIMIT).nullable(),
     canonicalUrl: httpUrlSchema.nullable(),
     detailsUrl: httpUrlSchema,
     correctionUrl: httpUrlSchema.nullable(),
@@ -433,7 +455,11 @@ export type OrganizationPageReader = (
 /** The page's reads, loaded only when a get_organization call needs them. */
 const readPageForMcp: OrganizationPageReader = async (projection) => {
   const { readOrganizationPageReads } = await import("./pageReads");
-  return readOrganizationPageReads(projection);
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  return readOrganizationPageReads(projection, { jobs, events });
 };
 
 function publicPageReads(
@@ -443,9 +469,9 @@ function publicPageReads(
   >,
   reads: Awaited<ReturnType<OrganizationPageReader>>,
 ): Pick<PublicOrganization, "offerings" | "openRoles" | "pulse"> {
-  const page = `/organizations/${organization.slug}`;
+  const page = organizationPath(organization.slug);
   return {
-    offerings: reads.offerings.map((offering) => ({
+    offerings: reads.offerings.slice(0, REFERENCE_LIMIT).map((offering) => ({
       id: offering.id,
       kind: offering.kind,
       kindLabel: offeringKindLabels[offering.kind],
@@ -459,7 +485,7 @@ function publicPageReads(
           ? `/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`
           : offering.kind === "job"
             ? postedJobPath(organization, offering)
-            : `/events/${postedEventId(offering.id)}`,
+            : eventPath(postedEventId(offering.id)),
         page,
       ),
       deadline: timestamp(offering.deadline),
@@ -468,7 +494,7 @@ function publicPageReads(
       asOf: timestamp(reads.openRoles.asOf),
       historyStart: timestamp(reads.openRoles.historyStart),
       closedMedian: reads.openRoles.closedMedian,
-      roles: reads.openRoles.roles.map((role) => ({
+      roles: reads.openRoles.roles.slice(0, ACTIVITY_LIMIT).map((role) => ({
         id: role.id,
         jobId: role.jobId,
         title: role.title,
@@ -560,7 +586,7 @@ function publicSource(
   }
   return {
     id: networkId(source.sourceId, "source"),
-    name: source.ownerName.trim() || "Source owner",
+    name: shown(source.ownerName, SOURCE_NAME_LIMIT) || "Source owner",
     url,
     correctionUrl: null,
     observedAt: timestamp(source.observedAt),
@@ -603,8 +629,8 @@ function publicJobSummaries(projection: OrganizationPublicProjectionV1) {
     return [
       {
         id: networkId(job.recordId, "job"),
-        title: job.title,
-        location: job.locationLabel,
+        title: shown(job.title, LABEL_LIMIT),
+        location: shown(job.locationLabel, LABEL_LIMIT),
         detailsUrl: requiredAbsoluteUrl(job.href, "/jobs"),
         source,
         updatedAt: timestamp(job.observedAt),
@@ -654,8 +680,8 @@ function publicEventSummaries(projection: OrganizationPublicProjectionV1) {
     return [
       {
         id: networkId(event.recordId, "event"),
-        title: event.name,
-        location: event.venueLabel ?? "Location not listed",
+        title: shown(event.name, LABEL_LIMIT),
+        location: shown(event.venueLabel ?? "Location not listed", LABEL_LIMIT),
         ...organizationEventTimes(event, today),
         timeZone: BUFFALO_TIME_ZONE,
         detailsUrl: requiredAbsoluteUrl(event.href, "/events"),
@@ -677,7 +703,7 @@ function publicOrganization(
   const events = publicEventSummaries(projection);
   const locations = projection.observedLocations.map((label, index) => ({
     id: networkId(`${organization.id}:location:${index + 1}`, "location"),
-    label,
+    label: shown(label, LABEL_LIMIT),
     latitude: null,
     longitude: null,
     sourceId: null,
@@ -688,25 +714,25 @@ function publicOrganization(
     kind: "organization",
     id: networkId(organization.id, "organization"),
     slug: organization.slug,
-    name: organization.displayName,
+    name: shown(organization.displayName, LABEL_LIMIT),
     summary: organization.authoredDescription,
     canonicalUrl: absoluteUrl(organization.canonicalWebsite),
     participationUrl: null,
     detailsUrl: requiredAbsoluteUrl(
-      `/organizations/${organization.slug}`,
-      `/organizations/${organization.slug}`,
+      organizationPath(organization.slug),
+      organizationPath(organization.slug),
     ),
     correctionUrl: absoluteUrl(projection.corrections.href),
-    sources,
+    sources: sources.slice(0, REFERENCE_LIMIT),
     freshness: {
       status: "current",
       observedAt: generatedAt,
       explanation:
         "Current source-backed Jobs and Events are projected without changing their source ownership.",
     },
-    placements: locations,
-    jobs,
-    events,
+    placements: locations.slice(0, REFERENCE_LIMIT),
+    jobs: jobs.slice(0, ACTIVITY_LIMIT),
+    events: events.slice(0, ACTIVITY_LIMIT),
   });
   return parsed.success ? parsed.data : null;
 }
@@ -718,20 +744,14 @@ function createOrganizationMcpReader(
   } = {},
 ): PublicOrganizationMcpReader {
   const readPage = options.readPage ?? readPageForMcp;
-  // Roles include the ones a team posted. A caller's own repository is read
-  // as given.
-  const ready = () =>
-    options.organizationRepository
-      ? Promise.resolve()
-      : ensureOrganizationRecord();
   let publicOrganizationsPromise:
     | Promise<readonly OrganizationPublicProjectionV1[]>
     | undefined;
   const getOrganizations = (): Promise<
     readonly OrganizationPublicProjectionV1[]
   > => {
-    publicOrganizationsPromise ??= ready().then(() =>
-      listPublicOrganizationProjections(options.organizationRepository),
+    publicOrganizationsPromise ??= listPublicOrganizationProjections(
+      options.organizationRepository,
     );
     return publicOrganizationsPromise;
   };
@@ -739,7 +759,6 @@ function createOrganizationMcpReader(
   const getPublicOrganizationProjection = async (
     idOrSlug: string,
   ): Promise<OrganizationPublicProjectionV1 | null> => {
-    await ready();
     const result = await findPublicOrganization(
       { idOrSlug },
       options.organizationRepository,
@@ -780,7 +799,9 @@ function createOrganizationMcpReader(
           id: organization.id,
           slug: organization.slug,
           name: organization.name,
-          summary: organization.summary,
+          summary:
+            organization.summary &&
+            shown(organization.summary, CARD_SUMMARY_LIMIT),
           canonicalUrl: organization.canonicalUrl,
           detailsUrl: organization.detailsUrl,
           correctionUrl: organization.correctionUrl,

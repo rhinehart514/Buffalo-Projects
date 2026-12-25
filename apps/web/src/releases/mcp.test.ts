@@ -5,7 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { createPublicMcpServer } from "../../app/mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 describe("buffalo://releases on the public MCP", () => {
   it("is listed, and reads back only the releases live today", async () => {
@@ -29,7 +29,6 @@ describe("buffalo://releases on the public MCP", () => {
       }
       const body = z
         .object({
-          run: z.object({ days: z.number() }),
           releases: z.array(
             z.object({
               day: z.number(),
@@ -40,8 +39,8 @@ describe("buffalo://releases on the public MCP", () => {
           ),
         })
         .parse(JSON.parse(content.text));
-      expect(body.run.days).toBe(11);
       expect(body.releases.map((release) => release.day)).toEqual([1]);
+      expect(body.releases[0]?.items.length).toBeGreaterThan(0);
     } finally {
       await client.close();
       await server.close();

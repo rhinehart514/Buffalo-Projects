@@ -10,11 +10,11 @@ import { todayIso as buffaloDay } from "@/time/buffaloDate";
  */
 
 /** Days into the next month a snapshot may still stand for the month before. */
-export const EDITION_GRACE_DAYS = 3;
+const EDITION_GRACE_DAYS = 3;
 /** Days before the month's end a snapshot may stand for the whole month. */
-export const EDITION_LEAD_DAYS = 7;
+const EDITION_LEAD_DAYS = 7;
 
-export type MonthlyEditionDecision =
+type MonthlyEditionDecision =
   | { readonly build: true; readonly edition: string }
   | {
       readonly build: false;

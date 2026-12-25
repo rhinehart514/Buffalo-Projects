@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * The private link someone outside a project was given (12/17): one ask,
+ * The private link someone outside a project was given: one ask,
  * nothing of the project, no sign-in. They say they're on it, ask a
  * question, finish it with a link, or decline.
  */

@@ -14,12 +14,12 @@ import {
 } from "../_components/EmployerHiring";
 import { UnreadEmployer } from "../_components/UnreadEmployer";
 
-import { employerDaysListed } from "@/changes/jobHistoryLedger";
 import { organizationPathForEmployer } from "@/composition/employerOrganization";
-import { unreadEmployerSource } from "@/jobs/jobSearchService";
+import { employerDaysListed } from "@/jobs/history/jobHistoryLedger";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { counted } from "@/lib/counted";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import { publicPageMetadata } from "@/lib/publicPages";
+import { employerJobsPath } from "@/lib/pagePaths";
+import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import {
   employerCareersDescription,
   employerCareersTitle,
@@ -28,6 +28,7 @@ import {
   hiringFaqPage,
   storeBreakdown,
 } from "@/queries/employerCareers";
+import { unreadEmployerSource } from "@/search/jobs/jobSearchService";
 
 interface Props {
   params: Promise<{ employer: string }>;
@@ -47,13 +48,12 @@ export function generateStaticParams(): Array<{ employer: string }> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { employer }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const projection = getJobCollection("employer", employer);
+  const { employer } = await params;
+  const projection = await getJobCollection("employer", employer);
   if (!projection) {
-    const unread = unreadEmployerSource(employer);
+    const unread = unreadEmployerSource(employer, {
+      snapshot: await readJobsSnapshot(),
+    });
     return unread
       ? publicPageMetadata({
           title: `${unread.organization} careers`,
@@ -71,13 +71,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmployerJobsPage({ params }: Props) {
-  const [, { employer }] = await Promise.all([
-    ensureOrganizationRecord(),
-    params,
-  ]);
-  const projection = getJobCollection("employer", employer);
+  const { employer } = await params;
+  const projection = await getJobCollection("employer", employer);
   if (!projection) {
-    const unread = unreadEmployerSource(employer);
+    const unread = unreadEmployerSource(employer, {
+      snapshot: await readJobsSnapshot(),
+    });
     if (unread) {
       return <UnreadEmployer source={unread} />;
     }
@@ -97,13 +96,13 @@ export default async function EmployerJobsPage({ params }: Props) {
         displayName: collection.label,
       }
     : null;
-  const canonicalPath = `/jobs/employer/${collection.slug}`;
+  const canonicalPath = employerJobsPath(collection.slug);
   const facts = employerHiringFacts(collection.slug, projection);
   const answers = hiringAnswers(facts);
   const stores = storeBreakdown(projection.data.jobs);
   return (
     <JobCollectionPage
-      title={collectionHeading(projection)}
+      title={await collectionHeading(projection)}
       description={`${counted(facts.count, `current ${collection.label} opening`)} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
       projection={projection}
       canonicalPath={canonicalPath}
@@ -122,9 +121,7 @@ export default async function EmployerJobsPage({ params }: Props) {
           ) : null}
         </>
       }
-      structuredData={[
-        hiringFaqPage(answers, `https://buffaloprojects.com${canonicalPath}`),
-      ]}
+      structuredData={[hiringFaqPage(answers, publicPageUrl(canonicalPath))]}
     />
   );
 }

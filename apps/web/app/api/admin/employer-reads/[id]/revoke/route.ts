@@ -3,7 +3,7 @@ import {
   defaultAdminReadDependencies,
 } from "../../handlers";
 
-import { verifyAdmin } from "@/lib/http/adminAuth";
+import { verifyAdmin } from "@/services/http/adminAuth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

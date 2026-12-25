@@ -26,13 +26,13 @@ import {
   type ActorGrant,
 } from "./core";
 
+import { DAY_MS } from "@/time/duration";
+
 /**
  * Signals: the news for one person, written in the same transaction as the
  * change it reports, so a signal never describes something that didn't
  * happen. The notices email reads what came after its cursor.
  */
-
-const DAY_MS = 86_400_000;
 
 function signalsOf(db: Firestore) {
   return db.collection(RECORD_COLLECTIONS.signals);

@@ -7,6 +7,7 @@ import {
 } from "@/events/holidays";
 import { readEventContext } from "@/events/readContext";
 import { findEventTopic } from "@/events/topics";
+import { calendarResponse } from "@/lib/feeds";
 import { logFeedRead } from "@/ops/mcpUsage";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -38,7 +39,7 @@ export async function serveCalendarFeed(request: Request) {
       ? context.events.filter((event) => topic.matches(event))
       : context.events;
   const slug = topic?.slug ?? holiday?.slug ?? null;
-  return new Response(
+  return calendarResponse(
     buildCalendarFeed(
       events,
       today,
@@ -46,13 +47,9 @@ export async function serveCalendarFeed(request: Request) {
       topic?.searchTitle ?? holiday?.searchTitle,
     ),
     {
-      headers: {
-        // A short CDN window bounds how long a corrected event lingers.
-        "Cache-Control":
-          "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
-        "Content-Disposition": `inline; filename="${slug ? `buffalo-${slug}-events` : "buffalo-events"}.ics"`,
-        "Content-Type": "text/calendar; charset=utf-8",
-      },
+      filename: slug ? `buffalo-${slug}-events` : "buffalo-events",
+      // A short CDN window bounds how long a corrected event lingers.
+      cache: "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
     },
   );
 }

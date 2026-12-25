@@ -9,7 +9,7 @@ import {
 import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 
 /** The Firestore surface the store needs; injected so tests never touch a database. */
-export interface JobReportDatabase {
+interface JobReportDatabase {
   add: (record: JobReportRecord) => Promise<void>;
   listSince: (
     since: string,
@@ -17,7 +17,7 @@ export interface JobReportDatabase {
   ) => Promise<Array<{ id: string; data: unknown }>>;
 }
 
-export const JOB_REPORT_READ_LIMIT = 1_000;
+const JOB_REPORT_READ_LIMIT = 1_000;
 
 /**
  * The key for reporter hashes. `JOB_REPORT_IP_SALT` keeps hashes comparable

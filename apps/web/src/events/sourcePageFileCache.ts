@@ -15,8 +15,10 @@ import {
   type SourcePageRead,
 } from "./sourcePage";
 
+import { DAY_MS } from "@/time/duration";
+
 /** Entries older than this are dropped when the cache is saved. */
-const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+const KEEP_MS = 7 * DAY_MS;
 
 /**
  * Source page reads kept between refresh runs in one JSON file, so a daily

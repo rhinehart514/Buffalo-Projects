@@ -6,14 +6,38 @@ import {
   decideAcquire,
   decideRelease,
   DEFAULT_LEASE_TTL_MS,
-  memoryLeaseStore,
   refreshFailureAlertText,
   releaseLease,
   type LeaseState,
+  type LeaseStore,
 } from "./refreshRunner";
 
 const now = new Date("2026-10-19T11:17:00Z");
 const minutes = (n: number) => new Date(now.getTime() + n * 60_000);
+
+function memoryLeaseStore(initial: LeaseState | null = null): LeaseStore & {
+  state: () => LeaseState | null;
+} {
+  let current = initial;
+  let queue = Promise.resolve();
+  return {
+    state: () => current,
+    update(change) {
+      const run = queue.then(() => {
+        const { next, result } = change(current ? { ...current } : null);
+        if (next) {
+          current = next;
+        }
+        return result;
+      });
+      queue = run.then(
+        () => undefined,
+        () => undefined,
+      );
+      return run;
+    },
+  };
+}
 
 describe("decideAcquire", () => {
   const request = { runId: "mac-a", runner: "mac" as const, now };

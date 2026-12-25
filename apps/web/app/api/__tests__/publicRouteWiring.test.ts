@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GET as getOrganization } from "../organizations/[idOrSlug]/route";
 import { GET as getTeams } from "../teams/route";
 
+import { adminPublicReadDb } from "@/services/firebaseAdmin";
 import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
@@ -11,9 +12,15 @@ import {
 const SITE = "https://buffaloprojects.com";
 
 beforeEach(() => {
-  installAdminNetworkFixture("owner", "owner@example.org");
+  const { db } = installAdminNetworkFixture("owner", "owner@example.org");
+  // Organization pages read over their own connection; here, the same store.
+  Object.defineProperty(adminPublicReadDb, "collection", {
+    configurable: true,
+    value: db.collection.bind(db),
+  });
 });
 afterEach(() => {
+  Reflect.deleteProperty(adminPublicReadDb, "collection");
   restoreAdminNetworkFixture();
 });
 
@@ -25,8 +32,7 @@ describe("public route wiring", () => {
       new Request(`${SITE}/api/organizations/nobody-here`),
       { params: Promise.resolve({ idOrSlug: "nobody-here" }) },
     );
-    // 404 with a loaded snapshot; 503 where the test has none to read.
-    expect([404, 503]).toContain(response.status);
+    expect(response.status).toBe(404);
   });
 
   it("keeps teams to signed-in people", async () => {

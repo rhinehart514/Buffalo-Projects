@@ -1,7 +1,5 @@
-import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
-
-import { isTechOpening, majorGroup, socCode } from "./occupations";
-import { isPlausiblePay } from "./payPlausibility";
+import { isTechOpening, socCode } from "./occupations";
+import { employerPayRange, sourceFieldPay } from "./payFactAdmission";
 import { ANNUAL_FACTOR } from "./payUnits";
 import {
   checkedWorkMode,
@@ -14,7 +12,6 @@ import {
 } from "./postingStatements";
 import {
   UNSTATED,
-  type Compensation,
   type DEGREE_REQUIREMENTS,
   type FACT_WORK_MODES,
   type JobClassifications,
@@ -36,49 +33,13 @@ export type DescriptionFacts = Pick<
 > &
   Partial<Pick<JobFacts, "workMode"> & StatementFacts>;
 
-export const NO_CLASSIFICATIONS: JobClassifications = {
+const NO_CLASSIFICATIONS: JobClassifications = {
   degree: null,
   workMode: null,
   seniority: null,
   builderFit: null,
   occupation: null,
 };
-
-function isPayPeriod(value: string): value is JobPay["period"] {
-  return (PAY_PERIODS as readonly string[]).includes(value);
-}
-
-/**
- * Disclosed structured pay. An estimate, a period without a scale, and an
- * amount no rate could be ($0, "$62–$353.20 a year") are not pay.
- */
-export function sourceFieldPay(
-  compensation: Pick<
-    Compensation,
-    "original" | "currency" | "min" | "max" | "period" | "provenance"
-  > | null,
-): JobFacts["pay"] {
-  if (
-    compensation === null ||
-    compensation.provenance === "estimated" ||
-    (compensation.min === null && compensation.max === null) ||
-    compensation.currency === null ||
-    !isPayPeriod(compensation.period) ||
-    !isPlausiblePay(compensation.min, compensation.max, compensation.period)
-  ) {
-    return null;
-  }
-  return {
-    value: {
-      min: compensation.min,
-      max: compensation.max,
-      period: compensation.period,
-      currency: compensation.currency,
-    },
-    quote: compensation.original,
-    origin: "source-field",
-  };
-}
 
 /** A hiring-system deadline as a calendar date, when it is one. */
 function sourceFieldDeadline(deadline: string | null): JobFacts["deadline"] {
@@ -107,10 +68,10 @@ function postingWorkMode(
  * paths keep this module free of jsdom, which cannot load in the Vercel
  * server runtime, and read only descriptions that are already plain text.
  */
-export type DescriptionReader = (description: string) => string | null;
+type DescriptionReader = (description: string) => string | null;
 
 /** Plain-text descriptions as written; HTML waits for the refresh to convert. */
-export function plainDescription(description: string): string | null {
+function plainDescription(description: string): string | null {
   return /<[a-z][^>]*>|&lt;[a-z]/i.test(description)
     ? null
     : description.trim();
@@ -206,7 +167,7 @@ export function publishedJob(
  * Where a value came from: "posting" is a hiring-system field; "classified"
  * is a Jev decision that passed its confidence gate.
  */
-export type ValueBasis = "posting" | "classified";
+type ValueBasis = "posting" | "classified";
 
 export interface AttributedValue<T extends string> {
   value: T;
@@ -273,9 +234,9 @@ export function factWorkMode(job: PublishedJob): WorkMode {
   return jobWorkMode(job)?.value ?? job.workMode;
 }
 
-/** Disclosed minimum pay converted to a year (2080 hours), or null. */
+/** The employer's lowest posted pay converted to a year (2080 hours), or null. */
 export function annualMinimumPay(job: PublishedJob): number | null {
-  const pay = job.facts.pay?.value;
+  const pay = employerPayRange(job);
   return pay?.min == null ? null : pay.min * ANNUAL_FACTOR[pay.period];
 }
 
@@ -293,7 +254,7 @@ export function skillTags(job: PublishedJob): string[] {
   return job.facts.skills.map((skill) => skill.value);
 }
 
-export interface JobOccupation {
+interface JobOccupation {
   /** O*NET-SOC 2019 code, e.g. "15-1252.00". */
   code: string;
   /** The 2018 SOC detailed occupation, e.g. "15-1252"; joins BLS OEWS. */
@@ -318,12 +279,6 @@ export function jobOccupation(job: PublishedJob): JobOccupation | null {
         confidence: decision.confidence,
       }
     : null;
-}
-
-/** The 2018 SOC major group, e.g. "15" (Computer and Mathematical), or null. */
-export function occupationMajorGroup(job: PublishedJob): string | null {
-  const occupation = jobOccupation(job);
-  return occupation ? majorGroup(occupation.code) : null;
 }
 
 /**
@@ -360,7 +315,7 @@ export function jobLicenses(job: PublishedJob): License[] {
   return job.facts.licenses.map((license) => license.value);
 }
 
-export function jobShifts(job: PublishedJob): Shift[] {
+function jobShifts(job: PublishedJob): Shift[] {
   return job.facts.shifts.map((shift) => shift.value);
 }
 
@@ -372,7 +327,7 @@ export function matchesFactFilters(
   job: PublishedJob,
   filters: JobFactFilters,
 ): boolean {
-  const pay = job.facts.pay?.value ?? null;
+  const pay = employerPayRange(job);
   if (filters.workMode !== null && factWorkMode(job) !== filters.workMode) {
     return false;
   }

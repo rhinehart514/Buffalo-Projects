@@ -1,7 +1,7 @@
 /* The route: one line from now to where the owners said the projects are
    going. Stops sit by their own deadline (rolling ones at the far end), sized
    by the amount their page states; filled meets the stated rules, hollow
-   waits on an answer. Under it, the stops as rows on hairlines. */
+   waits on an answer or a look at their page. Under it, the stops as rows on hairlines. */
 
 .route {
   display: grid;
@@ -175,6 +175,20 @@
   white-space: nowrap;
 }
 
+.about {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+/* What to look for on its page: read whole, never cut to one line. */
+.notes {
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+  text-wrap: pretty;
+}
+
 .row[data-fit="open"] .figure {
   color: var(--color-link);
 }
@@ -203,8 +217,12 @@
     row-gap: calc(var(--spacing) * 0.5);
   }
 
-  .quiet {
+  .row > .quiet,
+  .about {
     grid-column: 2;
+  }
+
+  .quiet {
     white-space: normal;
   }
 

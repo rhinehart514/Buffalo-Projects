@@ -1,7 +1,6 @@
 import type { DocumentReference } from "firebase-admin/firestore";
 
 import { readPointer, snapshotSource } from "@/data/snapshotPointer";
-import { currentEventRecords } from "@/events/liveRecords";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { cronAuthorized } from "@/lib/http/cronAuth";
@@ -66,7 +65,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!cronAuthorized(request)) {
     return buildJson({ error: "Unauthorized" }, 401);
   }
-  await syncLiveEvents();
+  const events = await syncLiveEvents();
   const { adminDb } = await import("@/services/firebaseAdmin");
   const now = new Date();
   let deploy: DeployLagResult | { status: "error" };
@@ -95,7 +94,7 @@ export async function GET(request: Request): Promise<Response> {
       now,
       snapshots: [
         { name: "jobs", generatedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt },
-        { name: "events", generatedAt: currentEventRecords().generatedAt },
+        { name: "events", generatedAt: events.generatedAt },
       ],
       published: await readPublished(),
       ...throttle(adminDb.doc(ALERT_DOC)),

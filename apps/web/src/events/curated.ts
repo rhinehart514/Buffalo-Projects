@@ -1,6 +1,7 @@
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
 
+import { readEventSchedule } from "./eventTiming";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 
 /** Columns of apps/web/scripts/data/local-events-directory.csv. */
@@ -20,10 +21,6 @@ const CuratedRowSchema = z.object({
   image_alt: z.string().default(""),
   image_source_url: z.string().default(""),
 });
-
-function startDate(dateOrCadence: string): string | null {
-  return /\d{4}-\d{2}-\d{2}/.exec(dateOrCadence)?.[0] ?? null;
-}
 
 function isRecurring(status: string, dateOrCadence: string): boolean {
   if (/\b(past|stale|inactive|closed|archive)\b/i.test(status)) {
@@ -78,7 +75,7 @@ export function parseCuratedEvents(
       imagePath,
       imageAlt: row.image_alt || null,
       imageSourceUrl: row.image_source_url || null,
-      startDate: startDate(row.date_or_cadence),
+      startDate: readEventSchedule(row.date_or_cadence).dates[0] ?? null,
       isRecurring: isRecurring(row.status, row.date_or_cadence),
       feedId: null,
     });

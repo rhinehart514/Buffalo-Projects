@@ -8,8 +8,8 @@ import {
   type HostRequestStore,
 } from "./hostRequestStore";
 
-import { verifyNetworkSubject } from "@/lib/http/networkAuth";
-import { enforce } from "@/lib/http/rateLimit";
+import { verifyNetworkSubject } from "@/services/http/networkAuth";
+import { enforce } from "@/services/http/rateLimit";
 
 export interface HostRequestDeps {
   readonly authenticate: (request: Request) => Promise<string | null>;

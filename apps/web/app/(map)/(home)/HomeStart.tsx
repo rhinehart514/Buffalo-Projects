@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/Input";
 import { eventsHref } from "@/events/eventsAddress";
 import { bringHref, ideaHref } from "@/funding/routeLink";
 import { Check, ChevronDown, Plus } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import type { AroundItem } from "@/listings/item";
 import {
   useAdded,
@@ -80,12 +81,12 @@ export function HomeStart() {
         ? bringHref(bringList(said), null, {})
         : said.length >= 3
           ? ideaHref(said, null, {})
-          : "/projects";
+          : PROJECTS_PATH;
     router.push(withPicks(href, picked));
   };
   return (
     // Before the script runs it is a plain form that lands on the same start.
-    <form action="/projects" className={styles["start"]} onSubmit={submit}>
+    <form action={PROJECTS_PATH} className={styles["start"]} onSubmit={submit}>
       <label htmlFor="home-idea" className="sr-only">
         What you are making, in a sentence or a GitHub repository
       </label>
@@ -142,7 +143,7 @@ export function HomeNext({
                 <ProjectMenu
                   projects={projects}
                   onChoose={choose}
-                  startHref="/projects"
+                  startHref={PROJECTS_PATH}
                 />
               </DropdownMenu>
               <span>{whoSees(target)}</span>

@@ -2,6 +2,12 @@ import { z } from "zod";
 
 import type { RawCompensation, RawJobPosting } from "../types";
 
+import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   arrayValue,
@@ -20,11 +26,7 @@ import {
   trimEndSlash,
   workModeFromText,
 } from "./http";
-import {
-  DEFAULT_MAX_PAGES,
-  type CollectorResult,
-  type LeverCollectorConfig,
-} from "./types";
+import { DEFAULT_MAX_PAGES, type CollectorResult } from "./types";
 
 import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -33,6 +35,25 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
+
+const leverConfig = {
+  companySlug: z.string(),
+  /** Exact source location labels, ORed by the documented public API. */
+  locationFilters: strings.optional(),
+  apiBaseUrl: z.string().optional(),
+  pageSize: count.optional(),
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+  includeDetails: z.boolean().optional(),
+};
+
+type LeverCollectorConfig = CollectorConfig<typeof leverConfig>;
+
+export const leverCollector = defineCollector({
+  name: "lever-postings-api",
+  config: leverConfig,
+  collect: collectLeverJobsResult,
+});
 
 function leverPostingsEndpoint(config: LeverCollectorConfig): string {
   const base = trimEndSlash(

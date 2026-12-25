@@ -3,7 +3,6 @@ import { recordCensus } from "@/census/store";
 import { proxyAddress } from "@/lib/http/proxyAddress";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 const NO_STORE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 

@@ -1,4 +1,4 @@
-import type { OrganizationRecordV1 } from "./contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 
 export interface OrganizationIdentityReader {
   get(id: string): Promise<OrganizationRecordV1 | null>;

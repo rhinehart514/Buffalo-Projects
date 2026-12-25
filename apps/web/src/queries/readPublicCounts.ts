@@ -1,30 +1,32 @@
 import "server-only";
 
-import { getBuffaloNowProjection } from "./buffaloNow";
+import { buffaloNowProjection, type BuffaloNowProjection } from "./buffaloNow";
 import { publicCounts, type PublicCounts } from "./publicCounts";
 
 import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 
-/**
- * Every shell render asks for these, and compiling the projection walks every
- * job and event. An instance keeps one answer per events version, day and
- * minute, the same window the default projection keeps.
- */
-const WINDOW_MS = 60_000;
-let recent: { key: string; counts: PublicCounts } | null = null;
+/** Every shell render asks for these, so they are counted once per projection. */
+let recent: {
+  projection: BuffaloNowProjection;
+  counts: PublicCounts;
+} | null = null;
 
 /** The live counts, from the same event read /events and the home page use. */
 export async function readPublicCounts(): Promise<PublicCounts> {
-  const { today, version, events } = await readEventContext();
-  const key = `${version}|${today}|${Math.floor(Date.now() / WINDOW_MS)}`;
-  if (recent?.key === key) {
+  const [jobs, eventContext] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  const projection = buffaloNowProjection(jobs, eventContext);
+  if (recent?.projection === projection) {
     return recent.counts;
   }
   const counts = publicCounts(
-    getBuffaloNowProjection(today, undefined, [], events),
-    events,
-    today,
+    projection,
+    eventContext.events,
+    eventContext.today,
   );
-  recent = { key, counts };
+  recent = { projection, counts };
   return counts;
 }

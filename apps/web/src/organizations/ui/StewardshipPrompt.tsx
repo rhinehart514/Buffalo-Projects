@@ -1,4 +1,5 @@
 import { Link } from "@/components/common/Link";
+import { organizationPath } from "@/lib/pagePaths";
 
 type Stewardship = "unclaimed" | "pending" | "stewarded" | "disputed";
 
@@ -18,7 +19,7 @@ export function StewardshipPrompt({
   stewardship: Stewardship;
   classNames: { link: string };
 }) {
-  const page = `/organizations/${encodeURIComponent(slug)}`;
+  const page = organizationPath(slug);
   const prompt =
     stewardship === "stewarded"
       ? {

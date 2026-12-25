@@ -16,8 +16,8 @@ import {
 
 import { Freshness } from "@/components/ui/Freshness";
 import { DemandReportSchema, type DemandReport } from "@/demand/contracts";
-import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
+import { getIdToken } from "@/services/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 function results(count: number): string {

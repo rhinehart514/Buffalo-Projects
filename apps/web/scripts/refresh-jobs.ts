@@ -1,9 +1,10 @@
 #!/usr/bin/env tsx
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import {
   FirstSeenLedgerSchema,
   type FirstSeenLedger,
@@ -25,15 +26,15 @@ import { writeJobOrganizationCatalog } from "./job-organization-catalog";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
-const snapshotPath = join(appRoot, "src", "data", "jobs-snapshot.json");
-const descriptionsPath = join(appRoot, "src", "data", "job-descriptions.json");
+const snapshotPath = join(appRoot, bundledSnapshotFile("jobs"));
+const descriptionsPath = join(appRoot, bundledSnapshotFile("descriptions"));
 const organizationSnapshotPath = join(
   appRoot,
   "src",
   "data",
   "job-organizations-snapshot.json",
 );
-const ledgerPath = join(appRoot, "src", "data", "first-seen.json");
+const ledgerPath = join(appRoot, bundledSnapshotFile("firstSeen"));
 const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
@@ -82,7 +83,7 @@ function readSnapshot(
   baselineDir: string | null,
 ): PublishedJobsSnapshot | null {
   const path = baselineDir
-    ? join(baselineDir, "jobs-snapshot.json")
+    ? join(baselineDir, basename(bundledSnapshotFile("jobs")))
     : snapshotPath;
   if (!existsSync(path)) {
     if (baselineDir) throw new Error(`Missing experimental baseline: ${path}`);
@@ -94,7 +95,9 @@ function readSnapshot(
 }
 
 function readLedger(baselineDir: string | null): FirstSeenLedger | null {
-  const path = baselineDir ? join(baselineDir, "first-seen.json") : ledgerPath;
+  const path = baselineDir
+    ? join(baselineDir, basename(bundledSnapshotFile("firstSeen")))
+    : ledgerPath;
   if (!existsSync(path)) {
     if (baselineDir) throw new Error(`Missing experimental ledger: ${path}`);
     return null;
@@ -106,7 +109,7 @@ function readDescriptions(
   baselineDir: string | null,
 ): JobDescriptions["descriptions"] {
   const path = baselineDir
-    ? join(baselineDir, "job-descriptions.json")
+    ? join(baselineDir, basename(bundledSnapshotFile("descriptions")))
     : descriptionsPath;
   if (!existsSync(path)) {
     if (baselineDir)

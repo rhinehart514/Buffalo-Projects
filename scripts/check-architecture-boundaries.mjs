@@ -31,81 +31,99 @@ const DOMAIN_PACKAGE_EXCLUSIONS = new Set(
   packageArchitecturePolicy.nonDomainPackages,
 );
 
-// Every folder in apps/web/src sits in exactly one of these three lists and has
-// a row in docs/architecture.md; checkWebFolderRegistry holds both true.
-// Mixed-read workflows and interface folders sit above the record-owning domains.
-const WEB_APPLICATION_LAYERS = new Set([
-  "composition",
-  "queries",
-  "surfaces",
-  "adapters",
-  "map",
-  "profile",
-  "record",
-  "embeds",
-  "next-steps",
-  "alerts",
-  // The email door composes auth with every module's intent handler.
-  "emailDoor",
-  // Citation kits read query projections of jobs and reports.
-  "citations",
-  // Search demand records what the Map's search was asked.
-  "demand",
-  // One job, event or funding program read by its page's address.
-  "listings",
-  // Saved composes saves, saved searches' new matches and applications.
-  "saved",
-  // A person's week reads saved searches, saves, the change ledger and jobs.
-  "week",
-  // The release log links each day's release to the feeds it shipped.
-  "releases",
-  // What's new, feedback and /changelog read the release log.
-  "whatsNew",
-  // The visitor census reads analytics policy, the rate limiter and storage.
-  "census",
-]);
-const WEB_DOMAIN_OWNERS = new Set([
-  "domain",
-  "builders",
-  "jobs",
-  "events",
-  "funding",
-  "places",
-  "organizations",
-  "publicData",
-  "changes",
-  "inbox",
-  "incubator",
-  "ops",
-  "presence",
-  "projectRecord",
-  "publicRecords",
-  "reports",
-  "searchNotifications",
-  "triage",
-  "exchanges",
-  "teams",
-  "interest",
-  "notices",
-]);
-// Shared plumbing and shared UI with no domain of its own.
-const WEB_INFRASTRUCTURE = new Set([
-  "lib",
-  "services",
-  "utils",
-  "stores",
-  "types",
-  "fonts",
-  "icons",
-  "middleware",
-  "test",
-  "data",
-  "time",
-  "components",
-  "tokens",
-  "styles",
-  "cosmos",
-]);
+// Every folder in apps/web/src, lowest first. A file imports only its own folder
+// and folders above it in this list, so folders can never form a circle again:
+// checkWebFolderOrder holds that, and checkWebFolderRegistry holds that every
+// folder is here once and has a row in docs/architecture.md. To use something
+// from a folder further down, move the shared part up, or take it as an input
+// from the caller.
+const WEB_LAYERS = [
+  // Shared plumbing and shared UI with no domain of its own.
+  [
+    "infrastructure",
+    [
+      "types",
+      "tokens",
+      "styles",
+      "fonts",
+      "utils",
+      "time",
+      "domain",
+      "lib",
+      "data",
+      "services",
+      "icons",
+      "stores",
+      "components",
+    ],
+  ],
+  // Facts and identities several domains share.
+  [
+    "domains",
+    [
+      "record",
+      "places",
+      "publicData",
+      "changes",
+      "ops",
+      "publicRecords",
+      "builders",
+      "emailDoor",
+      // What an Organization says about itself, its jobs and its events. Jobs
+      // and Events read it, so it sits below them.
+      "organizationRecord",
+      "jobs",
+      "events",
+      "funding",
+      "exchanges",
+      "organizations",
+      "census",
+      "incubator",
+      "interest",
+      "reports",
+      "releases",
+      "listings",
+      "projectRecord",
+      "presence",
+      "teams",
+      "inbox",
+      "triage",
+    ],
+  ],
+  // Reads and workflows that need several domains, and the screens over them.
+  [
+    "application",
+    [
+      "queries",
+      "surfaces",
+      "search",
+      "demand",
+      "next-steps",
+      "alerts",
+      "notices",
+      "searchNotifications",
+      "week",
+      "composition",
+      "saved",
+      "embeds",
+      "citations",
+      "account",
+      "profile",
+      "shell",
+      "map",
+      "adapters",
+    ],
+  ],
+  // Fixtures, stories and middleware tests may read anything.
+  ["harness", ["cosmos", "middleware", "test"]],
+];
+const WEB_FOLDER_ORDER = WEB_LAYERS.flatMap(([, folders]) => folders);
+const WEB_FOLDER_RANK = new Map(
+  WEB_FOLDER_ORDER.map((folder, index) => [folder, index]),
+);
+const WEB_DOMAIN_OWNERS = new Set(
+  WEB_LAYERS.find(([layer]) => layer === "domains")[1],
+);
 
 // These domains learn about a person's projects only through the record's two
 // read doors; none reads its stores or keeps a copy.
@@ -167,30 +185,45 @@ const RETIRED_ENDPOINTS = [
 const RETIRED_GITHUB_SYNC_PATTERN =
   /\b(?:createWorkEntriesFromCommits|createWorkEntriesFromReleases|fetchGitHubStats)\b/u;
 
+/**
+ * The retired Project store, Vouches and the waitlist keep their stored rows,
+ * and only account deletion by uid may touch them.
+ */
+const ACCOUNT_DELETION = "apps/web/src/account/deletion.ts";
+
 const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
   ["Builder", new Set(["apps/web/src/domain/builderHydration.ts"])],
   // The retired Project store's data stays; no code hydrates it any more.
   ["Project", new Set()],
-  ["Vouch", new Set(["apps/web/src/builders/deletion.ts"])],
+  ["Vouch", new Set([ACCOUNT_DELETION])],
 ]);
-
-// The old Project store is retired (one Project lives in projectRecord/); its
-// stored data stays, and only account deletion by uid may touch it.
-const PROJECT_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
-
-const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
-
-// The waitlist and Vouches are retired (12/8); their stored data stays, and only
-// account deletion by uid may touch it.
-const WAITLIST_STORAGE_OWNERS = new Set(["apps/web/src/builders/deletion.ts"]);
 
 // The project record's collections belong to its stores alone: store.ts, and
 // one named store per capability (signalStore.ts, oauthStore.ts, ...) built on
 // store.ts's helpers. Routes, tests and scripts go through their functions.
 const PROJECT_RECORD_STORAGE_OWNER =
   /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
-const PROJECT_RECORD_COLLECTION_PATTERN =
-  /["'`](?:projectRecords|recordSources|recordEvents|recordLoops|recordLatest|recordState|recordSourceKeys|recordAgentKeys|recordAgentCalls|recordCursors|recordInbox|recordBriefReads|recordSignals|recordOAuthClients|recordOAuthCodes|recordSourceSecrets|recordTeamLinks|recordHandoffs)["'`]/u;
+/** Says what account deletion does with each record collection, by name. */
+const RECORD_PERSONAL_DATA = "apps/web/src/account/recordPersonalData.ts";
+/**
+ * A collection name as a store writes it: `recordHandoffs`, `projectRecords`.
+ * Read from the stores themselves, so a new collection is guarded the day it
+ * is added.
+ */
+const PROJECT_RECORD_COLLECTION_LITERAL =
+  /["'`](projectRecords|record[A-Z][A-Za-z]*)["'`]/gu;
+
+async function projectRecordCollections(root, files) {
+  const names = new Set();
+  for (const file of files) {
+    if (!PROJECT_RECORD_STORAGE_OWNER.test(file)) continue;
+    const source = await readFile(join(root, file), "utf8");
+    for (const [, name] of source.matchAll(PROJECT_RECORD_COLLECTION_LITERAL)) {
+      names.add(name);
+    }
+  }
+  return names;
+}
 
 const MCP_RAW_FETCH_OWNERS = new Set(["apps/mcp/src/hosted.ts"]);
 
@@ -199,63 +232,34 @@ const MCP_RAW_FETCH_OWNERS = new Set(["apps/mcp/src/hosted.ts"]);
 // other JSON response may serialize the stored credential directly.
 const LINK_TOKEN_RESPONSE_ALLOWLIST = new Set([
   "apps/web/app/api/builder/me/privacy/route.ts",
-  "apps/web/app/api/builder/projects/[projectId]/route.ts",
-  "apps/web/app/api/builder/projects/route.ts",
 ]);
 
-const RETIRED_STORAGE_REFERENCES = new Map([
-  [
-    "discoveryEvents",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/builders/deletion.ts",
-    ]),
-  ],
-  [
-    "invite_events",
-    new Set([
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/builders/deletion.ts",
-    ]),
-  ],
-  [
-    "proof_clicks",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/builders/deletion.ts",
-    ]),
-  ],
-  [
-    "builderSearchIndex",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/builders/deletion.ts",
-      "apps/web/src/test/integration/firestore.retired-ops.rules.test.ts",
-    ]),
-  ],
-  [
-    "rawWorkEvents",
-    new Set([
-      "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/builders/deletion.ts",
-      "apps/web/src/test/integration/firestore.retired-ops.rules.test.ts",
-    ]),
-  ],
-  [
-    "projectExchanges",
-    new Set([
-      "apps/web/src/builders/deletion.ts",
-      "apps/web/tests/building/deletion.integration.test.ts",
-    ]),
-  ],
+/** Collections with no product left; their stored rows wait for deletion. */
+const RETIRED_COLLECTIONS = [
+  "discoveryEvents",
+  "invite_events",
+  "proof_clicks",
+  "builderSearchIndex",
+  "rawWorkEvents",
+  "projectExchanges",
+];
+/** Who may still name one: account deletion, its tests and the reset script. */
+const RETIRED_COLLECTION_OWNERS = new Set([
+  ACCOUNT_DELETION,
+  "apps/web/src/account/__tests__/accountDeletionService.test.ts",
+  "apps/web/scripts/delete-legacy-accounts.ts",
+  "apps/web/tests/building/deletion.integration.test.ts",
+]);
+
+/** Every file excused from a rule by name. Each must exist. */
+const EXCUSED_FILES = new Set([
+  ...[...CANONICAL_RECORD_ASSERTION_OWNERS.values()].flatMap((owners) => [
+    ...owners,
+  ]),
+  ...RETIRED_COLLECTION_OWNERS,
+  RECORD_PERSONAL_DATA,
+  ...MCP_RAW_FETCH_OWNERS,
+  ...LINK_TOKEN_RESPONSE_ALLOWLIST,
 ]);
 
 function normalizePath(path) {
@@ -378,16 +382,17 @@ function packageDirectory(path) {
   return match ? `packages/${match[1]}` : null;
 }
 
+/** The apps/web/src folder a path is in, or null. */
+function webFolder(path) {
+  return /^apps\/web\/src\/([^/]+)\//u.exec(path)?.[1] ?? null;
+}
+
 function isDomainModuleFile(path) {
   if (isTestOrScriptFile(path)) {
     return false;
   }
 
-  const webOwner = /^apps\/web\/src\/([^/]+)\//u.exec(path)?.[1];
-  if (webOwner && WEB_APPLICATION_LAYERS.has(webOwner)) {
-    return false;
-  }
-  if (webOwner && WEB_DOMAIN_OWNERS.has(webOwner)) {
+  if (WEB_DOMAIN_OWNERS.has(webFolder(path))) {
     return true;
   }
 
@@ -595,7 +600,6 @@ function isQueryLayerFile(path) {
 // Pure constants and identity functions (no storage, no imports beyond time/
 // and zod) the Map may read straight from a domain.
 const MAP_PURE_DOMAIN_IMPORTS = new Set([
-  "apps/web/src/events/topicWords",
   "apps/web/src/incubator/openCohort",
   "apps/web/src/incubator/weeklyNight",
   "apps/web/src/jobs/shortPay",
@@ -644,21 +648,6 @@ async function checkSharedPackageBoundaries(root, files) {
         const importedPath = importedPathForSpecifier(root, file, specifier);
         if (!importedPath) continue;
         if (
-          isUnderPath(importedPath, "apps/web/src/map") ||
-          isUnderPath(importedPath, "apps/web/src/surfaces") ||
-          importedPath === "apps/web/src/composition/objects.ts" ||
-          specifier === "@/composition/objects" ||
-          isDistributionAdapterPath(importedPath)
-        ) {
-          violations.push(
-            queryBoundaryViolation(
-              "query-interface-import",
-              file,
-              importedPath,
-            ),
-          );
-        }
-        if (
           isUnderPath(importedPath, "apps/web/src/services") ||
           isUnderPath(importedPath, "apps/web/src/stores") ||
           isUnderPath(importedPath, "apps/web/app/api")
@@ -681,13 +670,6 @@ async function checkSharedPackageBoundaries(root, files) {
           importedPath &&
           (isDomainModuleFile(importedPath) ||
             isUnderPath(importedPath, "apps/web/src/composition")) &&
-          !(
-            file === "apps/web/src/map/compactPay.ts" &&
-            [
-              "apps/web/src/jobs/listingTrust",
-              "apps/web/src/jobs/listingTrust.ts",
-            ].includes(importedPath)
-          ) &&
           !MAP_PURE_DOMAIN_IMPORTS.has(
             importedPath.replace(/\.[cm]?[jt]sx?$/u, ""),
           )
@@ -730,63 +712,6 @@ async function checkSharedPackageBoundaries(root, files) {
 
     for (const specifier of extractModuleSpecifiers(source)) {
       const importedPath = importedPathForSpecifier(root, file, specifier);
-      const importsCompositionRoot =
-        (importedPath &&
-          isUnderPath(importedPath, "apps/web/src/composition")) ||
-        specifier === "@/composition" ||
-        specifier.startsWith("@/composition/");
-      if (importsCompositionRoot) {
-        violations.push(
-          domainBoundaryViolation(
-            "domain-composition-root-import",
-            file,
-            importedPath ?? specifier,
-          ),
-        );
-      }
-
-      const importsAuthoredSurface =
-        (importedPath && isUnderPath(importedPath, "apps/web/src/surfaces")) ||
-        specifier === "@/surfaces" ||
-        specifier.startsWith("@/surfaces/");
-      if (importsAuthoredSurface) {
-        violations.push(
-          domainBoundaryViolation(
-            "domain-authored-surface-import",
-            file,
-            importedPath ?? specifier,
-          ),
-        );
-      }
-
-      const importsQueryLayer =
-        (importedPath && isUnderPath(importedPath, "apps/web/src/queries")) ||
-        specifier === "@/queries" ||
-        specifier.startsWith("@/queries/");
-      if (importsQueryLayer) {
-        violations.push(
-          domainBoundaryViolation(
-            "domain-query-layer-import",
-            file,
-            importedPath ?? specifier,
-          ),
-        );
-      }
-
-      if (
-        (importedPath && isUnderPath(importedPath, "apps/web/src/profile")) ||
-        specifier === "@/profile" ||
-        specifier.startsWith("@/profile/")
-      ) {
-        violations.push(
-          violation(
-            "domain-profile-import",
-            file,
-            `domain owners cannot import the Profile (${importedPath ?? specifier}); only routes compose it. Move the shared piece into the domain or compose both in the route`,
-          ),
-        );
-      }
-
       const importsDistributionAdapter =
         (importedPath && isDistributionAdapterPath(importedPath)) ||
         isAppPackageSpecifier(specifier);
@@ -952,46 +877,42 @@ async function checkOpportunityContainment(root, files) {
   return violations;
 }
 
-// Shared web components (L1 primitives, L3 patterns) sit under every feature:
-// they compose each other and infrastructure, never a feature or a domain.
-const SHARED_COMPONENT_DIRECTORIES = [
-  "apps/web/src/components/ui",
-  "apps/web/src/components/patterns",
-];
-
-async function checkSharedComponentLayers(root, files) {
+/** Folders in apps/web/src import only what sits above them in WEB_LAYERS. */
+async function checkWebFolderOrder(root, files) {
   const violations = [];
-
   for (const file of files) {
-    if (
-      isTestOrScriptFile(file) ||
-      !SHARED_COMPONENT_DIRECTORIES.some((directory) =>
-        isUnderPath(file, directory),
-      )
-    ) {
+    const folder = webFolder(file);
+    if (folder === null || isTestOrScriptFile(file)) {
       continue;
     }
+    const rank = WEB_FOLDER_RANK.get(folder);
     const source = await readFile(join(root, file), "utf8");
     for (const specifier of extractModuleSpecifiers(source)) {
       const imported = resolveImportPath(root, file, specifier);
-      const owner = imported
-        ? /^apps\/web\/src\/([^/]+)\//u.exec(imported)?.[1]
-        : undefined;
-      if (
-        owner &&
-        (WEB_APPLICATION_LAYERS.has(owner) || WEB_DOMAIN_OWNERS.has(owner))
-      ) {
+      if (imported && isUnderPath(imported, "apps/web/app")) {
         violations.push(
           violation(
-            "shared-component-layer",
+            "web-folder-order",
             file,
-            `shared components cannot import ${imported}; take what it needs as props or move the shared part into components/, lib/ or icons/`,
+            `src never imports a route (${imported}); move the shared part into src`,
+          ),
+        );
+        continue;
+      }
+      const importedRank = imported
+        ? WEB_FOLDER_RANK.get(webFolder(`${imported}/`))
+        : undefined;
+      if (importedRank !== undefined && importedRank > rank) {
+        violations.push(
+          violation(
+            "web-folder-order",
+            file,
+            `${folder}/ cannot import ${imported}, which sits below it in WEB_LAYERS; move the shared part up, or take it as an input from the caller`,
           ),
         );
       }
     }
   }
-
   return violations;
 }
 
@@ -1050,8 +971,8 @@ async function checkRetiredProductSurfaces(root, files) {
       }
     }
 
-    for (const [collection, allowedFiles] of RETIRED_STORAGE_REFERENCES) {
-      if (source.includes(collection) && !allowedFiles.has(file)) {
+    for (const collection of RETIRED_COLLECTIONS) {
+      if (source.includes(collection) && !RETIRED_COLLECTION_OWNERS.has(file)) {
         violations.push(
           violation(
             "retired-storage-owner",
@@ -1088,6 +1009,7 @@ async function checkRetiredProductSurfaces(root, files) {
 
 async function checkCanonicalRecordBoundaries(root, files) {
   const violations = [];
+  const recordCollections = await projectRecordCollections(root, files);
 
   for (const file of files) {
     if (isTestOrScriptFile(file)) {
@@ -1130,7 +1052,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
     const touchesProjectStorage =
       /\bprojectCollection\s*\(/u.test(source) ||
       /\.collection\s*\(\s*["']projects["']\s*\)/u.test(source);
-    if (touchesProjectStorage && !PROJECT_STORAGE_OWNERS.has(file)) {
+    if (touchesProjectStorage && file !== ACCOUNT_DELETION) {
       violations.push(
         violation(
           "project-storage-owner",
@@ -1142,33 +1064,36 @@ async function checkCanonicalRecordBoundaries(root, files) {
 
     if (
       /\.collection\s*\(\s*["']vouches["']\s*\)/u.test(source) &&
-      !VOUCH_STORAGE_OWNERS.has(file)
+      file !== ACCOUNT_DELETION
     ) {
       violations.push(
         violation(
           "vouch-storage-owner",
           file,
-          "Vouches are retired; only account deletion (src/builders/deletion.ts) may touch stored vouches",
+          "Vouches are retired; only account deletion (src/account/deletion.ts) may touch stored vouches",
         ),
       );
     }
 
     if (
       /["'`]waitlistEntries["'`]/u.test(source) &&
-      !WAITLIST_STORAGE_OWNERS.has(file)
+      file !== ACCOUNT_DELETION
     ) {
       violations.push(
         violation(
           "waitlist-storage-owner",
           file,
-          "The waitlist is retired; only account deletion (src/builders/deletion.ts) may touch waitlistEntries",
+          "The waitlist is retired; only account deletion (src/account/deletion.ts) may touch waitlistEntries",
         ),
       );
     }
 
     if (
-      PROJECT_RECORD_COLLECTION_PATTERN.test(source) &&
-      !PROJECT_RECORD_STORAGE_OWNER.test(file)
+      !PROJECT_RECORD_STORAGE_OWNER.test(file) &&
+      file !== RECORD_PERSONAL_DATA &&
+      [...source.matchAll(PROJECT_RECORD_COLLECTION_LITERAL)].some(([, name]) =>
+        recordCollections.has(name),
+      )
     ) {
       violations.push(
         violation(
@@ -1229,11 +1154,6 @@ async function checkWebFolderRegistry(root) {
   const violations = [];
   const self = "scripts/check-architecture-boundaries.mjs";
   const folders = await directoryNames(root, "apps/web/src");
-  const lists = {
-    WEB_DOMAIN_OWNERS,
-    WEB_APPLICATION_LAYERS,
-    WEB_INFRASTRUCTURE,
-  };
   // A domain is one line, `- **Name**: owns <Owns>. Rules: <Rules>`; only
   // the owns part gives a folder an owner.
   const ownsOf = (line) =>
@@ -1245,13 +1165,13 @@ async function checkWebFolderRegistry(root) {
       .map((match) => match[1]),
   );
   for (const folder of folders) {
-    const homes = Object.keys(lists).filter((name) => lists[name].has(folder));
-    if (homes.length !== 1) {
+    const places = WEB_FOLDER_ORDER.filter((name) => name === folder).length;
+    if (places !== 1) {
       violations.push(
         violation(
           "web-folder-layer",
           self,
-          `apps/web/src/${folder}/ is in ${homes.join(" and ") || "no list"}; put it in exactly one of ${Object.keys(lists).join(", ")}`,
+          `apps/web/src/${folder}/ is in WEB_LAYERS ${places} times; put it there once, below everything it imports`,
         ),
       );
     }
@@ -1265,17 +1185,26 @@ async function checkWebFolderRegistry(root) {
       );
     }
   }
-  for (const [name, list] of Object.entries(lists)) {
-    for (const folder of list) {
-      if (!folders.includes(folder)) {
-        violations.push(
-          violation(
-            "web-folder-dead-entry",
-            self,
-            `${name} names ${folder}, which is not a folder in apps/web/src; delete the entry`,
-          ),
-        );
-      }
+  for (const folder of WEB_FOLDER_ORDER) {
+    if (!folders.includes(folder)) {
+      violations.push(
+        violation(
+          "web-folder-dead-entry",
+          self,
+          `WEB_LAYERS names ${folder}, which is not a folder in apps/web/src; delete the entry`,
+        ),
+      );
+    }
+  }
+  for (const file of EXCUSED_FILES) {
+    if (!(await pathExists(root, file))) {
+      violations.push(
+        violation(
+          "excused-file-missing",
+          self,
+          `${file} is excused from a rule here and does not exist; delete the entry`,
+        ),
+      );
     }
   }
   // Doc paths: under apps/web/src unless they start with apps/, packages/ or
@@ -1324,7 +1253,7 @@ export async function collectArchitectureViolations(root = process.cwd()) {
   return [
     ...(await checkSharedPackageBoundaries(absoluteRoot, files)),
     ...(await checkPersistenceBoundary(absoluteRoot, files)),
-    ...(await checkSharedComponentLayers(absoluteRoot, files)),
+    ...(await checkWebFolderOrder(absoluteRoot, files)),
     ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),
     ...(await checkOpportunityContainment(absoluteRoot, files)),
     ...(await checkRetiredProductSurfaces(absoluteRoot, files)),

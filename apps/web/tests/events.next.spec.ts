@@ -11,10 +11,12 @@ test.describe("Public Pages — Events", () => {
       page.getByRole("heading", { level: 1, name: "Events in Buffalo" }),
     ).toBeVisible();
     const week = page.getByRole("region", {
-      name: "This week, by day and hour",
+      name: "Events this week, by day and hour",
     });
     await expect(week).toBeVisible();
-    await expect(week.getByText("TODAY", { exact: true })).toBeVisible();
+    await expect(
+      week.getByText("Today", { exact: true }).first(),
+    ).toBeVisible();
 
     // The corpus changes daily; the pick is checked only when one is listed.
     const card = week.locator("[data-week-card]").first();

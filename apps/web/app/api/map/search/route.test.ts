@@ -5,8 +5,8 @@ import { createPublicMapSearchHandler } from "./handler";
 import {
   PublicSearchResponseSchema,
   type PublicSearchRequestSchema,
-} from "@/map/searchContract";
-import type { PublicMapItem } from "@/map/types";
+} from "@/search/searchContract";
+import type { PublicMapItem } from "@/search/types";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 
 const enforceRateLimit = vi.fn().mockResolvedValue({ allowed: true });
@@ -99,7 +99,6 @@ describe("POST /api/map/search", () => {
     expect(record).toHaveBeenCalledWith(
       expect.any(Request),
       expect.objectContaining({
-        surface: "ask",
         query: "beginner build event",
         resultCount: 1,
         vocabulary: expect.any(Set),

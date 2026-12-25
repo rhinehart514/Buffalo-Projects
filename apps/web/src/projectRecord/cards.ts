@@ -8,13 +8,13 @@ import {
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RECORD_COLLECTIONS } from "./collectionsStore";
+import { RECORD_COLLECTIONS, findProject } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import type { ProjectMeasures } from "./measures";
 import { readProjectReadings } from "./readings";
 import { loadProject, readBrief, systemGrant } from "./store";
 
-// Opt-in project cards (docs/product.md, 12/14): an owner makes a card for a
+// Opt-in project cards (docs/product.md): an owner makes a card for a
 // project with its name, one line in the owner's words, its Stage, and the
 // charts the owner picks. Built, and off until Jacob sets PROJECT_CARDS_OPEN=1:
 // off, every card route answers 404, nothing is listed or in a sitemap, and
@@ -265,7 +265,7 @@ export async function readPublicCard(
   if (!card) {
     return null;
   }
-  const project = await loadProject(db, card.projectId).catch(() => null);
+  const project = await findProject(db, card.projectId);
   const owner = project ? ownerOf(project) : null;
   if (!project || !owner || project.status === "archived") {
     return null;

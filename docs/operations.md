@@ -10,10 +10,11 @@ CI (`.github/workflows/ci.yml`) runs the release gate on every PR, sized to the 
 
 ### Gate
 
-The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/check.mjs` and `scripts/check-plan.mjs` (`scripts/check` and `pnpm check`), `.github/workflows/ci.yml` and the nightly `.github/workflows/hygiene.yml`. Dead code and unused dependencies never hold a release. `pnpm check` is CI's fast and lint jobs: lints, typecheck and script tests, no unit tests; the typecheck goes first, the rest run together (`scripts/run-steps.mjs`) and every failure is listed at the end; `scripts/check` is a shorter local subset. Unit tests run in CI's related or sharded jobs, and locally in `pnpm verify:quick`.
+The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/check.mjs` and `scripts/check-plan.mjs` (`pnpm check`), `.github/workflows/ci.yml` and the nightly `.github/workflows/hygiene.yml`. Dead code and unused dependencies never hold a release. `pnpm check` is CI's fast and lint jobs: lints, typecheck and script tests, no unit tests; the typecheck goes first, the rest run together (`scripts/run-steps.mjs`) and every failure is listed at the end. Unit tests run in CI's related or sharded jobs, and locally in `pnpm verify:quick`.
 
 - The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
+- The tests that need Firebase emulators run with one command, `pnpm --filter @buffalo/web test:emulator`: the project record's store, account deletion and the `@emulator` browser specs. It starts its own emulators, builds the site and serves it, then stops them, so stop `pnpm emulators` first; the agent onboarding spec also reads GitHub. `test:rules`, `test:record` and `test:e2e:emulator` run one suite each; CI runs only `test:rules`.
 - The gate's production build and E2E server never call Grants.gov or USAspending (`apps/web/scripts/gate-offline.mjs`), so a slow federal API can't hold a release. Production still reads both.
 - `LEFTHOOK=0` skips the hooks (staged-file lint, the pre-push typecheck) in an emergency. CI still gates the merge.
 - Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms.

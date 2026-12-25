@@ -2,15 +2,14 @@ import { createAlertsHandlers } from "./handler";
 
 import { firestoreAlertsStore } from "@/alerts/store";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
-import { enforce } from "@/lib/http/rateLimit";
 import {
   interpretPublicSearchQuery,
   publicSearchJev,
-} from "@/map/publicSearchJev";
+} from "@/search/publicSearchJev";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { enforce } from "@/services/http/rateLimit";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/alerts   the viewer's saved searches and alert preferences

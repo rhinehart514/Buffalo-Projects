@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("jobs opens as an accountless filtered map and keeps source actions reachable", async ({
+import { openMap } from "./support/openMap";
+
+test("the Map opens on jobs without an account and keeps source actions reachable", async ({
   page,
 }) => {
   const consoleErrors: string[] = [];
@@ -13,10 +15,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
     }
   });
 
-  await page.goto("/jobs", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-  ).toBeVisible();
+  await openMap(page, "/map?layers=job");
 
   await expect(
     page.getByRole("link", { name: "Buffalo Projects home" }),

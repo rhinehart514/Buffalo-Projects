@@ -7,10 +7,13 @@ import instrument from "./Instrument.module.css";
 import c from "./OrganizationClaim.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
-import { clientRequest } from "@/lib/http/clientRequest";
+import { organizationPath } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
-import { watchSignedIn } from "@/presence/clientAuth";
+import type { organizationClaimDoor } from "@/organizations/claimDoor";
+import { watchSignedIn } from "@/services/http/clientAuth";
+import { clientRequest } from "@/services/http/clientRequest";
 
 const statusSchema = z.object({
   status: z.enum([
@@ -120,7 +123,7 @@ export function ClaimPrompt({
   const [own, setOwn] = useOwnClaim(organizationId);
   const [withdrawn, setWithdrawn] = useState(false);
   const headingId = `claim-${slug}`;
-  const page = `/organizations/${encodeURIComponent(slug)}`;
+  const page = organizationPath(slug);
   const built =
     listings > 0
       ? `Built from ${listings.toLocaleString("en-US")} public ${listings === 1 ? "listing" : "listings"}. `
@@ -178,7 +181,10 @@ export function ClaimPrompt({
           <EmailDoorField
             startOpen
             className={c["door"]}
-            intent={{ kind: "organizationClaim", payload: { organizationId } }}
+            intent={doorIntent<ReturnType<typeof organizationClaimDoor>>(
+              "organizationClaim",
+              { organizationId },
+            )}
             returnTo={page}
             defaultEmail=""
             sentNote={`Open it to finish. ${domain ? `An @${domain} address takes the page at once; any other` : "Your request"} goes to review, and you'll see the answer on this page.`}

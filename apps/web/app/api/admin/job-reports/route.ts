@@ -1,8 +1,8 @@
 import { readJobReports } from "@/jobs/reports/administration";
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { logger } from "@/utils/logger";
 
 const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OrganizationChanges } from "./changes";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { organizationPulse, type OrganizationPulseInput } from "./pulse";
 
 const NOW = Date.parse("2026-10-31T16:00:00.000Z");

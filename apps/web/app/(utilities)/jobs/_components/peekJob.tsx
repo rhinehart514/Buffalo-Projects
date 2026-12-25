@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { JobPeek } from "./JobPeek";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 
 /** Only a role's own page: `/jobs/<slug>`, never a hub or another site. */
 const JOB_PAGE = /^\/jobs\/([a-z0-9][a-z0-9-]{0,200})$/u;
@@ -18,6 +18,5 @@ export async function peekJob(href: string): Promise<ReactNode> {
   if (!slug) {
     throw new Error("Only a role's own page opens beside the grid.");
   }
-  await ensureOrganizationRecord();
-  return <JobPeek jobId={slug} />;
+  return <JobPeek jobId={slug} jobs={await readJobsSnapshot()} />;
 }

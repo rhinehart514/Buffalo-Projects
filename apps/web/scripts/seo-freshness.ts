@@ -11,10 +11,12 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "../app/(public)/guides/_lib/guideReviews";
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { checkFreshness, FRESHNESS_RULES } from "../src/ops/contentFreshness";
 
-const DATA = path.resolve(import.meta.dirname, "../src/data");
+const APP_ROOT = path.resolve(import.meta.dirname, "..");
+const DATA = path.join(APP_ROOT, "src/data");
 const REPORTS = path.join(DATA, "reports");
 
 function editions(prefix: string): string[] {
@@ -30,7 +32,7 @@ const SnapshotStampSchema = z.object({ generatedAt: z.string() });
 function generatedAt(file: string): string | null {
   try {
     const parsed = SnapshotStampSchema.safeParse(
-      JSON.parse(readFileSync(path.join(DATA, file), "utf8")),
+      JSON.parse(readFileSync(path.join(APP_ROOT, file), "utf8")),
     );
     return parsed.success ? parsed.data.generatedAt : null;
   } catch {
@@ -47,8 +49,8 @@ const issues = checkFreshness(
     techPulseEditions: editions("tech-pulse"),
     guideReviews: AI_GUIDE_TEXT_REVIEWED_AT,
     snapshots: {
-      "Jobs snapshot": generatedAt("jobs-snapshot.json"),
-      "Events snapshot": generatedAt("buffalo-events.json"),
+      "Jobs snapshot": generatedAt(bundledSnapshotFile("jobs")),
+      "Events snapshot": generatedAt(bundledSnapshotFile("events")),
     },
   },
   now,

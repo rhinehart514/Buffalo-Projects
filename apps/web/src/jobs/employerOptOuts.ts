@@ -1,4 +1,4 @@
-import { canonicalEmployer } from "./employerIdentity";
+import { canonicalizeText } from "./canonicalText";
 
 /**
  * Employers who asked us not to list their jobs. Matched on the canonical
@@ -39,6 +39,6 @@ export function isEmployerOptedOut(job: {
 export function isEmployerNameOptedOut(
   name: string | null | undefined,
 ): boolean {
-  const canonical = canonicalEmployer(name);
+  const canonical = canonicalizeText(name);
   return canonical !== null && OPTED_OUT.has(canonical);
 }

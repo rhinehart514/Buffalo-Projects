@@ -7,12 +7,13 @@ import "server-only";
 // adds nothing new.
 
 import type { SourceKind } from "@buffalo/schema";
-import { FieldValue, type Firestore } from "firebase-admin/firestore";
+import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { readStoredBuilder, savePlaceEvidence } from "../accountStore";
 import { RecordRuleBroken, sha256, sourceKey } from "../core";
+import { attachOrRelease, releaseTakenCopies } from "../sourceClaimStore";
 import {
-  attachOrRelease,
   attachSource,
   attachedRepos,
   createProject,
@@ -20,7 +21,6 @@ import {
   loadRepoCandidates,
   personGrant,
   RECORD_COLLECTIONS,
-  releaseTakenCopies,
   saveRepoCandidates,
   type RepoCandidate,
 } from "../store";
@@ -67,13 +67,6 @@ const TOP_REPOS = 3;
 /** Repositories whose last 30 days are counted to find the most active. */
 const RANKED = 10;
 
-/** Where a place on the Builder came from, kept beside the Builder. */
-export interface PlaceEvidence {
-  readonly text: string;
-  readonly source: string;
-  readonly checkedAt: string;
-}
-
 const storedBuilderSchema = z.looseObject({
   name: z.string().optional().nullable(),
   avatarUrl: z.string().optional().nullable(),
@@ -108,12 +101,11 @@ async function applyProfile(
   now: Date,
   deps: ReadDeps,
 ): Promise<void> {
-  const ref = db.collection("builders").doc(uid);
-  const snap = await ref.get();
-  if (!snap.exists) {
+  const data = await readStoredBuilder(db, uid);
+  if (!data) {
     return;
   }
-  const stored = storedBuilderSchema.safeParse(snap.data()).data ?? {};
+  const stored = storedBuilderSchema.safeParse(data).data ?? {};
   const patch: BuilderPatch = {};
   if (empty(stored.name) && profile.name) {
     patch.name = profile.name;
@@ -154,15 +146,14 @@ async function applyProfile(
     }
   }
   if (isWnyLocation(profile.location)) {
-    const evidence: PlaceEvidence = {
+    await savePlaceEvidence(db, uid, {
       text: WNY_PLACE_LINE,
       source: profile.url,
       checkedAt: now.toISOString(),
-    };
-    await ref.set({ placeEvidence: evidence }, { merge: true });
+    });
   } else if (stored.placeEvidence?.source === profile.url) {
     // GitHub no longer says WNY: the line it stood behind goes.
-    await ref.update({ placeEvidence: FieldValue.delete() });
+    await savePlaceEvidence(db, uid, null);
   }
 }
 

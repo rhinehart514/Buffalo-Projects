@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
 
 /*
- * The signed-in page's own filter that also does (12/14): / reaches it (it
+ * The signed-in page's own filter that also does: / reaches it (it
  * carries `data-shell-bar`; ⌘K stays the site's search), typed words map
  * to actions by the page's own fixed rules, and the first suggestion runs on
  * Enter. Plain words filter. Base UI's autocomplete owns the combobox: the

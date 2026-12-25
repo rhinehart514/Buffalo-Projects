@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeAge, instantMs, newestInstant } from "./freshness";
+import { describeAge, instantMs } from "./freshness";
 
 const NOW = Date.parse("2026-10-31T16:00:00.000Z");
 const daysAgo = (days: number) =>
@@ -44,18 +44,11 @@ describe("describeAge", () => {
   });
 });
 
-describe("instantMs and newestInstant", () => {
+describe("instantMs", () => {
   it("reads strings, numbers and dates", () => {
     expect(instantMs("2026-10-31T16:00:00.000Z")).toBe(NOW);
     expect(instantMs(NOW)).toBe(NOW);
     expect(instantMs(new Date(NOW))).toBe(NOW);
     expect(instantMs("")).toBeNull();
-  });
-
-  it("picks the newest readable instant", () => {
-    expect(newestInstant([daysAgo(9), "nope", daysAgo(2), null])).toBe(
-      Date.parse(daysAgo(2)),
-    );
-    expect(newestInstant([null, undefined])).toBeNull();
   });
 });

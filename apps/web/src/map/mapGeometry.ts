@@ -1,9 +1,10 @@
 import { markerInitials } from "./geometryValues";
+
 import type {
   PublicMapFieldItem,
   PublicMapItem,
   PublicMapItemKind,
-} from "./types";
+} from "@/search/types";
 
 type PublicMapGeometryItem = PublicMapFieldItem | PublicMapItem;
 

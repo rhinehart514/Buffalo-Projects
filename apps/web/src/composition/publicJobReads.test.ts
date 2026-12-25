@@ -1,17 +1,20 @@
+import "@/test/pinJobsSnapshotClock";
+
 import { expect, it } from "vitest";
 
 import { readPublicJobPublication } from "./publicJobReads";
 
-import { EMPLOYER_COLLECTIONS, SECTOR_COLLECTIONS } from "@/jobs/publicIndex";
+import { readJobCollections } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
 
 it("publishes counts from the dated public projection and source-backed collection inventories", () => {
-  const publication = readPublicJobPublication();
-  const jobs = getBuffaloNowProjection(
+  const publication = readPublicJobPublication(BUNDLED_JOBS);
+  const jobs = bundledProjection(
     publication.generatedAt.slice(0, 10),
     publication.generatedAt,
   ).data.jobs;
+  const { employers, sectors } = readJobCollections(new Date(), BUNDLED_JOBS);
   expect(publication.generatedAt).toBe(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
   expect(publication.openingCount).toBe(jobs.length);
   expect(publication.sourceCount).toBe(
@@ -26,12 +29,12 @@ it("publishes counts from the dated public projection and source-backed collecti
       .length,
   );
   expect(publication.employerCollections).toEqual(
-    EMPLOYER_COLLECTIONS.map(({ slug, label, jobs: openings }) => ({
+    employers.map(({ slug, label, jobs: openings }) => ({
       slug,
       label,
       count: openings.length,
     })),
   );
-  expect(publication.sectorCollections).toHaveLength(SECTOR_COLLECTIONS.length);
+  expect(publication.sectorCollections).toHaveLength(sectors.length);
   expect(Object.isFrozen(publication)).toBe(true);
 });

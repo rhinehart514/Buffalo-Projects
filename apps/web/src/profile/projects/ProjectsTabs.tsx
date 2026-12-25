@@ -1,7 +1,7 @@
 import { IndexFilters } from "@/components/patterns/IndexFilters";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 
-const BOARD = "/projects";
-export const SOURCES_TAB = "/projects?view=sources";
+export const SOURCES_TAB = `${PROJECTS_PATH}?view=sources`;
 
 /** Projects' two views in its bar: the board, and what each project reads. */
 export function ProjectsTabs({ current }: { current: "board" | "sources" }) {
@@ -11,9 +11,9 @@ export function ProjectsTabs({ current }: { current: "board" | "sources" }) {
       <IndexFilters
         label="Projects"
         look="bar"
-        current={current === "board" ? BOARD : SOURCES_TAB}
+        current={current === "board" ? PROJECTS_PATH : SOURCES_TAB}
         filters={[
-          { href: BOARD, label: "Board" },
+          { href: PROJECTS_PATH, label: "Board" },
           { href: SOURCES_TAB, label: "Sources" },
         ]}
       />

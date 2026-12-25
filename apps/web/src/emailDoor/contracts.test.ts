@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import {
   completeDoorInputSchema,
+  defineDoor,
   doorPathSchema,
   requestDoorInputSchema,
 } from "./contracts";
@@ -53,5 +55,36 @@ describe("completeDoorInputSchema", () => {
     expect(completeDoorInputSchema.safeParse({ door: "../../x" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("defineDoor", () => {
+  const context = { uid: "ana", email: "ana@example.com" };
+  const asked = {
+    kind: "asked",
+    phrase: "ask",
+    payload: z.object({ jobId: z.string().trim().min(1) }),
+    finish: async ({ jobId }: { jobId: string }) => ({
+      said: `Asked about ${jobId}.`,
+    }),
+  };
+  const { finish } = defineDoor(asked);
+
+  it("finishes with the payload its declaration reads", async () => {
+    await expect(finish({ jobId: " nurse-1 " }, context)).resolves.toEqual({
+      said: "Asked about nurse-1.",
+    });
+  });
+
+  it("refuses a payload the declaration does not take", async () => {
+    await expect(finish({ jobId: "" }, context)).rejects.toThrow(z.ZodError);
+    await expect(finish(null, context)).rejects.toThrow(z.ZodError);
+  });
+
+  it("says its own line instead, when it has one", async () => {
+    const door = defineDoor({ ...asked, unreadable: "Nothing changed." });
+    await expect(door.finish(null, context)).resolves.toEqual({
+      said: "Nothing changed.",
+    });
   });
 });

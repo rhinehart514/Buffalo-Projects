@@ -3,13 +3,7 @@
 // from what a request says it wants: the server grants a fixed set, so the
 // card lists that set, no more and no less.
 
-import type { AgentScope } from "@buffalo/schema";
-
-/**
- * What sign-in grants: OAUTH_SCOPES in oauth.ts, which is server-only. A test
- * holds the two equal.
- */
-export const SIGN_IN_SCOPES = ["read", "record", "sources", "team"] as const;
+import { AGENT_SCOPE_SETS, type AgentScope } from "@buffalo/schema";
 
 export type ConsentIcon =
   | "read"
@@ -50,7 +44,7 @@ function scopeLines(scopes: readonly AgentScope[]): ConsentLine[] {
 
 /**
  * Sign-in from an agent app (/oauth/authorize): an agent key with
- * SIGN_IN_SCOPES on every project the person is on. It lasts until the person
+ * the signIn scopes on every project the person is on. It lasts until the person
  * switches it off on Agents; there is no subset to pick, because the
  * server grants the whole set.
  */
@@ -61,7 +55,7 @@ export interface ConsentTerms {
 
 export const OAUTH_CONSENT = {
   can: [
-    ...scopeLines(SIGN_IN_SCOPES),
+    ...scopeLines(AGENT_SCOPE_SETS.signIn),
     { icon: "reach", line: "Every project you’re on, now and later" },
     { icon: "time", line: "Until you switch it off on Agents" },
   ],
@@ -74,12 +68,6 @@ export const OAUTH_CONSENT = {
 } satisfies ConsentTerms;
 
 /**
- * The scopes an account key (`bp_`, what `buffalo login` makes) gets on the
- * project record: `authenticateRecord` in http.ts. A test holds the two equal.
- */
-export const ACCOUNT_KEY_RECORD_SCOPES = ["read", "record", "sources"] as const;
-
-/**
  * The terminal (/cli/login): an account key that lasts a year
  * (API_KEY_LIFETIME_MS) and acts as the person on the project record and on
  * every route that takes a session or that key (`selectBuilderIdentity`
@@ -87,7 +75,7 @@ export const ACCOUNT_KEY_RECORD_SCOPES = ["read", "record", "sources"] as const;
  */
 export const CLI_CONSENT = {
   can: [
-    ...scopeLines(ACCOUNT_KEY_RECORD_SCOPES),
+    ...scopeLines(AGENT_SCOPE_SETS.accountKey),
     { icon: "team", line: "Read your teams" },
     { icon: "profile", line: "Read your profile" },
     {

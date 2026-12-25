@@ -1,19 +1,12 @@
 import type { NextResponse } from "next/server";
 
-import { admittedToProfilesBeta } from "@/domain/profilesBeta";
 import { readJsonBody } from "@/lib/http/body";
-import {
-  verifyNetworkSubject,
-  type NetworkSubject,
-} from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import {
   findPublicOrganization,
   type FindOrganizationInput,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
-import { approveWorkEmail, claimsAtOnce } from "@/organizations/claimDoor";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
@@ -21,6 +14,14 @@ import {
   type OrganizationClaimRequestInput,
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
+import { grantAtOnce, isClaimable } from "@/organizations/claimRules";
+import { fileClaim, type JoinTeam } from "@/organizations/fileClaim";
+import { claimAdmitted } from "@/organizations/profilesBeta";
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/services/http/networkAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { joinOrganizationTeam } from "@/teams/store";
 
 interface ClaimRouteDependencies {
@@ -33,11 +34,7 @@ interface ClaimRouteDependencies {
   readonly now: () => Date;
   /** Keeping a page leads into its Team, which is in beta. */
   readonly admitted: (email: string) => boolean;
-  readonly joinTeam: (input: {
-    organizationId: string;
-    name: string;
-    uid: string;
-  }) => Promise<object | void>;
+  readonly joinTeam: JoinTeam;
 }
 
 type ClaimErrorResponse = {
@@ -55,7 +52,7 @@ type ClaimStatusResponse = {
     | "withdrawn"
     | "unavailable";
   requestId?: string;
-  /** This account's verified email is on the Organization's own domain. */
+  /** This account's verified email takes the page at once. */
   workEmail?: true;
 };
 
@@ -116,8 +113,7 @@ function resolveDependencies(
     store: createOrganizationClaimRequestStore(),
     rateLimit: enforceApiRateLimit,
     now: () => new Date(),
-    admitted: (email) =>
-      admittedToProfilesBeta({ email, emailVerified: true, isAdmin: false }),
+    admitted: claimAdmitted,
     joinTeam: (input) => joinOrganizationTeam(input),
     ...dependencies,
   };
@@ -189,10 +185,7 @@ export function createOrganizationClaimHandler(
     }
 
     const { organization } = result.projection;
-    if (
-      organization.stewardship !== "unclaimed" &&
-      organization.stewardship !== "pending"
-    ) {
+    if (!isClaimable(organization)) {
       return privateJson(
         {
           error: "Organization stewardship is not available",
@@ -208,54 +201,35 @@ export function createOrganizationClaimHandler(
     }
 
     try {
-      const created = await resolved.store.createPending({
-        organizationId: organization.id,
-        organizationSlug: organization.slug,
-        organizationRevision: organization.revision,
-        organization: {
-          schemaVersion: 1,
-          ...organization,
-          createdAt: result.projection.generatedAt,
-          updatedAt: result.projection.generatedAt,
+      const { requestId, created, granted } = await fileClaim(
+        {
+          page: result.projection,
+          claimant: { uid: subject.uid, email: subject.email },
+          reason: command.reason,
+          evidenceUrls: command.evidenceUrls,
+          grant: grantAtOnce({
+            from: "work-email",
+            email: subject.email,
+            website: organization.canonicalWebsite,
+            admitted: resolved.admitted(subject.email),
+          }),
+          now: resolved.now(),
         },
-        claimantSubjectId: subject.uid,
-        claimantEmail: subject.email,
-        reason: command.reason,
-        evidenceUrls: command.evidenceUrls,
-        now: resolved.now(),
-      });
-      if (
-        resolved.admitted(subject.email) &&
-        claimsAtOnce(subject.email, organization.canonicalWebsite)
-      ) {
-        await approveWorkEmail(
-          resolved.store,
-          created.request.id,
-          resolved.now(),
-        );
-        // A failure here never takes the grant back; the page's grant decides.
-        await resolved
-          .joinTeam({
-            organizationId: organization.id,
-            name: organization.displayName,
-            uid: subject.uid,
-          })
-          .catch(() => undefined);
-        return privateJson(
-          { ok: true, status: "approved", requestId: created.request.id },
-          201,
-        );
+        resolved,
+      );
+      if (granted) {
+        return privateJson({ ok: true, status: "approved", requestId }, 201);
       }
       return privateJson(
         {
           ok: true,
           status: "pending",
-          requestId: created.request.id,
-          created: created.created,
+          requestId,
+          created,
           message:
             "Your request is pending review. No Organization access was granted.",
         },
-        created.created ? 201 : 200,
+        created ? 201 : 200,
       );
     } catch (error) {
       return error instanceof Error
@@ -318,9 +292,7 @@ export function createOrganizationClaimStatusHandler(
         ok: true,
         status:
           claimRequest?.status ??
-          (["unclaimed", "pending"].includes(
-            result.projection.organization.stewardship,
-          )
+          (isClaimable(result.projection.organization)
             ? "available"
             : "unavailable"),
       };
@@ -328,11 +300,12 @@ export function createOrganizationClaimStatusHandler(
         body.status === "available" &&
         subject.email &&
         subject.emailVerified &&
-        resolved.admitted(subject.email) &&
-        claimsAtOnce(
-          subject.email,
-          result.projection.organization.canonicalWebsite,
-        )
+        grantAtOnce({
+          from: "work-email",
+          email: subject.email,
+          website: result.projection.organization.canonicalWebsite,
+          admitted: resolved.admitted(subject.email),
+        })
       ) {
         body.workEmail = true;
       }

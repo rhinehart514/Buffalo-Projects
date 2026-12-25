@@ -6,7 +6,7 @@ import {
   organizationContacts,
   sendEmployerReadEmail,
 } from "./employerReadDelivery";
-import { organizationGrantFixture } from "./testFixtures";
+import { organizationGrantFixture } from "@/organizationRecord/testFixtures";
 
 import type { OutgoingEmail } from "@/services/mailer";
 import { createFirestoreFixture } from "@/test/firestoreFixture";

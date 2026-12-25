@@ -1,6 +1,6 @@
 import { findComposedJob } from "@/composition/objects";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import {
   SHARE_CARD_SIZE,
   SHARE_CARD_TYPE,
@@ -8,7 +8,6 @@ import {
   shortCardDate,
 } from "@/lib/shareCard";
 
-export const runtime = "nodejs";
 export const alt = "Job in Buffalo on Buffalo Projects";
 export const size = SHARE_CARD_SIZE;
 export const contentType = SHARE_CARD_TYPE;
@@ -27,8 +26,8 @@ export default async function JobCard({
 }: {
   params: Promise<{ jobId: string }>;
 }) {
-  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const composed = findComposedJob(jobId);
+  const [jobs, { jobId }] = await Promise.all([readJobsSnapshot(), params]);
+  const composed = findComposedJob(jobId, jobs);
   if (!composed) {
     return shareCardImage({
       kind: "Jobs",

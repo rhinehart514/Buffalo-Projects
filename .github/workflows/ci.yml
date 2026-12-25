@@ -174,9 +174,9 @@ jobs:
           retention-days: 1
           overwrite: true
 
-  # Report-only until main passes its own E2E suite (8 failures when CI first
-  # ran, 2026-12-07), so the gate never waits on it. It tests the build the
-  # production build job made, split across four runners.
+  # Report-only until main passes its own E2E suite, so the gate never waits on
+  # it. It tests the build the production build job made, split across four
+  # runners.
   # Once it is green, add it to the gate's needs and drop continue-on-error.
   e2e:
     name: E2E ${{ matrix.shard }}/4 (report-only)

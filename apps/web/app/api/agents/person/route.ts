@@ -1,15 +1,16 @@
-import { personRead, personReadRefusal } from "@/builders/personRead";
+import type { Answer, personAnswerSchema } from "@buffalo/schema";
+
+import { personRead, personReadRefusal } from "@/account/personRead";
 import { getBuilder } from "@/builders/service";
 import { listInterests } from "@/interest/store";
 import { buildJson } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { past, upcoming } from "@/presence/model";
 import { marksFor } from "@/presence/store";
 import { recordRoute } from "@/projectRecord/http";
 import { todayIso } from "@/time/buffaloDate";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
  * GET /api/agents/person: who the signed-in person is here, the nights they
@@ -38,7 +39,7 @@ export function GET(request: Request) {
         upcoming: upcoming(marks, today),
         past: past(marks, today),
         interests,
-      }),
+      }) satisfies Answer<typeof personAnswerSchema>,
     );
   });
 }

@@ -1,9 +1,13 @@
 import { shortEventDate } from "./eventPageMeta";
 
-import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
+import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { eventVenueLabel } from "@/events/venues";
-import { findKnownVenue, isVenueUnknown } from "@/events/venues";
+import {
+  eventVenueLabel,
+  findKnownVenue,
+  isVenueUnknown,
+} from "@/events/venues";
+import { eventPath } from "@/lib/pagePaths";
 
 export interface RelatedEventLink {
   readonly id: string;
@@ -69,7 +73,7 @@ export function relatedEvents(
     date: string;
   }): RelatedEventLink => ({
     id: candidate.id,
-    path: eventPath(candidate),
+    path: eventPath(candidate.id),
     name: candidate.name,
     date,
     dateLabel: shortEventDate(date, today),

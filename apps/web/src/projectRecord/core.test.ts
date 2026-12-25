@@ -876,16 +876,16 @@ describe("the next stage", () => {
     const next = nextStageOf(project(), "building", [site])!;
     expect(next.to).toBe("live");
     expect(next.items).toEqual([
-      { label: "A site linked", done: true },
       {
-        label: "The site passes a real check, or a deploy is read",
+        label: "A site or package linked",
+        done: true,
+        kinds: ["site", "package"],
+      },
+      {
+        label: "The site passes a real check, or a deploy or release is read",
         done: false,
       },
     ]);
-    expect(nextStageOf(project(), "idea", [])!.items[0]).toEqual({
-      label: "A repo linked",
-      done: false,
-    });
     expect(
       nextStageOf(project({ status: "paused" }), "building", []),
     ).toBeNull();

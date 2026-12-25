@@ -6,7 +6,6 @@ import { persist } from "zustand/middleware";
 import { logger } from "../utils/logger";
 
 import type { User } from "@/domain/authUser";
-import type { BuilderMode } from "@/domain/builderContract";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
 
 interface AuthState {
@@ -15,27 +14,9 @@ interface AuthState {
   submitting: boolean;
   initialized: boolean;
   error: string | null;
-  builderHandle: string | null;
-  builderMode: BuilderMode | null;
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (
-    email: string,
-    password: string,
-    profile: {
-      firstName?: string;
-      lastName?: string;
-      buffaloConnection?: string;
-      entrepreneurshipExperience?:
-        | "student"
-        | "first_time"
-        | "serial"
-        | "educator";
-    },
-  ) => Promise<void>;
   signOut: () => Promise<void>;
-  setBuilderHandle: (handle: string) => void;
-  setBuilderMode: (mode: BuilderMode) => void;
   clearError: () => void;
 }
 
@@ -77,8 +58,6 @@ const createAuthStore = () => {
     submitting: false,
     initialized: false,
     error: null,
-    builderHandle: null,
-    builderMode: null,
 
     initialize: () => {
       if (initializePromise) {
@@ -117,7 +96,7 @@ const createAuthStore = () => {
 
           // Zombie session: Firebase authoritatively signed out, but stale state
           // survived in localStorage. Clear it (and the server cookie + cached
-          // handle/mode) so the app falls back to a clean signed-out state and
+          // handle) so the app falls back to a clean signed-out state and
           // offers a real sign-in instead of half-broken authenticated surfaces.
           const zombieSession =
             !timedOut && !resolvedUser && Boolean(currentState.user);
@@ -130,8 +109,6 @@ const createAuthStore = () => {
               user: null,
               loading: false,
               initialized: true,
-              builderHandle: null,
-              builderMode: null,
             });
           } else {
             // If user has a persisted session (IndexedDB), ensure the middleware
@@ -162,15 +139,13 @@ const createAuthStore = () => {
             }
 
             // A passive sign-out (token expiry mid-session) must also drop the
-            // cached handle/mode, or the nav keeps linking to a stale public page.
+            // cached handle, or the nav keeps linking to a stale public page.
             const turn = ++authTurn;
             if (!freshUser) {
               set({
                 user: null,
                 loading: false,
                 initialized: true,
-                builderHandle: null,
-                builderMode: null,
               });
             } else if (!currentState.user && typeof document !== "undefined") {
               // A fresh sign-in: Firebase reports the user before the server
@@ -218,20 +193,6 @@ const createAuthStore = () => {
       }
     },
 
-    signUp: async (email, password, profile) => {
-      try {
-        set({ submitting: true, error: null });
-        const authService = await requireAuthService();
-        const user = await authService.register(email, password, profile);
-        set({ user, submitting: false });
-      } catch (error: unknown) {
-        const message =
-          error instanceof Error ? error.message : "Sign up failed";
-        set({ submitting: false, error: message });
-        throw error;
-      }
-    },
-
     signOut: async () => {
       try {
         set({ submitting: true, error: null });
@@ -241,8 +202,6 @@ const createAuthStore = () => {
           set({
             user: null,
             submitting: false,
-            builderHandle: null,
-            builderMode: null,
           });
           return;
         }
@@ -252,8 +211,6 @@ const createAuthStore = () => {
         set({
           user: null,
           submitting: false,
-          builderHandle: null,
-          builderMode: null,
         });
       } catch (error: unknown) {
         const message =
@@ -262,9 +219,6 @@ const createAuthStore = () => {
         throw error;
       }
     },
-
-    setBuilderHandle: (handle) => set({ builderHandle: handle }),
-    setBuilderMode: (mode) => set({ builderMode: mode }),
 
     clearError: () => set({ error: null }),
   });
@@ -278,8 +232,6 @@ const createAuthStore = () => {
       name: "auth-storage",
       partialize: (state) => ({
         user: state.user,
-        builderHandle: state.builderHandle,
-        builderMode: state.builderMode,
       }),
     }),
   );
@@ -299,7 +251,7 @@ const createAuthStore = () => {
       // Not ours to read; the Firebase listener still settles it.
     }
     if (signedOut) {
-      store.setState({ user: null, builderHandle: null, builderMode: null });
+      store.setState({ user: null });
     }
   });
   return store;

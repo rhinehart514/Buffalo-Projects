@@ -10,8 +10,8 @@ import {
 import {
   organizationGrantFixture,
   organizationRecordFixture,
-} from "./testFixtures";
-import { authorizeOrganizationOperation } from "./policy";
+} from "@/organizationRecord/testFixtures";
+import { authorizeOrganizationOperation } from "@/organizationRecord/policy";
 
 interface StoredDocument {
   readonly id: string;

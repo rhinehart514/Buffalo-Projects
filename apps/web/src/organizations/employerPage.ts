@@ -6,8 +6,9 @@
  * does. Client-safe and pure.
  */
 
-import type { OrganizationPublicProjectionV1 } from "./contracts";
 import { isIndexableOrganization } from "./search";
+
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 
 export function employerPageFolds(
   employerJobs: readonly { readonly detailPath: string }[],

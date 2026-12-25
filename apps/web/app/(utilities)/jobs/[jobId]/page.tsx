@@ -21,8 +21,6 @@ import {
 } from "./postingSays";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
-import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
-import { buffaloDaysSince } from "@/changes/listingTenure";
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { SendLink } from "@/components/common/SendLink";
@@ -43,9 +41,13 @@ import { targetIdFromHref } from "@/interest/contracts";
 import { InterestControl } from "@/interest/InterestControl";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobOccupation } from "@/jobs/facts";
+import { jobListedAtSourceStart } from "@/jobs/history/jobHistoryLedger";
+import { buffaloDaysSince } from "@/jobs/history/listingTenure";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
+import { jobOrganizationId } from "@/jobs/jobOrganizations";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   applyDestination,
   applyLabel,
@@ -58,11 +60,7 @@ import {
   payWithDate,
   postedByLine,
 } from "@/jobs/organizationPresentation";
-import {
-  currentJobsSnapshot,
-  findClosedJob,
-  type ClosedJob,
-} from "@/jobs/organizationRecord";
+import { findClosedJob, type ClosedJob } from "@/jobs/organizationRecord";
 import {
   distinctionSentence,
   type PostingDistinction,
@@ -89,28 +87,26 @@ import { rolePath } from "@/jobs/roles";
 import { employerPayWords, shortPay } from "@/jobs/shortPay";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { counted } from "@/lib/counted";
+import { displayHost } from "@/lib/displayHost";
 import { breadcrumbList } from "@/lib/jsonLd";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { employerJobsPath, organizationPath } from "@/lib/pagePaths";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
-import { answerLine } from "@/organizations/employerAnswer";
-import { jobOrganizationId } from "@/organizations/jobOrganizations";
+import { answerLine } from "@/organizationRecord/employerAnswer";
 import { organizationMark } from "@/organizations/marks";
 import { readRoleAnswers } from "@/organizations/roleAnswersRead";
-import {
-  organizationEntityId,
-  organizationPageUrl,
-} from "@/organizations/search";
 import { placePhoto } from "@/places/photos";
 import { PlaceBand } from "@/places/PlaceBand";
 import { AddToProject } from "@/profile/projects/AddToProject";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import { getFullTimeTownPage, getPartTimeTownPage } from "@/queries/jobFacets";
+import {
+  organizationEntityId,
+  organizationPageUrl,
+} from "@/publicData/organizationPage";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
+import { getTownFacetPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -213,14 +209,6 @@ function Facts({
   );
 }
 
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 function descriptionFor(
   view: NonNullable<ReturnType<typeof findComposedJob>>["view"],
   pay: string | null,
@@ -248,10 +236,10 @@ export function generateStaticParams(): Array<{ jobId: string }> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const composed = findComposedJob(jobId);
+  const [jobs, { jobId }] = await Promise.all([readJobsSnapshot(), params]);
+  const composed = findComposedJob(jobId, jobs);
   if (!composed) {
-    const closed = findClosedJob(jobId);
+    const closed = findClosedJob(jobId, jobs);
     if (closed) {
       return publicPageMetadata({
         title: closed.unanswered
@@ -260,7 +248,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         robots: { index: false, follow: true },
       });
     }
-    const known = findKnownJob(jobId);
+    const known = findKnownJob(jobId, new Date(), jobs);
     if (known && !isJobEvidenceCurrent(known.checkedAt)) {
       return publicPageMetadata({
         title: `${known.title ?? "Job listing"}, source check pending`,
@@ -448,14 +436,14 @@ function PausedJobListing({
 }
 
 export default async function JobDetailPage({ params }: Props) {
-  const [, { jobId }] = await Promise.all([ensureOrganizationRecord(), params]);
-  const composed = findComposedJob(jobId);
+  const [jobs, { jobId }] = await Promise.all([readJobsSnapshot(), params]);
+  const composed = findComposedJob(jobId, jobs);
   if (!composed) {
-    const closed = findClosedJob(jobId);
+    const closed = findClosedJob(jobId, jobs);
     if (closed) {
       return <ClosedJobListing closed={closed} />;
     }
-    const known = findKnownJob(jobId);
+    const known = findKnownJob(jobId, new Date(), jobs);
     if (known && !isJobEvidenceCurrent(known.checkedAt)) {
       return <PausedJobListing job={known} slug={jobId} />;
     }
@@ -468,11 +456,11 @@ export default async function JobDetailPage({ params }: Props) {
   const townFacet =
     townSlug &&
     (employmentType === "part_time" || employmentType === "full_time")
-      ? employmentType === "part_time"
-        ? getPartTimeTownPage(townSlug, getBuffaloNowProjection())
-        : employmentType === "full_time"
-          ? getFullTimeTownPage(townSlug, getBuffaloNowProjection())
-          : null
+      ? getTownFacetPage(
+          employmentType === "part_time" ? "part-time" : "full-time",
+          townSlug,
+          await readBuffaloNowProjection(),
+        )
       : null;
   const employer = compiledJob.employer;
   const composedOrganization = await findComposedOrganization(
@@ -503,7 +491,10 @@ export default async function JobDetailPage({ params }: Props) {
   const applyPhone = composed.record.organizationRecord?.applyPhone ?? null;
   const applyAt = applyEmail || applyPhone ? null : compiledJob.continuationUrl;
   const pageUrl = `${SITE_URL}${compiledJob.detailPath}`;
-  const employerCollection = readJobCollections().indexableEmployers.find(
+  const employerCollection = readJobCollections(
+    new Date(),
+    jobs,
+  ).indexableEmployers.find(
     (collection) =>
       collection.slug === collectionSlug(employerName(composed.record)),
   );
@@ -523,7 +514,7 @@ export default async function JobDetailPage({ params }: Props) {
         ? [
             {
               name: `${employerCollection.label} jobs`,
-              url: `${SITE_URL}/jobs/employer/${employerCollection.slug}`,
+              url: `${SITE_URL}${employerJobsPath(employerCollection.slug)}`,
             },
           ]
         : []),
@@ -535,8 +526,7 @@ export default async function JobDetailPage({ params }: Props) {
     composed.record,
   );
   const record = composed.record;
-  const jobsSnapshot = currentJobsSnapshot();
-  const generatedAt = jobsSnapshot.generatedAt;
+  const { generatedAt } = jobs;
   const firstSeenAt = jobFirstSeenAt(record, generatedAt);
   const jobPostingSchema = jobPostingStructuredData(
     record,
@@ -557,7 +547,7 @@ export default async function JobDetailPage({ params }: Props) {
     },
   );
 
-  const confirmation = jobSourceConfirmation(record, jobsSnapshot);
+  const confirmation = jobSourceConfirmation(record, jobs);
   const pay = employerStatedPay(record);
   const alwaysHiring = isAlwaysHiring(record.postedAt, generatedAt);
   const occupation = jobOccupation(record);
@@ -700,9 +690,9 @@ export default async function JobDetailPage({ params }: Props) {
         <Link
           href={
             organization
-              ? `/organizations/${encodeURIComponent(organization.slug)}`
+              ? organizationPath(organization.slug)
               : employerCollection
-                ? `/jobs/employer/${employerCollection.slug}`
+                ? employerJobsPath(employerCollection.slug)
                 : compiledJob.employerPath
           }
           className={cn(styles["employerLink"], "focus-blue")}
@@ -745,7 +735,7 @@ export default async function JobDetailPage({ params }: Props) {
               <p>
                 A source also lists this role:{" "}
                 <a href={alsoListedAt} rel="noopener noreferrer nofollow">
-                  {hostname(alsoListedAt)}
+                  {displayHost(alsoListedAt) ?? alsoListedAt}
                 </a>
                 .
               </p>
@@ -802,7 +792,7 @@ export default async function JobDetailPage({ params }: Props) {
         <div className={styles["aside"]}>
           <ApplyByTile
             deadline={compiledJob.deadline}
-            closesAt={applyAt ? hostname(applyAt) : null}
+            closesAt={applyAt ? (displayHost(applyAt) ?? applyAt) : null}
           />
           <RecordActions
             primary={

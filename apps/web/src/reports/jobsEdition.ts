@@ -1,18 +1,25 @@
 import { z } from "zod";
 
-import { payReadAfterFix, type JobHistory } from "@/changes/jobHistory";
-import { jobKey } from "@/changes/jobs";
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
+import { payReadAfterFix, type JobHistory } from "@/jobs/history/jobHistory";
 import { countsInWnyLaborMarket } from "@/jobs/jobScope";
 import { PAUSED_SOURCES } from "@/jobs/pausedSources";
+import { employerPayRange } from "@/jobs/payFactAdmission";
+import { identifiesOpening } from "@/jobs/read";
 import {
+  CompensationSchema,
   EmploymentTypeSchema,
+  JobFactsSchema,
   SectorSchema,
   SourceTierSchema,
   WorkModeSchema,
 } from "@/jobs/schema";
-import { csvCell } from "@/lib/csvCell";
+import { employerStatedPay } from "@/jobs/trust";
+import { toCsv } from "@/lib/csv";
+import { median } from "@/lib/median";
+import { jobKey } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * A monthly jobs report is frozen from one committed jobs snapshot. Snapshot
@@ -46,9 +53,13 @@ const EditionJobSchema = z.object({
       currency: z.string().nullable(),
       min: z.number().nullable(),
       max: z.number().nullable(),
-      period: z.string(),
+      period: CompensationSchema.shape.period,
+      /** Absent before collectors recorded who stated the pay. */
+      provenance: CompensationSchema.shape.provenance.optional(),
     })
     .nullable(),
+  /** Absent before facts were read from descriptions. */
+  facts: z.object({ pay: JobFactsSchema.shape.pay }).optional(),
   sector: SectorSchema,
   sourceTier: SourceTierSchema,
   workMode: WorkModeSchema,
@@ -73,7 +84,7 @@ const ExcludedSourceSchema = z.object({
   pausedOn: z.string(),
   openings: z.number().int(),
 });
-export type ExcludedSource = z.infer<typeof ExcludedSourceSchema>;
+type ExcludedSource = z.infer<typeof ExcludedSourceSchema>;
 
 const PayRangeSchema = z.object({
   count: z.number().int(),
@@ -125,10 +136,21 @@ export const JobsEditionSchema = z.object({
     salaried: PayRangeSchema,
     hourly: PayRangeSchema,
   }),
+  /**
+   * How `pay` was counted (see `EMPLOYER_PAY_COUNTED_FROM`). Absent on editions
+   * that counted only the hiring system's pay field. Shares counted two ways
+   * are not a trend: compare them only where `samePayBasis` holds.
+   */
+  payBasis: z.literal("employer-stated").optional(),
 });
 export type JobsEdition = z.infer<typeof JobsEditionSchema>;
 
-export interface JobsEditionIdentity {
+/** True when two editions counted pay the same way. */
+export function samePayBasis(left: JobsEdition, right: JobsEdition): boolean {
+  return left.payBasis === right.payBasis;
+}
+
+interface JobsEditionIdentity {
   edition: string;
   slug: string;
   monthLabel: string;
@@ -157,17 +179,16 @@ function applicationUrl(job: EditionJob): string | null {
  * companies are listed on the site but are not WNY openings, so no edition
  * counts them.
  */
-export function isEditionOpening(job: EditionJob): boolean {
-  if (job.freshness !== "current" || isEmployerOptedOut(job)) {
-    return false;
-  }
-  if (!job.title?.trim() || !employerName(job) || !applicationUrl(job)) {
-    return false;
-  }
-  return countsInWnyLaborMarket(job);
+function isEditionOpening(job: EditionJob): boolean {
+  return (
+    job.freshness === "current" &&
+    !isEmployerOptedOut(job) &&
+    identifiesOpening(job) &&
+    countsInWnyLaborMarket(job)
+  );
 }
 
-export function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
+function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
   return snapshot.jobs.filter(isEditionOpening);
 }
 
@@ -197,7 +218,59 @@ export function correctEditionSnapshot(
           payReadAfterFix(verified, jobKey({ ...job, id: job.id ?? null })),
           pay,
         );
-      return confirmed ? job : { ...job, compensation: null };
+      return confirmed ? job : { ...job, compensation: null, facts: undefined };
+    }),
+  };
+}
+
+/**
+ * Editions published from this day count the pay the site shows as the
+ * employer's (`employerStatedPay`), including pay stated only in the posting's
+ * text. Earlier ones counted whatever the hiring system's pay field held, and
+ * still do when rebuilt, so rerunning an old edition reproduces it.
+ */
+const EMPLOYER_PAY_COUNTED_FROM = "2026-12-24";
+
+function payBasisOf(publishedOn: string): JobsEdition["payBasis"] {
+  return publishedOn < EMPLOYER_PAY_COUNTED_FROM
+    ? undefined
+    : "employer-stated";
+}
+
+/** Each job with the pay an edition published on `publishedOn` counts. */
+export function withCountedPay(
+  snapshot: EditionSnapshot,
+  publishedOn: string,
+): EditionSnapshot {
+  if (payBasisOf(publishedOn) === undefined) {
+    return snapshot;
+  }
+  return {
+    ...snapshot,
+    jobs: snapshot.jobs.map((job) => {
+      const field = job.compensation;
+      const evidence = {
+        compensation: field && {
+          ...field,
+          provenance: field.provenance ?? "unknown",
+        },
+        facts: { pay: job.facts?.pay ?? null },
+      };
+      const original = employerStatedPay(evidence);
+      if (original === null) {
+        return { ...job, compensation: null };
+      }
+      const range = employerPayRange(evidence);
+      return {
+        ...job,
+        compensation: {
+          original,
+          currency: range?.currency ?? null,
+          min: range?.min ?? null,
+          max: range?.max ?? null,
+          period: range?.period ?? "unknown",
+        },
+      };
     }),
   };
 }
@@ -262,17 +335,6 @@ function countBy(
     );
 }
 
-function median(values: readonly number[]): number | null {
-  if (values.length === 0) {
-    return null;
-  }
-  const sorted = [...values].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0
-    ? (sorted[middle - 1]! + sorted[middle]!) / 2
-    : sorted[middle]!;
-}
-
 function payRange(jobs: readonly EditionJob[], period: string) {
   const ranges = jobs
     .map((job) => job.compensation)
@@ -287,7 +349,6 @@ function payRange(jobs: readonly EditionJob[], period: string) {
   };
 }
 
-const DAY_MS = 86_400_000;
 const RELATIVE_POSTED =
   /^posted\s+(today|yesterday|(\d+)(\+)?\s+days?\s+ago)$/i;
 
@@ -368,10 +429,9 @@ export function buildJobsEdition(
       salaried: payRange(jobs, "year"),
       hourly: payRange(jobs, "hour"),
     },
+    payBasis: payBasisOf(identity.publishedOn),
   });
 }
-
-const cell = csvCell;
 
 function compensationText(job: EditionJob): string {
   const pay = job.compensation;
@@ -407,27 +467,23 @@ export const JOBS_EDITION_CSV_HEADINGS = [
 ] as const;
 
 export function jobsEditionCsv(snapshot: EditionSnapshot): string {
-  const rows = editionOpenings(snapshot).map((job) =>
-    [
-      job.title,
-      employerName(job),
-      job.location.display ?? job.location.original,
-      job.sector,
-      job.workMode,
-      job.employmentType,
-      compensationText(job),
-      job.postedAt,
-      job.deadline,
-      job.checkedAt,
-      job.evidenceBasis,
-      job.source.organization,
-      job.source.sourceUrl,
-      applicationUrl(job),
-    ]
-      .map(cell)
-      .join(","),
-  );
-  return `${[JOBS_EDITION_CSV_HEADINGS.map(cell).join(","), ...rows].join("\n")}\n`;
+  const rows = editionOpenings(snapshot).map((job) => [
+    job.title,
+    employerName(job),
+    job.location.display ?? job.location.original,
+    job.sector,
+    job.workMode,
+    job.employmentType,
+    compensationText(job),
+    job.postedAt,
+    job.deadline,
+    job.checkedAt,
+    job.evidenceBasis,
+    job.source.organization,
+    job.source.sourceUrl,
+    applicationUrl(job),
+  ]);
+  return toCsv(JOBS_EDITION_CSV_HEADINGS, rows);
 }
 
 export function prepareJobsEditionSnapshot(
@@ -436,7 +492,7 @@ export function prepareJobsEditionSnapshot(
   publishedOn: string,
 ) {
   return withoutPausedSources(
-    correctEditionSnapshot(snapshot, verified),
+    withCountedPay(correctEditionSnapshot(snapshot, verified), publishedOn),
     publishedOn,
   );
 }

@@ -1,6 +1,8 @@
 import { commitDataSchema, type CommitAgent } from "@buffalo/schema";
 
-// Agent help (docs/product.md, 12/14): of the commits a connected repository
+import { buffaloDayNumber } from "@/time/buffaloDate";
+
+// Agent help (docs/product.md): of the commits a connected repository
 // itself recorded, the share whose message names an AI agent as co-author.
 // Pure, over the same twelve Buffalo-day weeks as measures.ts. The caller
 // hands it only events a source's own reader wrote (readBySource, or
@@ -10,7 +12,6 @@ import { commitDataSchema, type CommitAgent } from "@buffalo/schema";
 /** Twelve weeks, the window every chart shares (measures.ts MEASURE_DAYS). */
 const WINDOW_DAYS = 84;
 const WEEKS = WINDOW_DAYS / 7;
-const ZONE = "America/New_York";
 
 export interface AgentHelpEvent {
   readonly kind: string;
@@ -35,20 +36,6 @@ export interface AgentHelp {
   }[];
 }
 
-const dayFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-/** Buffalo calendar day as a day number, so differences are whole days. */
-function dayNumber(instant: number): number {
-  return Math.floor(
-    Date.parse(`${dayFormat.format(instant)}T00:00:00Z`) / 86_400_000,
-  );
-}
-
 /** The agents a stored commit names; none when it carries no agent data. */
 export function agentsOf(event: AgentHelpEvent): readonly CommitAgent[] {
   return commitDataSchema.safeParse(event.data).data?.agents ?? [];
@@ -58,7 +45,7 @@ export function agentHelp(
   events: readonly AgentHelpEvent[],
   now: Date,
 ): AgentHelp {
-  const first = dayNumber(now.getTime()) - WINDOW_DAYS + 1;
+  const first = buffaloDayNumber(now.getTime()) - WINDOW_DAYS + 1;
   const commits = Array.from({ length: WEEKS }, () => 0);
   const agentCommits = Array.from({ length: WEEKS }, () => 0);
   const byAgent = new Map<CommitAgent, number>();
@@ -67,7 +54,7 @@ export function agentHelp(
     if (event.kind !== "commit" || !Number.isFinite(at) || at > now.getTime()) {
       continue;
     }
-    const day = dayNumber(at) - first;
+    const day = buffaloDayNumber(at) - first;
     if (day < 0) {
       continue;
     }

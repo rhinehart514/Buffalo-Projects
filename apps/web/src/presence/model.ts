@@ -49,21 +49,12 @@ export const bringableProjectSchema = z.object({
 });
 export type BringableProject = z.infer<typeof bringableProjectSchema>;
 
-export const publicPresenceSchema = z.object({
-  name: z.string(),
-  handle: z.string().nullable(),
-  avatarUrl: z.string().nullable(),
-  project: z
-    .object({ title: z.string(), url: z.string().nullable() })
-    .nullable(),
-});
-
 export const eventPresenceSchema = z.object({
   eventId: z.string(),
   date: z.string(),
   going: z.number(),
   /** Always empty: kept so older clients still parse the count. */
-  people: z.array(publicPresenceSchema),
+  people: z.tuple([]),
 });
 export type EventPresence = z.infer<typeof eventPresenceSchema>;
 

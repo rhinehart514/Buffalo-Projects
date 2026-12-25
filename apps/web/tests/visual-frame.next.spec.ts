@@ -34,6 +34,7 @@ const VOLATILE = [
 
 for (const width of WIDTHS) {
   test.describe(`frame at ${width}px`, () => {
+    test.skip(process.platform !== "linux", "the baselines are Linux renders");
     test.use({ viewport: { width, height: 900 } });
     test.setTimeout(120_000);
 

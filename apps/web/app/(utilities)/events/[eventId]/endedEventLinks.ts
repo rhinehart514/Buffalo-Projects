@@ -3,7 +3,7 @@ import type { RelatedEventLink } from "./relatedEvents";
 
 import type { EndedEvent } from "@/events/endedEvent";
 import { sourceKey } from "@/events/identity";
-import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
+import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import {
   listEventSeries,
@@ -11,6 +11,7 @@ import {
   type PastEventEntry,
 } from "@/events/series";
 import { eventTopicPath, eventTopicsFor } from "@/events/topics";
+import { eventPath } from "@/lib/pagePaths";
 
 const HOST_LIMIT = 5;
 const SERIES_LIMIT = 6;
@@ -45,7 +46,7 @@ export function endedEventLinks(
   );
   const link = (event: PublishedEvent, date: string): RelatedEventLink => ({
     id: event.id,
-    path: eventPath(event),
+    path: eventPath(event.id),
     name: event.name,
     date,
     dateLabel: shortEventDate(date, today),

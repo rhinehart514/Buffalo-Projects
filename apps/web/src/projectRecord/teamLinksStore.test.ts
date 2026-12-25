@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RECORD_COLLECTIONS } from "./collectionsStore";
-import { RecordRuleBroken } from "./core";
-import * as store from "./store";
+import * as collections from "./collectionsStore";
 import { readTeamProjects, releaseOwnerlessProjects } from "./teamLinksStore";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
@@ -16,7 +14,9 @@ function linked() {
   const { db: firestore } = createFirestoreFixture();
   return {
     firestore,
-    ref: firestore.collection(RECORD_COLLECTIONS.teamLinks).doc("p1"),
+    ref: firestore
+      .collection(collections.RECORD_COLLECTIONS.teamLinks)
+      .doc("p1"),
   };
 }
 
@@ -28,9 +28,11 @@ describe("a project's place in a team", () => {
       teamId: "t1",
       linkedAt: NOW.toISOString(),
     });
-    vi.spyOn(store, "loadProject").mockRejectedValue(
-      Object.assign(new Error("deadline exceeded"), { code: 4 }),
-    );
+    const read = vi
+      .spyOn(collections, "findProject")
+      .mockRejectedValue(
+        Object.assign(new Error("deadline exceeded"), { code: 4 }),
+      );
     await expect(
       readTeamProjects(firestore, "t1", new Set(["ana"]), NOW),
     ).rejects.toThrow("deadline exceeded");
@@ -39,9 +41,8 @@ describe("a project's place in a team", () => {
     ).rejects.toThrow("deadline exceeded");
     expect((await ref.get()).exists).toBe(true);
 
-    vi.spyOn(store, "loadProject").mockRejectedValue(
-      new RecordRuleBroken("not-found", "Project is unavailable"),
-    );
+    // Read for real: there is no project p1.
+    read.mockRestore();
     expect(
       await readTeamProjects(firestore, "t1", new Set(["ana"]), NOW),
     ).toEqual({ rows: [], released: ["p1"] });

@@ -2,33 +2,20 @@ import "server-only";
 
 import type { z } from "zod";
 
+import { alertDoorPayloadSchema } from "./alertDoorPayload";
 import { OPTED_OUT } from "./contracts";
-import { EmailSignupSchema } from "./emailSubscriptions";
 import { mutateAlerts } from "./ownerWorkflow";
 import { sameAlertQuery } from "./searchIdentity";
 import { firestoreAlertsStore, type AlertsStore } from "./store";
 
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 /**
- * A search someone wants emailed, typed where they found it. Same limits as
- * the old email form, because these words are quoted back in email.
- */
-export const alertDoorPayloadSchema = EmailSignupSchema.pick({
-  query: true,
-  layers: true,
-  frequency: true,
-});
-
-/**
  * Save the search to the signed-in account. Opening the link proved the
- * inbox, which is what the old confirmation email was for, so the digest may
- * send from here on (to the verified address, with the usual unsubscribe).
+ * inbox, so the digest may send from here on (to the verified address, with
+ * the usual unsubscribe).
  * Reads the words locally, with no AI spend; the digest upgrades them. The
  * chosen cadence applies only when the person had no alert settings yet.
  */
@@ -77,8 +64,9 @@ export async function finishAlertDoor(
   };
 }
 
-/** The registered handler: validates the payload from the link, then finishes. */
-export const alertDoor: DoorIntentHandler = (payload, context) =>
-  alertDoorPayloadSchema
-    .parseAsync(payload)
-    .then((valid) => finishAlertDoor(valid, context));
+export const alertDoor = defineDoor({
+  kind: "alert",
+  phrase: "get new matches by email",
+  payload: alertDoorPayloadSchema,
+  finish: (payload, context) => finishAlertDoor(payload, context),
+});

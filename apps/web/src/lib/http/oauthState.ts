@@ -3,6 +3,8 @@
 
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
+import { oauthSiteUrl } from "@/lib/siteOrigin";
+
 /** OAuth round-trips must complete within this window. */
 export const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000;
 
@@ -49,11 +51,8 @@ function hasUnsafeReturnPathCharacters(value: string): boolean {
 }
 
 function getSiteOrigin(siteUrl?: string): string | null {
-  const configuredSiteUrl = siteUrl ?? process.env["NEXT_PUBLIC_SITE_URL"];
-  const fallbackSiteUrl = configuredSiteUrl || "http://localhost:3000";
-
   try {
-    const parsed = new URL(fallbackSiteUrl);
+    const parsed = new URL(siteUrl || oauthSiteUrl());
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return null;
     }

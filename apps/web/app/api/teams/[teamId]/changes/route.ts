@@ -1,4 +1,9 @@
-import { changesCursorSchema, recordIdSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type teamChangesAnswerSchema,
+  changesCursorSchema,
+  recordIdSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { recordRoute } from "@/projectRecord/http";
@@ -23,7 +28,13 @@ export function GET(request: Request, context: RouteContext) {
     const raw = new URL(request.url).searchParams.get("since");
     const since = raw ? changesCursorSchema.parse(raw) : undefined;
     return buildJson(
-      await readTeamCatchUp(adminDb, grant, teamId, since, new Date()),
+      (await readTeamCatchUp(
+        adminDb,
+        grant,
+        teamId,
+        since,
+        new Date(),
+      )) satisfies Answer<typeof teamChangesAnswerSchema>,
     );
   });
 }

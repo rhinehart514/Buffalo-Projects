@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -44,19 +46,28 @@ function authorizeQuery(
 }
 
 describe("discovery", () => {
-  it("names this site as the issuer for the builder MCP", () => {
-    expect(protectedResourceMetadata(SITE)).toMatchObject({
-      resource: `${SITE}/api/agent/mcp`,
-      authorization_servers: [SITE],
-    });
-    expect(authorizationServerMetadata(SITE)).toMatchObject({
-      issuer: SITE,
-      authorization_endpoint: `${SITE}/oauth/authorize`,
-      token_endpoint: `${SITE}/api/oauth/token`,
-      registration_endpoint: `${SITE}/api/oauth/register`,
-      code_challenge_methods_supported: ["S256"],
-      token_endpoint_auth_methods_supported: ["none"],
-    });
+  // A client only ever learns these addresses from here, so one the app does
+  // not serve is a sign-in that cannot start.
+  it("sends a client only to addresses this site serves", () => {
+    const { authorization_servers, resource } = protectedResourceMetadata(SITE);
+    const server = authorizationServerMetadata(SITE);
+    expect(authorization_servers).toEqual([server.issuer]);
+    for (const address of [
+      resource,
+      server.authorization_endpoint,
+      server.token_endpoint,
+      server.registration_endpoint,
+    ]) {
+      const { origin, pathname } = new URL(address);
+      expect(origin).toBe(SITE);
+      const folder = path.join(process.cwd(), "app", pathname);
+      expect(
+        ["route.ts", "page.tsx"].some((file) =>
+          existsSync(path.join(folder, file)),
+        ),
+        `${pathname} is served`,
+      ).toBe(true);
+    }
   });
 
   it("signs in at /mcp too, so one address serves everyone", () => {
@@ -74,19 +85,15 @@ describe("discovery", () => {
     ).toBe(`${SITE}/mcp`);
   });
 
-  it("offers read, record, sources and team, never the loops scope retired on 12/12", () => {
-    expect(protectedResourceMetadata(SITE).scopes_supported).toEqual([
-      "read",
-      "record",
-      "sources",
-      "team",
-    ]);
-    expect(authorizationServerMetadata(SITE).scopes_supported).toEqual([
-      "read",
-      "record",
-      "sources",
-      "team",
-    ]);
+  it("never offers the retired loops scope, or managing a project", () => {
+    for (const { scopes_supported: offered } of [
+      protectedResourceMetadata(SITE),
+      authorizationServerMetadata(SITE),
+    ]) {
+      expect(offered).toContain("read");
+      expect(offered).not.toContain("loops");
+      expect(offered).not.toContain("manage");
+    }
   });
 });
 

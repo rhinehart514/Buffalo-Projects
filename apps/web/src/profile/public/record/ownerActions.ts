@@ -15,8 +15,7 @@ import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import { fundingProgramPath } from "@/funding/catalog";
 import type { FundingFitState } from "@/funding/fit";
-import type { NetworkSubject } from "@/lib/http/networkAuth";
-import { checkRateLimit } from "@/lib/http/rateLimit";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { authorize, RecordRuleBroken } from "@/projectRecord/core";
 import { readProjectFunding } from "@/projectRecord/funding";
 import { readWaiting, type Waiting } from "@/projectRecord/handoffStore";
@@ -30,7 +29,6 @@ import {
   type ProjectPerson,
 } from "@/projectRecord/joins";
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
-import { forkInputSchema, forkProject } from "@/projectRecord/lineage";
 import {
   readBuilderPage,
   readProjectPage,
@@ -73,6 +71,8 @@ import {
 } from "@/projectRecord/store";
 import { teamOfProjects } from "@/projectRecord/teamLinksStore";
 import { adminDb } from "@/services/firebaseAdmin";
+import type { NetworkSubject } from "@/services/http/networkAuth";
+import { checkRateLimit } from "@/services/http/rateLimit";
 import { readTeam, teamsOf } from "@/teams/store";
 import { calendarDay } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
@@ -85,7 +85,12 @@ import { logger } from "@/utils/logger";
 
 export type OwnerResult<T> =
   | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: string };
+  | {
+      readonly ok: false;
+      readonly error: string;
+      /** Nobody this server knows: signed out, or an account with no Builder yet. */
+      readonly unknown?: true;
+    };
 
 const tokenSchema = z.string().min(20).max(8192);
 const handleSchema = z.string().trim().min(1).max(64);
@@ -96,7 +101,7 @@ async function subjectOf(token: string): Promise<NetworkSubject | null> {
     return null;
   }
   return verifyBuilderSubject(
-    new Request("https://buffaloprojects.com/owner", {
+    new Request(`${PUBLIC_SITE_URL}/owner`, {
       headers: { Authorization: `Bearer ${parsed.data}` },
     }),
     { requireBuilder: true },
@@ -110,7 +115,11 @@ async function asOwner<T>(
 ): Promise<OwnerResult<T>> {
   const subject = await subjectOf(token);
   if (!subject) {
-    return { ok: false, error: "Sign in again to change your project." };
+    return {
+      ok: false,
+      error: "Sign in again to change your project.",
+      unknown: true,
+    };
   }
   try {
     return { ok: true, value: await work(subject) };
@@ -182,20 +191,6 @@ export async function readOwnProject(
   });
 }
 
-/** The project's share link token, or null while it has none. */
-export async function projectShareLink(
-  token: string,
-  projectId: string,
-): Promise<OwnerResult<{ readonly link: string | null }>> {
-  return asOwner(token, "read its link", async (subject) => ({
-    link: await shareLinkOf(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-    ),
-  }));
-}
-
 /** Turn a project's share link on, or off to take the project back. */
 export async function setProjectShareLink(
   token: string,
@@ -236,7 +231,7 @@ export interface YourSharing {
   readonly name: string;
   readonly link: string | null;
   readonly asks: readonly JoinAsk[];
-  /** Notes shared by link without the project (12/18), newest first. */
+  /** Notes shared by link without the project, newest first. */
   readonly notes: readonly SharedNoteRead[];
 }
 
@@ -331,24 +326,6 @@ export async function setBackBurner(
       return { onBackBurner: moved.status === "paused" };
     },
   );
-}
-
-/** Start a new project from one you own: its notes come along, nothing else. */
-export async function forkYourProject(
-  token: string,
-  projectId: string,
-  name?: string,
-): Promise<OwnerResult<{ readonly projectId: string }>> {
-  return asOwner(token, "fork it", async (subject) => {
-    const fork = await forkProject(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-      forkInputSchema.parse(name === undefined ? {} : { name }),
-      new Date(),
-    );
-    return { projectId: fork.id };
-  });
 }
 
 /** Add a public repository or site as a private project, read right away. */
@@ -538,7 +515,10 @@ export interface ProgramOpenToIt {
   readonly name: string;
   readonly organizer: string;
   readonly path: string;
-  readonly fit: Exclude<FundingFitState, "not-for-you">;
+  /** Null until the project has a company fact to go on. */
+  readonly fit: Exclude<FundingFitState, "not-for-you"> | null;
+  /** For fit "check": what to look for on its page first. */
+  readonly checkFirst?: readonly string[];
   readonly submitted: boolean;
 }
 
@@ -567,7 +547,8 @@ export async function fundingOpenTo(
               name: program.name,
               organizer: program.organizer,
               path: fundingProgramPath(program.id),
-              fit: program.fit,
+              fit: overview.company.length ? program.fit : null,
+              checkFirst: overview.company.length ? program.checkFirst : [],
               submitted: program.submitted,
             },
           ],

@@ -1,16 +1,20 @@
 import type { OrganizationChanges } from "./changes";
 import { organizationRecordMatcher } from "./changes";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
-import { answerLine, type PublishedAnswer } from "./employerAnswer";
 import { baseRole, type OpenRole, type OpenRolesRead } from "./openRolesRead";
 import { jobRecordId } from "./projections";
 
-import type { JobHistory } from "@/changes/jobHistory";
-import { openPostingAges, type OpenPostingAge } from "@/changes/reposts";
-import { ORGANIZATION_SOURCE_PREFIX } from "@/jobs/jobSlugs";
+import type { JobHistory } from "@/jobs/history/jobHistory";
+import { openPostingAges, type OpenPostingAge } from "@/jobs/history/reposts";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import {
+  answerLine,
+  type PublishedAnswer,
+} from "@/organizationRecord/employerAnswer";
+import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * What the Organization page tells a job seeker about one employer's open
@@ -19,8 +23,6 @@ import { outboundPathForDetail } from "@/lib/outboundLinks";
  * Everything here is read from the job history and the posting itself; nothing
  * is estimated.
  */
-
-const DAY_MS = 86_400_000;
 
 export type OpenRoleJob = Pick<
   PublishedJob,

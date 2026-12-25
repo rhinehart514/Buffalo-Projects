@@ -42,7 +42,7 @@ Never point local work at production credentials.
 
 ## Check it
 
-`mise exec -- scripts/check` is the fast gate (under a minute). `pnpm check` is what CI runs. `pnpm ship -m "<msg>" -- <paths>` commits those paths, opens the PR and turns on auto-merge. The full gate is in [operations](docs/operations.md#gate).
+`mise exec -- pnpm check` is the gate CI runs: lints, typecheck and script tests. `pnpm ship -m "<msg>" -- <paths>` commits those paths, opens the PR and turns on auto-merge. The full gate is in [operations](docs/operations.md#gate).
 
 ## Start here
 

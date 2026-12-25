@@ -1,5 +1,6 @@
-import { shortDay } from "./employerAnswer";
 import type { OpenRole } from "./openRolesRead";
+
+import { shortDay } from "@/organizationRecord/employerAnswer";
 
 /**
  * The field behind an Organization's open roles: one square per role, placed

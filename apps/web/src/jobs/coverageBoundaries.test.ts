@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { JOB_COLLECTORS } from "./collectorAdapters";
+import { collectConfiguredSource } from "./acquisition";
 import { jobEvalFailures } from "./evalFloors";
 import { formatCompensation } from "./formatCompensation";
 import { publicJobFixture } from "./__fixtures__/publicJobs";
@@ -63,8 +63,13 @@ describe("job publication boundaries", () => {
       { city: "Albany", province: "New York" },
       null,
     ];
-    const result = await JOB_COLLECTORS["pinpoint-postings-json"](
-      { siteUrl: "https://example.pinpointhq.com", organization: "Example" },
+    const result = await collectConfiguredSource(
+      {
+        adapter: "pinpoint-postings-json",
+        canonicalSourceId: "pinpoint-fixture",
+        siteUrl: "https://example.pinpointhq.com",
+        organization: "Example",
+      },
       {
         robots: allowAllRobots,
         retries: 0,

@@ -17,6 +17,10 @@ import {
   organizationTownPhoto,
 } from "./OrganizationPublicView";
 import { createOrganizationPage, generateMetadata } from "./view";
+
+import * as eventLoader from "@/events/readContext";
+import { bundledEventContext } from "@/test/publishedReads";
+
 const OrganizationPage = createOrganizationPage(async () => new Map());
 
 const projection = {
@@ -162,6 +166,44 @@ describe("OrganizationPage", () => {
     expect(
       screen.queryByRole("button", { name: /Add a role, event or program/u }),
     ).not.toBeInTheDocument();
+  });
+
+  it("gives every date of a repeating event its cover", async () => {
+    const context = bundledEventContext();
+    const [event] = context.events;
+    const dates = ["2099-01-05", "2099-01-12"];
+    const events = dates.map((date) => ({
+      ...event!,
+      id: `night-${date}`,
+      startDate: date,
+      occurrenceDates: [date],
+      imagePath: "/events/night.jpg",
+    }));
+    const load = vi.spyOn(eventLoader, "readEventContext").mockResolvedValue({
+      ...context,
+      events,
+      // Search keeps only the first date of a series.
+      searchIndexedEvents: events.slice(0, 1),
+    });
+    findPublicOrganization.mockResolvedValue({
+      found: true,
+      projection: {
+        ...projection,
+        events: events.map(({ id, occurrenceDates }) => ({
+          ...projection.events[0],
+          recordId: id,
+          href: `/events/${id}`,
+          occurrenceDates,
+        })),
+      },
+    });
+    const { container } = render(
+      await OrganizationPage({
+        params: Promise.resolve({ slug: "test-organization" }),
+      }),
+    );
+    expect(container.querySelectorAll('img[src*="night.jpg"]')).toHaveLength(2);
+    load.mockRestore();
   });
 
   it("summarizes listings and hides empty sections when nothing is authored", async () => {

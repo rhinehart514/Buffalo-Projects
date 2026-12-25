@@ -10,7 +10,7 @@ import {
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RECORD_COLLECTIONS } from "./collectionsStore";
+import { RECORD_COLLECTIONS, findProject } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import { loadProject } from "./store";
 
@@ -18,7 +18,7 @@ import { loadProject } from "./store";
 // send to someone, read-only, never listed or indexed. Turning it off deletes
 // the link, and the address stops working at once.
 //
-// A shared note (12/18) is a link that opens one note about a project and
+// A shared note is a link that opens one note about a project and
 // never the project. It lives in the same collection, so deleting the
 // account or the project takes it too, under `result` (which every release
 // since 12/12 refuses to open as a project):
@@ -182,7 +182,7 @@ export async function recordShareLinkOpen(
   });
 }
 
-/* Shared notes (12/18): one note about a project, without the project. */
+/* Shared notes: one note about a project, without the project. */
 
 const noteSchema = z.object({
   projectId: z.string().min(1),
@@ -331,7 +331,7 @@ export async function noteForShareLink(
   if (!note) {
     return null;
   }
-  const project = await loadProject(db, note.projectId).catch(() => null);
+  const project = await findProject(db, note.projectId);
   if (!project) {
     return null;
   }

@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import type { QuerySnapshot, Timestamp } from "firebase-admin/firestore";
 
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { logger } from "@/utils/logger";
 
 const PAGE_SIZE = 50;

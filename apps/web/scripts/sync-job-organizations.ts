@@ -4,12 +4,13 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { PublishedJobsSnapshotSchema } from "../src/jobs/schema";
 
 import { writeJobOrganizationCatalog } from "./job-organization-catalog";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const jobsPath = join(appRoot, "src", "data", "jobs-snapshot.json");
+const jobsPath = join(appRoot, bundledSnapshotFile("jobs"));
 const organizationsPath = join(
   appRoot,
   "src",

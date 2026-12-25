@@ -5,7 +5,6 @@ import {
   type DoorCompleteDependencies,
 } from "./complete";
 import type { DoorIntent } from "./contracts";
-import { DOOR_INTENT_HANDLERS } from "./intents";
 import type { DoorRequest } from "./store";
 
 const DOOR = "A".repeat(24);
@@ -24,6 +23,9 @@ const request = (
 function setup(over: Partial<DoorCompleteDependencies> = {}) {
   const calls = { ensured: 0, released: 0, finished: 0 };
   const deps: DoorCompleteDependencies = {
+    intents: new Map([
+      ["account", { finish: async () => undefined, phrase: null }],
+    ]),
     verify: async () => ({
       uid: "u1",
       email: "a@b.co",
@@ -70,26 +72,28 @@ describe("POST /api/auth/door/complete", () => {
   });
 
   it("runs the intent's handler and returns its line", async () => {
-    DOOR_INTENT_HANDLERS["said"] = async () => ({
+    const { post } = setup({
+      intents: new Map([
+        [
+          "said",
+          {
+            finish: async () => ({ said: "Asked Kaleida Health." }),
+            phrase: null,
+          },
+        ],
+      ]),
+      store: {
+        claim: async () => ({
+          kind: "consumed",
+          request: request({ kind: "said", payload: {} }),
+        }),
+        release: async () => undefined,
+        finish: async () => undefined,
+      },
+    });
+    expect(await (await post()).json()).toMatchObject({
       said: "Asked Kaleida Health.",
     });
-    try {
-      const { post } = setup({
-        store: {
-          claim: async () => ({
-            kind: "consumed",
-            request: request({ kind: "said", payload: {} }),
-          }),
-          release: async () => undefined,
-          finish: async () => undefined,
-        },
-      });
-      expect(await (await post()).json()).toMatchObject({
-        said: "Asked Kaleida Health.",
-      });
-    } finally {
-      delete DOOR_INTENT_HANDLERS["said"];
-    }
   });
 
   it("does not repeat the intent when the same person reloads", async () => {

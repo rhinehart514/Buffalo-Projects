@@ -9,26 +9,25 @@ import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
 } from "./claimRequests";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
 import {
   employerPostSchema,
   type EmployerPost,
   type EmployerPostResult,
 } from "./employerPostContracts";
+import type { JoinTeam } from "./fileClaim";
 import { OrganizationTeamError } from "./managementErrors";
 import { createOrganizationOfferings } from "./offerings";
-import { createOrganizationRepository } from "./repository";
+import { claimAdmitted } from "./profilesBeta";
 import {
   requestedOrganization,
   requestedOrganizationIdentity,
-  requestedOrganizationKey,
 } from "./requestIdentity";
 
-import { admittedToProfilesBeta } from "@/domain/profilesBeta";
-import type {
-  DoorIntentContext,
-  DoorIntentHandler,
-} from "@/emailDoor/contracts";
+import { defineDoor, type DoorIntentContext } from "@/emailDoor/contracts";
+import { organizationPath } from "@/lib/pagePaths";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import { createOrganizationRepository } from "@/organizationRecord/repository";
+import { canonicalIdentityKey } from "@/publicData/identity";
 
 /**
  * A job written at `/employers`, posted by someone whose email is proven.
@@ -57,11 +56,11 @@ export function organizationNamed(
   projections: readonly OrganizationPublicProjectionV1[],
   name: string,
 ): OrganizationPublicProjectionV1 | null {
-  const key = requestedOrganizationKey(name);
+  const key = canonicalIdentityKey(name);
   return key
     ? (projections.find(({ organization }) =>
         [organization.displayName, ...organization.aliases].some(
-          (known) => requestedOrganizationKey(known) === key,
+          (known) => canonicalIdentityKey(known) === key,
         ),
       ) ?? null)
     : null;
@@ -87,7 +86,7 @@ export async function postEmployerJob(
     return requestEmployer({ employer, job }, person, dependencies);
   }
   const { id, slug, displayName } = listed.organization;
-  const page = `/organizations/${encodeURIComponent(slug)}`;
+  const page = organizationPath(slug);
   const live: EmployerPostResult = {
     status: "live",
     said: `${title} is live. Change or close it here any time.`,
@@ -169,7 +168,7 @@ async function requestEmployer(
 }
 
 export function employerPostDependencies(
-  joinTeam: ClaimDoorDependencies["joinTeam"],
+  joinTeam: JoinTeam,
 ): EmployerPostDependencies {
   return {
     listPublic: listPublicOrganizationProjections,
@@ -178,27 +177,26 @@ export function employerPostDependencies(
     repository: createOrganizationRepository(),
     offerings: createOrganizationOfferings(),
     store: createOrganizationClaimRequestStore(),
-    admitted: (email) =>
-      admittedToProfilesBeta({ email, emailVerified: true, isAdmin: false }),
+    admitted: claimAdmitted,
     joinTeam,
     now: () => new Date(),
   };
 }
 
-/** The door intent, registered in `emailDoor/intents.ts`. */
-export function jobPostDoor(
-  joinTeam: ClaimDoorDependencies["joinTeam"],
-): DoorIntentHandler {
-  return async (payload, person) => {
-    const parsed = employerPostSchema.safeParse(payload);
-    if (!parsed.success) {
-      return { said: "That job didn’t come through whole. Post it once more." };
-    }
-    const { said, returnTo } = await postEmployerJob(
-      parsed.data,
-      person,
-      employerPostDependencies(joinTeam),
-    );
-    return { said, returnTo };
-  };
+/** The door intent, listed in `composition/emailDoor.ts`. */
+export function jobPostDoor(joinTeam: JoinTeam) {
+  return defineDoor({
+    kind: "jobPost",
+    phrase: "post your job",
+    payload: employerPostSchema,
+    unreadable: "That job didn’t come through whole. Post it once more.",
+    finish: async (payload, person) => {
+      const { said, returnTo } = await postEmployerJob(
+        payload,
+        person,
+        employerPostDependencies(joinTeam),
+      );
+      return { said, returnTo };
+    },
+  });
 }

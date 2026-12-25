@@ -7,12 +7,12 @@ import {
   EventSourceStoreError,
   type EventSourceStore,
 } from "@/events/sourceStore";
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
+import { verifyAdmin } from "@/services/http/adminAuth";
 
 export interface AdminEventSourceDependencies {
   readonly authenticate: (request: Request) => Promise<{ uid: string } | null>;

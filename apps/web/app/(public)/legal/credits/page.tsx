@@ -24,7 +24,7 @@ const SECTIONS = [
 
 /**
  * Every place photo's credit in one place, so the photos themselves carry
- * none (12/18). Each is under an open license that asks for credit; the
+ * none. Each is under an open license that asks for credit; the
  * footer links here.
  */
 export default function CreditsPage() {

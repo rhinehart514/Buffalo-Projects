@@ -1,4 +1,4 @@
-import { WNY_COUNTIES, type WnyCounty } from "@/jobs/wnyMunicipalities";
+import { WNY_COUNTIES, type WnyCounty } from "@/places/wnyMunicipalities";
 
 /**
  * The public datasets this module reads. Both are New York State open data on

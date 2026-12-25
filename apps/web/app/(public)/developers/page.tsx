@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { publicPage } from "./publicPage";
 import { DevelopersScreen } from "./screen";
 
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 export const revalidate = 300;
 

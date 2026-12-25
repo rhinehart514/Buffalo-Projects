@@ -41,14 +41,14 @@ import { moneyCandidates } from "@/services/propose";
  * unchecked; it is never an error.
  */
 
-export type ClosedEvidence =
+type ClosedEvidence =
   | "http-404"
   | "http-410"
   | "redirected-to-listing"
   | "closed-notice"
   | "source-marked-closed";
 
-export type ReadVia =
+type ReadVia =
   | "workday-api"
   | "greenhouse-api"
   | "infor-api"
@@ -193,7 +193,7 @@ export function statedPayAmounts(text: string): number[] {
 }
 
 /** The pay ranges a posting states, when it states more than one. */
-export function statedPayBands(text: string): PayBand[] {
+function statedPayBands(text: string): PayBand[] {
   const bands = statedPay(text).flatMap((candidate) =>
     candidate.high === null
       ? []
@@ -630,7 +630,7 @@ function recruitFrontPosting(
  * whole page in one `<form>`, which the shared reader drops as noise; when
  * that leaves next to nothing, the form's contents are the page.
  */
-export function visiblePageText(html: string): string {
+function visiblePageText(html: string): string {
   const text = htmlToText(html);
   return text.length >= MIN_PAGE_TEXT
     ? text

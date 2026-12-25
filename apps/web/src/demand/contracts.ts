@@ -3,19 +3,19 @@ import { z } from "zod";
 import { DEMAND_INTENTS } from "./taxonomy";
 
 import {
-  PublicMapLayerSchema,
-  PublicSearchModeSchema,
   SEARCH_EMPLOYMENT_TYPES,
   SEARCH_GOALS,
   SEARCH_SECTORS,
   SEARCH_WORK_MODES,
-} from "@/map/searchContract";
+} from "@/queries/searchVocabulary";
+import {
+  PublicMapLayerSchema,
+  PublicSearchModeSchema,
+} from "@/search/searchContract";
 
 export const MAX_TERMS = 8;
 export const MAX_LOCATIONS = 2;
 export const MAX_ZERO_RESULT_TEXT = 80;
-export const DEMAND_SURFACES = ["ask", "filter"] as const;
-export type DemandSurface = (typeof DEMAND_SURFACES)[number];
 
 const layer = PublicMapLayerSchema;
 
@@ -44,7 +44,7 @@ export const SearchDemandSignalSchema = z.object({
    * the map's type-to-filter box, retired 2026-12-11 and kept on stored
    * records. Records before 2026-10-19 are all `ask`.
    */
-  surface: z.enum(DEMAND_SURFACES).optional(),
+  surface: z.enum(["ask", "filter"]).optional(),
   /**
    * Zero-result searches only: the query lowercased with numbers, email
    * addresses, links, handles and punctuation removed (see

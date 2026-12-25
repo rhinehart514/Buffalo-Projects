@@ -1,5 +1,4 @@
-import type { RenderedEmail } from "@/alerts/email";
-import { escapeHtml } from "@/services/emailHtml";
+import { escapeHtml, type RenderedEmail } from "@/services/emailHtml";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
 /**
@@ -8,7 +7,7 @@ import { EMAIL_THEME as EMAIL } from "@/tokens/email";
  */
 export function renderDoorEmail(input: {
   link: string;
-  /** Finishes "to ...", e.g. "ask about a role". From intents.ts, never visitors. */
+  /** Finishes "to ...", e.g. "ask about a role". Never visitors' words. */
   phrase: string | null;
 }): RenderedEmail {
   const subject = input.phrase

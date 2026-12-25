@@ -69,12 +69,12 @@ test("enforces layered imports", async () => {
   assert.equal(report.totals.get("ui barrel import"), 1);
 });
 
-test("patterns import components, lib, icons, styles, tokens and utils, never a domain folder", async () => {
+test("patterns import components, lib, icons, styles, time, tokens and utils, never a domain folder", async () => {
   const root = await fixture({
     "src/styles/globals.css":
       ":focus-visible { outline: 2px solid currentColor; }\n",
     "src/components/patterns/Fine.tsx":
-      'import { Button } from "@/components/ui/Button";\nimport { Spin } from "@/components/motion/spin";\nimport { X } from "@/icons";\nimport { cn } from "@/lib/utils";\nimport { log } from "@/utils/logger";\nexport const Fine = () => null;\n',
+      'import { Button } from "@/components/ui/Button";\nimport { Spin } from "@/components/motion/spin";\nimport { X } from "@/icons";\nimport { cn } from "@/lib/utils";\nimport { log } from "@/utils/logger";\nimport { HOUR_MS } from "@/time/duration";\nexport const Fine = () => null;\n',
     "src/components/patterns/Leak.tsx":
       'import { jobTitle } from "@/jobs/title";\nimport { Face } from "../../profile/Face";\nexport const Leak = () => null;\n',
   });

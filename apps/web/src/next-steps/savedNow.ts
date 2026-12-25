@@ -4,11 +4,14 @@ import { watchListing, watchOf, type SavedWatch } from "./changedSinceSaved";
 import type { SavedNow } from "./contracts";
 import { onMap, savedPathOf } from "./savedId";
 
-import { getPublicMapObjectInspectors } from "@/composition/publicMap";
 import { findPublicEvent } from "@/events/publicIndex";
+import { type EventReadContext, readEventContext } from "@/events/readContext";
 import type { AroundItem } from "@/listings/item";
+import { listingSavedAs } from "@/listings/kinds";
+import { staysOut } from "@/listings/optOut";
 import { resolveListing } from "@/listings/resolve";
-import type { PublicMapItem } from "@/map/types";
+import { getPublicMapObjectInspectors } from "@/search/publicMapRead";
+import type { PublicMapItem } from "@/search/types";
 
 /** What a saved id names, as its source has it now. */
 export interface SavedSource {
@@ -33,6 +36,7 @@ function fromMap(item: PublicMapItem, page: AroundItem | null): SavedSource {
         item.detailPath ??
         `/map?item=${encodeURIComponent(item.id)}`,
       date: page?.date ?? null,
+      opensAt: page?.opensAt ?? null,
       detail: page?.detail ?? null,
       facts: [...item.facts],
     },
@@ -42,14 +46,22 @@ function fromMap(item: PublicMapItem, page: AroundItem | null): SavedSource {
   };
 }
 
-function fromPage(id: string, page: AroundItem): SavedSource {
+function fromPage(
+  id: string,
+  page: AroundItem,
+  events: EventReadContext,
+): SavedSource {
   const event =
-    page.kind === "event" ? findPublicEvent(id.replace(/^event:/u, "")) : null;
+    page.kind === "event"
+      ? findPublicEvent(listingSavedAs(id)?.id ?? id, events)
+      : null;
   const facts = event
     ? [event.dateOrCadence, event.venue]
-    : [page.date && `Closes ${page.date}`, page.detail].filter(
-        (fact) => fact !== null,
-      );
+    : [
+        page.opensAt ? `Opens ${page.opensAt}` : null,
+        page.date && `Closes ${page.date}`,
+        page.detail,
+      ].filter((fact) => fact !== null);
   return {
     now: {
       id,
@@ -60,6 +72,7 @@ function fromPage(id: string, page: AroundItem): SavedSource {
         : page.organization,
       path: page.path,
       date: page.date,
+      opensAt: page.opensAt ?? null,
       detail: page.detail,
       facts,
     },
@@ -77,7 +90,7 @@ function fromPage(id: string, page: AroundItem): SavedSource {
   };
 }
 
-/** Each saved id against today's public record; one its source took down is absent. */
+/** Each saved id against today's public record; one not listed now is absent. */
 export async function savedSources(
   ids: readonly string[],
   now: Date,
@@ -89,7 +102,8 @@ export async function savedSources(
     }),
   );
   const mapIds = ids.filter(onMap);
-  const [pages, items] = await Promise.all([
+  const [events, pages, items] = await Promise.all([
+    readEventContext(),
     resolveListing([...paths.values()], now),
     mapIds.length ? getPublicMapObjectInspectors(mapIds) : null,
   ]);
@@ -100,9 +114,9 @@ export async function savedSources(
       const source = item
         ? fromMap(item, page)
         : page
-          ? fromPage(id, page)
+          ? fromPage(id, page, events)
           : null;
-      return source ? [[id, source] as const] : [];
+      return source && !staysOut(source.now) ? [[id, source] as const] : [];
     }),
   );
 }

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { OrganizationPeek } from "./OrganizationPeek";
 
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { loadOrganizationPage } from "@/organizations/pageRead";
 
 /** The pages beside Organizations that share their `/organizations/<x>` shape. */
 const NOT_ORGANIZATIONS = new Set(["add"]);
@@ -22,7 +22,10 @@ export async function peekOrganization(href: string): Promise<ReactNode> {
   if (!slug || NOT_ORGANIZATIONS.has(slug)) {
     throw new Error("Only an Organization's own page opens beside the grid.");
   }
-  // As on the directory: roles a team posted count only once loaded.
-  await ensureOrganizationRecord();
-  return <OrganizationPeek slug={slug} />;
+  return (
+    <OrganizationPeek
+      slug={slug}
+      projection={await loadOrganizationPage(slug)}
+    />
+  );
 }

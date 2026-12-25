@@ -1,5 +1,8 @@
 import type { Firestore } from "firebase-admin/firestore";
 
+/** What a person saved, under their `builders/{uid}`. */
+export const SAVED_OPPORTUNITIES = "savedOpportunities";
+
 const IN_QUERY_LIMIT = 30;
 
 export async function savedOpportunityOwners(
@@ -13,7 +16,7 @@ export async function savedOpportunityOwners(
   }
   const snapshots = await Promise.all(
     batches.map((batch) =>
-      db.collectionGroup("savedOpportunities").where("id", "in", batch).get(),
+      db.collectionGroup(SAVED_OPPORTUNITIES).where("id", "in", batch).get(),
     ),
   );
   const owners: { uid: string; id: string }[] = [];

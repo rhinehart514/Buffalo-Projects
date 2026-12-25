@@ -7,8 +7,8 @@ import {
 import { narrowAlertLayers, sameAlertQuery } from "./searchIdentity";
 import type { AlertsStore } from "./store";
 
-import { describeIntent } from "@/map/publicSearch";
-import type { InterpretedPublicSearch } from "@/map/publicSearchJev";
+import { describeIntent } from "@/search/publicSearch";
+import type { InterpretedPublicSearch } from "@/search/publicSearchJev";
 
 export async function readAlerts(
   store: AlertsStore,

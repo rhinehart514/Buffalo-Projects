@@ -8,7 +8,7 @@ import { POST as REVIEW } from "../../admin/organization-claims/[requestId]/rout
 import { createOrganizationRequestHandler } from "./handler";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { createOrganizationClaimRequestStore } from "@/organizations/claimRequests";
-import { createOrganizationRepository } from "@/organizations/repository";
+import { createOrganizationRepository } from "@/organizationRecord/repository";
 import { adminAuth } from "@/services/firebaseAdmin";
 import {
   bindOrganizationRouteDatabase,

@@ -38,6 +38,13 @@ export const interestTargetSchema = z.object({
 });
 export type InterestTarget = z.infer<typeof interestTargetSchema>;
 
+/** The role a job interest is about, as its posting said it. */
+export const interestRoleSchema = z.object({
+  title: z.string(),
+  employer: z.string(),
+});
+export type InterestRole = z.infer<typeof interestRoleSchema>;
+
 export const interestSchema = z.object({
   uid: z.string().min(1),
   target: interestTargetSchema,
@@ -46,6 +53,8 @@ export const interestSchema = z.object({
   note: z.string().max(INTEREST_NOTE_MAX),
   /** What the person saw when they said it, so their own list is readable. */
   label: z.string().trim().max(160),
+  /** For a job, read by its id when they said it; absent on older ones. */
+  role: interestRoleSchema.nullable().optional(),
   href: pathSchema,
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime(),
@@ -111,19 +120,6 @@ export const interestStatesSchema = z.object({
 export const interestListSchema = z.object({
   interests: z.array(interestSchema),
 });
-
-/** What an Organization's team sees about one role or event. */
-export interface TargetInterest {
-  notify: number;
-  interested: number;
-  /** Only people who chose to share, still within their 90 days. */
-  named: { name: string; note: string }[];
-}
-
-export interface OrganizationInterest {
-  followers: number;
-  perTarget: Record<string, TargetInterest>;
-}
 
 export function interestExpired(
   interest: Pick<Interest, "expiresAt">,

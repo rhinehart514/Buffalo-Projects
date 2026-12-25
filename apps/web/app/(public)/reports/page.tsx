@@ -8,9 +8,11 @@ import {
   IndexRow,
 } from "@/components/patterns/IndexPage";
 import { JOBS_EDITION_INDEX } from "@/data/reports/jobsEditionIndex";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { collectionPageJsonLd } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { jobsEditionPath } from "@/reports/jobsEditionPaths";
 import { type PublishedReport, PUBLISHED_REPORTS } from "@/reports/published";
 import { publishedRegionalCoverage } from "@/reports/regionalCoverageLive";
@@ -108,8 +110,11 @@ function Latest({ report }: { report: PublishedReport }) {
   );
 }
 
-export default function ReportsPage() {
-  const coverage = publishedRegionalCoverage();
+export default async function ReportsPage() {
+  const coverage = publishedRegionalCoverage(
+    new Date(),
+    await readJobsSnapshot(),
+  );
   const structuredData = collectionPageJsonLd({
     url: `${SITE_URL}/reports`,
     name: "Buffalo jobs reports",

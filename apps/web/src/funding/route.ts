@@ -1,8 +1,4 @@
-import {
-  PROJECT_HEADINGS,
-  type CompanyFactKey,
-  type ProjectHeading,
-} from "@buffalo/schema";
+import type { CompanyFactKey, ProjectHeading } from "@buffalo/schema";
 
 import { fundingProgramPath, listOpenFunding } from "./catalog";
 import {
@@ -10,40 +6,26 @@ import {
   type FundingKind,
   type FundingProgram,
 } from "./contracts";
-import { fundingDaysLeft, MONEY } from "./display";
-import { fundingFit, type FundingAnswers, type FundingFitState } from "./fit";
+import { dollarsIn, fundingDaysLeft, MONEY } from "./display";
+import {
+  type FundingAnswers,
+  type FundingFit,
+  fundingFit,
+  type FundingFitState,
+} from "./fit";
 import { missingFor } from "./projectPacket";
 
 /*
  * The route: where a builder says a project is going (its heading), and the
  * open programs on the way there, from the catalog's own quotes. The builder
  * picks the heading; nothing here suggests one, ranks people or says
- * "eligible": a program's stated rules are met, unknown or not met. Amounts
+ * "eligible": a program's stated rules are met, to check, unknown or not met. Amounts
  * are only what the organizer's award quote states, added up per kind so a
  * loan ceiling never reads as grant money.
  */
 
-/** Where a project can be going. Hires and Get hired open next. */
-export const HEADINGS = PROJECT_HEADINGS;
+/** Where a project can be going. */
 export type Heading = ProjectHeading;
-
-export const HEADING_WORDS: Readonly<
-  Record<Heading, { readonly name: string; readonly line: string }>
-> = {
-  money: {
-    name: "Funding",
-    line: "Grants, loans or investment open in Buffalo and WNY",
-  },
-  programs: {
-    name: "Programs",
-    line: "Accelerators, incubators and programs for builders",
-  },
-  hires: { name: "Hires", line: "People to build it with" },
-  hired: { name: "Get hired", line: "Work that wants what you built" },
-};
-
-/** Headings with a route today; the rest are shown as next, never faked. */
-export const LIVE_HEADINGS: readonly Heading[] = ["money", "programs"];
 
 /** What a route can cover: money, programs, or both (Funding, 12/15). */
 export type RouteCover = "money" | "programs" | "all";
@@ -71,27 +53,6 @@ const MONEY_RE = new RegExp(MONEY, "giu");
 /** An amount the page offers only as a possibility is not stated award money. */
 const ONLY_A_CHANCE = /\b(?:chance|follow-on|potential(?:ly)?)\b[^$]{0,40}$/iu;
 
-function dollars(text: string): number {
-  const match = /^\$([\d,]+(?:\.\d+)?)\s?(K|M|million|billion)?$/iu.exec(
-    text.trim(),
-  );
-  if (!match?.[1]) {
-    return 0;
-  }
-  const base = Number(match[1].replace(/,/gu, ""));
-  const unit = match[2]?.toLowerCase();
-  return Math.round(
-    base *
-      (unit === "k"
-        ? 1_000
-        : unit === "m" || unit === "million"
-          ? 1_000_000
-          : unit === "billion"
-            ? 1_000_000_000
-            : 1),
-  );
-}
-
 export interface StatedAward {
   /** The largest amount the quote states, in dollars. */
   readonly amount: number;
@@ -117,7 +78,7 @@ export function statedAward(program: FundingProgram): StatedAward | null {
     if (ONLY_A_CHANCE.test(before)) {
       continue;
     }
-    const amount = dollars(match[0]);
+    const amount = dollarsIn(match[0]);
     if (amount > (best?.amount ?? 0)) {
       best = { amount, said: match[0].trim(), quote };
     }
@@ -138,7 +99,9 @@ export interface RouteStop {
   readonly path: string;
   readonly sourceUrl: string;
   /** Each stated rule, met or not or unanswered, with its quote. */
-  readonly checks: ReturnType<typeof fundingFit>["checks"];
+  readonly checks: FundingFit["checks"];
+  /** What its page also says, for the person to judge, with its quote. */
+  readonly notes: FundingFit["notes"];
 }
 
 export interface RouteTotal {
@@ -159,12 +122,14 @@ export interface FundingRoute {
   readonly heading: RouteCover;
   /** Programs whose stated rules this project meets today. */
   readonly meets: readonly RouteStop[];
+  /** Programs whose page says something the person has to judge first; never met. */
+  readonly check: readonly RouteStop[];
   /** Programs with a stated rule still unanswered. */
   readonly open: readonly RouteStop[];
   /** Programs a stated rule rules out; counted, never listed first. */
   readonly ruledOut: number;
   readonly totals: readonly RouteTotal[];
-  /** The soonest dated deadline among met and unanswered programs. */
+  /** The soonest dated deadline among every program not ruled out. */
   readonly next: RouteStop | null;
   /** The one answer that decides the most programs still open to check. */
   readonly nextFact: RouteNextFact | null;
@@ -174,7 +139,7 @@ export interface FundingRoute {
 
 function stopOf(
   program: FundingProgram,
-  fit: ReturnType<typeof fundingFit>,
+  fit: FundingFit,
   today: string,
 ): RouteStop {
   return {
@@ -189,6 +154,7 @@ function stopOf(
     path: fundingProgramPath(program.id),
     sourceUrl: program.sourceUrl,
     checks: fit.checks,
+    notes: fit.notes,
   };
 }
 
@@ -229,6 +195,7 @@ export function fundingRoute(
   }));
   const stops = fitted.map(({ program, fit }) => stopOf(program, fit, today));
   const meets = stops.filter((s) => s.fit === "open").sort(byDeadline);
+  const check = stops.filter((s) => s.fit === "check").sort(byDeadline);
   const open = stops.filter((s) => s.fit === "unknown").sort(byDeadline);
   const totals = TOTAL_ORDER.flatMap((kind) => {
     const of = meets.filter((s) => moneyKind(s.kind) === kind);
@@ -250,12 +217,14 @@ export function fundingRoute(
   return {
     heading,
     meets,
+    check,
     open,
     ruledOut: stops.filter((s) => s.fit === "not-for-you").length,
     totals,
     next:
-      [...meets, ...open].sort(byDeadline).find((s) => s.daysLeft !== null) ??
-      null,
+      [...meets, ...check, ...open]
+        .sort(byDeadline)
+        .find((s) => s.daysLeft !== null) ?? null,
     nextFact: first
       ? {
           key: first.key,

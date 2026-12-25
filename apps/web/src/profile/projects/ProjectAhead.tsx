@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { Icon } from "@/components/ui/Icon";
 import { X } from "@/icons";
+import { missingWords } from "@/listings/missing";
 import { daysSince, partyName } from "@/profile/public/record/handoffWords";
 import type { ProgramOpenToIt } from "@/profile/public/record/ownerActions";
 import type { AddedItem } from "@/projectRecord/added";
@@ -61,13 +62,33 @@ export function AddFromBuffalo({ projectId }: { projectId: string }) {
   );
 }
 
-/** What changed about an added thing since it was added, said in blue. */
-export const newsOf = (item: AddedItem): string | null =>
-  item.state === "moved"
-    ? "New date"
-    : item.state === "gone"
-      ? "No longer listed"
-      : null;
+/**
+ * How an added thing stands now, for its card: what changed since it was
+ * added, or that we can't check it and when it was last seen.
+ */
+export function standingOf(
+  item: AddedItem,
+): Pick<AheadItem, "news" | "unsure"> {
+  switch (item.state) {
+    case "open":
+      return { news: null, unsure: null };
+    case "moved":
+      return { news: "New date", unsure: null };
+    case "gone":
+      return {
+        news: missingWords({ state: "closed", at: null }),
+        unsure: null,
+      };
+    case "unchecked":
+      return {
+        news: null,
+        unsure: missingWords({
+          state: "unchecked",
+          seenAt: item.seenAt ?? null,
+        }),
+      };
+  }
+}
 
 /**
  * What is ahead for a project: the jobs, events and money its people added,
@@ -91,7 +112,7 @@ export function ProjectAhead({
   people: People;
   /** Open programs with what their stated rules say of this project, once read. */
   programs: readonly ProgramOpenToIt[];
-  fitWord: (program: ProgramOpenToIt) => string;
+  fitWord: (program: ProgramOpenToIt) => string | null;
 }) {
   const { items, failed, change } = useAdded(projectId);
   const now = new Date();
@@ -99,7 +120,7 @@ export function ProjectAhead({
     const program = programs.find((each) => each.path === item.path);
     return {
       ...item,
-      news: newsOf(item),
+      ...standingOf(item),
       note: program ? fitWord(program) : null,
     };
   });

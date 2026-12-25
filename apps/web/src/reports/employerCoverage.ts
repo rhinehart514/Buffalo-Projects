@@ -1,9 +1,10 @@
-import { seedEmployerIdentity } from "@/jobs/employerIdentity";
 import {
   filedOrganizationName,
   type EmployerFiling,
   type EmployerFilings,
 } from "@/organizations/employerFilings";
+import { LEGAL_FORMS } from "@/publicData/employerNames";
+import { canonicalIdentityKey } from "@/publicData/identity";
 
 /**
  * How many of Western New York's filed employers Buffalo Projects reads:
@@ -21,7 +22,7 @@ import {
  * A filed legal name whose Job Source uses a different name for the same
  * employer. Each pair was read against the filing and the source's board.
  */
-export const FILED_NAME_ALIASES = new Map([
+const FILED_NAME_ALIASES = new Map([
   ["MANUFACTURERS AND TRADERS TRUST CO.", "M&T Bank"],
   ["M&T BANK CORPORATION", "M&T Bank"],
   ["ELDERWOOD ADMINISTRATIVE SERVICES, LLC", "Elderwood"],
@@ -36,7 +37,7 @@ export const FILED_NAME_ALIASES = new Map([
   ["ASPIRE OF WESTERN NEW YORK, INC.", "Aspire of WNY"],
 ]);
 
-export const EMPLOYER_SIZE_BANDS = [
+const EMPLOYER_SIZE_BANDS = [
   { label: "1,000 or more", minimum: 1000 },
   { label: "250 to 999", minimum: 250 },
   { label: "50 to 249", minimum: 50 },
@@ -48,7 +49,7 @@ export interface EmployerCoverageBand {
   read: number;
 }
 
-export interface EmployerCoverage {
+interface EmployerCoverage {
   planYear: number;
   total: EmployerCoverageBand;
   bands: EmployerCoverageBand[];
@@ -56,9 +57,18 @@ export interface EmployerCoverage {
   unread: EmployerFiling[];
 }
 
-/** The key a filed or registered employer name resolves to. */
+const LEGAL_FORM_WORDS = new RegExp(`\\b(?:${LEGAL_FORMS})\\b`, "gu");
+
+/**
+ * The key a filed or registered employer name resolves to. A plan is often
+ * filed under more than the name ("ALLIENT INC. (F/K/A …)"), so a legal form
+ * drops wherever it stands, not only at the end.
+ */
 export function employerIdentityKey(name: string): string {
-  return seedEmployerIdentity(filedOrganizationName(name));
+  return canonicalIdentityKey(filedOrganizationName(name))
+    .replace(LEGAL_FORM_WORDS, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
 }
 
 /** The key a filing resolves to, through its alias when it has one. */

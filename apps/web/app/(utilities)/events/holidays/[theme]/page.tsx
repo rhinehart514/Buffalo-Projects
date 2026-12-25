@@ -16,6 +16,7 @@ import {
 import { readEventContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -35,13 +36,16 @@ async function loadPage(slug: string) {
   if (!theme) {
     return null;
   }
-  const context = await readEventContext();
+  const [jobs, context] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   return buildHolidayThemePage(
     theme,
     context.events,
     context.today,
     context.snapshot.generatedAt,
-    hostSlugLookup(),
+    hostSlugLookup(jobs, context),
   );
 }
 

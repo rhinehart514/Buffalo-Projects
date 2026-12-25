@@ -5,7 +5,7 @@ import { z } from "zod";
 import { useDeviceImport, useSaved } from "./useSaved";
 
 import type { SavedOpportunity } from "@/next-steps/contracts";
-import { forgetOwnerReads } from "@/profile/ownerReads";
+import { forgetOwnerReads } from "@/stores/ownerReads";
 import { useAuthStore } from "@/stores/authStore";
 import { mockAuth, mockUser } from "@/test/setup/firebase-mocks";
 
@@ -32,8 +32,6 @@ function savedItem(id: string): SavedOpportunity {
     facts: [],
     href: `/events?item=${encodeURIComponent(id)}`,
     savedAt: "2026-09-10T12:00:00.000Z",
-    projectId: null,
-    note: "",
   };
 }
 
@@ -47,7 +45,6 @@ async function nextStepsEndpoint(
   account.requests += 1;
   if (init?.method !== "PUT") {
     return Response.json({
-      intention: { text: "", projectId: null },
       items: account.items.map(savedItem),
     });
   }
@@ -307,8 +304,7 @@ it("removes an account save at once and restores the same record on undo", async
         return Response.json({ ok: true });
       }
       return Response.json({
-        intention: { text: "", projectId: null },
-        items: [{ ...savedItem("event:a"), note: "go", changed }],
+        items: [{ ...savedItem("event:a"), changed }],
       });
     }),
   );
@@ -323,6 +319,6 @@ it("removes an account save at once and restores the same record on undo", async
   });
   expect(bodies).toEqual([
     { action: "remove", id: "event:a" },
-    { action: "restore", item: { ...savedItem("event:a"), note: "go" } },
+    { action: "restore", item: savedItem("event:a") },
   ]);
 });

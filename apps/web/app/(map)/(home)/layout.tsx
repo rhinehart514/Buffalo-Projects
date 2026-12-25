@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 import { SurfaceProviders } from "../../surface-providers";
 
-import { PublicMeasurement } from "@/components/common/PublicMeasurement";
-import { PublicShell } from "@/components/public/PublicShell";
-import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { readPublicCounts } from "@/queries/readPublicCounts";
+import { PublicMeasurement } from "@/shell/PublicMeasurement";
+import { PublicShell } from "@/shell/PublicShell";
+import { PublicShellFooter } from "@/shell/PublicShellFooter";
 
 /**
- * Home is "Buffalo, this week" (12/10), inside the sidebar every public page
+ * Home is "Buffalo, this week", inside the sidebar every public page
  * has, with the footer under it. The map it used to be lives at /map.
  */
 export default async function HomeLayout({

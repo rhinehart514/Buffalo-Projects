@@ -10,7 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { createPublicMcpServer } from "../../../mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -193,12 +193,11 @@ describe("buffalo.account", () => {
       [1, "buffalo.team"],
       [2, "buffalo.handoffs"],
       [0, "buffalo.handoffs"],
-      [3, "buffalo.handoffs"],
-      [3, "buffalo.now"],
-      [1, "buffalo.now"],
-      [2, "buffalo.project { agents: true }"],
     ]);
-    expect(answer.notRead).toEqual(["their week"]);
+    expect(answer.notRead).toEqual([
+      "their week",
+      expect.stringMatching(/^how much is kept/u),
+    ]);
     // A key that reaches some projects only is told what it didn't read,
     // and what it didn't read is never counted as none.
     const unread = accountAnswer({

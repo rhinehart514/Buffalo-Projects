@@ -23,7 +23,7 @@ import {
 } from "@/projectRecord/measures";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
-// A team's table (docs/product.md, 12/14): each of its Projects with its
+// A team's table (docs/product.md): each of its Projects with its
 // readings, the columns the team defined, and readings of the team as a whole.
 // Pure, so tests hold it. Every number here is about Projects; nothing
 // counts, ranks or compares the people on the team.

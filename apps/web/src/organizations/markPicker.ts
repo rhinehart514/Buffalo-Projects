@@ -10,9 +10,8 @@
  * platform's default mark is never the organization's.
  */
 
+import { decodeHtmlEntities } from "@buffalo/schema";
 import { z } from "zod";
-
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 
 export type MarkCandidateKind =
   | "jsonld-logo"

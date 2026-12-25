@@ -1,5 +1,6 @@
 import { fundingCalendar } from "@/funding/calendar";
 import { getOpenFunding } from "@/funding/catalog";
+import { calendarResponse } from "@/lib/feeds";
 
 export const revalidate = 3600;
 
@@ -17,11 +18,9 @@ export async function GET(
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
-  return new Response(calendar, {
-    headers: {
-      "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${program.id}.ics"`,
-      "Cache-Control": "public, max-age=3600",
-    },
+  return calendarResponse(calendar, {
+    filename: program.id,
+    cache: "public, max-age=3600",
+    download: true,
   });
 }

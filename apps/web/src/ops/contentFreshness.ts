@@ -4,6 +4,8 @@
  * dates stop moving, and nothing else notices a monthly edition that was
  * never frozen or a guide nobody re-read.
  */
+import { DAY_MS } from "@/time/duration";
+
 export const FRESHNESS_RULES = {
   /** The month just ended needs its jobs edition by this day of the month. */
   jobsEditionDueDay: 3,
@@ -15,7 +17,7 @@ export const FRESHNESS_RULES = {
   snapshotMaxDays: 3,
 } as const;
 
-export interface FreshnessInputs {
+interface FreshnessInputs {
   /** Editions present, as YYYY-MM. */
   readonly jobsEditions: readonly string[];
   readonly techPulseEditions: readonly string[];
@@ -25,12 +27,10 @@ export interface FreshnessInputs {
   readonly snapshots: Readonly<Record<string, string | null>>;
 }
 
-export interface FreshnessIssue {
+interface FreshnessIssue {
   readonly item: string;
   readonly problem: string;
 }
-
-const DAY_MS = 86_400_000;
 
 function monthKey(year: number, monthIndex: number): string {
   const date = new Date(Date.UTC(year, monthIndex, 1));

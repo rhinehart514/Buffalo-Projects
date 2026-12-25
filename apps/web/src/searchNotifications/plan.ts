@@ -13,22 +13,30 @@ import { eventPageDescriptors } from "@/events/pageDescriptors";
  * (Bing, Yandex and others) takes every indexable page that changed.
  */
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { eventPath, searchIndexedEventIds } from "@/events/publicIndex";
+import { searchIndexedEventIds } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
+import { mergeEmployerSpellings } from "@/jobs/employerSpellings";
 import { jobDeadline } from "@/jobs/facts";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import {
-  buildJobCollections,
   employerName,
-  hasIndexableJobPage,
-  isIndexableCollection,
   jobPath,
-  jobSlug,
-  publicCityName,
+  MIN_INDEXABLE_COLLECTION_JOBS,
 } from "@/jobs/publicPresentation";
-import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { isPublicJobActive } from "@/jobs/read";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import type {
+  PublishedJob,
+  PublishedJobsSnapshot,
+} from "@/jobs/publishedSnapshot";
+import { JOBS_SNAPSHOT_SCHEMA_VERSION } from "@/jobs/schema";
+import { eventPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import { jobKey } from "@/publicData/jobIds";
+import { compileBuffaloNowProjection } from "@/queries/compileBuffaloNow";
+import {
+  type JobPagesState,
+  listJobDetailPages,
+  listJobListPages,
+} from "@/queries/jobListPages";
 import { todayIso } from "@/time/buffaloDate";
 
 export interface PublishedSiteState {
@@ -87,73 +95,93 @@ interface JobPage {
 }
 
 /**
- * Every job page the sitemap lists for one state, keyed by absolute URL.
- * Public reads are evaluated at the state's own generation time, which is
- * when that state was served.
+ * A published state as the site compiles it: one spelling per employer, read
+ * at the time it was generated, which is when it was served. No page depends
+ * on the coverage counts or source runs, so a state doesn't carry them.
  */
-export function indexableJobPages(
-  state: PublishedSiteState["jobs"],
-  siteUrl = PUBLIC_SITE_URL,
-): Map<string, JobPage> {
-  const pages = new Map<string, JobPage>();
-  for (const job of state.jobs) {
-    if (
-      !isPublicJobActive(job, state.generatedAt) ||
-      !hasIndexableJobPage(job, state.descriptions)
-    ) {
-      continue;
-    }
-    const url = `${siteUrl}${jobPath(job)}`;
-    if (pages.has(url)) {
-      continue;
-    }
-    const description = job.id
-      ? (state.descriptions.get(job.id) ?? null)
-      : null;
-    const posting = jobPostingStructuredData(job, url, description, null);
-    pages.set(url, {
-      url,
-      postedAt: job.postedAt,
-      jobPosting: posting ? JSON.stringify(posting) : null,
-      fingerprint: JSON.stringify([
-        job.title,
-        employerName(job),
-        job.location.display ?? job.location.original,
-        job.compensation?.original ?? null,
-        job.employmentType,
-        job.workMode,
-        job.postedAt,
-        jobDeadline(job),
-        description,
-      ]),
-    });
-  }
-  return pages;
+function pagesState(state: PublishedSiteState["jobs"]): JobPagesState {
+  const now = new Date(state.generatedAt);
+  const snapshot: PublishedJobsSnapshot = {
+    schemaVersion: JOBS_SNAPSHOT_SCHEMA_VERSION,
+    generatedAt: state.generatedAt,
+    jobs: mergeEmployerSpellings(state.jobs),
+    sourceRuns: [],
+    coverage: {
+      activePostingCount: 0,
+      sourceReportedPostingCount: 0,
+      checkedPostingCount: 0,
+      retainedPostingCount: 0,
+      sourceCount: 0,
+      healthySourceCount: 0,
+      retainedSourceCount: 0,
+      failedSourceCount: 0,
+    },
+  };
+  return {
+    snapshot,
+    now,
+    projection: compileBuffaloNowProjection(
+      snapshot,
+      { today: todayIso(now), events: [] },
+      state.generatedAt,
+    ),
+  };
 }
 
-/** Employer, city and sector pages with enough openings, with their members. */
-function collectionPages(
-  state: PublishedSiteState["jobs"],
+/** Every opening's own page the sitemap lists for one state, by absolute URL. */
+function indexableJobPages(
+  pages: JobPagesState,
+  descriptions: ReadonlyMap<string, string>,
+  siteUrl: string,
+): Map<string, JobPage> {
+  const textOf = (job: PublishedJob) =>
+    job.id ? (descriptions.get(job.id) ?? null) : null;
+  return new Map(
+    listJobDetailPages(pages, (job) => textOf(job) !== null).map((job) => {
+      const url = `${siteUrl}${jobPath(job)}`;
+      const description = textOf(job);
+      const posting = jobPostingStructuredData(job, url, description, null);
+      return [
+        url,
+        {
+          url,
+          postedAt: job.postedAt,
+          jobPosting: posting ? JSON.stringify(posting) : null,
+          fingerprint: JSON.stringify([
+            job.title,
+            employerName(job),
+            job.location.display ?? job.location.original,
+            job.compensation?.original ?? null,
+            job.employmentType,
+            job.workMode,
+            job.postedAt,
+            jobDeadline(job),
+            description,
+          ]),
+        },
+      ];
+    }),
+  );
+}
+
+/**
+ * Every job list page the sitemap lists, with its members. A state has no
+ * history, so an employer or field page counts only while it is at the
+ * minimum; one the site holds through a dip is announced when it crosses.
+ */
+function jobListPages(
+  pages: JobPagesState,
   siteUrl: string,
 ): Map<string, string> {
-  const publicJobs = state.jobs.filter((job) =>
-    isPublicJobActive(job, state.generatedAt),
+  return new Map(
+    listJobListPages(
+      pages,
+      (_kind, _slug, openings) => openings >= MIN_INDEXABLE_COLLECTION_JOBS,
+    ).map(({ path, jobs }) => [
+      `${siteUrl}${path}`,
+      JSON.stringify(jobs.map((job) => `${jobKey(job)} ${job.title}`).sort()),
+    ]),
   );
-  const groups = [
-    ["employer", buildJobCollections(publicJobs, employerName)],
-    ["location", buildJobCollections(publicJobs, publicCityName)],
-    ["sector", buildJobCollections(publicJobs, (job) => job.sector)],
-  ] as const;
-  const pages = new Map<string, string>();
-  for (const [kind, collections] of groups) {
-    for (const collection of collections.filter(isIndexableCollection)) {
-      pages.set(
-        `${siteUrl}/jobs/${kind}/${collection.slug}`,
-        JSON.stringify(collection.jobs.map(jobSlug).sort()),
-      );
-    }
-  }
-  return pages;
 }
 
 function eventPages(
@@ -181,7 +209,7 @@ function eventPages(
     snapshot.events
       .filter((event) => indexed.has(event.id))
       .map((event) => [
-        `${siteUrl}${eventPath(event)}`,
+        `${siteUrl}${eventPath(event.id)}`,
         JSON.stringify(factsFor(event)),
       ]),
   );
@@ -228,8 +256,18 @@ export function planSearchNotifications(
 ): SearchNotificationPlan {
   const siteUrl = options.siteUrl ?? PUBLIC_SITE_URL;
   const googleLimit = options.googleLimit ?? GOOGLE_DAILY_PUBLISH_LIMIT;
-  const jobsBefore = indexableJobPages(before.jobs, siteUrl);
-  const jobsAfter = indexableJobPages(after.jobs, siteUrl);
+  const pagesBefore = pagesState(before.jobs);
+  const pagesAfter = pagesState(after.jobs);
+  const jobsBefore = indexableJobPages(
+    pagesBefore,
+    before.jobs.descriptions,
+    siteUrl,
+  );
+  const jobsAfter = indexableJobPages(
+    pagesAfter,
+    after.jobs.descriptions,
+    siteUrl,
+  );
 
   const added: GoogleNotification[] = [];
   const changed: GoogleNotification[] = [];
@@ -248,8 +286,8 @@ export function planSearchNotifications(
       postedAt: page.postedAt,
     });
   }
-  // A page that still exists and is indexable without a JobPosting is not a
-  // job page Google allows this API for; IndexNow and the sitemap cover it.
+  // An indexable page without a JobPosting is not one Google allows this API
+  // for; IndexNow and the sitemap cover it.
   const stillListed = new Set(
     after.jobs.jobs.map((job) => `${siteUrl}${jobPath(job)}`),
   );
@@ -273,8 +311,8 @@ export function planSearchNotifications(
     new Map([...jobsAfter].map(([url, page]) => [url, page.fingerprint])),
   );
   const collectionUrls = changedUrls(
-    collectionPages(before.jobs, siteUrl),
-    collectionPages(after.jobs, siteUrl),
+    jobListPages(pagesBefore, siteUrl),
+    jobListPages(pagesAfter, siteUrl),
   );
   const eventUrls = changedUrls(
     eventPages(before.events, siteUrl),

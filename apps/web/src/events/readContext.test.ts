@@ -1,15 +1,17 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  adoptEventRecords,
-  BUNDLED_EVENT_RECORDS,
-  resetEventRecordsForTests,
-} from "./liveRecords";
+import { BUNDLED_EVENT_RECORDS } from "./liveRecords";
 import { eventIndexPage, eventPublicPages } from "./publicPages";
-import { eventContextFromSource } from "./readContext";
+import { eventContextFromSource, readEventContext } from "./readContext";
+import * as eventSync from "./syncLiveEvents";
 
-afterEach(resetEventRecordsForTests);
+import { resetOrganizationRecordForTests } from "@/organizationRecord/said";
+
+afterEach(() => {
+  resetOrganizationRecordForTests();
+  vi.restoreAllMocks();
+});
 
 describe("captured event reads", () => {
   it("keeps descriptors and provenance on the supplied version after live records advance", async () => {
@@ -31,16 +33,17 @@ describe("captured event reads", () => {
       firstSeen,
     };
     const captured = eventContextFromSource("2030-01-01", source);
-    adoptEventRecords({
+    vi.spyOn(eventSync, "syncLiveEvents").mockResolvedValue({
       version: "newer-live",
       generatedAt: "2030-01-02T12:00:00.000Z",
       records: [],
     });
+    expect((await readEventContext("2030-01-01")).version).toBe("newer-live");
     expect(captured.records).toBe(source.records);
     expect(captured.firstSeen).toBe(firstSeen);
     expect(captured.events.map((event) => event.id)).toEqual([record.id]);
     expect(eventIndexPage(captured).lastModified).toBe(source.generatedAt);
-    expect(await eventPublicPages(captured)).toContainEqual(
+    expect(eventPublicPages(captured)).toContainEqual(
       expect.objectContaining({
         path: `/events/${record.id}`,
         lastModified: firstSeen[record.id]!.firstSeenAt,

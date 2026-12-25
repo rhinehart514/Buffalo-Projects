@@ -5,7 +5,7 @@ import {
   type InboxRoute,
 } from "./contracts";
 
-import type { OrganizationRecordV1 } from "@/organizations/contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 
 export type RouteDecision =
   | { readonly ok: true; readonly route: InboxRoute }

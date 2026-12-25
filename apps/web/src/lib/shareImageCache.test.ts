@@ -17,7 +17,8 @@ import { revalidate as eventPageRevalidate } from "../../app/(utilities)/events/
 import JobCard from "../../app/(utilities)/jobs/[jobId]/opengraph-image";
 import { revalidate as jobPageRevalidate } from "../../app/(utilities)/jobs/[jobId]/page";
 
-import { getPublicEvents } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { jobSlug } from "@/jobs/publicPresentation";
 import { getPublicJobs } from "@/jobs/read";
 import * as organizations from "@/organizations/capabilities";
@@ -31,7 +32,7 @@ function sharedSeconds(response: Response): number {
 
 describe("share images at the CDN", () => {
   it("sends an event's image as a small JPEG, kept as long as its page", async () => {
-    const eventId = getPublicEvents()[0]!.id;
+    const eventId = (await readEventContext()).events[0]!.id;
     const response = await EventCard({ params: Promise.resolve({ eventId }) });
     const bytes = Buffer.from(await response.arrayBuffer());
 
@@ -47,7 +48,9 @@ describe("share images at the CDN", () => {
   });
 
   it("keeps a job's image as long as its page, and the stand-in an hour", async () => {
-    const jobId = jobSlug(getPublicJobs()[0]!);
+    const jobId = jobSlug(
+      getPublicJobs(new Date(), await readJobsSnapshot())[0]!,
+    );
     const job = await JobCard({ params: Promise.resolve({ jobId }) });
     const unknown = await JobCard({
       params: Promise.resolve({ jobId: "no-such-job" }),

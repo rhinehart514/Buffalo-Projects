@@ -1,4 +1,8 @@
-import { recordIdSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type teamTableAnswerSchema,
+  recordIdSchema,
+} from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
@@ -25,9 +29,9 @@ export function GET(request: Request, context: RouteContext) {
     const teamId = recordIdSchema.parse((await context.params).teamId);
     const grouping = new URL(request.url).searchParams.get("grouping");
     return buildJson(
-      await readTeamTable(adminDb, grant, teamId, new Date(), {
+      (await readTeamTable(adminDb, grant, teamId, new Date(), {
         groupingId: grouping ? recordIdSchema.parse(grouping) : undefined,
-      }),
+      })) satisfies Answer<typeof teamTableAnswerSchema>,
     );
   });
 }

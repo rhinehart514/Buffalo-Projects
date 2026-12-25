@@ -2,12 +2,18 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import {
   organizationEventTimes,
   registerOrganizationMcpTools,
   type PublicOrganizationMcpReader,
 } from "./mcp";
+
+import {
+  organizationRecordFixture,
+  organizationSourceFixture,
+} from "@/organizationRecord/testFixtures";
 
 const event = (dateOrCadence: string, occurrenceDates: string[]) => ({
   recordType: "events.event" as const,
@@ -53,6 +59,92 @@ describe("organizationEventTimes", () => {
         "2026-12-10",
       ).start,
     ).toBe("2026-12-15T19:00:00-05:00");
+  });
+});
+
+describe("an Organization with a lot to say", () => {
+  it("stays in the public answers, shortened where an answer has less room", async () => {
+    const description = `${"We build things in Buffalo. ".repeat(142)}End.`;
+    expect(description.length).toBeGreaterThan(3900);
+    const record = organizationRecordFixture({
+      authoredDescription: description,
+    });
+    const server = new McpServer({ name: "org-test", version: "0.0.0" });
+    registerOrganizationMcpTools(server, {
+      organizationRepository: {
+        get: async () => record,
+        getBySlug: async () => record,
+        list: async () => [record],
+        listIdentityResolutions: async () => [],
+        listSourceConnections: async () => [
+          organizationSourceFixture({ sourceOwnerName: "Owner ".repeat(60) }),
+        ],
+      },
+      readOrganizationPage: async () => ({
+        offerings: [],
+        openRoles: {
+          asOf: null,
+          historyStart: null,
+          closedMedian: null,
+          roles: Array.from({ length: 501 }, (_, index) => ({
+            id: `role:${index}`,
+            jobId: `job:${index}`,
+            title: "Machinist",
+            place: "Buffalo",
+            href: `/jobs/${index}`,
+            days: 3,
+            floor: false,
+            returns: 0,
+            pay: null,
+            applyHref: null,
+            said: null,
+          })),
+        },
+        pulse: { lines: [], checked: null, standsBehind: "Public listings" },
+      }),
+    });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "org-test-client", version: "1.0.0" });
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+    await client.listTools();
+
+    const found = await client.callTool({
+      name: "find_organizations",
+      arguments: { query: "we build things", limit: 5 },
+    });
+    expect(found.isError).toBeFalsy();
+    const card = z
+      .object({
+        results: z.array(z.object({ slug: z.string(), summary: z.string() })),
+      })
+      .parse(found.structuredContent).results[0]!;
+    expect(card.slug).toBe(record.slug);
+    expect(card.summary.length).toBeLessThanOrEqual(1000);
+    expect(card.summary).toMatch(/^We build things in Buffalo\. .*…$/u);
+
+    const read = await client.callTool({
+      name: "get_organization",
+      arguments: { idOrSlug: record.slug },
+    });
+    expect(read.isError).toBeFalsy();
+    expect(read.structuredContent).toMatchObject({
+      organization: { slug: record.slug, summary: description },
+    });
+    const { organization } = z
+      .object({
+        organization: z.object({
+          openRoles: z.object({ roles: z.array(z.unknown()) }),
+          pulse: z.object({ standsBehind: z.string() }),
+        }),
+      })
+      .parse(read.structuredContent);
+    expect(organization.openRoles.roles).toHaveLength(500);
+    expect(organization.pulse.standsBehind).toBe("Public listings");
+    await client.close();
   });
 });
 

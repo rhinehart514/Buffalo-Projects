@@ -19,7 +19,9 @@ export const SMALL_LIMIT = 30;
 const DOCS = [/^docs\//u, /\.md$/u, /^\.product\//u, /^LICENSE/u];
 
 // Anything here can break the build, a contract, data or the deploy itself.
-const RISKY = [
+// ci-tier.test.mjs fails when an entry matches no file, so moving code out of
+// one of these paths can't quietly drop its full run.
+export const RISKY = [
   /(^|\/)package\.json$/u,
   /^pnpm-(lock|workspace)\.yaml$/u,
   /^\.nvmrc$/u,
@@ -29,16 +31,27 @@ const RISKY = [
   /\.rules$/u,
   /^firestore\.indexes\.json$/u,
   /(^|\/)tsconfig[^/]*\.json$/u,
-  /(^|\/)(next|vitest|vite|eslint|playwright|postcss|tailwind)\.config\.[^/]+$/u,
+  /(^|\/)next\.config\.[^/]+$/u,
+  /(^|\/)vitest\.[^/]*config\.[^/]+$/u,
+  /(^|\/)eslint\.config\.[^/]+$/u,
+  /(^|\/)playwright\.config\.[^/]+$/u,
+  /(^|\/)postcss\.config\.[^/]+$/u,
   /^apps\/web\/proxy\.ts$/u,
-  /^apps\/web\/instrumentation[^/]*\.ts$/u,
   /^apps\/web\/app\/layout\.tsx$/u,
   /^packages\//u,
   /^apps\/mcp\//u,
   /^apps\/cli\//u,
+  // The two MCP endpoints and the server behind both.
   /^apps\/web\/app\/mcp\//u,
-  /^apps\/web\/app\/api\/(agent\/)?mcp\//u,
-  /^scripts\/(check|verify|ci-tier|pre-push|refresh)[^/]*$/u,
+  /^apps\/web\/app\/api\/agent\/mcp\//u,
+  /^apps\/web\/src\/adapters\/mcp\//u,
+  // The headers and framing exception next.config.mjs and proxy.ts read.
+  /^apps\/web\/src\/composition\/securityHeaders\.json$/u,
+  /^scripts\/check[^/]*$/u,
+  /^scripts\/verify[^/]*$/u,
+  /^scripts\/ci-tier[^/]*$/u,
+  /^scripts\/pre-push[^/]*$/u,
+  /^scripts\/refresh[^/]*$/u,
   /^apps\/web\/scripts\//u,
   /^apps\/web\/src\/data\//u,
   /^apps\/web\/src\/jobs\/employerOptOuts\.ts$/u,

@@ -1,5 +1,4 @@
 import { BodyReadError, readTextBody } from "@/lib/http/body";
-import type { RateLimitResult } from "@/lib/http/requestRateLimit";
 import {
   OAuthError,
   oauthErrorResponse,
@@ -8,6 +7,7 @@ import {
   parseClientRegistration,
 } from "@/projectRecord/oauth";
 import type { RegisteredClient } from "@/projectRecord/oauth";
+import type { RateLimitResult } from "@/services/http/requestRateLimit";
 
 /**
  * RFC 7591 dynamic registration: an MCP client says its name and where to

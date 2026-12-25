@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import {
   ALERT_LAYERS,
   DIGEST_FREQUENCIES,
@@ -45,7 +46,7 @@ import { firestoreAlertsStore, type Subscriber } from "../src/alerts/store";
 import {
   SavedEventAlertSchema,
   type SavedEventAlert,
-} from "../src/changes/alerts";
+} from "../src/events/changeAlerts";
 import {
   listNotifyInterests,
   markInterestNotified,
@@ -53,18 +54,18 @@ import {
   type InterestNotified,
 } from "../src/interest/store";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
-import { buildLocalSearchIntent } from "../src/map/publicSearch";
-import { getBuffaloNowProjection } from "../src/queries/buffaloNow";
+import { buildLocalSearchIntent } from "../src/search/publicSearch";
+import { bundledBuffaloNow } from "../src/queries/buffaloNow";
 import {
   emptyJevStats,
   jevRunner,
   rateLimited,
   type JevRunner,
 } from "../src/services/jev";
-import { getSiteUrl } from "../src/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");
+const LEDGER_PATH = join(appRoot, bundledSnapshotFile("firstSeen"));
 const CHANGES_PATH = join(appRoot, "artifacts", "data-changes.json");
 const OUTPUT_PATH = join(appRoot, "artifacts", "alerts-digest.json");
 
@@ -162,7 +163,7 @@ async function main(): Promise<void> {
     JSON.parse(readFileSync(LEDGER_PATH, "utf8")),
   );
   const savedEventAlerts = readSavedEventAlerts();
-  const projection = getBuffaloNowProjection(now.slice(0, 10), now);
+  const projection = bundledBuffaloNow(now.slice(0, 10), now);
 
   let mailer: Mailer | null = null;
   if (!dryRun) {

@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/adminAuth", () => ({
-  verifyAdmin: vi.fn(),
-}));
-
 const { mockCollection, query } = vi.hoisted(() => {
   const query = {
     orderBy: vi.fn(),
@@ -28,13 +24,11 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { verifyIdToken: vi.fn() },
 }));
 
-import { verifyAdmin } from "@/lib/http/adminAuth";
+import { signInAs, signInAsAdmin } from "@/test/adminNetworkFixture";
 import { logger } from "@/utils/logger";
 import { GET } from "../logs/route";
 
 const loggerError = vi.spyOn(logger, "error").mockImplementation(() => {});
-
-const mockAdmin = { uid: "admin-1", email: "admin@test.com" };
 
 function makeRequest(params = ""): Request {
   return new Request(`http://localhost/api/admin/logs${params}`, {
@@ -57,16 +51,16 @@ describe("GET /api/admin/logs", () => {
   });
 
   it("returns 403 when not admin", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(null);
+    signInAs("person-1", "person@example.com");
 
     const res = await GET(makeRequest());
 
     expect(res.status).toBe(403);
-    expect(mockCollection).not.toHaveBeenCalled();
+    expect(query.get).not.toHaveBeenCalled();
   });
 
   it("rejects invalid category filters", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as never);
+    signInAsAdmin();
 
     const res = await GET(makeRequest("?category=metrics"));
     const data = await res.json();
@@ -76,7 +70,7 @@ describe("GET /api/admin/logs", () => {
   });
 
   it("returns paginated system logs", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as never);
+    signInAsAdmin();
     query.get.mockResolvedValue({
       docs: [
         makeDoc("log-1", {
@@ -112,7 +106,7 @@ describe("GET /api/admin/logs", () => {
   });
 
   it("applies category and cursor filters", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as never);
+    signInAsAdmin();
     query.get.mockResolvedValue({ docs: [] });
 
     const res = await GET(
@@ -131,7 +125,7 @@ describe("GET /api/admin/logs", () => {
   });
 
   it("returns a retryable failure when system log persistence is unavailable", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as never);
+    signInAsAdmin();
     const persistenceError = new Error("missing index or collection");
     query.get.mockRejectedValue(persistenceError);
 

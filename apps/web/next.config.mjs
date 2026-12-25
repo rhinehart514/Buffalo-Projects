@@ -76,6 +76,15 @@ const CONTENT_SECURITY_POLICY = `
   .replace(/\s{2,}/g, " ")
   .trim();
 
+// Shared with proxy.ts. Permissions-Policy keeps to widely supported features,
+// so browsers log no warnings.
+const SECURITY = JSON.parse(
+  readFileSync(
+    new URL("./src/composition/securityHeaders.json", import.meta.url),
+    "utf8",
+  ),
+);
+
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
@@ -85,28 +94,7 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
-  ...(!isDev
-    ? [
-        {
-          key: "X-Frame-Options",
-          value: "DENY",
-        },
-      ]
-    : []),
-  {
-    key: "X-Content-Type-Options",
-    value: "nosniff",
-  },
-  {
-    key: "Referrer-Policy",
-    value: "strict-origin-when-cross-origin",
-  },
-  {
-    key: "Permissions-Policy",
-    value:
-      // Keep to widely supported features to avoid console warnings
-      "accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), microphone=(), midi=(), payment=()",
-  },
+  ...Object.entries(SECURITY.headers).map(([key, value]) => ({ key, value })),
 ];
 
 // The commit this build serves, for /api/health and the deploy-lag alarm:
@@ -222,7 +210,7 @@ const nextConfig = {
       {
         // Dedicated /embed/* Route Handlers emit their own exact-origin CSP.
         // All other routes retain the site's unframeable default.
-        source: "/((?!embed/).*)",
+        source: `/((?!${SECURITY.ownFramingPrefix.slice(1)}).*)`,
         headers: securityHeaders,
       },
       {

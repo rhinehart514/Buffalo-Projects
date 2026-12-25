@@ -1,14 +1,14 @@
 import "server-only";
 
 import type { AroundItem } from "./item";
+import { jobAtAddress } from "./jobStanding";
+import type { ListingReads } from "./kept";
+import { listingAt } from "./kinds";
+import { staysOut } from "./optOut";
 
-import {
-  eventPath,
-  eventUpcomingDate,
-  findPublicEvent,
-} from "@/events/publicIndex";
+import { eventUpcomingDate, findPublicEvent } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
 import {
   fundingProgramPath,
   isFundingOpen,
@@ -19,12 +19,13 @@ import { fundingAmount } from "@/funding/display";
 import { nextNight } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { jobDeadline } from "@/jobs/facts";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { findPublicJob } from "@/jobs/publicIndex";
-import { employerName, jobPath } from "@/jobs/publicPresentation";
+import { employerName, jobPath, jobSlug } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { shortPay } from "@/jobs/shortPay";
 import { employerStatedPay } from "@/jobs/trust";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
+import { eventPath } from "@/lib/pagePaths";
 import { organizationMark } from "@/organizations/marks";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -43,7 +44,7 @@ export function eventItem(
   const date = eventUpcomingDate(event, today);
   return date
     ? {
-        path: eventPath(event),
+        path: eventPath(event.id),
         kind: "event",
         title: event.name,
         organization: event.host,
@@ -61,6 +62,7 @@ export function fundingItem(program: FundingProgram): AroundItem {
     title: program.name,
     organization: program.organizer.name,
     date: program.deadline,
+    opensAt: program.opensAt,
     detail: fundingAmount(program),
     mark: markOf(program.organizer.name),
   };
@@ -92,19 +94,31 @@ export function nightItem(now: Date): AroundItem {
   };
 }
 
-function resolveOne(path: string, now: Date): AroundItem | null {
-  if (path === WEEKLY_COHORT_NIGHT.path) {
+function resolveOne(
+  path: string,
+  now: Date,
+  { jobs, events }: ListingReads,
+): AroundItem | null {
+  const listing = listingAt(path);
+  if (!listing) {
+    return null;
+  }
+  const { kind, id } = listing;
+  if (id === null) {
     return nightItem(now);
   }
   const today = todayIso(now);
-  const [, section, id = ""] = path.split("/");
-  switch (section) {
-    case "jobs": {
-      const job = findPublicJob(id, now);
+  switch (kind) {
+    case "job": {
+      // An address kept before its employer reworded the title still names it.
+      const renamed = findPublicJob(id, now, jobs)
+        ? null
+        : jobAtAddress(id, jobs);
+      const job = findPublicJob(renamed ? jobSlug(renamed) : id, now, jobs);
       return job ? jobItem(job) : null;
     }
-    case "events": {
-      const event = findPublicEvent(id);
+    case "event": {
+      const event = findPublicEvent(id, events);
       return event ? eventItem(event, today) : null;
     }
     case "funding": {
@@ -113,12 +127,13 @@ function resolveOne(path: string, now: Date): AroundItem | null {
         ? fundingItem(program)
         : null;
     }
-    default:
-      return null;
   }
 }
 
-/** What is on each of these pages now; a page whose source took it down is absent. */
+/**
+ * What is on each of these pages now. One that isn't listed is absent, which
+ * alone never means its source closed it: `readKept` says which.
+ */
 export async function resolveListing(
   paths: readonly string[],
   now: Date,
@@ -126,11 +141,14 @@ export async function resolveListing(
   if (!paths.length) {
     return new Map();
   }
-  await Promise.all([ensureOrganizationRecord(), syncLiveEvents()]);
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   return new Map(
     paths.flatMap((path) => {
-      const item = resolveOne(path, now);
-      return item ? [[path, item] as const] : [];
+      const item = resolveOne(path, now, { jobs, events });
+      return item && !staysOut(item) ? [[path, item] as const] : [];
     }),
   );
 }

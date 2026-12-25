@@ -1,4 +1,3 @@
-import { type OrganizationRecordV1 } from "./contracts";
 import {
   deriveOrganizationsFromEvidence,
   createOrganizationEvidenceLookup,
@@ -6,18 +5,17 @@ import {
 } from "./identityEvidence";
 import type { OrganizationProjectionReaders } from "./projections";
 
-import { getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { getPublicJobs } from "@/jobs/read";
+import { type OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import { organizationIdentity } from "@/publicData/identity";
 /**
- * A read-only bridge for the period before organizationsV2 is populated.
- * These records are derived for one request from already-published Jobs and
- * Events; they are never written back or treated as Organization-owned facts.
+ * Organizations no one has claimed or stored: derived for one request from
+ * already-published Jobs and Events, never written back or treated as
+ * Organization-owned facts.
  */
 export interface DerivedOrganizationOptions {
-  readonly readers?: Partial<OrganizationProjectionReaders>;
+  readonly readers: OrganizationProjectionReaders;
 }
 
 function eventOrganization(event: PublishedEvent): {
@@ -44,14 +42,9 @@ function jobOrganization(job: PublishedJob): {
   return { id: organizationIdentity(name).id, name, observedAt: job.checkedAt };
 }
 
-function identityEvidence(
-  options: DerivedOrganizationOptions,
-): OrganizationIdentityEvidence[] {
-  const readers: OrganizationProjectionReaders = {
-    listJobs: () => getPublicJobs(),
-    listEvents: () => getIndexableEvents(),
-    ...options.readers,
-  };
+function identityEvidence({
+  readers,
+}: DerivedOrganizationOptions): OrganizationIdentityEvidence[] {
   return [
     ...readers.listJobs().flatMap((job) => {
       const entry = jobOrganization(job);
@@ -62,25 +55,23 @@ function identityEvidence(
 }
 
 export function derivePublicOrganizations(
-  options: DerivedOrganizationOptions = {},
+  options: DerivedOrganizationOptions,
 ): readonly OrganizationRecordV1[] {
   return deriveOrganizationsFromEvidence(identityEvidence(options));
 }
 
 export function createDerivedPublicOrganizationLookup(
-  options: DerivedOrganizationOptions = {},
+  options: DerivedOrganizationOptions,
 ) {
   return createOrganizationEvidenceLookup(identityEvidence(options));
 }
 
 export function findDerivedPublicOrganization(
   idOrSlug: string,
-  options: DerivedOrganizationOptions = {},
+  options: DerivedOrganizationOptions,
 ): OrganizationRecordV1 | null {
   if (!idOrSlug.trim()) {
     return null;
   }
   return createDerivedPublicOrganizationLookup(options)(idOrSlug);
 }
-
-export const getPublicOrganizations = derivePublicOrganizations;

@@ -14,7 +14,7 @@ import {
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { BellSimple } from "@/icons";
-import type { PublicMapLayer } from "@/map/types";
+import type { PublicMapLayer } from "@/search/types";
 
 export function SaveSearchCardContent({
   query,

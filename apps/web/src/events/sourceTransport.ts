@@ -5,7 +5,8 @@ import { fetchTextWithStatus } from "@/lib/http/collectionTransport";
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
 
-const USER_AGENT = "BuffaloProjectsEventsCollector/1.0";
+/** Sites match their robots.txt rules against this name. */
+export const EVENTS_USER_AGENT = "BuffaloProjectsEventsCollector/1.0";
 const MAX_BYTES = 4_000_000;
 
 /**
@@ -31,7 +32,7 @@ export async function fetchEventText(
   const response = await fetchTextWithStatus(url, {
     allowedHosts,
     allowedHostRelation: "exact",
-    userAgent: USER_AGENT,
+    userAgent: EVENTS_USER_AGENT,
     headers: { Accept: accept },
     // The UB calendar's 60-day ICS runs to several megabytes.
     timeoutMs: 30_000,

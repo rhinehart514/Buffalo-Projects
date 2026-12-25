@@ -1,9 +1,15 @@
 import { jobDeadline } from "./facts";
-import { isUsCountry, isStandaloneWnyPlace, usStateCode } from "./geography";
 import { jobScope } from "./jobScope";
 import { postedJobKey, readableJobSlug, slugify, stableHash } from "./jobSlugs";
 import type { PublishedJob } from "./publishedSnapshot";
-import { findWnyMunicipality } from "./wnyMunicipalities";
+import { employerStatedPay } from "./trust";
+
+import {
+  isUsCountry,
+  isStandaloneWnyPlace,
+  usStateCode,
+} from "@/places/geography";
+import { findWnyMunicipality } from "@/places/wnyMunicipalities";
 
 function stableIdentity(job: PublishedJob): string {
   return [
@@ -40,14 +46,14 @@ export function collectionSlug(value: string): string {
  * Search pages need enough independently published facts to be useful without
  * pretending Buffalo Projects has the employer's full job description.
  */
-export function jobIndexQuality(job: PublishedJob): number {
+function jobIndexQuality(job: PublishedJob): number {
   return [
     Boolean(job.title),
     Boolean(employerName(job)),
     Boolean(job.location.display ?? job.location.original),
     Boolean(applicationUrl(job)),
     Boolean(job.checkedAt),
-    Boolean(job.compensation || job.facts.pay),
+    employerStatedPay(job) !== null,
     job.employmentType !== "unknown",
     job.workMode !== "unknown",
     Boolean(job.postedAt),
@@ -55,7 +61,7 @@ export function jobIndexQuality(job: PublishedJob): number {
   ].filter(Boolean).length;
 }
 
-export const MIN_INDEXABLE_JOB_FACTS = 7;
+const MIN_INDEXABLE_JOB_FACTS = 7;
 
 export function isIndexableJob(job: PublishedJob): boolean {
   return jobIndexQuality(job) >= MIN_INDEXABLE_JOB_FACTS;
@@ -143,7 +149,7 @@ export function sectorCollectionPath(
   return value ? `/jobs/sector/${collectionSlug(value)}` : "/jobs";
 }
 
-export interface JobCollection {
+interface JobCollection {
   slug: string;
   label: string;
   jobs: PublishedJob[];

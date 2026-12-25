@@ -11,11 +11,17 @@ import {
 } from "react";
 
 import { EarlyBuilderPass } from "./EarlyBuilderPass";
-import { insideLabel, nextDoorSentence, type SeasonNow } from "./handoff";
+import {
+  insideLabel,
+  LAST_DOOR_WORDS,
+  nextDoorSentence,
+  type SeasonNow,
+} from "./handoff";
 import { isPassDay } from "./season";
 import { SeasonCard } from "./SeasonCard";
 import styles from "./Workspace.module.css";
 
+import { AGENT_LINE } from "@/builders/agentLine";
 import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
@@ -23,7 +29,6 @@ import { Dialog } from "@/components/ui/Dialog";
 import { seasonFonts } from "@/fonts/season";
 import { ArrowLeft, Gift, MailOpen, X } from "@/icons";
 import { cn } from "@/lib/utils";
-import { AGENT_LINE } from "@/profile/projects/agentLine";
 
 /*
  * The holiday card inside the workspace (canvas: Explore · Releases as
@@ -167,7 +172,8 @@ export function SeasonPanel({
           <span className={styles["bannerKicker"]}>Season’s</span>
           <span className={styles["bannerTitle"]}>Launchings</span>
           <p className={styles["bannerSub"]}>
-            A door every weekday until Jan 5. {nextDoorSentence(now)}
+            A door every weekday until {LAST_DOOR_WORDS}.{" "}
+            {nextDoorSentence(now)}
           </p>
         </div>
         <div ref={envelope} className={styles["bannerEnvelope"]}>

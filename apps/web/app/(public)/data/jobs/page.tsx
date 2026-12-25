@@ -3,14 +3,16 @@ import type { Metadata } from "next";
 import { JobsDataPage } from "./JobsDataPage";
 import { DATA_LICENSE } from "./publicPage";
 
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { PUBLIC_RECORDS_CSV_PATH } from "@/publicRecords/counts";
 import { publishedPublicRecordCounts } from "@/publicRecords/read";
 import { IDA_PROJECTS, SLA_PENDING_LICENSES } from "@/publicRecords/sources";
@@ -34,15 +36,14 @@ const SITE_URL = PUBLIC_SITE_URL;
 const URL = `${SITE_URL}${DATA_JOBS_PATH}`;
 const TITLE = "Buffalo Jobs Data: every WNY job posting, open";
 
-function description(): string {
-  const summary = liveOpenJobsSummary();
+function description(summary: ReturnType<typeof liveOpenJobsSummary>): string {
   return metaDescription(
     `Download every Buffalo and Western New York job posting since ${summary.history.since}: ${summary.live.jobs.toLocaleString("en-US")} jobs listed today from ${summary.live.employers} employers, with full history. Free CSV and API, updated daily.`,
   );
 }
 
-export function generateMetadata(): Metadata {
-  const text = description();
+export async function generateMetadata(): Promise<Metadata> {
+  const text = description(liveOpenJobsSummary(await readJobsSnapshot()));
   return publicPageMetadata({
     title: { absolute: TITLE },
     description: text,
@@ -63,12 +64,13 @@ export function generateMetadata(): Metadata {
   });
 }
 
-export default function Page() {
-  const summary = liveOpenJobsSummary();
+export default async function Page() {
+  const jobs = await readJobsSnapshot();
+  const summary = liveOpenJobsSummary(jobs);
   const dataset = {
     "@type": "Dataset",
     name: "Buffalo Jobs Data",
-    description: description(),
+    description: description(summary),
     url: URL,
     license: DATA_LICENSE.url,
     isAccessibleForFree: true,
@@ -151,11 +153,11 @@ export default function Page() {
       />
       <JobsDataPage
         summary={summary}
-        preview={previewRows(liveOpenJobs(), 10)}
+        preview={previewRows(liveOpenJobs(jobs), 10)}
         reports={PUBLISHED_REPORTS}
         accuracy={latestPublishedWeek(JOBS_ACCURACY_HISTORY)}
         scorecard={publishedSourceScorecard()}
-        coverage={publishedRegionalCoverage()}
+        coverage={publishedRegionalCoverage(new Date(), jobs)}
         publicRecords={records}
       />
     </>

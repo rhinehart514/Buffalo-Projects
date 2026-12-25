@@ -14,29 +14,20 @@ import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Bot, Copy, Link2, UserRound } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { whyFailed } from "@/lib/http/whyFailed";
+import type { HandoffsRead } from "@/profile/ownerData";
 import { capital, doneWhenShort } from "@/profile/public/record/handoffWords";
-import type { People } from "@/projectRecord/contracts";
 import type { Closer } from "@/projectRecord/doneWhen";
 import type {
   ClosedHistory,
   CreatedHandoff,
-  HandoffRead,
   HandoffTarget,
 } from "@/projectRecord/handoffStore";
+import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
-/** What GET /api/projects/:id/handoffs answers. */
-export interface HandoffsRead {
-  readonly handoffs: readonly HandoffRead[];
-  readonly canHandTo: readonly HandoffTarget[];
-  readonly closers: readonly Closer[];
-  readonly people: People;
-}
-
 /*
- * Hand work off from a project (12/17): who takes it (your own agent with
+ * Hand work off from a project: who takes it (your own agent with
  * what it has closed here, anyone by a private link, someone else on the
  * project, or a Buffalo handle), the ask in a line, and what closes it: evidence one of the
  * project's own sources can show, or the asker's own word. Nothing is sent.

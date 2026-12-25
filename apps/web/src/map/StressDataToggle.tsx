@@ -5,11 +5,26 @@
  * fixtures in `stressData.ts`. The choice lives in `?data=`, so a reload keeps
  * it. Renders nothing, and reads nothing, in production.
  */
-import { useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 
-import { stressDataset, type StressDataset } from "./stressData";
+import {
+  stressDataset,
+  type StressDataset,
+  stressField,
+  stressInspector,
+} from "./stressData";
 
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import type {
+  PublicMapFieldProjection,
+  PublicMapObjectInspectorProjection,
+} from "@/search/projections";
 
 const CHANGE = "bp-stress-data";
 const ENABLED = process.env.NODE_ENV !== "production";
@@ -28,12 +43,40 @@ function readDataset(): StressDataset | null {
 }
 
 /** The fixture `?data=` selects, or null: always null on the server and in production. */
-export function useStressDataset(): StressDataset | null {
+function useStressDataset(): StressDataset | null {
   return useSyncExternalStore(
     ENABLED ? subscribe : () => () => undefined,
     ENABLED ? readDataset : () => null,
     () => null,
   );
+}
+
+/**
+ * The field the Map draws: the live one, or in development the fixture picked
+ * below, with the details of each record in it. The NODE_ENV checks are
+ * replaced at build time, so production bundles drop the fixtures entirely.
+ */
+export function useMapField(live: PublicMapFieldProjection) {
+  const dataset = useStressDataset();
+  const field = useMemo(
+    () =>
+      process.env.NODE_ENV !== "production" && dataset
+        ? stressField(live, dataset)
+        : live,
+    [dataset, live],
+  );
+  const shown = useRef({ dataset, field });
+  useEffect(() => {
+    shown.current = { dataset, field };
+  }, [dataset, field]);
+  const readFixture = useCallback(
+    (id: string): PublicMapObjectInspectorProjection | null =>
+      process.env.NODE_ENV !== "production" && shown.current.dataset
+        ? stressInspector(shown.current.field, shown.current.dataset, id)
+        : null,
+    [],
+  );
+  return { field, readFixture };
 }
 
 const OPTIONS = [

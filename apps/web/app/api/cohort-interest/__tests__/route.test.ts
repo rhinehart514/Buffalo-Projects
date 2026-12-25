@@ -1,24 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  enforceSpy,
   loggerErrorSpy,
   loggerWarnSpy,
   savePlanningSpy,
   submitSpy,
   verificationSpy,
 } = vi.hoisted(() => ({
-  enforceSpy: vi.fn().mockResolvedValue(null),
   loggerErrorSpy: vi.fn(),
   loggerWarnSpy: vi.fn(),
   savePlanningSpy: vi.fn().mockResolvedValue(true),
   submitSpy: vi.fn(),
   verificationSpy: vi.fn().mockResolvedValue({ sent: true }),
-}));
-
-vi.mock("@/lib/http/rateLimit", () => ({
-  enforce: enforceSpy,
-  ipIdentifier: () => "ip:test",
 }));
 
 vi.mock("@/incubator/interest", () => ({
@@ -36,6 +29,10 @@ vi.mock("@/utils/logger", () => ({
 
 import { isSameOriginCohortInterestRequest } from "../handler";
 import { POST } from "../route";
+
+import * as rateLimit from "@/services/http/rateLimit";
+
+const enforceSpy = vi.spyOn(rateLimit, "enforce");
 
 interface TestRequestBody {
   groups?: string[];

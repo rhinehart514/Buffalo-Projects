@@ -18,7 +18,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("profile owner authority", () => {
   it("shares one authenticated read and listener across owner controls", async () => {
     const detach = vi.fn();
-    const subscribe = vi.fn<SubscribeToOwnerAuth>(async (onUser) => {
+    const subscribe = vi.fn<SubscribeToOwnerAuth>((onUser) => {
       onUser({ getIdToken: async () => "viewer-token" });
       return detach;
     });
@@ -48,7 +48,7 @@ describe("profile owner authority", () => {
     const pending = new Promise<Response>((resolve) => {
       resolveResponse = resolve;
     });
-    const subscribe: SubscribeToOwnerAuth = async (callback) => {
+    const subscribe: SubscribeToOwnerAuth = (callback) => {
       onUser = callback;
       return () => undefined;
     };
@@ -69,7 +69,7 @@ describe("profile owner authority", () => {
 
   it("says it is still checking until auth answers, then visitor when nobody is signed in", async () => {
     let onUser: Parameters<SubscribeToOwnerAuth>[0] = () => undefined;
-    const subscribe: SubscribeToOwnerAuth = async (callback) => {
+    const subscribe: SubscribeToOwnerAuth = (callback) => {
       onUser = callback;
       return () => undefined;
     };
@@ -81,7 +81,7 @@ describe("profile owner authority", () => {
 
   it("stays checking while a signed-in reader's builder is read", async () => {
     let onUser: Parameters<SubscribeToOwnerAuth>[0] = () => undefined;
-    const subscribe: SubscribeToOwnerAuth = async (callback) => {
+    const subscribe: SubscribeToOwnerAuth = (callback) => {
       onUser = callback;
       return () => undefined;
     };
@@ -93,21 +93,5 @@ describe("profile owner authority", () => {
     act(() => onUser({ getIdToken: async () => "token" }));
     expect(screen.getByText("checking:alice")).toBeVisible();
     expect(await screen.findByText("visitor:alice")).toBeVisible();
-  });
-
-  it("detaches a subscription that attaches after the last owner control unmounts", async () => {
-    let resolveDetach: (value: () => void) => void = () => undefined;
-    const subscription = new Promise<() => void>((resolve) => {
-      resolveDetach = resolve;
-    });
-    const subscribe: SubscribeToOwnerAuth = () => subscription;
-    const detach = vi.fn();
-    const view = render(<Viewer handle="alice" subscribe={subscribe} />);
-    view.unmount();
-    await act(async () => {
-      resolveDetach(detach);
-      await subscription;
-    });
-    expect(detach).toHaveBeenCalledOnce();
   });
 });

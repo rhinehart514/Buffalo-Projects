@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 
-import styles from "./measures.module.css";
 import {
   dayWord,
   countsWords,
@@ -29,11 +28,6 @@ import {
   WeekBars,
 } from "@/components/patterns/Chart";
 import {
-  EmptySlot,
-  EvidenceBody,
-  EvidenceTip,
-} from "@/components/patterns/Instrument";
-import {
   agentMark,
   FILLS_LIVE,
   FILLS_PROGRESS,
@@ -52,8 +46,6 @@ import type { ProjectReadings } from "@/projectRecord/readings";
  * Went live the last 28 days (the glyph grid draws them), Pace this week
  * against the last four, everything else twelve weeks.
  */
-
-export { CrosshairProvider } from "@/components/patterns/Chart";
 
 /* ---------- a measure's value and chart ---------- */
 
@@ -438,57 +430,6 @@ function needOf(key: MeasureKey): keyof ProjectReadings["reports"] | null {
     return null;
   }
   return key === "happened" ? "live" : key === "agents" ? "saved" : "progress";
-}
-
-/** A measure's value over its chart, named above it in Peek and on a phone. */
-export function MeasureCell({
-  view,
-  height = 28,
-  title,
-  named = false,
-  compact = false,
-  changed = false,
-}: {
-  view: MeasureView;
-  height?: number;
-  title?: string;
-  named?: boolean;
-  /** A phone row: the name and value only, no words under them. */
-  compact?: boolean;
-  /** Something arrived here since the last look: outlined once. */
-  changed?: boolean;
-}) {
-  return (
-    <div
-      className={styles["cell"]}
-      data-tone={view.tone}
-      data-changed={changed ? "" : undefined}
-    >
-      {named ? (
-        <span className={styles["cellName"]}>{FORMULAS[view.key].name}</span>
-      ) : null}
-      {view.empty ? (
-        <EmptySlot sources={view.empty} size="cell" words={view.emptyWords} />
-      ) : (
-        <>
-          <span className={styles["figureLine"]}>
-            <span className={styles["figure"]}>
-              <EvidenceTip label={view.evidence.label} value={view.value}>
-                <EvidenceBody
-                  head={view.evidence.head}
-                  records={view.evidence.records}
-                />
-              </EvidenceTip>
-            </span>
-            {named && !compact ? (
-              <span className={styles["sub"]}>{view.sub}</span>
-            ) : null}
-          </span>
-          {view.chart(height, title)}
-        </>
-      )}
-    </div>
-  );
 }
 
 /** One lane per kind of evidence, day by day, for a project's timeline. */

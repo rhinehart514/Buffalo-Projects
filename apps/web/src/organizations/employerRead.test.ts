@@ -5,17 +5,16 @@ import {
   OPTIONAL_QUESTIONS,
   QUESTIONS_PER_READ,
   readStatus,
-  grantsOnDomain,
   recipientDomain,
   selectQuestions,
   summarizeRoles,
-  websiteDomain,
   whyLine,
   type EmployerReadLink,
 } from "./employerRead";
 import type { OpenRole } from "./openRolesRead";
 
 import type { PooledAsk } from "@/exchanges/pool";
+import { displayHost } from "@/lib/displayHost";
 
 const T0 = new Date("2026-11-10T15:00:00.000Z");
 const day = (n: number) =>
@@ -270,9 +269,9 @@ describe("where a link stands", () => {
 
 describe("whether the recipient is on the organization's own domain", () => {
   it("compares the email with the organization's website, not its apply links", () => {
-    expect(websiteDomain("https://www.moog.com/careers")).toBe("moog.com");
-    expect(websiteDomain("not a url")).toBeNull();
-    expect(websiteDomain(null)).toBeNull();
+    expect(displayHost("https://www.moog.com/careers")).toBe("moog.com");
+    expect(displayHost("not a url")).toBeNull();
+    expect(displayHost(null)).toBeNull();
     expect(recipientDomain("jane@moog.com", "moog.com")).toBe("same");
     expect(recipientDomain("jane@Careers.Moog.com", "moog.com")).toBe("same");
     expect(recipientDomain("jane@moog.com", "careers.moog.com")).toBe("same");
@@ -280,33 +279,5 @@ describe("whether the recipient is on the organization's own domain", () => {
     expect(recipientDomain("jane@notmoog.com", "moog.com")).toBe("different");
     expect(recipientDomain("jane@moog.com", null)).toBe("unknown");
     expect(recipientDomain("jane", "moog.com")).toBe("unknown");
-  });
-});
-
-describe("grantsOnDomain", () => {
-  it("grants an address on the site's domain or a subdomain of it", () => {
-    expect(grantsOnDomain("jane@moog.com", "moog.com")).toBe(true);
-    expect(grantsOnDomain("jane@careers.moog.com", "moog.com")).toBe(true);
-  });
-
-  it("never grants an address on a parent of the site's domain", () => {
-    expect(grantsOnDomain("jane@moog.com", "careers.moog.com")).toBe(false);
-    expect(grantsOnDomain("student@buffalo.edu", "cse.buffalo.edu")).toBe(
-      false,
-    );
-  });
-
-  it("sends schools, governments and shared hosts to review", () => {
-    expect(grantsOnDomain("student@buffalo.edu", "buffalo.edu")).toBe(false);
-    expect(grantsOnDomain("clerk@erie.gov", "erie.gov")).toBe(false);
-    expect(grantsOnDomain("a@shop.myshopify.com", "shop.myshopify.com")).toBe(
-      false,
-    );
-  });
-
-  it("grants nothing without a known site or a real address", () => {
-    expect(grantsOnDomain("jane@moog.com", null)).toBe(false);
-    expect(grantsOnDomain("jane", "moog.com")).toBe(false);
-    expect(grantsOnDomain("jane@notmoog.com", "moog.com")).toBe(false);
   });
 });

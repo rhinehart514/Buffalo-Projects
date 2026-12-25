@@ -1,8 +1,8 @@
 import type { OrganizationChanges } from "./changes";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
-import type { PublicOrganizationOffering } from "./offeringContracts";
 import { countLabel, eventDateLabel, nextOccurrence } from "./summary";
 
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import type { PublicOrganizationOffering } from "@/organizationRecord/offeringContracts";
 import { dayLabel, describeAge, type Freshness } from "@/record/freshness";
 
 /**

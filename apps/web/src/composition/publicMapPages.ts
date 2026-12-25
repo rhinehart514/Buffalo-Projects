@@ -1,6 +1,6 @@
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
-import { MAP_PATH } from "@/map/view";
+import { MAP_PATH } from "@/search/view";
 
 /** The home: "Build it in Buffalo." (12/21). */
 export function mapIndexPage(): PublicPageDescriptor {

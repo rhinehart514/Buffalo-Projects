@@ -1,7 +1,6 @@
 import { createReplyClaimHandler } from "./handler";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 const claim = createReplyClaimHandler();
 

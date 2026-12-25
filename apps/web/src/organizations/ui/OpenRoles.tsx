@@ -14,7 +14,6 @@ import {
   type PointerEvent,
 } from "react";
 
-import { shortDay } from "../employerAnswer";
 import {
   rolesSentence,
   type OpenRole,
@@ -33,7 +32,9 @@ import { RoleSheet } from "./RoleSheet";
 
 import { Button } from "@/components/ui/Button";
 import { shortPay } from "@/jobs/shortPay";
+import { shortDay } from "@/organizationRecord/employerAnswer";
 import { formatBuffaloDate } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /** One cell of the field, in the drawing's own units. */
 const STEP = 14;
@@ -238,7 +239,7 @@ export function OpenRoles({
     }
     const spanDays = Math.max(
       Math.ceil(
-        (Date.parse(read.asOf) - Date.parse(read.historyStart)) / 86_400_000,
+        (Date.parse(read.asOf) - Date.parse(read.historyStart)) / DAY_MS,
       ),
       ...dated.map((role) => role.days!),
     );

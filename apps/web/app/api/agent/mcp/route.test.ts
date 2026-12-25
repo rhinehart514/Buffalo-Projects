@@ -14,9 +14,12 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { handlePublicMcpRequest } from "../../../mcp/handler";
-import { PUBLIC_MCP_IDENTITY, PUBLIC_MCP_TOOLS } from "../../../mcp/serverCard";
+import {
+  PUBLIC_MCP_IDENTITY,
+  PUBLIC_MCP_TOOLS,
+} from "@/adapters/mcp/serverCard";
 
-import { createAgentMcpPostHandler } from "./handler";
+import { createAgentMcpPostHandler } from "@/adapters/mcp/endpoint";
 import { DELETE, GET } from "./route";
 
 import type { AgentCallInput } from "@/projectRecord/agentCallStore";

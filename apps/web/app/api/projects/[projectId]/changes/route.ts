@@ -1,4 +1,9 @@
-import { changesCursorSchema, recordIdSchema } from "@buffalo/schema";
+import {
+  type Answer,
+  type changesAnswerSchema,
+  changesCursorSchema,
+  recordIdSchema,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import { buildJson } from "@/lib/http/response";
@@ -33,11 +38,11 @@ export function GET(request: Request, context: RouteContext) {
       limit: url.searchParams.get("limit") ?? undefined,
     });
     return buildJson(
-      await readChanges(adminDb, grant, projectId, {
+      (await readChanges(adminDb, grant, projectId, {
         since: query.since,
         limit: query.limit,
         now: new Date(),
-      }),
+      })) satisfies Answer<typeof changesAnswerSchema>,
     );
   });
 }

@@ -4,19 +4,20 @@ import { TEAM_LIMITS, type RecordProject } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { RECORD_COLLECTIONS } from "./collectionsStore";
+import { RECORD_COLLECTIONS, findProject } from "./collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "./core";
+import { prepareMembers } from "./membersStore";
+import { deleteProjectTree } from "./projectTreeStore";
 import { readReadingsAfterCheck, type ProjectReadings } from "./readings";
-import { loadProject, prepareMembers } from "./store";
 
-// Which Team a Project is in (docs/product.md, 12/14). One document per
+// Which Team a Project is in (docs/product.md). One document per
 // project, keyed by its id, so a project is in one team at most. Only a person
 // who owns the project puts it in a team or takes it out; a team's owner can
 // also hand it back. A project stays in a team only while one of its owners
 // is on it. Deleting the project deletes the link (store.ts); deleting the
 // team returns every project to its owners and touches nothing else of them.
 //
-// Being on the team is working on its projects (12/15): while a project is in
+// Being on the team is working on its projects: while a project is in
 // a team, everyone on the team who isn't already on the project is on it as a
 // contributor, and `granted` names them, so leaving the team, taking the
 // project out or deleting the team takes away exactly those and nobody the
@@ -39,25 +40,6 @@ function ownersOf(project: RecordProject): string[] {
   return Object.entries(project.members).flatMap(([uid, role]) =>
     role === "owner" ? [uid] : [],
   );
-}
-
-/**
- * The project, or null only when it is really gone. Any other failure (a
- * timeout, a busy database) is thrown, so a passing error never takes a
- * project out of its team or the values written about it.
- */
-async function projectOrGone(
-  db: Firestore,
-  projectId: string,
-): Promise<RecordProject | null> {
-  try {
-    return await loadProject(db, projectId);
-  } catch (error) {
-    if (error instanceof RecordRuleBroken && error.code === "not-found") {
-      return null;
-    }
-    throw error;
-  }
 }
 
 function personOwning(grant: ActorGrant, project: RecordProject) {
@@ -83,7 +65,7 @@ export async function linkProjectToTeam(
   // The cap is a soft one: two moves at once may both land under it.
   const held = (await teamLinks(db, teamId)).length;
   return db.runTransaction(async (tx) => {
-    const project = await loadProject(db, projectId, tx).catch(() => null);
+    const project = await findProject(db, projectId, tx);
     if (!project || !project.members[grant.principalId]) {
       throw new RecordRuleBroken("not-found", "Project is unavailable");
     }
@@ -139,7 +121,7 @@ export async function unlinkProjectFromTeam(
         return false;
       }
       if (!teamOwner) {
-        const project = await loadProject(db, projectId, tx).catch(() => null);
+        const project = await findProject(db, projectId, tx);
         if (!project || !personOwning(grant, project)) {
           throw new RecordRuleBroken(
             "forbidden",
@@ -160,13 +142,29 @@ export async function unlinkProjectFromTeam(
 /**
  * A project leaves its team: the teammates the team put on it come off first,
  * then the link goes, so nobody keeps the project after the team lets it go.
+ * One whose owner has gone (a deleted account) and that only the team was on
+ * has nobody left, so it is deleted.
  */
 export async function releaseLink(
   db: Firestore,
   projectId: string,
   now: Date,
 ): Promise<void> {
-  await syncTeamAccess(db, projectId, null, now);
+  const link = linkSchema.safeParse(
+    (await links(db).doc(projectId).get()).data(),
+  ).data;
+  const project = link ? await findProject(db, projectId) : null;
+  if (
+    link &&
+    project &&
+    Object.entries(project.members).every(
+      ([uid, role]) => role === "contributor" && link.granted.includes(uid),
+    )
+  ) {
+    await deleteProjectTree(db, projectId);
+  } else {
+    await syncTeamAccess(db, projectId, null, now);
+  }
   await links(db).doc(projectId).delete();
 }
 
@@ -212,7 +210,7 @@ export async function readTeamProjects(
   const queue = [...all];
   const worker = async () => {
     for (let link = queue.shift(); link; link = queue.shift()) {
-      const project = await projectOrGone(db, link.projectId);
+      const project = await findProject(db, link.projectId);
       if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
         await releaseLink(db, link.projectId, now);
         released.push(link.projectId);
@@ -253,7 +251,7 @@ export async function releaseOwnerlessProjects(
 ): Promise<string[]> {
   const released: string[] = [];
   for (const link of await teamLinks(db, teamId)) {
-    const project = await projectOrGone(db, link.projectId);
+    const project = await findProject(db, link.projectId);
     if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
       await releaseLink(db, link.projectId, new Date());
       released.push(link.projectId);
@@ -293,18 +291,7 @@ export async function syncTeamAccess(
     const link = linkSchema.safeParse((await tx.get(ref)).data()).data;
     // Only a project that is really gone has no one to take off; any other
     // failure is thrown, so a link never goes while teammates keep the project.
-    let project: RecordProject | null = null;
-    if (link) {
-      try {
-        project = await loadProject(db, projectId, tx);
-      } catch (error) {
-        if (
-          !(error instanceof RecordRuleBroken && error.code === "not-found")
-        ) {
-          throw error;
-        }
-      }
-    }
+    const project = link ? await findProject(db, projectId, tx) : null;
     if (!project || !link) {
       return { added: [], removed: [] };
     }

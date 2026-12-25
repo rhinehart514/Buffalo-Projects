@@ -1,4 +1,4 @@
-import { z } from "zod";
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
 
 /** Every failure cause triage can name. Jev chooses among exactly these. */
 export const FAILURE_CAUSES = [
@@ -15,16 +15,15 @@ export const FAILURE_CAUSES = [
   "other",
 ] as const;
 
-export const FailureCauseSchema = z.enum(FAILURE_CAUSES);
+export type FailureCause = (typeof FAILURE_CAUSES)[number];
 
-export type FailureCause = z.infer<typeof FailureCauseSchema>;
-
-export interface RunbookStep {
+interface RunbookStep {
   summary: string;
   step: string;
   /**
-   * Report text that evidences this cause. Evidence quotes are always these
-   * matches, copied from the report by code, never written by a model.
+   * Report text that evidences this cause, for reasons no typed failure
+   * explains. Evidence quotes are always copied from the report by code,
+   * never written by a model.
    */
   evidence: readonly RegExp[];
 }
@@ -38,7 +37,7 @@ export const RUNBOOK: Record<FailureCause, RunbookStep> = {
   "robots-txt": {
     summary:
       "The source's robots.txt disallows a URL the collector needs, or could not be read, so nothing was fetched.",
-    step: "Disallowed: do not change the adapter or user agent to get around it. Add the source to src/jobs/pausedSources.ts and its collector record to excludedFromP0, or find an endpoint robots.txt allows or ask the owner for permission or a feed. Unreadable (5xx or no answer): wait for the next run; previous records are kept meanwhile.",
+    step: "Disallowed: do not change the adapter or user agent to get around it. Give the source a `paused` date and reason in src/jobs/sourceDefinitions.json, or find an endpoint robots.txt allows or ask the owner for permission or a feed. Unreadable (5xx or no answer): wait for the next run; previous records are kept meanwhile.",
     evidence: [
       /robots\.txt on \S+ disallows [^;—]+/,
       /robots\.txt on \S+ could not be read[^;—]*/,
@@ -77,7 +76,7 @@ export const RUNBOOK: Record<FailureCause, RunbookStep> = {
   },
   "rate-limited": {
     summary: "The source throttled the collector with HTTP 429.",
-    step: "Do not raise concurrency. Check the host throttle in src/jobs/collectors/http.ts: several sources on one Workday data center (wd5) share one limit. The next run retries after Retry-After.",
+    step: "Do not raise concurrency. Check the host throttle in src/lib/http/hostThrottle.ts: several sources on one Workday data center (wd5) share one limit. The next run retries after Retry-After.",
     evidence: [/request failed with HTTP 429/, /too many requests/i],
   },
   "auth-or-bot-wall": {
@@ -122,16 +121,79 @@ export const RUNBOOK: Record<FailureCause, RunbookStep> = {
   },
 };
 
-/** Distinct report text that evidences `cause`, in report order, at most 3. */
+function httpCause(status: number | null): FailureCause | null {
+  if (status === 429) {
+    return "rate-limited";
+  }
+  if (status === 401 || status === 403) {
+    return "auth-or-bot-wall";
+  }
+  if (status === 404 || status === 410) {
+    return "site-changed";
+  }
+  return status !== null && status >= 500 ? "timeout-or-network" : null;
+}
+
+/** The cause a failure's code names; null leaves its message to the patterns. */
+function typedCause({
+  code,
+  httpStatus,
+}: CollectorFailure): FailureCause | null {
+  switch (code) {
+    case "robots_disallowed":
+    case "robots_unavailable":
+      return "robots-txt";
+    case "unapproved_host":
+      return "host-policy";
+    case "truncated":
+      return "pagination-mismatch";
+    case "challenged":
+      return "auth-or-bot-wall";
+    case "invalid_json":
+      return "site-changed";
+    case "timeout":
+    case "aborted":
+    case "fetch":
+      return "timeout-or-network";
+    case "http":
+      return httpCause(httpStatus);
+    case "invalid_response":
+    case "invalid_url":
+    case "response_too_large":
+    case "organization_mismatch":
+      return null;
+  }
+}
+
+/** Distinct report text that evidences `cause`, at most 3, typed failures first. */
 export function evidenceFor(
   cause: FailureCause,
   failureText: readonly string[],
+  failures: readonly CollectorFailure[] = [],
 ): string[] {
   const quotes: string[] = [];
   const patterns = RUNBOOK[cause].evidence.map(
     (pattern) => new RegExp(pattern.source, `${pattern.flags}g`),
   );
-  for (const line of failureText) {
+  let unexplained = failureText;
+  for (const failure of failures) {
+    const typed = typedCause(failure);
+    // Only the failures the report gave as its reason are evidence for it.
+    if (!typed || !failureText.some((line) => line.includes(failure.message))) {
+      continue;
+    }
+    unexplained = unexplained.map((line) => line.replace(failure.message, ""));
+    if (typed === cause) {
+      const quote =
+        patterns
+          .map((pattern) => failure.message.match(pattern)?.[0].trim())
+          .find(Boolean) ?? failure.message;
+      if (!quotes.includes(quote)) {
+        quotes.push(quote);
+      }
+    }
+  }
+  for (const line of unexplained) {
     for (const global of patterns) {
       for (const match of line.matchAll(global)) {
         const quote = match[0].trim();
@@ -147,9 +209,10 @@ export function evidenceFor(
 /** The first cause, in runbook order, with evidence in the report. */
 export function ruleCause(
   failureText: readonly string[],
+  failures: readonly CollectorFailure[] = [],
 ): { cause: FailureCause; evidence: string[] } | null {
   for (const cause of FAILURE_CAUSES) {
-    const evidence = evidenceFor(cause, failureText);
+    const evidence = evidenceFor(cause, failureText, failures);
     if (evidence.length > 0) {
       return { cause, evidence };
     }

@@ -17,7 +17,7 @@ import {
   PlateHeader,
   PlateTitle,
 } from "@/components/ui/Plate";
-import { ANIMATIONS } from "@/lib/animations";
+import { enter } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 /** Sentence-case context line above the title; no tracked caps. */
@@ -111,7 +111,7 @@ export function AuthAlert({
   const reduce = useReducedMotion() ?? false;
   return (
     <m.div
-      variants={ANIMATIONS.enter.resolve(reduce)}
+      variants={enter.resolve(reduce)}
       initial="initial"
       animate="animate"
       exit="exit"

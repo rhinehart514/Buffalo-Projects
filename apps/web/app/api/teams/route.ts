@@ -1,3 +1,5 @@
+import type { Answer, teamsAnswerSchema } from "@buffalo/schema";
+
 import { recordRequest } from "@/exchanges/http";
 import { buildJson } from "@/lib/http/response";
 import { recordRoute, readRecordBody } from "@/projectRecord/http";
@@ -16,7 +18,9 @@ export const runtime = "nodejs";
 export function GET(request: Request) {
   if ((request.headers.get("Authorization") ?? "").startsWith("Bearer bpk_")) {
     return recordRoute(request, async (grant) =>
-      buildJson({ teams: await listTeams(adminDb, grant) }),
+      buildJson({ teams: await listTeams(adminDb, grant) } satisfies Answer<
+        typeof teamsAnswerSchema
+      >),
     );
   }
   return recordRequest(request, async (uid) => {

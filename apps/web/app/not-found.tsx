@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 import { NotFoundContent } from "./NotFoundContent";
 
-import { PublicShell } from "@/components/public/PublicShell";
-import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
+import { PublicShell } from "@/shell/PublicShell";
+import { PublicShellFooter } from "@/shell/PublicShellFooter";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {

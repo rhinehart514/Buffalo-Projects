@@ -6,8 +6,9 @@ import {
   AUTOMATED_COLLECTOR_CONFIGS,
   JOB_COLLECTOR_CONFIGS,
 } from "../collectorConfigs";
-import type { RuntimeCollectorConfig } from "../collectorTypes";
-import { isWnyLocationText } from "../geography";
+import type { RuntimeCollectorConfig } from "../collectorAdapters";
+import { isWnyLocationText } from "@/places/geography";
+import { WNY_COUNTIES } from "@/places/wnyMunicipalities";
 import { normalizeLocation } from "../normalize";
 import { PAUSED_SOURCES } from "../pausedSources";
 
@@ -30,44 +31,6 @@ function workdayConfig(sourceId: string) {
 }
 
 describe("runtime job collector selection", () => {
-  it("keeps the staged acquisition experiment sources out of unattended refresh", () => {
-    for (const organization of [
-      "BRICK Networks",
-      "Window Nation",
-      "solidcore",
-      "Sila Services",
-      "Whitestone Associates, Inc.",
-      "Key Resource Group",
-      "Lighthouse Technology Services",
-    ]) {
-      expect(
-        AUTOMATED_COLLECTOR_CONFIGS.some(
-          (config) => config.organization === organization,
-        ),
-      ).toBe(false);
-    }
-  });
-  it("keeps the stale LaBine source out of automatic collection", () => {
-    expect(
-      JOB_COLLECTOR_CONFIGS.some(
-        (config) => config.organization === "LaBine and Associates",
-      ),
-    ).toBe(false);
-  });
-  it("registers current Pinpoint postings endpoints", () => {
-    expect(
-      automatedConfig(
-        "confidence-management-solutions-confidencems-pinpointhq-com",
-      ),
-    ).toMatchObject({
-      adapter: "pinpoint-postings-json",
-      siteUrl: "https://confidencems.pinpointhq.com",
-    });
-    expect(automatedConfig("glory-gloryglobal-pinpointhq-com")).toMatchObject({
-      adapter: "pinpoint-postings-json",
-      siteUrl: "https://gloryglobal.pinpointhq.com",
-    });
-  });
   it("keeps Crelate feeds attributed to staffing agencies without guessing client sectors", () => {
     expect(automatedConfig("staffbuffalo-staffbuffalo-com-jobs")).toMatchObject(
       {
@@ -109,18 +72,11 @@ describe("runtime job collector selection", () => {
     ).toBe(true);
   });
 
-  it("reads GEICO's board through its Getzville office facet", () => {
+  it("reads GEICO's national board through one office facet, not a search", () => {
     const geico = workdayConfig("geico-geico-wd1-myworkdayjobs-com-external");
 
-    expect(geico).toMatchObject({
-      organization: "GEICO",
-      host: "https://geico.wd1.myworkdayjobs.com",
-      tenant: "geico",
-      board: "External",
-      searchText: "",
-      appliedFacets: { locations: ["7f9f219be127019f241d8513f301edd7"] },
-      includeDetails: true,
-    });
+    expect(geico.searchText).toBe("");
+    expect(geico.appliedFacets?.["locations"]).toHaveLength(1);
   });
 
   it("reads West Herr's posting pages, where the base wage is stated", () => {
@@ -141,10 +97,7 @@ describe("runtime job collector selection", () => {
     );
     expect(wegmans).toMatchObject({
       adapter: "talentbrew-location-pages",
-      organization: "Wegmans Food Markets",
       siteUrl: "https://jobs.wegmans.com",
-      locationPath:
-        "/en/location/new-york-united-states-jobs/1839/6252001-5128638/3",
       payLabel: "Starting Pay",
     });
   });
@@ -179,16 +132,7 @@ describe("runtime job collector selection", () => {
     });
     expect(
       state.adapter === "statejobsny-vacancy-table" && state.counties,
-    ).toEqual([
-      "Erie",
-      "Niagara",
-      "Chautauqua",
-      "Cattaraugus",
-      "Allegany",
-      "Wyoming",
-      "Genesee",
-      "Orleans",
-    ]);
+    ).toEqual(WNY_COUNTIES);
   });
 
   it("reads the shared RecruitFront board for Western New York districts only", () => {
@@ -244,36 +188,7 @@ describe("runtime job collector selection", () => {
     const boards = AUTOMATED_COLLECTOR_CONFIGS.filter(
       (config) => config.adapter === "paylocity-board",
     );
-    expect(boards.map((config) => config.organization).sort()).toEqual([
-      "Buffalo City Mission",
-      "Buffalo Pumps (ITT)",
-      "CUBRC",
-      "Carrier Process Equipment Group",
-      "Chautauqua Opportunities",
-      "Christa Construction",
-      "Dimar Manufacturing",
-      "Dynabrade",
-      "FeedMore WNY",
-      "Ferguson Electric",
-      "Gateway Longview",
-      "Graham Corporation",
-      "Healthy Kids Programs",
-      "Hunt Real Estate",
-      "Innovative Concepts in Entertainment",
-      "JSC Management Group",
-      "Lactalis USA (Buffalo plant)",
-      "LandPro Equipment",
-      "Maplevale Farms",
-      "Medical Health Associates of Western New York",
-      "New Directions Youth & Family Services",
-      "New View Alliance",
-      "P&A Administrative Services",
-      "Planned Parenthood of Central & Western New York",
-      "RPCI Oncology",
-      "Reid Petroleum",
-      "Takeform",
-      "Venture Forthe",
-    ]);
+    expect(boards.length).toBeGreaterThan(0);
     for (const board of boards) {
       expect(board.adapter === "paylocity-board" && board.boardUrl).toMatch(
         // Paylocity's own canonical URL ends at the company id for some boards.

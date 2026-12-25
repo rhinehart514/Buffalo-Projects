@@ -3,12 +3,13 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { directoryFigures, directoryItem, websiteHost } from "./directoryItems";
+import { directoryFigures, directoryItem } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
 import { metadata } from "./page";
 import { organizationsCollectionJsonLd } from "./structuredData";
 
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import { displayHost } from "@/lib/displayHost";
 
 /** The grid keeps its sort in the address, so it renders under nuqs. */
 function render(page: ReactElement) {
@@ -159,7 +160,7 @@ describe("OrganizationsPage", () => {
       location: null,
       confirmedAt: null,
     });
-    expect(websiteHost("not a url")).toBeNull();
+    expect(displayHost("not a url")).toBeNull();
     // The logo we hold for it, by its name; letters for one we hold none for.
     expect(directoryItem(organization("no-logo-held", [])).mark).toBeNull();
     const tapecon = organization("tapecon", []);

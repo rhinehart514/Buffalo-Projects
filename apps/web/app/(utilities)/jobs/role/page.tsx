@@ -11,12 +11,10 @@ import {
 } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { breadcrumbList } from "@/lib/jsonLd";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import type { JobRoleSummary } from "@/queries/jobRoles";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -27,12 +25,12 @@ export const revalidate = 86400;
 const PATH = "/jobs/role";
 const TITLE = "Buffalo Jobs by Role";
 
-function indexableRoles(): readonly JobRoleSummary[] {
-  return getJobRoles().roles.filter((role) => role.indexable);
+async function indexableRoles(): Promise<readonly JobRoleSummary[]> {
+  return (await getJobRoles()).roles.filter((role) => role.indexable);
 }
 
-export function generateMetadata(): Metadata {
-  const roles = indexableRoles();
+export async function generateMetadata(): Promise<Metadata> {
+  const roles = await indexableRoles();
   const title = pageTitle(TITLE);
   const description = metaDescription(
     `Current Buffalo and WNY openings in ${roles.length} roles, including ${roles
@@ -82,9 +80,9 @@ function byMajorGroup(roles: readonly JobRoleSummary[]) {
   );
 }
 
-export default function JobRolesPage() {
-  const { checkedAt } = getJobRoles();
-  const roles = indexableRoles();
+export default async function JobRolesPage() {
+  const { checkedAt } = await getJobRoles();
+  const roles = await indexableRoles();
   const openings = roles.reduce((total, role) => total + role.openings, 0);
   const url = `${SITE_URL}${PATH}`;
   const structuredData = {

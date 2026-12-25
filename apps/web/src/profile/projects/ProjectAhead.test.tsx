@@ -63,6 +63,41 @@ it("says what changed about an added thing, and lets its team take it off", asyn
   ).toBeInTheDocument();
 });
 
+it("says when we can't check an added thing, and when it was last seen", async () => {
+  show("unread", true, [
+    item({
+      path: "/jobs/baker",
+      kind: "job",
+      title: "Baker",
+      state: "unchecked",
+      seenAt: "2026-12-03T17:00:00.000Z",
+    }),
+    item({ path: "/events/night", kind: "event", state: "unchecked" }),
+    item({ path: "/jobs/welder", kind: "job", title: "Welder" }),
+  ]);
+  expect(await screen.findByRole("link", { name: /Baker/u })).toHaveTextContent(
+    "We can’t check this right now. Last seen Dec 3",
+  );
+  expect(screen.getByText("We can’t check this right now")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Welder/u })).not.toHaveTextContent(
+    "check this",
+  );
+});
+
+it("puts a program that opens later in the week it opens, and says the day", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T17:00:00Z") });
+  show("opens", true, [
+    item({ opensAt: "2027-01-11" }),
+    item({ path: "/funding/rolling", title: "Rolling Loan" }),
+  ]);
+  const card = await screen.findByRole("link", { name: /Soon Grant/u });
+  vi.useRealTimers();
+  expect(card).toHaveTextContent("Opens Jan 11 · $100,000");
+  const week = screen.getByText("Jan 11").closest("li");
+  expect(week).toContainElement(card);
+  expect(week).not.toHaveTextContent("Rolling Loan");
+});
+
 it("gives a viewer the same cards and no way to change them", async () => {
   show("p2", false, [item({})]);
   expect(await screen.findByText("Soon Grant")).toBeInTheDocument();

@@ -12,9 +12,8 @@ import {
 import { z } from "zod";
 
 import { addPath } from "./addedClient";
-import { AGENT_LINE, agentLine } from "./agentLine";
 import { markKeepHandoff, takeKeepHandoff } from "./keepHandoff";
-import { CrosshairProvider, measureViews } from "./measures/charts";
+import { measureViews } from "./measures/charts";
 import { dateWord, dayWord, FORMULAS, hourWord, times } from "./measures/words";
 import styles from "./Onboarding.module.css";
 import { amountWords, FundingAsk, RouteView } from "./Route";
@@ -27,19 +26,24 @@ import {
   WantsChoice,
 } from "./Wants";
 
+import { agentLine } from "@/builders/agentLine";
+import type { Want } from "@/builders/wants";
 import { CopyButton } from "@/components/common/CopyButton";
-import { HeatGrid } from "@/components/patterns/Chart";
+import { CrosshairProvider, HeatGrid } from "@/components/patterns/Chart";
 import { BrandMark, StageGlyph } from "@/components/patterns/Instrument";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
+import type { keepProjectDoor } from "@/composition/keepProjectDoor";
+import { doorIntent } from "@/emailDoor/contracts";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import type { FundingAnswers } from "@/funding/fit";
 import { type Heading } from "@/funding/route";
 import { bringHref, companyLinesOf, ideaHref } from "@/funding/routeLink";
 import { Github } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import type { AroundItem } from "@/listings/item";
 import { fetchYourProjects } from "@/profile/ownerData";
@@ -51,13 +55,12 @@ import {
   setProjectHeading,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
-import { weekApi } from "@/profile/week/weekApi";
 import { withPicks } from "@/projectRecord/added";
 import type { RepoPreview } from "@/projectRecord/read/preview";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { bringList, repoFullName } from "@/projectRecord/repoName";
 import { useAuthStore } from "@/stores/authStore";
-import type { Want } from "@/week/wants";
+import { weekApi } from "@/week/weekApi";
 
 /*
  * Starting a project, in one modal (Jacob, 12/14: one flow), each step built
@@ -75,8 +78,6 @@ import type { Want } from "@/week/wants";
  */
 
 export type OnboardingStep = "agent" | "reading" | "wants" | "keep";
-
-export { AGENT_LINE, agentLine };
 
 /** What an older link's heading says they want, for links made before wants. */
 function wantsOfHeading(heading: Heading | null): Want[] {
@@ -404,17 +405,14 @@ export function Onboarding({
   // Emailed, opening the link keeps all of it: the words or repositories,
   // where they're going and the answers. What they want rides in this
   // browser, saved the moment they're signed in.
-  const intent = {
-    kind: "keepProject",
-    payload: {
-      ...(said ? { said } : { repos: read.map((p) => p.fullName) }),
-      // Left out of the JSON when unset.
-      heading: note ?? undefined,
-      lines: companyLinesOf(answers),
-      picks: picks.length ? picks.map((item) => item.path) : undefined,
-      wants: wants.length ? [...wants] : undefined,
-    },
-  };
+  const intent = doorIntent<typeof keepProjectDoor>("keepProject", {
+    ...(said ? { said } : { repos: read.map((p) => p.fullName) }),
+    // Left out of the JSON when unset.
+    heading: note ?? undefined,
+    lines: companyLinesOf(answers),
+    picks: picks.length ? picks.map((item) => item.path) : undefined,
+    wants: wants.length ? [...wants] : undefined,
+  });
   const isAre = keeping_n === 1 ? "it’s" : "they’re";
 
   const bring = (next: readonly string[]) => {
@@ -476,7 +474,7 @@ export function Onboarding({
                   <div ref={emailRef} className={styles["email"]}>
                     <EmailDoorField
                       intent={intent}
-                      returnTo="/projects"
+                      returnTo={PROJECTS_PATH}
                       submitLabel="Send link"
                       sentNote={`Open the link and ${isAre} kept${wants.length ? ", with what you want" : ""}.`}
                       onSent={() => stashWants(wants)}
@@ -622,7 +620,7 @@ function AgentStep({
             It finds what you’re working on and hands back one link to paste
             here. No agent at hand? See{" "}
             <a
-              href={`/projects?bring=${EXAMPLE.join(",")}`}
+              href={`${PROJECTS_PATH}?bring=${EXAMPLE.join(",")}`}
               onClick={(event) => {
                 event.preventDefault();
                 onBring(EXAMPLE);
@@ -1029,6 +1027,12 @@ function KeepStep({
                     : "programs’ stated rules fit"}{" "}
                   {fits} today
                 </>
+              ) : route.check.length ? (
+                <>
+                  <em>{route.check.length}</em>{" "}
+                  {route.check.length === 1 ? "program" : "programs"} to check
+                  on their own page first
+                </>
               ) : (
                 <>
                   <em>{route.open.length}</em>{" "}
@@ -1039,6 +1043,9 @@ function KeepStep({
             }
             sentence={[
               ...amountWords(route.meets),
+              met && route.check.length
+                ? `Check their page first for ${route.check.length} more.`
+                : null,
               route.next
                 ? `Next deadline: ${route.next.name}, in ${times(route.next.daysLeft ?? 0, "day")}.`
                 : null,
@@ -1082,7 +1089,13 @@ function KeepStep({
           onAnswer={onAnswers}
         />
       ) : null}
-      <RouteRows wants={wants} from={from} route={route} around={around} />
+      <RouteRows
+        wants={wants}
+        from={from}
+        route={route}
+        answers={answers}
+        around={around}
+      />
     </>
   );
 }

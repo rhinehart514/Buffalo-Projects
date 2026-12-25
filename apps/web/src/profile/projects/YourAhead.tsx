@@ -3,12 +3,13 @@
 import { useEffect, useMemo } from "react";
 
 import { useAddedAcross } from "./addedClient";
-import { newsOf } from "./ProjectAhead";
+import { standingOf } from "./ProjectAhead";
 import styles from "./ProjectAhead.module.css";
 import { type AheadItem, WeekAhead } from "./WeekAhead";
 
 import { SectionHead } from "@/components/patterns/PageHead";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { aheadDay } from "@/listings/item";
 import type { AddedItem } from "@/projectRecord/added";
 
 const WEEKS = 4;
@@ -33,7 +34,7 @@ export function datesAcross(
       const held = byPath.get(item.path);
       if (held) {
         held.names.push(name);
-      } else if (item.date) {
+      } else if (aheadDay(item)) {
         byPath.set(item.path, { item, names: [name] });
       }
     }
@@ -42,9 +43,9 @@ export function datesAcross(
     .map(({ item, names }) => ({
       ...item,
       note: `For ${names.join(", ")}`,
-      news: newsOf(item),
+      ...standingOf(item),
     }))
-    .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+    .sort((a, b) => (aheadDay(a) ?? "").localeCompare(aheadDay(b) ?? ""));
 }
 
 /** Whether there were dates here the last time this browser looked. */

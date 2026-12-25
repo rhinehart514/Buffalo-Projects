@@ -1,12 +1,7 @@
+import { decodeHtmlEntities } from "@buffalo/schema";
+
 import { withoutDateZone } from "./activeEvidence";
-import { canonicalizeText, canonicalEmployer } from "./employerIdentity";
-import {
-  isStandaloneWnyPlace,
-  isWnyLocationText,
-  separateStateCode,
-  trailingWnyPlace,
-  usStateCode,
-} from "./geography";
+import { canonicalizeText } from "./canonicalText";
 import {
   normalizeImageProvenance,
   normalizeImageReviewState,
@@ -44,7 +39,15 @@ import type {
 } from "./types";
 import { normalizedLocationWorkMode } from "./workMode";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
+import {
+  isStandaloneWnyPlace,
+  isWnyLocationText,
+  separateStateCode,
+  trailingWnyPlace,
+  usStateCode,
+} from "@/places/geography";
+import { stableJobId } from "@/publicData/jobIds";
+import { DAY_MS } from "@/time/duration";
 
 const UNKNOWN_SOURCE_ID = "unknown";
 
@@ -70,34 +73,6 @@ function readString(
   return record ? trimOrNull(record[key]) : null;
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector identifiers remain untrusted until normalized here.
-function normalizeIdPart(value: unknown): string | null {
-  const trimmed = trimOrNull(value);
-  if (!trimmed) {
-    return null;
-  }
-
-  return trimmed
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-/**
- * Create an ID that is stable across collection runs and independent of a
- * posting's title, pay, or current URL.
- */
-export function stableJobId(
-  sourceId: string | null | undefined,
-  externalId: string | null | undefined,
-): string | null {
-  const sourcePart = normalizeIdPart(sourceId);
-  const externalPart = normalizeIdPart(externalId);
-
-  return sourcePart && externalPart ? `${sourcePart}:${externalPart}` : null;
-}
-
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector titles remain untrusted until canonicalized here.
 export function canonicalTitle(value: unknown): string | null {
   return canonicalizeText(trimOrNull(value));
@@ -110,7 +85,7 @@ export function titleEmployerFingerprint(
   employer: unknown,
 ): string | null {
   const titlePart = canonicalTitle(title);
-  const employerPart = canonicalEmployer(trimOrNull(employer));
+  const employerPart = canonicalizeText(trimOrNull(employer));
 
   if (!titlePart && !employerPart) {
     return null;
@@ -841,7 +816,7 @@ function unknownSource(sourceId: string): JobSource {
   };
 }
 
-export function normalizeJobSource(
+function normalizeJobSource(
   input: JobSource | RawJobSource | string | null | undefined,
   fallbackSourceId?: string | null,
 ): JobSource {
@@ -876,7 +851,7 @@ export function normalizeJobSource(
   };
 }
 
-export interface DuplicateClusteringInput {
+interface DuplicateClusteringInput {
   title?: string | null;
   employer?: string | null;
   canonicalTitle?: string | null;
@@ -893,7 +868,7 @@ export function duplicateClusteringKey(
   input: DuplicateClusteringInput,
 ): string {
   const title = canonicalTitle(input.canonicalTitle ?? input.title);
-  const employer = canonicalEmployer(input.canonicalEmployer ?? input.employer);
+  const employer = canonicalizeText(input.canonicalEmployer ?? input.employer);
   const location = normalizeLocation(input.location);
   const locationPart = canonicalizeText(
     [location.city, location.region, location.postalCode]
@@ -927,7 +902,6 @@ export function postingText(value: string | null): string | null {
 
 /** A hiring system's deadline further than this past the posted date is its default. */
 const MAX_DEADLINE_DAYS = 366;
-const DAY_MS = 86_400_000;
 
 /**
  * The hiring system's deadline, unless it cannot be a real one: isolved
@@ -976,7 +950,7 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     raw.imageReviewState,
   );
   const canonicalTitleValue = canonicalTitle(title);
-  const canonicalEmployerValue = canonicalEmployer(employer);
+  const canonicalEmployerValue = canonicalizeText(employer);
   const titleEmployerValue = titleEmployerFingerprint(title, employer);
 
   return {

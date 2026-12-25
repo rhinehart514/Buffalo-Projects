@@ -3,6 +3,7 @@ import { hostSlugLookup } from "../../_components/topicData";
 import { buildHolidayThemePage } from "@/events/holidayPages";
 import { findHolidayTheme, HOLIDAY_THEME_SLUGS } from "@/events/holidays";
 import { readEventContext } from "@/events/readContext";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   SHARE_CARD_SIZE,
   SHARE_CARD_TYPE,
@@ -34,13 +35,16 @@ export default async function HolidayCard({
       cacheSeconds: revalidate,
     });
   }
-  const context = await readEventContext();
+  const [jobs, context] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   const page = buildHolidayThemePage(
     theme,
     context.events,
     context.today,
     context.snapshot.generatedAt,
-    hostSlugLookup(),
+    hostSlugLookup(jobs, context),
   );
   // The same show listed by two sources ("Band" and "Band – NYE Run" on
   // one date) names one line: a later name that extends an earlier one on

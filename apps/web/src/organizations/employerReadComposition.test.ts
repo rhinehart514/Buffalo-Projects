@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import type { OrganizationPublicProjectionV1 } from "./contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import {
   createEmployerRead,
   FIRST_ASK_CREATOR,
@@ -16,9 +16,9 @@ import { createOrganizationAdjustments } from "./adjustments";
 import { createEmployerEmailStore } from "./employerEmailStore";
 import { createEmployerReadStore } from "./employerReadStore";
 import { readRoleAnswers } from "./roleAnswersRead";
-import { organizationRecordFixture } from "./testFixtures";
+import { organizationRecordFixture } from "@/organizationRecord/testFixtures";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import { createExchange, listExchanges } from "@/exchanges/store";
 import {
   answerPooledAsks,

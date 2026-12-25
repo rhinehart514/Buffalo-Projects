@@ -76,7 +76,7 @@ describe("buildCalendarFeed", () => {
       "DTSTAMP:20261030T152438Z",
     ]);
     expect(() => buildCalendarFeed([], "2026-10-30", "invalid")).toThrow(
-      "valid generatedAt",
+      "valid timestamp",
     );
   });
 

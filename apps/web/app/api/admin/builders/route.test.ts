@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
 vi.mock("@/builders/service", () => ({
   listBuildersForAdmin: vi.fn(),
 }));
 
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { listBuildersForAdmin } from "@/builders/service";
+import { signInAsAdmin } from "@/test/adminNetworkFixture";
 import { GET } from "./route";
 
 const secretBearingBuilder = {
@@ -37,7 +36,7 @@ const secretBearingBuilder = {
 describe("/api/admin/builders", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAdmin).mockResolvedValue({ uid: "admin-1" } as never);
+    signInAsAdmin();
   });
 
   it("returns only the operational Builder projection", async () => {
@@ -47,7 +46,9 @@ describe("/api/admin/builders", () => {
     });
 
     const response = await GET(
-      new Request("https://example.com/api/admin/builders"),
+      new Request("https://example.com/api/admin/builders", {
+        headers: { Authorization: "Bearer admin-token" },
+      }),
     );
     const payload = await response.json();
 
@@ -86,7 +87,9 @@ describe("/api/admin/builders", () => {
     });
 
     const response = await GET(
-      new Request("https://example.com/api/admin/builders"),
+      new Request("https://example.com/api/admin/builders", {
+        headers: { Authorization: "Bearer admin-token" },
+      }),
     );
 
     expect(response.status).toBe(200);

@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 import { jobPath, sectorCollectionPath } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
-import { getJobFacetPage, getPartTimeTownPage } from "./jobFacets";
-import { getBuffaloNowProjection } from "./buffaloNow";
+import { getJobFacetPage, getTownFacetPage } from "./jobFacets";
 import {
   getJobCollectionProjection,
   listJobBrowseLinks,
   listJobCollectionSlugs,
 } from "./jobCollections";
+import { bundledProjection } from "@/test/publishedReads";
 
 const SNAPSHOT_READ_AT = new Date(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
@@ -22,7 +22,7 @@ const SNAPSHOT_READ_ISO = SNAPSHOT_READ_AT.toISOString();
 
 describe("public Job collection projections", () => {
   it("derives a source-backed employer collection from Buffalo Now", () => {
-    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const now = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     const employer = now.data.jobs
       .find((job) => job.employerPath)
       ?.employerPath.split("/")
@@ -53,7 +53,7 @@ describe("public Job collection projections", () => {
   });
 
   it("publishes canonical route slugs for every collection family", () => {
-    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const now = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
 
     expect(listJobCollectionSlugs("employer", now).length).toBeGreaterThan(0);
     expect(listJobCollectionSlugs("location", now)).toContain("buffalo");
@@ -61,7 +61,7 @@ describe("public Job collection projections", () => {
   });
 
   it("keeps raw street and postal details outside grouped Explore records", () => {
-    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const now = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     const buffalo = getJobCollectionProjection("location", "buffalo", now);
     expect(buffalo).not.toBeNull();
     expect(
@@ -74,7 +74,7 @@ describe("public Job collection projections", () => {
   });
 
   it("counts each source's stated schedule and links a town to other towns", () => {
-    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const now = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     const buffalo = getJobCollectionProjection("location", "buffalo", now);
     if (!buffalo) {
       throw new Error("Expected a Buffalo location collection");
@@ -102,7 +102,7 @@ describe("public Job collection projections", () => {
   });
 
   it("links town and field pages to indexable role pages", () => {
-    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const now = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     const roleCounts = new Map(
       listJobCollectionSlugs("role", now).map((slug) => [
         `/jobs/role/${slug}`,
@@ -173,7 +173,7 @@ describe("public Job collection projections", () => {
         }),
       );
     try {
-      const now = getBuffaloNowProjection("2026-08-11", readAt);
+      const now = bundledProjection("2026-08-11", readAt);
       expect(now.data.jobs.map((job) => job.detailPath)).toEqual([
         jobPath(current),
       ]);
@@ -189,7 +189,7 @@ describe("public Job collection projections", () => {
       }
       for (const page of [
         getJobFacetPage("part-time", now),
-        getPartTimeTownPage("buffalo", now),
+        getTownFacetPage("part-time", "buffalo", now),
       ]) {
         expect(page?.projection.data.jobs.map((job) => job.detailPath)).toEqual(
           [jobPath(current)],
@@ -205,7 +205,7 @@ describe("public Job collection projections", () => {
 describe("the unknown sector", () => {
   // No source named these jobs' field, so "Unknown jobs" is never a page.
   function withUnknownSector() {
-    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const now = bundledProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     // Six Buffalo jobs whose source named no field, so a town page holds some.
     let left = 6;
     const jobs = now.data.jobs.map((job) =>

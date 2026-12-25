@@ -6,6 +6,7 @@ import {
   DetailSection,
 } from "@/components/patterns/Detail";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
+import { publicPageUrl } from "@/lib/publicPages";
 
 type LegalSection = {
   heading: string;
@@ -37,7 +38,7 @@ export function PublicLegalPage({
   children?: ReactNode;
 }) {
   const structuredData = webPageJsonLd({
-    url: `https://buffaloprojects.com${path}`,
+    url: publicPageUrl(path),
     name: title,
     description,
     dateModified: updatedAt,

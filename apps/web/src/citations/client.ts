@@ -6,7 +6,7 @@ import {
   type CitationKitView,
 } from "./contracts";
 
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 
 const errorSchema = z.object({ error: z.string() });
 

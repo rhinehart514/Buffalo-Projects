@@ -2,14 +2,8 @@
 
 import { useMemo } from "react";
 
-import type { EventWeek, WeekCard } from "./week";
-
 import { useMinuteClock } from "@/lib/useMinuteClock";
 import { localWallMinutes, todayIso } from "@/time/buffaloDate";
-
-// Client code reads the clock from here, never from ./week: week.ts builds
-// from the events corpus, and one value import from it shipped every event
-// record to the browser.
 
 /**
  * The reader's Buffalo clock, turning over on each minute boundary and when
@@ -61,33 +55,4 @@ export function isHappeningNow(
     at(span.startDate, span.startMinutes) <= clock &&
     clock < at(span.endDate, span.endMinutes)
   );
-}
-
-/**
- * The day the reader is on, from their clock rather than the build's. A
- * cached page built yesterday still marks the right day; when the clock falls
- * outside the week, the week's own first day stands.
- */
-export function weekToday(week: EventWeek, now: BuffaloClock | null): string {
-  return now && week.days.some((day) => day.date === now.date)
-    ? now.date
-    : week.today;
-}
-
-/**
- * Over by the reader's clock: every card on an earlier day, and on today a
- * card whose published end (or, with no end, its start) has passed. A card
- * still under way is never past. Untimed cards stay lit until the day ends.
- */
-export function cardIsPast(card: WeekCard, now: BuffaloClock | null): boolean {
-  if (now === null) {
-    return false;
-  }
-  if (card.date !== now.date) {
-    return card.date < now.date;
-  }
-  if (card.start === null) {
-    return false;
-  }
-  return (card.end ?? card.start) < now.minutes;
 }

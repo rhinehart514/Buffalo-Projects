@@ -14,7 +14,8 @@ import {
 } from "./contracts";
 import { callTier, filterAwards, filterBuyers, filterCalls } from "./model";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import { todayIso } from "@/time/buffaloDate";
 
 export const FUNDING_CALLS_TOOL = "find_funding_calls";
 
@@ -92,7 +93,7 @@ export function registerFederalFundingMcpTools(
   options: FederalFundingMcpOptions = {},
 ): void {
   const read = options.read ?? defaultRead;
-  const today = options.today ?? (() => new Date().toISOString().slice(0, 10));
+  const today = options.today ?? (() => todayIso());
 
   server.registerTool(
     FUNDING_CALLS_TOOL,

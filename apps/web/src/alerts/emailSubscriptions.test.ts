@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { isDigestDue } from "./digest";
 import {
   confirmSearch,
-  EmailSignupSchema,
   removeEmailSearch,
   toDigestSubscriber,
   unsubscribeAll,
@@ -80,22 +79,5 @@ describe("toDigestSubscriber", () => {
     expect(toDigestSubscriber("es_1", unsubscribeAll(current, at(40)))).toBe(
       null,
     );
-  });
-});
-
-describe("EmailSignupSchema", () => {
-  const base = { layers: ["job"] };
-  it("accepts plain words and defaults to weekly", () => {
-    expect(
-      EmailSignupSchema.parse({ ...base, query: "welding jobs" }).frequency,
-    ).toBe("weekly");
-  });
-  it.each([
-    "jobs at https://spam.example",
-    "visit www.spam.example",
-    "mail me@spam.example",
-    "line\nbreak",
-  ])("rejects link-like or multi-line words: %s", (query) => {
-    expect(EmailSignupSchema.safeParse({ ...base, query }).success).toBe(false);
   });
 });

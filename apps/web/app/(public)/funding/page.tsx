@@ -139,7 +139,7 @@ export default function FundingPage() {
         },
       },
       breadcrumbList([
-        { name: "Buffalo Projects", url: "https://buffaloprojects.com/" },
+        { name: "Buffalo Projects", url: publicPageUrl("/") },
         { name: TITLE, url: pageUrl },
       ]),
     ],

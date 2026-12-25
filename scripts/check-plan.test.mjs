@@ -42,7 +42,7 @@ test("deep checks retain the release obligations without duplicate web typecheck
 });
 
 test("pre-push typechecks and runs the seconds-long route checks; the PR's CI runs the rest", () => {
-  const steps = checkPlan("push", { relatedTo: "base", changed: ["apps/web/x.ts"] });
+  const steps = checkPlan("push");
   assert.deepEqual(steps.map((step) => step.name), [
     "typecheck",
     "launch surface",
@@ -66,33 +66,14 @@ test("hygiene runs dead code and dependency checks", () => {
   ]);
 });
 
-test("deploy test processes retain isolation and preview test selection", () => {
-  const steps = checkPlan("deploy", { workers: 2, relatedTo: "previous" });
-  assert.ok(
-    steps
-      .filter((step) => step.name.includes("tests"))
-      .every((step) => step.isolated),
+test("quick tests bound cold-start contention", () => {
+  const tests = checkPlan("quick").filter((step) =>
+    ["web unit tests", "package unit tests"].includes(step.name),
   );
-  const web = steps.find((step) => step.name === "web unit tests");
-  assert.ok(web.run[1].includes("previous"));
-  assert.ok(web.run[1].includes("--maxWorkers=2"));
-  const packages = steps.find((step) => step.name === "package unit tests");
-  assert.ok(!packages.run[1].includes("--changed"));
-});
-
-test("quick tests bound cold-start contention and honor an explicit worker limit", () => {
-  for (const [options, limit] of [[{}, 4], [{ workers: 2 }, 2]]) {
-    const steps = checkPlan("quick", options);
-    const tests = steps.filter((step) =>
-      ["web unit tests", "package unit tests"].includes(step.name),
-    );
-    assert.equal(tests.length, 2);
-    for (const step of tests) {
-      assert.ok(step.run[1].includes(`--maxWorkers=${limit}`));
-      assert.ok(step.run[1].includes("--minWorkers=1"));
-    }
-    const web = tests.find((step) => step.name === "web unit tests");
-    assert.ok(web.run[1].includes("--fileParallelism"));
+  assert.equal(tests.length, 2);
+  for (const step of tests) {
+    assert.ok(step.run[1].includes("--maxWorkers=4"));
+    assert.ok(step.run[1].includes("--minWorkers=1"));
   }
 });
 

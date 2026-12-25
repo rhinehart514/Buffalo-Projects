@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { SettingsShell } from "./SettingsShell";
+import { Screen } from "@/shell/Screen";
 
 export const metadata: Metadata = {
   title: "Settings",
 };
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
-  return <SettingsShell>{children}</SettingsShell>;
+  return <Screen>{children}</Screen>;
 }

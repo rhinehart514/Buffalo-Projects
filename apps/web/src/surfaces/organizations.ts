@@ -1,9 +1,11 @@
+import { organizationPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type {
   OrganizationEventReferenceV1,
   OrganizationJobReferenceV1,
   OrganizationPublicProjectionV1,
   OrganizationSourceReferenceV1,
-} from "@/organizations/contracts";
+} from "@/organizationRecord/contracts";
 
 type OrganizationSummary = OrganizationPublicProjectionV1["organization"];
 
@@ -33,7 +35,7 @@ export interface OrganizationObjectViewModel {
 }
 
 function organizationPage(slug: string): string {
-  return `/organizations/${encodeURIComponent(slug)}`;
+  return organizationPath(slug);
 }
 
 function sourceForProjection(projection: OrganizationPublicProjectionV1): {
@@ -62,7 +64,7 @@ function sourceForProjection(projection: OrganizationPublicProjectionV1): {
   return {
     id: "organizations.public-index",
     label: "Buffalo Projects public record",
-    url: "https://buffaloprojects.com",
+    url: PUBLIC_SITE_URL,
   };
 }
 

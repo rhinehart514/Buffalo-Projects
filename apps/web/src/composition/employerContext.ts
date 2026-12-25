@@ -1,14 +1,15 @@
 import "server-only";
 
 import { normalizedRoleTitle } from "@/jobs/organizationRecord";
+import { organizationPath } from "@/lib/pagePaths";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { instantClaimDomain, isClaimable } from "@/organizations/claimRules";
 import { organizationNamed } from "@/organizations/employerPost";
 import type { EmployerContext } from "@/organizations/employerPostContracts";
-import { instantClaimDomain } from "@/organizations/employerRead";
 import { listedMatches, sameRole } from "@/organizations/listedRole";
 import {
-  getBuffaloNowProjection,
+  readBuffaloNowProjection,
   type BuffaloNowJob,
 } from "@/queries/buffaloNow";
 import { MIN_PAY_SAMPLE, summarizePostedPay } from "@/queries/jobRoles";
@@ -38,11 +39,9 @@ export function employerContextFrom(
     organization: found
       ? {
           name: found.organization.displayName,
-          href: `/organizations/${encodeURIComponent(found.organization.slug)}`,
+          href: organizationPath(found.organization.slug),
           domain: instantClaimDomain(found.organization.canonicalWebsite),
-          kept: !["unclaimed", "pending"].includes(
-            found.organization.stewardship,
-          ),
+          kept: !isClaimable(found.organization),
           listed: matches.slice(0, 3).map((job) => ({
             title: job.title,
             href: job.href,
@@ -70,9 +69,9 @@ export async function readEmployerContext(asked: {
   readonly employer: string;
   readonly title: string;
 }): Promise<EmployerContext> {
-  return employerContextFrom(
-    asked,
-    await listPublicOrganizationProjections(),
-    getBuffaloNowProjection().data.jobs,
-  );
+  const [projections, projection] = await Promise.all([
+    listPublicOrganizationProjections(),
+    readBuffaloNowProjection(),
+  ]);
+  return employerContextFrom(asked, projections, projection.data.jobs);
 }

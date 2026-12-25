@@ -1,5 +1,5 @@
 /**
- * Publish and hydrate the five snapshots listed in SNAPSHOT_FILES.
+ * Publish and hydrate the five snapshots in SNAPSHOT_SCHEMAS.
  *
  * SNAPSHOT_SOURCE=bundled reads checked-in apps/web/src/data files. Storage
  * mode publishes versioned Cloud Storage objects and writes current.json last;
@@ -28,7 +28,6 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { FirstSeenLedgerSchema } from "@/changes/firstSeen";
-import { JobHistorySchema } from "@/changes/jobHistory";
 import snapshotFiles from "@/data/snapshotFiles.json";
 import {
   CURRENT_KEY,
@@ -39,23 +38,21 @@ import {
 } from "@/data/snapshotPointer";
 import { EventsArtifactSchema } from "@/events/schema";
 import { JobDescriptionsSchema } from "@/jobs/descriptionsSchema";
+import { JobHistorySchema } from "@/jobs/history/jobHistory";
 import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
 import { PublicRecordsSnapshotSchema } from "@/publicRecords/schema";
 
-/** The published snapshots, by name, with the file each one is bundled as. */
-export const SNAPSHOT_FILES = {
-  jobs: { file: snapshotFiles.jobs, schema: PublishedJobsSnapshotSchema },
-  descriptions: {
-    file: snapshotFiles.descriptions,
-    schema: JobDescriptionsSchema,
-  },
-  events: { file: snapshotFiles.events, schema: EventsArtifactSchema },
-  firstSeen: { file: snapshotFiles.firstSeen, schema: FirstSeenLedgerSchema },
-  jobHistory: { file: snapshotFiles.jobHistory, schema: JobHistorySchema },
-} as const satisfies Record<string, { file: string; schema: z.ZodType }>;
+/** What each snapshot published together must parse as. */
+const SNAPSHOT_SCHEMAS = {
+  jobs: PublishedJobsSnapshotSchema,
+  descriptions: JobDescriptionsSchema,
+  events: EventsArtifactSchema,
+  firstSeen: FirstSeenLedgerSchema,
+  jobHistory: JobHistorySchema,
+} as const satisfies Record<keyof SnapshotPointer["files"], z.ZodType>;
 
-export type SnapshotName = keyof typeof SNAPSHOT_FILES;
-export const SNAPSHOT_NAMES = Object.keys(SNAPSHOT_FILES) as SnapshotName[];
+export type SnapshotName = keyof typeof SNAPSHOT_SCHEMAS;
+export const SNAPSHOT_NAMES = Object.keys(SNAPSHOT_SCHEMAS) as SnapshotName[];
 
 const VERSIONS_PREFIX = "versions/";
 /** Versions kept for rollback and comparison; about a month of daily runs. */
@@ -74,7 +71,8 @@ function writeFileAtomically(path: string, body: Buffer): void {
 
 /** Parses one snapshot file against its schema; throws naming the file. */
 export function validateSnapshot(name: SnapshotName, body: Buffer): void {
-  const { file, schema } = SNAPSHOT_FILES[name];
+  const file = snapshotFiles[name];
+  const schema = SNAPSHOT_SCHEMAS[name];
   let json: unknown;
   try {
     json = JSON.parse(body.toString("utf8"));
@@ -128,7 +126,7 @@ export async function publishSnapshots(
   const now = options.now ?? new Date();
   const bodies = new Map<SnapshotName, Buffer>();
   for (const name of SNAPSHOT_NAMES) {
-    const path = join(dataDir, SNAPSHOT_FILES[name].file);
+    const path = join(dataDir, snapshotFiles[name]);
     if (!existsSync(path)) {
       throw new Error(`Cannot publish: ${path} is missing`);
     }
@@ -170,7 +168,7 @@ export async function publishSnapshots(
   await Promise.all(
     SNAPSHOT_NAMES.map(async (name) => {
       const body = bodies.get(name)!;
-      const key = `${VERSIONS_PREFIX}${version}/${SNAPSHOT_FILES[name].file}`;
+      const key = `${VERSIONS_PREFIX}${version}/${snapshotFiles[name]}`;
       await backend.write(key, body, "application/json");
       files[name] = { key, sha256: sha256(body), bytes: body.length };
     }),
@@ -268,7 +266,7 @@ export async function pullSnapshots(
     bodies.set(name, body);
   }
   for (const [name, body] of bodies) {
-    const file = SNAPSHOT_FILES[name].file;
+    const file = snapshotFiles[name];
     writeFileAtomically(join(dataDir, file), body);
     if (baseDir) {
       writeFileAtomically(join(baseDir, file), body);
@@ -292,7 +290,7 @@ export function ensureBundledSnapshots(options: EnsureOptions): string[] {
   const copied: string[] = [];
   const missing: string[] = [];
   for (const name of SNAPSHOT_NAMES) {
-    const { file } = SNAPSHOT_FILES[name];
+    const file = snapshotFiles[name];
     const target = join(options.dataDir, file);
     if (existsSync(target)) {
       continue;

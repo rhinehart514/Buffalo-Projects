@@ -5,13 +5,13 @@ import { JOB_SKILL_VOCABULARY } from "./skills";
 export type SkillRequirement = JobSkill["requirement"];
 
 /** One quoted passage and the skills Jev read from it. */
-export interface QuotedSkills {
+interface QuotedSkills {
   /** The posting's own words, trimmed to the lines that name the skills. */
   quote: string;
   labels: string[];
 }
 
-export interface PostingSkillGroup {
+interface PostingSkillGroup {
   requirement: SkillRequirement;
   quotes: QuotedSkills[];
 }

@@ -67,12 +67,3 @@ export function Inspector({
     </aside>
   );
 }
-
-/** A deliberately readable measure inside a larger field. */
-export function Inset<T extends ElementType = "div">(
-  props: PolymorphicProps<T>,
-) {
-  return (
-    <Primitive as={(props.as ?? "div") as T} primitive="inset" {...props} />
-  );
-}

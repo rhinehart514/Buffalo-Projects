@@ -1,8 +1,7 @@
 import {
   type AgentMcpDependencies,
   createAgentMcpPostHandler,
-} from "../api/agent/mcp/handler";
-
+} from "@/adapters/mcp/endpoint";
 import { mcpJsonRpcError } from "@/lib/http/mcp";
 import {
   assertPublicMcpOrigin,

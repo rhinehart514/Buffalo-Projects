@@ -14,7 +14,7 @@ const {
 }));
 
 vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/lib/http/requestRateLimit", () => ({ enforceApiRateLimit }));
+vi.mock("@/services/http/requestRateLimit", () => ({ enforceApiRateLimit }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { updateUser, revokeRefreshTokens },
 }));

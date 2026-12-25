@@ -1,16 +1,19 @@
-import { eventPath, eventUpcomingDate } from "@/events/publicIndex";
+import { eventDayLabel, eventTimeLabel } from "@/events/eventLabels";
+import { eventUpcomingDate } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { eventTimeLabel, type EventTopic } from "@/events/topics";
-import { eventDayLabel } from "@/events/venuePhoto";
+import type { EventTopic } from "@/events/topics";
 import {
   FUNDING_PATH,
   fundingProgramPath,
   listOpenFunding,
 } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS, type FundingProgram } from "@/funding/contracts";
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { noun } from "@/lib/counted";
+import { eventPath, organizationPath } from "@/lib/pagePaths";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import type { OpenRolesRead } from "@/organizations/openRolesRead";
 import { escapeHtml } from "@/services/emailHtml";
+import { DAY_MS } from "@/time/duration";
 import { FOUNDATIONS } from "@/tokens/foundations";
 
 /**
@@ -20,12 +23,6 @@ import { FOUNDATIONS } from "@/tokens/foundations";
  * `frame-ancestors *`. No script runs, nothing is read from the host page,
  * and every row links back to its Buffalo Projects page with `?via=`.
  */
-
-export const OPEN_WIDGET_PATHS = {
-  funding: "/embed/funding",
-  events: "/embed/events",
-  jobs: "/embed/jobs",
-} as const;
 
 /** Rows a widget lists by default, and the most a host may ask for. */
 export const WIDGET_DEFAULT_ROWS = 8;
@@ -152,8 +149,7 @@ function shortDay(day: string): string {
 
 function daysBetween(from: string, to: string): number {
   return Math.round(
-    (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) /
-      86_400_000,
+    (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / DAY_MS,
   );
 }
 
@@ -225,7 +221,7 @@ export function renderEventsWidget(input: {
       const time = eventTimeLabel(event.dateOrCadence, date);
       const day = eventDayLabel(date, input.today);
       return {
-        href: tracked(eventPath(event), input.via),
+        href: tracked(eventPath(event.id), input.via),
         name: event.name,
         when: time ? `${day}, ${time}` : day,
         soon: false,
@@ -247,7 +243,7 @@ function upFor({ days, floor }: OpenRolesRead["roles"][number]): string {
   }
   return days === 0
     ? "New today"
-    : `Up ${days}${floor ? "+" : ""} ${days === 1 ? "day" : "days"}`;
+    : `Up ${days}${floor ? "+" : ""} ${noun(days, "day")}`;
 }
 
 /** One Organization's open jobs, in the order its page lists them. */
@@ -271,10 +267,7 @@ export function renderJobsWidget(input: {
       details: [role.pay, role.place].flatMap((detail) => detail || []),
     })),
     empty: "Nothing is open right now.",
-    allHref: tracked(
-      `/organizations/${encodeURIComponent(organizationSlug)}`,
-      input.via,
-    ),
+    allHref: tracked(organizationPath(organizationSlug), input.via),
     allLabel: "See every open job",
     via: input.via,
   });

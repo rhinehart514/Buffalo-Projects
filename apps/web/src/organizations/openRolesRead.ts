@@ -1,6 +1,7 @@
-import type { OrganizationPublicProjectionV1 } from "./contracts";
-import { shortDay } from "./employerAnswer";
 import { roleTitleKey } from "./roles";
+
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
+import { shortDay } from "@/organizationRecord/employerAnswer";
 
 /**
  * What the Organization page tells a job seeker about one employer's open

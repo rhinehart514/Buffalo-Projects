@@ -44,7 +44,7 @@ function handlers(
     viewer: async () => "uid-1",
     limit: async () => overrides.limit ?? null,
     store: overrides.store ?? memoryStore(),
-    kit,
+    kits: async () => kit,
     now: () => "2026-11-09T12:00:00.000Z",
   });
 }

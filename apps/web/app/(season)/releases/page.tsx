@@ -8,15 +8,16 @@ import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
-  liveReleases,
+  RELEASE_RUN,
   RELEASES_FEED_PATH,
-  releaseItemAnchor,
+  doorItemAnchor,
+  releaseDay,
 } from "@/releases/releases";
-import { todayIso } from "@/time/buffaloDate";
+import { doorReleases } from "@/releases/season/handoff";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 const RELEASES_TITLE = "Season's Launchings · Releases | Buffalo Projects";
-const RELEASES_DESCRIPTION =
-  "Something new for Buffalo builders and their agents every weekday from December 18 to January 1, listed once it is live.";
+const RELEASES_DESCRIPTION = `Something new for Buffalo builders and their agents every weekday from ${formatBuffaloDate(RELEASE_RUN.from, { year: undefined })} to ${formatBuffaloDate(RELEASE_RUN.to, { year: undefined })}, listed once it is live.`;
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: RELEASES_TITLE },
@@ -57,9 +58,10 @@ export default async function ReleasesPage({
       : todayIso();
   const door = Number(first(params["door"]));
   const url = publicPageUrl(publicPage.path);
-  const items = liveReleases(today).flatMap((release) =>
-    release.items.map((item) => ({ release, item })),
-  );
+  const items = doorReleases(today).flatMap((release) => {
+    const day = releaseDay(release.date);
+    return day === null ? [] : release.items.map((item) => ({ day, item }));
+  });
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -72,11 +74,11 @@ export default async function ReleasesPage({
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: items.length,
-      itemListElement: items.map(({ release, item }, index) => ({
+      itemListElement: items.map(({ day, item }, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        name: `Day ${release.day}: ${item.title}`,
-        url: `${url}#${releaseItemAnchor(release, item)}`,
+        name: `Day ${day}: ${item.title}`,
+        url: `${url}#${doorItemAnchor(day, item)}`,
       })),
     },
   };

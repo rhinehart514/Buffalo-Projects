@@ -37,6 +37,28 @@ describe("SourceStamp", () => {
     ).toBeTruthy();
   });
 
+  it("shows a row only its time, with the source kept for a screen reader", () => {
+    const { container, rerender } = render(
+      <SourceStamp from="GitHub" checkedAt="2026-12-07" now={NOW} look="row" />,
+    );
+    expect(container.textContent).toBe("From GitHub · checked Dec 7");
+    expect(screen.getByText(/From GitHub/u).className).toBe("sr-only");
+    rerender(<SourceStamp from="GitHub" checkedAt={null} look="row" />);
+    expect(screen.getByText("Not read yet")).toBeTruthy();
+  });
+
+  it("leaves the ago off on a signed-in page", () => {
+    const { container } = render(
+      <SourceStamp
+        from="GitHub"
+        checkedAt="2026-12-14T11:12:00Z"
+        now={NOW}
+        look="frame"
+      />,
+    );
+    expect(container.textContent).toBe("From GitHub · checked Dec 14, 6:12 AM");
+  });
+
   it("leaves the time out when there was no check, and links to agents on ask", () => {
     render(
       <SourceStamp from="31 organizers’ own pages" checkedAt={null} ask />,
