@@ -290,3 +290,4 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 | Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`        |
 | Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`     |
 | Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`           |
+| What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`       |

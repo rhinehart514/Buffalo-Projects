@@ -45,9 +45,12 @@ export function weekMatches(input: {
   searches: readonly SavedSearch[];
   hidden: ReadonlySet<string>;
   asOf: Date;
+  /** Rows each search keeps; the week's page shows its newest dozen. */
+  rowsPerSearch?: number;
 }): { searches: WeekSearch[]; days: number[] } {
   const today = dayNumber(todayIso(input.asOf));
   const rowFloor = input.asOf.getTime() - ROW_WINDOW_DAYS * DAY_MS;
+  const rowsPerSearch = input.rowsPerSearch ?? ROWS_PER_SEARCH;
   const counted = new Map<string, number>();
   const searches = input.searches.map((search): WeekSearch => {
     const { catalog, precise } = matchPublicSearch(
@@ -152,7 +155,7 @@ export function weekMatches(input: {
     return {
       id: search.id,
       query: search.query,
-      rows: rows.slice(0, ROWS_PER_SEARCH),
+      rows: rows.slice(0, rowsPerSearch),
     };
   });
   const days = Array.from({ length: WEEK_DAYS }, () => 0);

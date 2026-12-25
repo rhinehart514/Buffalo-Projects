@@ -250,6 +250,17 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 
 **`buffalo.week`** (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/saved` page shows: each saved search's rows from the last two weeks, their last look as `since`, new matches a day for twelve weeks, saved things whose listing changed or came down (or that we can’t check right now, marked `unchecked`), and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), where it was read, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking and forgetting are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#saved).
 
+### What is new for a person
+
+Gated off (`BUFFALO_AGENT_ALERTS_ENABLED`, [agent alerts](operations.md#agent-alerts)). An agent with a key that may read asks what is new since a cursor it keeps (`week/newsReader.ts`). It is the same match `/saved` and `buffalo.week` show, and each item carries its page here and its `sourceUrl`, which is null for one that is gone.
+
+- **Any agent**: `buffalo.week` answers with a `cursor`. Called again with it, it answers only `news`, the next `cursor`, `more` (ask again now) and `missed` (the cursor was too old or unreadable, so something may have been skipped).
+- **MCP Events** (`io.modelcontextprotocol/events`, protocol 2026-07-28, `adapters/mcp/events.ts`): `events/list` names three, and `events/poll` reads one. `buffalo.match` is a new job or event for all their saved searches, or for one (`search`). `buffalo.saved` is something they saved that changed or is gone. `buffalo.funding` is a program that now takes applications, narrowed by `query`, `kind` or `noEquity`.
+- Polling is the only delivery: `events/subscribe`, `events/unsubscribe` and `events/stream` are refused. A null cursor starts from now, and the agent's app keeps the subscription, so there is nothing here to list or delete.
+- The same cursor gives the same answer until the lists change, and a kept one never tells the same thing twice. One role that several searches match is told once.
+- Limits: 20 items an answer; matches from the last 14 days; the newest 300 things they saved. A thing we can't check right now is never told as closed. A saved event that moves to a second new time in the same words is not told again.
+- The installed SDK stops at 2025-11-25, so `adapters/mcp/modern.ts` answers the 2026-07-28 envelope and hands tools and resources to the SDK. An older client's requests go to the SDK untouched, and so do calls with no key.
+
 ### Jobs, for a person who hires
 
 - `buffalo.roles` (`GET /api/agents/roles`) reads the organizations whose page the person keeps, each with its jobs and where each stands: listed, posted, down, filled, closed or a draft (`organizations/agentRoles.ts`). It needs a key that may read and isn't limited to some projects.

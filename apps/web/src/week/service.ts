@@ -15,10 +15,12 @@ import {
 import { WEEK_DAYS, weekMatches } from "./matches";
 import { postingNow } from "./posting";
 
+import type { SavedSearch } from "@/alerts/contracts";
 import { newMapItems } from "@/alerts/digest";
 import { firestoreAlertsStore } from "@/alerts/store";
 import { lastLook, lookAt } from "@/builders/projectsVisit";
 import { readWants, writeWants } from "@/builders/wantsStore";
+import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { readEventContext } from "@/events/readContext";
 import { jobHistory } from "@/jobs/history/jobHistoryLedger";
@@ -69,47 +71,64 @@ function home(db: Firestore, uid: string) {
   };
 }
 
+type SavedNowRead = Awaited<ReturnType<typeof loadNextSteps>>["items"][number];
+
 /**
- * What they saved that has changed or come down since, by the same reading
- * the Saved page shows (`changedSinceSaved`).
+ * How something they saved has changed or come down since, by the same
+ * reading the Saved page shows (`changedSinceSaved`); null when it hasn't.
  */
-async function savedChanges(
-  uid: string,
-  published: ListingReads,
-  at: Date,
-): Promise<WeekSavedChange[]> {
-  const { items } = await loadNextSteps(uid, published, at);
-  return items.flatMap((item): WeekSavedChange[] => {
-    const saved = {
-      id: item.id,
-      kind: item.kind,
-      title: item.title,
-      organization: item.organization,
-      href: item.href,
-      was: item.facts,
-    };
-    if (item.now) {
-      return item.changed.length
-        ? [
-            {
-              ...saved,
-              change: "changed",
-              changed: item.changed,
-              now: item.now.facts,
-            },
-          ]
-        : [];
-    }
-    return [
-      item.missing?.state === "unchecked"
-        ? {
-            ...saved,
-            change: "unchecked",
-            seenAt: item.missing.seenAt,
-            now: [],
-          }
-        : { ...saved, change: "gone", now: [] },
-    ];
+export function savedChange(item: SavedNowRead): WeekSavedChange | null {
+  const saved = {
+    id: item.id,
+    kind: item.kind,
+    title: item.title,
+    organization: item.organization,
+    href: item.href,
+    was: item.facts,
+  };
+  if (item.now) {
+    return item.changed.length
+      ? {
+          ...saved,
+          change: "changed",
+          changed: item.changed,
+          now: item.now.facts,
+        }
+      : null;
+  }
+  return item.missing?.state === "unchecked"
+    ? {
+        ...saved,
+        change: "unchecked",
+        seenAt: item.missing.seenAt,
+        now: [],
+      }
+    : { ...saved, change: "gone", now: [] };
+}
+
+/**
+ * The person's saved searches against what was first published in the last
+ * twelve weeks. The week and an agent's news are both this one match.
+ */
+export function matchSearches(input: {
+  published: ListingReads;
+  ledger: FirstSeenLedger;
+  searches: readonly SavedSearch[];
+  hidden: ReadonlySet<string>;
+  asOf: Date;
+  rowsPerSearch?: number;
+}) {
+  const { published, ledger, searches, asOf } = input;
+  return weekMatches({
+    ...input,
+    items: searches.length
+      ? newMapItems(
+          buffaloNowProjection(published.jobs, published.events),
+          ledger,
+          new Date(asOf.getTime() - WEEK_DAYS * DAY_MS).toISOString(),
+        )
+      : [],
+    searches: searches.filter((search) => search.layers.length > 0),
   });
 }
 
@@ -187,26 +206,19 @@ export async function readWeek(
     readJobsSnapshot(),
     readEventContext(),
   ]);
-  const [since, searches, hidden, changes, applications, wants] =
+  const [since, searches, hidden, saves, applications, wants] =
     await Promise.all([
       lastLook(home(db, uid).visit),
       firestoreAlertsStore(db, auth).listSearches(uid),
       readHiddenKeys(db, uid),
-      savedChanges(uid, { jobs, events }, now),
+      loadNextSteps(uid, { jobs, events }, now),
       readApplications(db, uid, now, { jobs, events }),
       readWants(db, uid),
     ]);
-  const items = searches.length
-    ? newMapItems(
-        buffaloNowProjection(jobs, events),
-        FIRST_SEEN_LEDGER,
-        new Date(now.getTime() - WEEK_DAYS * DAY_MS).toISOString(),
-      )
-    : [];
-  const matched = weekMatches({
-    items,
+  const matched = matchSearches({
+    published: { jobs, events },
     ledger: FIRST_SEEN_LEDGER,
-    searches: searches.filter((search) => search.layers.length > 0),
+    searches,
     hidden,
     asOf: now,
   });
@@ -215,7 +227,7 @@ export async function readWeek(
     checkedAt: jobs.generatedAt,
     days: matched.days,
     searches: matched.searches,
-    savedChanges: changes,
+    savedChanges: saves.items.flatMap((item) => savedChange(item) ?? []),
     applications,
     wants,
   };

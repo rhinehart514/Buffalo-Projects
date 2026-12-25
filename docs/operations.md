@@ -93,6 +93,17 @@ Each is off unless set to `1` in production: a Secret Manager value, an `env` en
 | `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                                | off     |
 | `SEARCH_GAPS_OPEN`          | Not a send: publishes topics searched for and not found, at `/api/search-gaps` and as `list_search_gaps` on `/mcp` ([searches that miss](#searches-that-miss))          | off     |
 | `BUFFALO_FINDS_ENABLED`     | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                       | off     |
+| `BUFFALO_AGENT_ALERTS_ENABLED` | Not a send: lets a signed-in agent ask what is new for its person ([agent alerts](#agent-alerts))                                                                       | off     |
+
+### Agent alerts
+
+With `BUFFALO_AGENT_ALERTS_ENABLED=1`, a signed-in agent can ask what is new for its person since it last asked: jobs and events for their saved searches, changes to what they saved, and funding programs that now take applications. What it asks and gets is in [MCP](mcp.md#what-is-new-for-a-person).
+
+- Nothing is sent and nothing is stored. The agent keeps a cursor and asks again with it, so we hold no list of who is asking. A person stops it in their agent app, by removing the saved search, or by removing the agent's key on the Agents page.
+- It turns two things on together: a `cursor` on `buffalo.week` for any agent, and MCP version 2026-07-28 with its Events extension at `/mcp` and `/api/agent/mcp` for calls with a key. A signed-in client that speaks that version, Claude Code among them, then uses it for every call, not only for events.
+- Off, `buffalo.week` lists no cursor, `GET /api/week?cursor=` answers 404 and says it isn't open, and a 2026-07-28 client is told the version isn't supported.
+
+When opening it: check production `server/discover`, `events/list` and `tools/list` with a key, then add this server to Claude Code at `/api/agent/mcp` and wait for one real alert. To turn it off, unset it and roll out; clients go back to the older version.
 
 ## Refresh
 
