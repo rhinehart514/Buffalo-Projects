@@ -108,11 +108,11 @@ describe("findNextStep", () => {
     expect(starter).not.toContain("1,000,000");
   });
 
-  it("says plainly that we don't list places to sell", () => {
+  it("says where a place to sell is added", () => {
     expect(
       findNextStep({ ...route, find: "place-to-sell" }, find),
     ).toMatchObject({
-      text: expect.stringContaining("don't list places to sell yet"),
+      text: expect.stringContaining("selling/catalog.json"),
       starter: null,
     });
   });

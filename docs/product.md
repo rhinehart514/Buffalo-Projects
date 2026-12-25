@@ -13,7 +13,7 @@ These last. Everything under [Bets](#bets) can fail without changing them.
 
 ## What it is today
 
-- **The open record of Buffalo and Western New York.** Jobs, events, organizations and startup funding, read from public sources every day, each fact linked to where it came from. Free on the site, the API, feeds and data files.
+- **The open record of Buffalo and Western New York.** Jobs, events, organizations and startup funding, read from public sources every day, and places to sell what you make, each fact linked to where it came from. Free on the site, the API, feeds and data files.
 - **A private place for a builder's projects.** What someone is making, kept current from evidence (commits, sites, shops, channels) and shared by link, with the jobs, events and funding they added to it. Makers of every kind count.
 - **Both, from a person's own agent.** One [MCP server](mcp.md) reads the record for anyone, and works on a person's projects, teams and handoffs once they sign in.
 - **Tuesday nights at 469 Franklin.** Tuesday nights are a check-in, not co-working: what got done, what's next, then feedback.
@@ -35,7 +35,7 @@ Changing one takes Jacob's explicit yes.
 - **People decide what is shared.** Nothing of theirs is published, sent or joined without their own yes, and they can withdraw or delete it. Showing up, using an agent or being photographed is not a yes. Private sources stay private.
 - **Organizations control what they submit.** Employers can opt out, everywhere. No page compares employers' pay. Interest in a partnership is not an agreement.
 - **Job applications go to the employer.** We don't receive, rank or forward them. A person can keep their own private note of where they applied.
-- **Finding things is free.** Jobs, events and funding need no account or payment on the site, API, data files or MCP. Jobs data is CC BY 4.0. Nonprofit status is unconfirmed, so never claim it.
+- **Finding things is free.** Jobs, events, funding and places to sell need no account or payment on the site, API, data files or MCP. Jobs data is CC BY 4.0. Nonprofit status is unconfirmed, so never claim it.
 - **469 Franklin is independently operated.** We never say we own or run it. Public copy never names or positions against other Buffalo programs.
 
 ## Open

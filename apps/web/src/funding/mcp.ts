@@ -204,7 +204,7 @@ const routeSchema = z
     showThePerson: z.string(),
   })
   .describe(
-    "The route for the heading: programs whose stated rules the answers meet, the ones to check on their own page first, stated award amounts of the met ones added up per kind (never a loan ceiling as grant money), the soonest deadline, and the one question that decides the most programs still to check.",
+    "The route for the heading: programs whose stated rules the answers meet, ones to check on their own page, the met ones' stated awards per kind, the soonest deadline, and the question that decides the most.",
   );
 
 const fitCheckSchema = z.object({

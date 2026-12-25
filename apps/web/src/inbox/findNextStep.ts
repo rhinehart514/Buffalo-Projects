@@ -29,7 +29,7 @@ export function findNextStep(
       };
     case "place-to-sell":
       return {
-        text: "We don't list places to sell yet. Accepting keeps the link and its quotes on record.",
+        text: "Add it to apps/web/src/selling/catalog.json, and ship it. Each quote must still be on the page.",
         starter: null,
       };
     case "organization":

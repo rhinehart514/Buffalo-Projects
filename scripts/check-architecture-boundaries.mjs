@@ -76,6 +76,7 @@ const WEB_LAYERS = [
       "jobs",
       "events",
       "funding",
+      "selling",
       "exchanges",
       "organizations",
       "census",

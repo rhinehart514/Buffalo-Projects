@@ -215,7 +215,7 @@ export const searchJobsMcpOutputSchema = z.object({
       }),
     )
     .describe(
-      "The ten employers with the most postings among everything that matched (all pages, not just this one), most first, each with its jobs page. Answers who is hiring most, for any filter, in one call.",
+      "Who is hiring most: the ten employers with the most matching postings across all pages, each with its jobs page.",
     ),
   coverage: z
     .object({
@@ -235,9 +235,7 @@ export const searchJobsMcpOutputSchema = z.object({
       matchingPostingCount: count,
       returnedPostingCount: count,
     })
-    .describe(
-      'Every field with coverageDetail "full" (default). With "compact", the fields that are always zero or not-applicable and expiredPostingCount are left out.',
-    ),
+    .describe("What was read and when."),
   unreadSources: z
     .array(
       z.object({
@@ -254,7 +252,7 @@ export const searchJobsMcpOutputSchema = z.object({
       }),
     )
     .describe(
-      'With coverageDetail "compact", the first five; unreadSourcesMore counts the rest. Sources named by `employer` or `query` whose latest read failed. "failed": none of their openings are listed, so zero results for them means not read, not no openings; send the person to the organization\'s own careers site. "retained": their listings are from the last successful read (lastSuccessfulAt).',
+      'Sources named by `employer` or `query` whose latest read failed; unreadSourcesMore counts any left out. "failed": none of their openings are listed, so zero means not read, not no openings: send the person to its own careers site. "retained": listings are from lastSuccessfulAt.',
     ),
   unreadSourcesMore: z.number().int().min(1).optional(),
   guidance: jobsGuidanceSchema,

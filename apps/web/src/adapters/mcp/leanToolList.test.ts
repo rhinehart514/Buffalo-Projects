@@ -249,4 +249,72 @@ describe("shallowOutputSchema", () => {
       required: ["jobs", "total"],
     });
   });
+
+  it("keeps one of several choices that read the same once shallow", () => {
+    const row = (kind: string) => ({
+      type: "object",
+      properties: { kind: { type: "string", const: kind } },
+    });
+    const lean = shallowOutputSchema({
+      type: "object",
+      properties: {
+        results: {
+          type: "array",
+          items: { oneOf: [row("job"), row("event")] },
+        },
+      },
+    });
+    expect(lean).toMatchObject({
+      properties: { results: { items: { oneOf: [{ type: "object" }] } } },
+    });
+    const validator = new AjvJsonSchemaValidator().getValidator(
+      // SAFETY: shallowOutputSchema returns the schema object it was given, cut down.
+      lean as Record<string, unknown>,
+    );
+    expect(validator({ results: [{ kind: "job" }] }).valid).toBe(true);
+  });
+});
+
+describe("a field that may be null", () => {
+  it("says so in its type, with its own description, unless it is one of a list", () => {
+    const nullable = (value: {
+      type: string;
+      format?: string;
+      enum?: string[];
+    }) => ({
+      anyOf: [value, { type: "null" }],
+    });
+    const body = JSON.stringify({
+      result: {
+        tools: [
+          {
+            name: "t",
+            outputSchema: {
+              type: "object",
+              properties: {
+                day: {
+                  ...nullable({ type: "string", format: "date" }),
+                  description: "The day.",
+                },
+                place: nullable({ type: "object" }),
+                kind: nullable({ type: "string", enum: ["job"] }),
+              },
+            },
+          },
+        ],
+      },
+    });
+    expect(
+      JSON.parse(leanToolListBody(body)).result.tools[0].outputSchema
+        .properties,
+    ).toEqual({
+      day: {
+        type: ["string", "null"],
+        format: "date",
+        description: "The day.",
+      },
+      place: { type: ["object", "null"] },
+      kind: nullable({ type: "string", enum: ["job"] }),
+    });
+  });
 });

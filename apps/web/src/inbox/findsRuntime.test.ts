@@ -5,6 +5,7 @@ import { publicFinds } from "./findsRuntime";
 import { eventUpcomingDate } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
 import { listOpenFunding } from "@/funding/catalog";
+import { listSellingPlaces } from "@/selling/catalog";
 
 function opened() {
   vi.stubEnv("BUFFALO_FINDS_ENABLED", "1");
@@ -54,6 +55,12 @@ it("matches the funding we list, by its page here and its own links", async () =
   );
 });
 
-it("has no places to sell to match yet", async () => {
-  expect(await opened().listed("place-to-sell")).toEqual([]);
+it("matches the places to sell we list, by every page of theirs we quote", async () => {
+  const places = listSellingPlaces();
+  const listed = await opened().listed("place-to-sell");
+  expect(places.length).toBeGreaterThan(0);
+  expect(listed.map(({ name }) => name)).toEqual(places.map((p) => p.name));
+  for (const [index, { applyUrl }] of places.entries()) {
+    expect(listed[index]?.sources).toContain(applyUrl);
+  }
 });

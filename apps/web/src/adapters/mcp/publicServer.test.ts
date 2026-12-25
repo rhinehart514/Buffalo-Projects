@@ -1225,6 +1225,7 @@ describe("every public read result says how to credit it (12/15)", () => {
     ["search_events", {}, "/events)"],
     ["search_funding", {}, "/funding)"],
     ["find_funding_calls", { wnyRecord: "all" }, "/funding)"],
+    ["find_places_to_sell", {}, "/places-to-sell)"],
     ["check_project_address", { address: "tool.example" }, "/projects)"],
     ["look_up_city_records", { address: "341 Delaware Ave" }, "/data/address)"],
     ["search_arts_awards", { query: "dance" }, "/funding/arts)"],

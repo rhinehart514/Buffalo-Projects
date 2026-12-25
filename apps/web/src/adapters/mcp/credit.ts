@@ -35,6 +35,7 @@ const CREDITED_TOOLS = {
   search_funding: "/funding",
   check_funding_fit: "/funding",
   find_funding_calls: "/funding",
+  find_places_to_sell: "/places-to-sell",
   look_up_city_records: CITY_RECORDS_PATH,
   search_arts_awards: ARTS_AWARDS_PATH,
   search_business_filings: FILINGS_PATH,

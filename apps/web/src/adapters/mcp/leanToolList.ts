@@ -12,10 +12,12 @@
  * schemas also drop what only checks the server's own answer and tells an
  * agent nothing: `additionalProperties: false`, string lengths and patterns,
  * which fields are required, and defaults (an answer always carries its value).
+ * A field that may be null says so in its type, not as a choice of two schemas.
  *
- * Inputs drop two checks the server still makes and an agent can't act on:
- * that a string isn't empty, and the shape of a record id, which is copied
- * from an earlier answer. A tool also drops `execution` when it only repeats
+ * Inputs drop three checks the server still makes and an agent can't act on:
+ * that an object inside the input takes nothing else (the input itself says so),
+ * that a string isn't empty, and the shape of a record id or a cursor, which is
+ * copied from an earlier answer. A tool also drops `execution` when it only repeats
  * the protocol's default, that the tool doesn't run as a task.
  */
 
@@ -28,8 +30,11 @@ const FORMATS_THAT_SAY_IT = new Set([
   "uuid",
 ]);
 const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
-/** RecordIdSchema's pattern. */
-const RECORD_ID_PATTERN = "^[A-Za-z0-9_-]+$";
+/** RecordIdSchema's pattern, and changesCursorSchema's. */
+const COPIED_PATTERNS: readonly Json[] = [
+  "^[A-Za-z0-9_-]+$",
+  "^\\d{4}-\\d{2}-\\d{2}T[\\d:.]+Z~[A-Za-z0-9_-]{1,128}$",
+];
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -79,7 +84,7 @@ export function leanSchema(schema: Json, underProperties = false): Json {
         continue;
       }
       if (
-        schema["pattern"] === RECORD_ID_PATTERN &&
+        COPIED_PATTERNS.includes(schema["pattern"] ?? null) &&
         (key === "pattern" || key === "maxLength")
       ) {
         continue;
@@ -140,6 +145,37 @@ const OUTPUT_CHECKS_ONLY = [
   "required",
 ];
 
+/** An input says at its top that it takes nothing else; objects inside it don't repeat it. */
+function withoutNestedClosing(schema: Json): void {
+  subschemas(schema, (node) => {
+    if (node["additionalProperties"] === false) {
+      delete node["additionalProperties"];
+    }
+  });
+}
+
+/** `{ anyOf: [X, null] }` as X whose type also allows null, when X is one plain type. */
+function nullableInPlace(node: JsonObject): void {
+  const options = node["anyOf"] ?? null;
+  if (!Array.isArray(options) || options.length !== 2) {
+    return;
+  }
+  const [value = null, none = null] = options;
+  if (
+    !isRecord(value) ||
+    !isRecord(none) ||
+    JSON.stringify(none) !== '{"type":"null"}' ||
+    !isString(value["type"] ?? null) ||
+    "enum" in value ||
+    "const" in value
+  ) {
+    return;
+  }
+  delete node["anyOf"];
+  // The field's own words win over the shape's.
+  Object.assign(node, { ...value, ...node, type: [value["type"]!, "null"] });
+}
+
 /** Drops what only validates the server's own answer from every output subschema. */
 function withoutOutputChecks(schema: Json): void {
   const strip = (node: JsonObject) => {
@@ -149,6 +185,7 @@ function withoutOutputChecks(schema: Json): void {
     for (const key of OUTPUT_CHECKS_ONLY) {
       delete node[key];
     }
+    nullableInPlace(node);
   };
   if (isRecord(schema)) {
     strip(schema);
@@ -212,6 +249,21 @@ export function sharedDefinitions(input: Json): Json {
   }
 }
 
+/**
+ * Choices that read the same once shallow are one choice. `oneOf` with two of
+ * them would refuse every answer, because each answer fits both.
+ */
+function distinct(options: Json): Json {
+  return Array.isArray(options)
+    ? options.filter(
+        (option, index) =>
+          options.findIndex(
+            (other) => JSON.stringify(other) === JSON.stringify(option),
+          ) === index,
+      )
+    : options;
+}
+
 const COMBINERS = new Set(["items", "anyOf", "oneOf", "allOf"]);
 
 /**
@@ -241,7 +293,7 @@ export function shallowOutputSchema(schema: Json, depth = 1): Json {
         );
       }
     } else if (COMBINERS.has(key)) {
-      out[key] = shallowOutputSchema(value, depth);
+      out[key] = distinct(shallowOutputSchema(value, depth));
     } else if (key === "additionalProperties") {
       if (depth > 0) {
         out[key] = isRecord(value) ? shallowOutputSchema(value, depth) : value;
@@ -287,6 +339,8 @@ export function leanToolListBody(body: string): string {
       const leaned = leanSchema(schema);
       if (key === "outputSchema") {
         withoutOutputChecks(leaned);
+      } else {
+        withoutNestedClosing(leaned);
       }
       lean[key] = sharedDefinitions(
         key === "outputSchema" ? shallowOutputSchema(leaned) : leaned,

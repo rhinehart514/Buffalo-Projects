@@ -124,6 +124,7 @@ const SITE_PAGES: readonly SitePage[] = [
     ownField: true,
   },
   { under: ["/funding"], place: "funding", search: "funding", ownField: true },
+  { under: ["/places-to-sell"], search: null },
   { under: [MAP_PATH], search: "map" },
   {
     under: [PROJECTS_PATH],
@@ -210,6 +211,7 @@ export const PUBLIC_FOOTER_GROUPS = [
       { href: "/events", label: "Events" },
       { href: "/organizations", label: "Organizations" },
       { href: "/funding", label: "Funding" },
+      { href: "/places-to-sell", label: "Places to sell" },
       { href: MAP_PATH, label: "Map" },
       { href: "/guides/buffalo-jobs", label: "Jobs guide" },
       { href: "/data/address", label: "Look up an address" },

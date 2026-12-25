@@ -190,9 +190,10 @@ function McpSetup() {
       title="Give your agent Buffalo, and your projects."
     >
       <p className={cn("mt-5", prose)}>
-        One server over Streamable HTTP. Every jobs, events and funding tool
-        works as soon as you add it, with no account. When you ask about your
-        own projects, your app opens sign-in, free, and you say yes once.{" "}
+        One server over Streamable HTTP. Every jobs, events, funding and places
+        to sell tool works as soon as you add it, with no account. When you ask
+        about your own projects, your app opens sign-in, free, and you say yes
+        once.{" "}
         <a className={inlineLink} href="#builder-mcp">
           Your projects, from your agent
         </a>
@@ -256,6 +257,11 @@ function McpSetup() {
           <Code>search_funding</Code>, <Code>check_funding_fit</Code>, and{" "}
           <Code>check_project_address</Code> cover open funding and any
           project&apos;s site or repository.
+        </li>
+        <li>
+          <Code>find_places_to_sell</Code>: markets, shops, shared kitchens and
+          studios for makers, and which take new ones. The same search is JSON
+          at <Code>GET /api/places-to-sell</Code>.
         </li>
         <li>
           <Code>look_up_city_records</Code> reads the City of Buffalo&apos;s

@@ -69,6 +69,8 @@
   "/organizations/[slug]/claim": "Form",
   "/organizations/[slug]/corrections": "Form",
   "/organizations/add": "Form",
+  "/places-to-sell": "Index",
+  "/places-to-sell/[id]": "Detail",
   "/releases": "Special",
   "/reports": "Index",
   "/reports/buffalo-jobs": "Read",
