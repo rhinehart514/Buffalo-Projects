@@ -258,6 +258,16 @@ pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline
 
 Not collected: Workable's global feed (HTTP 429, no closure evidence), Haley RSS, SUNY campus directories and Oracle recruiting (internal-use per Oracle). Their collectors were deleted 12/11; git history has them.
 
+### Finding sources
+
+```sh
+pnpm jobs:find                       # every filed employer not read and not yet checked
+pnpm jobs:find --hints=<file>        # [{ "name", "website"?, "careersUrl"? }]; the site must prove each
+pnpm jobs:find --only="<filed name>" --force
+```
+
+It works from `src/data/employer-filings.json` (less the employers we read and those opted out), reads many employers at once with one request at a time per host, and writes `apps/web/artifacts/source-candidates.json` (not committed), so a stopped run resumes. A site counts only when its own words name the employer and put it in Western New York. A candidate is not a source: it is gated and reviewed before it is registered.
+
 ### robots.txt
 
 Every job and event read checks the source's robots.txt in code (`apps/web/src/lib/http/robots.ts`, inside `fetchTextWithStatus`). A new source cannot skip it.

@@ -85,6 +85,13 @@ export function fetchPinnedHttp(
   return new Promise<Response>((resolve, reject) => {
     const request = transport.request(options, (incoming) => {
       const status = incoming.statusCode ?? 502;
+      // LinkedIn answers 999; a Response cannot carry it, and throwing here
+      // would take the process down.
+      if (status < 200 || status > 599) {
+        incoming.resume();
+        reject(new Error(`Unsupported HTTP status ${status}`));
+        return;
+      }
       const body =
         method === "HEAD" || status === 204 || status === 205 || status === 304
           ? null
