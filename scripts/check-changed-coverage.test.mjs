@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   assessChangedCoverage,
+  coverageRunArgs,
   isCoverageCandidate,
 } from "./check-changed-coverage.mjs";
 
@@ -148,4 +149,12 @@ test("uses a pragmatic floor for modified legacy files", () => {
     ),
     [],
   );
+});
+
+test("measures only the changed files, with the suite-wide floors off", () => {
+  const args = coverageRunArgs(["apps/web/app/api/teams/[id]/route.ts"]);
+  assert.deepEqual(args.slice(0, 2), ["related", "app/api/teams/[id]/route.ts"]);
+  assert.ok(args.includes("--run"));
+  assert.ok(args.includes("--coverage.include=app/api/teams/\\[id\\]/route.ts"));
+  assert.ok(args.includes("--coverage.thresholds.branches=0"));
 });

@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       tier: ${{ steps.tier.outputs.tier }}
+      coverage: ${{ steps.tier.outputs.coverage }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -191,7 +192,7 @@ jobs:
   coverage:
     name: changed-file coverage
     needs: plan
-    if: needs.plan.outputs.tier == 'full' && github.event_name == 'pull_request'
+    if: needs.plan.outputs.tier == 'full' && needs.plan.outputs.coverage == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Report-only: it never holds a merge.
@@ -206,9 +207,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test:coverage:changed
+      # Only the tests that reach the changed files, measuring only those files.
+      - if: github.event_name == 'pull_request'
+        run: pnpm test:coverage:changed
         env:
           COVERAGE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # The suite-wide floors need every test, so they are checked nightly.
+      - if: github.event_name != 'pull_request'
+        run: pnpm --filter @buffalo/web mcp:build:discovery && pnpm --filter @buffalo/web exec vitest run --coverage --fileParallelism
 
   # The only required check. Skipped jobs are fine; failed or cancelled ones
   # are not.
