@@ -1,24 +1,30 @@
-import { randomUUID } from "node:crypto";
-
-import {
-  FieldValue,
-  type DocumentSnapshot,
-  type Firestore,
-  type Transaction,
-  type WriteBatch,
+import type {
+  DocumentData,
+  DocumentSnapshot,
+  Firestore,
+  UpdateData,
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import { projectRef } from "./collectionsStore";
+import { readingsRef } from "./evidenceStore";
 
 /*
  * A project's computed readings, kept beside its folded state so asking again
  * doesn't read twelve weeks of events again. One document per project:
  * `mark`, a random id every write that can change a reading replaces in its
- * own commit (`dropReadings`), and one entry per audience. Replacing the mark
- * drops both entries, so readings are only ever kept under the mark they were
- * read after. A project's kept state (foldStore.ts) goes by the same mark, and
- * `picture`, read from its source facts, by both.
+ * own commit (`evidenceWriter`), and one entry per audience, each with the mark
+ * it was read under. An entry counts only while that is still the mark, so one
+ * kept late, after a write, is never shown. A project's kept state
+ * (foldStore.ts) goes by the same mark, and `picture`, read from its source
+ * facts, by both marks.
+ *
+ * A write to source facts alone replaces `facts` instead: readings use them, a
+ * project's state doesn't, so the nightly reader leaves every state kept.
+ *
+ * That is checked on reading, not on keeping. A transaction, or a condition on
+ * when the document last changed, makes people opening a project at once hold
+ * each other for seconds.
  */
 
 /**
@@ -28,6 +34,8 @@ import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 export type ReadingsAudience = "own" | "shown";
 
 const entrySchema = z.object({
+  /** The project's mark before its events were read; null: nothing had marked it. */
+  mark: z.string().nullable(),
   /** READINGS_VERSION in readings.ts. */
   version: z.number(),
   /** The Buffalo day it was read on. */
@@ -41,59 +49,16 @@ const entrySchema = z.object({
   /** JSON, so a chart's numbers aren't each a stored, indexed field. */
   body: z.string(),
 });
-export type KeptEntry = z.infer<typeof entrySchema>;
-
-export function readingsRef(db: Firestore, projectId: string) {
-  return child(db, projectId, RECORD_COLLECTIONS.state, "readings");
-}
-
-/**
- * Drop a project's kept readings and state. Every write to its events or
- * sources calls this in the same transaction or batch.
- */
-export function dropReadings(
-  write: Transaction | WriteBatch,
-  db: Firestore,
-  projectId: string,
-): void {
-  const ref = readingsRef(db, projectId);
-  const dropped = { mark: randomUUID() };
-  // The two set() signatures don't unify, so each is called on its own type.
-  if ("commit" in write) {
-    write.set(ref, dropped);
-  } else {
-    write.set(ref, dropped);
-  }
-}
-
-/**
- * The same for a write to source facts alone. A project's state reads none of
- * them, so the mark stays and the nightly reader doesn't drop every state.
- */
-export function dropReadingsForFacts(
-  write: WriteBatch,
-  db: Firestore,
-  projectId: string,
-): void {
-  write.set(
-    readingsRef(db, projectId),
-    {
-      facts: randomUUID(),
-      own: FieldValue.delete(),
-      shown: FieldValue.delete(),
-    },
-    { merge: true },
-  );
-}
+export type KeptEntry = Omit<z.infer<typeof entrySchema>, "mark">;
 
 const markSchema = z.string().nullable().catch(null);
 
-/** The id of the last write to a project's events or sources; null before the first one marked. */
+/** The last write to a project's events or sources; null before the first one marked. */
 export function recordMark(snap: DocumentSnapshot | undefined): string | null {
   return markSchema.parse(snap?.get("mark"));
 }
 
-/** What readings go by: the record's mark, and the last write to its source facts. */
+/** What readings go by: that, and the last write to source facts alone. */
 function readingsMark(snap: DocumentSnapshot | undefined): string | null {
   const facts = markSchema.parse(snap?.get("facts"));
   return facts ? `${recordMark(snap) ?? ""}+${facts}` : recordMark(snap);
@@ -114,87 +79,95 @@ export const PICTURE_FIELDS = ["mark", "facts", "picture"] as const;
  * it is kept under.
  */
 export function keptPicture(snap: DocumentSnapshot | undefined): {
+  readonly exists: boolean;
   readonly mark: string | null;
   readonly url: string | null | undefined;
 } {
   const mark = readingsMark(snap);
   const kept = pictureSchema.safeParse(snap?.get("picture")).data;
-  return { mark, url: kept && kept.mark === mark ? kept.url : undefined };
+  return {
+    exists: snap?.exists ?? false,
+    mark,
+    url: kept && kept.mark === mark ? kept.url : undefined,
+  };
 }
 
 /** Keep that picture under the mark read before it was. Never throws. */
 export async function keepPicture(
   db: Firestore,
   projectId: string,
-  picture: { readonly mark: string | null; readonly url: string | null },
+  seen: { readonly exists: boolean; readonly mark: string | null },
+  url: string | null,
 ): Promise<void> {
-  await db
-    .runTransaction(async (tx) => {
-      if ((await tx.get(projectRef(db, projectId))).exists) {
-        tx.set(readingsRef(db, projectId), { picture }, { merge: true });
-      }
-    })
-    .catch(() => undefined);
+  await keepBeside(db, projectId, seen.exists, {
+    picture: { mark: seen.mark, url },
+  });
 }
 
-/**
- * The mark, and what is kept for this audience under it. Read the mark before
- * the events: a write that lands in between replaces it, and `keepReadings`
- * then keeps nothing.
- */
+/** What was there before the events were read: hand it to `keepReadings`. */
+interface SeenReadings {
+  readonly exists: boolean;
+  readonly mark: string | null;
+  /** What is kept for this audience, when nothing was written since. */
+  readonly entry: KeptEntry | null;
+}
+
+/** Ask before reading the events, never after. */
 export async function keptReadings(
   db: Firestore,
   projectId: string,
   audience: ReadingsAudience,
-): Promise<{ mark: string | null; entry: KeptEntry | null }> {
+): Promise<SeenReadings> {
   const [snap] = await db.getAll(readingsRef(db, projectId), {
     fieldMask: ["mark", "facts", audience],
   });
+  const mark = readingsMark(snap);
+  const entry = entrySchema.safeParse(snap?.get(audience)).data;
   return {
-    mark: readingsMark(snap),
-    entry: entrySchema.safeParse(snap?.get(audience)).data ?? null,
+    exists: snap?.exists ?? false,
+    mark,
+    entry: entry?.mark === mark ? entry : null,
   };
 }
 
 /**
- * Keep readings, unless something was written since `mark` was read, the
- * project is gone, or a later reading is kept already. Losing a race only
- * means the next read works them out again, so nothing here fails a read.
+ * Keep something under the mark seen before its events were read. An update
+ * fails on a document that isn't there, so a read that outlives its project
+ * can't bring its copy back. Losing any race only means the next read works it
+ * out again, so nothing here fails a read.
  */
+async function keepBeside(
+  db: Firestore,
+  projectId: string,
+  exists: boolean,
+  kept: UpdateData<DocumentData>,
+): Promise<void> {
+  const ref = readingsRef(db, projectId);
+  try {
+    if (!exists) {
+      // Nothing recorded since marks began: an empty document to keep it in,
+      // taken back if the project went meanwhile.
+      await ref.set({}, { merge: true });
+      if (!(await projectRef(db, projectId).get()).exists) {
+        await ref.delete();
+        return;
+      }
+    }
+    await ref.update(kept);
+  } catch {
+    // The project is gone, or the database is busy.
+  }
+}
+
+/** Keep readings under the mark seen before their events were read. */
 export async function keepReadings(
   db: Firestore,
   projectId: string,
   audience: ReadingsAudience,
-  mark: string | null,
+  seen: SeenReadings,
   entry: KeptEntry,
 ): Promise<void> {
-  const ref = readingsRef(db, projectId);
-  await db
-    .runTransaction(
-      async (tx) => {
-        const [project, kept] = await tx.getAll(
-          projectRef(db, projectId),
-          ref,
-          {
-            fieldMask: [
-              "mark",
-              "facts",
-              `${audience}.asOf`,
-              `${audience}.version`,
-            ],
-          },
-        );
-        if (
-          !project?.exists ||
-          readingsMark(kept) !== mark ||
-          (kept?.get(`${audience}.version`) === entry.version &&
-            Number(kept.get(`${audience}.asOf`)) > entry.asOf)
-        ) {
-          return;
-        }
-        tx.set(ref, { [audience]: entry }, { merge: true });
-      },
-      { maxAttempts: 1 },
-    )
-    .catch(() => undefined);
+  await keepBeside(db, projectId, seen.exists, {
+    [audience]: { ...entry, mark: seen.mark },
+  });
 }

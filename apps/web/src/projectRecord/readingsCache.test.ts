@@ -283,7 +283,7 @@ describe("kept readings", () => {
       const evidence = () =>
         JSON.stringify(
           [...values.entries()].filter(([path]) =>
-            /\/record(?:Events|Sources|Facts)\//u.test(path),
+            /\/record(?:Events|Latest|Sources|Facts)\//u.test(path),
           ),
         );
       const mark = () => {
@@ -380,6 +380,32 @@ describe("kept readings", () => {
     ).rejects.toMatchObject({ code: "not-found" });
   });
 
+  it("reads it all again after six hours, even if a write left no mark", async () => {
+    const { db, values, projectId, repo } = await started();
+    const worked = async (after: number) =>
+      (
+        await readProjectReadings(db, ana, projectId, new Date(START + after), {
+          privateSources: true,
+        })
+      ).measures.daysWorked;
+    await recordEvents(
+      db,
+      sourceAdapterGrant("ana", projectId, repo.id, "github"),
+      projectId,
+      [{ clientId: "c", kind: "commit", title: "x", sourceId: repo.id }],
+      new Date(START),
+    );
+    expect(await worked(1_000)).toBe(1);
+    // Behind the writer's back, as nothing in the app can.
+    for (const path of [...values.keys()]) {
+      if (path.includes("/recordEvents/")) {
+        values.delete(path);
+      }
+    }
+    expect(await worked(6 * HOUR)).toBe(1);
+    expect(await worked(6 * HOUR + 1_000)).toBe(0);
+  });
+
   it("answers an old `since` in full on a project with more arrivals than it keeps", async () => {
     const { db, projectId, repo } = await started();
     for (let i = 0; i < 130; i += 1) {
@@ -432,7 +458,7 @@ describe("two servers at once", () => {
 
   it("keeps nothing read before a write that landed since", async () => {
     const { db, projectId } = await started();
-    const { mark } = await keptReadings(db, projectId, "own");
+    const seen = await keptReadings(db, projectId, "own");
     await recordEvents(
       db,
       agent,
@@ -440,18 +466,58 @@ describe("two servers at once", () => {
       [{ clientId: "n", kind: "note", title: "x" }],
       new Date(START),
     );
-    await keepReadings(db, projectId, "own", mark, entry(1));
+    await keepReadings(db, projectId, "own", seen, entry(1));
     expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
   });
 
-  it("never puts an older reading over a newer one, and keeps the other audience's", async () => {
+  it("shows nothing read before source facts that landed since", async () => {
+    const { db, projectId, repo } = await started();
+    const seen = await keptReadings(db, projectId, "own");
+    await writeSourceFacts(db, ana, projectId, {
+      sourceId: repo.id,
+      kind: "repo",
+      readAt: new Date(START).toISOString(),
+      lines: [],
+      picture: null,
+      values: {},
+    });
+    await keepReadings(db, projectId, "own", seen, entry(1));
+    expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
+  });
+
+  it("keeps nothing anyone sees from before a write, though it lands after newer readings", async () => {
     const { db, projectId } = await started();
-    const { mark } = await keptReadings(db, projectId, "own");
-    await keepReadings(db, projectId, "shown", mark, entry(5));
-    await keepReadings(db, projectId, "own", mark, entry(2));
-    await keepReadings(db, projectId, "own", mark, entry(1));
-    expect((await keptReadings(db, projectId, "own")).entry?.asOf).toBe(2);
+    const early = await keptReadings(db, projectId, "own");
+    await recordEvents(
+      db,
+      agent,
+      projectId,
+      [{ clientId: "n", kind: "note", title: "x" }],
+      new Date(START),
+    );
+    const seen = await keptReadings(db, projectId, "own");
+    await keepReadings(db, projectId, "own", seen, entry(2));
+    await keepReadings(db, projectId, "shown", seen, entry(5));
+    await keepReadings(db, projectId, "own", early, entry(1));
+    expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
     expect((await keptReadings(db, projectId, "shown")).entry?.asOf).toBe(5);
+  });
+
+  it("keeps the readings of a project nothing has marked yet, until something does", async () => {
+    const { db, values, projectId } = await started();
+    values.delete(keptPath(projectId));
+    const seen = await keptReadings(db, projectId, "own");
+    await keepReadings(db, projectId, "own", seen, entry(1));
+    expect((await keptReadings(db, projectId, "own")).entry?.asOf).toBe(1);
+    await recordEvents(
+      db,
+      agent,
+      projectId,
+      [{ clientId: "n", kind: "note", title: "x" }],
+      new Date(START),
+    );
+    await keepReadings(db, projectId, "own", seen, entry(2));
+    expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
   });
 
   it("answers a server whose clock is behind with what it had seen by then", async () => {
@@ -475,15 +541,67 @@ describe("two servers at once", () => {
     const { db, values, projectId } = await started();
     await readProjectReadings(db, ana, projectId, new Date(START));
     expect(values.get(keptPath(projectId))).toHaveProperty("shown");
-    const { mark } = await keptReadings(db, projectId, "own");
+    const seen = await keptReadings(db, projectId, "own");
     await deleteProject(db, ana, projectId);
-    await keepReadings(db, projectId, "own", mark, entry(9));
-    await keepReadings(db, projectId, "own", null, entry(9));
+    await keepReadings(db, projectId, "own", seen, entry(9));
+    expect(values.has(keptPath(projectId))).toBe(false);
+    // Nothing had marked it yet when this one looked.
+    const unmarked = { exists: false, mark: null, entry: null };
+    await keepReadings(db, projectId, "own", unmarked, entry(9));
     expect(
       [...values.keys()].filter((path) => path.includes(projectId)),
     ).toEqual([]);
   });
 });
+
+it.each(["facts", "private"] as const)(
+  "leaves nothing of a deleted project when a nightly write (%s) and a read both outlive it",
+  async (kind) => {
+    const { db, values, projectId, repo } = await started();
+    await readProjectReadings(db, ana, projectId, new Date(START));
+    // The read has looked, and is still working.
+    const seen = await keptReadings(db, projectId, "own");
+    const gone = () => deleteProject(db, ana, projectId);
+    // SAFETY: the project goes just before the nightly write lands, however it writes.
+    const racing = {
+      ...db,
+      batch: () => {
+        const batch = db.batch();
+        return {
+          ...batch,
+          commit: () => gone().then(() => batch.commit()),
+        };
+      },
+      runTransaction: (
+        ...[operation]: Parameters<Firestore["runTransaction"]>
+      ) => gone().then(() => db.runTransaction(operation)),
+    } as Firestore;
+    const write =
+      kind === "facts"
+        ? writeSourceFacts(racing, ana, projectId, {
+            sourceId: repo.id,
+            kind: "repo",
+            readAt: new Date(START).toISOString(),
+            lines: [],
+            picture: null,
+            values: {},
+          })
+        : keepSourcePrivate(racing, projectId, repo.id);
+    await write.catch(() => undefined);
+    await keepReadings(db, projectId, "own", seen, {
+      version: READINGS_VERSION,
+      day: "2026-12-14",
+      status: "active",
+      from: 0,
+      until: null,
+      asOf: START,
+      body: "{}",
+    });
+    expect(
+      [...values.keys()].filter((path) => path.includes(projectId)),
+    ).toEqual([]);
+  },
+);
 
 it("bumps READINGS_VERSION when what readings say changes", () => {
   const now = new Date(START);
@@ -546,6 +664,6 @@ it("bumps READINGS_VERSION when what readings say changes", () => {
     .slice(0, 16);
   expect(
     { version: READINGS_VERSION, digest },
-    "Readings changed: bump READINGS_VERSION in readings.ts, then put both here, or readings kept before the deploy show until midnight",
+    "Readings changed: bump READINGS_VERSION in readings.ts, then put both here, or readings kept before the deploy show for up to six hours",
   ).toEqual({ version: 2, digest: "ae50d7e4f9c7ccae" });
 });

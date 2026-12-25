@@ -671,7 +671,7 @@ async function listedPictures(
       const url = pictureOfFacts(
         (await readProjectFacts(db, id)).filter((f) => read.has(f.sourceId)),
       );
-      await keepPicture(db, id, { mark: kept.mark, url });
+      await keepPicture(db, id, kept, url);
       pictures.set(id, url);
     },
   );

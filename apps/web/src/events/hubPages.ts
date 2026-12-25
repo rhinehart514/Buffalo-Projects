@@ -21,6 +21,7 @@ import {
   MIN_INDEXABLE_SERIES_UPCOMING,
   listEventSeries,
   seriesPath,
+  summarizeManySeries,
   summarizeSeries,
   type EventSeriesGroup,
   type PastEventEntry,
@@ -377,9 +378,10 @@ export function buildVenuePage(
   const hosts = hostLinks(venue.upcoming, hostSlug);
   const ids = new Set(venue.upcoming.map(({ event }) => event.id));
   const all = listEventSeries(events, today);
-  const series = all
-    .filter((group) => group.members.some((event) => ids.has(event.id)))
-    .map((group) => summarizeSeries(group, all, past))
+  const here = all.filter((group) =>
+    group.members.some((event) => ids.has(event.id)),
+  );
+  const series = summarizeManySeries(here, all, past)
     .filter((summary) => summary.indexable)
     .map((summary) => ({
       name: summary.series.name,
@@ -506,8 +508,7 @@ export function indexableEventHubPages(
 ): IndexableListPage[] {
   const all = listEventSeries(events, today);
   return [
-    ...all
-      .map((series) => summarizeSeries(series, all, past))
+    ...summarizeManySeries(all, all, past)
       .filter((summary) => summary.listed && summary.indexable)
       .map((summary) => ({
         path: summary.path,

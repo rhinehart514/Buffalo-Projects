@@ -50,6 +50,7 @@ import {
   type PublicReader,
 } from "./core";
 import { writeInternalEvent } from "./eventLogStore";
+import { evidenceWriter } from "./evidenceStore";
 import { currentStates, foldNow, keepFold, readRecordMark } from "./foldStore";
 import { forgetHandoffRulesOf, prepareSiteDown } from "./handoffRulesStore";
 import { closeQuietAsk } from "./handoffs";
@@ -66,7 +67,6 @@ import {
 } from "./handoffStore";
 import { prepareMembers } from "./membersStore";
 import { deleteProjectTree } from "./projectTreeStore";
-import { dropReadings } from "./readingsCache";
 import { forgetBoardGrants, leaveSharedBoards } from "./sharedBoardsStore";
 import {
   githubOwnerOf,
@@ -336,7 +336,7 @@ export async function attachSource(
         tx.delete(waitingRef);
       }
     }
-    tx.set(sourceRef, source);
+    evidenceWriter(tx, db, projectId).set("sources", id, source);
     writeInternalEvent(
       tx,
       db,
@@ -381,7 +381,7 @@ export async function detachSource(
       tx.delete(keyRef);
     }
     tx.delete(waitingRepoRef(db, source.key, projectId));
-    tx.delete(ref);
+    evidenceWriter(tx, db, projectId).delete("sources", sourceId);
     // A key brought for this source is withdrawn with it.
     deleteSourceSecretIn(tx, db, sourceId);
     writeInternalEvent(
@@ -525,26 +525,16 @@ export async function recordEvents(
       now,
     );
 
+    const write = evidenceWriter(tx, db, projectId);
     for (const event of events) {
-      tx.create(
-        child(db, projectId, RECORD_COLLECTIONS.events, event.id),
-        recordEventSchema.parse(event),
-      );
+      write.create("events", event.id, recordEventSchema.parse(event));
       if (event.supersedeKey) {
-        const ref = child(
-          db,
-          projectId,
-          RECORD_COLLECTIONS.latest,
-          sha256(event.supersedeKey).slice(0, 40),
-        );
-        if ((latestAt.get(ref.id) ?? "") < event.at) {
-          tx.set(ref, event);
-          latestAt.set(ref.id, event.at);
+        const id = sha256(event.supersedeKey).slice(0, 40);
+        if ((latestAt.get(id) ?? "") < event.at) {
+          write.set("latest", id, event);
+          latestAt.set(id, event.at);
         }
       }
-    }
-    if (events.length > 0) {
-      dropReadings(tx, db, projectId);
     }
     writeEvidence(tx, db, evidence, project.name, evidenceNames, now);
     siteDown?.(tx);
@@ -1079,6 +1069,7 @@ export async function setPublished(
       child(db, projectId, RECORD_COLLECTIONS.events, id),
     );
     const snaps = refs.length ? await tx.getAll(...refs) : [];
+    const write = evidenceWriter(tx, db, projectId);
     let changed = 0;
     for (const snap of snaps) {
       if (!snap.exists) {
@@ -1091,7 +1082,7 @@ export async function setPublished(
       ) {
         continue;
       }
-      tx.update(snap.ref, { published });
+      write.update("events", snap.id, { published });
       changed += 1;
     }
     if (changed > 0) {

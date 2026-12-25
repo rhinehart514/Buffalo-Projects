@@ -18,7 +18,7 @@ import {
   storedEventId,
   type ActorGrant,
 } from "./core";
-import { dropReadings, dropReadingsForFacts } from "./readingsCache";
+import { evidenceWriter, sourceFactsOf } from "./evidenceStore";
 import { loadProject, readProjectSources } from "./store";
 
 /*
@@ -60,9 +60,6 @@ export async function readSourcedEvents(
   });
 }
 
-/** Facts a source showed that are words, not numbers or events: language, license, a price. */
-const SOURCE_FACTS = "recordFacts";
-
 /** Where the nightly read of every source left off. */
 const READ_CURSORS = "recordReadCursors";
 
@@ -86,15 +83,16 @@ export async function writeSourceFacts(
   projectId: string,
   facts: SourceFacts,
 ): Promise<void> {
-  const project = await loadProject(db, projectId);
-  authorize(grant, project, "record");
-  const batch = db.batch();
-  batch.set(
-    child(db, projectId, SOURCE_FACTS, facts.sourceId),
-    sourceFactsSchema.parse(facts),
-  );
-  dropReadingsForFacts(batch, db, projectId);
-  await batch.commit();
+  // One transaction with the project, so a write that outlives it leaves nothing.
+  await db.runTransaction(async (tx) => {
+    const project = await loadProject(db, projectId, tx);
+    authorize(grant, project, "record");
+    evidenceWriter(tx, db, projectId).set(
+      "facts",
+      facts.sourceId,
+      sourceFactsSchema.parse(facts),
+    );
+  });
 }
 
 /**
@@ -105,7 +103,7 @@ export async function readProjectFacts(
   db: Firestore,
   projectId: string,
 ): Promise<SourceFacts[]> {
-  const snap = await projectRef(db, projectId).collection(SOURCE_FACTS).get();
+  const snap = await sourceFactsOf(db, projectId).get();
   return snap.docs.flatMap((d) => {
     const facts = sourceFactsSchema.safeParse(d.data()).data;
     return facts ? [facts] : [];
@@ -122,14 +120,13 @@ export async function keepSourcePrivate(
   projectId: string,
   sourceId: string,
 ): Promise<void> {
-  const batch = db.batch();
-  batch.set(
-    child(db, projectId, RECORD_COLLECTIONS.sources, sourceId),
-    { countsPublicly: false },
-    { merge: true },
-  );
-  dropReadings(batch, db, projectId);
-  await batch.commit();
+  await db.runTransaction(async (tx) => {
+    // With the project gone there is nothing to keep private.
+    await loadProject(db, projectId, tx);
+    evidenceWriter(tx, db, projectId).merge("sources", sourceId, {
+      countsPublicly: false,
+    });
+  });
 }
 
 /**
@@ -164,6 +161,7 @@ export async function addCommitAgents(
       ),
     );
     const snaps = await tx.getAll(...refs);
+    const write = evidenceWriter(tx, db, projectId);
     let changed = 0;
     snaps.forEach((snap, index) => {
       const input = commits[index]!;
@@ -174,16 +172,13 @@ export async function addCommitAgents(
         snap.get("data") === null &&
         snap.get("contentHash") === contentHash(without)
       ) {
-        tx.update(snap.ref, {
+        write.update("events", snap.id, {
           data: commitDataSchema.parse(input.data),
           contentHash: contentHash(input),
         });
         changed += 1;
       }
     });
-    if (changed > 0) {
-      dropReadings(tx, db, projectId);
-    }
     return changed;
   });
 }

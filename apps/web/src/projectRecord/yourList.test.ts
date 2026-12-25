@@ -113,7 +113,10 @@ async function fresh(db: Firestore, id: string, uid: string, time: number) {
 }
 
 /** The database, naming the collection of every read that isn't batched. */
-function watched(db: Firestore) {
+function watched(
+  db: Firestore,
+  after: (name: string) => Promise<void> = async () => undefined,
+) {
   const reads: string[] = [];
   const query = (asked: Query, name: string): Query =>
     // SAFETY: the query methods the list uses, each the same query's own.
@@ -124,9 +127,11 @@ function watched(db: Firestore) {
         query(asked.orderBy(field, direction), name),
       limit: (limit: number) => query(asked.limit(limit), name),
       select: (...fields: string[]) => query(asked.select(...fields), name),
-      get: () => {
+      get: async () => {
         reads.push(name);
-        return asked.get();
+        const found = await asked.get();
+        await after(name);
+        return found;
       },
     }) as Query;
   const collection = (base: CollectionReference, name: string) => ({
@@ -135,6 +140,7 @@ function watched(db: Firestore) {
       const ref = base.doc(id);
       return {
         ...ref,
+        parent: query(base, name),
         get: () => {
           reads.push(name);
           return ref.get();
@@ -180,7 +186,12 @@ describe("your list of projects", () => {
     };
     expect(await under(START)).toContain("recordEvents");
     expect(await under(START + MINUTE_MS)).toEqual([]);
-    expect(await under(START + 8 * HOUR_MS)).toEqual([]);
+    expect(await under(START + 5 * HOUR_MS)).toEqual([]);
+    // Every six hours, the newest event of each project and nothing else.
+    expect(await under(START + 8 * HOUR_MS)).toEqual([
+      "recordEvents",
+      "recordEvents",
+    ]);
     await recordEvents(
       db,
       claude,
@@ -408,18 +419,12 @@ describe("your list of projects", () => {
       values: {},
     });
     let deleted = false;
-    const racing = {
-      ...db,
-      runTransaction: async (
-        work: Parameters<Firestore["runTransaction"]>[0],
-      ) => {
-        if (!deleted) {
-          deleted = true;
-          await deleteProject(db, ana, koda);
-        }
-        return db.runTransaction(work);
-      },
-    } as Firestore;
+    const racing = watched(db, async (name) => {
+      if (name === "recordFacts" && !deleted) {
+        deleted = true;
+        await deleteProject(db, ana, koda);
+      }
+    }).db;
     await list("ana", START + 1, racing);
     expect(deleted).toBe(true);
     expect([...values.keys()].filter((path) => path.includes(koda))).toEqual(

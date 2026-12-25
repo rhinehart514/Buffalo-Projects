@@ -4,6 +4,7 @@ import {
   EVENT_KIND_RULES,
   type EventInput,
   type RecordEvent,
+  type RecordProject,
   type RecordSource,
 } from "@buffalo/schema";
 import type {
@@ -15,7 +16,7 @@ import type {
 import { describe, expect, it } from "vitest";
 
 import { foldFacts, type ActorGrant } from "./core";
-import { FOLD_VERSION } from "./foldStore";
+import { FOLD_VERSION, foldNow, keepFold } from "./foldStore";
 import { listCardOf } from "./listCard";
 import { writeSourceFacts } from "./sourceReadStore";
 import {
@@ -137,7 +138,7 @@ function seeded(seed: number) {
 }
 
 describe("a list of projects", () => {
-  it("takes two trips however many there are, an hour or a day later, until one is written to", async () => {
+  it("takes two trips however many there are, until one is written to, and asks each for its newest event every six hours", async () => {
     const { db, note } = await started(12);
     await readPortfolio(db, ana, at(START));
     const { counted, trips } = countingTrips(db);
@@ -149,10 +150,13 @@ describe("a list of projects", () => {
     // The list itself, then every kept state at once.
     const kept = { one: 1, batched: 1 };
     expect(await read(START + HOUR_MS)).toEqual(kept);
+    expect(await read(START + 6 * HOUR_MS - 1)).toEqual(kept);
+    // Then each is asked for its newest event, nothing more, and on a new day.
+    const looked = { one: 13, batched: 2 };
+    expect(await read(START + 6 * HOUR_MS)).toEqual(looked);
     expect(await read(START + 8 * HOUR_MS)).toEqual(kept);
-    // The first look of a day asks each for its newest event, nothing more.
     const tomorrow = START + DAY_MS;
-    expect(await read(tomorrow)).toEqual({ one: 13, batched: 2 });
+    expect(await read(tomorrow)).toEqual(looked);
     expect(await read(tomorrow + HOUR_MS)).toEqual(kept);
 
     await note(claude, tomorrow + 2 * HOUR_MS);
@@ -370,33 +374,126 @@ describe("what time alone changes, with nothing recorded", () => {
 describe("a kept state", () => {
   /** What a server that knows nothing of kept states leaves behind: the event alone. */
   async function writtenElsewhere(
-    { db, values, projectId, note }: Awaited<ReturnType<typeof started>>,
+    { values, seed, projectId, note }: Awaited<ReturnType<typeof started>>,
     time: number,
   ) {
     const marked = values.get(statePath(projectId, "readings"));
     await note(claude, time);
-    await db.doc(statePath(projectId, "readings")).set(marked ?? {});
+    seed(statePath(projectId, "readings"), marked ?? {});
   }
 
   it("shows a write by a server that only knows the readings mark at once", async () => {
     const setup = await started();
-    const { db, projectId, only } = setup;
+    const { seed, projectId, only } = setup;
     await only(START);
     await writtenElsewhere(setup, START + MINUTE_MS);
-    await db.doc(statePath(projectId, "readings")).set({ mark: "theirs" });
+    seed(statePath(projectId, "readings"), { mark: "theirs" });
     expect((await only(START + 2 * MINUTE_MS)).state.activeAgents).toHaveLength(
       1,
     );
   });
 
-  it("shows a write that skipped the mark by the next midnight UTC", async () => {
-    const setup = await started();
-    await setup.only(START);
-    await writtenElsewhere(setup, START + MINUTE_MS);
+  it("shows an event that skipped the mark within six hours, and at midnight UTC", async () => {
     const midnight = Math.ceil(START / DAY_MS) * DAY_MS;
-    const { state } = await setup.only(midnight);
-    expect(state.activeAgents).toHaveLength(1);
-    expect(state.activity.at(-2)).toBe(1);
+    for (const [from, seenBy] of [
+      [START, START + 6 * HOUR_MS],
+      [midnight - HOUR_MS, midnight],
+    ] as const) {
+      const setup = await started();
+      await setup.only(from);
+      await writtenElsewhere(setup, from + MINUTE_MS);
+      expect((await setup.only(seenBy)).state.activeAgents).toHaveLength(1);
+    }
+  });
+
+  it("shows anything else that skipped the mark within a week, however often it is looked at", async () => {
+    const { seed, projectId, attach, only } = await started();
+    const site = await attach("site", "https://koda.example.test");
+    await only(START);
+    // No event says so: only a hand in the database could.
+    seed(`projectRecords/${projectId}/recordSources/${site.id}`, {
+      ...site,
+      label: "Renamed",
+    });
+    const labels = async (time: number) =>
+      (await only(time)).state.sources.map(({ label }) => label);
+    for (let hours = 5; hours < 7 * 24; hours += 5) {
+      await labels(START + hours * HOUR_MS);
+    }
+    expect(await labels(START + 7 * DAY_MS)).toEqual(["Renamed"]);
+  });
+
+  it("is made only of what can't be written without the mark", async () => {
+    const { db, projectId } = await started();
+    const read = new Set<string>();
+    // SAFETY: only `collection` is replaced, by one that notes its name.
+    const noting = {
+      ...db,
+      collection: (name: string) => {
+        const base = db.collection(name);
+        return {
+          ...base,
+          doc: (id: string) => {
+            const ref = base.doc(id);
+            return {
+              ...ref,
+              get: () => {
+                read.add(name);
+                return ref.get();
+              },
+              collection: (child: string) => {
+                read.add(child);
+                return ref.collection(child);
+              },
+            };
+          },
+        };
+      },
+    } as Firestore;
+    await foldNow(noting, await loadProject(db, projectId), at(START));
+    // Its own trend, and whether the project is still there to keep it for.
+    read.delete("recordState");
+    read.delete("projectRecords");
+    expect([...read].sort()).toEqual([
+      "recordEvents",
+      "recordLatest",
+      "recordSources",
+    ]);
+    for (const name of read) {
+      await expect(
+        db.doc(`projectRecords/${projectId}/${name}/x`).set({ a: 1 }),
+        `${name}: add it to EVIDENCE in evidenceStore.ts, so a write to it leaves the mark`,
+      ).rejects.toThrow("evidenceWriter()");
+    }
+  });
+
+  it("holds nothing the project document says: its name, status, age and people are read every time", async () => {
+    const { db, seed, values, projectId, note, only } = await started();
+    await note(ana, START);
+    const time = START + 15 * DAY_MS;
+    expect((await only(time)).state.quiet).toBe(true);
+    const path = `projectRecords/${projectId}`;
+    const change = (fields: Partial<RecordProject>) =>
+      seed(path, { ...values.get(path), ...fields });
+    const mark = values.get(statePath(projectId, "readings"));
+    // Straight into the document: nothing here leaves a mark, and nothing has to.
+    change({ status: "paused", name: "Renamed" });
+    const paused = await only(time);
+    expect([paused.state.quiet, paused.project.name]).toEqual([
+      false,
+      "Renamed",
+    ]);
+    const ben = () => readPortfolio(db, personGrant("ben"), at(time));
+    expect(await ben()).toEqual([]);
+    const stored = await loadProject(db, projectId);
+    change({
+      memberIds: ["ana", "ben"],
+      members: { ...stored.members, ben: "viewer" },
+    });
+    expect(await ben()).toHaveLength(1);
+    change({ memberIds: ["ana"], members: stored.members });
+    expect(await ben()).toEqual([]);
+    expect(values.get(statePath(projectId, "readings"))).toEqual(mark);
   });
 
   /** The database, with `first` run before a project's trend is read: by then a fold has its events. */
@@ -471,6 +568,18 @@ describe("a kept state", () => {
     const racing = beforeTrend(db, () => deleteProject(db, ana, projectId));
     await readPortfolio(racing, ana, at(START + 1));
     expect(left(values, projectId)).toEqual([]);
+  });
+
+  it("isn't left behind when a nightly write brings the mark back before the fold is kept", async () => {
+    const { db, seed, values, projectId, note } = await started();
+    await note(claude, START);
+    const project = await loadProject(db, projectId);
+    const { fold } = await foldNow(db, project, at(START + 1));
+    await deleteProject(db, ana, projectId);
+    const mark = statePath(projectId, "readings");
+    seed(mark, { mark: "back" });
+    await keepFold(db, projectId, fold, "back");
+    expect(left(values, projectId)).toEqual([mark]);
   });
 
   it("isn't left behind by the first look of a day when its project is deleted", async () => {
