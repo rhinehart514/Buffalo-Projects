@@ -163,9 +163,12 @@ test("failing unit tests stop the run before anything is published", () => {
   const tests = source.indexOf('if ! run_tests ${test_env[@]+"${test_env[@]}"} pnpm');
   assert.ok(tests > 0, "the refresh runs the unit tests");
   assert.match(source.slice(tests), /^if ! run_tests [^\n]*\n\s+TESTS=failure\n\s+SUMMARY="[^"]+"\n\s+exit 1\n/);
-  assert.ok(tests < source.indexOf("  publish_edition\n"));
-  assert.ok(tests < source.indexOf("    publish_to_store\n"));
-  assert.ok(tests < source.indexOf("    commit_snapshots\n"));
+  // validate_snapshots holds them; the run calls it before anything publishes.
+  const validate = source.indexOf("\n  validate_snapshots\n\n");
+  assert.ok(validate > 0 && source.indexOf("validate_snapshots() {") < tests);
+  assert.ok(validate < source.indexOf("  publish_edition\n"));
+  assert.ok(validate < source.indexOf("    publish_to_store\n"));
+  assert.ok(validate < source.indexOf("    commit_snapshots\n"));
 });
 
 // Production as the wait sees it: SEEN_JOBS, SEEN_EVENTS and SEEN_SHA are what
