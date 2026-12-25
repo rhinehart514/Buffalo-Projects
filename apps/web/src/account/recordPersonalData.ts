@@ -69,6 +69,10 @@ export const RECORD_HOLDINGS: Record<RecordCollection, RecordHolding> = {
   orderPages: { person: "linked", fields: ["ownerUid"] },
   orders: { person: "linked", fields: ["ownerUid"], shownAs: "orders" },
 
+  scoutAnswers: { person: "linked", fields: ["uid"], shownAs: "scoutAnswers" },
+  // An agent app's address; it is asked for again when the app reconnects.
+  eventCalls: { person: "linked", fields: ["uid"] },
+
   sources: {
     person: "stays",
     why: "who attached it, on a project others keep",
@@ -91,6 +95,7 @@ export const RECORD_HOLDINGS: Record<RecordCollection, RecordHolding> = {
   added: { person: "none", why: "listings, without who added them" },
   oauthClients: { person: "none", why: "apps" },
   lineage: { person: "none", why: "which project came from which" },
+  scouts: { person: "none", why: "what a project looks for" },
   cards: { person: "none", why: "a project's public card" },
   handoffRuleRuns: { person: "none", why: "counts per project" },
 };

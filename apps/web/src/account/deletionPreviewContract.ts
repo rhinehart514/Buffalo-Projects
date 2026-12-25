@@ -31,6 +31,7 @@ const DELETED: Readonly<
   teamsDeleted: ["team"],
   organizationRequests: ["organization request"],
   shareLinks: ["share link"],
+  scoutAnswers: ["note of who you asked", "notes of who you asked"],
   orders: ["order people sent you", "orders people sent you"],
   emailSignups: ["email sign-up"],
   signInLinks: ["unused sign-in link"],

@@ -68,6 +68,7 @@ const NOT_A_LINE: ReadonlyMap<string, string> = new Map([
   ["recordJoins", "how they came to a project"],
   ["recordOAuthCodes", "minutes long"],
   ["recordSourceSecrets", "part of a project's source"],
+  ["recordEventCalls", "an agent app's own address, asked for again"],
   ["recordOrderPages", "part of a project; its orders are counted"],
   ["recordRepoCandidates", "repositories offered to them to add"],
 ]);

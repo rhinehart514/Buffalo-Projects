@@ -83,6 +83,8 @@ export interface ObservedPosting {
   payPeriod?: PayPeriod | null;
   /** Length of the source's description text; null when unreadable. */
   descriptionChars: number | null;
+  /** The page lists other jobs too, so `payAmounts` may be another job's. */
+  sharedPage?: boolean;
 }
 
 export type PayPeriod = JobPay["period"];
@@ -728,6 +730,20 @@ function readPage(html: string, pageUrl: string): SourceObservation {
       "js-only",
       `The page serves ${text.length} characters of text and no structured posting.`,
     );
+  }
+  // An employer's page that lists every job in full (careersPage.ts puts the
+  // job's id on its address): only what holds for the whole page is read.
+  if (new URL(pageUrl).searchParams.has("opening")) {
+    return posting({
+      via: "page-text",
+      titles: [],
+      location: null,
+      employmentType: null,
+      postedOn: null,
+      payAmounts: statedPayAmounts(text),
+      descriptionChars: null,
+      sharedPage: true,
+    });
   }
   const bands = statedPayBands(text);
   return posting({

@@ -1,0 +1,127 @@
+/* What fits a project: a row each, what it is on the left, where asking stands on the right. */
+
+.part {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.quiet {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.label {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Capped as orders are, so on a wide screen a row still reads as one line. */
+.rows {
+  display: grid;
+  max-width: calc(var(--spacing) * 256);
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  gap: calc(var(--spacing) * 5);
+  align-items: start;
+  padding-block: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+}
+
+.row > :last-child:not(:first-child) {
+  justify-self: end;
+}
+
+.what {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.from,
+.facts {
+  color: var(--color-ink-2);
+}
+
+.meta {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.meta a {
+  color: var(--color-link);
+}
+
+@media (hover: hover) {
+  a.name:hover {
+    text-decoration: underline;
+  }
+}
+
+.said {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.more {
+  justify-self: start;
+}
+
+.steps {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  max-width: var(--page-measure);
+  margin: calc(var(--spacing) * 3) 0;
+  padding-left: calc(var(--spacing) * 5);
+  list-style: decimal;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .row > :last-child:not(:first-child) {
+    justify-self: start;
+  }
+}

@@ -90,6 +90,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         readonly orderPages?: boolean;
         /** Agents may keep an employer's jobs current where a person let them. */
         readonly agentPosting?: boolean;
+        /** The scout is open to this caller: buffalo.scout is listed. */
+        readonly scout?: boolean;
       };
   /** The caller has no key: say what works now and what asks them to sign in. */
   readonly signedOut?: boolean;

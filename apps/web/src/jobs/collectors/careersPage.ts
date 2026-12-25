@@ -5,7 +5,7 @@
 
 import { z } from "zod";
 
-import type { RawJobPosting, RawJobSource } from "../types";
+import type { RawJobPosting, RawJobSource, RawLocation } from "../types";
 
 import {
   type CollectorConfig,
@@ -76,6 +76,22 @@ const LISTED_ELSEWHERE =
   /\b(?:(?:open|current|available) (?:positions|openings|jobs)|job (?:openings|opportunities)|(?:view|see|search) (?:all )?(?:jobs|openings|positions|opportunities)|employment opportunities)\b/iu;
 const SAYS_NONE =
   /\bno (?:current |open )?(?:openings|positions|vacancies|job openings)\b|\bnot (?:currently )?hiring\b|\bcheck back\b/iu;
+
+/** A location a page gave as one line of text rather than parts. */
+function isLocationText(location: string | RawLocation): location is string {
+  return typeof location === "string";
+}
+
+/** The place as one line, whether the page gave text or parts. */
+function locationText(location: string | RawLocation | null): string | null {
+  if (location === null || isLocationText(location)) {
+    return location;
+  }
+  return (
+    location.raw ??
+    ([location.city, location.region].filter(Boolean).join(", ") || null)
+  );
+}
 
 /** An empty page whose openings are behind a link is not a page with none. */
 function listsElsewhere(page: CareersPage, pageUrl: string): boolean {
@@ -472,9 +488,8 @@ export async function collectCareersPageJobsResult(
     // A local employer's page can still list a job in Texas or Albany, in the
     // job's place or only in its title.
     if (
-      [location, title.title.split(/\s[–—-]\s/u).at(-1)].some(
-        (place) =>
-          typeof place === "string" && namesPlaceElsewhere(place),
+      [locationText(location), title.title.split(/\s[–—-]\s/u).at(-1)].some(
+        (place) => place && namesPlaceElsewhere(place),
       )
     ) {
       outOfScopeCount += 1;

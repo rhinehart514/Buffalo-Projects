@@ -84,26 +84,29 @@ Record the SHA you verified and whether it was preview or production. A release 
 
 Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (none has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
 
-| Env name                       | What it sends                                                                                                                                                           | Default |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `EMPLOYER_REPLY_EMAILS`        | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies"         | off     |
-| `EMPLOYER_MONTHLY_EMAILS`      | Asks each employer who keeps a page what is still open, once a month at most (`/api/cron/employer-questions`, daily). Off, nobody is asked and no posted job comes down | off     |
-| `ORGANIZATION_CLAIM_EMAILS`    | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                               | off     |
-| `RECORD_NOTICES`               | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                                | off     |
-| `BUFFALO_INBOX_ENABLED`        | Not a send: turns the [Inbox](#inbox) on                                                                                                                                | off     |
-| `SEARCH_GAPS_OPEN`             | Not a send: publishes topics searched for and not found, at `/api/search-gaps` and as `list_search_gaps` on `/mcp` ([searches that miss](#searches-that-miss))          | off     |
-| `BUFFALO_FINDS_ENABLED`        | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                       | off     |
-| `BUFFALO_AGENT_ALERTS_ENABLED` | Not a send: lets a signed-in agent ask what is new for its person ([agent alerts](#agent-alerts))                                                                       | off     |
+| Env name                       | What it sends                                                                                                                                                            | Default |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `EMPLOYER_REPLY_EMAILS`        | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies"          | off     |
+| `EMPLOYER_MONTHLY_EMAILS`      | Asks each employer who keeps a page what is still open, once a month at most (`/api/cron/employer-questions`, daily). Off, nobody is asked and no posted job comes down  | off     |
+| `ORGANIZATION_CLAIM_EMAILS`    | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                                | off     |
+| `RECORD_NOTICES`               | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                                 | off     |
+| `BUFFALO_INBOX_ENABLED`        | Not a send: turns the [Inbox](#inbox) on                                                                                                                                 | off     |
+| `SEARCH_GAPS_OPEN`             | Not a send: publishes topics searched for and not found, at `/api/search-gaps` and as `list_search_gaps` on `/mcp` ([searches that miss](#searches-that-miss))           | off     |
+| `BUFFALO_FINDS_ENABLED`        | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                        | off     |
+| `BUFFALO_AGENT_ALERTS_ENABLED` | Not a send: lets a signed-in agent ask what is new for its person ([agent alerts](#agent-alerts))                                                                        | off     |
+| `PROJECT_SCOUT_OPEN`           | Not an email: shows people what fits a project, and lets their agents be called when something new does ([agent alerts](#agent-alerts)). `1`, or account ids with commas | off     |
 
 ### Agent alerts
 
 With `BUFFALO_AGENT_ALERTS_ENABLED=1`, a signed-in agent can ask what is new for its person since it last asked: jobs and events for their saved searches, changes to what they saved, and funding programs that now take applications. What it asks and gets is in [MCP](mcp.md#what-is-new-for-a-person).
 
-- Nothing is sent and nothing is stored. The agent keeps a cursor and asks again with it, so we hold no list of who is asking. A person stops it in their agent app, by removing the saved search, or by removing the agent's key on the Agents page.
+- Asking stores nothing: the agent keeps a cursor and asks again with it. An agent that wants to be called instead, as ChatGPT does, gives an address, which is kept (`recordEventCalls`) with a sealed secret and dropped after 7 days unless its app asks again. A person stops it in their agent app, by removing the saved search, or by removing the agent's key on the Agents page.
 - It turns two things on together: a `cursor` on `buffalo.week` for any agent, and MCP version 2026-07-28 with its Events extension at `/mcp` and `/api/agent/mcp` for calls with a key. A signed-in client that speaks that version, Claude Code among them, then uses it for every call, not only for events.
 - Off, `buffalo.week` lists no cursor, `GET /api/week?cursor=` answers 404 and says it isn't open, and a 2026-07-28 client is told the version isn't supported.
 
-When opening it: check production `server/discover`, `events/list` and `tools/list` with a key, then add this server to Claude Code at `/api/agent/mcp` and wait for one real alert. To turn it off, unset it and roll out; clients go back to the older version.
+`PROJECT_SCOUT_OPEN` opens the same events for a project alone, for the people it names, with the `buffalo.scout` tool and "What fits" on their project page. Calls need `SOURCE_KEYS_ENCRYPTION_KEY` or `OAUTH_ENCRYPTION_KEY` to seal secrets and go out with the hourly `/api/cron/record-notices`, whose answer counts them under `calls`.
+
+When opening either: check production `server/discover`, `events/list` and `tools/list` with a key, then add this server to Claude Code at `/api/agent/mcp` and wait for one real alert. To turn it off, unset it and roll out; clients go back to the older version.
 
 ## Refresh
 

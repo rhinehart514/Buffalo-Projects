@@ -51,6 +51,7 @@
     "jobs:pulse": "tsx scripts/freeze-tech-pulse.ts",
     "jobs:benchmarks": "tsx scripts/refresh-labor-benchmarks.ts",
     "jobs:industries": "tsx scripts/refresh-industry-employment.ts",
+    "records:purchases": "tsx scripts/refresh-purchases.ts",
     "jobs:coverage": "tsx scripts/market-coverage.ts",
     "jobs:employers": "tsx scripts/refresh-employer-filings.ts",
     "jobs:find": "tsx scripts/find-job-sources.ts",

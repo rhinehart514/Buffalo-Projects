@@ -35,7 +35,10 @@ import {
   EmployerFilingsSchema,
   filedOrganizationName,
 } from "../src/organizations/employerFilings";
-import { employerCoverage } from "../src/reports/employerCoverage";
+import {
+  employerCoverage,
+  employerIdentityKey,
+} from "../src/reports/employerCoverage";
 
 import { atomicJsonWrite } from "./atomic-write";
 
@@ -111,22 +114,18 @@ const save = () => {
 
 console.log(`${targets.length} of ${unread.length} unread employers to check`);
 const started = Date.now();
-await runFinder(
-  targets,
-  liveFinderDeps(),
-  {
-    concurrency: CONCURRENCY,
-    onChecked: (check, done) => {
-      results.set(check.name, check);
-      console.log(
-        `${done}/${targets.length} ${check.status.padEnd(18)} ${check.system ?? ""} ${check.name} ${check.website?.url ?? ""}`,
-      );
-      if (done % 10 === 0) {
-        save();
-      }
-    },
+await runFinder(targets, liveFinderDeps(employerIdentityKey), {
+  concurrency: CONCURRENCY,
+  onChecked: (check, done) => {
+    results.set(check.name, check);
+    console.log(
+      `${done}/${targets.length} ${check.status.padEnd(18)} ${check.system ?? ""} ${check.name} ${check.website?.url ?? ""}`,
+    );
+    if (done % 10 === 0) {
+      save();
+    }
   },
-);
+});
 const counts = new Map<string, number>();
 for (const check of save()) {
   counts.set(check.status, (counts.get(check.status) ?? 0) + 1);

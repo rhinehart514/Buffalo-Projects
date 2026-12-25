@@ -14,6 +14,8 @@ export interface PinnedHttpRequestInit extends Pick<
 > {
   resolvedAddress: ResolvedPublicAddress;
   redirect?: "manual";
+  /** Only for a POST. */
+  body?: string | undefined;
 }
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
@@ -48,12 +50,17 @@ export function fetchPinnedHttp(
   }
 
   const method = (init.method ?? "GET").toUpperCase();
-  if (method !== "GET" && method !== "HEAD") {
-    return Promise.reject(new Error("Pinned public fetch only supports reads"));
+  if (method !== "GET" && method !== "HEAD" && method !== "POST") {
+    return Promise.reject(
+      new Error("Pinned public fetch supports GET, HEAD and POST"),
+    );
   }
 
   const headers = new Headers(init.headers);
   headers.set("host", url.host);
+  if (init.body !== undefined) {
+    headers.set("content-length", String(Buffer.byteLength(init.body)));
+  }
   // Native request streams do not transparently decompress like fetch. Ask
   // the remote server for identity encoding so the existing bounded readers
   // receive the same plain bytes they expect.
@@ -105,6 +112,6 @@ export function fetchPinnedHttp(
       );
     });
     request.once("error", reject);
-    request.end();
+    request.end(init.body);
   });
 }

@@ -48,6 +48,7 @@ Find and save a local opportunity. Check searches with no results against source
 - **Places**: owns `places/` (WNY towns, what counts as here, `placeResolver.ts`), `apps/web/public/places/`. Rules: One licensed photo per town, credit always shown.
 - **Next steps**: owns `next-steps/`, `/api/builder/next-steps`. Rules: Jobs, events and funding a signed-in person saved, with the public facts copied at save time and the few it compares against later (`next-steps/changedSinceSaved.ts`), so Saved says what changed. Older saves remembered none and say nothing.
 - **Saved**: owns `saved/`, `week/`, `/saved`, `/api/saved`, `/api/week`. Rules: See [Saved](#saved). Signed out, what this device kept.
+- **What fits a project**: owns `scout/`, `/api/projects/:id/scout`, `/api/teams/:id/results`, `profile/projects/ProjectScout.tsx`, `publicRecords/purchases.ts`. Rules: See [What fits a project](#what-fits-a-project).
 - **Exchanges**: owns `exchanges/`. Rules: Job Questions, their pools and their `/x/[token]` links. Stored shares and ask responses are kept, closed, and read by nothing but deletion.
 - **Alerts**: owns `alerts/`, `searchNotifications/`, `services/mailer.ts`. Rules: Saved searches and the daily digest.
 - **Interest**: owns `interest/`. Rules: One person's "tell me", expires in 90 days.
@@ -231,6 +232,17 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 - A row marked "not for me" is a weekHidden document under the person, named by a hash of its key; the digest drops it too (`Subscriber.hiddenKeys`). An opened apply link is an applications document named by a hash of the job id, written by `PUT /api/week { action: "opened" }` while signed in (`week/useApplyOpened.ts`); it is written once, and keeps the person's own mark (`heard-back`, `closed`) from `{ action: "mark" }`. Signed out nothing is kept, and `/go/` stays an anonymous count.
 - Reads take the person or a key with `read`; every change is the person's own (`personOnly`). Everything lives under the person's builders document, so account deletion removes it with the root.
 
+### What fits a project
+
+Off until `PROJECT_SCOUT_OPEN` names the person, or is `1`. Every route answers 404 and no tool or event mentions it until then.
+
+- A project's people say once what they're making and what to look for (`recordScouts`, one a project, naming nobody). `scout/openings.ts` reads what fits today from the lists every page reads: funding whose stated rules don't rule the project out, places taking new makers, events whose listing has every word of a phrase they gave, and public agencies that reported buying such a thing. It is worked out on each read and never stored, and never says anyone qualifies.
+- A past purchase is not an open request, and says so. `publicRecords/purchases.json` is what 52 Western New York authorities reported paying, $500 to $50,000, in the newest year read; `pnpm --filter @buffalo/web records:purchases` writes it again. A vendor's name is never kept.
+- Who someone asked and what came back (`recordScoutAnswers`) is their own note: only they change it, everyone on the project reads it, and it never moves Stage or a figure. With their own yes, given on the page and never by a key, it counts toward how long others wait, shown only once five different people count.
+- A team's owner downloads what its projects asked for and what came back. It names no person.
+- An agent is told what is new by MCP Events ([mcp](mcp.md#what-is-new-for-a-person)). `adapters/mcp/eventCalls.ts` keeps where an agent asked to be called (`recordEventCalls`): the address proves itself first, the secret is sealed, a private address or a redirect is refused, the key is checked before every run, and it ends after 7 days unless the agent's app asks again. Calls go out from the hourly `/api/cron/record-notices`, whatever `RECORD_NOTICES` says.
+- All of it goes with the project; answers and calls also go with the person.
+
 ## How domains depend
 
 - The project record owns Projects, their Sources, Stage and who is on them. Exchanges, Presence, Next steps and job reads keep no copy.
@@ -295,6 +307,7 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 | Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`               |
 | Order pages                         | `ORDER_PAGES_OPEN=1`                         | `projectRecord/orderPageStore.ts` |
 | Agents that keep jobs current       | `AGENT_JOB_POSTING_OPEN=1`                   | `organizations/agentPosting.ts`   |
+| What fits a project                 | `PROJECT_SCOUT_OPEN` (`1`, or account ids)   | `scout/`                          |
 | Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
 | Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`                  |
 | What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`              |

@@ -34,6 +34,7 @@ export type LinkedCount = Extract<
   | "organizationRequests"
   | "shareLinks"
   | "orders"
+  | "scoutAnswers"
   | "nights"
   | "finishedHandoffs"
   | "photos"

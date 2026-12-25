@@ -3,7 +3,8 @@ import { Readable } from "node:stream";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { httpRequest, httpsRequest } = vi.hoisted(() => ({
+const { httpRequest, httpsRequest, written } = vi.hoisted(() => ({
+  written: vi.fn(),
   httpRequest: vi.fn(),
   httpsRequest: vi.fn(),
 }));
@@ -33,9 +34,10 @@ function successfulRequest(request: ReturnType<typeof vi.fn>, body = "ok") {
       ) => void,
     ) => {
       const outgoing = new EventEmitter() as EventEmitter & {
-        end: () => void;
+        end: (sent?: string) => void;
       };
-      outgoing.end = () => {
+      outgoing.end = (sent) => {
+        written(sent);
         const incoming = Readable.from([Buffer.from(body)]) as Readable & {
           statusCode: number;
           statusMessage: string;
@@ -99,5 +101,28 @@ describe("fetchPinnedHttp", () => {
       }),
       expect.any(Function),
     );
+  });
+
+  it("posts text whole, with its length in bytes, and nothing else", async () => {
+    const resolvedAddress = { address: "203.0.113.10", family: 4 } as const;
+    await fetchPinnedHttp("https://hooks.example/1", {
+      method: "POST",
+      body: "caf\u00e9",
+      resolvedAddress,
+    });
+    expect(httpsRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({ "content-length": "5" }),
+      }),
+      expect.any(Function),
+    );
+    expect(written).toHaveBeenCalledWith("caf\u00e9");
+    await expect(
+      fetchPinnedHttp("https://hooks.example/1", {
+        method: "PUT",
+        resolvedAddress,
+      }),
+    ).rejects.toThrow();
   });
 });

@@ -16,16 +16,13 @@ import { z } from "zod";
 
 import { detectEmployer } from "../src/jobs/finder/detect";
 import { gateCandidate } from "../src/jobs/finder/gate";
-import { liveJudge,
-  liveReads, probeSource } from "../src/jobs/finder/live";
+import { liveJudge, liveReads, probeSource } from "../src/jobs/finder/live";
 import { liveFinderDeps } from "../src/jobs/finder/liveFinder";
 import { JobsRefreshReportSchema } from "../src/jobs/refreshReport";
 import { SourceDefinitionSchema } from "../src/jobs/sourceDefinition";
 import definitions from "../src/jobs/sourceDefinitions.json";
-import {
-  repairSource,
-  type Repair,
-} from "../src/triage/jobRepair";
+import { employerIdentityKey } from "../src/reports/employerCoverage";
+import { repairSource, type Repair } from "../src/triage/jobRepair";
 import {
   selectTriageCases,
   type JobsRefreshReport,
@@ -142,7 +139,7 @@ async function main(): Promise<void> {
       definitions: registry,
       probe: (url) => probeSource(url),
       detect: (target, sourceId) =>
-        detectEmployer(target, liveFinderDeps(sourceId)),
+        detectEmployer(target, liveFinderDeps(employerIdentityKey, sourceId)),
       gate: (definition, replaces) =>
         gateCandidate(definition, {
           ...reads,

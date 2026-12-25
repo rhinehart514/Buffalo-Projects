@@ -20,6 +20,7 @@ export const agentToolNameSchema = z.enum([
   "buffalo.update",
   "buffalo.share",
   "buffalo.funding",
+  "buffalo.scout",
   "buffalo.handoffs",
   "buffalo.handoff",
   "buffalo.handoff_rules",
@@ -70,10 +71,10 @@ export const agentCallArgsSchema = z
     // buffalo.share: only whether they were sent, never their text.
     text: z.string().optional().catch(undefined),
     off: z.string().optional().catch(undefined),
-    orderPage: z
-      .record(z.string(), z.unknown())
-      .optional()
-      .catch(undefined),
+    orderPage: z.record(z.string(), z.unknown()).optional().catch(undefined),
+    // buffalo.scout: only which one was sent.
+    look: z.record(z.string(), z.unknown()).optional().catch(undefined),
+    answer: z.record(z.string(), z.unknown()).optional().catch(undefined),
     name: z.string().optional().catch(undefined),
     line: z.string().optional().catch(undefined),
   })
@@ -224,6 +225,19 @@ const TOOLS: Readonly<Record<AgentToolName, AgentTool>> = {
   "buffalo.funding": {
     acts: "reads",
     line: ({ whose }) => ["Read", `${whose} funding packet`],
+  },
+  "buffalo.scout": {
+    acts: "writes",
+    // Never what they're making, who they asked or what came back.
+    keeps: ({ look, answer }) => ({
+      kind: look ? "look" : answer ? "answer" : "read",
+    }),
+    line: ({ detail, p }) =>
+      detail.kind === "look"
+        ? ["Changed", `what ${p} is looking for`]
+        : detail.kind === "answer"
+          ? ["Added", `who someone on ${p} asked`]
+          : ["Read", `what fits ${p}`],
   },
   "buffalo.handoffs": {
     acts: "reads",

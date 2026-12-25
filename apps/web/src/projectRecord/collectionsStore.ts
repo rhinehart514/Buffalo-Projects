@@ -66,6 +66,12 @@ export const RECORD_COLLECTIONS = Object.freeze({
   orderPages: "recordOrderPages",
   /** Orders sent to a page, with the buyer's name and contact; server-only, deleted 60 days after they end. */
   orders: "recordOrders",
+  /** What a project's people asked the scout to look for, by the project's id, behind PROJECT_SCOUT_OPEN. Names nobody. */
+  scouts: "recordScouts",
+  /** Who someone on a project asked, and what came back; server-only, deleted with them or the project. */
+  scoutAnswers: "recordScoutAnswers",
+  /** Where a person's agent app asked to be called when something is new: its address, sealed secret and place. Server-only. */
+  eventCalls: "recordEventCalls",
   /** Which Team a project is in, one document per project, by its id; deleted with the project. */
   teamLinks: "recordTeamLinks",
   /**
