@@ -14,6 +14,7 @@ The steps live in `lefthook.yml` (pre-commit), `scripts/pre-push.mjs`, `scripts/
 
 - The dependency audit is not part of the PR gate, so a new upstream advisory can't block unrelated work; run `pnpm audit --prod` when touching dependencies.
 - Locally, `pnpm verify` needs network (audit), Java 21 (Firestore emulator) and Playwright Chromium. A step missing its infrastructure prints `SKIP`; a skip is a check not run.
+- The gate's production build and E2E server never call Grants.gov or USAspending (`apps/web/scripts/gate-offline.mjs`), so a slow federal API can't hold a release. Production still reads both.
 - `LEFTHOOK=0` skips the hooks (staged-file lint, the pre-push typecheck) in an emergency. CI still gates the merge.
 - Review owner/public data boundaries, source attribution and rollback before merging. A new external source needs an approved acquisition path and redistribution terms.
 - Never record test counts from another commit as evidence. Existing failures are recorded with provenance, not hidden by editing a baseline.
