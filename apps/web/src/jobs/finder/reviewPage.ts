@@ -55,7 +55,8 @@ ${rest > 0 ? `<p class="meta">And ${rest} more.</p>` : ""}</details>
 }
 
 const STYLE = `
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#111,#f3f3f3);--soft:light-dark(#5c5c62,#a5a5ad);--line:light-dark(#dcdce0,#2c2c31);--blue:light-dark(#0059c9,#6aa9ff);--on-blue:light-dark(#fff,#07182e)}
+/* The system's own colors: this file is opened outside the site. */
+:root{color-scheme:light dark;--bg:Canvas;--ink:CanvasText;--soft:color-mix(in srgb,CanvasText 68%,Canvas);--line:color-mix(in srgb,CanvasText 18%,Canvas);--blue:LinkText;--on-blue:Canvas}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
