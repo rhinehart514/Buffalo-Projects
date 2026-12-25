@@ -42,6 +42,7 @@ import {
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { ARTS_AWARDS_PATH } from "@/publicRecords/arts";
 import { todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Funding for builders in Buffalo and WNY";
@@ -176,6 +177,11 @@ export default function FundingPage() {
               equity. A program leaves the list the day its deadline passes. The
               organizer decides who gets in; we apply for no one and take no
               stake.
+            </p>
+            <p>
+              Making art? See{" "}
+              <Link href={ARTS_AWARDS_PATH}>who has won state arts money</Link>{" "}
+              in Western New York (WNY) since 2003.
             </p>
             <p>
               Your agent can search this list and the federal calls too, through

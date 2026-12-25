@@ -107,6 +107,8 @@ const RATE_LIMITS = {
     limit: 60,
     windowSeconds: HOUR,
   },
+  // Each lookup may ask the city or the state several questions. Per IP.
+  "api.public-records": { backend: "local", limit: 30, windowSeconds: MINUTE },
   // Each paste reads a service's pages (or GitHub) for the person; a busy
   // afternoon of adding a dozen projects stays well under it.
   "api.project-paste": { backend: "firestore", limit: 30, windowSeconds: HOUR },

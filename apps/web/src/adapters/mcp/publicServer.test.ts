@@ -9,7 +9,10 @@ import {
 } from "../../../app/api/jobs/mcp/route";
 
 import { signedInMcp } from "@/test/signedInMcp";
-import { createPublicMcpServer } from "./publicServer";
+import {
+  createPublicMcpServer,
+  type PublicMcpServerOptions,
+} from "./publicServer";
 import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
 import { isCreditedTool, resultCredit } from "@/adapters/mcp/credit";
@@ -27,6 +30,11 @@ import { citationOccupations } from "@/citations/live";
 import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
 import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
 import { bundledProjection } from "@/test/publishedReads";
+import { searchArtsAwards } from "@/publicRecords/arts";
+import { readCityRecords } from "@/publicRecords/city/read";
+import { socrataClient } from "@/publicRecords/socrata";
+import { BUFFALO_HOST, BUFFALO_ZONING } from "@/publicRecords/sources";
+import { uncachedRead } from "@/publicRecords/timedRead";
 
 const today = "2026-10-13";
 const reviewedAt = "2026-09-21T12:00:00.000Z";
@@ -146,6 +154,7 @@ interface ToolCallParameters {
     readonly wnyRecord?: string;
     readonly by?: string;
     readonly address?: string;
+    readonly trade?: string;
     readonly report?: string;
     readonly edition?: string;
     readonly role?: string;
@@ -188,6 +197,33 @@ const projectCheck = {
   certificateDaysLeft: async () => 40,
   now: () => new Date("2026-12-06T15:00:00.000Z"),
 };
+
+const at = "2026-12-10T15:00:00.000Z";
+// The city and the state answer with invented rows; nothing reads the network.
+const publicRecords: PublicMcpServerOptions["publicRecords"] = {
+  lookUp: (query) =>
+    readCityRecords(query, {
+      buffalo: socrataClient(
+        async (url) =>
+          Response.json(
+            url.includes("/api/views/")
+              ? {}
+              : url.includes(BUFFALO_ZONING.id)
+                ? [{ street: "DELAWARE", hsenofr: "341", gcode: "N-1C" }]
+                : [],
+          ),
+        { host: BUFFALO_HOST },
+      ),
+      read: uncachedRead,
+      optedOut: () => false,
+    }),
+  findAwards: async (query) =>
+    searchArtsAwards(
+      { awards: [], checkedAt: at, updatedAt: at },
+      query,
+      () => false,
+    ),
+};
 interface InitializeParameters {
   readonly protocolVersion: string;
   readonly capabilities: object;
@@ -224,6 +260,7 @@ async function post(
             today: () => "2026-12-06",
           },
           projectCheck,
+          publicRecords,
         }),
     },
   );
@@ -1151,6 +1188,31 @@ describe("every public read result says how to credit it (12/15)", () => {
     }
   });
 
+  it("looks up a City of Buffalo address, and says what it needs", async () => {
+    const found = await call("look_up_city_records", {
+      address: "341 delawere avenue apt 2",
+    });
+    expect(found.result.structuredContent).toMatchObject({
+      coverage: { area: "City of Buffalo" },
+      address: { status: "matched", address: "341 Delaware" },
+    });
+    const empty = await call("look_up_city_records", {});
+    expect(empty.result.isError).toBe(true);
+    expect(JSON.stringify(empty)).toContain("Pass an address, a trade");
+  });
+
+  it("publishes the address and trade inputs", async () => {
+    const list = await (await post("tools/list")).json();
+    const tool = list.result.tools.find(
+      ({ name }: { name: string }) => name === "look_up_city_records",
+    );
+    expect(Object.keys(tool.inputSchema.properties).sort()).toEqual([
+      "address",
+      "limit",
+      "trade",
+    ]);
+  });
+
   it.each([
     [
       "find_what_matters",
@@ -1164,6 +1226,8 @@ describe("every public read result says how to credit it (12/15)", () => {
     ["search_funding", {}, "/funding)"],
     ["find_funding_calls", { wnyRecord: "all" }, "/funding)"],
     ["check_project_address", { address: "tool.example" }, "/projects)"],
+    ["look_up_city_records", { address: "341 Delaware Ave" }, "/data/address)"],
+    ["search_arts_awards", { query: "dance" }, "/funding/arts)"],
   ])(
     "%s returns its credit in the result and its text",
     async (name, args, page) => {

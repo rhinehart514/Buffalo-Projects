@@ -257,6 +257,11 @@ function McpSetup() {
           <Code>check_project_address</Code> cover open funding and any
           project&apos;s site or repository.
         </li>
+        <li>
+          <Code>look_up_city_records</Code> reads the City of Buffalo&apos;s
+          records for an address or a kind of business, and{" "}
+          <Code>search_arts_awards</Code> finds past state arts grants.
+        </li>
       </ul>
       <p className={cn("mt-6", prose)}>
         To test without a client, call a tool directly:

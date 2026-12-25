@@ -1,6 +1,6 @@
 import { BUILDER_TOOLS } from "../../(public)/developers/content";
 
-import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
+import { publicMcpTools } from "@/adapters/mcp/serverCard";
 import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
@@ -8,12 +8,14 @@ import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
+import { ARTS_AWARDS_PATH } from "@/publicRecords/arts";
+import { CITY_RECORDS_PATH } from "@/publicRecords/city/read";
 
 /** Machine-readable public facts for agents and crawlers. */
 
 export const revalidate = 3600;
 
-const MANIFEST = {
+const manifest = (tools: readonly string[]) => ({
   name: "Buffalo Projects",
   description: `${PUBLIC_FACTS.benefit} Jobs, Events, Funding, source-backed Organization pages, and checking a project by its address are the current public releases. ${PUBLIC_FACTS.notAdoption} ${PUBLIC_FACTS.free}, and each person stays in control.`,
   version: "9",
@@ -26,7 +28,7 @@ const MANIFEST = {
     projects: `Projects live at /projects. A builder signs in with GitHub and keeps a private account: their public repositories come in already read, and only they see their Projects. A Project shows its Stage (${PUBLIC_FACTS.stages}), computed from what its repository or site wrote and never typed, with every fact and dated line naming its source and when it was read. A Project leaves only by an unlisted link its owner sends and can turn off. ${PUBLIC_FACTS.builderIsPrivate}.`,
     /** Kept for readers of version 7; the facts moved to `projects`. */
     builders: "See projects.",
-    public_mcp: `The /mcp endpoint gives rate-limited access to Jobs, Events, source-backed Organizations, open funding, and checking any public repository or site by its address, with no account. A person's own projects need them signed in (MCP authorization, OAuth 2.1 with PKCE, or an agent key from /agents), and a call to one without it answers 401 with the sign-in. Every public tool reads, except report_job_issue, which files a note that a listing looks wrong. Its ${PUBLIC_MCP_TOOLS.length} public tools: ${PUBLIC_MCP_TOOLS.join(", ")}; beside them it lists the buffalo.* tools for a signed-in person's own work, and never returns another person's records or management data.`,
+    public_mcp: `The /mcp endpoint gives rate-limited access to Jobs, Events, source-backed Organizations, open funding, past state arts grants, the City of Buffalo's records by address or trade, and checking any public repository or site by its address, with no account. A person's own projects need them signed in (MCP authorization, OAuth 2.1 with PKCE, or an agent key from /agents), and a call to one without it answers 401 with the sign-in. Every public tool reads, except report_job_issue, which files a note that a listing looks wrong. Its ${tools.length} public tools: ${tools.join(", ")}; beside them it lists the buffalo.* tools for a signed-in person's own work, and never returns another person's records or management data.`,
     embeds:
       "Read-only Organization embeds are implemented. Each requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default.",
     jobs: `Free, source-attributed Buffalo and Western New York Jobs on the public Map. ${PUBLIC_JOBS_MACHINE_STATUS}`,
@@ -52,6 +54,8 @@ const MANIFEST = {
     jobs_mcp: publicPageUrl("/mcp"),
     events_mcp: publicPageUrl("/mcp"),
     jobs_api: publicPageUrl("/api/jobs"),
+    look_up_an_address: publicPageUrl(CITY_RECORDS_PATH),
+    past_arts_grants: publicPageUrl(ARTS_AWARDS_PATH),
     developer_docs: publicPageUrl("/developers"),
     read_about: publicPageUrl("/about"),
     check_a_project: publicPageUrl(PROJECTS_PATH),
@@ -94,10 +98,10 @@ const MANIFEST = {
     jobs_methodology: publicPageUrl("/methodology/jobs-and-events"),
     record_schemas: PUBLIC_SCHEMA_URLS,
   },
-};
+});
 
 export function GET() {
-  return Response.json(MANIFEST, {
+  return Response.json(manifest(publicMcpTools()), {
     headers: {
       "Cache-Control": "public, max-age=0, s-maxage=3600, must-revalidate",
     },

@@ -78,6 +78,16 @@ export const CASES = [
     "find_funding_calls",
   ),
   route(
+    "city-records",
+    "I'm looking at 341 Delaware Ave in Buffalo for a shop. What zone is it and what permits has it had?",
+    "look_up_city_records",
+  ),
+  route(
+    "arts-awards",
+    "Which dance groups near Buffalo have won state arts council grants before?",
+    "search_arts_awards",
+  ),
+  route(
     "address",
     "Is the npm package left-pad still maintained?",
     "check_project_address",

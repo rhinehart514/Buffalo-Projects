@@ -1,11 +1,13 @@
 import { DataSection, DataTable } from "./DataSection";
 
+import { Link } from "@/components/common/Link";
 import { cn } from "@/lib/utils";
 import {
   PUBLIC_RECORD_MEASURES,
   PUBLIC_RECORDS_CSV_PATH,
   type PublicRecordCounts,
 } from "@/publicRecords/counts";
+import { FILINGS_PATH, namedPublicRecordsOpen } from "@/publicRecords/filings";
 import { IDA_PROJECTS, SLA_PENDING_LICENSES } from "@/publicRecords/sources";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -24,6 +26,7 @@ const link = "underline underline-offset-4";
 /**
  * Region-level counts of public records that come before job postings. Only
  * counts: no business is named, and nothing is said about anyone's hiring.
+ * The records by name are at /data/filings, once its gate is open.
  */
 export function PublicRecordsSection({
   counts,
@@ -125,8 +128,18 @@ export function PublicRecordsSection({
       <ul className={cn("mt-5 list-disc space-y-3 pl-5", prose)}>
         <li>
           A license application says a place applied to sell or serve alcohol,
-          and nothing about jobs or staff. We publish counts only, with no
-          business named.
+          and nothing about jobs or staff.{" "}
+          {namedPublicRecordsOpen() ? (
+            <>
+              These are counts; the applications are{" "}
+              <Link className={link} href={FILINGS_PATH}>
+                listed by business name
+              </Link>
+              .
+            </>
+          ) : (
+            "We publish counts only, with no business named."
+          )}
         </li>
         <li>
           On-premises groups the license descriptions the Authority publishes

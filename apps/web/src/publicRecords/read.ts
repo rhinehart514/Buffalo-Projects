@@ -1,5 +1,11 @@
 import { publicRecordCounts, type PublicRecordCounts } from "./counts";
 import {
+  namedPublicRecordsOpen,
+  searchFilings,
+  type Filings,
+  type FilingsQuery,
+} from "./filings";
+import {
   PublicRecordsSnapshotSchema,
   type PublicRecordsSnapshot,
 } from "./schema";
@@ -36,4 +42,17 @@ function publishedPublicRecords(): PublicRecordsSnapshot | null {
 export function publishedPublicRecordCounts(): PublicRecordCounts | null {
   const snapshot = publishedPublicRecords();
   return snapshot ? publicRecordCounts(snapshot) : null;
+}
+
+/**
+ * The records by name, the one read behind the page, the API and the MCP
+ * tool: null while the gate is off or when this build has no snapshot.
+ */
+export function publishedFilings(
+  query: FilingsQuery,
+  optedOut: (name: string) => boolean,
+  now?: Date,
+): Filings | null {
+  const snapshot = namedPublicRecordsOpen() ? publishedPublicRecords() : null;
+  return snapshot ? searchFilings(snapshot, query, optedOut, now) : null;
 }
