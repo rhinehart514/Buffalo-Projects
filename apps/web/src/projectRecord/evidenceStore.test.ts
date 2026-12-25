@@ -62,4 +62,10 @@ it("the test database refuses a write around the writer", async () => {
   const batch = db.batch();
   batch.delete(event);
   await expect(batch.commit()).rejects.toThrow("evidenceWriter()");
+  await expect(db.recursiveDelete(event)).rejects.toThrow("evidenceWriter()");
+  await expect(db.recursiveDelete(event.parent)).rejects.toThrow(
+    "evidenceWriter()",
+  );
+  // The whole project takes its mark with it.
+  await db.recursiveDelete(projectRef(db, "p1"));
 });
