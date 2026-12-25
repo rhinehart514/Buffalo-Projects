@@ -7,13 +7,10 @@ import { buildHomeWeek } from "./weekSelection";
 import { readEventContext } from "@/events/readContext";
 import { buildEventWeek } from "@/events/week";
 import { listOpenFunding } from "@/funding/catalog";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import {
   SITE_CONTACT_EMAIL,
   SITE_DISAMBIGUATION,
@@ -22,9 +19,10 @@ import {
   SITE_STATEMENT,
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
-import { MAP_PATH } from "@/map/view";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
+import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
+import { MAP_PATH } from "@/search/view";
 
 /** The week is counted from today, so the page is rebuilt each hour. */
 export const revalidate = 3600;
@@ -142,21 +140,18 @@ const jsonLd = {
 };
 
 /**
- * Home (12/21): start a project, with what is coming up for builders to put
+ * Home: start a project, with what is coming up for builders to put
  * in it, then the week in Buffalo and WNY from the reads the site already
  * makes. New jobs come from the first-seen ledger, events from the same seven
  * days /events shows, deadlines from the programs /funding lists.
  */
 export default async function HomePage() {
-  await ensureOrganizationRecord();
-  const eventContext = await readEventContext();
+  const [jobs, eventContext] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   const { today } = eventContext;
-  const projection = getBuffaloNowProjection(
-    today,
-    undefined,
-    [],
-    eventContext.events,
-  );
+  const projection = buffaloNowProjection(jobs, eventContext);
   const programs = listOpenFunding(today);
   const update = selectNewThisWeek(projection);
   const week = buildHomeWeek({

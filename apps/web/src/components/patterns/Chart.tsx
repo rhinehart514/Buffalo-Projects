@@ -25,7 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /*
- * The charts every signed-in page draws with (12/14, the Instrument frame):
+ * The charts every signed-in page draws with (the Instrument frame):
  * a day strip, a line against usual, week bars, a share area, a heat grid
  * and a since bullet, and the pictogram instruments (a glyph grid, a pace
  * arrow, a share ring, the sky arc, the hourglass and a project's seal).
@@ -65,7 +65,7 @@ const CrosshairContext = createContext<Crosshair>({
 });
 
 /**
- * One clock for every time chart inside it (12/14): the day under the
+ * One clock for every time chart inside it: the day under the
  * pointer, or the week stepped to with the arrow keys (`useClockKeys`).
  * Every chart draws its crosshair there and a lead row restates its figures
  * for that week (`useClock`).
@@ -343,75 +343,6 @@ export function DayStrip({
 }
 
 /* ---------- 2. line against usual ---------- */
-
-/**
- * A line against its usual (a dashed level, 1× by default): blue where it
- * runs at or above usual, amber below. Points are days or weeks.
- */
-export function LineChart({
-  label,
-  values,
-  usual = 1,
-  unit = "day",
-  height = 28,
-  title,
-  tip,
-}: ChartProps & {
-  readonly values: readonly (number | null)[];
-  readonly usual?: number;
-  readonly unit?: "day" | "week";
-  readonly tip: (index: number) => ChartTip | null;
-}) {
-  const top = Math.max(usual * 2, ...values.map((v) => v ?? 0));
-  const last = [...values].reverse().findIndex((v) => v !== null);
-  const end = last === -1 ? null : values.length - 1 - last;
-  return (
-    <Frame label={label} unit={unit} height={height} title={title} tip={tip}>
-      {(w) => {
-        const y = (v: number) => height - 2 - (v / top) * (height - 4);
-        const segments: ReactNode[] = [];
-        for (let i = 1; i < values.length; i += 1) {
-          const a = values[i - 1];
-          const b = values[i];
-          if (a == null || b == null) {
-            continue;
-          }
-          segments.push(
-            <line
-              key={i}
-              className={b >= usual ? styles["lineUp"] : styles["lineDown"]}
-              x1={xOf(unit, i - 1, w)}
-              x2={xOf(unit, i, w)}
-              y1={y(a)}
-              y2={y(b)}
-            />,
-          );
-        }
-        const now = end === null ? null : (values[end] ?? null);
-        return (
-          <>
-            <line
-              className={styles["usual"]}
-              x1={0}
-              x2={w}
-              y1={y(usual)}
-              y2={y(usual)}
-            />
-            {segments}
-            {end === null || now === null ? null : (
-              <circle
-                className={now >= usual ? styles["dotUp"] : styles["dotDown"]}
-                cx={xOf(unit, end, w)}
-                cy={y(now)}
-                r={2.5}
-              />
-            )}
-          </>
-        );
-      }}
-    </Frame>
-  );
-}
 
 /* ---------- 3. week bars ---------- */
 

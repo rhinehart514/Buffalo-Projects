@@ -10,8 +10,8 @@ import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { StatusWord } from "@/components/ui/StatusWord";
 import type { Builder } from "@/domain/builderContract";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
+import { clientRequest } from "@/services/http/clientRequest";
 
 /** "Nov 4, 2026": the day an account began. */
 const JOINED = new Intl.DateTimeFormat("en-US", {

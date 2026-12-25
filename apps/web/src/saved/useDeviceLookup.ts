@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 
 import type { DeviceSaves } from "./deviceSaves";
 
-import { savedLookupResultSchema, type SavedNow } from "@/next-steps/contracts";
+import {
+  SAVED_BATCH,
+  savedLookupResultSchema,
+  type SavedNow,
+} from "@/next-steps/contracts";
 
 /**
  * What the sources of this device's saves say now, asked once per id. An id
- * maps to null when its source took it down, and is absent until answered.
+ * maps to null when it isn't listed now, and is absent until answered.
  */
 export function useDeviceLookup(device: DeviceSaves, enabled: boolean) {
   const [found, setFound] = useState<ReadonlyMap<string, SavedNow | null>>(
@@ -19,7 +23,7 @@ export function useDeviceLookup(device: DeviceSaves, enabled: boolean) {
   const missing = enabled
     ? [...device.keys()]
         .filter((id) => !found.has(id))
-        .slice(0, 100)
+        .slice(0, SAVED_BATCH)
         .join("\n")
     : "";
   useEffect(() => {

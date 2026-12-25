@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
-import { cardIsPast, weekToday } from "./useBuffaloClock";
-import { buildEventWeek, itemCards, WEEK_FOLD_AT, weekDatesFor } from "./week";
+import { buildEventWeek } from "./week";
+import { cardIsPast, weekToday } from "./weekShown";
+import { itemCards, WEEK_FOLD_AT, weekDatesFor } from "./weekView";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 function event(
   id: string,
   dateOrCadence: string,

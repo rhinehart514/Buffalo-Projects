@@ -17,19 +17,19 @@ import {
   type InboxMessage,
 } from "@/inbox/contracts";
 import { TIP_HOST } from "@/inbox/extract";
+import { applyExtraction, extractMessage } from "@/inbox/extract";
 import { inboxExtractionRunner } from "@/inbox/extractionRuntime";
-import { applyExtraction, extractMessage } from "@/inbox/intake";
 import {
   createInboxStore,
   decideCandidate,
   InboxStoreError,
   type InboxStore,
 } from "@/inbox/store";
-import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { privateNoStoreJson as json } from "@/lib/http/noStoreJson";
 import { adminDb } from "@/services/firebaseAdmin";
+import { verifyAdmin } from "@/services/http/adminAuth";
 import { type JevRunner } from "@/services/jev";
 
 export interface AdminInboxDependencies {

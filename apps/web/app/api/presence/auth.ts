@@ -1,9 +1,9 @@
 import { ZodError } from "zod";
 
 import { selectBuilderIdentity } from "@/builders/requestIdentity";
-import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { PresenceError } from "@/presence/store";
+import { enforce } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";
 
 /**

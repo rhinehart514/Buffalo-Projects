@@ -13,14 +13,18 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { correctJobHistory, JobHistorySchema } from "../src/changes/jobHistory";
+import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
+import {
+  correctJobHistory,
+  JobHistorySchema,
+} from "../src/jobs/history/jobHistory";
 import {
   LONG_RUNNING_DAYS,
   MIN_ABSENCE_DAYS,
   REPOST_LOOKBACK_DAYS,
   repostReport,
   type RepostSummary,
-} from "../src/changes/reposts";
+} from "../src/jobs/history/reposts";
 import type { Sector } from "../src/jobs/schema";
 import { readEmployerNames } from "../src/jobs/sourceRegistry";
 import { EmployerFilingsSchema } from "../src/organizations/employerFilings";
@@ -37,7 +41,11 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataFile = (name: string): string =>
   readFileSync(join(appRoot, "src", "data", name), "utf8");
 
-const raw = JobHistorySchema.parse(JSON.parse(dataFile("job-history.json")));
+const raw = JobHistorySchema.parse(
+  JSON.parse(
+    readFileSync(join(appRoot, bundledSnapshotFile("jobHistory")), "utf8"),
+  ),
+);
 const history = correctJobHistory(raw, raw);
 const benchmarks = LaborBenchmarksSchema.parse(
   JSON.parse(dataFile("labor-benchmarks.json")),
@@ -129,6 +137,7 @@ console.log(
 // of its own date (in git this is not the live data).
 const regional = publishedRegionalCoverage(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt),
+  PUBLISHED_JOBS_SNAPSHOT,
 );
 console.log(
   [

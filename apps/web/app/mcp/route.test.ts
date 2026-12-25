@@ -2,12 +2,12 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { buildLocalSearchIntent } from "@/map/publicSearch";
-import { createPublicMcpServer } from "./publicServer";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 import { DELETE, GET, OPTIONS } from "./route";
 import { handlePublicMcpRequest } from "./handler";
-import { PUBLIC_MCP_TOOLS } from "./serverCard";
+import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
 
 import { signedInMcp } from "@/test/signedInMcp";
 

@@ -1,16 +1,16 @@
-import { AccountDeletionOwnershipError } from "@/builders/deletion";
-import { performBuilderAccountDeletion } from "@/builders/deletionWorkflow";
+import { AccountDeletionOwnershipError } from "@/account/deletion";
+import { performBuilderAccountDeletion } from "@/account/deletionWorkflow";
+import { NetworkIdentityDeletionOwnershipError } from "@/account/networkIdentityDeletion";
 import { createEnsureOwnBuilderHandler } from "@/builders/ensureOwn";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { enforce } from "@/lib/http/rateLimit";
 import {
   hasRecentAuth,
   RECENT_AUTH_REQUIRED_CODE,
 } from "@/lib/http/recentAuth";
 import { jsonResponse } from "@/lib/http/response";
-import { NetworkIdentityDeletionOwnershipError } from "@/publicData/networkIdentityDeletion";
+import { enforce } from "@/services/http/rateLimit";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
@@ -30,10 +30,6 @@ export async function GET(request: Request) {
 export const POST = createEnsureOwnBuilderHandler({
   verify: (request) => verifyBuilderSubject(request),
   limit: (uid) => enforce("api.write", uid),
-  hasBuilder: async (uid) => Boolean(await getBuilder(uid)),
-  // Loaded on use: the workflow pulls in project storage the reads here don't need.
-  make: async (subject) =>
-    (await import("@/builders/workflow")).ensureMinimalBuilder(subject),
 });
 
 export async function DELETE(request: Request) {

@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { JOB_DECISION_GATES } from "./decisionGates";
 import { descriptionMarkdown } from "./description";
+import { readOrKeep, type EnrichmentFailures } from "./enrichmentFailures";
 import {
   DEGREE_CLASSES,
   SENIORITY_CLASSES,
@@ -33,7 +34,6 @@ import {
  * to (never inside) the quote-backed facts, and only past the gates in
  * `decisionGates.ts`.
  */
-
 
 const DEGREE_QUESTION = choiceFromEnum(
   "What does this job posting state about needing a college degree?",
@@ -137,7 +137,7 @@ export function classificationRequest(
       };
 }
 
-export function classificationInput(job: PublishedJob): ClassificationInput {
+function classificationInput(job: PublishedJob): ClassificationInput {
   return {
     title: job.title ?? "",
     employer: job.employer,
@@ -146,24 +146,17 @@ export function classificationInput(job: PublishedJob): ClassificationInput {
   };
 }
 
-
 const AnswersSchema = z.object({
   degree: choiceAnswerSchema(DEGREE_CLASSES).optional(),
   workMode: choiceAnswerSchema(WORK_MODE_CLASSES).optional(),
   seniority: choiceAnswerSchema(SENIORITY_CLASSES),
   builderFit: ScoreAnswerSchema,
 });
-export type ClassificationAnswers = z.infer<typeof AnswersSchema>;
+type ClassificationAnswers = z.infer<typeof AnswersSchema>;
 
-export const CLASSIFIED_FIELDS = [
-  "degree",
-  "workMode",
-  "seniority",
-  "builderFit",
-] as const;
-export type ClassifiedField = (typeof CLASSIFIED_FIELDS)[number];
+type ClassifiedField = keyof ClassificationAnswers;
 
-export interface GatedClassification {
+interface GatedClassification {
   /** Occupation is coded separately (`occupationCoding.ts`). */
   classified: Omit<JobClassifications, "occupation">;
   outcomes: Partial<Record<ClassifiedField, GateOutcome>>;
@@ -230,20 +223,17 @@ export async function classifyJob(
     : gateClassification(parseClassificationAnswers(answers));
 }
 
-
-export const MAX_JEV_IN_FLIGHT = 20;
+const MAX_JEV_IN_FLIGHT = 20;
 
 type OutcomeCounts = Record<GateOutcome, number>;
 
-export interface JobClassificationReport {
+export interface JobClassificationReport extends EnrichmentFailures {
   /** Jobs asked all four questions / only seniority and builder fit. */
   withDescription: number;
   titleOnly: number;
   classified: number;
   /** No runner and no cached answer: the previous snapshot's decisions were kept. */
   kept: number;
-  failed: number;
-  failureSamples: string[];
   calls: number;
   cacheHits: number;
   inputTokens: number;
@@ -339,27 +329,24 @@ export async function refreshJobClassifications(
     } else {
       report.titleOnly += 1;
     }
-    try {
-      const gated = await classifyJob(classificationInput(job), {
-        run: options.run,
-        cache: options.cache,
-        stats,
-      });
-      if (gated === null) {
-        report.kept += 1;
-        return { ...job, classified: previous };
-      }
-      record(report, gated);
-      return { ...job, classified: { ...previous, ...gated.classified } };
-    } catch (error) {
-      report.failed += 1;
-      if (report.failureSamples.length < 20) {
-        report.failureSamples.push(
-          `${job.id}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-      return { ...job, classified: previous };
-    }
+    return readOrKeep(
+      report,
+      job.id,
+      () => ({ ...job, classified: previous }),
+      async () => {
+        const gated = await classifyJob(classificationInput(job), {
+          run: options.run,
+          cache: options.cache,
+          stats,
+        });
+        if (gated === null) {
+          report.kept += 1;
+          return { ...job, classified: previous };
+        }
+        record(report, gated);
+        return { ...job, classified: { ...previous, ...gated.classified } };
+      },
+    );
   });
 
   Object.assign(report, stats);

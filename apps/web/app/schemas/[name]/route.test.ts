@@ -3,9 +3,9 @@ import { z } from "zod";
 
 import { GET, generateStaticParams } from "./route";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { isPublishableActive, toPublicJob } from "@/jobs/searchHelpers";
+import { bundledEvents } from "@/test/publishedReads";
 
 async function getSchema(name: string) {
   return GET(new Request(`https://buffaloprojects.com/schemas/${name}`), {
@@ -73,17 +73,17 @@ describe("/schemas/[name]", () => {
       await (await getSchema("event.json")).json(),
     );
 
-    expect(getPublicEvents().length).toBeGreaterThan(0);
-    for (const event of getPublicEvents()) {
+    expect(bundledEvents().length).toBeGreaterThan(0);
+    for (const event of bundledEvents()) {
       expect(validator.safeParse(event).success).toBe(true);
     }
     expect(
-      validator.safeParse({ ...getPublicEvents()[0], sourceUrl: "not a url" })
+      validator.safeParse({ ...bundledEvents()[0], sourceUrl: "not a url" })
         .success,
     ).toBe(false);
     expect(
       validator.safeParse({
-        ...getPublicEvents()[0],
+        ...bundledEvents()[0],
         occurrenceDates: ["soon"],
       }).success,
     ).toBe(false);

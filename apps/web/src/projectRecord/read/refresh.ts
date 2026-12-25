@@ -8,18 +8,16 @@ import "server-only";
 
 import type { Firestore } from "firebase-admin/firestore";
 
-import { projectRecordEnabledFor } from "../core";
+import { findProject } from "../collectionsStore";
+import { OUTSIDE_KINDS, projectRecordEnabledFor } from "../core";
 import {
   listReadableProjectIds,
-  loadProject,
   readCursor,
-  readProjectSources,
   saveReadCursor,
-  systemGrant,
-} from "../store";
+} from "../sourceReadStore";
+import { readProjectSources, systemGrant } from "../store";
 
 import { GitHubLimited, GitHubMissing } from "./github";
-import { PUBLIC_KINDS } from "./public";
 import {
   previewRepoRead,
   readPublicInto,
@@ -42,7 +40,7 @@ interface Refreshed {
 
 /** An active project's owner and sources; null when the record does nothing for it. */
 async function readable(db: Firestore, projectId: string) {
-  const project = await loadProject(db, projectId).catch(() => null);
+  const project = await findProject(db, projectId);
   const owner = project?.memberIds.find(
     (uid) => project.members[uid] === "owner",
   );
@@ -103,7 +101,7 @@ async function refreshOne(
     } else if (source.kind === "site") {
       events += (await readSiteInto(db, owner, projectId, source, now, deps))
         .events;
-    } else if (PUBLIC_KINDS.includes(source.kind)) {
+    } else if (OUTSIDE_KINDS.includes(source.kind)) {
       // One service not answering tonight never stops the rest of the read.
       try {
         events += (
@@ -115,17 +113,6 @@ async function refreshOne(
     }
   }
   return { events, limited };
-}
-
-/** Read one project's repository and site again; returns how many new events it wrote. */
-export async function refreshProjectSources(
-  db: Firestore,
-  projectId: string,
-  now: Date,
-  deps: ReadDeps = {},
-): Promise<{ events: number }> {
-  const { events } = await refreshOne(db, projectId, now, deps);
-  return { events };
 }
 
 /**
@@ -191,7 +178,7 @@ export interface HistoryBackfill {
 }
 
 /**
- * Read every attached repository's whole twelve weeks once (12/14), so charts
+ * Read every attached repository's whole twelve weeks once, so charts
  * start full and earlier commits gain their agent help. A dry run reads
  * GitHub and counts what a write would add, writing nothing. A write is
  * idempotent and resumable: it saves where it got to after each project and

@@ -1,12 +1,11 @@
-import { releasesForAgents } from "./releases";
+import { RELEASE_RUN_WORDS, releasesForAgents } from "./releases";
 
 /** The release log as an MCP resource on the public server. */
 export const RELEASES_RESOURCE = {
   uri: "buffalo://releases",
   metadata: {
     title: "Buffalo Projects releases",
-    description:
-      "One release every weekday from Dec 18, 2026 to Jan 1, 2027: each day's release, what it does and its links, listed only once it is live. The same list as buffaloprojects.com/releases.",
+    description: `One release every weekday from ${RELEASE_RUN_WORDS}: each day's release, what it does and its links, listed only once it is live. The same list as buffaloprojects.com/releases.`,
     mimeType: "application/json",
   },
 } as const;

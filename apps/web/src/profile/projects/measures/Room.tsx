@@ -11,7 +11,7 @@ import type { YourProject } from "@/profile/public/record/ownerActions";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
- * The room, above the rows (12/18): where every project in view stands by
+ * The room, above the rows: where every project in view stands by
  * Stage, three counts of what happened this week, and what is open in Buffalo
  * around them. The same facts the rows carry, summed; nothing is ranked.
  */

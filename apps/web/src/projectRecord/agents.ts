@@ -3,6 +3,8 @@ import {
   recordEventSchema,
   recordProjectSchema,
   type AgentKey,
+  type agentsAnswerSchema,
+  type Answer,
   type RecordEvent,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
@@ -11,6 +13,8 @@ import type { AgentsView } from "./agentsContract";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "./core";
 
+import { DAY_MS } from "@/time/duration";
+
 /*
  * Agents: every agent a person connected, what each may do and reach, and
  * what agents recorded lately on the person's projects. Activity is read from
@@ -18,7 +22,7 @@ import { RecordRuleBroken, type ActorGrant } from "./core";
  */
 
 export const AGENT_WEEKS = 12;
-const WEEK_MS = 7 * 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
 /** Projects read for activity, and agent events read from each. */
 const PROJECTS_READ = 60;
 const EVENTS_PER_PROJECT = 5000;
@@ -234,7 +238,7 @@ export async function readAgents(
     );
 
   return {
-    agents,
+    agents: agents satisfies Answer<typeof agentsAnswerSchema>["agents"],
     recent,
     projects: [...projects].map(([id, name]) => ({ id, name })),
     weeksEndAt: now.toISOString(),

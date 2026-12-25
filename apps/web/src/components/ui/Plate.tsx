@@ -46,15 +46,6 @@ type PlateOwnProps<T extends ElementType> = {
 export type PlateProps<T extends ElementType = "div"> = PlateOwnProps<T> &
   Omit<ComponentPropsWithRef<T>, keyof PlateOwnProps<T>>;
 
-/** The class string for a plate, for elements that cannot render one. */
-export function plateClassName({
-  variant = "surface",
-}: {
-  variant?: PlateVariant;
-} = {}) {
-  return plateVariants({ variant });
-}
-
 export function Plate<T extends ElementType = "div">({
   as,
   variant = "surface",
@@ -129,54 +120,6 @@ export function PlateDescription({
     <p
       data-slot="plate-description"
       className={cn("text-body leading-body text-ink-2", className)}
-      {...props}
-    >
-      {children}
-    </p>
-  );
-}
-
-export function PlateContent({
-  className,
-  children,
-  ...props
-}: ComponentPropsWithRef<"div">) {
-  return (
-    <div
-      data-slot="plate-content"
-      className={cn("flex flex-col gap-4", className)}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function PlateFooter({
-  className,
-  children,
-  ...props
-}: ComponentPropsWithRef<"div">) {
-  return (
-    <div
-      data-slot="plate-footer"
-      className={cn("mt-6 flex flex-wrap items-center gap-2", className)}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function PlateMeta({
-  className,
-  children,
-  ...props
-}: ComponentPropsWithRef<"p">) {
-  return (
-    <p
-      data-slot="plate-meta"
-      className={cn("eyebrow-strong", className)}
       {...props}
     >
       {children}

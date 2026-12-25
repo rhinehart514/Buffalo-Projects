@@ -2,9 +2,12 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
-import { requestDoorInputSchema, type RequestDoorResult } from "./contracts";
+import {
+  requestDoorInputSchema,
+  type DoorIntents,
+  type RequestDoorResult,
+} from "./contracts";
 import { renderDoorEmail } from "./email";
-import { handlerFor, phraseFor } from "./intents";
 import type { DoorStore } from "./store";
 
 import { readTextWithinLimit } from "@/lib/http/body";
@@ -36,6 +39,7 @@ export function addressKey(email: string): string {
 }
 
 export interface DoorRequestDependencies {
+  intents: DoorIntents;
   isTrustedOrigin: (request: Request) => boolean;
   identify: (request: Request) => string;
   limitIp: (identifier: string) => Promise<Response | null>;
@@ -82,7 +86,8 @@ export function createDoorRequestHandler(deps: DoorRequestDependencies) {
       return json({ error: "That doesn't look like an email." }, 400);
     }
     const input = parsed.data;
-    if (!handlerFor(input.intent)) {
+    const intent = deps.intents.get(input.intent.kind);
+    if (!intent) {
       return json({ error: "That didn't send. Try again in a moment." }, 400);
     }
     const limited =
@@ -107,7 +112,7 @@ export function createDoorRequestHandler(deps: DoorRequestDependencies) {
         await deps.generateLink(input.email, continueUrl),
         continueUrl,
       );
-      const email = renderDoorEmail({ link, phrase: phraseFor(input.intent) });
+      const email = renderDoorEmail({ link, phrase: intent.phrase });
       if (mailer) {
         await mailer.send({ to: input.email, ...email });
       } else {

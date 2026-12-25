@@ -49,7 +49,7 @@ function sourceRunStatus(): string {
   return details.join(", ");
 }
 
-export const PUBLIC_JOBS_SNAPSHOT_DATE = formatSnapshotDate(
+const PUBLIC_JOBS_SNAPSHOT_DATE = formatSnapshotDate(
   PUBLISHED_JOBS_SNAPSHOT.generatedAt,
 );
 

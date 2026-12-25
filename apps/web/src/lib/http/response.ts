@@ -30,13 +30,6 @@ export function httpResponse(
   return new Response(body, init);
 }
 
-export function nextResponse(
-  body?: BodyInit | null,
-  init?: ResponseInit,
-): NextResponse {
-  return new NextResponse(body, init);
-}
-
 export function responseDecorator(policyHeaders: HeadersInit) {
   return (response: Response): Response => {
     const headers = new Headers(response.headers);

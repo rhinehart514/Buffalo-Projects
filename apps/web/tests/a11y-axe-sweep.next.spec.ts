@@ -5,8 +5,8 @@ import { injectAxe, getViolations } from "axe-playwright";
  * Cross-cutting accessibility sweep.
  *
  * Scans the public product surfaces with axe-core for WCAG 2.1 A + AA
- * violations and fails on any. Emulator-backed record and authenticated
- * coverage lives in the explicitly gated emulator E2E command.
+ * violations and fails on any. The signed-in screens are swept by
+ * a11y-signed-in.next.spec.ts, on the emulators.
  */
 
 const WCAG_RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -21,16 +21,10 @@ test.setTimeout(90_000);
  */
 async function waitForSettledSurface(page: Page, path: string) {
   switch (path) {
-    case "/":
+    case "/map":
       await expect(
         page.locator('[data-bp-map-shell][data-hydrated="true"]'),
       ).toBeVisible({ timeout: 15_000 });
-      break;
-    case "/join":
-    case "/signup":
-      // There is no separate sign-up: /join and /signup land on /projects.
-      await expect(page).toHaveURL(/\/projects$/);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       break;
     case "/signin":
       // The door: GitHub first, email one click away.
@@ -83,24 +77,23 @@ const publicSurfaces = [
   "/about",
   "/developers",
   "/events",
-  "/field",
   "/guides/buffalo-jobs",
   "/guides/learn-ai-buffalo",
   "/jobs",
   "/jobs/employer/bechamo",
   "/jobs/sector/manufacturing",
-  "/join",
+  "/map",
   "/legal/privacy",
   "/legal/terms",
   "/methodology/jobs-and-events",
   "/jobs?show=new",
   "/organizations",
   "/organizations/add",
+  "/projects",
   "/employers",
   "/reports/buffalo-jobs",
   "/reports/buffalo-jobs/2026-09",
   "/signin",
-  "/signup",
   "/tuesdays",
   "/this-route-does-not-exist",
 ];

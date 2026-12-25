@@ -2,21 +2,20 @@ import "@/test/pinJobsSnapshotClock";
 
 import { describe, expect, it } from "vitest";
 
-import { getBuffaloNowProjection } from "./buffaloNow";
 import { countLabel, publicCounts } from "./publicCounts";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import { buildEventWeek } from "@/events/week";
 import { homeQuestions } from "@/map/mapQuestions";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 import { todayIso } from "@/time/buffaloDate";
+import { bundledEvents, bundledProjection } from "@/test/publishedReads";
 
 pinClockToJobsSnapshot();
 
 describe("publicCounts", () => {
   const today = todayIso();
-  const events = getPublicEvents(today);
-  const projection = getBuffaloNowProjection(today, undefined, [], events);
+  const events = bundledEvents(today);
+  const projection = bundledProjection(today);
   const counts = publicCounts(projection, events, today);
 
   it("labels every count with its window", () => {

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { generateCohortInterestRemovalToken } from "@/incubator/interestToken";
-import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
+import { generateCohortInterestToken } from "@/incubator/interestToken";
 
 const { removed } = vi.hoisted(() => ({ removed: new Set<string>() }));
 vi.mock("@/incubator/interest", () => ({
@@ -33,7 +32,7 @@ describe("/api/cohort-interest/unsubscribe/[token]", () => {
   });
 
   it("does not unsubscribe on an email-scanner GET and keeps the confirmation private", async () => {
-    const token = generateCohortInterestRemovalToken("ci_1");
+    const token = generateCohortInterestToken("ci_1", "remove");
     const response = await GET(request(), params(token));
     const html = await response.text();
 
@@ -48,7 +47,7 @@ describe("/api/cohort-interest/unsubscribe/[token]", () => {
   });
 
   it("removes only the interest identified by a valid signed POST", async () => {
-    const token = generateCohortInterestRemovalToken("ci_1");
+    const token = generateCohortInterestToken("ci_1", "remove");
     const response = await POST(request("POST"), params(token));
     expect(response.status).toBe(200);
     expect([...removed]).toEqual(["ci_1"]);
@@ -60,7 +59,7 @@ describe("/api/cohort-interest/unsubscribe/[token]", () => {
   it.each(["GET", "POST"])(
     "rejects expired tokens on %s without changing state",
     async (method) => {
-      const token = generateCohortInterestRemovalToken("ci_1");
+      const token = generateCohortInterestToken("ci_1", "remove");
       vi.setSystemTime(new Date("2027-11-06T12:00:00Z"));
       const handler = method === "GET" ? GET : POST;
       const response = await handler(request(method), params(token));
@@ -71,7 +70,7 @@ describe("/api/cohort-interest/unsubscribe/[token]", () => {
   );
 
   it("rejects a forged interest ID and a confirmation token as removal authority", async () => {
-    const valid = generateCohortInterestRemovalToken("ci_1");
+    const valid = generateCohortInterestToken("ci_1", "remove");
     const forged = Buffer.from(
       Buffer.from(valid, "base64url")
         .toString("utf8")
@@ -79,7 +78,7 @@ describe("/api/cohort-interest/unsubscribe/[token]", () => {
     ).toString("base64url");
     for (const token of [
       forged,
-      generateCohortInterestConfirmationToken("ci_1"),
+      generateCohortInterestToken("ci_1", "confirm"),
       "malformed",
     ]) {
       const response = await POST(request("POST"), params(token));

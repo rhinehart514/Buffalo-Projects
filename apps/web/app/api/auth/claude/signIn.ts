@@ -6,17 +6,21 @@ import {
   type JsonWebKey,
 } from "crypto";
 
-import type { Auth } from "firebase-admin/auth";
-import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import {
-  BuilderIdentityError,
-  createBuilderWithReservedHandle,
-} from "@/builders/identity";
-import { isBuilderAccountDisabled } from "@/domain/builderStatus";
-import { oauthRequest, oauthSiteUrl } from "@/lib/http/oauthConnection";
-import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+  ensureProviderBuilder,
+  providerAccountPorts,
+  signInWithProvider,
+  uidBoundTo,
+  uidWithVerifiedEmail,
+  type ProviderAccountPorts,
+  type ProviderBinding,
+  type ProviderRefusal,
+} from "@/builders/providerSignIn";
+import { oauthRequest } from "@/lib/http/oauthConnection";
+import type { SignInErrorReason } from "@/lib/signInErrors";
+import { oauthSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
 /*
@@ -35,18 +39,6 @@ const DISCOVERY_URL = `${CLAUDE_ISSUER}/.well-known/openid-configuration`;
 
 /** Browser-bound nonce, PKCE verifier and OIDC nonce for one round trip. */
 export const CLAUDE_SIGN_IN_STATE_COOKIE = "claude_signin_state";
-/** The callback hands the custom token to /claude-complete through this cookie. */
-export const CLAUDE_HANDOFF_COOKIE = "claude_firebase_handoff";
-
-export function claudeHandoffCookieOptions(maxAge: number) {
-  return {
-    httpOnly: true,
-    maxAge,
-    path: "/api/auth/claude/complete",
-    sameSite: "strict" as const,
-    secure: process.env.NODE_ENV === "production",
-  };
-}
 
 export function claudeRedirectUri(): string {
   return `${oauthSiteUrl()}/api/auth/claude/callback`;
@@ -66,13 +58,7 @@ export function newOidcNonce(): string {
 
 /** Why a Claude sign-in stopped; each maps to `/signin?error=claude_<reason>`. */
 export class ClaudeSignInRefused extends Error {
-  constructor(
-    readonly reason:
-      | "email_exists"
-      | "unverified_email"
-      | "unavailable"
-      | "token_failed",
-  ) {
+  constructor(readonly reason: SignInErrorReason<"claude">) {
     super(`Claude sign-in refused: ${reason}`);
     this.name = "ClaudeSignInRefused";
   }
@@ -241,201 +227,65 @@ export async function verifyClaudeIdToken(
   };
 }
 
-/** Firebase Admin errors carry a string `code`; anything else has none. */
-const firebaseErrorSchema = z.object({ code: z.string() });
-
-/** Firebase, passed in so the account rules run against a fixture in tests. */
-export interface ClaudeAccountPorts {
-  db: Pick<Firestore, "collection" | "runTransaction">;
-  auth: Pick<
-    Auth,
-    | "getUserByEmail"
-    | "getUser"
-    | "createUser"
-    | "deleteUser"
-    | "createCustomToken"
-  >;
-  createBuilder: typeof createBuilderWithReservedHandle;
-}
-
-async function uidForClaudeSub(
-  ports: ClaudeAccountPorts,
-  sub: string,
-): Promise<string | null> {
-  const bound = await ports.db
-    .collection("users")
-    .where("claudeSub", "==", sub)
-    .limit(1)
-    .get();
-  return bound.docs[0]?.id ?? null;
-}
-
-/**
- * Find the account: the one bound to this Claude sub, else the one with the
- * same address when Claude has verified it, else a new one. Never by email
- * alone into an account whose own address isn't verified, and never a new
- * account on an address Claude hasn't verified (no one waits on another's
- * address).
- */
-async function findOrCreateUser(
-  ports: ClaudeAccountPorts,
-  identity: ClaudeIdentity,
-): Promise<{ uid: string; created: boolean }> {
-  const boundUid = await uidForClaudeSub(ports, identity.sub);
-  if (boundUid) {
-    return { uid: boundUid, created: false };
-  }
-  if (!identity.email || !identity.emailVerified) {
-    throw new ClaudeSignInRefused("unverified_email");
-  }
-  try {
-    const existing = await ports.auth.getUserByEmail(identity.email);
-    if (!existing.emailVerified) {
-      throw new ClaudeSignInRefused("email_exists");
-    }
-    return { uid: existing.uid, created: false };
-  } catch (error) {
-    if (
-      firebaseErrorSchema.safeParse(error).data?.code !== "auth/user-not-found"
-    ) {
-      throw error;
-    }
-  }
-  const created = await ports.auth.createUser({
-    email: identity.email,
-    emailVerified: true,
-    // Admin createUser skips fields left undefined.
-    displayName: identity.name ?? undefined,
-  });
-  return { uid: created.uid, created: true };
-}
-
-/**
- * Bind the Claude sub and mint the custom token at one lifecycle check, so a
- * callback that races an account deletion or suspension hands off nothing.
- */
-async function bindAndMintToken(
-  ports: ClaudeAccountPorts,
-  uid: string,
-  identity: ClaudeIdentity,
-  created: boolean,
-): Promise<string> {
-  const userRef = ports.db.collection("users").doc(uid);
-  const builderRef = ports.db.collection("builders").doc(uid);
-  const deletionRef = ports.db.collection("accountDeletionOperations").doc(uid);
-  return ports.db.runTransaction(async (transaction) => {
-    const [bindingSnap, builderSnap, deletionSnap] = await Promise.all([
-      transaction.get(userRef),
-      transaction.get(builderRef),
-      transaction.get(deletionRef),
-    ]);
-    const bound = z.string().optional().safeParse(bindingSnap.get("claudeSub"));
-    if (
-      !bound.success ||
-      (bound.data !== undefined && bound.data !== identity.sub)
-    ) {
-      // This account already signs in with a different Claude account.
-      throw new ClaudeSignInRefused(created ? "unavailable" : "email_exists");
-    }
-    if (
-      deletionSnap.exists ||
-      (builderSnap.exists && isBuilderAccountDisabled(builderSnap.data() ?? {}))
-    ) {
-      throw new ClaudeSignInRefused("unavailable");
-    }
-    const authUser = await ports.auth.getUser(uid);
-    if (authUser.disabled) {
-      throw new ClaudeSignInRefused("unavailable");
-    }
-    const customToken = await ports.auth.createCustomToken(uid);
-    transaction.set(userRef, { claudeSub: identity.sub }, { merge: true });
-    return customToken;
-  });
-}
-
-function handleCandidates(identity: ClaudeIdentity): string[] {
+/** The handle a new Builder is offered first: the person's name, else their address. */
+function claudeHandle(identity: ClaudeIdentity): string {
   const from = (identity.name ?? identity.email?.split("@")[0] ?? "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/gu, "-")
     .replace(/^-+|-+$/gu, "")
     .slice(0, 25);
-  const base = from.length >= 3 ? from : "builder";
-  return [
-    base,
-    ...Array.from(
-      { length: 4 },
-      () => `${base}-${randomBytes(2).toString("hex")}`,
-    ),
-  ];
+  return from.length >= 3 ? from : "builder";
 }
 
 /**
- * The account's Builder, made private if it has none: an agent's key is
- * only good for an account with a Builder, and the connector is why most
- * people arrive here.
+ * After the ID token checks out: the account, its Builder and its token.
+ *
+ * The account is the one bound to this Claude sub, else the one with the
+ * same address when Claude has verified it, else a new one. Never a new
+ * account on an address Claude hasn't verified (no one waits on another's
+ * address). The Builder is made here because an agent's key is only good for
+ * an account with one, and the connector is why most people arrive.
  */
-async function ensureBuilder(
-  ports: ClaudeAccountPorts,
-  uid: string,
-  identity: ClaudeIdentity,
-): Promise<void> {
-  const existing = await ports.db.collection("builders").doc(uid).get();
-  if (
-    existing.exists &&
-    z.string().min(1).safeParse(existing.get("handle")).success
-  ) {
-    return;
-  }
-  const builder = {
-    name:
-      identity.name ?? identity.email?.split("@")[0] ?? "Someone in Buffalo",
-    email: identity.email ?? "",
-    track: "builder",
-    role: "builder",
-    mode: "solo",
-    tags: [],
-    // A Builder is a private account (12/8): nothing about them is public.
-    privacy: "private",
-  };
-  for (const handle of handleCandidates(identity)) {
-    try {
-      await ports.createBuilder(uid, handle, builder);
-      return;
-    } catch (error) {
-      const code = error instanceof BuilderIdentityError ? error.code : null;
-      if (code !== "HANDLE_TAKEN" && code !== "HANDLE_INVALID") {
-        throw error;
-      }
-    }
-  }
-  throw new Error("No free handle for this Claude sign-in");
-}
-
-/** After the ID token checks out: the account, its Builder and its token. */
 export async function completeClaudeSignIn(
   identity: ClaudeIdentity,
-  ports: ClaudeAccountPorts = {
-    db: adminDb,
-    auth: adminAuth,
-    createBuilder: createBuilderWithReservedHandle,
-  },
+  ports: ProviderAccountPorts = providerAccountPorts(),
 ): Promise<{ customToken: string }> {
-  const { uid, created } = await findOrCreateUser(ports, identity);
-  let customToken: string;
-  try {
-    customToken = await bindAndMintToken(ports, uid, identity, created);
-  } catch (error) {
-    if (created) {
-      try {
-        await ports.auth.deleteUser(uid);
-      } catch (cleanupError) {
-        logger.error("Failed to remove unbound Claude Auth user", {
-          cleanupError,
-        });
-      }
-    }
-    throw error;
-  }
-  await ensureBuilder(ports, uid, identity);
+  const binding: ProviderBinding = { field: "claudeSub", id: identity.sub };
+  const refuse = (reason: ProviderRefusal) => new ClaudeSignInRefused(reason);
+  const { uid, customToken } = await signInWithProvider(
+    {
+      provider: "Claude",
+      binding,
+      refuse,
+      findAccount: async () => {
+        const bound = await uidBoundTo(ports.db, binding);
+        if (bound) {
+          return bound;
+        }
+        if (!identity.email || !identity.emailVerified) {
+          throw new ClaudeSignInRefused("unverified_email");
+        }
+        return uidWithVerifiedEmail(ports.auth, identity.email, refuse);
+      },
+      newUser: {
+        // Admin createUser skips fields left undefined.
+        email: identity.email ?? undefined,
+        emailVerified: true,
+        displayName: identity.name ?? undefined,
+      },
+    },
+    ports,
+  );
+  const handle = claudeHandle(identity);
+  await ensureProviderBuilder(
+    uid,
+    {
+      name:
+        identity.name ?? identity.email?.split("@")[0] ?? "Someone in Buffalo",
+      email: identity.email ?? "",
+    },
+    { handle, base: handle },
+    ports,
+  );
   return { customToken };
 }

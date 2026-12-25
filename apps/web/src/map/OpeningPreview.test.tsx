@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { OpeningPreview } from "./OpeningPreview";
-import type { PublicMapOpening } from "./types";
+import type { PublicMapOpening } from "@/search/types";
 
 function opening(overrides: Partial<PublicMapOpening>): PublicMapOpening {
   return {

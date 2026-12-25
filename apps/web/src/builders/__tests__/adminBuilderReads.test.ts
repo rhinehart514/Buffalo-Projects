@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { getBuilderIfReadable, listBuildersForAdmin } from "../service";
+import { listBuildersForAdmin } from "../service";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -56,15 +56,5 @@ describe("listBuildersForAdmin", () => {
     await expect(listBuildersForAdmin()).resolves.toMatchObject({
       skipped: 0,
     });
-  });
-});
-
-describe("getBuilderIfReadable", () => {
-  it("tells a malformed Builder apart from a missing one", async () => {
-    await expect(getBuilderIfReadable("good")).resolves.toMatchObject({
-      uid: "good",
-    });
-    await expect(getBuilderIfReadable("malformed")).resolves.toBe("unreadable");
-    await expect(getBuilderIfReadable("gone")).resolves.toBeNull();
   });
 });

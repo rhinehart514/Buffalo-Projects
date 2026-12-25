@@ -5,7 +5,7 @@ import {
   moogWithGaps,
 } from "./organizations/moogRoles";
 
-import type { EmployerAnswer } from "@/organizations/employerAnswer";
+import type { EmployerAnswer } from "@/organizationRecord/employerAnswer";
 import type { EmployerReadView } from "@/organizations/employerRead";
 import { EmployerReadSheet } from "@/organizations/ui/EmployerReadScreen";
 import { OpenRoles } from "@/organizations/ui/OpenRoles";

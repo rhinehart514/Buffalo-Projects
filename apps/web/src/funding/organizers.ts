@@ -1,6 +1,6 @@
 import type { FundingProgram } from "./contracts";
 
-import { listPublicOrganizationProjections } from "@/organizations/capabilities";
+import { organizationPath } from "@/lib/pagePaths";
 
 /**
  * Which Organization runs a program, by one key both records state: the
@@ -70,16 +70,14 @@ export function organizerOrganization<
  */
 export async function organizerPage(
   program: Pick<FundingProgram, "organizer">,
-  readOrganizations: () => Promise<
-    readonly OrganizationWithWebsite[]
-  > = listPublicOrganizationProjections,
+  readOrganizations: () => Promise<readonly OrganizationWithWebsite[]>,
 ): Promise<{ readonly slug: string; readonly href: string } | null> {
   try {
     const match = organizerOrganization(program, await readOrganizations());
     return match
       ? {
           slug: match.organization.slug,
-          href: `/organizations/${encodeURIComponent(match.organization.slug)}`,
+          href: organizationPath(match.organization.slug),
         }
       : null;
   } catch (error) {

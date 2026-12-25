@@ -3,7 +3,10 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { registerJobsMcpTools, type JobsMcpReporting } from "../jobsMcpService";
+import {
+  registerJobsMcpTools,
+  type JobsMcpReporting,
+} from "@/search/jobs/jobsMcpService";
 
 import {
   readPayByRole,
@@ -12,6 +15,7 @@ import {
 import { citationOccupations } from "@/citations/live";
 import type { JobReportRecord } from "@/jobs/reports/schema";
 import { hashReporter } from "@/jobs/reports/store";
+import { bundledProjection } from "@/test/publishedReads";
 
 const KNOWN = {
   slug: "example-health-patient-care-assistant-abc123",
@@ -223,7 +227,7 @@ describe("get_pay_by_role with occupation", () => {
       expect(plain.isError).not.toBe(true);
       expect(plain.structuredContent?.["occupation"]).toBeUndefined();
 
-      const known = citationOccupations()[0];
+      const known = citationOccupations(bundledProjection())[0];
       expect(known).toBeDefined();
       const withOccupation = await client.callTool({
         name: "get_pay_by_role",

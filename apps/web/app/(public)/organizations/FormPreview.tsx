@@ -2,7 +2,9 @@ import styles from "./OrganizationForms.module.css";
 
 import { Link } from "@/components/common/Link";
 import { Mark } from "@/components/ui/Mark";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { displayHost } from "@/lib/displayHost";
+import { organizationPath } from "@/lib/pagePaths";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { organizationMark } from "@/organizations/marks";
 import {
   countLabel,
@@ -64,7 +66,7 @@ function PageCard({
   const { organization } = projection;
   const listed = listedNow(projection);
   const words = listedWords(projection);
-  const page = `/organizations/${encodeURIComponent(organization.slug)}`;
+  const page = organizationPath(organization.slug);
   return (
     <div className={styles["pageCard"]}>
       <div className={styles["pageCardHead"]}>
@@ -178,13 +180,9 @@ export function CorrectionsPreview({
 }) {
   const hosts = [
     ...new Set(
-      projection.sources.flatMap((source) => {
-        try {
-          return [new URL(source.canonicalUrl).hostname.replace(/^www\./u, "")];
-        } catch {
-          return [];
-        }
-      }),
+      projection.sources.flatMap(
+        (source) => displayHost(source.canonicalUrl) ?? [],
+      ),
     ),
   ];
   return (

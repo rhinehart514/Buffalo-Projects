@@ -11,20 +11,20 @@
  * nothing (see ANSWER_FRESH_DAYS).
  */
 
+import { roleTitleKey } from "./roles";
+
 import {
   adjustmentAnswer,
   type OrganizationAdjustment,
-} from "./adjustmentContracts";
+} from "@/organizationRecord/adjustmentContracts";
 import {
   isFreshAnswer,
   type EmployerAnswer,
   type PublishedAnswer,
-} from "./employerAnswer";
-import { roleTitleKey } from "./roles";
+} from "@/organizationRecord/employerAnswer";
 
 export interface RoleAnswer {
   readonly answer: EmployerAnswer;
-  /** When it was given. */
   readonly at: string;
   /** Whether it was given on the page by its team or from a reply link. */
   readonly via: "team" | "link";

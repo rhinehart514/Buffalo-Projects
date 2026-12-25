@@ -1,9 +1,8 @@
+import { isResourceAccessRedirect } from "./resourceAccessRedirect";
+
 /** Explain the destination without changing the account or its authority. */
 export function authContext(destination: string | null) {
-  if (
-    destination &&
-    /^\/organizations\/[^/?#]+\/claim(?:[/?#]|$)/u.test(destination)
-  ) {
+  if (isResourceAccessRedirect(destination)) {
     return {
       eyebrow: "Organization stewardship",
       title: "Sign in to manage.",

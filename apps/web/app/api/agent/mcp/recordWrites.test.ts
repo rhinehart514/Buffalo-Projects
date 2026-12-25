@@ -6,7 +6,7 @@ import type { Json } from "buffalo-projects-mcp/servers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { createPublicMcpServer } from "../../../mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 const KEY = "bpk_koda01.secretsecretsecretsecret";
 

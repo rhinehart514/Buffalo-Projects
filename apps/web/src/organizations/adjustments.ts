@@ -2,6 +2,9 @@ import "server-only";
 
 import type { Firestore } from "firebase-admin/firestore";
 
+import { invalidateOrganizationProjection } from "./invalidation";
+import { readOrganizationAuthority } from "./transactionAuthority";
+
 import {
   adjustmentDocumentId,
   adjustmentIsEmpty,
@@ -11,21 +14,19 @@ import {
   type AdjustmentCommand,
   type OrganizationAdjustment,
   type RoleAnswerer,
-} from "./adjustmentContracts";
-import type { EmployerAnswer } from "./employerAnswer";
-import { invalidateOrganizationProjection } from "./invalidation";
-import { readOrganizationAuthority } from "./transactionAuthority";
-
-/** Within this long, a repeated answer from the same signer is the same answer. */
-const RESTATED_AFTER_MS = 86_400_000;
-
-import type { NetworkSubject } from "@/lib/http/networkAuth";
+} from "@/organizationRecord/adjustmentContracts";
+import type { EmployerAnswer } from "@/organizationRecord/employerAnswer";
+import { ORGANIZATIONS_COLLECTION } from "@/organizationRecord/storagePaths";
 import {
   OrganizationTeamError,
   requireVerified,
 } from "@/organizations/managementErrors";
-import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
+import type { NetworkSubject } from "@/services/http/networkAuth";
+import { DAY_MS } from "@/time/duration";
+
+/** Within this long, a repeated answer from the same signer is the same answer. */
+const RESTATED_AFTER_MS = DAY_MS;
 
 // organizationsV2/{organizationId}/adjustments/{recordType}:{recordId}
 
@@ -46,7 +47,6 @@ export function createOrganizationAdjustments(db: Firestore = adminDb) {
       .collection("adjustments");
   }
 
-  /** Every adjustment one Organization has made. */
   async function list(
     organizationId: string,
   ): Promise<OrganizationAdjustment[]> {

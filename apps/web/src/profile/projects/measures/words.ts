@@ -3,11 +3,11 @@ import type { EventKind, SourceKind } from "@buffalo/schema";
 import { kindMark } from "@/profile/marks";
 import type { Evidence } from "@/projectRecord/glance";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import { formatClock } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 // The plain words every chart speaks: dates, hours, pace, and each measure's
 // formula as a person would say it. No "commits", "deploys" or "lines".
-
-const DAY_MS = 86_400_000;
 
 const short = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -42,8 +42,7 @@ export function dateWord(from: string, index: number): string {
 
 /** 0 → "12am", 13 → "1pm". */
 export function hourWord(hour: number): string {
-  const h = hour % 12 === 0 ? 12 : hour % 12;
-  return `${h}${hour < 12 ? "am" : "pm"}`;
+  return formatClock(hour * 60, "6 pm").replace(" ", "");
 }
 
 /** How this week's pace reads: faster, slower, about usual, or too early. */

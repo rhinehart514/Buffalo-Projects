@@ -30,7 +30,6 @@ function setup(refused?: OrganizationTeamError) {
         emailVerified: true,
         isAdmin: false,
       }),
-    ready: () => Promise.resolve(),
     read: ({ uid }) => {
       calls.push(`read ${uid}`);
       return Promise.resolve([]);

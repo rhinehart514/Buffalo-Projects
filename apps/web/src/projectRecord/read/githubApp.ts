@@ -17,9 +17,9 @@ import { z } from "zod";
 
 import { repoFullName } from "../repoName";
 
+import { READ_USER_AGENT } from "./userAgent";
+
 const API = "https://api.github.com";
-const USER_AGENT =
-  "BuffaloProjectsRead/1.0 (+https://buffaloprojects.com/check)";
 const FETCH_TIMEOUT_MS = 8_000;
 
 export interface GitHubAppConfig {
@@ -100,7 +100,7 @@ async function answer<T extends z.ZodType>(
   const headers = new Headers({
     Accept: "application/vnd.github+json",
     Authorization: authorization,
-    "User-Agent": USER_AGENT,
+    "User-Agent": READ_USER_AGENT,
     "X-GitHub-Api-Version": "2022-11-28",
   });
   const init: RequestInit = {

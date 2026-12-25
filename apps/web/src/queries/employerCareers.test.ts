@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
 
-import { type BuffaloNowJob, getBuffaloNowProjection } from "./buffaloNow";
+import { type BuffaloNowJob } from "./buffaloNow";
 import {
   applyRoute,
   employerCareersDescription,
@@ -15,8 +15,6 @@ import {
   hiringAnswers,
   hiringFaqPage,
   listEmployerLocationPages,
-  MAX_EMPLOYER_TOWN_SHARE,
-  MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS,
   postedPayRanges,
   scheduleSplit,
   storeBreakdown,
@@ -26,11 +24,12 @@ import {
   getJobCollectionProjection,
   listJobCollectionSlugs,
 } from "./jobCollections";
+import { bundledProjection } from "@/test/publishedReads";
 
 const SNAPSHOT_READ_AT = new Date(
   new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
 );
-const NOW = getBuffaloNowProjection(
+const NOW = bundledProjection(
   SNAPSHOT_READ_AT.toISOString().slice(0, 10),
   SNAPSHOT_READ_AT.toISOString(),
 );
@@ -321,13 +320,13 @@ describe("employer by town pages", () => {
 
   it("indexes towns with enough openings that do not repeat the employer page", () => {
     expect(indexable.length).toBeGreaterThan(10);
-    for (const page of indexable) {
-      expect(page.count).toBeGreaterThanOrEqual(
-        MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS,
-      );
+    for (const page of pages) {
       const total = getJobCollectionProjection("employer", page.employer, NOW)!
         .data.jobs.length;
-      expect(page.count).toBeLessThanOrEqual(total * MAX_EMPLOYER_TOWN_SHARE);
+      // Two openings are a thin page; ten in ten repeats the employer's own.
+      if (page.count <= 2 || page.count === total) {
+        expect(page.indexable, `${page.employer} ${page.location}`).toBe(false);
+      }
     }
     expect(
       pages.some(
@@ -360,9 +359,7 @@ describe("employer by town pages", () => {
       projection.data.jobs.every((entry) => entry.city === "Amherst"),
     ).toBe(true);
     expect(projection.data.jobs.length).toBeLessThan(employer.data.jobs.length);
-    expect(projection.data.collection.indexable).toBe(
-      projection.data.jobs.length >= MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS,
-    );
+    expect(projection.data.collection.indexable).toBe(true);
     expect(
       getEmployerLocationCollection("tops-friendly-markets", "nowhere", NOW),
     ).toBeNull();

@@ -11,9 +11,9 @@ import { Row, Rows } from "@/components/ui/Rows";
 import { exchangeQuestion, exchangeWaiting } from "@/exchanges/between";
 import { exchangeSchema, type Exchange } from "@/exchanges/contracts";
 import { turn } from "@/exchanges/core";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { cn } from "@/lib/utils";
-import { watchSignedIn } from "@/presence/clientAuth";
+import { watchSignedIn } from "@/services/http/clientAuth";
+import { clientRequest } from "@/services/http/clientRequest";
 
 const exchangesSchema = z.object({ exchanges: z.array(exchangeSchema) });
 

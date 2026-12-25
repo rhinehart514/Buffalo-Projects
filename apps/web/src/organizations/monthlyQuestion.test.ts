@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createOrganizationAdjustments } from "./adjustments";
-import type { OrganizationPublicProjectionV1 } from "./contracts";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { createEmployerEmailStore } from "./employerEmailStore";
 import {
   openEmployerRead,
@@ -16,14 +16,14 @@ import {
   monthlyQuestionSending,
   type MonthlyQuestionDependencies,
 } from "./monthlyQuestion";
-import { offeringSchema } from "./offeringContracts";
+import { offeringSchema } from "@/organizationRecord/offeringContracts";
 import { createOrganizationOfferings } from "./offerings";
-import { isListed, postedJobRecordId } from "./postedJobs";
+import { isListed, postedJobRecordId } from "@/organizationRecord/postedJobs";
 import { readRoleAnswers } from "./roleAnswersRead";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
-} from "./testFixtures";
+} from "@/organizationRecord/testFixtures";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 

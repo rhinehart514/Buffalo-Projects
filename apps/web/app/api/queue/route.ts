@@ -1,8 +1,14 @@
+import type {
+  Answer,
+  queueAnswerSchema,
+  queueCardAnswerSchema,
+} from "@buffalo/schema";
+
 import { buildJson } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { recordRoute } from "@/projectRecord/http";
 import { readQueue } from "@/projectRecord/queueRead";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,11 +25,14 @@ export function GET(request: Request) {
     const site = getSiteUrl().replace(/\/+$/u, "");
     const { items } = await readQueue(adminDb, grant, new Date());
     return buildJson({
-      items: items.map(({ move, ...item }) => ({
-        ...item,
-        button: move.label,
-        link: `${site}${move.href}`,
-      })),
-    });
+      items: items.map(
+        ({ move, ...item }) =>
+          ({
+            ...item,
+            button: move.label,
+            link: `${site}${move.href}`,
+          }) satisfies Answer<typeof queueCardAnswerSchema>,
+      ),
+    } satisfies Answer<typeof queueAnswerSchema>);
   });
 }

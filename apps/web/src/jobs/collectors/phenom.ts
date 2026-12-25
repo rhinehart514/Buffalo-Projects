@@ -11,9 +11,14 @@
  */
 import { z } from "zod";
 
-import { isWnyLocationText } from "../geography";
 import type { RawJobPosting, RawLocation } from "../types";
 
+import {
+  type CollectorConfig,
+  count,
+  defineCollector,
+  strings,
+} from "./adapter";
 import { embeddedObject } from "./embeddedJson";
 import {
   boundedInteger,
@@ -26,7 +31,7 @@ import {
   locationInput,
   workModeFromText,
 } from "./http";
-import type { CollectorResult, CollectorSourceOptions } from "./types";
+import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import {
@@ -35,19 +40,28 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { isWnyLocationText } from "@/places/geography";
 
-export interface PhenomCollectorConfig extends CollectorSourceOptions {
+const phenomConfig = {
   /** The career site origin, e.g. `https://jobs.cvshealth.com`. */
-  siteUrl: string;
+  siteUrl: z.string(),
   /** The site's locale path; `/us/en` on every site read so far. */
-  localePath?: string;
+  localePath: z.string().optional(),
   /** The `state` facet values to list, e.g. `["New York"]`. */
-  states: readonly string[];
+  states: strings,
   /** Postings per search page; the sites answer up to 500. */
-  pageSize?: number;
-  maxPages?: number;
-  maxJobs?: number;
-}
+  pageSize: count.optional(),
+  maxPages: count.optional(),
+  maxJobs: count.optional(),
+};
+
+type PhenomCollectorConfig = CollectorConfig<typeof phenomConfig>;
+
+export const phenomCollector = defineCollector({
+  name: "phenom-career-site",
+  config: phenomConfig,
+  collect: collectPhenomJobsResult,
+});
 
 const text = z
   .string()
@@ -137,7 +151,7 @@ export function phenomSearchPage(html: string): {
  * Where a posting is, as the site states it: its primary place when that is
  * in WNY, else the first WNY place among its other locations, else null.
  */
-export function phenomWnyLocation(
+function phenomWnyLocation(
   listing: PhenomListing,
 ): string | RawLocation | null {
   const primary = [listing.city, listing.state].filter(Boolean).join(", ");

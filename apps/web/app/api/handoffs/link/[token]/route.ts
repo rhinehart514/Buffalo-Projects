@@ -2,12 +2,12 @@ import { handoffOutsideMoveSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { BodyReadError, parseJsonBody } from "@/lib/http/body";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import { moveByLink, readByLink } from "@/projectRecord/handoffStore";
 import { RECORD_ERROR_STATUS } from "@/projectRecord/http";
 import { adminDb } from "@/services/firebaseAdmin";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

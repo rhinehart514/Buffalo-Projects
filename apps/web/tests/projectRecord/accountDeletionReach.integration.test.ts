@@ -2,19 +2,19 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { deleteEmailRecordsOf } from "@/builders/deletion";
+import { deleteEmailRecordsOf } from "@/account/deletion";
 import { firestoreDoorStore } from "@/emailDoor/store";
 import {
   createOrganizationClaimRequestStore,
   FORMER_CLAIMANT_ACTOR,
   organizationClaimRequestId,
 } from "@/organizations/claimRequests";
-import { organizationRecordFixture } from "@/organizations/testFixtures";
+import { organizationRecordFixture } from "@/organizationRecord/testFixtures";
 import {
   createFirestoreNetworkIdentityDeletionStore,
   DELETED_ACCOUNT_ACTOR,
   revokeAndLeaveNetworkIdentities,
-} from "@/publicData/networkIdentityDeletion";
+} from "@/account/networkIdentityDeletion";
 
 /**
  * What account deletion reaches beyond the builder tree, against a real

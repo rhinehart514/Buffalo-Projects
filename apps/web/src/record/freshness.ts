@@ -1,6 +1,5 @@
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from "@/time/duration";
 
 /**
  * How current a statement is. Age is always reported, however old: a record
@@ -82,16 +81,4 @@ export function describeAge(at: InstantInput, nowMs: number): Freshness | null {
   const tone: FreshnessTone =
     days <= 7 ? "live" : days <= 30 ? "recent" : days <= 90 ? "aging" : "stale";
   return { tone, days, ago: agoLabel(days), date: dayLabel(ms, nowMs) };
-}
-
-/** The newest of several instants; null when none is readable. */
-export function newestInstant(values: readonly InstantInput[]): number | null {
-  let newest: number | null = null;
-  for (const value of values) {
-    const ms = instantMs(value);
-    if (ms !== null && (newest === null || ms > newest)) {
-      newest = ms;
-    }
-  }
-  return newest;
 }

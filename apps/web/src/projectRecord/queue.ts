@@ -1,10 +1,20 @@
-import type { SourceKind } from "@buffalo/schema";
+import {
+  RECORD_DAYS,
+  type Answer,
+  type queueCardAnswerSchema,
+  type SourceKind,
+  connectorForKind,
+  KEY_CONNECTORS,
+} from "@buffalo/schema";
 
 import type { People } from "./contracts";
 import type { HandoffRead } from "./handoffStore";
 import { needOf, needWords } from "./needs";
 import type { ProjectReadings } from "./readings";
 import { repoFullName } from "./repoName";
+
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { DAY_MS } from "@/time/duration";
 
 // The action queue (12/16, Jacob: "Projects is my action queue"): one list
 // across every project of what needs a move, each with whose court it is in,
@@ -13,11 +23,9 @@ import { repoFullName } from "./repoName";
 // clears itself when the evidence changes. Facts only, never advice.
 
 /** A handoff sitting this long in someone else's court rises to the top. */
-export const ESCALATE_DAYS = 3;
+export const ESCALATE_DAYS: number = RECORD_DAYS.waited;
 /** Items named before "N more". */
 export const QUEUE_SHOWN = 5;
-
-const DAY_MS = 86_400_000;
 
 /** Whose court an item is in. */
 export type QueueHolder =
@@ -57,7 +65,10 @@ export type QueueAct =
   /** A source to connect or fix: the kinds of evidence that would fill it. */
   | { readonly kind: "source"; readonly fills: readonly SourceKind[] };
 
-export interface QueueItem {
+export interface QueueItem extends Omit<
+  Answer<typeof queueCardAnswerSchema>,
+  "button" | "link"
+> {
   /** Stable across reads: the same item keeps its key while it is open. */
   readonly key: string;
   /** Changes when the evidence behind it changes: a snooze lasts until then. */
@@ -119,14 +130,6 @@ export interface QueueWaiting {
   readonly asked: readonly HandoffRead[];
   readonly people: People;
 }
-
-/** Sources connected with a key on Sources, by the kind of evidence they give. */
-const CONNECTOR: Partial<
-  Record<SourceKind, { readonly service: string; readonly name: string }>
-> = {
-  analytics: { service: "plausible", name: "Plausible" },
-  payments: { service: "stripe", name: "Stripe" },
-};
 
 /** What takes a missing or broken source off the list. */
 const SOURCE_CLOSES = "that source connected and read";
@@ -278,8 +281,8 @@ function projectItems(
   );
   if (gap) {
     const connector = gap.fills
-      .map((kind) => CONNECTOR[kind])
-      .find((found) => found !== undefined);
+      .map(connectorForKind)
+      .find((found) => found !== null);
     // Someone else's project: connecting it is its owner's move, waiting calmly.
     if (project.owner) {
       items.push({
@@ -310,8 +313,8 @@ function projectItems(
       tier: 2,
       move: connector
         ? {
-            label: `Connect ${connector.name}`,
-            href: `/projects?view=sources&connect=${connector.service}&project=${encodeURIComponent(project.id)}`,
+            label: `Connect ${KEY_CONNECTORS[connector].name}`,
+            href: `${PROJECTS_PATH}?view=sources&connect=${connector}&project=${encodeURIComponent(project.id)}`,
           }
         : { label: "Add it", href: project.href },
       act: { kind: "source", fills: gap.fills },
@@ -351,14 +354,6 @@ export function queueOf(input: {
       (b.ageDays ?? -1) - (a.ageDays ?? -1) ||
       a.key.localeCompare(b.key),
   );
-}
-
-/** A project's next action: its first item in the queue's order. */
-export function nextActionOf(
-  projectId: string,
-  queue: readonly QueueItem[],
-): QueueItem | null {
-  return queue.find((item) => item.projectId === projectId) ?? null;
 }
 
 /** Whose court, in words: "you", "Sam", "Claude (Sam's)". */

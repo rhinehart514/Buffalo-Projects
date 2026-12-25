@@ -1,17 +1,23 @@
 // What an Organization's own people see and send on its public page.
 // Client-safe: shapes only.
 
-import { organizationLinkSchema } from "@buffalo/schema";
+import {
+  ORGANIZATION_DESCRIPTION_LIMIT,
+  organizationLinkSchema,
+} from "@buffalo/schema";
 import { z } from "zod";
 
 import {
   adjustmentCommandSchema,
   adjustmentSchema,
   roleAnswerCommandSchema,
-} from "./adjustmentContracts";
-import { EMPLOYER_ANSWERS } from "./employerAnswer";
-import { offeringCommandSchema, offeringSchema } from "./offeringContracts";
-import { postedJobStandingSchema } from "./postedJobStanding";
+} from "@/organizationRecord/adjustmentContracts";
+import { EMPLOYER_ANSWERS } from "@/organizationRecord/employerAnswer";
+import {
+  offeringCommandSchema,
+  offeringSchema,
+} from "@/organizationRecord/offeringContracts";
+import { postedJobStandingSchema } from "@/organizationRecord/postedJobStanding";
 
 export const teamOnPageRecordSchema = z.object({
   organizationId: z.string().min(1),
@@ -51,7 +57,11 @@ export type TeamOnPageRecord = z.infer<typeof teamOnPageRecordSchema>;
 export const describeCommandSchema = z
   .object({
     expectedRevision: z.number().int().nonnegative(),
-    description: z.string().trim().max(4000).nullable(),
+    description: z
+      .string()
+      .trim()
+      .max(ORGANIZATION_DESCRIPTION_LIMIT)
+      .nullable(),
     website: z.string().trim().max(2000).nullable(),
     links: z.array(organizationLinkSchema).max(12),
   })

@@ -1,14 +1,16 @@
 import {
   companyFactsOf,
+  recordEventSchema,
+  type RecordEvent,
   submissionDataSchema,
   type RecordProject,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import type { ActorGrant } from "./core";
-import { RecordRuleBroken } from "./core";
+import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import type { HealthFunding } from "./health";
-import { readBrief, readSubmissions, type ProjectBrief } from "./store";
+import { loadProject, readBrief, type ProjectBrief } from "./store";
 
 import { getOpenFunding, listOpenFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
@@ -76,6 +78,24 @@ function evidenceOf(brief: ProjectBrief): PacketEvidence[] {
     },
     ...lines,
   ];
+}
+
+/** A project's submissions, newest first: who applied where, so nobody applies twice. */
+async function readSubmissions(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+): Promise<RecordEvent[]> {
+  const project = await loadProject(db, projectId);
+  authorize(grant, project, "read");
+  const snap = await projectRef(db, projectId)
+    .collection(RECORD_COLLECTIONS.events)
+    .where("kind", "==", "submission")
+    .limit(200)
+    .get();
+  return snap.docs
+    .map((d) => recordEventSchema.parse(d.data()))
+    .sort((a, b) => b.at.localeCompare(a.at));
 }
 
 /** Every open program for the project, or one program's packet. */

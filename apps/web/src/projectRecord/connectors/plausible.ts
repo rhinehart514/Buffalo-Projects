@@ -2,7 +2,6 @@ import type { EventInput } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
-  buffaloDay,
   fetchJson,
   FIRST_READ_DAYS,
   KeyRefused,
@@ -10,6 +9,9 @@ import {
   type ConnectorDeps,
   type KeyConnectorDef,
 } from "./types";
+
+import { todayIso } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /*
  * Plausible, read with a Stats API key (it can only read). Each finished day
@@ -19,7 +21,6 @@ import {
 
 const API = "https://plausible.io/api/v2/query";
 const NAME = "Plausible";
-const DAY_MS = 86_400_000;
 
 const resultSchema = z.looseObject({
   results: z.array(
@@ -139,13 +140,13 @@ export const plausibleConnector: KeyConnectorDef = {
         "This source has no site name. Connect it again.",
       );
     }
-    const yesterday = buffaloDay(now.getTime() - DAY_MS);
+    const yesterday = todayIso(new Date(now.getTime() - DAY_MS));
     const last = z.string().safeParse(cursor["lastDay"]).data ?? null;
     const from = last
       ? new Date(Date.parse(`${last}T12:00:00Z`) + DAY_MS)
           .toISOString()
           .slice(0, 10)
-      : buffaloDay(now.getTime() - FIRST_READ_DAYS * DAY_MS);
+      : todayIso(new Date(now.getTime() - FIRST_READ_DAYS * DAY_MS));
     if (from > yesterday) {
       return { inputs: [], cursor: { lastDay: last ?? yesterday } };
     }

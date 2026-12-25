@@ -1,14 +1,14 @@
+import {
+  organizationGrantSchema,
+  organizationRecordSchema,
+} from "@buffalo/schema";
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  parseOrganizationGrant,
-  parseOrganizationRecord,
-} from "../src/organizations/contracts";
-import {
   authorizeOrganizationOperation,
   isPublicOrganization,
-} from "../src/organizations/policy";
+} from "../src/organizationRecord/policy";
 
 import {
   assertDesignEmulators,
@@ -46,7 +46,7 @@ test("refuses production projects, missing hosts, and non-loopback hosts", () =>
 
 test("published audit fixtures are public Organizations", () => {
   const records = publishedDesignRecords(DESIGN_UID);
-  const organization = parseOrganizationRecord(records[0]?.data);
+  const organization = organizationRecordSchema.parse(records[0]?.data);
   assert.equal(isPublicOrganization(organization), true);
 });
 
@@ -54,8 +54,8 @@ test("fixtures are stable, private, and editable only by the named owner", () =>
   const records = designRecords(DESIGN_UID);
   assert.deepEqual(records, designRecords(DESIGN_UID));
   assert.equal(records.length, 2);
-  const organization = parseOrganizationRecord(records[0]?.data);
-  const organizationGrant = parseOrganizationGrant(records[1]?.data);
+  const organization = organizationRecordSchema.parse(records[0]?.data);
+  const organizationGrant = organizationGrantSchema.parse(records[1]?.data);
   assert.equal(isPublicOrganization(organization), false);
   for (const subjectId of [DESIGN_UID, "another-person"]) {
     assert.equal(

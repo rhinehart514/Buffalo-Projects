@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { execFileSync } from "node:child_process";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { firstPing, withWeek } from "../CensusPing";
@@ -20,7 +22,7 @@ import {
   type CensusFields,
 } from "../store";
 
-import type { RateLimitOutcome } from "@/lib/http/rateLimit";
+import type { RateLimitOutcome } from "@/services/http/rateLimit";
 
 const outcome = (allowed: boolean): RateLimitOutcome => ({
   allowed,
@@ -190,16 +192,18 @@ describe("census", () => {
 });
 
 describe("census report command", () => {
-  it("loads nothing server-only, so it runs from a terminal", async () => {
-    const { readFileSync } = await import("node:fs");
-    const script = readFileSync(
-      new URL("../../../scripts/census.ts", import.meta.url),
-      "utf8",
+  // The terminal has no `server-only` stand-in, as these tests do, so load it there.
+  it("loads from a terminal", { timeout: 60_000 }, () => {
+    const loaded = execFileSync(
+      process.execPath,
+      [
+        "node_modules/tsx/dist/cli.mjs",
+        "-e",
+        'import("./src/census/report.ts").then((m) => console.log(typeof m.censusWeek))',
+      ],
+      { encoding: "utf8" },
     );
-    const imports = [...script.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
-    expect(imports.filter((path) => path?.includes("census/"))).toEqual([
-      "../src/census/report",
-    ]);
+    expect(loaded.trim()).toBe("function");
   });
 });
 

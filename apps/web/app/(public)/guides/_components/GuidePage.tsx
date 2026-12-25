@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 
+import { formatGuideDate, guideModifiedAt } from "../_lib/guideDates";
+
 import { Link } from "@/components/common/Link";
 import { DetailHead, DetailPage } from "@/components/patterns/Detail";
-import {
-  formatGuideDate,
-  guideModifiedAt,
-} from "@/components/public/guides/guideDates";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
   serializeJsonLd,
 } from "@/lib/jsonLd";
+import { publicPageUrl } from "@/lib/publicPages";
 
 interface GuideFaq {
   question: string;
@@ -50,7 +49,7 @@ export function GuidePage({
   faqs: readonly GuideFaq[];
   sources: readonly GuideSource[];
 }) {
-  const pageUrl = `https://buffaloprojects.com${path}`;
+  const pageUrl = publicPageUrl(path);
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -61,7 +60,7 @@ export function GuidePage({
         description: answer,
         url: pageUrl,
         mainEntityOfPage: pageUrl,
-        image: "https://buffaloprojects.com/og-image.png",
+        image: publicPageUrl("/og-image.png"),
         datePublished: publishedAt,
         dateModified: guideModifiedAt(reviewedAt, listingsCheckedAt),
         author: BUFFALO_PROJECTS_ORGANIZATION,
@@ -79,7 +78,7 @@ export function GuidePage({
         })),
       },
       breadcrumbList([
-        { name: "Buffalo Projects", url: "https://buffaloprojects.com/" },
+        { name: "Buffalo Projects", url: publicPageUrl("/") },
         { name: title, url: pageUrl },
       ]),
     ],

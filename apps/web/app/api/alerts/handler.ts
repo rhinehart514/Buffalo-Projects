@@ -4,7 +4,7 @@ import type { AlertsStore } from "@/alerts/store";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
-import type { InterpretedPublicSearch } from "@/map/publicSearchJev";
+import type { InterpretedPublicSearch } from "@/search/publicSearchJev";
 import { logger } from "@/utils/logger";
 
 const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };

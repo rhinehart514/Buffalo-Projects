@@ -1,3 +1,5 @@
+import { PAY_UNITS, readFormattedPay } from "./listingTrust";
+
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 
 /**
@@ -5,15 +7,20 @@ import { TITLE_LIMIT } from "@/lib/searchSnippet";
  * Only plain posted rates shorten; pay quoted in the employer's own wording
  * stays out of the title, since a cut quote would misstate it.
  */
-export function shortPay(pay: string | null): string | null {
-  const match = /^(\$[\d,.]+(?:–\$[\d,.]+)?) an? (hour|year)$/u.exec(
-    pay?.trim() ?? "",
-  );
-  if (!match) {
+export function titlePay(pay: string | null): string | null {
+  const parts = pay ? readFormattedPay(pay) : null;
+  if (
+    !parts ||
+    parts.bound ||
+    (parts.period !== "hour" && parts.period !== "year")
+  ) {
     return null;
   }
-  const amount = match[1]!.replace(/\.00\b/gu, "");
-  return `${amount}/${match[2] === "hour" ? "hr" : "yr"}`;
+  const amount = [parts.low, parts.high]
+    .filter((text) => text !== null)
+    .map((text) => `$${text.replace(/\.00$/u, "")}`)
+    .join("–");
+  return `${amount}${PAY_UNITS[parts.period]}`;
 }
 
 /** "Cheektowaga, NY, US" -> "Cheektowaga". */
@@ -73,7 +80,7 @@ export function jobPageTitle(job: {
   readonly pay: string | null;
   readonly distinctions?: readonly TitleDistinction[];
 }): string {
-  const pay = shortPay(job.pay);
+  const pay = titlePay(job.pay);
   const place = town(job.location);
   const employers = [job.employer, shortEmployer(job.employer)].filter(
     (value): value is string => value !== null,

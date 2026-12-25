@@ -1,0 +1,9 @@
+{
+  "prefix": "[mcp-usage]",
+  "methods": {
+    "feedRead": "feed/read",
+    "refused": "refused",
+    "accountCreated": "account/created",
+    "keyCreated": "account/key-created"
+  }
+}

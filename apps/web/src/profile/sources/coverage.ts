@@ -1,4 +1,10 @@
-import type { KeyConnector, SourceKind } from "@buffalo/schema";
+import {
+  connectorForKind,
+  KEY_CONNECTORS,
+  sourceKindsWhere,
+  type KeyConnector,
+  type SourceKind,
+} from "@buffalo/schema";
 
 import { kindMark, type Marked } from "@/profile/marks";
 import { FORMULAS, type MeasureKey } from "@/profile/projects/measures/words";
@@ -17,39 +23,39 @@ export type ColumnKey = MeasureKey | "sold" | "reached";
 export interface CoverageColumn {
   readonly key: ColumnKey;
   readonly label: string;
-  /** Kinds whose evidence feeds it, the first one named on its empty slot. */
+  /** Kinds whose evidence feeds it. */
   readonly fedBy: readonly SourceKind[];
+  /** What its empty slot asks for, the first one named. */
+  readonly asksFor: readonly SourceKind[];
 }
 
-/** Any evidence a reader writes: commits, deploys, checks, payments. */
-const ANY: readonly SourceKind[] = ["repo", "site", "payments"];
-
-const FED_BY: Readonly<Record<MeasureKey, readonly SourceKind[]>> = {
-  // Health reads every part; it is not a column of its own on the map.
-  health: ["repo", "site", "analytics", "payments"],
-  days: ANY,
-  pace: ANY,
-  happened: ["repo", "site"],
-  agents: ["repo"],
-  sessions: ANY,
-  when: ANY,
-  quiet: ANY,
-};
+/*
+ * The charts read progress and what went live from the same facts
+ * (`measureReports`). A site's check says when we looked, not when anyone
+ * worked, so a site fills none of these.
+ */
+const PROGRESS = {
+  fedBy: sourceKindsWhere(({ work }) => work !== null),
+  asksFor: ["repo", "payments"],
+} as const;
+const WENT_LIVE = {
+  fedBy: sourceKindsWhere(({ wentLive }) => wentLive !== null),
+  asksFor: ["repo"],
+} as const;
+const only = (kind: SourceKind) => ({ fedBy: [kind], asksFor: [kind] });
 
 /** The Projects table's columns, in its order, then Sold and People reached. */
 export const COVERAGE: readonly CoverageColumn[] = [
-  ...(
-    ["days", "pace", "happened", "agents", "sessions", "when", "quiet"] as const
-  ).map((key) => ({ key, label: FORMULAS[key].name, fedBy: FED_BY[key] })),
-  { key: "sold", label: "Sold", fedBy: ["payments"] },
-  { key: "reached", label: "Reached", fedBy: ["analytics"] },
+  { key: "days", label: FORMULAS.days.name, ...PROGRESS },
+  { key: "pace", label: FORMULAS.pace.name, ...PROGRESS },
+  { key: "happened", label: FORMULAS.happened.name, ...WENT_LIVE },
+  { key: "agents", label: FORMULAS.agents.name, ...only("repo") },
+  { key: "sessions", label: FORMULAS.sessions.name, ...PROGRESS },
+  { key: "when", label: FORMULAS.when.name, ...PROGRESS },
+  { key: "quiet", label: FORMULAS.quiet.name, ...PROGRESS },
+  { key: "sold", label: "Sold", ...only("payments") },
+  { key: "reached", label: "Reached", ...only("analytics") },
 ];
-
-/** The two sources Sources connects with a key, and the kind each one is. */
-export const KEYED: Readonly<Record<KeyConnector, SourceKind>> = {
-  stripe: "payments",
-  plausible: "analytics",
-};
 
 export function isFilled(
   column: CoverageColumn,
@@ -60,18 +66,14 @@ export function isFilled(
 
 /** The connector a person would paste a key for to fill this column, if any. */
 export function keyFor(column: CoverageColumn): KeyConnector | null {
-  const kind = column.fedBy[0];
-  return kind === "payments"
-    ? "stripe"
-    : kind === "analytics"
-      ? "plausible"
-      : null;
+  const [kind] = column.asksFor;
+  return kind ? connectorForKind(kind) : null;
 }
 
-/** The marks an empty column names: GitHub, a site, Stripe or Plausible. */
+/** The marks an empty column names: GitHub, Stripe or Plausible. */
 export function marksOf(column: CoverageColumn): readonly Marked[] {
   const seen = new Set<string>();
-  return column.fedBy.flatMap((kind) => {
+  return column.asksFor.flatMap((kind) => {
     const mark = kindMark(kind);
     if (seen.has(mark.name)) {
       return [];
@@ -99,7 +101,7 @@ export function wouldFill(
   connector: KeyConnector,
   connected: readonly SourceKind[],
 ): readonly ColumnKey[] {
-  const after = [...connected, KEYED[connector]];
+  const after = [...connected, KEY_CONNECTORS[connector].kind];
   return COVERAGE.filter(
     (column) => !isFilled(column, connected) && isFilled(column, after),
   ).map((column) => column.key);

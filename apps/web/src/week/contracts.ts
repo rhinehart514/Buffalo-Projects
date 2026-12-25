@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { WANTS } from "./wants";
+import { WANTS } from "@/builders/wants";
+import { savedKind } from "@/next-steps/contracts";
 
 // Your week (docs/product.md, 12/14): what is new for a signed-in person's
 // saved searches since they last looked, what changed on what they saved,
@@ -40,12 +41,20 @@ export type WeekSearch = z.infer<typeof weekSearchSchema>;
 /** Something saved that its source has changed or taken down since. */
 export const weekSavedChangeSchema = z.object({
   id: z.string(),
-  kind: z.enum(["job", "event", "venue", "funding"]),
+  kind: savedKind,
   title: z.string(),
   organization: z.string(),
   href: z.string(),
-  /** `gone`: the source no longer lists it; `changed`: a fact differs. */
-  change: z.enum(["gone", "changed"]),
+  /**
+   * `gone`: the source no longer lists it; `changed`: what the save
+   * remembers differs, in the words Saved shows (`changed`);
+   * `unchecked`: it isn't listed here now and no source showed why.
+   */
+  change: z.enum(["gone", "changed", "unchecked"]),
+  /** For `changed`, what differs: "new time", "closes sooner". */
+  changed: z.array(z.string()).optional(),
+  /** For `unchecked`, when its source last listed it; null when not known. */
+  seenAt: z.string().nullable().optional(),
   /** The facts as they read when saved, and as they read now. */
   was: z.array(z.string()),
   now: z.array(z.string()),
@@ -62,7 +71,8 @@ export const APPLICATION_ANSWERS = [
 /**
  * What the posting's own listing says now, read from the jobs record:
  * `open` still listed, `closed` taken down, `reposted` taken down and listed
- * again, `pay-posted` pay appeared, `pay-changed` the posted pay moved.
+ * again, `pay-posted` pay appeared, `pay-changed` the posted pay moved,
+ * `unchecked` its source couldn't be read, so nothing says it closed.
  */
 export const POSTING_STATES = [
   "open",
@@ -70,6 +80,7 @@ export const POSTING_STATES = [
   "reposted",
   "pay-posted",
   "pay-changed",
+  "unchecked",
 ] as const;
 export type PostingState = (typeof POSTING_STATES)[number];
 
@@ -99,6 +110,8 @@ export const weekApplicationSchema = z.object({
     pay: z.string().nullable(),
     /** The site the listing was read from, as a host; null when unknown. */
     source: z.string().nullable(),
+    /** For `unchecked`, when its source last listed it; null when not known. */
+    seenAt: z.string().nullable().optional(),
     /** When that listing was last checked; null once it is no longer listed. */
     checkedAt: z.string().nullable(),
   }),

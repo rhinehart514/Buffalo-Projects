@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { eventPath } from "@/lib/pagePaths";
+
+import { openMap } from "./support/openMap";
 
 async function openFirstCurrentEvent(
   page: Page,
@@ -9,10 +12,7 @@ async function openFirstCurrentEvent(
   title: string;
   inspector: Locator;
 }> {
-  await page.goto("/?layers=event", { waitUntil: "networkidle" });
-  await expect(
-    page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-  ).toBeVisible();
+  await openMap(page, "/map?layers=event");
 
   // Only some events carry a flyer; media checks need one whose row shows it.
   const result = page
@@ -39,7 +39,7 @@ async function openFirstCurrentEvent(
   return { eventId: eventId!, title, inspector };
 }
 
-test("the root map renders its geographic canvas without an account", async ({
+test("the Map renders its geographic canvas without an account", async ({
   page,
 }) => {
   const browserErrors: string[] = [];
@@ -60,13 +60,10 @@ test("the root map renders its geographic canvas without an account", async ({
     if (message.type() === "error") browserErrors.push(message.text());
   });
 
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-  ).toBeVisible();
+  await openMap(page);
 
   await expect(
-    page.getByText(/^[\d,]+ jobs · [\d,]+ events · Tuesday nights$/).first(),
+    page.getByText(/^[\d,]+ jobs · [\d,]+ events on the map$/).first(),
   ).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
   await expect(mapCanvas).toBeVisible();
@@ -79,7 +76,7 @@ test("the root map renders its geographic canvas without an account", async ({
     .toBeGreaterThan(5);
   expect(
     await page.locator(".maplibregl-marker[data-map-item-id]").count(),
-    "only verified exact locations and the planned 469 place should become logo markers",
+    "only verified exact locations should become logo markers",
   ).toBeLessThan(60);
 
   await expect(
@@ -90,7 +87,7 @@ test("the root map renders its geographic canvas without an account", async ({
   ).toEqual([]);
 });
 
-test("the root map keeps its results usable when WebGL is unavailable", async ({
+test("the Map keeps its results usable when WebGL is unavailable", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -101,10 +98,10 @@ test("the root map keeps its results usable when WebGL is unavailable", async ({
     } as typeof HTMLCanvasElement.prototype.getContext;
   });
 
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await openMap(page);
   await expect(page.getByText("The map could not load.")).toBeVisible();
   await expect(
-    page.getByText(/^[\d,]+ jobs · [\d,]+ events · Tuesday nights$/).first(),
+    page.getByText(/^[\d,]+ jobs · [\d,]+ events on the map$/).first(),
   ).toBeVisible();
   await expect(
     page
@@ -118,7 +115,7 @@ test("HTML markers stay pinned to MapLibre coordinates while dragging", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await openMap(page);
 
   const mapCanvas = page.locator(".maplibregl-canvas");
   await expect(mapCanvas).toBeVisible();
@@ -173,7 +170,7 @@ test("the event inspector keeps source truth quiet and the host action clear", a
     inspector.getByRole("link", {
       name: `View verified details for ${title}`,
     }),
-  ).toHaveAttribute("href", new RegExp(`/events/${eventId.slice(6)}$`));
+  ).toHaveAttribute("href", new RegExp(`${eventPath(eventId.slice(6))}$`));
   await expect(
     inspector.getByRole("link", { name: "Continue to host" }),
   ).toHaveAttribute("target", "_blank");
@@ -205,11 +202,9 @@ test("current event inspector media stays paint-contained over a full map", asyn
   });
   const media = inspector.locator("[data-bp-inspector-media]");
   const mapStage = page.locator("[data-bp-map-stage]");
-  const mapTools = page.getByRole("button", { name: "Your account" });
   await expect(inspector).toBeVisible();
   await expect(media).toBeVisible();
   await expect(mapStage).toBeVisible();
-  await expect(mapTools).toBeVisible();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 
   const mapStageBox = await mapStage.boundingBox();
@@ -217,13 +212,6 @@ test("current event inspector media stays paint-contained over a full map", asyn
   expect(mapStageBox!.width).toBeGreaterThan(1105 * 0.45);
   expect(mapStageBox!.width).toBeLessThanOrEqual(1105);
   expect(mapStageBox!.height).toBeGreaterThan(679 * 0.6);
-
-  const mapToolsBox = await mapTools.boundingBox();
-  expect(mapToolsBox).not.toBeNull();
-  expect(mapToolsBox!.x).toBeGreaterThanOrEqual(0);
-  expect(mapToolsBox!.x + mapToolsBox!.width).toBeLessThanOrEqual(1105);
-  expect(mapToolsBox!.y).toBeGreaterThanOrEqual(0);
-  expect(mapToolsBox!.y + mapToolsBox!.height).toBeLessThanOrEqual(679);
 
   const inspectorBox = await inspector.boundingBox();
   const mediaBox = await media.boundingBox();
@@ -248,10 +236,7 @@ test("an organization marker opens the stable organization at that place", async
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/jobs", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-  ).toBeVisible();
+  await openMap(page, "/map?layers=job");
   const mapCanvas = page.locator(".maplibregl-canvas");
   await expect(mapCanvas).toBeVisible();
 
@@ -289,14 +274,11 @@ test("an organization marker opens the stable organization at that place", async
 test("retired Places URLs keep current discovery available", async ({
   page,
 }) => {
-  await page.goto("/?layers=place", { waitUntil: "domcontentloaded" });
+  await openMap(page, "/map?layers=place");
   const layerNav = page.locator("#map-layer-controls");
   await layerNav.getByRole("radio", { name: "All", exact: true }).click();
-  await expect(layerNav.getByRole("radio")).toHaveCount(4);
+  await expect(layerNav.getByRole("radio")).toHaveCount(3);
   await expect(layerNav.getByRole("radio", { name: "Places" })).toHaveCount(0);
-  await expect(
-    layerNav.getByRole("radio", { name: "Tuesday nights" }),
-  ).toBeVisible();
   await expect(
     layerNav.getByRole("radio", { name: "All", exact: true }),
   ).toHaveAttribute("aria-checked", "true");

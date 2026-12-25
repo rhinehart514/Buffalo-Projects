@@ -199,7 +199,7 @@ refresh_main() {
   fi
   pnpm --filter @buffalo/web jobs:eval
   pnpm --filter @buffalo/web typecheck
-  pnpm --filter @buffalo/web typecheck:jobs
+  pnpm --filter @buffalo/web typecheck:scripts
 
   step "Triage sources"
   if pnpm --filter @buffalo/web data:triage; then

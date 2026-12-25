@@ -171,20 +171,20 @@ describe("env utilities", () => {
 
   describe("getSiteUrl", () => {
     it("returns production URL by default", async () => {
-      const { getSiteUrl } = await import("@/utils/env");
+      const { getSiteUrl } = await import("@/lib/siteOrigin");
       expect(getSiteUrl()).toBe("https://buffaloprojects.com");
     });
 
     it("returns custom URL from env", async () => {
       process.env["NEXT_PUBLIC_SITE_URL"] =
         "https://staging.buffaloprojects.com";
-      const { getSiteUrl } = await import("@/utils/env");
+      const { getSiteUrl } = await import("@/lib/siteOrigin");
       expect(getSiteUrl()).toBe("https://staging.buffaloprojects.com");
     });
 
     it("strips trailing slashes", async () => {
       process.env["NEXT_PUBLIC_SITE_URL"] = "https://example.com///";
-      const { getSiteUrl } = await import("@/utils/env");
+      const { getSiteUrl } = await import("@/lib/siteOrigin");
       expect(getSiteUrl()).toBe("https://example.com");
     });
   });

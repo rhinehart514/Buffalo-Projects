@@ -2,15 +2,15 @@
 import { describe, expect, it } from "vitest";
 
 import { createOrganizationClaimRequestStore } from "./claimRequests";
-import type { OrganizationRecordV1 } from "./contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import { postEmployerJob, type EmployerPostDependencies } from "./employerPost";
 import { createOrganizationOfferings } from "./offerings";
 import { buildOrganizationPublicProjection } from "./projections";
-import { createOrganizationRepository } from "./repository";
+import { createOrganizationRepository } from "@/organizationRecord/repository";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
-} from "./testFixtures";
+} from "@/organizationRecord/testFixtures";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 

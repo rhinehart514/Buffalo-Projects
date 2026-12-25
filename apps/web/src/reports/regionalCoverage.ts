@@ -33,7 +33,7 @@ export interface CoveragePosting {
   sector: Sector;
 }
 
-export interface RegionalCoverageSource {
+interface RegionalCoverageSource {
   name: string;
   url: string;
   period: string;

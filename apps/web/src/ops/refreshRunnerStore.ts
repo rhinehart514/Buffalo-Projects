@@ -2,7 +2,7 @@
  * Firestore and mail wiring for the refresh runner. Kept apart from
  * refreshRunner.ts so the decisions stay pure.
  */
-import { prepareOperationalAlert } from "./alerts";
+import { alertAdmins } from "./alerts";
 import {
   LEASE_DOC,
   refreshFailureAlertText,
@@ -12,11 +12,11 @@ import {
   type RefreshRunRecord,
 } from "./refreshRunner";
 
-export interface RunStore {
+interface RunStore {
   save(record: Partial<RefreshRunRecord> & { runId: string }): Promise<void>;
 }
 
-export interface RefreshStores {
+interface RefreshStores {
   lease: LeaseStore;
   runs: RunStore;
 }
@@ -49,30 +49,21 @@ export async function refreshStores(): Promise<RefreshStores> {
   };
 }
 
-/**
- * Emails ADMIN_EMAILS through the shared mailer (Resend, else SMTP). Never
- * throws.
- */
+/** Tells the admins how a run ended. Never throws; false when nobody was told. */
 export async function sendRefreshAlert(
   record: RefreshRunRecord,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<boolean> {
-  const delivery = await prepareOperationalAlert(
-    {
-      subject: `Buffalo Projects refresh ${record.status} (${record.runner})`,
-      text: refreshFailureAlertText(record),
-    },
-    env,
-  );
-  if (delivery.status !== "ready") {
-    console.error(
-      `Refresh ${record.runId} ended with ${record.status}; no ADMIN_EMAILS or mail provider to alert`,
-    );
-    return false;
-  }
   try {
-    await delivery.send();
-    return true;
+    const outcome = await alertAdmins(
+      `Refresh ${record.runId}`,
+      {
+        subject: `Buffalo Projects refresh ${record.status} (${record.runner})`,
+        text: refreshFailureAlertText(record),
+      },
+      env,
+    );
+    return outcome === "sent";
   } catch (error) {
     console.error("Refresh alert could not be sent", error);
     return false;

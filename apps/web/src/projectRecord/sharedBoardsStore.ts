@@ -21,6 +21,8 @@ import type {
   SharedBoard,
 } from "./sharedBoardsContracts";
 
+import { DAY_MS } from "@/time/duration";
+
 /** A board may arrange work, never authorize a read of that work. Board
  * grants are materialized into normal project membership atomically, so the
  * same checks cover agents, private pages, inboxes, previews and tasks. */
@@ -375,7 +377,7 @@ function editBoard(
       id: sha256(token),
       role: cmd.role,
       grants: cmd.grants,
-      expiresAt: new Date(now.getTime() + 7 * 86400000).toISOString(),
+      expiresAt: new Date(now.getTime() + 7 * DAY_MS).toISOString(),
     });
     return token;
   }

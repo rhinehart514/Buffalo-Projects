@@ -1,23 +1,11 @@
 import type { OrganizationIndexItem } from "./OrganizationIndex";
 
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { displayHost } from "@/lib/displayHost";
+import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 import { organizationMark } from "@/organizations/marks";
 import { nextOccurrence } from "@/organizations/summary";
 import { todayIso } from "@/time/buffaloDate";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** The website's host, as a person would type it ("43north.org"). */
-export function websiteHost(website: string | null): string | null {
-  if (!website) {
-    return null;
-  }
-  try {
-    return new URL(website).hostname.replace(/^www\./u, "") || null;
-  } catch {
-    return null;
-  }
-}
+import { DAY_MS } from "@/time/duration";
 
 /**
  * Where its roles and events are listed, each place once ("Buffalo, NY;
@@ -106,7 +94,7 @@ export function directoryItem(
     eventCount: projection.events.length,
     location: listingPlaces(projection),
     openings: openingNames(projection),
-    website: websiteHost(projection.organization.canonicalWebsite),
+    website: displayHost(projection.organization.canonicalWebsite),
     confirmedAt,
     // Within a day is this run's read; older says so with its mark.
     fresh:

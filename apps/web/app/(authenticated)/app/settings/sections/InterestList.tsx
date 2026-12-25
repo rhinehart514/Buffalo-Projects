@@ -9,6 +9,7 @@ import { Link } from "@/components/common/Link";
 import { say } from "@/components/patterns/Say/say";
 import { interestClient } from "@/interest/client";
 import type { Interest, InterestLevel } from "@/interest/contracts";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 const WORDS: Record<InterestLevel, string> = {
   follow: "Following",
@@ -19,7 +20,7 @@ const WORDS: Record<InterestLevel, string> = {
 const day = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 /** What the person has told Organizations, roles and events, with a way to end each. */

@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import { jobPostingSchema } from "./offeringContracts";
 import { credentialFreeHttpUrlSchema } from "./urls";
+
+import { jobPostingSchema } from "@/organizationRecord/offeringContracts";
 
 /**
  * What `/employers` sends: one job and who it is for. Client-safe, so the

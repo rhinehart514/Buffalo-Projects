@@ -4,9 +4,8 @@ const UI_PREFIX = "src/components/ui/";
 const UI_SLOT_EXEMPT_FILES = new Set([
   `${UI_PREFIX}fieldShared.tsx`,
   `${UI_PREFIX}index.ts`,
-  // No element of their own to name: a bare figure, a glyph whose svg the
+  // No element of their own to name: a glyph whose svg the
   // surrounding stylesheet strokes, and a picture drawn into the caller's frame.
-  `${UI_PREFIX}Count.tsx`,
   `${UI_PREFIX}Icon.tsx`,
   `${UI_PREFIX}CoverImage.tsx`,
 ]);
@@ -24,8 +23,6 @@ const PROFILE_PARTS_LEFT = new Set(["useReturnFocus", "AnswerPanel"]);
 const PROFILE_PART_HOMES = {
   Icon: "@/components/ui/Icon",
   Key: "@/components/ui/Key",
-  Check: "@/components/ui/Check",
-  Count: "@/components/ui/Count",
   ConfirmButton: "@/components/ui/ConfirmButton",
   Face: "@/components/ui/Face",
   AgentFace: "@/components/ui/AgentFace",
@@ -50,6 +47,7 @@ const PATTERNS_FOUNDATION_IMPORT_PREFIXES = [
   "src/icons/",
   "src/lib/",
   "src/styles/",
+  "src/time/",
   "src/tokens/",
   "src/utils/",
 ];
@@ -66,7 +64,7 @@ const RETIRED_UI_MODULES = new Map([
   ],
   [
     "src/components/ui/Surface",
-    "Plate from @/components/ui/Plate; PageShell and PageHeader from @/components/ui/PageShell",
+    "Plate from @/components/ui/Plate; a page is IndexPage, DetailPage, ReadPage or FormPage from @/components/patterns",
   ],
   [
     "src/components/ui/surfaceGeometry",
@@ -189,7 +187,7 @@ export const UI_ARCHITECTURE_FINDING_NAMES = [
 /** The fix each finding names when it fails the ratchet. */
 export const UI_ARCHITECTURE_FINDING_FIXES = {
   "ui import outside foundation":
-    "ui imports only ui/, icons/, lib/ and styles/; patterns import only components/, icons/, lib/, styles/, tokens/ and utils/. Pass the domain value in as a prop, or move the shared part down",
+    "ui imports only ui/, icons/, lib/ and styles/; patterns import only components/, icons/, lib/, styles/, time/, tokens/ and utils/. Pass the domain value in as a prop, or move the shared part down",
   "ui primitive css module":
     "move the primitive's material into src/styles/component-foundation.css, keyed on its data-slot, and delete the module",
   "title tooltip":

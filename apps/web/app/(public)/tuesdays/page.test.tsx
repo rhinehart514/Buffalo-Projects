@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import TuesdayNightsPage from "./page";
 
-import { tuesdayNightsPayload } from "@/components/public/cohort/TuesdayNightsSignup";
+import { tuesdayNightsPayload } from "@/incubator/ui/TuesdayNightsSignup";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 const renderPage = async () =>

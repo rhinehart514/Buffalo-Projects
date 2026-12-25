@@ -1,5 +1,7 @@
 import type { Actor, EventKind } from "@buffalo/schema";
 
+import { DAY_MS } from "@/time/duration";
+
 // The two numbers that decide the builder side (docs/product.md, Builders,
 // "What we count"), counted weekly and for non-admins only:
 //   1. builders whose project record updated from evidence in the last 7 days
@@ -53,7 +55,7 @@ export interface AdoptionReport {
   readonly target: { readonly builders: 10; readonly by: "2027-02-28" };
 }
 
-const WEEK_MS = 7 * 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
 export const ADOPTION_WEEKS = 8;
 
 /** Kinds the record writes about itself; never evidence of work. */

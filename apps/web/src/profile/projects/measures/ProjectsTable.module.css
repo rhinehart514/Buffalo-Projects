@@ -380,17 +380,6 @@ td .rowNote > span {
   white-space: nowrap;
 }
 
-/* A measure its sources can't report: a dash, level with the figures. */
-.dash {
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-body);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-/* Under a project's name: its Stage in words, then what arrived. */
-/* A row's next action, after its Stage: the queue's first item for it. */
 /* Stage, faces, the link: wraps inside the head rather than running into
    the next column. */
 .headNote {

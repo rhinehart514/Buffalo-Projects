@@ -6,7 +6,7 @@ import {
   SettingsLine,
 } from "../components/SettingsAtoms";
 
-import type { deletionPreviewWords } from "@/builders/deletionPreviewContract";
+import type { deletionPreviewWords } from "@/account/deletionPreviewContract";
 
 export type DeletionWords = ReturnType<typeof deletionPreviewWords>;
 

@@ -1,13 +1,22 @@
 "use client";
 
+import {
+  recordStageSchema,
+  STAGE_WORD,
+  type RecordStage,
+} from "@buffalo/schema";
 import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { PageCrumbs, type PageCrumb } from "./PageHead";
+import {
+  PageCrumbs,
+  type PageCrumb,
+  SourceStamp,
+  type SourceStampProps,
+} from "./PageHead";
 
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
-import { Freshness } from "@/components/ui/Freshness";
 import { Popover } from "@/components/ui/Popover";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -26,9 +35,10 @@ import {
 } from "@/icons";
 import { SourceMark, type SourceMarkName } from "@/icons/SourceMark";
 import { cn } from "@/lib/utils";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /*
- * The Instrument frame (12/14), shared by every signed-in page so no page
+ * The Instrument frame, shared by every signed-in page so no page
  * drifts: the 48px page bar (title, a purpose of six words or fewer, one
  * blue button), one lead row (up to four figures each with a chart, or one
  * sentence from data and one chart), then a chart table where every column
@@ -36,86 +46,6 @@ import { cn } from "@/lib/utils";
  * (StageGlyph), and an EmptySlot that names the source that would fill it.
  * The charts are in Chart.tsx.
  */
-
-/* ---------- the proof stamp ---------- */
-
-/**
- * Interim copy of `SourceStamp` from branch t3/brand-sections-features
- * (components/patterns/PageHead), same props, signed-in use only (no
- * `ask`). Once that branch merges, replace this function and its
- * interface with `export { SourceStamp, type SourceStampProps } from
- * "./PageHead";` and every page keeps working.
- */
-export interface SourceStampProps {
-  /** Whose word it is, after "From": "GitHub". */
-  readonly from: string;
-  /** When we last read those sources: an instant, or a calendar day. */
-  readonly checkedAt: string | null;
-  /** Hours before the check counts as an earlier one. Default 48. */
-  readonly staleAfterHours?: number;
-  /** Fixed in tests and fixtures; the page's render time otherwise. */
-  readonly now?: Date;
-  /**
-   * `row`: inside a row that already names the source (Sources), only the
-   * time shows; the whole line stays its accessible name.
-   */
-  readonly size?: "line" | "row";
-}
-
-const STAMP_TIME = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
-export function SourceStamp({
-  from,
-  checkedAt,
-  staleAfterHours = 48,
-  now = new Date(),
-  size = "line",
-}: SourceStampProps) {
-  const checked = checkedAt ? new Date(checkedAt) : null;
-  const valid = checked && !Number.isNaN(checked.getTime()) ? checked : null;
-  const stale =
-    !valid || now.getTime() - valid.getTime() > staleAfterHours * 3_600_000;
-  return (
-    <p
-      className={styles["stamp"]}
-      data-slot="source-stamp"
-      data-size={size}
-      data-stale={stale ? "" : undefined}
-    >
-      <Freshness
-        state={stale ? "stale" : "current"}
-        size="sm"
-        label={stale ? "Checked on an earlier day" : "Checked recently"}
-      />
-      {size === "row" ? (
-        <span>
-          <span className="sr-only">From {from} · checked </span>
-          {valid && checkedAt ? (
-            <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
-          ) : (
-            "Not read yet"
-          )}
-        </span>
-      ) : (
-        <span>
-          From {from}
-          {valid && checkedAt ? (
-            <>
-              {" · checked "}
-              <time dateTime={checkedAt}>{STAMP_TIME.format(valid)}</time>
-            </>
-          ) : null}
-        </span>
-      )}
-    </p>
-  );
-}
 
 /* ---------- the page bar ---------- */
 
@@ -159,7 +89,7 @@ export function PageBar({
           <div className={styles["barEnd"]}>
             {stamp ? (
               <span className={styles["barStamp"]}>
-                <SourceStamp {...stamp} />
+                <SourceStamp {...stamp} look="frame" />
               </span>
             ) : null}
             {tools}
@@ -202,7 +132,7 @@ export function LeadRow({
 }
 
 /**
- * One figure (the canvas's Figure, 12/17): a label of three words or fewer,
+ * One figure (the canvas's Figure): a label of three words or fewer,
  * the number at 24 with a short unit and its small chart beside it, and one
  * plain line under it saying what it counts. `empty` replaces number and
  * chart with the slot that names the source that would fill it.
@@ -296,37 +226,6 @@ export interface FigureDelta {
   readonly label: string;
   /** No change: said to a screen reader, never drawn. */
   readonly same?: boolean;
-}
-
-/**
- * A figure's change against the week before, from its weekly values: "+2",
- * "−1", "0". `unit` follows the number ("pts" for a share). Null without a
- * week before.
- */
-export function deltaOf(
-  now: number | null | undefined,
-  before: number | null | undefined,
-  unit = "",
-): FigureDelta | null {
-  if (
-    now === null ||
-    now === undefined ||
-    before === null ||
-    before === undefined
-  ) {
-    return null;
-  }
-  const change = Math.round(now - before);
-  const sign = change > 0 ? "+" : change < 0 ? "−" : "";
-  const size = Math.abs(change);
-  return {
-    same: change === 0,
-    text: `${sign}${size}${unit ? ` ${unit}` : ""}`,
-    label:
-      change === 0
-        ? "Same as the week before"
-        : `${size}${unit ? ` ${unit}` : ""} ${change > 0 ? "more" : "fewer"} than the week before`,
-  };
 }
 
 /**
@@ -438,10 +337,9 @@ export function FigureGrid({
 
 export interface ChartColumn {
   readonly key: string;
-  /** Three words or fewer. */
   readonly label: string;
   /**
-   * What its number counts, under the label (12/16): "of 100", "vs. usual".
+   * What its number counts, under the label: "of 100", "vs. usual".
    * Said once in the head so no cell needs words under its value.
    */
   readonly unit?: string;
@@ -622,7 +520,6 @@ export function AgentPresence({
   focus,
 }: {
   name: BrandMarkName;
-  /** The agent's name: "Claude". */
   label: string;
   /** Its focus line, in its own words. */
   focus: string;
@@ -658,13 +555,12 @@ export function ChartCell({
   side?: boolean;
   /**
    * Something arrived here since the last look: a link-blue dot after the
-   * value that stays until the next look (12/16), so a change made away from
+   * value that stays until the next look, so a change made away from
    * where someone was looking is still there when they get to it.
    */
   changed?: boolean;
   /** What the value is made of: an `EvidenceTip`'s body, opened from the value. */
   evidence?: { readonly label: string; readonly body: ReactNode } | undefined;
-  /** The chart, one of those in Chart.tsx. */
   children: ReactNode;
 }) {
   return (
@@ -824,7 +720,6 @@ export function ChartFold({
   strips,
 }: {
   label: string;
-  /** Columns after the head. */
   span: number;
   open: boolean;
   onToggle: () => void;
@@ -901,7 +796,6 @@ export function ChartGroup({
   );
 }
 
-/** A row's last cell: its own actions, a menu's trigger. */
 export function ChartActions({ children }: { children: ReactNode }) {
   return <td className={styles["actions"]}>{children}</td>;
 }
@@ -923,7 +817,6 @@ export function ChartRowSpan({
 
 /* ---------- marks ---------- */
 
-/** A mark that is a service's own logo, or one of the product's glyphs. */
 export type BrandMarkName = SourceMarkName | "site" | "agent" | "source";
 
 /**
@@ -967,36 +860,27 @@ export function BrandMark({
 
 /* ---------- Stage ---------- */
 
-export type StageName = "idea" | "building" | "live" | "used" | "paid";
+export type StageName = RecordStage;
 
 const STAGE: Readonly<
   Record<StageName, { readonly word: string; readonly glyph: typeof Lightbulb }>
 > = {
-  idea: { word: "Idea", glyph: Lightbulb },
-  building: { word: "Building", glyph: Hammer },
-  live: { word: "Live", glyph: Broadcast },
-  used: { word: "Used", glyph: Users },
-  paid: { word: "Paid", glyph: Coins },
+  idea: { word: STAGE_WORD.idea, glyph: Lightbulb },
+  building: { word: STAGE_WORD.building, glyph: Hammer },
+  live: { word: STAGE_WORD.live, glyph: Broadcast },
+  used: { word: STAGE_WORD.used, glyph: Users },
+  paid: { word: STAGE_WORD.paid, glyph: Coins },
 };
+
+export function stageWord(stage: StageName): string {
+  return STAGE[stage].word;
+}
 
 /**
  * A project's Stage as a glyph: a bulb for an idea, a hammer while building,
  * a signal once live, people once used, coins once paid. The word is its
  * name and its tooltip; `word` prints it beside the glyph (Peek, a record).
  */
-/**
- * A Stage's word under a row's name (12/16): the glyph beside the name is
- * learned from this, so nobody has to remember what a hammer means.
- */
-/** A Stage's word: "Building". */
-export function stageWord(stage: StageName): string {
-  return STAGE[stage].word;
-}
-
-export function StageWord({ stage }: { stage: StageName }) {
-  return <span className={styles["stageNote"]}>{STAGE[stage].word}</span>;
-}
-
 export function StageGlyph({
   stage,
   word = false,
@@ -1026,7 +910,6 @@ export function StageGlyph({
   );
 }
 
-/** The Stage's glyph alone, for a row that already names the project. */
 export function StageIcon({
   stage,
   size = 16,
@@ -1097,13 +980,7 @@ export function EmptySlot({
 /* ---------- Stage ladder ---------- */
 
 /** The five Stages, in the order a project moves through them. */
-export const STAGES: readonly StageName[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
+export const STAGES = recordStageSchema.options;
 
 export interface Marked {
   readonly name: BrandMarkName;
@@ -1193,7 +1070,7 @@ export function StageLadder({
 }
 
 const DAY = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   month: "short",
   day: "numeric",
 });
@@ -1213,7 +1090,6 @@ export interface RecordRowItem {
   readonly href?: string | null;
   /** Going live draws the rocket in blue; anything else is progress. */
   readonly live: boolean;
-  /** The source that wrote it. */
   readonly mark: Marked;
 }
 

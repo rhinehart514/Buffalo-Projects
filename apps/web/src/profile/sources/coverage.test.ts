@@ -29,6 +29,11 @@ describe("the coverage map", () => {
     expect(folds(["repo"])).toBe(false);
   });
 
+  it("fills what the charts read from a package, and nothing from a site's checks", () => {
+    expect(filledCount(["package"])).toBe(6);
+    expect(filledCount(["site"])).toBe(0);
+  });
+
   it("folds a project with nothing, or only Plausible, connected", () => {
     expect(folds([])).toBe(true);
     expect(folds(["analytics"])).toBe(true);

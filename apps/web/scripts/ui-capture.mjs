@@ -84,10 +84,23 @@ async function signIn(context, options) {
     });
     // The page opens on the email-link door; the password form is behind
     // its own toggle.
-    await page.getByRole("button", { name: "Use a password" }).click();
+    // A click before the form has hydrated does nothing, so press until it opens.
+    const password = page.locator("#password");
+    for (
+      let tries = 0;
+      tries < 30 && !(await password.isVisible());
+      tries += 1
+    ) {
+      await page.getByRole("button", { name: "Use a password" }).click();
+      await password.waitFor({ timeout: 1_000 }).catch(() => undefined);
+    }
     await page.locator("#email").fill(options.signIn.email);
-    await page.locator("#password").fill(options.signIn.password);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await password.fill(options.signIn.password);
+    // The sidebar has a Sign in button of its own.
+    await page
+      .locator("#main-content")
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
     await page.waitForURL((url) => url.pathname.startsWith("/app"), {
       timeout: 60_000,
     });
@@ -474,38 +487,4 @@ export function collectElements(page, ignore) {
     },
     { fields: STYLE_FIELDS, ignore },
   );
-}
-
-/** Focus-visible styling of the first `count` tab stops. */
-export async function collectFocus(page, count = 10) {
-  const stops = [];
-  await page.evaluate(() => {
-    scrollTo(0, 0);
-    document.activeElement?.blur?.();
-  });
-  for (let index = 0; index < count; index += 1) {
-    await page.keyboard.press("Tab");
-    stops.push(
-      await page.evaluate(() => {
-        const element = document.activeElement;
-        if (!element || element === document.body) return null;
-        const style = getComputedStyle(element);
-        return {
-          tag: element.tagName.toLowerCase(),
-          text: (
-            element.textContent ||
-            element.getAttribute("aria-label") ||
-            ""
-          )
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 30),
-          focusVisible: element.matches(":focus-visible"),
-          outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} ${style.outlineOffset}`,
-          boxShadow: style.boxShadow,
-        };
-      }),
-    );
-  }
-  return stops;
 }

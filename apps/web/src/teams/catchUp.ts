@@ -11,7 +11,7 @@ import { listProjectHandoffs } from "@/projectRecord/handoffStore";
 import { loadProject, readChanges } from "@/projectRecord/store";
 import { teamLinks } from "@/projectRecord/teamLinksStore";
 
-// A team's catch-up (docs/mcp.md, Teams, 12/15): what is open between its
+// A team's catch-up (docs/mcp.md, Teams): what is open between its
 // people and agents, and, with `since`, everything recorded on its projects
 // after it, in one read. A teammate's agent catches up on the team the way it
 // does on one project, without anyone writing a status message.

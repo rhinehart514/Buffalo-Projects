@@ -3,21 +3,27 @@ import "@/test/pinJobsSnapshotClock";
 import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";
 
-import { eventPath, getPublicEvents } from "@/events/publicIndex";
+import { eventPath } from "@/lib/pagePaths";
+import { PUBLISHED_JOB_DESCRIPTIONS } from "@/jobs/descriptionStore";
 import { jobPath } from "@/jobs/publicPresentation";
 import { getPublicJobs } from "@/jobs/read";
+import {
+  EMPTY_SITE_STATE,
+  planSearchNotifications,
+} from "@/searchNotifications/plan";
 
 import { generateMetadata as eventMetadata } from "../(utilities)/events/[eventId]/page";
 import { generateMetadata as jobMetadata } from "../(utilities)/jobs/[jobId]/page";
 import sitemap from "../sitemap";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+import { BUNDLED_JOBS, bundledEvents } from "@/test/publishedReads";
 
 pinClockToJobsSnapshot();
 
 // Detail pages are picked from the published jobs and events, so hub pages
 // such as /jobs/pay or /events/this-week are not mistaken for a listing.
-const JOB_PATHS = new Set(getPublicJobs().map(jobPath));
-const EVENT_PATHS = new Set(getPublicEvents().map(eventPath));
+const JOB_PATHS = new Set(getPublicJobs(new Date(), BUNDLED_JOBS).map(jobPath));
+const EVENT_PATHS = new Set(bundledEvents().map(({ id }) => eventPath(id)));
 
 function lastSegment(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
@@ -56,6 +62,26 @@ describe("sitemap detail pages", async () => {
       }
     }
     expect(mismatches).toEqual([]);
+  });
+
+  it("lists no job page IndexNow would never hear about", () => {
+    const { indexNow } = planSearchNotifications(
+      EMPTY_SITE_STATE,
+      {
+        jobs: { ...BUNDLED_JOBS, descriptions: PUBLISHED_JOB_DESCRIPTIONS },
+        events: null,
+      },
+      { siteUrl: "" },
+    );
+    const announced = new Set(indexNow);
+    const unannounced = paths.filter(
+      (path) =>
+        /^\/jobs(?:\/|$)/u.test(path) &&
+        !announced.has(path) &&
+        // These may be held through a dip by history the plan doesn't have.
+        !/^\/jobs\/(?:employer|sector)\/[^/]+$/u.test(path),
+    );
+    expect(unannounced).toEqual([]);
   });
 
   it("lists only event pages that are indexable and self-canonical", async () => {

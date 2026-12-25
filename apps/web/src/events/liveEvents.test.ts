@@ -5,13 +5,8 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  adoptEventRecords,
-  BUNDLED_EVENT_RECORDS,
-  currentEventRecords,
-  resetEventRecordsForTests,
-} from "./liveRecords";
-import { getPublicEvents } from "./publicIndex";
+import { BUNDLED_EVENT_RECORDS, newerEventRecords } from "./liveRecords";
+import { eventContextFromSource, readEventContext } from "./readContext";
 import {
   loadPublishedEvents,
   loadUnreadEvents,
@@ -22,16 +17,18 @@ import {
 import {
   directoryBackend,
   publishSnapshots,
-  SNAPSHOT_FILES,
   SNAPSHOT_NAMES,
 } from "@/composition/publicReadsSnapshots";
+import snapshotFiles from "@/data/snapshotFiles.json";
 import type { SnapshotBackend } from "@/data/snapshotPointer";
+import * as snapshotStorage from "@/data/snapshotStoreFirebase";
 import { JOBS_SNAPSHOT_SCHEMA_VERSION } from "@/jobs/schema";
+import { bundledEvents } from "@/test/publishedReads";
 
 const STORAGE_ENV = {
   SNAPSHOT_SOURCE: "storage",
   SNAPSHOT_BUCKET: "test.invalid",
-  FIREBASE_SERVICE_ACCOUNT_BASE64: "e30=",
+  FIREBASE_SERVICE_ACCOUNT_BASE64: "unused",
 };
 const EARLIER = "2020-01-01T00:00:00.000Z";
 const LATER = "2030-01-01T00:00:00.000Z";
@@ -44,7 +41,6 @@ function tempDir(): string {
 }
 
 afterEach(() => {
-  resetEventRecordsForTests();
   resetLiveEventsForTests();
   vi.restoreAllMocks();
   for (const dir of temporary.splice(0)) {
@@ -78,7 +74,7 @@ function writeData(dir: string, at: string): void {
   };
   for (const name of SNAPSHOT_NAMES) {
     writeFileSync(
-      join(dir, SNAPSHOT_FILES[name].file),
+      join(dir, snapshotFiles[name]),
       `${JSON.stringify(files[name])}\n`,
     );
   }
@@ -98,11 +94,6 @@ async function publishedStore(at: string) {
   return { store, root, pointer };
 }
 
-/** One request's sync against `store`, as production runs it. */
-function syncFrom(store: SnapshotBackend): Promise<void> {
-  return syncLiveEvents(STORAGE_ENV, async () => store);
-}
-
 /** The store, recording every key read from it. */
 function countReads(store: SnapshotBackend) {
   const reads: string[] = [];
@@ -116,26 +107,34 @@ function countReads(store: SnapshotBackend) {
   return { backend, reads };
 }
 
+/** Syncs `requests` at once against `store`; the version each then serves. */
+async function servedFrom(store: SnapshotBackend, requests = 1) {
+  vi.spyOn(snapshotStorage, "firebaseSnapshotBackend").mockResolvedValue(store);
+  const records = await Promise.all(
+    Array.from({ length: requests }, () => syncLiveEvents(STORAGE_ENV)),
+  );
+  return records.map((served) => served.version);
+}
+
 describe("live event records", () => {
   it("serves a newer version and never rolls back to an older one", () => {
-    const bundled = currentEventRecords();
+    const bundled = BUNDLED_EVENT_RECORDS;
     expect(bundled.version).toBe("bundled");
 
-    expect(
-      adoptEventRecords({ version: "v-new", generatedAt: LATER, records: [] }),
-    ).toBe(true);
-    expect(currentEventRecords().version).toBe("v-new");
-
-    expect(adoptEventRecords({ ...bundled, version: "v-old" })).toBe(false);
-    expect(currentEventRecords().version).toBe("v-new");
+    const newer = { version: "v-new", generatedAt: LATER, records: [] };
+    expect(newerEventRecords(bundled, newer)).toBe(newer);
+    expect(newerEventRecords(newer, { ...bundled, version: "v-old" })).toBe(
+      newer,
+    );
   });
 
   it("rebuilds the public index when the version changes", () => {
-    expect(getPublicEvents().length).toBeGreaterThan(0);
-    adoptEventRecords({ version: "v-empty", generatedAt: LATER, records: [] });
-    expect(getPublicEvents()).toEqual([]);
-    resetEventRecordsForTests();
-    expect(getPublicEvents().length).toBeGreaterThan(0);
+    expect(bundledEvents().length).toBeGreaterThan(0);
+    const empty = { version: "v-empty", generatedAt: LATER, records: [] };
+    expect(eventContextFromSource(LATER.slice(0, 10), empty).events).toEqual(
+      [],
+    );
+    expect(bundledEvents().length).toBeGreaterThan(0);
   });
 });
 
@@ -200,7 +199,7 @@ describe("loadUnreadEvents", () => {
   });
 
   // The published file holds no records, so equal timestamps here also mean
-  // different contents: adoption has always refused those.
+  // different contents: those have always been refused.
   it.each([
     ["the version the build bundled", BUNDLED_EVENT_RECORDS.generatedAt],
     ["an older version after a rollback", EARLIER],
@@ -210,8 +209,10 @@ describe("loadUnreadEvents", () => {
     expect(await loadUnreadEvents(backend, pointer)).toBeNull();
     expect(reads).toEqual([]);
     // What the download would have ended in.
-    expect(adoptEventRecords((await loadPublishedEvents(store))!)).toBe(false);
-    expect(currentEventRecords().version).toBe("bundled");
+    const published = (await loadPublishedEvents(store))!;
+    expect(newerEventRecords(BUNDLED_EVENT_RECORDS, published)).toBe(
+      BUNDLED_EVENT_RECORDS,
+    );
   });
 
   it("reads nothing before anything is published", async () => {
@@ -222,36 +223,52 @@ describe("loadUnreadEvents", () => {
 
 describe("syncLiveEvents", () => {
   it("does nothing with bundled snapshots", async () => {
-    await syncLiveEvents({});
-    expect(currentEventRecords().version).toBe("bundled");
+    expect(await syncLiveEvents({})).toBe(BUNDLED_EVENT_RECORDS);
   });
 
-  it("keeps serving the bundled copy when storage is misconfigured", async () => {
+  it("serves a newer published version, and keeps it when storage then fails", async () => {
+    const { store, pointer } = await publishedStore(LATER);
+    expect((await readEventContext()).events.length).toBeGreaterThan(0);
+
+    const openStorage = vi
+      .spyOn(snapshotStorage, "firebaseSnapshotBackend")
+      .mockResolvedValueOnce(store);
+    expect(await syncLiveEvents(STORAGE_ENV)).toMatchObject({
+      version: pointer.version,
+    });
+    expect((await readEventContext()).events).toEqual([]);
+
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    await syncLiveEvents({ SNAPSHOT_SOURCE: "storage" });
-    expect(currentEventRecords().version).toBe("bundled");
-    expect(error).toHaveBeenCalledWith(
-      "Live events: snapshot source misconfigured",
-      expect.any(Error),
-    );
+    openStorage.mockRejectedValueOnce(new Error("credentials refused"));
+    expect(await syncLiveEvents(STORAGE_ENV)).toMatchObject({
+      version: pointer.version,
+    });
+    expect(error).toHaveBeenCalledOnce();
   });
+
+  it.each(["storage", "invalid"])(
+    "keeps serving the bundled copy when SNAPSHOT_SOURCE=%s is misconfigured",
+    async (source) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(await syncLiveEvents({ SNAPSHOT_SOURCE: source })).toBe(
+        BUNDLED_EVENT_RECORDS,
+      );
+      expect(error).toHaveBeenCalledOnce();
+    },
+  );
 
   it("reads only the pointer on a fresh server whose build is current", async () => {
     const { store } = await publishedStore(BUNDLED_EVENT_RECORDS.generatedAt);
     const { backend, reads } = countReads(store);
-    await Promise.all([1, 2, 3].map(() => syncFrom(backend)));
+    expect(await servedFrom(backend, 3)).toEqual(Array(3).fill("bundled"));
     expect(reads).toEqual(["current.json"]);
-    expect(currentEventRecords().version).toBe("bundled");
   });
 
   it("shares one download of a newer version between first requests, then follows the next publish", async () => {
     const { store, pointer } = await publishedStore(LATER);
     const { backend, reads } = countReads(store);
-    await Promise.all(
-      [1, 2, 3].map(async () => {
-        await syncFrom(backend);
-        expect(currentEventRecords().version).toBe(pointer.version);
-      }),
+    expect(await servedFrom(backend, 3)).toEqual(
+      Array(3).fill(pointer.version),
     );
     expect(reads).toEqual([
       "current.json",
@@ -260,27 +277,21 @@ describe("syncLiveEvents", () => {
     ]);
 
     const next = await publishedStore("2030-01-02T00:00:00.000Z");
-    await syncFrom(next.store);
-    expect(currentEventRecords().version).toBe(next.pointer.version);
+    expect(await servedFrom(next.store)).toEqual([next.pointer.version]);
   });
 
   it("keeps the served events through an outage or a corrupt newer file, then recovers", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const { store, pointer } = await publishedStore(LATER);
-    const key = pointer.files.events.key;
-    for (const read of [
-      () => Promise.reject(new Error("storage is down")),
-      (wanted: string) =>
-        wanted === key
-          ? Promise.resolve(Buffer.from("{}"))
-          : store.read(wanted),
-    ]) {
-      await syncFrom({ ...store, read });
-      expect(currentEventRecords().version).toBe("bundled");
+    const outage = () => Promise.reject(new Error("storage is down"));
+    const corrupt = (key: string) =>
+      key === pointer.files.events.key
+        ? Promise.resolve(Buffer.from("{}"))
+        : store.read(key);
+    for (const read of [outage, corrupt]) {
+      expect(await servedFrom({ ...store, read })).toEqual(["bundled"]);
     }
     expect(error).toHaveBeenCalledTimes(2);
-
-    await syncFrom(store);
-    expect(currentEventRecords().version).toBe(pointer.version);
+    expect(await servedFrom(store)).toEqual([pointer.version]);
   });
 });

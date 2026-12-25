@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { z } from "zod";
 
 import { teamClient, type MyTeam } from "./client";
@@ -11,11 +17,12 @@ import { CopyButton } from "@/components/common/CopyButton";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
-import { clientRequest } from "@/lib/http/clientRequest";
 import { whyFailed } from "@/lib/http/whyFailed";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { clientRequest } from "@/services/http/clientRequest";
 
 /*
- * The Team on Projects (docs/product.md, 12/14: "Team is a switcher on
+ * The Team on Projects (docs/product.md: "Team is a switcher on
  * Projects, not a separate place"). A signed-in person starts a team, turns
  * on its join link, and puts their own projects in it; someone opening the
  * link (`/projects?join=<token>`) says yes here. Every call is the person's
@@ -53,7 +60,7 @@ const JOIN_OPENED = "buffalo:team-join-opened";
 
 /** Through sign-in, which sends someone already signed in straight on. */
 export function joinAddress(token: string): string {
-  const back = `/projects?join=${enc(token)}`;
+  const back = `${PROJECTS_PATH}?join=${enc(token)}`;
   return `${window.location.origin}/signin?redirect=${enc(back)}`;
 }
 
@@ -441,6 +448,13 @@ export function TeamJoin() {
   );
 }
 
+/** The team `/projects?team=<id>` names: the link buffalo.team gives an agent. */
+export function teamInAddress(): string | null {
+  return typeof window === "undefined"
+    ? null
+    : new URLSearchParams(window.location.search).get("team");
+}
+
 /** The Team section under your projects. */
 export function TeamPanel({
   projects,
@@ -448,12 +462,7 @@ export function TeamPanel({
   projects: readonly { id: string; name: string }[];
 }) {
   const [teams, setTeams] = useState<Load<MyTeam[]>>({ status: "loading" });
-  // `/projects?team=<id>` (the link buffalo.team gives an agent) opens that team.
-  const [chosen, setChosen] = useState<string | null>(() =>
-    typeof window === "undefined"
-      ? null
-      : new URLSearchParams(window.location.search).get("team"),
-  );
+  const [chosen, setChosen] = useState<string | null>(teamInAddress);
   const [joining, setJoining] = useState(false);
 
   const load = useCallback(() => {
@@ -480,8 +489,17 @@ export function TeamPanel({
   const own = teams.status === "ready" ? teams.value : [];
   const team = own.find((item) => item.id === chosen) ?? own[0];
 
+  // The section sits below the projects, so a link to a team goes down to it.
+  const panel = useRef<HTMLDivElement>(null);
+  const linked = team !== undefined && team.id === teamInAddress();
+  useEffect(() => {
+    if (linked) {
+      panel.current?.scrollIntoView({ block: "center" });
+    }
+  }, [linked]);
+
   return (
-    <div className={styles["team"]}>
+    <div ref={panel} className={styles["team"]}>
       {teams.status === "failed" ? (
         <p className={styles["note"]} role="status">
           {teams.error}{" "}

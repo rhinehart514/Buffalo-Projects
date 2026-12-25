@@ -37,7 +37,7 @@ export function authorizeTeam(
       );
     }
     // A key limited to some projects reads the team's rows for those
-    // projects only (readTeamTable) and writes values only on them (12/15).
+    // projects only (readTeamTable) and writes values only on them.
     if (!AGENT_ACTIONS.has(action)) {
       throw new RecordRuleBroken(
         "forbidden",

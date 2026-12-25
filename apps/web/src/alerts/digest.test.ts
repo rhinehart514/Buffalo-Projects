@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import type { AlertPreferences, SavedSearch } from "./contracts";
 import {
   buildDigests,
-  DIGEST,
   hasContent,
   isDigestDue,
   jevRelevanceJudge,
@@ -16,13 +15,13 @@ import {
 } from "./digest";
 import type { Subscriber } from "./store";
 
-import type { SavedEventAlert } from "@/changes/alerts";
+import type { SavedEventAlert } from "@/events/changeAlerts";
 import type { FirstSeenLedger } from "@/changes/firstSeen";
-import { buildLocalSearchIntent } from "@/map/publicSearch";
-import type { PublicMapItem, PublicMapOpening } from "@/map/types";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
+import type { PublicMapItem, PublicMapOpening } from "@/search/types";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+import { bundledProjection } from "@/test/publishedReads";
 
 pinClockToJobsSnapshot();
 
@@ -188,14 +187,13 @@ describe("searchSince", () => {
         LEDGER_AT,
       ),
     ).toBe("2026-09-23T00:00:00.000Z");
-    expect(DIGEST.maxLookbackDays).toBe(14);
   });
 });
 
 describe("newMapItems", () => {
   it("keeps only records the ledger first saw after the cutoff", () => {
     const now = new Date().toISOString();
-    const projection = getBuffaloNowProjection(now.slice(0, 10), now);
+    const projection = bundledProjection(now.slice(0, 10), now);
     const [fresh, old] = projection.data.jobs;
     const upcoming = projection.data.events.find((item) => item.upcomingDate);
     expect(fresh && old && upcoming).toBeTruthy();
@@ -295,7 +293,7 @@ describe("matchSavedSearch", () => {
 
 describe("buildDigests", () => {
   const now = new Date().toISOString();
-  const projection = getBuffaloNowProjection(now.slice(0, 10), now);
+  const projection = bundledProjection(now.slice(0, 10), now);
   const ledger: FirstSeenLedger = {
     updatedAt: LEDGER_AT,
     jobs: {},

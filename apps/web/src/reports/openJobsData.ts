@@ -1,17 +1,16 @@
 import { type JobPay } from "@buffalo/schema";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
-import { correctJobHistory } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
+import { correctJobHistory } from "@/jobs/history/jobHistory";
 import {
   sourceFirstCollected as sourceStarts,
   closedSpanDays as spanDays,
-} from "@/changes/listedSpans";
-import { MIN_DAYS_LISTED_SAMPLE } from "@/changes/listingTenure";
-import { admittedPayFact } from "@/jobs/payFactAdmission";
-import { isPlausibleJobPay } from "@/jobs/payPlausibility";
+} from "@/jobs/history/listedSpans";
+import { MIN_DAYS_LISTED_SAMPLE } from "@/jobs/history/listingTenure";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 import type { Sector } from "@/jobs/schema";
-import { csvCell } from "@/lib/csvCell";
+import { toCsv } from "@/lib/csv";
+import { median } from "@/lib/median";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
@@ -177,19 +176,9 @@ export function previewRows(
     }));
 }
 
-type Cell = string | number | null | undefined;
-
-function csv(headings: readonly string[], rows: readonly Cell[][]): string {
-  const lines = [headings, ...rows].map((row) => row.map(csvCell).join(","));
-  return `${lines.join("\n")}\n`;
-}
-
-/**
- * Pay the posting itself states, as the jobs API publishes it: a quote-backed
- * or hiring-system fact that passes the plausibility check. Never an estimate.
- */
-export function statedPay(job: PublicJob) {
-  return admittedPayFact(job.facts.pay);
+/** The employer's own pay, which the API record already is. */
+function statedPay(job: PublicJob): JobPay | null {
+  return job.facts.pay?.value ?? null;
 }
 
 /**
@@ -200,7 +189,7 @@ export function statedPay(job: PublicJob) {
 export function liveJobsCsv(
   jobs: readonly { job: PublicJob; scope: "wny" | "remote-us" }[],
 ): string {
-  return csv(
+  return toCsv(
     LIVE_JOBS_CSV_HEADINGS,
     jobs.map(({ job, scope }) => {
       const pay = statedPay(job);
@@ -243,7 +232,7 @@ export function jobHistoryCsv(raw: JobHistory): string {
   const history = correctJobHistory(raw);
   const starts = sourceStarts(history);
   const rows = Object.entries(history.jobs).flatMap(([key, record]) => {
-    const pay = record.pay && isPlausibleJobPay(record.pay) ? record.pay : null;
+    const { pay } = record;
     return record.intervals.map((interval, index) => {
       const atSourceStart =
         index === 0 && interval.listedAt === starts.get(record.sourceId);
@@ -272,10 +261,10 @@ export function jobHistoryCsv(raw: JobHistory): string {
       ];
     });
   });
-  return csv(JOB_HISTORY_CSV_HEADINGS, rows);
+  return toCsv(JOB_HISTORY_CSV_HEADINGS, rows);
 }
 
-export interface SectorDaysListed {
+interface SectorDaysListed {
   sector: Sector;
   /** Median whole days listed, over spans that closed. */
   days: number;
@@ -319,17 +308,6 @@ export interface OpenJobsSummary {
   degree: { required: number; preferred: number; notRequired: number };
   /** WNY postings whose work mode is stated or classified. */
   workMode: { onsite: number; hybrid: number; remote: number };
-}
-
-function median(values: readonly number[]): number | null {
-  const sorted = [...values].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  if (sorted.length === 0) {
-    return null;
-  }
-  return sorted.length % 2
-    ? sorted[middle]!
-    : (sorted[middle - 1]! + sorted[middle]!) / 2;
 }
 
 /** Days each closed span stayed up, leaving out spans open at a source's first read. */

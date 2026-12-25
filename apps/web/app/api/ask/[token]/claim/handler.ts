@@ -1,9 +1,5 @@
-import {
-  verifyNetworkSubject,
-  type NetworkSubject,
-} from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { organizationPath } from "@/lib/pagePaths";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { createOrganizationClaimRequestStore } from "@/organizations/claimRequests";
 import { createEmployerReadStore } from "@/organizations/employerReadStore";
@@ -12,14 +8,16 @@ import {
   type ReplyClaimDependencies,
   type ReplyClaimOutcome,
 } from "@/organizations/replyClaim";
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/services/http/networkAuth";
+import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { joinOrganizationTeam } from "@/teams/store";
-import { logger } from "@/utils/logger";
 
 export interface ReplyClaimRouteDependencies extends ReplyClaimDependencies {
   readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
   readonly rateLimit: typeof enforceApiRateLimit;
-  /** Puts whoever was granted the page on the team that speaks for it. */
-  readonly joinTeam: typeof joinOrganizationTeam;
 }
 
 const defaults = (): ReplyClaimRouteDependencies => {
@@ -84,29 +82,12 @@ export function createReplyClaimHandler(
       },
       resolved,
     );
-    // The page is theirs: they join its team and land on the page, where the
-    // team's controls for its roles and events are. A failure here never
-    // takes the grant back.
-    if (outcome.kind === "granted") {
-      try {
-        await resolved.joinTeam({
-          organizationId: outcome.organizationId,
-          name: outcome.organizationName,
-          uid: subject.uid,
-        });
-      } catch (error) {
-        logger.warn("Organization team not joined after a granted claim", {
-          organizationId: outcome.organizationId,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    }
     const body =
       outcome.kind === "granted" || outcome.kind === "pending"
         ? {
             status: outcome.kind,
             message: MESSAGE[outcome.kind],
-            href: `/organizations/${outcome.organizationSlug}`,
+            href: organizationPath(outcome.organizationSlug),
           }
         : { error: MESSAGE[outcome.kind] };
     return privateJson(body, STATUS[outcome.kind]);

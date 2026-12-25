@@ -109,6 +109,57 @@ describe("a project's funding packet", () => {
     );
   });
 
+  it("takes a start year alone as started, and asks for the month only when a rule turns on it", () => {
+    const operating = {
+      kind: "operating",
+      line: "Only for businesses already operating.",
+      quote: QUOTE_TEAM,
+    } as const;
+    const young = {
+      kind: "max-age",
+      under: "4y",
+      line: "In business fewer than 4 years.",
+      quote: QUOTE_TEAM,
+    } as const;
+    const read = (
+      rule: FundingProgram["rules"][number],
+      founded: CompanyFacts["founded"],
+      today: string,
+    ) =>
+      fundingOverview([program("one", [rule])], {
+        ...input(founded ? { founded } : {}),
+        today,
+      });
+    const year = (value: number, month: number | null = null) => ({
+      year: value,
+      month,
+    });
+    const fit = (...args: Parameters<typeof read>) =>
+      read(...args).programs[0]?.fit;
+
+    expect(fit(operating, undefined, "2026-12-24")).toBe("unknown");
+    expect(fit(operating, "not-started", "2026-12-24")).toBe("not-for-you");
+    for (const [founded, today] of [
+      [year(2026), "2026-12-24"],
+      [year(2027), "2027-01-15"],
+      [year(2023), "2027-01-15"],
+    ] as const) {
+      expect(fit(operating, founded, today)).toBe("open");
+      expect(read(operating, founded, today).missing).toEqual([]);
+    }
+    // A start still ahead is not in business yet.
+    expect(fit(operating, year(2027, 3), "2026-12-24")).toBe("not-for-you");
+    expect(fit(operating, year(2027), "2026-12-24")).toBe("not-for-you");
+
+    expect(fit(young, year(2026), "2026-12-24")).toBe("open");
+    expect(fit(young, year(2023, 6), "2027-01-15")).toBe("open");
+    expect(fit(young, year(2022), "2027-01-15")).toBe("not-for-you");
+    // 2023 could be either side of four years: only the month decides it.
+    const split = read(young, year(2023), "2027-01-15");
+    expect(split.programs[0]?.fit).toBe("unknown");
+    expect(split.missing[0]?.answerAs).toMatch(/^founded: YYYY-MM /u);
+  });
+
   it("answers each requirement from a confirmed fact, or asks it once", () => {
     const packet = fundingPacket(
       program("erie-grant", [placeRule, teamRule]),
@@ -170,6 +221,22 @@ describe("a project's funding packet", () => {
       input(facts, {}, submissions),
     );
     expect(again.next).toMatch(/already sent this on 2026-12-08/u);
+    const noted = program("noted", [
+      teamRule,
+      { kind: "note", line: "Not for retail.", quote: QUOTE_PLACE },
+    ]);
+    const check = fundingPacket(noted, input(facts));
+    expect(check.fit).toBe("check");
+    expect(check.missing).toEqual([]);
+    expect(check.next).toContain(QUOTE_PLACE);
+    expect(check.next).toMatch(/before (?:you draft|drafting)/iu);
+    expect(
+      fundingOverview([noted, program("met", [teamRule])], input(facts))
+        .programs,
+    ).toMatchObject([
+      { id: "met", fit: "open", checkFirst: [] },
+      { id: "noted", fit: "check", checkFirst: ["Not for retail."] },
+    ]);
     const ruledOut = fundingPacket(program("one", [placeRule]), input(facts));
     expect(ruledOut.next).toMatch(/don't draft/u);
   });

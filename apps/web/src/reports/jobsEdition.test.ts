@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { findJobsEdition } from "./editions";
-import type { JobHistory } from "@/changes/jobHistory";
+import type { JobHistory } from "@/jobs/history/jobHistory";
 
 import {
   buildJobsEdition,
@@ -12,6 +12,8 @@ import {
   JOBS_EDITION_CSV_HEADINGS,
   jobsEditionCsv,
   listingAgeDays,
+  samePayBasis,
+  withCountedPay,
   withoutPausedSources,
 } from "./jobsEdition";
 
@@ -71,7 +73,7 @@ describe("buildJobsEdition", () => {
           source: { organization: "Moog", sourceUrl: null },
         }),
         job({
-          sourceId: "43north-jobs-board",
+          sourceId: "43north-jobs-43north-org-jobs",
           location: {
             original: "Remote",
             display: "Remote",
@@ -80,7 +82,7 @@ describe("buildJobsEdition", () => {
           },
         }),
         job({
-          sourceId: "43north-jobs-board",
+          sourceId: "43north-jobs-43north-org-jobs",
           employer: "ACV Auctions",
           location: {
             original: "Buffalo, NY",
@@ -193,6 +195,67 @@ describe("buildJobsEdition", () => {
       salaried: { count: 2, medianLow: 80000, medianHigh: 90000 },
       hourly: { count: 1, medianLow: 20, medianHigh: 24 },
     });
+  });
+});
+
+describe("withCountedPay", () => {
+  const field = {
+    original: null,
+    currency: "USD",
+    min: 60_000,
+    max: 80_000,
+    period: "year" as const,
+    provenance: "disclosed" as const,
+  };
+  const snapshot: EditionSnapshot = {
+    generatedAt: "2026-12-31T12:00:00Z",
+    jobs: [
+      job({ compensation: field }),
+      job({ compensation: { ...field, provenance: "estimated" } }),
+      job({
+        compensation: {
+          ...field,
+          original: "$60,000 - $80,000 average commission",
+        },
+      }),
+      job({
+        facts: {
+          pay: {
+            value: { min: 20, max: 24, period: "hour", currency: "USD" },
+            quote: "$20 to $24 an hour",
+            origin: "description",
+          },
+        },
+      }),
+    ],
+  };
+
+  it("counts only the employer's own pay, from its field or its text", () => {
+    const { pay } = buildJobsEdition(
+      withCountedPay(snapshot, "2027-01-02"),
+      identity,
+    );
+    expect(pay.listed).toBe(2);
+    expect(pay.salaried).toMatchObject({ count: 1, medianLow: 60_000 });
+    expect(pay.hourly).toMatchObject({ count: 1, medianHigh: 24 });
+  });
+
+  it("records on the edition which way its pay was counted", () => {
+    const published = (publishedOn: string) =>
+      buildJobsEdition(withCountedPay(snapshot, publishedOn), {
+        ...identity,
+        publishedOn,
+      });
+    const before = published("2026-12-23");
+    const after = published("2026-12-24");
+    expect(before.payBasis).toBeUndefined();
+    expect(after.payBasis).toBe("employer-stated");
+    expect(samePayBasis(before, after)).toBe(false);
+    expect(samePayBasis(after, published("2027-02-01"))).toBe(true);
+  });
+
+  it("leaves editions published before the rule as they were", () => {
+    expect(withCountedPay(snapshot, "2026-12-01")).toBe(snapshot);
   });
 });
 

@@ -6,11 +6,9 @@ import type {
 
 import { firstSeenSince, type FirstSeenLedger } from "@/changes/firstSeen";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { DAY_MS } from "@/time/duration";
 
 export const NEW_WINDOW_DAYS = 7;
-
-/** The page lists at most this many of each; the rest are counted. */
-export const NEW_THIS_WEEK_LIMITS = { jobs: 120, events: 80, employers: 30 };
 
 export interface NewThisWeekEmployer {
   employer: string;
@@ -66,7 +64,7 @@ export function selectNewThisWeek(
   ledger: FirstSeenLedgerDates = FIRST_SEEN_LEDGER,
 ): NewThisWeek {
   const since = new Date(
-    Date.parse(ledger.updatedAt) - NEW_WINDOW_DAYS * 86_400_000,
+    Date.parse(ledger.updatedAt) - NEW_WINDOW_DAYS * DAY_MS,
   ).toISOString();
   const newJobs = firstSeenSince(ledger.jobs, since);
   const newEvents = firstSeenSince(ledger.events, since);

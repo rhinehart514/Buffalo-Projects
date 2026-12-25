@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import styles from "./ProjectsTable.module.css";
 
@@ -16,19 +16,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { Ellipsis } from "@/icons";
-import { clientRequest } from "@/lib/http/clientRequest";
-import { failed } from "@/profile/projects/frame";
 import {
-  HandOffSheet,
+  handoffsKey,
+  readHandoffs,
+  useHeldReads,
   type HandoffsRead,
-} from "@/profile/projects/HandOffSheet";
+} from "@/profile/ownerData";
+import { failed } from "@/profile/projects/frame";
+import { HandOffSheet } from "@/profile/projects/HandOffSheet";
 import { FromBuffaloItems } from "@/profile/projects/ProjectAhead";
 import { SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
+import { useAuthStore } from "@/stores/authStore";
+import { peekOwnerRead } from "@/stores/ownerReads";
 import type { MyTeam } from "@/teams/client";
 
 /*
- * A row's own actions (12/18), from the button at its end. What works today
+ * A row's own actions, from the button at its end. What works today
  * comes first; "Add from Buffalo" opens the lists with this project as the
  * one their pages add to.
  */
@@ -144,24 +148,25 @@ export function RowHandOff({
   onClose: () => void;
   onMade: () => void;
 }) {
-  const [read, setRead] = useState<HandoffsRead | null>(null);
+  const uid = useAuthStore((state) => state.user?.uid ?? null);
+  const key = handoffsKey(projectId, "open");
+  useHeldReads();
+  const read = peekOwnerRead<HandoffsRead>(uid, key).value;
   useEffect(() => {
+    if (!uid) {
+      return;
+    }
     let live = true;
-    clientRequest<HandoffsRead>(
-      `/api/projects/${encodeURIComponent(projectId)}/handoffs?state=open`,
-      { cache: "no-store" },
-    )
-      .then((value) => live && setRead(value))
-      .catch(() => {
-        if (live) {
-          failed("That project's people didn't load. Try again.");
-          onClose();
-        }
-      });
+    void readHandoffs(uid, projectId, "open").then(() => {
+      if (live && !peekOwnerRead<HandoffsRead>(uid, key).value) {
+        failed("That project's people didn't load. Try again.");
+        onClose();
+      }
+    });
     return () => {
       live = false;
     };
-  }, [projectId, onClose]);
+  }, [uid, projectId, key, onClose]);
   if (!read) {
     return null;
   }

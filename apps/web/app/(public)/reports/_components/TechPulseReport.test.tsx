@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { TechPulseReport, techPulseMetadata } from "./TechPulseReport";
 
-import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
+import type { JobHistory, JobHistoryRecord } from "@/jobs/history/jobHistory";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
 import { buildTechPulseEdition } from "@/reports/techPulse";

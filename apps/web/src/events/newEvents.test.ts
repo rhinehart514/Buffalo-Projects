@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { cadence, newEvents } from "./newEvents";
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 const today = "2026-12-21";
 const asOf = "2026-12-21T10:00:00.000Z";
 const THIS_WEEK = "2026-12-18T10:00:00.000Z";

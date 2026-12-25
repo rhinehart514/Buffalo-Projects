@@ -11,18 +11,22 @@ import { HOLIDAYS_PATH } from "@/events/holidays";
 import { readEventContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
 async function loadPage() {
-  const context = await readEventContext();
+  const [jobs, context] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
   return buildHolidayHubPage(
     context.events,
     context.today,
     context.snapshot.generatedAt,
-    hostSlugLookup(),
+    hostSlugLookup(jobs, context),
   );
 }
 

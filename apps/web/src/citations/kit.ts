@@ -1,4 +1,4 @@
-import type { DaysListed } from "@/changes/listingTenure";
+import type { DaysListed } from "@/jobs/history/listingTenure";
 import { counted } from "@/lib/counted";
 import { publicPageUrl } from "@/lib/publicPages";
 import { formatPostedAmount, type PostedPaySummary } from "@/queries/jobRoles";

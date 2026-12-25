@@ -1,12 +1,13 @@
 import { JSDOM } from "jsdom";
 
 import { eventDescription } from "./description";
+import { type StatedTime, writeEventWords } from "./eventTiming";
 import { type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 
-import { clockLabel } from "@/time/buffaloDate";
+import { minutesIn } from "@/time/buffaloDate";
 
 /**
  * Shared by the readers of JSON event APIs (The Events Calendar, LibCal,
@@ -43,36 +44,32 @@ export function wallTime(value: string, allDay = false): WallTime | null {
 }
 
 /**
- * The curated CSV phrasing for local wall times: "2026-10-24 7:30 PM",
- * "… to 9:30 PM", "2026-10-24 to 2026-10-26" for all-day ranges. An end
- * equal to the start states no end at all (The Events Calendar repeats it).
+ * A local start and end as stated. An end equal to the start, or before it,
+ * states no end at all (The Events Calendar repeats the start).
  */
+function statedWallTime(start: WallTime, end: WallTime | null): StatedTime {
+  const startMinutes = start.time === null ? null : minutesIn(start.time);
+  const endMinutes = end?.time ? minutesIn(end.time) : null;
+  const laterDay = end !== null && end.date > start.date;
+  const endStated =
+    startMinutes === null
+      ? laterDay
+      : endMinutes !== null &&
+        (laterDay || (end?.date === start.date && endMinutes > startMinutes));
+  return {
+    startDate: start.date,
+    startMinutes,
+    endDate: endStated && laterDay ? end.date : null,
+    endMinutes: endStated && startMinutes !== null ? endMinutes : null,
+  };
+}
+
+/** A local start and end in the words every record keeps. */
 export function wallDateOrCadence(
   start: WallTime,
   end: WallTime | null,
 ): string {
-  // An end equal to the start, or before it, states no end at all.
-  const stated =
-    end !== null &&
-    (end.date > start.date ||
-      (end.date === start.date &&
-        end.time !== null &&
-        start.time !== null &&
-        end.time > start.time))
-      ? end
-      : null;
-  if (start.time === null) {
-    return stated && stated.date > start.date
-      ? `${start.date} to ${stated.date}`
-      : start.date;
-  }
-  const startLabel = `${start.date} ${clockLabel(start.time)}`;
-  if (stated === null || stated.time === null) {
-    return startLabel;
-  }
-  return stated.date > start.date
-    ? `${startLabel} to ${stated.date} ${clockLabel(stated.time)}`
-    : `${startLabel} to ${clockLabel(stated.time)}`;
+  return writeEventWords(statedWallTime(start, end));
 }
 
 /** A stated price: "Free" or "$0" is free, any other amount is paid. */

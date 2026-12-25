@@ -1,18 +1,24 @@
 import "server-only";
 
+import {
+  organizationGrantSchema,
+  organizationRecordSchema,
+} from "@buffalo/schema";
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 
-import { parseOrganizationGrant, parseOrganizationRecord } from "./contracts";
 import {
   authorizeOrganizationOperation,
   type OrganizationActor,
   type OrganizationOperation,
-} from "./policy";
-import { organizationFromSnapshot, parseGrantSnapshot } from "./repository";
+} from "@/organizationRecord/policy";
+import {
+  organizationFromSnapshot,
+  parseGrantSnapshot,
+} from "@/organizationRecord/repository";
 import {
   ORGANIZATIONS_COLLECTION,
   ORGANIZATION_GRANTS_SUBCOLLECTION,
-} from "./storagePaths";
+} from "@/organizationRecord/storagePaths";
 
 export async function readOrganizationAuthority(
   transaction: Transaction,
@@ -37,7 +43,7 @@ export async function readOrganizationAuthority(
   const organization =
     parsing === "stored"
       ? snapshot.exists
-        ? parseOrganizationRecord(snapshot.data())
+        ? organizationRecordSchema.parse(snapshot.data())
         : null
       : organizationFromSnapshot(snapshot);
   const grantSnapshots =
@@ -51,7 +57,7 @@ export async function readOrganizationAuthority(
   const grants = grantSnapshots
     .map((grant) =>
       parsing === "stored"
-        ? parseOrganizationGrant(grant.data())
+        ? organizationGrantSchema.parse(grant.data())
         : parseGrantSnapshot(grant, organizationId),
     )
     .filter((grant) => grant !== null);

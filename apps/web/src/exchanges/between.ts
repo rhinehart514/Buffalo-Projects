@@ -6,13 +6,13 @@ import type { Exchange } from "./contracts";
 import { isClosed, isOverdue, money, payDue } from "./core";
 
 import { counted } from "@/lib/counted";
-
-const DAY_MS = 86_400_000;
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 function dollars(exchange: Exchange): string {

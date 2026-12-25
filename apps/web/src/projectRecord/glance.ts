@@ -1,3 +1,4 @@
+import { FOCUS_MINUTES } from "@buffalo/schema";
 import type {
   EventKind,
   RecordEvent,
@@ -6,7 +7,7 @@ import type {
 } from "@buffalo/schema";
 
 // What a glance at a project's readings needs beyond the measures
-// (docs/product.md, 12/14): what each number is made of, what arrived since
+// (docs/product.md): what each number is made of, what arrived since
 // the person last looked, and which agent is on it right now. Pure and
 // deterministic: counts and records a source wrote, never a summary or a
 // suggestion. readings.ts calls it with the same sourced events the measures
@@ -67,8 +68,8 @@ export interface Presence {
   readonly at: string;
 }
 
-/** A focus counts as current for this long (EVENT_KIND_RULES.focus.ttlMinutes). */
-export const PRESENCE_MINUTES = 30;
+/** An agent shows as here for as long as what it said it is on lasts. */
+export const PRESENCE_MINUTES = FOCUS_MINUTES;
 const NEWEST = 3;
 
 /** The windows a stored event falls in, given its Buffalo day in the window. */

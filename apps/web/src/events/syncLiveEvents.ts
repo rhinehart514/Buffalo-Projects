@@ -5,8 +5,9 @@ import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 
 import {
-  adoptEventRecords,
-  isNewerThanServed,
+  BUNDLED_EVENT_RECORDS,
+  isNewerVersion,
+  newerEventRecords,
   type EventRecordsVersion,
 } from "./liveRecords";
 import { EventsArtifactSchema } from "./schema";
@@ -19,7 +20,6 @@ import {
   type SnapshotPointer,
   type SnapshotSource,
 } from "@/data/snapshotPointer";
-import { ensureOrganizationRecord } from "@/lib/organizationRecordSync";
 import { isMissingCacheContext } from "@/lib/publicReadCache";
 
 /** Invalidated by POST /api/snapshots/revalidate after a store publish. */
@@ -86,10 +86,13 @@ export async function loadPublishedEvents(
   };
 }
 
-/** The store version this instance last read, whether or not it was adopted. */
+/** The records this instance serves: the bundled copy until the store has a newer one. */
+let served: EventRecordsVersion = BUNDLED_EVENT_RECORDS;
+/** The store version this instance last read, whether or not it serves it. */
 let readVersion: string | null = null;
 
 export function resetLiveEventsForTests(): void {
+  served = BUNDLED_EVENT_RECORDS;
   readVersion = null;
 }
 
@@ -106,7 +109,7 @@ export async function loadUnreadEvents(
   if (
     !pointer ||
     pointer.version === readVersion ||
-    !isNewerThanServed({
+    !isNewerVersion(served, {
       version: pointer.version,
       generatedAt: pointer.eventsGeneratedAt,
     })
@@ -142,68 +145,48 @@ async function cachedPointer(
   }
 }
 
-type OpenStore = (source: StorageSource) => Promise<SnapshotBackend>;
-
-const openFirebaseStore: OpenStore = async (source) => {
-  const { firebaseSnapshotBackend } =
-    await import("@/data/snapshotStoreFirebase");
-  return firebaseSnapshotBackend(source);
-};
-
 async function loadFromStorage(
   source: StorageSource,
-  openStore: OpenStore,
 ): Promise<EventRecordsVersion | null> {
-  const backend = await openStore(source);
+  const { firebaseSnapshotBackend } =
+    await import("@/data/snapshotStoreFirebase");
+  const backend = await firebaseSnapshotBackend(source);
   return loadUnreadEvents(backend, await cachedPointer(source, backend));
 }
 
 let inflight: Promise<EventRecordsVersion | null> | null = null;
 
 /**
- * Loader used by readEventContext to adopt newer published versions.
- * Bundled mode does nothing; a failed storage read keeps the records already
- * served, so the bundled copy is always the floor.
+ * The feeds' records, from the store when it has a newer version than this
+ * instance serves. Only `readEventContext` reads events from here, because
+ * what Organizations said is not applied yet. Bundled mode loads nothing, and
+ * a failed storage read keeps the records already served, so the bundled copy
+ * is always the floor.
  */
 export async function syncLiveEvents(
   env: Readonly<Record<string, string | undefined>> = process.env,
-  openStore: OpenStore = openFirebaseStore,
-): Promise<void> {
-  // What Organizations say about events (and jobs) comes in with the feeds.
-  // It never rejects, and it loads alongside the events file: callers only
-  // need both settled by the time this returns.
-  const organizationRecord = ensureOrganizationRecord();
-  try {
-    await adoptStoredEvents(env, openStore);
-  } finally {
-    await organizationRecord;
-  }
-}
-
-async function adoptStoredEvents(
-  env: Readonly<Record<string, string | undefined>>,
-  openStore: OpenStore,
-): Promise<void> {
+): Promise<EventRecordsVersion> {
   let source: SnapshotSource;
   try {
     source = snapshotSource(env);
   } catch (error) {
     console.error("Live events: snapshot source misconfigured", error);
-    return;
+    return served;
   }
   if (source.kind !== "storage") {
-    return;
+    return served;
   }
   // Concurrent requests in one instance share one load.
-  inflight ??= loadFromStorage(source, openStore).finally(() => {
+  inflight ??= loadFromStorage(source).finally(() => {
     inflight = null;
   });
   try {
     const published = await inflight;
     if (published) {
-      adoptEventRecords(published);
+      served = newerEventRecords(served, published);
     }
   } catch (error) {
     console.error("Live events: kept the records already served", error);
   }
+  return served;
 }

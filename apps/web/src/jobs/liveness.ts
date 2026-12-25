@@ -3,12 +3,12 @@ import { JOB_DECISION_GATES } from "./decisionGates";
 import type { PublishedJob } from "./schema";
 
 import type { LivenessStrikes } from "@/changes/firstSeen";
-import { jobKey } from "@/changes/jobs";
 import {
   CollectorError,
   fetchTextWithStatus,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { jobKey } from "@/publicData/jobIds";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import {
   decide,
@@ -31,16 +31,16 @@ import { htmlToText } from "@/services/pageText";
  */
 
 /** Strikes that remove a job. */
-export const LIVENESS_STRIKES_TO_REMOVE = 2;
+const LIVENESS_STRIKES_TO_REMOVE = 2;
 /** Enough of a posting page to find its "no longer accepting" notice. */
 const PAGE_TEXT_LIMIT = 6_000;
 /** Less than this is a page that renders in the browser: nothing to read. */
 const MIN_PAGE_TEXT = 200;
 const FETCH_CONCURRENCY = 4;
 
-export type LivenessSignal = "dead" | "alive" | "unsure" | "unchecked";
+type LivenessSignal = "dead" | "alive" | "unsure" | "unchecked";
 
-export type LivenessEvidence =
+type LivenessEvidence =
   | "http-404"
   | "http-410"
   | "redirected-to-listing"
@@ -84,10 +84,7 @@ const ACCEPTING_QUESTION = noul(
   },
 );
 
-export function acceptingApplicationsRequest(
-  job: PublishedJob,
-  pageText: string,
-) {
+function acceptingApplicationsRequest(job: PublishedJob, pageText: string) {
   return {
     state: {
       posting: { title: job.title, employer: job.employer },

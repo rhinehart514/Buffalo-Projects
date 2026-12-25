@@ -15,8 +15,8 @@ import { SettingsInlineAction } from "./SettingsAtoms";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Face } from "@/components/ui/Face";
+import { initials } from "@/components/ui/initials";
 import { cn } from "@/lib/utils";
-import { initials } from "@/profile/modelShared";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 

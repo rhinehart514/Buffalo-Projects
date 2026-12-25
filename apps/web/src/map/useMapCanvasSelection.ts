@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 
 import { itemGeometries } from "./geometryValues";
 import { createMarkerImage } from "./mapMarkers";
-import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
+
+import type { PublicMapFieldItem, PublicMapGeometry } from "@/search/types";
 
 function focusMapItem(
   map: MapLibreMap,

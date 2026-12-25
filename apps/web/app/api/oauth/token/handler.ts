@@ -1,5 +1,4 @@
 import { BodyReadError, readTextBody } from "@/lib/http/body";
-import type { RateLimitResult } from "@/lib/http/requestRateLimit";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import {
   OAuthError,
@@ -8,6 +7,7 @@ import {
   sameResource,
   tokenRequestSchema,
 } from "@/projectRecord/oauth";
+import type { RateLimitResult } from "@/services/http/requestRateLimit";
 
 /** OAuth sends a form; a few clients send JSON. Both are read the same way. */
 async function readTokenRequest(request: Request) {

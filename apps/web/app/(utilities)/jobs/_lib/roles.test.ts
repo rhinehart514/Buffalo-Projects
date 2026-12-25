@@ -5,7 +5,7 @@ import { getJobRoles, monthLabel, roleSearchName, roleTitle } from "./roles";
 import { pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
 
 describe("role page titles", () => {
-  it("lead with the role and count, and fit a search result", () => {
+  it("lead with the role and count, and fit a search result", async () => {
     expect(roleTitle({ name: "Registered Nurse", openings: 44 })).toBe(
       "Registered Nurse Jobs in Buffalo, NY: 44 openings",
     );
@@ -24,7 +24,8 @@ describe("role page titles", () => {
         openings: 2,
       }),
     ).toBe("First-Line Supervisors of Non-Retail Sales Workers…");
-    for (const role of getJobRoles().roles.filter((entry) => entry.indexable)) {
+    const { roles } = await getJobRoles();
+    for (const role of roles.filter((entry) => entry.indexable)) {
       expect(pageTitle(roleTitle(role)).length).toBeLessThanOrEqual(
         TITLE_LIMIT,
       );

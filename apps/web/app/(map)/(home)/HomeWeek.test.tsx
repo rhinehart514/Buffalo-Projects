@@ -6,13 +6,13 @@ import { nextForBuilders } from "./nextUp";
 import { buildHomeWeek, selectWorthLeaving } from "./weekSelection";
 import { HomeWeek } from "./HomeWeek";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import type { WeekCard, WeekDay } from "@/events/week";
 import { countFunding } from "@/funding/catalog";
 import type { FundingProgram } from "@/funding/contracts";
 import { fundingItem } from "@/listings/resolve";
 import { NextRouterFrame, recordingRouter } from "@/test/NextRouterFrame";
+import { bundledEvents } from "@/test/publishedReads";
 
 const TODAY = "2026-12-10";
 
@@ -225,7 +225,7 @@ describe("next up for builders", () => {
   });
 
   it("leads a full week with deadlines and startup nights, then the rest", () => {
-    const base = getPublicEvents()[0]!;
+    const base = bundledEvents()[0]!;
     const event = (name: string, date: string): PublishedEvent => ({
       ...base,
       id: name.toLowerCase().replaceAll(" ", "-"),

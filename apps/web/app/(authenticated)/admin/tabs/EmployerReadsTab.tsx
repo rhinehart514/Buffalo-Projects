@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Row, Rows } from "@/components/ui/Rows";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 
 const reportSchema = z.object({
   employers: z.array(

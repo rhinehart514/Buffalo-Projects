@@ -1,20 +1,14 @@
 "use client";
 
-import { signInWithCustomToken } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
-import { z } from "zod";
+import { Suspense, useEffect } from "react";
+
+import { useHandoffSignIn, type HandoffDoor } from "./useHandoffSignIn";
 
 import { AuthHeader, AuthTextLink } from "@/components/auth/FocusShell";
 import { FormPage } from "@/components/patterns/FormPage";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
-import { setSessionCookie } from "@/lib/http/sessionCookie";
-import AnalyticsService from "@/services/analyticsService";
-import { auth } from "@/services/firebaseAuthClient";
-import { logger } from "@/utils/logger";
-
-const handoffSchema = z.object({ customToken: z.string().min(1) });
 
 function Working() {
   return (
@@ -32,53 +26,22 @@ function Working() {
 }
 
 interface HandoffProps {
-  /** The door's one-time POST that returns the custom token. */
-  endpoint: string;
-  /** The door's name, for the retry line: "Try GitHub again". */
-  door: string;
+  /** The provider that sent the person here, named again if it failed. */
+  door: HandoffDoor;
 }
 
-function HandoffInner({ endpoint, door }: HandoffProps) {
+function HandoffInner({ door }: HandoffProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const destination = authReturnPath(searchParams.get("redirect")) ?? "/app";
-  const [failed, setFailed] = useState(false);
-  // The handoff is single use: a second run would find the cookie spent.
-  const started = useRef(false);
-
-  // The HTTP-only callback cookie keeps the custom token out of the URL.
+  const state = useHandoffSignIn(door);
   useEffect(() => {
-    const firebaseAuth = auth;
-    if (!firebaseAuth) {
-      setFailed(true);
-      return;
+    if (state === "signedIn") {
+      router.replace(destination);
     }
-    if (started.current) {
-      return;
-    }
-    started.current = true;
-    void fetch(endpoint, { method: "POST" })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`${door} sign-in handoff is missing or expired`);
-        }
-        return handoffSchema.parse(await response.json());
-      })
-      .then(({ customToken }) =>
-        signInWithCustomToken(firebaseAuth, customToken),
-      )
-      .then(({ user }) => {
-        AnalyticsService.signedIn(door.toLowerCase(), user);
-        return setSessionCookie(true);
-      })
-      .then(() => router.replace(destination))
-      .catch((error) => {
-        logger.error(`${door} sign-in completion failed:`, error);
-        setFailed(true);
-      });
-  }, [destination, door, endpoint, router]);
+  }, [destination, router, state]);
 
-  if (failed) {
+  if (state === "failed") {
     return (
       <FormPage width="narrow">
         <AuthHeader

@@ -11,7 +11,7 @@ import {
   verifyUnsubscribeToken,
 } from "./unsubscribeToken";
 
-import { buildLocalSearchIntent } from "@/map/publicSearch";
+import { buildLocalSearchIntent } from "@/search/publicSearch";
 
 const SITE = "https://buffaloprojects.com";
 const AT = "2026-10-19T12:00:00.000Z";

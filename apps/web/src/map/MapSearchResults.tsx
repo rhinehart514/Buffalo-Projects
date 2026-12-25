@@ -4,18 +4,6 @@ import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 
 import styles from "./MapSearchResults.module.css";
-import {
-  criterionLabel,
-  isRemovableCriterion,
-  type ClarificationAnswers,
-  type OrganizationResult,
-  type PublicSearchCriterion,
-  type PublicSearchResponse,
-  type PublicSearchResult,
-  type RemovableCriterion,
-  type SearchImage,
-} from "./searchContract";
-import type { PublicMapLayer } from "./types";
 import type { MapSearchState } from "./useMapSearch";
 
 import { SaveSearchButton } from "@/alerts/SaveSearchButton";
@@ -28,7 +16,20 @@ import { Mark } from "@/components/ui/Mark";
 import { Toggle } from "@/components/ui/toggle";
 import { ArrowRight, X } from "@/icons";
 import { shortPay } from "@/jobs/shortPay";
+import { counted } from "@/lib/counted";
 import { groupRequisitions } from "@/queries/jobListingPresentation";
+import {
+  criterionLabel,
+  isRemovableCriterion,
+  type ClarificationAnswers,
+  type OrganizationResult,
+  type PublicSearchCriterion,
+  type PublicSearchResponse,
+  type PublicSearchResult,
+  type RemovableCriterion,
+  type SearchImage,
+} from "@/search/searchContract";
+import type { PublicMapLayer } from "@/search/types";
 
 /** Rows (or employers) a group shows before "Show all". */
 const GROUP_ROWS = 5;
@@ -57,10 +58,6 @@ type ClarifyHandler = <K extends keyof ClarificationAnswers>(
 interface Selection {
   selectedId: string | null;
   onSelect: (id: string) => void;
-}
-
-function count(value: number, [one, many]: Noun) {
-  return `${value.toLocaleString("en-US")} ${value === 1 ? one : many}`;
 }
 
 /** Month over day, the way a printed ticket reads. */
@@ -127,9 +124,7 @@ function Filters({
         </ul>
       ) : null}
       <div className={styles["filtersEnd"]}>
-        <span className={styles["total"]}>
-          {count(total, ["result", "results"])}
-        </span>
+        <span className={styles["total"]}>{counted(total, "result")}</span>
         <SaveSearchButton query={query} layers={layers} />
       </div>
     </div>
@@ -177,7 +172,7 @@ function ShowAll({
       className={styles["showAll"]}
       onClick={onShow}
     >
-      {`Show ${hidden.toLocaleString("en-US")} more ${hidden === 1 ? noun[0] : noun[1]}`}
+      {`Show ${counted(hidden, `more ${noun[0]}`, `more ${noun[1]}`)}`}
       <ArrowRight aria-hidden />
     </Button>
   );
@@ -425,7 +420,7 @@ function JobRow({
           </Button>
           <span className={styles["meta"]}>
             {[
-              openings ? count(openings, ["opening", "openings"]) : null,
+              openings ? counted(openings, "opening") : null,
               placeLabel(employer.location),
             ]
               .filter(Boolean)
@@ -615,7 +610,7 @@ function NoResults({
               >
                 <span>{`Without ${relaxation.label}`}</span>
                 <span className={styles["meta"]}>
-                  {count(relaxation.count, ["result", "results"])}
+                  {counted(relaxation.count, "result")}
                 </span>
                 <ArrowRight aria-hidden />
               </Button>

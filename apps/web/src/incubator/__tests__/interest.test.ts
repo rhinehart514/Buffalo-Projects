@@ -1,127 +1,10 @@
+// @vitest-environment node
+import {
+  Timestamp,
+  type DocumentData,
+  type Firestore,
+} from "firebase-admin/firestore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const {
-  collectionSpy,
-  setSpy,
-  updateSpy,
-  runTransactionSpy,
-  setExisting,
-  setListDocs,
-  getPlanningTokenHash,
-} = vi.hoisted(() => {
-  let existing = false;
-  type ExistingInterestData = {
-    planningTokenHash?: string;
-    status?: string;
-    email?: string;
-    communicationConsentRequested?: boolean;
-    verificationSendTimes?: number[];
-  };
-  let existingData: ExistingInterestData | undefined;
-  type FakeRef = { id: string };
-  const ref = { id: "interest-ref", get: () => getSpy() };
-  const docSpy = vi.fn(() => ref);
-  const getSpy = vi.fn(async () => ({
-    exists: existing,
-    data: () => existingData,
-  }));
-  let savedPlanningTokenHash: string | undefined;
-  const setSpy = vi.fn(
-    (_ref: FakeRef, updates: { planningTokenHash?: string }) => {
-      if (updates.planningTokenHash !== undefined) {
-        savedPlanningTokenHash = updates.planningTokenHash;
-      }
-    },
-  );
-  const updateSpy = vi.fn(
-    (_ref: FakeRef, updates: { planningTokenHash?: string }) => {
-      if (updates.planningTokenHash === "DELETE_FIELD" && existingData) {
-        existingData = { ...existingData, planningTokenHash: undefined };
-      }
-    },
-  );
-  type FakeDateValue = Date | { toDate: () => Date } | null | undefined;
-  type InterestDocData = {
-    communicationConsent?: boolean;
-    communicationConsentAt?: FakeDateValue;
-    createdAt?: FakeDateValue;
-    email?: string;
-    migratedAt?: FakeDateValue;
-    source?: string;
-    status?: string;
-    updatedAt?: FakeDateValue;
-    unsubscribedAt?: FakeDateValue;
-  };
-  type FakeDoc = { id: string; data: () => InterestDocData };
-  let listDocs: FakeDoc[] = [];
-  const query = {
-    get: vi.fn(async () => ({ docs: listDocs })),
-    limit: vi.fn(),
-    orderBy: vi.fn(),
-    startAfter: vi.fn(),
-    where: vi.fn(),
-  };
-  query.limit.mockReturnValue(query);
-  query.orderBy.mockReturnValue(query);
-  query.startAfter.mockReturnValue(query);
-  query.where.mockReturnValue(query);
-  const collection = {
-    doc: docSpy,
-    limit: query.limit,
-    orderBy: query.orderBy,
-    startAfter: query.startAfter,
-    where: query.where,
-  };
-  const collectionSpy = vi.fn(() => collection);
-  const transaction = { get: getSpy, set: setSpy, update: updateSpy };
-  const runTransaction = <T>(
-    callback: (value: typeof transaction) => Promise<T>,
-  ) => callback(transaction);
-  const runTransactionSpy = vi.fn(runTransaction);
-  return {
-    collectionSpy,
-    setSpy,
-    updateSpy,
-    runTransactionSpy,
-    setExisting: (
-      value: boolean,
-      status?: string,
-      data: ExistingInterestData = {},
-    ) => {
-      existing = value;
-      existingData = status ? { ...data, status } : undefined;
-    },
-    getPlanningTokenHash: () => savedPlanningTokenHash,
-    setListDocs: (docs: FakeDoc[]) => {
-      listDocs = docs;
-    },
-  };
-});
-
-vi.mock("firebase-admin/firestore", () => ({
-  FieldValue: {
-    serverTimestamp: () => "SERVER_TIMESTAMP",
-    delete: () => "DELETE_FIELD",
-  },
-  Timestamp: class Timestamp {
-    constructor(private readonly seconds: number) {}
-
-    toDate() {
-      return new Date(this.seconds * 1000);
-    }
-  },
-}));
-
-const { getUserByEmailSpy } = vi.hoisted(() => ({
-  getUserByEmailSpy: vi.fn(),
-}));
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminDb: {
-    collection: collectionSpy,
-    runTransaction: runTransactionSpy,
-  },
-  adminAuth: { getUserByEmail: getUserByEmailSpy },
-}));
 
 import {
   cohortInterestId,
@@ -131,365 +14,240 @@ import {
   submitCohortInterest,
   unsubscribeCohortInterest,
 } from "../interest";
-import { Timestamp } from "firebase-admin/firestore";
+
+import { createFirestoreFixture } from "@/test/firestoreFixture";
+
+const firebase = vi.hoisted(() => ({
+  db: undefined as Firestore | undefined,
+  getUserByEmail: vi.fn(async () => ({ uid: "existing" })),
+}));
+vi.mock("@/services/firebaseAdmin", () => ({
+  get adminDb() {
+    return firebase.db;
+  },
+  adminAuth: { getUserByEmail: firebase.getUserByEmail },
+}));
+
+const EMAIL = "builder@example.com";
+const ID = cohortInterestId(EMAIL);
+const HOUR = 60 * 60 * 1000;
+let store: ReturnType<typeof createFirestoreFixture>;
+
+const pathOf = (id: string) => `cohortInterest/${id}`;
+const stored = (id = ID) => store.values.get(pathOf(id));
+const seed = (data: DocumentData, id = ID) => store.seed(pathOf(id), data);
+const submit = (over = {}) =>
+  submitCohortInterest({ email: EMAIL, communicationConsent: true, ...over });
+
+/** A first submission, with the receipt only that browser is given. */
+async function submitted(over = {}) {
+  const result = await submit(over);
+  if (!result.ok || !result.planningToken) {
+    throw new Error("Expected a planning receipt");
+  }
+  return result.planningToken;
+}
+
+beforeEach(() => {
+  store = createFirestoreFixture();
+  firebase.db = store.db;
+  firebase.getUserByEmail.mockClear();
+});
 
 describe("incubator interest", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    getUserByEmailSpy.mockResolvedValue({ uid: "existing" });
-    setExisting(false);
-    vi.stubEnv(
-      "COHORT_INTEREST_ID_SECRET",
-      "test-open-cohorts-secret-at-least-32-chars",
-    );
+  it("files an address under one opaque id however it is typed", () => {
+    expect(cohortInterestId(" Builder@Example.com ")).toBe(ID);
+    expect(ID).toMatch(/^ci_[a-f0-9]{64}$/);
   });
 
-  it("stores cohort selections and removes them on unsubscribe", async () => {
-    await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-      groups: ["startup", "business"],
-    });
-    expect(setSpy).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ groups: ["startup", "business"] }),
-      { merge: true },
-    );
-    setExisting(true, "active");
-    await unsubscribeCohortInterest("ci_example");
-    expect(updateSpy).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ groups: "DELETE_FIELD" }),
-    );
-  });
-
-  it("uses a stable opaque ID for normalized email", () => {
-    const first = cohortInterestId(" Builder@Example.com ");
-    const duplicate = cohortInterestId("builder@example.com");
-
-    expect(first).toBe(duplicate);
-    expect(first).toMatch(/^ci_[a-f0-9]{64}$/);
-    expect(first).not.toContain("builder");
-    expect(first).not.toContain("@");
-  });
-
-  it("keeps a submitted address pending until mailbox confirmation", async () => {
-    const result = await submitCohortInterest({
-      email: " Builder@Example.com ",
-      communicationConsent: true,
-      exploration: "  Building an agent debugger  ",
-      accessNeeds: "  Step-free arrival instructions  ",
-    });
-
-    expect(result).toMatchObject({
+  it("keeps a submitted address pending until its owner confirms", async () => {
+    await expect(
+      submit({
+        email: " Builder@Example.com ",
+        groups: ["startup", "business"],
+        exploration: "  Building an agent debugger  ",
+        accessNeeds: "  Step-free arrival instructions  ",
+      }),
+    ).resolves.toMatchObject({
       ok: true,
-      email: "builder@example.com",
-
+      email: EMAIL,
       shouldSendVerification: true,
     });
-    expect(collectionSpy).toHaveBeenCalledWith("cohortInterest");
-    expect(setSpy).toHaveBeenCalledWith(
-      expect.anything(),
-      {
-        email: "builder@example.com",
-        exploration: "Building an agent debugger",
-        accessNeeds: "Step-free arrival instructions",
-        source: "open_cohorts_landing",
-        status: "pending",
-        communicationConsentRequested: true,
-        communicationConsentRequestedAt: "SERVER_TIMESTAMP",
-        communicationConsent: "DELETE_FIELD",
-        communicationConsentAt: "DELETE_FIELD",
-        planningTokenHash: expect.any(String),
-        verificationSendTimes: [expect.any(Number)],
-        createdAt: "SERVER_TIMESTAMP",
-        updatedAt: "SERVER_TIMESTAMP",
-        unsubscribedAt: null,
-      },
-      { merge: true },
-    );
-    expect(setSpy.mock.calls[0]?.[1]).not.toHaveProperty("ip");
+
+    expect(stored()).toMatchObject({
+      email: EMAIL,
+      groups: ["startup", "business"],
+      exploration: "Building an agent debugger",
+      accessNeeds: "Step-free arrival instructions",
+      status: "pending",
+      communicationConsentRequested: true,
+      unsubscribedAt: null,
+    });
+    expect(stored()).not.toHaveProperty("communicationConsent");
+    expect(stored()).not.toHaveProperty("ip");
+
+    await expect(confirmCohortInterest(ID)).resolves.toBe(true);
+    expect(stored()).toMatchObject({
+      status: "active",
+      communicationConsent: true,
+    });
+    expect(stored()).toHaveProperty("communicationConsentAt");
+    expect(stored()).not.toHaveProperty("communicationConsentRequested");
+    expect(firebase.getUserByEmail).toHaveBeenCalledWith(EMAIL);
   });
 
   it("resends to a pending address without rewriting its record", async () => {
-    setExisting(true, "pending", { planningTokenHash: "original-receipt" });
-
-    const result = await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-      exploration: "overwritten by a stranger",
+    seed({
+      status: "pending",
+      email: EMAIL,
+      exploration: "Mine",
+      planningTokenHash: "original-receipt",
     });
 
-    expect(result).toMatchObject({
-      ok: true,
+    const result = await submit({ exploration: "overwritten by a stranger" });
 
-      shouldSendVerification: true,
-    });
-    expect(result.ok && result.planningToken).toBeFalsy();
-    expect(setSpy).not.toHaveBeenCalled();
-    expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {
+    expect(result).toMatchObject({ ok: true, shouldSendVerification: true });
+    expect(result).not.toHaveProperty("planningToken");
+    expect(stored()).toMatchObject({
+      exploration: "Mine",
+      planningTokenHash: "original-receipt",
       verificationSendTimes: [expect.any(Number)],
-      updatedAt: "SERVER_TIMESTAMP",
     });
   });
 
-  it("does not resend within ten minutes of the last confirmation email", async () => {
-    setExisting(true, "pending", {
-      verificationSendTimes: [Date.now() - 5 * 60 * 1000],
-    });
+  it.each([
+    ["five minutes after the last one", [5 / 60], false],
+    ["after three in a day", [25, 3, 2, 1], false],
+    ["after one in a day", [25, 1], true],
+  ])("sends another confirmation email %s: %s", async (_, hoursAgo, sends) => {
+    const times = hoursAgo.map((hours) => Date.now() - hours * HOUR);
+    seed({ status: "pending", verificationSendTimes: times });
 
-    const result = await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-    });
-
-    expect(result).toMatchObject({ ok: true, shouldSendVerification: false });
-    expect(updateSpy).not.toHaveBeenCalled();
-  });
-
-  it("sends at most three confirmation emails per address per day", async () => {
-    const hour = 60 * 60 * 1000;
-    setExisting(true, "pending", {
-      verificationSendTimes: [
-        Date.now() - 25 * hour,
-        Date.now() - 3 * hour,
-        Date.now() - 2 * hour,
-        Date.now() - hour,
-      ],
-    });
-
-    const result = await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-    });
-
-    expect(result).toMatchObject({ ok: true, shouldSendVerification: false });
-    expect(updateSpy).not.toHaveBeenCalled();
-
-    setExisting(true, "pending", {
-      verificationSendTimes: [Date.now() - 25 * hour, Date.now() - hour],
-    });
-    await expect(
-      submitCohortInterest({
-        email: "builder@example.com",
-        communicationConsent: true,
-      }),
-    ).resolves.toMatchObject({ shouldSendVerification: true });
-  });
-
-  it("preserves the unsubscribe suppression record on public submit", async () => {
-    setExisting(true, "unsubscribed");
-
-    const result = await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-    });
-
-    expect(result).toMatchObject({
+    await expect(submit()).resolves.toMatchObject({
       ok: true,
-
-      shouldSendVerification: false,
+      shouldSendVerification: sends,
     });
-    expect(setSpy).not.toHaveBeenCalled();
+    if (!sends) {
+      expect(stored()?.["verificationSendTimes"]).toEqual(times);
+    }
   });
 
-  it("does not let an unverified duplicate overwrite active interest", async () => {
-    setExisting(true, "active");
+  it.each(["unsubscribed", "active"])(
+    "leaves an %s record as it is when anyone submits its address",
+    async (status) => {
+      const before = { status, name: "Ana" };
+      seed(before);
 
-    const result = await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-      name: "Attacker supplied name",
-    });
+      await expect(
+        submit({ name: "Attacker supplied name" }),
+      ).resolves.toMatchObject({ ok: true, shouldSendVerification: false });
+      expect(stored()).toEqual(before);
+    },
+  );
 
-    expect(result).toMatchObject({
-      ok: true,
+  it("saves planning once, and only with the receipt from signing up", async () => {
+    const receipt = await submitted();
+    await confirmCohortInterest(ID);
+    const plan = (exploration: string, token: string) =>
+      saveCohortInterestPlanning(
+        { email: EMAIL, communicationConsent: true, exploration },
+        token,
+      );
 
-      shouldSendVerification: false,
-    });
-    expect(setSpy).not.toHaveBeenCalled();
-  });
+    await expect(plan("Guess", "short")).resolves.toBe(false);
+    await expect(plan("Guess", "a".repeat(43))).resolves.toBe(false);
+    expect(stored()).not.toHaveProperty("exploration");
 
-  it("activates a pending record only after mailbox confirmation", async () => {
-    setExisting(true, "pending", {
-      email: "builder@example.com",
-      communicationConsentRequested: true,
-    });
-
-    await expect(confirmCohortInterest("ci_opaque")).resolves.toBe(true);
-    expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {
+    await expect(plan("A research tool", receipt)).resolves.toBe(true);
+    await expect(plan("A second attempt", receipt)).resolves.toBe(false);
+    expect(stored()).toMatchObject({
       status: "active",
-      communicationConsent: true,
-      communicationConsentAt: "SERVER_TIMESTAMP",
-      communicationConsentRequested: "DELETE_FIELD",
-      communicationConsentRequestedAt: "DELETE_FIELD",
-      updatedAt: "SERVER_TIMESTAMP",
+      exploration: "A research tool",
     });
-    expect(getUserByEmailSpy).toHaveBeenCalledWith("builder@example.com");
   });
 
-  it("saves planning after confirmation only with the one-time receipt", async () => {
-    const submitted = await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-    });
-    if (!submitted.ok || !submitted.planningToken) {
-      throw new Error("Expected a planning receipt");
-    }
-    const planningTokenHash = getPlanningTokenHash();
-    if (!planningTokenHash) {
-      throw new Error("Expected a hashed planning receipt");
-    }
-    setExisting(true, "active", { planningTokenHash });
-    vi.clearAllMocks();
-
-    await expect(
-      saveCohortInterestPlanning(
-        {
-          email: "builder@example.com",
-          communicationConsent: true,
-          exploration: "A neighborhood research tool",
-        },
-        submitted.planningToken,
-      ),
-    ).resolves.toBe(true);
-    expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {
-      exploration: "A neighborhood research tool",
-      planningTokenHash: "DELETE_FIELD",
-      updatedAt: "SERVER_TIMESTAMP",
-    });
-
-    await expect(
-      saveCohortInterestPlanning(
-        {
-          email: "builder@example.com",
-          communicationConsent: true,
-          exploration: "A second attempt",
-        },
-        submitted.planningToken,
-      ),
-    ).resolves.toBe(false);
-  });
-
-  it("rejects short, malformed, and unknown planning receipts before updating", async () => {
-    const input = {
-      email: "builder@example.com",
-      communicationConsent: true as const,
-      exploration: "A neighborhood research tool",
-    };
-
-    await expect(saveCohortInterestPlanning(input, "short")).resolves.toBe(
-      false,
-    );
-    setExisting(true, "active", { planningTokenHash: "not-the-receipt" });
-    await expect(
-      saveCohortInterestPlanning(input, "a".repeat(32)),
-    ).resolves.toBe(false);
-    expect(updateSpy).not.toHaveBeenCalled();
-  });
-
-  it("does not confirm missing, unsubscribed, or malformed interest", async () => {
-    setExisting(false);
+  it("confirms nothing for a missing or unsubscribed record", async () => {
     await expect(confirmCohortInterest("ci_missing")).resolves.toBe(false);
 
-    setExisting(true, "unsubscribed");
-    await expect(confirmCohortInterest("ci_unsubscribed")).resolves.toBe(false);
+    seed({ status: "unsubscribed" });
+    await expect(confirmCohortInterest(ID)).resolves.toBe(false);
+    expect(stored()).toEqual({ status: "unsubscribed" });
 
-    setExisting(true, "active");
-    await expect(confirmCohortInterest("ci_active")).resolves.toBe(true);
-    expect(updateSpy).not.toHaveBeenCalled();
+    seed({ status: "active" });
+    await expect(confirmCohortInterest(ID)).resolves.toBe(true);
+    expect(stored()).toEqual({ status: "active" });
   });
 
-  it("deletes PII while retaining an opaque suppression row", async () => {
-    setExisting(true, "active");
-
-    await expect(unsubscribeCohortInterest("ci_opaque")).resolves.toBe(true);
-    expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {
-      status: "unsubscribed",
-      email: "DELETE_FIELD",
-      groups: "DELETE_FIELD",
-      exploration: "DELETE_FIELD",
-      accessNeeds: "DELETE_FIELD",
-      name: "DELETE_FIELD",
-      experience: "DELETE_FIELD",
-      participation: "DELETE_FIELD",
-      availability: "DELETE_FIELD",
-      communicationConsent: "DELETE_FIELD",
-      communicationConsentAt: "DELETE_FIELD",
-      communicationConsentRequested: "DELETE_FIELD",
-      communicationConsentRequestedAt: "DELETE_FIELD",
-      planningTokenHash: "DELETE_FIELD",
-      unsubscribedAt: "SERVER_TIMESTAMP",
-      updatedAt: "SERVER_TIMESTAMP",
+  it("keeps only an opaque suppression record after removal", async () => {
+    await submitted({
+      name: "Ana",
+      groups: ["startup"],
+      exploration: "A research tool",
+      accessNeeds: "Step-free arrival",
     });
-  });
+    await confirmCohortInterest(ID);
 
-  it("returns false when removing an unknown interest", async () => {
-    setExisting(false);
-
-    await expect(unsubscribeCohortInterest("ci_missing")).resolves.toBe(false);
-    expect(updateSpy).not.toHaveBeenCalled();
-  });
-
-  it("lists active interest with normalized dates and a continuation cursor", async () => {
-    const createdAt = new Date("2026-08-20T12:00:00Z");
-    const createdAtTimestamp = new Timestamp(
-      Math.floor(createdAt.getTime() / 1000),
-      0,
-    );
-    const updatedAt = new Date("2026-08-21T12:00:00Z");
-    const consentAt = new Date("2026-08-21T13:00:00Z");
-    setListDocs([
-      {
-        id: "ci_active",
-        data: () => ({
-          source: "open_cohorts_landing",
-          status: "active",
-          email: "builder@example.com",
-          communicationConsent: true,
-          communicationConsentAt: consentAt,
-          createdAt: createdAtTimestamp,
-          updatedAt,
-          unsubscribedAt: null,
-          migratedAt: { toDate: () => createdAt },
-        }),
-      },
+    await expect(unsubscribeCohortInterest(ID)).resolves.toBe(true);
+    expect(Object.keys(stored() ?? {}).sort()).toEqual([
+      "createdAt",
+      "source",
+      "status",
+      "unsubscribedAt",
+      "updatedAt",
+      "verificationSendTimes",
     ]);
+    expect(stored()?.["status"]).toBe("unsubscribed");
+  });
 
-    const result = await listCohortInterests({
-      limit: 1,
-      status: "active",
-      afterCreatedAt: new Date("2026-08-19T12:00:00Z"),
-    });
+  it("removes nothing for an unknown interest", async () => {
+    await expect(unsubscribeCohortInterest("ci_missing")).resolves.toBe(false);
+    expect(store.values.size).toBe(0);
+  });
 
-    expect(result.interests).toHaveLength(1);
-    expect(result.interests[0]).toMatchObject({
-      id: "ci_active",
-      status: "active",
-      createdAt,
-      updatedAt,
-      communicationConsentAt: consentAt,
+  it("lists one status newest first, with where the next page starts", async () => {
+    const day = (date: number) => new Date(Date.UTC(2026, 7, date, 12));
+    const record = (status: string, createdAt: Date) => ({
+      source: "open_cohorts_landing",
+      status,
+      email: EMAIL,
+      communicationConsent: true,
+      communicationConsentAt: day(22),
+      createdAt: Timestamp.fromDate(createdAt),
+      updatedAt: day(21),
+      unsubscribedAt: null,
+      migratedAt: { toDate: () => day(19) },
     });
-    expect(result.nextCreatedAt).toEqual(createdAt);
+    seed(record("active", day(18)), "ci_older");
+    seed(record("active", day(20)), "ci_newer");
+    seed(record("pending", day(21)), "ci_pending");
+
+    const page = await listCohortInterests({ limit: 1, status: "active" });
+    expect(page.interests).toEqual([
+      expect.objectContaining({
+        id: "ci_newer",
+        createdAt: day(20),
+        updatedAt: day(21),
+        communicationConsentAt: day(22),
+      }),
+    ]);
+    expect(page.nextCreatedAt).toEqual(day(20));
   });
 
   it("returns an empty page when no interest matches", async () => {
-    setListDocs([]);
-
     await expect(listCohortInterests({ limit: 0 })).resolves.toEqual({
       interests: [],
       nextCreatedAt: null,
     });
   });
 
-  it("rejects missing explicit consent before touching Firestore", async () => {
+  it("stores nothing without explicit consent", async () => {
     // SAFETY: deliberately bypasses the literal-true input type to exercise runtime validation.
     const result = await submitCohortInterest({
-      email: "builder@example.com",
+      email: EMAIL,
       communicationConsent: false,
     } as never);
 
     expect(result).toEqual({ ok: false, reason: "invalid_submission" });
-    expect(runTransactionSpy).not.toHaveBeenCalled();
+    expect(store.values.size).toBe(0);
   });
 });

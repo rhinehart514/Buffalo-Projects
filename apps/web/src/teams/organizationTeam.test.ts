@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  joinOrganizationTeam,
-  readTeam,
-  teamForOrganization,
-  teamMembers,
-} from "./store";
+import { joinOrganizationTeam, readTeam, teamMembers } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -20,7 +15,11 @@ describe("an Organization's team", () => {
       { db, now },
     );
     expect(started).toBe(true);
-    expect(await teamForOrganization(moog.organizationId, db)).toBe(teamId);
+    const link = await db
+      .collection("organizationTeams")
+      .doc(moog.organizationId)
+      .get();
+    expect(link.data()).toMatchObject({ teamId });
     const team = await readTeam(teamId, db);
     expect(team?.name).toBe("Moog");
     expect(team?.organizationId).toBe(moog.organizationId);

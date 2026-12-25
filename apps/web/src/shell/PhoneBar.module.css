@@ -1,0 +1,56 @@
+/* The phone's bottom tab bar (the canvas's PhoneBar; five tabs). */
+
+.bar {
+  position: fixed;
+  z-index: var(--z-rail);
+  /* On the foot of the window, or on the consent strip while it shows. */
+  inset: auto 0 var(--bp-consent-offset);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-card);
+}
+
+.bar ul {
+  display: grid;
+  /* Even, except that Organizations keeps its whole word at 360. */
+  grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tab {
+  display: flex;
+  min-height: var(--phone-bar);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 1);
+  color: var(--color-ink-2);
+  font-size: var(--text-micro);
+  line-height: var(--leading-ui);
+}
+
+.tab svg {
+  color: var(--color-glyph);
+}
+
+.tab[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.tab[aria-current="page"] svg {
+  color: var(--color-ink);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}

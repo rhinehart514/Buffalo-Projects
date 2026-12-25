@@ -11,17 +11,16 @@ import { eventPlaceBrowseLinks, weekendAnswers } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
 import { buildEventWeek } from "@/events/week";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   EVENTS_DATA_LICENSE_URL,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import {
-  PUBLIC_SITE_URL as SITE_URL,
-  publicPageMetadata,
-} from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import {
   eventsQuestions,
   mapFaqPage,
@@ -29,7 +28,7 @@ import {
 } from "@/map/mapQuestions";
 import {
   type BuffaloNowProjection,
-  getBuffaloNowProjection,
+  buffaloNowProjection,
 } from "@/queries/buffaloNow";
 
 export const revalidate = 3600;
@@ -143,13 +142,11 @@ function eventBrowseLinks({ events, today }: EventReadContext) {
  * /events/this-weekend redirect there, and /events/this-week here.
  */
 export default async function EventsPage() {
-  const eventContext = await readEventContext();
-  const projection = getBuffaloNowProjection(
-    eventContext.today,
-    undefined,
-    [],
-    eventContext.events,
-  );
+  const [jobs, eventContext] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  const projection = buffaloNowProjection(jobs, eventContext);
   // The weekend's answers came over from /events/this-weekend.
   const questions = [
     ...eventsQuestions(projection),
@@ -158,7 +155,7 @@ export default async function EventsPage() {
   const week = buildEventWeek(
     eventContext.events,
     eventContext.today,
-    hostSlugLookup(),
+    hostSlugLookup(jobs, eventContext),
   );
   return (
     <>

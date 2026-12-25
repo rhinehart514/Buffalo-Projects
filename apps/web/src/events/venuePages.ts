@@ -1,9 +1,9 @@
+import { byDateThenName, type DatedEvent } from "./datedEvents";
 import { seriesSlug as slugify } from "./identity";
+import { mostCommon } from "./pageText";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
-import type { DatedTopicEvent } from "./topics";
-import { venueAddress } from "./venues";
-import { findKnownVenue } from "./venues";
+import { findKnownVenue, venueAddress } from "./venues";
 
 /**
  * Venue pages: one per place with enough upcoming events that someone would
@@ -28,7 +28,7 @@ export interface EventVenue {
   /** Street address the sources gave, or null when none did. */
   readonly address: string | null;
   /** One row per event: its next date. */
-  readonly upcoming: readonly DatedTopicEvent[];
+  readonly upcoming: readonly DatedEvent[];
 }
 
 /** "Shea's 710" from "Shea's 710, Buffalo, NY". */
@@ -88,18 +88,6 @@ export function eventVenue(
   };
 }
 
-function mostCommon(values: readonly string[]): string | null {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return (
-    [...counts.entries()].sort(
-      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-    )[0]?.[0] ?? null
-  );
-}
-
 const cache = new WeakMap<
   readonly PublishedEvent[],
   { today: string; venues: EventVenue[] }
@@ -116,7 +104,7 @@ export function listEventVenues(
   }
   const groups = new Map<
     string,
-    { names: string[]; addresses: string[]; rows: DatedTopicEvent[] }
+    { names: string[]; addresses: string[]; rows: DatedEvent[] }
   >();
   for (const event of events) {
     const venue = eventVenue(event);
@@ -139,14 +127,9 @@ export function listEventVenues(
   const venues = [...groups.entries()]
     .map(([slug, { names, addresses, rows }]) => ({
       slug,
-      name: mostCommon(names)!,
+      name: mostCommon(names) ?? slug,
       address: mostCommon(addresses),
-      upcoming: rows.sort(
-        (a, b) =>
-          a.date.localeCompare(b.date) ||
-          a.event.name.localeCompare(b.event.name) ||
-          a.event.id.localeCompare(b.event.id),
-      ),
+      upcoming: rows.sort(byDateThenName),
     }))
     .sort(
       (a, b) =>

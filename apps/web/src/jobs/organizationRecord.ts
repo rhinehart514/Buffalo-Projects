@@ -1,22 +1,19 @@
 import { publishedJob } from "./facts";
-import { ORGANIZATION_SOURCE_PREFIX } from "./jobSlugs";
 import {
   normalizeCompensation,
   normalizeJobPosting,
   normalizeLocation,
 } from "./normalize";
 import { jobPath, jobSlug, publicCityName } from "./publicPresentation";
-import {
-  PUBLISHED_JOBS_SNAPSHOT,
-  type PublishedJob,
-  type PublishedJobsSnapshot,
-} from "./publishedSnapshot";
+import type { PublishedJob, PublishedJobsSnapshot } from "./publishedSnapshot";
 import type { JobOrganizationRecord, JobSourceRun } from "./schema";
-import { findWnyMunicipality } from "./wnyMunicipalities";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
-import { isFreshAnswer } from "@/organizations/employerAnswer";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import { isFreshAnswer } from "@/organizationRecord/employerAnswer";
+import type { OrganizationRecordRead } from "@/organizationRecord/said";
+import { findWnyMunicipality } from "@/places/wnyMunicipalities";
 import { organizationIdentity } from "@/publicData/identity";
+import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
 
 /**
  * What Organizations say about jobs (ADR 0006), applied when the jobs index is
@@ -25,9 +22,8 @@ import { organizationIdentity } from "@/publicData/identity";
  * is ever copied into a source snapshot: the Organization stays the author and
  * the base snapshot stays exactly what the sources said.
  *
- * Organizations owns the records and Composition reads them, so this module
- * takes them as plain input (`OrganizationJobRecord`) and holds the one
- * version this instance serves, the way `events/liveRecords` does.
+ * `readJobsSnapshot` loads the records from `organizationRecord/said` and
+ * applies them here.
  */
 
 /** An Organization whose record is being applied, as the jobs index knows it. */
@@ -62,7 +58,7 @@ export interface OrganizationPostedJob {
 }
 
 /** An Organization's correction to a role a source listed. */
-export interface OrganizationJobAdjustment {
+interface OrganizationJobAdjustment {
   readonly organizationId: string;
   /** The source opening's record id: `job.id`, as Organizations lists it. */
   readonly recordId: string;
@@ -81,13 +77,6 @@ export interface OrganizationJobRecord {
   readonly adjustments: readonly OrganizationJobAdjustment[];
 }
 
-export const EMPTY_ORGANIZATION_JOB_RECORD: OrganizationJobRecord = {
-  readAt: "1970-01-01T00:00:00.000Z",
-  organizations: [],
-  postings: [],
-  adjustments: [],
-};
-
 export interface ClosedJob {
   /** The opening as its source listed it, marked closed by the Organization. */
   readonly job: PublishedJob;
@@ -97,7 +86,7 @@ export interface ClosedJob {
   readonly unanswered?: boolean;
 }
 
-export interface ComposedJobs {
+interface ComposedJobs {
   readonly snapshot: PublishedJobsSnapshot;
   /** Openings an Organization closed, by job slug. They are not in `snapshot`. */
   readonly closed: ReadonlyMap<string, ClosedJob>;
@@ -117,7 +106,7 @@ export function normalizedRoleTitle(title: string | null): string {
 }
 
 /** The job's own record id, which is what an Adjustment names. */
-export function adjustmentRecordId(
+function adjustmentRecordId(
   job: Pick<PublishedJob, "id" | "externalId" | "applicationUrl" | "url">,
 ): string {
   return job.id ?? job.externalId ?? job.applicationUrl ?? job.url ?? "";
@@ -141,7 +130,7 @@ function statedCompensation(pay: string): PublishedJob["compensation"] {
 }
 
 /** A job Offering as an opening, attributed to the Organization that posted it. */
-export function postedJob(
+function postedJob(
   party: OrganizationJobParty,
   posting: OrganizationPostedJob,
   record: Pick<OrganizationJobRecord, "readAt">,
@@ -415,55 +404,85 @@ export function composeOrganizationJobs(
   };
 }
 
-let current: OrganizationJobRecord = EMPTY_ORGANIZATION_JOB_RECORD;
-let composed: {
+/** The part of what Organizations say that Jobs applies. */
+export function organizationJobRecord(
+  read: OrganizationRecordRead,
+): OrganizationJobRecord {
+  return {
+    readAt: read.readAt,
+    organizations: read.organizations,
+    postings: read.offerings.flatMap((offering) =>
+      offering.kind === "job" &&
+      (offering.url || offering.applyEmail || offering.applyPhone)
+        ? [
+            {
+              organizationId: offering.organizationId,
+              offeringId: offering.id,
+              title: offering.title,
+              description: offering.description,
+              url: offering.url,
+              deadline: offering.deadline,
+              pay: offering.pay,
+              applyEmail: offering.applyEmail,
+              applyPhone: offering.applyPhone,
+              location: offering.location,
+              publishedAt: offering.publishedAt,
+              updatedAt: offering.updatedAt,
+              off: offering.off,
+            },
+          ]
+        : [],
+    ),
+    adjustments: read.adjustments.flatMap((adjustment) =>
+      adjustment.recordType === "jobs.opening"
+        ? [
+            {
+              organizationId: adjustment.organizationId,
+              recordId: adjustment.recordId,
+              closed: adjustment.closed,
+              pay: adjustment.pay,
+              location: adjustment.location,
+              note: adjustment.note,
+              updatedAt: adjustment.updatedAt,
+            },
+          ]
+        : [],
+    ),
+  };
+}
+
+/** The openings the site serves: the sources' snapshot with what Organizations said applied. */
+export interface JobsSnapshot extends PublishedJobsSnapshot {
+  /** Openings an Organization closed, by job slug. They are not in `jobs`. */
+  readonly closed: ReadonlyMap<string, ClosedJob>;
+}
+
+let latest: {
   base: PublishedJobsSnapshot;
-  record: OrganizationJobRecord;
-  value: ComposedJobs;
+  said: OrganizationRecordRead;
+  value: JobsSnapshot;
 } | null = null;
 
-/** Serve `next` from now on. Called by Composition after it reads Organizations. */
-export function adoptOrganizationJobRecord(next: OrganizationJobRecord): void {
-  current = next;
-}
-
-export function resetOrganizationJobRecordForTests(): void {
-  current = EMPTY_ORGANIZATION_JOB_RECORD;
-  composed = null;
-}
-
-function currentComposed(
-  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
-): ComposedJobs | null {
-  if (current.postings.length === 0 && current.adjustments.length === 0) {
-    return null;
+/** The same base and record give the same object, so what is built from it can be kept with it. */
+export function jobsSnapshotFrom(
+  base: PublishedJobsSnapshot,
+  said: OrganizationRecordRead,
+): JobsSnapshot {
+  if (latest?.base !== base || latest.said !== said) {
+    const record = organizationJobRecord(said);
+    const { snapshot, closed } =
+      record.postings.length === 0 && record.adjustments.length === 0
+        ? { snapshot: base, closed: new Map<string, ClosedJob>() }
+        : composeOrganizationJobs(base, record);
+    latest = { base, said, value: { ...snapshot, closed } };
   }
-  if (composed?.base !== base || composed.record !== current) {
-    composed = {
-      base,
-      record: current,
-      value: composeOrganizationJobs(base, current),
-    };
-  }
-  return composed.value;
-}
-
-/**
- * The jobs snapshot every reader uses by default: the sources' snapshot, with
- * what Organizations have said applied. With nothing said it is the source
- * snapshot itself, so a deployment without Organizations reads exactly as
- * before.
- */
-export function currentJobsSnapshot(
-  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
-): PublishedJobsSnapshot {
-  return currentComposed(base)?.snapshot ?? base;
+  return latest.value;
 }
 
 /** An opening an Organization closed, found by its job slug. */
 export function findClosedJob(
   slug: string,
-  base: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+  snapshot: JobsSnapshot,
 ): ClosedJob | null {
-  return currentComposed(base)?.closed.get(slug) ?? null;
+  return snapshot.closed.get(slug) ?? null;
 }

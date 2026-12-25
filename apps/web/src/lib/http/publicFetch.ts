@@ -4,7 +4,12 @@
 
 import { lookup } from "node:dns/promises";
 
-import { isBlockedIPv4, parseIPv4, parseIPv6 } from "./ipAddress.mjs";
+import {
+  hostnameOf,
+  isPublicAddress,
+  isPublicHost,
+  literalFamily,
+} from "./publicAddress";
 
 import {
   fetchPinnedHttp,
@@ -14,86 +19,6 @@ import {
 const MAX_REDIRECTS = 5;
 const DNS_LOOKUP_TIMEOUT_MS = 1_000;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
-
-function isBlockedIPv6(words: readonly number[]): boolean {
-  if (words.length !== 8) {
-    return true;
-  }
-
-  const first = words[0] ?? 0;
-  const allZero = words.every((word) => word === 0);
-  const last = words[7] ?? 0;
-  const loopback = allZero && last === 1;
-  const linkLocal = (first & 0xffc0) === 0xfe80;
-  const uniqueLocal = (first & 0xfe00) === 0xfc00;
-  const multicast = (first & 0xff00) === 0xff00;
-  const second = words[1] ?? 0;
-  const documentation = first === 0x2001 && second === 0x0db8;
-  // Deprecated site-local (fec0::/10) is still routed internally by some hosts.
-  const siteLocal = (first & 0xffc0) === 0xfec0;
-  // Discard-only prefix (100::/64).
-  const discard =
-    first === 0x0100 && words.slice(1, 4).every((word) => word === 0);
-  // Translation and tunnel prefixes embed an IPv4 address that a gateway will
-  // reach on our behalf, including private and metadata ones: NAT64
-  // (64:ff9b::/96 and local-use 64:ff9b:1::/48), 6to4 (2002::/16), and
-  // Teredo (2001::/32). Public sites do not need them.
-  const nat64 = first === 0x0064 && second === 0xff9b;
-  const sixToFour = first === 0x2002;
-  const teredo = first === 0x2001 && second === 0x0000;
-
-  if (
-    allZero ||
-    loopback ||
-    linkLocal ||
-    uniqueLocal ||
-    multicast ||
-    documentation ||
-    siteLocal ||
-    discard ||
-    nat64 ||
-    sixToFour ||
-    teredo
-  ) {
-    return true;
-  }
-
-  const mappedIPv4 =
-    words.slice(0, 5).every((word) => word === 0) && words[5] === 0xffff;
-  const compatibleIPv4 = words.slice(0, 6).every((word) => word === 0);
-  if (mappedIPv4 || compatibleIPv4) {
-    const octets = [
-      (words[6] ?? 0) >> 8,
-      (words[6] ?? 0) & 0xff,
-      (words[7] ?? 0) >> 8,
-      (words[7] ?? 0) & 0xff,
-    ];
-    return compatibleIPv4 || isBlockedIPv4(octets);
-  }
-
-  return false;
-}
-
-function normalizedHostname(url: URL): string {
-  const hostname = url.hostname.toLowerCase().replace(/\.+$/, "");
-  return hostname.startsWith("[") && hostname.endsWith("]")
-    ? hostname.slice(1, -1)
-    : hostname;
-}
-
-function isBlockedHostname(hostname: string): boolean {
-  return (
-    !hostname ||
-    hostname === "localhost" ||
-    hostname.endsWith(".localhost") ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".internal") ||
-    hostname === "metadata" ||
-    hostname === "metadata.google.com" ||
-    hostname === "metadata.google.internal" ||
-    hostname === "instance-data.ec2.internal"
-  );
-}
 
 /**
  * Only the standard web ports. A user-supplied URL must not turn this server
@@ -117,35 +42,7 @@ export function isSafeRemoteUrl(url: URL): boolean {
     return false;
   }
 
-  const hostname = normalizedHostname(url);
-  if (isBlockedHostname(hostname)) {
-    return false;
-  }
-
-  const ipv4 = parseIPv4(hostname);
-  if (ipv4) {
-    return !isBlockedIPv4(ipv4);
-  }
-  if (/^(?:\d+\.)+\d+$/.test(hostname)) {
-    // A numeric hostname that did not normalize to four valid octets is not
-    // a public DNS name; reject alternate integer/short forms defensively.
-    return false;
-  }
-  if (hostname.includes(":")) {
-    return !isBlockedIPv6(parseIPv6(hostname) ?? []);
-  }
-  return true;
-}
-
-function isSafeResolvedAddress(address: string): boolean {
-  const ipv4 = parseIPv4(address);
-  if (ipv4) {
-    return !isBlockedIPv4(ipv4);
-  }
-  if (address.includes(":")) {
-    return !isBlockedIPv6(parseIPv6(address) ?? []);
-  }
-  return false;
+  return isPublicHost(hostnameOf(url));
 }
 
 /** Every address a hostname resolves to; the system resolver unless a test supplies one. */
@@ -161,13 +58,10 @@ export async function resolvePublicAddresses(
   url: URL,
   lookupAddresses: AddressLookup = systemLookup,
 ): Promise<ResolvedPublicAddress[] | null> {
-  const hostname = normalizedHostname(url);
-  // Literal IPs have already been fully classified by isSafeRemoteUrl.
-  if (parseIPv4(hostname)) {
-    return [{ address: hostname, family: 4 }];
-  }
-  if (hostname.includes(":")) {
-    return [{ address: hostname, family: 6 }];
+  const hostname = hostnameOf(url);
+  const family = literalFamily(hostname);
+  if (family) {
+    return isPublicAddress(hostname) ? [{ address: hostname, family }] : null;
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -180,7 +74,7 @@ export async function resolvePublicAddresses(
     if (!addresses || addresses.length === 0) {
       return null;
     }
-    if (!addresses.every(({ address }) => isSafeResolvedAddress(address))) {
+    if (!addresses.every(({ address }) => isPublicAddress(address))) {
       return null;
     }
     return addresses.flatMap(({ address, family }) =>

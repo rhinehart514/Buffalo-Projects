@@ -15,7 +15,7 @@ import {
   WEEK_TOOL_NAMES,
 } from "buffalo-projects-mcp/servers";
 
-import { createPublicMcpServer } from "../../../mcp/publicServer";
+import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 
 afterEach(() => {
   vi.unstubAllEnvs();

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { authoredFields, createTeamOnPageHandlers } from "./handler";
 
-import type { NetworkSubject } from "@/lib/http/networkAuth";
+import type { NetworkSubject } from "@/services/http/networkAuth";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
 import type {
   TeamOnPageCommand,

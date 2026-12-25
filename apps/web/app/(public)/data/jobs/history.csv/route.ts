@@ -1,4 +1,4 @@
-import { jobHistory } from "@/changes/jobHistoryLedger";
+import { jobHistory } from "@/jobs/history/jobHistoryLedger";
 import { jobHistoryCsv } from "@/reports/openJobsData";
 
 /** Built with each deploy; the daily refresh deploys a new history. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compactPay } from "@/map/compactPay";
+import { compactPay } from "@/jobs/compactPay";
 
 import { cleanPayWording, formatCompensation } from "../formatCompensation";
 import type { Compensation, PublishedJob } from "../schema";

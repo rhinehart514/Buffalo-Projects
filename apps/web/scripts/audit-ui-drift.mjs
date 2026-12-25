@@ -547,7 +547,7 @@ export function uiDriftBaselineTotals(baseline) {
   );
 }
 
-export function runUiDriftGrowthCheck({
+function runUiDriftGrowthCheck({
   root = resolve(DEFAULT_ROOT, "../.."),
   baselinePath = "apps/web/scripts/ui-drift-baseline.json",
 } = {}) {
@@ -582,7 +582,7 @@ export function undefinedCustomPropertyErrors(report) {
   return lines;
 }
 
-export function runUiDriftAudit({
+function runUiDriftAudit({
   root = DEFAULT_ROOT,
   baselinePath = join(resolve(root), "scripts/ui-drift-baseline.json"),
   check = false,

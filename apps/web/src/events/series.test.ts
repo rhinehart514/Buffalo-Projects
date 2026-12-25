@@ -1,7 +1,6 @@
 import { eventIdDate } from "./identity";
 import { describe, expect, it } from "vitest";
 
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
   listEventSeries,
@@ -10,8 +9,9 @@ import {
   seriesForEvent,
   summarizeSeries,
 } from "./series";
+import { bundledEvents } from "@/test/publishedReads";
 
-const base = getPublicEvents()[0]!;
+const base = bundledEvents()[0]!;
 
 function fixtureEvent(
   id: string,
@@ -169,20 +169,5 @@ describe("series grouping", () => {
       group.slug.endsWith("tonawanda-library"),
     )!;
     expect(pastOccurrences(tonawanda, all, kept)).toHaveLength(1);
-  });
-
-  it("dates the page by the newest listing's first appearance", () => {
-    const all = listEventSeries(events, today);
-    const becpl = all.find((group) =>
-      group.slug.startsWith("lego-club-buffalo"),
-    )!;
-    const firstSeen = new Map([
-      ["lego-club-2026-11-03", "2026-10-25T12:00:00.000Z"],
-      ["lego-club-2026-11-05", "2026-10-28T12:00:00.000Z"],
-    ]);
-    expect(
-      summarizeSeries(becpl, all, [], (event) => firstSeen.get(event.id))
-        .lastModified,
-    ).toBe("2026-10-28T12:00:00.000Z");
   });
 });

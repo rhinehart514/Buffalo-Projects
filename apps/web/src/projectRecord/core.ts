@@ -6,7 +6,6 @@ import {
   EVENT_KIND_RULES,
   measureDataSchema,
   namedDataSchema,
-  orderDataSchema,
   RECORD_BRIEF_LIMITS,
   type Actor,
   type BriefOp,
@@ -22,10 +21,18 @@ import {
   type RecordProject,
   type RecordSource,
   type SourceKind,
+  sourceKindsWhere,
 } from "@buffalo/schema";
 
 import { checkName } from "./contracts";
-import { nextStageOf, type NextStage } from "./nextStage";
+import {
+  nextStageOf,
+  STAGE_ORDER,
+  STAGE_RULES,
+  type NextStage,
+} from "./nextStage";
+
+import { DAY_MS } from "@/time/duration";
 
 /**
  * Pure rules for the project record. Storage lives in store.ts; nothing here
@@ -359,14 +366,13 @@ export function withoutPerson(
 
 export type Stage = RecordStage;
 
-export { nextStageOf, type NextStage, type NextStageItem } from "./nextStage";
-export const STAGE_ORDER: readonly Stage[] = [
-  "idea",
-  "building",
-  "live",
-  "used",
-  "paid",
-];
+export {
+  nextStageOf,
+  releaseCounts,
+  STAGE_ORDER,
+  type NextStage,
+  type NextStageItem,
+} from "./nextStage";
 
 export interface ProjectState {
   readonly stage: Stage;
@@ -413,7 +419,6 @@ export interface AttentionItem {
   readonly since: string;
 }
 
-const DAY = 86_400_000;
 const MOVEMENT_KINDS = new Set([
   "commit",
   "release",
@@ -424,107 +429,51 @@ const MOVEMENT_KINDS = new Set([
   "note",
 ]);
 
-/**
- * Sources read from an outside service whose releases are people taking
- * part, not something shipped: a video, post or episode out, an event
- * hosted, a product listed, a campaign funded. They count toward Used, never
- * Live; Live stays a deploy, a site that answers, or a version you publish
- * (docs/product.md, 12/15). Stage, readings, the skeleton and health all ask this.
- */
-export const AUDIENCE_KINDS: ReadonlySet<SourceKind> = new Set([
-  "channel",
-  "events",
-  "campaign",
-  "store",
-]);
-
 /** Kinds read from an outside service's public pages, each one's evidence counted as work done. */
-export const OUTSIDE_KINDS: readonly SourceKind[] = [
-  "channel",
-  "package",
-  "events",
-  "campaign",
-  "store",
-];
+export const OUTSIDE_KINDS = sourceKindsWhere(
+  ({ readBy }) => readBy === "page",
+);
 
-/** What a source's own release or deploy counts toward: Used for an audience, else Live. */
-export function releaseCounts(
-  event: Pick<RecordEvent, "kind">,
-  source: Pick<RecordSource, "kind"> | null | undefined,
-): "live" | "used" | null {
-  if (event.kind === "deploy") {
-    return "live";
-  }
-  if (event.kind !== "release") {
-    return null;
-  }
-  return source && AUDIENCE_KINDS.has(source.kind) ? "used" : "live";
-}
+/** How a recognized address is read; null when its service refuses automated reads (refused at paste). */
+export type PublicReader =
+  | "youtube"
+  | "feed"
+  | "podcast"
+  | "shopify"
+  | "npm"
+  | "pypi"
+  | "huggingface"
+  | "luma"
+  | "meetup"
+  | "kickstarter";
 
 /** The Stage evidence reaches: what foldState and a no-account reading both use. */
 export function stageFrom(
   events: readonly RecordEvent[],
   sources: readonly RecordSource[],
 ): Stage {
-  let stage: Stage = "idea";
-  const raise = (next: Stage) => {
-    if (STAGE_ORDER.indexOf(next) > STAGE_ORDER.indexOf(stage)) {
-      stage = next;
-    }
-  };
-  // A commit read from the repository raises it; a repository merely attached
-  // says nothing about whether anyone is working on it.
-  if (events.some((e) => e.kind === "commit")) {
-    raise("building");
-  }
   const sourceById = new Map(sources.map((s) => [s.id, s]));
-  for (const event of events) {
-    const counts = releaseCounts(
-      event,
-      event.sourceId ? sourceById.get(event.sourceId) : null,
-    );
-    if (counts) {
-      raise(counts);
-    }
-    if (event.kind === "reading") {
-      raise("live");
-    }
-    // A real check that passed against an attached site: it answers in public.
-    if (event.kind === "check" && sources.some((s) => s.kind === "site")) {
-      const check = checkDataSchema.safeParse(event.data).data;
-      if (check?.result === "pass" && !check.simulated) {
-        raise("live");
-      }
-    }
-    if (event.kind === "measure") {
-      const data = measureDataSchema.safeParse(event.data).data;
-      if (
-        data &&
-        /^(users?|customers?|installs?|units in field)$/iu.test(data.name) &&
-        data.value > 0
-      ) {
-        raise("used");
-      }
-    }
-    if (event.kind === "order") {
-      const data = orderDataSchema.safeParse(event.data).data;
-      if (data?.live && data.amount > 0) {
-        raise("paid");
-      }
+  let stage: Stage = "idea";
+  for (const rule of STAGE_RULES) {
+    if (
+      STAGE_ORDER.indexOf(rule.to) > STAGE_ORDER.indexOf(stage) &&
+      events.some((event) =>
+        rule.counts(
+          event,
+          event.sourceId ? sourceById.get(event.sourceId) : undefined,
+          sources,
+        ),
+      )
+    ) {
+      stage = rule.to;
     }
   }
   return stage;
 }
 
 /**
- * Whether a source itself stands behind this event: the source's own adapter
- * wrote it. Anyone with
- * access can set `sourceId` on a note or a typed measure, so naming a source
- * proves nothing; only who wrote it does.
- */
-/**
  * A waiting source nothing is read from: an outside service's page before its
- * code shows. A GitHub repository is read while it waits (12/18), so its own
+ * code shows. A GitHub repository is read while it waits, so its own
  * people see its work the day they add it; only its address and what counts
  * for others wait on it being shown to be theirs.
  */
@@ -539,6 +488,11 @@ export function countsInPublic(
   return source.countsPublicly && !source.proof;
 }
 
+/**
+ * Whether a source itself stands behind this event: the source's own adapter
+ * wrote it. Anyone with access can set `sourceId` on a note or a typed
+ * measure, so naming a source proves nothing; only who wrote it does.
+ */
 export function sourceStandsBehind(
   event: RecordEvent,
   source: RecordSource | null,
@@ -619,8 +573,8 @@ export function foldState(input: {
   const quiet =
     input.project.status === "active" &&
     (movement === null
-      ? Date.parse(input.project.createdAt) < now.getTime() - 14 * DAY
-      : Date.parse(movement) < now.getTime() - 14 * DAY);
+      ? Date.parse(input.project.createdAt) < now.getTime() - 14 * DAY_MS
+      : Date.parse(movement) < now.getTime() - 14 * DAY_MS);
   const measures = current
     .flatMap((e) => {
       const d =
@@ -669,7 +623,7 @@ export function foldState(input: {
   for (const event of live) {
     if (
       event.actor.kind === "agent" &&
-      Date.parse(event.recordedAt) > now.getTime() - DAY
+      Date.parse(event.recordedAt) > now.getTime() - DAY_MS
     ) {
       const held = agents.get(event.actor.keyId);
       if (!held || held.at < event.recordedAt) {
@@ -702,7 +656,7 @@ export function foldState(input: {
         Number(a.simulated) - Number(b.simulated) ||
         a.name.localeCompare(b.name),
     );
-  const today = Math.floor(now.getTime() / DAY);
+  const today = Math.floor(now.getTime() / DAY_MS);
   const perDay = new Map<number, number>();
   for (const event of live) {
     // Bookkeeping, an agent's cursor and history of retired kinds never count.
@@ -710,7 +664,7 @@ export function foldState(input: {
     if (rule.internal || rule.retired || event.kind === "focus") {
       continue;
     }
-    const daysAgo = today - Math.floor(Date.parse(event.at) / DAY);
+    const daysAgo = today - Math.floor(Date.parse(event.at) / DAY_MS);
     perDay.set(daysAgo, (perDay.get(daysAgo) ?? 0) + 1);
   }
   const activity = Array.from(
@@ -954,3 +908,18 @@ export function storedTrendDay(day: TrendDay) {
 /** Who wrote the legacy migration's records. */
 export const MIGRATION_JOB = "migration";
 export const MIGRATION_AGENT_KEY = "migration";
+
+/**
+ * A project as readers see it: the brief's kept lines only. Stored proposed
+ * lines and boundaries stay in storage for the release before 12/12.
+ */
+export function ownersNotes(project: RecordProject): RecordProject {
+  return {
+    ...project,
+    brief: {
+      version: project.brief.version,
+      lines: project.brief.lines.filter((line) => line.state === "kept"),
+      boundaries: {},
+    },
+  };
+}

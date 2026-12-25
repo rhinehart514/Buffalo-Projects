@@ -8,6 +8,7 @@ import { useEffect } from "react";
 
 import type { People } from "@/projectRecord/contracts";
 import { ruleWords } from "@/projectRecord/handoffRules";
+import { DAY_MS } from "@/time/duration";
 
 /*
  * How a handoff reads to the people on its project: who each side is, whose
@@ -17,8 +18,6 @@ import { ruleWords } from "@/projectRecord/handoffRules";
 
 /** The job a move made from a private link is recorded under (handoffs.ts). */
 const OUTSIDE_JOB = "outside";
-
-const DAY_MS = 86_400_000;
 
 export const SHORT_DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",

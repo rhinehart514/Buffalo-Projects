@@ -1,8 +1,8 @@
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { sendNotices } from "@/notices/store";
 import { configuredMailer } from "@/services/mailer";
-import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

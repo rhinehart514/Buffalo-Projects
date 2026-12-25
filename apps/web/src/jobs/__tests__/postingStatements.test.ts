@@ -13,7 +13,7 @@ import {
   STATEMENT_FIELDS,
   statementRows,
 } from "../postingStatements";
-import { PUBLIC_STATEMENT_FIELDS } from "../publicJobSchema";
+import { PublicJobFactsSchema } from "../publicJobSchema";
 
 const read = (markdown: string, title = "Associate") =>
   allStatements({ title, markdown });
@@ -180,9 +180,9 @@ describe("posting statements", () => {
   });
 
   it("serves exactly the published fields in the public job record", () => {
-    expect([...PUBLIC_STATEMENT_FIELDS].sort()).toEqual(
-      STATEMENT_FIELDS.filter((field) => PUBLISHED_STATEMENTS[field]).sort(),
-    );
+    expect(
+      STATEMENT_FIELDS.filter((field) => field in PublicJobFactsSchema.shape),
+    ).toEqual(STATEMENT_FIELDS.filter((field) => PUBLISHED_STATEMENTS[field]));
   });
 
   it("shows a shift on the job page once", () => {

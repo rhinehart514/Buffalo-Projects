@@ -6,7 +6,7 @@ import {
   organizationClaimRequestId,
   OrganizationClaimRequestError,
 } from "./claimRequests";
-import { organizationRecordFixture } from "./testFixtures";
+import { organizationRecordFixture } from "@/organizationRecord/testFixtures";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 

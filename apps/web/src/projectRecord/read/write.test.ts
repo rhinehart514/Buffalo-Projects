@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { agentHelp } from "../agentHelp";
-import { personGrant, readProjectSources, readSourcedEvents } from "../store";
+import { readSourcedEvents } from "../sourceReadStore";
+import { personGrant, readProjectSources } from "../store";
 
 import { addRepoProject } from "./claim";
 import { backfillRepoHistory } from "./refresh";

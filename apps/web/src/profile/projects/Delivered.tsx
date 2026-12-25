@@ -7,7 +7,7 @@ import { CheckCircle, UserCheck } from "@/icons";
 import { SHORT_DAY } from "@/profile/public/record/handoffWords";
 
 /*
- * What you delivered (12/17): the asks you or your agents finished, each
+ * What you delivered: the asks you or your agents finished, each
  * with where it was asked, by whom, and what closed it. Private to you, and
  * deleted with your account. A list, never a score.
  */

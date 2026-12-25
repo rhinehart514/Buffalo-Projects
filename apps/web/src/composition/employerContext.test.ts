@@ -7,7 +7,7 @@ import { buildOrganizationPublicProjection } from "@/organizations/projections";
 import {
   ORGANIZATION_NOW,
   organizationRecordFixture,
-} from "@/organizations/testFixtures";
+} from "@/organizationRecord/testFixtures";
 
 const role = (title: string) => ({
   recordType: "jobs.opening" as const,

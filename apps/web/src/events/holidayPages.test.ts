@@ -11,10 +11,10 @@ import {
   venueAndTown,
 } from "./holidayPages";
 import { HOLIDAY_THEMES, findHolidayTheme } from "./holidays";
-import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { bundledEvents } from "@/test/publishedReads";
 
 const TODAY = "2026-10-30";
 const UPDATED = "2026-10-30T11:28:38.042Z";
@@ -416,22 +416,16 @@ describe("holiday hub", () => {
     ]);
   });
 
-  it("puts the hub and indexable themes in the sitemap, dated by first sight", () => {
-    const seen = (item: PublishedEvent) =>
-      item.id === "pops"
-        ? "2026-10-29T00:00:00.000Z"
-        : "2026-10-01T00:00:00.000Z";
-    expect(indexableHolidayPages(EVENTS, TODAY, seen)).toEqual([
-      { path: "/events/holidays", lastModified: "2026-10-29T00:00:00.000Z" },
-      {
-        path: "/events/holidays/thanksgiving",
-        lastModified: "2026-10-01T00:00:00.000Z",
-      },
-      {
-        path: "/events/holidays/nutcracker-and-holiday-shows",
-        lastModified: "2026-10-29T00:00:00.000Z",
-      },
+  it("puts the hub and indexable themes in the sitemap, each with its events", () => {
+    const pages = indexableHolidayPages(EVENTS, TODAY);
+    expect(pages.map((page) => page.path)).toEqual([
+      "/events/holidays",
+      "/events/holidays/thanksgiving",
+      "/events/holidays/nutcracker-and-holiday-shows",
     ]);
+    expect(
+      pages.map((page) => page.events.some((event) => event.id === "pops")),
+    ).toEqual([true, false, true]);
     expect(indexableHolidayPages(EVENTS.slice(0, 2), TODAY)).toEqual([]);
   });
 
@@ -450,8 +444,6 @@ describe("holiday hub", () => {
   });
 
   it("never shares an id with the holidays route", () => {
-    expect(getPublicEvents().some((item) => item.id === "holidays")).toBe(
-      false,
-    );
+    expect(bundledEvents().some((item) => item.id === "holidays")).toBe(false);
   });
 });

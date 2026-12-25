@@ -10,7 +10,7 @@ import type { ReceivedEmail } from "./resend";
 import { signPayload } from "./signature";
 import { createInboxStore } from "./store";
 
-import type { OrganizationRecordV1 } from "@/organizations/contracts";
+import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
 import type { JevRunner } from "@/services/jev";
 import { agreeableJev } from "@/test/fakeJev";
 import { createFirestoreFixture } from "@/test/firestoreFixture";

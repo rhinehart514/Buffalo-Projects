@@ -22,7 +22,7 @@ import type { GoogleNotification } from "./notificationContract";
 import type { SearchNotificationPlan } from "./plan";
 import { scheduleGoogleBatch, type SentLog } from "./sentLog";
 
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 
 export interface NotifyDependencies {
   env: Readonly<Record<string, string | undefined>>;

@@ -1,14 +1,11 @@
+import { EVENT_CATEGORIES } from "@buffalo/schema";
 import { z } from "zod";
 
 import { builderFitQuestion } from "./builderFit";
 import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import type { FeedAttempt } from "./merge";
-import {
-  RELEVANCE_CATEGORIES,
-  RELEVANCE_CATEGORY_LABELS,
-  type EventRelevance,
-} from "./schema";
+import { RELEVANCE_CATEGORY_LABELS, type EventRelevance } from "./schema";
 import { pickSpan, spanChoice } from "./spanChoice";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
@@ -29,7 +26,7 @@ import {
 } from "@/services/jev";
 
 /** The category question's options: every record category, or none of them. */
-export const RELEVANCE_CHOICES = [...RELEVANCE_CATEGORIES, "none"] as const;
+export const RELEVANCE_CHOICES = [...EVENT_CATEGORIES, "none"] as const;
 
 export const RELEVANCE_QUESTIONS = {
   category: choiceFromEnum(

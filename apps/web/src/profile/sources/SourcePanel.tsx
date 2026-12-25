@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyConnector } from "@buffalo/schema";
+import { KEY_CONNECTORS, type KeyConnector } from "@buffalo/schema";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { connectYourSource, type ConnectorOffer } from "./actions";
@@ -9,11 +9,8 @@ import { CoverageTiles } from "./CoverageMap";
 import styles from "./sources.module.css";
 
 import { Link } from "@/components/common/Link";
-import {
-  BrandMark,
-  SourceStamp,
-  StageGlyph,
-} from "@/components/patterns/Instrument";
+import { BrandMark, StageGlyph } from "@/components/patterns/Instrument";
+import { SourceStamp } from "@/components/patterns/PageHead";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekSection } from "@/components/patterns/Peek";
 import { Sheet } from "@/components/patterns/Sheet";
@@ -29,7 +26,7 @@ import type { SourceRow } from "@/projectRecord/connectors/connect";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
- * A project's sources beside the map (the Workbench idea, 12/14): its cells
+ * A project's sources beside the map (the Workbench idea): its cells
  * as tiles, the key field in place (no pop-up), outlining the cells the key
  * fills before Connect is pressed, then each source it reads. The same
  * panel answers an agent's consent link (?connect=stripe&project=…).
@@ -53,9 +50,10 @@ export function needsYou(row: SourceRow): boolean {
   );
 }
 
-const NAMES: Record<KeyConnector, string> = {
-  stripe: "Stripe",
-  plausible: "Plausible",
+/** What each service calls its read-only key, and how one looks. */
+const KEYS: Record<KeyConnector, { label: string; placeholder: string }> = {
+  stripe: { label: "Restricted key", placeholder: "rk_live_…" },
+  plausible: { label: "Stats API key", placeholder: "Paste the key" },
 };
 
 export function SourcePanel({
@@ -145,7 +143,7 @@ export function SourcePanel({
                 onClick={() => onPick(item.project.id, o.connector)}
               >
                 <BrandMark name={o.connector} label={o.name} size={16} />
-                {NAMES[o.connector]}
+                {KEY_CONNECTORS[o.connector].name}
               </Button>
             ))}
           </div>
@@ -197,7 +195,7 @@ export function SourcePanel({
                     <SourceStamp
                       from={row.label}
                       checkedAt={row.lastReadAt}
-                      size="row"
+                      look="row"
                     />
                   )}
                   {row.canChange ? (
@@ -313,7 +311,7 @@ function KeyForm({
     <form className={styles["keyForm"]} onSubmit={(e) => void submit(e)}>
       <label className={styles["line"]}>
         <span className={styles["lineLabel"]}>
-          {offer.connector === "stripe" ? "Restricted key" : "Stats API key"}
+          {KEYS[offer.connector].label}
         </span>
         <Input
           ref={field}
@@ -322,9 +320,7 @@ function KeyForm({
           spellCheck={false}
           value={key}
           onChange={(e) => setKey(e.target.value)}
-          placeholder={
-            offer.connector === "stripe" ? "rk_live_…" : "Paste the key"
-          }
+          placeholder={KEYS[offer.connector].placeholder}
         />
       </label>
       {offer.needsSite ? (

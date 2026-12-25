@@ -1,6 +1,7 @@
 import type { MapQuestion } from "./mapQuestions";
-import type { PublicMapFieldProjection } from "./projections";
 import { PublicMapShell } from "./PublicMapShell";
+
+import type { PublicMapFieldProjection } from "@/search/projections";
 
 export interface PublicMapPageProps {
   readonly field: PublicMapFieldProjection;

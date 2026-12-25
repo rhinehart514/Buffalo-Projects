@@ -14,6 +14,7 @@ import { HostThrottle, type HostLimit } from "@/lib/http/hostThrottle";
 import type { RobotsGuard } from "@/lib/http/robots";
 import { htmlToMarkdown } from "@/services/pageText";
 import { sourceCalendarDate } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /**
  * One read of an event's own source page, shared by the Meetup venue reader,
@@ -198,7 +199,7 @@ export function matchPageEvent(
     if (start && end) {
       const span =
         (Date.parse(`${end}T12:00:00Z`) - Date.parse(`${start}T12:00:00Z`)) /
-        86_400_000;
+        DAY_MS;
       return span <= SERIES_SPAN_DAYS;
     }
     return true;

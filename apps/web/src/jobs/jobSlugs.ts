@@ -6,8 +6,7 @@
  * the posting's source identity: `tops-markets-cashier-1x2y3z`.
  */
 
-/** Source ids of openings an Organization's own team posted on Buffalo Projects. */
-export const ORGANIZATION_SOURCE_PREFIX = "organization:";
+import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
 
 const SLUG_LIMIT = 72;
 

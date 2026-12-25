@@ -1,7 +1,7 @@
 import type { AlertPreferences } from "@/alerts/contracts";
 import { alertPage, respondWithPage } from "@/alerts/pages";
 import { verifyAlertsUnsubscribeToken } from "@/alerts/unsubscribeToken";
-import { getSiteUrl } from "@/utils/env";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { logger } from "@/utils/logger";
 
 export interface RouteParams {

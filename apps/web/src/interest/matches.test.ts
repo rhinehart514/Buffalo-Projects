@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { Interest } from "./contracts";
 import {
   matchInterests,
-  titleFromLabel,
   type MatchableEvent,
   type MatchableJob,
 } from "./matches";
+import { interestRole, roleOfJob } from "./role";
+
+import { jobSlug } from "@/jobs/publicPresentation";
+import { jobsWith } from "@/test/publishedReads";
 
 const now = new Date("2026-11-15T12:00:00.000Z");
 const ASKED = "2026-11-01T12:00:00.000Z";
@@ -46,7 +49,7 @@ function event(id: string, over: Partial<MatchableEvent> = {}): MatchableEvent {
 
 function job(id: string, over: Partial<MatchableJob> = {}): MatchableJob {
   return {
-    id,
+    id: `greenhouse:${id}`,
     title: "Machinist",
     employer: "Moog",
     organizationId: "org-moog",
@@ -59,7 +62,7 @@ function job(id: string, over: Partial<MatchableJob> = {}): MatchableJob {
 
 const ledgerOf = (ids: string[], at = AFTER) => ({
   jobs: Object.fromEntries(
-    ids.map((id) => [id, { firstSeenAt: at, removedAt: null }]),
+    ids.map((id) => [`greenhouse:${id}`, { firstSeenAt: at, removedAt: null }]),
   ),
   events: Object.fromEntries(
     ids.map((id) => [id, { firstSeenAt: at, removedAt: null }]),
@@ -155,7 +158,7 @@ describe("job notify", () => {
       ledger: ledgerOf(["moog-2", "moog-3"]),
       now,
     });
-    expect(match).toMatchObject({ kind: "job", id: "moog-2" });
+    expect(match).toMatchObject({ kind: "job", id: "greenhouse:moog-2" });
   });
 
   it("does not match another employer, the same job, or a person's own label without a title", () => {
@@ -204,7 +207,7 @@ describe("expiry, dedupe, level", () => {
       matchInterests({
         ...args,
         interests: [jobInterest],
-        told: { "job:moog-1": ["moog-2"] },
+        told: { "job:moog-1": ["greenhouse:moog-2"] },
       }),
     ).toEqual([]);
   });
@@ -219,12 +222,52 @@ describe("expiry, dedupe, level", () => {
   });
 });
 
-describe("titleFromLabel", () => {
-  it("reads title and employer from the stored label", () => {
-    expect(titleFromLabel("Head of Sales at Foo at Bar")).toEqual({
+describe("the role an interest is about", () => {
+  it("is the one its posting said, whatever the label reads as", () => {
+    const [match] = matchInterests({
+      interests: [
+        interest({
+          target: { kind: "job", id: "wbc-1", organizationId: "org-wbc" },
+          label: "Program Lead at Women's Business Center at Canisius",
+          role: {
+            title: "Program Lead",
+            employer: "Women's Business Center at Canisius",
+          },
+        }),
+      ],
+      jobs: [
+        job("wbc-2", {
+          title: "Program Lead",
+          employer: "Women's Business Center at Canisius",
+          organizationId: "org-wbc",
+        }),
+      ],
+      events: [],
+      ledger: ledgerOf(["wbc-2"]),
+      now,
+    });
+    expect(match).toMatchObject({
+      id: "greenhouse:wbc-2",
+      because: "Women's Business Center at Canisius posted Program Lead again",
+    });
+  });
+
+  it("is read from the label on interests kept before roles were stored", () => {
+    expect(interestRole({ label: "Head of Sales at Foo at Bar" })).toEqual({
       title: "Head of Sales at Foo",
       employer: "Bar",
     });
-    expect(titleFromLabel("Machinist")).toBeNull();
+    expect(interestRole({ label: "Machinist" })).toBeNull();
+  });
+
+  it("comes from the posting its id names", () => {
+    const jobs = jobsWith({});
+    const posting = jobs.jobs.find((each) => each.title && each.employer)!;
+    const at = new Date(posting.checkedAt);
+    expect(roleOfJob(jobSlug(posting), jobs, at)).toEqual({
+      title: posting.title,
+      employer: posting.employer,
+    });
+    expect(roleOfJob("nothing-here", jobs, at)).toBeNull();
   });
 });

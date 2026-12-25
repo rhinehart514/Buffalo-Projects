@@ -3,14 +3,15 @@ import "server-only";
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { EMPLOYER_EMAILS_COLLECTION } from "./storagePaths";
-
+import { ANSWER_FRESH_DAYS } from "@/organizationRecord/employerAnswer";
+import { EMPLOYER_EMAILS_COLLECTION } from "@/organizationRecord/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
+import { DAY_MS } from "@/time/duration";
 
 // employerEmails/{organizationId}   when we last emailed its people, and whether they said stop
 
-/** At most one email in this long, whatever it is about. */
-export const EMAIL_EVERY_DAYS = 30;
+/** At most one email in this long, whatever it is about: as often as answers go stale. */
+const EMAIL_EVERY_DAYS = ANSWER_FRESH_DAYS;
 
 const employerEmailsSchema = z.object({
   lastEmailedAt: z.string().datetime().nullable().default(null),
@@ -51,7 +52,7 @@ export function createEmployerEmailStore(db: Firestore = adminDb) {
         const since = current.lastEmailedAt
           ? now.getTime() - Date.parse(current.lastEmailedAt)
           : Infinity;
-        if (current.stoppedAt || since < EMAIL_EVERY_DAYS * 86_400_000) {
+        if (current.stoppedAt || since < EMAIL_EVERY_DAYS * DAY_MS) {
           return null;
         }
         tx.set(document, { ...current, lastEmailedAt: now.toISOString() });

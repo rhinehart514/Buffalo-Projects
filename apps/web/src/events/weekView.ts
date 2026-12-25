@@ -19,6 +19,28 @@ export function isFreeCard(card: {
   return card.topics.includes("free");
 }
 
+/** A card, or a host's cards folded into one stack. */
+type ItemOf<Card> =
+  | { readonly kind: "card"; readonly card: Card }
+  | {
+      readonly kind: "stack";
+      readonly stack: {
+        readonly start: number | null;
+        readonly cards: readonly Card[];
+      };
+    };
+
+export function itemCards<Card>(item: ItemOf<Card>): readonly Card[] {
+  return item.kind === "card" ? [item.card] : item.stack.cards;
+}
+
+/** Minutes after midnight; -1, so ahead of every timed one, with no time. */
+export function itemStart(
+  item: ItemOf<{ readonly start: number | null }>,
+): number {
+  return (item.kind === "card" ? item.card.start : item.stack.start) ?? -1;
+}
+
 /** The parts of the week a link can open on: `/events?when=today|weekend`. */
 export const WEEK_WHEN = ["today", "weekend"] as const;
 export type WeekWhen = (typeof WEEK_WHEN)[number];

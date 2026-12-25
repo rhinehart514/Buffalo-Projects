@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  changedSinceSaved,
+  changedSinceSaved as compare,
   type SavedWatch,
   watchListing,
   watchOf,
@@ -19,7 +19,36 @@ function organization(openings: { id: string; deadline: string | null }[]) {
   return watchOf({ kind: "job", locationLabel: "", facts: [], openings });
 }
 
+const changedSinceSaved = (
+  saved: SavedWatch,
+  current: SavedWatch | null,
+  roleClosed = (_id: string) => true,
+) => compare(saved, current, roleClosed);
+
 describe("changedSinceSaved", () => {
+  it("doesn't call a role closed when its source couldn't be read", () => {
+    const openings = [
+      { id: "a", deadline: null },
+      { id: "b", deadline: null },
+    ];
+    expect(
+      changedSinceSaved(
+        { kind: "job", openings },
+        organization([{ id: "a", deadline: null }]),
+        () => false,
+      ),
+    ).toEqual([]);
+  });
+
+  it("says a program's opening date moved, and nothing for a save without one", () => {
+    const opens = (opensAt: string | null) =>
+      watchListing("funding", { date: null, detail: null, opensAt });
+    expect(changedSinceSaved(opens("2027-01-11"), opens("2027-01-20"))).toEqual(
+      ["opens later"],
+    );
+    expect(changedSinceSaved(opens(null), opens("2027-01-20"))).toEqual([]);
+  });
+
   const savedEvent: SavedWatch = {
     kind: "event",
     when: "Fri, Dec 18, 6 PM",
@@ -36,6 +65,27 @@ describe("changedSinceSaved", () => {
     expect(
       changedSinceSaved(savedEvent, event("Sat, Dec 19, 7 PM", "Canalside")),
     ).toEqual(["new time", "new place"]);
+  });
+
+  it("says nothing when only the words for a time, pay or an amount changed", () => {
+    expect(
+      changedSinceSaved(
+        { ...savedEvent, when: "2026-12-18 6:00 PM to 8:00 PM" },
+        event("2026-12-18 6 PM - 8 PM", "Silo City"),
+      ),
+    ).toEqual([]);
+    for (const [kind, was, now] of [
+      ["job", "$24.50–30/hr", "$24.50 to $30 an hour"],
+      ["funding", "Up to $25,000", "Up to $25K"],
+    ] as const) {
+      expect(
+        changedSinceSaved(
+          watchListing(kind, { date: null, detail: was }),
+          watchListing(kind, { date: null, detail: now }),
+        ),
+        kind,
+      ).toEqual([]);
+    }
   });
 
   it("counts new and closed roles and a closing date that moved earlier", () => {

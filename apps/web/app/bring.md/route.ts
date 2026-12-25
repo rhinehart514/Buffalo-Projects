@@ -1,4 +1,4 @@
-import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import { BRING_MAX } from "@/projectRecord/repoName";
 

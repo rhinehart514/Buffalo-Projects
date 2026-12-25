@@ -5,7 +5,6 @@ import { FixtureSection, Screen } from "./FixtureSection";
 import { Audience } from "@/components/patterns/Audience";
 import {
   Age,
-  BulletBar,
   FacePile,
   Metric,
   NoValue,
@@ -62,10 +61,8 @@ function BoardCellStates() {
         </div>
       </FixtureSection>
 
-      <FixtureSection title="BulletBar and WeekMetric">
+      <FixtureSection title="WeekMetric">
         <div className="flex flex-wrap items-center gap-6">
-          <BulletBar value={1.2} low={0.5} label="Pace vs. usual" />
-          <BulletBar value={0.3} low={0.5} label="Pace vs. usual" />
           <WeekMetric week={42} before={30} unit="people" />
           <WeekMetric week={0} before={12} unit="sales" />
         </div>

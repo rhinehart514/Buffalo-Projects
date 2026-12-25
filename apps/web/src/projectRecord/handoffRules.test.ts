@@ -13,7 +13,6 @@ import {
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { RecordRuleBroken } from "./core";
 import {
-  WAITED_DAYS,
   routeKindOf,
   routesFor,
   scopeKey,
@@ -35,7 +34,6 @@ import {
   type HandoffRead,
 } from "./handoffStore";
 import { nextFor, planRuleHandoff, waitedMove } from "./handoffs";
-import { ESCALATE_DAYS } from "./queue";
 import {
   attachSource,
   changeProjectMembers,
@@ -559,10 +557,6 @@ describe("standing routes", () => {
 });
 
 describe("the waited rule", () => {
-  it("waits as long as Needs you does before raising an ask", () => {
-    expect(WAITED_DAYS).toBe(ESCALATE_DAYS);
-  });
-
   it("hands a handoff back to who asked after three days, once, and only while it is on", async () => {
     const { db, projectId } = await setup();
     const made = await createHandoff(

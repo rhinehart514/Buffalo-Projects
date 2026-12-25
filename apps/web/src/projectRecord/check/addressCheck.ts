@@ -18,91 +18,37 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { connect } from "node:tls";
 
+import {
+  CERTIFICATE_WARN_DAYS,
+  onPlatform,
+  pageAnswer,
+  pageSignals,
+  SLOW_ANSWER_MS,
+  type PageSignals,
+} from "@buffalo/schema";
+
 import { recognizePublic, readPublicSource } from "../read/public";
 
 import { githubRepoOf, nameFor, normalizeAddress } from "./linkAddress";
-import { productState, type ProductState } from "./productState";
+import { CHECK_DAYS, productState, type ProductState } from "./productState";
 
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { fetchPinnedHttp } from "@/lib/http/pinnedHttpFetch";
+import { isPublicAddress, isPublicSiteName } from "@/lib/http/publicAddress";
 import { timeAgo } from "@/time/ago";
+import { DAY_MS } from "@/time/duration";
 
 const USER_AGENT =
   "BuffaloProjectsCheck/1.0 (+https://buffaloprojects.com/check)";
 const FETCH_TIMEOUT_MS = 8_000;
 const MAX_HOPS = 3;
 const MAX_HTML_BYTES = 1_000_000;
-const SLOW_MS = 3_000;
-const CERTIFICATE_WARN_DAYS = 14;
 const CACHE_MS = 10 * 60_000;
 const CACHE_LIMIT = 300;
 /** Fresh checks one server runs in an hour, whoever asks: each reads a few pages elsewhere. */
 const FRESH_CHECKS_PER_HOUR = 240;
 
-/**
- * Hosts whose pages belong to a platform, not the person: a channel, a shop, a
- * profile. Their certificate, sitemap and redirects are the platform's, so a
- * check of one of their pages reports only what the page itself showed.
- */
-const PLATFORM_HOSTS = new Set([
-  "youtube.com",
-  "instagram.com",
-  "tiktok.com",
-  "x.com",
-  "twitter.com",
-  "facebook.com",
-  "linkedin.com",
-  "threads.net",
-  "bsky.app",
-  "etsy.com",
-  "indiegogo.com",
-  "kickstarter.com",
-  "eventbrite.com",
-  "meetup.com",
-  "lu.ma",
-  "luma.com",
-  "npmjs.com",
-  "pypi.org",
-  "huggingface.co",
-  "substack.com",
-  "medium.com",
-  "podcasts.apple.com",
-  "open.spotify.com",
-  "bandcamp.com",
-  "itch.io",
-  "patreon.com",
-  "gumroad.com",
-  "linktr.ee",
-  "behance.net",
-  "dribbble.com",
-  "soundcloud.com",
-  "twitch.tv",
-]);
-
-/** True when the address is a page on someone else's platform. */
-export function onPlatform(url: URL): boolean {
-  const host = url.hostname.toLowerCase().replace(/^(?:www|m)\./u, "");
-  for (const platform of PLATFORM_HOSTS) {
-    if (host === platform || host.endsWith(`.${platform}`)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 const SIGN_IN_TITLE =
   /^(?:log ?in|sign ?in|sign up)\b|\b(?:log ?in|sign ?in) (?:to|•|\||-)/iu;
-
-const HOSTNAME =
-  /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/i;
-
-// Hosts that mean "a stranger can pay here". Read from the raw HTML, so a
-// checkout drawn by script can be missed; the line says what was found, never
-// that nothing exists. Each host must end where the address's host ends, so
-// `buy.stripe.com.example.net` is not read as Stripe.
-const CHECKOUT_RE =
-  /https?:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|[a-z0-9-]+\.gumroad\.com|gumroad\.com\/l|[a-z0-9-]+\.lemonsqueezy\.com|checkout\.paddle\.com|(?:www\.)?paypal\.com\/(?:cgi-bin|checkoutnow|ncp)|square\.link|checkout\.square\.site|buy\.polar\.sh|polar\.sh\/checkout|[a-z0-9-]+\.myshopify\.com|(?:www\.)?etsy\.com\/(?:shop|listing))(?=[/?#"'\s<>)]|$)[^\s"'<>)]*/gi;
-const PRICE_RE = /\$\s?\d{1,5}(?:\.\d{2})?/g;
 
 export type CheckLineTone = "good" | "problem" | "fact";
 
@@ -174,115 +120,15 @@ export interface AddressCheckDeps {
 // ---------------------------------------------------------------------------
 // Which addresses may be read
 
-/** True for loopback, private, link-local, carrier-grade NAT and reserved ranges. */
-export function isPrivateAddress(address: string): boolean {
-  const version = isIP(address);
-  if (version === 4) {
-    const [a = 0, b = 0] = address.split(".").map(Number);
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      a >= 224 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 192 && b === 0) ||
-      (a === 198 && (b === 18 || b === 19))
-    );
-  }
-  if (version === 6) {
-    const words = ipv6Words(address);
-    if (!words) {
-      return true;
-    }
-    const [w0 = 0, w1 = 0, w2 = 0, w3 = 0, w4 = 0, w5 = 0, w6 = 0, w7 = 0] =
-      words;
-    const embedded = `${w6 >> 8}.${w6 & 0xff}.${w7 >> 8}.${w7 & 0xff}`;
-    const zeroHead = w0 === 0 && w1 === 0 && w2 === 0 && w3 === 0;
-    // ::/96 (unspecified, loopback, IPv4-compatible): never a public host.
-    if (zeroHead && w4 === 0 && w5 === 0) {
-      return true;
-    }
-    // ::ffff:0:0/96 (IPv4-mapped) and ::ffff:0:0:0/96 (IPv4-translated), in any spelling.
-    if (
-      zeroHead &&
-      ((w4 === 0 && w5 === 0xffff) || (w4 === 0xffff && w5 === 0))
-    ) {
-      return isPrivateAddress(embedded);
-    }
-    // 6to4 carries an IPv4 address in its second and third words.
-    if (w0 === 0x2002) {
-      return isPrivateAddress(
-        `${w1 >> 8}.${w1 & 0xff}.${w2 >> 8}.${w2 & 0xff}`,
-      );
-    }
-    return (
-      // NAT64 (64:ff9b::/96 and the local-use 64:ff9b:1::/48) reaches IPv4 by translation.
-      (w0 === 0x64 && w1 === 0xff9b) ||
-      // Discard-only 100::/64.
-      (w0 === 0x100 && w1 === 0 && w2 === 0 && w3 === 0) ||
-      // Teredo 2001::/32 and documentation 2001:db8::/32.
-      (w0 === 0x2001 && (w1 === 0 || w1 === 0xdb8)) ||
-      // Unique local fc00::/7, link-local fe80::/10, old site-local fec0::/10, multicast ff00::/8.
-      (w0 & 0xfe00) === 0xfc00 ||
-      (w0 & 0xffc0) === 0xfe80 ||
-      (w0 & 0xffc0) === 0xfec0 ||
-      (w0 & 0xff00) === 0xff00
-    );
-  }
-  return true;
-}
-
-/** An IPv6 address as its eight 16-bit words, whatever its spelling; null when unreadable. */
-function ipv6Words(address: string): number[] | null {
-  let text = address.toLowerCase().replace(/%.*$/u, "");
-  const dotted = text.match(/^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$/u);
-  if (dotted) {
-    const [a, b, c, d] = dotted.slice(2).map(Number) as [
-      number,
-      number,
-      number,
-      number,
-    ];
-    if ([a, b, c, d].some((part) => part > 255)) {
-      return null;
-    }
-    text = `${dotted[1]}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
-  }
-  const halves = text.split("::");
-  if (halves.length > 2) {
-    return null;
-  }
-  const head = halves[0] ? halves[0].split(":") : [];
-  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
-  const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
-  if (fill < 0) {
-    return null;
-  }
-  const words = [...head, ...Array<string>(fill).fill("0"), ...tail].map(
-    (word) => (/^[0-9a-f]{1,4}$/u.test(word) ? Number.parseInt(word, 16) : NaN),
-  );
-  return words.length === 8 && words.every((word) => !Number.isNaN(word))
-    ? words
-    : null;
-}
-
 /** An http(s) address on a public-looking hostname: never an IP, a port or a login. */
 export function readableUrl(value: string, base?: string): URL | null {
   try {
     const url = new URL(value, base);
-    const host = url.hostname;
     return (url.protocol === "https:" || url.protocol === "http:") &&
       !url.username &&
       !url.password &&
       !url.port &&
-      HOSTNAME.test(host) &&
-      !/^[\d.]+$/.test(host) &&
-      !/(^localhost$|\.localhost$|\.local$|\.internal$|\.home\.arpa$)/i.test(
-        host,
-      )
+      isPublicSiteName(url.hostname)
       ? url
       : null;
   } catch {
@@ -301,7 +147,7 @@ async function publicAddressFor(
   resolve: (hostname: string) => Promise<readonly string[]>,
 ): Promise<string | null> {
   const addresses = await resolve(hostname).catch(() => []);
-  if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
+  if (addresses.length === 0 || !addresses.every(isPublicAddress)) {
     return null;
   }
   return addresses[0]!;
@@ -437,7 +283,7 @@ function defaultCertificateDaysLeft(
         socket.end();
         resolve(
           validTo
-            ? Math.floor((Date.parse(validTo) - Date.now()) / 86_400_000)
+            ? Math.floor((Date.parse(validTo) - Date.now()) / DAY_MS)
             : null,
         );
       },
@@ -453,73 +299,15 @@ function defaultCertificateDaysLeft(
 // ---------------------------------------------------------------------------
 // What a page shows
 
-export interface PageSignals {
-  readonly title: string | null;
-  readonly description: string | null;
-  readonly picture: boolean;
-  readonly checkout: readonly string[];
-  readonly price: string | null;
-}
-
-function metaContent(html: string, key: string): string | null {
-  for (const pattern of [
-    new RegExp(
-      `<meta[^>]+(?:name|property)=["']${key}["'][^>]*content=["']([^"']*)["']`,
-      "i",
-    ),
-    new RegExp(
-      `<meta[^>]+content=["']([^"']*)["'][^>]*(?:name|property)=["']${key}["']`,
-      "i",
-    ),
-  ]) {
-    const value = html.match(pattern)?.[1]?.trim();
-    if (value) {
-      return value;
-    }
-  }
-  return null;
-}
-
-function visibleText(html: string): string {
-  return decodeHtmlEntities(
-    html
-      .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<[^>]+>/g, " "),
-  ).replace(/\s+/g, " ");
-}
-
-/** Title, description, preview picture, a price and checkout links, as the HTML has them. */
-export function pageSignals(html: string): PageSignals {
-  const rawTitle = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
-  const title = rawTitle
-    ? decodeHtmlEntities(rawTitle).replace(/\s+/g, " ").trim().slice(0, 160)
-    : "";
-  const price =
-    [...visibleText(html).matchAll(PRICE_RE)]
-      .map((match) => match[0].replace(/\s+/g, ""))
-      .find((text) => Number(text.replace(/[^\d.]/g, "")) > 0) ?? null;
-  const checkout = [
-    ...new Set(
-      (html.match(CHECKOUT_RE) ?? []).map((link) => {
-        try {
-          return new URL(link).hostname;
-        } catch {
-          return link;
-        }
-      }),
-    ),
-  ].slice(0, 3);
-  const description =
-    metaContent(html, "description") ?? metaContent(html, "og:description");
-  return {
-    title: title || null,
-    description: description
-      ? decodeHtmlEntities(description).slice(0, 300)
-      : null,
-    picture: metaContent(html, "og:image") !== null,
-    checkout,
-    price,
-  };
+/**
+ * Up to three hosts a page takes payment through. The links are the page's own
+ * text, so one whose host doesn't parse is named whole.
+ */
+function checkoutHosts(page: PageSignals): string[] {
+  const hosts = page.checkoutLinks.map(
+    (link) => URL.parse(link)?.hostname ?? link,
+  );
+  return [...new Set(hosts)].slice(0, 3);
 }
 
 // ---------------------------------------------------------------------------
@@ -559,7 +347,7 @@ async function readRepository(
     "X-GitHub-Api-Version": "2022-11-28",
   };
   const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-  const since = new Date(now.getTime() - 30 * 86_400_000).toISOString();
+  const since = new Date(now.getTime() - CHECK_DAYS * DAY_MS).toISOString();
   try {
     const [repoResponse, commitsResponse] = await Promise.all([
       fetcher(base, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }),
@@ -641,11 +429,6 @@ interface SiteRead {
   readonly lines: CheckLine[];
 }
 
-/** A sign-in or bot wall: the page is there, it just won't be read. */
-function isWall(status: number): boolean {
-  return status === 401 || status === 403 || status === 429;
-}
-
 async function readSite(
   url: URL,
   deps: SiteDeps,
@@ -675,17 +458,17 @@ async function readSite(
   const { response, address } = read;
   const finalUrl = read.url.href;
   const status = response.status;
-  const wall = isWall(status);
-  if (status < 400) {
+  const answer = pageAnswer(status);
+  if (answer === "answers") {
     lines.push({
-      tone: ms > SLOW_MS ? "problem" : "good",
+      tone: ms > SLOW_ANSWER_MS ? "problem" : "good",
       text:
-        ms > SLOW_MS
+        ms > SLOW_ANSWER_MS
           ? `Answers ${status}, but took ${(ms / 1000).toFixed(1)} seconds`
           : `Answers ${status} in ${ms} ms`,
       source: finalUrl,
     });
-  } else if (wall) {
+  } else if (answer === "wall") {
     lines.push({
       tone: "fact",
       text: `Answers ${status}: a sign-in or bot wall, so the page is there but couldn’t be read`,
@@ -704,6 +487,7 @@ async function readSite(
       ? await textOf(response).catch(() => "")
       : (await response.body?.cancel().catch(() => undefined), "");
   const page = html ? pageSignals(html) : null;
+  const checkout = page ? checkoutHosts(page) : [];
 
   if (platform) {
     // The platform's certificate, sitemap and meta tags aren't the person's.
@@ -717,10 +501,10 @@ async function readSite(
     } else if (title) {
       lines.push({ tone: "fact", text: `Titled “${title}”`, source: finalUrl });
     }
-    if (page && page.checkout.length > 0) {
+    if (checkout.length > 0) {
       lines.push({
         tone: "good",
-        text: `Takes payment through ${page.checkout.join(", ")}`,
+        text: `Takes payment through ${checkout.join(", ")}`,
         source: finalUrl,
       });
     }
@@ -812,10 +596,10 @@ async function readSite(
         source: finalUrl,
       });
     }
-    if (page.checkout.length > 0) {
+    if (checkout.length > 0) {
       lines.push({
         tone: "good",
-        text: `Takes payment through ${page.checkout.join(", ")}`,
+        text: `Takes payment through ${checkout.join(", ")}`,
         source: finalUrl,
       });
     } else if (page.price) {
@@ -891,7 +675,6 @@ export function forgetAddressChecks(): void {
   budget = { hourStartedAt: 0, used: 0 };
 }
 
-/** The address a pasted line stands for, as the check will read it; null when unreadable. */
 /** A package named the way people say it: "npm zod", "pypi:requests". */
 const PACKAGE_NAME = /^(npm|pypi)[\s:]+(@?[\w.-]+(?:\/[\w.-]+)?)$/iu;
 
@@ -905,6 +688,7 @@ function packagePage(input: string): string | null {
     : `https://pypi.org/project/${name}/`;
 }
 
+/** The address a pasted line stands for, as the check will read it; null when unreadable. */
 export function checkableAddress(input: string): URL | null {
   const trimmed = packagePage(input.trim()) ?? input.trim();
   if (!trimmed || trimmed.length > 500) {
@@ -975,7 +759,7 @@ export async function checkAddress(
       message: `Nothing answers at ${url.hostname}: the name doesn’t exist, or isn’t pointed anywhere yet.`,
     };
   }
-  if (resolved.some(isPrivateAddress)) {
+  if (!resolved.every(isPublicAddress)) {
     return {
       status: "refused",
       reason: "not-public",
@@ -1010,8 +794,8 @@ export async function checkAddress(
               tone: commits30d > 0 ? "good" : "fact",
               text:
                 commits30d > 0
-                  ? `${commitsCapped ? "100 or more" : commits30d} ${commits30d === 1 ? "commit" : "commits"} in the last 30 days`
-                  : "No commits in the last 30 days",
+                  ? `${commitsCapped ? "100 or more" : commits30d} ${commits30d === 1 ? "commit" : "commits"} in the last ${CHECK_DAYS} days`
+                  : `No commits in the last ${CHECK_DAYS} days`,
               source: `${repository.url}/commits`,
             },
       );
@@ -1081,7 +865,7 @@ export async function checkAddress(
         .flatMap((event) => (event.at ? [event.at] : []))
         .sort()
         .reverse();
-      const monthAgo = now.getTime() - 30 * 86_400_000;
+      const monthAgo = now.getTime() - CHECK_DAYS * DAY_MS;
       published = {
         count30d: times.filter((at) => Date.parse(at) >= monthAgo).length,
         latestAt: times[0] ?? null,
@@ -1109,7 +893,7 @@ export async function checkAddress(
     // on the page a person opens says nothing more: npm's page answers 403
     // to every reader while the registry reads fine.
     lines.push(
-      ...(published && site?.status != null && isWall(site.status)
+      ...(published && pageAnswer(site.status) === "wall"
         ? read.lines.filter((line) => !line.text.includes("bot wall"))
         : read.lines),
     );
@@ -1117,8 +901,7 @@ export async function checkAddress(
   const readFromService =
     known !== null &&
     published !== null &&
-    site?.status != null &&
-    isWall(site.status);
+    pageAnswer(site?.status ?? null) === "wall";
 
   const checkedAt = now.toISOString();
   const stage = productState({

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { PublicMeasurement } from "@/components/common/PublicMeasurement";
+import { PublicMeasurement } from "@/shell/PublicMeasurement";
 
 /**
  * Pages that bring their own chrome on their own ground: the holiday card at

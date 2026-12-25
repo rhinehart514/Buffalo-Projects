@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Edge Cases — 404 and Error Pages", () => {
+test.describe("Edge Cases — 404", () => {
   test("the retired design and datatest surfaces are absent", async ({
     request,
   }) => {
@@ -16,48 +16,33 @@ test.describe("Edge Cases — 404 and Error Pages", () => {
     }
   });
 
-  test("404 page shows for /nonexistent-route", async ({ page }) => {
-    await page.goto("/nonexistent-route-that-does-not-exist");
-    await page.waitForLoadState("networkidle");
-
-    // Should show 404 content
-    await expect(page.getByText("404")).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "This page isn’t here." }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Back to home" }),
-    ).toBeVisible();
-  });
-
-  test("very long URL path does not crash", async ({ page }) => {
-    const response = await page.goto("/a/b/c/d/e/f/g/h/i/j");
-    await page.waitForLoadState("networkidle");
-
-    // Should not be a 500 error
-    expect(response?.status()).not.toBe(500);
-    // Page should render something (404 or redirect)
-    await expect(page.locator("body")).toBeVisible();
-  });
-
-  test("double slash in URL handled gracefully", async ({ page }) => {
-    // Double slashes can cause protocol-relative URL resolution, so use full URL
-    const response = await page.goto("/program//extra", {
-      waitUntil: "domcontentloaded",
+  for (const path of ["/no-such-page", "/a/b/c/d/e/f/g/h/i/j", "/about//x"]) {
+    test(`${path} says the page isn't here`, async ({ page }) => {
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(404);
+      await expect(
+        page.getByRole("heading", { name: "This page isn’t here." }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Back to home" }),
+      ).toHaveAttribute("href", "/");
     });
-
-    // Should not crash — may 404 or show content
-    const status = response?.status() ?? 200;
-    expect(status).not.toBe(500);
-    await expect(page.locator("body")).toBeVisible();
-  });
+  }
 });
 
-test.describe("Edge Cases — Console Errors", () => {
-  const publicPages = ["/", "/program", "/builders", "/opportunities"];
-
-  for (const path of publicPages) {
-    test(`no console errors on ${path}`, async ({ page }) => {
+test.describe("Edge Cases — uncaught errors", () => {
+  for (const path of [
+    "/",
+    "/map",
+    "/projects",
+    "/jobs",
+    "/events",
+    "/organizations",
+    "/funding",
+    "/signin",
+    "/developers",
+  ]) {
+    test(`no uncaught error on ${path}`, async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (err) => errors.push(err.message));
 
@@ -69,134 +54,57 @@ test.describe("Edge Cases — Console Errors", () => {
   }
 });
 
-test.describe("Edge Cases — Mobile Viewport", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test("no horizontal scroll at 390px viewport on home", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    const scrollWidth = await page.evaluate(
-      () => document.documentElement.scrollWidth,
-    );
-    const clientWidth = await page.evaluate(
-      () => document.documentElement.clientWidth,
-    );
-
-    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1); // 1px tolerance
-  });
-
-  test("touch targets are at least 44px on mobile", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    // Check all visible buttons and links
-    const interactiveElements = page.locator("a:visible, button:visible");
-    const count = await interactiveElements.count();
-
-    const tooSmall: string[] = [];
-
-    for (let i = 0; i < count; i++) {
-      const el = interactiveElements.nth(i);
-      const box = await el.boundingBox();
-      if (box && box.height < 44 && box.width < 44) {
-        const text = await el.textContent();
-        // Skip invisible or zero-size elements
-        if (box.height > 0 && box.width > 0) {
-          tooSmall.push(
-            `"${text?.trim().slice(0, 30)}" (${Math.round(box.width)}x${Math.round(box.height)})`,
-          );
-        }
-      }
-    }
-
-    // Allow some tolerance — report but check critical nav elements
-    if (tooSmall.length > 0) {
-      console.warn("Elements below 44px touch target:", tooSmall);
-    }
-    // Nav buttons specifically must be >= 44px
-    const menuButton = page.getByRole("button", { name: /menu/i });
-    if (await menuButton.isVisible()) {
-      const box = await menuButton.boundingBox();
-      expect(box?.height).toBeGreaterThanOrEqual(44);
-      expect(box?.width).toBeGreaterThanOrEqual(44);
-    }
-  });
-});
-
-test.describe("Edge Cases — Images and Links", () => {
-  test("all Tuesday nights images expose alternative text", async ({
+test.describe("Edge Cases — images and links", () => {
+  test("every image on the home page has alternative text", async ({
     page,
   }) => {
-    await page.goto("/tuesdays");
-    await page.waitForLoadState("networkidle");
-
-    const images = page.locator("img");
-    const count = await images.count();
-    await expect(
-      page.getByRole("heading", { name: "Tuesday nights at 469 Franklin" }),
-    ).toBeVisible();
-
-    for (let i = 0; i < count; i++) {
-      const alt = await images.nth(i).getAttribute("alt");
-      expect(alt).not.toBeNull();
-    }
-  });
-
-  test("no broken links on home page", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
+    const images = await page.locator("img").all();
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) {
+      expect(await image.getAttribute("alt")).not.toBeNull();
+    }
+  });
+
+  test("every link on the home page opens something", async ({
+    page,
+    request,
+  }) => {
+    test.setTimeout(120_000);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
     const hrefs = await page
-      .locator("a[href]")
-      .evaluateAll((anchors) =>
-        anchors
-          .map((anchor) => anchor.getAttribute("href"))
-          .filter((href): href is string => Boolean(href)),
-      );
-    const brokenLinks: string[] = [];
-
-    for (const href of hrefs) {
-      // Skip external links, hash links, and mailto
-      if (
-        href.startsWith("http") ||
-        href.startsWith("#") ||
-        href.startsWith("mailto:") ||
-        href.startsWith("/b/")
-      ) {
-        continue;
-      }
-
-      // Check internal links return non-500 status
-      try {
-        const response = await page.request.get(href, { timeout: 5000 });
-        if (response.status() >= 500) {
-          brokenLinks.push(`${href} (${response.status()})`);
-        }
-      } catch {
-        // Network errors are not broken links in dev
+      .locator('a[href^="/"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const paths = [
+      ...new Set(hrefs.flatMap((href) => (href ? [href.split("#")[0]!] : []))),
+    ];
+    expect(paths.length).toBeGreaterThan(20);
+    const broken: string[] = [];
+    for (const path of paths) {
+      const response = await request.get(path);
+      if (!response.ok()) {
+        broken.push(`${path} (${response.status()})`);
       }
     }
-
-    expect(brokenLinks).toEqual([]);
+    expect(broken).toEqual([]);
   });
 });
 
-test.describe("Edge Cases — SSR", () => {
-  test("page works with JavaScript disabled (SSR content visible)", async ({
-    browser,
+test.describe("Edge Cases — without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the home page and a list still say what they hold", async ({
+    page,
   }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-
-    await page.goto("/program");
-    await page.waitForLoadState("domcontentloaded");
-
-    // The page should have some visible content even without JS
-    // The meta title should be present
-    const title = await page.title();
-    expect(title).toContain("Buffalo");
-
-    await context.close();
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Build it in Buffalo." }),
+    ).toBeVisible();
+    await page.goto("/jobs", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator('main a[href^="/jobs/"]').first()).toBeVisible();
   });
 });

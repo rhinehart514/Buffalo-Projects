@@ -19,7 +19,7 @@ import {
   type InboxMessageCommand,
   type NeedsReviewReason,
 } from "@/inbox/contracts";
-import { getIdToken } from "@/lib/http/getIdToken";
+import { getIdToken } from "@/services/http/getIdToken";
 
 const listSchema = z.object({ messages: z.array(InboxMessageSchema) });
 const errorSchema = z.object({

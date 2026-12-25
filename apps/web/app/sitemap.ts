@@ -13,30 +13,45 @@ import { publicPage as releasesPage } from "./(public)/releases/publicPage";
 import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { mapIndexPage, mapPage } from "@/composition/publicMapPages";
 import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
-import { jobIndexPage, jobPublicPages } from "@/jobs/publicPages";
-import { getPublicJobs } from "@/jobs/read";
+import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
+import { hasJobDescription } from "@/jobs/jobDescriptionText";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
+import { jobIndexPage, newestFirstSeen } from "@/jobs/publicPages";
+import {
+  jobPath,
+  MIN_INDEXABLE_COLLECTION_JOBS,
+} from "@/jobs/publicPresentation";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { sitemapEntries, type PublicPageDescriptor } from "@/lib/publicPages";
 import {
   employersPage,
   organizationIndexPage,
   organizationPublicPages,
 } from "@/organizations/publicPages";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import { listEmployerLocationPages } from "@/queries/employerCareers";
-import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
-import { listIndexableJobFacetPages } from "@/queries/jobFacets";
-import { jobsByRolePath, listJobRoles, payByRole } from "@/queries/jobRoles";
+import {
+  buffaloNowProjection,
+  type BuffaloNowProjection,
+} from "@/queries/buffaloNow";
+import {
+  ENTRY_LEVEL_IT_PATH,
+  type JobPagesState,
+  listJobDetailPages,
+  listJobListPages,
+} from "@/queries/jobListPages";
 import { liveReleases } from "@/releases/releases";
 import { reportPublicPages } from "@/reports/publicPages";
 
 export const revalidate = 3600;
 
-function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
-  const [reports, jobsReport] = reportPublicPages();
+function staticPublicPages(
+  context: EventReadContext,
+  projection: BuffaloNowProjection,
+): PublicPageDescriptor[] {
   return [
     mapIndexPage(),
     mapPage(),
@@ -53,55 +68,60 @@ function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
     },
     // The builder door, Your projects: it takes an idea or an address from
     // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
-    { path: "/projects", changeFrequency: "daily", priority: 0.7 },
+    { path: PROJECTS_PATH, changeFrequency: "daily", priority: 0.7 },
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
     aboutPage,
     methodologyPage,
     dataPublicPage(),
-    ...citationKitPublicPages(),
+    ...citationKitPublicPages(projection),
     developersPage,
-    reports!,
-    jobsReport!,
+    ...reportPublicPages(),
+    { path: "/changelog" },
     termsPage,
     privacyPage,
+    { path: "/legal/credits", lastModified: "2026-12-18" },
     supportPage,
   ];
 }
 
+/**
+ * A list is dated by when it last gained an opening and an opening by when we
+ * first saw it: a lastmod that moves with every source check teaches Google to
+ * ignore it.
+ */
+function jobPages(state: JobPagesState): PublicPageDescriptor[] {
+  const { generatedAt } = PUBLISHED_JOBS_SNAPSHOT;
+  return [
+    ...listJobListPages(state, (kind, slug, openings) =>
+      collectionHoldsIndex(kind, slug, openings, MIN_INDEXABLE_COLLECTION_JOBS),
+    ).map(({ path, priority, jobs }) => ({
+      path,
+      lastModified:
+        path === ENTRY_LEVEL_IT_PATH ? generatedAt : newestFirstSeen(jobs),
+      changeFrequency: "daily" as const,
+      priority,
+    })),
+    ...listJobDetailPages(state, hasJobDescription).map((job) => ({
+      path: jobPath(job),
+      lastModified: jobFirstSeenAt(job, generatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.65,
+    })),
+  ];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [context, organizations] = await Promise.all([
+  const [jobs, context, organizations] = await Promise.all([
+    readJobsSnapshot(),
     readEventContext(),
     organizationPublicPages(),
   ]);
-  const events = await eventPublicPages(context);
-  const projection = getBuffaloNowProjection(
-    context.today,
-    undefined,
-    [],
-    context.events,
-  );
-  const roles = listJobRoles(projection);
-  const roleJobs = jobsByRolePath(projection.data.jobs);
+  const projection = buffaloNowProjection(jobs, context);
   return sitemapEntries([
-    ...staticPublicPages(context),
-    ...reportPublicPages().slice(2),
+    ...staticPublicPages(context, projection),
     ...organizations,
-    ...jobPublicPages({
-      employerLocations: listEmployerLocationPages(projection),
-      entryLevelItTotal: getEntryLevelItJobs(
-        getPublicJobs(),
-        FIRST_SEEN_LEDGER.jobs,
-      ).total,
-      roles: roles.map((role) => ({
-        path: role.path,
-        indexable: role.indexable,
-        jobs: roleJobs.get(role.path) ?? [],
-      })),
-      hasPayByRole:
-        payByRole(roles.filter((role) => role.indexable)).length > 0,
-      facets: listIndexableJobFacetPages(projection),
-    }),
-    ...events,
+    ...jobPages({ snapshot: jobs, projection, now: new Date() }),
+    ...eventPublicPages(context),
   ]);
 }

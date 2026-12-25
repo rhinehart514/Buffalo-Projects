@@ -6,8 +6,8 @@
  * address, so what a visitor shares stays /jobs?show=… or /jobs?q=….
  */
 export const JOBS_PATH = "/jobs";
-export const JOBS_SEARCH_PATH = "/jobs/search";
-export const JOBS_SHOW_PATH = "/jobs/show";
+const JOBS_SEARCH_PATH = "/jobs/search";
+const JOBS_SHOW_PATH = "/jobs/show";
 
 /** The chips on /jobs, each a cached page of its own. */
 export const JOBS_SHOWS = [
@@ -39,7 +39,7 @@ export function readPage(value: string): number {
   return /^[1-9]\d{0,4}$/u.test(value) ? Number(value) : 1;
 }
 
-export type JobsRoute =
+type JobsRoute =
   | { readonly kind: "rewrite"; readonly url: URL }
   | { readonly kind: "redirect"; readonly url: URL };
 

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   agentState,
   failed,
-  PROOF,
+  proofOf,
   shortAgo,
   shortDate,
   type FrameModel,
@@ -21,6 +21,7 @@ import { Face } from "@/components/ui/Face";
 import { initials } from "@/components/ui/initials";
 import { Input } from "@/components/ui/Input";
 import { Bot, Github, Globe, PenLine } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
 import {
@@ -311,7 +312,7 @@ export function ProjectInspector({
               }
               data-rose={rose && index === at ? "" : undefined}
             >
-              <span>{PROOF[step]}</span>
+              <span>{proofOf(step)}</span>
               <span className={styles["figure"]}>
                 {index === at
                   ? frame.stage === "idea" && item.since
@@ -541,7 +542,7 @@ export function ImportPanel({
       setWorking(null);
     }
   };
-  const github = `/api/auth/github?redirect=${encodeURIComponent("/projects?add=github")}`;
+  const github = `/api/auth/github?redirect=${encodeURIComponent(`${PROJECTS_PATH}?add=github`)}`;
   return (
     <>
       <section className={styles["pane"]}>

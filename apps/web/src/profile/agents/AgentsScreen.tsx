@@ -64,7 +64,6 @@ import {
 } from "@/icons";
 import { counted } from "@/lib/counted";
 import { agentMarkOf } from "@/profile/marks";
-import { useOwnerRead } from "@/profile/ownerReads";
 import { usePhone } from "@/profile/projects/measures/ProjectsTable";
 import { percent } from "@/profile/projects/measures/words";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
@@ -76,9 +75,12 @@ import {
 } from "@/projectRecord/agentsContract";
 import { AGENT_MCP_URL, hostedSnippets } from "@/projectRecord/connect";
 import { useAuthStore } from "@/stores/authStore";
+import { useOwnerRead } from "@/stores/ownerReads";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { DAY_MS } from "@/time/duration";
 
 /*
- * Agents (12/14, the Instrument frame): the bar with one blue "Connect an
+ * Agents (the Instrument frame): the bar with one blue "Connect an
  * agent", one lead row, then one table where every column is a chart or a
  * row of glyphs: what each agent may do, which projects it reaches, what it
  * recorded a week for twelve weeks, how long since it last recorded, and its
@@ -91,8 +93,7 @@ type Project = AgentsView["projects"][number];
 type Scope = AgentRow["scopes"][number];
 
 const WEEKS = 12;
-const WEEK_MS = 7 * 86_400_000;
-const DAY_MS = 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
 const ROW_CHART = 28;
 const LEAD_CHART = 22;
 const PEEK_CHART = 36;
@@ -122,7 +123,7 @@ const COLUMNS = [
 ] as const;
 
 const short = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   month: "short",
   day: "numeric",
 });

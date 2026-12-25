@@ -1,7 +1,7 @@
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { IndexNote, IndexPage } from "@/components/patterns/IndexPage";
-import type { unreadEmployerSource } from "@/jobs/jobSearchService";
+import type { unreadEmployerSource } from "@/search/jobs/jobSearchService";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 type UnreadSource = NonNullable<ReturnType<typeof unreadEmployerSource>>;

@@ -1,14 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getPublicEvents } from "@/events/publicIndex";
 import { jobSlug } from "@/jobs/publicPresentation";
 import { getPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
-import { getPublicOrganizations } from "@/organizations/publicIndex";
+import { derivePublicOrganizations } from "@/organizations/publicIndex";
+import { organizationReaders } from "@/organizations/publicReaders";
+import { eventView } from "@/surfaces/events";
 import { organizationView } from "@/surfaces/organizations";
 
-import { findComposedEvent, findComposedJob } from "./objects";
+import { findComposedJob } from "./objects";
+import { BUNDLED_JOBS, bundledEventContext } from "@/test/publishedReads";
 
 describe("object lookups", () => {
   it("finds a published job by slug and labels it for its page", () => {
@@ -16,8 +18,8 @@ describe("object lookups", () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(readAt);
-      const expected = getPublicJobs(readAt)[0]!;
-      const composed = findComposedJob(` ${jobSlug(expected)} `);
+      const expected = getPublicJobs(readAt, BUNDLED_JOBS)[0]!;
+      const composed = findComposedJob(` ${jobSlug(expected)} `, BUNDLED_JOBS);
       expect(composed?.record).toBe(expected);
       expect(composed?.view).toMatchObject({
         kind: "job-object",
@@ -26,18 +28,18 @@ describe("object lookups", () => {
         sourceId: expected.sourceId,
         detailPath: `/jobs/${jobSlug(expected)}`,
       });
-      expect(findComposedJob("   ")).toBeNull();
-      expect(findComposedJob("not-a-published-opening")).toBeNull();
+      expect(findComposedJob("   ", BUNDLED_JOBS)).toBeNull();
+      expect(
+        findComposedJob("not-a-published-opening", BUNDLED_JOBS),
+      ).toBeNull();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("finds a published event by id and carries its host and source", () => {
-    const expected = getPublicEvents()[0]!;
-    const composed = findComposedEvent(expected.id);
-    expect(composed?.record).toEqual(expected);
-    expect(composed?.view).toMatchObject({
+  it("labels a published event with its host and source", () => {
+    const expected = bundledEventContext().events[0]!;
+    expect(eventView(expected)).toMatchObject({
       kind: "event-object",
       name: expected.name,
       host: expected.host,
@@ -46,12 +48,12 @@ describe("object lookups", () => {
       sourceLabel: expected.source.ownerName,
       sourceUrl: expected.source.canonicalUrl,
     });
-    expect(findComposedEvent("   ")).toBeNull();
-    expect(findComposedEvent("missing-event")).toBeNull();
   });
 
   it("points an organization with no source or website at its own record", () => {
-    const organization = getPublicOrganizations()[0]!;
+    const organization = derivePublicOrganizations({
+      readers: organizationReaders(BUNDLED_JOBS, bundledEventContext()),
+    })[0]!;
     const projection = buildOrganizationPublicProjection(organization, {
       generatedAt: "2026-01-01T00:00:00.000Z",
       readers: { listJobs: () => [], listEvents: () => [] },

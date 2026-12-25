@@ -6,7 +6,7 @@ import { buildPublishedEventsSnapshot } from "./pipeline";
 import {
   EVENT_SOURCE_RECORDS,
   EVENTS_SOURCE_GENERATED_AT,
-} from "@/data/buffalo-events";
+} from "./bundledEvents";
 
 const today = "2026-10-23";
 

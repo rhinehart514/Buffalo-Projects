@@ -3,6 +3,7 @@ import { type JobPay } from "@buffalo/schema";
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { CREDENTIALS, type Credential } from "@/jobs/credentials";
 import { skillTags } from "@/jobs/facts";
+import { employerPayRange } from "@/jobs/payFactAdmission";
 import {
   applicationUrl,
   collectionSlug,
@@ -12,6 +13,8 @@ import {
 } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/schema";
 import { isItSupportTitle, traineeReadyCredentials } from "@/jobs/traineeReady";
+import { employerJobsPath } from "@/lib/pagePaths";
+import { jobKey } from "@/publicData/jobIds";
 
 export interface EntryLevelItOpening {
   readonly id: string;
@@ -58,15 +61,15 @@ function opening(
   firstSeen: FirstSeenEntries,
 ): EntryLevelItOpening {
   const employer = employerName(job);
-  const id = job.id ?? jobPath(job);
+  const id = jobKey(job);
   const firstSeenAt = firstSeen[id]?.firstSeenAt;
   return {
     id,
     title: job.title ?? "Untitled opening",
     employer,
-    employerPath: `/jobs/employer/${collectionSlug(employer)}`,
+    employerPath: employerJobsPath(collectionSlug(employer)),
     location: publicLocationName(job),
-    pay: job.facts.pay?.value ?? null,
+    pay: employerPayRange(job),
     listedAt: job.postedAt
       ? { date: job.postedAt, basis: "posted" }
       : firstSeenAt

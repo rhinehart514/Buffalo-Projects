@@ -12,19 +12,20 @@ import { SectionHead } from "@/components/patterns/PageHead";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Eye, PenLine } from "@/icons";
-import { enter, MOTION } from "@/lib/animations";
+import { enter, move } from "@/lib/animations";
 import { agentMarkOf } from "@/profile/marks";
 import type { AgentCall, AgentCallsView } from "@/projectRecord/agentsContract";
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { HOUR_MS } from "@/time/duration";
 
 /*
- * The log (12/14): one row per record tool an agent called, newest on top,
+ * The log: one row per record tool an agent called, newest on top,
  * read from what the MCP route wrote as each call answered. Above it a strip
  * of calls each hour for the last day, and the agents connected now (a call
  * in the last five minutes) with AgentPresence. While the page is open it
  * asks every few seconds what is new; new rows enter at the top.
  */
 
-const HOUR_MS = 3_600_000;
 const HOURS = 24;
 const POLL_MS = 5000;
 /** An agent that called within this long is connected now. */
@@ -32,17 +33,17 @@ const NOW_MS = 5 * 60_000;
 const SHOWN = 50;
 
 const time = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   hour: "numeric",
   minute: "2-digit",
 });
 const day = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   month: "short",
   day: "numeric",
 });
 const dayKey = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
 });
 
 /** "2:14 PM" today, "Dec 12, 2:14 PM" before. */
@@ -251,7 +252,7 @@ export function AgentLog({
                 variants={enter.resolve(reduce)}
                 initial={arrived.has(call.id) ? "initial" : false}
                 animate="animate"
-                transition={MOTION.move.transition}
+                transition={move.transition}
                 data-failed={call.ok ? undefined : ""}
               >
                 <LogRow call={call} now={now} />

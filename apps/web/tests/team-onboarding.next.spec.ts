@@ -5,6 +5,8 @@ import { z } from "zod";
 
 import { projectsCardHtml } from "../src/adapters/mcp/generated/projects-card-html";
 
+import { AUTH_EMULATOR, signInWithPassword } from "./support/signIn";
+
 /*
  * An agent brings a builder's projects in and sets up their team with them,
  * end to end against the emulator: the real MCP route, the real projects card
@@ -12,10 +14,10 @@ import { projectsCardHtml } from "../src/adapters/mcp/generated/projects-card-ht
  * client), and the real approval and join pages. Nothing is written until a
  * person says yes on Buffalo Projects.
  *
- * Needs the auth, Firestore and Storage emulators and a server started with
- * `pnpm dev:emulator` whose NEXT_PUBLIC_SITE_URL is its own origin; without
- * that, the MCP route sends every tool call to the production site. Starting
- * reads GitHub over the network.
+ * `pnpm test:e2e:emulator` starts what it needs. Against a server of your own,
+ * NEXT_PUBLIC_SITE_URL must be that server's origin; without that, the MCP
+ * route sends every tool call to the production site. Starting reads GitHub
+ * over the network.
  */
 
 const PORT = process.env["PORT"] || "3000";
@@ -23,7 +25,6 @@ const BASE = (process.env["BASE_URL"] || `http://localhost:${PORT}`).replace(
   /\/+$/u,
   "",
 );
-const AUTH = "http://localhost:9099/identitytoolkit.googleapis.com/v1";
 const DAY = 86_400_000;
 
 interface Person {
@@ -108,7 +109,7 @@ function read<T>(schema: z.ZodType<T>, text: string): T {
 async function account(name: string): Promise<Person> {
   const email = `${name.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`;
   const password = "Onboard123!";
-  const res = await fetch(`${AUTH}/accounts:signUp?key=demo`, {
+  const res = await fetch(`${AUTH_EMULATOR}/accounts:signUp?key=demo`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -121,22 +122,6 @@ async function account(name: string): Promise<Person> {
   expect(res.ok, "the auth emulator signs a new person up").toBe(true);
   const made = SignUpSchema.parse(await res.json());
   return { name, email, password, idToken: made.idToken };
-}
-
-async function signIn(page: Page, who: Person): Promise<void> {
-  await page.goto(`${BASE}/signin`, { waitUntil: "domcontentloaded" });
-  const passwordBox = page.getByLabel("Password", { exact: true });
-  // The switch works once the form has hydrated; try until it does.
-  await expect(async () => {
-    await page.getByText("Use a password").click();
-    await expect(passwordBox).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 90_000 });
-  await page.getByLabel("Email").fill(who.email);
-  await passwordBox.fill(who.password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/signin"), {
-    timeout: 90_000,
-  });
 }
 
 /** The person's agent: a key they minted, connected to the MCP route. */
@@ -301,7 +286,7 @@ test.describe(
         },
       );
       mayaPage = await mayaContext.newPage();
-      await signIn(mayaPage, maya);
+      await signInWithPassword(mayaPage, maya);
       mayaAgent = await agentFor(maya);
     });
 
@@ -411,11 +396,14 @@ test.describe(
     });
 
     test("5. the join link she makes on Projects goes through sign-in", async () => {
-      await mayaPage.goto(`${BASE}/projects`, {
+      const { text } = await call(mayaAgent, "buffalo.team");
+      const team = read(TeamsSchema, text).teams[0]!;
+      // The link her agent gives her opens the team, which is folded otherwise.
+      await mayaPage.goto(`${BASE}/projects?team=${team.id}`, {
         waitUntil: "domcontentloaded",
       });
       const make = mayaPage.getByRole("button", { name: "Make a join link" });
-      await expect(make).toBeVisible({ timeout: 90_000 });
+      await expect(make).toBeInViewport({ timeout: 90_000 });
       await make.click();
       const copy = mayaPage.getByRole("button", { name: "Copy join link" });
       await expect(copy).toBeVisible({ timeout: 30_000 });
@@ -434,7 +422,7 @@ test.describe(
       sam = await account("Sam");
       samContext = await browser.newContext({ baseURL: BASE });
       samPage = await samContext.newPage();
-      await signIn(samPage, sam);
+      await signInWithPassword(samPage, sam);
       samAgent = await agentFor(sam);
 
       const { result, text } = await call(samAgent, "buffalo.team_ask", {
@@ -472,7 +460,7 @@ test.describe(
       // Projects he works on through the team, not only ones he owns, are his
       // rows. Landed with the contributor-projects change to Projects.
       const table = samPage.getByRole("table", {
-        name: /^Your projects over twelve weeks/u,
+        name: /^Your projects by Stage over twelve weeks/u,
       });
       await expect(table).toBeVisible({ timeout: 90_000 });
       // Quiet projects fold under one row; whether these are quiet is GitHub's.

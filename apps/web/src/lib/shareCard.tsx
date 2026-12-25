@@ -2,6 +2,8 @@ import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "./ogTheme";
 
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+
 /**
  * The link preview for one shared thing (a job, an event, a holiday roundup,
  * a check): its own title and facts, so a pasted link in a chat shows what
@@ -186,6 +188,6 @@ export function shortCardDate(iso: string, now: Date = new Date()): string {
     day: "numeric",
     year:
       date.getUTCFullYear() === now.getUTCFullYear() ? undefined : "numeric",
-    timeZone: "America/New_York",
+    timeZone: BUFFALO_TIME_ZONE,
   }).format(date);
 }

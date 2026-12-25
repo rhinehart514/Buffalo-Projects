@@ -1,5 +1,9 @@
-import { formatPay, type PayAmounts } from "./listingTrust";
-import type { Compensation, PublishedJob } from "./schema";
+import {
+  formatBoundedPay,
+  type PayAmounts,
+  type PayBound,
+} from "./listingTrust";
+import type { PayField } from "./payFactAdmission";
 
 type Period = PayAmounts["period"];
 
@@ -46,8 +50,8 @@ export function cleanPayWording(text: string): string {
  */
 function readStatedPay(
   text: string,
-  compensation: Compensation,
-): { pay: PayAmounts; bound: "from" | "up to" | null } | null {
+  compensation: PayField,
+): { pay: PayAmounts; bound: PayBound | null } | null {
   const { min, max } = compensation;
   const expected = new Set(
     [min, max].filter((value): value is number => value !== null),
@@ -90,13 +94,13 @@ function readStatedPay(
   const single = values.length === 1;
   const bound =
     min !== null && max === null
-      ? "from"
+      ? "From"
       : min === null && max !== null
-        ? "up to"
+        ? "Up to"
         : single && UPPER_BOUND.test(text)
-          ? "up to"
+          ? "Up to"
           : single && LOWER_BOUND.test(text)
-            ? "from"
+            ? "From"
             : null;
   return {
     pay: { min, max, period, currency: compensation.currency },
@@ -104,22 +108,14 @@ function readStatedPay(
   };
 }
 
-function withBound(pay: PayAmounts, bound: "from" | "up to" | null): string {
-  if (bound === "from") {
-    return `From ${formatPay({ ...pay, min: pay.min ?? pay.max, max: null })}`;
-  }
-  if (bound === "up to") {
-    return `Up to ${formatPay({ ...pay, min: null, max: pay.max ?? pay.min })}`;
-  }
-  return formatPay(pay);
-}
-
 /**
  * Posted pay in the site's one wording ("$90,000–$110,000 a year", "Up to
  * $45,000 a year"), read from what the source said. Text that can't be read
  * confidently stays in the source's words, cleaned of markup and "(USD)".
  */
-export function formatCompensation(job: PublishedJob): string {
+export function formatCompensation(job: {
+  readonly compensation: PayField | null;
+}): string {
   const compensation = job.compensation;
   if (!compensation) {
     return "Not listed";
@@ -134,17 +130,14 @@ export function formatCompensation(job: PublishedJob): string {
   const text = cleanPayWording(compensation.original ?? "");
   if (text) {
     const read = readStatedPay(text, compensation);
-    return read ? withBound(read.pay, read.bound) : text;
+    return read ? formatBoundedPay(read.pay, read.bound) : text;
   }
   const { min, max, period, currency } = compensation;
-  if (min !== null && max !== null) {
-    return formatPay({ min, max, period, currency });
+  if (min === null && max === null) {
+    return "Not listed";
   }
-  if (min !== null) {
-    return `From ${formatPay({ min, max, period, currency })}`;
-  }
-  if (max !== null) {
-    return `Up to ${formatPay({ min, max, period, currency })}`;
-  }
-  return "Not listed";
+  return formatBoundedPay(
+    { min, max, period, currency },
+    max === null ? "From" : min === null ? "Up to" : null,
+  );
 }

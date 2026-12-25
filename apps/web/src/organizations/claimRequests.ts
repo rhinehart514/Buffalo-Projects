@@ -2,6 +2,11 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import {
+  organizationGrantSchema,
+  organizationRecordSchema,
+  organizationRevisionSchema,
+} from "@buffalo/schema";
 import type {
   DocumentReference,
   DocumentSnapshot,
@@ -10,31 +15,33 @@ import type {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { isClaimable } from "./claimRules";
+import { invalidateOrganizationPublicReads } from "./invalidation";
+import { createOrganizationOfferings } from "./offerings";
+import { ORGANIZATION_CLAIM_REQUESTS_COLLECTION } from "./personalData";
+import { credentialFreeHttpUrlSchema } from "./urls";
+
 import {
   freezeOrganizationRecord,
-  parseOrganizationGrant,
-  parseOrganizationRecord,
-  parseOrganizationRevision,
   type OrganizationGrantV1,
   type OrganizationRecordV1,
   type OrganizationRevisionV1,
-} from "./contracts";
-import { invalidateOrganizationPublicReads } from "./invalidation";
-import { jobPostingSchema, type JobPosting } from "./offeringContracts";
-import { createOrganizationOfferings } from "./offerings";
-import { isOrganizationGrantActive } from "./policy";
+} from "@/organizationRecord/contracts";
+import {
+  jobPostingSchema,
+  type JobPosting,
+} from "@/organizationRecord/offeringContracts";
+import { isOrganizationGrantActive } from "@/organizationRecord/policy";
 import {
   organizationDocumentData,
   organizationFromSnapshot,
-} from "./repository";
-import { credentialFreeHttpUrlSchema } from "./urls";
-
+} from "@/organizationRecord/repository";
 import {
   ORGANIZATIONS_COLLECTION,
   ORGANIZATION_GRANTS_SUBCOLLECTION,
   ORGANIZATION_REVISIONS_SUBCOLLECTION,
   ORGANIZATION_SLUG_CLAIMS_COLLECTION,
-} from "@/organizations/storagePaths";
+} from "@/organizationRecord/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -203,10 +210,12 @@ export class OrganizationClaimRequestError extends Error {
     super(message);
     this.name = "OrganizationClaimRequestError";
   }
-}
 
-export const ORGANIZATION_CLAIM_REQUESTS_COLLECTION =
-  "organizationClaimRequestsV1" as const;
+  /** Someone already keeps the page, or this request was already decided. */
+  get pageTaken(): boolean {
+    return this.code === "unavailable" || this.code === "already_exists";
+  }
+}
 
 /** Who a change-log entry names once its claimant withdrew or left: nobody. */
 export const FORMER_CLAIMANT_ACTOR = "former-claimant" as const;
@@ -280,7 +289,7 @@ function normalizedInput(
     organizationSlug,
     organizationRevision: parsed.expectedRevision,
     organization: freezeOrganizationRecord(
-      parseOrganizationRecord(input.organization),
+      organizationRecordSchema.parse(input.organization),
     ),
     claimantSubjectId,
     claimantEmail,
@@ -328,7 +337,7 @@ function revisionDocumentData(
   requestId: string,
   occurredAt: string,
 ): OrganizationRevisionV1 {
-  return parseOrganizationRevision({
+  return organizationRevisionSchema.parse({
     schemaVersion: 1,
     id: `revision-${organization.revision}-${requestId}`,
     organizationId: organization.id,
@@ -354,7 +363,7 @@ function neverPublished(organization: OrganizationRecordV1): boolean {
 }
 
 function grantDocumentData(grant: OrganizationGrantV1): OrganizationGrantV1 {
-  return parseOrganizationGrant(grant);
+  return organizationGrantSchema.parse(grant);
 }
 
 function grantFromSnapshot(
@@ -363,7 +372,7 @@ function grantFromSnapshot(
   if (!snapshot.exists) {
     return null;
   }
-  return parseOrganizationGrant({
+  return organizationGrantSchema.parse({
     ...(snapshot.data() ?? {}),
     id: snapshot.id,
   });
@@ -445,7 +454,7 @@ async function forgetRequest(
   }
   if (pendingOnlyForThis) {
     const reopened = freezeOrganizationRecord(
-      parseOrganizationRecord({
+      organizationRecordSchema.parse({
         ...organization,
         stewardship: "unclaimed",
         updatedAt: now,
@@ -580,10 +589,7 @@ export function createOrganizationClaimRequestStore(
                 "Organization changed; reload before retrying",
               );
             }
-            if (
-              organization.stewardship !== "unclaimed" &&
-              organization.stewardship !== "pending"
-            ) {
+            if (!isClaimable(organization)) {
               throw new OrganizationClaimRequestError(
                 "unavailable",
                 "Organization stewardship is not available",
@@ -611,7 +617,7 @@ export function createOrganizationClaimRequestStore(
               postings: input.posting ? [input.posting] : [],
             });
             const pendingOrganization = freezeOrganizationRecord(
-              parseOrganizationRecord({
+              organizationRecordSchema.parse({
                 ...organization,
                 stewardship: "pending",
                 updatedAt: now,
@@ -963,7 +969,7 @@ export function createOrganizationClaimRequestStore(
               revision: currentRequest.revision + 1,
             });
             const nextOrganization = freezeOrganizationRecord(
-              parseOrganizationRecord({
+              organizationRecordSchema.parse({
                 ...organization,
                 // A requested Organization that was never live goes live when
                 // a person approves it: that review is the gate (ADR 0006).
@@ -993,7 +999,7 @@ export function createOrganizationClaimRequestStore(
               if (existingPersonGrant) {
                 grant = existingPersonGrant;
                 if (existingPersonGrant.role !== role) {
-                  grant = parseOrganizationGrant({
+                  grant = organizationGrantSchema.parse({
                     ...existingPersonGrant,
                     role,
                     issuerId: input.reviewerId,
@@ -1002,7 +1008,7 @@ export function createOrganizationClaimRequestStore(
                   });
                 }
               } else {
-                grant = parseOrganizationGrant({
+                grant = organizationGrantSchema.parse({
                   schemaVersion: 1,
                   id: grantId,
                   organizationId: organization.id,
