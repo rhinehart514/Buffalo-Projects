@@ -6,7 +6,11 @@ import { COVERAGE_LOG } from "./coverageLog";
 import { AUTOMATED_COLLECTOR_CONFIGS } from "./collectorConfigs";
 
 /** The sources read, and the log's length, when both last agreed. */
-const LOGGED = { sources: 138, fingerprint: "5b62c8600dda", entries: 6 };
+const LOGGED = {
+  sources: 197,
+  fingerprint: "bb61a98bbba9",
+  entries: 7,
+};
 
 describe("coverage log", () => {
   it("gets an entry whenever a source is added, removed or paused", () => {

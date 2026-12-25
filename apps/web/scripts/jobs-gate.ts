@@ -30,6 +30,7 @@ import { z } from "zod";
 import {
   approvedCareersPages,
   gateCandidate,
+  needsApproval,
   type GateResult,
   type SourceDefinition,
 } from "../src/jobs/finder/gate";
@@ -150,6 +151,15 @@ async function main(): Promise<void> {
     : {};
   const reads = liveReads();
   const judge = liveJudge(join(appRoot, ".cache", "extractions"));
+  if (
+    !judge?.run &&
+    chosen.some((entry) => entry.collector?.adapter === "careers-page")
+  ) {
+    throw new Error(
+      "Set TYPESAFE_API_KEY: without it an employer's own careers page can't be read. docs/operations.md#adding-a-job-source",
+    );
+  }
+  const approved = approvedCareersPages(registry);
   const entries: { definition: SourceDefinition; result: GateResult }[] = [];
   // One hiring system at a time, several side by side: each host still gets
   // one source after another, and each source is checked against the ones
@@ -176,7 +186,7 @@ async function main(): Promise<void> {
             ...reads,
             judge,
             registered: [...registry, ...before],
-            approvedCareersPages: approvedCareersPages(registry),
+            approvedCareersPages: approved,
             now: new Date(),
             replaces: again.length > 0 ? id : undefined,
           });
@@ -203,8 +213,9 @@ async function main(): Promise<void> {
   const batch = entries
     .filter(
       ({ definition, result }) =>
-        result.outcome === "pass" ||
-        (result.outcome === "review" &&
+        // A kept verdict can be older than the rule, so it is asked again here.
+        (result.outcome === "pass" && !needsApproval(definition, approved)) ||
+        (result.outcome !== "fail" &&
           approve.includes(definition.source.sourceId)),
     )
     .map((entry) => entry.definition);
