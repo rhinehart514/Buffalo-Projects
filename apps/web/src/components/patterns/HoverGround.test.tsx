@@ -62,4 +62,24 @@ describe("HoverGround", () => {
     expect(root().hasAttribute("data-glide")).toBe(false);
     expect(root().hasAttribute("data-grounded")).toBe(true);
   });
+
+  it("places the ground without restyling the rows", () => {
+    render(<List />);
+    const ground = root().querySelector<HTMLElement>(":scope > [aria-hidden]")!;
+    const row = screen.getByText("Two").closest("li")!;
+    row.style.borderTopLeftRadius = "7px";
+    row.getBoundingClientRect = () => new DOMRect(8, 40, 300, 32);
+    fireEvent.pointerOver(row, { pointerType: "mouse" });
+    const placed = [
+      "--ground-x",
+      "--ground-y",
+      "--ground-w",
+      "--ground-h",
+      "--radius-hovered",
+    ].map((name) => ground.style.getPropertyValue(name));
+    expect(placed).toEqual(["8px", "40px", "300px", "32px", "7px"]);
+    // Custom properties inherit: one written on the wrapper makes the browser
+    // recalculate style for every element in the list on every row.
+    expect(root().getAttribute("style")).toBeNull();
+  });
 });

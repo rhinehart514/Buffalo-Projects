@@ -25,16 +25,25 @@ export const BUNDLED_EVENT_RECORDS: EventRecordsVersion = {
   records: EVENT_SOURCE_RECORDS,
 };
 
+type VersionStamp = Pick<EventRecordsVersion, "version" | "generatedAt">;
+
 /**
- * The later of two versions. An older or equal snapshot never replaces a
- * newer one, so a stale cache entry can't roll the site back.
+ * Whether `next` would replace `served`. An older or equal snapshot never
+ * does, so a stale cache entry can't roll the site back.
  */
+export function isNewerVersion(
+  served: VersionStamp,
+  next: VersionStamp,
+): boolean {
+  return (
+    next.version !== served.version && next.generatedAt > served.generatedAt
+  );
+}
+
+/** The later of two versions. */
 export function newerEventRecords(
   served: EventRecordsVersion,
   next: EventRecordsVersion,
 ): EventRecordsVersion {
-  return next.version !== served.version &&
-    next.generatedAt > served.generatedAt
-    ? next
-    : served;
+  return isNewerVersion(served, next) ? next : served;
 }
