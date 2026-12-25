@@ -1,6 +1,7 @@
 import { organizationHomepage } from "./marks";
 
 import {
+  freezeOrganizationRecord,
   ORGANIZATION_CONTRACT_VERSION,
   type OrganizationRecordV1,
 } from "@/organizationRecord/contracts";
@@ -40,7 +41,8 @@ function derivedRecord(
   );
   const displayName = names[0] ?? "Organization";
   const reviewed = isReviewedOrganizationIdentity(displayName);
-  return {
+  // Frozen like a stored record: one lookup answers many pages.
+  return freezeOrganizationRecord({
     schemaVersion: ORGANIZATION_CONTRACT_VERSION,
     id: candidate.id,
     slug,
@@ -55,7 +57,7 @@ function derivedRecord(
     createdAt: candidate.firstSeenAt,
     updatedAt: candidate.lastSeenAt,
     revision: 0,
-  };
+  });
 }
 
 export function deriveOrganizationsFromEvidence(

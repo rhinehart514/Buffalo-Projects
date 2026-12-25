@@ -196,12 +196,15 @@ export function pastBySeries(
   all: readonly EventSeriesGroup[],
   past: readonly PastEventEntry[],
 ): Map<string, PastEventEntry[]> {
-  const bySource = new Map<string, string>();
+  const bySource = new Map<string, string[]>();
   const byBase = new Map<string, string | null>();
   for (const series of all) {
     for (const key of series.sourceKeys) {
-      if (!bySource.has(key)) {
-        bySource.set(key, series.key);
+      const owners = bySource.get(key);
+      if (owners) {
+        owners.push(series.key);
+      } else {
+        bySource.set(key, [series.key]);
       }
     }
     for (const base of series.idBases) {
@@ -212,26 +215,31 @@ export function pastBySeries(
       );
     }
   }
-  const matched = new Map<string, PastEventEntry[]>();
-  const seen = new Set<string>();
-  for (const entry of past) {
-    if (seen.has(entry.id)) {
-      continue;
+  // By id, so an entry listed twice counts once in each series it belongs to.
+  const matched = new Map<string, Map<string, PastEventEntry>>();
+  const add = (key: string, entry: PastEventEntry) => {
+    const entries = matched.get(key);
+    if (!entries) {
+      matched.set(key, new Map([[entry.id, entry]]));
+    } else if (!entries.has(entry.id)) {
+      entries.set(entry.id, entry);
     }
-    const key = entry.sourceKey
-      ? bySource.get(entry.sourceKey)
-      : byBase.get(eventIdDate(entry.id).base);
-    if (key) {
-      seen.add(entry.id);
-      const entries = matched.get(key);
-      if (entries) {
-        entries.push(entry);
-      } else {
-        matched.set(key, [entry]);
+  };
+  for (const entry of past) {
+    if (entry.sourceKey) {
+      for (const key of bySource.get(entry.sourceKey) ?? []) {
+        add(key, entry);
+      }
+    } else {
+      const key = byBase.get(eventIdDate(entry.id).base);
+      if (key) {
+        add(key, entry);
       }
     }
   }
-  return matched;
+  return new Map(
+    [...matched].map(([key, entries]) => [key, [...entries.values()]]),
+  );
 }
 
 export interface SeriesSummary {
@@ -244,13 +252,8 @@ export interface SeriesSummary {
   readonly indexable: boolean;
 }
 
-export function summarizeSeries(
-  series: EventSeriesGroup,
-  all: readonly EventSeriesGroup[],
-  past: readonly PastEventEntry[],
-): SeriesSummary {
+function summaryOf(series: EventSeriesGroup, pastCount: number): SeriesSummary {
   const upcomingCount = series.upcoming.length;
-  const pastCount = pastOccurrences(series, all, past).length;
   const total = upcomingCount + pastCount;
   return {
     series,
@@ -264,6 +267,26 @@ export function summarizeSeries(
   };
 }
 
+/** One series. For several, `summarizeManySeries` reads the past dates once. */
+export function summarizeSeries(
+  series: EventSeriesGroup,
+  all: readonly EventSeriesGroup[],
+  past: readonly PastEventEntry[],
+): SeriesSummary {
+  return summaryOf(series, pastOccurrences(series, all, past).length);
+}
+
+export function summarizeManySeries(
+  some: readonly EventSeriesGroup[],
+  all: readonly EventSeriesGroup[],
+  past: readonly PastEventEntry[],
+): SeriesSummary[] {
+  const matched = pastBySeries(all, past);
+  return some.map((series) =>
+    summaryOf(series, matched.get(series.key)?.length ?? 0),
+  );
+}
+
 /** Every series that has a page, most upcoming dates first. */
 export function listSeriesSummaries(
   events: readonly PublishedEvent[],
@@ -271,8 +294,7 @@ export function listSeriesSummaries(
   past: readonly PastEventEntry[],
 ): SeriesSummary[] {
   const all = listEventSeries(events, today);
-  return all
-    .map((series) => summarizeSeries(series, all, past))
+  return summarizeManySeries(all, all, past)
     .filter((summary) => summary.listed)
     .sort(
       (a, b) =>

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, type ActorGrant } from "./core";
+import { evidenceWriter } from "./evidenceStore";
 import { askToJoin, joinStateByLink } from "./joins";
 import { readOwnedProjects } from "./owned";
 import {
@@ -755,30 +756,27 @@ describe("the switchboard's records, read by this one", () => {
       T0,
     );
     const iso = at(1).toISOString();
-    await db
-      .collection(RECORD_COLLECTIONS.projects)
-      .doc(project.id)
-      .collection(RECORD_COLLECTIONS.events)
-      .doc(DONE)
-      .set({
-        id: DONE,
-        projectId: project.id,
-        kind: "done",
-        title: "Done: Fix the login bug",
-        body: "Done by Riley (outside the team); marked done by them.",
-        at: iso,
-        recordedAt: iso,
-        actor: { kind: "system", job: "outside" },
-        holderId: null,
-        sourceId: null,
-        url: "https://riley.example/pr/9",
-        data: { handoffId: H, closedBy: "person", outside: true },
-        contentHash: hash,
-        supersedeKey: null,
-        loopId: null,
-        expiresAt: null,
-        published: false,
-      });
+    const batch = db.batch();
+    evidenceWriter(batch, db, project.id).set("events", DONE, {
+      id: DONE,
+      projectId: project.id,
+      kind: "done",
+      title: "Done: Fix the login bug",
+      body: "Done by Riley (outside the team); marked done by them.",
+      at: iso,
+      recordedAt: iso,
+      actor: { kind: "system", job: "outside" },
+      holderId: null,
+      sourceId: null,
+      url: "https://riley.example/pr/9",
+      data: { handoffId: H, closedBy: "person", outside: true },
+      contentHash: hash,
+      supersedeKey: null,
+      loopId: null,
+      expiresAt: null,
+      published: false,
+    });
+    await batch.commit();
     await db
       .collection(RECORD_COLLECTIONS.handoffs)
       .doc(H)
