@@ -522,6 +522,32 @@ export function readBySource(
 }
 
 /**
+ * What a project's sources and events say, with nothing the clock changes:
+ * true until something is recorded, so it can be kept (foldStore.ts).
+ */
+export interface FoldedFacts extends Pick<
+  ProjectState,
+  | "stage"
+  | "publicStage"
+  | "lastMovementAt"
+  | "measures"
+  | "failingChecks"
+  | "checks"
+  | "sources"
+> {
+  /** Things recorded, by UTC day number. */
+  readonly days: readonly (readonly [day: number, things: number])[];
+  /** When each agent was seen, newest first in a tie; `until` when what it wrote lapses. */
+  readonly seen: readonly {
+    readonly keyId: string;
+    readonly label: string;
+    readonly holderId: string;
+    readonly at: string;
+    readonly until: string | null;
+  }[];
+}
+
+/**
  * Everything a person or agent needs to understand a Project at a glance,
  * computed from its sources and recent events. Stores nothing.
  */
@@ -531,13 +557,21 @@ export function foldState(input: {
   readonly events: readonly RecordEvent[];
   readonly now: Date;
 }): ProjectState {
-  const { now } = input;
-  const live = input.events.filter(
-    (event) => !event.expiresAt || Date.parse(event.expiresAt) > now.getTime(),
-  );
+  return stateAt(foldFacts(input), input.project, input.now);
+}
+
+/** The half of foldState that reads sources and events, and never the clock. */
+export function foldFacts(input: {
+  readonly sources: readonly RecordSource[];
+  readonly events: readonly RecordEvent[];
+}): FoldedFacts {
   const latest = new Map<string, RecordEvent>();
   const plain: RecordEvent[] = [];
-  for (const event of live) {
+  for (const event of input.events) {
+    if (event.expiresAt) {
+      // Only an agent's focus lapses, and only `seen` reads one.
+      continue;
+    }
     if (event.supersedeKey) {
       const held = latest.get(event.supersedeKey);
       if (!held || held.at < event.at) {
@@ -570,11 +604,6 @@ export function foldState(input: {
       .map((e) => e.at)
       .sort()
       .at(-1) ?? null;
-  const quiet =
-    input.project.status === "active" &&
-    (movement === null
-      ? Date.parse(input.project.createdAt) < now.getTime() - 14 * DAY_MS
-      : Date.parse(movement) < now.getTime() - 14 * DAY_MS);
   const measures = current
     .flatMap((e) => {
       const d =
@@ -600,41 +629,6 @@ export function foldState(input: {
       ? [{ name: check.name, at: e.at, sourceId: e.sourceId }]
       : [];
   });
-  const attention: AttentionItem[] = [];
-  for (const check of failingChecks) {
-    attention.push({
-      why: "failing",
-      title: `${checkName(check.name)} check is failing`,
-      since: check.at,
-    });
-  }
-  if (quiet) {
-    attention.push({
-      why: "quiet",
-      title: "Nothing has moved in two weeks",
-      since: movement ?? input.project.createdAt,
-    });
-  }
-  attention.sort((a, b) => a.since.localeCompare(b.since));
-  const agents = new Map<
-    string,
-    { label: string; holderId: string; at: string }
-  >();
-  for (const event of live) {
-    if (
-      event.actor.kind === "agent" &&
-      Date.parse(event.recordedAt) > now.getTime() - DAY_MS
-    ) {
-      const held = agents.get(event.actor.keyId);
-      if (!held || held.at < event.recordedAt) {
-        agents.set(event.actor.keyId, {
-          label: event.actor.label,
-          holderId: event.actor.holderId,
-          at: event.recordedAt,
-        });
-      }
-    }
-  }
   const checks = current
     .flatMap((e) => {
       const check =
@@ -656,31 +650,103 @@ export function foldState(input: {
         Number(a.simulated) - Number(b.simulated) ||
         a.name.localeCompare(b.name),
     );
-  const today = Math.floor(now.getTime() / DAY_MS);
-  const perDay = new Map<number, number>();
-  for (const event of live) {
+  const days = new Map<number, number>();
+  for (const event of input.events) {
     // Bookkeeping, an agent's cursor and history of retired kinds never count.
     const rule = EVENT_KIND_RULES[event.kind];
     if (rule.internal || rule.retired || event.kind === "focus") {
       continue;
     }
-    const daysAgo = today - Math.floor(Date.parse(event.at) / DAY_MS);
-    perDay.set(daysAgo, (perDay.get(daysAgo) ?? 0) + 1);
+    const day = Math.floor(Date.parse(event.at) / DAY_MS);
+    days.set(day, (days.get(day) ?? 0) + 1);
   }
-  const activity = Array.from(
-    { length: 14 },
-    (_, index) => perDay.get(13 - index) ?? 0,
-  );
+  const seen: FoldedFacts["seen"][number][] = [];
+  for (const { actor, recordedAt: at, expiresAt: until } of input.events) {
+    // One that another outlasts can never be the newest still standing.
+    if (
+      actor.kind === "agent" &&
+      !seen.some(
+        (held) =>
+          held.keyId === actor.keyId &&
+          held.at >= at &&
+          (held.until === null || (until !== null && held.until >= until)),
+      )
+    ) {
+      const { keyId, label, holderId } = actor;
+      seen.push({ keyId, label, holderId, at, until });
+    }
+  }
   return {
-    checks,
-    activity,
-    sources: input.sources.map((s) => ({ kind: s.kind, label: s.label })),
-    nextStage: nextStageOf(input.project, stage, input.sources),
     stage,
     publicStage,
     lastMovementAt: movement,
-    quiet,
     measures,
+    failingChecks,
+    checks,
+    sources: input.sources.map((s) => ({ kind: s.kind, label: s.label })),
+    days: [...days],
+    seen,
+  };
+}
+
+/** A project's state at an instant: every label that moves with the clock is worked out here. */
+export function stateAt(
+  facts: FoldedFacts,
+  project: RecordProject,
+  now: Date,
+): ProjectState {
+  const { stage, failingChecks, lastMovementAt: movement } = facts;
+  const quiet =
+    project.status === "active" &&
+    (movement === null
+      ? Date.parse(project.createdAt) < now.getTime() - 14 * DAY_MS
+      : Date.parse(movement) < now.getTime() - 14 * DAY_MS);
+  const attention: AttentionItem[] = [];
+  for (const check of failingChecks) {
+    attention.push({
+      why: "failing",
+      title: `${checkName(check.name)} check is failing`,
+      since: check.at,
+    });
+  }
+  if (quiet) {
+    attention.push({
+      why: "quiet",
+      title: "Nothing has moved in two weeks",
+      since: movement ?? project.createdAt,
+    });
+  }
+  attention.sort((a, b) => a.since.localeCompare(b.since));
+  const agents = new Map<
+    string,
+    { label: string; holderId: string; at: string }
+  >();
+  for (const { keyId, label, holderId, at, until } of facts.seen) {
+    if (
+      Date.parse(at) > now.getTime() - DAY_MS &&
+      (until === null || Date.parse(until) > now.getTime())
+    ) {
+      const held = agents.get(keyId);
+      if (!held || held.at < at) {
+        agents.set(keyId, { label, holderId, at });
+      }
+    }
+  }
+  const today = Math.floor(now.getTime() / DAY_MS);
+  const days = new Map(facts.days);
+  return {
+    checks: facts.checks,
+    activity: Array.from(
+      { length: 14 },
+      (_, index) => days.get(today - 13 + index) ?? 0,
+    ),
+    sources: facts.sources,
+    nextStage: nextStageOf(project, stage, facts.sources),
+    stage,
+    publicStage: facts.publicStage,
+    lastMovementAt: movement,
+    quiet,
+    measures: facts.measures,
     failingChecks,
     attention,
     activeAgents: [...agents.values()].sort((a, b) => b.at.localeCompare(a.at)),

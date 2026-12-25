@@ -6,7 +6,7 @@ import { evidenceWriter, readingsRef } from "./evidenceStore";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 describe("evidenceWriter", () => {
-  it("replaces the project's mark once in every commit, whatever it writes", async () => {
+  it("replaces the project's mark once in every commit", async () => {
     const { db, updated } = createFirestoreFixture();
     const mark = async () =>
       String((await readingsRef(db, "p1").get()).get("mark"));
@@ -17,7 +17,7 @@ describe("evidenceWriter", () => {
       },
       (write) => write.set("sources", "s1", { a: 1 }),
       (write) => write.merge("sources", "s1", { b: 2 }),
-      (write) => write.set("facts", "s1", { a: 1 }),
+      (write) => write.set("latest", "l1", { a: 1 }),
       (write) => write.update("events", "e1", { a: 2 }),
       (write) => write.delete("events", "e2"),
     ];
@@ -39,6 +39,36 @@ describe("evidenceWriter", () => {
       .collection(RECORD_COLLECTIONS.events)
       .get();
     expect(docs.map((doc) => doc.data())).toEqual([{ a: 2 }]);
+  });
+
+  it("leaves the mark for source facts alone, and drops the readings kept under it", async () => {
+    const { db, seed } = createFirestoreFixture();
+    const commit = (
+      change: (write: ReturnType<typeof evidenceWriter>) => void,
+    ) =>
+      db.runTransaction(async (tx) => {
+        change(evidenceWriter(tx, db, "p1"));
+      });
+    const kept = async () => (await readingsRef(db, "p1").get()).data();
+    seed(readingsRef(db, "p1").path, { mark: "m", own: {}, shown: {} });
+    await commit((write) => write.set("facts", "s1", { a: 1 }));
+    const first = await kept();
+    expect(first).toEqual({ mark: "m", facts: expect.any(String) });
+    await commit((write) => write.set("facts", "s1", { a: 2 }));
+    expect((await kept())?.["facts"]).not.toBe(first?.["facts"]);
+    // With anything else in the commit the mark goes too, whichever is first.
+    for (const kinds of [
+      ["facts", "events"],
+      ["events", "facts"],
+    ] as const) {
+      const before = await kept();
+      await commit((write) => {
+        for (const kind of kinds) {
+          write.set(kind, "x", { a: 1 });
+        }
+      });
+      expect((await kept())?.["mark"]).not.toBe(before?.["mark"]);
+    }
   });
 
   it("leaves the mark alone when nothing is written", async () => {

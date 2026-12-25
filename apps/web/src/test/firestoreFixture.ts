@@ -38,7 +38,7 @@ function fieldAt(data: DocumentData | undefined, field: string) {
 }
 
 const EVIDENCE =
-  /^(projectRecords\/[^/]+)\/record(?:Events|Sources|Facts)(?:\/|$)/u;
+  /^(projectRecords\/[^/]+)\/record(?:Events|Latest|Sources|Facts)(?:\/|$)/u;
 
 /**
  * A commit that changes a project's evidence replaces the project's mark too

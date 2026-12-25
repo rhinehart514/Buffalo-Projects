@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 
-// Finds writes to a project's evidence (its events, sources and source facts)
+// Finds writes to a project's evidence (its events, the latest of each,
+// its sources and source facts)
 // that skip projectRecord/evidenceStore.ts, whose writer replaces the
 // project's mark in the same commit. It follows references through a file's
 // own variables, helpers, callbacks and snapshots. A reference handed in from another
@@ -10,8 +11,13 @@ const ts = createRequire(new URL("../apps/web/package.json", import.meta.url))(
   "typescript",
 );
 
-const NAMES = new Set(["recordEvents", "recordSources", "recordFacts"]);
-const KEYS = new Set(["events", "sources"]);
+const NAMES = new Set([
+  "recordEvents",
+  "recordLatest",
+  "recordSources",
+  "recordFacts",
+]);
+const KEYS = new Set(["events", "latest", "sources"]);
 const WRITES = new Set([
   "set",
   "create",

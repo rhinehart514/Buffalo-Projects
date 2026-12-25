@@ -1,4 +1,4 @@
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { projectRef } from "./collectionsStore";
@@ -10,7 +10,11 @@ import { readingsRef } from "./evidenceStore";
  * `mark`, a random id every write that can change a reading replaces in its
  * own commit (`evidenceWriter`), and one entry per audience, each with the mark
  * it was read under. An entry counts only while that is still the mark, so one
- * kept late, after a write, is never shown.
+ * kept late, after a write, is never shown. A project's kept state
+ * (foldStore.ts) goes by the same mark.
+ *
+ * A write to source facts alone replaces `facts` instead: readings use them, a
+ * project's state doesn't, so the nightly reader leaves every state kept.
  *
  * That is checked on reading, not on keeping. A transaction, or a condition on
  * when the document last changed, makes people opening a project at once hold
@@ -43,6 +47,17 @@ export type KeptEntry = Omit<z.infer<typeof entrySchema>, "mark">;
 
 const markSchema = z.string().nullable().catch(null);
 
+/** The last write to a project's events or sources; null before the first one marked. */
+export function recordMark(snap: DocumentSnapshot | undefined): string | null {
+  return markSchema.parse(snap?.get("mark"));
+}
+
+/** What readings go by: that, and the last write to source facts alone. */
+function readingsMark(snap: DocumentSnapshot | undefined): string | null {
+  const facts = markSchema.parse(snap?.get("facts"));
+  return facts ? `${recordMark(snap) ?? ""}+${facts}` : recordMark(snap);
+}
+
 /** What was there before the events were read: hand it to `keepReadings`. */
 interface SeenReadings {
   readonly exists: boolean;
@@ -58,9 +73,9 @@ export async function keptReadings(
   audience: ReadingsAudience,
 ): Promise<SeenReadings> {
   const [snap] = await db.getAll(readingsRef(db, projectId), {
-    fieldMask: ["mark", audience],
+    fieldMask: ["mark", "facts", audience],
   });
-  const mark = markSchema.parse(snap?.get("mark"));
+  const mark = readingsMark(snap);
   const entry = entrySchema.safeParse(snap?.get(audience)).data;
   return {
     exists: snap?.exists ?? false,

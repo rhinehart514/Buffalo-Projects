@@ -83,15 +83,16 @@ export async function writeSourceFacts(
   projectId: string,
   facts: SourceFacts,
 ): Promise<void> {
-  const project = await loadProject(db, projectId);
-  authorize(grant, project, "record");
-  const batch = db.batch();
-  evidenceWriter(batch, db, projectId).set(
-    "facts",
-    facts.sourceId,
-    sourceFactsSchema.parse(facts),
-  );
-  await batch.commit();
+  // One transaction with the project, so a write that outlives it leaves nothing.
+  await db.runTransaction(async (tx) => {
+    const project = await loadProject(db, projectId, tx);
+    authorize(grant, project, "record");
+    evidenceWriter(tx, db, projectId).set(
+      "facts",
+      facts.sourceId,
+      sourceFactsSchema.parse(facts),
+    );
+  });
 }
 
 /**
@@ -119,11 +120,13 @@ export async function keepSourcePrivate(
   projectId: string,
   sourceId: string,
 ): Promise<void> {
-  const batch = db.batch();
-  evidenceWriter(batch, db, projectId).merge("sources", sourceId, {
-    countsPublicly: false,
+  await db.runTransaction(async (tx) => {
+    // With the project gone there is nothing to keep private.
+    await loadProject(db, projectId, tx);
+    evidenceWriter(tx, db, projectId).merge("sources", sourceId, {
+      countsPublicly: false,
+    });
   });
-  await batch.commit();
 }
 
 /**

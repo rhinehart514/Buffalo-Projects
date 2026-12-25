@@ -11,14 +11,17 @@ import {
   changeProjectMembers,
   createProject,
   deleteProject,
+  loadProject,
   mintAgentKey,
   personGrant,
+  projectRef,
   readBrief,
   readPortfolio,
   recordEvents,
   RECORD_COLLECTIONS,
   revokeAgentKey,
   sourceAdapterGrant,
+  updateProject,
   verifyAgentKey,
 } from "@/projectRecord/store";
 
@@ -484,5 +487,118 @@ describe("identity and access", () => {
       expect((await readingsRef(db, project.id).get()).get("own")).toBeTruthy();
     }
     await other.terminate();
+  });
+
+  it("never lists a state older than the last write while two servers read and write at once", async () => {
+    const other = getFirestore(
+      initializeApp({ projectId: "demo-buffalo-record" }, "states-other"),
+    );
+    const project = await createProject(
+      db,
+      personGrant("dee"),
+      { name: "Listed while written", line: "", status: "active" },
+      now(),
+    );
+    const dee = personGrant("dee");
+    const listed = async (server: Firestore) =>
+      (await readPortfolio(server, dee, now()))[0]!.state.activity.reduce(
+        (a, b) => a + b,
+        0,
+      );
+    for (let round = 1; round <= 25; round += 1) {
+      const server = round % 2 ? other : db;
+      const { failed } = await settle<unknown>([
+        recordEvents(
+          server,
+          dee,
+          project.id,
+          [{ clientId: `w${round}`, kind: "note", title: "x" }],
+          now(),
+        ),
+        listed(db),
+        listed(other),
+        readBrief(server, dee, project.id, now()),
+      ]);
+      expect(failed).toEqual([]);
+      expect(await listed(other)).toBe(round);
+      // Kept by now, and still every write.
+      expect(await listed(db)).toBe(round);
+    }
+    await other.terminate();
+  });
+
+  it("keeps nobody waiting when eight list projects at once, and a write or a change lands", async () => {
+    const eve = personGrant("eve");
+    const servers = Array.from({ length: 8 }, (_, i) =>
+      getFirestore(
+        initializeApp({ projectId: "demo-buffalo-record" }, `lists-${i}`),
+      ),
+    );
+    const project = await createProject(
+      db,
+      eve,
+      { name: "Listed by everyone", line: "", status: "active" },
+      now(),
+    );
+    const list = () =>
+      Promise.all(servers.map((server) => readPortfolio(server, eve, now())));
+    const state = projectRef(db, project.id).collection(
+      RECORD_COLLECTIONS.state,
+    );
+    const quick = async <T>(work: () => Promise<T>) => {
+      const started = Date.now();
+      await work();
+      // A lock two of them held would be waited on for two seconds.
+      expect(Date.now() - started).toBeLessThan(1_500);
+    };
+    await list();
+    for (const clear of ["nothing", "current", "trend"]) {
+      await state.doc(clear).delete();
+      await recordEvents(
+        db,
+        eve,
+        project.id,
+        [{ clientId: clear, kind: "note", title: "x" }],
+        now(),
+      );
+      await quick(list);
+      expect((await state.doc("current").get()).exists).toBe(true);
+    }
+    // Everyone folds while one writes and another pauses it.
+    await state.doc("current").delete();
+    const looking = list();
+    await quick(() =>
+      recordEvents(
+        db,
+        eve,
+        project.id,
+        [{ clientId: "last", kind: "note", title: "x" }],
+        now(),
+      ),
+    );
+    await quick(async () => {
+      const { revision } = await loadProject(db, project.id);
+      await updateProject(
+        db,
+        eve,
+        project.id,
+        { expectedRevision: revision, status: "paused" },
+        now(),
+      );
+    });
+    await looking;
+    for (const [row] of await list()) {
+      expect(row!.project.status).toBe("paused");
+      expect(row!.state.activity.at(-1)).toBeGreaterThanOrEqual(4);
+    }
+    // Some may still list it; none may leave its state behind.
+    await state.doc("current").delete();
+    const last = Promise.allSettled(
+      servers.map((server) => readPortfolio(server, eve, now())),
+    );
+    await deleteProject(db, eve, project.id);
+    await last;
+    expect((await state.get()).docs.map((doc) => doc.id)).toEqual([]);
+    await Promise.all(servers.map((server) => server.terminate()));
   });
 });
