@@ -1,13 +1,13 @@
 # Buffalo Projects MCP
 
-Any agent reads the Buffalo and Western New York record with no account: jobs, events, organizations, funding and project checks. A signed-in agent also reaches one person's projects, teams, handoffs, saved searches and account ([record tools](#project-record-tools)). Product rules are in [product](product.md).
+Any agent reads the Buffalo and Western New York record with no account: jobs, events, organizations, funding, city records and project checks. A signed-in agent also reaches one person's projects, teams, handoffs, saved searches and account ([record tools](#project-record-tools)). Product rules are in [product](product.md).
 
 - It is the live service. There is no test mode or sandbox (`LIVE_SERVICE` in `apps/mcp/src/servers.ts` tells every connection so). An agent writes only what its person asked for. To see what a write would do, pass `preview: true`.
 - Every public tool reads, except `report_job_issue`, which files a note for maintainers, and `share_find` (gated off), which queues a public page for a person to check. Every result carries its source and check time.
 - There are no builder reads. Nothing about a builder is public.
 - `check_project_address` reads anything someone makes by its address: a site, a repository, or a channel, feed, package, store, campaign or events page, through the same readers a kept Project uses. A page on someone else's platform reports only what the page showed. A package named the way people say it ("npm zod") is read as its registry page.
 
-The public tool list is `apps/web/src/adapters/mcp/publicTools.json` (`PUBLIC_MCP_TOOLS`; the server card, `/llms.txt` and the plugin packager read it), checked against `tools/list` by `publicServer.test.ts` beside it. Production `tools/list` is what is live. A tool is not live until it is merged, deployed and listed there.
+The public tool list is `apps/web/src/adapters/mcp/publicTools.json` (`PUBLIC_MCP_TOOLS`; the server card, `/llms.txt` and the plugin packager read it), checked against `tools/list` by `publicServer.test.ts` beside it. Production `tools/list` is what is live. A tool is not live until it is merged, deployed and listed there. `search_business_filings` joins the list only while its gate is open (`publicMcpTools()` in `serverCard.ts`; [Built, gated off](architecture.md#built-gated-off)).
 
 ## Endpoints
 
@@ -16,6 +16,8 @@ The public tool list is `apps/web/src/adapters/mcp/publicTools.json` (`PUBLIC_MC
 | `https://buffaloprojects.com/mcp`                      | Every public tool, plus a person's record tools once they sign in                           | None for public tools; OAuth sign-in or a key for `buffalo.*` |
 | `https://buffaloprojects.com/api/agent/mcp`            | The same server, for a person's own work: apps sign in as soon as it is added               | OAuth sign-in or a key, on every call |
 | `GET /api/events`                                      | `search_events` over HTTP: the same function (`searchAgentEvents`), so filters never differ | None                                  |
+| `GET /api/records/address`, `GET /api/records/arts`    | `look_up_city_records` and `search_arts_awards` over HTTP: the same functions               | None                                  |
+| `GET /api/records/filings`                             | `search_business_filings` over HTTP; 404 while its gate is closed                           | None                                  |
 | `/api/jobs/mcp`, `/api/events/mcp`                     | Retired. Every method answers 308 to `/mcp`                                                 | None                                  |
 | `apps/cli`                                             | The `buffalo` command: a builder's own Projects, run locally                                | Local, owner-authorized               |
 | `buffalo-projects-tools` (separate public repo)        | Job-application helper with local candidate state                                           | Local; not this transport             |
@@ -66,6 +68,7 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 - Events: `search_events`, `get_event` (`history: true` adds the host's record of past dates), `list_event_sources`.
 - Organizations: `find_organizations`, `get_organization` (`activity: true` adds its current Jobs and Events).
 - Funding: `search_funding` (`programId` reads one program), `check_funding_fit`, `find_funding_calls` (`buyers: true` lists the federal buyers).
+- Public records: `look_up_city_records` (an address, a trade or both; City of Buffalo only), `search_arts_awards`, and `search_business_filings` when its gate is open.
 - Also `find_what_matters` (takes `query`), `check_project_address` and `show_buffalo_opportunities`.
 - Gated off: `share_find` offers us the public link to an event, funding program, place to sell or organization we don't list. It is listed only while `BUFFALO_FINDS_ENABLED=1`, and is left out of `publicTools.json` until then ([shared pages](operations.md#shared-pages)).
 
@@ -77,6 +80,7 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 - `find_what_matters` searches every dated event, not the map's one item per venue calendar (`publicSearchItems` in `apps/web/src/search/data.ts`), and shows a repeating event once, on its first date that fits. It reads spans, months, days and holidays as dates. When nothing fits, it tries an easier request and `relaxed` says what it let go.
 - Server instructions stay under 4,500 characters, because Claude Code cuts the rest. What a tool does goes in its description.
 - `search_funding` returns 10 programs by default, 50 at most; `total` says how many matched. `noEquityStated` is true only when the program's page says it takes no equity.
+- `look_up_city_records` reads abbreviations, a missing suffix, a misspelled street and a unit number. When more than one address fits, `status` is `several` and the candidates come back instead of a guess. Each source says whether it answered (`ok`) and when it was read.
 - `get_organization` carries `offerings`, `openRoles` (days up, returns, employer-posted pay, the employer's own dated answer) and `pulse`.
 - `get_jobs_report` and `get_pay_by_role` return aggregates and links, never job rows. `get_pay_by_role` is employer-posted pay only, and a role appears at five postings with pay; with an occupation it also returns the state's Western New York wages, employment and outlook under `occupation`, with each source's citation, apart from posted pay (the figures at `/data/jobs/cite/{soc}`). Tech group medians are withheld below five disclosed postings and rounded to $100.
 - `get_industry_employment` returns the Bureau of Labor Statistics' jobs, establishments and weekly pay by NAICS industry for each of the eight counties or all eight summed. It never fills in a figure the bureau withholds: the row is null for one county, and a sum names the counties it leaves out and is marked a floor. `pnpm --filter @buffalo/web jobs:industries` reloads `src/data/industry-employment.json`, by hand, when the bureau publishes a quarter.

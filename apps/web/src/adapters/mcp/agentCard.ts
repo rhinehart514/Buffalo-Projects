@@ -56,7 +56,7 @@ export function publicAgentCard() {
         id: "find-startup-funding",
         name: "Find startup funding in WNY",
         description:
-          "Every grant, loan, investor, pitch competition, accelerator and incubator open to WNY startups, soonest deadline first, each fact quoted from the organizer's page. MCP tools: search_funding, check_funding_fit, find_funding_calls. Feed: /funding/feed.json; calendar: /funding/calendar.ics.",
+          "Every grant, loan, investor, pitch competition, accelerator and incubator open to WNY startups, soonest deadline first, each fact quoted from the organizer's page. MCP tools: search_funding, check_funding_fit, find_funding_calls, search_arts_awards (state arts grants already made, not open calls). Feed: /funding/feed.json; calendar: /funding/calendar.ics.",
         tags: ["funding", "grants", "accelerators", "investors", "startups"],
         examples: [
           "What startup funding deadlines are coming up in Buffalo?",
@@ -71,6 +71,17 @@ export function publicAgentCard() {
         tags: ["organizations", "employers", "buffalo"],
         examples: [
           "What is a Buffalo employer hiring for and hosting this month?",
+        ],
+      },
+      {
+        id: "look-up-buffalo-address",
+        name: "Look up a Buffalo address",
+        description:
+          "What the City of Buffalo's own records say about an address or a kind of business: zoning, permits, business licenses with their dates, and planning and zoning approvals. Records, not advice; City of Buffalo only. MCP tool: look_up_city_records.",
+        tags: ["buffalo", "zoning", "permits", "licenses", "address"],
+        examples: [
+          "What do city records say about 341 Delaware Ave, Buffalo?",
+          "Which businesses hold a tattoo license in Buffalo?",
         ],
       },
       {

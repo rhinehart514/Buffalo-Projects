@@ -54,6 +54,8 @@ export function assertToolContract(listed) {
         "show_buffalo_opportunities",
         ...REVIEW_TOOLS,
         "find_funding_calls",
+        "look_up_city_records",
+        "search_arts_awards",
       ].includes(tool.name)
     ) {
       assert(tool.outputSchema, `${tool.name} needs a declared output schema`);

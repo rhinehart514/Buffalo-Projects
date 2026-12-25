@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
 
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
+import { publicPage as addressPage } from "./(public)/data/address/publicPage";
+import { filingsPublicPages } from "./(public)/data/filings/publicPage";
 import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
 import { dataPublicPage } from "./(public)/data/jobs/publicPage";
 import { publicPage as developersPage } from "./(public)/developers/publicPage";
+import { publicPage as artsAwardsPage } from "./(public)/funding/arts/publicPage";
 import { fundingPublicPages } from "./(public)/funding/publicPage";
 import { guidePublicPages } from "./(public)/guides/publicPages";
 import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
@@ -71,6 +74,9 @@ function staticPublicPages(
     { path: PROJECTS_PATH, changeFrequency: "daily", priority: 0.7 },
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
+    artsAwardsPage,
+    addressPage,
+    ...filingsPublicPages(),
     aboutPage,
     methodologyPage,
     dataPublicPage(),

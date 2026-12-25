@@ -212,6 +212,7 @@ export const PUBLIC_FOOTER_GROUPS = [
       { href: "/funding", label: "Funding" },
       { href: MAP_PATH, label: "Map" },
       { href: "/guides/buffalo-jobs", label: "Jobs guide" },
+      { href: "/data/address", label: "Look up an address" },
       { href: "/data/jobs", label: "Jobs data" },
       { href: JOBS_EDITIONS_PATH, label: "Jobs report" },
       { href: "/reports", label: "Reports" },

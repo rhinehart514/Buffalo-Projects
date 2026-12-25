@@ -27,6 +27,7 @@ const ANSWERED_FAMILIES = new Map([
   ["/organizations/[slug]", "organizationPublicPages reads the store"],
   ["/events/holidays/[theme]", "listed while the holiday has enough events"],
   ["/events/week/[start]", "noindex, a view of /events"],
+  ["/data/filings", "not found until PUBLIC_RECORDS_NAMED_OPEN is set"],
   ["/organizations/[slug]/claim", "noindex, a form"],
   ["/organizations/[slug]/corrections", "noindex, a form"],
   ["/s/[token]", "noindex, a private link"],

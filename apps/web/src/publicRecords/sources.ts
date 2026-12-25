@@ -1,11 +1,13 @@
 import { WNY_COUNTIES, type WnyCounty } from "@/places/wnyMunicipalities";
 
 /**
- * The public datasets this module reads. Both are New York State open data on
- * data.ny.gov (Socrata), read without a key. An optional free app token
- * (`SOCRATA_APP_TOKEN`) only raises the anonymous rate limit.
+ * The public datasets this module reads: New York State open data on
+ * data.ny.gov and the City of Buffalo's on data.buffalony.gov (both Socrata),
+ * read without a key. An optional free app token (`SOCRATA_APP_TOKEN`) only
+ * raises data.ny.gov's anonymous rate limit.
  */
 export const SOCRATA_HOST = "https://data.ny.gov";
+export const BUFFALO_HOST = "https://data.buffalony.gov";
 
 export interface PublicDataset {
   id: string;
@@ -15,6 +17,8 @@ export interface PublicDataset {
   url: string;
   /** How often the publisher says it updates. */
   cadence: string;
+  /** Where it is served; data.ny.gov unless it says otherwise. */
+  host?: string;
 }
 
 /**
@@ -40,6 +44,59 @@ export const IDA_PROJECTS = {
   name: "Industrial Development Agencies' Project Data",
   publisher: "New York State Authorities Budget Office",
   url: "https://data.ny.gov/d/9rtk-3fkw",
+  cadence: "annual",
+} as const satisfies PublicDataset;
+
+/** City of Buffalo permits issued since 2000. Applicant names stay unread. */
+export const BUFFALO_PERMITS = {
+  id: "9p2d-f3yt",
+  name: "Permits",
+  publisher: "City of Buffalo",
+  url: "https://data.buffalony.gov/d/9p2d-f3yt",
+  cadence: "daily",
+  host: BUFFALO_HOST,
+} as const satisfies PublicDataset;
+
+/**
+ * City of Buffalo business licenses. Every row says "Active", thousands with
+ * an expiry date years past, and the city says renewals are not in it, so the
+ * status is never repeated and the dates are.
+ */
+export const BUFFALO_LICENSES = {
+  id: "qcyy-feh8",
+  name: "Business Licenses",
+  publisher: "City of Buffalo",
+  url: "https://data.buffalony.gov/d/qcyy-feh8",
+  cadence: "weekly",
+  host: BUFFALO_HOST,
+} as const satisfies PublicDataset;
+
+/** Approvals only: the city says denied applications are not shown. */
+export const BUFFALO_APPROVALS = {
+  id: "ybhc-xhg4",
+  name: "Planning, Zoning and Preservation approvals",
+  publisher: "City of Buffalo",
+  url: "https://data.buffalony.gov/d/ybhc-xhg4",
+  cadence: "daily",
+  host: BUFFALO_HOST,
+} as const satisfies PublicDataset;
+
+/** One row per parcel, with its zone under the city's Green Code. */
+export const BUFFALO_ZONING = {
+  id: "5843-jknb",
+  name: "Zoning by parcel",
+  publisher: "City of Buffalo",
+  url: "https://data.buffalony.gov/d/5843-jknb",
+  cadence: "as parcels change",
+  host: BUFFALO_HOST,
+} as const satisfies PublicDataset;
+
+/** State arts council grants since 2003, one row per grant. */
+export const ARTS_AWARDS = {
+  id: "5q72-7g66",
+  name: "New York State Council on the Arts Grant Awards",
+  publisher: "New York State Council on the Arts",
+  url: "https://data.ny.gov/d/5q72-7g66",
   cadence: "annual",
 } as const satisfies PublicDataset;
 
@@ -85,7 +142,7 @@ export const WNY_IDA_AUTHORITIES = new Map<string, WnyCounty>([
 ]);
 
 /** A Socrata string literal: single quotes doubled. */
-function soqlString(value: string): string {
+export function soqlString(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
@@ -105,6 +162,7 @@ export function idaWnyWhere(sinceFiscalYearEnd: string): string {
 export function socrataRecordUrl(
   datasetId: string,
   filters: Readonly<Record<string, string>>,
+  host: string = SOCRATA_HOST,
 ): string {
-  return `${SOCRATA_HOST}/resource/${datasetId}.json?${new URLSearchParams(filters).toString()}`;
+  return `${host}/resource/${datasetId}.json?${new URLSearchParams(filters).toString()}`;
 }

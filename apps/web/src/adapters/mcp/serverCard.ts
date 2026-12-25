@@ -2,6 +2,7 @@ import PUBLIC_TOOLS from "./publicTools.json";
 
 import { publicPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import { FILINGS_TOOL, namedPublicRecordsOpen } from "@/publicRecords/filings";
 
 /**
  * The one name and version for `/mcp`: initialize serverInfo, the server card
@@ -42,10 +43,17 @@ export const PUBLIC_MCP_DESCRIPTION =
  */
 export const PUBLIC_MCP_TOOLS: readonly string[] = PUBLIC_TOOLS;
 
+/** PUBLIC_MCP_TOOLS and any tool whose gate is open, as tools/list has them. */
+export function publicMcpTools(): readonly string[] {
+  return namedPublicRecordsOpen()
+    ? [...PUBLIC_MCP_TOOLS, FILINGS_TOOL]
+    : PUBLIC_MCP_TOOLS;
+}
+
 /**
  * MCP server card for `/.well-known/mcp/server-card.json` and
  * `/.well-known/mcp.json`. Name, version and description are the ones
- * initialize returns and server.json lists; the tools are PUBLIC_MCP_TOOLS.
+ * initialize returns and server.json lists; the tools are publicMcpTools().
  */
 export function publicMcpServerCard() {
   return {
@@ -64,7 +72,7 @@ export function publicMcpServerCard() {
     remotes: [{ type: "streamable-http", url: publicPageUrl("/mcp") }],
     // Public tools need none; a call to a person's own tool asks for sign-in.
     authentication: { required: false },
-    tools: [...PUBLIC_MCP_TOOLS],
+    tools: [...publicMcpTools()],
   };
 }
 

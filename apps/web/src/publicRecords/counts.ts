@@ -10,9 +10,10 @@ import { toCsv } from "@/lib/csv";
 import { addDays, todayIso } from "@/time/buffaloDate";
 
 /**
- * Region-level counts of public records, the only thing this module
- * publishes. Each one counts records, never jobs, and says how: see
- * `PUBLIC_RECORD_MEASURES`. No per-business line leaves this module.
+ * Region-level counts of the liquor license and development agency records.
+ * Each one counts records, never jobs, and says how: see
+ * `PUBLIC_RECORD_MEASURES`. No per-business line leaves this file; the named
+ * list is `filings.ts`, behind its own gate.
  */
 
 export const PUBLIC_RECORDS_CSV_PATH = "/data/jobs/public-records.csv";

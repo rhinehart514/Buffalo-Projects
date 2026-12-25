@@ -16,5 +16,7 @@
   "search_funding",
   "check_funding_fit",
   "find_funding_calls",
+  "look_up_city_records",
+  "search_arts_awards",
   "check_project_address"
 ]

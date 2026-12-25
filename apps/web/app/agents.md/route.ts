@@ -1,4 +1,7 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
+import { publicPage as addressPage } from "../(public)/data/address/publicPage";
+import { filingsPublicPages } from "../(public)/data/filings/publicPage";
+import { publicPage as artsAwardsPage } from "../(public)/funding/arts/publicPage";
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
@@ -6,7 +9,7 @@ import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 
-import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
+import { publicMcpTools } from "@/adapters/mcp/serverCard";
 import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import {
   AGENT_SUBSCRIBE_PROMPTS,
@@ -34,7 +37,7 @@ export const revalidate = 3600;
 
 const SITE_URL = PUBLIC_SITE_URL;
 
-const AGENTS_MD = `# Buffalo Projects
+const agentsMd = (tools: readonly string[]) => `# Buffalo Projects
 
 ${PUBLIC_FACTS.benefit} It exists to increase what people can make happen here. ${PUBLIC_FACTS.free}. ${PUBLIC_FACTS.personalControl}
 
@@ -60,7 +63,7 @@ Startup people and business leaders ${PUBLIC_FACTS.tuesday.meet} in Buffalo. ${P
 
 ${PUBLIC_FACTS.signInWhen} Organizations are not account types and do not share logins. People an Organization grants access work its record on its own page, /organizations/{slug}, where they see it. Creating that account does not create a handle, profile, or Project.
 
-The /mcp endpoint (Streamable HTTP) serves jobs, events, organizations, funding and project checks with no account, rate-limited. Beside them are the buffalo.* tools for a person's own projects and account: calling one without a sign-in answers 401, and an MCP client opens sign-in (OAuth 2.1 with PKCE, free) and retries, or a client sends an agent key from ${SITE_URL}/agents. Every public tool reads except report_job_issue, which files a report that a listing looks wrong for maintainers to review and never changes the listing. Its ${PUBLIC_MCP_TOOLS.length} public tools: ${PUBLIC_MCP_TOOLS.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
+The /mcp endpoint (Streamable HTTP) serves jobs, events, organizations, funding, city records and project checks with no account, rate-limited. Beside them are the buffalo.* tools for a person's own projects and account: calling one without a sign-in answers 401, and an MCP client opens sign-in (OAuth 2.1 with PKCE, free) and retries, or a client sends an agent key from ${SITE_URL}/agents. Every public tool reads except report_job_issue, which files a report that a listing looks wrong for maintainers to review and never changes the listing. Its ${tools.length} public tools: ${tools.join(", ")}. Its name, version and tools are at ${SITE_URL}/.well-known/mcp.json. It never returns grants, invitations, participant identities, meeting links, Firebase UIDs, or unpublished fields.
 
 Three widgets are open to any site: ${SITE_URL}${OPEN_WIDGET_PATHS.funding} (open startup funding, soonest deadline first), ${SITE_URL}${OPEN_WIDGET_PATHS.events}?topic=startups (upcoming events for one topic) and ${SITE_URL}${OPEN_WIDGET_PATHS.jobs}?org={slug} (one organization's open jobs). All are plain HTML for an iframe, run no script, show only what the site already publishes, and take ?rows= (up to 30) and ?via=<site>. Snippets: ${SITE_URL}/developers#widgets.
 
@@ -83,6 +86,7 @@ ${agentPageLinks([releasesPage])}
 ${agentPageLinks([eventIndexPage()])}
 ${agentPageLinks([jobIndexPage()])}
 ${agentPageLinks(fundingPublicPages().slice(0, 1))}
+${agentPageLinks([artsAwardsPage, addressPage, ...filingsPublicPages()])}
 - Markdown copy of any job or event page: add .md to its address (${SITE_URL}/jobs/{slug}.md, ${SITE_URL}/events/{id}.md). Noindex; cite the HTML page.
 - Public MCP: ${SITE_URL}/mcp
 - Your projects: ${SITE_URL}/projects
@@ -100,7 +104,7 @@ Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUB
 `;
 
 export function GET() {
-  return new Response(AGENTS_MD, {
+  return new Response(agentsMd(publicMcpTools()), {
     status: 200,
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",

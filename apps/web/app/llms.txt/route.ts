@@ -1,8 +1,11 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
+import { publicPage as addressPage } from "../(public)/data/address/publicPage";
+import { filingsPublicPages } from "../(public)/data/filings/publicPage";
 import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
 import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
 import { BUILDER_TOOLS } from "../(public)/developers/content";
 import { publicPage as developersPage } from "../(public)/developers/publicPage";
+import { publicPage as artsAwardsPage } from "../(public)/funding/arts/publicPage";
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
@@ -10,7 +13,7 @@ import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 
-import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
+import { publicMcpTools } from "@/adapters/mcp/serverCard";
 import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import { feedLinksMarkdown } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
@@ -65,7 +68,10 @@ How to cite: name Buffalo Projects and link the page you used, with the date it 
  * Follows https://llmstxt.org: H1, blockquote summary, unheaded context, then
  * H2 sections that contain only `- [name](url): notes` link lists.
  */
-const llmsText = (facts: string) => `# Buffalo Projects
+const llmsText = (
+  facts: string,
+  tools: readonly string[],
+) => `# Buffalo Projects
 
 > ${PUBLIC_FACTS.benefit} Its current public releases are Jobs, Events, Funding and source-backed Organization pages; signed-in people keep private Projects. Public discovery is free and does not require an account.
 
@@ -94,6 +100,7 @@ ${llmsPageLinks([developersPage])}
 - [Events API](${SITE_URL}/api/events): Free JSON, no key. Upcoming events soonest first, the same search and response as the MCP's search_events: q, topic, from, to, host, venue, type, newSince, limit up to 50, offset. Parameters are documented at /developers#events-api. Every published event as a calendar to subscribe to: ${SITE_URL}/events/calendar.ics.
 ${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
+${llmsPageLinks([artsAwardsPage, addressPage, ...filingsPublicPages()])}
 ${llmsPageLinks([eventIndexPage()])}
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
@@ -120,7 +127,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [MCP](${SITE_URL}/mcp): Streamable HTTP, no account needed, rate-limited. Its ${PUBLIC_MCP_TOOLS.length} public tools for jobs, events, organizations, funding and project checks: ${PUBLIC_MCP_TOOLS.join(", ")}. Every one of those reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields. It also has the buffalo.* tools for a person's own projects and account: calling one opens a free sign-in (OAuth 2.1 with PKCE), or send an agent key from ${SITE_URL}/agents.
+- [MCP](${SITE_URL}/mcp): Streamable HTTP, no account needed, rate-limited. Its ${tools.length} public tools for jobs, events, organizations, funding, city records and project checks: ${tools.join(", ")}. Every one of those reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields. It also has the buffalo.* tools for a person's own projects and account: calling one opens a free sign-in (OAuth 2.1 with PKCE), or send an agent key from ${SITE_URL}/agents.
 - [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
 - [A2A agent card](${SITE_URL}/.well-known/agent-card.json): The same capabilities as an Agent2Agent card (skills, examples, the MCP endpoint), for agent registries.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
@@ -144,7 +151,7 @@ ${llmsPageLinks([mapIndexPage()])}
 export async function GET() {
   const today = todayIso();
   const counts = await readPublicCounts();
-  return new Response(llmsText(factSheet(counts, today)), {
+  return new Response(llmsText(factSheet(counts, today), publicMcpTools()), {
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",

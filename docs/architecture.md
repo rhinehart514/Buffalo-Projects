@@ -74,14 +74,14 @@ Help people take part on Tuesday nights. Check the calendar and sign-up path bef
 Keep published facts traceable. Check source failures, held drops and the age of the last successful refresh in [operations](operations.md#refresh).
 
 - **Change history**: owns `changes/`, `reports/`. Rules: First-seen ledger, frozen monthly editions, accuracy audits. What each domain counts as a change is its own (`jobs/history/`, `events/eventChanges.ts`).
-- **Public records**: owns `publicRecords/`. Rules: Records that precede listings, counts only.
+- **Public records**: owns `publicRecords/`: the refreshed snapshot of filings, and live lookups of the city's and the state's own records (`publicRecords/city/`, `publicRecords/arts.ts`). Rules: Facts and dates, never advice; no private person is read, named or searchable.
 - **Data triage**: owns `triage/`, `pnpm --filter @buffalo/web data:triage`. Rules: Names the cause of a failed source read for the daily refresh; read-only.
 
 ### Agents and API
 
 Keep the same facts and permissions across the web, API, CLI, embeds and [MCP](mcp.md). Check protocol tests against the domain read. The domain owns what a tool can say or change.
 
-- **Agent reads**: owns `organizations/mcp.ts`, `search/jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are listed in `adapters/mcp/publicTools.json`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
+- **Agent reads**: owns `organizations/mcp.ts`, `search/jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `publicRecords/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are listed in `adapters/mcp/publicTools.json`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
 - **Surfaces and embeds**: owns `surfaces/`, `embeds/`, `/embed`. Rules: Compiled read surfaces over published Jobs, Events and Organizations, and three widgets any site may frame (`/embed/funding`, `/embed/events`, `/embed/jobs?org=`), which show only what a public page already does.
 - **Contracts**: owns `packages/schema`, `packages/project-client`. Rules: Wire contracts shared by web, CLI and MCP.
 
@@ -211,7 +211,10 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 
 ### Public records, Alerts
 
-- Public records keep only what the source states, with provenance and a first-seen ledger. Only region and county counts publish, labelled as records, never jobs; no business is named. They publish under their own optional store pointer, never the main snapshot pointer.
+- Public records keep only what the source states, with provenance and a first-seen ledger. Only region and county counts publish, labelled as records, never jobs; no business is named until `PUBLIC_RECORDS_NAMED_OPEN=1`. They publish under their own optional store pointer, never the main snapshot pointer.
+- Named filings (`filings.ts`: `/data/filings`, `/api/records/filings`, `search_business_filings`) read that same snapshot and say when each source was read. Off, the page and API answer 404 and the tool is on no list. `/data/jobs`, the sitemap, `/llms.txt` and the server card are built ahead, so the gate is set for the build and the running service both. A business is named only when its name reads as a business's (`businessName.ts`).
+- City records (`publicRecords/city/`: `/data/address`, `/api/records/address`, `look_up_city_records`) and arts awards (`arts.ts`: `/funding/arts`, `/api/records/arts`, `search_arts_awards`) are read live, with a timeout, and cached (`cachedRead.ts`). A source that fails says so; nothing from an earlier read stands in for it.
+- City records cover the City of Buffalo only. Every license row says "Active", even years past its expiry, so the reader leaves the status out and gives the dates. Columns naming permit applicants and inspectors, and permit descriptions, are never requested. An address that fits several is answered with the candidates.
 - The digest also carries matches for live "tell me" interests, once each. Stored subscribers from the retired double opt-in sign-up still work.
 
 ### Saved
@@ -280,6 +283,7 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 | Notices email                     | `RECORD_NOTICES=1`                           | `notices/`                 |
 | Other outbound email              | [send switches](operations.md#send-switches) |                            |
 | Public records refresh            | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts` |
+| Public records by name            | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts` |
 | Project cards                     | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`   |
 | Continue with Claude for everyone | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`        |
 | Pages shared by any agent         | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`           |

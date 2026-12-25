@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PublicRecordsSection } from "./PublicRecordsSection";
 
@@ -12,6 +12,10 @@ const snapshot = readBundledSnapshot(
   PublicRecordsSnapshotSchema,
 );
 const counts = publicRecordCounts(snapshot);
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("the Opening soon section", () => {
   it("leads with the region count, labelled as records, with the window", () => {
@@ -48,6 +52,25 @@ describe("the Opening soon section", () => {
         expect(text).not.toContain(record.applicantName);
       }
     }
+  });
+
+  it("says it publishes counts only, until the named view opens", () => {
+    render(<PublicRecordsSection counts={counts} />);
+    expect(
+      screen.getByText(/We publish counts only, with no business named\./u),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "listed by business name" }),
+    ).toBeNull();
+  });
+
+  it("links the named view once it is open", () => {
+    vi.stubEnv("PUBLIC_RECORDS_NAMED_OPEN", "1");
+    render(<PublicRecordsSection counts={counts} />);
+    expect(
+      screen.getByRole("link", { name: "listed by business name" }),
+    ).toHaveAttribute("href", "/data/filings");
+    expect(screen.queryByText(/no business named/u)).toBeNull();
   });
 
   it("never says anyone will hire", () => {

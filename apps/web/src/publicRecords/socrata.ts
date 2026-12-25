@@ -18,6 +18,22 @@ export interface SocrataClient {
     query: { where: string; order: string },
     row: Row,
   ): Promise<Array<z.output<Row>>>;
+  /**
+   * One bounded page of named columns, for a read made while someone waits.
+   * Columns are always named: a dataset's other columns can hold people's
+   * names or whole parcel outlines.
+   */
+  select<Row extends z.ZodType>(
+    datasetId: string,
+    query: {
+      select: readonly string[];
+      where?: string;
+      group?: string;
+      order: string;
+      limit: number;
+    },
+    row: Row,
+  ): Promise<Array<z.output<Row>>>;
   /** When the publisher last changed the rows, or null if it does not say. */
   rowsUpdatedAt(datasetId: string): Promise<string | null>;
 }
@@ -30,12 +46,17 @@ const ViewSchema = z.object({ rowsUpdatedAt: z.number().optional() });
 
 export function socrataClient(
   fetcher: FetchLike,
-  options: { appToken?: string | undefined; timeoutMs?: number } = {},
+  options: {
+    appToken?: string | undefined;
+    timeoutMs?: number;
+    host?: string;
+  } = {},
 ): SocrataClient {
   const headers = new Headers({ Accept: "application/json" });
   if (options.appToken) {
     headers.set("X-App-Token", options.appToken);
   }
+  const host = options.host ?? SOCRATA_HOST;
   const timeoutMs = options.timeoutMs ?? 30_000;
   async function read<Schema extends z.ZodType>(
     url: string,
@@ -65,7 +86,7 @@ export function socrataClient(
           $offset: String(offset),
         });
         const page = await read(
-          `${SOCRATA_HOST}/resource/${datasetId}.json?${query.toString()}`,
+          `${host}/resource/${datasetId}.json?${query.toString()}`,
           z.array(row),
         );
         rows.push(...page);
@@ -77,9 +98,26 @@ export function socrataClient(
         `${datasetId} returned over ${MAX_ROWS} rows for ${where}`,
       );
     },
+    async select(datasetId, { select, where, group, order, limit }, row) {
+      const query = new URLSearchParams({
+        $select: select.join(","),
+        $order: order,
+        $limit: String(limit),
+      });
+      if (where) {
+        query.set("$where", where);
+      }
+      if (group) {
+        query.set("$group", group);
+      }
+      return read(
+        `${host}/resource/${datasetId}.json?${query.toString()}`,
+        z.array(row),
+      );
+    },
     async rowsUpdatedAt(datasetId) {
       const view = await read(
-        `${SOCRATA_HOST}/api/views/${datasetId}.json`,
+        `${host}/api/views/${datasetId}.json`,
         ViewSchema,
       );
       return view.rowsUpdatedAt === undefined
