@@ -91,6 +91,32 @@ function sidebar() {
 }
 
 describe("PublicShell", () => {
+  it("reads every project's days only where they show: a wide screen's sidebar, or a phone's menu once opened", async () => {
+    const refresh = vi.fn(async () => undefined);
+    renderShell("/jobs", { user: { uid: "phone" } });
+    // renderShell's own stand-in read nothing; ask again as this person.
+    act(() => {
+      useShellYoursStore.setState({ refresh });
+      useAuthStore.setState({ user: { uid: "phone-2" } as User });
+    });
+    expect(refresh.mock.calls).toEqual([[{ days: false }]]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(refresh.mock.calls).toEqual([[{ days: false }], [{ days: true }]]);
+
+    const narrow = window.matchMedia;
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...narrow(query),
+      matches: query === "(min-width: 1024px)",
+    }));
+    act(() => {
+      useAuthStore.setState({ user: { uid: "desk" } as User });
+    });
+    expect(refresh).toHaveBeenLastCalledWith({ days: true });
+    expect(refresh).toHaveBeenCalledTimes(3);
+    vi.mocked(window.matchMedia).mockRestore();
+  });
+
   it("marks the current place by aria-current and nothing else", () => {
     renderShell("/jobs/full-time");
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });

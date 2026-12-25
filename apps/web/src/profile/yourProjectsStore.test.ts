@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { readingsKey } from "@/profile/ownerData";
 import { forgetOwnerReads, writeOwner } from "@/stores/ownerReads";
@@ -36,6 +36,10 @@ beforeEach(() => {
   useAuthStore.setState({ user: { uid: "ada" } } as never);
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 it("draws the sidebar from the reads the pages share, asking for each once", async () => {
   const fetchYourProjects = vi.fn(() => Promise.resolve(YOURS));
   const readReadings = vi.fn((uid: string, ids: readonly string[]) => {
@@ -49,7 +53,7 @@ it("draws the sidebar from the reads the pages share, asking for each once", asy
   const yours = store.getState().yours;
   expect(yours?.name).toBe("Ada");
   expect(yours?.projects.map((each) => each.name)).toEqual(["Project one"]);
-  expect(yours?.projects[0]?.week.slice(-2)).toEqual([1, 1]);
+  expect(yours?.projects[0]?.week?.slice(-2)).toEqual([1, 1]);
   expect(yours?.sourced).toBe(true);
 
   // A page that opens next finds both still fresh: nothing is asked twice.
@@ -69,4 +73,39 @@ it("keeps the card waiting when your projects cannot be read", async () => {
 
   expect(store.getState().yours).toBeNull();
   expect(readReadings).not.toHaveBeenCalled();
+});
+
+it("reads the projects without their days where no days show, and never says there were none", async () => {
+  const tab = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => tab.get(key) ?? null,
+    setItem: (key: string, value: string) => void tab.set(key, value),
+    removeItem: (key: string) => void tab.delete(key),
+  });
+  const fetchYourProjects = vi.fn(() => Promise.resolve(YOURS));
+  const readReadings = vi.fn((uid: string, ids: readonly string[]) => {
+    ids.forEach((id) => writeOwner(uid, readingsKey(id), READINGS));
+    return Promise.resolve();
+  });
+  const store = createShellYoursStore({ fetchYourProjects, readReadings });
+
+  await store.getState().refresh({ days: false });
+
+  expect(readReadings).not.toHaveBeenCalled();
+  expect(store.getState().yours?.projects).toHaveLength(1);
+  // Null, not false: the strip must not ask for a source it may already have.
+  expect(store.getState().yours?.sourced).toBeNull();
+  expect(store.getState().yours?.projects[0]?.week).toBeNull();
+
+  await store.getState().refresh();
+
+  expect(readReadings).toHaveBeenCalledTimes(1);
+  expect(store.getState().yours?.sourced).toBe(true);
+  expect(store.getState().yours?.daysWorked).toBe(2);
+
+  // Read light again (a phone's next page): the strip and rows keep their last days.
+  await store.getState().refresh({ days: false });
+  expect(readReadings).toHaveBeenCalledTimes(1);
+  expect(store.getState().yours?.daysWorked).toBe(2);
+  expect(store.getState().yours?.projects[0]?.week?.slice(-2)).toEqual([1, 1]);
 });

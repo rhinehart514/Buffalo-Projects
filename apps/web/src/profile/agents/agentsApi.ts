@@ -6,8 +6,10 @@ import {
   type AgentsView,
 } from "@/projectRecord/agentsContract";
 import { mintedKeySchema } from "@/projectRecord/contracts";
+import type { ProjectReadings } from "@/projectRecord/readings";
 import { clientRequest } from "@/services/http/clientRequest";
-import { sourceOf } from "@/stores/ownerReads";
+import { useAuthStore } from "@/stores/authStore";
+import { peekOwnerRead, sourceOf } from "@/stores/ownerReads";
 
 /** What the Agents page asks of the server. Tests hand it a fake. */
 export interface AgentsApi {
@@ -60,6 +62,43 @@ export async function readAgentHelp(
   return read;
 }
 
+/** Agent help as the shared readings held now carry it; null until all are. */
+export function heldAgentHelp(
+  uid: string | null,
+  projectIds: readonly string[],
+  readingsKey: (projectId: string) => string,
+): Readonly<Record<string, AgentHelp>> | null {
+  const held = projectIds.slice(0, 200).map((id) => ({
+    id,
+    read: peekOwnerRead<Pick<ProjectReadings, "agentHelp"> | null>(
+      uid,
+      readingsKey(id),
+    ),
+  }));
+  return held.every(({ read }) => read.at)
+    ? Object.fromEntries(
+        held.flatMap(({ id, read }) =>
+          read.value ? [[id, read.value.agentHelp]] : [],
+        ),
+      )
+    : null;
+}
+
+/** Agent help from these projects' shared readings, read now; null when that failed. */
+export async function helpFromReadings(
+  uid: string,
+  projectIds: readonly string[],
+  readReadings: (uid: string, projectIds: readonly string[]) => Promise<void>,
+  readingsKey: (projectId: string) => string,
+): Promise<Readonly<Record<string, AgentHelp>> | null> {
+  const ids = projectIds.slice(0, 200);
+  await readReadings(uid, ids);
+  const failed = ids.some(
+    (id) => peekOwnerRead(uid, readingsKey(id)).error !== null,
+  );
+  return failed ? null : heldAgentHelp(uid, ids, readingsKey);
+}
+
 const keyPath = (id: string) => `/api/agent-keys?id=${encodeURIComponent(id)}`;
 
 export const agentsApi: AgentsApi = {
@@ -102,20 +141,13 @@ export const agentsApi: AgentsApi = {
     );
   },
   async help(projectIds) {
-    // Loaded on use: the server action is only reached from a signed-in page.
-    const [{ readYourReadings }, { ownerToken }] = await Promise.all([
-      import("@/profile/public/record/ownerActions"),
-      import("@/profile/public/record/ownerClient"),
-    ]);
-    const read = await readYourReadings(
-      await ownerToken(),
-      projectIds.slice(0, 200),
-    );
-    if (!read.ok) {
+    const uid = useAuthStore.getState().user?.uid;
+    if (!uid) {
       return null;
     }
-    return Object.fromEntries(
-      Object.entries(read.value).map(([id, r]) => [id, r.agentHelp]),
-    );
+    // From the readings every signed-in page shares, never a read of its own.
+    // Loaded on use: they are only reached from a signed-in page.
+    const { readingsKey, readReadings } = await import("@/profile/ownerData");
+    return helpFromReadings(uid, projectIds, readReadings, readingsKey);
   },
 };

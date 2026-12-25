@@ -11,10 +11,11 @@ import { useAuthStore } from "@/stores/authStore";
 
 /*
  * Makes the signed-in pages open at once from anywhere in the shell. Once
- * someone is signed in it reads, in the background, what Projects and
- * a project read (into the one cache in profile/ownerReads) and fetches
- * those pages, and the sidebar's places, ahead. Pointing at a project anywhere fetches that project's
- * page and its record before the click lands. After a move, focus that the
+ * someone is signed in it fetches those pages, and the sidebar's places,
+ * ahead. What they read (into the one cache in profile/ownerReads) is the
+ * whole account, so it is read ahead only for someone already in their own
+ * pages; anywhere else, pointing at, touching or focusing a link reads what
+ * that one page shows before the click lands. After a move, focus that the
  * move threw away goes back to the link you used, or to the new page's title.
  * Renders nothing.
  */
@@ -28,6 +29,8 @@ const YOURS = [PROJECTS_PATH, "/saved", "/agents"] as const;
  */
 const PLACES = ["/jobs", "/events", "/organizations", "/funding"] as const;
 const FULL = { kind: PrefetchKind.FULL };
+/** Where someone is among their own pages, and likely to open the next. */
+const AMONG_YOURS = /^\/(?:(?:projects|saved|agents)\/?$|b\/)/u;
 const PROJECT_PATH = /^\/b\/([^/]+)\/([^/]+)\/?$/u;
 
 function whenIdle(run: () => void): () => void {
@@ -56,10 +59,24 @@ export function useRememberedAuth(): void {
   }, [uid, initialized, initialize]);
 }
 
-export function SignedInWarmup() {
+/** What the warm-up reads, loaded on use. A test passes its own. */
+export interface Warm {
+  readonly everything: (uid: string) => Promise<void>;
+  readonly page: (uid: string, page: URL) => Promise<void>;
+}
+
+const WARM: Warm = {
+  everything: async (uid) =>
+    (await import("@/profile/ownerData")).warmOwnerReads(uid),
+  page: async (uid, page) =>
+    (await import("@/profile/ownerData")).warmOwnerPage(uid, page),
+};
+
+export function SignedInWarmup({ warm = WARM }: { warm?: Warm }) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const router = useRouter();
   const pathname = usePathname();
+  const amongYours = AMONG_YOURS.test(pathname ?? "");
   useRememberedAuth();
 
   useEffect(() => {
@@ -68,11 +85,17 @@ export function SignedInWarmup() {
     }
     return whenIdle(() => {
       [...YOURS, ...PLACES].forEach((href) => router.prefetch(href, FULL));
-      void import("@/profile/ownerData")
-        .then(({ warmOwnerReads }) => warmOwnerReads(uid))
-        .catch(() => undefined);
     });
   }, [uid, router]);
+
+  useEffect(() => {
+    if (!uid || !amongYours) {
+      return undefined;
+    }
+    return whenIdle(() => {
+      void warm.everything(uid).catch(() => undefined);
+    });
+  }, [uid, amongYours, warm]);
 
   useEffect(() => {
     if (!uid) {
@@ -93,6 +116,7 @@ export function SignedInWarmup() {
       const path = link.pathname;
       if ((YOURS as readonly string[]).includes(path)) {
         router.prefetch(path, FULL);
+        void warm.page(uid, new URL(link.href)).catch(() => undefined);
         return;
       }
       const project = PROJECT_PATH.exec(path);
@@ -119,7 +143,7 @@ export function SignedInWarmup() {
       document.removeEventListener("focusin", onIntent);
       document.removeEventListener("touchstart", onIntent);
     };
-  }, [uid, router]);
+  }, [uid, router, warm]);
 
   usePreservedFocus(pathname);
   return null;

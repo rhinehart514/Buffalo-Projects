@@ -470,7 +470,7 @@ export function PublicShell({
           <Sheet title="Menu" onClose={() => setMenu(false)}>
             {session === "in" && hasProjects ? (
               <div className={styles["menuYours"]}>
-                <YoursStrip />
+                <YoursStrip menu />
               </div>
             ) : null}
             <nav aria-label="Main navigation" className={styles["menu"]}>
