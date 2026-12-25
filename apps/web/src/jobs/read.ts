@@ -60,20 +60,73 @@ export interface PublicJobsEvidenceStatus {
   readonly staleSourceCount: number;
 }
 
-interface PublicJobsRead {
-  readonly jobs: PublishedJob[];
+export interface PublicJobsRead {
+  readonly jobs: readonly PublishedJob[];
   readonly evidence: PublicJobsEvidenceStatus;
 }
 
+interface SnapshotReads {
+  /** Jobs that pass every check that does not depend on the time. */
+  readonly admitted: readonly PublishedJob[];
+  last: PublicJobsRead | null;
+}
+
+const readsBySnapshot = new WeakMap<PublishedJobsSnapshot, SnapshotReads>();
+
+function readsOf(snapshot: PublishedJobsSnapshot): SnapshotReads {
+  let reads = readsBySnapshot.get(snapshot);
+  if (!reads) {
+    reads = {
+      admitted: snapshot.jobs.filter(
+        (job) => identifiesOpening(job) && isInCoverage(job),
+      ),
+      last: null,
+    };
+    readsBySnapshot.set(snapshot, reads);
+  }
+  return reads;
+}
+
+function sameRead(left: PublicJobsRead, right: PublicJobsRead): boolean {
+  return (
+    left.jobs.length === right.jobs.length &&
+    left.jobs.every((job, index) => job === right.jobs[index]) &&
+    left.evidence.checkedAt === right.evidence.checkedAt &&
+    left.evidence.status === right.evidence.status &&
+    left.evidence.expiredPostingCount === right.evidence.expiredPostingCount &&
+    left.evidence.healthySourceCount === right.evidence.healthySourceCount &&
+    left.evidence.staleSourceCount === right.evidence.staleSourceCount
+  );
+}
+
 /**
- * One pass over the snapshot: the publishable jobs, plus the read-time
- * evidence state surfaces need to explain an aged or empty corpus.
+ * The publishable jobs, plus the read-time evidence state surfaces need to
+ * explain an aged or empty corpus.
+ *
+ * Deadlines and evidence age are checked against `now` on every call, so a
+ * closed job is gone from the next read. While the answer is the same, the
+ * same frozen object comes back, so whatever is built from the list can be
+ * kept until the list itself changes and never needs a time limit.
  */
 export function readPublicJobs(
   now: Date | string,
   snapshot: PublishedJobsSnapshot,
 ): PublicJobsRead {
-  const known = snapshot.jobs.filter((job) => isKnownPublicJob(job, now));
+  const reads = readsOf(snapshot);
+  const read = checkPublicJobs(now, snapshot, reads.admitted);
+  if (reads.last && sameRead(reads.last, read)) {
+    return reads.last;
+  }
+  reads.last = read;
+  return read;
+}
+
+function checkPublicJobs(
+  now: Date | string,
+  snapshot: PublishedJobsSnapshot,
+  admitted: readonly PublishedJob[],
+): PublicJobsRead {
+  const known = admitted.filter((job) => isPostingActiveAtRead(job, now));
   const jobs = known.filter((job) => isJobEvidenceCurrent(job.checkedAt, now));
   const expiredPostingCount = known.length - jobs.length;
   let checkedAt: string | null = null;
@@ -103,23 +156,23 @@ export function readPublicJobs(
       : expiredPostingCount > 0
         ? "expired"
         : "empty";
-  return {
-    jobs,
-    evidence: {
+  return Object.freeze({
+    jobs: Object.freeze(jobs),
+    evidence: Object.freeze({
       checkedAt,
       status,
       currentPostingCount: jobs.length,
       expiredPostingCount,
       healthySourceCount,
       staleSourceCount,
-    },
-  };
+    }),
+  });
 }
 
 export function getPublicJobs(
   now: Date | string,
   snapshot: PublishedJobsSnapshot,
-): PublishedJob[] {
+): readonly PublishedJob[] {
   return readPublicJobs(now, snapshot).jobs;
 }
 

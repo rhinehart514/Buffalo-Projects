@@ -4,6 +4,7 @@ import {
   type BuffaloNowProjection,
   type BuffaloNowProjectionData,
   compileBuffaloNowProjection,
+  projectionReadAt,
 } from "./compileBuffaloNow";
 
 import { BUNDLED_EVENT_RECORDS } from "@/events/liveRecords";
@@ -14,6 +15,7 @@ import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
+import { type PublicJobsRead, readPublicJobs } from "@/jobs/read";
 import { todayIso } from "@/time/buffaloDate";
 
 export type {
@@ -23,14 +25,18 @@ export type {
   BuffaloNowProjectionData,
 };
 
+/** A projection's `generatedAt` is never more than this old. */
+const GENERATED_AT_WINDOW_MS = 60_000;
+
 /**
- * Compiling the projection walks every published job and event (about 100 ms
- * of CPU), and a job page asks for it on every render. An instance reuses it
- * for a minute, or until the day, the openings or the events change.
+ * Compiling the projection walks every published job and event, and a job
+ * page asks for it on every render. An instance keeps the last one for as
+ * long as the same openings are live and the events and the day are the same.
+ * Which openings are live is checked on every ask, so a closed one is never
+ * served from here.
  */
-const PROJECTION_WINDOW_MS = 60_000;
 let recent: {
-  jobs: PublishedJobsSnapshot;
+  live: PublicJobsRead;
   events: EventsRead["events"];
   today: string;
   minute: number;
@@ -43,21 +49,44 @@ export function buffaloNowProjection(
   events: EventsRead,
   generatedAt?: string,
 ): BuffaloNowProjection {
-  if (generatedAt) {
-    return compileBuffaloNowProjection(jobs, events, generatedAt);
-  }
   const { today } = events;
-  const minute = Math.floor(Date.now() / PROJECTION_WINDOW_MS);
-  if (
-    recent?.jobs === jobs &&
+  const readAt = projectionReadAt(today, generatedAt);
+  const live = readPublicJobs(readAt, jobs);
+  const minute = Math.floor(Date.now() / GENERATED_AT_WINDOW_MS);
+  const kept =
+    recent?.live === live &&
     recent.events === events.events &&
-    recent.today === today &&
-    recent.minute === minute
-  ) {
-    return recent.projection;
+    recent.today === today
+      ? recent
+      : null;
+  if (kept && !generatedAt && kept.minute === minute) {
+    return kept.projection;
   }
-  const projection = compileBuffaloNowProjection(jobs, events);
-  recent = { jobs, events: events.events, today, minute, projection };
+  // The same facts, checked again just now: only the stamp is new.
+  const projection = kept
+    ? {
+        ...kept.projection,
+        generatedAt: generatedAt ?? new Date().toISOString(),
+      }
+    : shared(compileBuffaloNowProjection(jobs, events, generatedAt, readAt));
+  if (!generatedAt) {
+    recent = { live, events: events.events, today, minute, projection };
+  } else if (!kept) {
+    // Asked for with its own stamp, so its facts are kept but not the stamp.
+    recent = { live, events: events.events, today, minute: -1, projection };
+  }
+  return projection;
+}
+
+/** Many pages read the same lists, so none of them can change one. */
+function shared(projection: BuffaloNowProjection): BuffaloNowProjection {
+  const { data, evidence } = projection;
+  data.jobs.forEach(Object.freeze);
+  data.events.forEach(Object.freeze);
+  Object.freeze(data.jobs);
+  Object.freeze(data.events);
+  Object.freeze(data);
+  Object.freeze(evidence);
   return projection;
 }
 
