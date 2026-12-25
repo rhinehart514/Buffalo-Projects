@@ -232,6 +232,20 @@ describe("careers-page collector", () => {
     ]);
   });
 
+  it("quotes the sentence that states the pay, and a plural place label", async () => {
+    const page = html(`<h2>Open positions</h2><h3>Housekeeper</h3>
+<p>Clean and stock the guest rooms each day. Starting pay is $18.00 per hour. Weekends are busy.</p>
+<p>Locations: Wellsville, NY</p>`);
+    const result = await collect(
+      { [PAGE]: response(page) },
+      jev("Housekeeper").run,
+    );
+    expect(result.jobs[0]).toMatchObject({
+      pay: "Starting pay is $18.00 per hour.",
+      location: "Wellsville, NY",
+    });
+  });
+
   it("is partial, never empty-complete, when Jev can't answer", async () => {
     const result = await collect({ [PAGE]: response(LISTING) }, null);
     expect(result).toMatchObject({ status: "partial", jobs: [] });

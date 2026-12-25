@@ -331,7 +331,16 @@ export function statedPay(lines: readonly PageLine[]): string | null {
     ),
   );
   // Two different amounts for one title: the page doesn't say which is pay.
-  return amounts.size === 1 ? stated[0]!.text : null;
+  return amounts.size === 1 ? paySentence(stated[0]!.text) : null;
+}
+
+/** The sentence of a long line that states the pay, not the ones about duties. */
+function paySentence(line: string): string {
+  return (
+    line
+      .split(/(?<=[.!?])\s+(?=[A-Z$])/u)
+      .find((part) => /\$\s?\d/u.test(part) && PAY_LABEL.test(part)) ?? line
+  );
 }
 
 const STATES =
@@ -342,7 +351,7 @@ const PLACE_IN_TITLE = new RegExp(
 );
 const PLACE = /,\s*(?:[A-Z]{2}\b|New York)|\b\d{5}\b/u;
 const LOCATION_LABEL =
-  /^(?:(?:job|work|office|primary) )?location\s*:?\s*(.*)$/iu;
+  /^(?:(?:job|work|office|primary) )?locations?\b\s*:?\s*(.*)$/iu;
 
 /** A place the page states for this job: a labeled line, or the title itself. */
 export function statedLocation(
