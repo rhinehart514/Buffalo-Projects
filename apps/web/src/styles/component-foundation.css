@@ -310,6 +310,10 @@
   line-height: 24px;
   caret-color: var(--color-link);
 }
+/* A file input starts its button at the top; centre its one line. */
+.ui-input[type="file"] {
+  padding-block: calc((var(--size-input) - 26px) / 2);
+}
 .ui-input[data-edge="strong"] {
   border-color: var(--color-line-strong);
 }

@@ -24,6 +24,7 @@ import { INCUBATOR_PERSONAL_DATA } from "@/incubator/personalData";
 import { INTEREST_PERSONAL_DATA } from "@/interest/personalData";
 import { ORGANIZATIONS_PERSONAL_DATA } from "@/organizations/personalData";
 import { PRESENCE_PERSONAL_DATA } from "@/presence/personalData";
+import { PHOTO_FOLDER } from "@/projectRecord/photo";
 import { FEEDBACK_PERSONAL_DATA } from "@/releases/feedback/personalData";
 import { adminDb } from "@/services/firebaseAdmin";
 import { TEAMS_PERSONAL_DATA } from "@/teams/personalData";
@@ -35,6 +36,7 @@ const ACCOUNT_STORAGE_PREFIXES = [
   "project-images",
   "evidence",
   "temp_uploads",
+  PHOTO_FOLDER,
 ] as const;
 
 const ACCOUNT_DELETION_OPERATIONS = "accountDeletionOperations";

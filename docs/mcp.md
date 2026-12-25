@@ -210,6 +210,7 @@ Facts and calls, never advice. A key that can't read handoffs still gets the pro
 `buffalo.project` with a `projectId` also returns:
 
 - `record.added`: the jobs, events and funding its people added from Buffalo's pages, each with its address, date, stated amount or pay, and whether it is `open`, `moved`, `gone` from its source, or `unchecked` when no source shows which.
+- `record.photos`: the dated photos its people added, newest day first (`id`, `day`, `words`, `addedBy`, `addedAt`), the newest 20 with `photosOlder` counting the rest unless `detail: true`. They are what a person said, never evidence. The picture itself is `GET /api/projects/:id/photos/:photoId` with the same key. Only a signed-in person adds or deletes one, on the project's page: agents have no upload path.
 - `agentHelp`: the share of commits in the last twelve weeks that an AI agent co-wrote, week by week. A failed read is `null`, never a failed call.
 - `record.measures`: the readings the signed-in Projects table charts (days worked, pace, quiet stretches, work sessions, `focus`), from only the evidence a connected source's own reader wrote, private sources such as Stripe and Plausible included (a public card and a Team's table read public sources only). It also holds `funding` (open programs its facts meet, and how many wait on company facts), `skeleton` (each slot filled or empty, its evidence and `fills`) and `backBurner`. The health score is in no MCP answer.
 - `record.lineage`: the project it was forked from and the ones forked from it that the caller may read.

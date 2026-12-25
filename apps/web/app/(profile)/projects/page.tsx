@@ -12,6 +12,7 @@ import { resolveListing } from "@/listings/resolve";
 import { aroundBuffalo } from "@/profile/projects/around";
 import { SourcesHome } from "@/profile/sources/SourcesHome";
 import { picksOf } from "@/projectRecord/added";
+import { signInOutcomeSchema } from "@/projectRecord/connectors/signInOutcome";
 import { bringList } from "@/projectRecord/repoName";
 import { readPublicCounts } from "@/queries/readPublicCounts";
 import { todayIso } from "@/time/buffaloDate";
@@ -56,7 +57,8 @@ async function hintedSignedIn(): Promise<boolean> {
  * carries the pages picked on the way in, read again here so the door names
  * only what its source still lists. `view=sources` is the Sources tab: what
  * each project reads; `connect=stripe&project=<id>` on it is the link an
- * agent hands its person to finish connecting a source.
+ * agent hands its person to finish connecting a source, and `done` how a
+ * sign-in at Square went.
  */
 export default async function ProjectsPage({
   searchParams,
@@ -69,6 +71,7 @@ export default async function ProjectsPage({
   if (first(params["view"]) === "sources") {
     const connector = first(params["connect"]);
     const projectId = first(params["project"]);
+    const done = signInOutcomeSchema.safeParse(first(params["done"])).data;
     return (
       <SourcesHome
         ask={
@@ -76,6 +79,7 @@ export default async function ProjectsPage({
             ? { connector, projectId }
             : null
         }
+        signedIn={done ?? null}
       />
     );
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { KEY_CONNECTORS, type KeyConnector } from "@buffalo/schema";
+import type { SourceConnector } from "@buffalo/schema";
 import {
   useCallback,
   useEffect,
@@ -38,7 +38,7 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
-import { kindMarks, markWords } from "@/profile/marks";
+import { kindMark, markWords, readMarks, sourceMarks } from "@/profile/marks";
 import {
   fetchYourProjects,
   fetchYourSources,
@@ -56,6 +56,7 @@ import type { YourProject } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
+import type { SignInOutcome } from "@/projectRecord/connectors/signInOutcome";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
 import { readOwner } from "@/stores/ownerReads";
@@ -104,11 +105,31 @@ type Loaded =
 
 const NONE: Readonly<Record<string, ProjectReadings>> = {};
 
-function isKeyed(connector: string): connector is KeyConnector {
-  return connector in KEY_CONNECTORS;
-}
+const SIGNED_IN: Readonly<
+  Record<SignInOutcome, { readonly text: string; readonly detail?: string }>
+> = {
+  connected: { text: "Connected Square", detail: "Read every night." },
+  cancelled: {
+    text: "Square isn’t connected",
+    detail: "You said no at Square.",
+  },
+  taken: {
+    text: "Square isn’t connected",
+    detail: "That account is already on another project.",
+  },
+  failed: {
+    text: "Square didn’t connect",
+    detail: "Nothing was kept. Try again.",
+  },
+};
 
-export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
+export function SourcesHome({
+  ask,
+  signedIn = null,
+}: {
+  ask: ConnectAsk | null;
+  signedIn?: SignInOutcome | null;
+}) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const initialized = useAuthStore((state) => state.initialized);
   const initialize = useAuthStore((state) => state.initialize);
@@ -198,19 +219,34 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   }, [uid, readingIds]);
 
   // An agent's consent link opens the panel on its project, key field ready.
+  // Back from a service's own sign-in, the page says how that went instead,
+  // and opens the panel again only when there is something left to do.
   useEffect(() => {
-    if (loaded.status !== "ready" || !ask || asked.current) {
+    if (loaded.status !== "ready" || asked.current || !(ask ?? signedIn)) {
       return;
     }
     asked.current = true;
-    if (isKeyed(ask.connector)) {
+    if (signedIn) {
+      say({
+        look: "toast",
+        tone: signedIn === "failed" ? "failed" : undefined,
+        ...SIGNED_IN[signedIn],
+        irreversible: true,
+      });
+      // Said once: a reload or a shared address doesn't say it again.
+      window.history.replaceState(null, "", SOURCES_TAB);
+    }
+    const offer = loaded.sources.offers.find(
+      (each) => each.connector === ask?.connector,
+    );
+    if (ask && offer && signedIn !== "connected") {
       setOpening({
         projectId: ask.projectId,
-        connector: ask.connector,
-        asked: true,
+        connector: offer.connector,
+        asked: !signedIn,
       });
     }
-  }, [loaded, ask]);
+  }, [loaded, ask, signedIn]);
 
   if (initialized && !uid) {
     return (
@@ -245,7 +281,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
   const stampRows = (data?.sources ?? []).filter((row) => row.lastReadAt);
   const stamp = stampRows.length
     ? {
-        from: markWords(kindMarks(stampRows.map((row) => row.kind))),
+        from: markWords(sourceMarks(stampRows)),
         checkedAt:
           stampRows
             .map((row) => row.lastReadAt)
@@ -255,11 +291,15 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
       }
     : null;
 
+  // Two services sell: the person picks theirs.
+  const square = data?.offers.some((o) => o.connector === "square") ?? false;
   const firstOwned = ownedProjects[0]?.project.id ?? null;
   const connectAction = ownedProjects.length ? (
     <Button
       size="sm"
-      onClick={() => setOpening({ projectId: null, connector: "stripe" })}
+      onClick={() =>
+        setOpening({ projectId: null, connector: square ? null : "stripe" })
+      }
     >
       Connect a source
     </Button>
@@ -289,7 +329,11 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
     say({
       look: "toast",
       text: `Removed ${row.label}`,
-      detail: row.last4 ? "Its key is deleted." : undefined,
+      detail: row.last4
+        ? "Its key is deleted."
+        : row.connector
+          ? "We can no longer read it."
+          : undefined,
       irreversible: true,
     });
     await load();
@@ -338,6 +382,7 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
                 setOpening({ projectId: firstOwned, connector })
               }
               canConnect={ownedProjects.length > 0}
+              square={square}
             />
             {phone ? (
               <CoverageList
@@ -438,13 +483,16 @@ function Lead({
   read,
   rows,
   canConnect,
+  square,
   onConnect,
 }: {
   projects: readonly YourProject[];
   read: Readonly<Record<string, ProjectReadings>> | null;
   rows: readonly SourceRow[];
   canConnect: boolean;
-  onConnect: (connector: KeyConnector) => void;
+  /** Square can be connected too, so Sold asks which one. */
+  square: boolean;
+  onConnect: (connector: SourceConnector | null) => void;
 }) {
   const measured = useMemo(
     () =>
@@ -501,6 +549,14 @@ function Lead({
     CHART_WEEKS,
   );
   const soldAll = sold.reduce((a, b) => a + b, 0);
+  const sellers = readMarks(
+    ...paying.map(({ square }) => ({
+      connected: ["payments" as const],
+      square,
+    })),
+  );
+  // Stripe counts payments; Square counts orders.
+  const sale = paying.some((r) => r.square) ? "sale" : "payment";
 
   const counting = measured.filter((r) => r.connected.includes("analytics"));
   const reached = byWeek(
@@ -511,7 +567,7 @@ function Lead({
   );
   const reachedAll = reached.reduce((a, b) => a + b, 0);
 
-  const connect = (connector: KeyConnector, name: string) =>
+  const connect = (connector: SourceConnector | null, name: string) =>
     canConnect ? (
       <Button
         variant="secondary"
@@ -548,11 +604,7 @@ function Lead({
       <Figure
         label="Needs you"
         value={String(needing.length)}
-        unit={
-          needing.length
-            ? markWords(kindMarks(needing.map((r) => r.kind)))
-            : "sources"
-        }
+        unit={needing.length ? markWords(sourceMarks(needing)) : "sources"}
         tone={needing.length ? "warn" : undefined}
         chart={
           <SinceBullet
@@ -579,24 +631,31 @@ function Lead({
       <Figure
         label="Sold"
         value={String(soldAll)}
-        unit="payments, 12 weeks"
+        unit={`${sale}s, 12 weeks`}
         empty={
           paying.length || !from ? undefined : (
             <EmptySlot
-              sources={[{ name: "stripe", label: "Stripe" }]}
-              action={connect("stripe", "Stripe")}
+              sources={[
+                kindMark("payments"),
+                ...(square
+                  ? [{ name: "square" as const, label: "Square" }]
+                  : []),
+              ]}
+              action={
+                square ? connect(null, "sales") : connect("stripe", "Stripe")
+              }
             />
           )
         }
         chart={
           from ? (
             <WeekBars
-              label={`Sold: ${times(soldAll, "payment")} in twelve weeks, from Stripe.`}
+              label={`Sold: ${times(soldAll, sale)} in twelve weeks, from ${markWords(sellers)}.`}
               values={sold}
               height={LEAD_CHART}
               tip={(w) => ({
                 when: weekWord(from, w),
-                value: times(sold[w] ?? 0, "payment"),
+                value: times(sold[w] ?? 0, sale),
               })}
             />
           ) : null

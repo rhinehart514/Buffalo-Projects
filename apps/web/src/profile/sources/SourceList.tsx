@@ -18,7 +18,7 @@ import {
 import { SourceStamp } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
-import { kindMark, kindMarks } from "@/profile/marks";
+import { sourceMark, sourceMarks } from "@/profile/marks";
 import { dayWord, times } from "@/profile/projects/measures/words";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
 
@@ -117,7 +117,7 @@ export function SourceList({
       onClick={() => setUnfolded(true)}
     >
       <span className={styles["foldMarks"]}>
-        {kindMarks(folded.map((s) => s.row.kind)).map((mark) => (
+        {sourceMarks(folded.map((s) => s.row)).map((mark) => (
           <BrandMark
             key={mark.name}
             name={mark.name}
@@ -140,7 +140,7 @@ export function SourceList({
         <h2 className={styles["sectionLabel"]}>Read nightly</h2>
         <ul className={styles["phoneSources"]}>
           {shown.map((s) => {
-            const mark = kindMark(s.row.kind);
+            const mark = sourceMark(s.row);
             return (
               <li
                 key={s.row.sourceId}
@@ -176,7 +176,7 @@ export function SourceList({
         columns={COLUMNS}
       >
         {shown.map((s) => {
-          const mark = kindMark(s.row.kind);
+          const mark = sourceMark(s.row);
           return (
             <ChartRow
               key={s.row.sourceId}

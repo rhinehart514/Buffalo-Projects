@@ -337,6 +337,7 @@ describe("deleteAccountData", () => {
       "project-images/builder-1/",
       "evidence/builder-1/",
       "temp_uploads/builder-1/",
+      "record-photos/builder-1/",
     ]);
   });
 

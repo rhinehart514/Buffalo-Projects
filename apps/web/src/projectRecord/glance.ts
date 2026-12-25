@@ -108,6 +108,8 @@ export function evidenceOf(
     readonly dayOf: (event: RecordEvent) => number;
     readonly isLive: (event: RecordEvent) => boolean;
     readonly isProgress: (event: RecordEvent) => boolean;
+    /** How many things one event stands for: a day of sales is many orders. */
+    readonly countOf: (event: RecordEvent) => number;
   },
 ): Readonly<Record<EvidenceWindow, Evidence>> {
   const kindOf = new Map(sources.map((source) => [source.id, source.kind]));
@@ -128,7 +130,7 @@ export function evidenceOf(
     )) {
       const byKey = counts.get(window) ?? new Map<string, number>();
       const key = `${event.kind}\u0000${source}`;
-      byKey.set(key, (byKey.get(key) ?? 0) + 1);
+      byKey.set(key, (byKey.get(key) ?? 0) + input.countOf(event));
       counts.set(window, byKey);
       const list = newest.get(window) ?? [];
       if (list.length < NEWEST) {

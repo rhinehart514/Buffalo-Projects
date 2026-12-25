@@ -1,9 +1,13 @@
 "use client";
 
-import { KEY_CONNECTORS, type KeyConnector } from "@buffalo/schema";
+import type { KeyConnector, SourceConnector } from "@buffalo/schema";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { connectYourSource, type ConnectorOffer } from "./actions";
+import {
+  connectYourSource,
+  signInAtSquare,
+  type ConnectorOffer,
+} from "./actions";
 import { wouldFill } from "./coverage";
 import { CoverageTiles } from "./CoverageMap";
 import styles from "./sources.module.css";
@@ -19,7 +23,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
 import { NativeSelect } from "@/components/ui/Select";
-import { kindMark } from "@/profile/marks";
+import { sourceMark } from "@/profile/marks";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import type { SourceRow } from "@/projectRecord/connectors/connect";
@@ -28,7 +32,8 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 /*
  * A project's sources beside the map (the Workbench idea): its cells
  * as tiles, the key field in place (no pop-up), outlining the cells the key
- * fills before Connect is pressed, then each source it reads. The same
+ * fills before Connect is pressed, then each source it reads. Square has no
+ * key: its button goes to Square's own sign-in and back here. The same
  * panel answers an agent's consent link (?connect=stripe&project=…).
  */
 
@@ -79,12 +84,12 @@ export function SourcePanel({
   r: ProjectReadings | undefined;
   rows: readonly SourceRow[];
   offers: readonly ConnectorOffer[];
-  connector: KeyConnector | null;
+  connector: SourceConnector | null;
   asked: boolean;
   owner: boolean;
   canStoreKeys: boolean;
   phone: boolean;
-  onPick: (projectId: string, connector: KeyConnector | null) => void;
+  onPick: (projectId: string, connector: SourceConnector | null) => void;
   onClose: () => void;
   onConnected: (label: string, last4: string) => Promise<void>;
   onRemove: (row: SourceRow) => Promise<void>;
@@ -143,11 +148,18 @@ export function SourcePanel({
                 onClick={() => onPick(item.project.id, o.connector)}
               >
                 <BrandMark name={o.connector} label={o.name} size={16} />
-                {KEY_CONNECTORS[o.connector].name}
+                {o.name}
               </Button>
             ))}
           </div>
-          {offer ? (
+          {offer?.signsIn ? (
+            <SignInForm
+              key={`${item.project.id}:${offer.connector}`}
+              offer={offer}
+              projectId={item.project.id}
+              canStoreKeys={canStoreKeys}
+            />
+          ) : offer && isKeyed(offer) ? (
             <KeyForm
               key={`${item.project.id}:${offer.connector}`}
               offer={offer}
@@ -179,7 +191,7 @@ export function SourcePanel({
         <PeekSection title="Reads">
           <ul className={styles["panelRows"]}>
             {rows.map((row) => {
-              const mark = kindMark(row.kind);
+              const mark = sourceMark(row);
               return (
                 <li
                   key={row.sourceId}
@@ -257,6 +269,75 @@ export function SourcePanel({
   );
 }
 
+type KeyOffer = ConnectorOffer & { readonly connector: KeyConnector };
+
+function isKeyed(offer: ConnectorOffer): offer is KeyOffer {
+  return offer.connector in KEYS;
+}
+
+function CantStore() {
+  return (
+    <p className={styles["problem"]} role="alert">
+      Buffalo Projects can’t store keys safely yet, so sources can’t be
+      connected. Nothing you need to do.
+    </p>
+  );
+}
+
+/** What it reads, then the service's own sign-in page. */
+function SignInForm({
+  offer,
+  projectId,
+  canStoreKeys,
+}: {
+  offer: ConnectorOffer;
+  projectId: string;
+  canStoreKeys: boolean;
+}) {
+  const [leaving, setLeaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setLeaving(true);
+    setError(null);
+    try {
+      const result = await signInAtSquare(await ownerToken(), projectId);
+      if (result.ok) {
+        window.location.assign(result.value.url);
+        return;
+      }
+      setError(result.error);
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : `Couldn’t open ${offer.name}.`,
+      );
+    }
+    setLeaving(false);
+  };
+
+  return (
+    <form className={styles["keyForm"]} onSubmit={(e) => void submit(e)}>
+      <p className={styles["howTo"]}>{offer.howTo}</p>
+      {!canStoreKeys ? <CantStore /> : null}
+      {error ? (
+        <p className={styles["problem"]} role="alert">
+          {error}
+        </p>
+      ) : null}
+      <Button type="submit" disabled={!canStoreKeys || leaving}>
+        {leaving ? `Opening ${offer.name}…` : `Sign in at ${offer.name}`}
+      </Button>
+      <p className={styles["promise"]}>
+        <Icon name="lock" size={14} />
+        Read-only. Sealed. Remove it any time.
+      </p>
+    </form>
+  );
+}
+
 /** The key, pasted in place. It goes to the server once and never comes back. */
 function KeyForm({
   offer,
@@ -264,7 +345,7 @@ function KeyForm({
   canStoreKeys,
   onConnected,
 }: {
-  offer: ConnectorOffer;
+  offer: KeyOffer;
   projectId: string;
   canStoreKeys: boolean;
   onConnected: (label: string, last4: string) => Promise<void>;
@@ -336,12 +417,7 @@ function KeyForm({
         </label>
       ) : null}
       <p className={styles["howTo"]}>{offer.howTo}</p>
-      {!canStoreKeys ? (
-        <p className={styles["problem"]} role="alert">
-          Buffalo Projects can’t store keys safely yet, so sources can’t be
-          connected. Nothing you need to do.
-        </p>
-      ) : null}
+      {!canStoreKeys ? <CantStore /> : null}
       {error ? (
         <p className={styles["problem"]} role="alert">
           {error}

@@ -4,18 +4,29 @@ import {
   recordIdSchema,
   sourceConnectSchema,
   type SourceConnectInput,
+  type SourceConnector,
 } from "@buffalo/schema";
+import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { oauthCookieOptions } from "@/lib/http/oauthConnection";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   connectKeySource,
   readSourcesOf,
   type SourceRow,
 } from "@/projectRecord/connectors/connect";
-import { KEY_CONNECTORS, COMING_SOON } from "@/projectRecord/connectors/index";
+import {
+  COMING_SOON,
+  KEY_CONNECTORS,
+  signInOffers,
+} from "@/projectRecord/connectors/index";
 import { canSeal } from "@/projectRecord/connectors/seal";
+import {
+  SQUARE_COOKIE,
+  startSquare,
+} from "@/projectRecord/connectors/squareSignIn";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import { detachSource, personGrant } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -32,11 +43,13 @@ export type SourcesResult<T> =
   | { readonly ok: false; readonly error: string };
 
 export interface ConnectorOffer {
-  readonly connector: SourceConnectInput["connector"];
+  readonly connector: SourceConnector;
   readonly name: string;
   readonly fills: readonly string[];
   readonly howTo: string;
   readonly needsSite: boolean;
+  /** Connected by signing in at the service, with no key to paste. */
+  readonly signsIn: boolean;
 }
 
 export interface YourSources {
@@ -93,13 +106,24 @@ export async function readYourSources(
 ): Promise<SourcesResult<YourSources>> {
   return asPerson(token, "read your sources", async (uid) => ({
     ...(await readSourcesOf(adminDb, uid)),
-    offers: Object.values(KEY_CONNECTORS).map((def) => ({
-      connector: def.connector,
-      name: def.name,
-      fills: def.fills,
-      howTo: def.howTo,
-      needsSite: def.needsSite,
-    })),
+    offers: [
+      ...Object.values(KEY_CONNECTORS).map((def) => ({
+        connector: def.connector,
+        name: def.name,
+        fills: def.fills,
+        howTo: def.howTo,
+        needsSite: def.needsSite,
+        signsIn: false,
+      })),
+      ...signInOffers().map((def) => ({
+        connector: def.connector,
+        name: def.name,
+        fills: def.fills,
+        howTo: def.howTo,
+        needsSite: false,
+        signsIn: true,
+      })),
+    ],
     comingSoon: COMING_SOON.map((c) => ({ name: c.name, fills: c.fills })),
     canStoreKeys: canSeal(),
   }));
@@ -119,6 +143,23 @@ export async function connectYourSource(
       new Date(),
     );
     return { label: source.label, last4: connection.last4 };
+  });
+}
+
+/** Square's own sign-in page for this project; the way back is in a cookie. */
+export async function signInAtSquare(
+  token: string,
+  projectId: string,
+): Promise<SourcesResult<{ url: string }>> {
+  return asPerson(token, "open Square", async (uid) => {
+    const { url, cookie } = await startSquare(
+      adminDb,
+      uid,
+      recordIdSchema.parse(projectId),
+      new Date(),
+    );
+    (await cookies()).set(SQUARE_COOKIE, cookie, oauthCookieOptions());
+    return { url };
   });
 }
 

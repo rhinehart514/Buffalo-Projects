@@ -24,6 +24,7 @@ const DELETED: Readonly<
   Record<DeletedLine, readonly [one: string, many?: string]>
 > = {
   projectsDeleted: ["project"],
+  photos: ["photo"],
   savedItems: ["saved item"],
   savedSearches: ["saved search", "saved searches"],
   follows: ["follow"],

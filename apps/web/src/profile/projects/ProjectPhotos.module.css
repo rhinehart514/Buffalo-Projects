@@ -1,0 +1,108 @@
+/* Photos on a project: a row of pictures, each with its day under it. */
+
+.part {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
+  max-width: var(--page-max);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  }
+}
+
+@media (min-width: 1280px) {
+  .photos {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.photo {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+}
+
+.open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+}
+
+/* Holds the picture's place while it loads, or when it doesn't. */
+.frame {
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.words {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.by {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
+.more {
+  justify-self: start;
+}
+
+/* Whole, never cropped: a tall phone photo stays inside the window. */
+.large,
+.chosen {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+  object-fit: contain;
+}
+
+.large {
+  max-height: 64svh;
+  margin-inline: auto;
+}
+
+.chosen {
+  max-height: 32svh;
+}

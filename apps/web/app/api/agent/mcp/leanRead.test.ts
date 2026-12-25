@@ -29,6 +29,13 @@ function busyRecord() {
       expiresAt: null,
     })),
     project: { id: "p1", name: "Koda" },
+    photos: Array.from({ length: 200 }, (_, index) => ({
+      id: `0b0e2f0e-3f0f-4c57-9d0c-${String(index).padStart(12, "0")}`,
+      day: "2026-12-12",
+      words: "x".repeat(140),
+      addedBy: "x".repeat(28),
+      addedAt: "2026-12-13T00:00:00.000Z",
+    })),
     measures: {
       measures: { days: daily, daysWorked: 12, when: [daily, daily] },
       lanes: { made: daily, live: daily },
@@ -70,6 +77,19 @@ describe("a project read an agent can hold", () => {
     expect(lean.recent[0]?.id).toBe("event-0");
     expect(lean.recent[0]).not.toHaveProperty("body");
     expect(lean.recentOlder).toBe(180);
+  });
+
+  it("carries the newest photos, and every one with detail", () => {
+    const photosOf = (detail: boolean) =>
+      z
+        .object({
+          photos: z.array(z.looseObject({ id: z.string() })),
+          photosOlder: z.number().optional(),
+        })
+        .parse(leanRecord(busyRecord(), detail));
+    expect(photosOf(false).photos).toHaveLength(20);
+    expect(photosOf(false).photosOlder).toBe(180);
+    expect(photosOf(true).photos).toHaveLength(200);
   });
 
   it("keeps facts and weekly figures, and leaves daily series to detail", () => {

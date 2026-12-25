@@ -14,6 +14,7 @@ import {
   type RecordEvent,
   type RecordProject,
   type RecordSource,
+  type SourceConnector,
   type SourceKind,
   type BriefOp,
   changesCursorOf,
@@ -78,7 +79,9 @@ import {
 } from "./sourceProofStore";
 import {
   deleteHolderSourceSecrets,
-  deleteSourceSecretIn,
+  endKeys,
+  sourceSecretIn,
+  type HeldKey,
 } from "./sourceSecretStore";
 
 import { counted } from "@/lib/counted";
@@ -242,18 +245,22 @@ export async function changeProjectMembers(
   change: { add?: Record<string, "owner" | "viewer">; remove?: string[] },
   now: Date,
 ): Promise<RecordProject> {
-  return db.runTransaction(async (tx) => {
+  let ended: readonly HeldKey[] = [];
+  const changed = await db.runTransaction(async (tx) => {
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "members");
     const members = changeMembers(project, change);
-    const write = await prepareMembers(tx, db, project, members, [
+    const { write, held } = await prepareMembers(tx, db, project, members, [
       ...Object.keys(change.add ?? {}),
       ...(change.remove ?? []),
     ]);
+    ended = held;
     return ownersNotes(
       write(grant.actor, now, "Changed who is on this project"),
     );
   });
+  await endKeys(ended);
+  return changed;
 }
 
 export async function attachSource(
@@ -363,13 +370,13 @@ export async function detachSource(
   sourceId: string,
   now: Date,
 ): Promise<void> {
-  await db.runTransaction(async (tx) => {
+  const ended = await db.runTransaction(async (tx) => {
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "sources");
     const ref = child(db, projectId, RECORD_COLLECTIONS.sources, sourceId);
     const snap = await tx.get(ref);
     if (!snap.exists) {
-      return;
+      return null;
     }
     const source = recordSourceSchema.parse(snap.data());
     const keyRef = db
@@ -377,6 +384,7 @@ export async function detachSource(
       .doc(sha256(source.key));
     // An unconfirmed source holds no address: another project's stays.
     const claimed = await tx.get(keyRef);
+    const held = await sourceSecretIn(tx, db, sourceId);
     if (claimed.exists && claimed.get("projectId") === projectId) {
       tx.delete(keyRef);
     }
@@ -386,7 +394,7 @@ export async function detachSource(
     // What it showed goes with it: a private repository's titles and logins.
     write.delete("facts", sourceId);
     // A key brought for this source is withdrawn with it.
-    deleteSourceSecretIn(tx, db, sourceId);
+    tx.delete(held.ref);
     writeInternalEvent(
       tx,
       db,
@@ -398,7 +406,11 @@ export async function detachSource(
       `detach:${sourceId}:${now.getTime()}`,
       { sourceId },
     );
+    return held;
   });
+  if (ended) {
+    await endKeys([ended]);
+  }
 }
 
 export interface RecordResult {
@@ -551,6 +563,82 @@ export async function recordEvents(
       clientId: input.clientId,
       outcome: existing[index]!.exists ? "duplicate" : "recorded",
     }));
+  });
+}
+
+/**
+ * What a source's own reader corrects about totals it gave before: one that
+ * moved (a refund came in) is written again, one it no longer gives goes.
+ * `covers` is every clientId the read asked about; only this source's own
+ * events can be named by them. New ones are left for `recordEvents`.
+ */
+export async function correctEvents(
+  db: Firestore,
+  grant: ActorGrant,
+  projectId: string,
+  covers: readonly string[],
+  inputs: readonly EventInput[],
+  now: Date,
+): Promise<number> {
+  const { actor } = grant;
+  if (actor.kind !== "source") {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only a source corrects its totals",
+    );
+  }
+  if (covers.length === 0) {
+    return 0;
+  }
+  const said = new Map(inputs.map((input) => [input.clientId, input]));
+  return db.runTransaction(async (tx) => {
+    const project = await loadProject(db, projectId, tx);
+    authorize(grant, project, "record");
+    if (project.status === "archived") {
+      throw new RecordRuleBroken("conflict", "This project is archived");
+    }
+    const sourceSnap = await tx.get(
+      child(db, projectId, RECORD_COLLECTIONS.sources, actor.sourceId),
+    );
+    if (!sourceSnap.exists) {
+      return 0; // Removed while it was being read.
+    }
+    const sources = new Map([
+      [actor.sourceId, recordSourceSchema.parse(sourceSnap.data())],
+    ]);
+    const kept = await tx.getAll(
+      ...covers.map((clientId) =>
+        child(
+          db,
+          projectId,
+          RECORD_COLLECTIONS.events,
+          storedEventId(projectId, actor, clientId),
+        ),
+      ),
+    );
+    const write = evidenceWriter(tx, db, projectId);
+    let corrected = 0;
+    kept.forEach((snap, index) => {
+      if (!snap.exists) {
+        return;
+      }
+      const input = said.get(covers[index]!);
+      if (!input) {
+        write.delete("events", snap.id);
+        corrected += 1;
+      } else if (snap.get("contentHash") !== contentHash(input)) {
+        const event = planEvent({
+          projectId,
+          actor,
+          event: input,
+          now,
+          sources,
+        });
+        write.set("events", snap.id, recordEventSchema.parse(event));
+        corrected += 1;
+      }
+    });
+    return corrected;
   });
 }
 
@@ -987,6 +1075,19 @@ export function systemGrant(job: string, onBehalfOf: string): ActorGrant {
   };
 }
 
+/** Whether any project holds this source, without saying whose. */
+export async function sourceIsHeld(
+  db: Firestore,
+  kind: SourceKind,
+  ref: string,
+): Promise<boolean> {
+  const claimed = await db
+    .collection(RECORD_COLLECTIONS.sourceKeys)
+    .doc(sha256(sourceKey(kind, ref)))
+    .get();
+  return claimed.exists;
+}
+
 /** The project a source belongs to, if the caller can see it. */
 export async function findProjectBySource(
   db: Firestore,
@@ -1284,7 +1385,7 @@ export function sourceAdapterGrant(
   uid: string,
   projectId: string,
   sourceId: string,
-  adapter: "github" | "site" | "stripe" | "plausible" | PublicReader,
+  adapter: "github" | "site" | SourceConnector | PublicReader,
 ): ActorGrant {
   return {
     actor: { kind: "source", sourceId, adapter },

@@ -14,6 +14,7 @@ import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { readJoinAsks } from "@/projectRecord/joins";
 import { readLineage } from "@/projectRecord/lineage";
 import { readPeople } from "@/projectRecord/people";
+import { readPhotos } from "@/projectRecord/photoStore";
 import { readProjectReadings } from "@/projectRecord/readings";
 import { deleteProject, readBrief, updateProject } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -29,15 +30,15 @@ interface RouteContext {
  * GET /api/projects/:id: the record (state, sources, recent events, people,
  * who asked to join), its measures over twelve weeks and skeleton slots, read
  * only from evidence its connected sources wrote, and its lineage (what it
- * was forked from, what was forked from it), and the jobs, events and funding
- * its people added. With PROJECT_CARDS_OPEN=1 only,
+ * was forked from, what was forked from it), and the jobs, events, funding
+ * and dated photos its people added. With PROJECT_CARDS_OPEN=1 only,
  * its card.
  */
 export function GET(request: Request, context: RouteContext) {
   return recordRoute(request, async (grant) => {
     const projectId = recordIdSchema.parse((await context.params).projectId);
     const now = new Date();
-    const [brief, measures, lineage, added, card] = await Promise.all([
+    const [brief, measures, lineage, added, photos, card] = await Promise.all([
       readBrief(adminDb, grant, projectId, now),
       // The project's people and their agents: private sources count.
       readProjectReadings(adminDb, grant, projectId, now, {
@@ -45,6 +46,7 @@ export function GET(request: Request, context: RouteContext) {
       }),
       readLineage(adminDb, grant, projectId),
       readAdded(adminDb, grant, projectId, now),
+      readPhotos(adminDb, grant, projectId),
       projectCardsOpen() ? readOwnCard(adminDb, grant, projectId) : undefined,
     ]);
     const people = await readPeople([
@@ -52,6 +54,7 @@ export function GET(request: Request, context: RouteContext) {
       ...brief.recent.flatMap((event) =>
         event.holderId ? [event.holderId] : [],
       ),
+      ...photos.map((photo) => photo.addedBy),
     ]);
     // Who asked to join shows to its owners and their agents; a viewer sees none.
     const joinAsks = await readJoinAsks(adminDb, grant, projectId).then(
@@ -70,6 +73,7 @@ export function GET(request: Request, context: RouteContext) {
       measures,
       lineage,
       added: added satisfies readonly Answer<typeof addedAnswerSchema>[],
+      photos,
     };
     // Off, the key is absent: nothing says cards exist.
     return buildJson(

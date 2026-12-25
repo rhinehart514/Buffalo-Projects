@@ -5,6 +5,7 @@ import {
 } from "@buffalo/schema";
 
 import type { BrandMarkName, Marked } from "@/components/patterns/Instrument";
+import type { ProjectReadings } from "@/projectRecord/readings";
 
 /*
  * Which mark stands for each kind of source and each agent on the signed-in
@@ -44,9 +45,53 @@ const KIND: Readonly<
   campaign: { mark: { name: "source", label: "a campaign" }, word: "Campaign" },
 };
 
+const SQUARE: Marked = { name: "square", label: "Square" };
+
 /** The mark for a kind of source: GitHub, a site, Stripe, Plausible. */
 export function kindMark(kind: SourceKind): Marked {
   return KIND[kind].mark;
+}
+
+/** The mark for one source: its service's own where a kind has two. */
+export function sourceMark(source: {
+  readonly kind: SourceKind;
+  readonly label: string;
+}): Marked {
+  return source.kind === "payments" && source.label === SQUARE.label
+    ? SQUARE
+    : kindMark(source.kind);
+}
+
+type Read = Pick<ProjectReadings, "connected" | "square">;
+
+/** The mark for a kind of source on a project whose readings these are. */
+export function readMark(kind: SourceKind, r: Pick<Read, "square">): Marked {
+  if (kind !== "payments" || !r.square) {
+    return kindMark(kind);
+  }
+  return r.square === "only"
+    ? SQUARE
+    : { name: "source", label: "Stripe and Square" };
+}
+
+/** One mark per service read by these projects, in the order connected. */
+export function readMarks(...read: readonly Read[]): readonly Marked[] {
+  return oneEach(
+    read.flatMap((r) =>
+      r.connected.flatMap((kind) =>
+        kind === "payments" && r.square === "beside"
+          ? [kindMark(kind), SQUARE]
+          : [readMark(kind, r)],
+      ),
+    ),
+  );
+}
+
+/** One mark per service among these sources, in the order given. */
+export function sourceMarks(
+  sources: readonly Parameters<typeof sourceMark>[0][],
+): readonly Marked[] {
+  return oneEach(sources.map(sourceMark));
 }
 
 /** A kind of source standing alone: "GitHub", "Site", "Payments". */
@@ -56,15 +101,12 @@ export function kindWord(kind: SourceKind): string {
 
 /** One mark per service among these kinds, in the order given. */
 export function kindMarks(kinds: readonly SourceKind[]): readonly Marked[] {
+  return oneEach(kinds.map(kindMark));
+}
+
+function oneEach(marks: readonly Marked[]): readonly Marked[] {
   const seen = new Set<string>();
-  return kinds.flatMap((kind) => {
-    const mark = KIND[kind].mark;
-    if (seen.has(mark.name)) {
-      return [];
-    }
-    seen.add(mark.name);
-    return [mark];
-  });
+  return marks.filter(({ name }) => !seen.has(name) && seen.add(name));
 }
 
 /** The sources that can fill a project's charts, for an empty slot. */

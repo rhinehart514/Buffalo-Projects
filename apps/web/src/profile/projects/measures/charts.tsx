@@ -343,15 +343,15 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
     { head: string; from: keyof typeof ev }
   > = {
     days: {
-      head: `${m.daysWorked} of the last 28 days: ${countsWords(ev.days28)}`,
+      head: `${m.daysWorked} of the last 28 days: ${countsWords(ev.days28, r)}`,
       from: "days28",
     },
     pace: {
-      head: `${times(thisWeek, "day")} with progress this week: ${countsWords(ev.week)}`,
+      head: `${times(thisWeek, "day")} with progress this week: ${countsWords(ev.week, r)}`,
       from: "week",
     },
     happened: {
-      head: `${live28} of the last 28 days went live (${times(live, "day")} in 12 weeks): ${countsWords(ev.live)}`,
+      head: `${live28} of the last 28 days went live (${times(live, "day")} in 12 weeks): ${countsWords(ev.live, r)}`,
       from: "live",
     },
     agents: {
@@ -361,11 +361,11 @@ export function measureViews(r: ProjectReadings): readonly MeasureView[] {
       from: "saved",
     },
     sessions: {
-      head: `${times(sessions, "session")} in 12 weeks: ${countsWords(ev.all)}`,
+      head: `${times(sessions, "session")} in 12 weeks: ${countsWords(ev.all, r)}`,
       from: "all",
     },
     when: {
-      head: `${m.busiestHour === null ? "No busiest hour yet" : `Busiest at ${hourWord(m.busiestHour)}`}: ${countsWords(ev.all)}`,
+      head: `${m.busiestHour === null ? "No busiest hour yet" : `Busiest at ${hourWord(m.busiestHour)}`}: ${countsWords(ev.all, r)}`,
       from: "all",
     },
     quiet: {

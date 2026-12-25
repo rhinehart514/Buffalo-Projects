@@ -1,6 +1,7 @@
 import {
   checkDataSchema,
   measureDataSchema,
+  orderDataSchema,
   recordEventSchema,
   recordSourceSchema,
   type EventKind,
@@ -47,6 +48,7 @@ import {
   MEASURE_DAYS,
   QUIET_DAYS,
   projectMeasures,
+  type MeasureEvent,
   type ProjectMeasures,
 } from "./measures";
 import {
@@ -98,6 +100,13 @@ const LANE_OF: Partial<Record<EventKind, Lane>> = {
   order: "sold",
 };
 
+/** How many orders a source's daily total covers; null for anything else. */
+function ordersIn(event: RecordEvent): number | null {
+  return event.kind === "order"
+    ? (orderDataSchema.safeParse(event.data).data?.orders ?? null)
+    : null;
+}
+
 /** The source an event came from, when the caller knows it. */
 type SourceOf = (event: RecordEvent) => RecordSource | null;
 
@@ -121,7 +130,10 @@ function laneOf(event: RecordEvent, sourceOf: SourceOf): Lane | null {
  * day worked, a site check is when we looked, not when anyone worked (it
  * feeds Live only), and a preview deploy is progress but did not go live.
  */
-function asMeasureEvent(event: RecordEvent, sourceOf: SourceOf) {
+function asMeasureEvent(
+  event: RecordEvent,
+  sourceOf: SourceOf,
+): MeasureEvent[] {
   // A check is our own nightly read of the project, not work its team did:
   // counting it made every project with a site "worked" every day, so none
   // went quiet, a failing one included. An issue closing or a pull request
@@ -142,7 +154,10 @@ function asMeasureEvent(event: RecordEvent, sourceOf: SourceOf) {
   ) {
     return [{ kind: "commit" as const, at: event.at }];
   }
-  return [{ kind: event.kind, at: event.at }];
+  // A day's total came at no hour we know, so it is no sitting and no hour.
+  return [
+    { kind: event.kind, at: event.at, wholeDay: ordersIn(event) !== null },
+  ];
 }
 
 /** Evidence is read a page at a time, newest first, up to this much. */
@@ -173,6 +188,8 @@ export interface ProjectReadings {
    * `privateSources`). Empty: nothing to read.
    */
   readonly connected: readonly SourceKind[];
+  /** Set when Square is one of them: the only one selling, or beside Stripe. */
+  readonly square?: "only" | "beside" | undefined;
   /** Per lane, how many pieces of evidence landed each day, oldest first. */
   readonly lanes: Readonly<Record<Lane, readonly number[]>>;
   /**
@@ -300,7 +317,7 @@ function laneDays(
     const lane = laneOf(event, sourceOf);
     const day = buffaloDayNumber(Date.parse(event.at)) - first;
     if (lane && day >= 0 && day < MEASURE_DAYS) {
-      lanes[lane][day]! += 1;
+      lanes[lane][day]! += ordersIn(event) ?? 1;
     }
   }
   return lanes;
@@ -551,6 +568,10 @@ function foldReadings(
     ? today - buffaloDayNumber(Date.parse(lastEvidenceAt))
     : null;
   const connected = [...new Set(counted.map((source) => source.kind))];
+  const sellers = counted.filter((source) => source.kind === "payments");
+  const squares = sellers.filter((source) =>
+    source.key.startsWith("payments:square/"),
+  );
   const lastCheck = sourced
     .filter((event) => event.kind === "check")
     .sort((a, b) => a.at.localeCompare(b.at))
@@ -570,6 +591,11 @@ function foldReadings(
     from: new Date((first + 0.5) * DAY_MS).toISOString().slice(0, 10),
     measures,
     connected,
+    square: !squares.length
+      ? undefined
+      : squares.length === sellers.length
+        ? "only"
+        : "beside",
     lanes,
     sourceDays,
     reached,
@@ -605,6 +631,7 @@ function foldReadings(
       dayOf: (event) => buffaloDayNumber(Date.parse(event.at)) - first,
       isLive,
       isProgress,
+      countOf: (event) => ordersIn(event) ?? 1,
     }),
     // Filled for whoever asks, by `answer`.
     arrived: null,

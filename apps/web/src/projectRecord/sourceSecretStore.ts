@@ -1,23 +1,31 @@
 import {
   actorSchema,
-  keyConnectorSchema,
-  type KeyConnector,
+  sourceConnectorSchema,
   type RecordSource,
+  type SourceConnector,
 } from "@buffalo/schema";
-import type { Firestore, Transaction } from "firebase-admin/firestore";
+import type {
+  DocumentReference,
+  Firestore,
+  Transaction,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { RECORD_COLLECTIONS } from "./collectionsStore";
-import { open, sealedSchema, type Sealed } from "./connectors/seal";
+import { readerOf } from "./connectors/index";
+import { open, seal, sealedSchema, type Sealed } from "./connectors/seal";
 import type { ReadCursor, ReadState } from "./connectors/types";
 import { type ActorGrant } from "./core";
+
+import { logger } from "@/utils/logger";
 
 /*
  * The sealed keys behind sources Buffalo Projects reads itself, one document
  * per source, beside the read's state. Only this store opens a key, and only
  * for the reader: nothing here returns a key to a caller. Deleted with the
  * source, with the project, with the person who brought it when they leave
- * the project, and with their account.
+ * the project, and with their account. What a service gave us when someone
+ * signed in there (Square) is also ended at the service each time.
  */
 
 const stateSchema = z.enum(["reading", "failing", "reconnect", "waiting"]);
@@ -29,8 +37,9 @@ const secretSchema = z
     /** The person whose key it is: who connected it, or whose agent did. */
     holderId: z.string().min(1),
     connectedBy: actorSchema,
-    connector: keyConnectorSchema,
+    connector: sourceConnectorSchema,
     site: z.string().nullable(),
+    /** Empty for a sign-in: nobody ever saw a key to know it by. */
     last4: z.string().max(4),
     sealed: sealedSchema,
     connectedAt: z.string(),
@@ -47,7 +56,7 @@ type SecretDoc = z.infer<typeof secretSchema>;
 export interface SourceConnection {
   readonly sourceId: string;
   readonly projectId: string;
-  readonly connector: KeyConnector;
+  readonly connector: SourceConnector;
   readonly site: string | null;
   readonly last4: string;
   readonly state: ReadState;
@@ -89,7 +98,7 @@ export async function saveSourceSecret(
   grant: ActorGrant,
   source: RecordSource,
   input: {
-    connector: KeyConnector;
+    connector: SourceConnector;
     site: string | null;
     sealed: Sealed;
     last4: string;
@@ -157,6 +166,7 @@ export async function openSourceKey(
   sourceId: string,
 ): Promise<{
   key: string;
+  sealed: Sealed;
   connection: SourceConnection;
   cursor: ReadCursor;
   holderId: string;
@@ -168,10 +178,38 @@ export async function openSourceKey(
   }
   return {
     key: open(doc.sealed, doc.projectId, doc.sourceId),
+    sealed: doc.sealed,
     connection: view(doc),
     cursor: doc.cursor,
     holderId: doc.holderId,
   };
+}
+
+/**
+ * Put a renewed key where the one it renews was. "gone" when the source was
+ * removed meanwhile, "changed" when it was connected again or renewed by
+ * another read: then nothing is stored.
+ */
+export async function replaceSourceKey(
+  db: Firestore,
+  connection: SourceConnection,
+  was: Sealed,
+  key: string,
+): Promise<"kept" | "gone" | "changed"> {
+  const sealed = seal(key, connection.projectId, connection.sourceId);
+  const ref = secrets(db).doc(connection.sourceId);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const doc = secretSchema.safeParse(snap.data()).data;
+    if (!snap.exists || !doc) {
+      return "gone";
+    }
+    if (doc.sealed.data !== was.data) {
+      return "changed";
+    }
+    tx.update(ref, { sealed });
+    return "kept";
+  });
 }
 
 /** What a read came to, for the person to see on Sources. */
@@ -205,13 +243,47 @@ export async function noteRead(
   });
 }
 
-/** Inside a transaction that removes the source: its key goes with it. */
-export function deleteSourceSecretIn(
+/** A key on its way out: still sealed, to be ended once it's deleted here. */
+export interface HeldKey {
+  readonly ref: DocumentReference;
+  readonly data: unknown;
+}
+
+/**
+ * End keys at the services that gave them. Runs after they are deleted here,
+ * or beside it, and never throws: a service that doesn't answer can't keep
+ * someone from removing a source, a project or their account.
+ */
+export async function endKeys(held: readonly HeldKey[]): Promise<void> {
+  await Promise.all(
+    held.map(async ({ data }) => {
+      const doc = secretSchema.safeParse(data).data;
+      const end = doc ? readerOf(doc.connector).end : undefined;
+      if (!doc || !end) {
+        return;
+      }
+      try {
+        await end(open(doc.sealed, doc.projectId, doc.sourceId), true, {});
+      } catch (error) {
+        logger.error(
+          "[sources] deleted here, not ended at the service",
+          doc.connector,
+          doc.sourceId,
+          error instanceof Error ? error.name : "UnknownError",
+        );
+      }
+    }),
+  );
+}
+
+/** Reads, for a transaction that removes the source: the key to delete with it. */
+export async function sourceSecretIn(
   tx: Transaction,
   db: Firestore,
   sourceId: string,
-): void {
-  tx.delete(secrets(db).doc(sourceId));
+): Promise<HeldKey> {
+  const snap = await tx.get(secrets(db).doc(sourceId));
+  return { ref: snap.ref, data: snap.data() };
 }
 
 /** Reads, for a transaction that removes people: the keys they brought here. */
@@ -220,7 +292,7 @@ export async function heldSecretsIn(
   db: Firestore,
   projectId: string,
   holderIds: readonly string[],
-) {
+): Promise<HeldKey[]> {
   if (holderIds.length === 0) {
     return [];
   }
@@ -233,7 +305,9 @@ export async function heldSecretsIn(
       ),
     ),
   );
-  return snaps.flatMap((snap) => snap.docs.map((d) => d.ref));
+  return snaps.flatMap((snap) =>
+    snap.docs.map((d) => ({ ref: d.ref, data: d.data() })),
+  );
 }
 
 async function deleteWhere(
@@ -242,6 +316,7 @@ async function deleteWhere(
   value: string,
 ): Promise<number> {
   const snap = await secrets(db).where(field, "==", value).get();
+  const held = snap.docs.map((d) => ({ ref: d.ref, data: d.data() }));
   for (let i = 0; i < snap.docs.length; i += 400) {
     const batch = db.batch();
     for (const d of snap.docs.slice(i, i + 400)) {
@@ -249,6 +324,7 @@ async function deleteWhere(
     }
     await batch.commit();
   }
+  await endKeys(held);
   return snap.size;
 }
 

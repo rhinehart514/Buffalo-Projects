@@ -12,7 +12,9 @@ export async function authenticatedFetch(
   }
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
-  if (options.json || (init.body && !headers.has("Content-Type"))) {
+  // A form names its own type, with the boundary only the browser knows.
+  const form = init.body instanceof FormData;
+  if (options.json || (init.body && !form && !headers.has("Content-Type"))) {
     headers.set("Content-Type", "application/json");
   }
   return (options.fetcher ?? fetch)(input, { ...init, headers });

@@ -1,6 +1,6 @@
 import type { EventKind, SourceKind } from "@buffalo/schema";
 
-import { kindMark } from "@/profile/marks";
+import { readMark } from "@/profile/marks";
 import type { Evidence } from "@/projectRecord/glance";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { formatClock } from "@/time/buffaloDate";
@@ -123,13 +123,15 @@ export function kindWord(kind: EventKind, n: number): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
-const sourceName = (kind: SourceKind) => kindMark(kind).label;
-
 /**
  * Counts by kind and source, said plainly: "312 commits, 47 production
  * deploys, from GitHub", or each with its source when there are several.
  */
-export function countsWords(evidence: Evidence): string {
+export function countsWords(
+  evidence: Evidence,
+  r: Parameters<typeof readMark>[1],
+): string {
+  const sourceName = (kind: SourceKind) => readMark(kind, r).label;
   if (!evidence.counts.length) {
     return "nothing read";
   }

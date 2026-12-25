@@ -35,4 +35,5 @@ export type LinkedCount = Extract<
   | "shareLinks"
   | "nights"
   | "finishedHandoffs"
+  | "photos"
 >;
