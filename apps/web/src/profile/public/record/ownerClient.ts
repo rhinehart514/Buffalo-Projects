@@ -41,7 +41,9 @@ export interface DeleteLater {
 /**
  * A delete that waits as long as its Undo is offered, then goes: when the
  * Undo's window closes (`now`), or after `waitMs` if nothing says so. Leaving
- * the page sends it at once with keepalive, so the choice is never lost.
+ * the page sends it at once with keepalive, so the choice is never lost. It
+ * goes as the person who chose it, even if they have signed out or someone
+ * else has signed in since.
  */
 export function deleteProjectLater(
   projectId: string,
@@ -57,6 +59,7 @@ export function deleteProjectLater(
     fail = reject;
   });
   let finished = false;
+  const chosenBy = getIdToken().catch(() => null);
   const send = async (keepalive: boolean) => {
     if (finished) {
       return;
@@ -65,7 +68,11 @@ export function deleteProjectLater(
     window.clearTimeout(timer);
     window.removeEventListener("pagehide", onLeave);
     try {
-      await authorizedRequest(path, { method: "DELETE", keepalive });
+      const token = (await getIdToken().catch(() => null)) ?? (await chosenBy);
+      if (!token) {
+        throw new Error("Sign in again to change your project.");
+      }
+      await authorizedRequest(path, { method: "DELETE", keepalive, token });
       settle("deleted");
     } catch (error) {
       fail(error instanceof Error ? error : new Error("Couldn’t delete it."));

@@ -11,6 +11,7 @@ import type { User as FirebaseUser, AuthError } from "firebase/auth";
 import { logger } from "../utils/logger";
 
 import { auth, requireFirebaseAuth } from "./firebaseAuthClient";
+import { pagePerson } from "./http/pagePerson";
 
 import type { User } from "@/domain/authUser";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
@@ -37,6 +38,9 @@ class FirebaseAuthService {
   }
 
   private handleAuthStateChange(firebaseUser: FirebaseUser | null): void {
+    if (firebaseUser && !pagePerson.isFor(firebaseUser)) {
+      return;
+    }
     try {
       const user = firebaseUser
         ? this.createUserFromFirebase(firebaseUser)
@@ -84,6 +88,11 @@ class FirebaseAuthService {
         email,
         password,
       );
+
+      if (!pagePerson.isFor(firebaseUser)) {
+        // The page is loading again as theirs, and goes on from there.
+        return await new Promise<never>(() => undefined);
+      }
 
       // Return Auth identity immediately. Builder product identity is loaded by
       // authenticated product surfaces, not copied into users/{uid}.
@@ -239,6 +248,9 @@ class FirebaseAuthService {
         finish({ user: null, timedOut: true });
       }, 15000);
       unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
+        if (firebaseUser && !pagePerson.isFor(firebaseUser)) {
+          return;
+        }
         try {
           const user = firebaseUser
             ? this.createUserFromFirebase(firebaseUser)

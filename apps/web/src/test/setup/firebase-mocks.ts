@@ -76,6 +76,9 @@ export const mockAuth: any = {
 export const mockSignInWithEmailAndPassword = vi.fn(async () => ({
   user: mockUser,
 }));
+export const mockSignInWithCustomToken = vi.fn(async () => ({
+  user: mockUser,
+}));
 export const mockSignOut = vi.fn(() => Promise.resolve());
 export const mockOnAuthStateChanged = vi.fn((_auth, callback) => {
   callback(mockUser);
@@ -148,6 +151,7 @@ vi.mock("firebase/firestore", () => ({
 vi.mock("firebase/auth", () => ({
   getAuth: vi.fn(() => mockAuth),
   signInWithEmailAndPassword: mockSignInWithEmailAndPassword,
+  signInWithCustomToken: mockSignInWithCustomToken,
   signOut: mockSignOut,
   onAuthStateChanged: mockOnAuthStateChanged,
 }));

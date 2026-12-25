@@ -59,6 +59,7 @@ import {
 } from "@/funding/fit";
 import { ListFilter } from "@/icons";
 import { cn } from "@/lib/utils";
+import { LEFT_IN_BROWSER } from "@/services/http/pagePerson";
 
 export interface FundingIndexItem {
   readonly id: string;
@@ -112,7 +113,7 @@ const FIT_TONE: Record<FundingFitState, TelemetryTone> = {
   "not-for-you": "idle",
 };
 
-const STORAGE_KEY = "buffalo-funding-fit";
+const STORAGE_KEY = LEFT_IN_BROWSER.fundingFit;
 
 /**
  * The address of one filter with everything else the page holds, so a chip

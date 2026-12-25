@@ -35,6 +35,7 @@ import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
 import fi from "@/profile/Instrument.module.css";
 import { clientRequest } from "@/services/http/clientRequest";
 import { getIdToken } from "@/services/http/getIdToken";
+import { pagePerson } from "@/services/http/pagePerson";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -169,7 +170,7 @@ export default function SettingsPage() {
       const { getAuth, EmailAuthProvider, reauthenticateWithCredential } =
         await import("firebase/auth");
       const fb = getAuth().currentUser;
-      if (!fb || !fb.email) {
+      if (!fb?.email || !pagePerson.isFor(fb)) {
         return null;
       }
       const credential = EmailAuthProvider.credential(

@@ -1,3 +1,5 @@
+import { pagePerson } from "./pagePerson";
+
 interface TokenSession {
   authStateReady(): Promise<void>;
   readonly currentUser: {
@@ -7,11 +9,14 @@ interface TokenSession {
 }
 
 /** A lazy token reader shares the application's configured Firebase client.
- * Restored sessions must settle before a public route asks for its token. */
-export function createTokenReader(
-  loadClient: () => Promise<TokenSession | null>,
+ * Restored sessions must settle before a public route asks for its token.
+ * `isFor` says whether this page may act as that person: work begun by the
+ * last one never goes out as the next. */
+export function createTokenReader<Session extends TokenSession>(
+  loadClient: () => Promise<Session | null>,
+  isFor: (user: NonNullable<Session["currentUser"]>) => boolean = () => true,
 ) {
-  let client: Promise<TokenSession | null> | undefined;
+  let client: Promise<Session | null> | undefined;
   return async (
     options: {
       expectedUid?: string;
@@ -25,8 +30,8 @@ export function createTokenReader(
       return null;
     }
     await auth.authStateReady();
-    const user = auth.currentUser;
-    if (!user) {
+    const user: Session["currentUser"] = auth.currentUser;
+    if (!user || !isFor(user)) {
       return null;
     }
     if (options.expectedUid && user.uid !== options.expectedUid) {
@@ -45,4 +50,4 @@ export function createTokenReader(
 export const getIdToken = createTokenReader(async () => {
   const { auth } = await import("@/services/firebaseAuthClient");
   return auth;
-});
+}, pagePerson.isFor);
