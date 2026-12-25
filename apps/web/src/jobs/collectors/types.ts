@@ -1,3 +1,4 @@
+import type { SourceOutsidePostings } from "../outsidePostings";
 import type { Freshness, OpportunityKind, Sector, SourceTier } from "../schema";
 import type { RawJobPosting, RawJobSource } from "../types";
 
@@ -50,10 +51,17 @@ export interface CollectorSourceOptions {
   platform?: string | null;
   /** Listings whose stated location fails this are skipped before their detail read. */
   listingInScope?: (locationsText: string | null) => boolean;
+  /** Listed pages an earlier run read as outside WNY, for listings that name no place. */
+  outsidePostings?: Pick<SourceOutsidePostings, "skip">;
 }
 
 export interface CollectorResult {
   jobs: RawJobPosting[];
+  /**
+   * Postings the source still lists that an earlier run read as outside WNY.
+   * They were not read again, and count as observed like the ones in `jobs`.
+   */
+  knownOutsideCount?: number;
   status: CollectorStatus;
   partial: boolean;
   truncated: boolean;

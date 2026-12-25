@@ -1,0 +1,306 @@
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { collectConfiguredSource } from "../acquisition";
+import { JOB_COLLECTOR_CONFIGS } from "../collectorConfigs";
+import {
+  fileOutsidePostings,
+  OUTSIDE_RULE_FILES,
+  outsideRulesFingerprint,
+} from "../outsidePostings";
+import { refreshJobs, type JobsRefreshInput } from "../refreshJobs";
+import type { PublishedJobsSnapshot } from "../schema";
+
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { HostThrottle } from "@/lib/http/hostThrottle";
+import { allowAllRobots } from "@/lib/http/robots";
+import { DAY_MS } from "@/time/duration";
+
+const SOURCE_ROOT = join(import.meta.dirname, "..", "..");
+const config = JOB_COLLECTOR_CONFIGS.find(
+  (each) => each.organization === "Rochester Regional Health",
+)!;
+const START = Date.parse("2026-12-01T12:17:00.000Z");
+const LOCAL = 6;
+const OUTSIDE = 60;
+
+interface Posting {
+  city: string | null;
+  status?: number;
+  lastmod?: string;
+}
+
+/** The employer's site, by requisition number; no request leaves the process. */
+let site: Map<number, Posting>;
+let sitemapStatus: number;
+let folder: string;
+let memoryPath: string;
+
+const pageUrl = (id: number) =>
+  `https://careers.rochesterregional.org/career-opportunities/req_${id}/nurse/`;
+
+function answer(url: string): { status: number; body: string } {
+  if (url.endsWith(".xml")) {
+    const entries = [...site].map(
+      ([id, { lastmod }]) =>
+        `<url><loc>${pageUrl(id)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`,
+    );
+    return {
+      status: sitemapStatus,
+      body: `<urlset>${entries.join("")}</urlset>`,
+    };
+  }
+  const id = Number(/req_(\d+)/u.exec(url)?.[1]);
+  const posting = site.get(id)!;
+  const body = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    identifier: `REQ_${id}`,
+    title: `Nurse ${id}`,
+    hiringOrganization: { name: "Rochester Regional Health Careers" },
+    description: "Care for patients.",
+    datePosted: "2026-11-20",
+    jobLocation: posting.city
+      ? { address: { addressLocality: posting.city, addressRegion: "NY" } }
+      : undefined,
+  });
+  return {
+    status: posting.status ?? 200,
+    body: `<script type="application/ld+json">${body}</script>`,
+  };
+}
+
+/** One refresh of this source on `day`; `remembers` false reads as before. */
+async function run(
+  day: number,
+  existing: PublishedJobsSnapshot | null = null,
+  {
+    remembers = true,
+    stopAfter = Infinity,
+    stopped,
+  }: { remembers?: boolean; stopAfter?: number; stopped?: () => void } = {},
+) {
+  const pages: number[] = [];
+  const options: CollectorFetchOptions = {
+    robots: allowAllRobots,
+    retries: 0,
+    throttle: new HostThrottle(() => ({ concurrency: 1, minIntervalMs: 0 })),
+    fetcher: async (url) => {
+      const id = /req_(\d+)/u.exec(url)?.[1];
+      if (id) {
+        pages.push(Number(id));
+      }
+      if (pages.length > stopAfter) {
+        // Stands in for the process dying: nothing after this page happens.
+        stopped?.();
+        return new Promise(() => undefined);
+      }
+      const { status, body } = answer(url);
+      return new Response(body, { status });
+    },
+  };
+  const now = new Date(START + day * DAY_MS);
+  const input: JobsRefreshInput = {
+    collectSource: (each) => collectConfiguredSource(each, options),
+    now,
+    options: {
+      sourceId: config.sourceId,
+      baselineDir: null,
+      dryRun: true,
+      validateOnly: false,
+      acceptGrowth: false,
+      acceptDrop: false,
+    },
+    existing,
+    ledger: null,
+    previousDescriptions: [],
+    run: null,
+    extractionCache: {
+      read: vi.fn().mockResolvedValue(undefined),
+      write: vi.fn(),
+    },
+  };
+  if (remembers) {
+    input.outsidePostings = fileOutsidePostings(memoryPath, SOURCE_ROOT, now);
+  }
+  const result = await refreshJobs(input);
+  return {
+    pages,
+    snapshot: result.snapshot!,
+    report: result.report,
+    run: result.report.sourceRuns.find(
+      (each) => each.sourceId === config.sourceId,
+    )!,
+  };
+}
+
+const titles = (snapshot: PublishedJobsSnapshot) =>
+  snapshot.jobs.map((job) => job.title);
+
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), "outside-postings-"));
+  memoryPath = join(folder, "cache", "outside-postings.json");
+  sitemapStatus = 200;
+  site = new Map(
+    Array.from({ length: LOCAL + OUTSIDE }, (_, id) => [
+      id,
+      { city: id < LOCAL ? "Batavia" : "Rochester" },
+    ]),
+  );
+});
+afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+describe("postings known to be outside Western New York", () => {
+  it("reads local, new and a thirtieth of the rest, and publishes and counts the same", async () => {
+    const first = await run(0);
+    expect(first.pages).toHaveLength(LOCAL + OUTSIDE);
+    site.set(900, { city: "Batavia" });
+    site.set(901, { city: "Rochester" });
+    const second = await run(1, first.snapshot);
+    expect(second.pages).toHaveLength(LOCAL + OUTSIDE / 30 + 2);
+    expect(second.report.knownOutside).toEqual({
+      [config.sourceId]: OUTSIDE - OUTSIDE / 30,
+    });
+
+    const everyPage = await run(1, first.snapshot, { remembers: false });
+    expect(everyPage.pages).toHaveLength(LOCAL + OUTSIDE + 2);
+    expect(second.snapshot).toEqual(everyPage.snapshot);
+    expect(second.run).toMatchObject({
+      status: "healthy",
+      observed: LOCAL + OUTSIDE + 2,
+      published: LOCAL + 1,
+    });
+  });
+
+  it("notices a posting that moves here within 30 daily runs, and one that moves away the same day", async () => {
+    let { snapshot } = await run(0);
+    site.set(LOCAL + OUTSIDE - 1, { city: "Medina" });
+    site.set(0, { city: "Rochester" });
+    ({ snapshot } = await run(1, snapshot));
+    expect(titles(snapshot)).not.toContain("Nurse 0");
+    let noticedOn = 0;
+    for (let day = 2; day <= 30 && !noticedOn; day += 1) {
+      ({ snapshot } = await run(day, snapshot));
+      noticedOn = titles(snapshot).includes(`Nurse ${LOCAL + OUTSIDE - 1}`)
+        ? day
+        : 0;
+    }
+    expect(noticedOn).toBeGreaterThan(1);
+  });
+
+  it("reads everything once a month passes without a run", async () => {
+    await run(0);
+    expect((await run(30)).pages).toHaveLength(LOCAL + OUTSIDE);
+  });
+
+  it("reads a posting again when the sitemap changes its date", async () => {
+    for (const [id, posting] of site) {
+      site.set(id, { ...posting, lastmod: "2026-11-20" });
+    }
+    await run(0);
+    site.set(60, { city: "Medina", lastmod: "2026-12-02" });
+    const { pages, snapshot } = await run(1);
+    expect(pages).toContain(60);
+    expect(pages.length).toBeLessThan(OUTSIDE);
+    expect(titles(snapshot)).toContain("Nurse 60");
+  });
+
+  it("never remembers a page that failed, or one that names no place", async () => {
+    site.set(20, { city: "Rochester", status: 500 });
+    site.set(21, { city: null });
+    await run(0);
+    site.set(20, { city: "Medina" });
+    site.set(21, { city: "Medina" });
+    const { snapshot } = await run(1);
+    expect(titles(snapshot)).toEqual(
+      expect.arrayContaining(["Nurse 20", "Nurse 21"]),
+    );
+  });
+
+  it("keeps what it knew when the sitemap can't be read", async () => {
+    await run(0);
+    const before = readFileSync(memoryPath, "utf8");
+    sitemapStatus = 503;
+    expect((await run(1)).run.status).toBe("failed");
+    expect(readFileSync(memoryPath, "utf8")).toBe(before);
+  });
+
+  it.each(["", "{", "[]", '{"x":{"rules":1}}', "null"])(
+    "reads everything when the file holds %j",
+    async (contents) => {
+      await run(0);
+      writeFileSync(memoryPath, contents);
+      expect((await run(1)).pages).toHaveLength(LOCAL + OUTSIDE);
+      expect((await run(2)).pages.length).toBeLessThan(OUTSIDE);
+    },
+  );
+
+  it("leaves the last good file alone when a run dies partway", async () => {
+    const dies = (day: number) =>
+      new Promise<void>((stopped) => {
+        void run(day, null, { stopAfter: 3, stopped });
+      });
+    await dies(0);
+    expect(existsSync(memoryPath)).toBe(false);
+    await run(0);
+    const before = readFileSync(memoryPath, "utf8");
+    await dies(1);
+    expect(readFileSync(memoryPath, "utf8")).toBe(before);
+  });
+
+  it("reads everything again after a scan the drop guard held back", async () => {
+    // Enough local postings for the guard to watch the source.
+    for (let id = 0; id < 30; id += 1) {
+      site.set(id, { city: "Batavia" });
+    }
+    const first = await run(0);
+    for (let id = 0; id < 15; id += 1) {
+      site.set(id, { city: "Rochester" });
+    }
+    const held = await run(1, first.snapshot);
+    expect(held.run.reason).toContain("suspicious drop (postings 30 to 15)");
+    expect(held.snapshot.jobs).toHaveLength(30);
+    for (let id = 0; id < 15; id += 1) {
+      site.set(id, { city: "Batavia" });
+    }
+    const recovered = await run(2, held.snapshot);
+    expect(recovered.pages).toHaveLength(LOCAL + OUTSIDE);
+    expect(recovered.run).toMatchObject({ status: "healthy", published: 30 });
+  });
+
+  it("forgets everything when the place rules, the parser or the source change", async () => {
+    const read = (file: string) =>
+      readFileSync(join(SOURCE_ROOT, file), "utf8");
+    const today = outsideRulesFingerprint(read);
+    for (const changed of OUTSIDE_RULE_FILES) {
+      expect(
+        outsideRulesFingerprint((file) =>
+          file === changed ? `${read(file)}\n` : read(file),
+        ),
+      ).not.toBe(today);
+    }
+    const memory = fileOutsidePostings(
+      memoryPath,
+      SOURCE_ROOT,
+      new Date(START),
+    );
+    const listed = Array.from({ length: 40 }, (_, id) => ({
+      url: pageUrl(id),
+      lastmod: null,
+    }));
+    const source = memory.forSource("source", "rules");
+    source.skip(listed);
+    source.remember(listed.map(({ url }) => url));
+    expect(memory.forSource("source", "rules").skip(listed).size).toBe(38);
+    expect(memory.forSource("source", "new rules").skip(listed).size).toBe(0);
+  });
+});

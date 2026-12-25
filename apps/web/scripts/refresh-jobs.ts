@@ -14,6 +14,7 @@ import {
   type JobDescriptions,
 } from "../src/jobs/descriptionsSchema";
 import { describeCompletenessDrift } from "../src/jobs/completeness";
+import { fileOutsidePostings } from "../src/jobs/outsidePostings";
 import { refreshJobs, type JobsRefreshOptions } from "../src/jobs/refreshJobs";
 import {
   PublishedJobsSnapshotSchema,
@@ -137,6 +138,11 @@ async function main(): Promise<void> {
       : readDescriptions(options.baselineDir),
     run: jev ? rateLimited(jev, JEV_REQUESTS_PER_MINUTE) : null,
     extractionCache,
+    outsidePostings: fileOutsidePostings(
+      join(appRoot, ".cache", "outside-postings.json"),
+      join(appRoot, "src"),
+      now,
+    ),
   });
   const { report, snapshot, descriptions, ledger } = artifacts;
   for (const flag of report.sourceDropFlags) console.warn(`REVIEW: ${flag}`);
