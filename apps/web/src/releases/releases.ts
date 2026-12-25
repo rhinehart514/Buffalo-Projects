@@ -3,38 +3,11 @@ import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import {
-  addDays,
-  formatBuffaloDate,
-  isWeekend,
-  todayIso,
-} from "@/time/buffaloDate";
+import { todayIso } from "@/time/buffaloDate";
 
-const RUN = { from: "2026-12-18", to: "2027-01-01" };
-
-/** Every date of the holiday run, weekends included. */
-export const RELEASE_RUN_DATES: readonly string[] = (() => {
-  const dates: string[] = [];
-  for (let date = RUN.from; date <= RUN.to; date = addDays(date, 1)) {
-    dates.push(date);
-  }
-  return dates;
-})();
-const RUN_WEEKDAYS = RELEASE_RUN_DATES.filter((date) => !isWeekend(date));
-
-/** The holiday run: a release every weekday, each a numbered day and a door on /releases. */
-export const RELEASE_RUN = { ...RUN, days: RUN_WEEKDAYS.length };
-
-/** "Dec 18, 2026 to Jan 1, 2027". */
-export const RELEASE_RUN_WORDS = `${formatBuffaloDate(RELEASE_RUN.from, { month: "short" })} to ${formatBuffaloDate(RELEASE_RUN.to, { month: "short" })}`;
-
-/** The day of the run a date is, from 1; null for a weekend or any other date. */
-export function releaseDay(date: string): number | null {
-  return RUN_WEEKDAYS.indexOf(date) + 1 || null;
-}
-
-export const RELEASES_PATH = "/releases";
-export const RELEASES_FEED_PATH = `${RELEASES_PATH}/feed`;
+export const CHANGELOG_PATH = "/changelog";
+/** Where the feeds were first handed out; subscribers still read them here. */
+export const RELEASES_FEED_PATH = "/releases/feed";
 
 export interface ReleaseLink {
   label: string;
@@ -58,20 +31,16 @@ export interface ReleaseItem {
 export interface Release {
   /** Buffalo date it went live, YYYY-MM-DD. */
   date: string;
-  /** The day's name on its door's tag: "The builder release". */
-  name?: string;
   items: readonly ReleaseItem[];
 }
 
 /**
- * What shipped, during the holiday run and after it. A release is added here
- * the day it is live, never before: the pages list only what shipped, so they
- * promise nothing that isn't built.
+ * What shipped. A release is added here the day it is live, never before: the
+ * pages list only what shipped, so they promise nothing that isn't built.
  */
 export const RELEASES: readonly Release[] = [
   {
     date: "2026-12-18",
-    name: "The builder release",
     items: [
       {
         id: "board",
@@ -154,7 +123,6 @@ export const RELEASES: readonly Release[] = [
   },
   {
     date: "2026-12-21",
-    name: "The organization release",
     items: [
       {
         id: "keep-your-page",
@@ -200,46 +168,27 @@ export function releasePrUrl(pr: number): string {
 
 export const RELEASES_FEED_META: FeedMeta = {
   title: "Buffalo Projects releases",
-  description: `Buffalo, a better place to build with your agents: a release every weekday from ${RELEASE_RUN_WORDS}, each listed once it is live.`,
-  homePageUrl: `${PUBLIC_SITE_URL}${RELEASES_PATH}`,
+  description:
+    "What changed on Buffalo Projects, each change listed once it is live.",
+  homePageUrl: `${PUBLIC_SITE_URL}${CHANGELOG_PATH}`,
   feedPath: RELEASES_FEED_PATH,
 };
 
 /** Where an item is on the change log, which lists every release. */
 export function changelogPath(date: string, item: ReleaseItem): string {
-  return `/changelog#${date}-${item.id}`;
-}
-
-/** The item's anchor behind its door on /releases. */
-export function doorItemAnchor(day: number, item: ReleaseItem): string {
-  return `day-${day}-${item.id}`;
-}
-
-/** An item's page and name: behind its numbered door, or on the change log after the run. */
-function placeOf(
-  date: string,
-  item: ReleaseItem,
-): { path: string; title: string } {
-  const day = releaseDay(date);
-  return day === null
-    ? { path: changelogPath(date, item), title: item.title }
-    : {
-        path: `${RELEASES_PATH}#${doorItemAnchor(day, item)}`,
-        title: `Day ${day} of ${RELEASE_RUN.days}: ${item.title}`,
-      };
+  return `${CHANGELOG_PATH}#${date}-${item.id}`;
 }
 
 /** One feed item per thing that went live, so a day's later items reach subscribers too. */
 export function releaseFeedItems(releases: readonly Release[]): FeedItem[] {
   return releases.flatMap((release) =>
     release.items.map((item) => {
-      const { path, title } = placeOf(release.date, item);
-      const url = `${PUBLIC_SITE_URL}${path}`;
+      const url = `${PUBLIC_SITE_URL}${changelogPath(release.date, item)}`;
       return {
         id: `release:${release.date}:${item.id}`,
         url,
         sourceUrl: item.prs[0] ? releasePrUrl(item.prs[0]) : url,
-        title,
+        title: item.title,
         summary: item.says,
         text: [
           item.says,
@@ -260,12 +209,10 @@ function absolute(href: string): string {
 /** What an agent reads at `buffalo://releases`. */
 export function releasesForAgents(today: string = todayIso()) {
   return {
-    run: RELEASE_RUN,
-    page: `${PUBLIC_SITE_URL}${RELEASES_PATH}`,
+    page: `${PUBLIC_SITE_URL}${CHANGELOG_PATH}`,
     feed: `${PUBLIC_SITE_URL}${RELEASES_FEED_PATH}.xml`,
     releases: liveReleases(today).map((release) => ({
       date: release.date,
-      day: releaseDay(release.date),
       items: release.items.map((item) => ({
         ...item,
         links: item.links.map((link) => ({

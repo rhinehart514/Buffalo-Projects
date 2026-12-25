@@ -59,7 +59,7 @@ Both carry the Claude plugin's manifest (`plugins/buffalo-discovery/.claude-plug
 ## Resources on `/mcp`
 
 - `buffalo://capabilities`: the public capability manifest.
-- `buffalo://releases`: `/releases` as JSON (`apps/web/src/releases/releases.ts`). Each day holds its items, each with what an agent can now do (`agents`), absolute links and the pull requests behind it.
+- `buffalo://releases`: `/changelog` as JSON (`apps/web/src/releases/releases.ts`). Each day holds its items, each with what an agent can now do (`agents`), absolute links and the pull requests behind it.
 
 ## Tools on `/mcp`
 

@@ -162,6 +162,10 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
     query: "keep",
   },
   { from: "/chatgpt", to: "/developers#chatgpt", status: 301, query: "keep" },
+  // The holiday card, a door a day (ended December 25, 2026). The feeds stay
+  // at /releases/feed.xml and .json.
+  { from: "/releases", to: "/changelog", status: 301 },
+  { from: "/releases/door.ics", to: "/changelog", status: 301 },
   { from: "/vision/*", to: "/", status: 301 },
   { from: "/build-season/*", to: "/", status: 301 },
 

@@ -1,4 +1,5 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
+import { publicPage as changelogPage } from "../(public)/changelog/publicPage";
 import { publicPage as addressPage } from "../(public)/data/address/publicPage";
 import { filingsPublicPages } from "../(public)/data/filings/publicPage";
 import { publicPage as artsAwardsPage } from "../(public)/funding/arts/publicPage";
@@ -6,7 +7,6 @@ import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { sellingPublicPages } from "../(public)/places-to-sell/publicPage";
-import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 
@@ -83,7 +83,7 @@ ${agentPageLinks([organizationIndexPage(), employersPage()])}
 - Organization records: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 ${agentPageLinks([tuesdaysPage])}
-${agentPageLinks([releasesPage])}
+${agentPageLinks([changelogPage])}
 ${agentPageLinks([eventIndexPage()])}
 ${agentPageLinks([jobIndexPage()])}
 ${agentPageLinks(fundingPublicPages().slice(0, 1))}

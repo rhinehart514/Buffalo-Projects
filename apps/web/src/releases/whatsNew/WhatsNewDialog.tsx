@@ -30,10 +30,6 @@ export interface WhatsNewDialogProps {
   entries?: readonly ShipEntry[];
   /** "Friday": the day they last looked, or the first ship day. */
   since?: string;
-  /** Replaces the What's new tab's body (a seasonal panel). */
-  newPanel?: ReactNode;
-  /** Replaces "New since <day>". */
-  title?: string;
   /** Sends a note; resolves once it is stored. */
   onSend?: (kind: FeedbackKind, text: string) => Promise<FeedbackNote>;
 }
@@ -50,8 +46,6 @@ export function WhatsNewDialog({
   onTabChange,
   entries = [],
   since = "",
-  newPanel,
-  title,
   onSend,
 }: WhatsNewDialogProps) {
   const [ownTab, setOwnTab] = useState<WhatsNewTab>("new");
@@ -91,8 +85,7 @@ export function WhatsNewDialog({
             {tab === "new" ? (
               <NewTab
                 entries={entries}
-                title={title ?? `New since ${since}`}
-                panel={newPanel}
+                since={since}
                 onDone={() => onOpenChange(false)}
               />
             ) : (
@@ -142,50 +135,38 @@ function Top({ children }: { children: ReactNode }) {
 
 function NewTab({
   entries,
-  title,
-  panel,
+  since,
   onDone,
 }: {
   entries: readonly ShipEntry[];
-  title: string;
-  panel: ReactNode;
+  since: string;
   onDone: () => void;
 }) {
   const [lead, ...rest] = entries;
   return (
     <>
-      <Top>{title}</Top>
-      {/* A panel brings its own foot (the holiday card's Maybe later and
-          Open the card). */}
-      {panel ?? (
-        <>
-          {lead ? <Lead entry={lead} /> : null}
-          {rest.length ? (
-            <div className={styles["more"]}>
-              {rest.slice(0, 2).map((entry) => (
-                <Tile key={entry.key} entry={entry} />
-              ))}
-            </div>
-          ) : null}
-          <div className={styles["foot"]} data-split>
-            <Link
-              href="/changelog"
-              className={styles["every"]}
-              onClick={onDone}
-            >
-              See every day we shipped →
-            </Link>
-            <Button
-              variant="surface"
-              type="button"
-              className={styles["primary"]}
-              onClick={onDone}
-            >
-              Got it
-            </Button>
-          </div>
-        </>
-      )}
+      <Top>New since {since}</Top>
+      {lead ? <Lead entry={lead} /> : null}
+      {rest.length ? (
+        <div className={styles["more"]}>
+          {rest.slice(0, 2).map((entry) => (
+            <Tile key={entry.key} entry={entry} />
+          ))}
+        </div>
+      ) : null}
+      <div className={styles["foot"]} data-split>
+        <Link href="/changelog" className={styles["every"]} onClick={onDone}>
+          See everything new →
+        </Link>
+        <Button
+          variant="surface"
+          type="button"
+          className={styles["primary"]}
+          onClick={onDone}
+        >
+          Got it
+        </Button>
+      </div>
     </>
   );
 }

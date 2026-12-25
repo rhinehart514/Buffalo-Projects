@@ -1,37 +1,31 @@
-import { render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { Changelog } from "./Changelog";
-import { SidebarShipped } from "./WhatsNew";
+import { SidebarNews } from "./WhatsNew";
 
-describe("the shipped-daily line", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("counts the days in a row while there are any", () => {
-    vi.setSystemTime(new Date("2026-12-21T17:00:00Z"));
-    render(<SidebarShipped />);
-    expect(screen.getByText("SHIPPED DAILY · DAY 2")).toBeInTheDocument();
-  });
-
-  it("drops the count once the streak is over", () => {
-    vi.setSystemTime(new Date("2027-02-01T17:00:00Z"));
-    render(<SidebarShipped />);
-    expect(screen.getByText("SHIPPED DAILY")).toBeInTheDocument();
+describe("the sidebar's foot", () => {
+  it("offers What's new and Feedback, and counts no days", () => {
+    render(<SidebarNews />);
+    expect(screen.getByRole("button", { name: /What's new/u })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Feedback/u })).toBeVisible();
+    expect(screen.queryByText(/daily|\bday \d/iu)).not.toBeInTheDocument();
   });
 });
 
 describe("the change log", () => {
-  it("is headed What’s new once the streak is over, with every change kept", () => {
+  it("lists every change with what it does and where to open it", () => {
     render(<Changelog today="2027-02-01" />);
     expect(
       screen.getByRole("heading", { level: 1, name: "What’s new" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("The board")).toBeInTheDocument();
-    expect(screen.queryByText(/\b0 days?\b/iu)).not.toBeInTheDocument();
+    const board = screen.getByText("The board").closest("li");
+    expect(board).not.toBeNull();
+    expect(
+      within(board as HTMLElement).getByRole("link", {
+        name: "Open your board",
+      }),
+    ).toHaveAttribute("href", "/projects");
+    expect(screen.queryByText(/in a row|missed/iu)).not.toBeInTheDocument();
   });
 });
