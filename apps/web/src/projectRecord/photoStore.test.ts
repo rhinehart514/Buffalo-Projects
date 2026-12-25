@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PHOTOS_MAX } from "./photo";
+import { photoBucket } from "./photoFiles";
 import * as store from "./photoStore";
 import { readBrief } from "./store";
 import { createProject, deleteProject, personGrant, projectRef } from "./store";
@@ -12,14 +13,12 @@ import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 /** The bucket, by path: what is there after each move is the point. */
 const files = new Map<string, Buffer>();
-const opened = vi
-  .spyOn(store.photoBucket, "file")
-  .mockImplementation((path) => ({
-    save: async (bytes) => void files.set(path, bytes),
-    exists: async () => [files.has(path)],
-    download: async () => [files.get(path) ?? Buffer.alloc(0)],
-    delete: async () => void files.delete(path),
-  }));
+const opened = vi.spyOn(photoBucket, "file").mockImplementation((path) => ({
+  save: async (bytes) => void files.set(path, bytes),
+  exists: async () => [files.has(path)],
+  download: async () => [files.get(path) ?? Buffer.alloc(0)],
+  delete: async () => void files.delete(path),
+}));
 
 const { addPhoto, deletePhoto, readPhotoFile, readPhotos } = store;
 const NOW = new Date("2026-12-21T17:00:00Z");

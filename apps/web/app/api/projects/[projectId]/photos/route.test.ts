@@ -49,8 +49,20 @@ function form(bytes = 12, over: Record<string, string> = {}) {
   }
   return body;
 }
-const post = (body: BodyInit, headers?: HeadersInit) =>
-  route.POST(new Request(url, { method: "POST", body, headers }), params);
+/** Sent whole, as a browser does: a form streamed here outlives a refusal. */
+async function post(given: BodyInit, headers?: HeadersInit) {
+  const sent = new Response(given, { headers });
+  const type = sent.headers.get("Content-Type") ?? "";
+  const body = await sent.arrayBuffer();
+  return route.POST(
+    new Request(url, {
+      method: "POST",
+      body,
+      headers: { "Content-Type": type },
+    }),
+    params,
+  );
+}
 
 beforeEach(() => vi.clearAllMocks());
 afterAll(() => {

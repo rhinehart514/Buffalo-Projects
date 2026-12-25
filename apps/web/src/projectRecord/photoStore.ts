@@ -3,18 +3,21 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import type { Firestore } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
-import { z } from "zod";
 
-import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import {
-  PHOTO_FOLDER,
   PHOTOS_MAX,
   photoDaySchema,
   photoWordsSchema,
   type ProjectPhoto,
 } from "./photo";
+import {
+  photoFileOf,
+  photosHeldBy,
+  photosOf,
+  storedPhotoSchema,
+  type StoredPhoto,
+} from "./photoFiles";
 import { PHOTO_TYPE, photoToKeep } from "./photoImage";
 import { loadProject } from "./store";
 
@@ -27,44 +30,6 @@ import { todayIso } from "@/time/buffaloDate";
  * leaves only through the project's own route.
  */
 
-const storedSchema = z.object({
-  projectId: z.string(),
-  addedBy: z.string(),
-  day: z.string(),
-  words: z.string().nullable(),
-  addedAt: z.string(),
-});
-type StoredPhoto = z.infer<typeof storedSchema>;
-
-const photosOf = (db: Firestore) => db.collection(RECORD_COLLECTIONS.photos);
-
-const heldBy = (db: Firestore, projectId: string) =>
-  photosOf(db).where("projectId", "==", projectId);
-
-/** What the store does with a photo's file. */
-interface PhotoFile {
-  save(
-    bytes: Buffer,
-    options: {
-      resumable: boolean;
-      metadata: { contentType: string; cacheControl: string };
-    },
-  ): Promise<void>;
-  exists(): Promise<[boolean]>;
-  download(): Promise<[Buffer]>;
-  delete(options: { ignoreNotFound: boolean }): Promise<void | [object]>;
-}
-
-/** The bucket, opened only when a file is asked for. */
-export const photoBucket = {
-  file: (path: string): PhotoFile => getStorage().bucket().file(path),
-};
-
-const fileOf = (
-  id: string,
-  { addedBy, projectId }: Pick<StoredPhoto, "addedBy" | "projectId">,
-) => photoBucket.file(`${PHOTO_FOLDER}/${addedBy}/${projectId}/${id}.webp`);
-
 /** Newest day first; two on one day, the last added first. */
 function newestFirst(a: ProjectPhoto, b: ProjectPhoto): number {
   return b.day.localeCompare(a.day) || b.addedAt.localeCompare(a.addedAt);
@@ -76,10 +41,10 @@ export async function readPhotos(
   projectId: string,
 ): Promise<ProjectPhoto[]> {
   authorize(grant, await loadProject(db, projectId), "read");
-  const held = await heldBy(db, projectId).limit(PHOTOS_MAX).get();
+  const held = await photosHeldBy(db, projectId).limit(PHOTOS_MAX).get();
   return held.docs
     .flatMap((doc) => {
-      const stored = storedSchema.safeParse(doc.data()).data;
+      const stored = storedPhotoSchema.safeParse(doc.data()).data;
       if (!stored) {
         return [];
       }
@@ -115,7 +80,7 @@ export async function addPhoto(
   };
   const picture = await photoToKeep(given.file);
   const id = randomUUID();
-  const file = fileOf(id, stored);
+  const file = photoFileOf(id, stored);
   await file.save(picture, {
     resumable: false,
     metadata: {
@@ -126,7 +91,7 @@ export async function addPhoto(
   try {
     await db.runTransaction(async (tx) => {
       authorize(grant, await loadProject(db, projectId, tx), "record");
-      const held = await tx.get(heldBy(db, projectId).limit(PHOTOS_MAX));
+      const held = await tx.get(photosHeldBy(db, projectId).limit(PHOTOS_MAX));
       if (held.docs.length >= PHOTOS_MAX) {
         throw new RecordRuleBroken(
           "invalid",
@@ -153,7 +118,7 @@ async function photoFor(
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
   const doc = await photosOf(db).doc(id).get();
-  const stored = storedSchema.safeParse(doc.data()).data;
+  const stored = storedPhotoSchema.safeParse(doc.data()).data;
   if (stored?.projectId !== projectId) {
     throw new RecordRuleBroken("not-found", "That photo is gone");
   }
@@ -168,7 +133,7 @@ export async function readPhotoFile(
   id: string,
 ): Promise<Buffer> {
   const { stored } = await photoFor(db, grant, projectId, id);
-  const file = fileOf(id, stored);
+  const file = photoFileOf(id, stored);
   const [there] = await file.exists();
   if (!there) {
     throw new RecordRuleBroken("not-found", "That photo is gone");
@@ -194,21 +159,6 @@ export async function deletePhoto(
       "Only the person who added it or an owner can delete it",
     );
   }
-  await fileOf(id, stored).delete({ ignoreNotFound: true });
+  await photoFileOf(id, stored).delete({ ignoreNotFound: true });
   await ref.delete();
-}
-
-/** Every photo of a project that is being deleted, files first. */
-export async function deleteProjectPhotos(
-  db: Firestore,
-  projectId: string,
-): Promise<void> {
-  const held = await heldBy(db, projectId).get();
-  for (const doc of held.docs) {
-    const stored = storedSchema.safeParse(doc.data()).data;
-    if (stored) {
-      await fileOf(doc.id, stored).delete({ ignoreNotFound: true });
-    }
-    await doc.ref.delete();
-  }
 }

@@ -27,6 +27,7 @@ const builder = {
 const preview = {
   projectsDeleted: 3,
   projectsLeft: 0,
+  photos: 0,
   agentKeys: 2,
   savedItems: 5,
   savedSearches: 0,

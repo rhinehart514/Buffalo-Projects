@@ -4,7 +4,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { sha256 } from "./core";
 import { readingsRef } from "./evidenceStore";
-import { deleteProjectPhotos } from "./photoStore";
+import { deleteProjectPhotos } from "./photoFiles";
 import { removeBoardPins } from "./sharedBoardsStore";
 import { deleteProjectSignals } from "./signalStore";
 import { waitingRepoRef } from "./sourceProofStore";
