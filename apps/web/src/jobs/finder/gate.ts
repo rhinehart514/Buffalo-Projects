@@ -12,6 +12,7 @@ import { type SourceObservation } from "../accuracy/sourceRead";
 import { collectConfiguredSource } from "../acquisition";
 import { canonicalizeText } from "../canonicalText";
 import { parseCollectorConfig } from "../collectorConfigs";
+import type { CollectorOptions } from "../collectors/adapter";
 import type { CollectorResult } from "../collectors/types";
 import { isEmployerNameOptedOut, isEmployerOptedOut } from "../employerOptOuts";
 import { refreshJobFacts } from "../factsRefresh";
@@ -57,6 +58,8 @@ export interface GateDeps {
   /** Every definition already in `sourceDefinitions.json`, plus this batch's. */
   registered: readonly SourceDefinition[];
   collect?: typeof collectConfiguredSource;
+  /** Picks openings on an employer's own page; without it that read is partial. */
+  judge?: CollectorOptions["judge"];
   /** Reads one posting's own page, as the accuracy audit does. */
   readPosting: (job: {
     url: string | null;
@@ -442,7 +445,9 @@ async function readAndJudge(
   const { source, policy } = definition;
   let read: CollectorResult;
   try {
-    read = await (deps.collect ?? collectConfiguredSource)(config);
+    read = await (deps.collect ?? collectConfiguredSource)(config, {
+      judge: deps.judge,
+    });
   } catch (error) {
     note(
       "fail",

@@ -135,6 +135,145 @@ function defaultScope(location: string | null): boolean {
   return location === null || isWnyLocationText(location);
 }
 
+type BoardQuery = { cid: string; ccId: string; lang: string };
+
+const RECRUITMENT_PAGE = `${ORIGIN}/mascsr/default/mdf/recruitment/recruitment.html`;
+
+function listedPlaces(row: Requisition) {
+  return (row.requisitionLocations ?? []).flatMap((location) => {
+    const label = locationLabel(location);
+    return label && label !== "US" ? [{ location, label }] : [];
+  });
+}
+
+function firstPlace(located: ReturnType<typeof listedPlaces>) {
+  return located.find(({ label }) => isWnyLocationText(label)) ?? located[0];
+}
+
+function rawPosting({
+  row,
+  detail,
+  place,
+  source,
+  query,
+  config,
+}: {
+  row: Requisition;
+  detail: Requisition | null;
+  place: ReturnType<typeof firstPlace>;
+  source: ReturnType<typeof buildSource>;
+  query: BoardQuery;
+  config: Pick<AdpWorkforceNowCollectorConfig, "opportunityKind">;
+}): RawJobPosting {
+  const record = detail ?? row;
+  const externalJobId = stringFieldValue(record, "ExternalJobID");
+  const postingUrl = canonicalUrl(
+    `${RECRUITMENT_PAGE}?${new URLSearchParams({
+      ...query,
+      jobId: externalJobId ?? row.itemID,
+    })}`,
+  );
+  const employmentType = employmentTypeFromText(
+    record.workLevelCode?.shortName,
+  );
+  return {
+    source,
+    externalId: row.itemID,
+    title: record.requisitionTitle,
+    employer: source.organization,
+    url: postingUrl,
+    applicationUrl: postingUrl,
+    location: place ? rawLocation(place.location, place.label) : null,
+    // The board's own salary line ("25 to 30 (USD) Hourly"), only when
+    // the employer filled it in.
+    pay: stringFieldValue(record, "SalaryRange"),
+    description: detail?.requisitionDescription ?? null,
+    employmentType,
+    opportunityKind:
+      config.opportunityKind ?? opportunityKindFromEmployment(employmentType),
+    postedAt: record.postDate ?? null,
+  };
+}
+
+/** The most listing pages read to find one posting. */
+const MAX_LOOKUP_PAGES = 10;
+
+/**
+ * One posting, read back from the board its public link names. The page
+ * renders in the browser, so the board's own JSON is the source. "missing"
+ * when a whole read of the board no longer lists it; null when the link is
+ * not an ADP posting.
+ */
+export async function readAdpPosting(
+  url: string,
+  options: CollectorFetchOptions = {},
+): Promise<RawJobPosting | "missing" | null> {
+  const link = new URL(url);
+  const cid = link.searchParams.get("cid");
+  const jobId = link.searchParams.get("jobId");
+  if (link.origin !== ORIGIN || !cid || !jobId) {
+    return null;
+  }
+  const query: BoardQuery = {
+    cid,
+    ccId: link.searchParams.get("ccId") ?? DEFAULT_CC_ID,
+    lang: link.searchParams.get("lang") ?? "en_US",
+  };
+  const get = (target: string) =>
+    fetchJsonWithStatus<unknown>(target, {
+      ...options,
+      ...hostPolicyForUrl(target),
+      headers: { ...options.headers, Accept: "application/json" },
+    });
+  for (let page = 0; page < MAX_LOOKUP_PAGES; page += 1) {
+    const { data } = await get(
+      `${API}?${new URLSearchParams({
+        ...query,
+        $top: String(PAGE_SIZE),
+        $skip: String(page * PAGE_SIZE + 1),
+      })}`,
+    );
+    const listing = pageSchema.parse(data);
+    const rows = listing.jobRequisitions.flatMap((input) => {
+      const parsed = requisitionSchema.safeParse(input);
+      return parsed.success ? [parsed.data] : [];
+    });
+    const row = rows.find(
+      (entry) =>
+        entry.itemID === jobId ||
+        stringFieldValue(entry, "ExternalJobID") === jobId,
+    );
+    if (row) {
+      const detail = requisitionSchema.parse(
+        (
+          await get(
+            `${API}/${encodeURIComponent(row.itemID)}?${new URLSearchParams(query)}`,
+          )
+        ).data,
+      );
+      return rawPosting({
+        row,
+        detail,
+        place: firstPlace(listedPlaces(row)),
+        source: buildSource({}, `adp-workforce-now:${cid}`, url, "ADP Workforce Now"),
+        query,
+        config: {},
+      });
+    }
+    if (rows.length !== listing.jobRequisitions.length) {
+      // A row we could not read might be the one asked for.
+      break;
+    }
+    if ((page + 1) * PAGE_SIZE >= listing.meta.totalNumber) {
+      return "missing";
+    }
+  }
+  throw new CollectorError(
+    "ADP Workforce Now board could not be read far enough to find the posting",
+    "truncated",
+  );
+}
+
 export async function collectAdpWorkforceNowJobsResult(
   config: AdpWorkforceNowCollectorConfig,
   options: CollectorFetchOptions = {},
@@ -145,7 +284,7 @@ export async function collectAdpWorkforceNowJobsResult(
   const ccId = config.ccId ?? DEFAULT_CC_ID;
   const lang = config.lang ?? "en_US";
   const query = { cid: config.cid, ccId, lang };
-  const boardUrl = `${ORIGIN}/mascsr/default/mdf/recruitment/recruitment.html?${new URLSearchParams(query)}`;
+  const boardUrl = `${RECRUITMENT_PAGE}?${new URLSearchParams(query)}`;
   const source = buildSource(
     config,
     `adp-workforce-now:${config.cid}`,
@@ -228,12 +367,8 @@ export async function collectAdpWorkforceNowJobsResult(
       }
       seen.add(row.itemID);
       listed += 1;
-      const located = (row.requisitionLocations ?? []).flatMap((location) => {
-        const label = locationLabel(location);
-        return label && label !== "US" ? [{ location, label }] : [];
-      });
-      const place =
-        located.find(({ label }) => isWnyLocationText(label)) ?? located[0];
+      const located = listedPlaces(row);
+      const place = firstPlace(located);
       const scopeText =
         located.length > 0
           ? located.map(({ label }) => label).join("; ")
@@ -273,34 +408,9 @@ export async function collectAdpWorkforceNowJobsResult(
         }
       }
 
-      const record = detail ?? row;
-      const externalJobId = stringFieldValue(record, "ExternalJobID");
-      const postingUrl = canonicalUrl(
-        `${ORIGIN}/mascsr/default/mdf/recruitment/recruitment.html?${new URLSearchParams(
-          { ...query, jobId: externalJobId ?? row.itemID },
-        )}`,
+      jobs.push(
+        rawPosting({ row, detail, place, source, query, config }),
       );
-      const employmentType = employmentTypeFromText(
-        record.workLevelCode?.shortName,
-      );
-      jobs.push({
-        source,
-        externalId: row.itemID,
-        title: record.requisitionTitle,
-        employer: source.organization,
-        url: postingUrl,
-        applicationUrl: postingUrl,
-        location: place ? rawLocation(place.location, place.label) : null,
-        // The board's own salary line ("25 to 30 (USD) Hourly"), only when
-        // the employer filled it in.
-        pay: stringFieldValue(record, "SalaryRange"),
-        description: detail?.requisitionDescription ?? null,
-        employmentType,
-        opportunityKind:
-          config.opportunityKind ??
-          opportunityKindFromEmployment(employmentType),
-        postedAt: record.postDate ?? null,
-      });
     }
     if (
       rows.length < PAGE_SIZE ||

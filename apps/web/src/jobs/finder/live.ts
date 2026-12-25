@@ -12,9 +12,21 @@ import {
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { HostThrottle, hostLimit } from "@/lib/http/hostThrottle";
+import { fileExtractionCache } from "@/services/groundedExtraction";
+import { jevRunner, rateLimited } from "@/services/jev";
 import { htmlToText } from "@/services/pageText";
 
 const HOST_GAP_MS = 1_500;
+const JEV_REQUESTS_PER_MINUTE = 600;
+
+/** Jev and its decision cache, shared with the refresh so nothing is asked twice. */
+export function liveJudge(cacheDirectory: string): GateDeps["judge"] {
+  const jev = jevRunner();
+  return {
+    run: jev ? rateLimited(jev, JEV_REQUESTS_PER_MINUTE) : null,
+    cache: fileExtractionCache(cacheDirectory),
+  };
+}
 
 export function liveReads(): Pick<GateDeps, "readPosting" | "readBoardText"> {
   // One request at a time per host, 1.5 s apart. Hosts that ask for more (a

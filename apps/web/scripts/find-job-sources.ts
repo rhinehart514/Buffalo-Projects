@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import type { z } from "zod";
 
 import { isEmployerNameOptedOut } from "../src/jobs/employerOptOuts";
-import { registeredSources } from "../src/jobs/finder/registered";
+import { liveFinderDeps } from "../src/jobs/finder/liveFinder";
 import {
   needsCheck,
   runFinder,
@@ -30,16 +30,12 @@ import {
   type EmployerCheck,
   type EmployerTarget,
 } from "../src/jobs/finder/types";
-import { createFinderWeb } from "../src/jobs/finder/web";
 import { readEmployerNames } from "../src/jobs/sourceRegistry";
 import {
   EmployerFilingsSchema,
   filedOrganizationName,
 } from "../src/organizations/employerFilings";
-import {
-  employerCoverage,
-  employerIdentityKey,
-} from "../src/reports/employerCoverage";
+import { employerCoverage } from "../src/reports/employerCoverage";
 
 import { atomicJsonWrite } from "./atomic-write";
 
@@ -117,11 +113,7 @@ console.log(`${targets.length} of ${unread.length} unread employers to check`);
 const started = Date.now();
 await runFinder(
   targets,
-  {
-    web: createFinderWeb(),
-    registered: registeredSources(employerIdentityKey),
-    today: new Date().toISOString().slice(0, 10),
-  },
+  liveFinderDeps(),
   {
     concurrency: CONCURRENCY,
     onChecked: (check, done) => {

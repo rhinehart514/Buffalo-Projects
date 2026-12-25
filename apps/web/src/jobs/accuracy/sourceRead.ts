@@ -1,5 +1,6 @@
 import { type JobPay } from "@buffalo/schema";
 
+import { readAdpPosting } from "../collectors/adp";
 import {
   fetchGreenhousePostingWithMetadata,
   type GreenhouseMetadataField,
@@ -34,7 +35,7 @@ import { moneyCandidates } from "@/services/propose";
 
 /**
  * Reads one job's live source the way the collectors read it: the Workday,
- * Greenhouse and Infor Landmark APIs, the posting UKG embeds, JSON-LD,
+ * Greenhouse, Infor Landmark and ADP APIs, the posting UKG embeds, JSON-LD,
  * PeopleAdmin's and RecruitFront's labeled fields, and, failing those, the
  * page's visible text. A field the
  * source does not state, or this reader cannot see, is null and goes
@@ -52,6 +53,7 @@ type ReadVia =
   | "workday-api"
   | "greenhouse-api"
   | "infor-api"
+  | "adp-api"
   | "ukg-page"
   | "json-ld"
   | "peopleadmin-page"
@@ -423,6 +425,10 @@ async function readApi(
   if (infor !== null) {
     return infor;
   }
+  const adp = await readAdp(url, options);
+  if (adp !== null) {
+    return adp;
+  }
   const readers = [
     {
       via: "workday-api" as const,
@@ -499,6 +505,34 @@ async function readInfor(
     );
   } catch (error) {
     // The page is an Angular client: there is nothing else to read.
+    return caught(error instanceof Error ? error : String(error));
+  }
+}
+
+/** An ADP board renders in the browser; its own JSON is the source. */
+async function readAdp(
+  url: string,
+  options: CollectorFetchOptions,
+): Promise<SourceObservation | null> {
+  try {
+    const read = await readAdpPosting(url, options);
+    if (read === null) {
+      return null;
+    }
+    if (read === "missing") {
+      return closed(
+        "source-marked-closed",
+        "The ADP board no longer lists the posting.",
+      );
+    }
+    return posting(
+      withRawStatedType(
+        fromRaw(read, "adp-api"),
+        read.title ?? null,
+        read.description ?? null,
+      ),
+    );
+  } catch (error) {
     return caught(error instanceof Error ? error : String(error));
   }
 }

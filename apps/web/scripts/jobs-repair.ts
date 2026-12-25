@@ -8,20 +8,22 @@
  *   pnpm jobs:repair --production    from what buffaloprojects.com says now
  *   pnpm jobs:repair --source=<id>[,<id>]
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import { detectEmployer } from "../src/jobs/finder/detect";
 import { gateCandidate } from "../src/jobs/finder/gate";
-import { liveReads, probeSource } from "../src/jobs/finder/live";
+import { liveJudge,
+  liveReads, probeSource } from "../src/jobs/finder/live";
+import { liveFinderDeps } from "../src/jobs/finder/liveFinder";
 import { JobsRefreshReportSchema } from "../src/jobs/refreshReport";
 import { SourceDefinitionSchema } from "../src/jobs/sourceDefinition";
 import definitions from "../src/jobs/sourceDefinitions.json";
 import {
   repairSource,
-  type DetectReplacement,
   type Repair,
 } from "../src/triage/jobRepair";
 import {
@@ -101,32 +103,6 @@ async function productionReport(): Promise<JobsRefreshReport> {
   };
 }
 
-/** Whatever the finder needs; this script only passes it along. */
-interface FinderDeps {
-  readonly live?: boolean;
-}
-
-/**
- * The finder, when it is in the tree. Loaded by path so this script runs
- * without it.
- */
-async function finder(): Promise<DetectReplacement | null> {
-  const path = join(appRoot, "src", "jobs", "finder", "detect.ts");
-  if (!existsSync(path)) {
-    return null;
-  }
-  // The finder's contract; its answer is gated before anything uses it.
-  const module: {
-    detectEmployer: (
-      target: Parameters<DetectReplacement>[0],
-      deps: FinderDeps,
-    ) => ReturnType<DetectReplacement>;
-    liveFinderDeps?: () => FinderDeps;
-  } = await import(pathToFileURL(path).href);
-  const deps = module.liveFinderDeps?.() ?? {};
-  return (target) => module.detectEmployer(target, deps);
-}
-
 async function main(): Promise<void> {
   const reportPath = join(artifacts, "jobs-refresh-report.json");
   const report = process.argv.includes("--production")
@@ -158,17 +134,19 @@ async function main(): Promise<void> {
   ).filter((entry) => !wanted || wanted.includes(entry.sourceId));
   const registry = z.array(SourceDefinitionSchema).parse(definitions);
   const reads = liveReads();
-  const detect = await finder();
+  const judge = liveJudge(join(appRoot, ".cache", "extractions"));
   const repairs: Repair[] = [];
   // One at a time: polite to hosts that several sources share.
   for (const entry of cases) {
     const repair = await repairSource(entry, {
       definitions: registry,
       probe: (url) => probeSource(url),
-      detect,
+      detect: (target, sourceId) =>
+        detectEmployer(target, liveFinderDeps(sourceId)),
       gate: (definition, replaces) =>
         gateCandidate(definition, {
           ...reads,
+          judge,
           registered: registry,
           replaces,
           now: new Date(),

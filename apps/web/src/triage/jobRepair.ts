@@ -24,7 +24,7 @@ export type DetectReplacement = (target: {
   businessCode: string | null;
   website?: string;
   careersUrl?: string;
-}) => Promise<{ status: string; candidate: SourceDefinition | null }>;
+}, sourceId: string) => Promise<{ status: string; candidate: SourceDefinition | null }>;
 
 export interface RepairDeps {
   definitions: readonly SourceDefinition[];
@@ -199,7 +199,7 @@ export async function repairSource(
   if (seen.kind !== "gone" && !broken) {
     target.careersUrl = url.href;
   }
-  const check = await deps.detect(target);
+  const check = await deps.detect(target, current.source.sourceId);
   if (!check.candidate) {
     return repair(
       "not-found",

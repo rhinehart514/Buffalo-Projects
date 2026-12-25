@@ -32,11 +32,12 @@ import {
   type GateResult,
   type SourceDefinition,
 } from "../src/jobs/finder/gate";
-import { liveReads } from "../src/jobs/finder/live";
+import { liveJudge, liveReads } from "../src/jobs/finder/live";
 import { registerSources } from "../src/jobs/finder/register";
 import { renderReviewPage } from "../src/jobs/finder/reviewPage";
 import { SourceDefinitionSchema } from "../src/jobs/sourceDefinition";
 import definitions from "../src/jobs/sourceDefinitions.json";
+import { mapLimited } from "../src/services/jev";
 import { todayIso } from "../src/time/buffaloDate";
 
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
@@ -50,6 +51,8 @@ const paths = {
   log: join(jobsDir, "coverageLog.ts"),
   logTest: join(jobsDir, "coverageLog.test.ts"),
 };
+const LANES = 12;
+const OWN_SITE = new Set(["careers-page", "jsonld", "wordpress-rest"]);
 const REUSE_MS = 24 * 60 * 60 * 1000;
 
 const DefinitionSchema = SourceDefinitionSchema.extend({
@@ -107,6 +110,19 @@ function candidates(): SourceDefinition[] {
   );
 }
 
+/** Sources on one hiring system share its host; a careers page has its own. */
+function lanes(definitions: readonly SourceDefinition[]): SourceDefinition[][] {
+  const byHost = new Map<string, SourceDefinition[]>();
+  for (const definition of definitions) {
+    const adapter = String(definition.collector?.["adapter"] ?? "none");
+    const key = OWN_SITE.has(adapter)
+      ? new URL(definition.source.sourceUrl).hostname
+      : adapter;
+    byHost.set(key, [...(byHost.get(key) ?? []), definition]);
+  }
+  return [...byHost.values()].sort((a, b) => b.length - a.length);
+}
+
 async function main(): Promise<void> {
   const now = new Date();
   const registry = z.array(SourceDefinitionSchema).parse(definitions);
@@ -132,46 +148,64 @@ async function main(): Promise<void> {
     ? JSON.parse(readFileSync(verdictsPath, "utf8"))
     : {};
   const reads = liveReads();
-  const batch: SourceDefinition[] = [];
+  const judge = liveJudge(join(appRoot, ".cache", "extractions"));
   const entries: { definition: SourceDefinition; result: GateResult }[] = [];
-  // One source at a time: polite, and each is checked against the ones before.
-  for (const definition of chosen) {
+  // One hiring system at a time, several side by side: each host still gets
+  // one source after another, and each source is checked against the ones
+  // before it.
+  const claimed: SourceDefinition[] = [];
+  const judgeOne = async (definition: SourceDefinition): Promise<void> => {
     const id = definition.source.sourceId;
     // A candidate registered by an earlier run is done, not a duplicate.
     if (again.length === 0 && registeredIds.has(id)) {
       console.log(`skip   ${id} (already registered)`);
-      continue;
+      return;
     }
     const old = kept[id];
     const fresh =
       !flag("fresh") &&
       old?.hash === hash(definition) &&
       now.getTime() - Date.parse(old.result.checkedAt) < REUSE_MS;
+    const before = [...claimed];
+    claimed.push(definition);
     const result =
       fresh && old
         ? old.result
         : await gateCandidate(definition, {
             ...reads,
-            registered: [...registry, ...batch],
+            judge,
+            registered: [...registry, ...before],
             now: new Date(),
             replaces: again.length > 0 ? id : undefined,
           });
     kept[id] = { hash: hash(definition), result };
     atomicJsonWrite(verdictsPath, kept);
     entries.push({ definition, result });
-    if (
-      result.outcome === "pass" ||
-      (result.outcome === "review" && approve.includes(id))
-    ) {
-      batch.push(definition);
-    }
     console.log(
       `${result.outcome.padEnd(6)} ${definition.source.organization} (${id}): ${result.collected} read, ${result.wnyPostings} listable, ${result.verified}/${result.sampled} verified`,
     );
     for (const reason of result.reasons) {
       console.log(`         ${reason}`);
     }
-  }
+  };
+  await mapLimited(lanes(chosen), LANES, async (lane) => {
+    for (const definition of lane) {
+      await judgeOne(definition);
+    }
+  });
+  const order = new Map(chosen.map((entry, index) => [entry, index]));
+  entries.sort(
+    (left, right) =>
+      (order.get(left.definition) ?? 0) - (order.get(right.definition) ?? 0),
+  );
+  const batch = entries
+    .filter(
+      ({ definition, result }) =>
+        result.outcome === "pass" ||
+        (result.outcome === "review" &&
+          approve.includes(definition.source.sourceId)),
+    )
+    .map((entry) => entry.definition);
   const count = (outcome: string) =>
     entries.filter((entry) => entry.result.outcome === outcome).length;
   console.log(
