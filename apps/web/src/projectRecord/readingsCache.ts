@@ -17,7 +17,8 @@ import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
  * `mark`, a random id every write that can change a reading replaces in its
  * own commit (`dropReadings`), and one entry per audience. Replacing the mark
  * drops both entries, so readings are only ever kept under the mark they were
- * read after. A project's kept state (foldStore.ts) goes by the same mark.
+ * read after. A project's kept state (foldStore.ts) goes by the same mark, and
+ * `picture`, read from its source facts, by both.
  */
 
 /**
@@ -96,6 +97,44 @@ export function recordMark(snap: DocumentSnapshot | undefined): string | null {
 function readingsMark(snap: DocumentSnapshot | undefined): string | null {
   const facts = markSchema.parse(snap?.get("facts"));
   return facts ? `${recordMark(snap) ?? ""}+${facts}` : recordMark(snap);
+}
+
+const pictureSchema = z.object({
+  mark: z.string().nullable(),
+  url: z.string().nullable(),
+});
+
+/** What `keptPicture` reads of the document. */
+export const PICTURE_FIELDS = ["mark", "facts", "picture"] as const;
+
+/**
+ * The picture a project's own sources showed of themselves, as its people see
+ * it: `url` once kept (null when none showed one), undefined when it has to be
+ * read again. Any write to its events, sources or source facts moves the mark
+ * it is kept under.
+ */
+export function keptPicture(snap: DocumentSnapshot | undefined): {
+  readonly mark: string | null;
+  readonly url: string | null | undefined;
+} {
+  const mark = readingsMark(snap);
+  const kept = pictureSchema.safeParse(snap?.get("picture")).data;
+  return { mark, url: kept && kept.mark === mark ? kept.url : undefined };
+}
+
+/** Keep that picture under the mark read before it was. Never throws. */
+export async function keepPicture(
+  db: Firestore,
+  projectId: string,
+  picture: { readonly mark: string | null; readonly url: string | null },
+): Promise<void> {
+  await db
+    .runTransaction(async (tx) => {
+      if ((await tx.get(projectRef(db, projectId))).exists) {
+        tx.set(readingsRef(db, projectId), { picture }, { merge: true });
+      }
+    })
+    .catch(() => undefined);
 }
 
 /**

@@ -22,7 +22,21 @@ import {
   sourceStandsBehind,
   unread,
 } from "./core";
+import {
+  currentStates,
+  eachOf,
+  LOOKS_AT_ONCE,
+  type CurrentState,
+} from "./foldStore";
+import {
+  https,
+  shownBySources,
+  withoutProof,
+  type AgentHere,
+  type ListCard,
+} from "./listCard";
 import { proofAsk, type ProofAsk } from "./read/proof";
+import { keepPicture } from "./readingsCache";
 import { takenElsewhere } from "./sourceProofStore";
 import { readProjectFacts, type SourceFacts } from "./sourceReadStore";
 
@@ -186,12 +200,21 @@ export interface ProjectPage {
 
 export type MemberRole = RecordProject["members"][string];
 
-/** Someone else's project this person is on, read as one of its people. */
-export interface ProjectYouAreOn {
-  readonly view: ProjectView;
-  readonly role: Exclude<MemberRole, "owner">;
-  /** Whose project it is: the owner whose handle its address is under. */
-  readonly owner: { readonly uid: string; readonly name: string };
+/** A project as its own people's list shows it: never its lines or facts. */
+export interface ListedProject extends ProjectCard {
+  readonly sources: readonly PublicSource[];
+}
+
+/** One project a person is on, as their list needs it. */
+export interface YourListedProject {
+  readonly view: ListedProject;
+  readonly role: MemberRole;
+  /** Whose it is when it isn't theirs: the owner whose handle its address is under. */
+  readonly ownerName: string | null;
+  readonly memberIds: readonly string[];
+  readonly createdAt: string;
+  /** The last thing each agent key wrote among its newest events. */
+  readonly here: readonly AgentHere[];
 }
 
 const LINES = 60;
@@ -246,18 +269,6 @@ export function readContact(
         ? address.protocol === "mailto:"
         : address.protocol === "https:";
     return ok ? { kind, url: address.href } : null;
-  } catch {
-    return null;
-  }
-}
-
-function https(value: string | undefined): string | null {
-  if (!value) {
-    return null;
-  }
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.href : null;
   } catch {
     return null;
   }
@@ -337,7 +348,7 @@ interface ProjectParts {
   /** What each repository or site said in words when it was last read. */
   readonly sourceFacts: readonly SourceFacts[];
   /** Unconfirmed sources another project has since confirmed. */
-  readonly taken: ReadonlySet<string>;
+  readonly taken: ReadonlySet<RecordSource>;
 }
 
 async function readProjectParts(
@@ -386,30 +397,36 @@ function isOwnerOf(project: RecordProject, uid: string | null): boolean {
   return uid !== null && project.members[uid] === "owner";
 }
 
-/** Any source-written event's data may carry the picture the source showed. */
-const pictureDataSchema = z.looseObject({ picture: z.string().max(2048) });
+const pathOf = (handle: string, projectId: string) =>
+  `/b/${encodeURIComponent(handle)}/${encodeURIComponent(projectId)}`;
 
-function pictureOf(
-  events: readonly RecordEvent[],
-  sourceById: ReadonlyMap<string, RecordSource>,
-): string | null {
-  // A picture is what a source showed about itself (og:image, a README image):
-  // only an event the source's own adapter wrote carries one.
-  const newest = [...events]
-    .filter(
-      (e) =>
-        sourceStandsBehind(e, sourceById.get(e.sourceId ?? "") ?? null) !==
-        null,
-    )
-    .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
-  for (const event of newest) {
-    const picture = pictureDataSchema.safeParse(event.data).data?.picture;
-    const url = https(picture);
-    if (url) {
-      return url;
-    }
-  }
-  return null;
+/** The first picture a source's own page or README showed. */
+function pictureOfFacts(facts: readonly SourceFacts[]): string | null {
+  return (
+    facts
+      .map(({ picture }) => https(picture?.url))
+      .find((url) => url !== null) ?? null
+  );
+}
+
+/** Each source still waiting on proof, with what it asks of its own people. */
+function waitingSources<S extends ListCard["sources"][number]>(
+  waiting: readonly S[],
+  taken: ReadonlySet<S>,
+): PublicSource[] {
+  return waiting.flatMap((s) => {
+    const ask = proofAsk(s);
+    return ask
+      ? [
+          {
+            kind: s.kind,
+            label: s.label,
+            url: s.url,
+            confirm: { ...ask, taken: taken.has(s) },
+          },
+        ]
+      : [];
+  });
 }
 
 const factDataSchema = z.object({
@@ -437,7 +454,7 @@ function compose(
   // waits; nobody else is handed that repository at all (above).
   const state = foldState({
     project,
-    sources: sources.map(({ proof: _waiting, ...shown }) => shown),
+    sources: withoutProof(sources),
     events,
     now,
   });
@@ -495,12 +512,6 @@ function compose(
   }
   lines.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 
-  const lastSourcedAt =
-    events
-      .filter((e) => sourceStandsBehind(e, lineSource(e)) !== null)
-      .map((e) => e.at)
-      .sort()
-      .at(-1) ?? null;
   // One still waiting is listed once, below, with what it asks.
   const shownSources = sources.filter(
     (s) => !s.proof && (owner || s.countsPublicly),
@@ -533,39 +544,24 @@ function compose(
       }
     }
   }
-  const readPicture =
-    readFacts
-      .map(({ facts }) => https(facts.picture?.url))
-      .find((url) => url !== null) ?? null;
+  const { lastSourcedAt, picture } = shownBySources(sources, events);
   return {
     id: project.id,
     name: project.name,
     description: project.line,
     stage: state.publicStage,
-    picture: pictureOf(events, sourceById) ?? readPicture,
+    picture: picture ?? pictureOfFacts(readFacts.map(({ facts }) => facts)),
     visibility: project.visibility,
     status: project.status,
     lastSourcedAt,
-    path: `/b/${encodeURIComponent(handle)}/${encodeURIComponent(project.id)}`,
+    path: pathOf(handle, project.id),
     sources: [
       ...shownSources.map((s) => ({
         kind: s.kind,
         label: s.label,
         url: s.url,
       })),
-      ...waiting.flatMap((s) => {
-        const ask = proofAsk(s);
-        return ask
-          ? [
-              {
-                kind: s.kind,
-                label: s.label,
-                url: s.url,
-                confirm: { ...ask, taken: parts.taken.has(s.id) },
-              },
-            ]
-          : [];
-      }),
+      ...waitingSources(waiting, parts.taken),
     ],
     facts: [...factsByKey.values()].sort((a, b) =>
       a.name.localeCompare(b.name),
@@ -597,7 +593,7 @@ async function projectsOf(
   });
 }
 
-function byRecent(a: ProjectView, b: ProjectView) {
+function byRecent(a: ProjectCard, b: ProjectCard) {
   return (
     (b.lastSourcedAt ?? "").localeCompare(a.lastSourcedAt ?? "") ||
     a.name.localeCompare(b.name)
@@ -649,46 +645,128 @@ async function ownerOf(
 /* ---------- reads ---------- */
 
 /**
- * Every project someone else owns that this person is on (its team,
- * or its owners added them), with the whole record its people read, under
- * its owner's address. Read the moment they are on it and gone the moment
- * they are not: membership is read from the project itself every time.
+ * The picture each project's list row shows: one an event carried, else what
+ * its sources' own pages showed, kept until one of them is read again.
  */
-export async function readProjectsYouAreOn(
+async function listedPictures(
   db: Firestore,
+  states: ReadonlyMap<string, CurrentState>,
+): Promise<Map<string, string | null>> {
+  const pictures = new Map<string, string | null>();
+  await eachOf(
+    [...states],
+    LOOKS_AT_ONCE,
+    async ([id, { card, factsPicture: kept }]) => {
+      if (card.picture !== null || card.sources.length === 0) {
+        pictures.set(id, card.picture);
+        return;
+      }
+      if (kept.url !== undefined) {
+        pictures.set(id, kept.url);
+        return;
+      }
+      const read = new Set(
+        card.sources.filter((s) => !unread(s)).map((s) => s.id),
+      );
+      const url = pictureOfFacts(
+        (await readProjectFacts(db, id)).filter((f) => read.has(f.sourceId)),
+      );
+      await keepPicture(db, id, { mark: kept.mark, url });
+      pictures.set(id, url);
+    },
+  );
+  return pictures;
+}
+
+/**
+ * Every project this person is on: their own, then the ones someone else owns
+ * that they are on (its team, or its owners added them), each under its
+ * owner's address and as its own people see it. There the moment they are on
+ * it and gone the moment they are not: membership is read from the project
+ * itself every time, before anything kept of it. Null for an account with no
+ * page of its own.
+ */
+export async function readYourList(
+  db: Firestore,
+  handle: string,
   uid: string,
   now: Date = new Date(),
-): Promise<ProjectYouAreOn[]> {
-  const snap = await db
-    .collection(RECORD_COLLECTIONS.projects)
-    .where("memberIds", "array-contains", uid)
-    .limit(200)
-    .get();
-  const theirs = snap.docs.flatMap((d) => {
-    const project = parseProject(d.data());
-    const role = project ? roleOf(project, uid) : undefined;
-    return project && role && role !== "owner" ? [{ project, role }] : [];
-  });
-  const read = await Promise.all(
-    theirs.map(async ({ project, role }): Promise<ProjectYouAreOn | null> => {
-      const owner = await ownerOf(db, project);
-      if (!owner) {
-        return null;
-      }
-      const view = compose(
-        await readProjectParts(db, project),
-        owner.builder.handle,
-        true,
-        now,
-      );
-      return view
-        ? { view, role, owner: { uid: owner.uid, name: owner.builder.name } }
-        : null;
-    }),
+): Promise<YourListedProject[] | null> {
+  const [loaded, snap] = await Promise.all([
+    loadBuilder(db, handle),
+    db
+      .collection(RECORD_COLLECTIONS.projects)
+      .where("memberIds", "array-contains", uid)
+      .limit(200)
+      .get(),
+  ]);
+  if (!loaded || "movedTo" in loaded || !builderVisible(loaded, uid)) {
+    return null;
+  }
+  const on = (
+    await Promise.all(
+      snap.docs.map(async (d) => {
+        const project = parseProject(d.data());
+        const role = project ? roleOf(project, uid) : undefined;
+        if (!project || !role) {
+          return [];
+        }
+        const owner = role === "owner" ? loaded : await ownerOf(db, project);
+        return owner ? [{ project, role, owner: owner.builder }] : [];
+      }),
+    )
+  ).flat();
+  const states = await currentStates(
+    db,
+    on.map(({ project }) => project),
+    now,
   );
-  return read
-    .filter((each): each is ProjectYouAreOn => each !== null)
-    .sort((a, b) => byRecent(a.view, b.view));
+  const [pictures, taken] = await Promise.all([
+    listedPictures(db, states),
+    takenElsewhere(
+      db,
+      [...states.values()].flatMap(({ card }) => card.sources),
+    ),
+  ]);
+  const listed = on.flatMap(({ project, role, owner }): YourListedProject[] => {
+    const card = states.get(project.id)?.card;
+    return card
+      ? [
+          {
+            view: {
+              id: project.id,
+              name: project.name,
+              description: project.line,
+              stage: card.stage,
+              picture: pictures.get(project.id) ?? null,
+              visibility: project.visibility,
+              status: project.status,
+              lastSourcedAt: card.lastSourcedAt,
+              path: pathOf(owner.handle, project.id),
+              sources: [
+                ...card.sources
+                  .filter((s) => !s.proof)
+                  .map(({ kind, label, url }) => ({ kind, label, url })),
+                ...waitingSources(
+                  card.sources.filter((s) => s.proof),
+                  taken,
+                ),
+              ],
+            },
+            role,
+            ownerName: role === "owner" ? null : owner.name,
+            memberIds: project.memberIds,
+            createdAt: project.createdAt,
+            here: card.here,
+          },
+        ]
+      : [];
+  });
+  return listed.sort(
+    (a, b) =>
+      Number(a.role !== "owner") - Number(b.role !== "owner") ||
+      byRecent(a.view, b.view),
+  );
 }
 
 /**

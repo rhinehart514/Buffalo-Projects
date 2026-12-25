@@ -32,8 +32,9 @@ import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
 import {
   readBuilderPage,
   readProjectPage,
-  readProjectsYouAreOn,
+  readYourList,
   type BuilderPage,
+  type ListedProject,
   type MemberRole,
   type ProjectPage,
 } from "@/projectRecord/publicRead";
@@ -60,7 +61,6 @@ import {
   changeBrief,
   detachSource,
   listAgentKeys,
-  listEvents,
   loadProject,
   personGrant,
   projectRef,
@@ -669,7 +669,7 @@ export interface ProjectAgent {
 }
 
 export interface YourProject {
-  readonly project: BuilderPage["projects"][number];
+  readonly project: ListedProject;
   /**
    * Your place on it: "owner" for your own; "contributor" or "viewer" on
    * someone else's you are on (its team, or its owners added you), which
@@ -712,31 +712,18 @@ export async function readYourProjects(
     if (!own?.handle) {
       return null;
     }
-    const [page, theirs, teams] = await Promise.all([
-      readBuilderPage(adminDb, own.handle, subject.uid),
-      readProjectsYouAreOn(adminDb, subject.uid),
+    const [onIt, teams] = await Promise.all([
+      readYourList(adminDb, own.handle, subject.uid),
       teamsOf(subject.uid, adminDb),
     ]);
-    if (!page || "movedTo" in page || !page.isOwner) {
+    if (!onIt) {
       return null;
     }
-    const onIt = [
-      ...page.projects.map((project) => ({
-        project,
-        role: "owner" as const,
-        ownerName: null,
-      })),
-      ...theirs.map((each) => ({
-        project: each.view,
-        role: each.role,
-        ownerName: each.owner.name,
-      })),
-    ];
     // Each project names its team only when the person is on that team.
     const [inTeam, teamNames] = await Promise.all([
       teamOfProjects(
         adminDb,
-        onIt.map((each) => each.project.id),
+        onIt.map((each) => each.view.id),
       ),
       Promise.all(teams.map((member) => readTeam(member.teamId, adminDb))),
     ]);
@@ -750,26 +737,27 @@ export async function readYourProjects(
       const name = id ? names.get(id) : undefined;
       return id && name ? { id, name } : null;
     };
-    const builders = new Map<string, Awaited<ReturnType<typeof getBuilder>>>();
-    const keys = new Map<string, Awaited<ReturnType<typeof listAgentKeys>>>();
-    const builderOf = async (uid: string) => {
-      if (!builders.has(uid)) {
-        builders.set(uid, uid === subject.uid ? own : await getBuilder(uid));
-      }
-      return builders.get(uid) ?? null;
+    // Kept while they are read, so projects with the same people ask once.
+    const builders = new Map<string, ReturnType<typeof getBuilder>>([
+      [subject.uid, Promise.resolve(own)],
+    ]);
+    const keys = new Map<string, ReturnType<typeof listAgentKeys>>();
+    const builderOf = (uid: string) => {
+      const read = builders.get(uid) ?? getBuilder(uid);
+      builders.set(uid, read);
+      return read;
     };
-    const keysOf = async (uid: string) => {
-      if (!keys.has(uid)) {
-        keys.set(uid, await listAgentKeys(adminDb, uid));
-      }
-      return keys.get(uid) ?? [];
+    const keysOf = (uid: string) => {
+      const read = keys.get(uid) ?? listAgentKeys(adminDb, uid);
+      keys.set(uid, read);
+      return read;
     };
     const projects = await Promise.all(
-      onIt.map(async ({ project, role, ownerName }): Promise<YourProject> => {
-        const stored = await loadProject(adminDb, project.id).catch(() => null);
+      onIt.map(async (each): Promise<YourProject> => {
+        const { view: project, role, ownerName } = each;
         const memberIds = [
           subject.uid,
-          ...(stored?.memberIds ?? []).filter((id) => id !== subject.uid),
+          ...each.memberIds.filter((id) => id !== subject.uid),
         ];
         const people = await Promise.all(
           memberIds.map(async (uid) => {
@@ -783,24 +771,9 @@ export async function readYourProjects(
         );
         // The newest event each agent key wrote on this project: where its
         // cursor sits and what it says it did. No event, no cursor here.
-        const recent = await listEvents(
-          adminDb,
-          personGrant(subject.uid),
-          project.id,
-          { limit: 40 },
-        ).catch(() => ({ events: [] }));
-        const lastHere = new Map<string, { did: string; at: string }>();
-        for (const event of recent.events) {
-          if (
-            event.actor.kind === "agent" &&
-            !lastHere.has(event.actor.keyId)
-          ) {
-            lastHere.set(event.actor.keyId, {
-              did: event.title,
-              at: event.recordedAt,
-            });
-          }
-        }
+        const lastHere = new Map(
+          each.here.map(({ keyId, did, at }) => [keyId, { did, at }]),
+        );
         const agents = (
           await Promise.all(
             people.map(async (person) =>
@@ -834,7 +807,7 @@ export async function readYourProjects(
           team: teamOf(project.id),
           people,
           agents,
-          since: stored?.createdAt ?? null,
+          since: each.createdAt,
         };
       }),
     );

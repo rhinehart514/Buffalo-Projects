@@ -2,11 +2,7 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { describe, expect, it } from "vitest";
 
-import {
-  readBuilderPage,
-  readProjectPage,
-  readProjectsYouAreOn,
-} from "./publicRead";
+import { readBuilderPage, readProjectPage, readYourList } from "./publicRead";
 import {
   attachSource,
   changeProjectMembers,
@@ -95,23 +91,26 @@ async function teamProject() {
   return { db, id: project.id };
 }
 
+/** What `uid`'s list holds that someone else owns. */
+const others = async (db: Firestore, uid: string) =>
+  ((await readYourList(db, uid, uid, NOW)) ?? []).filter(
+    ({ role }) => role !== "owner",
+  );
+
 describe("projects you are on (12/15)", () => {
   it("lists a team's project for a teammate, under its owner's address, with its whole record", async () => {
     const { db, id } = await teamProject();
-    const [kiln, ...rest] = await readProjectsYouAreOn(db, "bo", NOW);
+    const [kiln, ...rest] = await others(db, "bo");
     expect(rest).toEqual([]);
     expect(kiln?.role).toBe("contributor");
-    expect(kiln?.owner).toEqual({ uid: "ana", name: "ANA" });
+    expect(kiln?.ownerName).toBe("ANA");
     expect(kiln?.view.path).toBe(`/b/ana/${id}`);
-    expect(kiln?.view.lines.map((line) => line.title)).toContain(
-      "Glaze the importer",
-    );
     // A private source (countsPublicly off) is read by its people too.
     expect(kiln?.view.sources.map((source) => source.label)).toEqual([
       "https://github.com/ana/kiln",
     ]);
     // Ana's own list is unchanged, and lists none of this twice.
-    expect(await readProjectsYouAreOn(db, "ana", NOW)).toEqual([]);
+    expect(await others(db, "ana")).toEqual([]);
     // Bo's builder page still holds only what Bo owns.
     const bos = await readBuilderPage(db, "bo", "bo", NOW);
     expect(bos && "projects" in bos ? bos.projects : null).toEqual([]);
@@ -141,7 +140,7 @@ describe("projects you are on (12/15)", () => {
 
   it("gives someone who isn't on it, or a visitor, nothing", async () => {
     const { db, id } = await teamProject();
-    expect(await readProjectsYouAreOn(db, "cy", NOW)).toEqual([]);
+    expect(await others(db, "cy")).toEqual([]);
     expect(await readProjectPage(db, "ana", id, "cy", NOW)).toBeNull();
     expect(await readProjectPage(db, "ana", id, null, NOW)).toBeNull();
     // Under the wrong owner's handle it is nobody's page.
@@ -151,7 +150,7 @@ describe("projects you are on (12/15)", () => {
   it("takes it away the moment a teammate leaves the team", async () => {
     const { db, id } = await teamProject();
     await syncTeamAccess(db, id, new Set(["ana"]), NOW);
-    expect(await readProjectsYouAreOn(db, "bo", NOW)).toEqual([]);
+    expect(await others(db, "bo")).toEqual([]);
     expect(await readProjectPage(db, "ana", id, "bo", NOW)).toBeNull();
   });
 
@@ -160,21 +159,21 @@ describe("projects you are on (12/15)", () => {
     expect(
       await unlinkProjectFromTeam(db, ana, id, "t1", { teamOwner: false }),
     ).toBe(true);
-    expect(await readProjectsYouAreOn(db, "bo", NOW)).toEqual([]);
+    expect(await others(db, "bo")).toEqual([]);
     expect(await readProjectPage(db, "ana", id, "bo", NOW)).toBeNull();
   });
 
   it("takes it away when its owner deletes it", async () => {
     const { db, id } = await teamProject();
     await deleteProject(db, ana, id);
-    expect(await readProjectsYouAreOn(db, "bo", NOW)).toEqual([]);
+    expect(await others(db, "bo")).toEqual([]);
     expect(await readProjectPage(db, "ana", id, "bo", NOW)).toBeNull();
   });
 
   it("lists one its owners added someone to as a viewer, with that role", async () => {
     const { db, id } = await teamProject();
     await changeProjectMembers(db, ana, id, { add: { cy: "viewer" } }, NOW);
-    const [kiln] = await readProjectsYouAreOn(db, "cy", NOW);
+    const [kiln] = await others(db, "cy");
     expect(kiln?.role).toBe("viewer");
     expect((await readProjectPage(db, "ana", id, "cy", NOW))?.role).toBe(
       "viewer",
