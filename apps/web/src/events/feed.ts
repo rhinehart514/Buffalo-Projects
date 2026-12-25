@@ -4,10 +4,8 @@ import type { PublishedEvent } from "./schema";
 import type { EventTopic } from "./topics";
 
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
-import { eventPath } from "@/lib/pagePaths";
+import { eventPath, EVENTS_FEED_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-
-export const EVENTS_FEED_PATH = "/events/feed";
 
 /** The most items a feed lists: the next few weeks for any topic. */
 const FEED_LIMIT = 200;

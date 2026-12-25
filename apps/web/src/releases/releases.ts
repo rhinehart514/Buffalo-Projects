@@ -1,7 +1,10 @@
-import { EVENTS_FEED_PATH } from "@/events/feed";
-import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import type { FeedItem, FeedMeta } from "@/lib/feeds";
-import { PROJECTS_PATH } from "@/lib/pagePaths";
+import {
+  EVENTS_FEED_PATH,
+  FUNDING_CALENDAR_PATH,
+  FUNDING_FEED_PATH,
+  PROJECTS_PATH,
+} from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   addDays,
