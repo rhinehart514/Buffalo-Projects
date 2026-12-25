@@ -16,6 +16,7 @@ import {
   fileOutsidePostings,
   OUTSIDE_RULE_FILES,
   outsideRulesFingerprint,
+  TOWNS_ELSEWHERE,
 } from "../outsidePostings";
 import { refreshJobs, type JobsRefreshInput } from "../refreshJobs";
 import type { PublishedJobsSnapshot } from "../schema";
@@ -23,6 +24,7 @@ import type { PublishedJobsSnapshot } from "../schema";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { HostThrottle } from "@/lib/http/hostThrottle";
 import { allowAllRobots } from "@/lib/http/robots";
+import { isWnyLocationText } from "@/places/geography";
 import { DAY_MS } from "@/time/duration";
 
 const SOURCE_ROOT = join(import.meta.dirname, "..", "..");
@@ -163,16 +165,19 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
+/** A site read on two days running, the second of them day 0. */
+const learn = async () => run(0, (await run(-1)).snapshot);
+
 describe("postings known to be outside Western New York", () => {
-  it("reads local, new and a thirtieth of the rest, and publishes and counts the same", async () => {
-    const first = await run(0);
+  it("reads local, new and a seventh of the rest, and publishes and counts the same", async () => {
+    const first = await learn();
     expect(first.pages).toHaveLength(LOCAL + OUTSIDE);
     site.set(900, { city: "Batavia" });
     site.set(901, { city: "Rochester" });
     const second = await run(1, first.snapshot);
-    expect(second.pages).toHaveLength(LOCAL + OUTSIDE / 30 + 2);
+    expect(second.pages).toHaveLength(LOCAL + Math.ceil(OUTSIDE / 7) + 2);
     expect(second.report.knownOutside).toEqual({
-      [config.sourceId]: OUTSIDE - OUTSIDE / 30,
+      [config.sourceId]: OUTSIDE - Math.ceil(OUTSIDE / 7),
     });
 
     const everyPage = await run(1, first.snapshot, { remembers: false });
@@ -185,14 +190,14 @@ describe("postings known to be outside Western New York", () => {
     });
   });
 
-  it("notices a posting that moves here within 30 daily runs, and one that moves away the same day", async () => {
-    let { snapshot } = await run(0);
+  it("notices a posting that moves here within 7 daily runs, and one that moves away the same day", async () => {
+    let { snapshot } = await learn();
     site.set(LOCAL + OUTSIDE - 1, { city: "Medina" });
     site.set(0, { city: "Rochester" });
     ({ snapshot } = await run(1, snapshot));
     expect(titles(snapshot)).not.toContain("Nurse 0");
     let noticedOn = 0;
-    for (let day = 2; day <= 30 && !noticedOn; day += 1) {
+    for (let day = 2; day <= 7 && !noticedOn; day += 1) {
       ({ snapshot } = await run(day, snapshot));
       noticedOn = titles(snapshot).includes(`Nurse ${LOCAL + OUTSIDE - 1}`)
         ? day
@@ -210,7 +215,7 @@ describe("postings known to be outside Western New York", () => {
       for (let id = 0; id < 45; id += 1) {
         site.set(id, { city: "Batavia" });
       }
-      const first = await run(0);
+      const first = await learn();
       for (let id = 0; id < 6; id += 1) {
         site.set(id, { city: "Rochester" });
       }
@@ -226,7 +231,7 @@ describe("postings known to be outside Western New York", () => {
   );
 
   it("protects a published posting even when the file was lost", async () => {
-    const first = await run(0);
+    const first = await learn();
     rmSync(memoryPath);
     site.set(5, { city: "Rochester" });
     const bad = await run(1, first.snapshot);
@@ -239,7 +244,7 @@ describe("postings known to be outside Western New York", () => {
     ["for six days", [1, 2, 3, 4, 5, 6]],
     ["either side of midnight", [1 + 16.55 / 24, 1 + 16.89 / 24]],
   ])("has a local posting back after bad reads %s", async (_, badDays) => {
-    let { snapshot } = await run(0);
+    let { snapshot } = await learn();
     site.set(5, { city: "Rochester" });
     for (const day of badDays) {
       ({ snapshot } = await run(day, snapshot));
@@ -249,21 +254,34 @@ describe("postings known to be outside Western New York", () => {
     expect(titles(snapshot)).toContain("Nurse 5");
   });
 
-  it("stops reading a posting that moved away after a week of agreement", async () => {
-    let { snapshot } = await run(0);
+  it("never skips a posting that was local while the sitemap lists it", async () => {
+    let { snapshot } = await learn();
     site.set(5, { city: "Rochester" });
-    for (let day = 1; day <= 8; day += 1) {
+    for (let day = 1; day <= 20; day += 1) {
       const next = await run(day, snapshot);
       expect(next.pages).toContain(5);
       ({ snapshot } = next);
     }
-    expect((await run(9, snapshot)).pages).not.toContain(5);
+  });
+
+  it("reads a new posting again the next day before believing it is elsewhere", async () => {
+    let { snapshot } = await learn();
+    site.set(900, { city: "Rochester" });
+    site.set(901, { city: "Rochester" });
+    ({ snapshot } = await run(1, snapshot));
+    // A second run the same day is no second opinion.
+    ({ snapshot } = await run(1.1, snapshot));
+    site.set(900, { city: "Batavia" });
+    const second = await run(2, snapshot);
+    expect(titles(second.snapshot)).toContain("Nurse 900");
+    expect(second.pages).toContain(901);
+    expect((await run(3, second.snapshot)).pages).not.toContain(901);
   });
 
   it.each([2, 29])(
     "remembers a posting was local when it leaves the sitemap and is misread on day %i",
     async (back) => {
-      let { snapshot } = await run(0);
+      let { snapshot } = await learn();
       site.delete(5);
       ({ snapshot } = await run(1, snapshot));
       site.set(5, { city: "Rochester" });
@@ -282,9 +300,12 @@ describe("postings known to be outside Western New York", () => {
     "Upstate New York",
     "Rochester/Batavia",
     "Remote",
+    "See Description",
+    "Main",
+    "Greater Rochester",
   ])("never remembers a page whose town is %j", async (city) => {
     site.set(20, { city });
-    await run(0);
+    await learn();
     site.set(20, { city: "Medina" });
     expect(titles((await run(1)).snapshot)).toContain("Nurse 20");
   });
@@ -314,21 +335,21 @@ describe("postings known to be outside Western New York", () => {
     ["only a building", { name: "Main Campus" }],
   ])("never remembers a page that gives %s", async (_, jobLocation) => {
     site.set(20, { city: null, jobLocation });
-    await run(0);
+    await learn();
     site.set(20, { city: "Medina" });
     expect(titles((await run(1)).snapshot)).toContain("Nurse 20");
   });
 
-  it("reads everything once a month passes without a run", async () => {
-    await run(0);
-    expect((await run(30)).pages).toHaveLength(LOCAL + OUTSIDE);
+  it("reads everything once a week passes without a run", async () => {
+    await learn();
+    expect((await run(7)).pages).toHaveLength(LOCAL + OUTSIDE);
   });
 
   it("reads a posting again when the sitemap changes its date", async () => {
     for (const [id, posting] of site) {
       site.set(id, { ...posting, lastmod: "2026-11-20" });
     }
-    await run(0);
+    await learn();
     site.set(60, { city: "Medina", lastmod: "2026-12-02" });
     const { pages, snapshot } = await run(1);
     expect(pages).toContain(60);
@@ -339,7 +360,7 @@ describe("postings known to be outside Western New York", () => {
   it("never remembers a page that failed, or one that names no place", async () => {
     site.set(20, { city: "Rochester", status: 500 });
     site.set(21, { city: null });
-    await run(0);
+    await learn();
     site.set(20, { city: "Medina" });
     site.set(21, { city: "Medina" });
     const { snapshot } = await run(1);
@@ -349,7 +370,7 @@ describe("postings known to be outside Western New York", () => {
   });
 
   it("keeps what it knew when the sitemap can't be read", async () => {
-    await run(0);
+    await learn();
     const before = readFileSync(memoryPath, "utf8");
     sitemapStatus = 503;
     expect((await run(1)).run.status).toBe("failed");
@@ -359,10 +380,11 @@ describe("postings known to be outside Western New York", () => {
   it.each(["", "{", "[]", '{"x":{"rules":1}}', "null"])(
     "reads everything when the file holds %j",
     async (contents) => {
-      await run(0);
+      await learn();
       writeFileSync(memoryPath, contents);
       expect((await run(1)).pages).toHaveLength(LOCAL + OUTSIDE);
-      expect((await run(2)).pages.length).toBeLessThan(OUTSIDE);
+      expect((await run(2)).pages).toHaveLength(LOCAL + OUTSIDE);
+      expect((await run(3)).pages.length).toBeLessThan(OUTSIDE);
     },
   );
 
@@ -373,7 +395,7 @@ describe("postings known to be outside Western New York", () => {
       });
     await dies(0);
     expect(existsSync(memoryPath)).toBe(false);
-    await run(0);
+    await learn();
     const before = readFileSync(memoryPath, "utf8");
     await dies(1);
     expect(readFileSync(memoryPath, "utf8")).toBe(before);
@@ -384,7 +406,7 @@ describe("postings known to be outside Western New York", () => {
     for (let id = 0; id < 30; id += 1) {
       site.set(id, { city: "Batavia" });
     }
-    const first = await run(0);
+    const first = await learn();
     for (let id = 0; id < 15; id += 1) {
       site.set(id, { city: "Rochester" });
     }
@@ -410,21 +432,35 @@ describe("postings known to be outside Western New York", () => {
         ),
       ).not.toBe(today);
     }
-    const memory = fileOutsidePostings(
-      memoryPath,
-      SOURCE_ROOT,
-      new Date(START),
-    );
-    const listed = Array.from({ length: 40 }, (_, id) => ({
+    const listed = Array.from({ length: 42 }, (_, id) => ({
       url: pageUrl(id),
       lastmod: null,
     }));
-    const source = memory.forSource("source", "rules");
-    source.skip(listed);
-    source.remember(
-      listed.map(({ url }) => ({ url, place: "outside", published: false })),
-    );
-    expect(memory.forSource("source", "rules").skip(listed).size).toBe(38);
-    expect(memory.forSource("source", "new rules").skip(listed).size).toBe(0);
+    const reads = listed.map(({ url }) => ({
+      url,
+      place: "outside" as const,
+      published: false,
+    }));
+    const skippedOn = (day: number, rules: string) => {
+      const memory = fileOutsidePostings(
+        memoryPath,
+        SOURCE_ROOT,
+        new Date(START + day * DAY_MS),
+      );
+      const source = memory.forSource("source", rules);
+      const { size } = source.skip(listed);
+      source.remember(reads);
+      memory.save();
+      return size;
+    };
+    expect([0, 1, 2].map((day) => skippedOn(day, "rules"))).toEqual([0, 0, 36]);
+    // One read under the new rules, agreeing with the old ones, is enough.
+    expect([3, 4].map((day) => skippedOn(day, "new rules"))).toEqual([0, 36]);
+  });
+
+  it("lists no Western New York town as being elsewhere", () => {
+    expect(
+      TOWNS_ELSEWHERE.filter((town) => isWnyLocationText(`${town}, NY`)),
+    ).toEqual([]);
   });
 });

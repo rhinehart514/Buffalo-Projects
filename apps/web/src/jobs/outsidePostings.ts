@@ -20,19 +20,42 @@ import { DAY_MS } from "@/time/duration";
  * at one a second for 45 postings. A remembered posting is not read again
  * until its turn comes, its listed date changes, or the rules do.
  *
- * Only a page that was read and named a town elsewhere is remembered, so a
- * failed read, a missing file or a damaged one costs reads and never a posting.
- * A posting that was local is read every run until the page has said otherwise
- * for a week: a site that misstates its places for a few days would otherwise
- * hide them until the recheck.
+ * The worst a skip can do is show a local posting a week late. A posting is skipped only when its page named a town known to be
+ * elsewhere on two days, and never once it has been local. Anything else (a
+ * failed read, a vague place, a missing or damaged file) costs reads.
  */
 
-/** A remembered posting is read again by the first run this long after its last read. */
-const RECHECK_DAYS = 30;
-/** How long a page must keep saying a once-local posting is elsewhere. */
-const MOVED_AWAY_DAYS = 7;
+/** A remembered posting is read again within this many days, a share each run. */
+const RECHECK_DAYS = 7;
+/** Reads this far apart are two days' reads, not one bad day read twice. */
+const SECOND_READ_HOURS = 20;
 /** How long a posting gone from the listing is still known to have been local. */
 const LOCAL_HISTORY_DAYS = 30;
+
+/**
+ * New York towns outside Western New York that a posting can be skipped for.
+ * A page naming any other place is read every run, so a vague or new label
+ * never hides a posting; adding a town here only saves its reads.
+ */
+export const TOWNS_ELSEWHERE: readonly string[] = [
+  // Monroe County
+  ...["Brighton", "Brockport", "Chili", "Churchville", "East Rochester"],
+  ...["Fairport", "Gates", "Greece", "Hamlin", "Henrietta", "Hilton"],
+  ...["Honeoye Falls", "Irondequoit", "Mendon", "North Chili", "Ogden"],
+  ...["Parma", "Penfield", "Perinton", "Pittsford", "Rochester", "Rush"],
+  ...["Scottsville", "Spencerport", "Webster", "West Henrietta"],
+  // Ontario, Wayne, Livingston, Yates and Seneca counties
+  ...["Avon", "Bloomfield", "Caledonia", "Canandaigua", "Clifton Springs"],
+  ...["Clyde", "Dansville", "Dundee", "East Bloomfield", "Farmington"],
+  ...["Geneseo", "Geneva", "Honeoye", "Lima", "Livonia", "Lyons", "Macedon"],
+  ...["Marion", "Mount Morris", "Naples", "Newark", "Palmyra", "Penn Yan"],
+  ...["Phelps", "Seneca Falls", "Shortsville", "Sodus", "Victor", "Walworth"],
+  ...["Waterloo", "Williamson", "Wolcott"],
+  // St. Lawrence County
+  ...["Canton", "Gouverneur", "Massena", "Norfolk", "Norwood", "Ogdensburg"],
+  ...["Potsdam"],
+];
+const ELSEWHERE = new Set(TOWNS_ELSEWHERE.map((town) => town.toLowerCase()));
 
 /**
  * The code that decides where a posting is, from `apps/web/src`. A change to
@@ -64,33 +87,19 @@ export function outsideRulesFingerprint(
 /** What one read of a posting's page said about where it is. */
 interface PlacedRead {
   url: string;
-  /** "unknown" when the page names no clear town, which proves nothing. */
+  /** "unknown" when the page names no listed town, which proves nothing. */
   place: "local" | "outside" | "unknown";
   /** The last published snapshot listed it, so it was local until now. */
   published: boolean;
 }
 
-/** Up to four words of letters, as in "Clifton Springs" or "St. Mary's". */
-const TOWN_NAME = /^\p{L}[\p{L}.'’-]*(?: \p{L}[\p{L}.'’-]*){0,3}$/u;
-/** Words of a town field that holds a region, a building or no one place. */
-const NOT_A_TOWN =
-  /\b(?:multiple|various|varies|several|all|any|other|many|locations?|sites?|places?|county|counties|regions?|regional|areas?|district|state|statewide|nationwide|upstate|downstate|finger lakes|southern tier|new york|remote|hybrid|virtual|home|onsite|on-site|unknown|unspecified|undisclosed|none|tbd|tba|campus|hospital|clinic|medical|health|building|office|offices|headquarters|corporate|street|avenue|road|suite|floor)\b/iu;
-
-/**
- * True when the page's own town field is clearly one town, with its state. The
- * rules list only WNY's towns, so anything doubtful is read again instead.
- */
-function namesTown(location: RawJobPosting["location"]): boolean {
+/** True when the page's own town and state fields name a listed town. */
+function isElsewhere(location: RawJobPosting["location"]): boolean {
   const record = recordValue(location);
-  const town = stringField(record, "city");
+  const town = stringField(record, "city")?.toLowerCase();
   const state = stringField(record, "region");
   return Boolean(
-    town &&
-    state &&
-    usStateCode(state) &&
-    TOWN_NAME.test(town) &&
-    !NOT_A_TOWN.test(town) &&
-    !usStateCode(town),
+    town && state && ELSEWHERE.has(town) && usStateCode(state) === "NY",
   );
 }
 
@@ -106,7 +115,7 @@ export function placedReads(
     }
     const place = isCollectedPlace(job)
       ? "local"
-      : namesTown(raw.location)
+      : isElsewhere(raw.location)
         ? "outside"
         : "unknown";
     return [
@@ -125,17 +134,15 @@ const MemorySchema = z.record(
     rules: z.string(),
     pages: z.record(
       z.string(),
-      z.object({ readAt: z.iso.datetime(), lastmod: z.string().nullable() }),
-    ),
-    /** Postings that have been local. */
-    local: z.record(
-      z.string(),
       z.object({
-        listedAt: z.iso.datetime(),
-        /** When the page first said otherwise; null while it hasn't. */
-        elsewhereSince: z.iso.datetime().nullable(),
+        /** The first of the unbroken reads that placed it elsewhere. */
+        firstReadAt: z.iso.datetime(),
+        readAt: z.iso.datetime(),
+        lastmod: z.string().nullable(),
       }),
     ),
+    /** Postings that have been local, with when each was last listed. */
+    local: z.record(z.string(), z.iso.datetime()),
   }),
 );
 type Memory = z.infer<typeof MemorySchema>;
@@ -145,8 +152,7 @@ type RememberedPages = SourceMemory["pages"];
 interface SourceOutsidePostings extends KnownOutsidePages {
   /**
    * Ends a scan: keeps what was skipped and adds the pages just read as
-   * outside, once a week of reads agrees if they were local. A page that
-   * failed, moved here or left the listing drops out.
+   * outside. A page that failed, moved here or left the listing drops out.
    */
   remember(reads: readonly PlacedRead[]): void;
 }
@@ -176,6 +182,9 @@ export function fileOutsidePostings(
   const code = outsideRulesFingerprint((file) =>
     readFileSync(join(sourceRoot, file), "utf8"),
   );
+  const daysSince = (then: string) =>
+    (now.getTime() - Date.parse(then)) / DAY_MS;
+  const readAt = now.toISOString();
   return {
     forSource(sourceId, sourceRules) {
       const rules = createHash("sha256")
@@ -192,16 +201,22 @@ export function fileOutsidePostings(
           const current = listed
             .flatMap(({ url, lastmod }) => {
               const page = pages[url];
-              const age = page ? now.getTime() - Date.parse(page.readAt) : -1;
-              return page &&
-                page.lastmod === lastmod &&
+              if (!page) {
+                return [];
+              }
+              const age = daysSince(page.readAt);
+              const readsSpan =
+                Date.parse(page.readAt) - Date.parse(page.firstReadAt);
+              return page.lastmod === lastmod &&
+                readsSpan >= (SECOND_READ_HOURS / 24) * DAY_MS &&
                 age >= 0 &&
-                age < RECHECK_DAYS * DAY_MS
+                // Half a day early, so a run a minute sooner isn't a day late.
+                age < RECHECK_DAYS - 0.5
                 ? [{ url, page }]
                 : [];
             })
             .sort((a, b) => a.page.readAt.localeCompare(b.page.readAt));
-          // The oldest reads go first, a thirtieth a run, so pages first read
+          // The oldest reads go first, a seventh a run, so pages first read
           // together don't all come due on one day.
           const kept = Object.fromEntries(
             current
@@ -221,44 +236,39 @@ export function fileOutsidePostings(
           }
           const { listed } = scan;
           const pages = { ...scan.kept };
-          const readAt = now.toISOString();
-          const daysSince = (then: string) =>
-            (now.getTime() - Date.parse(then)) / DAY_MS;
-          // Past places outlive a change of rules: they only add reads.
+          const stored = memory.get(sourceId);
+          // What was local outlives a change of rules: it only adds reads.
           const local = new Map(
-            Object.entries(memory.get(sourceId)?.local ?? {})
-              .map(
-                ([url, past]) =>
-                  [
-                    url,
-                    listed.has(url) ? { ...past, listedAt: readAt } : past,
-                  ] as const,
-              )
-              .filter(
-                ([, past]) => daysSince(past.listedAt) <= LOCAL_HISTORY_DAYS,
-              ),
+            Object.entries(stored?.local ?? {}).filter(
+              ([url, listedAt]) =>
+                listed.has(url) || daysSince(listedAt) <= LOCAL_HISTORY_DAYS,
+            ),
           );
           for (const { url, place, published } of reads) {
+            if (place === "local" || published) {
+              local.set(url, readAt);
+            }
+          }
+          for (const url of listed.keys()) {
+            if (local.has(url)) {
+              local.set(url, readAt);
+            }
+          }
+          for (const { url, place } of reads) {
             const entry = listed.get(url);
-            if (!entry) {
+            if (!entry || place !== "outside" || local.has(url)) {
               continue;
             }
-            if (place === "local" || (published && !local.has(url))) {
-              local.set(url, { listedAt: readAt, elsewhereSince: null });
-            }
-            if (place !== "outside") {
-              continue;
-            }
-            const past = local.get(url);
-            if (past && !past.elsewhereSince) {
-              local.set(url, { ...past, elsewhereSince: readAt });
-            } else if (
-              !past?.elsewhereSince ||
-              daysSince(past.elsewhereSince) >= MOVED_AWAY_DAYS
-            ) {
-              local.delete(url);
-              pages[url] = { readAt, lastmod: entry.lastmod };
-            }
+            // An earlier read counts even under older rules: these agree.
+            const earlier = stored?.pages[url];
+            pages[url] = {
+              firstReadAt:
+                earlier?.lastmod === entry.lastmod
+                  ? earlier.firstReadAt
+                  : readAt,
+              readAt,
+              lastmod: entry.lastmod,
+            };
           }
           memory.set(sourceId, {
             rules,
