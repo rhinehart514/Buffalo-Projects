@@ -5,19 +5,23 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import { readProjectReadings } from "@/projectRecord/readings";
-import { readingsRef } from "@/projectRecord/readingsCache";
+import { readingsRef } from "@/projectRecord/evidenceStore";
 import {
   attachSource,
   changeProjectMembers,
   createProject,
+  deleteProject,
+  loadProject,
   mintAgentKey,
   personGrant,
+  projectRef,
   readBrief,
   readPortfolio,
   recordEvents,
   RECORD_COLLECTIONS,
   revokeAgentKey,
   sourceAdapterGrant,
+  updateProject,
   verifyAgentKey,
 } from "@/projectRecord/store";
 
@@ -380,6 +384,60 @@ describe("identity and access", () => {
     await isolated.terminate();
   });
 
+  it("keeps nobody waiting when eight look at once, on eight servers, and a write lands", async () => {
+    const servers = Array.from({ length: 8 }, (_, i) =>
+      getFirestore(
+        initializeApp({ projectId: "demo-buffalo-record" }, `looks-${i}`),
+      ),
+    );
+    const look = (server: Firestore, projectId: string) =>
+      readProjectReadings(server, ana, projectId, now(), {
+        privateSources: true,
+      });
+    const warm = await shared("Warm up");
+    await Promise.all(servers.map((server) => look(server, warm.id)));
+    for (const marked of [true, false]) {
+      const project = await shared("Everyone at once");
+      if (!marked) {
+        // Nothing recorded since marks began.
+        await readingsRef(db, project.id).delete();
+      }
+      const started = Date.now();
+      await Promise.all(servers.map((server) => look(server, project.id)));
+      // A lock two of them held would be waited on for two seconds.
+      expect(Date.now() - started).toBeLessThan(1_500);
+      expect((await readingsRef(db, project.id).get()).get("own")).toBeTruthy();
+    }
+    const project = await shared("Written while looked at");
+    const looks = Promise.all(
+      servers.map((server) => look(server, project.id)),
+    );
+    const started = Date.now();
+    await recordEvents(
+      db,
+      agent(1),
+      project.id,
+      [{ clientId: "n", kind: "note", title: "x" }],
+      now(),
+    );
+    expect(Date.now() - started).toBeLessThan(1_500);
+    await looks;
+    for (const marked of [true, false]) {
+      const leaving = await shared("Deleted while looked at");
+      if (!marked) {
+        await readingsRef(db, leaving.id).delete();
+      }
+      // Some are told it is gone; none may leave its readings behind.
+      const looking = Promise.allSettled(
+        servers.map((server) => look(server, leaving.id)),
+      );
+      await deleteProject(db, ana, leaving.id);
+      await looking;
+      expect((await readingsRef(db, leaving.id).get()).exists).toBe(false);
+    }
+    await Promise.all(servers.map((server) => server.terminate()));
+  });
+
   it("never keeps readings older than the last write while two servers read and write at once", async () => {
     const other = getFirestore(
       initializeApp({ projectId: "demo-buffalo-record" }, "readings-other"),
@@ -467,5 +525,80 @@ describe("identity and access", () => {
       expect(await listed(db)).toBe(round);
     }
     await other.terminate();
+  });
+
+  it("keeps nobody waiting when eight list projects at once, and a write or a change lands", async () => {
+    const eve = personGrant("eve");
+    const servers = Array.from({ length: 8 }, (_, i) =>
+      getFirestore(
+        initializeApp({ projectId: "demo-buffalo-record" }, `lists-${i}`),
+      ),
+    );
+    const project = await createProject(
+      db,
+      eve,
+      { name: "Listed by everyone", line: "", status: "active" },
+      now(),
+    );
+    const list = () =>
+      Promise.all(servers.map((server) => readPortfolio(server, eve, now())));
+    const state = projectRef(db, project.id).collection(
+      RECORD_COLLECTIONS.state,
+    );
+    const quick = async <T>(work: () => Promise<T>) => {
+      const started = Date.now();
+      await work();
+      // A lock two of them held would be waited on for two seconds.
+      expect(Date.now() - started).toBeLessThan(1_500);
+    };
+    await list();
+    for (const clear of ["nothing", "current", "trend"]) {
+      await state.doc(clear).delete();
+      await recordEvents(
+        db,
+        eve,
+        project.id,
+        [{ clientId: clear, kind: "note", title: "x" }],
+        now(),
+      );
+      await quick(list);
+      expect((await state.doc("current").get()).exists).toBe(true);
+    }
+    // Everyone folds while one writes and another pauses it.
+    await state.doc("current").delete();
+    const looking = list();
+    await quick(() =>
+      recordEvents(
+        db,
+        eve,
+        project.id,
+        [{ clientId: "last", kind: "note", title: "x" }],
+        now(),
+      ),
+    );
+    await quick(async () => {
+      const { revision } = await loadProject(db, project.id);
+      await updateProject(
+        db,
+        eve,
+        project.id,
+        { expectedRevision: revision, status: "paused" },
+        now(),
+      );
+    });
+    await looking;
+    for (const [row] of await list()) {
+      expect(row!.project.status).toBe("paused");
+      expect(row!.state.activity.at(-1)).toBeGreaterThanOrEqual(4);
+    }
+    // Some may still list it; none may leave its state behind.
+    await state.doc("current").delete();
+    const last = Promise.allSettled(
+      servers.map((server) => readPortfolio(server, eve, now())),
+    );
+    await deleteProject(db, eve, project.id);
+    await last;
+    expect((await state.get()).docs.map((doc) => doc.id)).toEqual([]);
+    await Promise.all(servers.map((server) => server.terminate()));
   });
 });

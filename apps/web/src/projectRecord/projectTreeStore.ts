@@ -3,8 +3,8 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { sha256 } from "./core";
+import { readingsRef } from "./evidenceStore";
 import { stateDoc } from "./foldStore";
-import { readingsRef } from "./readingsCache";
 import { removeBoardPins } from "./sharedBoardsStore";
 import { deleteProjectSignals } from "./signalStore";
 import { waitingRepoRef } from "./sourceProofStore";

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { ActorGrant } from "./core";
+import { evidenceWriter } from "./evidenceStore";
 import {
   readBuilderPage,
   readContact,
@@ -65,6 +66,17 @@ function sourceGrant(
   };
 }
 
+async function changeEvent(
+  db: Firestore,
+  projectId: string,
+  eventId: string,
+  change: { data: Record<string, string> },
+) {
+  const batch = db.batch();
+  evidenceWriter(batch, db, projectId).update("events", eventId, change);
+  await batch.commit();
+}
+
 async function seedProject(
   db: Firestore,
   uid: string,
@@ -123,10 +135,9 @@ async function seedProject(
   );
   // No event kind's data holds a picture yet; the reader takes one from any
   // event a source itself wrote, so plant it where the reader will look.
-  await projectRef(db, project.id)
-    .collection(RECORD_COLLECTIONS.events)
-    .doc(commit!.id)
-    .update({ data: { picture: "https://example.test/og.png" } });
+  await changeEvent(db, project.id, commit!.id, {
+    data: { picture: "https://example.test/og.png" },
+  });
   await setPublished(db, grant, project.id, [release!.id, stars!.id], true, T0);
   if (options.public) {
     await updateProject(
@@ -176,10 +187,7 @@ describe("publicRead", () => {
     const { db } = createFirestoreFixture();
     await seedBuilder(db, "ana", "ana");
     const shown = await seedProject(db, "ana", "lamp", { public: true });
-    await projectRef(db, shown.id)
-      .collection(RECORD_COLLECTIONS.events)
-      .doc(shown.commitId)
-      .update({ data: {} });
+    await changeEvent(db, shown.id, shown.commitId, { data: {} });
     const sources = await projectRef(db, shown.id)
       .collection(RECORD_COLLECTIONS.sources)
       .get();
