@@ -131,7 +131,7 @@ refresh_main() {
   pnpm -r --filter "./packages/**" build
   SNAPSHOT_MODE="$(snapshots mode)"
   echo "Snapshot source: $SNAPSHOT_MODE"
-  if [[ "$SNAPSHOT_MODE" == storage && "$PUSH" == 1 && -z "${APPHOSTING_BACKEND:-}" ]]; then
+  if [[ "$SNAPSHOT_MODE" == storage && "$PUSH" == 1 && "$SHADOW" == 0 && -z "${APPHOSTING_BACKEND:-}" ]]; then
     echo "SNAPSHOT_SOURCE=storage deploys through an App Hosting rollout; APPHOSTING_BACKEND is not set."
     SUMMARY="missing APPHOSTING_BACKEND"
     exit 1
