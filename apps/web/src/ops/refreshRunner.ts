@@ -1,19 +1,19 @@
 import { MINUTE_MS, HOUR_MS } from "@/time/duration";
 
 /**
- * The daily data refresh runs on a maintainer's Mac (launchd). A Firestore
- * lease with an expiry stops two runs from overlapping, and a recent
- * successful run stops a second publish the same morning.
+ * The daily data refresh runs on a maintainer's Mac (launchd) or as a Cloud
+ * Run job. A Firestore lease with an expiry stops two runs from overlapping,
+ * and a recent successful run stops a second publish the same morning.
  */
 
 /** Where a run ran, recorded on the lease and on each run record. */
-export type RefreshRunner = "mac";
+export type RefreshRunner = "mac" | "cloud";
 
 export const LEASE_DOC = "systemState/refreshLease";
 export const RUNS_COLLECTION = "refreshRuns";
 
-/** Longer than the slowest run. */
-export const DEFAULT_LEASE_TTL_MS = 90 * MINUTE_MS;
+/** Longer than the slowest run, and than the Cloud Run job's task timeout. */
+export const DEFAULT_LEASE_TTL_MS = 180 * MINUTE_MS;
 /** A success this recent means today's refresh already happened. */
 const RECENT_SUCCESS_MS = 6 * HOUR_MS;
 
@@ -87,6 +87,15 @@ export function decideAcquire(
       expiresAt: new Date(now + DEFAULT_LEASE_TTL_MS).toISOString(),
     },
   };
+}
+
+/** Whether this run may still publish: it holds an unexpired lease. */
+export function holdsLease(
+  state: LeaseState | null,
+  runId: string,
+  now: Date,
+): boolean {
+  return state?.holder === runId && time(state.expiresAt) > now.getTime();
 }
 
 interface ReleaseRequest {

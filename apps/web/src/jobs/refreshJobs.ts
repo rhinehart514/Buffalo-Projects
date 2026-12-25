@@ -73,7 +73,14 @@ import { jobKey, stableJobId } from "@/publicData/jobIds";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import { mapLimited, type JevRunner } from "@/services/jev";
 
-const MAX_CONCURRENCY = 4;
+/**
+ * Sources read at once; hostThrottle keeps each host to its own limit.
+ * Measured 12/25/2026 over 138 sources: 8 took 32 minutes against 35 at 4,
+ * with the same peak memory and no host asked twice at once. One source (22
+ * minutes, one request a second) sets the floor. Simulated at 500 sources
+ * from those timings, 4 takes about 39 minutes and 8 about 28.
+ */
+const MAX_CONCURRENCY = 8;
 const LIVENESS_TIMEOUT_MS = 15_000;
 
 export interface JobsRefreshOptions {
@@ -116,6 +123,8 @@ interface RefreshReport {
    */
   completenessDrift: CompletenessDrift[];
   sourceRuns: JobSourceRun[];
+  /** Wall time each source's collection took, retries included. */
+  sourceDurationsMs?: Record<string, number>;
   /** Sources that waited out HTTP 429s, with the waits and total wait. */
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
   facts: JobFactsReport | null;
@@ -464,8 +473,10 @@ export async function refreshJobs({
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
-  const collectPartition = (config: RuntimeCollectorConfig) =>
-    configuredPartition(
+  const sourceDurationsMs: Record<string, number> = {};
+  const collectPartition = async (config: RuntimeCollectorConfig) => {
+    const started = performance.now();
+    const partition = await configuredPartition(
       config,
       attemptedAt,
       options.acceptGrowth,
@@ -474,6 +485,12 @@ export async function refreshJobs({
       collectSource,
       { run, cache: extractionCache },
     );
+    const sourceId = sourceIdFor(config);
+    sourceDurationsMs[sourceId] =
+      (sourceDurationsMs[sourceId] ?? 0) +
+      Math.round(performance.now() - started);
+    return partition;
+  };
   const partitions = (
     await mapLimited(
       collectionLanes(configs),
@@ -674,6 +691,7 @@ export async function refreshJobs({
     sourceDropFlags,
     completenessDrift: drift,
     sourceRuns,
+    sourceDurationsMs,
     rateLimitWaits,
     facts: withFacts.report,
     dedupe: deduped.report,

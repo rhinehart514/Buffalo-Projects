@@ -64,6 +64,7 @@
     "snapshots": "tsx scripts/snapshots.ts",
     "data:triage": "tsx scripts/data-triage.ts",
     "search:notify": "tsx scripts/notify-search-engines.ts",
+    "refresh:cloud": "tsx --conditions=react-server scripts/refresh-cloud.ts",
     "refresh:run": "tsx scripts/refresh-run.ts",
     "data:demand": "tsx --conditions=react-server scripts/search-demand.ts",
     "alerts:digest": "tsx --conditions=react-server scripts/alerts-digest.ts",

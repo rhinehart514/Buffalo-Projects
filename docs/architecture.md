@@ -104,7 +104,7 @@ Keep shared components and delivery reliable. Check deploy lag and missed runs a
 
 - **Web UI**: owns `components/ui/`, `components/patterns/`, `components/public/`, `shell/` (the public and signed-in frame: nav, search box, footer), `components/common/`, `components/auth/`, `components/composition/`, `components/motion/`, `components/status/`, `tokens/`, `styles/`, `cosmos/`. Rules: Rules in the `design-system` skill and [DESIGN.md](../DESIGN.md), index in `components/INDEX.md`. Patterns import only `components/`, `icons/`, `lib/`, `styles/`, `tokens/` and `utils/`, never a domain folder.
 - **Infrastructure**: owns `lib/`, `services/`, `utils/`, `stores/`, `types/`, `fonts/`, `icons/`, `time/`, `middleware/` (tests for `apps/web/proxy.ts`), `test/` (fixtures), `data/` (bundled snapshots; production reads Cloud Storage). Rules: Shared plumbing with no domain of its own. Not a junk drawer: domain logic belongs to its domain.
-- **Operations**: owns `ops/`. Rules: Refresh runner, lease, freshness and deploy-lag checks.
+- **Operations**: owns `ops/`. Rules: Refresh runner (the Mac, or the Cloud Run job in the root folder deploy/refresh), lease, shadow comparison, freshness and deploy-lag checks.
 
 ### Trust and operations
 
