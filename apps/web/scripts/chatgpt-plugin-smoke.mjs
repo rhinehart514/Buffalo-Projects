@@ -11,6 +11,10 @@ import PUBLIC_TOOLS from "../src/adapters/mcp/publicTools.json" with { type: "js
 
 export const discoveryResourceUri = "ui://buffalo-projects/discovery/v2.html";
 export const publicToolNames = [...PUBLIC_TOOLS].sort();
+/** Public reads listed only while their gate is on, until they join the list. */
+const GATED_READS = ["list_search_gaps"].filter(
+  (name) => !publicToolNames.includes(name),
+);
 /** Listed only while BUFFALO_FINDS_ENABLED is on. */
 const GATED_TOOL = "share_find";
 /** Each leaves something for a person to review and changes no listing. */
@@ -23,7 +27,7 @@ export function assertToolContract(listed) {
   assert.deepEqual(
     tools
       .map(({ name }) => name)
-      .filter((name) => name !== GATED_TOOL)
+      .filter((name) => name !== GATED_TOOL && !GATED_READS.includes(name))
       .sort(),
     publicToolNames,
     "Public tool inventory changed; no protected/private commands may appear",
@@ -401,13 +405,16 @@ async function main() {
   );
   const startedAt = new Date().toISOString();
   try {
+    // Marks these calls as ours, so no count takes them for a person's.
+    const headers = { "x-buffalo-client": "chatgpt-plugin-smoke" };
+    if (agentKey) {
+      headers.Authorization = `Bearer ${agentKey}`;
+    }
     await client.connect(
       new StreamableHTTPClientTransport(endpoint, {
         fetch: createPacedFetch(),
         // The public tools need no account; a key checks the signed-in server.
-        requestInit: agentKey
-          ? { headers: { Authorization: `Bearer ${agentKey}` } }
-          : {},
+        requestInit: { headers },
       }),
       { timeout: 30_000 },
     );

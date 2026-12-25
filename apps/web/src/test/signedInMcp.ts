@@ -13,7 +13,7 @@ const TEST_GRANT: ActorGrant = {
   projectIds: null,
 };
 
-/** POST /mcp as a signed-in agent, with no rate limits and no call log. */
+/** POST /mcp as a signed-in agent, with no rate limits and no call log or search count. */
 export function signedInMcp(
   request: Request,
   overrides: Partial<AgentMcpDependencies> = {},
@@ -28,6 +28,7 @@ export function signedInMcp(
     limit: async () => ({ allowed: true }),
     authenticate: async () => TEST_GRANT,
     recordCalls: async () => undefined,
+    countSearches: async () => undefined,
     baseUrl: () => "https://buffaloprojects.com",
     ...overrides,
   });

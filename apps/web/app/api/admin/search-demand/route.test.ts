@@ -59,7 +59,7 @@ describe("GET /api/admin/search-demand", () => {
     // A report written before zero-result text existed still reads, with none.
     await expect(response.json()).resolves.toEqual({
       ok: true,
-      data: { ...report, zeroResultQueries: [] },
+      data: { ...report, zeroResultQueries: [], lookedFor: [] },
     });
   });
 

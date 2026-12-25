@@ -20,6 +20,7 @@ import { Link } from "@/components/common/Link";
 import { Empty } from "@/components/patterns/Empty";
 import type { SourceStampProps } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { LookedForBeacon } from "@/demand/LookedForBeacon";
 import { useBuffaloClock } from "@/events/useBuffaloClock";
 import type { EventWeek as Week } from "@/events/week";
 import {
@@ -147,6 +148,14 @@ function WeekBody({
         stamp={stamp}
         newCount={newCount}
       />
+      {/* Only this week was searched, so one match is an answer. */}
+      {later || when !== null || only !== null ? null : (
+        <LookedForBeacon
+          kind="event"
+          query={query}
+          results={shown.empty ? 0 : Number.POSITIVE_INFINITY}
+        />
+      )}
       {shown.empty ? (
         <NothingShown
           shown={shown}

@@ -11,7 +11,7 @@ import { ipIdentifier } from "@/services/http/rateLimit";
 const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
 
 /** Our own tools name themselves in this header. It labels logs, grants nothing. */
-const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
+export const FIRST_PARTY_CLIENT_HEADER = "x-buffalo-client";
 
 /**
  * One structured log line per JSON-RPC request to a public MCP endpoint, so
@@ -134,10 +134,15 @@ function messagesIn(raw: string): unknown[] {
   }
 }
 
+/** A tool's own arguments, whatever they are. */
+const ToolArgumentsSchema = z.looseObject({});
 const ToolCallSchema = z.object({
   id: z.union([z.string(), z.number()]),
   method: z.literal("tools/call"),
-  params: z.object({ name: clipped(80) }),
+  params: z.object({
+    name: clipped(80),
+    arguments: ToolArgumentsSchema.optional().catch(undefined),
+  }),
 });
 /** A tool's structured answer: any shape, read only for how much it holds. */
 const StructuredAnswerSchema = z.looseObject({
@@ -157,10 +162,11 @@ const ToolAnswerSchema = z.object({
     .optional(),
 });
 
-/** One tool call matched to its answer. `structured` is read for a count, never logged. */
+/** One tool call matched to its answer. `args` and `structured` are read for a count, never logged. */
 export interface AnsweredToolCall {
   id: string | number;
   tool: string;
+  args: z.infer<typeof ToolArgumentsSchema>;
   ok: boolean;
   structured: z.infer<typeof StructuredAnswerSchema> | undefined;
 }
@@ -187,6 +193,7 @@ export function answeredToolCalls(
       {
         id: call.data.id,
         tool: call.data.params.name,
+        args: call.data.params.arguments ?? {},
         ok: Boolean(
           reply && reply.error === undefined && !reply.result?.isError,
         ),

@@ -66,6 +66,22 @@ test("acceptance rejects a protected command even when marked read-only", () => 
   );
 });
 
+test("acceptance takes the gated search gaps read, listed or not", () => {
+  const gated = {
+    name: "list_search_gaps",
+    inputSchema: {},
+    outputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  };
+  assertToolContract([...tools(), gated]);
+  assert.throws(() =>
+    assertToolContract([
+      ...tools(),
+      { ...gated, annotations: { readOnlyHint: false } },
+    ]),
+  );
+});
+
 test("unknown source times remain null and future observations fail", () => {
   const now = Date.parse("2026-10-06T12:00:00.000Z");
   assertBoundedTimestamps(

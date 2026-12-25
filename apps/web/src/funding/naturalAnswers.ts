@@ -166,7 +166,8 @@ function readRaised(value: number | string): FundingAnswers["raised"] | null {
   return dollars === 0 ? "none" : dollars < 2_000_000 ? "under-2m" : "2m-plus";
 }
 
-const SECTOR_WORDS: ReadonlyArray<
+/** Words that name a field; shared with the count of searches that found nothing. */
+export const FUNDING_SECTOR_WORDS: ReadonlyArray<
   readonly [RegExp, (typeof FUNDING_SECTORS)[number]]
 > = [
   [/\b(?:software|saas|ai|app|tech|fintech|edtech|healthtech)\b/u, "software"],
@@ -183,7 +184,9 @@ function readSector(value: string): FundingAnswers["sector"] | null {
   if (exact.success) {
     return exact.data;
   }
-  return SECTOR_WORDS.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+  return (
+    FUNDING_SECTOR_WORDS.find(([pattern]) => pattern.test(text))?.[1] ?? null
+  );
 }
 
 const numberOrText = (description: string) =>

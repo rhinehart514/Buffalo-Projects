@@ -17,6 +17,7 @@ import {
   IndexPage,
 } from "@/components/patterns/IndexPage";
 import { type CountFigures, RollingCount } from "@/components/ui/RollingNumber";
+import { LookedForBeacon } from "@/demand/LookedForBeacon";
 import { isJobsShow, type JobsShow, readPage } from "@/jobs/jobsAddress";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
@@ -316,6 +317,9 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
+      {query ? (
+        <LookedForBeacon kind="job" query={query} results={found.length} />
+      ) : null}
       <IndexPage
         crumbs={[{ label: "Buffalo Projects", href: "/" }]}
         title={query ? `Jobs for “${query}”` : "Jobs"}

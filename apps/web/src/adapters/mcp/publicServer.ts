@@ -20,7 +20,9 @@ import {
   registerProjectsAppResource,
 } from "@/adapters/mcp/projectsApp";
 import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
+import { registerSearchGapsMcpTool } from "@/adapters/mcp/searchGapsMcp";
 import { PUBLIC_FEEDS, feedUrlVia } from "@/composition/publicFeeds";
+import type { SearchGapsOptions } from "@/demand/publicGaps";
 import {
   EVENTS_MCP_INSTRUCTIONS,
   registerEventsMcpTools,
@@ -68,6 +70,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly finds?: PublicFinds;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
+  /** Turns on list_search_gaps; undefined while its gate is off. */
+  readonly searchGaps?: SearchGapsOptions;
   readonly publicRecords?: Omit<PublicRecordsMcpOptions, "optedOut">;
   /**
    * A caller with a key also gets their own projects' record tools: one
@@ -131,6 +135,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     discoveryApp,
     federalFunding,
     projectCheck,
+    searchGaps,
     finds,
     publicRecords,
     record,
@@ -193,6 +198,9 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     optedOut: isEmployerNameOptedOut,
   });
   registerProjectCheckMcpTool(server, projectCheck);
+  if (searchGaps) {
+    registerSearchGapsMcpTool(server, searchGaps);
+  }
   if (finds) {
     registerShareFindMcpTool(server, finds);
   }

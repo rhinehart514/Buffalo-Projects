@@ -56,6 +56,26 @@ const report: DemandReport = {
   zeroResultQueries: [
     { text: "welding apprenticeship", searches: 4, visitors: 3 },
   ],
+  lookedFor: [
+    {
+      kind: "job",
+      site: 40,
+      agent: 12,
+      none: 7,
+      few: 2,
+      terms: [
+        {
+          id: "sector-healthcare",
+          label: "Healthcare jobs",
+          none: 7,
+          few: 2,
+          site: 5,
+          agent: 4,
+          days: 3,
+        },
+      ],
+    },
+  ],
 };
 
 afterEach(() => mockAuthSignedOut());
@@ -82,6 +102,16 @@ it("shows unmet demand with counts from the latest report", async () => {
   expect(
     screen.getByText(/14 searches typed into the board, 6 searches asked/u),
   ).toBeVisible();
+});
+
+it("lists what searches named and didn't find, by kind, as searches", async () => {
+  render(<DemandTab />);
+  const jobs = await screen.findByRole("region", { name: "Jobs" });
+  expect(jobs).toHaveTextContent("40 searches on the site, 12 by agents");
+  expect(jobs).toHaveTextContent(
+    "Healthcare jobs7 found nothing, 2 found one or two, on 3 days (5 site, 4 agent)",
+  );
+  expect(jobs).not.toHaveTextContent(/people|visitor/u);
 });
 
 it("explains an empty state before the first run", async () => {

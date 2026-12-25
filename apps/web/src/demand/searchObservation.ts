@@ -1,6 +1,13 @@
+import {
+  searchOutcome,
+  type FinishedSearch,
+  type LookedForKind,
+} from "@/demand/lookedFor";
 import type { SearchDemandInput } from "@/demand/record";
 import { TAXONOMY_WORDS } from "@/demand/taxonomy";
+import { filterTerm, termsNamedIn } from "@/demand/terms";
 import type {
+  PublicSearchFilters,
   PublicSearchResponse,
   PublicSearchResult,
 } from "@/search/searchContract";
@@ -64,5 +71,63 @@ export function observePublicMapSearch(
     layers: response.layers,
     resultCount: countRecords(response.results),
     vocabulary: publicVocabulary(items),
+  };
+}
+
+const LAYER_KINDS = new Map<string, LookedForKind>([
+  ["job", "job"],
+  ["event", "event"],
+  ["place", "organization"],
+]);
+
+/** The one kind a search was limited to, or `any`. */
+function kindOfLayers(layers: readonly string[]): LookedForKind {
+  const [only, ...rest] = layers;
+  return (rest.length ? undefined : LAYER_KINDS.get(only ?? "")) ?? "any";
+}
+
+/**
+ * A search in plain words across jobs, events and places, as it is counted
+ * by day: on the map, and by an agent through find_what_matters.
+ */
+export function finishedPublicSearch({
+  query,
+  layers,
+  filters,
+  results,
+}: {
+  /** Read for listed terms, never kept. */
+  query: string;
+  layers: readonly string[];
+  filters: Pick<
+    PublicSearchFilters,
+    | "resultTypes"
+    | "sectors"
+    | "workModes"
+    | "employmentTypes"
+    | "entryLevel"
+    | "noDegree"
+  >;
+  results: number;
+}): FinishedSearch {
+  const outcome = searchOutcome(results);
+  const kind = kindOfLayers(
+    filters.resultTypes.length ? filters.resultTypes : layers,
+  );
+  return {
+    kind,
+    outcome,
+    terms:
+      outcome === "found"
+        ? []
+        : termsNamedIn(kind, query, [
+            ...filters.sectors.map((value) => filterTerm("sector", value)),
+            ...filters.workModes.map((value) => filterTerm("work", value)),
+            ...filters.employmentTypes.map((value) =>
+              filterTerm("type", value),
+            ),
+            ...(filters.entryLevel ? ["entry-level"] : []),
+            ...(filters.noDegree ? ["no-degree"] : []),
+          ]),
   };
 }

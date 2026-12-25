@@ -3,6 +3,7 @@ import type {
   DemandSignature,
   SearchDemandSignal,
 } from "./contracts";
+import { FEW_RESULTS } from "./lookedFor";
 import { demandSignature, demandSignatureKey } from "./signal";
 import {
   DEMAND_INTENT_LABELS,
@@ -34,7 +35,7 @@ export const DEMAND_REPORT_PATH = "searchDemandReports/latest";
 export const DEMAND = {
   windowDays: 28,
   /** At or below this many results, a search went (nearly) unanswered. */
-  lowResults: 2,
+  lowResults: FEW_RESULTS,
   /** A signature is reported only when this many visitor buckets searched it. */
   minVisitors: 2,
   maxGaps: 25,
@@ -161,6 +162,8 @@ export async function aggregateDemand(input: {
   since: string;
   until: string;
   generatedAt: string;
+  /** `aggregateLookedFor` over the same window. */
+  lookedFor?: DemandReport["lookedFor"];
   classify: ClassifyOptions;
 }): Promise<DemandReport> {
   const signatures = new Map<string, DemandSignature>();
@@ -215,6 +218,7 @@ export async function aggregateDemand(input: {
           left.text.localeCompare(right.text),
       )
       .slice(0, DEMAND.maxZeroResultQueries),
+    lookedFor: input.lookedFor ?? [],
     generatedAt: input.generatedAt,
     since: input.since,
     until: input.until,

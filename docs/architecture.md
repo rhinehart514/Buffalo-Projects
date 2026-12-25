@@ -90,7 +90,7 @@ Keep the same facts and permissions across the web, API, CLI, embeds and [MCP](m
 See where people arrive and where searches fail. Use those signals to investigate a product outcome. The daily census cannot establish weekly retention.
 
 - **Visitor census**: owns `census/`, `/api/census`, `pnpm --filter @buffalo/web census`. Rules: Every human page view, counted with no cookie: a daily total per section and referring site, one visitor per connection per day. GA4 (`services/analyticsService.ts`, events fixed by `services/trackingPlan.ts`) is the consent-gated sample beside it.
-- **Search demand**: owns `demand/`, `/api/admin/search-demand`. Rules: What people searched for and how many results came back; recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
+- **Search demand**: owns `demand/`, `/api/admin/search-demand`, `/api/search-miss`, `/api/search-gaps` and `list_search_gaps` (both gated off). Rules: What people and their agents searched for and how much came back. Map searches keep a typed reading. Every public search (Jobs, Events, Funding, Organizations, the Map, `/mcp`) adds one to a daily count by kind and by site or agent (`searchMissDays`); one that found two or fewer also names topics on a fixed list (`terms.ts`), never words. A count is of searches, never people. Recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
 - **Releases**: owns `releases/` (`releases/season/`, `releases/whatsNew/`: What's new, `/changelog`; `releases/feedback/`: `/api/feedback`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
 
 ### Business
@@ -278,12 +278,13 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 
 ## Built, gated off
 
-| Feature                           | Gate                                         | Code                       |
-| --------------------------------- | -------------------------------------------- | -------------------------- |
-| Notices email                     | `RECORD_NOTICES=1`                           | `notices/`                 |
-| Other outbound email              | [send switches](operations.md#send-switches) |                            |
-| Public records refresh            | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts` |
-| Public records by name            | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts` |
-| Project cards                     | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`   |
-| Continue with Claude for everyone | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`        |
-| Pages shared by any agent         | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`           |
+| Feature                             | Gate                                         | Code                       |
+| ----------------------------------- | -------------------------------------------- | -------------------------- |
+| Notices email                       | `RECORD_NOTICES=1`                           | `notices/`                 |
+| Other outbound email                | [send switches](operations.md#send-switches) |                            |
+| Public records refresh              | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts` |
+| Public records by name              | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts` |
+| Project cards                       | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`   |
+| Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`        |
+| Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`     |
+| Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`           |

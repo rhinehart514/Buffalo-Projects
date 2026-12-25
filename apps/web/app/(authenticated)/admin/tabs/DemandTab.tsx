@@ -28,6 +28,15 @@ function searches(count: number): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? "search" : "searches"}`;
 }
 
+/** What "Looked for, not found" calls each kind. */
+const KIND_NAMES: Record<DemandReport["lookedFor"][number]["kind"], string> = {
+  job: "Jobs",
+  event: "Events",
+  funding: "Funding",
+  organization: "Organizations",
+  any: "Everything at once",
+};
+
 /** What people searched for, and what they asked for that the site lacks. */
 export function DemandTab() {
   const [report, setReport] = useState<DemandReport | null>(null);
@@ -120,7 +129,53 @@ export function DemandTab() {
       </div>
 
       <h3 className="mb-1 text-body font-medium text-ink">
-        Searched, found nothing
+        Looked for, not found
+      </h3>
+      <p className="mb-3 max-w-(--page-measure) text-body text-ink-2">
+        Every public search, on the site and by agents, by the topics it named.
+        These count searches, not people.
+      </p>
+      {report.lookedFor.length ? (
+        report.lookedFor.map((kind) => (
+          <section
+            key={kind.kind}
+            aria-label={KIND_NAMES[kind.kind]}
+            className="mb-8"
+          >
+            <h4 className="text-body font-medium text-ink">
+              {KIND_NAMES[kind.kind]}
+            </h4>
+            <p className="mb-1 text-meta text-ink-2 tabular-nums">
+              {searches(kind.site)} on the site, {kind.agent} by agents.{" "}
+              {kind.none} found nothing, {kind.few} found one or two.
+            </p>
+            {kind.terms.length ? (
+              <ul className="border-t border-line">
+                {kind.terms.map((term) => (
+                  <li
+                    key={term.id}
+                    className="flex justify-between gap-4 border-b border-line py-2 text-body"
+                  >
+                    <span className="min-w-0 text-ink">{term.label}</span>
+                    <span className="text-right tabular-nums text-ink-2">
+                      {term.none} found nothing, {term.few} found one or two, on{" "}
+                      {term.days} {term.days === 1 ? "day" : "days"} (
+                      {term.site} site, {term.agent} agent)
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ))
+      ) : (
+        <p className="mb-8 text-body text-ink-2">
+          No searches counted in this window yet.
+        </p>
+      )}
+
+      <h3 className="mb-1 text-body font-medium text-ink">
+        Searched on the Map, found nothing
       </h3>
       {report.zeroResultQueries.length ? (
         <ul className="mb-8 border-t border-line">

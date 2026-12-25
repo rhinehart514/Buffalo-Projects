@@ -36,6 +36,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
+import { LookedForBeacon } from "@/demand/LookedForBeacon";
 import { FUNDING_SECTORS, type FundingRule } from "@/funding/contracts";
 import {
   FUNDING_AGE_LABELS,
@@ -521,6 +522,8 @@ function FundingIndexBody({
 
   return (
     <div>
+      {/* The search words only, never the answers below. */}
+      <LookedForBeacon kind="funding" query={query} results={found.length} />
       <Collapsible.Root open={fitOpen} onOpenChange={setFitOpen}>
         <div className={styles["toolbar"]} data-end="">
           <div className={styles["search"]}>
