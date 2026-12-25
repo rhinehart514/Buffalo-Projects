@@ -1,5 +1,6 @@
 import productionCompositionPolicy from "../apps/web/src/composition/architecturePolicy.json" with { type: "json" };
 import packageArchitecturePolicy from "../packages/architecture-policy.json" with { type: "json" };
+import { evidenceWrites } from "./evidence-writes.mjs";
 import { readdir, readFile } from "node:fs/promises";
 import {
   basename,
@@ -203,6 +204,8 @@ const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
 // store.ts's helpers. Routes, tests and scripts go through their functions.
 const PROJECT_RECORD_STORAGE_OWNER =
   /^apps\/web\/src\/projectRecord\/(?:store|[a-z][A-Za-z]*Store)\.ts$/u;
+/** The only file that writes a project's events, sources and source facts. */
+const PROJECT_EVIDENCE_WRITER = "apps/web/src/projectRecord/evidenceStore.ts";
 /** Says what account deletion does with each record collection, by name. */
 const RECORD_PERSONAL_DATA = "apps/web/src/account/recordPersonalData.ts";
 /**
@@ -1007,6 +1010,33 @@ async function checkRetiredProductSurfaces(root, files) {
   return violations;
 }
 
+// Anything kept from a project's evidence is dropped by the mark its writer
+// replaces. A write around it would leave old numbers on screen all day.
+async function checkEvidenceWrites(root, files) {
+  const violations = [];
+  for (const file of files) {
+    const isTest = isTestOrScriptFile(file) && !file.includes("/scripts/");
+    if (
+      file === PROJECT_EVIDENCE_WRITER ||
+      isTest ||
+      file.includes("/tests/")
+    ) {
+      continue;
+    }
+    const source = await readFile(join(root, file), "utf8");
+    for (const line of evidenceWrites(file, source)) {
+      violations.push(
+        violation(
+          "evidence-write-skips-mark",
+          file,
+          `line ${line} writes a project's events, sources or source facts itself; use evidenceWriter() in ${PROJECT_EVIDENCE_WRITER}, which replaces the project's mark in the same commit`,
+        ),
+      );
+    }
+  }
+  return violations;
+}
+
 async function checkCanonicalRecordBoundaries(root, files) {
   const violations = [];
   const recordCollections = await projectRecordCollections(root, files);
@@ -1255,6 +1285,7 @@ export async function collectArchitectureViolations(root = process.cwd()) {
     ...(await checkPersistenceBoundary(absoluteRoot, files)),
     ...(await checkWebFolderOrder(absoluteRoot, files)),
     ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),
+    ...(await checkEvidenceWrites(absoluteRoot, files)),
     ...(await checkOpportunityContainment(absoluteRoot, files)),
     ...(await checkRetiredProductSurfaces(absoluteRoot, files)),
     ...(await checkWebFolderRegistry(absoluteRoot)),
