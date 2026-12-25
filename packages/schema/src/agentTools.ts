@@ -28,6 +28,7 @@ export const agentToolNameSchema = z.enum([
   "buffalo.team_ask",
   "buffalo.roles",
   "buffalo.role_draft",
+  "buffalo.role_sync",
   "buffalo.week",
   "buffalo.now",
   "buffalo.account",
@@ -270,6 +271,10 @@ const TOOLS: Readonly<Record<AgentToolName, AgentTool>> = {
   "buffalo.role_draft": {
     acts: "writes",
     line: () => ["Drafted", "a job for your organization"],
+  },
+  "buffalo.role_sync": {
+    acts: "writes-outside",
+    line: () => ["Changed", "your organization’s jobs"],
   },
   "buffalo.week": { acts: "reads", line: () => ["Read", "your week"] },
   "buffalo.now": {

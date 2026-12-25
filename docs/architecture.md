@@ -132,6 +132,7 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 - Reply links (`/ask/[token]`) are keyed by the token's SHA-256. Nothing is public until the employer presses Publish; answers show for 30 days. Answering is the claim.
 - Whether a posted job is still open is worked out on each read, never stored (`organizationRecord/postedJobs.ts`), from when it was published, when we last asked (`askedAt`) and the latest answer. Filled takes it down at once, with the source copy it replaced. No answer takes it down a week after we ask, and any later answer puts it back. A job read from an employer's own site follows that site. A job nobody was asked about never comes down.
 - `/api/cron/employer-questions` (`organizations/monthlyQuestion.ts`) asks each kept Organization at most once every 30 days, sharing one count (`organizations/employerEmailStore.ts`) with the first-ask email. "Stop these emails" (`/api/ask/[token]/stop`) ends both.
+- A person on the team can let one of their agent keys post, change and close the Organization's posted jobs (`organizations/agentPosting.ts`; switches in `agentPosting`, the change log in `agentChanges` and repeated answers in `agentSyncs` under the Organization; server only). Off until the person turns it on, and until `AGENT_JOB_POSTING_OPEN=1`. The person's grant, their place on the team and the key are read inside every write (`teams/agentPostingHolder.ts`), so an agent never gives itself this and loses it at once. Each change keeps what was there, for the team's Undo. Account deletion removes the person's switches and stored answers and takes their id and agent's name off the change log.
 - A signed-in person can host an event; it goes through the Inbox as a `person` message and publishes only when an admin approves it, as "Hosted by <name>". Their uid never reaches the record.
 
 ### Record, Profile
@@ -292,6 +293,7 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 | Project cards                       | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`          |
 | Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`               |
 | Order pages                         | `ORDER_PAGES_OPEN=1`                         | `projectRecord/orderPageStore.ts` |
+| Agents that keep jobs current       | `AGENT_JOB_POSTING_OPEN=1`                   | `organizations/agentPosting.ts`   |
 | Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
 | Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`                  |
 | What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`              |

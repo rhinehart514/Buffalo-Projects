@@ -1,5 +1,13 @@
 import { personReadRefusal } from "@/account/personRead";
 import { buildJson } from "@/lib/http/response";
+import type {
+  PostingAgent,
+  RoleSyncResult,
+} from "@/organizations/agentPosting";
+import {
+  roleSyncSchema,
+  type RoleSync,
+} from "@/organizations/agentPostingContracts";
 import {
   roleDraftSchema,
   type AgentOrganization,
@@ -19,12 +27,16 @@ export interface AgentRolesHandlers {
     person: NetworkSubject,
     draft: RoleDraft,
   ) => Promise<RoleDraftResult>;
+  /** Null while agents keeping jobs current is closed. */
+  readonly sync:
+    | ((agent: PostingAgent, request: RoleSync) => Promise<RoleSyncResult>)
+    | null;
 }
 
 /** A key reads these with the read scope and all of its person's projects. */
 export async function readRoles(
   grant: ActorGrant,
-  { person, read }: AgentRolesHandlers,
+  { person, read }: Pick<AgentRolesHandlers, "person" | "read">,
 ): Promise<Response> {
   const refusal = personReadRefusal(grant);
   if (refusal) {
@@ -39,7 +51,7 @@ export async function readRoles(
 export async function draftRole(
   request: Request,
   grant: ActorGrant,
-  { person, draft }: AgentRolesHandlers,
+  { person, draft }: Pick<AgentRolesHandlers, "person" | "draft">,
 ): Promise<Response> {
   const refusal =
     personReadRefusal(grant) ??
@@ -52,6 +64,41 @@ export async function draftRole(
   const role = await readRecordBody(request, roleDraftSchema);
   try {
     return buildJson(await draft(await person(grant.principalId), role));
+  } catch (error) {
+    if (error instanceof OrganizationTeamError) {
+      return buildJson({ error: error.message }, error.status);
+    }
+    throw error;
+  }
+}
+
+/**
+ * A whole list of openings. Only an agent's own key, and only where its
+ * person turned it on; the write checks that again itself.
+ */
+export async function syncRoles(
+  request: Request,
+  grant: ActorGrant,
+  { sync }: Pick<AgentRolesHandlers, "sync">,
+): Promise<Response> {
+  if (!sync) {
+    return buildJson({ error: "Not found" }, 404);
+  }
+  if (grant.actor.kind !== "agent") {
+    return buildJson({ error: "This is for your agent" }, 403);
+  }
+  const refusal = personReadRefusal(grant);
+  if (refusal) {
+    return buildJson({ error: refusal }, 403);
+  }
+  const list = await readRecordBody(request, roleSyncSchema);
+  try {
+    return buildJson(
+      await sync(
+        { keyId: grant.actor.keyId, holderId: grant.principalId },
+        list,
+      ),
+    );
   } catch (error) {
     if (error instanceof OrganizationTeamError) {
       return buildJson({ error: error.message }, error.status);

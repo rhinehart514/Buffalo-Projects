@@ -56,7 +56,9 @@ function handlers(subject: NetworkSubject | null) {
   return { ...built, answer, describe };
 }
 
-const post = (body: TeamOnPageCommand | { readonly do: string }) =>
+const post = (
+  body: TeamOnPageCommand | { readonly do: string; readonly changeId?: string },
+) =>
   new Request("https://bp.test/api/organizations/org:lakeside/team", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -185,5 +187,72 @@ describe("authoredFields", () => {
       canonicalWebsite: "https://lakeside.example",
       authoredLinks: [],
     });
+  });
+});
+
+describe("letting an agent keep the jobs current", () => {
+  const command: TeamOnPageCommand = {
+    do: "agent",
+    agent: { keyId: "k1", on: true },
+  };
+  const posting = () => {
+    const turn = vi.fn().mockResolvedValue(undefined);
+    const undo = vi.fn().mockResolvedValue(undefined);
+    const view = vi.fn().mockResolvedValue({ agents: [], changes: [] });
+    return {
+      turn,
+      undo,
+      agents: {
+        posting: {
+          turn,
+          undo,
+          view,
+          sync: vi.fn(),
+          mayPost: vi.fn(),
+        },
+        own: () => Promise.resolve([]),
+      },
+    };
+  };
+
+  it("has no switch, list or undo while closed", async () => {
+    const closed = handlers(steward);
+    expect((await closed.act(post(command), "org:lakeside")).status).toBe(404);
+    expect(
+      (
+        await closed.act(
+          post({ do: "undo", changeId: "c1" } as const),
+          "org:lakeside",
+        )
+      ).status,
+    ).toBe(404);
+  });
+
+  it("turns it on only for a signed-in person, never for a key", async () => {
+    const stand = posting();
+    const signedOut = createTeamOnPageHandlers({
+      agents: stand.agents,
+      rateLimit: () => Promise.resolve({ allowed: true }),
+    });
+    // The real sign-in check: an agent key is not a person.
+    const asKey = post(command);
+    asKey.headers.set("authorization", "Bearer bpk_k1.secret");
+    expect((await signedOut.act(asKey, "org:lakeside")).status).toBe(401);
+    expect(stand.turn).not.toHaveBeenCalled();
+
+    const signedIn = createTeamOnPageHandlers({
+      agents: stand.agents,
+      authenticate: () => Promise.resolve(steward),
+      rateLimit: () => Promise.resolve({ allowed: true }),
+    });
+    expect((await signedIn.act(post(command), "org:lakeside")).status).toBe(
+      200,
+    );
+    expect(stand.turn).toHaveBeenCalledWith(
+      "org:lakeside",
+      steward,
+      "k1",
+      true,
+    );
   });
 });

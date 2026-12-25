@@ -246,6 +246,56 @@ describe("project record tools", () => {
     expect(await sent[1]?.json()).toEqual({ title: "Line Cook" });
   });
 
+  it("offer no way to keep jobs current while that is closed", async () => {
+    const names = await withClient(async (client) =>
+      (await client.listTools()).tools.map((tool) => tool.name),
+    );
+    expect(names).not.toContain("buffalo.role_sync");
+    expect(
+      await withClient(async (client) => client.getInstructions()),
+    ).not.toContain("buffalo.role_sync");
+  });
+
+  it("send an employer's whole list once it is open, and preview it as public", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bpk_roles.secret");
+    vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");
+    const fetcher = vi
+      .fn()
+      .mockImplementation(async () => Response.json({ applied: true }));
+    vi.stubGlobal("fetch", fetcher);
+    const open = { canManage: true, agentPosting: true };
+    const list = { idempotencyKey: "monday", openings: [{ title: "Host" }] };
+
+    const { tool, preview, instructions } = await withClient(async (client) => {
+      const listed = (await client.listTools()).tools;
+      const answered = await client.callTool({
+        name: "buffalo.role_sync",
+        arguments: { ...list, preview: true },
+      });
+      await client.callTool({ name: "buffalo.role_sync", arguments: list });
+      return {
+        tool: listed.find((t) => t.name === "buffalo.role_sync"),
+        preview: JSON.stringify(answered.content),
+        instructions: client.getInstructions(),
+      };
+    }, open);
+
+    expect(tool?.annotations).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: true,
+      openWorldHint: true,
+    });
+    expect(preview).toContain("go public");
+    expect(instructions).toContain("buffalo.role_sync");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const [input, init] = fetcher.mock.calls[0] as [string, RequestInit];
+    const sent = new Request(input, init);
+    expect(`${sent.method} ${sent.url}`).toBe(
+      "PUT https://buffaloprojects.com/api/agents/roles",
+    );
+    expect(await sent.json()).toEqual(list);
+  });
+
   it("read the person's week with their key, and never write it", async () => {
     vi.stubEnv("BUFFALO_TOKEN", "bpk_week.secret");
     vi.stubEnv("BUFFALO_API_URL", "https://buffaloprojects.com");

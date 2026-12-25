@@ -4,6 +4,10 @@ import { readJsonRecord } from "@/lib/http/body";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
 import { createOrganizationAdjustments } from "@/organizations/adjustments";
 import {
+  agentJobPostingOpen,
+  createAgentPosting,
+} from "@/organizations/agentPosting";
+import {
   OrganizationCapabilityError,
   updateOrganizationAuthoredFields,
 } from "@/organizations/capabilities";
@@ -20,6 +24,10 @@ import {
   type NetworkSubject,
 } from "@/services/http/networkAuth";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
+import {
+  agentPostingHolder,
+  postingAgentsOf,
+} from "@/teams/agentPostingHolder";
 
 /** What the page's team routes read and write, so tests can stand in for storage. */
 export interface TeamOnPageDependencies {
@@ -34,6 +42,11 @@ export interface TeamOnPageDependencies {
     subject: NetworkSubject,
     command: DescribeCommand,
   ) => Promise<void>;
+  /** Null while agents keeping jobs current is closed. */
+  readonly agents: {
+    readonly posting: ReturnType<typeof createAgentPosting>;
+    readonly own: typeof postingAgentsOf;
+  } | null;
 }
 
 /** The website and links as stored: empty text is nothing said. */
@@ -54,6 +67,12 @@ const defaults = (): TeamOnPageDependencies => {
   const adjustments = createOrganizationAdjustments();
   const offerings = createOrganizationOfferings();
   return {
+    agents: agentJobPostingOpen()
+      ? {
+          posting: createAgentPosting(agentPostingHolder()),
+          own: postingAgentsOf,
+        }
+      : null,
     authenticate: verifyNetworkSubject,
     rateLimit: enforceApiRateLimit,
     read: readTeamOnPage,
@@ -120,7 +139,21 @@ export function createTeamOnPageHandlers(
     }
     try {
       const record = await deps.read(organizationId, subject);
-      return record ? privateJson({ record }) : hidden();
+      if (!record) {
+        return hidden();
+      }
+      return privateJson({
+        record: deps.agents
+          ? {
+              ...record,
+              agentJobs: await deps.agents.posting.view(
+                organizationId,
+                subject,
+                await deps.agents.own(subject.uid),
+              ),
+            }
+          : record,
+      });
     } catch (error) {
       return failure(error instanceof Error ? error : new Error(String(error)));
     }
@@ -167,6 +200,27 @@ export function createTeamOnPageHandlers(
           });
         case "describe":
           await deps.describe(organizationId, subject, command.describe);
+          return privateJson({ ok: true });
+        case "agent":
+          if (!deps.agents) {
+            return hidden();
+          }
+          await deps.agents.posting.turn(
+            organizationId,
+            subject,
+            command.agent.keyId,
+            command.agent.on,
+          );
+          return privateJson({ ok: true });
+        case "undo":
+          if (!deps.agents) {
+            return hidden();
+          }
+          await deps.agents.posting.undo(
+            organizationId,
+            subject,
+            command.changeId,
+          );
           return privateJson({ ok: true });
       }
     } catch (error) {

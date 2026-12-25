@@ -6,6 +6,7 @@ import { FormPage } from "@/components/patterns/FormPage";
 import { Plate } from "@/components/ui/Plate";
 import { offerClaudeDoor } from "@/lib/claudeDoor";
 import { getSiteUrl } from "@/lib/siteOrigin";
+import { agentJobPostingOpen } from "@/organizations/agentPosting";
 import {
   OAuthError,
   parseAuthorizeRequest,
@@ -84,6 +85,7 @@ export default async function AuthorizePage({
           returnsTo={client.returnsTo}
           query={query.toString()}
           claudeHref={claudeHref}
+          mayPostJobs={agentJobPostingOpen()}
         />
       ) : (
         <FormPage width="narrow" title="This sign-in link doesn’t work">

@@ -1,12 +1,28 @@
-import { draftRole, readRoles, type AgentRolesHandlers } from "./handler";
+import {
+  draftRole,
+  readRoles,
+  syncRoles,
+  type AgentRolesHandlers,
+} from "./handler";
 
-import { draftAgentRole, readAgentRoles } from "@/organizations/agentRoles";
+import {
+  agentJobPostingOpen,
+  createAgentPosting,
+} from "@/organizations/agentPosting";
+import {
+  draftAgentRole,
+  readAgentRoles,
+  syncAgentRoles,
+} from "@/organizations/agentRoles";
 import { recordRoute } from "@/projectRecord/http";
 import { adminAuth } from "@/services/firebaseAdmin";
+import { agentPostingHolder } from "@/teams/agentPostingHolder";
 
 export const dynamic = "force-dynamic";
 
-const handlers: AgentRolesHandlers = {
+const posting = () => createAgentPosting(agentPostingHolder());
+
+const handlers: Pick<AgentRolesHandlers, "person" | "draft"> = {
   person: async (uid) => {
     const user = await adminAuth.getUser(uid);
     return {
@@ -16,13 +32,29 @@ const handlers: AgentRolesHandlers = {
       isAdmin: false,
     };
   },
-  read: (person) => readAgentRoles(person),
   draft: (person, role) => draftAgentRole(person, role),
 };
 
 /** GET /api/agents/roles: the jobs at the Organizations a person keeps. */
 export function GET(request: Request) {
-  return recordRoute(request, (grant) => readRoles(grant, handlers));
+  return recordRoute(request, (grant) =>
+    readRoles(grant, {
+      ...handlers,
+      // Says where this key may change jobs, once that is open.
+      read: (person) =>
+        readAgentRoles(
+          person,
+          undefined,
+          agentJobPostingOpen() && grant.actor.kind === "agent"
+            ? (organizationId) =>
+                posting().mayPost(organizationId, {
+                  keyId: grant.actor.kind === "agent" ? grant.actor.keyId : "",
+                  holderId: grant.principalId,
+                })
+            : undefined,
+        ),
+    }),
+  );
 }
 
 /**
@@ -31,4 +63,24 @@ export function GET(request: Request) {
  */
 export function POST(request: Request) {
   return recordRoute(request, (grant) => draftRole(request, grant, handlers));
+}
+
+/**
+ * PUT /api/agents/roles: the employer's whole list of openings, from an agent
+ * its person turned on for that Organization.
+ */
+export function PUT(request: Request) {
+  return recordRoute(request, (grant) =>
+    syncRoles(request, grant, {
+      sync: agentJobPostingOpen()
+        ? async (agent, list) =>
+            syncAgentRoles(
+              await handlers.person(agent.holderId),
+              agent,
+              list,
+              posting().sync,
+            )
+        : null,
+    }),
+  );
 }
