@@ -1,9 +1,11 @@
 import type { Firestore } from "firebase-admin/firestore";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import type { ActorGrant } from "./core";
 import {
+  pastProjectsShown,
+  PROJECTS_SHOWN,
   readBuilderPage,
   readContact,
   readProjectPage,
@@ -249,6 +251,46 @@ describe("publicRead", () => {
     expect(again).not.toBe(token);
     await deleteProject(db, personGrant("ana"), kept.id);
     expect(await projectForShareLink(db, again)).toBeNull();
+  });
+
+  it("says when someone is on more projects than one page reads", async () => {
+    const { db } = createFirestoreFixture();
+    const on = (id: string) =>
+      db
+        .collection(RECORD_COLLECTIONS.projects)
+        .doc(id)
+        .set({ memberIds: ["ana"], members: { ana: "owner" } });
+    for (let i = 0; i < PROJECTS_SHOWN; i += 1) {
+      await on(`p${i}`);
+    }
+    expect(await pastProjectsShown(db, "ana")).toBe(false);
+    await on("one-more");
+    expect(await pastProjectsShown(db, "ana")).toBe(true);
+    expect(await pastProjectsShown(db, "ben")).toBe(false);
+  });
+
+  it("counts no project left without an owner, which no page shows", async () => {
+    const { db } = createFirestoreFixture();
+    const on = (id: string, role: "owner" | "contributor") =>
+      db
+        .collection(RECORD_COLLECTIONS.projects)
+        .doc(id)
+        .set({ memberIds: ["ana"], members: { ana: role } });
+    for (let i = 0; i < PROJECTS_SHOWN; i += 1) {
+      await on(`p${i}`, "owner");
+    }
+    await on("left-behind", "contributor");
+    expect(await pastProjectsShown(db, "ana")).toBe(false);
+    await on("one-more", "owner");
+    expect(await pastProjectsShown(db, "ana")).toBe(true);
+  });
+
+  it("still answers when counting fails, so the list itself loads", async () => {
+    const { db } = createFirestoreFixture();
+    vi.spyOn(db, "collection").mockImplementation(() => {
+      throw new Error("Count unavailable");
+    });
+    expect(await pastProjectsShown(db, "ana")).toBe(false);
   });
 
   it("shows the owner every project and line, marked as theirs", async () => {

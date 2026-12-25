@@ -578,6 +578,47 @@ function compose(
   };
 }
 
+/** A page reads each project's whole record, so it stops at this many. */
+export const PROJECTS_SHOWN = 200;
+
+const membersOnly = z.object({
+  members: z.record(z.string(), z.string()),
+});
+
+/**
+ * Whether this person is on more projects than their pages read. One left
+ * with no owner is archived and on no page, so it doesn't count. Only a note
+ * hangs on this: when it can't be told, the list still loads without it.
+ */
+export async function pastProjectsShown(
+  db: Firestore,
+  uid: string,
+): Promise<boolean> {
+  try {
+    const theirs = db
+      .collection(RECORD_COLLECTIONS.projects)
+      .where("memberIds", "array-contains", uid);
+    const found = await theirs
+      .limit(PROJECTS_SHOWN + 1)
+      .count()
+      .get();
+    if (found.data().count <= PROJECTS_SHOWN) {
+      return false;
+    }
+    const past = await theirs
+      .select("members")
+      .offset(PROJECTS_SHOWN)
+      .limit(PROJECTS_SHOWN)
+      .get();
+    return past.docs.some((each) => {
+      const read = membersOnly.safeParse(each.data());
+      return read.success && Object.values(read.data.members).includes("owner");
+    });
+  } catch {
+    return false;
+  }
+}
+
 async function projectsOf(
   db: Firestore,
   uid: string,
@@ -589,7 +630,7 @@ async function projectsOf(
   if (!owner) {
     query = query.where("visibility", "==", "public");
   }
-  const snap = await query.limit(200).get();
+  const snap = await query.limit(PROJECTS_SHOWN).get();
   return snap.docs.flatMap((d) => {
     const project = parseProject(d.data());
     // Only projects this builder owns are theirs to show.
@@ -662,7 +703,7 @@ export async function readProjectsYouAreOn(
   const snap = await db
     .collection(RECORD_COLLECTIONS.projects)
     .where("memberIds", "array-contains", uid)
-    .limit(200)
+    .limit(PROJECTS_SHOWN)
     .get();
   const theirs = snap.docs.flatMap((d) => {
     const project = parseProject(d.data());
