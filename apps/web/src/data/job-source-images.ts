@@ -3,6 +3,8 @@
 // Remote images are cached for same-origin delivery only. This preserves provenance;
 // it does not claim a license, ownership, endorsement, or continuing availability.
 // Excluded and failed candidates remain in the dated source audit.
+// The name, sha256 and bytes are the file's as captured; scripts/fit-images.ts has
+// since shrunk the large ones in place, and the captured files are in git history.
 
 type JobSourceImageRecommendation = "usable-contextually" | "logo-only";
 type JobSourceImageFormat = "png" | "jpeg" | "webp" | "gif" | "ico";

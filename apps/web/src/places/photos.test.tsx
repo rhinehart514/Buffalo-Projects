@@ -4,6 +4,7 @@ import path from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { PlaceBand } from "./PlaceBand";
 import { PlacePhoto } from "./PlacePhoto";
 import { LANDMARK_PHOTOS, PLACE_PHOTOS, placePhoto } from "./photos";
 
@@ -55,6 +56,27 @@ describe("PlacePhoto", () => {
       photo.src,
     );
     expect(screen.getByRole("figure").querySelector("figcaption")).toBeNull();
+  });
+
+  it("gives a phone the 800 px file, not the whole photo", () => {
+    render(
+      <>
+        <PlacePhoto place="buffalo" />
+        <PlaceBand photo={LANDMARK_PHOTOS.sheas} />
+      </>,
+    );
+    for (const [image, name] of [
+      [screen.getAllByRole("img")[0], "buffalo"],
+      [screen.getAllByRole("img")[1], "sheas"],
+    ] as const) {
+      expect(image).toHaveAttribute(
+        "srcset",
+        [800, 1200, 1600]
+          .map((width) => `/places/${name}-${width}.webp ${width}w`)
+          .join(", "),
+      );
+      expect(image?.getAttribute("sizes")).toMatch(/^\(max-width: 640px\)/u);
+    }
   });
 
   it("shows nothing for a town without a photo", () => {

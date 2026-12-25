@@ -26,7 +26,7 @@ import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { cn } from "@/lib/utils";
 import { organizationMark } from "@/organizations/marks";
-import { placePhoto } from "@/places/photos";
+import { placePhoto, placePhotoFile } from "@/places/photos";
 import { AddToProject } from "@/profile/projects/AddToProject";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { SaveButton } from "@/saved/SaveButton";
@@ -155,7 +155,7 @@ export function JobPeek({
       {occupation ? <PeekNote>{ONET_ATTRIBUTION}</PeekNote> : null}
       {townPhoto ? (
         <div className={styles["town"]}>
-          <PeekCover src={townPhoto.src} alt={townPhoto.alt} />
+          <PeekCover src={placePhotoFile(townPhoto, 800)} alt={townPhoto.alt} />
         </div>
       ) : null}
     </Peek>

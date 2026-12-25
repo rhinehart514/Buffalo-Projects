@@ -4,7 +4,8 @@
  * license (CC BY, CC BY-SA or public domain), cropped to 1600 × 640 and kept
  * in `public/places/`, and its credit is on /legal/credits. A town whose
  * photos were weak has none here and its pages show no photo. Buildings and
- * streets only, never a person.
+ * streets only, never a person. After adding one, run `images:fit`, which
+ * writes the smaller files a page loads.
  */
 export interface PlacePhoto {
   /** Our own path to the cropped file. */
@@ -24,6 +25,32 @@ export interface PlacePhoto {
   /** Where the photo's subject sits, as a CSS object-position, so a wide
    * crop keeps the buildings instead of the sky. */
   readonly focus: string;
+}
+
+/** The widths each photo is kept at as WebP, the smallest for a phone. */
+export const PLACE_PHOTO_WIDTHS = [800, 1200, 1600] as const;
+
+/** Our own path to a photo at one of its widths. */
+export function placePhotoFile(
+  photo: PlacePhoto,
+  width: (typeof PLACE_PHOTO_WIDTHS)[number],
+): string {
+  return photo.src.replace(/\.jpg$/u, `-${width}.webp`);
+}
+
+/**
+ * A photo's files for an `<img>` that spans the page. A phone asks for two
+ * pixels to one, not the three its screen has: on a photo nobody sees the
+ * third, and the 800 px file is half the bytes of the next. From 1024 px the
+ * site's sidebar takes the other 18% of the window.
+ */
+export function placePhotoSizes(photo: PlacePhoto) {
+  return {
+    srcSet: PLACE_PHOTO_WIDTHS.map(
+      (width) => `${placePhotoFile(photo, width)} ${width}w`,
+    ).join(", "),
+    sizes: "(max-width: 640px) 62vw, (max-width: 1023px) 100vw, 82vw",
+  };
 }
 
 type PhotoFacts = Omit<PlacePhoto, "width" | "height" | "via" | "focus"> & {
