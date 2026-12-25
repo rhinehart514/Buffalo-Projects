@@ -42,11 +42,10 @@ import { kindMarks, markWords } from "@/profile/marks";
 import {
   fetchYourProjects,
   fetchYourSources,
-  heldReadings,
   PROJECTS,
   readReadings,
   SOURCES,
-  useHeldReads,
+  useReadings,
   useYourProjects,
   useYourSources,
 } from "@/profile/ownerData";
@@ -175,8 +174,8 @@ export function SourcesHome({ ask }: { ask: ConnectAsk | null }) {
       void readReadings(uid, readingIds);
     }
   }, [uid, readingIds]);
-  useHeldReads();
-  const held = loaded.status === "ready" ? heldReadings(uid, readingIds) : null;
+  const shown = useReadings(uid, readingIds);
+  const held = loaded.status === "ready" ? shown : null;
   const read: Readonly<Record<string, ProjectReadings>> | null =
     held === null || held.status === "loading"
       ? null

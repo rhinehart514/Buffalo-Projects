@@ -12,7 +12,6 @@ import { CheckCircle, UserCheck } from "@/icons";
 import {
   handoffsKey,
   readHandoffs,
-  useHeldReads,
   type HandoffsRead,
 } from "@/profile/ownerData";
 import {
@@ -28,7 +27,7 @@ import {
   whoseMove,
 } from "@/profile/public/record/handoffWords";
 import type { HandoffRead } from "@/projectRecord/handoffStore";
-import { peekOwnerRead } from "@/stores/ownerReads";
+import { useHeldRead } from "@/stores/ownerReads";
 
 /*
  * A project's handoffs (the switchboard): open ones first, each with
@@ -42,15 +41,15 @@ const NONE: readonly HandoffRead[] = [];
 
 /** A project's handoffs, read again as the page opens: Ahead shows what waits on you, the list the rest. */
 export function useHandoffs(uid: string | null, projectId: string) {
-  useHeldReads();
-  const { value, error } = peekOwnerRead<HandoffsRead>(
+  const { value, error } = useHeldRead<HandoffsRead>(
     uid,
     handoffsKey(projectId, "all"),
   );
-  const load = useCallback(
-    () => (uid ? readHandoffs(uid, projectId, "all") : Promise.resolve()),
-    [uid, projectId],
-  );
+  const load = useCallback(async () => {
+    if (uid) {
+      await readHandoffs(uid, projectId, "all");
+    }
+  }, [uid, projectId]);
 
   useEffect(() => {
     void load();

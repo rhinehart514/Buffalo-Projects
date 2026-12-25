@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+
 import { withOwnBuilder } from "@/builders/ensureBuilder";
 import {
   agentHelpKey,
@@ -16,7 +18,6 @@ import {
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
 import { readYourSources, type YourSources } from "@/profile/sources/actions";
-import type { AgentsView } from "@/projectRecord/agentsContract";
 import type { People } from "@/projectRecord/contracts";
 import type { Closer } from "@/projectRecord/doneWhen";
 import type { HandoffRead, HandoffTarget } from "@/projectRecord/handoffStore";
@@ -27,11 +28,11 @@ import {
   ClientRequestError,
 } from "@/services/http/clientRequest";
 import {
-  peekOwnerRead,
+  type OwnerRead,
   readOwner,
   readOwnerMany,
+  useHeldReads,
   useOwnerRead,
-  useOwnerReads,
 } from "@/stores/ownerReads";
 
 /*
@@ -131,43 +132,51 @@ export type ReadingsState =
     };
 
 /**
- * What is held for these projects' readings. With `since`, a project not yet
- * read for it shows its plain readings meanwhile: the same charts, only the
- * marks of what arrived come a moment later.
+ * What a project shows now. With `since`, one not yet read for it shows its
+ * plain readings meanwhile: the same charts, only the marks of what arrived
+ * come a moment later.
  */
-export function heldReadings(
+function shownReading(
+  held: (key: string) => OwnerRead<ProjectReadings | null>,
+  id: string,
+  since: string | null,
+): OwnerRead<ProjectReadings | null> {
+  const own = held(readingsKey(id, since));
+  if (own.at || !since) {
+    return own;
+  }
+  const plain = held(readingsKey(id));
+  return plain.at ? plain : own;
+}
+
+/** These projects' readings, drawn again only when one it shows changes. */
+export function useReadings(
   uid: string | null,
   projectIds: readonly string[],
   since: string | null = null,
 ): ReadingsState {
-  const value: Record<string, ProjectReadings> = {};
-  let missing = false;
-  let failed = false;
-  for (const id of projectIds) {
-    const own = peekOwnerRead<ProjectReadings | null>(
-      uid,
-      readingsKey(id, since),
-    );
-    const held =
-      own.at || !since
-        ? own
-        : peekOwnerRead<ProjectReadings | null>(uid, readingsKey(id));
-    if (held.at) {
-      if (held.value) {
-        value[id] = held.value;
+  const reads = useHeldReads<ProjectReadings | null>(uid, (held) =>
+    projectIds.map((id) => shownReading(held, id, since)),
+  );
+  return useMemo(() => {
+    const value: Record<string, ProjectReadings> = {};
+    projectIds.forEach((id, index) => {
+      const held = reads[index]?.value;
+      if (held) {
+        value[id] = held;
       }
-    } else if (own.error) {
-      failed = true;
-    } else {
-      missing = true;
+    });
+    if (!Object.keys(value).length) {
+      const waiting = reads.filter((read) => !read.at);
+      if (waiting.some((read) => read.error)) {
+        return { status: "failed" };
+      }
+      if (waiting.length || reads.length < projectIds.length) {
+        return { status: "loading" };
+      }
     }
-  }
-  if (failed && !Object.keys(value).length) {
-    return { status: "failed" };
-  }
-  return missing && !Object.keys(value).length
-    ? { status: "loading" }
-    : { status: "ready", value };
+    return { status: "ready", value };
+  }, [reads, projectIds]);
 }
 
 /** What GET /api/projects/:id/handoffs answers. */
@@ -193,7 +202,7 @@ export function readHandoffs(
   uid: string,
   projectId: string,
   state: HandoffsAsked,
-): Promise<void> {
+): Promise<OwnerRead<HandoffsRead>> {
   return readOwner(
     uid,
     handoffsKey(projectId, state),
@@ -214,27 +223,24 @@ export function useYourSources(uid: string | null) {
   return useOwnerRead(uid, uid ? SOURCES : null, fetchYourSources);
 }
 
-/** Re-render when any reading lands; read them with heldReadings. */
-export const useHeldReads = useOwnerReads;
-
 /**
  * Everything a signed-in page may open next, read once in the background:
  * your projects and their readings, your sources, and your agents.
  */
 export function warmOwnerReads(uid: string): Promise<void> {
-  const projects = readOwner(uid, PROJECTS, fetchYourProjects).then(() => {
-    const held = peekOwnerRead<YourProjects | null>(uid, PROJECTS).value;
-    const ids = (held?.projects ?? [])
-      .filter((item) => item.project.status !== "paused")
-      .map((item) => item.project.id);
-    return ids.length ? readReadings(uid, ids) : undefined;
-  });
+  const projects = readOwner(uid, PROJECTS, fetchYourProjects).then(
+    ({ value }) => {
+      const ids = (value?.projects ?? [])
+        .filter((item) => item.project.status !== "paused")
+        .map((item) => item.project.id);
+      return ids.length ? readReadings(uid, ids) : undefined;
+    },
+  );
   const sources = readOwner(uid, SOURCES, fetchYourSources);
   const agents = readOwner(uid, agentsViewKey(agentsApi), () =>
     agentsApi.read(),
-  ).then(() => {
-    const view = peekOwnerRead<AgentsView>(uid, agentsViewKey(agentsApi)).value;
-    const ids = view?.projects.map((project) => project.id) ?? [];
+  ).then(({ value }) => {
+    const ids = value?.projects.map((project) => project.id) ?? [];
     return readOwner(uid, agentHelpKey(agentsApi, ids), () =>
       readAgentHelp(agentsApi, ids),
     );

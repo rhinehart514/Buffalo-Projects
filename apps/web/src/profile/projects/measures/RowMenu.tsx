@@ -19,7 +19,6 @@ import { Ellipsis } from "@/icons";
 import {
   handoffsKey,
   readHandoffs,
-  useHeldReads,
   type HandoffsRead,
 } from "@/profile/ownerData";
 import { failed } from "@/profile/projects/frame";
@@ -28,7 +27,7 @@ import { FromBuffaloItems } from "@/profile/projects/ProjectAhead";
 import { SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead } from "@/stores/ownerReads";
+import { useHeldRead } from "@/stores/ownerReads";
 import type { MyTeam } from "@/teams/client";
 
 /*
@@ -150,15 +149,14 @@ export function RowHandOff({
 }) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const key = handoffsKey(projectId, "open");
-  useHeldReads();
-  const read = peekOwnerRead<HandoffsRead>(uid, key).value;
+  const read = useHeldRead<HandoffsRead>(uid, key).value;
   useEffect(() => {
     if (!uid) {
       return;
     }
     let live = true;
-    void readHandoffs(uid, projectId, "open").then(() => {
-      if (live && !peekOwnerRead<HandoffsRead>(uid, key).value) {
+    void readHandoffs(uid, projectId, "open").then(({ value }) => {
+      if (live && !value) {
         failed("That project's people didn't load. Try again.");
         onClose();
       }

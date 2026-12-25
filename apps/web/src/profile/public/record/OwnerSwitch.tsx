@@ -23,12 +23,7 @@ import { projectKey } from "@/profile/ownerData";
 import { ProjectRoom } from "@/profile/projects/ProjectRoom";
 import type { BuilderPage, ProjectPage } from "@/projectRecord/publicRead";
 import { useAuthStore } from "@/stores/authStore";
-import {
-  peekOwnerRead,
-  sourceOf,
-  useOwnerReads,
-  writeOwner,
-} from "@/stores/ownerReads";
+import { sourceOf, useHeldRead, writeOwner } from "@/stores/ownerReads";
 
 export interface OwnerReads {
   readonly page: (
@@ -128,13 +123,10 @@ export function OwnerSwitch({
   // Your project as last read on this visit, shown at once while it is read
   // again: the cache every signed-in page shares, kept per person.
   const uid = useAuthStore((state) => state.user?.uid ?? null);
-  useOwnerReads();
   const heldKey = where.projectId
     ? heldKeyOf(reads, where.handle, where.projectId)
     : null;
-  const held = heldKey
-    ? (peekOwnerRead<ProjectPage | null>(uid, heldKey).value ?? null)
-    : null;
+  const held = useHeldRead<ProjectPage | null>(uid, heldKey).value ?? null;
   // An owner's read that came back empty or failed: show the visitor's page.
   const [readFailed, setReadFailed] = useState(false);
   // The read itself broke (network, expired sign-in), as opposed to "not yours".

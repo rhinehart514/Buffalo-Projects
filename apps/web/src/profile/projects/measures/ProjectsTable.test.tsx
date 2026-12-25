@@ -4,7 +4,7 @@ import {
   AppRouterContext,
   type AppRouterInstance,
 } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { measureViews } from "./charts";
 import { ProjectsTable } from "./ProjectsTable";
@@ -433,4 +433,73 @@ it("shares a row with a team from its menu, and takes it out again", async () =>
     await screen.findByRole("menuitem", { name: "Take out of Crew" }),
   );
   expect(moves).toEqual(["p1 Crew true", "p1 Crew false"]);
+});
+
+it("draws only the row whose readings changed when the board draws again", () => {
+  const drawn: string[] = [];
+  // A row's head says whose project it is each time it draws.
+  const projects = Array.from({ length: 20 }, (_, i) => {
+    const item: YourProject = {
+      ...project(`p${i}`, `Project ${i}`),
+      role: "viewer",
+    };
+    return Object.defineProperty(item, "ownerName", {
+      get: () => {
+        drawn.push(item.project.id);
+        return null;
+      },
+    });
+  });
+  const board = (value: Record<string, ProjectReadings>) => (
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={projects}
+        readings={{ status: "ready", value }}
+        // New each time, as a page that draws again passes them.
+        onRetry={() => undefined}
+        onAdd={() => undefined}
+      />
+    </AppRouterContext.Provider>
+  );
+  const value = Object.fromEntries(
+    projects.map((item) => [item.project.id, readings(0, 4)]),
+  );
+  const view = render(board(value));
+  expect(new Set(drawn).size).toBe(20);
+  drawn.length = 0;
+  view.rerender(board({ ...value }));
+  expect(drawn).toEqual([]);
+  view.rerender(board({ ...value, p3: readings(0, 9) }));
+  expect(new Set(drawn)).toEqual(new Set(["p3"]));
+});
+
+it("takes an agent off its row when its thirty minutes run out, with nothing new read", () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+  const value = {
+    p1: {
+      ...readings(0, 4),
+      presence: {
+        agent: "Claude",
+        label: "Claude",
+        focus: "Fixing the oven timer",
+        at: NOW.toISOString(),
+      },
+    },
+  };
+  const projects = [project("p1", "Koda")];
+  const board = () => (
+    <AppRouterContext.Provider value={router}>
+      <ProjectsTable
+        projects={projects}
+        readings={{ status: "ready", value }}
+        onRetry={() => undefined}
+      />
+    </AppRouterContext.Provider>
+  );
+  const view = render(board());
+  expect(screen.getByText(/Fixing the oven timer/u)).toBeInTheDocument();
+  vi.setSystemTime(NOW.getTime() + 31 * 60_000);
+  view.rerender(board());
+  expect(screen.queryByText(/Fixing the oven timer/u)).toBeNull();
+  vi.useRealTimers();
 });

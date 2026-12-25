@@ -50,6 +50,9 @@ const ALL_COLUMNS: readonly BoardColumn[] = [
   { key: "goal", label: "Next Stage", unit: "steps", width: 26 },
 ];
 
+/** Each set of columns drawn so far, by its keys. */
+const DRAWN = new Map<string, readonly BoardColumn[]>();
+
 /** The kind of source a column needs before it is drawn at all. */
 const NEEDS: Partial<Record<BoardColumn["key"], SourceKind>> = {
   people: "analytics",
@@ -66,13 +69,25 @@ export function boardColumns(
   team: boolean,
   inView: readonly ProjectReadings[],
 ): readonly BoardColumn[] {
-  return ALL_COLUMNS.filter((column) => {
+  const shown = ALL_COLUMNS.filter((column) => {
     const needs = NEEDS[column.key];
     if (needs) {
       return !team && inView.some((r) => r.connected.includes(needs));
     }
     return column.key !== "funding" || inView.some((r) => r.health.funding);
   });
+  // The same columns are the same list, so a reading landing on one row
+  // leaves the others as they are.
+  const key = shown.map((column) => column.key).join();
+  const held = DRAWN.get(key) ?? shown;
+  DRAWN.set(key, held);
+  return held;
+}
+
+/** When a row's newest evidence was written, in its cell's words. */
+export function latestWhen(r: ProjectReadings | undefined): string | null {
+  const newest = r?.evidence.all.newest[0];
+  return newest ? checkedAgo(new Date(newest.at), Date.now(), true) : null;
 }
 
 /** Steps done toward the next Stage; the steps themselves open from it. */
@@ -114,10 +129,13 @@ export function BoardCell({
   column,
   item,
   r,
+  when = null,
 }: {
   column: BoardColumn["key"];
   item: YourProject;
   r: ProjectReadings;
+  /** `latestWhen`, for the Latest column. */
+  when?: string | null;
 }) {
   const cells = boardCells(r);
   switch (column) {
@@ -154,9 +172,7 @@ export function BoardCell({
       return newest ? (
         <span className={styles["latestCell"]}>
           <span className={styles["latestTitle"]}>{newest.title}</span>
-          <span className={styles["latestWhen"]}>
-            {checkedAgo(new Date(newest.at), Date.now(), true)}
-          </span>
+          <span className={styles["latestWhen"]}>{when}</span>
         </span>
       ) : (
         <NoValue why="No source wrote anything in twelve weeks" />

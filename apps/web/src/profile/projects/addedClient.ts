@@ -9,11 +9,10 @@ import type { AddedItem, AddedRead } from "@/projectRecord/added";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 import {
+  changeOwner,
   readOwner,
   useOwnerRead,
-  useOwnerReads,
-  writeOwner,
-  peekOwnerRead,
+  useHeldReads,
 } from "@/stores/ownerReads";
 
 /*
@@ -101,7 +100,11 @@ export function useAddedAcross(
   uid: string | null,
   projectIds: readonly string[] | null,
 ): Readonly<Record<string, readonly AddedItem[]>> | null {
-  useOwnerReads();
+  // Held back until every one has answered, so each landing alone draws nothing.
+  const reads = useHeldReads<readonly AddedItem[]>(uid, (held) => {
+    const all = (projectIds ?? []).map((id) => held(addedKey(id)));
+    return all.every((read) => read.at || read.error) ? all : [];
+  });
   useEffect(() => {
     if (uid) {
       for (const id of projectIds ?? []) {
@@ -109,16 +112,12 @@ export function useAddedAcross(
       }
     }
   }, [uid, projectIds]);
-  if (!uid || !projectIds) {
+  if (!uid || !projectIds || reads.length < projectIds.length) {
     return null;
   }
-  const reads = projectIds.map(
-    (id) =>
-      [id, peekOwnerRead<readonly AddedItem[]>(uid, addedKey(id))] as const,
+  return Object.fromEntries(
+    projectIds.map((id, index) => [id, reads[index]?.value ?? []]),
   );
-  return reads.every(([, read]) => read.at || read.error)
-    ? Object.fromEntries(reads.map(([id, read]) => [id, read.value ?? []]))
-    : null;
 }
 
 /** What is on one project, and the moves that change it: each at once, with an Undo. */
@@ -154,11 +153,7 @@ export function useAdded(projectId: string | null) {
       const move = async (add: boolean) => {
         await send(add ? "PUT" : "DELETE", projectId, path);
         if (!add) {
-          const key = addedKey(projectId);
-          const held = peekOwnerRead<readonly AddedItem[]>(uid, key).value;
-          writeOwner(
-            uid,
-            key,
+          changeOwner<readonly AddedItem[]>(uid, addedKey(projectId), (held) =>
             (held ?? []).filter((each) => each.path !== path),
           );
         }
