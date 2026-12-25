@@ -73,6 +73,10 @@ async function stateStore(): Promise<SnapshotBackend> {
   });
 }
 
+/** An archive made on a Mac warns once per file, past what a buffer holds. */
+const tar = (args: string[]) =>
+  execFileSync("tar", args, { stdio: ["ignore", "ignore", "ignore"] });
+
 /** Runs tar against a temporary file, which is removed either way. */
 async function withArchive(run: (file: string) => Promise<void>) {
   const dir = mkdtempSync(join(tmpdir(), "refresh-cache-"));
@@ -92,7 +96,7 @@ async function pullCache(): Promise<void> {
   await withArchive(async (file) => {
     writeFileSync(file, body);
     mkdirSync(cacheDir, { recursive: true });
-    execFileSync("tar", ["-xzf", file, "-C", cacheDir]);
+    tar(["-xzf", file, "-C", cacheDir]);
   });
   console.log(`Restored the extraction cache (${body.length} bytes).`);
 }
@@ -102,7 +106,7 @@ async function pushCache(): Promise<void> {
   if (present.length === 0) return;
   const store = await stateStore();
   await withArchive(async (file) => {
-    execFileSync("tar", ["-czf", file, "-C", cacheDir, ...present]);
+    tar(["-czf", file, "-C", cacheDir, ...present]);
     const body = readFileSync(file);
     await store.write(CACHE_KEY, body, "application/gzip");
     console.log(`Saved the extraction cache (${body.length} bytes).`);

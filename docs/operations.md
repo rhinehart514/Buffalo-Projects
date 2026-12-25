@@ -181,7 +181,7 @@ for s in TYPESAFE_API_KEY ADMIN_EMAILS SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS S
 done
 
 # Seed the cache of paid decisions from the Mac, so the first run reuses them.
-tar -czf /tmp/extraction-cache.tar.gz -C ~/.buffalo-projects/refresh/apps/web/.cache extractions event-source-pages.json
+COPYFILE_DISABLE=1 tar --no-xattrs -czf /tmp/extraction-cache.tar.gz -C ~/.buffalo-projects/refresh/apps/web/.cache extractions event-source-pages.json
 gcloud storage cp /tmp/extraction-cache.tar.gz gs://$STATE/extraction-cache.tar.gz
 
 gcloud run jobs create daily-refresh --image=$IMAGE --region=$R --project=$P \
