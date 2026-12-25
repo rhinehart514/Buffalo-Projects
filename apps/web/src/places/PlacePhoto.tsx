@@ -1,4 +1,4 @@
-import { placePhoto } from "./photos";
+import { placePhoto, placePhotoSizes } from "./photos";
 import styles from "./PlacePhoto.module.css";
 
 import { ResolvingImage } from "@/components/ui/ResolvingImage";
@@ -16,6 +16,7 @@ export function PlacePhoto({ place }: { place: string }) {
     <figure className={styles["photo"]}>
       <ResolvingImage
         src={photo.src}
+        {...placePhotoSizes(photo)}
         alt={photo.alt}
         width={photo.width}
         height={photo.height}

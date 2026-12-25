@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { PlacePhoto } from "./photos";
+import { placePhotoSizes, type PlacePhoto } from "./photos";
 import styles from "./PlaceBand.module.css";
 
 import { ResolvingImage } from "@/components/ui/ResolvingImage";
@@ -25,6 +25,7 @@ export function PlaceBand({
     <figure className={styles["band"]} data-size={size}>
       <ResolvingImage
         src={photo.src}
+        {...placePhotoSizes(photo)}
         alt={photo.alt}
         width={photo.width}
         height={photo.height}

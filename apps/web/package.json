@@ -52,6 +52,7 @@
     "jobs:employers": "tsx scripts/refresh-employer-filings.ts",
     "jobs:robots": "tsx scripts/robots-check.ts",
     "jobs:sync-organizations": "tsx scripts/sync-job-organizations.ts",
+    "images:fit": "tsx scripts/fit-images.ts",
     "events:refresh": "tsx scripts/refresh-events.ts",
     "events:pull": "tsx scripts/refresh-events.ts --dry-run",
     "events:page-eval": "tsx scripts/page-events-eval.ts",
