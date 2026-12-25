@@ -234,14 +234,59 @@ describe("postings known to be outside Western New York", () => {
     expect(titles((await run(2, bad.snapshot)).snapshot)).toContain("Nurse 5");
   });
 
-  it("stops reading a posting that moved away once a later day agrees", async () => {
+  it.each([
+    ["two days running", [1, 2]],
+    ["for six days", [1, 2, 3, 4, 5, 6]],
+    ["either side of midnight", [1 + 16.55 / 24, 1 + 16.89 / 24]],
+  ])("has a local posting back after bad reads %s", async (_, badDays) => {
     let { snapshot } = await run(0);
-    site.set(0, { city: "Rochester" });
-    ({ snapshot } = await run(1, snapshot));
-    ({ snapshot } = await run(1.1, snapshot));
-    const second = await run(2, snapshot);
-    expect(second.pages).toContain(0);
-    expect((await run(3, second.snapshot)).pages).not.toContain(0);
+    site.set(5, { city: "Rochester" });
+    for (const day of badDays) {
+      ({ snapshot } = await run(day, snapshot));
+    }
+    site.set(5, { city: "Batavia" });
+    ({ snapshot } = await run(Math.ceil(badDays.at(-1)!) + 1, snapshot));
+    expect(titles(snapshot)).toContain("Nurse 5");
+  });
+
+  it("stops reading a posting that moved away after a week of agreement", async () => {
+    let { snapshot } = await run(0);
+    site.set(5, { city: "Rochester" });
+    for (let day = 1; day <= 8; day += 1) {
+      const next = await run(day, snapshot);
+      expect(next.pages).toContain(5);
+      ({ snapshot } = next);
+    }
+    expect((await run(9, snapshot)).pages).not.toContain(5);
+  });
+
+  it.each([2, 29])(
+    "remembers a posting was local when it leaves the sitemap and is misread on day %i",
+    async (back) => {
+      let { snapshot } = await run(0);
+      site.delete(5);
+      ({ snapshot } = await run(1, snapshot));
+      site.set(5, { city: "Rochester" });
+      ({ snapshot } = await run(back, snapshot));
+      site.set(5, { city: "Batavia" });
+      ({ snapshot } = await run(back + 1, snapshot));
+      expect(titles(snapshot)).toContain("Nurse 5");
+    },
+  );
+
+  it.each([
+    "Multiple Locations",
+    "Various",
+    "Monroe County",
+    "Finger Lakes Region",
+    "Upstate New York",
+    "Rochester/Batavia",
+    "Remote",
+  ])("never remembers a page whose town is %j", async (city) => {
+    site.set(20, { city });
+    await run(0);
+    site.set(20, { city: "Medina" });
+    expect(titles((await run(1)).snapshot)).toContain("Nurse 20");
   });
 
   it.each([

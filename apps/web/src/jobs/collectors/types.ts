@@ -1,4 +1,3 @@
-import type { SourceOutsidePostings } from "../outsidePostings";
 import type { Freshness, OpportunityKind, Sector, SourceTier } from "../schema";
 import type { RawJobPosting, RawJobSource } from "../types";
 
@@ -36,6 +35,17 @@ export interface CollectorEvidence {
   notes?: string[];
 }
 
+export interface ListedPage {
+  url: string;
+  /** The date the listing gives the page, as written; null when it gives none. */
+  lastmod: string | null;
+}
+
+export interface KnownOutsidePages {
+  /** The listed pages that need no read this run. */
+  skip(listed: readonly ListedPage[]): ReadonlySet<string>;
+}
+
 /** Source metadata accepted by all adapters; absent values stay absent/null. */
 export interface CollectorSourceOptions {
   opportunityKind?: OpportunityKind;
@@ -52,7 +62,7 @@ export interface CollectorSourceOptions {
   /** Listings whose stated location fails this are skipped before their detail read. */
   listingInScope?: (locationsText: string | null) => boolean;
   /** Listed pages an earlier run read as outside WNY, for listings that name no place. */
-  outsidePostings?: Pick<SourceOutsidePostings, "skip">;
+  outsidePostings?: KnownOutsidePages;
 }
 
 export interface CollectorResult {
