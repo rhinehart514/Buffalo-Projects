@@ -1,0 +1,2510 @@
+[
+  {
+    "id": "allegany-artisans",
+    "name": "Allegany Artisans",
+    "kind": "studio",
+    "towns": ["Allegany County"],
+    "makes": ["crafts", "art"],
+    "summary": "A yearly studio tour where Allegany County artisans open their own studios.",
+    "applyUrl": "https://www.alleganyartisans.com/membership-information",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "alleganyartisans@yahoo.com",
+        "url": "https://www.alleganyartisans.com/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Applications to join the 2027 tour are available.",
+        "season": {
+          "label": "the 2027 tour",
+          "until": "2027-05-01"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "If you are interested in joining Allegany Artisans Studio tour in 2027, applications for new and present members are available on the",
+          "url": "https://www.alleganyartisans.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Clay, wood, metal, fiber, jewelry, paint, glass, paper and wax.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "working with clay, wood, metal, fiber, jewelry, paint, glass, paper, wax & more!",
+          "url": "https://www.alleganyartisans.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Artisans who live or work in Allegany County.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Membership is open to artisans living/working in Allegany County.",
+          "url": "https://www.alleganyartisans.com/membership-information",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "Applications are usually due by May 1.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Applications are usually due by May 1.",
+          "url": "https://www.alleganyartisans.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "art-cloth-and-craft",
+    "name": "Art Cloth & Craft",
+    "kind": "shop",
+    "towns": ["Jamestown"],
+    "makes": ["crafts", "art"],
+    "summary": "A Jamestown shop that sells the work of artists and makers, mostly on consignment.",
+    "applyUrl": "https://www.artclothandcraft.com/pages/artist-maker-submissions",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "themakers@artclothandcraft.com",
+        "url": "https://www.artclothandcraft.com/pages/artist-maker-submissions",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "phone",
+        "value": "(716) 451-4030",
+        "url": "https://www.artclothandcraft.com/pages/contact-us",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Work by artists and makers from across the US.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Art Cloth & Craft is proud to feature the work of artists and makers from across the US",
+          "url": "https://www.artclothandcraft.com/pages/artist-maker-submissions",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "On most consigned work the maker gets 60% and the shop keeps 40%.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "For most consigned work, Art Cloth & Craft retains 40% of the final retail selling price, with 60% paid to the artist or maker.",
+          "url": "https://www.artclothandcraft.com/pages/artist-maker-submissions",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Start by email.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All new artist and maker inquiries should begin by email.",
+          "url": "https://www.artclothandcraft.com/pages/artist-maker-submissions",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Don't bring work in without an appointment.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Please do not bring work into the shop for review without a scheduled appointment.",
+          "url": "https://www.artclothandcraft.com/pages/artist-maker-submissions",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "arts-council-for-wyoming-county-artisan-fair",
+    "name": "Arts Council for Wyoming County Artisan Fair",
+    "kind": "market",
+    "towns": ["Perry"],
+    "makes": ["crafts"],
+    "summary": "An artisan fair in Perry run by the county's arts council.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(585) 237-3517",
+        "url": "https://artswyco.org/",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "info@artswyco.org",
+        "url": "https://artswyco.org/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Artisans.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Artisan Fair",
+          "url": "https://artswyco.org/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "Saturday, December 5, noon to 8pm.",
+        "season": {
+          "label": "the 2026 fair",
+          "until": "2026-12-05"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Saturday Dec 5 – 12-8",
+          "url": "https://artswyco.org/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ava-collective",
+    "name": "AVA Collective",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": ["crafts"],
+    "summary": "Pop-up markets for artisans and vendors.",
+    "applyUrl": "https://www.avacollective.com/faqs",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "avacollectivebflo@gmail.com",
+        "url": "https://www.avacollective.com/faqs",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Artisans and vendors who care about their craft.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We are looking for artisans and vendors who are passionate about their craft",
+          "url": "https://www.avacollective.com/faqs",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Vendors need a tax ID and a temporary vending license for each event.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All vendors are required to sell their goods with a valid tax ID number, and obtain a temporary vending license for each event.",
+          "url": "https://www.avacollective.com/faqs",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Applications for each pop-up go on its Instagram.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We post applications for our Pop-Ups on our Instagram with a link in bio to this very website!",
+          "url": "https://www.avacollective.com/faqs",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "bemus-point-farmers-and-artisans-market",
+    "name": "Bemus Point Farmers' and Artisans' Market",
+    "kind": "market",
+    "towns": ["Bemus Point"],
+    "makes": ["farm", "crafts"],
+    "summary": "The village's market in Bemus Point for farmers and artisans.",
+    "applyUrl": "https://www.bemuspointny.org/farmers-market.html",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 386-4398",
+        "url": "https://www.bemuspointny.org/farmers-market.html",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Farmers and artisans.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Farmers' and Artisans' Market",
+          "url": "https://www.bemuspointny.org/farmers-market.html",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Vendor space was free.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-09-04"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "FREE VENDOR SPACE",
+          "url": "https://www.bemuspointny.org/farmers-market.html",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "May 29 to September 4.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-09-04"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "May 29th - September 4th",
+          "url": "https://www.bemuspointny.org/farmers-market.html",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Its application is on the page.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Farmers' and Artisans' Market Application",
+          "url": "https://www.bemuspointny.org/farmers-market.html",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "broadway-market",
+    "name": "Broadway Market",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": [],
+    "summary": "A market hall in Buffalo that takes seasonal vendors.",
+    "applyUrl": "https://broadwaymarket.org/space-available/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 893-0705",
+        "url": "https://broadwaymarket.org/space-available/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "It was taking seasonal vendor applications.",
+        "season": {
+          "label": "the 2025-26 season",
+          "until": "2026-06-30"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "currently accepting applications for the 2025 -2026 season",
+          "url": "https://broadwaymarket.org/space-available/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "how",
+        "text": "Contact the market's management office.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "For additional information please contact the Broadway Market’s Management Office",
+          "url": "https://broadwaymarket.org/space-available/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "buffalo-arts-studio",
+    "name": "Buffalo Arts Studio",
+    "kind": "studio",
+    "towns": ["Buffalo"],
+    "makes": ["art"],
+    "summary": "Studio space for visual artists in Buffalo.",
+    "applyUrl": "https://buffaloartsstudio.org/current-studio-artists/artist-application/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 833-4450",
+        "url": "https://buffaloartsstudio.org/current-studio-artists/artist-application/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "not-now",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Studio applications are closed. There's a waitlist.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Applications for available studios are now CLOSED.",
+          "url": "https://buffaloartsstudio.org/current-studio-artists/artist-application/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Visual artists.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "providing affordable studio space and public exposure for visual artists",
+          "url": "https://buffaloartsstudio.org/current-studio-artists/artist-application/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Rent goes by square footage.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "rent is calculated based on square footage",
+          "url": "https://buffaloartsstudio.org/current-studio-artists/artist-application/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Join the waitlist to hear when a studio opens up.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "If you would like to be notified the next time studios become available, please fill out the waitlist below.",
+          "url": "https://buffaloartsstudio.org/current-studio-artists/artist-application/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "buffalo-clayart-center",
+    "name": "Buffalo Clayart Center",
+    "kind": "studio",
+    "towns": ["Buffalo"],
+    "makes": ["crafts"],
+    "summary": "A members' clay studio in Buffalo.",
+    "applyUrl": "https://buffaloclayart.com/pages/membership-information",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 875-4108",
+        "url": "https://buffaloclayart.com/pages/membership-information",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "People who work in clay.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Membership in our main Members' Studio is occasionally available for serious and experienced clay hobbyists ages 18+",
+          "url": "https://buffaloclayart.com/pages/membership-information",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "New members commit to 6 months.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "New members are required to make a 6-month commitment.",
+          "url": "https://buffaloclayart.com/pages/membership-information",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Join an 8-week Open Studio series first.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "you should first join one of our 8 week Open Studio series",
+          "url": "https://buffaloclayart.com/pages/membership-information",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "buffalo-country-store",
+    "name": "Buffalo Country Store",
+    "kind": "shop",
+    "towns": ["Cattaraugus"],
+    "makes": ["crafts", "art"],
+    "summary": "A shop in Cattaraugus with locally crafted items and art on consignment.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 257-3101",
+        "url": "https://fivewashington.com/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Locally crafted items and art.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Locally crafted items & art",
+          "url": "https://fivewashington.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "It sells items on consignment. Ask what the split is.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Click the link below to view a sample of our consigned items",
+          "url": "https://fivewashington.com/buffalo-country-store",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "buffalo-gift-emporium",
+    "name": "Buffalo Gift Emporium",
+    "kind": "shop",
+    "towns": ["Tonawanda", "Williamsville"],
+    "makes": [],
+    "summary": "A gift shop with a vendor application for small businesses.",
+    "applyUrl": "https://buffalogiftemporium.com/pages/vendor-application",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "buffalogiftemporium@gmail.com",
+        "url": "https://buffalogiftemporium.com/pages/vendor-application",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Its vendor application says it's accepting new small businesses.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "ACCEPTING NEW SMALL BUSINESSES",
+          "url": "https://buffalogiftemporium.com/pages/vendor-application",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "how",
+        "text": "Fill out its vendor application.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Vendor Application",
+          "url": "https://buffalogiftemporium.com/pages/vendor-application",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "buffalo-holiday-market",
+    "name": "Buffalo Holiday Market",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": ["crafts"],
+    "summary": "A holiday market in Buffalo where sellers rent a wooden chalet.",
+    "applyUrl": "https://www.buffaloholidaymarket.com/vendor-application",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "info@buffaloholidaymarket.com",
+        "url": "https://www.buffaloholidaymarket.com/contact",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Applications for the 2026 Holiday Market were open.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-12-24"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Applications for the 2026 Holiday Market season are now open.",
+          "url": "https://www.buffaloholidaymarket.com/vendor-application",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Handmade goods, vintage finds and gifts.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "sell your handmade goods, vintage finds and gifts from one of our wooden chalets",
+          "url": "https://www.buffaloholidaymarket.com/vendor-application",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "Food and drink spots were sold out.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-12-24"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Sold out for the 2026 Buffalo Winter Market. You can apply for future markets & our waitlist.",
+          "url": "https://www.buffaloholidaymarket.com/vendor-application",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$25 to apply, not refunded. Chalet prices vary by size and days.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "$25 non-refundable vendor application fee at time of application",
+          "url": "https://www.buffaloholidaymarket.com/vendor-application",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "One application covers all its markets.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "One application covers all of our markets.",
+          "url": "https://www.buffaloholidaymarket.com/vendor-application",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "buffalo-shopcraft",
+    "name": "Buffalo ShopCraft",
+    "kind": "shop",
+    "towns": ["Buffalo"],
+    "makes": [],
+    "summary": "A shop in Buffalo that sells goods made in the city.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 882-0306",
+        "url": "https://buffaloshopcraft.com/contact/",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "hello@buffaloshopcraft.com",
+        "url": "https://buffaloshopcraft.com/contact/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "who",
+        "text": "Its goods are made in Buffalo.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Locally Made in Buffalo, NY",
+          "url": "https://buffaloshopcraft.com/contact/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "burchfield-penney-museum-store",
+    "name": "Burchfield Penney Museum Store",
+    "kind": "shop",
+    "towns": ["Buffalo"],
+    "makes": ["crafts"],
+    "summary": "The art center's shop in Buffalo, with gifts by local artisans.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 878-6011",
+        "url": "https://burchfieldpenney.org/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "One-of-a-kind gifts by local artisans.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "is a place to discover one-of-a-kind gifts by local artisans",
+          "url": "https://burchfieldpenney.org/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "castellani-art-museum-gift-shop",
+    "name": "Castellani Art Museum Gift Shop",
+    "kind": "shop",
+    "towns": ["Niagara University"],
+    "makes": ["crafts", "art"],
+    "summary": "The museum's shop at Niagara University, with locally made gifts.",
+    "applyUrl": "https://castellaniartmuseum.org/visit-us/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 286-8200",
+        "url": "https://castellaniartmuseum.org/contact/",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "caminfo@niagara.edu",
+        "url": "https://castellaniartmuseum.org/contact/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Locally made gifts, artist-designed goods and museum publications.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "including locally made gifts, artist-designed merchandise, and museum publications",
+          "url": "https://castellaniartmuseum.org/visit-us/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Its visit page has a part for new vendors.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Interested in Becoming a Vendor?",
+          "url": "https://castellaniartmuseum.org/visit-us/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "chautauqua-art-gallery",
+    "name": "Chautauqua Art Gallery",
+    "kind": "shop",
+    "towns": ["Jamestown"],
+    "makes": ["art"],
+    "summary": "A Jamestown gallery of work by artists with ties to Chautauqua County.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 294-3027",
+        "url": "https://www.chautauquaartgallery.com/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Original art.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Artwork showcased in our gallery is original work created by artists living in, or with ties to Chautauqua County.",
+          "url": "https://www.chautauquaartgallery.com/artists",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Artists who live in or have ties to Chautauqua County.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "original work created by artists living in, or with ties to Chautauqua County",
+          "url": "https://www.chautauquaartgallery.com/artists",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "christmas-in-the-country",
+    "name": "Christmas in the Country and Springtime in the Country",
+    "kind": "market",
+    "towns": ["Hamburg"],
+    "makes": ["crafts", "food"],
+    "summary": "Juried artisan shows in Hamburg in spring and before the holidays.",
+    "applyUrl": "https://wnypremierpromotions.com/application-contract/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(910) 799-9424",
+        "url": "https://wnypremierpromotions.com/artisans-only/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Its 2027 application and contract is posted.",
+        "season": {
+          "label": "the 2027 shows",
+          "until": "2027-09-30"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "2027 Application and Contract",
+          "url": "https://wnypremierpromotions.com/application-contract/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Handmade jewelry, pottery, furniture, candles and gourmet foods.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "including handmade jewelry, pottery, custom furniture, candles, gourmet foods",
+          "url": "https://wnypremierpromotions.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "A jury picks who gets in.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "we maintain a strict jury process",
+          "url": "https://wnypremierpromotions.com/artisans-only/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$100 deposit, plus a postdated check for your booth.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "$100 deposit required plus a postdated check in the amount listed below",
+          "url": "https://wnypremierpromotions.com/application-contract/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Deposits aren't refunded once you're accepted.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All deposits become non-refundable upon acceptance.",
+          "url": "https://wnypremierpromotions.com/application-contract/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "The spring show is April 2 to 4, 2027.",
+        "season": {
+          "label": "spring 2027",
+          "until": "2027-04-04"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "April 2nd, 3rd, 4th 2027",
+          "url": "https://wnypremierpromotions.com/application-contract/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "The first holiday show is November 4 to 7, 2027.",
+        "season": {
+          "label": "fall 2027",
+          "until": "2027-11-07"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "November 4th, 5th, 6th, 7th, 2027",
+          "url": "https://wnypremierpromotions.com/application-contract/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "clarence-creative-kitchen",
+    "name": "Clarence Creative Kitchen",
+    "kind": "kitchen",
+    "towns": ["Clarence"],
+    "makes": ["food"],
+    "summary": "A licensed commercial kitchen in Clarence for food businesses, month to month.",
+    "applyUrl": "https://www.clarencecreativekitchen.com/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 427-0972",
+        "url": "https://www.clarencecreativekitchen.com/",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "Kitchen@StephenDevelopment.com",
+        "url": "https://www.clarencecreativekitchen.com/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Food businesses.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Launch your food business in a licensed, full-service commercial kitchen serving Buffalo and WNY.",
+          "url": "https://www.clarencecreativekitchen.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Priced by the month, with no lease or contract.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Month-to-month pricing — no lease, no contract, no hidden fees",
+          "url": "https://www.clarencecreativekitchen.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Request a tour.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Request a tour",
+          "url": "https://www.clarencecreativekitchen.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "clinton-bailey-farmers-and-flea-market",
+    "name": "Clinton Bailey Farmers & Flea Market",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": [],
+    "summary": "A weekend farmers and flea market in Buffalo with tables by the week.",
+    "applyUrl": "https://clintonbaileymarket.com/vendors/",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "info@clintonbaileymarket.com",
+        "url": "https://clintonbaileymarket.com/vendors/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "It has week-to-week spots, but no permanent ones.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Permanent spots are not currently available. Week to week only.",
+          "url": "https://clintonbaileymarket.com/vendors/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$15 a table each weekend.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "$15 PER TABLE PER WEEKEND",
+          "url": "https://clintonbaileymarket.com/vendors/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "Ask in the 7 days before the weekend you want, not earlier.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "No one will be able to get on the vendor list more than 7 days prior to the weekend requested.",
+          "url": "https://clintonbaileymarket.com/vendors/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "copper-shop-gallery",
+    "name": "Copper Shop Gallery",
+    "kind": "shop",
+    "towns": ["East Aurora"],
+    "makes": ["crafts"],
+    "summary": "The Roycroft Campus shop in East Aurora, with handmade goods.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 655-0261",
+        "url": "https://www.roycroftcampuscorporation.com/",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "info@roycroftcampuscorp.com",
+        "url": "https://www.roycroftcampuscorporation.com/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Handmade goods, home decor and gifts.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Browse a wide variety of handmade goods, home decor and unique gifts.",
+          "url": "https://www.roycroftcampuscorporation.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "downtown-country-market",
+    "name": "Downtown Country Market",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": [],
+    "summary": "A Thursday market in downtown Buffalo, June to October in 2026.",
+    "applyUrl": "https://www.buffaloplace.com/play/our-events/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 856-3150",
+        "url": "https://www.buffaloplace.com/play/our-events/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Its 2026 vendor application was posted.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-10-15"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Click here to download our 2026 vendor application",
+          "url": "https://www.buffaloplace.com/play/our-events/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Fresh goods and wares.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "features an eclectic mix of fresh goods and fine wares",
+          "url": "https://www.buffaloplace.com/play/our-events/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "Thursdays from June 4 to October 15.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-10-15"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "The season will take place weekly on Thursdays from June 4th through October 15, 2026",
+          "url": "https://www.buffaloplace.com/play/our-events/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "east-aurora-farmers-market",
+    "name": "East Aurora Farmers Market",
+    "kind": "market",
+    "towns": ["East Aurora"],
+    "makes": ["farm"],
+    "summary": "A market in East Aurora where growers and producers sell their own goods.",
+    "applyUrl": "https://eastaurorafarmersmarket.com/new-vendor-applications/",
+    "contacts": [],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": "2027-01-31",
+        "opensAt": null,
+        "text": "New vendors can apply for the 2027 season until January 31, 2027.",
+        "season": {
+          "label": "the 2027 season",
+          "until": "2027-01-31"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "2027 Season Update: Potential new vendors: Please fill out this application and return by 1/31/27.",
+          "url": "https://eastaurorafarmersmarket.com/new-vendor-applications/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Growers and producers only. No reselling.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We are a grower/producer only market with no huckstering allowed.",
+          "url": "https://eastaurorafarmersmarket.com/new-vendor-applications/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Space is limited, so membership is too.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Membership is limited due to space constraints",
+          "url": "https://eastaurorafarmersmarket.com/new-vendor-applications/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "elmwood-village-farmers-market",
+    "name": "Elmwood Village Farmers Market",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": ["farm", "food"],
+    "summary": "A Buffalo market where vendors sell what they grow or produce themselves.",
+    "applyUrl": "https://www.elmwoodmarket.org/vendor-information/",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "market@elmwoodvillage.org",
+        "url": "https://www.elmwoodmarket.org/contact-us/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "later",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Applications for the 2027 season go up in early 2027.",
+        "season": {
+          "label": "the 2027 season",
+          "until": "2027-03-31"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Applications for the 2027 season will be posted in early 2027.",
+          "url": "https://www.elmwoodmarket.org/vendor-information/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Local food.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "our market is proud to provide fresh and delicious local food to the people of Buffalo NY",
+          "url": "https://www.elmwoodmarket.org/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "People who grow or produce what they sell. No reselling.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All of our vendors grow or produce what they sell themselves: no reselling is allowed.",
+          "url": "https://www.elmwoodmarket.org/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "erie-county-fair-local-artisan-market",
+    "name": "Erie County Fair Local Artisan Market",
+    "kind": "market",
+    "towns": ["Hamburg"],
+    "makes": ["crafts", "food"],
+    "summary": "A market of regional artisans at the Erie County Fair in Hamburg.",
+    "applyUrl": "https://www.ecfair.org/p/getinvolved/vendors/localartisanmarket",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 649-3900",
+        "url": "https://www.ecfair.org/p/getinvolved/vendors/localartisanmarket",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "concessions@ecfair.org",
+        "url": "https://www.ecfair.org/p/getinvolved/vendors/localartisanmarket",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Home decor, jams and jellies, artisan soaps and more.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "including home décor, jams and jellies, artisan soaps, and so much more",
+          "url": "https://www.ecfair.org/p/getinvolved/vendors/localartisanmarket",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Artisans from the region only.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "This market is exclusively for artisans from our region",
+          "url": "https://www.ecfair.org/p/getinvolved/vendors/localartisanmarket",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "It ran at the 2026 fair.",
+        "season": {
+          "label": "the 2026 fair",
+          "until": "2026-08-23"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "The Local Artisan Market is back for the 2026 Erie County Fair",
+          "url": "https://www.ecfair.org/p/getinvolved/vendors/localartisanmarket",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$150 for a booth for 3 days.",
+        "season": {
+          "label": "the 2026 fair",
+          "until": "2026-08-23"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Booth rental fee for a 3-day rotation will be $150.",
+          "url": "https://www.ecfair.org/p/getinvolved/vendors/localartisanmarket",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "farmers-and-artisans",
+    "name": "Farmers & Artisans",
+    "kind": "shop",
+    "towns": ["Snyder"],
+    "makes": ["food"],
+    "summary": "A shop in Snyder that sells local foods.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 633-2830",
+        "url": "https://www.farmersandartisans.com/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Local foods.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Your one-stop-shop for local foods",
+          "url": "https://www.farmersandartisans.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fredonia-farmers-market",
+    "name": "Fredonia Farmers' Market",
+    "kind": "market",
+    "towns": ["Fredonia"],
+    "makes": [],
+    "summary": "A farmers market in Fredonia with a summer and a winter season.",
+    "applyUrl": "https://www.fredoniafarmersmarket.org/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 467-8690",
+        "url": "https://www.fredoniafarmersmarket.org/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "dates",
+        "text": "The winter market starts the first Saturday of November.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Winter Market begins the first Saturday of November.",
+          "url": "https://www.fredoniafarmersmarket.org/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "It has an online form for summer vendors.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Online Summer Vendor Registration Form",
+          "url": "https://www.fredoniafarmersmarket.org/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "It has an online form for winter vendors.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Online Winter Vendor Registration Form",
+          "url": "https://www.fredoniafarmersmarket.org/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "hamburg-farmers-market",
+    "name": "Hamburg Farmers Market",
+    "kind": "market",
+    "towns": ["Hamburg"],
+    "makes": ["farm", "food"],
+    "summary": "A farmers market in Hamburg that focuses on food.",
+    "applyUrl": "https://southtownsregionalchamber.org/hamburg-farmers-market/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 649-7917",
+        "url": "https://southtownsregionalchamber.org/contact/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Farm goods and food.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We are a traditional agriculture farmers’ market focusing on food.",
+          "url": "https://southtownsregionalchamber.org/hamburg-farmers-market/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "New vendors ask by email and say what they want to sell.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Please include your products you wish to sell.",
+          "url": "https://southtownsregionalchamber.org/hamburg-farmers-market/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "jamestown-farmers-market",
+    "name": "Jamestown Farmers Market",
+    "kind": "market",
+    "towns": ["Jamestown"],
+    "makes": ["farm", "food", "crafts"],
+    "summary": "A Jamestown market for farmers, food makers, artists and crafters.",
+    "applyUrl": "https://www.jfmny.org/vendors",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 640-2173",
+        "url": "https://www.jfmny.org/contact",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "info@jfmny.org",
+        "url": "https://www.jfmny.org/contact",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "It invites new vendors to apply online.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We’d love to have you. Start or grow your business at the Jamestown Farmers Market!",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Farmers, artisans and small businesses.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Join a vibrant community of farmers, artisans, and small businesses and share your craft with shoppers!",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "Hot and prepared foods.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Hot and Prepared Foods",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "Hand-crafted products.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Persons actively involved in creation of unique, high-quality, hand-crafted products not meant for consumption.",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Vendors from within 70 miles of Jamestown.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All vendors should come from within a 70 mile radius of Jamestown, NY.",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Every vendor needs general liability insurance.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "This is required of all vendors. You must provide a Certificate of Insurance when applying or by your first market date.",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "The winter season is $150 for 10 markets.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Full Season 10 markets $150",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Three winter markets are $60.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Part Time 3 markets $60",
+          "url": "https://www.jfmny.org/vendors",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "kenmore-farmers-market",
+    "name": "Kenmore Farmers Market",
+    "kind": "market",
+    "towns": ["Kenmore"],
+    "makes": ["farm", "crafts"],
+    "summary": "A Sunday morning market in Kenmore for local growers and makers.",
+    "applyUrl": "https://kenmoreny.gov/community/community-events/kenmore-farmers-market/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 873-5700",
+        "url": "https://kenmoreny.gov/community/community-events/kenmore-farmers-market/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Local growers and makers.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We are a cozy Sunday morning market hosting local growers and makers",
+          "url": "https://kenmoreny.gov/community/community-events/kenmore-farmers-market/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "It says it will be back in 2027.",
+        "season": {
+          "label": "2027",
+          "until": "2027-06-30"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "See you in 2027!!",
+          "url": "https://kenmoreny.gov/community/community-events/kenmore-farmers-market/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lewiston-artisan-farmers-market",
+    "name": "Lewiston Artisan Farmers Market",
+    "kind": "market",
+    "towns": ["Lewiston"],
+    "makes": [],
+    "summary": "A market in Lewiston that runs all year, with summer and winter applications.",
+    "applyUrl": "https://www.lewistonartisanfarmersmarket.com/general-clean",
+    "contacts": [],
+    "answers": [
+      {
+        "status": "not-now",
+        "deadline": null,
+        "opensAt": null,
+        "text": "All its 2026 summer spots were filled.",
+        "season": {
+          "label": "the 2026 summer market",
+          "until": "2026-10-31"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "All of our spots for the 2026 Summer Market are currently filled.",
+          "url": "https://www.lewistonartisanfarmersmarket.com/contact-3",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "It was taking applications for summer 2026.",
+        "season": {
+          "label": "the 2026 summer market",
+          "until": "2026-10-31"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Applications are now being accepted for Summer Market 2026",
+          "url": "https://www.lewistonartisanfarmersmarket.com/general-clean",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "Vendors need a DBA or an EIN.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All vendors must have a DBA or EIN.",
+          "url": "https://www.lewistonartisanfarmersmarket.com/general-clean",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Vendors need liability insurance.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All Vendors are required to have liability insurance in order to participate.",
+          "url": "https://www.lewistonartisanfarmersmarket.com/general-clean",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "Winter runs from the end of October to the end of May.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Winter Market (vending dates: end of October - end of May)",
+          "url": "https://www.lewistonartisanfarmersmarket.com/general-clean",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "It gets more applications than it has space for.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Our market receives more applications from potential vendors than what space allows.",
+          "url": "https://www.lewistonartisanfarmersmarket.com/general-clean",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lexington-co-op",
+    "name": "Lexington Co-op",
+    "kind": "shop",
+    "towns": ["Buffalo"],
+    "makes": ["farm", "food"],
+    "summary": "A Buffalo grocery co-op that buys from vendors, farmers and producers.",
+    "applyUrl": "https://lexington.coop/become-a-vendor",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 886-2667",
+        "url": "https://lexington.coop/become-a-vendor",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "It says it's always looking for more businesses to buy from.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We’re always looking to work with more like-minded businesses and we accept products that are produced or grown within 250 miles of our stores.",
+          "url": "https://lexington.coop/become-a-vendor",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Products from local vendors, farmers and producers.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Lexington Co-op is a great marketplace for local vendors, farmers, and producers.",
+          "url": "https://lexington.coop/become-a-vendor",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Products made or grown within 250 miles of its stores.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "we accept products that are produced or grown within 250 miles of our stores",
+          "url": "https://lexington.coop/become-a-vendor",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "It buys at wholesale prices.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We expect to purchase items from vendors at wholesale prices",
+          "url": "https://lexington.coop/become-a-vendor",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Fill out its interest form.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Fill out an interest form below!",
+          "url": "https://lexington.coop/become-a-vendor",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lockport-community-farmers-market",
+    "name": "Lockport Community Farmers Market",
+    "kind": "market",
+    "towns": ["Lockport"],
+    "makes": ["farm", "food", "crafts"],
+    "summary": "A market in Lockport with produce, food, home goods and crafts.",
+    "applyUrl": "https://www.discoverlockport.com/lockport-community-farmers-market",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "discoverlockportinfo@gmail.com",
+        "url": "https://www.discoverlockport.com/lockport-community-farmers-market",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Applications for the 2026-27 indoor market are open.",
+        "season": {
+          "label": "the 2026-27 indoor market",
+          "until": "2027-04-30"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "2026-27 INDOOR Application is OPEN",
+          "url": "https://www.discoverlockport.com/lockport-community-farmers-market",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Local produce, food products, home goods and crafts.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "offering local produce, food products, home goods, and crafts at every market",
+          "url": "https://www.discoverlockport.com/lockport-community-farmers-market",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "First and third Saturday of the month, 10am to 2pm.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "The market is open from 10am to 2pm every 1st and 3rd Saturday of the month",
+          "url": "https://www.discoverlockport.com/lockport-community-farmers-market",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "north-tonawanda-city-market",
+    "name": "North Tonawanda City Market",
+    "kind": "market",
+    "towns": ["North Tonawanda"],
+    "makes": [],
+    "summary": "The city's market in North Tonawanda, with space by the day, season or year.",
+    "applyUrl": "https://www.northtonawanda.gov/city-market",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 695-8573",
+        "url": "https://www.northtonawanda.gov/city-market",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Its vendor application for 2026-27 is posted.",
+        "season": {
+          "label": "2026-27",
+          "until": "2027-06-30"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Updated Application: NT-City-Market-vendor-app_26-27_fillable.pdf",
+          "url": "https://www.northtonawanda.gov/city-market",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$35 a day.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Daily Fee $35.00",
+          "url": "https://www.northtonawanda.gov/city-market",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$325 a season.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Seasonal Fee $325.00",
+          "url": "https://www.northtonawanda.gov/city-market",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$450 a year.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Full Year Fee $450.00",
+          "url": "https://www.northtonawanda.gov/city-market",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "portage-hill-art-gallery",
+    "name": "Portage Hill Art Gallery",
+    "kind": "shop",
+    "towns": ["Westfield"],
+    "makes": ["art", "crafts"],
+    "summary": "A gallery in Westfield of juried work by regional and national artists.",
+    "applyUrl": null,
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 326-4478",
+        "url": "https://www.portagehillgallery.com/contact",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "gallery@portagehillgallery.com",
+        "url": "https://www.portagehillgallery.com/contact",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Paintings, sculpture, ceramics, glass, jewelry, wood, photography and more.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "including paintings, sculpture, quilted wall pieces, ceramics, glass, jewelry, wood, photography and more",
+          "url": "https://www.portagehillgallery.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Its work is juried.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "exquisite juried art created by regionally and nationally known artists",
+          "url": "https://www.portagehillgallery.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rustic-buffalo-artisan-market",
+    "name": "Rustic Buffalo Artisan Market",
+    "kind": "shop",
+    "towns": ["Cheektowaga", "East Aurora", "Williamsville", "Ellicottville"],
+    "makes": ["crafts", "food", "art"],
+    "summary": "Shops that sell the work of local artisans.",
+    "applyUrl": "https://www.rusticbuffalodecor.com/artisan-application",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 907-9318",
+        "url": "https://www.rusticbuffalodecor.com/contact-us",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Handmade jewelry.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Handmade jewelry",
+          "url": "https://www.rusticbuffalodecor.com/local-artisans",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "Gourmet food and dips.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Gourmet Food & Dips",
+          "url": "https://www.rusticbuffalodecor.com/local-artisans",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "Handmade soaps and scrubs.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Handmade soaps and scrubs",
+          "url": "https://www.rusticbuffalodecor.com/local-artisans",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "Photography.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Photography",
+          "url": "https://www.rusticbuffalodecor.com/local-artisans",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "It sells for more than 110 local artisans.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We represent over 110 local artisans, providing them with an opportunity to sell their items",
+          "url": "https://www.rusticbuffalodecor.com/local-artisans",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Fill out its artisan application.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "ARTISAN APPLICATION",
+          "url": "https://www.rusticbuffalodecor.com/artisan-application",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "shop-akg",
+    "name": "Shop AKG",
+    "kind": "shop",
+    "towns": ["Buffalo"],
+    "makes": ["crafts", "art"],
+    "summary": "The Buffalo AKG Art Museum's shop, which carries local artisans' work.",
+    "applyUrl": "https://buffaloakg.org/visit/shop-akg",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 270-8231",
+        "url": "https://buffaloakg.org/visit/shop-akg",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "shopakg@buffaloakg.org",
+        "url": "https://buffaloakg.org/visit/shop-akg",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Books, home decor, stationery, prints, jewelry and work by local artisans.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Shop AKG offers a wide variety of books, home decor, stationery, prints, exhibition merchandise, local artisans, one-of-a-kind jewelry, and children's items.",
+          "url": "https://buffaloakg.org/visit/shop-akg",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Artisans fill out its submission form, for the shop or a Sip & Shop event.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "For artisans interested in having their work in the Shop or participating in one of our Sip & Shop events, please fill out the submission form",
+          "url": "https://buffaloakg.org/visit/shop-akg",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "the-foundry",
+    "name": "The Foundry",
+    "kind": "studio",
+    "towns": ["Buffalo"],
+    "makes": ["crafts"],
+    "summary": "A Buffalo workshop with wood, metal, tech and textile shops, open to anyone at set hours.",
+    "applyUrl": "https://www.thefoundrybuffalo.org/makerspaces",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 885-1381",
+        "url": "https://www.thefoundrybuffalo.org/makerspaces",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "Anyone can come and use the tools during Open Maker Hours.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "we offer Open Maker Hours where anyone can come to learn and use tools for their projects",
+          "url": "https://www.thefoundrybuffalo.org/makerspaces",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "People working in wood or metal.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "You must be over 18 to use our wood and metal shops.",
+          "url": "https://www.thefoundrybuffalo.org/makerspaces",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "People working in tech or textiles.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Youth as young as 10 (5th grade) can access our tech and textile labs",
+          "url": "https://www.thefoundrybuffalo.org/makerspaces",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Pay what you can.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We use a pay-what-you-can model instead of expensive monthly fees.",
+          "url": "https://www.thefoundrybuffalo.org/makerspaces",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "Mondays 6 to 9pm and Saturdays 9am to 1pm.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Open Maker Hours are Monday 6-9pm and Saturdays 9-1pm.",
+          "url": "https://www.thefoundrybuffalo.org/makerspaces",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Take the safety orientation for the equipment you want to use.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Everyone must enroll in the correlating safety orientation before using equipment in our shop",
+          "url": "https://www.thefoundrybuffalo.org/makerspaces",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "thin-ice",
+    "name": "Thin Ice",
+    "kind": "shop",
+    "towns": ["Buffalo"],
+    "makes": ["crafts", "art"],
+    "summary": "A Buffalo gift shop of mostly handcrafted work by local artists.",
+    "applyUrl": "https://thiniceonline.com/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 881-4321",
+        "url": "https://thiniceonline.com/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Handmade gifts, jewelry, home decor and souvenirs.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Handmade gifts, jewelry, home decor, souvenirs and so much more!",
+          "url": "https://thiniceonline.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Mostly local artists.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "The majority of the work at Thin Ice is handcrafted by local artists.",
+          "url": "https://thiniceonline.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Email the shop to set up an appointment.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "If you would like to sell your work at Thin Ice, please send us an email to set up an appointment.",
+          "url": "https://thiniceonline.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "totally-buffalo-store",
+    "name": "Totally Buffalo Store",
+    "kind": "shop",
+    "towns": ["Amherst", "Orchard Park", "Lewiston"],
+    "makes": ["crafts"],
+    "summary": "Shops that sell the work of local vendors and artisans.",
+    "applyUrl": "https://totallybuffalo.com/contact/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 926-9007",
+        "url": "https://totallybuffalo.com/contact/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Work by small businesses, artisans and local vendors.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Championing small businesses, artisans, and local vendors across WNY.",
+          "url": "https://totallybuffalo.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Its contact page has a vendor registration.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Vendor Registration",
+          "url": "https://totallybuffalo.com/contact/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "west-side-bazaar",
+    "name": "West Side Bazaar",
+    "kind": "kitchen",
+    "towns": ["Buffalo"],
+    "makes": ["food"],
+    "summary": "A Buffalo small-business incubator with storefronts, food booths and a commissary kitchen.",
+    "applyUrl": "https://www.westsidebazaar.com/testfaq",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 464-6389",
+        "url": "https://www.westsidebazaar.com/contact-us",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "info@wedibuffalo.org",
+        "url": "https://www.wedibuffalo.org/",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "It has retail storefronts, kitchen booths and a commissary kitchen.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "We have two office spaces, seven retail storefronts, eight kitchen booths, one commissary kitchen",
+          "url": "https://www.westsidebazaar.com/testfaq",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "A full-time space can take several months to come up.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Please note, full-time vendor opportunities are dependent on availability, and it may take several months for a space to be available.",
+          "url": "https://www.westsidebazaar.com/testfaq",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Legally formed businesses in Erie or Niagara County, not yet at full scale for 3 years or more.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "The Bazaar considers any legally formed business that has not yet operated at full-scale for 3 years or more in Erie or Niagara County.",
+          "url": "https://www.westsidebazaar.com/testfaq",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Leases are month to month.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All of our leases are month-to-month",
+          "url": "https://www.westsidebazaar.com/testfaq",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "A monthly lease needs at least 32 hours a month.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "we require a minimum of 32 hours a month to have a monthly lease",
+          "url": "https://www.westsidebazaar.com/testfaq",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "westfield-farmers-and-artisans-market",
+    "name": "Westfield Farmers' & Artisans' Market",
+    "kind": "market",
+    "towns": ["Westfield"],
+    "makes": ["farm", "food", "crafts"],
+    "summary": "A Saturday market in Westfield for local farm goods, food and artisan work.",
+    "applyUrl": "https://westfieldny.com/farmers-artisans-market/become-vendor-market",
+    "contacts": [],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": null,
+        "opensAt": null,
+        "text": "It was looking for new vendors.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-12-24"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "is looking for new creative, enterprising vendors.",
+          "url": "https://westfieldny.com/farmers-artisans-market/become-vendor-market",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Farm goods, food and artisan goods grown and made locally.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "require that agriculture, foods and artisan goods are local grown and local made",
+          "url": "https://westfieldny.com/farmers-artisans-market/become-vendor-market",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$150 for 18 weeks.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-12-24"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "$150 for 18 weeks",
+          "url": "https://westfieldny.com/farmers-artisans-market/become-vendor-market",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$15 for one Saturday.",
+        "season": {
+          "label": "the 2026 season",
+          "until": "2026-12-24"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "$15 per Saturday",
+          "url": "https://westfieldny.com/farmers-artisans-market/become-vendor-market",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "williamsville-farmers-market",
+    "name": "Williamsville Farmers Market",
+    "kind": "market",
+    "towns": ["Williamsville"],
+    "makes": ["farm", "food", "crafts"],
+    "summary": "A Saturday morning market in Williamsville for local products.",
+    "applyUrl": "https://www.williamsvillefarmersmarket.com/",
+    "contacts": [],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Local fruit and vegetables, baked goods, coffee, spirits, specialty food and artisan goods.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Our market offers local-only products including fresh fruits and vegetables; baked goods; fresh roasted coffee and spirits; specialty food and artisan goods",
+          "url": "https://www.williamsvillefarmersmarket.com/",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "Saturday mornings, mid May to late October.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Mid May - Late October | Sat Mornings 8am-1pm",
+          "url": "https://www.williamsvillefarmersmarket.com/",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wny-food-incubator",
+    "name": "WNY Food Incubator",
+    "kind": "kitchen",
+    "towns": ["Lockport"],
+    "makes": ["food"],
+    "summary": "A shared commercial kitchen at the Lockport fairgrounds.",
+    "applyUrl": "https://cceniagaracounty.org/agriculture/wny-food-incubator",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 433-8839",
+        "url": "https://cceniagaracounty.org/agriculture/wny-food-incubator",
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "kind": "email",
+        "value": "niagara@cornell.edu",
+        "url": "https://cceniagaracounty.org/agriculture/wny-food-incubator",
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "answers": [],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Food makers who need a commercial kitchen.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "The WNY Food Incubator is a shared-use commercial kitchen located at our Lockport Fairgrounds.",
+          "url": "https://cceniagaracounty.org/agriculture/wny-food-incubator",
+          "checkedAt": "2026-12-25"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$25 an hour.",
+        "season": {
+          "label": "2025",
+          "until": "2025-12-31"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Our hourly rate, as of 1/6/2025 is $25.00/hr.",
+          "url": "https://cceniagaracounty.org/agriculture/wny-food-incubator",
+          "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  }
+]

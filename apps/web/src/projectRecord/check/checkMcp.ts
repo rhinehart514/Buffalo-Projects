@@ -106,7 +106,7 @@ export function registerProjectCheckMcpTool(
     {
       title: "Check any site, repository, package, feed or shop, anywhere",
       description:
-        "Check anything someone makes by its public address right now: a website, a public GitHub repository, a YouTube channel, a Substack or Medium newsletter, a podcast, an npm, PyPI or Hugging Face package, a Shopify store, a Kickstarter campaign, or a Luma or Meetup events page. Returns its Stage (Idea, Building, Live, Used, Paid) and dated lines, each with the page it came from: for a site, whether it answers, its certificate, title, description, preview picture, sitemap and checkout; for a repository, recent commits; for a channel, feed or package, what it published and when (latest video, post, episode or release). Nothing is stored. Use when someone asks whether a project, channel, package or shop is active, when it last shipped, or how it looks to a stranger.",
+        "Check anything someone makes by its public address right now: a website, a public GitHub repository, a YouTube channel, a Substack or Medium newsletter, a podcast, an npm, PyPI or Hugging Face package, a Shopify store, a Kickstarter campaign, or a Luma or Meetup events page. Returns its Stage (Idea, Building, Live, Used, Paid) and dated lines, each with the page it came from: whether a site answers and what it shows a visitor, a repository's recent commits, what a channel, feed or package last published. Nothing is stored. Use when someone asks whether a project, channel, package or shop is active, when it last shipped, or how it looks to a stranger.",
       inputSchema: z
         .object({
           address: z

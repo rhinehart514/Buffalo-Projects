@@ -100,7 +100,7 @@ export function registerFederalFundingMcpTools(
     {
       title: "Open federal funding calls, with WNY's track record",
       description:
-        "Find federal grant and cooperative-agreement calls open now (or forecast) to small businesses, from Grants.gov, each joined to what the same Assistance Listings already paid recipients in Western New York (USAspending). Calls whose programs paid WNY small businesses come first, then those that paid anyone in WNY. Use when a builder, founder, researcher or small business asks what federal money they could go after. Never tells anyone they qualify: send them to the call's url. To sell to the federal government instead, pass buyers: true: the agencies or industries (NAICS) that paid WNY small businesses through contracts, from USAspending, with their largest awards and a SAM.gov link to each industry's open solicitations.",
+        "Find federal grant and cooperative-agreement calls open now (or forecast) to small businesses, from Grants.gov, each joined to what the same Assistance Listings already paid recipients in Western New York (USAspending). Calls whose programs paid WNY small businesses come first, then those that paid anyone in WNY. Use when a builder, founder, researcher or small business asks what federal money they could go after. Never tells anyone they qualify: send them to the call's url. To sell to the federal government instead, pass buyers: true: the agencies or industries (NAICS) that paid WNY small businesses through contracts, with their largest awards and a SAM.gov link to open solicitations.",
       inputSchema: z
         .object({
           query: z

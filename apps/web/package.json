@@ -35,6 +35,7 @@
     "jobs:occupations": "tsx scripts/refresh-occupation-benchmarks.ts",
     "records:refresh": "tsx scripts/refresh-public-records.ts",
     "funding:check": "tsx scripts/check-funding-sources.ts",
+    "selling:check": "tsx scripts/check-selling-sources.ts",
     "jobs:pull": "tsx scripts/refresh-jobs.ts --dry-run",
     "jobs:refresh": "tsx scripts/refresh-jobs.ts",
     "jobs:refresh:43north": "tsx scripts/refresh-jobs.ts --source=43north",

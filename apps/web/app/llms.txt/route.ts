@@ -9,6 +9,7 @@ import { publicPage as artsAwardsPage } from "../(public)/funding/arts/publicPag
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
+import { sellingPublicPages } from "../(public)/places-to-sell/publicPage";
 import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
@@ -55,7 +56,7 @@ function factSheet(counts: PublicCounts, today: string): string {
   return `Facts (as of ${asOf}):
 
 - ${SITE_DISAMBIGUATION}
-- Price: free for every individual. Jobs, events, organizations, funding, the jobs data, the JSON APIs and the MCP server's public tools need no account; keeping your own projects needs a free one.
+- Price: free for every individual. Jobs, events, organizations, funding, places to sell, the jobs data, the JSON APIs and the MCP server's public tools need no account; keeping your own projects needs a free one.
 ${coverage}
 - Every job and event names its source and links the original listing; the source is the final word.
 - Each job and event page has a Markdown copy at the same address plus .md (for example ${SITE_URL}/jobs/<slug>.md), for agents. It is noindex; cite the HTML page.
@@ -73,7 +74,7 @@ const llmsText = (
   tools: readonly string[],
 ) => `# Buffalo Projects
 
-> ${PUBLIC_FACTS.benefit} Its current public releases are Jobs, Events, Funding and source-backed Organization pages; signed-in people keep private Projects. Public discovery is free and does not require an account.
+> ${PUBLIC_FACTS.benefit} Its current public releases are Jobs, Events, Funding, Places to sell and source-backed Organization pages; signed-in people keep private Projects. Public discovery is free and does not require an account.
 
 ${facts}
 
@@ -98,8 +99,10 @@ ${llmsPageLinks([releasesPage])}
 ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
 - [Events API](${SITE_URL}/api/events): Free JSON, no key. Upcoming events soonest first, the same search and response as the MCP's search_events: q, topic, from, to, host, venue, type, newSince, limit up to 50, offset. Parameters are documented at /developers#events-api. Every published event as a calendar to subscribe to: ${SITE_URL}/events/calendar.ics.
+- [Places to sell API](${SITE_URL}/api/places-to-sell): Free JSON, no key. Markets, shops, shared kitchens and studios for makers, the same search and response as the MCP's find_places_to_sell: q, makes, kind, town, status, placeId, limit up to 50.
 ${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
+${llmsPageLinks(sellingPublicPages().slice(0, 1))}
 ${llmsPageLinks([artsAwardsPage, addressPage, ...filingsPublicPages()])}
 ${llmsPageLinks([eventIndexPage()])}
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
@@ -127,7 +130,7 @@ ${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
-- [MCP](${SITE_URL}/mcp): Streamable HTTP, no account needed, rate-limited. Its ${tools.length} public tools for jobs, events, organizations, funding, city records and project checks: ${tools.join(", ")}. Every one of those reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields. It also has the buffalo.* tools for a person's own projects and account: calling one opens a free sign-in (OAuth 2.1 with PKCE), or send an agent key from ${SITE_URL}/agents.
+- [MCP](${SITE_URL}/mcp): Streamable HTTP, no account needed, rate-limited. Its ${tools.length} public tools for jobs, events, organizations, funding, places to sell, city records and project checks: ${tools.join(", ")}. Every one of those reads, except report_job_issue, which files a report that a listing looks wrong for maintainers to review. It never returns grants, invitations, participant identities, meeting links, or unpublished fields. It also has the buffalo.* tools for a person's own projects and account: calling one opens a free sign-in (OAuth 2.1 with PKCE), or send an agent key from ${SITE_URL}/agents.
 - [MCP server card](${SITE_URL}/.well-known/mcp.json): Name, version, endpoints and tools as JSON.
 - [A2A agent card](${SITE_URL}/.well-known/agent-card.json): The same capabilities as an Agent2Agent card (skills, examples, the MCP endpoint), for agent registries.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.

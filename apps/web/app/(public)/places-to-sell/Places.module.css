@@ -1,0 +1,148 @@
+/* Places to sell: the list, then how it works.
+   The page itself is an IndexPage; these are its parts. */
+
+.toolbar {
+  display: flex;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  align-items: center;
+  margin-bottom: calc(var(--spacing) * 4);
+}
+.search {
+  flex: 1;
+  /* Beside an open place the chips scroll before the hint is cut. */
+  min-width: 300px;
+  max-width: 480px;
+}
+.filters {
+  min-width: 0;
+}
+/* Three short answers under the search, never wider than what they hold. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 200px));
+  gap: calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+.choice {
+  min-width: 0;
+}
+/* A value its page didn't state is quieter than one it did. */
+.unstated {
+  color: var(--color-ink-3);
+}
+.date {
+  color: var(--color-ink-2);
+}
+.contact {
+  display: block;
+}
+.contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.25em;
+}
+.silent {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+}
+.how {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: calc(var(--spacing) * 3);
+}
+.how p {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+}
+.how a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.25em;
+}
+@media (max-width: 1023px) {
+  /* The field takes its own line; the chips scroll under it. */
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .search {
+    flex-basis: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .filters {
+    flex: 1;
+  }
+}
+@media (max-width: 639px) {
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .choice:first-child {
+    grid-column: 1 / -1;
+  }
+  /* Under the status, so a list row never cuts the date off. */
+  .rowDate {
+    display: block;
+    text-align: right;
+  }
+}
+
+/* A place's page. Its status sits under the name with where we read it. */
+.standing {
+  max-width: var(--page-measure);
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+}
+.sourceLine {
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+.sourceLine a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.25em;
+}
+/* One statement a line: what it says plainly, its own words, then the source. */
+.statements {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.statements li {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+.statements p {
+  max-width: var(--page-measure);
+  margin: 0;
+}
+.statements blockquote {
+  max-width: var(--page-measure);
+  margin: 0;
+  padding-left: calc(var(--spacing) * 4);
+  border-left: 2px solid var(--color-line-strong);
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  .how a:hover,
+  .contact a:hover,
+  .sourceLine a:hover {
+    text-decoration-color: currentColor;
+  }
+}

@@ -11,6 +11,7 @@ import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { eventPath, organizationPath } from "@/lib/pagePaths";
 import { agentPageUrl } from "@/lib/publicPages";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
+import { listSellingPlaces, sellingPlacePath } from "@/selling/catalog";
 import { adminDb } from "@/services/firebaseAdmin";
 import { enforce, GLOBAL_RATE_LIMIT_KEY } from "@/services/http/rateLimit";
 
@@ -32,17 +33,22 @@ async function listedPages(kind: FindKind): Promise<ListedPage[]> {
       sources: [program.sourceUrl, program.applyUrl],
     }));
   }
-  if (kind === "organization") {
-    return (await listPublicOrganizationProjections()).map(
-      ({ organization }) => ({
-        name: organization.displayName,
-        url: agentPageUrl(organizationPath(organization.slug)),
-        sources: [organization.canonicalWebsite],
-      }),
-    );
+  if (kind === "place-to-sell") {
+    return listSellingPlaces().map((place) => ({
+      name: place.name,
+      url: agentPageUrl(sellingPlacePath(place.id)),
+      sources: [place.answer, ...place.facts, ...place.earlier].map((said) =>
+        said?.source.kind === "page" ? said.source.url : null,
+      ),
+    }));
   }
-  // We list no places to sell yet, so only earlier finds can match.
-  return [];
+  return (await listPublicOrganizationProjections()).map(
+    ({ organization }) => ({
+      name: organization.displayName,
+      url: agentPageUrl(organizationPath(organization.slug)),
+      sources: [organization.canonicalWebsite],
+    }),
+  );
 }
 
 export interface PublicFinds extends FindDependencies {

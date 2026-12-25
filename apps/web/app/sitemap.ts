@@ -12,6 +12,7 @@ import { guidePublicPages } from "./(public)/guides/publicPages";
 import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
 import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
+import { sellingPublicPages } from "./(public)/places-to-sell/publicPage";
 import { publicPage as releasesPage } from "./(public)/releases/publicPage";
 import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
@@ -74,6 +75,7 @@ function staticPublicPages(
     { path: PROJECTS_PATH, changeFrequency: "daily", priority: 0.7 },
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
+    ...sellingPublicPages(context.today),
     artsAwardsPage,
     addressPage,
     ...filingsPublicPages(),

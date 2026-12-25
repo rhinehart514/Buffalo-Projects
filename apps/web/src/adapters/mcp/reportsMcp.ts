@@ -89,9 +89,7 @@ export const getJobsReportInputSchema = z
     report: z
       .enum(REPORT_KINDS)
       .default("buffalo-jobs")
-      .describe(
-        '"buffalo-jobs" (default): the monthly Buffalo and WNY jobs report. "tech-hiring": the monthly WNY tech hiring edition.',
-      ),
+      .describe("Which monthly report."),
     edition: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/u, "Use a month as YYYY-MM.")
@@ -601,7 +599,7 @@ const occupationResultSchema = z
     license: z.url(),
   })
   .describe(
-    "Only when occupation was passed: what New York State publishes for the occupation in its Western New York region, with its own sources. Kept apart from rows, which are only employer-posted pay.",
+    "With occupation: what New York State publishes for it in Western New York, with its sources. rows are only employer-posted pay.",
   );
 
 /* ---- Pay by role ---------------------------------------------------------- */
@@ -1029,7 +1027,7 @@ export function registerReportsMcpTools(server: McpServer): void {
     {
       title: "Get posted pay by role in Buffalo",
       description:
-        "Pay Buffalo and WNY employers posted in current openings, by role: for each role and pay period (hourly or yearly, never mixed), the postings and employers behind it, the lowest and highest posted amounts and the typical range, as of the date checked. The same table as buffaloprojects.com/jobs/pay. Only employer-posted pay, never estimated; a role appears only with at least five postings that state pay. Pass occupation to also get what New York State publishes for that occupation in its Western New York region (employment, median, entry and experienced wages, the ten-year outlook and openings a year), with a citation for each source, under occupation: kept apart from the posted pay, never blended with it, and the same figures as buffaloprojects.com/data/jobs/cite/{soc}.",
+        "Pay Buffalo and WNY employers posted in current openings, by role: for each role and pay period (hourly or yearly, never mixed), the postings and employers behind it, the lowest and highest posted amounts and the typical range, as of the date checked. Only employer-posted pay, never estimated; a role appears only with at least five postings that state pay. Pass occupation to also get what New York State publishes for that occupation in its Western New York region (employment, median, entry and experienced wages, the ten-year outlook and openings a year), under occupation, each source cited and never blended with posted pay.",
       inputSchema: getPayByRoleInputSchema,
       outputSchema: getPayByRoleOutputSchema,
       annotations: READ_ONLY,

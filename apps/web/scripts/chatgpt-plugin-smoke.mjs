@@ -58,6 +58,7 @@ export function assertToolContract(listed) {
         "show_buffalo_opportunities",
         ...REVIEW_TOOLS,
         "find_funding_calls",
+        "find_places_to_sell",
         "look_up_city_records",
         "search_arts_awards",
       ].includes(tool.name)

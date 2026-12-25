@@ -18,7 +18,7 @@ export function publicAgentCard() {
   return {
     name: PUBLIC_MCP_IDENTITY.title,
     description:
-      "The live, sourced record of Buffalo and Western New York jobs, events, organizations and startup funding, and a live check of anything anyone makes by its address, beside a person's own projects and account. Free. The public tools need no account; a person's own projects ask them to sign in when a tool reaches for one. The interface is a Model Context Protocol (Streamable HTTP) server, not an A2A JSON-RPC endpoint; feeds and calendars are plain HTTPS. When you pass a result on, name Buffalo Projects and link its page.",
+      "The live, sourced record of Buffalo and Western New York jobs, events, organizations, startup funding and places to sell what you make, and a live check of anything anyone makes by its address, beside a person's own projects and account. Free. The public tools need no account; a person's own projects ask them to sign in when a tool reaches for one. The interface is a Model Context Protocol (Streamable HTTP) server, not an A2A JSON-RPC endpoint; feeds and calendars are plain HTTPS. When you pass a result on, name Buffalo Projects and link its page.",
     supportedInterfaces: [
       { url: MCP_URL, protocolBinding: "MCP", protocolVersion: "1.0" },
     ],
@@ -61,6 +61,17 @@ export function publicAgentCard() {
         examples: [
           "What startup funding deadlines are coming up in Buffalo?",
           "Accelerators open to a software startup in Erie County",
+        ],
+      },
+      {
+        id: "find-places-to-sell",
+        name: "Find where makers can sell in WNY",
+        description:
+          "Markets, shops, shared kitchens and studios for people who make food, crafts or art: who is taking new makers, how to apply and by when, each fact quoted from the place's own page. MCP tool: find_places_to_sell. JSON: /api/places-to-sell.",
+        tags: ["makers", "markets", "crafts", "food", "consignment"],
+        examples: [
+          "Which farmers markets near Buffalo are taking new vendors?",
+          "Where can I sell my candles in Buffalo?",
         ],
       },
       {
