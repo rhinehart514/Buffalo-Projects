@@ -110,7 +110,8 @@ test("lets a folder import only from folders above it, never a route", async () 
       'import { day } from "@/time/buffaloDate";',
       'import { read } from "./read";',
     ].join("\n"),
-    "apps/web/src/components/ui/Card.tsx": 'import { Link } from "@/jobs/JobRow";',
+    "apps/web/src/components/ui/Card.tsx":
+      'import { Link } from "@/jobs/JobRow";',
     "apps/web/src/organizations/page.ts": 'import { read } from "@/jobs/read";',
     "apps/web/src/jobs/__tests__/read.test.ts":
       'import { profile } from "@/profile/owner";',
@@ -707,9 +708,7 @@ test("requires captured Events and Map composition at the Events page boundary",
     { source: composition + capture, rejected: false },
     { source: composition, rejected: true },
     { source: capture, rejected: true },
-    ...[
-      ["syncLiveEvents", "@/events/syncLiveEvents"],
-    ].map(([name, from]) => ({
+    ...[["syncLiveEvents", "@/events/syncLiveEvents"]].map(([name, from]) => ({
       source: composition + capture + `import { ${name} } from "${from}";\n`,
       rejected: true,
     })),
@@ -836,4 +835,54 @@ test("skips the folder registry where there is no architecture doc", async () =>
     "apps/web/src/mystery/x.ts": "export const x = 1;\n",
   });
   assert.deepEqual(await collectArchitectureViolations(root), []);
+});
+
+test("a project's evidence is written only through the writer that leaves the mark", async () => {
+  const store = "apps/web/src/projectRecord";
+  const write = (body) =>
+    `import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";\nexport async function change(db, tx, id, ids, data) {\n${body}\n}\n`;
+  const around = {
+    direct: "tx.set(child(db, id, RECORD_COLLECTIONS.events, data.id), data);",
+    onRef:
+      "await child(db, id, RECORD_COLLECTIONS.sources, data.id).set(data, { merge: true });",
+    named:
+      "const ref = child(db, id, RECORD_COLLECTIONS.sources, data.id);\nconst snap = await tx.get(ref);\nif (snap.exists) tx.delete(ref);",
+    constant:
+      'const FACTS = "recordFacts";\nawait child(db, id, FACTS, data.id).set(data);',
+    looped:
+      "const refs = ids.map((one) => child(db, id, RECORD_COLLECTIONS.events, one));\nconst snaps = await tx.getAll(...refs);\nfor (const snap of snaps) tx.update(snap.ref, data);",
+    callback:
+      "const found = await projectRef(db, id).collection(RECORD_COLLECTIONS.events).where('kind', '==', 'note').get();\nfound.docs.forEach((doc) => { tx.delete(doc.ref); });",
+    paired:
+      "const [project, events] = await Promise.all([projectRef(db, id).get(), projectRef(db, id).collection(RECORD_COLLECTIONS.events).get()]);\ntx.set(events.docs[0].ref, data);",
+    added:
+      "await projectRef(db, id).collection(RECORD_COLLECTIONS.events).add(data);",
+  };
+  const fine = {
+    reads:
+      "const found = await projectRef(db, id).collection(RECORD_COLLECTIONS.events).get();\nconst byId = new Map();\nfor (const doc of found.docs) byId.set(doc.id, doc.data());\nreturn byId;",
+    elsewhere:
+      "const [project, events] = await Promise.all([projectRef(db, id).get(), projectRef(db, id).collection(RECORD_COLLECTIONS.events).get()]);\nif (events.docs.length) tx.set(project.ref, data);",
+    otherRef:
+      "const ref = child(db, id, RECORD_COLLECTIONS.sources, data.id);\nconst source = (await tx.get(ref)).data();\ntx.set(db.collection(RECORD_COLLECTIONS.sourceKeys).doc(source.key), data);",
+  };
+  const root = await fixture(
+    Object.fromEntries([
+      ...Object.entries({ ...around, ...fine }).map(([name, body]) => [
+        `${store}/${name}Store.ts`,
+        write(body),
+      ]),
+      [`${store}/evidenceStore.ts`, write(around.direct)],
+      [`${store}/any.test.ts`, write(around.direct)],
+    ]),
+  );
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "evidence-write-skips-mark")
+      .map((item) => item.file)
+      .sort(),
+    Object.keys(around)
+      .map((name) => `${store}/${name}Store.ts`)
+      .sort(),
+  );
 });

@@ -37,6 +37,24 @@ function fieldAt(data: DocumentData | undefined, field: string) {
     .reduce<DocumentData | undefined>((value, key) => value?.[key], data);
 }
 
+const EVIDENCE = /^(projectRecords\/[^/]+)\/record(?:Events|Sources|Facts)\//u;
+
+/**
+ * A commit that changes a project's evidence replaces the project's mark too
+ * (projectRecord/evidenceStore.ts), or what was kept from before it stays on
+ * screen. A test that wants a document already there uses `seed`.
+ */
+function assertMarked(written: readonly string[]) {
+  for (const path of written) {
+    const project = EVIDENCE.exec(path)?.[1];
+    if (project && !written.includes(`${project}/recordState/readings`)) {
+      throw new Error(
+        `${path} was written without its project's mark: write it with evidenceWriter() in projectRecord/evidenceStore.ts, or seed() it in a test`,
+      );
+    }
+  }
+}
+
 export function createFirestoreFixture() {
   const values = new Map<string, DocumentData>();
   const created: Array<{ path: string; data: DocumentData }> = [];
@@ -94,6 +112,7 @@ export function createFirestoreFixture() {
       collection: (name: string) => collection(`${path}/${name}`, reference),
       get: async () => snapshot(path),
       create: async (data: DocumentData) => {
+        assertMarked([path]);
         if (values.has(path)) {
           throw new Error(`Fixture create already exists: ${path}`);
         }
@@ -101,12 +120,14 @@ export function createFirestoreFixture() {
         values.set(path, data);
       },
       set: async (data: DocumentData, options?: { merge?: boolean }) => {
+        assertMarked([path]);
         values.set(
           path,
           options?.merge ? mergeFields(values.get(path), data) : data,
         );
       },
       update: async (data: DocumentData) => {
+        assertMarked([path]);
         if (!values.has(path)) {
           throw new Error(`Fixture update missing document: ${path}`);
         }
@@ -114,6 +135,7 @@ export function createFirestoreFixture() {
         values.set(path, mergeFields(values.get(path), data));
       },
       delete: async () => {
+        assertMarked([path]);
         values.delete(path);
         deleted.push(path);
       },
@@ -245,6 +267,7 @@ export function createFirestoreFixture() {
       operation: (tx: typeof transaction) => Promise<T>,
     ) => {
       const pending: Array<() => void> = [];
+      const written: string[] = [];
       const reads = new Map<string, DocumentData | undefined>();
       const tx: typeof transaction = {
         get: async (target) => {
@@ -261,19 +284,24 @@ export function createFirestoreFixture() {
         },
         getAll: async (...targets) => Promise.all(targets.map(tx.get)),
         create: (target, data) => {
+          written.push(target.path);
           pending.push(() => transaction.create(target, data));
         },
         set: (target, data, options) => {
+          written.push(target.path);
           pending.push(() => transaction.set(target, data, options));
         },
         update: (target, data) => {
+          written.push(target.path);
           pending.push(() => transaction.update(target, data));
         },
         delete: (target) => {
+          written.push(target.path);
           pending.push(() => transaction.delete(target));
         },
       };
       const result = await operation(tx);
+      assertMarked(written);
       if ([...reads].some(([path, value]) => values.get(path) !== value)) {
         throw new Error(
           "Fixture transaction conflict; retry semantics require the Firestore emulator",
@@ -310,8 +338,10 @@ export function createFirestoreFixture() {
     },
     batch: () => {
       const pending: Array<() => void> = [];
+      const written: string[] = [];
       return {
         delete: (target: { path: string }) => {
+          written.push(target.path);
           pending.push(() => transaction.delete(target));
         },
         set: (
@@ -319,12 +349,15 @@ export function createFirestoreFixture() {
           data: DocumentData,
           options?: { merge?: boolean },
         ) => {
+          written.push(target.path);
           pending.push(() => transaction.set(target, data, options));
         },
         update: (target: { path: string }, data: DocumentData) => {
+          written.push(target.path);
           pending.push(() => transaction.update(target, data));
         },
         commit: async () => {
+          assertMarked(written);
           for (const apply of pending) {
             apply();
           }
