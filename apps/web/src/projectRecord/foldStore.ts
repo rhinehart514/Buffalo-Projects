@@ -1,12 +1,15 @@
 import {
   recordEventSchema,
   recordSourceSchema,
+  recordStageSchema,
+  sourceKindSchema,
   type RecordProject,
 } from "@buffalo/schema";
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentReference, Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
-import { trendSchema } from "./contracts";
+import { trendDaySchema, trendSchema } from "./contracts";
 import {
   foldFacts,
   stateAt,
@@ -28,13 +31,19 @@ import { readingsRef, recordMark } from "./readingsCache";
  * are on it, the activity strip, today's trend line) is worked out per read.
  */
 
-/** Bump when foldFacts or CurrentFold changes meaning, so what was kept before a deploy refolds. */
-const FOLD_VERSION = 12;
+/**
+ * Bump when foldFacts or CurrentFold changes meaning or shape, so what was kept
+ * before a deploy refolds. foldStore.test.ts fails when they changed and this didn't.
+ */
+export const FOLD_VERSION = 12;
 
 const RECENT_EVENTS = 200;
 
-const stateDoc = (db: Firestore, projectId: string, id: "current" | "trend") =>
-  projectRef(db, projectId).collection(RECORD_COLLECTIONS.state).doc(id);
+export const stateDoc = (
+  db: Firestore,
+  projectId: string,
+  id: "current" | "trend",
+) => projectRef(db, projectId).collection(RECORD_COLLECTIONS.state).doc(id);
 
 export interface CurrentState {
   readonly state: ProjectState;
@@ -49,6 +58,83 @@ interface CurrentFold {
   readonly day: string;
   /** When the newest event it read was recorded. */
   readonly newest: string | null;
+}
+
+const factsSchema: z.ZodType<FoldedFacts> = z.object({
+  stage: recordStageSchema,
+  publicStage: recordStageSchema,
+  lastMovementAt: z.string().nullable(),
+  measures: z.array(
+    z.object({
+      name: z.string(),
+      value: z.number(),
+      unit: z.string(),
+      target: z.number().nullable(),
+      at: z.string(),
+    }),
+  ),
+  failingChecks: z.array(
+    z.object({
+      name: z.string(),
+      at: z.string(),
+      sourceId: z.string().nullable(),
+    }),
+  ),
+  checks: z.array(
+    z.object({
+      name: z.string(),
+      result: z.enum(["pass", "warn", "fail"]),
+      simulated: z.boolean(),
+      title: z.string(),
+      at: z.string(),
+    }),
+  ),
+  sources: z.array(z.object({ kind: sourceKindSchema, label: z.string() })),
+  days: z.array(z.tuple([z.number(), z.number()])),
+  seen: z.array(
+    z.object({
+      keyId: z.string(),
+      label: z.string(),
+      holderId: z.string(),
+      at: z.string(),
+      until: z.string().nullable(),
+    }),
+  ),
+});
+const foldSchema: z.ZodType<CurrentFold> = z.object({
+  facts: factsSchema,
+  trend: z.array(trendDaySchema),
+  day: z.string(),
+  newest: z.string().nullable(),
+});
+
+/** What was kept; null when it can't be read, and the project folds again. */
+function readFold(body: string): CurrentFold | null {
+  try {
+    return foldSchema.safeParse(JSON.parse(body)).data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Write one of a project's kept documents, unless the project is gone. A
+ * deletion clears them once more after the project itself (projectTreeStore.ts),
+ * so a read still running leaves nothing behind.
+ */
+async function setWhileThere(
+  db: Firestore,
+  projectId: string,
+  ref: DocumentReference,
+  data:
+    | ReturnType<typeof stored>
+    | { days: ReturnType<typeof storedTrendDay>[] },
+): Promise<void> {
+  await db.runTransaction(async (tx) => {
+    if ((await tx.get(projectRef(db, projectId))).exists) {
+      tx.set(ref, data);
+    }
+  });
 }
 
 const utcDay = (now: Date) => now.toISOString().slice(0, 10);
@@ -102,7 +188,9 @@ async function rememberDay(
     const days = trendWith(before, state, now);
     // Written only when today's line moved, so a screen polling doesn't write.
     if (!sameDay(days.at(-1), before.at(-1))) {
-      await ref.set({ days: days.map(storedTrendDay) });
+      await setWhileThere(db, projectId, ref, {
+        days: days.map(storedTrendDay),
+      });
     }
     return days;
   } catch {
@@ -155,9 +243,12 @@ export async function keepFold(
   mark: string | null,
 ): Promise<void> {
   if (fold) {
-    await stateDoc(db, projectId, "current")
-      .set(stored(fold, mark))
-      .catch(() => undefined);
+    await setWhileThere(
+      db,
+      projectId,
+      stateDoc(db, projectId, "current"),
+      stored(fold, mark),
+    ).catch(() => undefined);
   }
 }
 
@@ -225,12 +316,13 @@ async function intoToday(
       const before = trendSchema.parse(trends[index]?.get("days"));
       const trend = trendWith(before, stateAt(fold.facts, project, now), now);
       const next = { ...fold, trend, day: utcDay(now) };
+      // An update fails, and the whole commit with it, once a deletion took one.
+      batch.update(stateDoc(db, project.id, "current"), stored(next, mark));
       if (!sameDay(trend.at(-1), before.at(-1))) {
         batch.set(stateDoc(db, project.id, "trend"), {
           days: trend.map(storedTrendDay),
         });
       }
-      batch.set(stateDoc(db, project.id, "current"), stored(next, mark));
       rolled.push({ project, mark, fold: next });
     });
     await batch.commit().catch(() => undefined);
@@ -265,12 +357,17 @@ export async function currentStates(
     const current = snaps[index * 2];
     const mark = recordMark(snaps[index * 2 + 1]);
     marks.set(project.id, mark);
-    if (current?.get("fold") !== FOLD_VERSION || recordMark(current) !== mark) {
-      return;
+    const fold =
+      current?.get("fold") === FOLD_VERSION && recordMark(current) === mark
+        ? readFold(String(current.get("body")))
+        : null;
+    if (fold) {
+      (fold.day === utcDay(now) ? today : earlier).push({
+        project,
+        mark,
+        fold,
+      });
     }
-    // SAFETY: only `stored` writes it, from a CurrentFold, under this version.
-    const fold = JSON.parse(String(current.get("body"))) as CurrentFold;
-    (fold.day === utcDay(now) ? today : earlier).push({ project, mark, fold });
   });
   for (const { project, fold } of [
     ...today,

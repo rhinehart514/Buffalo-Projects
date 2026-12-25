@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
+
 import {
   EVENT_KIND_RULES,
   type EventInput,
+  type RecordEvent,
   type RecordSource,
 } from "@buffalo/schema";
 import type {
@@ -11,11 +14,13 @@ import type {
 } from "firebase-admin/firestore";
 import { describe, expect, it } from "vitest";
 
-import type { ActorGrant } from "./core";
+import { foldFacts, type ActorGrant } from "./core";
+import { FOLD_VERSION } from "./foldStore";
 import { writeSourceFacts } from "./sourceReadStore";
 import {
   attachSource,
   createProject,
+  deleteProject,
   detachSource,
   loadProject,
   personGrant,
@@ -150,8 +155,8 @@ describe("a list of projects", () => {
     expect(await read(tomorrow + HOUR_MS)).toEqual(kept);
 
     await note(claude, tomorrow + 2 * HOUR_MS);
-    // One folds again: its sources, events, latest and trend.
-    expect(await read(tomorrow + 3 * HOUR_MS)).toEqual({ one: 5, batched: 1 });
+    // One folds again: its sources, events, latest and trend, and that it is still there before each write.
+    expect(await read(tomorrow + 3 * HOUR_MS)).toEqual({ one: 7, batched: 1 });
     expect(await read(tomorrow + 4 * HOUR_MS)).toEqual(kept);
   });
 
@@ -442,6 +447,52 @@ describe("a kept state", () => {
     expect((await only(START + 2)).trend).toHaveLength(1);
   });
 
+  it.each(["{", "null", "{}", '{"day":"2026-10-20","newest":null,"trend":[]}'])(
+    "folds again when what was kept can't be read: %s",
+    async (body) => {
+      const { db, values, projectId, note, only } = await started(2);
+      await note(claude, START);
+      const before = await only(START + 1);
+      const path = statePath(projectId, "current");
+      values.set(path, { ...values.get(path), body });
+      expect(await readPortfolio(db, ana, at(START + 1))).toHaveLength(2);
+      expect(await only(START + 1)).toEqual(before);
+      expect(values.get(path)?.["body"]).not.toBe(body);
+    },
+  );
+
+  const left = (values: Map<string, unknown>, id: string) =>
+    [...values.keys()].filter((path) => path.includes(id));
+
+  it("isn't left behind by a fold still running when its project is deleted", async () => {
+    const { db, values, projectId, note } = await started();
+    await note(claude, START);
+    const racing = beforeTrend(db, () => deleteProject(db, ana, projectId));
+    await readPortfolio(racing, ana, at(START + 1));
+    expect(left(values, projectId)).toEqual([]);
+  });
+
+  it("isn't left behind by the first look of a day when its project is deleted", async () => {
+    const { db, values, projectId, only } = await started();
+    await only(START);
+    // SAFETY: only `batch` is replaced, by one whose project goes before it commits.
+    const racing = {
+      ...db,
+      batch: () => {
+        const batch = db.batch();
+        return {
+          ...batch,
+          commit: async () => {
+            await deleteProject(db, ana, projectId);
+            return batch.commit();
+          },
+        };
+      },
+    } as Firestore;
+    await readPortfolio(racing, ana, at(START + DAY_MS));
+    expect(left(values, projectId)).toEqual([]);
+  });
+
   it("reaches only the project's own people, and tells them nothing it didn't before", async () => {
     const { db, projectId, only } = await started();
     await only(START);
@@ -454,4 +505,76 @@ describe("a kept state", () => {
     );
     expect(Object.keys(brief.state)).not.toContain("days");
   });
+});
+
+it("bumps FOLD_VERSION when what is kept of a project changes", () => {
+  const source = (id: string, kind: RecordSource["kind"]): RecordSource => ({
+    id,
+    projectId: "p1",
+    kind,
+    key: `${kind}:${id}`,
+    label: id,
+    url: null,
+    countsPublicly: kind !== "payments",
+    attachedBy: { kind: "person", id: "ana" },
+    attachedAt: at(START).toISOString(),
+  });
+  const kinds: readonly [RecordEvent["kind"], string, RecordEvent["data"]][] = [
+    ["commit", "repo", null],
+    ["note", "", null],
+    ["focus", "", { paths: [] }],
+    ["deploy", "repo", null],
+    ["check", "site", { name: "home", result: "fail", simulated: false }],
+    ["check", "", { name: "board", result: "pass", simulated: true }],
+    ["measure", "", { name: "users", value: 4, unit: "", target: 9 }],
+    ["order", "money", { amount: 20, currency: "USD", live: true }],
+    ["project", "", null],
+  ];
+  const events = Array.from({ length: 27 }, (_, i): RecordEvent => {
+    const [kind, sourceId, data] = kinds[i % kinds.length]!;
+    const time = START - i * 7 * HOUR_MS;
+    return {
+      id: `e${i}`,
+      projectId: "p1",
+      kind,
+      title: `Event ${i}`,
+      body: null,
+      at: at(time - (i % 3) * DAY_MS).toISOString(),
+      recordedAt: at(time).toISOString(),
+      actor: sourceId
+        ? { kind: "source", sourceId, adapter: "github" }
+        : claude.actor,
+      holderId: null,
+      sourceId: sourceId || null,
+      url: null,
+      data,
+      contentHash: "0".repeat(64),
+      supersedeKey: EVENT_KIND_RULES[kind].supersedes
+        ? `${kind}|${i % 2}`
+        : null,
+      loopId: null,
+      expiresAt:
+        kind === "focus" ? at(time + 30 * MINUTE_MS).toISOString() : null,
+      published: false,
+    };
+  });
+  const sources = [
+    source("repo", "repo"),
+    source("site", "site"),
+    source("money", "payments"),
+  ];
+  const digest = createHash("sha256")
+    .update(
+      JSON.stringify([
+        foldFacts({ sources, events }),
+        foldFacts({ sources: sources.slice(0, 1), events: events.slice(0, 4) }),
+        foldFacts({ sources: [], events: [] }),
+      ]),
+    )
+    .digest("hex")
+    .slice(0, 16);
+  expect(
+    { version: FOLD_VERSION, digest },
+    "What is kept changed: bump FOLD_VERSION in foldStore.ts, then put both here, or states kept before the deploy keep the old meaning",
+  ).toEqual({ version: 12, digest: "f00306b9a2a20e17" });
 });
