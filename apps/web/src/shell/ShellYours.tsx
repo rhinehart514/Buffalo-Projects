@@ -58,13 +58,13 @@ export function YoursStrip() {
   const yours = useShellYours();
   const strip = yours?.strip ?? EMPTY_STRIP;
   let says: ReactNode = null;
-  if (yours && !yours.sourced) {
+  if (yours?.sourced === false) {
     says = (
       <Link href={`${PROJECTS_PATH}?view=sources`} className={styles["ask"]}>
         Connect GitHub or your site to count your days
       </Link>
     );
-  } else if (yours) {
+  } else if (yours?.sourced) {
     says = (
       <>
         <b>{yours.daysWorked}</b> of {STRIP_DAYS} days worked
