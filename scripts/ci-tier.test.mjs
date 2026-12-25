@@ -44,6 +44,7 @@ test("dependencies, config, contracts and data get everything", () => {
     "apps/web/src/adapters/mcp/publicServer.ts",
     "apps/web/src/adapters/mcp/publicTools.json",
     "apps/web/src/composition/securityHeaders.json",
+    "apps/web/src/lib/http/gzippedPaths.json",
     "apps/web/src/data/jobs.json",
     "scripts/check-plan.mjs",
     "apps/web/scripts/route-layouts-intended.json",

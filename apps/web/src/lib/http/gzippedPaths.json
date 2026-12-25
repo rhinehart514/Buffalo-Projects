@@ -1,0 +1,30 @@
+[
+  { "path": "/sitemap.xml", "type": "application/xml" },
+  { "path": "/llms.txt", "type": "text/plain; charset=utf-8" },
+  { "path": "/data/jobs/jobs.csv", "type": "text/csv; charset=utf-8" },
+  { "path": "/data/jobs/history.csv", "type": "text/csv; charset=utf-8" },
+  {
+    "path": "/events/calendar.ics",
+    "type": "text/calendar; charset=utf-8",
+    "unlessQuery": ["topic", "holiday"]
+  },
+  {
+    "path": "/events/feed.json",
+    "type": "application/feed+json; charset=utf-8",
+    "unlessQuery": ["topic"]
+  },
+  {
+    "path": "/events/feed.xml",
+    "type": "application/rss+xml; charset=utf-8",
+    "unlessQuery": ["topic"]
+  },
+  {
+    "path": "/funding/feed.json",
+    "type": "application/feed+json; charset=utf-8"
+  },
+  { "path": "/funding/feed.xml", "type": "application/rss+xml; charset=utf-8" },
+  { "path": "/api/jobs", "type": "application/json" },
+  { "path": "/api/jobs/sources", "type": "application/json" },
+  { "path": "/api/events", "type": "application/json" },
+  { "path": "/api/map/neighborhoods", "type": "application/json" }
+]
