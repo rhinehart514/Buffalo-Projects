@@ -101,6 +101,17 @@ describe("candidate generators", () => {
     ]);
   });
 
+  it("shares a K written once after a range, and only when it fits", () => {
+    expect(
+      moneyCandidates("GRADE: 3 ($39-48K annually). A $500 - 1K bonus.").map(
+        ({ low, high }) => [low, high],
+      ),
+    ).toEqual([
+      [39_000, 48_000],
+      [500, 1_000],
+    ]);
+  });
+
   it("finds years of experience in digits and words, and skips N-year degrees", () => {
     const text =
       "Four (4) years of experience. 2 to 3 years in logistics. 5+ years leading teams. A 4-year degree. Must be 18 years of age.";

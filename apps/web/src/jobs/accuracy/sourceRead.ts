@@ -742,6 +742,8 @@ function readPage(html: string, pageUrl: string): SourceObservation {
   });
 }
 
+const DOCUMENT_PATH = /\.(?:pdf|docx?|rtf|odt)$/iu;
+
 async function readUrl(
   url: string,
   options: CollectorFetchOptions,
@@ -749,6 +751,9 @@ async function readUrl(
   const api = await readApi(url, options);
   if (api !== null && api !== "blocked") {
     return api;
+  }
+  if (DOCUMENT_PATH.test(new URL(url).pathname)) {
+    return unverifiable("document", "The posting is a PDF or Word file.");
   }
   let page: { text: string; url: string };
   try {

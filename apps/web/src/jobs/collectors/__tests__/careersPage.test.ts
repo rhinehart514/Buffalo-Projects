@@ -131,7 +131,11 @@ describe("careers-page collector", () => {
     );
 
     expect(result.status).toBe("complete");
-    expect(result.jobs.map((job) => job.title)).toEqual(titles);
+    // The Texas job is an opening, and not one for this region.
+    expect(result.jobs.map((job) => job.title)).toEqual(
+      titles.filter((title) => !title.includes("Texas")),
+    );
+    expect(result.evidence?.outOfScopeCount).toBe(1);
     for (const refused of [
       "Night Cook",
       "General Application",
@@ -141,7 +145,7 @@ describe("careers-page collector", () => {
     ]) {
       expect(asked).not.toContain(refused);
     }
-    const [welder, buyer, counselor, sales, aide] = result.jobs;
+    const [welder, buyer, counselor, aide] = result.jobs;
     expect(welder).toMatchObject({
       externalId: "pipe-welder",
       url: "https://acme.example.com/files/welder.pdf",
@@ -158,10 +162,9 @@ describe("careers-page collector", () => {
       employmentType: "full_time",
       url: `${PAGE}?opening=counselor-i`,
     });
-    expect(sales?.location).toBe("Texas");
     // A shared application form is not either posting's address.
     expect(aide?.url).toBe(`${PAGE}?opening=teacher-aide`);
-    expect(new Set(result.jobs.map((job) => job.applicationUrl)).size).toBe(5);
+    expect(new Set(result.jobs.map((job) => job.applicationUrl)).size).toBe(4);
   });
 
   it("reads a title written twice as one job", async () => {

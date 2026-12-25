@@ -7,11 +7,19 @@ const NOISE_SELECTOR =
   "script, style, noscript, svg, iframe, nav, header, footer, form, [aria-hidden='true']";
 
 /**
+ * Style blocks are noise here, and jsdom's parser throws on some real ones
+ * ("border: inherit"), which would end a whole refresh over one page.
+ */
+const STYLE_BLOCK = /<style\b[^>]*>[\s\S]*?<\/style\s*>/giu;
+
+/**
  * Reduces an HTML page to Markdown the model can read. Links become absolute so
  * an extracted event URL can be checked against the same text.
  */
 export function htmlToMarkdown(html: string, pageUrl: string): string {
-  const { document } = new JSDOM(html, { url: pageUrl }).window;
+  const { document } = new JSDOM(html.replace(STYLE_BLOCK, " "), {
+    url: pageUrl,
+  }).window;
   for (const node of document.querySelectorAll(NOISE_SELECTOR)) {
     node.remove();
   }
@@ -41,7 +49,7 @@ export function htmlToMarkdown(html: string, pageUrl: string): string {
  * in URLs don't make an unchanged page read as new.
  */
 export function htmlToText(html: string): string {
-  const { document } = new JSDOM(html).window;
+  const { document } = new JSDOM(html.replace(STYLE_BLOCK, " ")).window;
   for (const node of document.querySelectorAll(NOISE_SELECTOR)) {
     node.remove();
   }

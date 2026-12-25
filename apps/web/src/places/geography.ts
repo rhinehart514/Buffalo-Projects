@@ -163,6 +163,25 @@ export function isOutsideNewYork(text: string): boolean {
   });
 }
 
+/**
+ * True when the text plainly names somewhere other than Western New York: a
+ * state ("Texas", "Warren, PA") or another New York city ("Albany, NY"), with
+ * no WNY place beside it. Words that name no state ("Main campus") are not.
+ */
+export function namesPlaceElsewhere(text: string): boolean {
+  const parts = text.split(/;|\bor\b|\//u).map((part) => part.trim());
+  return (
+    !parts.some((part) => isWnyLocationText(part)) &&
+    parts.some((part) => {
+      const alone = usStateCode(part);
+      return (
+        (alone !== null && alone !== "NY") ||
+        statesNamed(separateStateCode(part)).length > 0
+      );
+    })
+  );
+}
+
 // Workday summarizes multi-location postings as "3 Locations"; only the
 // detail page can say whether one of them is in WNY.
 const UNRESOLVED_LOCATION_PATTERN = /^\s*\d+\s+locations?\s*$/i;

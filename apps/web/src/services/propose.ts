@@ -165,7 +165,12 @@ export function moneyCandidates(
 ): MoneyCandidate[] {
   const spans: (Span & { low: number; high: number | null })[] = [];
   for (const match of source.matchAll(MONEY)) {
-    const low = amount(match[1], match[2], match[3]);
+    // "$39-48K" shares the K; "$500 - 1K" does not.
+    const shared =
+      !match[3] &&
+      match[6] &&
+      Number(match[1]?.replace(/,/g, "")) <= Number(match[4]);
+    const low = amount(match[1], match[2], shared ? match[6] : match[3]);
     if (low === null) {
       continue;
     }

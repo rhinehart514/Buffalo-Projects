@@ -49,6 +49,8 @@ const UNVERIFIABLE_REASONS = [
   "unreachable",
   /** The page renders in the browser and serves no readable posting. */
   "js-only",
+  /** The posting is a PDF or Word file, which this reader does not open. */
+  "document",
   "redirected-off-host",
   /** The source's robots.txt disallows, or would not say whether it allows, the read. */
   "robots-disallowed",

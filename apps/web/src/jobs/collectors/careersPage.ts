@@ -47,6 +47,7 @@ import {
   CollectorError,
   fetchTextWithStatus,
 } from "@/lib/http/collectionTransport";
+import { namesPlaceElsewhere } from "@/places/geography";
 
 const careersPageConfig = {
   pageUrl: z.string(),
@@ -433,6 +434,7 @@ export async function collectCareersPageJobsResult(
   const jobs: RawJobPosting[] = [];
   const ids = new Map<string, number>();
   const notes: string[] = [];
+  let outOfScopeCount = 0;
   let pagesFetched = 1;
   let detailsLeft = boundedInteger(config.maxDetailPages, 25, 50);
   for (const { title, body, own } of found) {
@@ -467,6 +469,17 @@ export async function collectCareersPageJobsResult(
     );
     const location =
       statedLocation(title.title, body) ?? detail?.location ?? null;
+    // A local employer's page can still list a job in Texas or Albany, in the
+    // job's place or only in its title.
+    if (
+      [location, title.title.split(/\s[–—-]\s/u).at(-1)].some(
+        (place) =>
+          typeof place === "string" && namesPlaceElsewhere(place),
+      )
+    ) {
+      outOfScopeCount += 1;
+      continue;
+    }
     jobs.push(
       posting({
         externalId,
@@ -517,5 +530,13 @@ export async function collectCareersPageJobsResult(
       ),
     ]);
   }
-  return result(jobs, "complete", pagesFetched, fetched.status, [], notes);
+  const read = result(
+    jobs,
+    "complete",
+    pagesFetched,
+    fetched.status,
+    [],
+    notes,
+  );
+  return { ...read, evidence: { ...read.evidence, outOfScopeCount } };
 }
