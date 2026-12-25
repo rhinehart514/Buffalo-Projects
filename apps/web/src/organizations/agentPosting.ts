@@ -2,7 +2,11 @@ import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
 
-import type { Firestore, Transaction } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type Firestore,
+  type Transaction,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import {
@@ -22,12 +26,16 @@ import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import { postedJobPath } from "@/jobs/jobSlugs";
 import { publicPageUrl } from "@/lib/publicPages";
 import {
+  adjustmentAnswer,
   adjustmentDocumentId,
   adjustmentSchema,
   answeredByValue,
   type OrganizationAdjustment,
 } from "@/organizationRecord/adjustmentContracts";
-import type { OrganizationRecordV1 } from "@/organizationRecord/contracts";
+import type {
+  OrganizationGrantV1,
+  OrganizationRecordV1,
+} from "@/organizationRecord/contracts";
 import {
   offeringFieldsSchema,
   offeringSchema,
@@ -55,6 +63,8 @@ import { DAY_MS } from "@/time/duration";
  * organizationsV2/{id}/agentPosting/{keyId}   the switches that are on
  * organizationsV2/{id}/agentChanges/{id}      what agents changed
  * organizationsV2/{id}/agentSyncs/{hash}      answers, for a repeated call
+ * agentPostingPeople/{uid}                    where an account is named in
+ *                                             these, so deletion finds it
  */
 
 /** Off until AGENT_JOB_POSTING_OPEN=1: no switch, no tool, no route. */
@@ -65,6 +75,7 @@ export function agentJobPostingOpen(): boolean {
 const SWITCHES = "agentPosting";
 const CHANGES = "agentChanges";
 const SYNCS = "agentSyncs";
+const PEOPLE = "agentPostingPeople";
 /** Read and written by every sync, so two at once take turns. */
 const SYNC_TURN = "turn";
 const CHANGES_SHOWN = 20;
@@ -89,12 +100,30 @@ export interface PostingAgent {
   readonly holderId: string;
 }
 
+/**
+ * Notes that this Organization's records name an account. Deletion reads it,
+ * so it reaches them whatever became of the person's grant.
+ */
+function noteNamed(
+  tx: Transaction,
+  db: Firestore,
+  uid: string,
+  organizationId: string,
+) {
+  tx.set(
+    db.collection(PEOPLE).doc(uid),
+    { organizationIds: FieldValue.arrayUnion(organizationId) },
+    { merge: true },
+  );
+}
+
 const switchSchema = z.object({
   keyId: z.string(),
   holderId: z.string(),
   agentName: z.string(),
   onAt: z.string(),
-  teamStamp: z.string().nullable(),
+  /** The grant and team place it was turned on from; either changing ends it. */
+  stamp: z.string(),
 });
 
 const changeSchema = z.object({
@@ -141,6 +170,12 @@ export interface RoleSyncResult {
   readonly confirmed: readonly SyncedJob[];
   readonly unchanged: number;
   readonly refused: readonly { readonly job: string; readonly why: string }[];
+  /** Listed, but someone took them down: they stay down, with what to do. */
+  readonly stayedDown: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly why: string;
+  }[];
   /** Open jobs left up although the list didn't name them. */
   readonly kept: readonly { readonly job: string; readonly why: string }[];
   readonly message: string;
@@ -166,6 +201,9 @@ const resultSchema = z.object({
   confirmed: z.array(syncedSchema),
   unchanged: z.number(),
   refused: z.array(reasonSchema),
+  stayedDown: z.array(
+    z.object({ id: z.string(), title: z.string(), why: z.string() }),
+  ),
   kept: z.array(reasonSchema),
   message: z.string(),
 });
@@ -309,12 +347,22 @@ export function createAgentPosting(
     return db.collection(ORGANIZATIONS_COLLECTION).doc(organizationId);
   }
 
+  /**
+   * A grant revoked and given back, or a place on the team left and retaken,
+   * is new access: the switch turned on under the old one is off.
+   */
+  const stampOf = (grant: OrganizationGrantV1, teamStamp: string | null) =>
+    [grant.id, grant.revision, grant.updatedAt, teamStamp ?? ""].join(" ");
+
   /** The person's grant on a public Organization that lists jobs here. */
   async function authorize(
     tx: Transaction,
     organizationId: string,
     uid: string,
-  ): Promise<OrganizationRecordV1> {
+  ): Promise<{
+    organization: OrganizationRecordV1;
+    grant: OrganizationGrantV1;
+  }> {
     const { organization, decision } = await readOrganizationAuthority(
       tx,
       db,
@@ -322,10 +370,10 @@ export function createAgentPosting(
       { subjectId: uid, kind: "person" },
       "publish",
     );
-    if (!organization || !decision.allowed) {
+    if (!organization || !decision.allowed || !decision.grant) {
       throw new OrganizationTeamError("Organization unavailable.", 404);
     }
-    return organization;
+    return { organization, grant: decision.grant };
   }
 
   function refuseUnlisted(organization: OrganizationRecordV1) {
@@ -358,8 +406,18 @@ export function createAgentPosting(
     if (!stored || stored.holderId !== agent.holderId) {
       return null;
     }
+    const { decision } = await readOrganizationAuthority(
+      tx,
+      db,
+      organizationId,
+      { subjectId: agent.holderId, kind: "person" },
+      "publish",
+    );
     const now = await holder(tx, organizationId, agent.holderId, agent.keyId);
-    return now && now.teamStamp === stored.teamStamp
+    return decision.allowed &&
+      decision.grant &&
+      now &&
+      stampOf(decision.grant, now.teamStamp) === stored.stamp
       ? { ...stored, agentName: now.name }
       : null;
   }
@@ -391,7 +449,11 @@ export function createAgentPosting(
     }
     const target = root(organizationId).collection(SWITCHES).doc(keyId);
     await db.runTransaction(async (tx) => {
-      const organization = await authorize(tx, organizationId, person.uid);
+      const { organization, grant } = await authorize(
+        tx,
+        organizationId,
+        person.uid,
+      );
       if (!on) {
         // Anyone on the team can stop any agent.
         tx.delete(target);
@@ -405,6 +467,7 @@ export function createAgentPosting(
           403,
         );
       }
+      noteNamed(tx, db, person.uid, organizationId);
       tx.set(
         target,
         switchSchema.parse({
@@ -412,7 +475,7 @@ export function createAgentPosting(
           holderId: person.uid,
           agentName: held.name,
           onAt: now.toISOString(),
-          teamStamp: held.teamStamp,
+          stamp: stampOf(grant, held.teamStamp),
         }),
       );
     });
@@ -485,7 +548,11 @@ export function createAgentPosting(
     }
     const base = root(organizationId);
     const organization = await db.runTransaction(async (tx) => {
-      const found = await authorize(tx, organizationId, person.uid);
+      const { organization: found } = await authorize(
+        tx,
+        organizationId,
+        person.uid,
+      );
       const ref = base.collection(CHANGES).doc(changeId);
       const change = changeSchema.safeParse((await tx.get(ref)).data()).data;
       if (!change) {
@@ -543,6 +610,7 @@ export function createAgentPosting(
           tx.delete(adjustmentRef);
         }
       }
+      noteNamed(tx, db, person.uid, organizationId);
       tx.update(ref, { undoneAt: at, undoneBy: person.uid });
       return found;
     });
@@ -573,7 +641,11 @@ export function createAgentPosting(
     );
     const at = now.toISOString();
     const outcome = await db.runTransaction(async (tx) => {
-      const organization = await authorize(tx, organizationId, agent.holderId);
+      const { organization } = await authorize(
+        tx,
+        organizationId,
+        agent.holderId,
+      );
       const on = await liveSwitch(tx, organizationId, agent);
       if (!on) {
         throw new OrganizationTeamError(
@@ -643,6 +715,7 @@ export function createAgentPosting(
         confirmed: [] as SyncedJob[],
         unchanged: 0,
         refused: [] as { job: string; why: string }[],
+        stayedDown: [] as { id: string; title: string; why: string }[],
         kept: [] as { job: string; why: string }[],
       };
       const writes: Array<() => void> = [];
@@ -684,6 +757,11 @@ export function createAgentPosting(
           undoneBy: null,
         });
         writes.push(() => tx.set(base.collection(CHANGES).doc(id), change));
+        // Whoever said what an Undo would put back is named in it.
+        const said = beforeAdjustment?.updatedBy;
+        if (said && !said.includes(":") && said !== agent.holderId) {
+          writes.push(() => noteNamed(tx, db, said, organizationId));
+        }
       };
       /** The employer's one answer about a job, as the page's buttons give it. */
       const answer = (
@@ -761,6 +839,52 @@ export function createAgentPosting(
         );
       };
 
+      const onPage = publicPageUrl(`/organizations/${organization.slug}`);
+      /**
+       * Why this list may not put a job back up, or null when it may. Only a
+       * job this agent closed by leaving it off, and nobody touched since, is
+       * its to reopen. A person's takedown outlasts an agent's older list.
+       */
+      async function heldDown(
+        offering: OrganizationOffering,
+      ): Promise<string | null> {
+        const draft = drafts.includes(offering);
+        if (openIds.has(offering.id)) {
+          return null;
+        }
+        const history = (
+          await tx.get(
+            base.collection(CHANGES).where("offeringId", "==", offering.id),
+          )
+        ).docs.flatMap((doc) => {
+          const parsed = changeSchema.safeParse(doc.data());
+          return parsed.success ? [parsed.data] : [];
+        });
+        if (draft) {
+          return history.some(
+            (change) => change.kind === "posted" && change.undoneAt !== null,
+          )
+            ? `your team undid its posting. If it is open, a person can press Post it on it at ${onPage}.`
+            : null;
+        }
+        const { current: said } = adjustmentRefOf(offering.id);
+        if (said && adjustmentAnswer(said)?.answer === "filled") {
+          return `it was marked filled. If it is open again, a person can press Still hiring on it at ${onPage}.`;
+        }
+        if (offering.state !== "closed") {
+          return `nobody said it was still open, so it came down. A person can press Still hiring on it at ${onPage}.`;
+        }
+        return history.some(
+          (change) =>
+            change.kind === "closed" &&
+            change.keyId === agent.keyId &&
+            change.undoneAt === null &&
+            change.offeringRevision === offering.revision,
+        )
+          ? null
+          : `it was taken down. If it is open again, a person can choose Edit on it, then Post it, at ${onPage}.`;
+      }
+
       const titles = new Set<string>();
       for (const [index, opening] of request.openings.entries()) {
         const label = opening.title ?? opening.id ?? `opening ${index + 1}`;
@@ -781,6 +905,15 @@ export function createAgentPosting(
         titles.add(key);
         if (current) {
           named.add(current.id);
+          const why = await heldDown(current);
+          if (why) {
+            result.stayedDown.push({
+              id: current.id,
+              title: nameOf(current),
+              why,
+            });
+            continue;
+          }
         }
         const built = fieldsFor(opening, current);
         if ("why" in built) {
@@ -885,8 +1018,7 @@ export function createAgentPosting(
       }
 
       const down = result.closed.length + result.filled.length;
-      const page = publicPageUrl(`/organizations/${organization.slug}`);
-      const head = { replayed: false, organizationId, page };
+      const head = { replayed: false, organizationId, page: onPage };
       const large =
         down > 0 &&
         (request.openings.length === 0 ||
@@ -905,6 +1037,7 @@ export function createAgentPosting(
             confirmed: [],
             unchanged: 0,
             refused: result.refused,
+            stayedDown: result.stayedDown,
             kept: [],
             message: `Nothing changed. This would take down ${down} of ${open.length} open jobs. Check you sent the whole list; if those jobs really are gone, send it again with allowLargeDrop: true.`,
           },
@@ -915,9 +1048,9 @@ export function createAgentPosting(
         ...result,
         applied: true,
         message:
-          result.refused.length > 0
-            ? "Done, except what is in refused. Tell your person why, and never fill a gap yourself."
-            : `Done. Your person can see and undo each change at ${page}.`,
+          result.refused.length + result.stayedDown.length > 0
+            ? "Done, except what is in refused and stayedDown. Tell your person why, and never fill a gap yourself."
+            : `Done. Your person can see and undo each change at ${onPage}.`,
       };
       for (const write of writes) {
         write();
@@ -953,7 +1086,11 @@ export async function forgetAgentPosting(
   uid: string,
   organizationIds: readonly string[],
 ): Promise<void> {
-  for (const id of new Set(organizationIds)) {
+  const person = db.collection(PEOPLE).doc(uid);
+  const noted = z
+    .object({ organizationIds: z.array(z.string()) })
+    .safeParse((await person.get()).data()).data?.organizationIds;
+  for (const id of new Set([...organizationIds, ...(noted ?? [])])) {
     const base = db.collection(ORGANIZATIONS_COLLECTION).doc(id);
     const changes = base.collection(CHANGES);
     const [switches, syncs, made, undone, said] = await Promise.all([
@@ -993,4 +1130,5 @@ export async function forgetAgentPosting(
       }),
     );
   }
+  await person.delete();
 }
