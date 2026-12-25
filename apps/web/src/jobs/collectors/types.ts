@@ -35,6 +35,17 @@ export interface CollectorEvidence {
   notes?: string[];
 }
 
+export interface ListedPage {
+  url: string;
+  /** The date the listing gives the page, as written; null when it gives none. */
+  lastmod: string | null;
+}
+
+export interface KnownOutsidePages {
+  /** The listed pages that need no read this run. */
+  skip(listed: readonly ListedPage[]): ReadonlySet<string>;
+}
+
 /** Source metadata accepted by all adapters; absent values stay absent/null. */
 export interface CollectorSourceOptions {
   opportunityKind?: OpportunityKind;
@@ -50,10 +61,17 @@ export interface CollectorSourceOptions {
   platform?: string | null;
   /** Listings whose stated location fails this are skipped before their detail read. */
   listingInScope?: (locationsText: string | null) => boolean;
+  /** Listed pages an earlier run read as outside WNY, for listings that name no place. */
+  outsidePostings?: KnownOutsidePages;
 }
 
 export interface CollectorResult {
   jobs: RawJobPosting[];
+  /**
+   * Postings the source still lists that an earlier run read as outside WNY.
+   * They were not read again, and count as observed like the ones in `jobs`.
+   */
+  knownOutsideCount?: number;
   status: CollectorStatus;
   partial: boolean;
   truncated: boolean;
