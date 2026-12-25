@@ -14,6 +14,7 @@ import {
   type ActorGrant,
 } from "./core";
 import { writeInternalEvent } from "./eventLogStore";
+import { evidenceWriter } from "./evidenceStore";
 import { mayWait, waitingRepoRef } from "./sourceProofStore";
 import { attachSource, loadProject, unconfirmedCopies } from "./store";
 
@@ -116,7 +117,7 @@ async function settleSource(
       .doc(sha256(source.key));
     const claimed = await tx.get(keyRef);
     if (claimed.exists && claimed.get("projectId") !== projectId) {
-      tx.delete(ref);
+      evidenceWriter(tx, db, projectId).delete("sources", sourceId);
       tx.delete(waitingRepoRef(db, source.key, projectId));
       writeInternalEvent(
         tx,
@@ -140,7 +141,7 @@ async function settleSource(
     const { proof, ...confirmed } = source;
     tx.set(keyRef, { key: source.key, projectId, sourceId: source.id });
     tx.delete(waitingRepoRef(db, source.key, projectId));
-    tx.set(ref, confirmed);
+    evidenceWriter(tx, db, projectId).set("sources", sourceId, confirmed);
     writeInternalEvent(
       tx,
       db,

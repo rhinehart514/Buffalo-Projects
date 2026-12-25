@@ -18,6 +18,7 @@ import {
   storedEventId,
   type ActorGrant,
 } from "./core";
+import { evidenceWriter, sourceFactsOf } from "./evidenceStore";
 import { loadProject, readProjectSources } from "./store";
 
 /*
@@ -59,9 +60,6 @@ export async function readSourcedEvents(
   });
 }
 
-/** Facts a source showed that are words, not numbers or events: language, license, a price. */
-const SOURCE_FACTS = "recordFacts";
-
 /** Where the nightly read of every source left off. */
 const READ_CURSORS = "recordReadCursors";
 
@@ -87,9 +85,13 @@ export async function writeSourceFacts(
 ): Promise<void> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "record");
-  await child(db, projectId, SOURCE_FACTS, facts.sourceId).set(
+  const batch = db.batch();
+  evidenceWriter(batch, db, projectId).set(
+    "facts",
+    facts.sourceId,
     sourceFactsSchema.parse(facts),
   );
+  await batch.commit();
 }
 
 /**
@@ -100,7 +102,7 @@ export async function readProjectFacts(
   db: Firestore,
   projectId: string,
 ): Promise<SourceFacts[]> {
-  const snap = await projectRef(db, projectId).collection(SOURCE_FACTS).get();
+  const snap = await sourceFactsOf(db, projectId).get();
   return snap.docs.flatMap((d) => {
     const facts = sourceFactsSchema.safeParse(d.data()).data;
     return facts ? [facts] : [];
@@ -117,10 +119,11 @@ export async function keepSourcePrivate(
   projectId: string,
   sourceId: string,
 ): Promise<void> {
-  await child(db, projectId, RECORD_COLLECTIONS.sources, sourceId).set(
-    { countsPublicly: false },
-    { merge: true },
-  );
+  const batch = db.batch();
+  evidenceWriter(batch, db, projectId).merge("sources", sourceId, {
+    countsPublicly: false,
+  });
+  await batch.commit();
 }
 
 /**
@@ -155,6 +158,7 @@ export async function addCommitAgents(
       ),
     );
     const snaps = await tx.getAll(...refs);
+    const write = evidenceWriter(tx, db, projectId);
     let changed = 0;
     snaps.forEach((snap, index) => {
       const input = commits[index]!;
@@ -165,7 +169,7 @@ export async function addCommitAgents(
         snap.get("data") === null &&
         snap.get("contentHash") === contentHash(without)
       ) {
-        tx.update(snap.ref, {
+        write.update("events", snap.id, {
           data: commitDataSchema.parse(input.data),
           contentHash: contentHash(input),
         });
