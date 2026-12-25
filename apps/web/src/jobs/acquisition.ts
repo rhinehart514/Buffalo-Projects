@@ -3,6 +3,7 @@ import {
   JOB_COLLECTORS,
   type RuntimeCollectorConfig,
 } from "./collectorAdapters";
+import type { CollectorOptions } from "./collectors/adapter";
 import type { CollectorResult } from "./collectors/types";
 import { jobSourcePolicy } from "./sourceRegistry";
 
@@ -30,7 +31,7 @@ function scopedConfig(config: RuntimeCollectorConfig): RuntimeCollectorConfig {
  */
 export async function collectConfiguredSource(
   config: RuntimeCollectorConfig,
-  options: CollectorFetchOptions = {},
+  options: CollectorOptions = {},
 ): Promise<CollectorResult> {
   const rateLimit = { waits: 0, waitMs: 0 };
   const result = await collectWithAdapter(scopedConfig(config), {

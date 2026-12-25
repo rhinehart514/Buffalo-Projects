@@ -191,11 +191,12 @@ async function configuredPartition(
   acceptDrop: boolean,
   rateLimitWaits: RefreshReport["rateLimitWaits"],
   collectSource: typeof collectConfiguredSource,
+  judge: { run: JevRunner | null; cache: ExtractionCache },
 ): Promise<CollectedSourcePartition> {
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
   try {
-    const result = await collectSource(config);
+    const result = await collectSource(config, { judge });
     if (result.evidence?.rateLimitWaits) {
       // A retried source adds its second attempt's waits to its first's.
       const earlier = rateLimitWaits[sourceId];
@@ -460,6 +461,7 @@ export async function refreshJobs({
       options.acceptDrop,
       rateLimitWaits,
       collectSource,
+      { run, cache: extractionCache },
     );
   const partitions = (
     await mapLimited(

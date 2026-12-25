@@ -253,6 +253,7 @@ How data reaches production: [operations](operations.md#refresh).
 - One zod contract per record type. Every reader (feed, API, JSON-LD, page, model) must produce records that pass it; downstream code cannot tell which produced one.
 - Code proposes candidate spans; Jev (TypeSafe's decision model) picks among them and never writes or quotes (`services/propose.ts`, `services/jev.ts`). Confidence gates live in one reviewed place, `jobs/decisionGates.ts`.
 - Code owns facts. A value from a model is kept only if its quote is in the page text (`services/groundedExtraction.ts`).
+- Openings an employer writes on its own page, with no hosted board: `jobs/collectors/careersPage.ts` (collector `careers-page`). JSON-LD JobPosting wins; otherwise code proposes title lines (`careersPageBlocks.ts`), Jev says which are open jobs (`careersPagePick.ts`). The refresh hands collectors the runner and cache as `judge`; without an answer the read is partial, never empty.
 - No OpenAI dependency, ever (`scripts/lint-workspace.mjs` refuses one). Failure of Jev falls back to deterministic code, never to a guess.
 - Shared judgment (`queries/searchJudgment.ts`, `lib/jevContract.ts`) only fills typed fields; callers validate and never take facts from the model.
 
