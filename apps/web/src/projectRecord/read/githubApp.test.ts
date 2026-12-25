@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import {
   githubAppInstallLink,
-  privateRepoToken,
+  privateRepoAccess,
   type GitHubAppConfig,
 } from "./githubApp";
 import { fakeWeb, json } from "./testWeb";
@@ -37,15 +37,15 @@ describe("a token for a private repository", () => {
   it("is made when the app is installed there and GitHub says the person can read it", async () => {
     const w = web();
     await expect(
-      privateRepoToken("ana/secret", ana, { config, fetcher: w.fetch }),
-    ).resolves.toBe("ghs_one");
+      privateRepoAccess("ana/secret", ana, { config, fetcher: w.fetch }),
+    ).resolves.toMatchObject({ token: "ghs_one" });
     await expect(
-      privateRepoToken(
+      privateRepoAccess(
         "ana/secret",
         { login: "bo", id: 12 },
         { config, fetcher: w.fetch },
       ),
-    ).resolves.toBe("ghs_one");
+    ).resolves.toMatchObject({ token: "ghs_one" });
     // GitHub is asked as the app, signed with its key, for under ten minutes.
     const [call] = w.calls;
     const [head = "", claims = "", signature = ""] = (
@@ -67,11 +67,32 @@ describe("a token for a private repository", () => {
     expect(w.calls.at(2)?.headers["authorization"]).toBe("Bearer ghs_one");
   });
 
+  it("says whether the owner allowed issues and pull requests, never guessing yes", async () => {
+    const granted = async (permissions?: Record<string, string>) => {
+      const w = web();
+      return privateRepoAccess("ana/secret", ana, {
+        config,
+        fetcher: (input, init) =>
+          String(input) === TOKENS
+            ? Promise.resolve(Response.json({ token: "ghs_one", permissions }))
+            : w.fetch(input, init),
+      });
+    };
+    expect(await granted()).toMatchObject({ issues: false, pulls: false });
+    expect(await granted({ issues: "read" })).toMatchObject({
+      issues: true,
+      pulls: false,
+    });
+    expect(
+      await granted({ issues: "read", pull_requests: "read" }),
+    ).toMatchObject({ issues: true, pulls: true });
+  });
+
   it("is refused to someone GitHub gives no access, or one GitHub doesn't know", async () => {
     const w = web();
     for (const login of ["cy", "nobody"]) {
       await expect(
-        privateRepoToken(
+        privateRepoAccess(
           "ana/secret",
           { login, id: 13 },
           { config, fetcher: w.fetch },
@@ -82,7 +103,7 @@ describe("a token for a private repository", () => {
 
   it("refuses permission granted to a different account that took the linked login", async () => {
     await expect(
-      privateRepoToken(
+      privateRepoAccess(
         "ana/secret",
         { login: "ana", id: 99 },
         {
@@ -96,13 +117,13 @@ describe("a token for a private repository", () => {
   it("is never made where the app isn't installed, or is suspended", async () => {
     const w = web();
     await expect(
-      privateRepoToken("ana/other", ana, { config, fetcher: w.fetch }),
+      privateRepoAccess("ana/other", ana, { config, fetcher: w.fetch }),
     ).resolves.toBeNull();
     // Not installed: nothing past the first question is asked.
     expect(w.calls).toHaveLength(1);
     const suspended = web({ id: 7, suspended_at: "2026-12-01T00:00:00Z" });
     await expect(
-      privateRepoToken("ana/secret", ana, {
+      privateRepoAccess("ana/secret", ana, {
         config,
         fetcher: suspended.fetch,
       }),

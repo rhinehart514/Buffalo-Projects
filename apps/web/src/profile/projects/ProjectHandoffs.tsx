@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HandOffSheet } from "./HandOffSheet";
 import styles from "./ProjectHandoffs.module.css";
+import { WaitingOn } from "./WaitingOn";
 
 import { Link } from "@/components/common/Link";
 import { SectionHead } from "@/components/patterns/PageHead";
@@ -107,6 +108,7 @@ export function ProjectHandoffs({
           ) : null
         }
       />
+      {value?.waitingOn ? <WaitingOn read={value.waitingOn} now={now} /> : null}
       {failed ? (
         <p className={styles["none"]} role="status">
           Handoffs didn’t load.{" "}

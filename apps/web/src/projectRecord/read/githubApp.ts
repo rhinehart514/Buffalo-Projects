@@ -2,9 +2,10 @@ import "server-only";
 
 // Reads a private repository as the Buffalo Projects GitHub App, once someone
 // who administers the repository has installed the app on it. The app asks
-// GitHub for read-only access (Contents, Metadata, Deployments), and a token
-// is made for one repository and one read, then dropped: nothing a person
-// holds is ever stored here.
+// GitHub for read-only access (Contents, Metadata, Deployments, and Issues and
+// Pull requests where its owner allowed them), and a token is made for one
+// repository and one read, then dropped: nothing a person holds is ever
+// stored here.
 //
 // Installing says GitHub may show us the repository. It does not say who on
 // Buffalo Projects it is for, so a token is only made for a person GitHub
@@ -82,7 +83,11 @@ const installationSchema = z.looseObject({
   id: z.number().int(),
   suspended_at: z.string().nullish(),
 });
-const tokenSchema = z.looseObject({ token: z.string().min(1) });
+const tokenSchema = z.looseObject({
+  token: z.string().min(1),
+  /** What this token may read, as GitHub says it: { issues: "read" }. */
+  permissions: z.record(z.string(), z.string()).default({}).catch({}),
+});
 /** "none" is not here: a person GitHub gives no access is a no. */
 const accessSchema = z.looseObject({
   permission: z.enum(["admin", "write", "read"]),
@@ -123,19 +128,28 @@ async function answer<T extends z.ZodType>(
   }
 }
 
+/** A token for one private repository, and which newer reads its owner allowed. */
+export interface PrivateRepoAccess {
+  readonly token: string;
+  readonly issues: boolean;
+  readonly pulls: boolean;
+}
+
 /**
  * A token that reads one private repository, or null. Made only when the app
  * is installed there and GitHub confirms access for the linked account ID; the
- * token reaches that repository alone and lasts an hour.
+ * token reaches that repository alone and lasts an hour. An installation from
+ * before the app asked for issues and pull requests keeps every other read:
+ * what it may not see is said, never assumed empty.
  */
-export async function privateRepoToken(
+export async function privateRepoAccess(
   fullName: string,
   identity: GitHubIdentity,
   deps: {
     readonly config: GitHubAppConfig;
     readonly fetcher?: typeof fetch | undefined;
   },
-): Promise<string | null> {
+): Promise<PrivateRepoAccess | null> {
   const name = repoFullName(fullName);
   if (!name) {
     return null;
@@ -175,5 +189,11 @@ export async function privateRepoToken(
     accessSchema,
   );
   // A different account may have taken the login since it was linked.
-  return access?.user.id === identity.id ? made.token : null;
+  return access?.user.id === identity.id
+    ? {
+        token: made.token,
+        issues: Object.hasOwn(made.permissions, "issues"),
+        pulls: Object.hasOwn(made.permissions, "pull_requests"),
+      }
+    : null;
 }

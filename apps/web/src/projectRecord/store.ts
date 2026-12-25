@@ -381,7 +381,10 @@ export async function detachSource(
       tx.delete(keyRef);
     }
     tx.delete(waitingRepoRef(db, source.key, projectId));
-    evidenceWriter(tx, db, projectId).delete("sources", sourceId);
+    const write = evidenceWriter(tx, db, projectId);
+    write.delete("sources", sourceId);
+    // What it showed goes with it: a private repository's titles and logins.
+    write.delete("facts", sourceId);
     // A key brought for this source is withdrawn with it.
     deleteSourceSecretIn(tx, db, sourceId);
     writeInternalEvent(

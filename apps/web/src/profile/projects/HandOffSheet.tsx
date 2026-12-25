@@ -23,6 +23,7 @@ import type {
   CreatedHandoff,
   HandoffTarget,
 } from "@/projectRecord/handoffStore";
+import { newIssueLink, numberedClosers } from "@/projectRecord/waitingOn";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -80,9 +81,18 @@ function doneWhenOf(
         ? { ...doneWhen, atLeast: value }
         : doneWhen;
     }
+    case "issue":
+    case "merge":
+      return { ...doneWhen, number: numberIn(typed) ?? doneWhen.number };
     case "check":
       return doneWhen;
   }
+}
+
+/** The number in "#12" or "12"; null for anything else. */
+function numberIn(typed: string): number | null {
+  const digits = /^#?([1-9]\d{0,8})$/u.exec(typed.trim())?.[1];
+  return digits ? Number(digits) : null;
 }
 
 function extraOf(closer: Closer | undefined): string {
@@ -123,6 +133,21 @@ export function HandOffSheet({
       ),
     [read.canHandTo, uid],
   );
+  const repos = useMemo(
+    () => read.waitingOn?.repos ?? [],
+    [read.waitingOn?.repos],
+  );
+  // A person types which issue or pull request; the numbered ones are for agents.
+  const closers = useMemo(
+    () => [
+      ...read.closers.filter(
+        ({ doneWhen }) =>
+          doneWhen.kind !== "issue" && doneWhen.kind !== "merge",
+      ),
+      ...numberedClosers(repos),
+    ],
+    [read.closers, repos],
+  );
   const [who, setWho] = useState<Who | null>(null);
   const [handle, setHandle] = useState("");
   const [name, setName] = useState("");
@@ -130,11 +155,10 @@ export function HandOffSheet({
   const [detail, setDetail] = useState("");
   // A commit is the evidence most asks end in; without a repo, the first closer.
   const [closerKey, setCloserKey] = useState(() => {
-    const commit = read.closers.findIndex((c) => c.doneWhen.kind === "commit");
-    return read.closers.length ? String(Math.max(commit, 0)) : ACCEPT;
+    const commit = closers.findIndex((c) => c.doneWhen.kind === "commit");
+    return closers.length ? String(Math.max(commit, 0)) : ACCEPT;
   });
-  const closer =
-    closerKey === ACCEPT ? undefined : read.closers[Number(closerKey)];
+  const closer = closerKey === ACCEPT ? undefined : closers[Number(closerKey)];
   const [extra, setExtra] = useState(() => extraOf(closer));
   const [needsPerson, setNeedsPerson] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -154,10 +178,23 @@ export function HandOffSheet({
     }
     return read.canHandTo[who.index]?.to ?? null;
   })();
-  const ready = Boolean(to && ask.trim());
+  const numbered =
+    closer?.doneWhen.kind === "issue" || closer?.doneWhen.kind === "merge"
+      ? closer.doneWhen
+      : null;
+  // Pressed by a person, on GitHub's own page: nothing here opens an issue.
+  const newIssueRepo =
+    numbered?.kind === "issue"
+      ? repos.find(
+          (repo) => repo.sourceId === numbered.sourceId && repo.newIssue,
+        )
+      : undefined;
+  const ready = Boolean(
+    to && ask.trim() && (!numbered || numberIn(extra) !== null),
+  );
 
   async function submit() {
-    if (!to || !ask.trim()) {
+    if (!to || !ready) {
       return;
     }
     setBusy(true);
@@ -363,13 +400,11 @@ export function HandOffSheet({
                 const key = event.target.value;
                 setCloserKey(key);
                 setExtra(
-                  extraOf(
-                    key === ACCEPT ? undefined : read.closers[Number(key)],
-                  ),
+                  extraOf(key === ACCEPT ? undefined : closers[Number(key)]),
                 );
               }}
             >
-              {read.closers.map((each, index) => (
+              {closers.map((each, index) => (
                 <option key={`${each.doneWhen.kind}-${index}`} value={index}>
                   {capital(doneWhenShort(each.words))}
                 </option>
@@ -377,11 +412,13 @@ export function HandOffSheet({
               <option value={ACCEPT}>I’ll accept it myself</option>
             </NativeSelect>
             <Field.Description>
-              {closer
-                ? "It closes itself when this shows up after now."
-                : read.closers.length
-                  ? "It stays open until you or they mark it done."
-                  : "Connect a repo or site to let evidence close it."}
+              {numbered?.kind === "merge"
+                ? "It closes itself when it merges after now. Closed without merging doesn’t count."
+                : closer
+                  ? "It closes itself when this shows up after now."
+                  : closers.length
+                    ? "It stays open until you or they mark it done."
+                    : "Connect a repo or site to let evidence close it."}
             </Field.Description>
           </Field.Root>
           {closer &&
@@ -395,6 +432,38 @@ export function HandOffSheet({
                 placeholder="login"
                 onChange={(event) => setExtra(event.target.value)}
               />
+            </Field.Root>
+          ) : numbered ? (
+            <Field.Root>
+              <Field.Label>
+                {numbered.kind === "issue"
+                  ? "The issue’s number"
+                  : "The pull request’s number"}
+              </Field.Label>
+              <Input
+                inputMode="numeric"
+                value={extra}
+                maxLength={10}
+                placeholder="12"
+                onChange={(event) => setExtra(event.target.value)}
+              />
+              {newIssueRepo ? (
+                <Field.Description>
+                  None yet?{" "}
+                  <a
+                    href={newIssueLink(
+                      newIssueRepo.repo,
+                      ask.trim(),
+                      detail.trim(),
+                    )}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Open a new issue on GitHub
+                  </a>
+                  , then type its number here.
+                </Field.Description>
+              ) : null}
             </Field.Root>
           ) : closer?.doneWhen.kind === "page" ? (
             <Field.Root>

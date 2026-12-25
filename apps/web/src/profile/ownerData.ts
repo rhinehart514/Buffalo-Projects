@@ -22,6 +22,7 @@ import type { Closer } from "@/projectRecord/doneWhen";
 import type { HandoffRead, HandoffTarget } from "@/projectRecord/handoffStore";
 import type { ProjectPage } from "@/projectRecord/publicRead";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import type { WaitingOnRead } from "@/projectRecord/waitingOn";
 import {
   clientRequest,
   ClientRequestError,
@@ -176,6 +177,8 @@ export interface HandoffsRead {
   readonly canHandTo: readonly HandoffTarget[];
   readonly closers: readonly Closer[];
   readonly people: People;
+  /** Left out by a server from before it was answered. */
+  readonly waitingOn?: WaitingOnRead;
 }
 
 /** Every handoff on a project, or only the open ones. */

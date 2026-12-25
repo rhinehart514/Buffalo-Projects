@@ -12,7 +12,8 @@ import { z } from "zod";
 import { type FactLine } from "../contracts";
 import { RecordRuleBroken, type PublicReader } from "../core";
 import { pageCheckName, SITE_CHECK } from "../doneWhen";
-import { pagesWaitingOn } from "../handoffStore";
+import { pagesWaitingOn, workWaitingOn } from "../handoffStore";
+import type { OpenWork } from "../openWork";
 import {
   addCommitAgents,
   keepSourcePrivate,
@@ -34,9 +35,15 @@ import {
 } from "./github";
 import {
   githubAppConfig,
-  privateRepoToken,
+  privateRepoAccess,
   type GitHubAppConfig,
+  type PrivateRepoAccess,
 } from "./githubApp";
+import {
+  readGitHubWork,
+  type FinishedWork,
+  type WorkAccess,
+} from "./githubWork";
 import {
   hostedOn,
   isShopifyStore,
@@ -344,6 +351,7 @@ export async function writeRepoRead(
   repo: GitHubRepoDetail,
   now: Date,
   known?: SourceFacts | null,
+  work?: OpenWork,
 ): Promise<RepoWrite> {
   const grant = sourceAdapterGrant(uid, projectId, source.id, "github");
   const prior =
@@ -397,9 +405,60 @@ export async function writeRepoRead(
     lines: repoFactLines(repo),
     picture: repo.picture,
     values: measures.values,
+    // A read that didn't ask what is open leaves what the last one showed.
+    work: work ?? prior?.work,
   };
   await writeSourceFacts(db, grant, projectId, facts);
   return { events: recorded, agentsAdded };
+}
+
+/** What closed the handoffs waiting on it, in the repository's own words. */
+function workEvents(
+  sourceId: string,
+  done: readonly FinishedWork[],
+): EventInput[] {
+  return done.map((one) => ({
+    clientId: `${one.kind}:${one.number}:${one.at}`,
+    kind: one.kind,
+    title: clip(
+      `${one.kind === "merge" ? "Merged pull request" : "Closed issue"} #${one.number}${one.notPlanned ? " as not planned" : ""}: ${one.title}`,
+    ),
+    at: one.at,
+    sourceId,
+    url: one.url,
+    data: { number: one.number },
+  }));
+}
+
+/**
+ * What is open on a repository, and what handoffs wait on there: one that
+ * finished is written as the repository's own evidence, which closes them.
+ */
+async function readWorkInto(
+  db: Firestore,
+  grant: ReturnType<typeof sourceAdapterGrant>,
+  projectId: string,
+  sourceId: string,
+  repo: string,
+  access: WorkAccess,
+  prior: OpenWork | null,
+  now: Date,
+  deps: ReadDeps,
+): Promise<{ work: OpenWork; events: number }> {
+  const { work, done } = await readGitHubWork(repo, {
+    deps: { ...deps, now },
+    access,
+    waited: await workWaitingOn(db, projectId, sourceId),
+    prior,
+  });
+  const { recorded } = await writeEvents(
+    db,
+    grant,
+    projectId,
+    workEvents(sourceId, done),
+    now,
+  );
+  return { work, events: recorded };
 }
 
 /**
@@ -414,7 +473,7 @@ async function privateTokenFor(
   source: RecordSource,
   fullName: string,
   deps: ReadDeps,
-): Promise<string | null> {
+): Promise<PrivateRepoAccess | null> {
   const config =
     deps.githubApp === undefined ? githubAppConfig() : deps.githubApp;
   const by = source.attachedBy;
@@ -438,7 +497,7 @@ async function privateTokenFor(
     return null;
   }
   const { githubId: id, githubLogin: login } = binding.data;
-  return privateRepoToken(
+  return privateRepoAccess(
     fullName,
     { id, login },
     {
@@ -473,20 +532,30 @@ export async function readRepoInto(
   const known = await sourceFactsOf(db, projectId, source.id);
   const since = historySince(now, known?.readAt ?? null, deps.fullHistory);
   let repo: GitHubRepoDetail;
-  let token: string | null = null;
+  let access: PrivateRepoAccess | null = null;
   try {
     repo = await readGitHubRepo(fullName, { ...deps, now, listed, since });
   } catch (error) {
-    token =
+    access =
       error instanceof GitHubMissing
         ? await privateTokenFor(db, projectId, source, fullName, deps)
         : null;
-    if (!token) {
+    if (!access) {
+      if (error instanceof GitHubMissing && known?.work) {
+        // Private or gone, and not ours to read any more: neither are the
+        // titles and logins it showed.
+        await writeSourceFacts(
+          db,
+          sourceAdapterGrant(uid, projectId, source.id, "github"),
+          projectId,
+          { ...known, work: undefined },
+        );
+      }
       throw error;
     }
     const read = await readGitHubRepo(fullName, {
       ...deps,
-      token,
+      token: access.token,
       private: true,
       now,
       since,
@@ -500,6 +569,20 @@ export async function readRepoInto(
       await keepSourcePrivate(db, projectId, source.id);
     }
   }
+  // Once GitHub said stop, nothing more is asked tonight.
+  const open = repo.limited
+    ? null
+    : await readWorkInto(
+        db,
+        sourceAdapterGrant(uid, projectId, source.id, "github"),
+        projectId,
+        source.id,
+        repo.fullName,
+        access ?? { issues: true, pulls: true },
+        known?.work ?? null,
+        now,
+        access ? { ...deps, token: access.token } : deps,
+      );
   const wrote = await writeRepoRead(
     db,
     uid,
@@ -508,13 +591,15 @@ export async function readRepoInto(
     repo,
     now,
     known,
+    open?.work,
   );
   return {
     ...wrote,
+    events: wrote.events + (open?.events ?? 0),
     limited: repo.limited,
     capped: repo.commitsCapped,
     repo,
-    private: token !== null,
+    private: access !== null,
   };
 }
 

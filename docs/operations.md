@@ -157,10 +157,18 @@ Writing is idempotent and resumable: it saves its place after each project (`rec
 
 A private repository is read as a GitHub App of ours (`projectRecord/read/githubApp.ts`), on the repositories its owner installs the app on. Until the three values below are set in production, private repositories stay unread and nothing else changes.
 
-1. Register the app at github.com/settings/apps/new: repository permissions Contents, Metadata and Deployments, each **Read-only**; no account or organization permissions; no webhook; "Any account" may install it. Nothing else is requested, so the app can never write.
+1. Register the app at github.com/settings/apps/new: repository permissions Contents, Metadata, Deployments, Issues and Pull requests, each **Read-only**; no account or organization permissions; no webhook; "Any account" may install it. Nothing else is requested, so the app can never write.
 2. Generate a private key on the app's page (a `.pem` file).
 3. Put three values in Secret Manager and name them in `apphosting.yaml`: `GITHUB_APP_ID` (the App ID), `GITHUB_APP_SLUG` (the name in `github.com/apps/<slug>`) and `GITHUB_APP_PRIVATE_KEY` (the `.pem` as it is, or in base64). Grant access and roll out.
 4. Check it: install the app on one private repository of your own, signed in to Buffalo Projects with that GitHub account, and attach the repository to a project (`buffalo.attach`). `history` comes back `read`, and the source shows as counting for the project's own people only.
+
+**An app registered without Issues and Pull requests** keeps reading everything else, and a private repository's project says which of the two it can't see. To add them:
+
+1. On github.com/settings/apps, open the app, then **Permissions & events**. Under **Repository permissions**, set **Issues** to **Read-only** and **Pull requests** to **Read-only**. Change nothing else: no write access, no account or organization permission, no webhook, no event. Save.
+2. GitHub asks everyone who installed the app to approve the two permissions. Each owner approves on their own installation's page (GitHub, Settings, Applications, Installed GitHub Apps). Until an owner does, their repositories are read as before, without issues and pull requests.
+3. Check it on a private repository of your own: approve, and after its next read the line under Waiting on goes away.
+
+Public repositories need neither permission. Without a webhook, a handoff tied to an issue or a pull request closes at the repository's next read, the nightly one at the latest.
 
 A token is made per read, for that one repository, and kept nowhere. It is made only for the person who attached the repository, while they are on the project and GitHub says the account they signed in with can read it. Uninstalling the app, or losing access on GitHub, stops the next read.
 

@@ -107,6 +107,10 @@ export function routeKindWords(
       return "site checks";
     case "measure":
       return "measures";
+    case "issue":
+      return "issues closing";
+    case "merge":
+      return "pull requests merging";
     default:
       return "pages answering";
   }

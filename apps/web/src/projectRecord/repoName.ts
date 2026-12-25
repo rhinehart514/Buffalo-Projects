@@ -16,6 +16,18 @@ export function repoFullName(value: string): string | null {
   return match ? `${match[1]}/${match[2]}` : null;
 }
 
+const GITHUB_KEY = "repo:github.com/";
+
+/** The GitHub repository a source reads, as "owner/name"; null for any other source. */
+export function githubRepoOf(source: {
+  readonly kind: string;
+  readonly key: string;
+}): string | null {
+  return source.kind === "repo" && source.key.startsWith(GITHUB_KEY)
+    ? repoFullName(source.key.slice(GITHUB_KEY.length))
+    : null;
+}
+
 /** The repositories a link names: owner/name, each once, at most BRING_MAX. */
 export function bringList(value: string): string[] {
   const names = value

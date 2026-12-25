@@ -245,11 +245,11 @@ const pypiAnswerSchema = z.object({
   urls: z.array(z.object({ upload_time_iso_8601: maybeText })).nullish(),
 });
 
-const listSchema = z.array(z.unknown());
+export const listSchema = z.array(z.unknown());
 /** One entry of a list GitHub answered, not yet read as any shape. */
-type ListItem = z.infer<typeof listSchema>[number];
+export type ListItem = z.infer<typeof listSchema>[number];
 
-interface Reader {
+export interface Reader {
   readonly fetcher: typeof fetch;
   readonly headers: Headers;
   readonly now: Date;
@@ -272,7 +272,7 @@ export function githubServerAuthorization(): string | null {
     : null;
 }
 
-function readerOf(deps: GitHubReadDeps = {}): Reader {
+export function readerOf(deps: GitHubReadDeps = {}): Reader {
   const token =
     deps.token === undefined ? githubServerAuthorization() : deps.token;
   const headers = new Headers({
@@ -294,12 +294,12 @@ function readerOf(deps: GitHubReadDeps = {}): Reader {
   };
 }
 
-type Answer =
+export type Answer =
   | { readonly status: "ok"; readonly response: Response }
   | { readonly status: "missing" | "limited" | "failed" };
 
 /** One GitHub call. Once GitHub says stop, nothing else is asked this read. */
-async function ask(
+export async function ask(
   reader: Reader,
   path: string,
   accept?: string,
@@ -324,15 +324,16 @@ async function ask(
     reader.limited = true;
     return { status: "limited" };
   }
-  // 409 is an empty repository: nothing there, not unknown.
-  if ([404, 409, 451].includes(response.status)) {
+  // 409 is an empty repository, and 410 issues turned off or one deleted:
+  // nothing there, not unknown.
+  if ([404, 409, 410, 451].includes(response.status)) {
     return { status: "missing" };
   }
   return response.ok ? { status: "ok", response } : { status: "failed" };
 }
 
 /** The answer's body in the shape asked for, or null when it isn't that shape. */
-async function bodyAs<T extends z.ZodType>(
+export async function bodyAs<T extends z.ZodType>(
   answer: Answer,
   schema: T,
 ): Promise<z.infer<T> | null> {
@@ -361,7 +362,7 @@ function count(value: number | null | undefined): number {
     : 0;
 }
 
-function isoOf(value: string | null | undefined): string | null {
+export function isoOf(value: string | null | undefined): string | null {
   const time = value ? Date.parse(value) : Number.NaN;
   return Number.isFinite(time) ? new Date(time).toISOString() : null;
 }
