@@ -59,7 +59,6 @@ overrides:
 
 # Next 16.4.5 sends a page's redirect location twice on a fresh ISR render
 # (the render sets it, then the cached-headers replay appends it). Google's
-# front end joins them into "/events,/events", a 404. It also never gzips a
-# route handler's response. Drop each half when Next fixes it.
+# front end joins them into "/events,/events", a 404. Drop when Next fixes it.
 patchedDependencies:
   next@16.4.5: patches/next@16.4.5.patch
