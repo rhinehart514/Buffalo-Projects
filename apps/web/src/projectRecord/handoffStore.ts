@@ -41,7 +41,6 @@ import { z } from "zod";
 
 import { uidOfHandle } from "./accountStore";
 import {
-  child,
   findProject,
   loadProject,
   projectRef,
@@ -65,6 +64,7 @@ import {
   type Closer,
   type Doer,
 } from "./doneWhen";
+import { evidenceWriter } from "./evidenceStore";
 import { routeKindWords } from "./handoffRules";
 import {
   readRulesContext,
@@ -95,7 +95,6 @@ import {
   type HandoffTurn,
 } from "./handoffs";
 import { readPeople } from "./people";
-import { dropReadings } from "./readingsCache";
 import {
   WARM_START_DAYS,
   warmRecordLines,
@@ -608,11 +607,11 @@ function writeClosedLines(
       (closer.kind === "person" && closer.id === partyHolder(handoff.to)),
     now,
   });
-  tx.set(
-    child(db, handoff.projectId, RECORD_COLLECTIONS.events, event.id),
+  evidenceWriter(tx, db, handoff.projectId).set(
+    "events",
+    event.id,
     recordEventSchema.parse(event),
   );
-  dropReadings(tx, db, handoff.projectId);
   const line =
     doer.outside && !byOutsideAccount
       ? null

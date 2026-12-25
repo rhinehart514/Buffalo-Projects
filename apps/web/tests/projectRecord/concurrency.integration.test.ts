@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import { readProjectReadings } from "@/projectRecord/readings";
-import { readingsRef } from "@/projectRecord/readingsCache";
+import { readingsRef } from "@/projectRecord/evidenceStore";
 import {
   attachSource,
   changeProjectMembers,

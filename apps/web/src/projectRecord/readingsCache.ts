@@ -1,19 +1,14 @@
-import { randomUUID } from "node:crypto";
-
-import type {
-  Firestore,
-  Transaction,
-  WriteBatch,
-} from "firebase-admin/firestore";
+import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import { projectRef } from "./collectionsStore";
+import { readingsRef } from "./evidenceStore";
 
 /*
  * A project's computed readings, kept beside its folded state so asking again
  * doesn't read twelve weeks of events again. One document per project:
  * `mark`, a random id every write that can change a reading replaces in its
- * own commit (`dropReadings`), and one entry per audience. Replacing the mark
+ * own commit (`evidenceWriter`), and one entry per audience. Replacing the mark
  * drops both entries, so readings are only ever kept under the mark they were
  * read after.
  */
@@ -39,29 +34,6 @@ const entrySchema = z.object({
   body: z.string(),
 });
 export type KeptEntry = z.infer<typeof entrySchema>;
-
-export function readingsRef(db: Firestore, projectId: string) {
-  return child(db, projectId, RECORD_COLLECTIONS.state, "readings");
-}
-
-/**
- * Drop a project's kept readings. Every write to its events, sources or
- * source facts calls this in the same transaction or batch.
- */
-export function dropReadings(
-  write: Transaction | WriteBatch,
-  db: Firestore,
-  projectId: string,
-): void {
-  const ref = readingsRef(db, projectId);
-  const dropped = { mark: randomUUID() };
-  // The two set() signatures don't unify, so each is called on its own type.
-  if ("commit" in write) {
-    write.set(ref, dropped);
-  } else {
-    write.set(ref, dropped);
-  }
-}
 
 const markSchema = z.string().nullable().catch(null);
 

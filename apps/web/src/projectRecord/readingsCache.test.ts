@@ -377,6 +377,32 @@ describe("kept readings", () => {
     ).rejects.toMatchObject({ code: "not-found" });
   });
 
+  it("reads it all again after six hours, even if a write left no mark", async () => {
+    const { db, values, projectId, repo } = await started();
+    const worked = async (after: number) =>
+      (
+        await readProjectReadings(db, ana, projectId, new Date(START + after), {
+          privateSources: true,
+        })
+      ).measures.daysWorked;
+    await recordEvents(
+      db,
+      sourceAdapterGrant("ana", projectId, repo.id, "github"),
+      projectId,
+      [{ clientId: "c", kind: "commit", title: "x", sourceId: repo.id }],
+      new Date(START),
+    );
+    expect(await worked(1_000)).toBe(1);
+    // Behind the writer's back, as nothing in the app can.
+    for (const path of [...values.keys()]) {
+      if (path.includes("/recordEvents/")) {
+        values.delete(path);
+      }
+    }
+    expect(await worked(6 * HOUR)).toBe(1);
+    expect(await worked(6 * HOUR + 1_000)).toBe(0);
+  });
+
   it("answers an old `since` in full on a project with more arrivals than it keeps", async () => {
     const { db, projectId, repo } = await started();
     for (let i = 0; i < 130; i += 1) {
@@ -543,6 +569,6 @@ it("bumps READINGS_VERSION when what readings say changes", () => {
     .slice(0, 16);
   expect(
     { version: READINGS_VERSION, digest },
-    "Readings changed: bump READINGS_VERSION in readings.ts, then put both here, or readings kept before the deploy show until midnight",
+    "Readings changed: bump READINGS_VERSION in readings.ts, then put both here, or readings kept before the deploy show for up to six hours",
   ).toEqual({ version: 1, digest: "ae50d7e4f9c7ccae" });
 });

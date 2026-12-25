@@ -4,11 +4,14 @@
 // gate; when it passes GitHub merges, and .github/workflows/deploy.yml rolls
 // main out right away and confirms it live. Nobody waits.
 //
-//   mise exec -- pnpm ship -m "feat(jobs): ..." -- <paths>
+//   mise exec -- pnpm ship -m "feat(jobs): ..." -m "why, and what you tested" -- <paths>
 //   mise exec -- pnpm ship                    already committed: push and PR
 //
-// Flags: --title "<PR title>" (default: the commit subject), --no-merge
-// (open the PR without auto-merge), --dry-run (print what would run).
+// The first -m is the title, one line. The rest is the PR's body. Flags:
+// --title "<PR title>" (default: the commit subject), --no-merge (open the PR
+// without auto-merge), --anyway (another open PR or a newer commit on main
+// touches the same files, and this one is still wanted), --dry-run (print what
+// would run).
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,6 +28,50 @@ const GENERATED = [
 
 const CONVENTIONAL = /^(feat|fix|refactor|perf|docs|test|chore|ci|build|style|revert)(\([^)]+\))?!?: .+/u;
 
+/** A title people can read in a list. Longer ones were cut off by GitHub, 94 times. */
+const TITLE_MAX = 72;
+const EXAMPLE = '-m "fix(events): leave out a missing venue" -m "Sharing an event with no venue said \\"at null\\". Now it names only the title and time. Tested with and without a venue."';
+
+export function titleProblem(title) {
+  return title.length > TITLE_MAX
+    ? `ship: the title is ${title.length} characters; keep it to ${TITLE_MAX}. Name the one change people will notice, and put the rest in a second -m:\n  ${EXAMPLE}`
+    : undefined;
+}
+
+/** What a commit message says below its subject, without the trailers. */
+export function messageBody(message) {
+  return message
+    .split("\n")
+    .slice(1)
+    .filter((line) => !/^(co-authored-by|signed-off-by):/iu.test(line))
+    .join("\n")
+    .trim();
+}
+
+/** CI runs the pinned Node, so any release of the same major can ship. */
+export function nodeProblem(running, wanted) {
+  return running.split(".")[0] === wanted.split(".")[0]
+    ? undefined
+    : `ship: needs Node ${wanted.split(".")[0]}, this is ${running}. Run: mise exec -- pnpm ship …`;
+}
+
+/**
+ * The files that show two changes do the same work. Half of all pull requests
+ * touch the shared docs, so those count only when nothing but docs changed.
+ */
+export function telling(files) {
+  const code = files.filter((file) => !/\.md$|^pnpm-lock\.yaml$/u.test(file));
+  return code.length > 0 ? code : files;
+}
+
+/** Open pull requests, other than this branch's, that change any of these files. */
+export function overlapping(pulls, files, branch) {
+  return pulls.flatMap((pull) => {
+    const shared = pull.files.map((file) => file.path).filter((path) => files.includes(path));
+    return pull.headRefName === branch || shared.length === 0 ? [] : [{ ...pull, shared }];
+  });
+}
+
 export function parseArgs(argv) {
   const separator = argv.indexOf("--");
   const flags = separator === -1 ? argv : argv.slice(0, separator);
@@ -33,14 +80,22 @@ export function parseArgs(argv) {
     const index = flags.indexOf(name);
     return index === -1 ? undefined : flags[index + 1];
   };
-  const message = value("-m") ?? value("--message");
+  const message =
+    flags.flatMap((flag, index) => (flag === "-m" || flag === "--message" ? [flags[index + 1] ?? ""] : [])).join("\n\n") || undefined;
   if (message !== undefined && !CONVENTIONAL.test(message)) {
     throw new Error("ship: -m must be `type(scope): what` (feat, fix, refactor, perf, docs, test, chore, ci, build, style, revert)");
+  }
+  if (message !== undefined) {
+    const problem =
+      titleProblem(value("--title") ?? message.split("\n")[0]) ??
+      (messageBody(message) ? undefined : `ship: say what was wrong, what changed and what you tested, in a second -m:\n  ${EXAMPLE}`);
+    if (problem) throw new Error(problem);
   }
   return {
     message,
     title: value("--title"),
     merge: !flags.includes("--no-merge"),
+    anyway: flags.includes("--anyway"),
     dryRun: flags.includes("--dry-run"),
     paths,
   };
@@ -88,17 +143,49 @@ function main() {
   };
 
   const wanted = readFileSync(join(ROOT, ".nvmrc"), "utf8").trim();
-  if (process.version.slice(1) !== wanted) {
-    process.stderr.write(`ship: needs Node ${wanted}. Run: mise exec -- pnpm ship …\n`);
+  const wrongNode = nodeProblem(process.version.slice(1), wanted);
+  if (wrongNode) {
+    process.stderr.write(`${wrongNode}\n`);
     process.exit(1);
   }
 
   if (options.paths.length > 0 && !options.message) {
-    process.stderr.write('ship: name the commit: pnpm ship -m "type(scope): what changed" -- <paths>\n');
+    process.stderr.write('ship: name the commit: pnpm ship -m "type(scope): what changed" -m "why, and what you tested" -- <paths>\n');
     process.exit(1);
   }
 
+  if (!options.message && !options.title) {
+    const problem = titleProblem(git(["log", "-1", "--format=%s"]));
+    if (problem) {
+      process.stderr.write(`${problem}\n`);
+      process.exit(1);
+    }
+  }
+
+  git(["fetch", "--quiet", "origin", "main"]);
   let branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  if (!options.anyway) {
+    // Fifteen PRs were closed because the same work had merged after their checkout was made.
+    const newer = (files) => (files.length > 0 ? git(["log", "--format=  %h %s", "HEAD..origin/main", "--", ...files]) : "");
+    const list = spawnSync("gh", ["pr", "list", "--state", "open", "--limit", "100", "--json", "number,title,headRefName,files"], { cwd: ROOT, encoding: "utf8" });
+    const files = telling([
+      git(["diff", "--name-only", "origin/main...HEAD"]),
+      ...(options.paths.length > 0 ? [git(["diff", "--name-only", "HEAD", "--", ...options.paths]), git(["ls-files", "--others", "--exclude-standard", "--", ...options.paths])] : []),
+    ].flatMap((names) => names.split("\n")).filter(Boolean));
+    const merged = newer(files);
+    if (merged) {
+      process.stderr.write(`ship: main has changed these files since this checkout. Read it first (git show <commit>): if it does the same thing, stop and say so; if not, bring it in first (git merge origin/main), check again and ship.\n${merged}\n`);
+      process.exit(1);
+    }
+    const pulls = list.status === 0 ? overlapping(JSON.parse(list.stdout || "[]"), files, branch) : [];
+    if (list.status !== 0) process.stdout.write("ship: couldn't list open pull requests, so none were compared.\n");
+    if (pulls.length > 0) {
+      const lines = pulls.map((pull) => `  #${pull.number} ${pull.title}\n    ${pull.shared.join(", ")}`).join("\n");
+      process.stderr.write(`ship: an open pull request already changes these files. Read it first (gh pr diff <number>): if it does the same thing, stop and say so; if not, ship again with --anyway.\n${lines}\n`);
+      process.exit(1);
+    }
+  }
+
   // A worktree made from origin/main is detached and reads as "HEAD". Pushing
   // that made a branch named HEAD, and `gh pr merge HEAD` found the old PR
   // #366 instead of opening one (12/11, 12/21), so it gets a branch too.
@@ -126,7 +213,6 @@ function main() {
     run("git", ["show", "--stat", "--oneline", "HEAD"]);
   }
 
-  git(["fetch", "--quiet", "origin", "main"]);
   const ahead = Number(git(["rev-list", "--count", "origin/main..HEAD"]));
   if (ahead === 0 && !options.dryRun) {
     process.stderr.write("ship: this branch has nothing that main lacks.\n");
@@ -137,8 +223,10 @@ function main() {
   run("git", ["push", "--set-upstream", "origin", `HEAD:refs/heads/${branch}`]);
 
   const subjects = git(["log", "--format=- %s", "origin/main..HEAD"]);
-  const title = options.title ?? git(["log", "-1", "--format=%s"]);
-  const body = `${subjects}\n\nShipped with \`pnpm ship\`: CI gates the merge, and deploy.yml rolls it out right away and confirms it live.`;
+  const message = options.message ?? git(["log", "--format=%B", "origin/main..HEAD"]);
+  const title = options.title ?? (options.message ?? git(["log", "-1", "--format=%s"])).split("\n")[0];
+  const several = subjects.includes("\n") ? `\n\n${subjects}` : "";
+  const body = `${messageBody(message) || subjects}${several}\n\nShipped with \`pnpm ship\`: CI gates the merge, and deploy.yml rolls it out right away and confirms it live.`;
 
   // The repository is public: PR text gets the same scan CI's privacy check runs.
   const scratch = mkdtempSync(join(tmpdir(), "ship-"));

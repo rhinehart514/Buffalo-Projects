@@ -72,7 +72,7 @@ import {
   BUFFALO_TIME_ZONE,
   calendarDay,
 } from "@/time/buffaloDate";
-import { DAY_MS, MINUTE_MS } from "@/time/duration";
+import { DAY_MS, HOUR_MS, MINUTE_MS } from "@/time/duration";
 
 // A project's readings (docs/product.md): our own measures, read only
 // from evidence a connected source wrote itself (`readBySource`), plus the
@@ -154,6 +154,11 @@ const HISTORY_PER_KIND = 200;
 export const READINGS_VERSION = 1;
 /** Instants something arrived, kept to answer `since`; an older one is read fresh. */
 const KEPT_ARRIVALS = 100;
+/**
+ * The longest readings are kept. Every write drops them, so this is only the
+ * limit on being wrong if one ever doesn't.
+ */
+const KEPT_FOR_MS = 6 * HOUR_MS;
 
 export interface ProjectReadings {
   /** The first day of the twelve-week window, Buffalo date (YYYY-MM-DD). */
@@ -635,6 +640,7 @@ function stillGood(
     entry.version !== READINGS_VERSION ||
     entry.day !== calendarDay(now) ||
     entry.status !== status ||
+    now.getTime() - entry.asOf >= KEPT_FOR_MS ||
     now.getTime() < entry.from ||
     (entry.until !== null && now.getTime() >= entry.until)
   ) {
