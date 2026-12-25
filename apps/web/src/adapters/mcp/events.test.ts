@@ -16,7 +16,7 @@ import { createProject, personGrant } from "@/projectRecord/store";
 import { buildLocalSearchIntent } from "@/search/publicSearch";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { signedInMcp } from "@/test/signedInMcp";
-import { readNews } from "@/week/newsReader";
+import * as newsReader from "@/week/newsReader";
 
 const MODERN = "2026-07-28";
 const META = "io.modelcontextprotocol/";
@@ -64,7 +64,7 @@ const post = (
         // SAFETY: nothing read here touches sign-in.
         ...eventReadsFor(fixture.db, {} as Auth, grant),
         readNews: (query) =>
-          readNews(
+          newsReader.readNews(
             fixture.db,
             // SAFETY: as above.
             {} as Auth,
@@ -569,4 +569,17 @@ describe("the gate", () => {
     }
     expect(read).not.toHaveBeenCalled();
   });
+});
+
+it("reads the week only as the person whose key it is", async () => {
+  const read = vi
+    .spyOn(newsReader, "readNews")
+    .mockRejectedValue(new Error("stop here"));
+  // SAFETY: nothing read here touches sign-in.
+  const reads = eventReadsFor(fixture.db, {} as Auth, personGrant("ana"));
+  // SAFETY: the reader is replaced, so the query is only passed along.
+  const query = {} as Parameters<EventReads["readNews"]>[0];
+  await expect(reads.readNews(query)).rejects.toThrow("stop here");
+  expect(read.mock.calls[0]?.[2]).toBe("ana");
+  read.mockRestore();
 });
