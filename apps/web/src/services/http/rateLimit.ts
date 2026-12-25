@@ -76,6 +76,13 @@ const RATE_LIMITS = {
     limit: 20,
     windowSeconds: HOUR,
   },
+  // A buyer sends an order without an account. Per IP: a table of friends on
+  // one phone's connection stays under it.
+  "api.order-public": {
+    backend: "firestore",
+    limit: 20,
+    windowSeconds: HOUR,
+  },
   // Pages agents share for review. Hosted agents call from few addresses, so
   // this can't be much lower without turning away everyone on one of them.
   "api.find-share-public": {

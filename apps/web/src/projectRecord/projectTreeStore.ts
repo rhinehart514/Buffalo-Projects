@@ -39,6 +39,9 @@ export async function deleteProjectTree(db: Firestore, projectId: string) {
     [RECORD_COLLECTIONS.shareLinks, "projectId"],
     [RECORD_COLLECTIONS.cards, "projectId"],
     [RECORD_COLLECTIONS.teamLinks, "projectId"],
+    // The page first: an order needs it, so none arrives behind this.
+    [RECORD_COLLECTIONS.orderPages, "projectId"],
+    [RECORD_COLLECTIONS.orders, "projectId"],
     [RECORD_COLLECTIONS.handoffs, "projectId"],
     // A fork's link to where it came from, both ways: nowhere to go once gone.
     [RECORD_COLLECTIONS.lineage, "childId"],
@@ -58,4 +61,6 @@ export async function deleteProjectTree(db: Firestore, projectId: string) {
   await readingsRef(db, projectId).delete();
   // So may a photo someone was adding as it went.
   await deleteProjectPhotos(db, projectId);
+  // The same for an order page someone was saving, under the project's own id.
+  await db.collection(RECORD_COLLECTIONS.orderPages).doc(projectId).delete();
 }

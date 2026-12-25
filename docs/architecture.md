@@ -173,6 +173,7 @@ Review submissions and handle reports. Check the oldest pending item in the [Inb
 - Forking (`projectRecord/lineage.ts`, `POST /api/projects/:id/fork`, an owner only, never a key) carries the line and the owners' kept notes; sources, evidence and members never come along. Deleting either end deletes the `recordLineage` link.
 - What a project's people added from Buffalo (`recordAdded`, `projectRecord/addedStore.ts`) names no person, every member reads it, owners and contributors change it, and it goes with the project.
 - Its dated photos (`recordPhotos`, `projectRecord/photoStore.ts`; pictures in Storage under `PHOTO_FOLDER`) are what its people say, never evidence. Each names who added it. Every member sees them, owners and contributors add them, and the adder or an owner deletes one. They go with the project and with the adder's account. `photoImage.ts` redraws every picture, so its place and camera details are never stored, and a picture leaves only through `/api/projects/:id/photos/:photoId`: no browser may open the folder (`storage.rules`).
+- Its order page and orders (`projectRecord/orderPageStore.ts`, `orderStore.ts`, `orderHttp.ts`; `recordOrderPages`, `recordOrders`; screens in `profile/projects/ProjectOrders.tsx` and `profile/public/orders/`) are what an owner sells and what buyers typed, never evidence, a fact or a figure. An agent changes only the draft; an owner opens it in person, and buyers see exactly the page that was on that screen. Anyone holding its link can order without an account, and a buyer's own link, stored only as a hash, shows, cancels or deletes that one order. Only owners and contributors see who ordered. Money never passes through here and no order is ever called paid. Orders go with the page, the project, the account that opened the page, and 60 days after they end (a Firestore TTL). Off until `ORDER_PAGES_OPEN=1`: every route answers 404 and no tool mentions it.
 - Project cards (`projectRecord/cards.ts`, `recordCards`) are an owner's opt-in card with only its own numbers and never a person. Off until `PROJECT_CARDS_OPEN=1`: `/c/[cardId]`, `/api/cards/:id` and `/api/projects/:id/card` answer 404 and nothing is listed. Deleting the project deletes its card.
 - A commit whose Co-Authored-By trailer names an AI agent stores which agents, by family, never a person (`commitAgents()`).
 
@@ -282,14 +283,15 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 
 ## Built, gated off
 
-| Feature                             | Gate                                         | Code                       |
-| ----------------------------------- | -------------------------------------------- | -------------------------- |
-| Notices email                       | `RECORD_NOTICES=1`                           | `notices/`                 |
-| Other outbound email                | [send switches](operations.md#send-switches) |                            |
-| Public records refresh              | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts` |
-| Public records by name              | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts` |
-| Project cards                       | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`   |
-| Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`        |
-| Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`     |
-| Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`           |
-| What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`       |
+| Feature                             | Gate                                         | Code                              |
+| ----------------------------------- | -------------------------------------------- | --------------------------------- |
+| Notices email                       | `RECORD_NOTICES=1`                           | `notices/`                        |
+| Other outbound email                | [send switches](operations.md#send-switches) |                                   |
+| Public records refresh              | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts`        |
+| Public records by name              | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts`        |
+| Project cards                       | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`          |
+| Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`               |
+| Order pages                         | `ORDER_PAGES_OPEN=1`                         | `projectRecord/orderPageStore.ts` |
+| Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
+| Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`                  |
+| What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`              |

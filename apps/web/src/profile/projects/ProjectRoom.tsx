@@ -26,6 +26,7 @@ import { times, weekWord } from "./measures/words";
 import { ProjectInspector } from "./panes";
 import { AddFromBuffalo, ProjectAhead } from "./ProjectAhead";
 import { ProjectHandoffs, useHandoffs } from "./ProjectHandoffs";
+import { ProjectOrders } from "./ProjectOrders";
 import { ProjectPhotos } from "./ProjectPhotos";
 import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
@@ -97,7 +98,7 @@ function failed(text: string) {
  * One of your projects: the Stage ladder dated from evidence, then
  * one line through today, its last twelve weeks on the left and what is ahead
  * on the right (the jobs, events and money its people added, after what waits
- * on you), then handoffs, its photos and its five latest facts. The bar's blue
+ * on you), then handoffs, its orders, its photos and its five latest facts. The bar's blue
  * move adds from Buffalo; every measure, and Health, is one press away in a
  * sheet.
  * Settings (name, sources, people, sharing, facts, delete) open in another.
@@ -416,6 +417,7 @@ export function ProjectRoom({
           {funding}
         </div>
         <div className={room["stepAhead"]}>{ahead}</div>
+        <ProjectOrders projectId={project.id} className={room["stepAhead"]} />
         <div className={room["stepAhead"]}>{photos}</div>
         {settingsSheet}
       </div>
@@ -493,6 +495,7 @@ export function ProjectRoom({
             canHand={canAdd}
             held={handoffs}
           />
+          <ProjectOrders projectId={project.id} />
           {photos}
           <section className={room["part"]} aria-labelledby="facts-head">
             <SectionHead

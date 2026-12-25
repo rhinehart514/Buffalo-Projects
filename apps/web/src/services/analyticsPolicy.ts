@@ -26,10 +26,15 @@ export function isAnalyticsHostAllowed(url: string): boolean {
 
 /**
  * A builder's own pages (`/b/<handle>` and `/b/<handle>/<project>`) are
- * private, so analytics names their shape, never the handle or project.
+ * private, so analytics names their shape, never the handle or project. An
+ * order page and a buyer's order are open to whoever holds the link, so the
+ * link stays out too.
  */
 export function analyticsPrivatePath(pathname: string): string | null {
   const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] === "order" && parts.length > 1) {
+    return parts[1] === "yours" ? "/order/yours/:link" : "/order/:link";
+  }
   if (parts[0] !== "b" || parts.length < 2) {
     return null;
   }

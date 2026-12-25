@@ -71,6 +71,16 @@ describe("analytics environment and URL policy", () => {
     expect(analyticsPageUrl("/builders", base)).toBe(`${base}/builders`);
   });
 
+  it("never sends the link of an order page or of someone's order", () => {
+    const base = "https://buffaloprojects.com";
+    expect(analyticsPageUrl("/order/secret-token", base)).toBe(
+      `${base}/order/:link`,
+    );
+    expect(analyticsPageUrl("/order/yours/secret-token", base)).toBe(
+      `${base}/order/yours/:link`,
+    );
+  });
+
   it("keeps how a visit came (a sent link or an agent's answer) and nothing else", () => {
     expect(
       analyticsPageUrl(
