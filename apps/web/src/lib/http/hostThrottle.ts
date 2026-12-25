@@ -76,6 +76,7 @@ export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
   "careers.panerabread.com",
   "careers.petco.com",
   "careers.rochesterregional.org",
+  "careers.starktech.com",
   "careers.usfoods.com",
   "corporate.target.com",
   "jobs.advanceautoparts.com",

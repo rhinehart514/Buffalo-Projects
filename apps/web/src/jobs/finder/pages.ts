@@ -187,10 +187,17 @@ export function jobTitles(html: string): string[] {
     " ",
   );
   const titles = new Set<string>();
-  for (const match of body.matchAll(
-    /<(h[1-6]|a|li|strong|b|td|summary|button|p|span|div)\b[^>]*>((?:(?!<\/?(?:h[1-6]|li|td|p|div|ul|table)\b)[\s\S]){4,200}?)<\/\1>/giu,
-  )) {
-    const text = words(match[2]!).replace(/\s*[-–—|:]\s*$/u, "");
+  // Links are read on their own too: a table cell holding "• <a>Welder</a>"
+  // would otherwise swallow the link.
+  for (const match of [
+    ...body.matchAll(
+      /<(h[1-6]|li|strong|b|td|summary|button|p|span|div)\b[^>]*>((?:(?!<\/?(?:h[1-6]|li|td|p|div|ul|table)\b)[\s\S]){4,200}?)<\/\1>/giu,
+    ),
+    ...body.matchAll(/<(a)\b[^>]*>([\s\S]{4,300}?)<\/a>/giu),
+  ]) {
+    const text = words(match[2]!)
+      .replace(/^[•·*\-–\s]+/u, "")
+      .replace(/\s*[-–—|:]\s*$/u, "");
     if (isJobTitle(text)) {
       titles.add(text);
     }
@@ -199,9 +206,9 @@ export function jobTitles(html: string): string[] {
 }
 
 const APPLY_WORDS =
-  /\b(?:apply|resume|résumé|cover letter|full[- ]time|part[- ]time|job description|applicants?)\b/iu;
+  /\b(?:apply|resume|résumé|cover letter|full[- ]time|part[- ]time|job description|applicants?|job application)\b/iu;
 const OPENINGS_HEADING =
-  /\b(?:current|open|available) (?:openings|positions|opportunities|jobs|vacancies)\b|\b(?:job openings|now hiring|positions available|we(?:'|’)?re hiring)\b/iu;
+  /\b(?:current|open|available) (?:openings|positions|opportunities|jobs|vacancies)\b|\b(?:job openings|now hiring|positions available|we(?:'|’)?re hiring|we are (?:currently )?hiring|hiring for)\b/iu;
 const NOTHING_OPEN =
   /\b(?:no (?:current |open |available )?(?:job )?(?:openings|positions|opportunities|vacancies)(?: (?:at this time|available|right now|currently))?|(?:are|is) not (?:currently )?(?:hiring|accepting applications)|there are (?:currently )?no)\b/iu;
 
@@ -246,6 +253,7 @@ export function openingsOnPage(html: string, pageUrl: string): Openings {
   );
   if (
     NOT_A_LIST.test(address.pathname) ||
+    /^(?:blog|news)\./iu.test(address.hostname) ||
     !(
       CAREERS_PAGE.test(address.host + address.pathname) ||
       CAREERS_PAGE.test(heading)

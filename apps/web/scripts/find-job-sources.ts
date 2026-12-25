@@ -83,6 +83,9 @@ const targets: EmployerTarget[] = unread
       name: filing.name,
       city: filing.city,
       businessCode: filing.businessCode,
+      zip: filing.zip,
+      tradeName: hint?.tradeName ?? undefined,
+      evidence: hint?.evidence ?? undefined,
       activeParticipants: filing.activeParticipants,
       website: hint?.website ?? undefined,
       careersUrl: hint?.careersUrl ?? undefined,
@@ -101,7 +104,12 @@ const rank = new Map(unread.map((filing, index) => [filing.name, index]));
 const save = () => {
   const employers = settleDuplicates(
     [...results.values()]
-      .filter((check) => rank.has(check.name))
+      .filter(
+        (check) =>
+          rank.has(check.name) &&
+          // A trade name can be the one that asked not to be listed.
+          !isEmployerNameOptedOut(check.candidate?.source.organization),
+      )
       .sort((a, b) => rank.get(a.name)! - rank.get(b.name)!),
   );
   mkdirSync(dirname(OUTPUT), { recursive: true });

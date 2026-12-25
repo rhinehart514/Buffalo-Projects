@@ -235,6 +235,11 @@ function config(
 }
 
 function workday(url: URL): BoardConfig | null {
+  // "gohealthuc…/External?q=UPMC" is another company's board, filtered.
+  const brand = url.searchParams.get("q")?.toLowerCase();
+  if (brand && !url.hostname.toLowerCase().includes(brand)) {
+    return null;
+  }
   const host = /^([a-z0-9-]+)\.wd\d+\.myworkday(?:jobs|site)\.com$/iu.exec(
     url.hostname,
   );

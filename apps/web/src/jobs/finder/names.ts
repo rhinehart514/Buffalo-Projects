@@ -294,22 +294,90 @@ export function namesWesternNewYork(text: string, city: string): boolean {
   );
 }
 
+/** ZIPs of the eight WNY counties: 140–143 and 147, and these besides. */
+const WNY_ZIPS = new Set(
+  `14411 14416 14422 14429 14452 14470 14476 14477 14482 14525 14530 14536
+  14550 14557 14569 14571 14591 14803 14806 14813 14880 14895 14897`.split(
+    /\s+/u,
+  ),
+);
+
+function isWnyZip(zip: string): boolean {
+  return /^14[0-37]/u.test(zip) || WNY_ZIPS.has(zip);
+}
+
+const OTHER_STATES =
+  "A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMV]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY]";
+/** "Erie, PA 16501", or "Cleveland, OH" with no ZIP. */
+const ELSEWHERE = new RegExp(
+  `\\b(?:${OTHER_STATES})\\.?\\s+\\d{5}\\b|(?<!\\bin )\\b[A-Z][a-z]+,\\s+(?:${OTHER_STATES})\\b(?![’'])|\\b(?:Rochester|Syracuse|Albany|New York|Brooklyn|Binghamton|Ithaca|Elmira|Utica),\\s+(?:NY\\b|N\\.Y\\.|New York\\b)`,
+  "u",
+);
+
 /**
- * Whether every address these pages print is in Western New York: at least
- * one `ST 12345`, and none in another state or elsewhere in New York.
+ * Whether a site shows offices only in the eight WNY counties: it places
+ * itself there and prints no address anywhere else.
  */
 export function onlyWnyAddresses(text: string): boolean {
-  const found = [
-    ...text.matchAll(
-      /\b(A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY]|New York)\.?,?\s+(\d{5})\b/gu,
-    ),
-  ];
+  const zips = [
+    ...text.matchAll(/\b(?:NY|N\.Y\.|New York)\.?,?\s+(\d{5})\b/gu),
+  ].map((match) => match[1]!);
   return (
-    found.length > 0 &&
-    found.every(
-      (match) =>
-        (match[1] === "NY" || match[1] === "New York") &&
-        /^14[0-7]/u.test(match[2]!),
-    )
+    !ELSEWHERE.test(text) &&
+    zips.every(isWnyZip) &&
+    (zips.length > 0 || WNY_TOWN.test(text) || WNY_ADDRESS.test(text))
   );
+}
+
+/**
+ * A filed name as the public would write it: without the words that only
+ * name a legal shell ("Operating", "Holdings") or a list cut short.
+ */
+export function publicName(filed: string): string {
+  // Filings cut long names off mid-word: "…, IN", "… ORLEANS AN".
+  let name = (filedNames(filed)[0] ?? filed)
+    .replace(/[®™]/gu, "")
+    .replace(/[,\s]+D\.?(?:\s?P\.?)?(?:\s?C\b)?[\s.]*$|,?\s+in$|\s+an$/giu, "");
+  for (let previous = ""; previous !== name; ) {
+    previous = name;
+    name = name
+      .replace(
+        /\s+(?:operating|holdings?|and|&|of|architecture,? engineering,? and.*|company)$/iu,
+        "",
+      )
+      .replace(/[\s,.&/-]+$/u, "");
+  }
+  return displayName(name);
+}
+
+/** A name's words as written, the small ones aside. */
+export function writtenWords(name: string): string[] {
+  return canonicalIdentityKey(name)
+    .split(" ")
+    .filter((word) => word && !/^(?:the|of|and)$/u.test(word));
+}
+
+/**
+ * The name in the capitals a site's own words give it: "PCB" and "STEL" stay
+ * capitals, "BUFFALO" in a heading does not beat "Buffalo" in a sentence.
+ */
+export function casedAs(name: string, text: string): string {
+  return name.replace(/[A-Za-z][A-Za-z']*/gu, (word, at: number) => {
+    // Menus shout "OF" and "Co-OP"; small words keep the case they have.
+    if (/^(?:of|and|the|for|at|in)$/iu.test(word) || name[at - 1] === "-") {
+      return word;
+    }
+    const found = new Map<string, number>();
+    for (const [seen] of text.matchAll(
+      new RegExp(`(?<![A-Za-z])${word}(?![A-Za-z])`, "giu"),
+    )) {
+      if (seen !== seen.toLowerCase()) {
+        found.set(seen, (found.get(seen) ?? 0) + 1);
+      }
+    }
+    const ranked = [...found].sort((a, b) => b[1] - a[1]).map(([seen]) => seen);
+    return (
+      ranked.find((seen) => seen !== seen.toUpperCase()) ?? ranked[0] ?? word
+    );
+  });
 }

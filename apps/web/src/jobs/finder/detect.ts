@@ -15,16 +15,20 @@ import {
   type BoardMatch,
 } from "./boards";
 import {
+  casedAs,
   displayName,
   domainGuesses,
   filedNames,
   isDirectoryHost,
   isParkedPage,
   namesEmployer,
+  nameTokens,
   namesWesternNewYork,
   onlyWnyAddresses,
   ownsAddress,
   pageText,
+  publicName,
+  writtenWords,
 } from "./names";
 import {
   careersLinks,
@@ -118,9 +122,49 @@ interface Site {
   /** The home page and the contact or about pages read to prove it. */
   pages: Page[];
   how: string;
+  tie: Tie;
+  /** The trade name, when that is what the site calls itself. */
+  tradeName: string | null;
 }
 
+type Tie = NonNullable<EmployerCheck["website"]>["tie"];
+
 const ABOUT = /\b(?:contact|about|locations?|who we are|our company)\b/iu;
+
+const plain = (value: string) => canonicalIdentityKey(value);
+
+/**
+ * What shows a site calling itself by a trade name is the filed company's.
+ * A hint's quote counts only when the page it names carries it.
+ */
+async function tradeTie(
+  target: EmployerTarget,
+  text: string,
+  host: string,
+  web: FinderWeb,
+): Promise<Tie> {
+  if (target.zip && new RegExp(`\\b${target.zip}\\b`, "u").test(text)) {
+    return "zip";
+  }
+  const { evidence, tradeName = "" } = target;
+  if (!evidence) {
+    return "unverified";
+  }
+  const quote = plain(evidence.quote);
+  const filedWords = nameTokens(target.name);
+  const namesFiling =
+    filedWords.some((word) => quote.includes(word)) ||
+    (target.zip !== undefined && quote.includes(target.zip));
+  const namesTrade =
+    quote.includes(plain(tradeName)) || quote.includes(plain(host));
+  if (quote.length < 15 || !namesFiling || !namesTrade) {
+    return "unverified";
+  }
+  const page = await web.get(evidence.url);
+  return page.ok && plain(pageText(page.html)).includes(quote)
+    ? "quote"
+    : "unverified";
+}
 
 function aboutLinks(home: Page): string[] {
   const found = linksInPage(home.html, home.url)
@@ -186,25 +230,46 @@ async function proveSite(
   }
   const pages = [home];
   let text = pageText(home.html);
-  const named = () => namesEmployer(text, target.name, hosts, proposed, host);
+  const namedAs = (name: string) =>
+    namesEmployer(text, name, hosts, proposed, host);
+  const tradeName = proposed ? target.tradeName : undefined;
+  const named = () =>
+    namedAs(target.name) || (tradeName !== undefined && namedAs(tradeName));
   const proven = () => named() && namesWesternNewYork(text, target.city);
-  if (!proven()) {
-    for (const link of aboutLinks(home)) {
-      const page = await web.get(link);
-      if (page.ok && sameSite(page.url, home.url)) {
-        pages.push(page);
-        text += ` ${pageText(page.html)}`;
-        if (proven()) {
-          break;
-        }
-      }
+  const read = async (link: string) => {
+    const page = await web.get(link);
+    if (page.ok && sameSite(page.url, home.url)) {
+      pages.push(page);
+      text += ` ${pageText(page.html)}`;
     }
+  };
+  // The pages a proposal points at on this site can carry the address.
+  const pointed = proposed
+    ? [target.evidence?.url, target.careersUrl].filter(
+        (url): url is string => url !== undefined && sameSite(url, home.url),
+      )
+    : [];
+  for (const link of [...pointed, ...aboutLinks(home)]) {
+    if (proven()) {
+      break;
+    }
+    await read(link);
   }
   if (!proven()) {
     const missing = named() ? "a Western New York place" : "the employer";
     return { why: "unproven", detail: `${host} does not name ${missing}` };
   }
-  return { site: { home, pages, how } };
+  const filedName = namedAs(target.name);
+  return {
+    site: {
+      home,
+      pages,
+      how,
+      tie: filedName ? "filed-name" : await tradeTie(target, text, host, web),
+      tradeName:
+        tradeName !== undefined && namedAs(tradeName) ? tradeName : null,
+    },
+  };
 }
 
 interface Website {
@@ -480,17 +545,34 @@ async function robotsDisallows(
   return null;
 }
 
-/** The name as the employer's site writes it, when it is the filed name. */
-function organizationName(target: EmployerTarget, site: Site | null): string {
-  const filed = filedNames(target.name)[0] ?? target.name;
-  const own = site
-    ? /<meta\b[^>]*property=["']og:site_name["'][^>]*content=["']([^"']+)["']/iu.exec(
-        site.home.html,
-      )?.[1]
-    : undefined;
-  return own && canonicalIdentityKey(own) === canonicalIdentityKey(filed)
-    ? own.trim()
-    : displayName(filed);
+/**
+ * The name the public knows the employer by: the trade name its site
+ * answers to, else the site's own name for itself when that is the filed
+ * one, else the filed name without its legal shell. Capitals are the site's.
+ */
+function organizationName(target: EmployerTarget, site: Site): string {
+  const text = site.pages.map((page) => pageText(page.html)).join(" ");
+  if (site.tradeName) {
+    return casedAs(site.tradeName, text);
+  }
+  const filed = publicName(target.name);
+  const filedWords = nameTokens(filed);
+  const written = new Set(writtenWords(target.name));
+  const own = ownNames(site.home.html)
+    // A national parent's "… of the USA" is not this filer's name.
+    .filter((name) => writtenWords(name).every((word) => written.has(word)))
+    .map((name) => ({ name, words: nameTokens(name) }))
+    .filter(
+      ({ name, words }) =>
+        name.length <= 60 &&
+        words.length > 0 &&
+        words.includes(filedWords[0] ?? "") &&
+        words.every((word) => filedWords.includes(word)),
+    )
+    .sort((a, b) => b.words.length - a.words.length)[0];
+  return own && own.words.length >= Math.min(2, filedWords.length)
+    ? casedAs(filedNames(own.name)[0] ?? own.name, text)
+    : casedAs(filed, text);
 }
 
 /** The names a home page gives itself: its site name and title parts. */
@@ -514,7 +596,12 @@ function sourceDefinition(
   wnyOnly: boolean,
   today: string,
 ): SourceDefinition {
-  const { collector } = board;
+  // The filed name stays with the source, so it still counts as read.
+  const filed = publicName(target.name);
+  const collector =
+    canonicalIdentityKey(filed) === canonicalIdentityKey(organization)
+      ? board.collector
+      : { ...board.collector, organizationAliases: [filed] };
   const syndicated = collector.adapter === "direct-employers";
   const workdayBoard = z.string().safeParse(collector["board"]);
   const id = workdayBoard.success ? `-${workdayBoard.data}` : "";
@@ -584,28 +671,40 @@ export async function detectEmployer(
   check.website = {
     url: new URL("/", site.home.url).toString(),
     how: site.how,
+    tie: site.tie,
   };
   const bySite = registered.bySite(site.home.url);
   if (bySite) {
     return already(bySite, "its website is a registered source's website");
   }
-  const byName = ownNames(site.home.html)
+  const byName = [site.tradeName ?? "", ...ownNames(site.home.html)]
     .map((name) => registered.byName(name))
     .find(Boolean);
   if (byName) {
     return already(byName, "its website calls itself a registered employer");
   }
 
+  // Where it has offices is read from its contact and location pages.
+  for (const link of aboutLinks(site.home).slice(0, 3)) {
+    if (!site.pages.some((page) => page.url === link)) {
+      const page = await web.get(link);
+      if (page.ok && sameSite(page.url, site.home.url)) {
+        site.pages.push(page);
+      }
+    }
+  }
   const careers = await readCareers(site, target, web);
   check.notes.push(...careers.notes);
   check.careersUrl = careers.careersUrl;
   check.boards = careers.boards.map(({ system, url }) => ({ system, url }));
   const organization = organizationName(target, site);
-  const wnyOnly =
-    (target.activeParticipants ?? 0) < 1000 &&
-    onlyWnyAddresses(
-      careers.pages.map((page) => pageText(page.html)).join(" "),
-    );
+  const wnyOnly = onlyWnyAddresses(
+    site.pages
+      // Sales representatives and dealers are other firms' offices.
+      .filter((page) => !/representative|dealer|distributor/iu.test(page.url))
+      .map((page) => pageText(page.html))
+      .join(" "),
+  );
 
   if (careers.boards.length > 0) {
     const context = {
