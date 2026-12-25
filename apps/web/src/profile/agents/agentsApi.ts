@@ -6,8 +6,10 @@ import {
   type AgentsView,
 } from "@/projectRecord/agentsContract";
 import { mintedKeySchema } from "@/projectRecord/contracts";
+import type { ProjectReadings } from "@/projectRecord/readings";
 import { clientRequest } from "@/services/http/clientRequest";
-import { sourceOf } from "@/stores/ownerReads";
+import { useAuthStore } from "@/stores/authStore";
+import { peekOwnerRead, sourceOf } from "@/stores/ownerReads";
 
 /** What the Agents page asks of the server. Tests hand it a fake. */
 export interface AgentsApi {
@@ -102,20 +104,28 @@ export const agentsApi: AgentsApi = {
     );
   },
   async help(projectIds) {
-    // Loaded on use: the server action is only reached from a signed-in page.
-    const [{ readYourReadings }, { ownerToken }] = await Promise.all([
-      import("@/profile/public/record/ownerActions"),
-      import("@/profile/public/record/ownerClient"),
-    ]);
-    const read = await readYourReadings(
-      await ownerToken(),
-      projectIds.slice(0, 200),
-    );
-    if (!read.ok) {
+    const uid = useAuthStore.getState().user?.uid;
+    if (!uid) {
       return null;
     }
-    return Object.fromEntries(
-      Object.entries(read.value).map(([id, r]) => [id, r.agentHelp]),
-    );
+    // From the readings Projects and the sidebar share, never a second read of
+    // them. Loaded on use: they are only reached from a signed-in page.
+    const { readingsKey, readReadings } = await import("@/profile/ownerData");
+    const ids = projectIds.slice(0, 200);
+    await readReadings(uid, ids);
+    const help: Record<string, AgentHelp> = {};
+    for (const id of ids) {
+      const held = peekOwnerRead<Pick<ProjectReadings, "agentHelp"> | null>(
+        uid,
+        readingsKey(id),
+      );
+      if (held.error !== null || !held.at) {
+        return null;
+      }
+      if (held.value) {
+        help[id] = held.value.agentHelp;
+      }
+    }
+    return help;
   },
 };
