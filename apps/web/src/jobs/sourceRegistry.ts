@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { SectorSchema, SourceTierSchema } from "./schema";
+import type { SourceDefinition } from "./sourceDefinition";
 import definitions from "./sourceDefinitions.json";
 
 /** How a source is trusted and scoped; the rest of the code asks by flag. */
@@ -42,6 +43,30 @@ export const FORTY_THREE_NORTH_SOURCE = z
     platform: z.string(),
   })
   .parse(portfolioDefinition.source);
+
+/**
+ * For the gate only (`finder/gate.ts`): reads under a candidate's policy as
+ * the refresh would once it is registered. Call the returned function to
+ * forget it; a registered source keeps its own policy.
+ */
+export function admitCandidateSource(
+  source: SourceDefinition["source"],
+  policy: SourceDefinition["policy"],
+): () => void {
+  const previous = byId.get(source.sourceId);
+  byId.set(source.sourceId, {
+    // SAFETY: only `sourceId`, `organization` and `policy` are read from a candidate.
+    source: source as (typeof definitions)[number]["source"],
+    policy: JobSourcePolicySchema.parse(policy),
+  });
+  return () => {
+    if (previous) {
+      byId.set(source.sourceId, previous);
+    } else {
+      byId.delete(source.sourceId);
+    }
+  };
+}
 
 export function jobSourcePolicy(sourceId: string) {
   return byId.get(sourceId)?.policy;

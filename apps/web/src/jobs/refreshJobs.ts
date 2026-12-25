@@ -61,6 +61,11 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/schema";
+import {
+  secondLook,
+  type ReadPosting,
+  type SecondLook,
+} from "@/jobs/secondLook";
 import { jobSourcePolicy } from "@/jobs/sourceRegistry";
 import type { RawJobPosting, RawJobSource } from "@/jobs/types";
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
@@ -101,6 +106,8 @@ interface RefreshReport {
    * previous postings stay published until a person reruns with --accept-drop.
    */
   sourceDropFlags: string[];
+  /** Drops checked posting by posting, with what the pages said. */
+  secondLooks?: SecondLook[];
   /**
    * Sources whose share of postings stating pay, work mode, employment type,
    * or a posted date fell more than 20 points since the previous snapshot.
@@ -143,7 +150,8 @@ function organizationFor(config: RuntimeCollectorConfig): string {
   );
 }
 
-function normalizedPublishedJobs(
+/** A source's raw postings as the refresh would publish them. */
+export function normalizedPublishedJobs(
   rawJobs: readonly RawJobPosting[],
   checkedAt: string,
   config: RuntimeCollectorConfig,
@@ -394,6 +402,8 @@ export interface JobsRefreshInput {
   collectSource?: typeof collectConfiguredSource;
   /** Waits out the rate-limit cooldown; tests pass a virtual one. */
   sleep?: (ms: number) => Promise<void>;
+  /** Reads a posting's page for a second look at a drop; none, no second look. */
+  readPosting?: ReadPosting;
   options: JobsRefreshOptions;
   existing: PublishedJobsSnapshot | null;
   ledger: FirstSeenLedger | null;
@@ -413,6 +423,7 @@ export async function refreshJobs({
   now,
   run,
   extractionCache,
+  readPosting,
 }: JobsRefreshInput) {
   const rateLimitWaits: RefreshReport["rateLimitWaits"] = {};
   if (options.validateOnly) {
@@ -483,7 +494,23 @@ export async function refreshJobs({
   const priorRuns = new Map(
     baseline.sourceRuns.map((sourceRun) => [sourceRun.sourceId, sourceRun]),
   );
-  for (const partition of partitions) {
+  const secondLooks: SecondLook[] = [];
+  for (let partition of partitions) {
+    const config = configs.find(
+      (entry) => sourceIdFor(entry) === partition.sourceId,
+    );
+    const second =
+      readPosting && config
+        ? await secondLook(jobs, partition, {
+            now,
+            readPosting,
+            reread: () => collectPartition(config),
+          })
+        : null;
+    if (second) {
+      partition = second.partition;
+      secondLooks.push(second.look);
+    }
     const applied = applyCollectedPartition(
       jobs,
       partition,
@@ -658,6 +685,9 @@ export async function refreshJobs({
       0,
     ),
   };
+  if (secondLooks.length) {
+    report.secondLooks = secondLooks;
+  }
   if (Object.keys(sourceFailures).length) {
     report.sourceFailures = sourceFailures;
   }

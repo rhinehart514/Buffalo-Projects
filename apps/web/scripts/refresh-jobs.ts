@@ -14,6 +14,7 @@ import {
   type JobDescriptions,
 } from "../src/jobs/descriptionsSchema";
 import { describeCompletenessDrift } from "../src/jobs/completeness";
+import { liveReads } from "../src/jobs/finder/live";
 import { refreshJobs, type JobsRefreshOptions } from "../src/jobs/refreshJobs";
 import {
   PublishedJobsSnapshotSchema,
@@ -137,8 +138,12 @@ async function main(): Promise<void> {
       : readDescriptions(options.baselineDir),
     run: jev ? rateLimited(jev, JEV_REQUESTS_PER_MINUTE) : null,
     extractionCache,
+    // A held drop is checked posting by posting before a person is asked.
+    readPosting: liveReads().readPosting,
   });
   const { report, snapshot, descriptions, ledger } = artifacts;
+  for (const look of report.secondLooks ?? [])
+    console.warn(`SECOND LOOK ${look.sourceId}: ${look.reason}`);
   for (const flag of report.sourceDropFlags) console.warn(`REVIEW: ${flag}`);
   for (const entry of report.completenessDrift)
     console.warn(`REVIEW completeness: ${describeCompletenessDrift(entry)}`);

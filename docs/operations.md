@@ -84,15 +84,15 @@ Record the SHA you verified and whether it was preview or production. A release 
 
 Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (none has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
 
-| Env name                    | What it sends                                                                                                                                                           | Default |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `EMPLOYER_REPLY_EMAILS`     | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies"         | off     |
-| `EMPLOYER_MONTHLY_EMAILS`   | Asks each employer who keeps a page what is still open, once a month at most (`/api/cron/employer-questions`, daily). Off, nobody is asked and no posted job comes down | off     |
-| `ORGANIZATION_CLAIM_EMAILS` | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                               | off     |
-| `RECORD_NOTICES`            | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                                | off     |
-| `BUFFALO_INBOX_ENABLED`     | Not a send: turns the [Inbox](#inbox) on                                                                                                                                | off     |
-| `SEARCH_GAPS_OPEN`          | Not a send: publishes topics searched for and not found, at `/api/search-gaps` and as `list_search_gaps` on `/mcp` ([searches that miss](#searches-that-miss))          | off     |
-| `BUFFALO_FINDS_ENABLED`     | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                       | off     |
+| Env name                       | What it sends                                                                                                                                                           | Default |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `EMPLOYER_REPLY_EMAILS`        | The first ask about a listed role emails the Organization's reply link to whoever holds its page. Off, the link still shows in the admin tab "Employer replies"         | off     |
+| `EMPLOYER_MONTHLY_EMAILS`      | Asks each employer who keeps a page what is still open, once a month at most (`/api/cron/employer-questions`, daily). Off, nobody is asked and no posted job comes down | off     |
+| `ORGANIZATION_CLAIM_EMAILS`    | The claimant is emailed when a claim is approved or rejected. Off, they see it on the page and their Team                                                               | off     |
+| `RECORD_NOTICES`               | The hourly notices email to account holders (`/api/cron/record-notices`)                                                                                                | off     |
+| `BUFFALO_INBOX_ENABLED`        | Not a send: turns the [Inbox](#inbox) on                                                                                                                                | off     |
+| `SEARCH_GAPS_OPEN`             | Not a send: publishes topics searched for and not found, at `/api/search-gaps` and as `list_search_gaps` on `/mcp` ([searches that miss](#searches-that-miss))          | off     |
+| `BUFFALO_FINDS_ENABLED`        | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                       | off     |
 | `BUFFALO_AGENT_ALERTS_ENABLED` | Not a send: lets a signed-in agent ask what is new for its person ([agent alerts](#agent-alerts))                                                                       | off     |
 
 ### Agent alerts
@@ -243,6 +243,15 @@ Discovery output is a candidate, not an approved source. Keep the source URL, te
 
 The runtime definition is `apps/web/src/jobs/sourceDefinitions.json`. `jobs/collectorConfigs.ts` parses it at load against each adapter's schema, so a bad key fails the first test run or build, not a refresh.
 
+A candidate from the finder (`artifacts/source-candidates.json`) goes through the gate before it is registered:
+
+```sh
+pnpm jobs:gate --review-page                      # read and judge each candidate; write the page of those needing a person
+pnpm jobs:gate --register --approve=<id>,<id>     # add every pass, plus the ones a person approved
+```
+
+The gate (`jobs/finder/gate.ts`) runs the refresh's collector and rules, then reads up to five would-be postings back from their pages with the accuracy audit's reader. It fails an opted-out employer, a paused or already-read board, a robots refusal, another company's board and a board with nothing in WNY. A healthy empty board passes. It asks a person when nothing on the board names the employer, a sampled posting is wrong, or none can be opened (ADP and other script-drawn boards). The first 50 `careers-page` sources need a person; the count is the `careers-page` entries already in `sourceDefinitions.json`, so never add one there by hand. `--register` writes the definitions, one coverage-log entry and its test's fingerprint, and does nothing the second time. `--registered=<id>` re-judges registered sources, to check the gate itself.
+
 ```sh
 pnpm --filter @buffalo/web jobs:robots                                  # every active source against robots.txt
 pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --source=<source-id>
@@ -267,6 +276,12 @@ pnpm jobs:find --only="<filed name>" --force
 ```
 
 It works from `src/data/employer-filings.json` (less the employers we read and those opted out), reads many employers at once with one request at a time per host, and writes `apps/web/artifacts/source-candidates.json` (not committed), so a stopped run resumes. A site counts only when its own words name the employer and put it in Western New York. A candidate is not a source: it is gated and reviewed before it is registered.
+
+### Repairing a source
+
+`pnpm jobs:repair` (`--production` to start from the live source list) says what to do about each source the last refresh could not read: a wall needs the employer and is not probed; an address with no DNS record or no answer is waited out; a moved page is handed to the finder and the replacement gated, under the same `sourceId`, into `artifacts/source-repairs.json`. It changes no tracked file.
+
+A source that suddenly lists far fewer jobs is held. The refresh first takes a second look (`jobs/secondLook.ts`): it opens each missing posting's page and clears the hold only if at least four in five say they are gone (404, 410 or a closed notice; a redirect or an unreadable page never counts), a second read of the listing agrees and the rest is within the drop guard. Each decision is in the report's `secondLooks`. What stays held needs a person and `--accept-drop`.
 
 ### robots.txt
 

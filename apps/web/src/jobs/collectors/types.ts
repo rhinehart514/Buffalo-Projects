@@ -31,6 +31,8 @@ export interface CollectorEvidence {
   unverifiedStaleCount?: number;
   /** Listings left out as reposts of a newer copy (same employer, title, place). */
   repostDuplicateCount?: number;
+  /** Rows the board returned again for a posting already read. */
+  repeatedRowCount?: number;
   partialReasons?: string[];
   notes?: string[];
 }
