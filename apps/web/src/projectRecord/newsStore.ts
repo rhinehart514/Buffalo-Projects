@@ -14,32 +14,27 @@ const FAILED_PRECONDITION = 9;
 const errorCodeSchema = z.object({ code: z.number() });
 
 /**
- * The projects anything was recorded on after `since`, anyone's, from the
- * recordEvents.recordedAt collection-group index: only their ids leave the
- * database. `whole` is false when there were more than `most` records, or the
- * index isn't there, so a project missing here may still have news.
+ * Whether anything at all was recorded on the site after `since`, from the
+ * recordEvents.recordedAt collection-group index. The database answers 0 or 1,
+ * never which project or whose. True when it can't say, so nothing is missed.
  */
-async function recordedOn(
+async function anythingRecorded(
   db: Firestore,
   since: string,
-  most: number,
-): Promise<{ readonly ids: ReadonlySet<string>; readonly whole: boolean }> {
+): Promise<boolean> {
   try {
-    const snap = await db
+    const found = await db
       .collectionGroup(RECORD_COLLECTIONS.events)
       .where("recordedAt", ">", since)
-      .limit(most)
-      .select()
+      .limit(1)
+      .count()
       .get();
-    return {
-      ids: new Set(snap.docs.flatMap((doc) => doc.ref.parent.parent?.id ?? [])),
-      whole: snap.docs.length < most,
-    };
+    return found.data().count > 0;
   } catch (error) {
     if (errorCodeSchema.safeParse(error).data?.code !== FAILED_PRECONDITION) {
       throw error;
     }
-    return { ids: new Set(), whole: false };
+    return true;
   }
 }
 
@@ -49,9 +44,6 @@ async function readable(
   grant: ActorGrant,
   ids: readonly string[],
 ): Promise<string[]> {
-  if (!ids.length) {
-    return [];
-  }
   const snaps = await db.getAll(...ids.map((id) => projectRef(db, id)));
   return snaps.flatMap((snap) => {
     if (!snap.exists) {
@@ -71,10 +63,10 @@ async function readable(
 
 /**
  * Which of these projects recorded anything after `since`, leaving out any the
- * grant may not read. One query answers "nothing" for all of them; only when
- * the whole site recorded more than about two things per project asked about
- * is each project asked on its own, so a busy minute costs at most about
- * twice that.
+ * grant may not read. When the whole site was quiet that is none of them, for
+ * one read. Otherwise each project is authorized before its own events are
+ * asked for, so a project the grant can't read is never looked into and costs
+ * the same whether or not it moved.
  */
 export async function projectsWithNews(
   db: Firestore,
@@ -82,23 +74,12 @@ export async function projectsWithNews(
   projectIds: readonly string[],
   since: string,
 ): Promise<string[]> {
-  const asked = [...new Set(projectIds)];
-  if (!asked.length) {
+  if (!projectIds.length || !(await anythingRecorded(db, since))) {
     return [];
   }
-  const recorded = await recordedOn(db, since, asked.length * 2 + 1);
-  if (recorded.whole) {
-    return readable(
-      db,
-      grant,
-      asked.filter((id) => recorded.ids.has(id)),
-    );
-  }
+  const ids = await readable(db, grant, [...new Set(projectIds)]);
   const moved = await Promise.all(
-    (await readable(db, grant, asked)).map(async (id) => {
-      if (recorded.ids.has(id)) {
-        return id;
-      }
+    ids.map(async (id) => {
       const snap = await projectRef(db, id)
         .collection(RECORD_COLLECTIONS.events)
         .where("recordedAt", ">", since)

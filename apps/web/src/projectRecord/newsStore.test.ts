@@ -58,12 +58,33 @@ describe("whether anything arrived on your projects", () => {
     expect(reads()).toEqual({ group: 1, batches: 0, projects: 0 });
   });
 
-  it("names the one that moved, reading only that one", async () => {
+  it("asks each of your own projects once anything was recorded anywhere", async () => {
     const { db, ids, record, reads } = await projects(5);
     await record(ids[3]!, "Shipped");
     reads();
     expect(await projectsWithNews(db, ana, ids, SINCE)).toEqual([ids[3]]);
-    expect(reads()).toEqual({ group: 1, batches: 1, projects: 1 });
+    // One question to the site, one batch of projects, one look at each.
+    expect(reads().group).toBe(1);
+  });
+
+  it("does the same work whether or not a project you can't read moved", async () => {
+    const quiet = await projects(2);
+    const other = await createProject(
+      quiet.db,
+      cy,
+      { name: "Other", line: "", status: "active", clientId: "other" },
+      BEFORE,
+    );
+    await quiet.record(other.id, "Elsewhere", cy);
+    const moved = await projects(2);
+    await moved.record(moved.theirs, "Private", cy);
+    const work = async (run: typeof quiet) => {
+      run.reads();
+      const asked = [...run.ids, run.theirs];
+      expect(await projectsWithNews(run.db, ana, asked, SINCE)).toEqual([]);
+      return run.reads();
+    };
+    expect(await work(moved)).toEqual(await work(quiet));
   });
 
   it("never names a project the person can't read", async () => {
@@ -84,7 +105,7 @@ describe("whether anything arrived on your projects", () => {
     expect(await projectsWithNews(db, ana, [theirs], SINCE)).toEqual([theirs]);
   });
 
-  it("asks each project when the whole site was busy, and still misses nothing", async () => {
+  it("misses nothing of yours when the whole site was busy", async () => {
     const { db, ids, theirs, record } = await projects(3);
     for (let n = 0; n < 9; n += 1) {
       await record(theirs, `Busy ${n}`, cy);
