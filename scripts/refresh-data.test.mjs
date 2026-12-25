@@ -160,7 +160,7 @@ test("failing unit tests keep their output for the alert email", () => {
 
 test("failing unit tests stop the run before anything is published", () => {
   const source = readFileSync(join(scripts, "refresh-data.sh"), "utf8");
-  const tests = source.indexOf("if ! run_tests pnpm");
+  const tests = source.indexOf('if ! run_tests ${test_env[@]+"${test_env[@]}"} pnpm');
   assert.ok(tests > 0, "the refresh runs the unit tests");
   assert.match(source.slice(tests), /^if ! run_tests [^\n]*\n\s+TESTS=failure\n\s+SUMMARY="[^"]+"\n\s+exit 1\n/);
   assert.ok(tests < source.indexOf("  publish_edition\n"));

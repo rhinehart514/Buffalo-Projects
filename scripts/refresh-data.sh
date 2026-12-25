@@ -280,7 +280,11 @@ validate_snapshots() {
   # publish: production keeps the last published snapshots and the alert
   # email carries the test output.
   TESTS=success
-  if ! run_tests pnpm --filter @buffalo/web exec vitest run job events changes; then
+  # Tests run with no cloud identity: with the server's, the route tests wait on
+  # Cloud Storage until they time out. They read src/data, today's files.
+  local test_env=()
+  [[ "${RUNNER:-}" == cloud ]] && test_env=(env -u FIREBASE_ADMIN_ADC SNAPSHOT_SOURCE=bundled)
+  if ! run_tests ${test_env[@]+"${test_env[@]}"} pnpm --filter @buffalo/web exec vitest run job events changes; then
     TESTS=failure
     SUMMARY="unit tests failed on today's data; nothing published"
     exit 1

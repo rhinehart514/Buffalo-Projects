@@ -174,12 +174,19 @@ async function compare(): Promise<void> {
   const baseEvents = readJson<{ records: { feedId?: string | null }[] }>(
     join(baseDir, bundledSnapshotFile("events").split("/").at(-1)!),
   );
+  // A shadow run of a few sources is judged on those alone.
+  const only = (process.env["REFRESH_SHADOW_SOURCES"] ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const chosen = (sources: SourceSighting[]) =>
+    only.length ? sources.filter(({ id }) => only.includes(id)) : sources;
   const report = {
     runId,
     publishedAt: published.generatedAt,
     jobs: compareSources(
-      jobSightings(published.sourceRuns),
-      jobSightings(jobs.sourceRuns),
+      chosen(jobSightings(published.sourceRuns)),
+      chosen(jobSightings(jobs.sourceRuns)),
     ),
     events: compareSources(
       publishedEventSightings(baseEvents.records, serverEvents),
