@@ -1,6 +1,10 @@
 import "server-only";
 
-import { TEAM_LIMITS, type RecordProject } from "@buffalo/schema";
+import {
+  recordProjectSchema,
+  TEAM_LIMITS,
+  type RecordProject,
+} from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
@@ -193,6 +197,85 @@ export interface TeamProjectReading {
 }
 
 /**
+ * Settles one project's place as the team is read. One that is gone, or none
+ * of whose owners is on the team any more, goes back to its owners: false.
+ */
+async function staysInTeam(
+  db: Firestore,
+  link: TeamLink,
+  project: RecordProject | null,
+  memberIds: ReadonlySet<string>,
+  now: Date,
+): Promise<boolean> {
+  if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
+    await releaseLink(db, link.projectId, now);
+    return false;
+  }
+  // A team that held projects before 12/15, or a move that stopped
+  // halfway: anyone on the team not yet on the project is put on it. A full
+  // project whose team places are all in order has nothing to bring in line.
+  const { members } = project;
+  const inOrder =
+    Object.keys(members).length >= RECORD_PEOPLE &&
+    link.granted.every(
+      (uid) => memberIds.has(uid) && members[uid] === "contributor",
+    );
+  if (!inOrder && [...memberIds].some((uid) => !members[uid])) {
+    await syncTeamAccess(db, link.projectId, memberIds, now);
+  }
+  return true;
+}
+
+/** Runs `work` on every link, six at a time. */
+async function sixAtATime(
+  links: readonly TeamLink[],
+  work: (link: TeamLink) => Promise<void>,
+): Promise<void> {
+  const queue = [...links];
+  const worker = async () => {
+    for (let link = queue.shift(); link; link = queue.shift()) {
+      await work(link);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(6, queue.length) }, worker));
+}
+
+/**
+ * Which projects are in the team, oldest first, without their readings: the
+ * same ids readTeamProjects gives, settled the same way, from one read of the
+ * links and one of the projects.
+ */
+export async function readTeamProjectIds(
+  db: Firestore,
+  teamId: string,
+  memberIds: ReadonlySet<string>,
+  now: Date,
+): Promise<string[]> {
+  const all = await teamLinks(db, teamId);
+  if (!all.length) {
+    return [];
+  }
+  const snaps = await db.getAll(
+    ...all.map((link) =>
+      db.collection(RECORD_COLLECTIONS.projects).doc(link.projectId),
+    ),
+  );
+  const projects = new Map(
+    snaps
+      .filter((snap) => snap.exists)
+      .map((snap) => [snap.id, recordProjectSchema.parse(snap.data())]),
+  );
+  const stays = new Set<string>();
+  await sixAtATime(all, async (link) => {
+    const project = projects.get(link.projectId) ?? null;
+    if (await staysInTeam(db, link, project, memberIds, now)) {
+      stays.add(link.projectId);
+    }
+  });
+  return all.map((link) => link.projectId).filter((id) => stays.has(id));
+}
+
+/**
  * Each project in the team with its readings, for someone the team module has
  * already let read the team. A project none of whose owners is on the team any
  * more goes back to its owners here, and is left out; so is one that is gone.
@@ -207,32 +290,23 @@ export async function readTeamProjects(
   const all = await teamLinks(db, teamId);
   const released: string[] = [];
   const rows: TeamProjectReading[] = [];
-  const queue = [...all];
-  const worker = async () => {
-    for (let link = queue.shift(); link; link = queue.shift()) {
-      const project = await findProject(db, link.projectId);
-      if (!project || !ownersOf(project).some((uid) => memberIds.has(uid))) {
-        await releaseLink(db, link.projectId, now);
-        released.push(link.projectId);
-        continue;
-      }
-      // A team that held projects before 12/15, or a move that stopped
-      // halfway: anyone on the team not yet on the project is put on it.
-      if ([...memberIds].some((uid) => !project.members[uid])) {
-        await syncTeamAccess(db, link.projectId, memberIds, now);
-      }
-      rows.push({
-        project: {
-          id: project.id,
-          name: project.name,
-          line: project.line,
-          status: project.status,
-        },
-        readings: await readReadingsAfterCheck(db, project, now),
-      });
+  await sixAtATime(all, async (link) => {
+    const project = await findProject(db, link.projectId);
+    const stays = await staysInTeam(db, link, project, memberIds, now);
+    if (!project || !stays) {
+      released.push(link.projectId);
+      return;
     }
-  };
-  await Promise.all(Array.from({ length: Math.min(6, all.length) }, worker));
+    rows.push({
+      project: {
+        id: project.id,
+        name: project.name,
+        line: project.line,
+        status: project.status,
+      },
+      readings: await readReadingsAfterCheck(db, project, now),
+    });
+  });
   const order = new Map(all.map((link, i) => [link.projectId, i]));
   rows.sort(
     (a, b) => (order.get(a.project.id) ?? 0) - (order.get(b.project.id) ?? 0),

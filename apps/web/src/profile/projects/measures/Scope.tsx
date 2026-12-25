@@ -65,9 +65,10 @@ export function useTeamView(teamId: string | null): Load<TeamView> | null {
       return undefined;
     }
     let live = true;
-    clientRequest<unknown>(`/api/teams/${encodeURIComponent(teamId)}`, {
-      cache: "no-store",
-    })
+    clientRequest<unknown>(
+      `/api/teams/${encodeURIComponent(teamId)}?fields=names`,
+      { cache: "no-store" },
+    )
       .then((raw) => {
         const table = teamTableSchema.parse(raw);
         if (live) {
