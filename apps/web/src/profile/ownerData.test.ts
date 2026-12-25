@@ -112,3 +112,17 @@ it("says agent help failed when the readings did, rather than none", async () =>
     );
   expect(await helpFromReadings("ada", IDS, failing, readingsKey)).toBeNull();
 });
+
+it("tries again after a read ahead that failed, as on a dropped connection", async () => {
+  const { reads, asked, readings } = counted();
+  const offline = () => Promise.reject(new Error("Offline."));
+  await warmOwnerPage("ada", page("/projects"), {
+    ...reads,
+    projects: offline,
+  });
+  expect(readings).toEqual([]);
+
+  await warmOwnerPage("ada", page("/projects"), reads);
+  expect(asked.projects).toBe(1);
+  expect(readings).toHaveLength(IDS.length);
+});
