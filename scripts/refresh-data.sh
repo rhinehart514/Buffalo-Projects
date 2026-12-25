@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The daily jobs and events refresh. scripts/refresh-data-local.sh (launchd on
-# a maintainer's Mac) checks out main and runs this.
+# a maintainer's Mac) and scripts/refresh-cloud.sh (a Cloud Run job) check out
+# main and run this.
 #
 # Run it from the root of a checkout it may reset: it moves to the latest main,
 # refreshes the snapshots, validates them, publishes the six files, waits
@@ -36,7 +37,14 @@
 # unchanged. Its failure never fails the run: the last file stays and the
 # summary says "public records failure". Unset, the run is exactly as before.
 #
-# Usage: scripts/refresh-data.sh --runner=mac [--accept-growth] [--accept-drop] [--no-push] [--force]
+# --runner=cloud differs where a server differs: it needs the Firestore lease,
+# rolls out through the App Hosting API with its own identity, commits the
+# monthly edition only with REFRESH_GITHUB_TOKEN, and sends digests only with
+# REFRESH_DIGESTS=1. --shadow (cloud only) collects and validates, takes no
+# lease, publishes and sends nothing to anyone outside ADMIN_EMAILS, and
+# reports where it read a source differently from the published snapshot.
+#
+# Usage: scripts/refresh-data.sh --runner=mac|cloud [--shadow] [--accept-growth] [--accept-drop] [--no-push] [--force]
 # --accept-drop publishes source drops a person reviewed (see SOURCE_DROP_LIMITS).
 set -euo pipefail
 
@@ -48,6 +56,7 @@ refresh_main() {
   ACCEPT_DROP=""
   PUSH=1
   FORCE=""
+  SHADOW=0
   for arg in "$@"; do
     case "$arg" in
       --runner=*) RUNNER="${arg#--runner=}" ;;
@@ -55,11 +64,16 @@ refresh_main() {
       --accept-drop) ACCEPT_DROP="--accept-drop" ;;
       --no-push) PUSH=0 ;;
       --force) FORCE="--force" ;;
+      --shadow) SHADOW=1 ;;
       *) echo "Unknown argument: $arg" >&2; exit 2 ;;
     esac
   done
-  if [[ "$RUNNER" != mac ]]; then
-    echo "--runner=mac is required" >&2
+  if [[ "$RUNNER" != mac && "$RUNNER" != cloud ]]; then
+    echo "--runner=mac or --runner=cloud is required" >&2
+    exit 2
+  fi
+  if [[ "$SHADOW" == 1 && "$RUNNER" != cloud ]]; then
+    echo "--shadow is for --runner=cloud" >&2
     exit 2
   fi
 
@@ -123,6 +137,11 @@ refresh_main() {
     exit 1
   fi
 
+  if [[ "$SHADOW" == 1 ]]; then
+    shadow_refresh
+    return
+  fi
+
   step "Take the refresh lease ($RUN_ID)"
   local acquire_status=0
   run_bookkeeping acquire "--runner=$RUNNER" "--run-id=$RUN_ID" $FORCE || acquire_status=$?
@@ -156,11 +175,16 @@ refresh_main() {
   # partial files and never fails the refresh; the freshness check reports
   # the missing edition.
   step "Freeze the monthly jobs edition"
-  pnpm --filter @buffalo/web jobs:edition:monthly || {
-    echo "Monthly jobs edition failed; the refresh goes on without it."
-    git checkout --quiet -- "${EDITION_PATHS[@]}" 2>/dev/null || true
-    git clean -fdq -- "${EDITION_PATHS[@]}"
-  }
+  if [[ "$RUNNER" == cloud && -z "${REFRESH_GITHUB_TOKEN:-}" ]]; then
+    # It ships as a commit on main; a server with no token leaves it to the Mac.
+    echo "No REFRESH_GITHUB_TOKEN: the server does not freeze the edition."
+  else
+    pnpm --filter @buffalo/web jobs:edition:monthly || {
+      echo "Monthly jobs edition failed; the refresh goes on without it."
+      git checkout --quiet -- "${EDITION_PATHS[@]}" 2>/dev/null || true
+      git clean -fdq -- "${EDITION_PATHS[@]}"
+    }
+  fi
   step "Check page freshness"
   pnpm --filter @buffalo/web run seo:freshness ||
     echo "The freshness check found stale or missing pages (above); the refresh goes on."
@@ -181,25 +205,7 @@ refresh_main() {
     }
   fi
 
-  step "Record changes and validate"
-  if [[ "$SNAPSHOT_MODE" == storage ]]; then
-    pnpm --filter @buffalo/web data:changes "--base-dir=$BASE_DIR"
-  else
-    pnpm --filter @buffalo/web data:changes
-  fi
-  pnpm --filter @buffalo/web jobs:redirects
-  # Like jobs:eval and the typechecks below, failing unit tests stop the
-  # publish: production keeps the last published snapshots and the alert
-  # email carries the test output.
-  TESTS=success
-  if ! run_tests pnpm --filter @buffalo/web exec vitest run job events changes; then
-    TESTS=failure
-    SUMMARY="unit tests failed on today's data; nothing published"
-    exit 1
-  fi
-  pnpm --filter @buffalo/web jobs:eval
-  pnpm --filter @buffalo/web typecheck
-  pnpm --filter @buffalo/web typecheck:scripts
+  validate_snapshots
 
   step "Triage sources"
   if pnpm --filter @buffalo/web data:triage; then
@@ -261,6 +267,65 @@ refresh_main() {
   fi
 }
 
+# Records what changed, then refuses a snapshot that fails a test or a check.
+validate_snapshots() {
+  step "Record changes and validate"
+  if [[ "$SNAPSHOT_MODE" == storage ]]; then
+    pnpm --filter @buffalo/web data:changes "--base-dir=$BASE_DIR"
+  else
+    pnpm --filter @buffalo/web data:changes
+  fi
+  pnpm --filter @buffalo/web jobs:redirects
+  # Like jobs:eval and the typechecks below, failing unit tests stop the
+  # publish: production keeps the last published snapshots and the alert
+  # email carries the test output.
+  TESTS=success
+  if ! run_tests pnpm --filter @buffalo/web exec vitest run job events changes; then
+    TESTS=failure
+    SUMMARY="unit tests failed on today's data; nothing published"
+    exit 1
+  fi
+  pnpm --filter @buffalo/web jobs:eval
+  pnpm --filter @buffalo/web typecheck
+  pnpm --filter @buffalo/web typecheck:scripts
+}
+
+# The server's trial run: everything that reads and checks, nothing that
+# publishes, records a run or mails anyone outside ADMIN_EMAILS.
+shadow_refresh() {
+  if [[ "$SNAPSHOT_MODE" != storage ]]; then
+    SUMMARY="shadow mode needs SNAPSHOT_SOURCE=storage"
+    echo "$SUMMARY"
+    exit 1
+  fi
+  step "Pull the published snapshots"
+  pull_published_snapshots
+  step "Refresh jobs (shadow)"
+  JOBS=success
+  # REFRESH_SHADOW_SOURCES (comma-separated) tries a few sources first.
+  run_source jobs pnpm --filter @buffalo/web jobs:refresh \
+    ${REFRESH_SHADOW_SOURCES:+"--source=$REFRESH_SHADOW_SOURCES"} || JOBS=failure
+  step "Refresh events (shadow)"
+  EVENTS=success
+  run_source events pnpm --filter @buffalo/web events:refresh || EVENTS=failure
+  step "Compare with what is published"
+  pnpm --filter @buffalo/web refresh:cloud compare "--run-id=$RUN_ID" "--base-dir=$BASE_DIR" \
+    ${REFRESH_STORE_DIR:+"--store-dir=$REFRESH_STORE_DIR"}
+  validate_snapshots
+  SUMMARY="shadow: jobs $JOBS, events $EVENTS, tests $TESTS, nothing published"
+  step "Done: $SUMMARY"
+  [[ "$JOBS" == success && "$EVENTS" == success ]] || exit 1
+}
+
+# Asked right before anything is published: a run whose lease ran out may be
+# overlapping the other runner, so it publishes nothing.
+require_lease() {
+  [[ "${ACQUIRED:-0}" == 1 ]] || return 0
+  run_bookkeeping check "--runner=$RUNNER" "--run-id=$RUN_ID" && return 0
+  SUMMARY="lost the refresh lease; nothing more published"
+  exit 1
+}
+
 # Pulls the live store version into BASE_DIR. Cloud Storage fails for reasons
 # that pass on their own (network, a 5xx, billing briefly disabled), so it
 # tries PULL_ATTEMPTS times with doubling waits before stopping the run with a
@@ -311,6 +376,10 @@ pull_failure_cause() {
 # email carries it) without stopping the steps after it; a rerun sends under
 # the same idempotency keys, so nobody gets the same digest twice.
 send_digests() {
+  if [[ "${RUNNER:-}" == cloud && "${REFRESH_DIGESTS:-}" != 1 ]]; then
+    echo "REFRESH_DIGESTS is not 1: the server sends no saved-search digests."
+    return 0
+  fi
   step "Send saved-search digests"
   export NEXT_PUBLIC_SITE_URL="$SITE"
   local args=()
@@ -415,6 +484,7 @@ publish_edition() {
     echo "--no-push: the new edition stays in the working tree."
     return 0
   fi
+  require_lease
   git add -- "${EDITION_PATHS[@]}"
   local unexpected
   unexpected="$(git diff --cached --name-only | grep -vE '^apps/web/(src/data/reports/(jobs-[0-9]{4}-[0-9]{2}\.json|jobsEdition(Files|Index)\.ts)|public/reports/buffalo-jobs-[a-z]+-[0-9]{4}\.csv)$' || true)"
@@ -472,6 +542,7 @@ publish_to_store() {
     return 0
   fi
   step "Publish validated snapshots to the store"
+  require_lease
   # Optional public records first, so the deploy below builds with them.
   local records_changed=0 records_output=""
   if [[ "${PUBLIC_RECORDS_REFRESH:-}" == 1 ]]; then
@@ -502,11 +573,25 @@ publish_to_store() {
 # stay out of .gitignore, which the upload honors.
 deploy_snapshot() {
   DEPLOYED_SHA="$(git -C "$REPO_ROOT" rev-parse HEAD)"
+  if [[ "${RUNNER:-}" == cloud ]]; then
+    rollout_from_github
+    return
+  fi
   (cd "$REPO_ROOT" && git rev-parse HEAD > .build-sha &&
     npx -y firebase-tools@15.37.0 deploy \
       --only "apphosting:$APPHOSTING_BACKEND" \
       --project buffalo-projects-4ca32 --non-interactive --force;
     status=$?; rm -f .build-sha; exit $status)
+}
+
+# A server has no Firebase login to upload source with. It asks App Hosting to
+# build main's commit from GitHub, as deploy.yml does, with its own identity.
+rollout_from_github() {
+  local token
+  token="$(curl -fsS --max-time 10 -H "Metadata-Flavor: Google" \
+    "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token" |
+    jq -r .access_token)"
+  GCP_ACCESS_TOKEN="$token" node "$REPO_ROOT/scripts/verify-live.mjs" --create "$DEPLOYED_SHA"
 }
 
 # Events read the store at request time (apps/web/src/events/syncLiveEvents.ts), so
@@ -525,8 +610,14 @@ revalidate_live_events() {
     echo "Revalidate failed; events go live within the hour."
 }
 
+# REFRESH_STORE_DIR stands a folder in for the bucket, to rehearse with no
+# cloud. Only shadow mode honors it.
 snapshots() {
-  (cd "$REPO_ROOT/apps/web" && ./node_modules/.bin/tsx scripts/snapshots.ts "$@")
+  local store=()
+  if [[ "${SHADOW:-0}" == 1 && -n "${REFRESH_STORE_DIR:-}" && "$1" != mode ]]; then
+    store=("--store-dir=$REFRESH_STORE_DIR")
+  fi
+  (cd "$REPO_ROOT/apps/web" && ./node_modules/.bin/tsx scripts/snapshots.ts "$@" ${store[@]+"${store[@]}"})
 }
 
 step() { printf '\n== %s (%s)\n' "$1" "$(date +%H:%M:%S)"; }
@@ -592,6 +683,13 @@ on_exit() {
       echo "Could not record the run; the lease expires on its own."
   fi
   [[ -n "${SOURCE_LOG_DIR:-}" ]] && rm -rf "$SOURCE_LOG_DIR"
+  # The lease holder's failures are mailed by finish above; a shadow run, or
+  # one that died before the lease, has no run record to mail from.
+  if [[ "$code" != 0 && "$RUNNER" == cloud && "$ACQUIRED" == 0 ]]; then
+    (cd "$REPO_ROOT/apps/web" && pnpm refresh:cloud alert "--run-id=$RUN_ID" \
+      "--summary=$SUMMARY" "--log=$REFRESH_LOG_FILE") ||
+      echo "Could not email the failure."
+  fi
   if [[ "$code" != 0 ]]; then
     notify_attention "Refresh needs attention: $SUMMARY. Log: $REFRESH_LOG_FILE"
   elif [[ "${WALLED:-0}" != 0 ]]; then

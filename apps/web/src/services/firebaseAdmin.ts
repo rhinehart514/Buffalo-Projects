@@ -1,4 +1,5 @@
 import {
+  applicationDefault,
   cert,
   getApps,
   initializeApp,
@@ -17,6 +18,8 @@ export function firebaseAdminConfiguration(
   return Object.freeze({
     emulator: firebaseEmulatorConfig(env),
     serviceAccountBase64: env["FIREBASE_SERVICE_ACCOUNT_BASE64"],
+    // The server refresh signs in as its own service account, with no key.
+    useRuntimeIdentity: env["FIREBASE_ADMIN_ADC"] === "1",
     storageBucket:
       env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"]?.trim() || undefined,
   });
@@ -28,6 +31,7 @@ const configuration = firebaseAdminConfiguration(process.env);
 export function isFirebaseAdminConfigured(): boolean {
   return (
     configuration.emulator.enabled ||
+    configuration.useRuntimeIdentity ||
     Boolean(configuration.serviceAccountBase64)
   );
 }
@@ -97,6 +101,10 @@ function appOptions(): AppOptions {
       projectId: configuration.emulator.projectId,
       storageBucket,
     };
+  }
+
+  if (configuration.useRuntimeIdentity) {
+    return { credential: applicationDefault(), storageBucket };
   }
 
   const base64 = configuration.serviceAccountBase64;

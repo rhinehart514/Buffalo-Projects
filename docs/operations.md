@@ -107,7 +107,7 @@ When opening it: check production `server/discover`, `events/list` and `tools/li
 
 ## Refresh
 
-`scripts/refresh-data.sh` is the daily jobs and events refresh.
+`scripts/refresh-data.sh` is the daily jobs and events refresh. It runs on a maintainer's Mac; a [server runner](#server-refresh) is written and not turned on.
 
 1. Collect jobs and events, then validate the snapshots, including a unit-test pass (`scripts/check-live-data-tests.mjs` lists the few tests that read new data). Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
 2. Publish. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
@@ -125,7 +125,7 @@ Build `refresh.env` from Secret Manager (`gcloud secrets versions access latest 
 
 Guards live in `apps/web/src/ops/refreshRunner.ts`:
 
-- A Firestore lease (`systemState/refreshLease`, 90 minutes) blocks overlapping runs. A success in the last 6 hours blocks a second push. `--force` skips the second check, never an active lease.
+- A Firestore lease (`systemState/refreshLease`, 3 hours) blocks overlapping runs, and a run that no longer holds it publishes nothing. A success in the last 6 hours blocks a second push. `--force` skips the second check, never an active lease.
 
 ### Run by hand
 
@@ -139,6 +139,100 @@ pnpm --filter @buffalo/web data:triage                          # what needs att
 ```
 
 `--accept-growth` and `--accept-drop` on the local wrapper override the snapshot size guards. Do not use them to make a failing run pass.
+
+### Server refresh
+
+A Cloud Run job, `daily-refresh`, runs the same `scripts/refresh-data.sh` with `--runner=cloud` (`scripts/refresh-cloud.sh`, image `deploy/refresh/Dockerfile`). Nothing below exists until someone runs these commands.
+
+`REFRESH_MODE` is the switch. `live` publishes; anything else is shadow mode, which collects and validates, publishes nothing, takes no lease, and emails `ADMIN_EMAILS` a list of the sources it read differently from the published snapshot (also saved as `shadow/<run id>.json` in the state bucket). Run it in shadow until the differences are ones you accept: whether employers' sites answer a Google address as they answer a home one is not known until then.
+
+The job runs at 3:00 AM Buffalo time. Live, it has published before the Mac's 7:17 run, which then stands down (a success in the last 6 hours); if the server failed, the Mac publishes. Its task timeout (150 minutes) is under the lease (3 hours), and a lease it leaves behind has expired before 7:17.
+
+What differs on the server: no Google Indexing unless its key is added to Secret Manager (IndexNow still runs); the monthly jobs edition is committed only with `REFRESH_GITHUB_TOKEN` (without it the Mac does it); saved-search digests only with `REFRESH_DIGESTS=1`; the data-triage GitHub issue is not filed. A run killed by the platform sends no email: the next run reports it as abandoned, and the data-freshness check reports stale data.
+
+Cost, from a 55-minute run a day on 2 vCPU and 8 GiB at [Cloud Run's list prices](https://cloud.google.com/run/pricing) (checked 12/25/2026): about $5.20 a month before the free tier, about $1 if the job gets the free 240,000 vCPU-seconds and 450,000 GiB-seconds, which the billing account shares with other Cloud Run use. Storage, image, scheduler and secrets add under $1.
+
+#### Turn on shadow mode
+
+The code must be on `main` first: the image and every run check out `main`.
+
+```sh
+P=buffalo-projects-4ca32; R=us-central1
+RUN=refresh-runner@$P.iam.gserviceaccount.com
+TRIGGER=refresh-trigger@$P.iam.gserviceaccount.com
+STATE=$P-refresh-state
+BUCKET=$P.firebasestorage.app
+IMAGE=$R-docker.pkg.dev/$P/refresh/refresh:latest
+
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com --project=$P
+gcloud artifacts repositories create refresh --repository-format=docker --location=$R --project=$P
+gcloud builds submit deploy/refresh --tag=$IMAGE --project=$P
+
+gcloud storage buckets create gs://$STATE --location=$R --uniform-bucket-level-access --public-access-prevention --project=$P
+gcloud iam service-accounts create refresh-runner --display-name="Daily refresh job" --project=$P
+gcloud iam service-accounts create refresh-trigger --display-name="Starts the daily refresh" --project=$P
+
+# Shadow mode can read and cannot publish: these are all it gets.
+gcloud storage buckets add-iam-policy-binding gs://$STATE --member=serviceAccount:$RUN --role=roles/storage.objectUser
+gcloud storage buckets add-iam-policy-binding gs://$BUCKET --member=serviceAccount:$RUN --role=roles/storage.objectViewer
+gcloud projects add-iam-policy-binding $P --member=serviceAccount:$RUN --role=roles/datastore.viewer --condition=None
+for s in TYPESAFE_API_KEY ADMIN_EMAILS SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM; do
+  gcloud secrets add-iam-policy-binding $s --member=serviceAccount:$RUN --role=roles/secretmanager.secretAccessor --project=$P
+done
+
+# Seed the cache of paid decisions from the Mac, so the first run reuses them.
+tar -czf /tmp/extraction-cache.tar.gz -C ~/.buffalo-projects/refresh/apps/web/.cache extractions event-source-pages.json
+gcloud storage cp /tmp/extraction-cache.tar.gz gs://$STATE/extraction-cache.tar.gz
+
+gcloud run jobs create daily-refresh --image=$IMAGE --region=$R --project=$P \
+  --service-account=$RUN --cpu=2 --memory=8Gi --task-timeout=150m --max-retries=0 --tasks=1 \
+  --set-env-vars=REFRESH_MODE=shadow,FIREBASE_ADMIN_ADC=1,SNAPSHOT_SOURCE=storage,REFRESH_STATE_BUCKET=$STATE,NEXT_PUBLIC_FIREBASE_PROJECT_ID=$P,NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=$BUCKET,NEXT_PUBLIC_SITE_URL=https://buffaloprojects.com,APPHOSTING_BACKEND=web \
+  --set-secrets=TYPESAFE_API_KEY=TYPESAFE_API_KEY:latest,ADMIN_EMAILS=ADMIN_EMAILS:latest,SMTP_HOST=SMTP_HOST:latest,SMTP_PORT=SMTP_PORT:latest,SMTP_USER=SMTP_USER:latest,SMTP_PASS=SMTP_PASS:latest,SMTP_FROM=SMTP_FROM:latest
+
+gcloud run jobs add-iam-policy-binding daily-refresh --region=$R --project=$P --member=serviceAccount:$TRIGGER --role=roles/run.invoker
+gcloud scheduler jobs create http daily-refresh --location=$R --project=$P \
+  --schedule="0 3 * * *" --time-zone=America/New_York --http-method=POST \
+  --uri="https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/daily-refresh:run" \
+  --oauth-service-account-email=$TRIGGER
+
+gcloud run jobs execute daily-refresh --region=$R --project=$P   # first shadow run now
+```
+
+To try a few sources first: `gcloud run jobs execute daily-refresh --region=$R --project=$P --update-env-vars=REFRESH_SHADOW_SOURCES=<source id>,<source id>` (with more than one, write `--update-env-vars=^@^REFRESH_SHADOW_SOURCES=a,b`).
+
+#### Turn on live
+
+Once, the rights to publish, then the switch. Live replaces nothing on the Mac; leave its schedule on as the fallback.
+
+```sh
+gcloud storage buckets add-iam-policy-binding gs://$BUCKET --member=serviceAccount:$RUN --role=roles/storage.objectUser
+gcloud projects add-iam-policy-binding $P --member=serviceAccount:$RUN --role=roles/datastore.user --condition=None
+gcloud projects add-iam-policy-binding $P --member=serviceAccount:$RUN --role=roles/firebaseapphosting.developer --condition=None
+for s in UNSUBSCRIBE_SECRET CRON_SECRET INDEXNOW_KEY; do
+  gcloud secrets add-iam-policy-binding $s --member=serviceAccount:$RUN --role=roles/secretmanager.secretAccessor --project=$P
+done
+gcloud run jobs update daily-refresh --region=$R --project=$P \
+  --update-secrets=UNSUBSCRIBE_SECRET=UNSUBSCRIBE_SECRET:latest,CRON_SECRET=CRON_SECRET:latest,INDEXNOW_KEY=INDEXNOW_KEY:latest
+
+gcloud run jobs update daily-refresh --region=$R --project=$P --update-env-vars=REFRESH_MODE=live
+```
+
+`storage.objectUser` covers the whole Firebase bucket, profile images included: the bucket has no uniform access, so IAM cannot narrow it to the snapshot folder. `datastore.user` reads and writes all of Firestore.
+
+Digests email people outside the team, so they are their own decision: grant `roles/firebaseauth.viewer` on the project to `$RUN`, then `--update-env-vars=REFRESH_DIGESTS=1`.
+
+#### Roll back
+
+```sh
+gcloud run jobs update daily-refresh --region=$R --project=$P --update-env-vars=REFRESH_MODE=shadow   # stop publishing; keep comparing
+gcloud scheduler jobs pause daily-refresh --location=$R --project=$P                                  # stop it altogether
+```
+
+The Mac publishes at its next run; `launchctl kickstart gui/$(id -u)/com.buffaloprojects.refresh` runs it now (within 6 hours of a server success, run `scripts/refresh-data-local.sh --force` instead). A bad snapshot is rolled back like any other.
+
+#### Rehearse with no cloud
+
+With Docker, `REFRESH_STORE_DIR` stands a folder in for both buckets and only works in shadow mode. Publish a base into a folder with `pnpm --filter @buffalo/web snapshots publish --store-dir=<folder> --run-id=base`, then run the image with that folder mounted, `REFRESH_STORE_DIR`, `REFRESH_SHADOW_SOURCES`, `SNAPSHOT_SOURCE=storage`, `FIREBASE_ADMIN_ADC=1` and any bucket name in `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`.
 
 ### Snapshot archive
 

@@ -48,7 +48,12 @@ export interface SnapshotBackend {
 
 export type SnapshotSource =
   | { kind: "bundled" }
-  | { kind: "storage"; bucket: string; prefix: string; credentials: string };
+  | {
+      kind: "storage";
+      bucket: string;
+      prefix: string;
+      credentials: string | null;
+    };
 
 /**
  * The configured source. Asking for storage without a bucket or credentials
@@ -70,12 +75,14 @@ export function snapshotSource(
   const bucket =
     env["SNAPSHOT_BUCKET"]?.trim() ||
     env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"]?.trim();
-  const credentials = env["FIREBASE_SERVICE_ACCOUNT_BASE64"]?.trim();
+  // Null means the runtime's own service account (FIREBASE_ADMIN_ADC=1).
+  const runtimeIdentity = env["FIREBASE_ADMIN_ADC"] === "1";
+  const credentials = env["FIREBASE_SERVICE_ACCOUNT_BASE64"]?.trim() || null;
   const missing = [
     bucket ? null : "SNAPSHOT_BUCKET or NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
-    credentials ? null : "FIREBASE_SERVICE_ACCOUNT_BASE64",
+    credentials || runtimeIdentity ? null : "FIREBASE_SERVICE_ACCOUNT_BASE64",
   ].filter(Boolean);
-  if (!bucket || !credentials) {
+  if (!bucket || missing.length > 0) {
     throw new Error(`SNAPSHOT_SOURCE=storage needs ${missing.join(" and ")}`);
   }
   const prefix = env["SNAPSHOT_PREFIX"]?.trim() || DEFAULT_STORE_PREFIX;
@@ -83,7 +90,7 @@ export function snapshotSource(
     kind: "storage",
     bucket,
     prefix: prefix.endsWith("/") ? prefix : `${prefix}/`,
-    credentials,
+    credentials: runtimeIdentity ? null : credentials,
   };
 }
 

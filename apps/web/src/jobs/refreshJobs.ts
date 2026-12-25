@@ -109,6 +109,8 @@ interface RefreshReport {
    */
   completenessDrift: CompletenessDrift[];
   sourceRuns: JobSourceRun[];
+  /** Wall time each source's collection took, retries included. */
+  sourceDurationsMs?: Record<string, number>;
   /** Sources that waited out HTTP 429s, with the waits and total wait. */
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
   facts: JobFactsReport | null;
@@ -452,8 +454,10 @@ export async function refreshJobs({
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
-  const collectPartition = (config: RuntimeCollectorConfig) =>
-    configuredPartition(
+  const sourceDurationsMs: Record<string, number> = {};
+  const collectPartition = async (config: RuntimeCollectorConfig) => {
+    const started = performance.now();
+    const partition = await configuredPartition(
       config,
       attemptedAt,
       options.acceptGrowth,
@@ -461,6 +465,12 @@ export async function refreshJobs({
       rateLimitWaits,
       collectSource,
     );
+    const sourceId = sourceIdFor(config);
+    sourceDurationsMs[sourceId] =
+      (sourceDurationsMs[sourceId] ?? 0) +
+      Math.round(performance.now() - started);
+    return partition;
+  };
   const partitions = (
     await mapLimited(
       collectionLanes(configs),
@@ -645,6 +655,7 @@ export async function refreshJobs({
     sourceDropFlags,
     completenessDrift: drift,
     sourceRuns,
+    sourceDurationsMs,
     rateLimitWaits,
     facts: withFacts.report,
     dedupe: deduped.report,

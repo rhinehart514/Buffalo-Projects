@@ -444,5 +444,5 @@ test("the entry refuses to run without naming its runner", () => {
     env: { PATH: process.env.PATH, TMPDIR: home },
   });
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /--runner=mac is required/);
+  assert.match(result.stderr, /--runner=mac or --runner=cloud is required/);
 });
