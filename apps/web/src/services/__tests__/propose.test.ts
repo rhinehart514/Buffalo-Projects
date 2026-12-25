@@ -110,6 +110,9 @@ describe("candidate generators", () => {
       [39_000, 48_000],
       [500, 1_000],
     ]);
+    expect(
+      moneyCandidates("$45 and 401K match, $18 - 401K").map(({ low }) => low),
+    ).toEqual([45, 18]);
   });
 
   it("finds years of experience in digits and words, and skips N-year degrees", () => {

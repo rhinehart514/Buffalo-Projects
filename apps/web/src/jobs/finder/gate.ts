@@ -57,6 +57,12 @@ export interface GateResult extends GateVerdict {
 export interface GateDeps {
   /** Every definition already in `sourceDefinitions.json`, plus this batch's. */
   registered: readonly SourceDefinition[];
+  /**
+   * Careers pages a person has approved: those in the file alone. The rest of
+   * the batch are candidates, and none of them counts. Counted from
+   * `registered` when left out.
+   */
+  approvedCareersPages?: number;
   collect?: typeof collectConfiguredSource;
   /** Picks openings on an employer's own page; without it that read is partial. */
   judge?: CollectorOptions["judge"];
@@ -94,11 +100,11 @@ export function approvedCareersPages(
 /** True while a passing `careers-page` source still needs a person's yes. */
 export function needsApproval(
   definition: SourceDefinition,
-  registered: readonly SourceDefinition[],
+  approved: number,
 ): boolean {
   return (
     definition.collector?.adapter === "careers-page" &&
-    approvedCareersPages(registered) < CAREERS_PAGE_APPROVALS_NEEDED
+    approved < CAREERS_PAGE_APPROVALS_NEEDED
   );
 }
 
@@ -579,13 +585,12 @@ async function readAndJudge(
       `A developer has to add ${host} to the slow-reading list (hostThrottle.ts) first.`,
     );
   }
-  if (
-    verdict.outcome === "pass" &&
-    needsApproval(definition, deps.registered)
-  ) {
+  const approved =
+    deps.approvedCareersPages ?? approvedCareersPages(deps.registered);
+  if (verdict.outcome === "pass" && needsApproval(definition, approved)) {
     note(
       "review",
-      `Passed every check. A person approves the first ${CAREERS_PAGE_APPROVALS_NEEDED} sources read from an employer's own careers page; ${approvedCareersPages(deps.registered)} approved so far.`,
+      `Passed every check. A person approves the first ${CAREERS_PAGE_APPROVALS_NEEDED} sources read from an employer's own careers page; ${approved} approved so far.`,
     );
   }
 }

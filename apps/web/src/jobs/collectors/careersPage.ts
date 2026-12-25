@@ -209,9 +209,17 @@ interface Opening {
 function openings(
   lines: readonly PageLine[],
   picked: readonly TitleCandidate[],
+  doubtful: readonly TitleCandidate[],
   pageUrl: string,
 ): Opening[] {
-  const starts = new Set(picked.map((candidate) => candidate.line));
+  const names = new Set(picked.map((candidate) => slug(candidate.title)));
+  const starts = new Set(
+    [
+      ...picked,
+      // A picked title said again is that job's own text.
+      ...doubtful.filter((candidate) => !names.has(slug(candidate.title))),
+    ].map((candidate) => candidate.line),
+  );
   const found = picked.map((title) => {
     const body = bodyOf(lines, title.line, starts);
     const usable = (link: PageLink) =>
@@ -252,6 +260,29 @@ interface Detail {
   terms: string;
 }
 
+/**
+ * Where a posting's own page names the job. "Nurse" is not the "Nurse
+ * Practitioner" in a list of other jobs: the exact title first, then a main
+ * heading that holds it, then a line of plain text.
+ */
+function titleLine(lines: readonly PageLine[], title: string): number {
+  const wanted = slug(title);
+  const holds = (line: PageLine) => slug(line.text).includes(wanted);
+  const tests = [
+    (line: PageLine) => line.links.length === 0 && slug(line.text) === wanted,
+    (line: PageLine) => line.level > 0 && line.level <= 2 && holds(line),
+    (line: PageLine) => slug(line.text) === wanted,
+    (line: PageLine) => line.links.length === 0 && holds(line),
+  ];
+  for (const test of tests) {
+    const at = lines.findIndex(test);
+    if (at >= 0) {
+      return at;
+    }
+  }
+  return -1;
+}
+
 /** What a posting's own page states, or null when it isn't about this job. */
 function detailOf(
   fetched: Fetched,
@@ -276,8 +307,7 @@ function detailOf(
     };
   }
   const { lines } = pageLines(fetched.text, fetched.url);
-  const wanted = slug(title);
-  const at = lines.findIndex((line) => slug(line.text).includes(wanted));
+  const at = titleLine(lines, title);
   if (at < 0) {
     return null;
   }
@@ -435,7 +465,7 @@ export async function collectCareersPageJobsResult(
     ]);
   }
   const judge = options.judge ?? { run: null };
-  const { picked, pending } = await pickOpenings(
+  const { picked, doubtful, pending } = await pickOpenings(
     page.lines,
     candidates,
     employer,
@@ -444,6 +474,7 @@ export async function collectCareersPageJobsResult(
   const found = openings(
     page.lines,
     withoutEchoes(page.lines, picked),
+    doubtful,
     fetched.url,
   );
 

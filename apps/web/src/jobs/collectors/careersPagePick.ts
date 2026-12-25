@@ -113,6 +113,12 @@ export function pickRequest(
 
 export interface Picks {
   picked: TitleCandidate[];
+  /**
+   * Lines that may be another job's title though not picked: filled, a
+   * standing pool, or too unsure. A picked job's text stops before them, so it
+   * never takes their pay, place or "filled".
+   */
+  doubtful: TitleCandidate[];
   /** Candidates with no decision: no runner, no cache, or no answer. */
   pending: number;
 }
@@ -136,6 +142,7 @@ export async function pickOpenings(
     }
   });
   const picked: TitleCandidate[] = [];
+  const doubtful: TitleCandidate[] = [];
   let pending = 0;
   batches.forEach((batch, batchIndex) => {
     batch.forEach((candidate, index) => {
@@ -149,10 +156,15 @@ export async function pickOpenings(
         JOB_DECISION_GATES.careersPageOpening.accept
       ) {
         picked.push(candidate);
+      } else if (
+        (answer.data.probabilities.not_a_job ?? 0) <
+        JOB_DECISION_GATES.careersPageOpening.accept
+      ) {
+        doubtful.push(candidate);
       }
     });
   });
-  return { picked, pending };
+  return { picked, doubtful, pending };
 }
 
 function words(title: string): Set<string> {

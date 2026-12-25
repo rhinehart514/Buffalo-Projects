@@ -44,14 +44,20 @@ const AskedSchema = z.object({
 });
 
 /** Answers "open job" for the listed lines and "not a job" for the rest. */
-function jev(...open: string[]) {
+const jev = (...open: string[]) => jevWith(open, []);
+
+function jevWith(open: string[], closed: string[]) {
   const asked: string[] = [];
   const { run } = fakeJev((request) =>
     Object.fromEntries(
       Object.entries(AskedSchema.parse(request.state).candidates).map(
         ([id, { line }]) => {
           asked.push(line);
-          const choice = open.includes(line) ? "open_job" : "not_a_job";
+          const choice = open.includes(line)
+            ? "open_job"
+            : closed.includes(line)
+              ? "closed"
+              : "not_a_job";
           return [
             id,
             {
@@ -178,6 +184,36 @@ describe("careers-page collector", () => {
     expect(result.jobs.map((job) => job.externalId)).toEqual([
       "quality-inspector",
     ]);
+  });
+
+  it("never gives a job the pay or the closing of the one after it", async () => {
+    const page = html(`<h2>Open positions</h2>
+<p><b>Line Cook</b></p><p>Evenings and weekends in our kitchen.</p>
+<p><b>General Manager</b></p><p>This position has been filled.</p><p>Salary: $65,000 per year</p>`);
+    const result = await collect(
+      { [PAGE]: response(page) },
+      jevWith(["Line Cook"], ["General Manager"]).run,
+    );
+    expect(result.jobs.map((job) => job.title)).toEqual(["Line Cook"]);
+    expect(result.jobs[0]?.pay ?? null).toBeNull();
+  });
+
+  it("reads a posting's page under its own title, not a longer one", async () => {
+    const result = await collect(
+      {
+        [PAGE]: response(
+          html(
+            '<h2>Open positions</h2><h3><a href="/jobs/nurse">Nurse</a></h3>',
+          ),
+        ),
+        "https://acme.example.com/jobs/nurse": response(
+          html(`<p><a href="/jobs/np">Nurse Practitioner</a></p><p>Pay: $61.00 per hour</p>
+<h2>Nurse</h2><p>Location: Buffalo, NY 14203</p><p>Pay: $34.00 per hour</p>`),
+        ),
+      },
+      jev("Nurse").run,
+    );
+    expect(result.jobs[0]).toMatchObject({ pay: "Pay: $34.00 per hour" });
   });
 
   it("is partial, never empty-complete, when Jev can't answer", async () => {

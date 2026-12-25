@@ -8,6 +8,7 @@ import type { SourceObservation } from "../accuracy/sourceRead";
 import {
   gateCandidate,
   namesEmployer,
+  approvedCareersPages,
   needsApproval,
   type GateDeps,
   type SourceDefinition,
@@ -223,9 +224,13 @@ describe("the gate", () => {
         },
       });
     const approved = Array.from({ length: 50 }, (_, index) => careers(index));
-    expect(needsApproval(careers(99), approved.slice(0, 49))).toBe(true);
-    expect(needsApproval(careers(99), approved)).toBe(false);
-    expect(needsApproval(definition(), [])).toBe(false);
+    expect(
+      needsApproval(careers(99), approvedCareersPages(approved.slice(0, 49))),
+    ).toBe(true);
+    expect(needsApproval(careers(99), approvedCareersPages(approved))).toBe(
+      false,
+    );
+    expect(needsApproval(definition(), 0)).toBe(false);
   });
 
   it("matches a name however it is spelled", () => {

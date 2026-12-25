@@ -47,7 +47,12 @@ type ClosedEvidence =
   | "http-410"
   | "redirected-to-listing"
   | "closed-notice"
-  | "source-marked-closed";
+  | "source-marked-closed"
+  /**
+   * The board's list no longer has it. The list is what a drop came from, so
+   * this never clears one (secondLook.ts).
+   */
+  | "off-the-list";
 
 type ReadVia =
   | "workday-api"
@@ -523,7 +528,7 @@ async function readAdp(
     }
     if (read === "missing") {
       return closed(
-        "source-marked-closed",
+        "off-the-list",
         "The ADP board no longer lists the posting.",
       );
     }

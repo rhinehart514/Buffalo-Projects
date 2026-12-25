@@ -28,6 +28,7 @@ import { format } from "prettier";
 import { z } from "zod";
 
 import {
+  approvedCareersPages,
   gateCandidate,
   type GateResult,
   type SourceDefinition,
@@ -175,6 +176,7 @@ async function main(): Promise<void> {
             ...reads,
             judge,
             registered: [...registry, ...before],
+            approvedCareersPages: approvedCareersPages(registry),
             now: new Date(),
             replaces: again.length > 0 ? id : undefined,
           });
