@@ -32,3 +32,37 @@ index b28d926ad23b76fcf34963f3862ad9b76e42235f..d4ab0144e6c34778512be91208dd3bb8
                          if (Array.isArray(value)) {
                              for (const v of value){
                                  res.appendHeader(key, v);
+diff --git a/dist/esm/server/base-http/node.js b/dist/esm/server/base-http/node.js
+index 1d5345081b7213da5e219c0330e5acebc7e04e1a..28bc8ed5d65893eeaa78c2ae466536e0e4e7c1c0 100644
+--- a/dist/esm/server/base-http/node.js
++++ b/dist/esm/server/base-http/node.js
+@@ -98,6 +98,12 @@ export class NodeNextResponse extends BaseNextResponse {
+     appendHeader(name, value) {
+         const currentValues = this.getHeaderValues(name) ?? [];
+         if (!currentValues.includes(value)) {
++            // Buffalo Projects patch: a one-item array here hides the type from
++            // the compression filter, so no route handler was ever gzipped.
++            if (name.toLowerCase() === 'content-type' && currentValues.length === 0) {
++                this._res.setHeader(name, value);
++                return this;
++            }
+             this._res.setHeader(name, [
+                 ...currentValues,
+                 value
+diff --git a/dist/server/base-http/node.js b/dist/server/base-http/node.js
+index d5efaac396fe7cd5a58df60d8318b34d2afb1826..aaadd59d7650369ca924c1de59070c492283aed8 100644
+--- a/dist/server/base-http/node.js
++++ b/dist/server/base-http/node.js
+@@ -120,6 +120,12 @@ class NodeNextResponse extends _index.BaseNextResponse {
+     appendHeader(name, value) {
+         const currentValues = this.getHeaderValues(name) ?? [];
+         if (!currentValues.includes(value)) {
++            // Buffalo Projects patch: a one-item array here hides the type from
++            // the compression filter, so no route handler was ever gzipped.
++            if (name.toLowerCase() === 'content-type' && currentValues.length === 0) {
++                this._res.setHeader(name, value);
++                return this;
++            }
+             this._res.setHeader(name, [
+                 ...currentValues,
+                 value
