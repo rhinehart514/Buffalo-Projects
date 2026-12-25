@@ -1,20 +1,19 @@
-/* Clipped, so a ground left from before a resize can never widen the page.
-   The ground's place is set from the row under the pointer or focus. */
+/* Clipped, so a ground left from before a resize can never widen the page. */
 .root {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+/* The ground's place is set from the row under the pointer or focus. Only
+   transform and opacity animate; the ground takes its row's size at once. */
+.ground {
   --ground-x: 0px;
   --ground-y: 0px;
   --ground-w: 0px;
   --ground-h: 0px;
   --radius-hovered: var(--radius-menu);
 
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-
-/* Only transform and opacity animate; the ground takes its row's size at
-   once. */
-.ground {
   position: absolute;
   top: 0;
   left: 0;

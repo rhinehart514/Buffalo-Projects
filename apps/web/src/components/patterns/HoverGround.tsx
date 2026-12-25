@@ -24,10 +24,12 @@ export function HoverGround({
   className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const host = root.current;
-    if (!host) {
+    const ground = mark.current;
+    if (!host || !ground) {
       return undefined;
     }
     const release = () => {
@@ -43,17 +45,19 @@ export function HoverGround({
       }
       const outer = host.getBoundingClientRect();
       const box = item.getBoundingClientRect();
-      host.style.setProperty("--ground-x", `${box.left - outer.left}px`);
-      host.style.setProperty("--ground-y", `${box.top - outer.top}px`);
-      host.style.setProperty("--ground-w", `${box.width}px`);
-      host.style.setProperty("--ground-h", `${box.height}px`);
+      // On the ground, never the host: custom properties inherit, so writing
+      // them on the host restyles every element in the list.
+      ground.style.setProperty("--ground-x", `${box.left - outer.left}px`);
+      ground.style.setProperty("--ground-y", `${box.top - outer.top}px`);
+      ground.style.setProperty("--ground-w", `${box.width}px`);
+      ground.style.setProperty("--ground-h", `${box.height}px`);
       // The ground takes its row's own curve, so it stays concentric with
       // whatever surface the rows sit on.
       const radius = window.getComputedStyle(item).borderTopLeftRadius;
       if (radius && radius !== "0px") {
-        host.style.setProperty("--radius-hovered", radius);
+        ground.style.setProperty("--radius-hovered", radius);
       } else {
-        host.style.removeProperty("--radius-hovered");
+        ground.style.removeProperty("--radius-hovered");
       }
       if (glide && host.hasAttribute("data-grounded")) {
         host.setAttribute("data-glide", "");
@@ -97,7 +101,7 @@ export function HoverGround({
       data-slot="hover-ground"
       className={cn(styles["root"], className)}
     >
-      <span aria-hidden className={styles["ground"]} />
+      <span ref={mark} aria-hidden className={styles["ground"]} />
       {children}
     </div>
   );
