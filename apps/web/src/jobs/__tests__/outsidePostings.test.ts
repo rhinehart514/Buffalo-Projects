@@ -35,6 +35,8 @@ const OUTSIDE = 60;
 
 interface Posting {
   city: string | null;
+  /** The whole jobLocation, when a town and state aren't what it states. */
+  jobLocation?: object;
   status?: number;
   lastmod?: string;
 }
@@ -69,9 +71,11 @@ function answer(url: string): { status: number; body: string } {
     hiringOrganization: { name: "Rochester Regional Health Careers" },
     description: "Care for patients.",
     datePosted: "2026-11-20",
-    jobLocation: posting.city
-      ? { address: { addressLocality: posting.city, addressRegion: "NY" } }
-      : undefined,
+    jobLocation:
+      posting.jobLocation ??
+      (posting.city
+        ? { address: { addressLocality: posting.city, addressRegion: "NY" } }
+        : undefined),
   });
   return {
     status: posting.status ?? 200,
@@ -197,6 +201,79 @@ describe("postings known to be outside Western New York", () => {
     expect(noticedOn).toBeGreaterThan(1);
   });
 
+  it.each([
+    ["on an otherwise clean day", 200],
+    ["on a day another page failed", 500],
+  ])(
+    "has local postings back the next day after one bad read %s",
+    async (_, status) => {
+      for (let id = 0; id < 45; id += 1) {
+        site.set(id, { city: "Batavia" });
+      }
+      const first = await run(0);
+      for (let id = 0; id < 6; id += 1) {
+        site.set(id, { city: "Rochester" });
+      }
+      site.set(60, { city: "Rochester", status });
+      const bad = await run(1, first.snapshot);
+      for (let id = 0; id < 6; id += 1) {
+        site.set(id, { city: "Batavia" });
+      }
+      site.set(60, { city: "Rochester" });
+      const next = await run(2, bad.snapshot);
+      expect(next.run).toMatchObject({ status: "healthy", published: 45 });
+    },
+  );
+
+  it("protects a published posting even when the file was lost", async () => {
+    const first = await run(0);
+    rmSync(memoryPath);
+    site.set(5, { city: "Rochester" });
+    const bad = await run(1, first.snapshot);
+    site.set(5, { city: "Batavia" });
+    expect(titles((await run(2, bad.snapshot)).snapshot)).toContain("Nurse 5");
+  });
+
+  it("stops reading a posting that moved away once a later day agrees", async () => {
+    let { snapshot } = await run(0);
+    site.set(0, { city: "Rochester" });
+    ({ snapshot } = await run(1, snapshot));
+    ({ snapshot } = await run(1.1, snapshot));
+    const second = await run(2, snapshot);
+    expect(second.pages).toContain(0);
+    expect((await run(3, second.snapshot)).pages).not.toContain(0);
+  });
+
+  it.each([
+    ["only a state", { address: { addressRegion: "NY" } }],
+    ["a state as its town", { address: { addressLocality: "NY" } }],
+    [
+      "a state as its town and state",
+      { address: { addressLocality: "New York", addressRegion: "NY" } },
+    ],
+    ["only a zip", { address: { postalCode: "14020" } }],
+    [
+      "a zip as its town",
+      { address: { addressLocality: "14020", addressRegion: "NY" } },
+    ],
+    [
+      "only a street",
+      { address: { streetAddress: "127 North Street", addressRegion: "NY" } },
+    ],
+    [
+      "a street as its town",
+      {
+        address: { addressLocality: "127 North Street", addressRegion: "NY" },
+      },
+    ],
+    ["only a building", { name: "Main Campus" }],
+  ])("never remembers a page that gives %s", async (_, jobLocation) => {
+    site.set(20, { city: null, jobLocation });
+    await run(0);
+    site.set(20, { city: "Medina" });
+    expect(titles((await run(1)).snapshot)).toContain("Nurse 20");
+  });
+
   it("reads everything once a month passes without a run", async () => {
     await run(0);
     expect((await run(30)).pages).toHaveLength(LOCAL + OUTSIDE);
@@ -299,7 +376,9 @@ describe("postings known to be outside Western New York", () => {
     }));
     const source = memory.forSource("source", "rules");
     source.skip(listed);
-    source.remember(listed.map(({ url }) => url));
+    source.remember(
+      listed.map(({ url }) => ({ url, place: "outside", published: false })),
+    );
     expect(memory.forSource("source", "rules").skip(listed).size).toBe(38);
     expect(memory.forSource("source", "new rules").skip(listed).size).toBe(0);
   });

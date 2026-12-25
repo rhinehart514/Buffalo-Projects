@@ -4,10 +4,13 @@ import { dirname, join } from "node:path";
 
 import { z } from "zod";
 
-import { isCollectedPlace, listingPlaceText } from "./jobScope";
+import { recordValue, stringField } from "./collectors/http";
+import { isCollectedPlace } from "./jobScope";
 import type { NormalizedJobPosting } from "./schema";
 import type { RawJobPosting } from "./types";
 
+import { usStateCode } from "@/places/geography";
+import { buffaloDayNumber } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
 /**
@@ -17,8 +20,10 @@ import { DAY_MS } from "@/time/duration";
  * at one a second for 45 postings. A remembered posting is not read again
  * until its turn comes, its listed date changes, or the rules do.
  *
- * Only a page that was read and named another place is remembered, so a failed
- * read, a missing file or a damaged one costs reads and never a posting.
+ * Only a page that was read and named a town elsewhere is remembered, so a
+ * failed read, a missing file or a damaged one costs reads and never a posting.
+ * A posting that was local needs a second day's read to agree: a site that
+ * misstates its places for one day would otherwise hide them until the recheck.
  */
 
 /** A remembered posting is read again by the first run this long after its last read. */
@@ -51,16 +56,43 @@ export function outsideRulesFingerprint(
   return hash.digest("hex");
 }
 
-/** Pages that named a place, and it isn't here; a page naming none proves nothing. */
-export function outsideUrls(
+/** What one read of a posting's page said about where it is. */
+interface PlacedRead {
+  url: string;
+  /** "unknown" when the page names no town, which proves nothing. */
+  place: "local" | "outside" | "unknown";
+  /** The last published snapshot listed it, so it was local until now. */
+  published: boolean;
+}
+
+/** The page's own town field, unless it holds a state, a zip or a street. */
+function namesTown(location: RawJobPosting["location"]): boolean {
+  const town = stringField(recordValue(location), "city");
+  return Boolean(town && !/\d/u.test(town) && usStateCode(town) === null);
+}
+
+export function placedReads(
   rawJobs: readonly RawJobPosting[],
   normalized: readonly NormalizedJobPosting[],
-): string[] {
+  publishedIds: ReadonlySet<string | null>,
+): PlacedRead[] {
   return normalized.flatMap((job, index) => {
-    const url = rawJobs[index]?.url;
-    return url && listingPlaceText(job.location) && !isCollectedPlace(job)
-      ? [url]
-      : [];
+    const raw = rawJobs[index];
+    if (!raw?.url) {
+      return [];
+    }
+    const place = isCollectedPlace(job)
+      ? "local"
+      : namesTown(raw.location)
+        ? "outside"
+        : "unknown";
+    return [
+      {
+        url: raw.url,
+        place,
+        published: job.id !== null && publishedIds.has(job.id),
+      },
+    ];
   });
 }
 
@@ -78,19 +110,26 @@ const MemorySchema = z.record(
       z.string(),
       z.object({ readAt: z.iso.datetime(), lastmod: z.string().nullable() }),
     ),
+    /**
+     * Listed postings that have been local, with when a page first said
+     * otherwise; null while they still are.
+     */
+    local: z.record(z.string(), z.iso.datetime().nullable()),
   }),
 );
 type Memory = z.infer<typeof MemorySchema>;
-type RememberedPages = Memory[string]["pages"];
+type SourceMemory = Memory[string];
+type RememberedPages = SourceMemory["pages"];
 
 export interface SourceOutsidePostings {
   /** The listed pages that need no read this run. */
   skip(listed: readonly ListedPage[]): ReadonlySet<string>;
   /**
    * Ends a scan: keeps what was skipped and adds the pages just read as
-   * outside. A page that failed, moved here or left the listing drops out.
+   * outside, once a second day agrees if they were local. A page that failed,
+   * moved here or left the listing drops out.
    */
-  remember(outsideUrls: readonly string[]): void;
+  remember(reads: readonly PlacedRead[]): void;
 }
 
 export interface OutsidePostings {
@@ -156,27 +195,56 @@ export function fileOutsidePostings(
           };
           return new Set(Object.keys(kept));
         },
-        remember(outsideUrls) {
+        remember(reads) {
           // No listing was read, so nothing was learned.
           if (!scan) {
             return;
           }
+          const { listed } = scan;
           const pages = { ...scan.kept };
-          for (const url of outsideUrls) {
-            const entry = scan.listed.get(url);
-            if (entry) {
-              pages[url] = {
-                readAt: now.toISOString(),
-                lastmod: entry.lastmod,
-              };
+          // Past places outlive a change of rules: they only add reads.
+          const local = new Map(
+            Object.entries(memory.get(sourceId)?.local ?? {}).filter(([url]) =>
+              listed.has(url),
+            ),
+          );
+          const readAt = now.toISOString();
+          for (const { url, place, published } of reads) {
+            const entry = listed.get(url);
+            if (!entry) {
+              continue;
+            }
+            if (place === "local" || (published && !local.has(url))) {
+              local.set(url, null);
+            }
+            if (place !== "outside") {
+              continue;
+            }
+            const doubtedAt = local.get(url);
+            if (doubtedAt === null) {
+              local.set(url, readAt);
+            } else if (
+              doubtedAt === undefined ||
+              buffaloDayNumber(now.getTime()) >
+                buffaloDayNumber(Date.parse(doubtedAt))
+            ) {
+              local.delete(url);
+              pages[url] = { readAt, lastmod: entry.lastmod };
             }
           }
-          memory.set(sourceId, { rules, pages });
+          memory.set(sourceId, {
+            rules,
+            pages,
+            local: Object.fromEntries(local),
+          });
         },
       };
     },
     forget(sourceId) {
-      memory.delete(sourceId);
+      const stored = memory.get(sourceId);
+      if (stored) {
+        memory.set(sourceId, { ...stored, pages: {} });
+      }
     },
     save() {
       const temporary = `${path}.${process.pid}.tmp`;

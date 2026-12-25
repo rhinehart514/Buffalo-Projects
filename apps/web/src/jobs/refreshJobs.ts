@@ -39,7 +39,7 @@ import {
   refreshJobOccupations,
   type JobOccupationReport,
 } from "@/jobs/occupationCoding";
-import { outsideUrls, type OutsidePostings } from "@/jobs/outsidePostings";
+import { placedReads, type OutsidePostings } from "@/jobs/outsidePostings";
 import { isFromPausedSource } from "@/jobs/pausedSources";
 import {
   aggregateDropError,
@@ -204,6 +204,7 @@ async function configuredPartition(
   collectSource: typeof collectConfiguredSource,
   knownOutside: RefreshReport["knownOutside"],
   outsidePostings: OutsidePostings | undefined,
+  publishedIds: ReadonlySet<string | null>,
 ): Promise<CollectedSourcePartition> {
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
@@ -224,7 +225,7 @@ async function configuredPartition(
       };
     }
     const normalized = normalizedJobs(result.jobs, attemptedAt, config);
-    outside?.remember(outsideUrls(result.jobs, normalized));
+    outside?.remember(placedReads(result.jobs, normalized, publishedIds));
     if (result.knownOutsideCount) {
       knownOutside[sourceId] = result.knownOutsideCount;
     }
@@ -481,6 +482,7 @@ export async function refreshJobs({
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
+  const publishedIds = new Set(baseline.jobs.map((job) => job.id));
   const collectPartition = (config: RuntimeCollectorConfig) =>
     configuredPartition(
       config,
@@ -491,6 +493,7 @@ export async function refreshJobs({
       collectSource,
       knownOutside,
       outsidePostings,
+      publishedIds,
     );
   const partitions = (
     await mapLimited(
