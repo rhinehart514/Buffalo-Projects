@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 
 import { foldFacts, type ActorGrant } from "./core";
 import { FOLD_VERSION, foldNow, keepFold } from "./foldStore";
+import { listCardOf } from "./listCard";
 import { writeSourceFacts } from "./sourceReadStore";
 import {
   attachSource,
@@ -678,6 +679,7 @@ it("bumps FOLD_VERSION when what is kept of a project changes", () => {
         foldFacts({ sources, events }),
         foldFacts({ sources: sources.slice(0, 1), events: events.slice(0, 4) }),
         foldFacts({ sources: [], events: [] }),
+        listCardOf({ sources, recent: events, events }),
       ]),
     )
     .digest("hex")
@@ -685,5 +687,5 @@ it("bumps FOLD_VERSION when what is kept of a project changes", () => {
   expect(
     { version: FOLD_VERSION, digest },
     "What is kept changed: bump FOLD_VERSION in foldStore.ts, then put both here, or states kept before the deploy keep the old meaning",
-  ).toEqual({ version: 12, digest: "f00306b9a2a20e17" });
+  ).toEqual({ version: 13, digest: "4f69a2f06bbd956b" });
 });

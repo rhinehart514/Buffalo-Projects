@@ -4,8 +4,10 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
+import { readYourList } from "@/projectRecord/publicRead";
 import { readProjectReadings } from "@/projectRecord/readings";
 import { readingsRef } from "@/projectRecord/evidenceStore";
+import { writeSourceFacts } from "@/projectRecord/sourceReadStore";
 import {
   attachSource,
   changeProjectMembers,
@@ -523,6 +525,66 @@ describe("identity and access", () => {
       expect(await listed(other)).toBe(round);
       // Kept by now, and still every write.
       expect(await listed(db)).toBe(round);
+    }
+    await other.terminate();
+  });
+
+  it("never lists a card older than the last write while two servers read and write at once", async () => {
+    const other = getFirestore(
+      initializeApp({ projectId: "demo-buffalo-record" }, "cards-other"),
+    );
+    const fay = personGrant("fay");
+    await db.doc("builders/fay").set({
+      name: "Fay",
+      handle: "fay",
+      email: "fay@example.test",
+    });
+    await db.doc("handleIndex/fay").set({ uid: "fay" });
+    const project = await createProject(
+      db,
+      fay,
+      { name: "Carded while written", line: "", status: "active" },
+      now(),
+    );
+    const source = await attachSource(
+      db,
+      fay,
+      project.id,
+      { kind: "site", ref: "https://fay.example.test", countsPublicly: true },
+      now(),
+    );
+    const listed = async (server: Firestore) =>
+      (await readYourList(server, "fay", "fay"))![0]!;
+    for (let round = 1; round <= 25; round += 1) {
+      const server = round % 2 ? other : db;
+      const picture = `https://fay.example.test/${round}.png`;
+      const { failed } = await settle<unknown>([
+        recordEvents(
+          server,
+          agent(1, "fay"),
+          project.id,
+          [{ clientId: `w${round}`, kind: "note", title: `Note ${round}` }],
+          now(),
+        ),
+        writeSourceFacts(server, fay, project.id, {
+          sourceId: source.id,
+          kind: "site",
+          readAt: now().toISOString(),
+          lines: [],
+          picture: { url: picture, source: "https://fay.example.test" },
+          values: {},
+        }),
+        listed(db),
+        listed(other),
+        readBrief(server, fay, project.id, now()),
+      ]);
+      expect(failed).toEqual([]);
+      // The first works it out and keeps it; the second reads what was kept.
+      for (const reader of [other, db]) {
+        const { view, here } = await listed(reader);
+        expect(here.map(({ did }) => did)).toEqual([`Note ${round}`]);
+        expect(view.picture).toBe(picture);
+      }
     }
     await other.terminate();
   });

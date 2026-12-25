@@ -105,12 +105,13 @@ export async function waitsOnProof(
 
 /**
  * Which of these unconfirmed sources another project has since confirmed:
- * they hold nothing here any more, and their project says so.
+ * they hold nothing here any more, and their project says so. They may be
+ * several projects' own, so it answers with the sources: one address has the
+ * same source id on every project it waits on.
  */
-export async function takenElsewhere(
-  db: Firestore,
-  sources: readonly RecordSource[],
-): Promise<Set<string>> {
+export async function takenElsewhere<
+  S extends Pick<RecordSource, "key" | "projectId" | "proof">,
+>(db: Firestore, sources: readonly S[]): Promise<Set<S>> {
   const waiting = sources.filter((source) => source.proof);
   if (waiting.length === 0) {
     return new Set();
@@ -121,12 +122,10 @@ export async function takenElsewhere(
     ),
   );
   return new Set(
-    waiting
-      .filter((source, index) => {
-        const snap = snaps[index];
-        return snap?.exists && snap.get("projectId") !== source.projectId;
-      })
-      .map((source) => source.id),
+    waiting.filter((source, index) => {
+      const snap = snaps[index];
+      return snap?.exists && snap.get("projectId") !== source.projectId;
+    }),
   );
 }
 
