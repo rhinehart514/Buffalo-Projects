@@ -18,6 +18,7 @@ import {
   storedEventId,
   type ActorGrant,
 } from "./core";
+import { dropReadings } from "./readingsCache";
 import { loadProject, readProjectSources } from "./store";
 
 /*
@@ -87,9 +88,13 @@ export async function writeSourceFacts(
 ): Promise<void> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "record");
-  await child(db, projectId, SOURCE_FACTS, facts.sourceId).set(
+  const batch = db.batch();
+  batch.set(
+    child(db, projectId, SOURCE_FACTS, facts.sourceId),
     sourceFactsSchema.parse(facts),
   );
+  dropReadings(batch, db, projectId);
+  await batch.commit();
 }
 
 /**
@@ -117,10 +122,14 @@ export async function keepSourcePrivate(
   projectId: string,
   sourceId: string,
 ): Promise<void> {
-  await child(db, projectId, RECORD_COLLECTIONS.sources, sourceId).set(
+  const batch = db.batch();
+  batch.set(
+    child(db, projectId, RECORD_COLLECTIONS.sources, sourceId),
     { countsPublicly: false },
     { merge: true },
   );
+  dropReadings(batch, db, projectId);
+  await batch.commit();
 }
 
 /**
@@ -172,6 +181,9 @@ export async function addCommitAgents(
         changed += 1;
       }
     });
+    if (changed > 0) {
+      dropReadings(tx, db, projectId);
+    }
     return changed;
   });
 }

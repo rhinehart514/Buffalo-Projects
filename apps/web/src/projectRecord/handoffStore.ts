@@ -95,6 +95,7 @@ import {
   type HandoffTurn,
 } from "./handoffs";
 import { readPeople } from "./people";
+import { dropReadings } from "./readingsCache";
 import {
   WARM_START_DAYS,
   warmRecordLines,
@@ -611,6 +612,7 @@ function writeClosedLines(
     child(db, handoff.projectId, RECORD_COLLECTIONS.events, event.id),
     recordEventSchema.parse(event),
   );
+  dropReadings(tx, db, handoff.projectId);
   const line =
     doer.outside && !byOutsideAccount
       ? null

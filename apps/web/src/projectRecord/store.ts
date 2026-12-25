@@ -66,6 +66,7 @@ import {
 } from "./handoffStore";
 import { prepareMembers } from "./membersStore";
 import { deleteProjectTree } from "./projectTreeStore";
+import { dropReadings } from "./readingsCache";
 import { forgetBoardGrants, leaveSharedBoards } from "./sharedBoardsStore";
 import {
   githubOwnerOf,
@@ -541,6 +542,9 @@ export async function recordEvents(
           latestAt.set(ref.id, event.at);
         }
       }
+    }
+    if (events.length > 0) {
+      dropReadings(tx, db, projectId);
     }
     writeEvidence(tx, db, evidence, project.name, evidenceNames, now);
     siteDown?.(tx);

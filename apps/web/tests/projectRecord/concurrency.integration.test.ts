@@ -4,6 +4,8 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
+import { readProjectReadings } from "@/projectRecord/readings";
+import { readingsRef } from "@/projectRecord/readingsCache";
 import {
   attachSource,
   changeProjectMembers,
@@ -15,6 +17,7 @@ import {
   recordEvents,
   RECORD_COLLECTIONS,
   revokeAgentKey,
+  sourceAdapterGrant,
   verifyAgentKey,
 } from "@/projectRecord/store";
 
@@ -375,5 +378,56 @@ describe("identity and access", () => {
       `[record] portfolio of 100: cold ${coldMs} ms, warm ${warmMs} ms`,
     );
     await isolated.terminate();
+  });
+
+  it("never keeps readings older than the last write while two servers read and write at once", async () => {
+    const other = getFirestore(
+      initializeApp({ projectId: "demo-buffalo-record" }, "readings-other"),
+    );
+    const project = await shared("Read while written");
+    const repo = await attachSource(
+      db,
+      ana,
+      project.id,
+      { kind: "deploy", ref: "read-while-written", countsPublicly: true },
+      now(),
+    );
+    const reader = sourceAdapterGrant("ana", project.id, repo.id, "github");
+    const read = (server: Firestore) =>
+      readProjectReadings(server, ana, project.id, now(), {
+        privateSources: true,
+      });
+    const recorded = (r: Awaited<ReturnType<typeof read>>) =>
+      r.sourceDays[repo.id]?.reduce((a, b) => a + b, 0);
+    let written = 0;
+    for (let round = 0; round < 25; round += 1) {
+      const server = round % 2 ? other : db;
+      const { failed } = await settle([
+        recordEvents(
+          server,
+          reader,
+          project.id,
+          [
+            {
+              clientId: `w${round}`,
+              kind: "commit",
+              title: "x",
+              sourceId: repo.id,
+            },
+          ],
+          now(),
+        ),
+        read(db),
+        read(other),
+        read(server),
+      ]);
+      expect(failed).toEqual([]);
+      written += 1;
+      expect(recorded(await read(other))).toBe(written);
+      // Kept by now, and still every write.
+      expect(recorded(await read(db))).toBe(written);
+      expect((await readingsRef(db, project.id).get()).get("own")).toBeTruthy();
+    }
+    await other.terminate();
   });
 });

@@ -28,6 +28,7 @@ import {
   readWaiting,
   updateHandoff,
 } from "./handoffStore";
+import { keptReadings } from "./readingsCache";
 import {
   attachSource,
   changeProjectMembers,
@@ -396,6 +397,7 @@ describe("done when", () => {
       ask({ kind: "agent", keyId: koda.keyId }),
       at(1),
     );
+    const { mark } = await keptReadings(db, projectId, "own");
     const done = await updateHandoff(
       db,
       koda.grant,
@@ -404,6 +406,8 @@ describe("done when", () => {
       { state: "completed", artifacts: [{ url: "https://kiln.example/pr/1" }] },
       at(2),
     );
+    // Its done line is evidence, so readings kept before it go.
+    expect((await keptReadings(db, projectId, "own")).mark).not.toBe(mark);
     expect(done.closedBy).toBe("agent");
     const line = (await eventsOf(db, projectId)).find((e) => e.kind === "done");
     expect(line?.body).toContain("marked done by agent koda");

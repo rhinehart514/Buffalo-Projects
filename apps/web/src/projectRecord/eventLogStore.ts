@@ -3,6 +3,7 @@ import type { Firestore, Transaction } from "firebase-admin/firestore";
 
 import { child, RECORD_COLLECTIONS } from "./collectionsStore";
 import { sha256 } from "./core";
+import { dropReadings } from "./readingsCache";
 
 /** What the record writes about itself, in the same write as the change: who was added, what was attached. */
 export function writeInternalEvent(
@@ -42,4 +43,5 @@ export function writeInternalEvent(
     published: false,
   };
   tx.set(child(db, projectId, RECORD_COLLECTIONS.events, id), event);
+  dropReadings(tx, db, projectId);
 }
