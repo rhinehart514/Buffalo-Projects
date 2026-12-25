@@ -45,6 +45,7 @@ import { readPeople } from "@/projectRecord/people";
 import {
   linkProjectToTeam,
   projectInTeam,
+  readTeamProjectIds,
   readTeamProjects,
   syncTeamAccess,
   unlinkProjectFromTeam,
@@ -209,6 +210,41 @@ export async function readTeamTable(
           })),
         }
       : null,
+  };
+}
+
+/** The part of the table the Projects board filters by: who, and which projects. */
+export interface TeamNames {
+  readonly people: readonly Pick<TeamTable["people"][number], "uid" | "name">[];
+  readonly rows: readonly { readonly project: { readonly id: string } }[];
+}
+
+/**
+ * readTeamTable's people and projects alone, under the same rule, without
+ * reading what any project recorded. A project whose owners all left the team
+ * goes back to them here too.
+ */
+export async function readTeamNames(
+  db: Firestore,
+  grant: ActorGrant,
+  teamId: string,
+  now: Date,
+): Promise<TeamNames> {
+  await allowed(db, grant, teamId, "read");
+  const people = await teamMembers(teamId, db);
+  const uids = people.map((person) => person.uid);
+  const [names, projectIds] = await Promise.all([
+    readPeople(uids),
+    readTeamProjectIds(db, teamId, new Set(uids), now),
+  ]);
+  const reach = grant.scopes === "person" ? null : grant.projectIds;
+  return {
+    people: people
+      .sort((a, b) => a.joinedAt.localeCompare(b.joinedAt))
+      .map(({ uid }) => ({ uid, name: names[uid]?.name ?? "Someone" })),
+    rows: projectIds
+      .filter((id) => !reach || reach.includes(id))
+      .map((id) => ({ project: { id } })),
   };
 }
 
