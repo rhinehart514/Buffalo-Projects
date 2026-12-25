@@ -455,7 +455,7 @@ describe("two servers at once", () => {
 
   it("keeps nothing read before a write that landed since", async () => {
     const { db, projectId } = await started();
-    const { mark } = await keptReadings(db, projectId, "own");
+    const seen = await keptReadings(db, projectId, "own");
     await recordEvents(
       db,
       agent,
@@ -463,18 +463,43 @@ describe("two servers at once", () => {
       [{ clientId: "n", kind: "note", title: "x" }],
       new Date(START),
     );
-    await keepReadings(db, projectId, "own", mark, entry(1));
+    await keepReadings(db, projectId, "own", seen, entry(1));
     expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
   });
 
-  it("never puts an older reading over a newer one, and keeps the other audience's", async () => {
+  it("keeps nothing anyone sees from before a write, though it lands after newer readings", async () => {
     const { db, projectId } = await started();
-    const { mark } = await keptReadings(db, projectId, "own");
-    await keepReadings(db, projectId, "shown", mark, entry(5));
-    await keepReadings(db, projectId, "own", mark, entry(2));
-    await keepReadings(db, projectId, "own", mark, entry(1));
-    expect((await keptReadings(db, projectId, "own")).entry?.asOf).toBe(2);
+    const early = await keptReadings(db, projectId, "own");
+    await recordEvents(
+      db,
+      agent,
+      projectId,
+      [{ clientId: "n", kind: "note", title: "x" }],
+      new Date(START),
+    );
+    const seen = await keptReadings(db, projectId, "own");
+    await keepReadings(db, projectId, "own", seen, entry(2));
+    await keepReadings(db, projectId, "shown", seen, entry(5));
+    await keepReadings(db, projectId, "own", early, entry(1));
+    expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
     expect((await keptReadings(db, projectId, "shown")).entry?.asOf).toBe(5);
+  });
+
+  it("keeps the readings of a project nothing has marked yet, until something does", async () => {
+    const { db, values, projectId } = await started();
+    values.delete(keptPath(projectId));
+    const seen = await keptReadings(db, projectId, "own");
+    await keepReadings(db, projectId, "own", seen, entry(1));
+    expect((await keptReadings(db, projectId, "own")).entry?.asOf).toBe(1);
+    await recordEvents(
+      db,
+      agent,
+      projectId,
+      [{ clientId: "n", kind: "note", title: "x" }],
+      new Date(START),
+    );
+    await keepReadings(db, projectId, "own", seen, entry(2));
+    expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
   });
 
   it("answers a server whose clock is behind with what it had seen by then", async () => {
@@ -498,10 +523,13 @@ describe("two servers at once", () => {
     const { db, values, projectId } = await started();
     await readProjectReadings(db, ana, projectId, new Date(START));
     expect(values.get(keptPath(projectId))).toHaveProperty("shown");
-    const { mark } = await keptReadings(db, projectId, "own");
+    const seen = await keptReadings(db, projectId, "own");
     await deleteProject(db, ana, projectId);
-    await keepReadings(db, projectId, "own", mark, entry(9));
-    await keepReadings(db, projectId, "own", null, entry(9));
+    await keepReadings(db, projectId, "own", seen, entry(9));
+    expect(values.has(keptPath(projectId))).toBe(false);
+    // Nothing had marked it yet when this one looked.
+    const unmarked = { exists: false, mark: null, entry: null };
+    await keepReadings(db, projectId, "own", unmarked, entry(9));
     expect(
       [...values.keys()].filter((path) => path.includes(projectId)),
     ).toEqual([]);

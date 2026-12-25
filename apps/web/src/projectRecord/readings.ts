@@ -715,8 +715,8 @@ export async function readReadingsAfterCheck(
         ? fundingCountOf(project.brief, day)
         : null,
   };
-  const { mark, entry } = await keptReadings(db, project.id, audience);
-  const kept = stillGood(entry, project.status, now, since);
+  const seen = await keptReadings(db, project.id, audience);
+  const kept = stillGood(seen.entry, project.status, now, since);
   if (kept) {
     return answer(kept, now, asked);
   }
@@ -791,7 +791,7 @@ export async function readReadingsAfterCheck(
       until = Math.min(until ?? at, at);
     }
   }
-  await keepReadings(db, project.id, audience, mark, {
+  await keepReadings(db, project.id, audience, seen, {
     version: READINGS_VERSION,
     day,
     status: project.status,

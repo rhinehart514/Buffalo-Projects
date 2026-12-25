@@ -8,9 +8,13 @@ import { readingsRef } from "./evidenceStore";
  * A project's computed readings, kept beside its folded state so asking again
  * doesn't read twelve weeks of events again. One document per project:
  * `mark`, a random id every write that can change a reading replaces in its
- * own commit (`evidenceWriter`), and one entry per audience. Replacing the mark
- * drops both entries, so readings are only ever kept under the mark they were
- * read after.
+ * own commit (`evidenceWriter`), and one entry per audience, each with the mark
+ * it was read under. An entry counts only while that is still the mark, so one
+ * kept late, after a write, is never shown.
+ *
+ * That is checked on reading, not on keeping. A transaction, or a condition on
+ * when the document last changed, makes people opening a project at once hold
+ * each other for seconds.
  */
 
 /**
@@ -20,6 +24,8 @@ import { readingsRef } from "./evidenceStore";
 export type ReadingsAudience = "own" | "shown";
 
 const entrySchema = z.object({
+  /** The project's mark before its events were read; null: nothing had marked it. */
+  mark: z.string().nullable(),
   /** READINGS_VERSION in readings.ts. */
   version: z.number(),
   /** The Buffalo day it was read on. */
@@ -33,61 +39,62 @@ const entrySchema = z.object({
   /** JSON, so a chart's numbers aren't each a stored, indexed field. */
   body: z.string(),
 });
-export type KeptEntry = z.infer<typeof entrySchema>;
+export type KeptEntry = Omit<z.infer<typeof entrySchema>, "mark">;
 
 const markSchema = z.string().nullable().catch(null);
 
-/**
- * The mark, and what is kept for this audience under it. Read the mark before
- * the events: a write that lands in between replaces it, and `keepReadings`
- * then keeps nothing.
- */
+/** What was there before the events were read: hand it to `keepReadings`. */
+interface SeenReadings {
+  readonly exists: boolean;
+  readonly mark: string | null;
+  /** What is kept for this audience, when nothing was written since. */
+  readonly entry: KeptEntry | null;
+}
+
+/** Ask before reading the events, never after. */
 export async function keptReadings(
   db: Firestore,
   projectId: string,
   audience: ReadingsAudience,
-): Promise<{ mark: string | null; entry: KeptEntry | null }> {
+): Promise<SeenReadings> {
   const [snap] = await db.getAll(readingsRef(db, projectId), {
     fieldMask: ["mark", audience],
   });
+  const mark = markSchema.parse(snap?.get("mark"));
+  const entry = entrySchema.safeParse(snap?.get(audience)).data;
   return {
-    mark: markSchema.parse(snap?.get("mark")),
-    entry: entrySchema.safeParse(snap?.get(audience)).data ?? null,
+    exists: snap?.exists ?? false,
+    mark,
+    entry: entry?.mark === mark ? entry : null,
   };
 }
 
 /**
- * Keep readings, unless something was written since `mark` was read, the
- * project is gone, or a later reading is kept already. Losing a race only
- * means the next read works them out again, so nothing here fails a read.
+ * Keep readings under the mark seen before their events were read. An update
+ * fails on a document that isn't there, so a read that outlives its project
+ * can't bring its readings back. Losing any race only means the next read
+ * works them out again, so nothing here fails a read.
  */
 export async function keepReadings(
   db: Firestore,
   projectId: string,
   audience: ReadingsAudience,
-  mark: string | null,
+  seen: SeenReadings,
   entry: KeptEntry,
 ): Promise<void> {
   const ref = readingsRef(db, projectId);
-  await db
-    .runTransaction(
-      async (tx) => {
-        const [project, kept] = await tx.getAll(
-          projectRef(db, projectId),
-          ref,
-          { fieldMask: ["mark", `${audience}.asOf`, `${audience}.version`] },
-        );
-        if (
-          !project?.exists ||
-          markSchema.parse(kept?.get("mark")) !== mark ||
-          (kept?.get(`${audience}.version`) === entry.version &&
-            Number(kept.get(`${audience}.asOf`)) > entry.asOf)
-        ) {
-          return;
-        }
-        tx.set(ref, { mark, [audience]: entry }, { merge: true });
-      },
-      { maxAttempts: 1 },
-    )
-    .catch(() => undefined);
+  try {
+    if (!seen.exists) {
+      // Nothing recorded since marks began: an empty document to keep them in,
+      // taken back if the project went meanwhile.
+      await ref.set({}, { merge: true });
+      if (!(await projectRef(db, projectId).get()).exists) {
+        await ref.delete();
+        return;
+      }
+    }
+    await ref.update({ [audience]: { ...entry, mark: seen.mark } });
+  } catch {
+    // The project is gone, or the database is busy.
+  }
 }
