@@ -21,7 +21,6 @@ import { Bot } from "@/icons";
 import {
   handoffsKey,
   readHandoffs,
-  useHeldReads,
   type HandoffsRead,
 } from "@/profile/ownerData";
 import { peopleSchema, type People } from "@/projectRecord/contracts";
@@ -32,7 +31,11 @@ import {
   type LaneHandoff,
 } from "@/projectRecord/lanes";
 import { ESCALATE_DAYS } from "@/projectRecord/queue";
-import { peekOwnerRead } from "@/stores/ownerReads";
+import {
+  type OwnerRead,
+  peekOwnerRead,
+  useHeldReads,
+} from "@/stores/ownerReads";
 
 // The board by person: a lane for each person and agent holding a
 // move on the projects in view, read from each project's open handoffs,
@@ -77,13 +80,9 @@ type Read =
 
 /** What is held for these projects; one that failed or can't be parsed is left out. */
 function heldOpen(
-  uid: string,
-  projectIds: readonly string[],
+  held: readonly OwnerRead<HandoffsRead>[],
   reading: boolean,
 ): Read {
-  const held = projectIds.map((id) =>
-    peekOwnerRead<HandoffsRead>(uid, handoffsKey(id, "open")),
-  );
   if (held.some((each) => !each.at && (reading || !each.error))) {
     return { status: "loading" };
   }
@@ -109,11 +108,14 @@ function useOpenHandoffs(
   uid: string,
   projectIds: readonly string[],
 ): { read: Read; retry: () => void } {
-  useHeldReads();
   const [reading, setReading] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const key = projectIds.join(",");
   const ids = useMemo(() => (key ? key.split(",") : []), [key]);
+  const keys = useMemo(() => ids.map((id) => handoffsKey(id, "open")), [ids]);
+  const held = useHeldReads(keys, () =>
+    keys.map((each) => peekOwnerRead<HandoffsRead>(uid, each)),
+  );
   useEffect(() => {
     let live = true;
     setReading(true);
@@ -125,7 +127,7 @@ function useOpenHandoffs(
     };
   }, [uid, ids, attempt]);
   return {
-    read: heldOpen(uid, ids, reading),
+    read: heldOpen(held, reading),
     retry: () => setAttempt((n) => n + 1),
   };
 }

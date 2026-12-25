@@ -20,10 +20,10 @@ import {
   type StageName,
 } from "@/components/patterns/Instrument";
 import { kindMark, type Marked } from "@/profile/marks";
-import { readingsKey, readReadings, useHeldReads } from "@/profile/ownerData";
+import { readingsKey, readReadings } from "@/profile/ownerData";
 import type { ProjectReadings } from "@/projectRecord/readings";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead } from "@/stores/ownerReads";
+import { useHeldRead } from "@/stores/ownerReads";
 
 /*
  * One project's measures as the project page and its Peek both draw them:
@@ -40,16 +40,12 @@ export type Read =
 /** One project's readings, read for its own page. */
 export function useProjectReadings(projectId: string) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
-  useHeldReads();
   useEffect(() => {
     if (uid) {
       void readReadings(uid, [projectId]);
     }
   }, [uid, projectId]);
-  const held = peekOwnerRead<ProjectReadings | null>(
-    uid,
-    readingsKey(projectId),
-  );
+  const held = useHeldRead<ProjectReadings | null>(uid, readingsKey(projectId));
   const read: Read = held.at
     ? { status: "ready", value: held.value ?? null }
     : held.error

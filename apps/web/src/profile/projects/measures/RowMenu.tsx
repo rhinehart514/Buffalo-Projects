@@ -19,7 +19,6 @@ import { Ellipsis } from "@/icons";
 import {
   handoffsKey,
   readHandoffs,
-  useHeldReads,
   type HandoffsRead,
 } from "@/profile/ownerData";
 import { failed } from "@/profile/projects/frame";
@@ -28,7 +27,7 @@ import { FromBuffaloItems } from "@/profile/projects/ProjectAhead";
 import { SOURCES_TAB } from "@/profile/projects/ProjectsTabs";
 import type { YourProject } from "@/profile/public/record/ownerActions";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead } from "@/stores/ownerReads";
+import { peekOwnerRead, useHeldRead } from "@/stores/ownerReads";
 import type { MyTeam } from "@/teams/client";
 
 /*
@@ -150,8 +149,7 @@ export function RowHandOff({
 }) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const key = handoffsKey(projectId, "open");
-  useHeldReads();
-  const read = peekOwnerRead<HandoffsRead>(uid, key).value;
+  const read = useHeldRead<HandoffsRead>(uid, key).value;
   useEffect(() => {
     if (!uid) {
       return;

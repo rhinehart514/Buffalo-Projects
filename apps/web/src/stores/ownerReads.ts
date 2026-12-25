@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 
 /*
  * What the signed-in pages read, kept once for every page under the shell:
@@ -25,28 +25,38 @@ const NOTHING: OwnerRead<never> = { value: undefined, error: null, at: 0 };
 export const FRESH_MS = 5_000;
 
 let who: string | null = null;
-let version = 0;
 const entries = new Map<string, OwnerRead<unknown>>();
 const pending = new Map<string, Promise<void>>();
-const listeners = new Set<() => void>();
+/** Who draws each key: a change wakes only the parts that show it. */
+const listeners = new Map<string, Set<() => void>>();
 
-function changed() {
-  version += 1;
-  listeners.forEach((listener) => listener());
+/** Wakes whoever shows any of these keys, once each. */
+function changed(keys: Iterable<string>) {
+  const wake = new Set<() => void>();
+  for (const key of keys) {
+    listeners.get(key)?.forEach((listener) => wake.add(listener));
+  }
+  wake.forEach((listener) => listener());
+}
+
+function forget() {
+  const held = [...entries.keys()];
+  entries.clear();
+  pending.clear();
+  changed(held);
 }
 
 /** Entries are someone's: a read for anyone else starts empty. */
 function as(uid: string) {
   if (uid !== who) {
     who = uid;
-    entries.clear();
-    pending.clear();
+    forget();
   }
 }
 
 function put(key: string, next: OwnerRead<unknown>) {
   entries.set(key, next);
-  changed();
+  changed([key]);
 }
 
 function messageOf(error: Error): string {
@@ -150,7 +160,7 @@ export function readOwnerMany<T>(
         for (const key of due) {
           entries.set(key, { value: values[key] ?? null, error: null, at });
         }
-        changed();
+        changed(due);
       },
       (error: Error) => {
         if (who !== uid) {
@@ -162,7 +172,7 @@ export function readOwnerMany<T>(
             error: messageOf(error),
           });
         }
-        changed();
+        changed(due);
       },
     );
     const settled = run.finally(() => {
@@ -180,19 +190,65 @@ export function readOwnerMany<T>(
   return Promise.all(waits).then(() => undefined);
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
+function subscribe(keys: readonly string[], listener: () => void) {
+  for (const key of keys) {
+    const held = listeners.get(key) ?? new Set();
+    listeners.set(key, held.add(listener));
+  }
   return () => {
-    listeners.delete(listener);
+    for (const key of keys) {
+      const held = listeners.get(key);
+      held?.delete(listener);
+      if (!held?.size) {
+        listeners.delete(key);
+      }
+    }
   };
 }
 
-/** Re-renders whenever any entry changes; read entries with peekOwnerRead. */
-export function useOwnerReads(): number {
+/**
+ * What is held under `key`, drawn again only when that entry changes. Reads
+ * nothing itself: useOwnerRead does.
+ */
+export function useHeldRead<T>(
+  uid: string | null,
+  key: string | null,
+): OwnerRead<T> {
   return useSyncExternalStore(
-    subscribe,
-    () => version,
-    () => 0,
+    useCallback(
+      (listener) => subscribe(key === null ? [] : [key], listener),
+      [key],
+    ),
+    () => (key === null ? NOTHING : peekOwnerRead<T>(uid, key)),
+    () => NOTHING,
+  );
+}
+
+const NO_READS: readonly OwnerRead<never>[] = [];
+
+/**
+ * The entries `pick` chooses among `keys`, drawn again only when one it
+ * chose changes. Pass a `keys` that keeps its identity while it is the same.
+ */
+export function useHeldReads<T>(
+  keys: readonly string[],
+  pick: () => readonly OwnerRead<T>[],
+): readonly OwnerRead<T>[] {
+  const last = useRef<readonly OwnerRead<T>[]>(NO_READS);
+  return useSyncExternalStore(
+    useCallback((listener) => subscribe(keys, listener), [keys]),
+    () => {
+      const next = pick();
+      const held = last.current;
+      if (
+        next.length !== held.length ||
+        next.some((read, index) => read !== held[index])
+      ) {
+        last.current = next;
+      }
+      return last.current;
+    },
+    () => NO_READS,
   );
 }
 
@@ -205,7 +261,7 @@ export function useOwnerRead<T>(
   key: string | null,
   read: () => Promise<T>,
 ): OwnerRead<T> & { readonly again: () => Promise<void> } {
-  useOwnerReads();
+  const held = useHeldRead<T>(uid, key);
   const latest = useRef(read);
   latest.current = read;
   useEffect(() => {
@@ -213,7 +269,6 @@ export function useOwnerRead<T>(
       void readOwner(uid, key, () => latest.current());
     }
   }, [uid, key]);
-  const held = key ? peekOwnerRead<T>(uid, key) : NOTHING;
   return {
     ...held,
     again: () =>
@@ -243,7 +298,5 @@ export function sourceOf(thing: WeakKey): number {
 /** Test seam: forget everything. */
 export function forgetOwnerReads(): void {
   who = null;
-  entries.clear();
-  pending.clear();
-  changed();
+  forget();
 }

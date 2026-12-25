@@ -4,6 +4,7 @@ import { commitAgentSchema } from "@buffalo/schema";
 import { useRouter } from "next/navigation";
 import {
   Fragment,
+  memo,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -17,7 +18,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { BoardCell, boardColumns, type BoardColumn } from "./BoardCells";
+import {
+  BoardCell,
+  boardColumns,
+  type BoardColumn,
+  latestWhen,
+} from "./BoardCells";
 import { measureViews } from "./charts";
 import {
   LEAD_KEYS,
@@ -90,6 +96,7 @@ import { SharingChip } from "@/profile/public/record/Share";
 import { PRESENCE_MINUTES } from "@/projectRecord/glance";
 import type { QueueItem } from "@/projectRecord/queue";
 import type { ProjectReadings } from "@/projectRecord/readings";
+import type { MyTeam } from "@/teams/client";
 
 /*
  * The signed-in home's body (the dense board): the room across every
@@ -605,32 +612,25 @@ function Table({
   const markOf = (r: ProjectReadings | undefined) =>
     since && r?.arrived ? sinceWord(r.arrived.since, now) : null;
 
-  const menuOf = (item: YourProject) => (
-    <RowMenu
-      item={item}
-      onPeek={() => show(item)}
-      onHandOff={() => setHanding(item.project.id)}
-      onBackBurner={
-        onBackBurner && item.role === "owner"
-          ? () => onBackBurner(item)
-          : undefined
-      }
-      teams={teams}
-      onTeam={onTeam && item.role === "owner" ? onTeam : undefined}
-    />
-  );
-
   const toggleStage = (stage: StageName) =>
     setShut((held) => toggled(held, stage));
   const rowOfItem = (item: YourProject, folded: boolean) => {
-    const shared = {
+    const r = read[item.project.id];
+    // Only values that keep their identity: a row draws again when its own
+    // project, readings or words change, not when the board does.
+    const shared: RowProps = {
       item,
-      r: read[item.project.id],
-      loading,
-      mark: folded ? null : markOf(read[item.project.id]),
+      r,
+      loading: loading && !r,
+      mark: folded ? null : markOf(r),
+      present: isPresent(r),
+      when: latestWhen(r),
       columns,
-      onOpen: () => show(item),
-      menu: menuOf(item),
+      teams,
+      onOpen: show,
+      onHandOff: setHanding,
+      onBackBurner,
+      onTeam,
     };
     return phone ? (
       <PhoneRow key={item.project.id} {...shared} />
@@ -884,31 +884,61 @@ function Table({
   );
 }
 
-/** One project's row: its head, then a cell per column. */
-function Row({
+interface RowProps {
+  readonly item: YourProject;
+  readonly r: ProjectReadings | undefined;
+  readonly loading: boolean;
+  readonly mark: string | null;
+  /** An agent is on it now; passed in so it runs out on the board's beat. */
+  readonly present: boolean;
+  /** When its newest evidence was written: "today", "3 days ago". */
+  readonly when: string | null;
+  readonly columns: readonly BoardColumn[];
+  readonly teams: readonly MyTeam[];
+  readonly onOpen: (item: YourProject) => void;
+  readonly onHandOff: (projectId: string) => void;
+  readonly onBackBurner: ((item: YourProject) => void) | undefined;
+  readonly onTeam: TeamMove | undefined;
+}
+
+/** The row's own actions, in its last cell. */
+function menuOf({
   item,
+  teams,
+  onOpen,
+  onHandOff,
+  onBackBurner,
+  onTeam,
+}: RowProps) {
+  return (
+    <RowMenu
+      item={item}
+      onPeek={() => onOpen(item)}
+      onHandOff={() => onHandOff(item.project.id)}
+      onBackBurner={
+        onBackBurner && item.role === "owner"
+          ? () => onBackBurner(item)
+          : undefined
+      }
+      teams={teams}
+      onTeam={onTeam && item.role === "owner" ? onTeam : undefined}
+    />
+  );
+}
+
+/** One project's row: its head, then a cell per column. */
+const Row = memo(function Row({
   index,
-  r,
-  loading,
-  mark,
-  columns,
   selected,
   active,
-  onOpen,
-  menu,
-}: {
-  item: YourProject;
-  /** The row's own actions, in its last cell. */
-  menu: ReactNode;
-  index?: number;
-  r: ProjectReadings | undefined;
-  loading: boolean;
-  mark: string | null;
-  columns: readonly BoardColumn[];
-  selected: boolean;
-  active: boolean;
-  onOpen: () => void;
+  ...row
+}: RowProps & {
+  readonly index: number;
+  readonly selected: boolean;
+  readonly active: boolean;
 }) {
+  const { item, r, loading, mark, present, when, columns } = row;
+  const onOpen = () => row.onOpen(item);
   return (
     <ChartRow
       rowId={item.project.id}
@@ -918,9 +948,18 @@ function Row({
       active={active}
       arrived={Boolean(mark)}
       onOpen={onOpen}
-      head={<ProjectHead item={item} r={r} mark={mark} onOpen={onOpen} link />}
+      head={
+        <ProjectHead
+          item={item}
+          r={r}
+          mark={mark}
+          present={present}
+          onOpen={onOpen}
+          link
+        />
+      }
     >
-      {loading && !r ? (
+      {loading ? (
         columns.map((column) => (
           <td key={column.key}>
             <Skeleton variant="text" />
@@ -929,7 +968,7 @@ function Row({
       ) : r && countsAnything(r) ? (
         columns.map((column) => (
           <td key={column.key} className={styles["cell"]}>
-            <BoardCell column={column.key} item={item} r={r} />
+            <BoardCell column={column.key} item={item} r={r} when={when} />
           </td>
         ))
       ) : (
@@ -940,10 +979,10 @@ function Row({
           />
         </ChartRowSpan>
       )}
-      <ChartActions>{menu}</ChartActions>
+      <ChartActions>{menuOf(row)}</ChartActions>
     </ChartRow>
   );
-}
+});
 
 /** "4 with no source": the fold over projects nothing is connected to. */
 const bareLabel = (n: number) => `${n} with no source`;
@@ -997,10 +1036,18 @@ function facesOf(item: YourProject): FacePerson[] {
   }));
 }
 
-/** The agent on it now, while its focus is under thirty minutes old. */
+/** Whether an agent's focus is under thirty minutes old. */
+function isPresent(r: ProjectReadings | undefined): boolean {
+  const p = r?.presence;
+  return (
+    p != null && !(Date.now() - Date.parse(p.at) > PRESENCE_MINUTES * 60_000)
+  );
+}
+
+/** The agent on it now. */
 function presenceOf(r: ProjectReadings | undefined) {
   const p = r?.presence;
-  if (!p || Date.now() - Date.parse(p.at) > PRESENCE_MINUTES * 60_000) {
+  if (!p) {
     return null;
   }
   const family = commitAgentSchema.safeParse(p.agent).data;
@@ -1020,12 +1067,14 @@ function ProjectHead({
   item,
   r,
   mark,
+  present,
   onOpen,
   link = false,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
   mark?: string | null;
+  present: boolean;
   onOpen?: () => void;
   link?: boolean;
 }) {
@@ -1069,7 +1118,7 @@ function ProjectHead({
           ) : null}
         </span>
       }
-      presence={presenceOf(r)}
+      presence={present ? presenceOf(r) : null}
       marks={
         r && r.connected.length
           ? kindMarks(r.connected).map((m) => (
@@ -1090,36 +1139,21 @@ function ProjectHead({
 const PHONE_COLUMNS = new Set(["latest", "shipped", "funding", "goal"]);
 
 /** A phone's row: the head (opens Peek), then its cells as labelled lines. */
-function PhoneRow({
-  item,
-  r,
-  loading,
-  mark,
-  columns,
-  onOpen,
-  menu,
-}: {
-  item: YourProject;
-  r: ProjectReadings | undefined;
-  loading: boolean;
-  mark: string | null;
-  columns: readonly BoardColumn[];
-  onOpen: () => void;
-  menu: ReactNode;
-}) {
+const PhoneRow = memo(function PhoneRow(row: RowProps) {
+  const { item, r, loading, mark, present, when, columns } = row;
   return (
     <li data-row={item.project.id} data-quiet={r?.quiet ? "" : undefined}>
       <div className={styles["phoneHead"]}>
         <Link
           href={item.project.path}
           className={styles["phoneOpen"]}
-          onClick={(event) => peekInstead(event, onOpen)}
+          onClick={(event) => peekInstead(event, () => row.onOpen(item))}
         >
-          <ProjectHead item={item} r={r} mark={mark} />
+          <ProjectHead item={item} r={r} mark={mark} present={present} />
         </Link>
-        {menu}
+        {menuOf(row)}
       </div>
-      {loading && !r ? (
+      {loading ? (
         <Skeleton variant="block" />
       ) : !r || !countsAnything(r) ? (
         <RowNote
@@ -1134,7 +1168,12 @@ function PhoneRow({
               <div key={column.key}>
                 <dt>{column.label}</dt>
                 <dd>
-                  <BoardCell column={column.key} item={item} r={r} />
+                  <BoardCell
+                    column={column.key}
+                    item={item}
+                    r={r}
+                    when={when}
+                  />
                 </dd>
               </div>
             ))}
@@ -1142,7 +1181,7 @@ function PhoneRow({
       )}
     </li>
   );
-}
+});
 
 /* ---------- Peek ---------- */
 

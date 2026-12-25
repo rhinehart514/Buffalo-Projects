@@ -11,7 +11,7 @@ import { useAuthStore } from "@/stores/authStore";
 import {
   readOwner,
   useOwnerRead,
-  useOwnerReads,
+  useHeldReads,
   writeOwner,
   peekOwnerRead,
 } from "@/stores/ownerReads";
@@ -101,7 +101,14 @@ export function useAddedAcross(
   uid: string | null,
   projectIds: readonly string[] | null,
 ): Readonly<Record<string, readonly AddedItem[]>> | null {
-  useOwnerReads();
+  const keys = useMemo(() => (projectIds ?? []).map(addedKey), [projectIds]);
+  // Held back until every one has answered, so each landing alone draws nothing.
+  const reads = useHeldReads(keys, () => {
+    const all = keys.map((key) =>
+      peekOwnerRead<readonly AddedItem[]>(uid, key),
+    );
+    return all.every((read) => read.at || read.error) ? all : [];
+  });
   useEffect(() => {
     if (uid) {
       for (const id of projectIds ?? []) {
@@ -109,16 +116,12 @@ export function useAddedAcross(
       }
     }
   }, [uid, projectIds]);
-  if (!uid || !projectIds) {
+  if (!uid || !projectIds || reads.length < projectIds.length) {
     return null;
   }
-  const reads = projectIds.map(
-    (id) =>
-      [id, peekOwnerRead<readonly AddedItem[]>(uid, addedKey(id))] as const,
+  return Object.fromEntries(
+    projectIds.map((id, index) => [id, reads[index]?.value ?? []]),
   );
-  return reads.every(([, read]) => read.at || read.error)
-    ? Object.fromEntries(reads.map(([id, read]) => [id, read.value ?? []]))
-    : null;
 }
 
 /** What is on one project, and the moves that change it: each at once, with an Undo. */
