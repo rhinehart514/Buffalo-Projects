@@ -41,6 +41,9 @@ export function useSavedOccupations(
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    // They are one account's: never the last person's while these are read.
+    setOccupations(null);
+    setError(null);
     if (!uid) {
       return;
     }

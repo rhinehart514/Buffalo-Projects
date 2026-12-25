@@ -167,11 +167,11 @@ export function useShellYours(): ShellYours | null {
       if (askedFor === uid) {
         return;
       }
-      askedFor = uid;
-      const last = kept(uid);
-      if (last && !useShellYoursStore.getState().yours) {
-        useShellYoursStore.setState({ yours: last });
+      // Someone else was here: only what this person last saw, or nothing.
+      if (askedFor || !useShellYoursStore.getState().yours) {
+        useShellYoursStore.setState({ yours: kept(uid) });
       }
+      askedFor = uid;
       void useShellYoursStore.getState().refresh();
     } else if (initialized) {
       // Signed out for real, not a sign-in still starting up.

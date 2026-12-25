@@ -33,6 +33,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import type { Builder } from "@/domain/builderContract";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
 import fi from "@/profile/Instrument.module.css";
+import { PerPerson } from "@/profile/PerPerson";
 import { clientRequest } from "@/services/http/clientRequest";
 import { getIdToken } from "@/services/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
@@ -46,6 +47,14 @@ const MOVED_TO_AGENTS = new Set(["agents", "sources", "assistant-key"]);
 const FOLDED_INTO_ACCOUNT = new Set(["privacy", "vouches"]);
 
 export default function SettingsPage() {
+  return (
+    <PerPerson>
+      <Settings />
+    </PerPerson>
+  );
+}
+
+function Settings() {
   const user = useAuthStore((s) => s.user);
   const uid = user?.uid;
   const authLoading = useAuthStore((s) => s.loading);

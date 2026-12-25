@@ -19,6 +19,7 @@ import type { Heading } from "@/funding/route";
 import { X } from "@/icons";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
 import type { AroundItem } from "@/listings/item";
+import { PerPerson } from "@/profile/PerPerson";
 import { AgentWay } from "@/profile/projects/AgentWay";
 import type { Around } from "@/profile/projects/around";
 import { AroundYou } from "@/profile/projects/AroundYou";
@@ -59,7 +60,15 @@ interface Opened {
  * naming repositories (`bring`, what an agent hands back) opens it at their
  * twelve weeks, and a sentence (`idea`) right after them.
  */
-export function Projects({
+export function Projects(props: ComponentProps<typeof YourProjects>) {
+  return (
+    <PerPerson>
+      <YourProjects {...props} />
+    </PerPerson>
+  );
+}
+
+function YourProjects({
   hinted,
   bring,
   idea = "",

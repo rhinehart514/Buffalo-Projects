@@ -31,6 +31,7 @@ import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
 import { CheckCircle, UserCheck } from "@/icons";
 import { cn } from "@/lib/utils";
+import { PerPerson } from "@/profile/PerPerson";
 import type { People } from "@/projectRecord/contracts";
 import type { HandoffRead } from "@/projectRecord/handoffStore";
 import {
@@ -73,6 +74,14 @@ const WHEN = new Intl.DateTimeFormat("en-US", {
 });
 
 export function HandoffScreen({ handoffId }: { handoffId: string }) {
+  return (
+    <PerPerson>
+      <OpenHandoff handoffId={handoffId} />
+    </PerPerson>
+  );
+}
+
+function OpenHandoff({ handoffId }: { handoffId: string }) {
   const user = useAuthStore((state) => state.user);
   const initialized = useAuthStore((state) => state.initialized);
   const initialize = useAuthStore((state) => state.initialize);
