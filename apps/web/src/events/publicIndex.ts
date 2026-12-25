@@ -40,11 +40,25 @@ export interface EventsRead {
   readonly events: readonly PublishedEvent[];
 }
 
+let indexable:
+  | (EventsRead & { readonly kept: readonly PublishedEvent[] })
+  | null = null;
+
+/** The same frozen list for the same events and day, so an index can be kept. */
 export function getIndexableEvents({
   today,
   events,
-}: EventsRead): PublishedEvent[] {
-  return events.filter((event) => isIndexableEvent(event, today));
+}: EventsRead): readonly PublishedEvent[] {
+  if (indexable?.events !== events || indexable.today !== today) {
+    indexable = {
+      today,
+      events,
+      kept: Object.freeze(
+        events.filter((event) => isIndexableEvent(event, today)),
+      ),
+    };
+  }
+  return indexable.kept;
 }
 
 /**

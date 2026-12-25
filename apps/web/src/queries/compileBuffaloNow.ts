@@ -83,6 +83,19 @@ function currentEventCount(events: readonly BuffaloNowEvent[]): number {
 }
 
 /**
+ * The moment openings are checked against: now, or the day asked for when
+ * that is not today.
+ */
+export function projectionReadAt(
+  today: string,
+  generatedAt?: string,
+): Date | string {
+  return generatedAt || today === todayIso()
+    ? new Date(generatedAt ?? Date.now())
+    : today;
+}
+
+/**
  * The projection for the jobs and events it is given. It loads neither, so a
  * script can compile a published state that isn't the live one.
  */
@@ -90,11 +103,10 @@ export function compileBuffaloNowProjection(
   jobsSnapshot: PublishedJobsSnapshot,
   eventsRead: EventsRead,
   generatedAt?: string,
+  readAt: Date | string = projectionReadAt(eventsRead.today, generatedAt),
 ): BuffaloNowProjection {
   const { today } = eventsRead;
   const compiledAt = generatedAt ?? new Date().toISOString();
-  const readAt =
-    generatedAt || today === todayIso() ? new Date(compiledAt) : today;
   const jobs: BuffaloNowJob[] = [];
   const events: BuffaloNowEvent[] = [];
   const evidence: ProjectionEvidence[] = [];

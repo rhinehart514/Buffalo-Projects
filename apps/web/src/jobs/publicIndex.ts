@@ -72,22 +72,40 @@ export function findPublicJob(
   return job && isJobEvidenceCurrent(job.checkedAt, now) ? job : null;
 }
 
+function buildCollections(jobs: readonly PublishedJob[]) {
+  const collectionsBy = (readValue: (job: PublishedJob) => string | null) =>
+    Object.freeze(
+      buildJobCollections(jobs, readValue).map((collection) => {
+        Object.freeze(collection.jobs);
+        return Object.freeze(collection);
+      }),
+    );
+  const employers = collectionsBy(employerName);
+  const cities = collectionsBy(publicCityName);
+  const sectors = collectionsBy((job) => sectorCollectionValue(job.sector));
+  return Object.freeze({
+    employers,
+    cities,
+    sectors,
+    indexableEmployers: Object.freeze(employers.filter(isIndexableCollection)),
+    indexableCities: Object.freeze(cities.filter(isIndexableCollection)),
+    indexableSectors: Object.freeze(sectors.filter(isIndexableCollection)),
+  });
+}
+
+let lastCollections: {
+  readonly jobs: readonly PublishedJob[];
+  readonly collections: ReturnType<typeof buildCollections>;
+} | null = null;
+
+/** Grouped once for each list of live jobs; every job page asks. */
 export function readJobCollections(
   now: Date | string,
   snapshot: PublishedJobsSnapshot,
 ) {
-  const jobs = readPublicJobs(now, snapshot).jobs;
-  const employers = buildJobCollections(jobs, employerName);
-  const cities = buildJobCollections(jobs, publicCityName);
-  const sectors = buildJobCollections(jobs, (job) =>
-    sectorCollectionValue(job.sector),
-  );
-  return {
-    employers,
-    cities,
-    sectors,
-    indexableEmployers: employers.filter(isIndexableCollection),
-    indexableCities: cities.filter(isIndexableCollection),
-    indexableSectors: sectors.filter(isIndexableCollection),
-  };
+  const { jobs } = readPublicJobs(now, snapshot);
+  if (lastCollections?.jobs !== jobs) {
+    lastCollections = { jobs, collections: buildCollections(jobs) };
+  }
+  return lastCollections.collections;
 }
