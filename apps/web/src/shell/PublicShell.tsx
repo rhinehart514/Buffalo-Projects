@@ -32,7 +32,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { BookmarkSimple, MagnifyingGlass, Menu } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useShellYours } from "@/profile/yourProjectsStore";
-import { ReleasesHost, ReleasesRail } from "@/releases/ShellReleases";
+import { SidebarNews, WhatsNewHost } from "@/releases/whatsNew/WhatsNew";
 import { MAP_PATH } from "@/search/view";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -408,7 +408,7 @@ export function PublicShell({
         <nav aria-label="Main navigation" className={styles["places"]}>
           <PlaceList places={places} current={current} counts={counts} />
         </nav>
-        {session === "in" ? <ReleasesRail /> : null}
+        {session === "in" ? <SidebarNews /> : null}
         {session === "out" ? (
           <div className={styles["foot"]}>
             <SignInCard />
@@ -488,7 +488,7 @@ export function PublicShell({
             ) : null}
             {session === "in" ? (
               // What these rows open replaces the menu, never opens behind it.
-              <ReleasesRail onOpen={() => setMenu(false)} />
+              <SidebarNews onOpen={() => setMenu(false)} />
             ) : null}
           </Sheet>
         ) : null}
@@ -499,7 +499,7 @@ export function PublicShell({
         // Never over an organization's page, nor the sign-in link on the way
         // there: a claim link lands its new keeper on the controls they came
         // for, and a pop-up opened a page earlier would follow them.
-        <ReleasesHost
+        <WhatsNewHost
           greet={
             !pathname.startsWith("/organizations/") &&
             !pathname.startsWith("/signin") &&

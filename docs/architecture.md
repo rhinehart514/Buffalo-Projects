@@ -92,7 +92,7 @@ See where people arrive and where searches fail. Use those signals to investigat
 
 - **Visitor census**: owns `census/`, `/api/census`, `pnpm --filter @buffalo/web census`. Rules: Every human page view, counted with no cookie: a daily total per section and referring site, one visitor per connection per day. GA4 (`services/analyticsService.ts`, events fixed by `services/trackingPlan.ts`) is the consent-gated sample beside it.
 - **Search demand**: owns `demand/`, `/api/admin/search-demand`, `/api/search-miss`, `/api/search-gaps` and `list_search_gaps` (both gated off). Rules: What people and their agents searched for and how much came back. Map searches keep a typed reading. Every public search (Jobs, Events, Funding, Organizations, the Map, `/mcp`) adds one to a daily count by kind and by site or agent (`searchMissDays`); one that found two or fewer also names topics on a fixed list (`terms.ts`), never words. A count is of searches, never people. Recorded before the response within a 1.5 s budget (work left for `after()` never finishes on App Hosting), never fails a search.
-- **Releases**: owns `releases/` (`releases/season/`, `releases/whatsNew/`: What's new, `/changelog`; `releases/feedback/`: `/api/feedback`), `/releases`, `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
+- **Releases**: owns `releases/` (`releases/whatsNew/`: What's new, `/changelog`; `releases/feedback/`: `/api/feedback`), `/releases/feed.xml`, the MCP resource releases. Rules: A dated list in code; a release is added the day it is live, so the page never lists unbuilt work.
 
 ### Business
 

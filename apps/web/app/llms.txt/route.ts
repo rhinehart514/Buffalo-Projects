@@ -1,4 +1,5 @@
 import { publicPage as aboutPage } from "../(public)/about/publicPage";
+import { publicPage as changelogPage } from "../(public)/changelog/publicPage";
 import { publicPage as addressPage } from "../(public)/data/address/publicPage";
 import { filingsPublicPages } from "../(public)/data/filings/publicPage";
 import { citationKitPublicPage } from "../(public)/data/jobs/cite/publicPage";
@@ -10,7 +11,6 @@ import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
 import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { sellingPublicPages } from "../(public)/places-to-sell/publicPage";
-import { publicPage as releasesPage } from "../(public)/releases/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 
@@ -92,7 +92,7 @@ ${llmsPageLinks([tuesdaysPage])}
 
 ## Releases
 
-${llmsPageLinks([releasesPage])}
+${llmsPageLinks([changelogPage])}
 
 ## Jobs and events
 

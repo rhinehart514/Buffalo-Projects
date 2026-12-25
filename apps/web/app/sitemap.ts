@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { publicPage as aboutPage } from "./(public)/about/publicPage";
+import { publicPage as changelogPage } from "./(public)/changelog/publicPage";
 import { publicPage as addressPage } from "./(public)/data/address/publicPage";
 import { filingsPublicPages } from "./(public)/data/filings/publicPage";
 import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
@@ -13,7 +14,6 @@ import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
 import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
 import { sellingPublicPages } from "./(public)/places-to-sell/publicPage";
-import { publicPage as releasesPage } from "./(public)/releases/publicPage";
 import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
 
@@ -64,11 +64,10 @@ function staticPublicPages(
     organizationIndexPage(),
     employersPage(),
     tuesdaysPage,
-    // A door opens each day of the run, so the page changed on the newest one.
     {
-      ...releasesPage,
+      ...changelogPage,
       lastModified:
-        liveReleases(context.today)[0]?.date ?? releasesPage.lastModified,
+        liveReleases(context.today)[0]?.date ?? changelogPage.lastModified,
     },
     // The builder door, Your projects: it takes an idea or an address from
     // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
@@ -85,7 +84,6 @@ function staticPublicPages(
     ...citationKitPublicPages(projection),
     developersPage,
     ...reportPublicPages(),
-    { path: "/changelog" },
     termsPage,
     privacyPage,
     { path: "/legal/credits", lastModified: "2026-12-18" },

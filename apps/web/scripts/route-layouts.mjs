@@ -65,7 +65,6 @@ export const INTENDED_LAYOUTS = [
  * not debt, so they never enter the baseline. */
 export const EXEMPT = [
   "/tuesdays", // Tuesday nights, art-directed
-  "/releases", // Season's Launchings, the holiday card with a door a day (through Jan 5)
   "/events", // the full-screen map; its list lives in the map's own panel
   "/projects", // Projects, the signed-in home: a table of charts filling the pane (12/14)
   "/agents", // Agents: the same Instrument frame, a table of charts filling the pane (12/14)

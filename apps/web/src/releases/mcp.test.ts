@@ -31,7 +31,7 @@ describe("buffalo://releases on the public MCP", () => {
         .object({
           releases: z.array(
             z.object({
-              day: z.number(),
+              date: z.string(),
               items: z.array(
                 z.object({ title: z.string(), agents: z.string() }),
               ),
@@ -39,7 +39,9 @@ describe("buffalo://releases on the public MCP", () => {
           ),
         })
         .parse(JSON.parse(content.text));
-      expect(body.releases.map((release) => release.day)).toEqual([1]);
+      expect(body.releases.map((release) => release.date)).toEqual([
+        "2026-12-18",
+      ]);
       expect(body.releases[0]?.items.length).toBeGreaterThan(0);
     } finally {
       await client.close();

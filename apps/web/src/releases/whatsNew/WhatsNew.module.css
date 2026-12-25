@@ -512,16 +512,6 @@
   background: var(--color-well);
 }
 
-.railHead {
-  margin: 0;
-  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2)
-    calc(var(--spacing) * 1);
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-micro);
-}
-
 .railRow {
   display: flex;
   align-items: center;
