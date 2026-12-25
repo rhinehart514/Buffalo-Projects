@@ -19,6 +19,7 @@ import {
   type ActorGrant,
 } from "./core";
 import { evidenceWriter, sourceFactsOf } from "./evidenceStore";
+import { openWorkSchema } from "./openWork";
 import { loadProject, readProjectSources } from "./store";
 
 /*
@@ -73,6 +74,8 @@ const sourceFactsSchema = z.object({
     .nullable(),
   /** The last numbers recorded as measures, so a night only writes a change. */
   values: z.record(z.string(), z.number()).default({}),
+  /** A repository's open issues and pull requests, for the project's own people. */
+  work: openWorkSchema.optional().catch(undefined),
 });
 
 export type SourceFacts = z.infer<typeof sourceFactsSchema>;

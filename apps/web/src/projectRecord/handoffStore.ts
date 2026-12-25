@@ -94,7 +94,11 @@ import {
   withoutMover,
   type HandoffTurn,
 } from "./handoffs";
+import type { WaitedNumber } from "./openWork";
+import { newestOpen, readOpenWork, repoWorkOf } from "./openWorkStore";
 import { readPeople } from "./people";
+import { githubRepoOf } from "./repoName";
+import { waitingOn, type WaitingOnRead } from "./waitingOn";
 import {
   WARM_START_DAYS,
   warmRecordLines,
@@ -261,13 +265,15 @@ function checkDoneWhen(doneWhen: DoneWhen, sources: readonly RecordSource[]) {
     source !== undefined &&
     (doneWhen.kind === "commit"
       ? source.kind === "repo"
-      : doneWhen.kind === "ship"
-        ? SOURCE_KIND_FACTS[source.kind].ships !== null
-        : doneWhen.kind === "check"
-          ? source.kind === "site"
-          : doneWhen.kind === "page"
-            ? source.kind === "site" && pageOnSite(doneWhen.url, source.url)
-            : true);
+      : doneWhen.kind === "issue" || doneWhen.kind === "merge"
+        ? githubRepoOf(source) !== null
+        : doneWhen.kind === "ship"
+          ? SOURCE_KIND_FACTS[source.kind].ships !== null
+          : doneWhen.kind === "check"
+            ? source.kind === "site"
+            : doneWhen.kind === "page"
+              ? source.kind === "site" && pageOnSite(doneWhen.url, source.url)
+              : true);
   if (!fits) {
     throw new RecordRuleBroken(
       "invalid",
@@ -1006,18 +1012,23 @@ async function latestMeasures(db: Firestore, projectId: string) {
 
 /**
  * A Project's handoffs, open ones first, newest first within each, who the
- * caller can hand work to there, and closers: the done-when options its
- * sources can show, each ready to pass to buffalo.handoff.
+ * caller can hand work to there, closers: the done-when options its
+ * sources can show, each ready to pass to buffalo.handoff, and who it all
+ * waits on. Only ever for the project's own people and their agents: what a
+ * private repository shows is in it.
  */
 export async function listProjectHandoffs(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,
   options: { openOnly: boolean },
+  now = new Date(),
 ): Promise<{
   handoffs: HandoffRead[];
   canHandTo: HandoffTarget[];
   closers: Closer[];
+  /** Who the project waits on, across its handoffs and GitHub. */
+  waitingOn: WaitingOnRead;
   /** Rules in force here, standing routes, and routes its history suggests. */
   switchboard: SwitchboardRead;
   people: People;
@@ -1027,7 +1038,7 @@ export async function listProjectHandoffs(
   const ofProject = handoffs(db).where("projectId", "==", projectId);
   // Open ones are read on their own (a project holds at most 200), so a long
   // finished history never crowds them out; finished ones are a sample.
-  const [openSnap, allSnap, completedSnap, sourceSnap, measures] =
+  const [openSnap, allSnap, completedSnap, sourceSnap, measures, work] =
     await Promise.all([
       ofProject
         .where("open", "==", true)
@@ -1037,6 +1048,7 @@ export async function listProjectHandoffs(
       ofProject.where("state", "==", "completed").limit(500).get(),
       projectRef(db, projectId).collection(RECORD_COLLECTIONS.sources).get(),
       latestMeasures(db, projectId),
+      readOpenWork(db, projectId),
     ]);
   const completed = parsed(completedSnap).map(({ handoff }) => handoff);
   const sources = sourcesOf(sourceSnap);
@@ -1059,12 +1071,15 @@ export async function listProjectHandoffs(
     )
     .slice(0, 200);
   const people = await peopleIn(listed);
+  const repos = repoWorkOf(sources, work);
+  const read = listed.map((handoff) =>
+    readFor(handoff, grant.actor, project.name, people, labels),
+  );
   return {
-    handoffs: listed.map((handoff) =>
-      readFor(handoff, grant.actor, project.name, people, labels),
-    ),
+    handoffs: read,
     canHandTo,
-    closers: closersFor(sources, measures),
+    closers: closersFor(sources, measures, newestOpen(repos)),
+    waitingOn: waitingOn({ handoffs: read, people, repos, now }),
     switchboard,
     people,
   };
@@ -1452,6 +1467,42 @@ export async function pagesWaitingOn(
     }
   }
   return [...urls].slice(0, 5);
+}
+
+/**
+ * The issues and pull requests open handoffs wait on at a repository, for
+ * its reader to look up, each since the first handoff that waits on it.
+ */
+export async function workWaitingOn(
+  db: Firestore,
+  projectId: string,
+  sourceId: string,
+): Promise<WaitedNumber[]> {
+  const open = parsed(
+    await handoffs(db)
+      .where("projectId", "==", projectId)
+      .where("open", "==", true)
+      .limit(HANDOFF_LIMITS.openPerProject)
+      .get(),
+  );
+  const found = new Map<string, WaitedNumber>();
+  for (const { handoff } of open) {
+    const { doneWhen, createdAt } = handoff;
+    if (
+      (doneWhen?.kind === "issue" || doneWhen?.kind === "merge") &&
+      doneWhen.sourceId === sourceId
+    ) {
+      const { kind, number } = doneWhen;
+      const key = `${kind}:${number}`;
+      const since = found.get(key)?.since ?? createdAt;
+      found.set(key, {
+        kind,
+        number,
+        since: since < createdAt ? since : createdAt,
+      });
+    }
+  }
+  return [...found.values()];
 }
 
 /* Someone outside the project, with the private link and no account. */

@@ -8,6 +8,7 @@ import {
   type RecordEvent,
   type RecordSource,
   SOURCE_KIND_FACTS,
+  workDataSchema,
 } from "@buffalo/schema";
 
 import { sha256, unread } from "./core";
@@ -83,6 +84,12 @@ export function evidenceMatches(
         event.url === doneWhen.url
       );
     }
+    case "issue":
+    case "merge":
+      return (
+        event.kind === doneWhen.kind &&
+        workDataSchema.safeParse(event.data).data?.number === doneWhen.number
+      );
   }
 }
 
@@ -105,12 +112,17 @@ export function doneWhenWords(doneWhen: DoneWhen, label?: string): string {
       return `${doneWhen.name}${from} reaching ${doneWhen.atLeast}`;
     case "page":
       return `${doneWhen.url} answering`;
+    case "issue":
+      return `issue #${doneWhen.number}${label ? ` on ${label}` : ""} closing`;
+    case "merge":
+      return `pull request #${doneWhen.number}${label ? ` on ${label}` : ""} merging`;
   }
 }
 
 /**
  * The done-when as someone outside the project reads it: the kind of
- * evidence only, never a source, the text a title must contain, or a measure.
+ * evidence only, never a source, the text a title must contain, a measure,
+ * or an issue's number.
  */
 export function outsideDoneWhenWords(doneWhen: DoneWhen): string {
   switch (doneWhen.kind) {
@@ -124,7 +136,17 @@ export function outsideDoneWhenWords(doneWhen: DoneWhen): string {
       return "a number the project tracks reaching its goal";
     case "page":
       return `${doneWhen.url} answering`;
+    case "issue":
+      return "an issue closing";
+    case "merge":
+      return "a pull request merging";
   }
+}
+
+/** The newest open issue and pull request a repository's last read saw. */
+export interface NewestOpen {
+  readonly issue: number | null;
+  readonly merge: number | null;
 }
 
 /** One way a project can close a handoff by itself, ready to pass as doneWhen. */
@@ -137,11 +159,13 @@ export interface Closer {
  * What each of a project's attached sources can show, as done-when options.
  * Only sources read by their own reader (confirmed, with an address) count.
  * A measure is offered at its latest value: the asker sets the value that
- * means done.
+ * means done. An issue or pull request is offered at the newest open one,
+ * by number only: its title is GitHub's text, never ours.
  */
 export function closersFor(
   sources: readonly RecordSource[],
   measures: readonly { sourceId: string; name: string; value: number }[],
+  newest: ReadonlyMap<string, NewestOpen> = new Map(),
 ): Closer[] {
   const closers: Closer[] = [];
   const add = (doneWhen: DoneWhen, label: string, words?: string) =>
@@ -152,6 +176,17 @@ export function closersFor(
     }
     if (source.kind === "repo") {
       add({ kind: "commit", sourceId: source.id }, source.label);
+    }
+    for (const kind of ["issue", "merge"] as const) {
+      const number = newest.get(source.id)?.[kind];
+      if (number) {
+        const doneWhen = { kind, sourceId: source.id, number };
+        add(
+          doneWhen,
+          source.label,
+          `${doneWhenWords(doneWhen, source.label)} (set number for another one)`,
+        );
+      }
     }
     if (SOURCE_KIND_FACTS[source.kind].ships !== null) {
       add({ kind: "ship", sourceId: source.id }, source.label);

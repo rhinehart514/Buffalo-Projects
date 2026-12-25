@@ -124,11 +124,15 @@ function laneOf(event: RecordEvent, sourceOf: SourceOf): Lane | null {
 function asMeasureEvent(event: RecordEvent, sourceOf: SourceOf) {
   // A check is our own nightly read of the project, not work its team did:
   // counting it made every project with a site "worked" every day, so none
-  // went quiet, a failing one included.
+  // went quiet, a failing one included. An issue closing or a pull request
+  // merging is read only when a handoff waits on it, so it is no measure of
+  // work; the commits it brought already are.
   if (
     event.kind === "measure" ||
     event.kind === "reading" ||
-    event.kind === "check"
+    event.kind === "check" ||
+    event.kind === "issue" ||
+    event.kind === "merge"
   ) {
     return [];
   }
