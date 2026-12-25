@@ -42,28 +42,51 @@ function jobOrganization(job: PublishedJob): {
   return { id: organizationIdentity(name).id, name, observedAt: job.checkedAt };
 }
 
-function identityEvidence({
-  readers,
-}: DerivedOrganizationOptions): OrganizationIdentityEvidence[] {
+function identityEvidence(
+  jobs: readonly PublishedJob[],
+  events: readonly PublishedEvent[],
+): OrganizationIdentityEvidence[] {
   return [
-    ...readers.listJobs().flatMap((job) => {
+    ...jobs.flatMap((job) => {
       const entry = jobOrganization(job);
       return entry ? [entry] : [];
     }),
-    ...readers.listEvents().map(eventOrganization),
+    ...events.map(eventOrganization),
   ];
 }
 
-export function derivePublicOrganizations(
-  options: DerivedOrganizationOptions,
-): readonly OrganizationRecordV1[] {
-  return deriveOrganizationsFromEvidence(identityEvidence(options));
+export function derivePublicOrganizations({
+  readers,
+}: DerivedOrganizationOptions): readonly OrganizationRecordV1[] {
+  return deriveOrganizationsFromEvidence(
+    identityEvidence(readers.listJobs(), readers.listEvents()),
+  );
 }
 
-export function createDerivedPublicOrganizationLookup(
-  options: DerivedOrganizationOptions,
-) {
-  return createOrganizationEvidenceLookup(identityEvidence(options));
+let lastLookup: {
+  readonly jobs: readonly PublishedJob[];
+  readonly events: readonly PublishedEvent[];
+  readonly find: ReturnType<typeof createOrganizationEvidenceLookup>;
+} | null = null;
+
+/**
+ * Every job, employer and Organization page looks one up. The lookup is kept
+ * while the readers return the same lists, which they do until an opening or
+ * event is added or gone (`readPublicJobs`, `getIndexableEvents`).
+ */
+export function createDerivedPublicOrganizationLookup({
+  readers,
+}: DerivedOrganizationOptions) {
+  const jobs = readers.listJobs();
+  const events = readers.listEvents();
+  if (lastLookup?.jobs !== jobs || lastLookup.events !== events) {
+    lastLookup = {
+      jobs,
+      events,
+      find: createOrganizationEvidenceLookup(identityEvidence(jobs, events)),
+    };
+  }
+  return lastLookup.find;
 }
 
 export function findDerivedPublicOrganization(

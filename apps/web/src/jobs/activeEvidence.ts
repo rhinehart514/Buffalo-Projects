@@ -157,6 +157,24 @@ function localDateTime(now: Date): string {
   return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}:${part("second")}`;
 }
 
+/**
+ * Keep the wording of the last instant asked for: one read of the list checks
+ * a thousand deadlines against the same moment.
+ */
+function forInstant(say: (now: Date) => string): (now: Date) => string {
+  let last: { readonly at: number; readonly said: string } | null = null;
+  return (now) => {
+    const at = now.getTime();
+    if (last?.at !== at) {
+      last = { at, said: say(now) };
+    }
+    return last.said;
+  };
+}
+
+const buffaloDayAt = forInstant(todayIso);
+const buffaloWallAt = forInstant(localDateTime);
+
 /** Parse only supported fixed deadlines; rolling wording returns null. */
 export function parseActiveDeadline(
   value: unknown,
@@ -273,9 +291,9 @@ function deadlineOpen(
 
   return parsed.dateOnly
     ? `${parsed.year}-${String(parsed.month).padStart(2, "0")}-${String(parsed.day).padStart(2, "0")}` >=
-        todayIso(readAt)
+        buffaloDayAt(readAt)
     : parsed.localDateTime
-      ? parsed.localDateTime > localDateTime(readAt)
+      ? parsed.localDateTime > buffaloWallAt(readAt)
       : parsed.timestamp > readAt.getTime();
 }
 

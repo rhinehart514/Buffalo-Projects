@@ -316,3 +316,27 @@ describe("venue and series browse links", () => {
     ]);
   });
 });
+
+describe("work per page", () => {
+  it("reads the past dates once for a venue's programs and for the sitemap", () => {
+    const events = Array.from({ length: 40 }, (_, n) =>
+      event(`show-${n}-2026-11-10`, "2026-11-10", { name: `Show ${n}` }),
+    );
+    const day = "2026-10-30";
+    let reads = 0;
+    const past = Array.from({ length: 50 }, (_, n) => ({
+      get id() {
+        reads += 1;
+        return `show-${n % 40}-2026-10-${String((n % 28) + 1).padStart(2, "0")}`;
+      },
+      date: "2026-10-01",
+    }));
+    const venue = venueForEvent(events[0]!, events, day)!;
+    expect(venue.upcoming).toHaveLength(40);
+    buildVenuePage(venue, events, day, past, noHosts);
+    expect(reads).toBeLessThanOrEqual(past.length * 3);
+    reads = 0;
+    indexableEventHubPages(events, day, past);
+    expect(reads).toBeLessThanOrEqual(past.length * 3);
+  });
+});
