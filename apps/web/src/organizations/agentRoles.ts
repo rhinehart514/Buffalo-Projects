@@ -2,7 +2,10 @@ import "server-only";
 
 import { z } from "zod";
 
+import type { PostingAgent, RoleSyncResult } from "./agentPosting";
+import type { RoleSync } from "./agentPostingContracts";
 import { keptOrganizations } from "./keptOrganizations";
+import { OrganizationTeamError } from "./managementErrors";
 import { readApply } from "./offeringInput";
 import { createOrganizationOfferings } from "./offerings";
 import { loadOrganizationPage } from "./pageRead";
@@ -28,6 +31,8 @@ import type { NetworkSubject } from "@/services/http/networkAuth";
  */
 
 export interface AgentRole {
+  /** A job posted or drafted here; pass it back to change or fill it. */
+  readonly id?: string;
   readonly title: string;
   /** draft: not posted. listed: read from the employer's own site. */
   readonly state: "draft" | "listed" | "posted" | "down" | "filled" | "closed";
@@ -42,6 +47,8 @@ export interface AgentOrganization {
   /** The page where the person answers for roles and posts drafts. */
   readonly page: string;
   readonly roles: readonly AgentRole[];
+  /** true: the person let this agent post, change and close these jobs. */
+  readonly mayChange?: boolean;
 }
 
 export const roleDraftSchema = z
@@ -99,6 +106,8 @@ const pageOf = ({ slug }: Pick<OrganizationRecordV1, "slug">) =>
 export async function readAgentRoles(
   person: NetworkSubject,
   dependencies: AgentRolesDependencies = defaults(),
+  /** Whether this agent may change an Organization's jobs; absent: closed. */
+  mayChange?: (organizationId: string) => Promise<boolean>,
 ): Promise<AgentOrganization[]> {
   const kept = await dependencies.kept(person.uid);
   const read = await Promise.all(
@@ -117,16 +126,19 @@ export async function readAgentRoles(
         .filter(({ kind }) => kind === "job")
         .map((offering): AgentRole => {
           const standing = team.posted[offering.id]?.standing;
+          const id = mayChange ? { id: offering.id } : {};
           const link = publicPageUrl(postedJobPath(organization, offering));
           if (!standing) {
             return offering.state === "closed"
               ? {
+                  ...id,
                   title: offering.title,
                   state: "closed",
                   standing: "closed",
                   link: null,
                 }
               : {
+                  ...id,
                   title: offering.title,
                   state: "draft",
                   standing: "a draft only your team sees",
@@ -134,6 +146,7 @@ export async function readAgentRoles(
                 };
           }
           return {
+            ...id,
             title: offering.title,
             state:
               standing.state === "live" || standing.state === "asked"
@@ -156,12 +169,15 @@ export async function readAgentRoles(
             link: publicPageUrl(job.href),
           };
         });
-      return {
+      const answer: AgentOrganization = {
         id: organization.id,
         name: organization.displayName,
         page: pageOf(organization),
         roles: [...own, ...listed],
       };
+      return mayChange
+        ? { ...answer, mayChange: await mayChange(organization.id) }
+        : answer;
     }),
   );
   return read.filter((organization) => organization !== null);
@@ -273,4 +289,36 @@ export async function draftAgentRole(
     post: page,
     next: `Show your person the draft and give them ${page}. It goes live when they press Post it there; only ${organization.displayName}'s team sees it until then.`,
   };
+}
+
+/**
+ * The same choice of Organization a draft makes, then the whole list of
+ * openings goes to `organizations/agentPosting`.
+ */
+export async function syncAgentRoles(
+  person: NetworkSubject,
+  agent: PostingAgent,
+  request: RoleSync,
+  sync: (
+    organizationId: string,
+    agent: PostingAgent,
+    request: RoleSync,
+  ) => Promise<RoleSyncResult>,
+  kept: AgentRolesDependencies["kept"] = defaults().kept,
+): Promise<RoleSyncResult> {
+  const organizations = await kept(person.uid);
+  const organization = request.organizationId
+    ? organizations.find(({ id }) => id === request.organizationId)
+    : organizations.length === 1
+      ? organizations[0]
+      : undefined;
+  if (!organization) {
+    throw new OrganizationTeamError(
+      organizations.length > 1 && !request.organizationId
+        ? "Say which organization (organizationId); buffalo.roles lists them."
+        : "Organization unavailable.",
+      404,
+    );
+  }
+  return sync(organization.id, agent, request);
 }

@@ -22,6 +22,7 @@ import {
   offeringSchema,
   type JobPosting,
   type offeringCommandSchema,
+  type OrganizationOffering,
 } from "@/organizationRecord/offeringContracts";
 import {
   isOrganizationGrantActive,
@@ -45,6 +46,28 @@ import {
 } from "@/organizations/managementErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { NetworkSubject } from "@/services/http/networkAuth";
+
+/** What visitors see of an offering from the moment it is published. */
+export function publishedFieldsOf(current: OrganizationOffering) {
+  return {
+    title: current.title,
+    kind: current.kind,
+    description: current.description,
+    audience: current.audience,
+    action: current.action,
+    url: current.url,
+    deadline: current.deadline,
+    maintainerId: current.maintainerId,
+    pay: current.pay ?? null,
+    payException: current.payException ?? null,
+    applyEmail: current.applyEmail ?? null,
+    applyPhone: current.applyPhone ?? null,
+    location: current.location ?? null,
+    startsAt: current.startsAt ?? null,
+    endsAt: current.endsAt ?? null,
+    venue: current.venue ?? null,
+  };
+}
 
 export function createOrganizationOfferings(db: Firestore = adminDb) {
   function ref(id: string) {
@@ -236,24 +259,7 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
           command.action === "publish" ? now : (current?.publishedAt ?? null),
         publishedFields:
           command.action === "publish" && current
-            ? {
-                title: current.title,
-                kind: current.kind,
-                description: current.description,
-                audience: current.audience,
-                action: current.action,
-                url: current.url,
-                deadline: current.deadline,
-                maintainerId: current.maintainerId,
-                pay: current.pay ?? null,
-                payException: current.payException ?? null,
-                applyEmail: current.applyEmail ?? null,
-                applyPhone: current.applyPhone ?? null,
-                location: current.location ?? null,
-                startsAt: current.startsAt ?? null,
-                endsAt: current.endsAt ?? null,
-                venue: current.venue ?? null,
-              }
+            ? publishedFieldsOf(current)
             : (current?.publishedFields ?? null),
         clicks: current?.clicks ?? 0,
         askedAt:

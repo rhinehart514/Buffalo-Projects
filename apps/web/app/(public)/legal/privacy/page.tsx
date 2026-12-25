@@ -5,6 +5,7 @@ import { publicPage } from "./publicPage";
 import { AnalyticsPreferences } from "@/components/common/AnalyticsPreferences";
 import { PublicLegalPage } from "@/components/public/PublicLegalPage";
 import { publicPageMetadata } from "@/lib/publicPages";
+import { agentJobPostingOpen } from "@/organizations/agentPosting";
 
 const DESCRIPTION = "Privacy Policy for Buffalo Projects.";
 
@@ -13,6 +14,12 @@ export const metadata: Metadata = publicPageMetadata({
   description: DESCRIPTION,
   path: publicPage.path,
 });
+
+/** Said only once agents may keep jobs current (AGENT_JOB_POSTING_OPEN). */
+const AGENT_JOBS = {
+  heading: "Agents that keep your jobs current",
+  body: "If you let your agent post, change and close an organization’s jobs, we store which agent you turned on and a record of each change it made, including the job as it was before, so the organization’s team can undo it. The team sees the agent’s name. Turning it off stops it at once. Deleting your account removes your switch and takes your agent’s name off that record; the jobs stay with the organization.",
+} as const;
 
 const SECTIONS = [
   {
@@ -53,7 +60,11 @@ export default function PrivacyPage() {
       description={DESCRIPTION}
       updatedAt="2026-12-25"
       updatedLabel="December 25, 2026"
-      sections={SECTIONS}
+      sections={
+        agentJobPostingOpen()
+          ? [...SECTIONS.slice(0, -1), AGENT_JOBS, ...SECTIONS.slice(-1)]
+          : SECTIONS
+      }
     >
       <AnalyticsPreferences />
     </PublicLegalPage>

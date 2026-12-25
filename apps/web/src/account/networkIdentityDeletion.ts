@@ -23,6 +23,7 @@ import {
   ORGANIZATION_INVITATIONS_SUBCOLLECTION,
   ORGANIZATION_REVISIONS_SUBCOLLECTION,
 } from "@/organizationRecord/storagePaths";
+import { forgetAgentPosting } from "@/organizations/agentPosting";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export type NetworkResourceType = "organization" | "space" | "cohort";
@@ -650,6 +651,7 @@ export function createFirestoreNetworkIdentityDeletionStore(
         entriesAnonymized += revisions.docs.length;
       }
       await commitInChunks(db, writes);
+      await forgetAgentPosting(db, subjectId, organizationIds);
       return entriesAnonymized;
     },
 

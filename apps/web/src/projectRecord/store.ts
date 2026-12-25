@@ -22,7 +22,7 @@ import {
   recordChangeOf,
   type ChangesResponse,
 } from "@buffalo/schema";
-import type { Firestore } from "firebase-admin/firestore";
+import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { deleteAgentCalls } from "./agentCallStore";
@@ -970,6 +970,21 @@ export async function mintAgentKey(
   await db.collection(RECORD_COLLECTIONS.agentKeys).doc(id).create(key);
   const { secretHash: _, ...shown } = key;
   return { key: shown, token: `${KEY_PREFIX}${id}.${secret}` };
+}
+
+/** A person's own key while it is switched on, read inside a write. */
+export async function liveAgentKeyIn(
+  tx: Transaction,
+  db: Firestore,
+  holderId: string,
+  keyId: string,
+): Promise<AgentKey | null> {
+  const key = agentKeySchema.safeParse(
+    (
+      await tx.get(db.collection(RECORD_COLLECTIONS.agentKeys).doc(keyId))
+    ).data(),
+  ).data;
+  return key && key.holderId === holderId && !key.revokedAt ? key : null;
 }
 
 export async function listAgentKeys(

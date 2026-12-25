@@ -1,6 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { draftRole, readRoles, type AgentRolesHandlers } from "./handler";
+import {
+  draftRole,
+  readRoles,
+  syncRoles,
+  type AgentRolesHandlers,
+} from "./handler";
 
 import { OrganizationTeamError } from "@/organizations/managementErrors";
 import type { ActorGrant } from "@/projectRecord/core";
@@ -23,6 +28,7 @@ const post = () =>
 function setup(refused?: OrganizationTeamError) {
   const calls: string[] = [];
   const handlers: AgentRolesHandlers = {
+    sync: null,
     person: (uid) =>
       Promise.resolve({
         uid,
@@ -69,5 +75,39 @@ describe("/api/agents/roles", () => {
     );
     const response = await draftRole(post(), key(["read", "team"]), handlers);
     expect(response.status).toBe(404);
+  });
+});
+
+const agent: ActorGrant = {
+  ...key(["read", "record"]),
+  actor: { kind: "agent", keyId: "k1", holderId: "olive", label: "Claude" },
+};
+const put = () =>
+  new Request("https://buffaloprojects.com/api/agents/roles", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ idempotencyKey: "a", openings: [] }),
+  });
+
+describe("PUT /api/agents/roles", () => {
+  it("takes an agent's key and nothing else", async () => {
+    const sync = vi.fn().mockResolvedValue({ applied: true });
+    for (const grant of [
+      personGrant("olive"),
+      { ...agent, projectIds: ["p1"] },
+      { ...agent, scopes: ["record"] as const },
+    ]) {
+      expect((await syncRoles(put(), grant, { sync })).status).toBe(403);
+    }
+    expect(sync).not.toHaveBeenCalled();
+    expect((await syncRoles(put(), agent, { sync })).status).toBe(200);
+    expect(sync).toHaveBeenCalledWith(
+      { keyId: "k1", holderId: "olive" },
+      { idempotencyKey: "a", openings: [] },
+    );
+  });
+
+  it("isn't there while closed", async () => {
+    expect((await syncRoles(put(), agent, { sync: null })).status).toBe(404);
   });
 });

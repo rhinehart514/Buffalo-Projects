@@ -238,6 +238,8 @@ export interface RecordToolOptions {
   readonly projectsAppUri?: string;
   /** Order pages are open (ORDER_PAGES_OPEN): buffalo.share reads and drafts them. */
   readonly orderPages?: boolean;
+  /** Agents keeping jobs current is open: buffalo.role_sync is listed. */
+  readonly agentPosting?: boolean;
   /**
    * How many handoffs wait on this key or its person. When given, every
    * buffalo.* answer starts with "Waiting on you or your person: N handoffs (buffalo.handoffs)"
@@ -448,7 +450,7 @@ Etsy, Eventbrite and Indiegogo don't allow readers and are refused, as is a sour
   registerFundingTools(server);
   registerHandoffTools(server, options.projectsAppUri);
   registerTeamTools(server, options.projectsAppUri);
-  registerRoleTools(server);
+  registerRoleTools(server, { sync: options.agentPosting === true });
   registerWeekTools(server, { cursor: options.weekCursor });
   registerNowTool(server);
   registerAccountTool(server);
