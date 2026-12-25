@@ -216,6 +216,22 @@ describe("careers-page collector", () => {
     expect(result.jobs[0]).toMatchObject({ pay: "Pay: $34.00 per hour" });
   });
 
+  it("reads a list of titles above their descriptions once", async () => {
+    const about = "You will care for patients on scene and in flight. ".repeat(4);
+    const page = html(`<h2>Open positions</h2>
+<ul><li>Flight Nurse</li><li>Dispatcher</li><li>Mechanic</li></ul>
+<h3>Flight Nurse (RN)</h3><p>${about}</p><h3>Dispatcher</h3><p>${about}</p>`);
+    const result = await collect(
+      { [PAGE]: response(page) },
+      jev("Flight Nurse", "Flight Nurse (RN)", "Dispatcher", "Mechanic").run,
+    );
+    expect(result.jobs.map((job) => job.title)).toEqual([
+      "Mechanic",
+      "Flight Nurse (RN)",
+      "Dispatcher",
+    ]);
+  });
+
   it("is partial, never empty-complete, when Jev can't answer", async () => {
     const result = await collect({ [PAGE]: response(LISTING) }, null);
     expect(result).toMatchObject({ status: "partial", jobs: [] });

@@ -244,6 +244,27 @@ function openings(
   }));
 }
 
+/** "Flight Nurse (RN)" and "Flight Nurse" are one title. */
+function sameTitleKey(title: string): string {
+  return slug(title.replace(/\((?=[A-Z])[A-Z-]{2,6}\)/gu, ""));
+}
+
+/**
+ * Many pages list every title at the top and describe each one below. The bare
+ * line says nothing the described one doesn't, so it is not a second job.
+ */
+function withoutIndexLines(found: readonly Opening[]): Opening[] {
+  const says = ({ own, body }: Opening) =>
+    own !== null || describe(body) !== null || statedPay(body) !== null;
+  const described = new Set(
+    found.filter(says).map(({ title }) => sameTitleKey(title.title)),
+  );
+  return found.filter(
+    (opening) =>
+      says(opening) || !described.has(sameTitleKey(opening.title.title)),
+  );
+}
+
 /** A posting's own words, when there are enough of them to describe it. */
 function describe(body: readonly PageLine[]): string | null {
   const text = body.map((line) => line.text).join("\n");
@@ -471,11 +492,13 @@ export async function collectCareersPageJobsResult(
     employer,
     judge,
   );
-  const found = openings(
-    page.lines,
-    withoutEchoes(page.lines, picked),
-    doubtful,
-    fetched.url,
+  const found = withoutIndexLines(
+    openings(
+      page.lines,
+      withoutEchoes(page.lines, picked),
+      doubtful,
+      fetched.url,
+    ),
   );
 
   const jobs: RawJobPosting[] = [];
