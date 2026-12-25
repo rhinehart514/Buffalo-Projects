@@ -44,15 +44,20 @@ export function findClosedEventRecord(id: string): ClosedEvent | null {
 }
 
 /**
- * Serves `next` when it is newer than what this instance has. An older or
- * equal snapshot never replaces a newer one, so a stale cache entry can't
- * roll the site back. Returns whether the records changed.
+ * Whether a version would replace what this instance serves. An older or
+ * equal snapshot never does, so a stale cache entry can't roll the site back.
  */
+export function isNewerThanServed(
+  next: Pick<EventRecordsVersion, "version" | "generatedAt">,
+): boolean {
+  return (
+    next.version !== current.version && next.generatedAt > current.generatedAt
+  );
+}
+
+/** Serves `next` when it is newer. Returns whether the records changed. */
 export function adoptEventRecords(next: EventRecordsVersion): boolean {
-  if (
-    next.version === current.version ||
-    next.generatedAt <= current.generatedAt
-  ) {
+  if (!isNewerThanServed(next)) {
     return false;
   }
   current = next;

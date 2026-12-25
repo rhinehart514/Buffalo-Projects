@@ -4,7 +4,11 @@ import { createHash } from "node:crypto";
 
 import { unstable_cache } from "next/cache";
 
-import { adoptEventRecords, type EventRecordsVersion } from "./liveRecords";
+import {
+  adoptEventRecords,
+  isNewerThanServed,
+  type EventRecordsVersion,
+} from "./liveRecords";
 import { EventsArtifactSchema } from "./schema";
 
 import { FirstSeenLedgerSchema } from "@/changes/firstSeen";
@@ -91,14 +95,22 @@ export function resetLiveEventsForTests(): void {
 
 /**
  * The published events, or null when this instance already read the version
- * the pointer names. The events file is a few megabytes, so it is downloaded
- * and validated once per version per instance, never once per request.
+ * the pointer names or already serves events as new. The events file is a few
+ * megabytes, so it is downloaded and validated once per version per instance,
+ * never once per request, and not at all when the build bundled it.
  */
 export async function loadUnreadEvents(
   backend: SnapshotBackend,
   pointer: SnapshotPointer | null,
 ): Promise<EventRecordsVersion | null> {
-  if (!pointer || pointer.version === readVersion) {
+  if (
+    !pointer ||
+    pointer.version === readVersion ||
+    !isNewerThanServed({
+      version: pointer.version,
+      generatedAt: pointer.eventsGeneratedAt,
+    })
+  ) {
     return null;
   }
   const published = await loadPublishedEvents(backend, pointer);
@@ -130,12 +142,19 @@ async function cachedPointer(
   }
 }
 
-async function loadFromStorage(
-  source: StorageSource,
-): Promise<EventRecordsVersion | null> {
+type OpenStore = (source: StorageSource) => Promise<SnapshotBackend>;
+
+const openFirebaseStore: OpenStore = async (source) => {
   const { firebaseSnapshotBackend } =
     await import("@/data/snapshotStoreFirebase");
-  const backend = await firebaseSnapshotBackend(source);
+  return firebaseSnapshotBackend(source);
+};
+
+async function loadFromStorage(
+  source: StorageSource,
+  openStore: OpenStore,
+): Promise<EventRecordsVersion | null> {
+  const backend = await openStore(source);
   return loadUnreadEvents(backend, await cachedPointer(source, backend));
 }
 
@@ -148,13 +167,14 @@ let inflight: Promise<EventRecordsVersion | null> | null = null;
  */
 export async function syncLiveEvents(
   env: Readonly<Record<string, string | undefined>> = process.env,
+  openStore: OpenStore = openFirebaseStore,
 ): Promise<void> {
   // What Organizations say about events (and jobs) comes in with the feeds.
   // It never rejects, and it loads alongside the events file: callers only
   // need both settled by the time this returns.
   const organizationRecord = ensureOrganizationRecord();
   try {
-    await adoptStoredEvents(env);
+    await adoptStoredEvents(env, openStore);
   } finally {
     await organizationRecord;
   }
@@ -162,6 +182,7 @@ export async function syncLiveEvents(
 
 async function adoptStoredEvents(
   env: Readonly<Record<string, string | undefined>>,
+  openStore: OpenStore,
 ): Promise<void> {
   let source: SnapshotSource;
   try {
@@ -174,7 +195,7 @@ async function adoptStoredEvents(
     return;
   }
   // Concurrent requests in one instance share one load.
-  inflight ??= loadFromStorage(source).finally(() => {
+  inflight ??= loadFromStorage(source, openStore).finally(() => {
     inflight = null;
   });
   try {
