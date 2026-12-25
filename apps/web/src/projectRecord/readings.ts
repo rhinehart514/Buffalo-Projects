@@ -151,7 +151,7 @@ const HISTORY_PER_KIND = 200;
  * readings kept before a deploy are worked out again. readingsCache.test.ts
  * fails when they changed and this didn't.
  */
-export const READINGS_VERSION = 1;
+export const READINGS_VERSION = 2;
 /** Instants something arrived, kept to answer `since`; an older one is read fresh. */
 const KEPT_ARRIVALS = 100;
 

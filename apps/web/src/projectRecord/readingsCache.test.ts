@@ -286,7 +286,10 @@ describe("kept readings", () => {
             /\/record(?:Events|Sources|Facts)\//u.test(path),
           ),
         );
-      const mark = () => values.get(keptPath(projectId))?.["mark"];
+      const mark = () => {
+        const kept = values.get(keptPath(projectId));
+        return `${kept?.["mark"]}+${kept?.["facts"]}`;
+      };
 
       // SAFETY: Object.keys of a literal this test just wrote.
       const names = Object.keys(writes) as (keyof typeof writes)[];
@@ -544,5 +547,5 @@ it("bumps READINGS_VERSION when what readings say changes", () => {
   expect(
     { version: READINGS_VERSION, digest },
     "Readings changed: bump READINGS_VERSION in readings.ts, then put both here, or readings kept before the deploy show until midnight",
-  ).toEqual({ version: 1, digest: "ae50d7e4f9c7ccae" });
+  ).toEqual({ version: 2, digest: "ae50d7e4f9c7ccae" });
 });

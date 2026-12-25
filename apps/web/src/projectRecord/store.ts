@@ -50,7 +50,7 @@ import {
   type PublicReader,
 } from "./core";
 import { writeInternalEvent } from "./eventLogStore";
-import { currentState, foldNow, keepFold } from "./foldStore";
+import { currentStates, foldNow, keepFold, readRecordMark } from "./foldStore";
 import { forgetHandoffRulesOf, prepareSiteDown } from "./handoffRulesStore";
 import { closeQuietAsk } from "./handoffs";
 import {
@@ -618,9 +618,12 @@ export async function readBrief(
   projectId: string,
   now: Date,
 ): Promise<ProjectBrief> {
-  const project = await loadProject(db, projectId);
+  const [project, mark] = await Promise.all([
+    loadProject(db, projectId),
+    readRecordMark(db, projectId),
+  ]);
   authorize(grant, project, "read");
-  const [parts, cursor] = await Promise.all([
+  const [{ parts, fold }, cursor] = await Promise.all([
     foldNow(db, project, now),
     grant.actor.kind === "person"
       ? child(
@@ -646,7 +649,7 @@ export async function readBrief(
           ).length,
         }
       : null;
-  void keepFold(db, project, parts, now);
+  void keepFold(db, project.id, fold, mark);
   return { project: ownersNotes(project), ...parts, seen };
 }
 
@@ -790,7 +793,7 @@ export async function projectsOf(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Every project an actor can reach, each with its state, folded at most five minutes ago. */
+/** Every project an actor can reach, each with its state now. */
 export async function readPortfolio(
   db: Firestore,
   grant: ActorGrant,
@@ -806,29 +809,27 @@ export async function readPortfolio(
     .filter(
       (p) => grant.projectIds === null || grant.projectIds.includes(p.id),
     );
-  const rows: PortfolioRow[] = [];
-  const queue = [...projects];
-  const worker = async () => {
-    for (let project = queue.shift(); project; project = queue.shift()) {
-      const { state, trend } = await currentState(db, project, now);
-      rows.push({
-        project: {
-          id: project.id,
-          name: project.name,
-          line: project.line,
-          status: project.status,
-          visibility: project.visibility,
-          revision: project.revision,
-          memberIds: project.memberIds,
-        },
-        state,
-        trend: trend.slice(-60),
-      });
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(8, projects.length) }, worker),
-  );
+  const states = await currentStates(db, projects, now);
+  const rows = projects.flatMap((project): PortfolioRow[] => {
+    const current = states.get(project.id);
+    return current
+      ? [
+          {
+            project: {
+              id: project.id,
+              name: project.name,
+              line: project.line,
+              status: project.status,
+              visibility: project.visibility,
+              revision: project.revision,
+              memberIds: project.memberIds,
+            },
+            state: current.state,
+            trend: current.trend.slice(-60),
+          },
+        ]
+      : [];
+  });
   const weight = (row: PortfolioRow) =>
     row.project.status === "active"
       ? 0

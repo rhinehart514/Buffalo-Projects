@@ -430,4 +430,42 @@ describe("identity and access", () => {
     }
     await other.terminate();
   });
+
+  it("never lists a state older than the last write while two servers read and write at once", async () => {
+    const other = getFirestore(
+      initializeApp({ projectId: "demo-buffalo-record" }, "states-other"),
+    );
+    const project = await createProject(
+      db,
+      personGrant("dee"),
+      { name: "Listed while written", line: "", status: "active" },
+      now(),
+    );
+    const dee = personGrant("dee");
+    const listed = async (server: Firestore) =>
+      (await readPortfolio(server, dee, now()))[0]!.state.activity.reduce(
+        (a, b) => a + b,
+        0,
+      );
+    for (let round = 1; round <= 25; round += 1) {
+      const server = round % 2 ? other : db;
+      const { failed } = await settle<unknown>([
+        recordEvents(
+          server,
+          dee,
+          project.id,
+          [{ clientId: `w${round}`, kind: "note", title: "x" }],
+          now(),
+        ),
+        listed(db),
+        listed(other),
+        readBrief(server, dee, project.id, now()),
+      ]);
+      expect(failed).toEqual([]);
+      expect(await listed(other)).toBe(round);
+      // Kept by now, and still every write.
+      expect(await listed(db)).toBe(round);
+    }
+    await other.terminate();
+  });
 });

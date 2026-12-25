@@ -18,7 +18,7 @@ import {
   storedEventId,
   type ActorGrant,
 } from "./core";
-import { dropReadings } from "./readingsCache";
+import { dropReadings, dropReadingsForFacts } from "./readingsCache";
 import { loadProject, readProjectSources } from "./store";
 
 /*
@@ -93,7 +93,7 @@ export async function writeSourceFacts(
     child(db, projectId, SOURCE_FACTS, facts.sourceId),
     sourceFactsSchema.parse(facts),
   );
-  dropReadings(batch, db, projectId);
+  dropReadingsForFacts(batch, db, projectId);
   await batch.commit();
 }
 

@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import type {
-  Firestore,
-  Transaction,
-  WriteBatch,
+import {
+  FieldValue,
+  type DocumentSnapshot,
+  type Firestore,
+  type Transaction,
+  type WriteBatch,
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
@@ -15,7 +17,7 @@ import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
  * `mark`, a random id every write that can change a reading replaces in its
  * own commit (`dropReadings`), and one entry per audience. Replacing the mark
  * drops both entries, so readings are only ever kept under the mark they were
- * read after.
+ * read after. A project's kept state (foldStore.ts) goes by the same mark.
  */
 
 /**
@@ -45,8 +47,8 @@ export function readingsRef(db: Firestore, projectId: string) {
 }
 
 /**
- * Drop a project's kept readings. Every write to its events, sources or
- * source facts calls this in the same transaction or batch.
+ * Drop a project's kept readings and state. Every write to its events or
+ * sources calls this in the same transaction or batch.
  */
 export function dropReadings(
   write: Transaction | WriteBatch,
@@ -63,7 +65,38 @@ export function dropReadings(
   }
 }
 
+/**
+ * The same for a write to source facts alone. A project's state reads none of
+ * them, so the mark stays and the nightly reader doesn't drop every state.
+ */
+export function dropReadingsForFacts(
+  write: WriteBatch,
+  db: Firestore,
+  projectId: string,
+): void {
+  write.set(
+    readingsRef(db, projectId),
+    {
+      facts: randomUUID(),
+      own: FieldValue.delete(),
+      shown: FieldValue.delete(),
+    },
+    { merge: true },
+  );
+}
+
 const markSchema = z.string().nullable().catch(null);
+
+/** The id of the last write to a project's events or sources; null before the first one marked. */
+export function recordMark(snap: DocumentSnapshot | undefined): string | null {
+  return markSchema.parse(snap?.get("mark"));
+}
+
+/** What readings go by: the record's mark, and the last write to its source facts. */
+function readingsMark(snap: DocumentSnapshot | undefined): string | null {
+  const facts = markSchema.parse(snap?.get("facts"));
+  return facts ? `${recordMark(snap) ?? ""}+${facts}` : recordMark(snap);
+}
 
 /**
  * The mark, and what is kept for this audience under it. Read the mark before
@@ -76,10 +109,10 @@ export async function keptReadings(
   audience: ReadingsAudience,
 ): Promise<{ mark: string | null; entry: KeptEntry | null }> {
   const [snap] = await db.getAll(readingsRef(db, projectId), {
-    fieldMask: ["mark", audience],
+    fieldMask: ["mark", "facts", audience],
   });
   return {
-    mark: markSchema.parse(snap?.get("mark")),
+    mark: readingsMark(snap),
     entry: entrySchema.safeParse(snap?.get(audience)).data ?? null,
   };
 }
@@ -103,17 +136,24 @@ export async function keepReadings(
         const [project, kept] = await tx.getAll(
           projectRef(db, projectId),
           ref,
-          { fieldMask: ["mark", `${audience}.asOf`, `${audience}.version`] },
+          {
+            fieldMask: [
+              "mark",
+              "facts",
+              `${audience}.asOf`,
+              `${audience}.version`,
+            ],
+          },
         );
         if (
           !project?.exists ||
-          markSchema.parse(kept?.get("mark")) !== mark ||
+          readingsMark(kept) !== mark ||
           (kept?.get(`${audience}.version`) === entry.version &&
             Number(kept.get(`${audience}.asOf`)) > entry.asOf)
         ) {
           return;
         }
-        tx.set(ref, { mark, [audience]: entry }, { merge: true });
+        tx.set(ref, { [audience]: entry }, { merge: true });
       },
       { maxAttempts: 1 },
     )
