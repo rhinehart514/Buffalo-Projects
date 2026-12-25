@@ -187,7 +187,7 @@ interface ProjectionIndex {
 let lastIndex: {
   readonly jobs: readonly PublishedJob[];
   readonly events: readonly PublishedEvent[];
-  readonly resolutions: readonly OrganizationIdentityResolutionV1[];
+  readonly merged: string;
   readonly index: ProjectionIndex;
 } | null = null;
 
@@ -211,12 +211,27 @@ function groupBy<T>(
   return groups;
 }
 
+/** Which identities resolve where: all that resolutions decide in the index. */
+function mergedIdentities(
+  resolutions: readonly OrganizationIdentityResolutionV1[],
+): string {
+  return JSON.stringify(
+    resolutions
+      .filter(({ state }) => state === "active")
+      .map(({ fromIdentityId, organizationId }) => [
+        fromIdentityId,
+        organizationId,
+      ]),
+  );
+}
+
 /**
  * One pass over jobs and events instead of one per Organization. Listing
  * every Organization used to scan and re-hash every job for each of them,
  * which took seconds once there were a few hundred Organizations and a few
- * thousand jobs. The last index is kept while the same lists are passed, so a
- * caller that pins its readers (see `pinProjectionReaders`) builds it once.
+ * thousand jobs. The last index is kept while the same jobs and events are
+ * passed and the same identities are merged; resolutions are read again for
+ * every page, so they are compared by what they say.
  * A resolution that cannot be applied throws here, as it did per job before.
  */
 function projectionIndex(
@@ -224,10 +239,11 @@ function projectionIndex(
   events: readonly PublishedEvent[],
   resolutions: readonly OrganizationIdentityResolutionV1[],
 ): ProjectionIndex {
+  const merged = mergedIdentities(resolutions);
   if (
     lastIndex?.jobs === jobs &&
     lastIndex.events === events &&
-    lastIndex.resolutions === resolutions
+    lastIndex.merged === merged
   ) {
     return lastIndex.index;
   }
@@ -251,7 +267,7 @@ function projectionIndex(
       ),
     ),
   };
-  lastIndex = { jobs, events, resolutions, index };
+  lastIndex = { jobs, events, merged, index };
   return index;
 }
 

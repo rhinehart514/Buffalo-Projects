@@ -150,9 +150,9 @@ export function sectorCollectionPath(
 }
 
 interface JobCollection {
-  slug: string;
-  label: string;
-  jobs: PublishedJob[];
+  readonly slug: string;
+  readonly label: string;
+  readonly jobs: readonly PublishedJob[];
 }
 
 export function buildJobCollections(
