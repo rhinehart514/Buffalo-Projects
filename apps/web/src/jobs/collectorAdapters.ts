@@ -19,7 +19,10 @@ import {
 import { inforLandmarkCollector } from "./collectors/infor";
 import { isolvedHireCollector } from "./collectors/isolved";
 import { jsonLdCollector } from "./collectors/jsonld";
-import { jsonLdSitemapCollector } from "./collectors/jsonldSitemap";
+import {
+  jsonLdListCollector,
+  jsonLdSitemapCollector,
+} from "./collectors/jsonldSitemap";
 import { leverCollector } from "./collectors/lever";
 import { loxoCollector } from "./collectors/loxo";
 import { myCivilServiceCollector } from "./collectors/mycivilservice";
@@ -60,6 +63,7 @@ export const JOB_COLLECTORS = {
   [inforLandmarkCollector.name]: inforLandmarkCollector,
   [isolvedHireCollector.name]: isolvedHireCollector,
   [jsonLdCollector.name]: jsonLdCollector,
+  [jsonLdListCollector.name]: jsonLdListCollector,
   [jsonLdSitemapCollector.name]: jsonLdSitemapCollector,
   [leverCollector.name]: leverCollector,
   [loxoCollector.name]: loxoCollector,

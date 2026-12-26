@@ -20,7 +20,7 @@ import { needsCheck, settleDuplicates } from "./run";
 import type { EmployerTarget } from "./types";
 import { isChallengePage, type FinderWeb } from "./web";
 
-import { employerIdentityKey } from "@/reports/employerCoverage";
+import { employerIdentityKey } from "@/publicData/employerNames";
 
 const context = {
   organization: "Acme Gear",
@@ -117,6 +117,8 @@ describe("board URLs", () => {
     ["https://acme.prismhr-hire.com/job/1/clerk", "prismhr-hire-rss"],
     ["https://acme.recruitfront.com/JobBoard", "recruitfront-board"],
     ["https://pod9.app.loxo.co/agency/careers/acme", "loxo-board"],
+    ["https://acme.careerplug.com/jobs/123/apps/new", "jsonld-list"],
+    ["https://careers.hireology.com/acme/123/description", "jsonld-list"],
   ];
   it.each(boards)("%s reads as %s, valid for its collector", (url, adapter) => {
     const system = boardSystemFromUrl(url)!;
@@ -233,6 +235,22 @@ const target: EmployerTarget = {
 
 const home = (body: string) =>
   `<title>Acme Gear</title><p>Acme Gear, Lancaster, NY 14086</p><a href="/careers">Careers</a>${body}`;
+
+describe("registeredSources", () => {
+  it("knows a board already read, whatever the candidate is called", () => {
+    const { registered } = deps(fakeWeb({}));
+    const candidate = (boardUrl: string) => ({
+      source: { sourceId: "x", organization: "Tonawanda Plant" },
+      collector: { adapter: "paylocity-board", boardUrl },
+    });
+    expect(registered.byCandidate(candidate(PAYLOCITY))).toBe("carrier");
+    expect(
+      registered.byCandidate(
+        candidate(PAYLOCITY.replace(/[0-9a-f]{8}-/u, "00000000-")),
+      ),
+    ).toBeNull();
+  });
+});
 
 describe("detectEmployer", () => {
   const run = (careers: string, extra: Partial<EmployerTarget> = {}) =>

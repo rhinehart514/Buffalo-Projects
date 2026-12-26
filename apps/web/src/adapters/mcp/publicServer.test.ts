@@ -797,6 +797,29 @@ describe("reports, pay by role, venues and compact coverage", () => {
     }
   });
 
+  it("returns today's coverage by county and industry, and who is unread", async () => {
+    const body = await call("get_jobs_report", { report: "coverage" });
+    expect(body.result.isError).not.toBe(true);
+    const { coverage, report, editions } = body.result.structuredContent;
+    expect(report).toBe("coverage");
+    expect(editions).toEqual([]);
+    expect(coverage.counties).toHaveLength(8);
+    expect(coverage.csvUrl).toBe(
+      "https://buffaloprojects.com/data/jobs/coverage.csv",
+    );
+    for (const county of coverage.counties) {
+      expect(county.expectedOpenings).toBeGreaterThan(0);
+      expect(county.industries.length).toBe(coverage.industries.length);
+    }
+    const { total, unread } = coverage.employers;
+    expect(
+      unread.reduce(
+        (sum: number, { employers }: { employers: number }) => sum + employers,
+        total.read,
+      ),
+    ).toBe(total.employers);
+  });
+
   it("describes the report tools without the old tech edition name", async () => {
     const list = await (await post("tools/list")).json();
     for (const name of ["get_jobs_report", "get_pay_by_role"]) {

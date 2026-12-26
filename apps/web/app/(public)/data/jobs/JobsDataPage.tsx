@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { CoverageTables } from "./CoverageTables";
 import { DataSection, DataSource, DataTable } from "./DataSection";
 import { DATA_LICENSE } from "./publicPage";
 import { PublicRecordsSection } from "./PublicRecordsSection";
@@ -14,6 +15,7 @@ import type { Sector } from "@/jobs/schema";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
 import type { PublicRecordCounts } from "@/publicRecords/counts";
+import type { FrameReport } from "@/reports/employerFrame";
 import type { JobsAccuracyWeek } from "@/reports/jobsAccuracy";
 import {
   DATA_JOBS_PATH,
@@ -346,7 +348,13 @@ function Findings({ summary }: { summary: OpenJobsSummary }) {
   );
 }
 
-function Coverage({ coverage }: { coverage: RegionalCoverage }) {
+function Coverage({
+  coverage,
+  frame,
+}: {
+  coverage: RegionalCoverage;
+  frame: FrameReport;
+}) {
   const { employers, postings, market } = coverage;
   return (
     <DataSection id="coverage" title="How much of WNY hiring we read">
@@ -374,6 +382,8 @@ function Coverage({ coverage }: { coverage: RegionalCoverage }) {
           </p>
         )}
       </div>
+      <CoverageTables coverage={coverage} frame={frame} />
+      <h3 className="mt-10 text-read font-medium text-ink">By size</h3>
       <DataTable label="Filed employers we read, by plan size">
         <table className="w-full border-collapse text-control leading-body">
           <caption className="sr-only">
@@ -694,6 +704,7 @@ export function JobsDataPage({
   accuracy,
   scorecard,
   coverage,
+  frame,
   publicRecords = null,
 }: {
   summary: OpenJobsSummary;
@@ -702,6 +713,7 @@ export function JobsDataPage({
   accuracy: JobsAccuracyWeek | null;
   scorecard: SourceScorecard;
   coverage: RegionalCoverage;
+  frame: FrameReport;
   publicRecords?: PublicRecordCounts | null;
 }) {
   const { live, history } = summary;
@@ -739,7 +751,7 @@ export function JobsDataPage({
           </div>
           <Findings summary={summary} />
           <Preview rows={preview} total={live.jobs} />
-          <Coverage coverage={coverage} />
+          <Coverage coverage={coverage} frame={frame} />
           <SourceQualityTable scorecard={scorecard} />
           {publicRecords ? (
             <PublicRecordsSection counts={publicRecords} />

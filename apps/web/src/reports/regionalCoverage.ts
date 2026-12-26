@@ -1,13 +1,18 @@
+import type { CountyCoverage, CoverageByPlace } from "./coverageByPlace";
 import {
   employerCoverage,
-  employerIdentityKey,
   filingIdentityKey,
   type EmployerCoverageBand,
 } from "./employerCoverage";
-import { marketCoverage, type LaborBenchmarks } from "./marketCoverage";
+import {
+  marketCoverage,
+  type CoverageRow,
+  type LaborBenchmarks,
+} from "./marketCoverage";
 
 import type { Sector } from "@/jobs/schema";
 import type { EmployerFilings } from "@/organizations/employerFilings";
+import { employerIdentityKey } from "@/publicData/employerNames";
 
 /**
  * How much of Western New York hiring Buffalo Projects reads, stated two
@@ -66,6 +71,12 @@ export interface RegionalCoverage {
     /** Open WNY postings per expected opening. */
     postingsPerExpectedOpening: number | null;
   };
+  /** Open WNY postings against the openings BLS data implies, by county. */
+  counties: Omit<CountyCoverage, "industries">[];
+  /** Postings that name no town, in no county's count. */
+  countyNotStated: number;
+  /** The same, by industry across the eight counties. */
+  industries: CoverageRow[];
   summary: string;
   method: string[];
   limits: string[];
@@ -96,12 +107,14 @@ export function regionalCoverage({
   filings,
   readNames,
   benchmarks,
+  places,
 }: {
   asOf: string;
   postings: readonly CoveragePosting[];
   filings: EmployerFilings;
   readNames: readonly string[];
   benchmarks: LaborBenchmarks;
+  places: CoverageByPlace;
 }): RegionalCoverage {
   const employers = employerCoverage(filings, readNames);
   const unread = new Set(employers.unread.map(filingIdentityKey));
@@ -141,7 +154,7 @@ export function regionalCoverage({
     }
   }
 
-  const market = marketCoverage(benchmarks, bySector).total;
+  const { total: market, groups } = marketCoverage(benchmarks, bySector);
   const filedCount = employers.total.employers;
   const readCount = employers.total.read;
   const reach =
@@ -164,6 +177,15 @@ export function regionalCoverage({
       expectedOpenings: market.expectedOpenings,
       postingsPerExpectedOpening: reach,
     },
+    counties: places.counties.map(({ industries: _industries, ...row }) => row),
+    countyNotStated: places.countyNotStated,
+    industries: groups.map((group) => ({
+      ...group,
+      coverage:
+        group.coverage === null
+          ? null
+          : Math.round(group.coverage * 1000) / 1000,
+    })),
     summary:
       `We read ${number(readCount)} of the ${number(filedCount)} Western New York employers that filed a ${filings.planYear} Form 5500 for a plan with ${filings.minimumParticipants}+ active participants. ` +
       `${number(withPostings.size)} of them have open WNY postings today. ${number(atFiledEmployers)} of our ${number(postings.length)} open WNY postings are at a filed employer. ` +
@@ -175,6 +197,7 @@ export function regionalCoverage({
       "Read: a registered Job Source that we collect automatically names the employer, after legal suffixes (Inc., LLC) are dropped and reviewed aliases are applied.",
       "Postings at filed employers: open WNY postings whose employer name, or else whose source's organization, matches a filed employer the same way.",
       `Expected openings: BLS QCEW jobs in Erie, Niagara, Chautauqua, Cattaraugus, Allegany, Wyoming, Genesee and Orleans counties (${benchmarks.employment.period}) times the national JOLTS openings rate (${benchmarks.openings.period}), as openings = jobs x rate / (1 - rate).`,
+      "By county: the same arithmetic on each county's own jobs. A posting counts in the county of the town it names. By industry: an employer's postings all count in its industry, whatever the role.",
       "Recomputed from the published snapshot on every daily refresh.",
     ],
     limits: [

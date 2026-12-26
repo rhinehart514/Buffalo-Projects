@@ -46,6 +46,31 @@ const paid = (count: number) =>
   }));
 
 describe("employerContextFrom", () => {
+  it("says why an employer that posts elsewhere is not here", () => {
+    const letters = [
+      {
+        employer: "Harbor Foundry, Inc.",
+        counties: ["Erie"],
+        website: "https://harborfoundry.example/",
+        careersUrl: null,
+        system: "paycom",
+        reason: "vendor-forbids" as const,
+        detail: null,
+        checkedOn: "2026-12-25",
+      },
+    ];
+    const unread = (employer: string) =>
+      employerContextFrom({ employer, title: "" }, [diner], [], letters).unread;
+    expect(unread("harbor foundry")).toEqual({
+      why: "Its hiring system does not allow automated readers",
+      website: "https://harborfoundry.example/",
+    });
+    // Listed already, or never heard of.
+    expect(unread("Lakeside Diner")).toBeNull();
+    expect(unread("Someone Else")).toBeNull();
+    expect(unread("")).toBeNull();
+  });
+
   it("finds the employer by any name it goes by, and the role it lists", () => {
     const { organization } = employerContextFrom(
       { employer: " lakeside ", title: "line cook" },

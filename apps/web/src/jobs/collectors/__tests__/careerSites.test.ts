@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 
 import { AUTOMATED_COLLECTOR_CONFIGS } from "../../collectorConfigs";
 import { collectEightfoldJobsResult } from "../eightfold";
-import { collectJsonLdSitemapJobsResult } from "../jsonldSitemap";
+import {
+  collectJsonLdListJobsResult,
+  collectJsonLdSitemapJobsResult,
+} from "../jsonldSitemap";
 import { collectParadoxJobsResult } from "../paradox";
 import { collectPhenomJobsResult, phenomSearchPage } from "../phenom";
 import {
@@ -489,6 +492,57 @@ describe("career-site sitemaps with JobPosting pages", () => {
       externalId: "202640049",
       employmentType: "part_time",
       pay: { min: 15.5, max: 24.25, period: "hour", provenance: "disclosed" },
+    });
+  });
+});
+
+describe("boards that are a page of links to JobPosting pages", () => {
+  const SITE = "https://acme.board.example";
+  const list = (...ids: number[]) =>
+    page(ids.map((id) => `<a href="/jobs/${id}">Job ${id}</a>`).join(""));
+  const posting = (id: number, city: string, region: string) =>
+    page(
+      jsonLdPage(
+        JSON.stringify({
+          title: `Crew Member ${id}`,
+          identifier: String(id),
+          datePosted: "2026-12-01",
+          hiringOrganization: { "@type": "Organization", name: "Acme" },
+          jobLocation: {
+            "@type": "Place",
+            address: { addressLocality: city, addressRegion: region },
+          },
+        }),
+      ),
+    );
+  const config = {
+    listUrl: `${SITE}/jobs`,
+    jobPathPattern: "^/jobs/(?<id>\\d+)/?$",
+    pageParam: "page",
+    organization: "Acme",
+  };
+
+  it("turns pages until one brings nothing new", async () => {
+    const { options, requested } = fetchOptions({
+      [`${SITE}/jobs`]: list(1, 2),
+      [`${SITE}/jobs?page=2`]: list(2, 3),
+      [`${SITE}/jobs?page=3`]: list(3),
+      [`${SITE}/jobs/1`]: posting(1, "Buffalo", "NY"),
+      [`${SITE}/jobs/2`]: posting(2, "Amherst", "NY"),
+      [`${SITE}/jobs/3`]: posting(3, "Lockport", "NY"),
+    });
+    const result = await collectJsonLdListJobsResult(config, options);
+    expect(result.status).toBe("complete");
+    expect(result.jobs.map((job) => job.externalId)).toEqual(["1", "2", "3"]);
+    expect(requested).toHaveLength(6);
+  });
+
+  it("reads a board with no postings as empty", async () => {
+    const { options } = fetchOptions({
+      [`${SITE}/jobs`]: page("<p>No open positions right now.</p>"),
+    });
+    expect(await collectJsonLdListJobsResult(config, options)).toMatchObject({
+      jobs: [],
     });
   });
 });

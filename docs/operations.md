@@ -378,6 +378,24 @@ pnpm jobs:find --only="<filed name>" --force
 
 It works from `src/data/employer-filings.json` (less the employers we read and those opted out), reads many employers at once with one request at a time per host, and writes `apps/web/artifacts/source-candidates.json` (not committed), so a stopped run resumes. A site counts only when its own words name the employer and put it in Western New York. A candidate is not a source: it is gated and reviewed before it is registered.
 
+### The employer list
+
+The finder starts from filings, so it never meets most employers. This list starts from open data instead: places on the open map (Overture Maps), benefit-plan filings of every size, payroll loans and state licenses, linked into one record per employer (`jobs/frame/`).
+
+```sh
+pnpm jobs:frame            # link the lists read last time (--fetch reads them again, about 1.5 GB)
+pnpm jobs:frame:check      # visit each website not visited yet and record where it posts jobs, or why we can't tell
+pnpm jobs:frame:check --learn --retry=no-openings-listed   # Jev reads the careers pages our own rules saw nothing on
+pnpm jobs:gate             # judge what was found, as for any candidate
+pnpm jobs:frame:report     # count it for the public and write the queue; run again after registering sources
+```
+
+- The list and each visit stay in `artifacts/employer-frame` (ignored by git): some small businesses carry a person's name. Two files are committed: `src/data/employer-frame.json` (counts, shown at `/data/jobs#coverage`) and `src/data/unread-employers.json` (employers that post jobs we don't read, each with its reason; `/employers` tells the employer that reason when it posts).
+- Reasons are in `jobs/frame/deadLetters.ts`. Paycom, Paycor, UKG, BambooHR, Dayforce, Frontline and e3applicants are found and left unread because their terms forbid copying; Gusto answers with a bot check.
+- The estimate of employers on no list compares benefit-plan filings with payroll loans (capture-recapture, Chapman's form, `jobs/frame/estimate.ts`), by size. It assumes the two lists miss employers independently, so read it as a guide.
+- A map entry can carry a parent's or a franchisor's website. The candidate's `wnyCompany` is therefore false unless every opening on its board is local, and a person drops boards that belong to another company before `--register`.
+- A full crawl looks up 30,000 names. It uses public DNS servers (`jobs/finder/web.ts`), because a home provider's stopped answering. Leave Workday tenants for a separate, slow run: volume from one address brings up its bot check for the refresh too.
+
 ### Repairing a source
 
 `pnpm jobs:repair` (`--production` to start from the live source list) says what to do about each source the last refresh could not read: a wall needs the employer and is not probed; an address with no DNS record or no answer is waited out; a moved page is handed to the finder and the replacement gated, under the same `sourceId`, into `artifacts/source-repairs.json`. It changes no tracked file.

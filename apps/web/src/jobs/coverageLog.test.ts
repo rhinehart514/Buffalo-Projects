@@ -7,9 +7,9 @@ import { AUTOMATED_COLLECTOR_CONFIGS } from "./collectorConfigs";
 
 /** The sources read, and the log's length, when both last agreed. */
 const LOGGED = {
-  sources: 264,
-  fingerprint: "e908c3533145",
-  entries: 8,
+  sources: 380,
+  fingerprint: "b1ae6c224069",
+  entries: 9,
 };
 
 describe("coverage log", () => {

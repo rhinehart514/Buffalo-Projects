@@ -20,6 +20,8 @@ export interface PageLine {
   /** Every word of the line is struck through: the page's way of closing it. */
   struck: boolean;
   links: PageLink[];
+  /** Where the line sits in the page's markup, e.g. "ul.jobs>li>a.title". */
+  place: string;
 }
 
 // jsdom parses every <style> block and crashes on some real ones
@@ -65,6 +67,18 @@ interface Context {
   bold: boolean;
   struck: boolean;
   link: PageLink | null;
+  path: string[];
+}
+
+/** The innermost elements around a line that say what kind of line it is. */
+const PLACE_DEPTH = 4;
+
+/** An element by its tag and classes, numbers blanked so siblings match. */
+function markOf(element: Element): string {
+  const classes = [...element.classList]
+    .map((name) => name.replace(/\d+/gu, "#"))
+    .filter((name) => !/^(?:active|open|first|last|odd|even|#)$/u.test(name));
+  return [element.localName, ...classes.slice(0, 3)].join(".");
 }
 
 export interface CareersPage {
@@ -102,6 +116,7 @@ export function pageLines(html: string, pageUrl: string): CareersPage {
         bold: inked.every((part) => part.context.bold),
         struck: inked.every((part) => part.context.struck),
         links: [...links.values()],
+        place: first.context.path.join(">"),
       });
     }
     parts = [];
@@ -135,6 +150,7 @@ export function pageLines(html: string, pageUrl: string): CareersPage {
       link: href
         ? { href, text: squash(element.textContent ?? "") }
         : context.link,
+      path: [...context.path, markOf(element)].slice(-PLACE_DEPTH),
     };
     for (const child of element.childNodes) {
       walk(child, next);
@@ -149,6 +165,7 @@ export function pageLines(html: string, pageUrl: string): CareersPage {
     bold: false,
     struck: false,
     link: null,
+    path: [],
   });
   flush();
   return { lines, title: squash(document.title) };

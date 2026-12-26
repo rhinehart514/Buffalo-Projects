@@ -23,3 +23,29 @@ export function employerNameKey(name: string): string {
       .replace(TRAILING_LEGAL_FORM, ""),
   ).replaceAll(" ", "");
 }
+
+/** "MOOG, INC." is the organization "MOOG": trailing legal forms drop. */
+export function filedOrganizationName(name: string): string {
+  let current = name.trim();
+  for (;;) {
+    const next = current.replace(TRAILING_LEGAL_FORM, "").trim();
+    if (next === current || next.length === 0) {
+      return current;
+    }
+    current = next;
+  }
+}
+
+const LEGAL_FORM_WORDS = new RegExp(`\\b(?:${LEGAL_FORMS})\\b`, "gu");
+
+/**
+ * The key a filed or registered employer name resolves to. A plan is often
+ * filed under more than the name ("ALLIENT INC. (F/K/A …)"), so a legal form
+ * drops wherever it stands, not only at the end.
+ */
+export function employerIdentityKey(name: string): string {
+  return canonicalIdentityKey(filedOrganizationName(name))
+    .replace(LEGAL_FORM_WORDS, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+}

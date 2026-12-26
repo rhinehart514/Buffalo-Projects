@@ -5,6 +5,8 @@
  *
  *   pnpm jobs:employers            the 2024 plan year
  *   pnpm jobs:employers --year=2025
+ *   pnpm jobs:employers --minimum=1 --out=<file>   every plan size, for the
+ *                                                  employer list (jobs:frame)
  *
  * Reads the department's public bulk files for Form 5500 and Form 5500-SF
  * (about 170 MB together, no key), keeps single-employer plans filed from a
@@ -30,17 +32,26 @@ import {
 import { atomicJsonWrite } from "./atomic-write";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUTPUT = join(appRoot, "src", "data", "employer-filings.json");
 const DATASETS =
   "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets";
-const MINIMUM_PARTICIPANTS = 50;
 
-const yearArgument = process.argv
-  .find((argument) => argument.startsWith("--year="))
-  ?.slice("--year=".length);
+const argument = (name: string) =>
+  process.argv
+    .find((value) => value.startsWith(`--${name}=`))
+    ?.slice(name.length + 3);
+const yearArgument = argument("year");
 const year = Number(yearArgument ?? 2024);
 if (!Number.isInteger(year) || year < 2009) {
   throw new Error(`Not a plan year: ${yearArgument}`);
+}
+const publishedFile = join(appRoot, "src", "data", "employer-filings.json");
+const OUTPUT = argument("out") ?? publishedFile;
+const MINIMUM_PARTICIPANTS = Number(argument("minimum") ?? 50);
+if (!Number.isInteger(MINIMUM_PARTICIPANTS) || MINIMUM_PARTICIPANTS < 1) {
+  throw new Error(`Not a plan size: ${argument("minimum")}`);
+}
+if (MINIMUM_PARTICIPANTS !== 50 && OUTPUT === publishedFile) {
+  throw new Error("The published file holds plans of 50+: name another --out.");
 }
 
 /** The two forms name the same facts differently. */

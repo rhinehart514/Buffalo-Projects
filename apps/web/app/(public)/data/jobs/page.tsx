@@ -17,6 +17,7 @@ import { PUBLIC_RECORDS_CSV_PATH } from "@/publicRecords/counts";
 import { publishedPublicRecordCounts } from "@/publicRecords/read";
 import { IDA_PROJECTS, SLA_PENDING_LICENSES } from "@/publicRecords/sources";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
+import { COVERAGE_CSV_PATH } from "@/reports/coverageCsv";
 import { latestPublishedWeek } from "@/reports/jobsAccuracy";
 import {
   DATA_JOBS_PATH,
@@ -26,7 +27,10 @@ import {
 } from "@/reports/openJobsData";
 import { liveOpenJobs, liveOpenJobsSummary } from "@/reports/openJobsDataLive";
 import { PUBLISHED_REPORTS } from "@/reports/published";
-import { publishedRegionalCoverage } from "@/reports/regionalCoverageLive";
+import {
+  EMPLOYER_FRAME,
+  publishedRegionalCoverage,
+} from "@/reports/regionalCoverageLive";
 import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
 /** Rebuilt with each deploy; the daily refresh deploys new data. */
@@ -101,6 +105,12 @@ export default async function Page() {
       },
       {
         "@type": "DataDownload",
+        name: "Coverage by county and industry",
+        encodingFormat: "text/csv",
+        contentUrl: `${SITE_URL}${COVERAGE_CSV_PATH}`,
+      },
+      {
+        "@type": "DataDownload",
         name: "Jobs API",
         encodingFormat: "application/json",
         contentUrl: `${SITE_URL}/api/jobs`,
@@ -158,6 +168,7 @@ export default async function Page() {
         accuracy={latestPublishedWeek(JOBS_ACCURACY_HISTORY)}
         scorecard={publishedSourceScorecard()}
         coverage={publishedRegionalCoverage(new Date(), jobs)}
+        frame={EMPLOYER_FRAME}
         publicRecords={records}
       />
     </>

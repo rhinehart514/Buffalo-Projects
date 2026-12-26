@@ -52,6 +52,8 @@ export const employerContextSchema = z.object({
       ),
     })
     .nullable(),
+  /** Why its openings are not listed, when we know it posts them online. */
+  unread: z.object({ why: z.string(), website: z.string() }).nullable(),
   /** What local postings for the same role state; null under five of them. */
   market: z
     .object({

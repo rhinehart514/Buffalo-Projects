@@ -1,0 +1,263 @@
+{
+  "builtAt": "2026-12-26T00:34:23.518Z",
+  "lists": [
+    {
+      "name": "Overture Maps places",
+      "url": "https://docs.overturemaps.org/guides/places/",
+      "period": "December 2026",
+      "employers": 52375,
+      "alsoElsewhere": 12043
+    },
+    {
+      "name": "U.S. Department of Labor, Form 5500 filings of every size",
+      "url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+      "period": "Plan year 2024",
+      "employers": 3855,
+      "alsoElsewhere": 2840
+    },
+    {
+      "name": "SBA Paycheck Protection Program loans, two or more jobs",
+      "url": "https://data.sba.gov/dataset/ppp-foia",
+      "period": "2020 and 2021",
+      "employers": 14614,
+      "alsoElsewhere": 9973
+    },
+    {
+      "name": "New York State food, liquor, vehicle and health licenses",
+      "url": "https://data.ny.gov/",
+      "period": "December 2026",
+      "employers": 4958,
+      "alsoElsewhere": 3785
+    }
+  ],
+  "total": {
+    "employers": 59692,
+    "postOnline": 2727,
+    "read": 584,
+    "withWebsite": 30555
+  },
+  "estimate": {
+    "onFilings": 3855,
+    "onLoans": 14614,
+    "onBoth": 2324,
+    "estimated": 24238,
+    "listed": 21368,
+    "share": 0.882
+  },
+  "estimateBySize": [
+    {
+      "onFilings": 1263,
+      "onLoans": 8319,
+      "onBoth": 516,
+      "estimated": 20340,
+      "listed": 14538,
+      "share": 0.715,
+      "label": "Fewer than 10 people"
+    },
+    {
+      "onFilings": 1632,
+      "onLoans": 5006,
+      "onBoth": 1163,
+      "estimated": 7023,
+      "listed": 6555,
+      "share": 0.933,
+      "label": "10 to 49 people"
+    },
+    {
+      "onFilings": 960,
+      "onLoans": 1289,
+      "onBoth": 645,
+      "estimated": 1918,
+      "listed": 1845,
+      "share": 0.962,
+      "label": "50 or more people"
+    }
+  ],
+  "counties": [
+    {
+      "employers": 37789,
+      "postOnline": 2098,
+      "read": 449,
+      "county": "Erie"
+    },
+    {
+      "employers": 8285,
+      "postOnline": 555,
+      "read": 146,
+      "county": "Niagara"
+    },
+    {
+      "employers": 5581,
+      "postOnline": 375,
+      "read": 109,
+      "county": "Chautauqua"
+    },
+    {
+      "employers": 3341,
+      "postOnline": 210,
+      "read": 68,
+      "county": "Cattaraugus"
+    },
+    {
+      "employers": 1866,
+      "postOnline": 97,
+      "read": 28,
+      "county": "Allegany"
+    },
+    {
+      "employers": 1666,
+      "postOnline": 108,
+      "read": 37,
+      "county": "Wyoming"
+    },
+    {
+      "employers": 2702,
+      "postOnline": 240,
+      "read": 63,
+      "county": "Genesee"
+    },
+    {
+      "employers": 1475,
+      "postOnline": 94,
+      "read": 31,
+      "county": "Orleans"
+    }
+  ],
+  "industries": [
+    {
+      "employers": 5322,
+      "postOnline": 279,
+      "read": 79,
+      "id": "health",
+      "label": "Health care and social assistance"
+    },
+    {
+      "employers": 2357,
+      "postOnline": 202,
+      "read": 65,
+      "id": "government-education",
+      "label": "Government and education"
+    },
+    {
+      "employers": 2037,
+      "postOnline": 210,
+      "read": 80,
+      "id": "finance",
+      "label": "Finance and insurance"
+    },
+    {
+      "employers": 1592,
+      "postOnline": 166,
+      "read": 39,
+      "id": "manufacturing",
+      "label": "Manufacturing"
+    },
+    {
+      "employers": 16371,
+      "postOnline": 594,
+      "read": 129,
+      "id": "retail-food",
+      "label": "Retail, hospitality, and food"
+    },
+    {
+      "employers": 16156,
+      "postOnline": 615,
+      "read": 102,
+      "id": "professional-tech",
+      "label": "Professional services and tech"
+    },
+    {
+      "employers": 4827,
+      "postOnline": 223,
+      "read": 23,
+      "id": "construction",
+      "label": "Construction and trades"
+    },
+    {
+      "employers": 2000,
+      "postOnline": 161,
+      "read": 25,
+      "id": "transportation-utilities",
+      "label": "Transportation, logistics, and utilities"
+    },
+    {
+      "employers": 6804,
+      "postOnline": 221,
+      "read": 33,
+      "id": "arts-community",
+      "label": "Arts, culture, and community organizations"
+    }
+  ],
+  "unread": [
+    {
+      "reason": "waiting-for-approval",
+      "label": "We can read its page; a person has not approved it yet",
+      "employers": 621
+    },
+    {
+      "reason": "failed-check",
+      "label": "We found its openings, and they failed our check",
+      "employers": 122
+    },
+    {
+      "reason": "none-here",
+      "label": "It posts jobs, with none in Western New York when we looked",
+      "employers": 33
+    },
+    {
+      "reason": "not-registered",
+      "label": "We found where it posts; we have not checked it yet",
+      "employers": 706
+    },
+    {
+      "reason": "vendor-forbids",
+      "label": "Its hiring system does not allow automated readers",
+      "employers": 309
+    },
+    {
+      "reason": "bot-check",
+      "label": "Its hiring system blocks automated readers with a bot check",
+      "employers": 4
+    },
+    {
+      "reason": "posts-elsewhere",
+      "label": "It posts on Indeed and not on its own site",
+      "employers": 120
+    },
+    {
+      "reason": "no-reader",
+      "label": "We can’t read its hiring system yet",
+      "employers": 228
+    },
+    {
+      "reason": "site-refuses",
+      "label": "Its website refuses automated readers",
+      "employers": 2789
+    },
+    {
+      "reason": "page-lists-none",
+      "label": "It has a jobs page, with no openings we could see",
+      "employers": 2704
+    },
+    {
+      "reason": "never-posts",
+      "label": "Its website has no jobs page",
+      "employers": 12564
+    },
+    {
+      "reason": "site-down",
+      "label": "The website we have for it does not answer",
+      "employers": 7923
+    },
+    {
+      "reason": "site-wrong",
+      "label": "The website we have for it is someone else’s",
+      "employers": 1927
+    },
+    {
+      "reason": "no-website",
+      "label": "No website found",
+      "employers": 29058
+    }
+  ]
+}

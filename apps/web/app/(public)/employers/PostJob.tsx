@@ -592,12 +592,17 @@ function JobForm({
             label="Website or Facebook page"
             optional
             problem={problems.website}
-            note="We don’t list this employer yet. This helps us check it."
+            note={
+              context.unread
+                ? `Its openings aren’t here yet: ${lowerFirst(context.unread.why)}. Post them and people will find them.`
+                : "We don’t list this employer yet. This helps us check it."
+            }
           >
             <Input
               inputMode="url"
               maxLength={2000}
               autoComplete="url"
+              placeholder={context.unread?.website}
               value={draft.website}
               aria-invalid={problems.website ? true : undefined}
               onChange={(event) => change({ website: event.target.value })}
@@ -730,6 +735,10 @@ function JobForm({
       )}
     </div>
   );
+}
+
+function lowerFirst(text: string): string {
+  return `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 }
 
 /** What the email decides, said before it is typed. */

@@ -3,6 +3,7 @@ import { z } from "zod";
 import definitions from "../sourceDefinitions.json";
 
 import { boardConfig, boardSystemFromUrl } from "./boards";
+import type { SourceDefinition } from "./gate";
 import { siteHost } from "./pages";
 
 import { canonicalIdentityKey } from "@/publicData/identity";
@@ -15,6 +16,10 @@ export interface RegisteredSources {
   byBoard(boardKey: string): string | null;
   bySite(url: string): string | null;
   byName(name: string): string | null;
+  /** The source reading the same board as this candidate, whatever its name. */
+  byCandidate(
+    candidate: Pick<SourceDefinition, "source" | "collector">,
+  ): string | null;
 }
 
 const text = z.string().optional();
@@ -138,10 +143,21 @@ export function registeredSources(
       }
     }
   }
+  const bySite = (url: string) =>
+    boardSystemFromUrl(url) ? null : (sites.get(siteKey(url)) ?? null);
   return {
     byBoard: (key) => boards.get(key.toLowerCase()) ?? null,
-    bySite: (url) =>
-      boardSystemFromUrl(url) ? null : (sites.get(siteKey(url)) ?? null),
+    bySite,
+    byCandidate: (candidate) => {
+      const definition = DefinitionSchema.parse(candidate);
+      const board = boardKeys(definition).find((key) => boards.has(key));
+      const { sourceUrl } = definition.source;
+      return board
+        ? (boards.get(board) ?? null)
+        : sourceUrl
+          ? bySite(sourceUrl)
+          : null;
+    },
     byName: (name) =>
       canonicalIdentityKey(name) ? (names.get(nameKey(name)) ?? null) : null,
   };

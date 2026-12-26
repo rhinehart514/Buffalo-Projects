@@ -20,12 +20,16 @@ export interface HostLimit {
 export const WORKDAY_GROUP = "myworkdayjobs.com";
 /** Every PrismHR Hiring board is one platform, read a page per posting. */
 export const PRISMHR_HIRE_GROUP = "prismhr-hire.com";
+/** So is every CareerPlug board. */
+export const CAREERPLUG_GROUP = "careerplug.com";
+/** Hireology serves every employer's board from one host. */
+const HIREOLOGY_GROUP = "careers.hireology.com";
 
-/** A platform's tenants share one limit: Workday's (any data center), PrismHR's. */
+/** A platform's tenants share one limit: Workday's (any data center), PrismHR's, CareerPlug's. */
 export function throttleGroup(hostname: string): string {
   const host = hostname.toLowerCase();
   return (
-    [WORKDAY_GROUP, PRISMHR_HIRE_GROUP].find(
+    [WORKDAY_GROUP, PRISMHR_HIRE_GROUP, CAREERPLUG_GROUP].find(
       (group) => host === group || host.endsWith(`.${group}`),
     ) ?? host
   );
@@ -66,6 +70,16 @@ export const CAREER_SITE_LIMIT: HostLimit = {
 export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
   "audacyinc.dejobs.org",
   "dejobs.org",
+  "careers.maurices.com",
+  "careers.baskinrobbins.com",
+  "careers.rallyhouse.com",
+  "careers.asurion.com",
+  "careers.becomearoadie.com",
+  "jobs.alz.org",
+  "careers.clearchoice.com",
+  "citi.eightfold.ai",
+  "careers.dupont.com",
+  "careers.pilotcompany.com",
   "jobs.ryder.com",
   "microsites.dejobs.org",
   "mtb.dejobs.org",
@@ -185,7 +199,11 @@ export function hostLimit(group: string): HostLimit {
   if (group === PRISMHR_HIRE_GROUP || CAREER_SITE_HOSTS.has(group)) {
     return CAREER_SITE_LIMIT;
   }
-  return group === "workforcenow.adp.com" ? ADP_LIMIT : DEFAULT_LIMIT;
+  return ["workforcenow.adp.com", CAREERPLUG_GROUP, HIREOLOGY_GROUP].includes(
+    group,
+  )
+    ? ADP_LIMIT
+    : DEFAULT_LIMIT;
 }
 
 /** First back-off after a 429 without Retry-After; doubles per repeat. */

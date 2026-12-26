@@ -18,6 +18,10 @@ import { fileURLToPath } from "node:url";
 import type { z } from "zod";
 
 import { isEmployerNameOptedOut } from "../src/jobs/employerOptOuts";
+import {
+  employerIdentityKey,
+  filedOrganizationName,
+} from "../src/publicData/employerNames";
 import { liveFinderDeps } from "../src/jobs/finder/liveFinder";
 import {
   needsCheck,
@@ -31,14 +35,8 @@ import {
   type EmployerTarget,
 } from "../src/jobs/finder/types";
 import { readEmployerNames } from "../src/jobs/sourceRegistry";
-import {
-  EmployerFilingsSchema,
-  filedOrganizationName,
-} from "../src/organizations/employerFilings";
-import {
-  employerCoverage,
-  employerIdentityKey,
-} from "../src/reports/employerCoverage";
+import { EmployerFilingsSchema } from "../src/organizations/employerFilings";
+import { employerCoverage } from "../src/reports/employerCoverage";
 
 import { atomicJsonWrite } from "./atomic-write";
 
