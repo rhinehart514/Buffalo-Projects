@@ -2,26 +2,27 @@ import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { peekPlace } from "./peekPlace";
+import { indexItem, indexItemFromAnswer } from "./placeItems";
 import styles from "./Places.module.css";
 import { PlacesIndex, type PlacesIndexItem } from "./PlacesIndex";
 
+import { openKernel } from "@/capabilities/all";
 import { Link } from "@/components/common/Link";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
+import type { Kernel } from "@/kernel/kernel";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { findPlacesToSell } from "@/selling/capability";
 import {
   listSellingPlaces,
   SELLING_PATH,
   sellingCheckedAt,
   sellingPlacePath,
   sellingTowns,
-  type PlaceToday,
 } from "@/selling/catalog";
 import { TOLD_COUNTS_DAYS } from "@/selling/contracts";
-import { statusDate } from "@/selling/display";
-import { sellingSearchFields } from "@/selling/search";
 import { todayIso } from "@/time/buffaloDate";
 
 const TITLE = "Places to sell";
@@ -39,22 +40,21 @@ export const metadata: Metadata = publicPageMetadata({
 /** Windows open and close by the day, so the list is rebuilt each hour. */
 export const revalidate = 3600;
 
-function indexItem(place: PlaceToday): PlacesIndexItem {
-  return {
-    id: place.id,
-    href: sellingPlacePath(place.id),
-    name: place.name,
-    kind: place.kind,
-    towns: place.towns,
-    makes: place.makes,
-    status: place.status,
-    date: statusDate(place),
-    fields: sellingSearchFields(place),
-  };
+/** The same rows, read from the shared answer every other caller gets. */
+async function sharedItems(kernel: Kernel): Promise<PlacesIndexItem[]> {
+  const { output } = await kernel.call(findPlacesToSell, { limit: 50 });
+  if (output.total > output.places.length) {
+    throw new Error("The page shows every place, and one answer holds 50.");
+  }
+  return output.places.map(indexItemFromAnswer);
 }
 
-export default function PlacesToSellPage() {
+export default async function PlacesToSellPage() {
   const places = listSellingPlaces(todayIso());
+  const kernel = openKernel();
+  const items = kernel.get(findPlacesToSell.name)
+    ? await sharedItems(kernel)
+    : places.map(indexItem);
   const checkedAt = sellingCheckedAt(places);
   const pageUrl = publicPageUrl(SELLING_PATH);
   const structuredData = {
@@ -118,7 +118,7 @@ export default function PlacesToSellPage() {
       <NuqsAdapter>
         <MotionProvider>
           <PlacesIndex
-            items={places.map(indexItem)}
+            items={items}
             towns={sellingTowns(places)}
             peek={peekPlace}
           />

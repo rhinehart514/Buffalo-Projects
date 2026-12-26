@@ -1,4 +1,4 @@
-import { PUBLIC_MCP_IDENTITY } from "./serverCard";
+import { addedCapabilities, PUBLIC_MCP_IDENTITY } from "./serverCard";
 
 import { publicPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
@@ -103,6 +103,13 @@ export function publicAgentCard() {
         tags: ["check", "github", "npm", "website", "activity"],
         examples: ["Is github.com/vercel/next.js still active?"],
       },
+      ...addedCapabilities().map(({ name, title, about }) => ({
+        id: name.replaceAll("_", "-"),
+        name: title,
+        description: `${about} MCP tool: ${name}. JSON: /api/lab/${name}.`,
+        tags: ["buffalo"],
+        examples: [title],
+      })),
     ],
   };
 }

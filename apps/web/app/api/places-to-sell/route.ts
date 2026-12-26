@@ -1,6 +1,9 @@
+import { openKernel } from "@/capabilities/all";
+import { getCapability } from "@/capabilities/http";
 import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
 import { logFeedRead } from "@/ops/mcpUsage";
+import { findPlacesToSell } from "@/selling/capability";
 import { searchSellingPlaces, sellingSearchSchema } from "@/selling/search";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +31,12 @@ function errorResponse(message: string, status = 400) {
 /** GET /api/places-to-sell: the find_places_to_sell tool over HTTP, same filters and output. */
 export async function GET(request: Request) {
   logFeedRead(request, "/api/places-to-sell");
+  const kernel = openKernel();
+  if (kernel.get(findPlacesToSell.name)) {
+    return getCapability(kernel, findPlacesToSell.name, request, {
+      q: "query",
+    });
+  }
   const params = new URL(request.url).searchParams;
   const unknown = [...params.keys()].find((key) => !KNOWN_PARAMS.has(key));
   if (unknown) {

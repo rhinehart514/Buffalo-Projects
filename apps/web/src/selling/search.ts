@@ -18,6 +18,7 @@ import {
   SELLING_MAKES,
   SELLING_STATUSES,
   sellingSourceSchema,
+  type SellingFact,
   type SellingPlace,
 } from "./contracts";
 import { aboutLine, statusLine } from "./display";
@@ -154,7 +155,11 @@ const GUIDANCE =
   "Every fact carries its source: words quoted from the place's own page on checkedAt, or what the place told us on a day we name. Repeat only what they say. doesnt-say means its page doesn't say: tell the person to ask it, through askThem. Never present anything under earlier as current. The place decides who gets in; never say a person qualifies, and don't pick one for them.";
 
 /** The words a search looks through: the page's own list and the tool alike. */
-export function sellingSearchFields(place: PlaceToday): string[] {
+export function sellingSearchFields(
+  place: Pick<PlaceToday, "name" | "kind" | "towns" | "makes" | "summary"> & {
+    readonly facts: readonly Pick<SellingFact, "field" | "text" | "source">[];
+  },
+): string[] {
   return [
     place.name,
     SELLING_KIND_LABELS[place.kind],
