@@ -13,6 +13,8 @@ import { canonicalIdentityKey } from "@/publicData/identity";
  * a company filed under another name or a parent comes back as registered.
  */
 export interface RegisteredSources {
+  /** Whether this source is still registered. */
+  has(sourceId: string): boolean;
   byBoard(boardKey: string): string | null;
   bySite(url: string): string | null;
   byName(name: string): string | null;
@@ -116,8 +118,10 @@ export function registeredSources(
   const boards = new Map<string, string>();
   const sites = new Map<string, string>();
   const names = new Map<string, string>();
+  const ids = new Set<string>();
   for (const definition of list.map((entry) => DefinitionSchema.parse(entry))) {
     const { source, collector, policy } = definition;
+    ids.add(source.sourceId);
     if (policy?.republisher) {
       continue;
     }
@@ -146,6 +150,7 @@ export function registeredSources(
   const bySite = (url: string) =>
     boardSystemFromUrl(url) ? null : (sites.get(siteKey(url)) ?? null);
   return {
+    has: (sourceId) => ids.has(sourceId),
     byBoard: (key) => boards.get(key.toLowerCase()) ?? null,
     bySite,
     byCandidate: (candidate) => {

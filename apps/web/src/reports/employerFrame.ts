@@ -136,7 +136,10 @@ export function frameOutcomes(
         .map((name) => registered.byName(name))
         .find(Boolean) ||
       (check?.candidate && registered.byCandidate(check.candidate)) ||
-      check?.registeredAs ||
+      // A visit remembers its source; the source may have been removed since.
+      (check?.registeredAs && registered.has(check.registeredAs)
+        ? check.registeredAs
+        : null) ||
       null;
     if (source) {
       return { employer, check, source, reason: null, detail: null };

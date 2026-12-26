@@ -61,6 +61,7 @@ describe("the employer list, counted", () => {
       visit(QUIET, {}),
     ]),
     {
+      has: () => false,
       byBoard: () => null,
       bySite: (url) => (url === READ ? "alderwick" : null),
       byName: () => null,
@@ -69,6 +70,32 @@ describe("the employer list, counted", () => {
     new Map(),
   );
   const report = frameReport(outcomes, "2026-12-25T10:00:00.000Z");
+
+  it("counts a source seen on a visit only while it is registered", () => {
+    const seen = (has: boolean) =>
+      frameOutcomes(
+        linkEmployers([line("Brambleton Farms", { site: UNREAD })]),
+        new Map([
+          visit(UNREAD, {
+            status: "already-registered",
+            registeredAs: "brambleton",
+          }),
+        ]),
+        {
+          has: () => has,
+          byBoard: () => null,
+          bySite: () => null,
+          byName: () => null,
+          byCandidate: () => null,
+        },
+        new Map(),
+      )[0];
+    expect(seen(true)?.source).toBe("brambleton");
+    expect(seen(false)).toMatchObject({
+      source: null,
+      reason: "not-registered",
+    });
+  });
 
   it("gives every unread employer one reason", () => {
     expect(report.total).toEqual({
