@@ -156,6 +156,20 @@ describe("SuccessFactors career-site collector", () => {
     expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
   });
 
+  it("asks the site's own place search when one is configured", async () => {
+    const { fetcher, calls } = site({
+      [`${search}&locationsearch=NY`]: successFactorsSearchPage(1, [depewRow]),
+      [`${origin}${depewPath}`]: depewPage,
+    });
+    const result = await collectSuccessFactorsRssJobsResult(
+      { ...config, locationSearch: "NY" },
+      { fetcher },
+    );
+    expect(calls[0]).toBe(`${search}&locationsearch=NY`);
+    expect(result.status).toBe("complete");
+    expect(result.jobs).toHaveLength(1);
+  });
+
   it("skips posting pages for rows that state an out-of-scope place", async () => {
     const { fetcher, calls } = site({
       [search]: successFactorsSearchPage(2, [depewRow, auburnRow]),

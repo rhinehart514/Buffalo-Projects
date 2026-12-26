@@ -17,6 +17,11 @@ export interface CollectorEvidence {
   acceptingCount?: number;
   /** Listings the source reported but the host policy deliberately excluded. */
   policyRejectedCount?: number;
+  /**
+   * Local listings whose own page gave no posting we could use: it carries
+   * none, or its posting names another company.
+   */
+  noPostingCount?: number;
   /** Listings skipped before detail fetch because they were out of scope. */
   outOfScopeCount?: number;
   /** HTTP 429 back-offs taken while reading, and their total wait. */

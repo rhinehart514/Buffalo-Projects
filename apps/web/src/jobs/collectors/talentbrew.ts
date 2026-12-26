@@ -252,6 +252,7 @@ export async function collectTalentBrewJobsResult(
   result.evidence = {
     sourceTotal: total,
     outOfScopeCount,
+    noPostingCount,
     notes: [
       `Postings whose page carries no JobPosting: ${noPostingCount}.`,
       `Taken-down postings (404/410): ${detailFailures.filter(isGoneDetail).length}.`,

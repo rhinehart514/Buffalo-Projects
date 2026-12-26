@@ -45,6 +45,10 @@ const RULES: readonly Rule[] = [
     system: "isolved",
     host: /^(?!www\.)[a-z0-9-]+\.(?:isolvedhire|applicantpro)\.com$/u,
   },
+  {
+    system: "applicantstack",
+    host: /^(?!www\d*\.)[a-z0-9-]+\.applicantstack\.com$/u,
+  },
   { system: "crelate", host: /^jobs\.crelate\.com$/u, path: /^\/portal\//iu },
   { system: "direct-employers", host: /\.dejobs\.org$/u },
   { system: "eightfold", host: /\.eightfold\.ai$/u },
@@ -59,6 +63,7 @@ const RULES: readonly Rule[] = [
   { system: "schoolspring", host: /^[a-z0-9-]+\.schoolspring\.com$/u },
   { system: "peopleadmin", host: /\.peopleadmin\.com$/u },
   { system: "pinpoint", host: /\.pinpointhq\.com$/u },
+  { system: "prismhr-hire", host: /^(?!www\.)[a-z0-9-]+\.prismhr-hire\.com$/u },
   {
     system: "successfactors",
     host: /\.successfactors\.(?:com|eu)$|^jobs\.sap\.com$/u,
@@ -415,6 +420,13 @@ export function boardConfig(
         `isolved:${host}`,
         `isolved Hire (${host})`,
       );
+    case "applicantstack":
+      return config(
+        "applicantstack-board",
+        { boardUrl: origin, maxJobs: 500 },
+        `applicantstack:${host}`,
+        `ApplicantStack (${host})`,
+      );
     case "crelate":
       return parts[1]
         ? config(
@@ -492,6 +504,13 @@ export function boardConfig(
         { siteUrl: origin, maxJobs: 1000 },
         `pinpoint:${host}`,
         `Pinpoint (${host})`,
+      );
+    case "prismhr-hire":
+      return config(
+        "prismhr-hire-rss",
+        { boardUrl: origin, maxJobs: 500 },
+        `prismhr-hire:${host}`,
+        `PrismHR Hiring (${host})`,
       );
     case "successfactors":
       // The RSS adapter reads Recruiting Marketing sites on the employer's

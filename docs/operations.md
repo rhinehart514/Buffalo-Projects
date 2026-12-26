@@ -364,6 +364,10 @@ pnpm --filter @buffalo/web exec tsx scripts/refresh-jobs.ts --dry-run --baseline
 
 Not collected: Workable's global feed (HTTP 429, no closure evidence), Haley RSS, SUNY campus directories and Oracle recruiting (internal-use per Oracle). Their collectors were deleted 12/11; git history has them.
 
+Read 12/25 and left out: Dayforce boards (its terms bar copying or publishing what the site shows) and e3applicants boards (DATIS terms, the same). Frontline AppliTrack boards (school districts) are unread too: the last published terms (3/11/2026) barred robots, and nothing has replaced them. An employer on any of these can be listed when it gives permission or posts the job itself.
+
+An employer based elsewhere is not in the filings the finder starts from. Gate its own careers site instead: a Phenom, Paradox, TalentBrew, SuccessFactors or sitemap source filtered to New York. `organizationAliases` must hold every company name its postings use (`VIOC`, `Genuine Parts Company`), or they are left out and the gate says so.
+
 ### Finding sources
 
 ```sh
@@ -408,7 +412,7 @@ Event sources already read are in `apps/web/src/events/`; this is what not to re
 | Buffalo Audubon, Black Rock Riverside Alliance, Buffalo Women in Agile, Buffalo AI, Buffalo PHP                           | Feeds answer but are empty or dormant                                                                                   |
 | East Aurora, Elmwood Village Association, Larkin Square, Buffalo Botanical Gardens, Amherst, Tonawanda, Kenmore, Lockport | No feed or event markup, or the page renders only with JavaScript                                                       |
 
-Job sources left unread: Oracle-hosted boards (Dollar General: Oracle calls the endpoint internal-use), Buffalo Public Schools, City of Buffalo, National Grid, GEICO, NBT, Ingram Micro, Alkegen, Integer (bot challenge or 403), UB and Buffalo State (robots disallows all), ECMC (UKG board disallowed), `governmentjobs.com` boards (robots disallows all but search engines; linked, never fetched). A partial Workday sitemap scan publishes the details it verifies. An omitted posting stays for at most five days from its own last check.
+Job sources left unread: Oracle-hosted boards (Dollar General: Oracle calls the endpoint internal-use), City of Buffalo, National Grid, GEICO, NBT, Ingram Micro, Alkegen, Integer (bot challenge or 403), UB and Buffalo State (robots disallows all), ECMC (UKG board disallowed), `governmentjobs.com` boards (robots disallows all but search engines; linked, never fetched). A partial Workday sitemap scan publishes the details it verifies. An omitted posting stays for at most five days from its own last check.
 
 M&T Bank, General Motors, Audacy, Ryder, Winland Foods and Xylem use DirectEmployers. The refresh checks every page of New York results, groups local locations by employer requisition and checks the public record behind each job page. These are secondary listings. Their disappearance from the board does not establish that the employer closed a job. Canisius uses its Loxo board, Extra Space Storage its public Job Query API and Rochester Regional Health its careers sitemap.
 

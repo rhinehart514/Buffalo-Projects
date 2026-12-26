@@ -1,6 +1,7 @@
 import { type JobPay } from "@buffalo/schema";
 
 import { readAdpPosting } from "../collectors/adp";
+import { applicantStackPageTitle } from "../collectors/applicantStack";
 import {
   fetchGreenhousePostingWithMetadata,
   type GreenhouseMetadataField,
@@ -685,6 +686,9 @@ function visiblePageText(html: string): string {
  */
 const PHENOM_LISTED = /"jobDetail":\{"status":200,"hits":[1-9]/u;
 
+const APPLICANTSTACK_POSTING =
+  /^https:\/\/[a-z0-9-]+\.applicantstack\.com\/x\/detail\//iu;
+
 function readPage(html: string, pageUrl: string): SourceObservation {
   const text = visiblePageText(html);
   const title = pageTitle(html);
@@ -723,7 +727,13 @@ function readPage(html: string, pageUrl: string): SourceObservation {
     );
   }
   if (jsonLd) {
-    return posting(withRawStatedType(fromRaw(jsonLd, "json-ld"), title, text));
+    // An ApplicantStack posting's JobPosting can keep an older title than the
+    // one its page shows.
+    const shown = APPLICANTSTACK_POSTING.test(pageUrl)
+      ? applicantStackPageTitle(html)
+      : null;
+    const raw = shown ? { ...jsonLd, title: shown } : jsonLd;
+    return posting(withRawStatedType(fromRaw(raw, "json-ld"), title, text));
   }
   if (/\/postings\/\d+/u.test(pageUrl) && postingFields(html).size >= 5) {
     return posting(

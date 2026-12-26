@@ -54,7 +54,17 @@ const paths = {
   logTest: join(jobsDir, "coverageLog.test.ts"),
 };
 const LANES = 12;
-const OWN_SITE = new Set(["careers-page", "jsonld", "wordpress-rest"]);
+const OWN_SITE = new Set([
+  "careers-page",
+  "jsonld",
+  "jsonld-sitemap",
+  "wordpress-rest",
+  "phenom-career-site",
+  "paradox-career-site",
+  "talentbrew-location-pages",
+  "successfactors-rss",
+  "eightfold-career-site",
+]);
 const REUSE_MS = 24 * 60 * 60 * 1000;
 
 const DefinitionSchema = SourceDefinitionSchema.extend({

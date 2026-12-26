@@ -102,6 +102,7 @@ describe("board URLs", () => {
       "adp-workforce-now",
     ],
     ["https://acme.isolvedhire.com/jobs/", "isolved-hire-sitemap"],
+    ["https://acme.applicantstack.com/x/openings", "applicantstack-board"],
     ["https://jobs.crelate.com/portal/acme", "crelate-rss"],
     [
       "https://css-x-prd.inforcloudsuite.com/hcm/Jobs/form/JobBoard(1000,ACME-EXTERNAL).JobBoardForm",
@@ -113,6 +114,7 @@ describe("board URLs", () => {
     ],
     ["https://acme.schoolspring.com/", "schoolspring-board"],
     ["https://acme.pinpointhq.com/", "pinpoint-postings-json"],
+    ["https://acme.prismhr-hire.com/job/1/clerk", "prismhr-hire-rss"],
     ["https://acme.recruitfront.com/JobBoard", "recruitfront-board"],
     ["https://pod9.app.loxo.co/agency/careers/acme", "loxo-board"],
   ];

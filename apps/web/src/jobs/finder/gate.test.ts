@@ -110,6 +110,15 @@ function deps(
 }
 
 describe("the gate", () => {
+  it("does not call a board empty when its postings name another company", async () => {
+    const verdict = await gateCandidate(
+      definition(),
+      deps(collected([], { evidence: { sourceTotal: 8, noPostingCount: 8 } })),
+    );
+    expect(verdict.outcome).toBe("review");
+    expect(verdict.reasons.join(" ")).toContain("name another company");
+  });
+
   it("passes a board whose postings match their pages, and leaves no policy behind", async () => {
     const verdict = await gateCandidate(
       definition(),

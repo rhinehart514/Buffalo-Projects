@@ -18,13 +18,17 @@ export interface HostLimit {
 }
 
 export const WORKDAY_GROUP = "myworkdayjobs.com";
+/** Every PrismHR Hiring board is one platform, read a page per posting. */
+export const PRISMHR_HIRE_GROUP = "prismhr-hire.com";
 
-/** Every Workday tenant, on any data center, shares one limit. */
+/** A platform's tenants share one limit: Workday's (any data center), PrismHR's. */
 export function throttleGroup(hostname: string): string {
   const host = hostname.toLowerCase();
-  return host === WORKDAY_GROUP || host.endsWith(`.${WORKDAY_GROUP}`)
-    ? WORKDAY_GROUP
-    : host;
+  return (
+    [WORKDAY_GROUP, PRISMHR_HIRE_GROUP].find(
+      (group) => host === group || host.endsWith(`.${group}`),
+    ) ?? host
+  );
 }
 
 /**
@@ -89,6 +93,64 @@ export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
   "talent.lowes.com",
   "www.att.jobs",
   "www3.erie.gov",
+  "arcadis.eightfold.ai",
+  "careers.conduent.com",
+  "careers.octapharmaplasma.com",
+  "careers.skechers.com",
+  "jobs.applied.com",
+  "jobs.baxter.com",
+  "raccareers.com",
+  "www.trugreenjobs.com",
+  "careers.basspro.com",
+  "careers.carmax.com",
+  "careers.compass-usa.com",
+  "careers.dunkindonuts.com",
+  "careers.essilorluxottica.com",
+  "careers.fedex.com",
+  "careers.flooranddecor.com",
+  "careers.hubbell.com",
+  "careers.jimmyjohns.com",
+  "careers.mckesson.com",
+  "careers.molinahealthcare.com",
+  "careers.nike.com",
+  "careers.questdiagnostics.com",
+  "careers.roberthalf.com",
+  "careers.shakeshack.com",
+  "careers.sunbeltrentals.com",
+  "careers.terracon.com",
+  "jobs.genpt.com",
+  "jobs.grainger.com",
+  "jobs.loves.com",
+  "jobs.onemainfinancial.com",
+  "jobs.pfchangs.com",
+  "jobs.us.sodexo.com",
+  "www.jobs-ups.com",
+  "apply.starbucks.com",
+  "careers.7-eleven.com",
+  "careers.aldi.us",
+  "careers.arbys.com",
+  "careers.aspendental.com",
+  "careers.bathandbodyworks.com",
+  "careers.cintas.com",
+  "careers.dennys.com",
+  "careers.fivebelow.com",
+  "careers.michaels.com",
+  "careers.runnings.com",
+  "careers.safelite.com",
+  "careers.t-mobile.com",
+  "careers.teksystems.com",
+  "careers.wellnow.com",
+  "careers.wholefoods.com",
+  "jobs.aus.com",
+  "jobs.chipotle.com",
+  "jobs.citizensbank.com",
+  "jobs.spectrum.com",
+  "jobs.tjx.com",
+  "jobs.vioc.com",
+  "jobs.walgreens.com",
+  "jobs.xpo.com",
+  "www.careers.ford.com",
+  "www.tractorsupply.careers",
 ]);
 
 /**
@@ -97,7 +159,17 @@ export const CAREER_SITE_HOSTS: ReadonlySet<string> = new Set([
  */
 export const CRAWL_DELAY_HOSTS: ReadonlyMap<string, number> = new Map([
   ["www.dickssportinggoods.jobs", 10_000],
+  ["careers.discounttire.com", 10_000],
+  ["jobs.kfc.com", 10_000],
+  ["jobs.pizzahut.com", 10_000],
+  ["jobs.tacobell.com", 10_000],
 ]);
+
+/** Every ApplicantStack tenant's robots.txt asks for `Crawl-delay: 5`. */
+export const APPLICANTSTACK_LIMIT: HostLimit = {
+  concurrency: 1,
+  minIntervalMs: 5_000,
+};
 
 export function hostLimit(group: string): HostLimit {
   if (group === WORKDAY_GROUP) {
@@ -107,7 +179,10 @@ export function hostLimit(group: string): HostLimit {
   if (crawlDelay !== undefined) {
     return { concurrency: 1, minIntervalMs: crawlDelay };
   }
-  if (CAREER_SITE_HOSTS.has(group)) {
+  if (group.endsWith(".applicantstack.com")) {
+    return APPLICANTSTACK_LIMIT;
+  }
+  if (group === PRISMHR_HIRE_GROUP || CAREER_SITE_HOSTS.has(group)) {
     return CAREER_SITE_LIMIT;
   }
   return group === "workforcenow.adp.com" ? ADP_LIMIT : DEFAULT_LIMIT;
