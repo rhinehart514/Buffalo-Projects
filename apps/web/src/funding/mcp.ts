@@ -2,6 +2,7 @@ import { cappedLimit } from "@buffalo/schema";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { awardRange } from "./amount";
 import {
   fundingCheckedAt,
   fundingProgramPath,
@@ -28,6 +29,7 @@ import {
   naturalFundingAnswerFields,
   readFundingAnswers,
 } from "./naturalAnswers";
+import { sayNeed, splitByNeed } from "./need";
 import { fundingRoute, type RouteStop } from "./route";
 
 import { bringHref } from "@/funding/routeLink";
@@ -80,12 +82,7 @@ export const searchFundingMcpInputSchema = z
       .max(200)
       .optional()
       .describe("Words to match, e.g. 'food', 'clean energy', 'pre-seed'."),
-    kind: z
-      .enum(FUNDING_KINDS)
-      .optional()
-      .describe(
-        "Only this kind: grant, loan, investment, competition, accelerator, incubator or program.",
-      ),
+    kind: z.enum(FUNDING_KINDS).optional(),
     deadlineBefore: z.iso
       .date()
       .optional()
@@ -94,6 +91,12 @@ export const searchFundingMcpInputSchema = z
       .boolean()
       .optional()
       .describe("Only programs whose own page says they take no equity."),
+    amount: z
+      .number()
+      .min(1)
+      .max(1_000_000_000)
+      .optional()
+      .describe("Dollars needed: only programs whose page states that much."),
     // Ten is about 15K characters; total says how many more there are.
     limit: cappedLimit(50, 10),
     programId: z
@@ -121,6 +124,8 @@ export const searchFundingMcpOutputSchema = z.object({
     .describe(
       "Set when no program contained every word in query: the programs match keptWords, or, without keptWords, are every one that passes the other filters. The person should judge fit from each summary.",
     ),
+  /** With amount: who to ask, since their page doesn't say how much. */
+  doesntSay: z.array(z.object({ name: z.string(), url: z.url() })).optional(),
   checkedAt: z.iso.date().nullable(),
   url: z.url(),
   guidance: z.string(),
@@ -135,12 +140,7 @@ export const searchFundingMcpOutputSchema = z.object({
 export const checkFundingFitMcpInputSchema = z
   .object({
     ...naturalFundingAnswerFields,
-    kind: z
-      .enum(FUNDING_KINDS)
-      .optional()
-      .describe(
-        "Only this kind: grant, loan, investment, competition, accelerator, incubator or program.",
-      ),
+    kind: z.enum(FUNDING_KINDS).optional(),
     includeNotForYou: z
       .boolean()
       .default(false)
@@ -327,7 +327,7 @@ export function registerFundingMcpTools(
       outputSchema: searchFundingMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    async ({ limit, programId, ...search }) => {
+    async ({ limit, programId, amount, ...search }) => {
       if (programId !== undefined) {
         const program = getOpenFunding(
           programId.replace(/^.*\/funding\//u, ""),
@@ -382,16 +382,23 @@ export function registerFundingMcpTools(
           };
         }
       }
+      const split =
+        amount === undefined ? null : splitByNeed(matches, amount, awardRange);
+      const shown = split?.gives ?? matches;
       return jsonResult(
         searchFundingMcpOutputSchema.parse({
-          programs: matches.slice(0, limit).map(toAgentProgram),
-          total: matches.length,
+          programs: shown.slice(0, limit).map(toAgentProgram),
+          total: shown.length,
           relaxed,
+          doesntSay: split?.unsaid.map(toAgentProgram),
           checkedAt: fundingCheckedAt(
             listOpenFunding(today(), options.programs),
           ),
           url: `${PUBLIC_SITE_URL}${FUNDING_PATH}`,
-          guidance: GUIDANCE,
+          guidance:
+            split && amount !== undefined
+              ? `These programs' own pages state ${sayNeed(amount)} or more, smallest limit first; doesntSay lists the ones to ask, and ${split.another.length} state only less or start higher. It is not a promise of the full amount; loans are paid back and investment takes a share. ${GUIDANCE}`
+              : GUIDANCE,
         }),
       );
     },

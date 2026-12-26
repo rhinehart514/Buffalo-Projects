@@ -17,6 +17,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
 import { FUNDING_WATCH, agentWatchHosts } from "@/composition/agentWatch";
+import { awardCatch, awardRange } from "@/funding/amount";
 import {
   countFunding,
   fundingCheckedAt,
@@ -100,6 +101,8 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
     dueSoon: fundingDueSoon(program, today),
     noEquity: takesNoEquity(program),
     rules: program.rules,
+    gives: awardRange(program),
+    awardCatch: awardCatch(program),
     searchText: [
       program.name,
       program.organizer.name,

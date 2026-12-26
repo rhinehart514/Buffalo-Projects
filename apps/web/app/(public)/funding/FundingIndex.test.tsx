@@ -34,6 +34,8 @@ const item = (
   noEquity: false,
   searchText: `program ${id}`,
   rules: [],
+  gives: null,
+  awardCatch: null,
   ...over,
 });
 
@@ -68,9 +70,12 @@ const items = [
   }),
 ];
 
-function renderAt(searchParams: string) {
+function renderAt(
+  searchParams: string,
+  shown: readonly FundingIndexItem[] = items,
+) {
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
-  render(<FundingIndex items={items} />, {
+  render(<FundingIndex items={shown} />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
         {children}
@@ -222,5 +227,37 @@ describe("the funding list's address", () => {
     expect(
       screen.getByRole("combobox", { name: "Where it’s based" }),
     ).toHaveValue("erie");
+  });
+
+  it("shows who states that much, closest limit first, and who to ask", async () => {
+    const gives = (least: number, most: number) => ({
+      gives: { least, most, andLarger: false },
+    });
+    const onUrlUpdate = renderAt("?need=5000", [
+      item("big", gives(0, 90_000)),
+      item("small", { ...gives(0, 6_000), awardCatch: "Up to 40% of costs." }),
+      item("floor", gives(50_000, 80_000)),
+      item("silent"),
+    ]);
+    expect(programs()).toEqual(["Program small", "Program big"]);
+    expect(screen.getByText("Up to 40% of costs.")).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("table", { name: "Programs that don’t say how much" }),
+      ).getAllByRole("link"),
+    ).toHaveLength(1);
+    const need = screen.getByRole("textbox", { name: "I need" });
+    expect(need).toHaveValue("$5,000");
+    fireEvent.change(need, { target: { value: "60k" } });
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get("need")).toBe(
+        "60000",
+      ),
+    );
+    expect(need).toHaveValue("60k");
+    expect(programs()).toEqual(["Program floor", "Program big"]);
+    fireEvent.change(need, { target: { value: "lots" } });
+    expect(need).toHaveAttribute("aria-invalid", "true");
+    expect(programs()).toHaveLength(4);
   });
 });
