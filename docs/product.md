@@ -11,6 +11,14 @@ What Buffalo Projects is, what we are trying, and what we won't do. One page: if
 
 These last. Everything under [Bets](#bets) can fail without changing them.
 
+## Direction
+
+Buffalo Projects helps anyone in Buffalo get further with what they're trying to do, whether that's a job, a project or a business. What they make can be for anyone, anywhere.
+
+Public pages for jobs, events and funding are how people find us. Keep them free, fast and accurate; their layout can change. Build the core actions cleanly so a person's own AI can use them directly, while making everything important work on the web today without an AI.
+
+What lasts is knowing what really happened: who said yes, how long it took, what got in the way. Never collect it with a "share your experience" form or a tracker people have to maintain. When someone is waiting on an application, permit or request, reach them by email, text or their own AI with the next move ready: a drafted nudge, or who to try next. Ask "Did they reply?" because the answer decides that move. It stays private unless they say yes to passing it on. Show who could recognize them before they decide, and date every answer.
+
 ## What it is today
 
 - **The open record of Buffalo and Western New York.** Jobs, events, organizations and startup funding, read from public sources every day, and places to sell what you make, each fact linked to where it came from. Free on the site, the API, feeds and data files.
