@@ -135,9 +135,10 @@ const PLATFORM_HOSTS = "(.*\\.hosted\\.app|.*\\.run\\.app)";
 const nextConfig = {
   reactStrictMode: true,
   env: { BUILD_SHA },
-  // App Hosting only (apphosting.yaml): deploy.yml deploys a commit after CI
-  // typechecked it, so the deploy build skips the minute-long repeat. Every
-  // other build, CI's included, still typechecks.
+  // App Hosting (apphosting.yaml) deploys a commit after CI typechecked it, so
+  // the deploy build skips the minute-long repeat. CI's build skips it too: its
+  // deep checks job runs the same typecheck beside the build (ci.yml). Every
+  // other build still typechecks.
   typescript: {
     ignoreBuildErrors: process.env.SKIP_BUILD_TYPECHECK === "1",
   },
