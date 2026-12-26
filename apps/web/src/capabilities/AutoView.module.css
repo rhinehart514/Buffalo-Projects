@@ -1,0 +1,43 @@
+.auto {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+}
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: calc(var(--spacing) * 3);
+}
+.field {
+  flex: 1 1 calc(var(--spacing) * 40);
+  max-width: calc(var(--spacing) * 72);
+}
+.answer {
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.rows > li {
+  padding-block: calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
+}
+.part strong {
+  font-weight: 500;
+}
+.part dl {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+.part dl > div {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 32) minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+}
+.part dt {
+  color: var(--color-ink-2);
+}
+@media (max-width: 639px) {
+  .part dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

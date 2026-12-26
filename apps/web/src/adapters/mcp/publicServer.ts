@@ -214,8 +214,11 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   if (!kernel.get(findPlacesToSell.name)) {
     registerSellingMcpTools(server, { today: events?.today });
   }
+  // The public server only reads; what keeps or acts is on /api/lab/mcp.
   for (const capability of kernel.list()) {
-    registerCapabilityTool(server, kernel, capability);
+    if (capability.effect === "reads") {
+      registerCapabilityTool(server, kernel, capability);
+    }
   }
   registerPublicRecordsMcpTools(server, {
     ...publicRecords,

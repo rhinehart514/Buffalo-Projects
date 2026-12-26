@@ -49,7 +49,10 @@ export const PUBLIC_MCP_TOOLS: readonly string[] = PUBLIC_TOOLS;
 export function addedCapabilities(): readonly Capability[] {
   return openKernel()
     .list()
-    .filter(({ name }) => !PUBLIC_MCP_TOOLS.includes(name));
+    .filter(
+      ({ name, effect }) =>
+        effect === "reads" && !PUBLIC_MCP_TOOLS.includes(name),
+    );
 }
 
 /** PUBLIC_MCP_TOOLS and any tool whose gate is open, as tools/list has them. */

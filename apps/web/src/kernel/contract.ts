@@ -1,18 +1,34 @@
 import type { z } from "zod";
 
+import type { Shelf } from "./keep";
+
 /**
- * What a capability does to the world. `reads` changes nothing. The word is
- * said once, here; every way in (a page, HTTP, MCP) derives its rules from it.
+ * What a capability does to the world. `reads` changes nothing. `keeps`
+ * remembers something for whoever holds its link. `acts` changes something a
+ * person will notice, so a person says yes to the exact words first. The word
+ * is said once, here; every way in (a page, HTTP, MCP) takes its rules from it.
  */
-export type Effect = "reads";
+export type Effect = "reads" | "keeps" | "acts";
 
 export interface Ctx {
   readonly today: string;
+  readonly now: Date;
+  /** What this capability remembers. Nobody else's. */
+  readonly shelf: Shelf;
   /** Use another capability, typed by the one you hand over. */
   call<I extends z.ZodObject, O extends z.ZodObject>(
     capability: Capability<I, O>,
     input: z.input<I>,
   ): Promise<z.output<O>>;
+}
+
+/** What a person is asked, and who may answer: whoever holds this secret. */
+export interface Asking {
+  readonly words: string;
+  /** hashKey() of the owner's key. Null: nobody can say yes to this. */
+  readonly owner: string | null;
+  /** The page where its owner answers, when it isn't the capability's own. */
+  readonly page?: string;
 }
 
 /**
@@ -35,6 +51,16 @@ export interface Capability<
   /** The page a person sees it on, when it has one of its own. */
   readonly path?: string;
   run(input: z.output<I>, ctx: Ctx): Promise<z.input<O>> | z.input<O>;
+  /** What an `acts` capability asks its person, in the words they will see. */
+  asks?(input: z.output<I>, ctx: Ctx): Promise<Asking> | Asking;
+  /** Puts back what an `acts` capability changed. */
+  undo?(
+    input: z.output<I>,
+    output: z.output<O>,
+    ctx: Ctx,
+  ): Promise<void> | void;
+  /** The shelf id whose changes give this answer anew, for watching it live. */
+  live?(input: z.output<I>): string | null;
 }
 
 /** Checks a capability as it is written, and keeps its exact types. */
@@ -44,18 +70,18 @@ export function defineCapability<I extends z.ZodObject, O extends z.ZodObject>(
   return capability;
 }
 
+/** Where a person sees it: its own page, or the one every capability gets. */
+export function capabilityPath({ name, path }: Capability): string {
+  return path ?? `/lab/${name}`;
+}
+
 /** The caller asked for something that can't be: say what, and what would work. */
 export class CannotCall extends Error {
   constructor(
-    readonly kind: "unknown" | "input" | "nested",
+    readonly kind: "unknown" | "input" | "nested" | "missing" | "refused",
     message: string,
   ) {
     super(message);
     this.name = "CannotCall";
   }
-}
-
-/** Where a person sees it: its own page, or the one every capability gets. */
-export function capabilityPath({ name, path }: Capability): string {
-  return path ?? `/lab/${name}`;
 }

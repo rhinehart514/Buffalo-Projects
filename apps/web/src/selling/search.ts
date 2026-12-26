@@ -23,6 +23,7 @@ import {
 } from "./contracts";
 import { aboutLine, statusLine } from "./display";
 
+import { means } from "@/kernel/shape";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords, matchesWords } from "@/lib/wordMatch";
 import { todayIso } from "@/time/buffaloDate";
@@ -46,11 +47,7 @@ export const sellingSearchSchema = z
       .enum(SELLING_KINDS)
       .optional()
       .describe("kitchen: a shared kitchen."),
-    town: z
-      .string()
-      .trim()
-      .min(1)
-      .max(60)
+    town: means("town", z.string().trim().min(1).max(60))
       .optional()
       .describe("Such as Buffalo or East Aurora."),
     status: z
@@ -61,11 +58,7 @@ export const sellingSearchSchema = z
       ),
     // Ten is about 20K characters; total says how many more there are.
     limit: cappedLimit(50, 10),
-    placeId: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
+    placeId: means("place", z.string().trim().min(1).max(200))
       .optional()
       .describe(
         "Load this one place: its id or page URL. Other inputs are ignored.",
@@ -84,10 +77,10 @@ const statementSchema = z.object({
 });
 
 const agentPlaceSchema = z.object({
-  id: z.string(),
+  id: means("place", z.string()),
   name: z.string(),
   kind: z.enum(SELLING_KINDS),
-  towns: z.array(z.string()),
+  towns: z.array(means("town", z.string())),
   makes: z
     .array(z.enum(SELLING_MAKES))
     .describe("Empty when its page doesn't say what it takes."),
@@ -95,7 +88,7 @@ const agentPlaceSchema = z.object({
   status: z.enum(SELLING_STATUSES),
   statusText: z.string(),
   statusSource: sellingSourceSchema.nullable(),
-  deadline: z.iso.date().nullable(),
+  deadline: means("day", z.iso.date()).nullable(),
   opensAt: z.iso.date().nullable(),
   askThem: z
     .array(
