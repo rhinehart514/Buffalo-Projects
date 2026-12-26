@@ -76,6 +76,9 @@ interface RawAnswer {
 
 export function createFinderWeb(): FinderWeb {
   const resolver = new Resolver({ timeout: 3_000, tries: 2 });
+  // A home provider's resolver starts answering "no such address" for sites
+  // that exist after some thousands of lookups, and then for everyone on it.
+  resolver.setServers(["1.1.1.1", "8.8.8.8"]);
   const addresses = new Map<string, Promise<string | null>>();
   const queues = new Map<string, Promise<void>>();
   const challenged = new Set<string>();

@@ -215,7 +215,7 @@ const NOTHING_OPEN =
 export interface Openings {
   /** The job titles the page lists; empty when it lists none. */
   titles: string[];
-  how: "posting-data" | "job-links" | "titles" | null;
+  how: "posting-data" | "job-links" | "titles" | "learned" | null;
 }
 
 /** Posting pages linked under one prefix, such as `/careers/welder-2`. */
@@ -245,20 +245,23 @@ const NOT_A_LIST =
 const CAREERS_PAGE =
   /career|job|employ|opening|join|hiring|opportunit|work|position/iu;
 
-/** Whether a careers page lists openings of its own. */
-export function openingsOnPage(html: string, pageUrl: string): Openings {
+/** Whether a page's address or heading says it is about working there. */
+export function mayListOpenings(html: string, pageUrl: string): boolean {
   const address = new URL(pageUrl);
   const heading = words(
     `${/<title[^>]*>([\s\S]*?)<\/title>/iu.exec(html)?.[1] ?? ""} ${/<h1[^>]*>([\s\S]*?)<\/h1>/iu.exec(html)?.[1] ?? ""}`,
   );
-  if (
-    NOT_A_LIST.test(address.pathname) ||
-    /^(?:blog|news)\./iu.test(address.hostname) ||
-    !(
-      CAREERS_PAGE.test(address.host + address.pathname) ||
-      CAREERS_PAGE.test(heading)
-    )
-  ) {
+  return (
+    !NOT_A_LIST.test(address.pathname) &&
+    !/^(?:blog|news)\./iu.test(address.hostname) &&
+    (CAREERS_PAGE.test(address.host + address.pathname) ||
+      CAREERS_PAGE.test(heading))
+  );
+}
+
+/** Whether a careers page lists openings of its own. */
+export function openingsOnPage(html: string, pageUrl: string): Openings {
+  if (!mayListOpenings(html, pageUrl)) {
     return { titles: [], how: null };
   }
   if (/"@type"\s*:\s*"JobPosting"/u.test(html)) {

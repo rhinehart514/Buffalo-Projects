@@ -63,6 +63,14 @@ export function nameTokens(name: string): string[] {
     .filter((token) => token.length >= 3 && !STOP_WORDS.has(token));
 }
 
+/** The words that tell this employer from others: no trades and no towns. */
+export function tellingWords(name: string): string[] {
+  return nameTokens(name).filter(
+    (token) =>
+      token.length >= 4 && !COMMON_WORDS.has(token) && !PLACE_WORDS.has(token),
+  );
+}
+
 /** A filed name in the case people write it: "MOOG" reads "Moog". */
 export function displayName(filed: string): string {
   return filed

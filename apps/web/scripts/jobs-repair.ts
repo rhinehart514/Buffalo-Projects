@@ -21,7 +21,7 @@ import { liveFinderDeps } from "../src/jobs/finder/liveFinder";
 import { JobsRefreshReportSchema } from "../src/jobs/refreshReport";
 import { SourceDefinitionSchema } from "../src/jobs/sourceDefinition";
 import definitions from "../src/jobs/sourceDefinitions.json";
-import { employerIdentityKey } from "../src/reports/employerCoverage";
+import { employerIdentityKey } from "../src/publicData/employerNames";
 import { repairSource, type Repair } from "../src/triage/jobRepair";
 import {
   selectTriageCases,

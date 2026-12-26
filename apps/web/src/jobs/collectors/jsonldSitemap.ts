@@ -1,3 +1,4 @@
+import { decodeHtmlEntities } from "@buffalo/schema";
 import { z } from "zod";
 
 /**
@@ -40,9 +41,7 @@ import {
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { isWnyLocationText } from "@/places/geography";
 
-const jsonLdSitemapConfig = {
-  /** The sitemap listing posting pages, on the employer's own site. */
-  sitemapUrl: z.string(),
+const postingPagesConfig = {
   /**
    * A posting page's path. Named group `id` is the posting's id; optional
    * groups `place` and `state` (slugs, `amherst` and `ny`) place it.
@@ -53,12 +52,39 @@ const jsonLdSitemapConfig = {
   maxJobs: count.optional(),
 };
 
+const jsonLdSitemapConfig = {
+  /** The sitemap listing posting pages, on the employer's own site. */
+  sitemapUrl: z.string(),
+  ...postingPagesConfig,
+};
+
+/**
+ * A hiring system whose public board is a page of links, one per posting, and
+ * whose posting pages carry a JobPosting. A new system of this shape needs
+ * settings, not code: `LINKED_BOARDS` in `finder/boards.ts` lists them.
+ */
+const jsonLdListConfig = {
+  /** The board's own page. */
+  listUrl: z.string(),
+  /** The query name that turns the page, when the board has more than one. */
+  pageParam: z.string().optional(),
+  ...postingPagesConfig,
+};
+
 type JsonLdSitemapCollectorConfig = CollectorConfig<typeof jsonLdSitemapConfig>;
 
 export const jsonLdSitemapCollector = defineCollector({
   name: "jsonld-sitemap",
   config: jsonLdSitemapConfig,
   collect: collectJsonLdSitemapJobsResult,
+});
+
+type JsonLdListCollectorConfig = CollectorConfig<typeof jsonLdListConfig>;
+
+export const jsonLdListCollector = defineCollector({
+  name: "jsonld-list",
+  config: jsonLdListConfig,
+  collect: collectJsonLdListJobsResult,
 });
 
 interface SitemapPosting {
@@ -79,10 +105,23 @@ export function sitemapPostings(
   if (root.localName !== "urlset") {
     throw new CollectorError("Sitemap is not a urlset", "invalid_response");
   }
+  return postingsAt(
+    xmlChildren(root, "url").map((entry) => xmlChildText(entry, "loc")),
+    origin,
+    pattern,
+  );
+}
+
+/** The posting pages among a site's addresses, in order, deduped by id. */
+function postingsAt(
+  addresses: readonly (string | null)[],
+  origin: string,
+  pattern: RegExp,
+): SitemapPosting[] {
   const seen = new Set<string>();
   const postings: SitemapPosting[] = [];
-  for (const entry of xmlChildren(root, "url")) {
-    const url = canonicalUrl(xmlChildText(entry, "loc"));
+  for (const address of addresses) {
+    const url = canonicalUrl(address);
     if (!url || new URL(url).origin !== origin) {
       continue;
     }
@@ -104,21 +143,117 @@ export function sitemapPostings(
   return postings;
 }
 
+/** Where a board names its postings, and what reading that took. */
+interface Listing {
+  postings: SitemapPosting[];
+  pagesFetched: number;
+  httpStatus: number | null;
+}
+
 export async function collectJsonLdSitemapJobsResult(
   config: JsonLdSitemapCollectorConfig,
   options: CollectorFetchOptions = {},
 ): Promise<CollectorResult> {
-  const sitemap = new URL(config.sitemapUrl);
-  if (sitemap.protocol !== "https:") {
-    throw new Error(`Invalid sitemap: ${config.sitemapUrl}`);
+  const { sitemapUrl } = config;
+  return collectPostingPages(
+    { ...config, listing: sitemapUrl, kind: "sitemap" },
+    options,
+    async (request, origin, pattern) => {
+      const response = await fetchTextWithStatus(sitemapUrl, {
+        ...request,
+        headers: { Accept: "application/xml, text/xml", ...options.headers },
+      });
+      return {
+        postings: sitemapPostings(response.text, origin, pattern),
+        pagesFetched: 1,
+        httpStatus: response.status,
+      };
+    },
+  );
+}
+
+const MAX_LIST_PAGES = 20;
+const HREF = /<a\b[^>]*\bhref\s*=\s*["']([^"'<>]+)["']/giu;
+
+export async function collectJsonLdListJobsResult(
+  config: JsonLdListCollectorConfig,
+  options: CollectorFetchOptions = {},
+): Promise<CollectorResult> {
+  const { listUrl, pageParam } = config;
+  return collectPostingPages(
+    { ...config, listing: listUrl, kind: "list" },
+    options,
+    async (request, origin, pattern) => {
+      const postings = new Map<string, SitemapPosting>();
+      let httpStatus: number | null = null;
+      let page = 1;
+      for (; page <= MAX_LIST_PAGES; page += 1) {
+        const url = new URL(listUrl);
+        if (pageParam && page > 1) {
+          url.searchParams.set(pageParam, String(page));
+        }
+        const response = await fetchTextWithStatus(url.toString(), {
+          ...request,
+          headers: {
+            Accept: "text/html, application/xhtml+xml",
+            ...options.headers,
+          },
+        });
+        httpStatus = response.status;
+        const before = postings.size;
+        const found = postingsAt(
+          [...response.text.matchAll(HREF)].map((match) => {
+            const link = new URL(decodeHtmlEntities(match[1]!), url);
+            // Tracking parameters are not part of a posting's address.
+            return `${link.origin}${link.pathname}`;
+          }),
+          origin,
+          pattern,
+        );
+        for (const posting of found) {
+          postings.set(posting.id, posting);
+        }
+        if (!pageParam || postings.size === before) {
+          return {
+            postings: [...postings.values()],
+            pagesFetched: page,
+            httpStatus,
+          };
+        }
+      }
+      throw new CollectorError(
+        `The board runs past ${MAX_LIST_PAGES} pages`,
+        "truncated",
+      );
+    },
+  );
+}
+
+async function collectPostingPages(
+  config: CollectorConfig<typeof postingPagesConfig> & {
+    listing: string;
+    kind: "sitemap" | "list";
+  },
+  options: CollectorFetchOptions,
+  readListing: (
+    request: CollectorFetchOptions,
+    origin: string,
+    pattern: RegExp,
+  ) => Promise<Listing>,
+): Promise<CollectorResult> {
+  const listing = new URL(config.listing);
+  if (listing.protocol !== "https:") {
+    throw new Error(`Invalid ${config.kind}: ${config.listing}`);
   }
-  const origin = sitemap.origin;
+  const origin = listing.origin;
   const pattern = new RegExp(config.jobPathPattern, "u");
   const source = buildSource(
     config,
-    `jsonld-sitemap:${sitemap.hostname}`,
-    `${origin}/`,
-    "Career site sitemap",
+    config.kind === "sitemap"
+      ? `jsonld-sitemap:${listing.hostname}`
+      : `jsonld-list:${config.listing}`,
+    config.kind === "sitemap" ? `${origin}/` : config.listing,
+    config.kind === "sitemap" ? "Career site sitemap" : "Hosted job board",
   );
   const request = { ...options, ...hostPolicyForUrl(origin) };
   const states = config.states
@@ -137,16 +272,13 @@ export async function collectJsonLdSitemapJobsResult(
 
   let listed: SitemapPosting[] = [];
   try {
-    const response = await fetchTextWithStatus(config.sitemapUrl, {
-      ...request,
-      headers: { Accept: "application/xml, text/xml", ...options.headers },
-    });
-    pagesFetched += 1;
-    httpStatus = response.status;
-    listed = sitemapPostings(response.text, origin, pattern);
+    const read = await readListing(request, origin, pattern);
+    pagesFetched = read.pagesFetched;
+    httpStatus = read.httpStatus;
+    listed = read.postings;
     sourceTotal = listed.length;
   } catch (error) {
-    failures.push(collectorFailure(error, "listing", config.sitemapUrl));
+    failures.push(collectorFailure(error, "listing", config.listing));
   }
 
   const candidates = listed.filter((posting) => {
@@ -163,11 +295,11 @@ export async function collectJsonLdSitemapJobsResult(
     failures.push(
       collectorFailure(
         new CollectorError(
-          `Sitemap names ${candidates.length} postings in scope; read the first ${maxJobs}`,
+          `The ${config.kind} names ${candidates.length} postings in scope; read the first ${maxJobs}`,
           "truncated",
         ),
         "listing",
-        config.sitemapUrl,
+        config.listing,
       ),
     );
   }
@@ -227,7 +359,7 @@ export async function collectJsonLdSitemapJobsResult(
     outOfScopeCount,
     noPostingCount,
     notes: [
-      `Sitemap postings whose page no longer carries a JobPosting: ${noPostingCount}.`,
+      `Listed postings whose page no longer carries a JobPosting: ${noPostingCount}.`,
       `Taken-down postings (404/410): ${detailFailures.filter(isGoneDetail).length}.`,
     ],
   };

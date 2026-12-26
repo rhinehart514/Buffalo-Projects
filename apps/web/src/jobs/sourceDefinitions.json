@@ -7157,5 +7157,2949 @@
       "localInventory": false,
       "wnyCompany": true
     }
+  },
+  {
+    "source": {
+      "sourceId": "columbus-mckinnon-careers-cmco-com",
+      "organization": "Columbus McKinnon",
+      "sourceUrl": "https://careers.cmco.com/?locale=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Getzville, Western New York",
+      "platform": "SuccessFactors Recruiting Marketing (careers.cmco.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "successfactors-rss",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.cmco.com",
+      "locale": "en_US",
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "crosby-s-recruiting-paylocity-com",
+      "organization": "Crosby's",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/28678781-b529-4bcd-bc83-457fdc1b9bdf/Reid-Stores-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Westfield, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/28678781-b529-4bcd-bc83-457fdc1b9bdf/Reid-Stores-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "national-property-management-associates-npmainc-isolvedhire-com",
+      "organization": "National Property Management Associates",
+      "sourceUrl": "https://npmainc.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Orchard Park, Western New York",
+      "platform": "isolved Hire (npmainc.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://npmainc.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "frontier-science-and-technology-research-foundation-workforcenow-adp-com",
+      "organization": "Frontier Science & Technology Research Foundation",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=edd49c17-f087-402e-a41b-796338e51120&ccId=19000101_000001&type=JS&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Amherst, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "edd49c17-f087-402e-a41b-796338e51120",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "journey-s-end-refugee-services-journeys-end-refugee-services-peo-prismhr-hire-com",
+      "organization": "Journey's End Refugee Services",
+      "sourceUrl": "https://journeys-end-refugee-services-peo.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "nonprofit_community",
+      "geography": "Buffalo, Western New York",
+      "platform": "PrismHR Hiring (journeys-end-refugee-services-peo.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://journeys-end-refugee-services-peo.prismhr-hire.com",
+      "maxJobs": 500,
+      "organizationAliases": [
+        "Journey's End Refugee Service",
+        "Journey's End Refugee Services-PEO"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "ubmd-orthopaedics-and-sports-medicine-workforcenow-adp-com",
+      "organization": "UBMD Orthopaedics & Sports Medicine",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=d60f5378-fe79-45a5-9af7-412ef6daaf78&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Olean, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "d60f5378-fe79-45a5-9af7-412ef6daaf78",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["UBMD Pediatrics"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "colton-rv-recruiting-paylocity-com",
+      "organization": "Colton RV",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/a15883e7-836c-43b5-b08e-86add0f5501a/Colton-RV-I",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/a15883e7-836c-43b5-b08e-86add0f5501a/Colton-RV-I",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "william-mattar-accident-lawyers-workforcenow-adp-com",
+      "organization": "William Mattar Accident Lawyers",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=abd8e807-c581-4fef-a773-b924265bdb9d&ccId=19000101_000001&jobId=554235&source=CC2&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "abd8e807-c581-4fef-a773-b924265bdb9d",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["William Mattar Buffalo Accident Lawyers"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "valu-home-centers-recruiting-paylocity-com",
+      "organization": "Valu Home Centers",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/53271b78-a051-4a9a-a134-a46e038472c2/Valu-Home-Centers",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Fredonia, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/53271b78-a051-4a9a-a134-a46e038472c2/Valu-Home-Centers",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "frank-s-basement-systems-recruiting-paylocity-com",
+      "organization": "Frank's Basement Systems",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/9f0e48d7-b435-4e9c-9292-cde8717faa1c",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Tonawanda, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/9f0e48d7-b435-4e9c-9292-cde8717faa1c",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "diversified-manufacturing-dmimfg-isolvedhire-com",
+      "organization": "Diversified Manufacturing",
+      "sourceUrl": "https://dmimfg.isolvedhire.com/jobs/1753649.html",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Lockport, Western New York",
+      "platform": "isolved Hire (dmimfg.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://dmimfg.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "watson-s-chocolates-watsons-candies-inc-prismhr-hire-com",
+      "organization": "Watson's Chocolates",
+      "sourceUrl": "https://watsons-candies-inc.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Niagara Falls, Western New York",
+      "platform": "PrismHR Hiring (watsons-candies-inc.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://watsons-candies-inc.prismhr-hire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "total-wrecking-recruiting-paylocity-com",
+      "organization": "Total Wrecking",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/8441b8b4-231a-4a04-bf4c-8fa1b0224e07/Total-Wrecking-Environmental-LLC",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Tonawanda, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/8441b8b4-231a-4a04-bf4c-8fa1b0224e07/Total-Wrecking-Environmental-LLC",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": ["Total Wrecking & Environmental"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "westminster-community-charter-school-westminsterccs-schoolspring-com",
+      "organization": "Westminster Community Charter School",
+      "sourceUrl": "https://westminsterccs.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Buffalo, Western New York",
+      "platform": "SchoolSpring (westminsterccs.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["westminsterccs.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "independent-nursing-care-recruiting-paylocity-com",
+      "organization": "Independent Nursing Care",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/044febd5-aa5e-4252-9b54-fd5c6149fa2b/INDEPENDENT-NURSING-CARE-LLC",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "West Falls, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/044febd5-aa5e-4252-9b54-fd5c6149fa2b/INDEPENDENT-NURSING-CARE-LLC",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "empire-coating-empirecoating-isolvedhire-com",
+      "organization": "Empire Coating",
+      "sourceUrl": "https://empirecoating.isolvedhire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Albion, Western New York",
+      "platform": "isolved Hire (empirecoating.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://empirecoating.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "buffalo-biodiesel-workforcenow-adp-com",
+      "organization": "Buffalo Biodiesel",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=6e985c73-821d-4cff-9f5c-2eacf58c5883&ccId=19000101_000001&lang=en_US&selectedMenuKey=CareerCenter",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "6e985c73-821d-4cff-9f5c-2eacf58c5883",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "c-p-flexible-packaging-cpflexpack-applicantstack-com",
+      "organization": "C-P Flexible Packaging",
+      "sourceUrl": "https://cpflexpack.applicantstack.com/x/openings",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "ApplicantStack (cpflexpack.applicantstack.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "applicantstack-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://cpflexpack.applicantstack.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "hunt-mortgage-recruiting-paylocity-com",
+      "organization": "HUNT Mortgage",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/3aadd544-5974-41f6-9809-f4954bf880dd/HUNT-Mortgage-Corporation",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/3aadd544-5974-41f6-9809-f4954bf880dd/HUNT-Mortgage-Corporation",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "shults-nissan-workforcenow-adp-com",
+      "organization": "Shults Nissan",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=c60388ee-f404-4dbb-959c-27b195cbd865&ccId=103201441_3&lang=en_US&jobId=14469&jwId=103201441_1",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Fluvanna, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "c60388ee-f404-4dbb-959c-27b195cbd865",
+      "ccId": "103201441_3",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["Shults Nissan Subaru"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "pinnacle-community-services-pinnacle-community-services-prismhr-hire-com",
+      "organization": "Pinnacle Community Services",
+      "sourceUrl": "https://pinnacle-community-services.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "nonprofit_community",
+      "geography": "Niagara Falls, Western New York",
+      "platform": "PrismHR Hiring (pinnacle-community-services.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://pinnacle-community-services.prismhr-hire.com",
+      "maxJobs": 500,
+      "organizationAliases": ["Pinnacle Community Services, Inc."]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "retina-consultants-of-wny-workforcenow-adp-com",
+      "organization": "Retina Consultants of WNY",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=f6029e17-908f-4e06-86a4-dfb6889b97a9&ccId=9200701089836_2&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Orchard Park, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "f6029e17-908f-4e06-86a4-dfb6889b97a9",
+      "ccId": "9200701089836_2",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "employer-services-corporation-esc-prismhr-hire-com",
+      "organization": "Employer Services Corporation",
+      "sourceUrl": "https://esc.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "PrismHR Hiring (esc.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://esc.prismhr-hire.com",
+      "maxJobs": 500,
+      "organizationAliases": [
+        "Employer Services",
+        "Employer Services Corporation"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "westfield-family-physicians-westfieldfamilyphysicians-isolvedhire-com",
+      "organization": "Westfield Family Physicians",
+      "sourceUrl": "https://westfieldfamilyphysicians.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Westfield, Western New York",
+      "platform": "isolved Hire (westfieldfamilyphysicians.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://westfieldfamilyphysicians.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "taber-industries-recruiting-paylocity-com",
+      "organization": "Taber Industries",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/3ddc80ce-76e0-4b3e-9e84-0b5790483e5b/TABER-ACQUISITION-CORP",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "North Tonawanda, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/3ddc80ce-76e0-4b3e-9e84-0b5790483e5b/TABER-ACQUISITION-CORP",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "frank-r-laurri-md-and-associates-laurrimdassoc-isolvedhire-com",
+      "organization": "Frank R. Laurri MD & Associates",
+      "sourceUrl": "https://laurrimdassoc.isolvedhire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Orchard Park, Western New York",
+      "platform": "isolved Hire (laurrimdassoc.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://laurrimdassoc.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "hearts-for-the-homeless-hearts-foundation-inc-prismhr-hire-com",
+      "organization": "Hearts for the Homeless",
+      "sourceUrl": "https://hearts-foundation-inc.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Depew, Western New York",
+      "platform": "PrismHR Hiring (hearts-foundation-inc.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://hearts-foundation-inc.prismhr-hire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "bank-of-holland-recruiting-paylocity-com",
+      "organization": "Bank of Holland",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/3ec02b48-c291-48e4-96e4-24c8cdf68b7a/Bank-of-Holland",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Elma, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/3ec02b48-c291-48e4-96e4-24c8cdf68b7a/Bank-of-Holland",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "maurices-careers-maurices-com",
+      "organization": "maurices",
+      "sourceUrl": "https://careers.maurices.com/us/en",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Dunkirk, Western New York",
+      "platform": "Phenom career site (careers.maurices.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.maurices.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "west-seneca-central-school-district-wscschools-recruitfront-com",
+      "organization": "West Seneca Central School District",
+      "sourceUrl": "https://wscschools.recruitfront.com/JobOpportunities",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "West Seneca, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://wscschools.recruitfront.com",
+      "tenants": ["wscschools"],
+      "maxJobs": 1000,
+      "organizationAliases": ["West Seneca Central Schools"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "flow-safe-workforcenow-adp-com",
+      "organization": "Flow Safe",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=6bcda4e5-4e96-40cd-875e-363a525e8db3&source=IN&selectedMenuKey=CareerCenter",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "Orchard Park, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "6bcda4e5-4e96-40cd-875e-363a525e8db3",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "lancaster-central-school-district-lancasterschools-recruitfront-com",
+      "organization": "Lancaster Central School District",
+      "sourceUrl": "https://lancasterschools.recruitfront.com/JobOpportunities",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Depew, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://lancasterschools.recruitfront.com",
+      "tenants": ["lancasterschools"],
+      "maxJobs": 1000,
+      "organizationAliases": ["John A Sciole Elementary School"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "pine-woods-animal-hospital-boards-greenhouse-io",
+      "organization": "Pine Woods Animal Hospital",
+      "sourceUrl": "https://boards.greenhouse.io/embed/job_board/js?for=pwahpc",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "North Tonawanda, Western New York",
+      "platform": "Greenhouse (pwahpc board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "pwahpc",
+      "maxJobs": 1000,
+      "includeDetails": false,
+      "organizationAliases": ["Pinewoods Animal Hospital"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "bankonbuffalo-recruiting-paylocity-com",
+      "organization": "BankOnBuffalo",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/efb6b3af-d89c-4f65-bbb1-4d976cb8fdac/BankonBuffalo",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Niagara Falls, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/efb6b3af-d89c-4f65-bbb1-4d976cb8fdac/BankonBuffalo",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": ["BankOnBuffalo A Division of CNB Bank"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "christe-s-restaurant-christesrestaurant-applicantpro-com",
+      "organization": "Christe's Restaurant",
+      "sourceUrl": "https://christesrestaurant.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "West Seneca, Western New York",
+      "platform": "isolved Hire (christesrestaurant.applicantpro.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://christesrestaurant.applicantpro.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "package-design-and-supply-packagedesignsupply-isolvedhire-com",
+      "organization": "Package Design & Supply",
+      "sourceUrl": "https://packagedesignsupply.isolvedhire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Buffalo, Western New York",
+      "platform": "isolved Hire (packagedesignsupply.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://packagedesignsupply.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "brent-industries-brent-industries-llc-careerplug-com",
+      "organization": "Brent Industries",
+      "sourceUrl": "https://brent-industries-llc.careerplug.com/account",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Middleport, Western New York",
+      "platform": "CareerPlug (brent-industries-llc.careerplug.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "jsonld-list",
+      "opportunityKind": "job",
+      "listUrl": "https://brent-industries-llc.careerplug.com/jobs",
+      "jobPathPattern": "^/jobs/(?<id>\\d+)/?$",
+      "pageParam": "page"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "ellicott-street-animal-hospital-boards-greenhouse-io",
+      "organization": "Ellicott Street Animal Hospital",
+      "sourceUrl": "https://boards.greenhouse.io/embed/job_board/js?for=ellicottstreet",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "Greenhouse (ellicottstreet board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "ellicottstreet",
+      "maxJobs": 1000,
+      "includeDetails": false
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "dunkirk-city-school-district-dunkirkcsd-schoolspring-com",
+      "organization": "Dunkirk City School District",
+      "sourceUrl": "http://dunkirkcsd.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Dunkirk, Western New York",
+      "platform": "SchoolSpring (dunkirkcsd.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["dunkirkcsd.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "go-calendars-toys-and-games-recruiting-paylocity-com",
+      "organization": "Go! Calendars Toys & Games",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/fdf1e4be-175e-43d2-8243-a9e32533afe2/Go-Stores",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Lakewood, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/fdf1e4be-175e-43d2-8243-a9e32533afe2/Go-Stores",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "agri-business-child-development-workforcenow-adp-com",
+      "organization": "Agri-Business Child Development",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=a67e5cbf-ca04-41e2-bd33-6ed0f2910bab&ccId=19000101_000001&source=IN&lang=en_US&ittk=6GXTB2KHMA&selectedMenuKey=CurrentOpenings",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Fredonia, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "a67e5cbf-ca04-41e2-bd33-6ed0f2910bab",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["ABCD at Batavia"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "sweet-home-central-school-district-sweethomeschools-recruitfront-com",
+      "organization": "Sweet Home Central School District",
+      "sourceUrl": "https://sweethomeschools.recruitfront.com/JobOpportunities",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Amherst, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://sweethomeschools.recruitfront.com",
+      "tenants": ["sweethomeschools"],
+      "maxJobs": 1000,
+      "organizationAliases": ["Sweet Home Family Support Center"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "cpl-workforcenow-adp-com",
+      "organization": "CPL",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=fddb77ec-981b-4a57-b3dd-bc5de91a7020&ccId=273860471356_1945&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Jamestown, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "fddb77ec-981b-4a57-b3dd-bc5de91a7020",
+      "ccId": "273860471356_1945",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["CPL: Architecture – Engineering – Planning"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "springville-griffith-institute-central-school-district-springvillegi-recruitfront-com",
+      "organization": "Springville-Griffith Institute Central School District",
+      "sourceUrl": "https://springvillegi.recruitfront.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Colden, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://springvillegi.recruitfront.com",
+      "tenants": ["springvillegi"],
+      "maxJobs": 1000,
+      "organizationAliases": ["Springville-Griffith Institute"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "baschmann-services-baschmann-applicantpro-com",
+      "organization": "Baschmann Services",
+      "sourceUrl": "https://baschmann.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Elma, Western New York",
+      "platform": "isolved Hire (baschmann.applicantpro.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://baschmann.applicantpro.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "mental-health-association-in-chautauqua-county-mental-health-association-in-chautauqua-county-careerplug-com",
+      "organization": "Mental Health Association in Chautauqua County",
+      "sourceUrl": "https://mental-health-association-in-chautauqua-county.careerplug.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Jamestown, Western New York",
+      "platform": "CareerPlug (mental-health-association-in-chautauqua-county.careerplug.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "jsonld-list",
+      "opportunityKind": "job",
+      "listUrl": "https://mental-health-association-in-chautauqua-county.careerplug.com/jobs",
+      "jobPathPattern": "^/jobs/(?<id>\\d+)/?$",
+      "pageParam": "page"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "valley-view-farms-recruiting-paylocity-com",
+      "organization": "Valley View Farms",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/0c972250-c457-4958-837b-f70d949fc851/Valley-View-Farms",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Independence, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/0c972250-c457-4958-837b-f70d949fc851/Valley-View-Farms",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "netplus-alliance-netplus-alliance-corporate-careerplug-com",
+      "organization": "NetPlus Alliance",
+      "sourceUrl": "https://netplus-alliance-corporate.careerplug.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Lockport, Western New York",
+      "platform": "CareerPlug (netplus-alliance-corporate.careerplug.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "jsonld-list",
+      "opportunityKind": "job",
+      "listUrl": "https://netplus-alliance-corporate.careerplug.com/jobs",
+      "jobPathPattern": "^/jobs/(?<id>\\d+)/?$",
+      "pageParam": "page"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "tonawanda-city-school-district-tonacsd-schoolspring-com",
+      "organization": "Tonawanda City School District",
+      "sourceUrl": "https://tonacsd.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Tonawanda, Western New York",
+      "platform": "SchoolSpring (tonacsd.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["tonacsd.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000,
+      "organizationAliases": ["Tonawanda City School Dist"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "wavepoint-recruiting-paylocity-com",
+      "organization": "Wavepoint",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/cb9b2418-533e-4eeb-b97f-3a0ec560a491",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "Clymer, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/cb9b2418-533e-4eeb-b97f-3a0ec560a491",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": ["Wavepoint 3PL Warehouse"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "gold-star-feed-and-grain-recruiting-paylocity-com",
+      "organization": "Gold Star Feed & Grain",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/ffeb44e5-c90e-4ebf-8894-f22d75ab990b?wmode=opaque",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "East Aurora, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/ffeb44e5-c90e-4ebf-8894-f22d75ab990b",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": ["Gold Star"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "brighton-securities-workforcenow-adp-com",
+      "organization": "Brighton Securities",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=1f0a5cb0-43c9-4127-b90a-3961916d7003&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Batavia, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "1f0a5cb0-43c9-4127-b90a-3961916d7003",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "alden-central-school-district-aldenschools-schoolspring-com",
+      "organization": "Alden Central School District",
+      "sourceUrl": "https://aldenschools.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Alden, Western New York",
+      "platform": "SchoolSpring (aldenschools.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["aldenschools.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "albion-central-school-district-albioncsd-recruitfront-com",
+      "organization": "Albion Central School District",
+      "sourceUrl": "https://albioncsd.recruitfront.com/Default",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Albion, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://albioncsd.recruitfront.com",
+      "tenants": ["albioncsd"],
+      "maxJobs": 1000,
+      "organizationAliases": ["Albion Central Schools"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "baskin-robbins-careers-baskinrobbins-com",
+      "organization": "Baskin-Robbins",
+      "sourceUrl": "https://careers.baskinrobbins.com/jobs",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "East Aurora, Western New York",
+      "platform": "Paradox career site (careers.baskinrobbins.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.baskinrobbins.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "paint-of-wny-paintofwny-applicantpro-com",
+      "organization": "Paint of WNY",
+      "sourceUrl": "https://paintofwny.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Lackawanna, Western New York",
+      "platform": "isolved Hire (paintofwny.applicantpro.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://paintofwny.applicantpro.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "rally-house-careers-rallyhouse-com",
+      "organization": "Rally House",
+      "sourceUrl": "https://careers.rallyhouse.com/us/en",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Hamburg, Western New York",
+      "platform": "Phenom career site (careers.rallyhouse.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.rallyhouse.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "iroquois-central-school-district-iroquoiscsd-recruitfront-com",
+      "organization": "Iroquois Central School District",
+      "sourceUrl": "https://iroquoiscsd.recruitfront.com/JobOpportunities",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Elma, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://iroquoiscsd.recruitfront.com",
+      "tenants": ["iroquoiscsd"],
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "suit-kote-suitkote-applicantpro-com",
+      "organization": "Suit-Kote",
+      "sourceUrl": "https://suitkote.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Jamestown, Western New York",
+      "platform": "isolved Hire (suitkote.applicantpro.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://suitkote.applicantpro.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "asurion-careers-asurion-com",
+      "organization": "Asurion",
+      "sourceUrl": "https://careers.asurion.com/us/en",
+      "sourceTier": "canonical-employer",
+      "sector": "technology",
+      "geography": "Dunkirk, Western New York",
+      "platform": "Phenom career site (careers.asurion.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.asurion.com",
+      "states": ["New York"],
+      "organizationAliases": ["uBreakiFix By Asurion"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "pioneer-central-school-district-pcsde-schoolspring-com",
+      "organization": "Pioneer Central School District",
+      "sourceUrl": "https://pcsde.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Delevan, Western New York",
+      "platform": "SchoolSpring (pcsde.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["pcsde.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000,
+      "organizationAliases": ["Pioneer Central High School"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "pathstone-workforcenow-adp-com",
+      "organization": "PathStone",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=89066319-3d2d-43f2-88e4-ea45aa701c73&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "nonprofit_community",
+      "geography": "Batavia, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "89066319-3d2d-43f2-88e4-ea45aa701c73",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["PathStone – Genesee County"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "texas-roadhouse-careers-becomearoadie-com",
+      "organization": "Texas Roadhouse",
+      "sourceUrl": "https://careers.becomearoadie.com/us/en",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Cheektowaga, Western New York",
+      "platform": "Phenom career site (careers.becomearoadie.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.becomearoadie.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "alzheimer-s-association-jobs-alz-org",
+      "organization": "Alzheimer's Association",
+      "sourceUrl": "https://jobs.alz.org/",
+      "sourceTier": "canonical-employer",
+      "sector": "nonprofit_community",
+      "geography": "Amherst, Western New York",
+      "platform": "Paradox career site (jobs.alz.org)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.alz.org",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "circuit-clinical-recruiting-paylocity-com",
+      "organization": "Circuit Clinical",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/00dec0cc-00f5-41ac-89a4-a5809b7ee280/Empirican-PRN-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/00dec0cc-00f5-41ac-89a4-a5809b7ee280/Empirican-PRN-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "brook-whittle-recruiting-paylocity-com",
+      "organization": "Brook + Whittle",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/5cfc6de9-52f0-4401-9ca1-b6da0dbc926e/Brook-Whittle",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/5cfc6de9-52f0-4401-9ca1-b6da0dbc926e/Brook-Whittle",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "jcc-buffalo-workforcenow-adp-com",
+      "organization": "JCC Buffalo",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=b0505cf1-d1df-4490-8828-2e338e1f0f82&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "arts_culture",
+      "geography": "Buffalo, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "b0505cf1-d1df-4490-8828-2e338e1f0f82",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "o-connell-electric-boards-greenhouse-io",
+      "organization": "O’Connell Electric",
+      "sourceUrl": "https://boards.greenhouse.io/embed/job_board/js?for=oconnellelectric",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Lancaster, Western New York",
+      "platform": "Greenhouse (oconnellelectric board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "oconnellelectric",
+      "maxJobs": 1000,
+      "includeDetails": false
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "premium-mortgage-workforcenow-adp-com",
+      "organization": "Premium Mortgage",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=19333ef3-ee59-400c-8d9d-c4313e0b9a6d&ccId=19000101_000001&lang=en_US&&source=EN&selectedMenuKey=CurrentOpenings&jobId=547406",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Clarence, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "19333ef3-ee59-400c-8d9d-c4313e0b9a6d",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "the-summit-federal-credit-union-workforcenow-adp-com",
+      "organization": "The Summit Federal Credit Union",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=49287248-ffdf-4d9a-aa3c-b18302894ef0&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Buffalo, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "49287248-ffdf-4d9a-aa3c-b18302894ef0",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "cheektowaga-central-school-district-cheektowagak12-recruitfront-com",
+      "organization": "Cheektowaga Central School District",
+      "sourceUrl": "https://cheektowagak12.recruitfront.com/JobOpportunities",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Cheektowaga, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://cheektowagak12.recruitfront.com",
+      "tenants": ["cheektowagak12"],
+      "maxJobs": 1000,
+      "organizationAliases": ["Union East Elementary School"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "pharmacann-boards-greenhouse-io",
+      "organization": "PharmaCann",
+      "sourceUrl": "https://boards.greenhouse.io/embed/job_board?for=pharmacann&b=https%3A%2F%2Fwww.verilife.com%2Fcareers",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Cheektowaga, Western New York",
+      "platform": "Greenhouse (pharmacann board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "pharmacann",
+      "maxJobs": 1000,
+      "includeDetails": false,
+      "organizationAliases": ["Verilife Dispensary"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "fairbanks-scales-fairbanks-applicantpro-com",
+      "organization": "Fairbanks Scales",
+      "sourceUrl": "https://fairbanks.applicantpro.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "West Seneca, Western New York",
+      "platform": "isolved Hire (fairbanks.applicantpro.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://fairbanks.applicantpro.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "alcott-hr-alcotthr-isolvedhire-com",
+      "organization": "Alcott HR",
+      "sourceUrl": "https://alcotthr.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Williamsville, Western New York",
+      "platform": "isolved Hire (alcotthr.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://alcotthr.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "calgon-carbon-workforcenow-adp-com",
+      "organization": "Calgon Carbon",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=69e6a2af-3f3b-4233-a1bd-69f070a068e6&ccId=19000101_000001&jobId=603443&source=CC2&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "North Tonawanda, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "69e6a2af-3f3b-4233-a1bd-69f070a068e6",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["Calgon Carbon River Road"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "canal-bank-workforcenow-adp-com",
+      "organization": "Canal Bank",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=eccd4365-bff4-4478-86c8-56e755ceb775&ccId=9201029404358_2&source=CC3&lang=en_US&selectedMenuKey=CareerCenter",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Williamsville, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "eccd4365-bff4-4478-86c8-56e755ceb775",
+      "ccId": "9201029404358_2",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["Canal Bank", "Canal Bank - Canal Bank"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "center-for-employment-opportunities-boards-api-greenhouse-io",
+      "organization": "Center for Employment Opportunities",
+      "sourceUrl": "https://boards-api.greenhouse.io/v1/boards/centerforemploymentopportunities/jobs",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "Greenhouse (centerforemploymentopportunities board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "centerforemploymentopportunities",
+      "maxJobs": 1000,
+      "includeDetails": false,
+      "organizationAliases": ["Center for Employment Opportunities - Ceo"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "cheektowaga-sloan-union-free-school-district-cheektowagasloan-schoolspring-com",
+      "organization": "Cheektowaga-Sloan Union Free School District",
+      "sourceUrl": "https://cheektowagasloan.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Sloan, Western New York",
+      "platform": "SchoolSpring (cheektowagasloan.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["cheektowagasloan.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "clearchoice-careers-clearchoice-com",
+      "organization": "ClearChoice",
+      "sourceUrl": "https://careers.clearchoice.com/us/en",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Amherst, Western New York",
+      "platform": "Phenom career site (careers.clearchoice.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.clearchoice.com",
+      "states": ["New York"],
+      "organizationAliases": ["ClearChoice Dental Implant Center - Buffalo"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "citi-citi-eightfold-ai",
+      "organization": "Citi",
+      "sourceUrl": "https://citi.eightfold.ai/careers",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Getzville, Western New York",
+      "platform": "Eightfold career site (citi.eightfold.ai)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "eightfold-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://citi.eightfold.ai",
+      "domain": "citi.com",
+      "location": "Buffalo, NY",
+      "distanceKm": 160
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "cleveland-hill-union-free-school-district-clevehill-recruitfront-com",
+      "organization": "Cleveland Hill Union Free School District",
+      "sourceUrl": "https://clevehill.recruitfront.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Cheektowaga, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://clevehill.recruitfront.com",
+      "tenants": ["clevehill"],
+      "maxJobs": 1000,
+      "organizationAliases": ["Cleveland Hill High School"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "conserve-workforcenow-adp-com",
+      "organization": "ConServe",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=31014921-4c90-43a4-8f3f-405331edd9c9&ccId=19000101_000001&jobId=569567&source=CC2&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Depew, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "31014921-4c90-43a4-8f3f-405331edd9c9",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "universal-stainless-workforcenow-adp-com",
+      "organization": "Universal Stainless",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=594d04f6-687c-4c4b-bb32-c723dff9cca3&ccId=19000101_000001&lang=en_US/",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Dunkirk, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "594d04f6-687c-4c4b-bb32-c723dff9cca3",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["Dunkirk Universal Stainless"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "dupont-careers-dupont-com",
+      "organization": "DuPont",
+      "sourceUrl": "https://careers.dupont.com/us/en",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "Phenom career site (careers.dupont.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.dupont.com",
+      "states": ["New York"],
+      "organizationAliases": ["DuPont Yerkes - West Gate"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "excelco-recruiting-paylocity-com",
+      "organization": "Excelco",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/063e0688-abed-40ef-8bf4-63e6b1bcffa2/Excelco-Newbrook-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Silver Creek, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/063e0688-abed-40ef-8bf4-63e6b1bcffa2/Excelco-Newbrook-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "fisher-associates-recruiting-paylocity-com",
+      "organization": "Fisher Associates",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/68afc198-cd81-495a-bde2-725f0db82539",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/68afc198-cd81-495a-bde2-725f0db82539",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": ["Fisher Associates P.E. L.S. L.A"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "jazzboline-restaurant-and-bar-jazzboline-isolvedhire-com",
+      "organization": "Jazzboline Restaurant & Bar",
+      "sourceUrl": "https://jazzboline.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Amherst, Western New York",
+      "platform": "isolved Hire (jazzboline.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://jazzboline.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "just-for-kids-recruiting-paylocity-com",
+      "organization": "Just for Kids",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/d046f154-8f5e-484e-ad23-2a0db3d29231/Just-For-Kids",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/d046f154-8f5e-484e-ad23-2a0db3d29231/Just-For-Kids",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": ["Just for Kids School Age Programs"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "jn-white-recruiting-paylocity-com",
+      "organization": "JN White",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/58f29f39-7f50-4695-8aef-de30a5c1a26b/JN-White-Designs-Screenprint-INC",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Perry, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/58f29f39-7f50-4695-8aef-de30a5c1a26b/JN-White-Designs-Screenprint-INC",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": ["JN White®"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "kids-empire-recruiting-paylocity-com",
+      "organization": "Kids Empire",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/935c0926-1226-41a1-9f2f-665b35aca424/Kids-Empire-US-LLC",
+      "sourceTier": "canonical-employer",
+      "sector": "arts_culture",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/935c0926-1226-41a1-9f2f-665b35aca424/Kids-Empire-US-LLC",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "kinsley-power-systems-recruiting-paylocity-com",
+      "organization": "Kinsley Power Systems",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/669f975c-9488-4376-9b67-b697b6d1f3fb/Kinsley-Group",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/669f975c-9488-4376-9b67-b697b6d1f3fb/Kinsley-Group",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "lake-mariner-data-workforcenow-adp-com",
+      "organization": "Lake Mariner Data",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=6f91e553-87b9-4832-b7d1-0b6a48407f95&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Barker, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "6f91e553-87b9-4832-b7d1-0b6a48407f95",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "miller-environmental-group-recruiting-paylocity-com",
+      "organization": "Miller Environmental Group",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/5c3d7f4f-941d-4bc0-9e21-5b568a0eea3d/Miller-Environmental-Group",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Lancaster, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/5c3d7f4f-941d-4bc0-9e21-5b568a0eea3d/Miller-Environmental-Group",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "mohawk-global-workforcenow-adp-com",
+      "organization": "Mohawk Global",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=73343f6b-c53c-4c0b-9832-909915b29539&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "Buffalo, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "73343f6b-c53c-4c0b-9832-909915b29539",
+      "maxJobs": 500,
+      "includeDetails": true,
+      "organizationAliases": ["Mohawk Global Logistics"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "murphy-and-nolan-recruiting-paylocity-com",
+      "organization": "Murphy and Nolan",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/6475d9aa-11d3-43d3-9afe-e26bcc172d9f/Murphy-Nolan-Inc",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "Cheektowaga, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/6475d9aa-11d3-43d3-9afe-e26bcc172d9f/Murphy-Nolan-Inc",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "north-collins-central-school-district-northcollins-schoolspring-com",
+      "organization": "North Collins Central School District",
+      "sourceUrl": "https://northcollins.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "North Collins, Western New York",
+      "platform": "SchoolSpring (northcollins.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["northcollins.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000,
+      "organizationAliases": ["North Collins High School"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "penn-power-group-recruiting-paylocity-com",
+      "organization": "Penn Power Group",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/a7806e36-a63c-4e70-980a-80c83df56a22/Penn-Power",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/a7806e36-a63c-4e70-980a-80c83df56a22/Penn-Power",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "popli-design-group-recruiting-paylocity-com",
+      "organization": "Popli Design Group",
+      "sourceUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/All/a266f7d5-cb81-4f7a-bc86-2008935b6d5f",
+      "sourceTier": "canonical-employer",
+      "sector": "unknown",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/a266f7d5-cb81-4f7a-bc86-2008935b6d5f",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "pilot-careers-pilotcompany-com",
+      "organization": "Pilot",
+      "sourceUrl": "https://careers.pilotcompany.com/jobs",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Pembroke, Western New York",
+      "platform": "Paradox career site (careers.pilotcompany.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.pilotcompany.com",
+      "states": ["New York"],
+      "organizationAliases": ["Pilot Flying J"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "price-brothers-pricebrotherskc-pinpointhq-com",
+      "organization": "Price Brothers",
+      "sourceUrl": "https://pricebrotherskc.pinpointhq.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Buffalo, Western New York",
+      "platform": "Pinpoint (pricebrotherskc.pinpointhq.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "pinpoint-postings-json",
+      "opportunityKind": "job",
+      "siteUrl": "https://pricebrotherskc.pinpointhq.com",
+      "maxJobs": 1000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "reikart-house-reikarthouse-isolvedhire-com",
+      "organization": "Reikart House",
+      "sourceUrl": "https://reikarthouse.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Amherst, Western New York",
+      "platform": "isolved Hire (reikarthouse.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://reikarthouse.isolvedhire.com",
+      "maxJobs": 500,
+      "organizationAliases": ["Reikart House Buffalo A Tribute Portfolio Hotel"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "say-yes-buffalo-say-yes-buffalo-scholarship-inc-prismhr-hire-com",
+      "organization": "Say Yes Buffalo",
+      "sourceUrl": "https://say-yes-buffalo-scholarship-inc.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Buffalo, Western New York",
+      "platform": "PrismHR Hiring (say-yes-buffalo-scholarship-inc.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://say-yes-buffalo-scholarship-inc.prismhr-hire.com",
+      "maxJobs": 500,
+      "organizationAliases": ["Say Yes Buffalo Scholarship Inc."]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "sono-bello-job-boards-greenhouse-io",
+      "organization": "Sono Bello",
+      "sourceUrl": "https://job-boards.greenhouse.io/sonobello",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Buffalo, Western New York",
+      "platform": "Greenhouse (sonobello board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "sonobello",
+      "maxJobs": 1000,
+      "includeDetails": false,
+      "organizationAliases": ["Sono Bello Buffalo"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "southwestern-central-school-district-swshelby-schoolspring-com",
+      "organization": "Southwestern Central School District",
+      "sourceUrl": "https://swshelby.schoolspring.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Ellicott, Western New York",
+      "platform": "SchoolSpring (swshelby.schoolspring.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "schoolspring-board",
+      "opportunityKind": "job",
+      "domains": ["swshelby.schoolspring.com"],
+      "pageSize": 100,
+      "maxPages": 10,
+      "maxJobs": 1000,
+      "organizationAliases": ["Southwestern Elementary School"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "store-space-self-storage-job-boards-greenhouse-io",
+      "organization": "Store Space Self Storage",
+      "sourceUrl": "https://job-boards.greenhouse.io/storespace",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "Buffalo, Western New York",
+      "platform": "Greenhouse (storespace board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "storespace",
+      "maxJobs": 1000,
+      "includeDetails": false
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "first-learning-recruiting-paylocity-com",
+      "organization": "First Learning",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/8f5b9ad0-d201-4671-8500-ec050e0db8d9/First-Learning",
+      "sourceTier": "canonical-employer",
+      "sector": "unknown",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/8f5b9ad0-d201-4671-8500-ec050e0db8d9/First-Learning",
+      "maxJobs": 1000,
+      "includeDetails": true,
+      "organizationAliases": [
+        "Storybook Academy",
+        "Storybook Academy of Amherst"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "sun-environmental-sun-environmental-corp-prismhr-hire-com",
+      "organization": "Sun Environmental",
+      "sourceUrl": "https://sun-environmental-corp.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Orchard Park, Western New York",
+      "platform": "PrismHR Hiring (sun-environmental-corp.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://sun-environmental-corp.prismhr-hire.com",
+      "maxJobs": 500,
+      "organizationAliases": ["Sun Environmental Corp"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "tpi-arcade-recruiting-paylocity-com",
+      "organization": "TPi Arcade",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/abf914c9-5afd-423e-849f-87aabae81e86/TPI-Arcade",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Arcade, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/abf914c9-5afd-423e-849f-87aabae81e86/TPI-Arcade",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "total-senior-care-workforcenow-adp-com",
+      "organization": "Total Senior Care",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=a47c36ee-9d27-4fa8-a3d0-03b9c778e88d&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Olean, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "a47c36ee-9d27-4fa8-a3d0-03b9c778e88d",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "west-side-pet-clinic-boards-greenhouse-io",
+      "organization": "West Side Pet Clinic",
+      "sourceUrl": "https://boards.greenhouse.io/embed/job_board/js?for=westsidepetclinic",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "Greenhouse (westsidepetclinic board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "greenhouse-board-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://boards-api.greenhouse.io/v1/boards",
+      "boardToken": "westsidepetclinic",
+      "maxJobs": 1000,
+      "includeDetails": false
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "westwood-country-club-recruiting-paylocity-com",
+      "organization": "Westwood Country Club",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/8944d42e-7a31-41e7-b84a-778a01e686c8/Westwood-Country-Club",
+      "sourceTier": "canonical-employer",
+      "sector": "arts_culture",
+      "geography": "Buffalo, Western New York",
+      "platform": "Paylocity (public recruiting board)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/8944d42e-7a31-41e7-b84a-778a01e686c8/Westwood-Country-Club",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "window-nation-jobs-lever-co",
+      "organization": "Window Nation",
+      "sourceUrl": "https://jobs.lever.co/windownation?department=Operations",
+      "sourceTier": "canonical-employer",
+      "sector": "logistics_transportation",
+      "geography": "Orchard Park, Western New York",
+      "platform": "Lever (windownation postings)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "lever-postings-api",
+      "opportunityKind": "job",
+      "apiBaseUrl": "https://api.lever.co/v0/postings",
+      "companySlug": "windownation",
+      "pageSize": 100,
+      "maxPages": 50,
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "west-valley-central-school-district-wvalley-recruitfront-com",
+      "organization": "West Valley Central School District",
+      "sourceUrl": "https://wvalley.recruitfront.com/JobOpportunities",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "West Valley, Western New York",
+      "platform": "RecruitFront job board",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "recruitfront-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://wvalley.recruitfront.com",
+      "tenants": ["wvalley"],
+      "maxJobs": 1000,
+      "organizationAliases": ["West Valley Central School"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "wilbert-s-u-pull-it-workforcenow-adp-com",
+      "organization": "Wilbert's U-Pull It",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=1cce2b5d-fe17-452c-8288-ff2b3caebefd&ccId=19000101_000001&type=MP&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Elma, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "1cce2b5d-fe17-452c-8288-ff2b3caebefd",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "zeptometrix-biological-laboratories-workforcenow-adp-com",
+      "organization": "ZeptoMetrix Biological Laboratories",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=3e76f11f-07c9-470a-8e41-ffbd86bef684",
+      "sourceTier": "canonical-employer",
+      "sector": "unknown",
+      "geography": "Buffalo, Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "3e76f11f-07c9-470a-8e41-ffbd86bef684",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "volunteer-lawyers-project-ecbavlp-isolvedhire-com",
+      "organization": "Volunteer Lawyers Project",
+      "sourceUrl": "https://ecbavlp.isolvedhire.com/jobs/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Buffalo, Western New York",
+      "platform": "isolved Hire (ecbavlp.isolvedhire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "isolved-hire-sitemap",
+      "opportunityKind": "job",
+      "boardUrl": "https://ecbavlp.isolvedhire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": true,
+      "wnyCompany": true
+    }
   }
 ]

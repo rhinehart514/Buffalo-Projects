@@ -309,6 +309,53 @@ function infor(url: URL): BoardConfig | null {
   );
 }
 
+/**
+ * Hiring systems whose board is a page of links to posting pages that carry a
+ * JobPosting. Reading another one of this shape is a row here. Before adding
+ * one, read its robots.txt and its terms: neither may bar what we do.
+ */
+const LINKED_BOARDS: ReadonlyArray<{
+  system: string;
+  platform: string;
+  /** The employer's board from any of its addresses, or null. */
+  listUrl: (url: URL) => string | null;
+  jobPathPattern: string;
+  pageParam?: string;
+}> = [
+  {
+    system: "careerplug",
+    platform: "CareerPlug",
+    listUrl: (url) =>
+      /^(?:www|app|help)\./u.test(url.hostname) ? null : `${url.origin}/jobs`,
+    jobPathPattern: "^/jobs/(?<id>\\d+)/?$",
+    pageParam: "page",
+  },
+  {
+    system: "hireology",
+    platform: "Hireology",
+    listUrl: (url) => {
+      const employer = url.pathname.split("/")[1];
+      return employer ? `${url.origin}/${employer}` : null;
+    },
+    jobPathPattern: "^/[^/]+/(?<id>\\d+)/description/?$",
+  },
+];
+
+function linkedBoard(match: BoardMatch): BoardConfig | null {
+  const board = LINKED_BOARDS.find((entry) => entry.system === match.system);
+  const listUrl = board?.listUrl(new URL(match.url));
+  if (!board || !listUrl) {
+    return null;
+  }
+  const { jobPathPattern, pageParam, platform } = board;
+  return config(
+    "jsonld-list",
+    { listUrl, jobPathPattern, pageParam: pageParam ?? undefined },
+    `${match.system}:${listUrl}`,
+    `${platform} (${new URL(listUrl).host})`,
+  );
+}
+
 /** The collector config a match implies, or null when its URL is not enough. */
 export function boardConfig(
   match: BoardMatch,
@@ -566,6 +613,6 @@ export function boardConfig(
           )
         : null;
     default:
-      return null;
+      return linkedBoard(match);
   }
 }

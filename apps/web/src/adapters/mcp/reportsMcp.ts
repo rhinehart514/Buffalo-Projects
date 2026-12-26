@@ -10,7 +10,9 @@ import {
   citationOccupations,
   type CitationDiagrams,
 } from "@/citations/live";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { ONET_ATTRIBUTION, socCode } from "@/jobs/occupations";
+import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import { JOBS_DATA_LICENSE_URL } from "@/lib/jsonLd";
 import { agentPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
@@ -27,12 +29,14 @@ import {
   type JobRoleSummary,
 } from "@/queries/jobRoles";
 import { correctionsFor } from "@/reports/corrections";
+import { COVERAGE_CSV_PATH } from "@/reports/coverageCsv";
 import {
   change,
   editionCoverage,
   editionGrowth,
 } from "@/reports/editionGrowth";
 import { incomparablePreviousEdition, JOBS_EDITIONS } from "@/reports/editions";
+import { FrameReportSchema } from "@/reports/employerFrame";
 import {
   areaTotals,
   INDUSTRY_EMPLOYMENT_SOURCE,
@@ -52,6 +56,11 @@ import {
   OCCUPATION_WAGES_DATASET,
   STATE_REGION_COUNTIES,
 } from "@/reports/occupationBenchmarks";
+import {
+  EMPLOYER_FRAME,
+  publishedCoverageByPlace,
+  publishedRegionalCoverage,
+} from "@/reports/regionalCoverageLive";
 import type {
   PulseGroup,
   PulseSlice,
@@ -75,7 +84,7 @@ const READ_ONLY = {
   openWorldHint: false,
 } as const;
 
-const REPORT_KINDS = ["buffalo-jobs", "tech-hiring"] as const;
+const REPORT_KINDS = ["buffalo-jobs", "tech-hiring", "coverage"] as const;
 type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** Group medians over fewer disclosed postings are withheld, as on the page. */
@@ -89,13 +98,13 @@ export const getJobsReportInputSchema = z
     report: z
       .enum(REPORT_KINDS)
       .default("buffalo-jobs")
-      .describe("Which monthly report."),
+      .describe('Which report. "coverage" is today\'s; it has no editions.'),
     edition: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/u, "Use a month as YYYY-MM.")
       .optional()
       .describe(
-        "The edition's month as YYYY-MM, such as 2026-11. Leave it out for the newest edition; `editions` lists every one.",
+        "The edition's month, such as 2026-11. Leave it out for the newest; `editions` lists every one.",
       ),
   })
   .strict();
@@ -286,6 +295,40 @@ const reportSourcesSchema = z.array(
   z.object({ name: z.string(), url: z.url().nullable() }),
 );
 
+const placeRowSchema = z.object({
+  postings: count.describe("Open postings Buffalo Projects lists there."),
+  expectedOpenings: count
+    .nullable()
+    .describe("Null where the bureau withholds the jobs it rests on."),
+  coverage: z
+    .number()
+    .nullable()
+    .describe("Postings per expected opening, never a share of hires."),
+});
+
+const coverageReportSchema = z.object({
+  asOf: z.string(),
+  pageUrl: z.url(),
+  csvUrl: z.url(),
+  counties: z.array(
+    placeRowSchema.extend({
+      county: z.string(),
+      industries: z.array(
+        placeRowSchema.extend({ id: z.string(), label: z.string() }),
+      ),
+    }),
+  ),
+  countyNotStated: count.describe("Postings that name no town."),
+  industries: z
+    .array(placeRowSchema.extend({ id: z.string(), label: z.string() }))
+    .describe("Across all eight counties."),
+  employers: FrameReportSchema.describe(
+    "Every employer open lists hold: how many post jobs online, how many are read, an estimate of how many the lists miss, and why the rest are unread.",
+  ),
+  method: z.array(z.string()),
+  limits: z.array(z.string()),
+});
+
 export const getJobsReportOutputSchema = z.object({
   report: z.enum(REPORT_KINDS),
   latest: z
@@ -303,6 +346,7 @@ export const getJobsReportOutputSchema = z.object({
     .describe(
       'The edition, for report "tech-hiring"; null for an unknown month.',
     ),
+  coverage: coverageReportSchema.optional().describe('For report "coverage".'),
   editions: z
     .array(editionLinkSchema)
     .describe("Every published edition of this report, newest first."),
@@ -518,10 +562,50 @@ function techReport(edition: string | undefined) {
   };
 }
 
-export function readJobsReport(input: {
+function coverageReport(snapshot: PublishedJobsSnapshot) {
+  const now = new Date();
+  const regional = publishedRegionalCoverage(now, snapshot);
+  const { counties, countyNotStated } = publishedCoverageByPlace(now, snapshot);
+  return {
+    report: "coverage" as const,
+    latest: true,
+    coverage: {
+      asOf: regional.asOf,
+      pageUrl: agentPageUrl("/data/jobs#coverage"),
+      csvUrl: siteUrl(COVERAGE_CSV_PATH),
+      counties,
+      countyNotStated,
+      industries: regional.industries.map(
+        ({ id, label, postings, expectedOpenings, coverage }) => ({
+          id,
+          label,
+          postings,
+          expectedOpenings,
+          coverage,
+        }),
+      ),
+      employers: EMPLOYER_FRAME,
+      method: regional.method,
+      limits: regional.limits,
+    },
+    editions: [],
+    sources: [
+      ...regional.sources,
+      ...EMPLOYER_FRAME.lists.map(({ name, url }) => ({ name, url })),
+    ].map(({ name, url }) => ({ name, url })),
+    license: JOBS_DATA_LICENSE_URL,
+    guidance:
+      "Cite pageUrl and asOf. Expected openings and the number of employers the lists miss are estimates; say so. Coverage is postings listed per expected opening, not a share of hires. An employer the lists hold may be one self-employed person.",
+  };
+}
+
+export async function readJobsReport(input: {
   report: ReportKind;
   edition?: string | undefined;
 }) {
+  if (input.report === "coverage") {
+    return coverageReport(await readJobsSnapshot());
+  }
   return input.report === "tech-hiring"
     ? techReport(input.edition)
     : jobsReport(input.edition);
@@ -1014,12 +1098,12 @@ export function registerReportsMcpTools(server: McpServer): void {
     {
       title: "Get a Buffalo jobs report edition",
       description:
-        'The numbers in a monthly report, as its page shows them, with its period, sources, page URL and CSV link. report "buffalo-jobs" (default) is the monthly Buffalo and WNY jobs report: openings, employers, sectors, posted pay, listing age, like-for-like change on sources read in both months, and coverage against federal estimates. report "tech-hiring" is the monthly WNY tech hiring edition: tech and all postings by employer, occupation, seniority and work mode, with opened and closed totals and advertised pay. Leave edition out for the newest; `editions` lists every month.',
+        'The numbers in a report, as its page shows them, with its period, sources, page URL and CSV link. report "buffalo-jobs" (default) is the monthly WNY jobs report: openings, employers, sectors, posted pay, listing age, like-for-like change, and coverage against federal estimates. report "tech-hiring" is the monthly WNY tech hiring edition: all and tech postings by employer, occupation, seniority and work mode, opened and closed totals and advertised pay. report "coverage" is how much of WNY hiring we read today, by county and industry.',
       inputSchema: getJobsReportInputSchema,
       outputSchema: getJobsReportOutputSchema,
       annotations: READ_ONLY,
     },
-    (input) => jsonResult(readJobsReport(input)),
+    async (input) => jsonResult(await readJobsReport(input)),
   );
 
   server.registerTool(

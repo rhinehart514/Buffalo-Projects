@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filedOrganizationName } from "./employerFilings";
+import { filedOrganizationName } from "@/publicData/employerNames";
 
 describe("employer filings", () => {
   it("drops trailing legal forms from a filed name", () => {

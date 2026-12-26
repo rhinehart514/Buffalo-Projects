@@ -21,6 +21,19 @@ export const EmployerTargetSchema = z.object({
   /** A website someone proposed. It counts only once the site proves it. */
   website: z.string().url().optional(),
   careersUrl: z.string().url().optional(),
+  /**
+   * Set for an employer from the frame (`../frame`): another list already puts
+   * it in Western New York and gives its website, so the site has to name it
+   * but not repeat the place. `names` are the other names it goes by.
+   */
+  placed: z
+    .object({
+      names: z.array(z.string()),
+      sector: SectorSchema,
+      /** Small and unknown: a home page with no jobs link gets few guesses. */
+      brief: z.boolean(),
+    })
+    .optional(),
 });
 export type EmployerTarget = z.infer<typeof EmployerTargetSchema>;
 
@@ -44,6 +57,9 @@ export const EMPLOYER_STATUSES = [
   "no-openings-listed",
   "no-careers-page",
   "no-website-found",
+  /** The website a list gave did not answer, or is somebody else's. */
+  "site-unreachable",
+  "site-not-theirs",
   "plan-vehicle",
 ] as const;
 

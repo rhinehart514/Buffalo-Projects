@@ -94,6 +94,7 @@ describe("collectConfiguredSource", () => {
       "infor-landmark-jobs",
       "isolved-hire-sitemap",
       "jsonld",
+      "jsonld-list",
       "jsonld-sitemap",
       "lever-postings-api",
       "loxo-board",

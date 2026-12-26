@@ -53,18 +53,7 @@ const paths = {
   log: join(jobsDir, "coverageLog.ts"),
   logTest: join(jobsDir, "coverageLog.test.ts"),
 };
-const LANES = 12;
-const OWN_SITE = new Set([
-  "careers-page",
-  "jsonld",
-  "jsonld-sitemap",
-  "wordpress-rest",
-  "phenom-career-site",
-  "paradox-career-site",
-  "talentbrew-location-pages",
-  "successfactors-rss",
-  "eightfold-career-site",
-]);
+const LANES = 24;
 const REUSE_MS = 24 * 60 * 60 * 1000;
 
 const DefinitionSchema = SourceDefinitionSchema.extend({
@@ -122,14 +111,15 @@ function candidates(): SourceDefinition[] {
   );
 }
 
-/** Sources on one hiring system share its host; a careers page has its own. */
+/**
+ * One source after another on a host. Hiring systems that give each employer a
+ * host of its own are held to one pace by the host throttle, which every read
+ * goes through.
+ */
 function lanes(definitions: readonly SourceDefinition[]): SourceDefinition[][] {
   const byHost = new Map<string, SourceDefinition[]>();
   for (const definition of definitions) {
-    const adapter = String(definition.collector?.["adapter"] ?? "none");
-    const key = OWN_SITE.has(adapter)
-      ? new URL(definition.source.sourceUrl).hostname
-      : adapter;
+    const key = new URL(definition.source.sourceUrl).hostname;
     byHost.set(key, [...(byHost.get(key) ?? []), definition]);
   }
   return [...byHost.values()].sort((a, b) => b.length - a.length);
@@ -171,8 +161,7 @@ async function main(): Promise<void> {
   }
   const approved = approvedCareersPages(registry);
   const entries: { definition: SourceDefinition; result: GateResult }[] = [];
-  // One hiring system at a time, several side by side: each host still gets
-  // one source after another, and each source is checked against the ones
+  // Several hosts side by side; each source is checked against the ones
   // before it.
   const claimed: SourceDefinition[] = [];
   const judgeOne = async (definition: SourceDefinition): Promise<void> => {

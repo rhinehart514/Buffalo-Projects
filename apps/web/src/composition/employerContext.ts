@@ -1,5 +1,13 @@
 import "server-only";
 
+import { z } from "zod";
+
+import unreadEmployers from "@/data/unread-employers.json";
+import {
+  DEAD_LETTER_REASONS,
+  DeadLetterSchema,
+  type DeadLetter,
+} from "@/jobs/frame/deadLetters";
 import { normalizedRoleTitle } from "@/jobs/organizationRecord";
 import { organizationPath } from "@/lib/pagePaths";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
@@ -8,11 +16,15 @@ import { instantClaimDomain, isClaimable } from "@/organizations/claimRules";
 import { organizationNamed } from "@/organizations/employerPost";
 import type { EmployerContext } from "@/organizations/employerPostContracts";
 import { listedMatches, sameRole } from "@/organizations/listedRole";
+import { employerIdentityKey } from "@/publicData/employerNames";
 import {
   readBuffaloNowProjection,
   type BuffaloNowJob,
 } from "@/queries/buffaloNow";
 import { MIN_PAY_SAMPLE, summarizePostedPay } from "@/queries/jobRoles";
+
+/** Employers that post jobs we do not read (`pnpm jobs:frame:report`). */
+const UNREAD = z.array(DeadLetterSchema).parse(unreadEmployers);
 
 /**
  * What someone writing a job at `/employers` should know: whether we already
@@ -23,8 +35,14 @@ export function employerContextFrom(
   asked: { readonly employer: string; readonly title: string },
   projections: readonly OrganizationPublicProjectionV1[],
   jobs: readonly Pick<BuffaloNowJob, "title" | "postedPay" | "employer">[],
+  unread: readonly DeadLetter[] = UNREAD,
 ): EmployerContext {
   const found = organizationNamed(projections, asked.employer);
+  const key = employerIdentityKey(asked.employer);
+  const letter =
+    found || key === ""
+      ? undefined
+      : unread.find(({ employer }) => employerIdentityKey(employer) === key);
   const wanted = normalizedRoleTitle(asked.title);
   const matches = found ? listedMatches(asked.title, found.jobs) : [];
   const exact = matches.filter(
@@ -47,6 +65,12 @@ export function employerContextFrom(
             href: job.href,
             same: exact.length === 1 && exact[0] === job,
           })),
+        }
+      : null,
+    unread: letter
+      ? {
+          why: DEAD_LETTER_REASONS[letter.reason].label,
+          website: letter.website,
         }
       : null,
     market:

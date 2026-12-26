@@ -78,6 +78,18 @@ describe("regional coverage", () => {
     filings,
     readNames: ["Moog", "M&T Bank"],
     benchmarks,
+    places: {
+      counties: [
+        {
+          county: "Erie",
+          postings: 5,
+          expectedOpenings: 400,
+          coverage: 0.013,
+          industries: [],
+        },
+      ],
+      countyNotStated: 0,
+    },
   });
 
   it("states read filed employers against all filed employers", () => {
@@ -108,6 +120,15 @@ describe("regional coverage", () => {
     expect(coverage.summary).toContain(
       "a measure of reach, not a share of hires",
     );
+  });
+
+  it("states coverage by county and by industry", () => {
+    expect(coverage.counties).toEqual([
+      { county: "Erie", postings: 5, expectedOpenings: 400, coverage: 0.013 },
+    ]);
+    expect(
+      coverage.industries.find(({ id }) => id === "manufacturing"),
+    ).toMatchObject({ postings: 5, expectedOpenings: 40, coverage: 0.125 });
   });
 
   it("names its sources and never uses participant counts as headcount", () => {

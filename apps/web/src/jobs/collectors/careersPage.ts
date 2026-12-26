@@ -30,6 +30,7 @@ import {
   type TitleCandidate,
 } from "./careersPageBlocks";
 import { pickOpenings, withoutEchoes } from "./careersPagePick";
+import { candidatesAt, MAX_CANDIDATES } from "./careersPageReader";
 import { opportunityKindFromEmployment } from "./employment";
 import {
   boundedInteger,
@@ -53,6 +54,8 @@ const careersPageConfig = {
   pageUrl: z.string(),
   /** Hosts besides the page's own that its posting pages live on. */
   allowedHosts: strings.optional(),
+  /** Where a long page writes its job titles, learned from its own markup. */
+  titlePlaces: strings.optional(),
   /** Posting pages read per scan. */
   maxDetailPages: count.optional(),
 };
@@ -65,8 +68,6 @@ export const careersPageCollector = defineCollector({
   collect: collectCareersPageJobsResult,
 });
 
-/** More title-shaped lines than this and the page is not read as a whole. */
-const MAX_CANDIDATES = 200;
 const MAX_REDIRECTS = 4;
 const MIN_PAGE_CHARS = 200;
 
@@ -472,10 +473,23 @@ export async function collectCareersPageJobsResult(
       failure(problem, pageUrl, fetched.status),
     ]);
   }
-  const candidates = withoutStandingCalls(
-    page.lines,
-    titleCandidates(page.lines),
-  );
+  const lines = withoutStandingCalls(page.lines, titleCandidates(page.lines));
+  const candidates = config.titlePlaces
+    ? candidatesAt(page.lines, lines, config.titlePlaces)
+    : lines;
+  if (
+    config.titlePlaces &&
+    candidates.length === 0 &&
+    !page.lines.some((line) => SAYS_NONE.test(line.text))
+  ) {
+    return result([], "failed", 1, fetched.status, [
+      failure(
+        "The page is laid out differently now; its job titles have to be learned again",
+        pageUrl,
+        fetched.status,
+      ),
+    ]);
+  }
   if (candidates.length > MAX_CANDIDATES) {
     return result([], "failed", 1, fetched.status, [
       failure(

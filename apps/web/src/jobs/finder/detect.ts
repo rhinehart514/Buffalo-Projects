@@ -5,7 +5,8 @@ import {
   JOB_COLLECTORS,
   type RuntimeCollectorConfig,
 } from "../collectorAdapters";
-import type { Sector } from "../schema";
+import type { CollectorOptions } from "../collectors/adapter";
+import { learnCareersPage } from "../collectors/careersPageReader";
 
 import {
   boardConfig,
@@ -28,17 +29,20 @@ import {
   ownsAddress,
   pageText,
   publicName,
+  tellingWords,
   writtenWords,
 } from "./names";
 import {
   careersLinks,
   linksInPage,
+  mayListOpenings,
   openingsOnPage,
   sameSite,
   siteHost,
   type Openings,
 } from "./pages";
 import type { RegisteredSources } from "./registered";
+import { sectorForBusinessCode } from "./sectors";
 import type { EmployerCheck, EmployerTarget, SourceDefinition } from "./types";
 import type { Fetched, FetchFailure, FinderWeb } from "./web";
 
@@ -55,6 +59,8 @@ export interface FinderDeps {
   registered: RegisteredSources;
   /** The day a candidate was found, `YYYY-MM-DD`. */
   today: string;
+  /** Reads a careers page whose openings our own rules did not see. */
+  judge?: NonNullable<CollectorOptions["judge"]>;
 }
 
 const PLAN_VEHICLE =
@@ -63,48 +69,6 @@ const PLAN_VEHICLE =
 /** A filing sponsored by a union or benefits vehicle: it hires no one. */
 export function isPlanVehicle(filed: string): boolean {
   return PLAN_VEHICLE.test(filed);
-}
-
-/** The sector a filer's own NAICS code places it in, when it says plainly. */
-export function sectorForBusinessCode(code: string | null): Sector {
-  const two = code?.slice(0, 2) ?? "";
-  const three = code?.slice(0, 3) ?? "";
-  const byTwo = new Map<string, Sector>([
-    ["22", "energy_utilities"],
-    ["23", "construction_trades"],
-    ["31", "manufacturing"],
-    ["32", "manufacturing"],
-    ["33", "manufacturing"],
-    ["42", "logistics_transportation"],
-    ["44", "retail_hospitality_food"],
-    ["45", "retail_hospitality_food"],
-    ["48", "logistics_transportation"],
-    ["49", "logistics_transportation"],
-    ["52", "finance_insurance"],
-    ["61", "education"],
-    ["62", "healthcare"],
-    ["71", "arts_culture"],
-    ["72", "retail_hospitality_food"],
-    ["92", "public_service"],
-  ]);
-  if (three === "813") {
-    return "nonprofit_community";
-  }
-  if (
-    ["511", "513", "518", "519"].includes(three) ||
-    code?.startsWith("5415")
-  ) {
-    return "technology";
-  }
-  if (["512", "515", "516", "517"].includes(three)) {
-    return "media";
-  }
-  return (
-    byTwo.get(two) ??
-    (["53", "54", "55", "56", "81"].includes(two)
-      ? "professional_services"
-      : "unknown")
-  );
 }
 
 export function slug(value: string): string {
@@ -192,6 +156,14 @@ type Proof =
   | { site: Site }
   | { why: FetchFailure | "unproven"; detail: string };
 
+/** A list gave this address, and it spells a word only this employer has. */
+function carriesName(host: string, names: readonly string[]): boolean {
+  const label = host.replace(/[^a-z0-9]/gu, "");
+  return names.some((name) =>
+    tellingWords(name).some((word) => label.includes(word)),
+  );
+}
+
 /** Accepts a site only when its own words name the employer, in WNY. */
 async function proveSite(
   start: string,
@@ -233,9 +205,14 @@ async function proveSite(
   const namedAs = (name: string) =>
     namesEmployer(text, name, hosts, proposed, host);
   const tradeName = proposed ? target.tradeName : undefined;
+  const placed = proposed ? target.placed : undefined;
   const named = () =>
-    namedAs(target.name) || (tradeName !== undefined && namedAs(tradeName));
-  const proven = () => named() && namesWesternNewYork(text, target.city);
+    namedAs(target.name) ||
+    (tradeName !== undefined && namedAs(tradeName)) ||
+    (placed?.names.some((name) => namedAs(name)) ?? false) ||
+    (placed !== undefined && carriesName(host, [target.name, ...placed.names]));
+  const proven = () =>
+    named() && (placed !== undefined || namesWesternNewYork(text, target.city));
   const read = async (link: string) => {
     const page = await web.get(link);
     if (page.ok && sameSite(page.url, home.url)) {
@@ -275,7 +252,12 @@ async function proveSite(
 interface Website {
   site: Site | null;
   /** Why the proposed site could not be read, when that is what stopped it. */
-  refused: "robots-blocked" | "blocked" | null;
+  refused:
+    | "robots-blocked"
+    | "blocked"
+    | "site-unreachable"
+    | "site-not-theirs"
+    | null;
   notes: string[];
 }
 
@@ -308,7 +290,13 @@ async function findWebsite(
       refused = "robots-blocked";
     } else if (proof.why === "challenge") {
       refused = "blocked";
+    } else if (target.placed) {
+      refused =
+        proof.why === "unproven" ? "site-not-theirs" : "site-unreachable";
     }
+  }
+  if (target.placed) {
+    return { site: null, refused, notes };
   }
   for (const domain of domainGuesses(target.name, target.businessCode)) {
     const host = (await web.resolves(domain))
@@ -332,12 +320,18 @@ async function findWebsite(
   return { site: null, refused, notes };
 }
 
+interface Listing {
+  page: Page;
+  openings: Openings;
+  titlePlaces?: string[] | null;
+}
+
 interface Careers {
   careersUrl: string | null;
   boards: BoardMatch[];
   /** Pages read on the way, the home page first. */
   pages: Page[];
-  listing: { page: Page; openings: Openings } | null;
+  listing: Listing | null;
   refused: "robots-blocked" | "blocked" | null;
   notes: string[];
 }
@@ -411,7 +405,9 @@ async function readCareers(
   let guessed = false;
   if (queue.length === 0) {
     queue.push(
-      ...PATH_GUESSES.map((path) => new URL(path, home.url).toString()),
+      ...(target.placed?.brief ? PATH_GUESSES.slice(0, 1) : PATH_GUESSES).map(
+        (path) => new URL(path, home.url).toString(),
+      ),
     );
     queue.push(...(await sitemapCareers(home, web)));
     guessed = true;
@@ -611,7 +607,8 @@ function sourceDefinition(
       organization,
       sourceUrl,
       sourceTier: syndicated ? "secondary" : "canonical-employer",
-      sector: sectorForBusinessCode(target.businessCode),
+      sector:
+        target.placed?.sector ?? sectorForBusinessCode(target.businessCode),
       geography: `${displayName(target.city)}, Western New York`,
       platform: board.platform,
       verifiedAt: today,
@@ -621,9 +618,45 @@ function sourceDefinition(
       automatic: true,
       authoritative: !syndicated,
       localInventory: wnyOnly,
-      wnyCompany: !syndicated,
+      // A listed site can be a chain's; only a WNY company's remote jobs count.
+      wnyCompany: !syndicated && !target.placed,
     },
   };
+}
+
+/** The employer's own careers page with openings only a reader can tell. */
+async function learnListing(
+  careers: Careers,
+  site: Site,
+  employer: string,
+  judge: NonNullable<FinderDeps["judge"]>,
+): Promise<Listing | null> {
+  const pages = careers.pages.filter(
+    (page) =>
+      !site.pages.includes(page) &&
+      sameSite(page.url, site.home.url) &&
+      mayListOpenings(page.html, page.url),
+  );
+  let best: Listing | null = null;
+  for (const page of pages) {
+    const learned = await learnCareersPage(
+      page.html,
+      page.url,
+      employer,
+      judge,
+    );
+    if (
+      learned &&
+      learned.titles.length > (best?.openings.titles.length ?? 0)
+    ) {
+      best = {
+        page,
+        openings: { titles: learned.titles, how: "learned" },
+        titlePlaces: learned.titlePlaces,
+      };
+    }
+  }
+  return best;
 }
 
 /** Where one employer's openings can be read from, if anywhere. */
@@ -685,15 +718,23 @@ export async function detectEmployer(
   }
 
   // Where it has offices is read from its contact and location pages.
-  for (const link of aboutLinks(site.home).slice(0, 3)) {
-    if (!site.pages.some((page) => page.url === link)) {
-      const page = await web.get(link);
-      if (page.ok && sameSite(page.url, site.home.url)) {
-        site.pages.push(page);
+  const readAbout = async () => {
+    for (const link of aboutLinks(site.home).slice(0, 3)) {
+      if (!site.pages.some((page) => page.url === link)) {
+        const page = await web.get(link);
+        if (page.ok && sameSite(page.url, site.home.url)) {
+          site.pages.push(page);
+        }
       }
     }
+  };
+  if (!target.placed) {
+    await readAbout();
   }
   const careers = await readCareers(site, target, web);
+  if (target.placed && (careers.boards.length > 0 || careers.listing)) {
+    await readAbout();
+  }
   check.notes.push(...careers.notes);
   check.careersUrl = careers.careersUrl;
   check.boards = careers.boards.map(({ system, url }) => ({ system, url }));
@@ -769,13 +810,20 @@ export async function detectEmployer(
     };
   }
 
-  if (careers.listing) {
-    const { page, openings } = careers.listing;
+  const listing =
+    careers.listing ??
+    (deps.judge
+      ? await learnListing(careers, site, organization, deps.judge)
+      : null);
+  if (listing) {
+    const { page, openings, titlePlaces } = listing;
+    check.careersUrl = page.url;
     const board: BoardConfig = {
       collector: {
         adapter: "careers-page",
         opportunityKind: "job",
         pageUrl: page.url,
+        titlePlaces: titlePlaces ?? undefined,
       },
       boardKey: `careers-page:${page.url}`,
       platform: `Careers page on ${siteHost(page.url)}`,
