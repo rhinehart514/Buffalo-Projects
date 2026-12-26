@@ -21,8 +21,8 @@ import {
   checkFundingFitMcpOutputSchema,
   registerFundingMcpTools,
   SEARCH_FUNDING_TOOL,
-  searchFundingMcpOutputSchema,
 } from "./mcp";
+import { searchFundingMcpOutputSchema } from "./search";
 
 const base = {
   organizer: { name: "Fixture Fund", url: "https://fixture.example/" },

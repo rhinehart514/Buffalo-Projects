@@ -1,5 +1,6 @@
 import { findingCapabilities } from "./finding";
 
+import { searchFundingByNeed } from "@/funding/capability";
 import type { Capability } from "@/kernel/contract";
 import { capabilityOpen } from "@/kernel/gate";
 import { createMemoryKeep, type Keep } from "@/kernel/keep";
@@ -7,7 +8,10 @@ import { createKernel, type Kernel } from "@/kernel/kernel";
 import { findPlacesToSell } from "@/selling/capability";
 
 /** Every capability there is. Adding one is a line here; no way in names it. */
-export const CAPABILITIES: readonly Capability[] = [findPlacesToSell];
+export const CAPABILITIES: readonly Capability[] = [
+  findPlacesToSell,
+  searchFundingByNeed,
+];
 
 /** One memory for this server, kept through a dev reload. */
 const shared: typeof globalThis & { capabilityKeep?: Keep } = globalThis;

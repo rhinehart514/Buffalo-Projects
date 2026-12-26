@@ -14,6 +14,7 @@ const MEANINGS = z.registry<{ kind: Kind }>();
 export const KINDS = {
   town: "A town by name, such as East Aurora",
   day: "One day, as 2026-12-31",
+  deadline: "The last day to apply, as 2026-12-31",
   size: "How much floor or board something covers, { wide, deep } in inches",
   money: "US dollars",
   words: "A short line for a person to read",

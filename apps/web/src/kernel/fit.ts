@@ -1,4 +1,4 @@
-import type { Capability } from "./contract";
+import { CannotCall, type Capability } from "./contract";
 import {
   firstAt,
   kindOf,
@@ -69,7 +69,7 @@ async function inTime<T>(work: Promise<T>): Promise<T> {
       work,
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error("It took too long.")),
+          () => reject(new CannotCall("unavailable", "It took too long.")),
           WAIT_MS,
         );
       }),
@@ -110,14 +110,21 @@ export async function addTo(
       const added = await Promise.all(
         targets.map(async ({ at, row }): Promise<AddedPart> => {
           const input = Object.fromEntries(
-            fit.by.map(({ field, path }) => [
-              field,
-              firstAt(
-                path[0] === list && list ? row : output,
-                path[0] === list && list ? path.slice(2) : path,
-              ),
-            ]),
+            fit.by.flatMap(({ field, path }) => {
+              const inRow = list !== undefined && path[0] === list;
+              const value = firstAt(
+                inRow ? row : output,
+                inRow ? path.slice(2) : path,
+              );
+              return value === null || value === undefined
+                ? []
+                : [[field, value]];
+            }),
           );
+          // Asking anyway would answer for a default, as if it were this one's.
+          if (Object.keys(input).length === 0) {
+            return { at, missing: `It doesn't say its ${fit.by[0]?.kind}.` };
+          }
           const question = JSON.stringify(input);
           const work = asked.get(question) ?? inTime(run(extra, input));
           asked.set(question, work);

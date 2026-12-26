@@ -28,6 +28,41 @@
   min-width: 0;
   max-width: 480px;
 }
+/* "I need $5,000", read as one line. */
+.need {
+  display: flex;
+  flex: none;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+.needAmount {
+  width: calc(var(--spacing) * 28);
+}
+/* With an amount beside it, the chips scroll before the search hint is cut. */
+.toolbar[data-need] .search {
+  min-width: 300px;
+}
+.needSummary {
+  max-width: var(--page-measure);
+  margin: 0 0 calc(var(--spacing) * 4);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+.needSummary strong {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+/* The ones to ask sit under the ones that say, a section apart. */
+.unsaid {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin-top: var(--page-section);
+}
 .filters {
   min-width: 0;
 }
@@ -110,6 +145,15 @@
   .search {
     flex-basis: 100%;
     max-width: none;
+  }
+  .need {
+    flex-basis: 100%;
+  }
+  .needAmount {
+    flex: 1;
+  }
+  .toolbar[data-need] .search {
+    min-width: 0;
   }
   .filters {
     flex: 1;

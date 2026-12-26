@@ -78,7 +78,14 @@ export function capabilityPath({ name, path }: Capability): string {
 /** The caller asked for something that can't be: say what, and what would work. */
 export class CannotCall extends Error {
   constructor(
-    readonly kind: "unknown" | "input" | "nested" | "missing" | "refused",
+    /** `unavailable`: a source it reads is down, so trying later may work. */
+    readonly kind:
+      | "unknown"
+      | "input"
+      | "nested"
+      | "missing"
+      | "refused"
+      | "unavailable",
     message: string,
   ) {
     super(message);

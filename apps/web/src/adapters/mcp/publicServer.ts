@@ -30,6 +30,7 @@ import {
   registerEventsMcpTools,
   type EventsMcpServerOptions,
 } from "@/events/mcp";
+import { searchFundingByNeed } from "@/funding/capability";
 import {
   registerFederalFundingMcpTools,
   type FederalFundingMcpOptions,
@@ -207,10 +208,13 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  registerFundingMcpTools(server, { today: events?.today });
+  const kernel = openKernel(events?.today);
+  registerFundingMcpTools(server, {
+    today: events?.today,
+    searchElsewhere: kernel.get(searchFundingByNeed.name) !== null,
+  });
   registerFederalFundingMcpTools(server, federalFunding);
   // Places to sell keeps its place in the list whichever way it runs.
-  const kernel = openKernel(events?.today);
   if (!kernel.get(findPlacesToSell.name)) {
     registerSellingMcpTools(server, { today: events?.today });
   }

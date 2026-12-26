@@ -105,6 +105,38 @@ describe("one capability after another", () => {
     expect(asked.mock.calls).toEqual([["Buffalo"], ["Elma"]]);
   });
 
+  it("never answers for a default when a part doesn't say", async () => {
+    asked.mockClear();
+    const unsure = defineCapability({
+      ...shops,
+      name: "unsure",
+      output: z.object({
+        shops: z.array(
+          z.object({
+            town: means("town", z.string()).nullable(),
+            due: means("deadline", z.iso.date()),
+          }),
+        ),
+      }),
+      run: () => ({
+        shops: [
+          { town: "Buffalo", due: "2026-12-31" },
+          { town: null, due: "2026-12-31" },
+        ],
+      }),
+    });
+    const { added } = await createKernel({
+      capabilities: [unsure, sky],
+    }).call(unsure, {}, { with: ["sky"] });
+    expect(added?.["sky"]?.[1]).toEqual({
+      at: "shops.1",
+      missing: "It doesn't say its town.",
+    });
+    expect(asked.mock.calls).toEqual([["Buffalo"]]);
+    // A last day to apply is not a day to look at the sky.
+    expect(fitOf(unsure, sky)?.by).toHaveLength(1);
+  });
+
   it("makes a new one from steps, which can be a step itself", async () => {
     const { capability, problems } = steps({
       input: { most: { is: "number", about: "How many", default: 3 } },

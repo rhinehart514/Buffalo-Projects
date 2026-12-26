@@ -88,7 +88,7 @@ const agentPlaceSchema = z.object({
   status: z.enum(SELLING_STATUSES),
   statusText: z.string(),
   statusSource: sellingSourceSchema.nullable(),
-  deadline: means("day", z.iso.date()).nullable(),
+  deadline: means("deadline", z.iso.date()).nullable(),
   opensAt: z.iso.date().nullable(),
   askThem: z
     .array(

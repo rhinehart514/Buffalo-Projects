@@ -60,6 +60,7 @@ const STATUS = {
   input: 400,
   nested: 400,
   refused: 409,
+  unavailable: 503,
 } as const;
 const NEVER_STORED = { "Cache-Control": CACHE_CONTROL.noStore };
 
