@@ -32,6 +32,8 @@ const successFactorsRssConfig = {
    */
   siteUrl: z.string(),
   locale: z.string().optional(),
+  /** The site's own place search ("NY"), for an employer hiring nationwide. */
+  locationSearch: z.string().optional(),
   /** Bounds the listing; search pages hold 25 rows each. */
   maxJobs: count.optional(),
 };
@@ -70,7 +72,10 @@ function siteEndpoints(
   const site = new URL(config.siteUrl);
   const basePath = site.pathname.replace(/\/+$/, "");
   const locale = encodeURIComponent(config.locale ?? "en_US");
-  const search = `${site.origin}${basePath}/search/?q=&locale=${locale}`;
+  const place = config.locationSearch
+    ? `&locationsearch=${encodeURIComponent(config.locationSearch)}`
+    : "";
+  const search = `${site.origin}${basePath}/search/?q=&locale=${locale}${place}`;
   return {
     origin: site.origin,
     jobPathPrefix: `${basePath}/job/`,

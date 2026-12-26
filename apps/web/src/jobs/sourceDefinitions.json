@@ -5448,5 +5448,1714 @@
       "localInventory": true,
       "wnyCompany": true
     }
+  },
+  {
+    "source": {
+      "sourceId": "tjx-jobs-tjx-com",
+      "organization": "TJX",
+      "sourceUrl": "https://jobs.tjx.com/global/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Phenom career site (jobs.tjx.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.tjx.com",
+      "states": ["New York"],
+      "localePath": "/global/en",
+      "organizationAliases": [
+        "TJ Maxx",
+        "Marshalls",
+        "HomeGoods",
+        "T.J. Maxx",
+        "Sierra"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "five-below-careers-fivebelow-com",
+      "organization": "Five Below",
+      "sourceUrl": "https://careers.fivebelow.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Phenom career site (careers.fivebelow.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.fivebelow.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "michaels-careers-michaels-com",
+      "organization": "Michaels",
+      "sourceUrl": "https://careers.michaels.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Phenom career site (careers.michaels.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.michaels.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "aspen-dental-careers-aspendental-com",
+      "organization": "Aspen Dental",
+      "sourceUrl": "https://careers.aspendental.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "Phenom career site (careers.aspendental.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.aspendental.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "denny-s-careers-dennys-com",
+      "organization": "Denny's",
+      "sourceUrl": "https://careers.dennys.com/global/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Phenom career site (careers.dennys.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.dennys.com",
+      "states": ["New York"],
+      "localePath": "/global/en"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "runnings-careers-runnings-com",
+      "organization": "Runnings",
+      "sourceUrl": "https://careers.runnings.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Phenom career site (careers.runnings.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.runnings.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "wellnow-urgent-care-careers-wellnow-com",
+      "organization": "WellNow Urgent Care",
+      "sourceUrl": "https://careers.wellnow.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "Phenom career site (careers.wellnow.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.wellnow.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "teksystems-careers-teksystems-com",
+      "organization": "TEKsystems",
+      "sourceUrl": "https://careers.teksystems.com/us/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "Phenom career site (careers.teksystems.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.teksystems.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "valvoline-instant-oil-change-jobs-vioc-com",
+      "organization": "Valvoline Instant Oil Change",
+      "sourceUrl": "https://jobs.vioc.com/jobs?filter%5Bstate%5D=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (jobs.vioc.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.vioc.com",
+      "states": ["New York"],
+      "maxPages": 200,
+      "organizationAliases": ["Valvoline", "VIOC"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "7-eleven-careers-7-eleven-com",
+      "organization": "7-Eleven",
+      "sourceUrl": "https://careers.7-eleven.com/jobs?filter%5Bstate%5D=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.7-eleven.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.7-eleven.com",
+      "states": ["New York"],
+      "maxPages": 200,
+      "organizationAliases": ["Speedway"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "bath-body-works-careers-bathandbodyworks-com",
+      "organization": "Bath & Body Works",
+      "sourceUrl": "https://careers.bathandbodyworks.com/jobs?filter%5Bstate%5D=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.bathandbodyworks.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.bathandbodyworks.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "arby-s-careers-arbys-com",
+      "organization": "Arby's",
+      "sourceUrl": "https://careers.arbys.com/jobs?filter%5Bstate%5D=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.arbys.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.arbys.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "t-mobile-careers-t-mobile-com",
+      "organization": "T-Mobile",
+      "sourceUrl": "https://careers.t-mobile.com/jobs?filter%5Bstate%5D=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.t-mobile.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.t-mobile.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "safelite-careers-safelite-com",
+      "organization": "Safelite",
+      "sourceUrl": "https://careers.safelite.com/jobs?filter%5Bstate%5D=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.safelite.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.safelite.com",
+      "states": ["New York"],
+      "maxPages": 200,
+      "organizationAliases": ["Safelite AutoGlass"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "whole-foods-market-careers-wholefoods-com",
+      "organization": "Whole Foods Market",
+      "sourceUrl": "https://careers.wholefoods.com/jobs?filter%5Bstate%5D=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.wholefoods.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.wholefoods.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "taco-bell-jobs-tacobell-com",
+      "organization": "Taco Bell",
+      "sourceUrl": "https://jobs.tacobell.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Franchise and company openings on jobs.tacobell.com, sitemap and JobPosting pages",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "jsonld-sitemap",
+      "opportunityKind": "job",
+      "sitemapUrl": "https://jobs.tacobell.com/jobs-sitemap.xml",
+      "jobPathPattern": "^/job/[^/]+/(?<place>[a-z0-9-]+)-(?<state>[a-z]{2})/(?<id>[a-z0-9-]+)/?$",
+      "states": ["ny"],
+      "organizationAliases": ["Taco Bell Careers"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "kfc-jobs-kfc-com",
+      "organization": "KFC",
+      "sourceUrl": "https://jobs.kfc.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Franchise and company openings on jobs.kfc.com, sitemap and JobPosting pages",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "jsonld-sitemap",
+      "opportunityKind": "job",
+      "sitemapUrl": "https://jobs.kfc.com/jobs-sitemap.xml",
+      "jobPathPattern": "^/job/[^/]+/(?<place>[a-z0-9-]+)-(?<state>[a-z]{2})/(?<id>[a-z0-9-]+)/?$",
+      "states": ["ny"],
+      "organizationAliases": ["KFC Careers"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "pizza-hut-jobs-pizzahut-com",
+      "organization": "Pizza Hut",
+      "sourceUrl": "https://jobs.pizzahut.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Franchise and company openings on jobs.pizzahut.com, sitemap and JobPosting pages",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "jsonld-sitemap",
+      "opportunityKind": "job",
+      "sitemapUrl": "https://jobs.pizzahut.com/jobs-sitemap.xml",
+      "jobPathPattern": "^/job/[^/]+/(?<place>[a-z0-9-]+)-(?<state>[a-z]{2})/(?<id>[a-z0-9-]+)/?$",
+      "states": ["ny"],
+      "organizationAliases": ["Pizza Hut Careers"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "tractor-supply-www-tractorsupply-careers",
+      "organization": "Tractor Supply",
+      "sourceUrl": "https://www.tractorsupply.careers/search/?locationsearch=NY",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "SAP SuccessFactors",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "successfactors-rss",
+      "opportunityKind": "job",
+      "siteUrl": "https://www.tractorsupply.careers",
+      "locale": "en_US",
+      "locationSearch": "NY",
+      "maxJobs": 2000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "cintas-careers-cintas-com",
+      "organization": "Cintas",
+      "sourceUrl": "https://careers.cintas.com/search/?locationsearch=NY",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "SAP SuccessFactors",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "successfactors-rss",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.cintas.com",
+      "locale": "en_US",
+      "locationSearch": "NY",
+      "maxJobs": 2000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "xpo-jobs-xpo-com",
+      "organization": "XPO",
+      "sourceUrl": "https://jobs.xpo.com/search/?locationsearch=NY",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Western New York",
+      "platform": "SAP SuccessFactors",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "successfactors-rss",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.xpo.com",
+      "locale": "en_US",
+      "locationSearch": "NY",
+      "maxJobs": 2000
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "starbucks-apply-starbucks-com",
+      "organization": "Starbucks",
+      "sourceUrl": "https://apply.starbucks.com/careers?location=Buffalo%2C%20NY",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Eightfold career site (apply.starbucks.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "eightfold-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://apply.starbucks.com",
+      "domain": "starbucks.com",
+      "location": "Buffalo, NY",
+      "distanceKm": 160,
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "oak-orchard-health-recruiting-paylocity-com",
+      "organization": "Oak Orchard Health",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/42288997-2dac-4d68-809a-7e96f34db3eb/Oak-Orchard-Community-Health-Center",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "Paylocity",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paylocity-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/42288997-2dac-4d68-809a-7e96f34db3eb/Oak-Orchard-Community-Health-Center",
+      "maxJobs": 1000,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "modern-disposal-services-workforcenow-adp-com",
+      "organization": "Modern Disposal Services",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=77475821-2f7b-4c22-8f58-25623ae98b8e",
+      "sourceTier": "canonical-employer",
+      "sector": "energy_utilities",
+      "geography": "Western New York",
+      "platform": "ADP Workforce Now career center",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "77475821-2f7b-4c22-8f58-25623ae98b8e",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "chipotle-jobs-chipotle-com",
+      "organization": "Chipotle",
+      "sourceUrl": "https://jobs.chipotle.com/location/new-york-united-states-jobs/282/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.chipotle.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.chipotle.com",
+      "locationPath": "/location/new-york-united-states-jobs/282/6252001-5128638/3",
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "aldi-careers-aldi-us",
+      "organization": "Aldi",
+      "sourceUrl": "https://careers.aldi.us/location/new-york-united-states-jobs/61/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (careers.aldi.us)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.aldi.us",
+      "locationPath": "/location/new-york-united-states-jobs/61/6252001-5128638/3",
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "walgreens-jobs-walgreens-com",
+      "organization": "Walgreens",
+      "sourceUrl": "https://jobs.walgreens.com/en/location/new-york-united-states-jobs/1242/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.walgreens.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.walgreens.com",
+      "locationPath": "/en/location/new-york-united-states-jobs/1242/6252001-5128638/3",
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "spectrum-jobs-spectrum-com",
+      "organization": "Spectrum",
+      "sourceUrl": "https://jobs.spectrum.com/location/new-york-united-states-jobs/4673/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "technology",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.spectrum.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.spectrum.com",
+      "locationPath": "/location/new-york-united-states-jobs/4673/6252001-5128638/3",
+      "maxPages": 100,
+      "organizationAliases": [
+        "Charter Communications",
+        "Spectrum Reach",
+        "Spectrum Enterprise",
+        "Spectrum Business",
+        "Customer Operations",
+        "Sales and Marketing"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "allied-universal-jobs-aus-com",
+      "organization": "Allied Universal",
+      "sourceUrl": "https://jobs.aus.com/location/new-york-united-states-jobs/22950/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.aus.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.aus.com",
+      "locationPath": "/location/new-york-united-states-jobs/22950/6252001-5128638/3",
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "citizens-bank-jobs-citizensbank-com",
+      "organization": "Citizens Bank",
+      "sourceUrl": "https://jobs.citizensbank.com/location/new-york-united-states-jobs/288/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.citizensbank.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.citizensbank.com",
+      "locationPath": "/location/new-york-united-states-jobs/288/6252001-5128638/3",
+      "maxPages": 100,
+      "organizationAliases": [
+        "Citizens",
+        "Citizens Bank, N.A.",
+        "Citizens Securities, Inc",
+        "Citizens Financial Group"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "ford-www-careers-ford-com",
+      "organization": "Ford",
+      "sourceUrl": "https://www.careers.ford.com/en/location/new-york-united-states-jobs/48560/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (www.careers.ford.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://www.careers.ford.com",
+      "locationPath": "/en/location/new-york-united-states-jobs/48560/6252001-5128638/3",
+      "maxPages": 100,
+      "organizationAliases": ["Ford", "Ford Motor Company"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "discount-tire-careers-discounttire-com",
+      "organization": "Discount Tire",
+      "sourceUrl": "https://careers.discounttire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Franchise and company openings on careers.discounttire.com, sitemap and JobPosting pages",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "jsonld-sitemap",
+      "opportunityKind": "job",
+      "sitemapUrl": "https://careers.discounttire.com/jobs-sitemap.xml",
+      "jobPathPattern": "^/job/[^/]+/(?<place>[a-z0-9-]+)-(?<state>[a-z]{2})/(?<id>[a-z0-9-]+)/?$",
+      "states": ["ny"],
+      "organizationAliases": ["Discount Tire Careers"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "dunkin-careers-dunkindonuts-com",
+      "organization": "Dunkin'",
+      "sourceUrl": "https://careers.dunkindonuts.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.dunkindonuts.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.dunkindonuts.com",
+      "states": ["New York"],
+      "maxPages": 300,
+      "organizationAliases": ["Dunkin", "Dukin"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "jimmy-john-s-careers-jimmyjohns-com",
+      "organization": "Jimmy John's",
+      "sourceUrl": "https://careers.jimmyjohns.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.jimmyjohns.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.jimmyjohns.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "shake-shack-careers-shakeshack-com",
+      "organization": "Shake Shack",
+      "sourceUrl": "https://careers.shakeshack.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "paradox (careers.shakeshack.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.shakeshack.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "nike-careers-nike-com",
+      "organization": "Nike",
+      "sourceUrl": "https://careers.nike.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "paradox (careers.nike.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.nike.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "p-f-chang-s-jobs-pfchangs-com",
+      "organization": "P.F. Chang's",
+      "sourceUrl": "https://jobs.pfchangs.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "phenom (jobs.pfchangs.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.pfchangs.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "love-s-jobs-loves-com",
+      "organization": "Love's",
+      "sourceUrl": "https://jobs.loves.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (jobs.loves.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.loves.com",
+      "states": ["New York"],
+      "maxPages": 200,
+      "organizationAliases": [
+        "Love's Travel Stops",
+        "Love's Travel Stops & Country Stores"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "essilorluxottica-careers-essilorluxottica-com",
+      "organization": "EssilorLuxottica",
+      "sourceUrl": "https://careers.essilorluxottica.com/search/?locationsearch=NY",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "successfactors (careers.essilorluxottica.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "successfactors-rss",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.essilorluxottica.com",
+      "locale": "en_US",
+      "maxJobs": 1000,
+      "locationSearch": "NY",
+      "organizationAliases": ["LensCrafters", "Pearle Vision", "Sunglass Hut"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "bass-pro-shops-careers-basspro-com",
+      "organization": "Bass Pro Shops",
+      "sourceUrl": "https://careers.basspro.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "phenom (careers.basspro.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.basspro.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "floor-decor-careers-flooranddecor-com",
+      "organization": "Floor & Decor",
+      "sourceUrl": "https://careers.flooranddecor.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "phenom (careers.flooranddecor.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.flooranddecor.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "ups-www-jobs-ups-com",
+      "organization": "UPS",
+      "sourceUrl": "https://www.jobs-ups.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "phenom (www.jobs-ups.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://www.jobs-ups.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "sodexo-jobs-us-sodexo-com",
+      "organization": "Sodexo",
+      "sourceUrl": "https://jobs.us.sodexo.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "paradox (jobs.us.sodexo.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.us.sodexo.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "compass-group-careers-compass-usa-com",
+      "organization": "Compass Group",
+      "sourceUrl": "https://careers.compass-usa.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "Paradox career site (careers.compass-usa.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.compass-usa.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "carmax-careers-carmax-com",
+      "organization": "CarMax",
+      "sourceUrl": "https://careers.carmax.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "paradox (careers.carmax.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.carmax.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "robert-half-careers-roberthalf-com",
+      "organization": "Robert Half",
+      "sourceUrl": "https://careers.roberthalf.com/global/en/search-results?qstate=New%20York",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "phenom (careers.roberthalf.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.roberthalf.com",
+      "states": ["New York"],
+      "localePath": "/global/en"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "grainger-jobs-grainger-com",
+      "organization": "Grainger",
+      "sourceUrl": "https://jobs.grainger.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Western New York",
+      "platform": "successfactors (jobs.grainger.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "successfactors-rss",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.grainger.com",
+      "locale": "en_US",
+      "maxJobs": 1000,
+      "locationSearch": "NY"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "hubbell-careers-hubbell-com",
+      "organization": "Hubbell",
+      "sourceUrl": "https://careers.hubbell.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Western New York",
+      "platform": "successfactors (careers.hubbell.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "successfactors-rss",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.hubbell.com",
+      "locale": "en_US",
+      "maxJobs": 1000,
+      "locationSearch": "NY"
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "sunbelt-rentals-careers-sunbeltrentals-com",
+      "organization": "Sunbelt Rentals",
+      "sourceUrl": "https://careers.sunbeltrentals.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "construction_trades",
+      "geography": "Western New York",
+      "platform": "paradox (careers.sunbeltrentals.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.sunbeltrentals.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "genuine-parts-company-napa-jobs-genpt-com",
+      "organization": "Genuine Parts Company (NAPA)",
+      "sourceUrl": "https://jobs.genpt.com/location/new-york-united-states-jobs/505/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.genpt.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.genpt.com",
+      "locationPath": "/location/new-york-united-states-jobs/505/6252001-5128638/3",
+      "maxPages": 100,
+      "organizationAliases": ["Genuine Parts Company", "NAPA"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "terracon-careers-terracon-com",
+      "organization": "Terracon",
+      "sourceUrl": "https://careers.terracon.com/location/new-york-united-states-jobs/37184/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (careers.terracon.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.terracon.com",
+      "locationPath": "/location/new-york-united-states-jobs/37184/6252001-5128638/3",
+      "maxPages": 100,
+      "organizationAliases": ["Terracon Consultants, Inc."]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "molina-careers-molinahealthcare-com",
+      "organization": "Molina Healthcare",
+      "sourceUrl": "https://careers.molinahealthcare.com/location/new-york-united-states-jobs/21726/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (careers.molinahealthcare.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.molinahealthcare.com",
+      "locationPath": "/location/new-york-united-states-jobs/21726/6252001-5128638/3",
+      "maxPages": 100,
+      "organizationAliases": [
+        "Molina Healthcare",
+        "Passport Health Plan by Molina Healthcare"
+      ]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "mckesson-careers-mckesson-com",
+      "organization": "McKesson",
+      "sourceUrl": "https://careers.mckesson.com/en/location/new-york-united-states-jobs/733/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (careers.mckesson.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.mckesson.com",
+      "locationPath": "/en/location/new-york-united-states-jobs/733/6252001-5128638/3",
+      "maxPages": 100,
+      "organizationAliases": ["MCKESSON"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "quest-diagnostics-careers-questdiagnostics-com",
+      "organization": "Quest Diagnostics",
+      "sourceUrl": "https://careers.questdiagnostics.com/location/new-york-united-states-jobs/38852/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (careers.questdiagnostics.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.questdiagnostics.com",
+      "locationPath": "/location/new-york-united-states-jobs/38852/6252001-5128638/3",
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "onemain-financial-jobs-onemainfinancial-com",
+      "organization": "OneMain Financial",
+      "sourceUrl": "https://jobs.onemainfinancial.com/location/new-york-united-states-jobs/21631/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "finance_insurance",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.onemainfinancial.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.onemainfinancial.com",
+      "locationPath": "/location/new-york-united-states-jobs/21631/6252001-5128638/3",
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "rent-a-center-raccareers-com",
+      "organization": "Rent-A-Center",
+      "sourceUrl": "https://raccareers.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "paradox (raccareers.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://raccareers.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "trugreen-www-trugreenjobs-com",
+      "organization": "TruGreen",
+      "sourceUrl": "https://www.trugreenjobs.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "paradox (www.trugreenjobs.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "paradox-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://www.trugreenjobs.com",
+      "states": ["New York"],
+      "maxPages": 200
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "arcadis-arcadis-eightfold-ai",
+      "organization": "Arcadis",
+      "sourceUrl": "https://arcadis.eightfold.ai/events/open?domain=arcadis.com",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "eightfold (arcadis.eightfold.ai)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "eightfold-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://arcadis.eightfold.ai",
+      "domain": "arcadis.com",
+      "location": "Buffalo, NY",
+      "distanceKm": 160
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "octapharma-plasma-careers-octapharmaplasma-com",
+      "organization": "Octapharma Plasma",
+      "sourceUrl": "https://careers.octapharmaplasma.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "phenom (careers.octapharmaplasma.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.octapharmaplasma.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "applied-industrial-jobs-applied-com",
+      "organization": "Applied Industrial",
+      "sourceUrl": "https://jobs.applied.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Western New York",
+      "platform": "phenom (jobs.applied.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.applied.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "skechers-careers-skechers-com",
+      "organization": "Skechers",
+      "sourceUrl": "https://careers.skechers.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "retail_hospitality_food",
+      "geography": "Western New York",
+      "platform": "phenom (careers.skechers.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.skechers.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "hcr-home-care-workforcenow-adp-com",
+      "organization": "HCR Home Care",
+      "sourceUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=74015a75-000a-4ccd-a4fd-5b28c18a4cdf&ccId=19000101_000001&lang=en_US",
+      "sourceTier": "canonical-employer",
+      "sector": "healthcare",
+      "geography": "Western New York",
+      "platform": "adp (workforcenow.adp.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "adp-workforce-now",
+      "opportunityKind": "job",
+      "cid": "74015a75-000a-4ccd-a4fd-5b28c18a4cdf",
+      "maxJobs": 500,
+      "includeDetails": true
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "conduent-careers-conduent-com",
+      "organization": "Conduent",
+      "sourceUrl": "https://careers.conduent.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "professional_services",
+      "geography": "Western New York",
+      "platform": "phenom (careers.conduent.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "phenom-career-site",
+      "opportunityKind": "job",
+      "siteUrl": "https://careers.conduent.com",
+      "states": ["New York"]
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "baxter-jobs-baxter-com",
+      "organization": "Baxter",
+      "sourceUrl": "https://jobs.baxter.com/en/location/new-york-united-states-jobs/152/6252001-5128638/3",
+      "sourceTier": "canonical-employer",
+      "sector": "manufacturing",
+      "geography": "Western New York",
+      "platform": "TalentBrew career site (jobs.baxter.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "talentbrew-location-pages",
+      "opportunityKind": "job",
+      "siteUrl": "https://jobs.baxter.com",
+      "locationPath": "/en/location/new-york-united-states-jobs/152/6252001-5128638/3",
+      "maxPages": 100
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": false
+    }
+  },
+  {
+    "source": {
+      "sourceId": "dyouville-university-prismhr-hire-com",
+      "organization": "D'Youville University",
+      "sourceUrl": "https://dyouville-university.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Buffalo, Western New York",
+      "platform": "PrismHR Hiring (dyouville-university.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://dyouville-university.prismhr-hire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "mental-health-advocates-of-wny-prismhr-hire-com",
+      "organization": "Mental Health Advocates of Western New York",
+      "sourceUrl": "https://mental-health-advocates-of-western-new-york.prismhr-hire.com/",
+      "sourceTier": "canonical-employer",
+      "sector": "nonprofit_community",
+      "geography": "Buffalo, Western New York",
+      "platform": "PrismHR Hiring (mental-health-advocates-of-western-new-york.prismhr-hire.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "prismhr-hire-rss",
+      "opportunityKind": "job",
+      "boardUrl": "https://mental-health-advocates-of-western-new-york.prismhr-hire.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
+  },
+  {
+    "source": {
+      "sourceId": "buffalo-public-schools-buffaloschools-applicantstack-com",
+      "organization": "Buffalo Public Schools",
+      "sourceUrl": "https://buffaloschools.applicantstack.com/x/openings",
+      "sourceTier": "canonical-employer",
+      "sector": "education",
+      "geography": "Buffalo, Erie County",
+      "platform": "ApplicantStack (buffaloschools.applicantstack.com)",
+      "verifiedAt": "2026-12-25"
+    },
+    "collector": {
+      "adapter": "applicantstack-board",
+      "opportunityKind": "job",
+      "boardUrl": "https://buffaloschools.applicantstack.com",
+      "maxJobs": 500
+    },
+    "policy": {
+      "automatic": true,
+      "authoritative": true,
+      "localInventory": false,
+      "wnyCompany": true
+    }
   }
 ]

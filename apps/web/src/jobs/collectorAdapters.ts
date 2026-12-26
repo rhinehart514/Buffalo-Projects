@@ -1,5 +1,6 @@
 import type { CollectorOptions } from "./collectors/adapter";
 import { adpWorkforceNowCollector } from "./collectors/adp";
+import { applicantStackCollector } from "./collectors/applicantStack";
 import { careersPageCollector } from "./collectors/careersPage";
 import { civicPlusJobsCollector } from "./collectors/civicplus";
 import { considerCollector } from "./collectors/consider";
@@ -28,6 +29,7 @@ import { paylocityCollector } from "./collectors/paylocity";
 import { peopleAdminAtomCollector } from "./collectors/peopleadmin";
 import { phenomCollector } from "./collectors/phenom";
 import { pinpointCollector } from "./collectors/pinpoint";
+import { prismHrHireCollector } from "./collectors/prismHrHire";
 import { recruitFrontCollector } from "./collectors/recruitfront";
 import { schoolSpringCollector } from "./collectors/schoolspring";
 import { stateJobsNyCollector } from "./collectors/statejobsny";
@@ -41,6 +43,7 @@ import { workdayCollector } from "./collectors/workday";
 /** Every hiring system the refresh can read; each entry lives with its collector. */
 export const JOB_COLLECTORS = {
   [adpWorkforceNowCollector.name]: adpWorkforceNowCollector,
+  [applicantStackCollector.name]: applicantStackCollector,
   [careersPageCollector.name]: careersPageCollector,
   [civicPlusJobsCollector.name]: civicPlusJobsCollector,
   [considerCollector.name]: considerCollector,
@@ -67,6 +70,7 @@ export const JOB_COLLECTORS = {
   [peopleAdminAtomCollector.name]: peopleAdminAtomCollector,
   [phenomCollector.name]: phenomCollector,
   [pinpointCollector.name]: pinpointCollector,
+  [prismHrHireCollector.name]: prismHrHireCollector,
   [recruitFrontCollector.name]: recruitFrontCollector,
   [schoolSpringCollector.name]: schoolSpringCollector,
   [stateJobsNyCollector.name]: stateJobsNyCollector,

@@ -279,6 +279,7 @@ function narrowed(definition: SourceDefinition): boolean {
     "states",
     "locations",
     "locationQuery",
+    "locationSearch",
     "keyword",
   ].some((name) => definition.collector?.[name] !== undefined);
 }
@@ -532,8 +533,20 @@ async function readAndJudge(
     );
   }
 
+  // Left out by the collector, so an "empty" board may not be empty.
+  const unusable = read.evidence?.noPostingCount ?? 0;
+  const mostlyUnusable = unusable > 0 && unusable * 4 >= read.jobs.length;
+  if (mostlyUnusable) {
+    note(
+      "review",
+      `It also lists ${counted(unusable, "local opening")} whose pages give no posting we can use, often because they name another company. Check which names the employer hires under.`,
+    );
+  }
+
   if (read.jobs.length === 0) {
-    if (definition.collector?.adapter === "careers-page") {
+    if (mostlyUnusable) {
+      // Said above.
+    } else if (definition.collector?.adapter === "careers-page") {
       note(
         "review",
         "The page lists nothing today. On an employer's own page that can also mean we failed to see the list.",

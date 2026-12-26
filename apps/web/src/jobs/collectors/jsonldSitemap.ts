@@ -225,6 +225,7 @@ export async function collectJsonLdSitemapJobsResult(
   result.evidence = {
     sourceTotal,
     outOfScopeCount,
+    noPostingCount,
     notes: [
       `Sitemap postings whose page no longer carries a JobPosting: ${noPostingCount}.`,
       `Taken-down postings (404/410): ${detailFailures.filter(isGoneDetail).length}.`,

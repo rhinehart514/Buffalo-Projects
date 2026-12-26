@@ -6,6 +6,7 @@ import { collectConfiguredSource } from "../acquisition";
 import { JOB_COLLECTOR_CONFIGS } from "../collectorConfigs";
 import type { RuntimeCollectorConfig } from "../collectorAdapters";
 import type { CollectorFetcher } from "@/lib/http/collectionTypes";
+import { HostThrottle } from "@/lib/http/hostThrottle";
 
 const offline: CollectorFetcher = async () => {
   throw new Error("offline");
@@ -42,13 +43,35 @@ const ukg: RuntimeCollectorConfig = {
   boardUrl: "https://recruiting.ultipro.com/FIX1000FIXT/JobBoard/fixture",
 };
 
+const applicantStack: RuntimeCollectorConfig = {
+  adapter: "applicantstack-board",
+  canonicalSourceId: "applicantstack-fixture",
+  pagination: { type: "none", parameters: [] },
+  sourceId: "applicantstack-fixture",
+  organization: "ApplicantStack Fixture",
+  boardUrl: "https://fixture.applicantstack.com",
+};
+
+const prismHrHire: RuntimeCollectorConfig = {
+  adapter: "prismhr-hire-rss",
+  canonicalSourceId: "prismhr-hire-fixture",
+  pagination: { type: "none", parameters: [] },
+  sourceId: "prismhr-hire-fixture",
+  organization: "PrismHR Hiring Fixture",
+  boardUrl: "https://fixture.prismhr-hire.com",
+};
+
 /** One approved config per adapter, plus fixtures for adapters with none. */
 const ONE_PER_ADAPTER = [
   ...new Map(
-    [...JOB_COLLECTOR_CONFIGS, lever, peopleAdmin, ukg].map((config) => [
-      config.adapter,
-      config,
-    ]),
+    [
+      ...JOB_COLLECTOR_CONFIGS,
+      applicantStack,
+      lever,
+      peopleAdmin,
+      prismHrHire,
+      ukg,
+    ].map((config) => [config.adapter, config]),
   ).values(),
 ];
 
@@ -56,6 +79,7 @@ describe("collectConfiguredSource", () => {
   it("covers every adapter the runtime config can name", () => {
     expect(ONE_PER_ADAPTER.map((config) => config.adapter).sort()).toEqual([
       "adp-workforce-now",
+      "applicantstack-board",
       "civicplus-jobs",
       "consider",
       "crelate-rss",
@@ -80,6 +104,7 @@ describe("collectConfiguredSource", () => {
       "peopleadmin-atom",
       "phenom-career-site",
       "pinpoint-postings-json",
+      "prismhr-hire-rss",
       "recruitfront-board",
       "schoolspring-board",
       "statejobsny-vacancy-table",
@@ -98,6 +123,11 @@ describe("collectConfiguredSource", () => {
       const result = await collectConfiguredSource(config, {
         fetcher: offline,
         timeoutMs: 1_000,
+        // Nothing is sent, so no host's gap is waited out.
+        throttle: new HostThrottle(() => ({
+          concurrency: 1,
+          minIntervalMs: 0,
+        })),
       });
 
       expect(result.failures.length).toBeGreaterThan(0);

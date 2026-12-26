@@ -556,6 +556,27 @@ describe("Paradox career sites", () => {
     ]);
     expect(result.evidence?.outOfScopeCount).toBe(1);
   });
+  it("reads an opening made in Paradox, which has no requisition id", async () => {
+    const own = { ...job("", "Buffalo"), uniqueID: "PDX_OS_08A4_21971483" };
+    const { options } = fetchOptions({
+      [`${SITE}/jobs?filter%5Bstate%5D=New+York`]: page(
+        listPage([{ ...own, requisitionID: null }], 1),
+      ),
+      [`${SITE}/rn/job/`]: page(
+        jsonLdPage(
+          JSON.stringify({ title: "Line Cook", datePosted: "2026-11-01" }),
+        ),
+      ),
+    });
+    const result = await collectParadoxJobsResult(
+      { siteUrl: SITE, states: ["New York"], organization: "Example Grill" },
+      options,
+    );
+    expect(result.status).toBe("complete");
+    expect(result.jobs.map((posting) => posting.externalId)).toEqual([
+      "PDX_OS_08A4_21971483",
+    ]);
+  });
 });
 
 describe("career-site sources in the registry", () => {

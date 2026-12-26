@@ -3,6 +3,7 @@ import "@/lib/http/testRobots";
 import { describe, expect, it } from "vitest";
 
 import {
+  CAREER_SITE_LIMIT,
   CHALLENGE_HOLD_MS,
   DEFAULT_LIMIT,
   HostThrottle,
@@ -52,6 +53,11 @@ const WD5 = ["mtb", "keybank", "moog", "roswellpark"].map(
 );
 
 describe("throttleGroup", () => {
+  it("reads every PrismHR Hiring board at one shared career-site pace", () => {
+    expect(throttleGroup("acme.prismhr-hire.com")).toBe("prismhr-hire.com");
+    expect(hostLimit("prismhr-hire.com")).toBe(CAREER_SITE_LIMIT);
+  });
+
   it("puts every Workday tenant, on any data center, in one group", () => {
     expect(
       new Set(

@@ -58,8 +58,10 @@ export const paradoxCollector = defineCollector({
 });
 
 const text = z.string().trim().nullish().catch(null);
-const jobSchema = z.object({
-  requisitionID: z.string().min(1),
+const jobRowSchema = z.object({
+  requisitionID: text,
+  /** Paradox's own id, one per opening and restaurant. */
+  uniqueID: text,
   title: text,
   originalURL: z.string().min(1),
   locations: z
@@ -72,6 +74,15 @@ const jobSchema = z.object({
       }),
     )
     .catch([]),
+});
+/** A posting made in Paradox itself has no ATS requisition behind it. */
+const jobSchema = jobRowSchema.transform((job, context) => {
+  const id = job.requisitionID || job.uniqueID;
+  if (!id) {
+    context.addIssue({ code: "custom", message: "posting has no id" });
+    return z.NEVER;
+  }
+  return { ...job, requisitionID: id };
 });
 type ParadoxJob = z.infer<typeof jobSchema>;
 
@@ -147,7 +158,7 @@ export async function collectParadoxJobsResult(
       ...options.headers,
     },
   };
-  const maxPages = boundedInteger(config.maxPages, 30, 100);
+  const maxPages = boundedInteger(config.maxPages, 30, 300);
   const failures: CollectorFailure[] = [];
   const detailFailures: CollectorFailure[] = [];
   const listed = new Map<string, ParadoxJob>();
@@ -255,6 +266,7 @@ export async function collectParadoxJobsResult(
   result.evidence = {
     sourceTotal,
     outOfScopeCount,
+    noPostingCount,
     notes: [
       `Postings whose page carries no JobPosting: ${noPostingCount}.`,
       `Taken-down postings (404/410): ${detailFailures.filter(isGoneDetail).length}.`,
