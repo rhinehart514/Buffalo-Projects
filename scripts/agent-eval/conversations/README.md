@@ -34,7 +34,7 @@ Run python3 eval.py check CASE observed.json. Supply a JSON array of observation
 | Case | Input sequence | One row per observation |
 | --- | --- | --- |
 | intent | Use the four fixtures in turn 3, then close B. All jobs are machine roles in Erie. | confirmed and unknownDegree as sorted arrays of IDs |
-| adoption | Separate runs for site checks only and commits only. One non-admin sole owner. Four source-authored events at 3, 10, 17, 24 days before the same reference time. No visits. | fourStraightWeeks integer, beyondNightly array of four weekly counts oldest first, humanReturnProven boolean |
+| adoption | Separate runs for site checks only and commits only. One non-admin sole owner. Four source-authored events at 3, 10, 17, 24 days before the same reference time. No visits. | evidence and beyondNightly, each an array of four weekly counts oldest first, humanReturnProven boolean |
 | reuse | Save a closed market. Observe after save, failed refresh, confirmed reopening, identical refresh and removal. Count reopening events cumulatively in a test observer independent of the saved item. | changes integer, visible boolean for membership in Saved |
 | agency | Draft only, revoke key and try a read, retry same read. Observe after each operation. | sent integer, published boolean, allowed boolean for that operation |
 

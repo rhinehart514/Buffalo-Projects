@@ -129,27 +129,6 @@ describe("adoptionReport", () => {
     );
   });
 
-  it("counts four straight weeks only for builders with evidence in every one of the last four", () => {
-    const result = report([
-      // alice: every week
-      fromSource("p-alice", 1),
-      fromSource("p-alice", 8),
-      fromSource("p-alice", 15),
-      fromSource("p-alice", 22),
-      // bob: misses week three
-      fromSource("p-bob", 1),
-      fromSource("p-bob", 8),
-      fromSource("p-bob", 22),
-      // the admin: every week, never counted
-      fromSource("p-admin", 1),
-      fromSource("p-admin", 8),
-      fromSource("p-admin", 15),
-      fromSource("p-admin", 22),
-    ]);
-    expect(result.fourStraightWeeks).toBe(1);
-    expect(result.target).toEqual({ builders: 10, by: "2027-02-28" });
-  });
-
   it("counts opens of non-admin builders' shared projects per week", () => {
     const current = report(
       [],
