@@ -12,6 +12,8 @@ export interface Timed {
   readonly state: PlanStep["state"];
   readonly answer: PlanAnswer | null;
   readonly ready: boolean;
+  /** The day it was sent, or the first day it could be. */
+  readonly from: string;
   readonly allowUntil: string | null;
   /** Stated days from sending this until everything that needs it is back. */
   readonly tail: number;
@@ -171,6 +173,7 @@ export function scheduleOf(
       ready:
         state === "todo" &&
         (needs.get(rule.id) ?? []).every((id) => states.get(id) === "done"),
+      from: answer?.askedOn ?? from,
       allowUntil: cut || state === "done" || !rule.wait ? null : until,
       tail: tails.get(rule.id)?.days ?? 0,
       holds: tails.get(rule.id)?.holds ?? null,
@@ -184,16 +187,18 @@ export function scheduleOf(
   });
 
   const counted = steps.filter(({ theirs }) => theirs !== "no");
+  const sure = steps.filter(({ theirs }) => theirs === "yes");
   const refused = counted.some(({ state }) => state === "refused");
   return {
     way,
     steps,
     refused,
-    // A way that got a no has no day to wait for.
+    // A way that got a no has no day to wait for. One only maybe theirs
+    // doesn't move the day: most people it lists won't need it.
     allowUntil: refused
       ? null
-      : latest(counted.flatMap(({ allowUntil }) => allowUntil ?? [])),
-    untimed: counted.filter(({ rule, state }) => !rule.wait && state !== "done")
+      : latest(sure.flatMap(({ allowUntil }) => allowUntil ?? [])),
+    untimed: sure.filter(({ rule, state }) => !rule.wait && state !== "done")
       .length,
   };
 }

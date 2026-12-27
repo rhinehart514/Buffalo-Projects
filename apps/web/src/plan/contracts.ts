@@ -25,13 +25,15 @@ export const planStepSchema = z.object({
   /** What its office says about how long to allow; null when it doesn't. */
   wait: z.string().nullable(),
   state: z.enum(PLAN_STATES),
+  /** Only some people need it, and nothing they've said shows they do. */
+  maybe: z.boolean(),
   /** Can be started now: nothing it needs first is still open. */
   ready: z.boolean(),
   askedOn: z.iso.date().nullable(),
   answeredOn: z.iso.date().nullable(),
   note: z.string().nullable(),
   /** The day it was sent, or the first day it could be. */
-  from: z.iso.date().nullable().optional(),
+  from: z.iso.date(),
   /**
    * The day to allow until, from the day it was sent or from today. Null when
    * no office says how long, or it is done.

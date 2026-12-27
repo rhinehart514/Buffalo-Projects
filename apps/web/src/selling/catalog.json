@@ -1429,12 +1429,12 @@
     "answers": [
       {
         "status": "taking",
-        "deadline": "2027-03-27",
+        "deadline": "2027-03-26",
         "opensAt": null,
-        "text": "Apply by March 27, 2027.",
+        "text": "Its page says Friday, March 27, 2027. That day is a Saturday, so send it by March 26.",
         "season": {
           "label": "the 2027 sale",
-          "until": "2027-03-27"
+          "until": "2027-03-26"
         },
         "source": {
           "kind": "page",

@@ -82,6 +82,11 @@ describe("the Water Authority's list", () => {
       BidLayoutError,
     );
     expect(() => parseEcwa("<p>Bid Opportunities</p>")).toThrow(BidLayoutError);
+    // The heading put in a box of its own leaves its bids elsewhere on the page.
+    const at = ecwa.indexOf('<div class="row">\n');
+    expect(() =>
+      parseEcwa(`${header}</div></div><div>${ecwa.slice(at)}</div>`),
+    ).toThrow(BidLayoutError);
   });
 });
 
@@ -128,6 +133,23 @@ describe("the Sewer Authority's feed", () => {
     expect(parseSewer(xml).map((listing) => listing.closesOn)).toEqual([
       closesOn,
     ]);
+  });
+
+  it.each([
+    [
+      "at City Hall. A site visit is January 5, 2027. Bids are due January 20, 2027.",
+      0,
+    ],
+    [
+      "until January 5, 2027. The date has been extended to January 20, 2027.",
+      0,
+    ],
+    ["until January 20, 2027. No bid may be withdrawn for 45 days.", 1],
+  ])("doesn’t take another day for the deadline: %s", (said, count) => {
+    const post = (body: string) =>
+      `<item><title>Bid</title><link>https://buffalosewer.org/a/</link><content:encoded><![CDATA[<p>${body}</p>]]></content:encoded></item>`;
+    const xml = `${post("Sealed bids will be received until May 1, 2026")}${post(`Sealed bids will be received ${said}`)}`;
+    expect(parseSewer(xml)).toHaveLength(1 + count);
   });
 
   it("fails when no post can be read or the feed is gone", () => {

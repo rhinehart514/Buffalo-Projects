@@ -251,7 +251,7 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 
 **`buffalo.week`** (`GET /api/week`) is read-only and needs the person's own sign-in or a key that may read. It returns what their `/saved` page shows: each saved search's rows from the last two weeks, their last look as `since`, new matches a day for twelve weeks, saved things whose listing changed or came down (or that we can’t check right now, marked `unchecked`), and the jobs whose apply link they opened, each with what the jobs record says now (open, closed, reposted, pay posted, pay changed), where it was read, when it was checked, and the person's own mark (`heard-back` or `closed`). Hiding a row, answering "did you apply", marking and forgetting are the person's own (`PUT /api/week`, sign-in only). Rules: [architecture](architecture.md#saved).
 
-**`buffalo.scout`** (`/api/projects/:id/scout`, gated off by `PROJECT_SCOUT_OPEN`) reads what fits one project, sets what to look for (`look`), or keeps who your person asked and what came back (`answer`). It never says they qualify, and only a person says their answer may count for others. Rules: [architecture](architecture.md#what-fits-a-project).
+**`buffalo.scout`** (`/api/projects/:id/scout`, gated off by `PROJECT_SCOUT_OPEN`) reads what fits one project and, once it says which product it sells, the dated plan to a first sale (`plan`); sets what to look for (`look`), or keeps who your person asked and what came back (`answer`). It never says they qualify, and only a person says their answer may count for others. Rules: [architecture](architecture.md#what-fits-a-project).
 
 ### What is new for a person
 

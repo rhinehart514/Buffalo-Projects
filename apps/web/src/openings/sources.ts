@@ -16,5 +16,9 @@ export async function readOpeningSources(
     kinds.includes("event") ? readEventContext(todayIso(now)) : null,
     kinds.includes("bid") ? readOpenBids(now) : undefined,
   ]);
-  return { events: events?.events ?? [], bids };
+  return {
+    events: events?.events ?? [],
+    bids: bids?.bids,
+    unanswered: bids && !bids.whole ? ["bid"] : [],
+  };
 }

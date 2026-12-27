@@ -95,10 +95,14 @@ describe("open public work", () => {
     expect(answered).toBe(2);
   });
 
-  it("is undefined, never empty, when every source fails", async () => {
+  it("says when a source failed, so none is never taken for all", async () => {
     const down = fetchText(Object.values(BID_PAGES));
-    expect(await readOpenBids(NOW, down)).toBeUndefined();
-    expect(await readOpenBids(NOW, fetchText())).toHaveLength(6);
+    expect(await readOpenBids(NOW, down)).toEqual({ bids: [], whole: false });
+    const one = await readOpenBids(NOW, fetchText([BID_PAGES.erie]));
+    expect(one.whole).toBe(false);
+    const all = await readOpenBids(NOW, fetchText());
+    expect(all.whole).toBe(true);
+    expect(all.bids).toHaveLength(6);
   });
 });
 

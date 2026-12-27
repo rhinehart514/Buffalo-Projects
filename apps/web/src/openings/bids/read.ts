@@ -146,11 +146,11 @@ export async function readBidSources(
   };
 }
 
-/** Public work open now, from the agencies' own pages; undefined when none answered. */
+/** Public work open now, and whether every agency's page could be read. */
 export async function readOpenBids(
   now: Date,
   reads?: BidReads,
-): Promise<Opening[] | undefined> {
-  const { bids, answered } = await readBidSources(now, reads);
-  return answered ? bids : undefined;
+): Promise<{ bids: Opening[]; whole: boolean }> {
+  const { bids, answered, asked } = await readBidSources(now, reads);
+  return { bids, whole: answered === asked };
 }

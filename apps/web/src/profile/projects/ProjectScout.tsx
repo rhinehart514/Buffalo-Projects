@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { takeOver } from "./keepPlan";
 import styles from "./ProjectScout.module.css";
 import { useScout } from "./scoutClient";
 import { AskedSheet, LookSheet } from "./ScoutSheets";
@@ -18,6 +19,7 @@ import {
   type Opening as FoundOpening,
   type OpeningKind,
 } from "@/openings/contracts";
+import { PlanView } from "@/plan/PlanView";
 import { chatgptSteps } from "@/profile/public/record/agentClients";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import {
@@ -26,13 +28,19 @@ import {
   type ScoutOthers,
   type ScoutView,
 } from "@/scout/contracts";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 /*
  * What fits a project in Buffalo today, from what its people said to look
  * for, and who they asked. Each row says only what its source says. Who said
  * yes is what a person typed, so it stays out of Facts and Stage.
  */
+
+/** What the day on one is, where it isn't when it closes. */
+const WHEN: Partial<Record<OpeningKind, string>> = {
+  event: "",
+  class: "Next ",
+};
 
 /** Openings of one kind shown at first. */
 const SHOWN = 4;
@@ -64,7 +72,18 @@ export function ProjectScout({
   }
   const mine = (key: string) =>
     view?.answers.find((answer) => answer.key === key && answer.mine);
-  const listed = new Set(view?.openings.map(({ key }) => key));
+  const plan = view?.plan ?? null;
+  // The plan carries its own steps and places; the rest is listed under it.
+  const planned = new Set(
+    plan
+      ? [
+          ...plan.ways.flatMap(({ steps }) => steps.map(({ key }) => key)),
+          ...plan.places.map(({ opening }) => opening.key),
+        ]
+      : [],
+  );
+  const besides = view?.openings.filter(({ key }) => !planned.has(key)) ?? [];
+  const listed = new Set([...besides.map(({ key }) => key), ...planned]);
   const past = view?.answers.filter(({ key }) => !listed.has(key)) ?? [];
 
   return (
@@ -74,8 +93,10 @@ export function ProjectScout({
     >
       <SectionHead
         id="scout-head"
-        title="What fits"
-        count={view?.look ? view.openings.length + view.more : undefined}
+        title={plan ? "Your first sale" : "What fits"}
+        count={
+          view?.look && !plan ? view.openings.length + view.more : undefined
+        }
         aside={
           view?.canChange ? (
             <Button
@@ -83,7 +104,7 @@ export function ProjectScout({
               size="xs"
               onClick={() => setLooking(true)}
             >
-              {view.look ? "Change" : "Say what to look for"}
+              {view.look ? "Change" : "Say what you make"}
             </Button>
           ) : null
         }
@@ -92,10 +113,27 @@ export function ProjectScout({
         <>
           <p className={styles["quiet"]}>
             {view.look
-              ? `Looking for: ${view.look.making}`
-              : "Say once what you’re making. Grants, markets, events and agencies that buy it show up here as they open, each from its own source."}
+              ? plan
+                ? view.look.making
+                : `Looking for: ${view.look.making}`
+              : "Say what you make and see the way to a first sale: what to do first, how long it takes and where to sell. Grants, classes and events that fit show up here too."}
           </p>
-          {view.look && !view.openings.length ? (
+          {plan ? (
+            <PlanView
+              plan={plan}
+              today={todayIso()}
+              said={mine}
+              onAnswer={view.canChange ? setAsked : null}
+            />
+          ) : null}
+          {plan && besides.length ? (
+            <SectionHead
+              id="scout-besides"
+              title="What else fits"
+              count={besides.length}
+            />
+          ) : null}
+          {view.look && !plan && !view.openings.length ? (
             <p className={styles["quiet"]}>
               Nothing fits today. It’s checked again as the lists change.
             </p>
@@ -103,8 +141,14 @@ export function ProjectScout({
           {view.look?.kinds.map((kind) => (
             <Kind
               key={kind}
-              kind={kind}
-              view={view}
+              // The plan holds every place but the kitchens to make it in.
+              label={
+                plan && kind === "place"
+                  ? "Shared kitchens"
+                  : OPENING_KIND_LABELS[kind]
+              }
+              openings={besides.filter((opening) => opening.kind === kind)}
+              others={view.others}
               mine={mine}
               onAsk={view.canChange ? setAsked : null}
             />
@@ -166,7 +210,10 @@ export function ProjectScout({
           ) : (
             <LookSheet
               look={view.look}
-              onSave={scout.look}
+              onSave={async (look) => {
+                await scout.look(look);
+                await takeOver(look.product ?? null, scout.move);
+              }}
               onStop={scout.stop}
               onClose={() => setLooking(false)}
             />
@@ -178,29 +225,30 @@ export function ProjectScout({
 }
 
 function Kind({
-  kind,
-  view,
+  label,
+  openings,
+  others,
   mine,
   onAsk,
 }: {
-  kind: OpeningKind;
-  view: ScoutView;
+  label: string;
+  openings: readonly FoundOpening[];
+  others: ScoutView["others"];
   mine: (key: string) => ScoutAnswer | undefined;
   onAsk: ((about: Asked) => void) | null;
 }) {
   const [all, setAll] = useState(false);
-  const openings = view.openings.filter((opening) => opening.kind === kind);
   if (!openings.length) {
     return null;
   }
   const more = openings.length - SHOWN;
   return (
     <div className={styles["kind"]}>
-      <h3 className={styles["label"]}>{OPENING_KIND_LABELS[kind]}</h3>
+      <h3 className={styles["label"]}>{label}</h3>
       <ul className={styles["rows"]}>
         {(all ? openings : openings.slice(0, SHOWN)).map((opening) => (
           <li key={opening.key} className={styles["row"]}>
-            <Opening opening={opening} others={view.others[opening.key]} />
+            <Opening opening={opening} others={others[opening.key]} />
             <Said
               answer={mine(opening.key)}
               onAsk={onAsk && (() => onAsk(opening))}
@@ -259,9 +307,7 @@ function Opening({
       <Named title={title} from={organization} href={url ?? sourceUrl} />
       <span className={styles["facts"]}>{facts.join(" · ")}</span>
       <span className={styles["meta"]}>
-        {closesOn
-          ? `${kind === "event" ? "" : "Closes "}${shortDay(closesOn)} · `
-          : null}
+        {closesOn ? `${WHEN[kind] ?? "Closes "}${shortDay(closesOn)} · ` : null}
         {sourceUrl ? <a href={sourceUrl}>Source</a> : "Source not linked"}
         {opening.checkedAt ? `, checked ${shortDay(opening.checkedAt)}` : null}
       </span>

@@ -1,4 +1,4 @@
-import type { Goal, Opening, Standing } from "./contracts";
+import type { Goal, Opening, OpeningKind, Standing } from "./contracts";
 
 import type { PublishedEvent } from "@/events/schema";
 import type { FundingProgram } from "@/funding/contracts";
@@ -10,8 +10,13 @@ import type { PlaceToday } from "@/selling/catalog";
 /** What the kinds are read from. A kind kept in the repo needs nothing here. */
 export interface OpeningSources {
   readonly events: readonly PublishedEvent[];
-  /** Public work open now, read live; absent when its sources didn't answer. */
+  /** Public work open now, read live. */
   readonly bids?: readonly Opening[] | undefined;
+  /**
+   * Kinds with a source that didn't answer: one of these that isn't listed
+   * may still be open.
+   */
+  readonly unanswered?: readonly OpeningKind[] | undefined;
   /** The live lists unless a test names its own. */
   readonly programs?: readonly FundingProgram[] | undefined;
   readonly places?: readonly PlaceToday[] | undefined;

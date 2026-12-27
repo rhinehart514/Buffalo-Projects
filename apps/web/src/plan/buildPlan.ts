@@ -66,7 +66,7 @@ function whoOf({ who, place }: StepRule): string | null {
 }
 
 function stepOf(timed: Timed, by: string | null): PlanStep {
-  const { rule, state, answer, ready, allowUntil, tail } = timed;
+  const { rule, state, answer, ready, from, allowUntil, tail, theirs } = timed;
   const said = [rule.what, rule.who, rule.cost, rule.wait].flatMap((each) =>
     each ? [each.source] : [],
   );
@@ -79,10 +79,12 @@ function stepOf(timed: Timed, by: string | null): PlanStep {
     cost: rule.cost?.text ?? null,
     wait: rule.wait?.text ?? null,
     state,
+    maybe: theirs !== "yes",
     ready,
     askedOn: answer?.askedOn ?? null,
     answeredOn: answer?.answeredOn ?? null,
     note: answer?.note ?? null,
+    from,
     allowUntil,
     sendBy: by && state === "todo" ? addDays(by, -tail) : null,
     applyUrl: rule.applyUrl,

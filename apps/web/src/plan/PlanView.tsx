@@ -2,7 +2,14 @@
 
 import { type CSSProperties, useState } from "react";
 
-import type { Plan, PlanPlace, PlanStep, PlanWay } from "./contracts";
+import type {
+  Plan,
+  PlanAnswer,
+  PlanPlace,
+  PlanStep,
+  PlanWay,
+} from "./contracts";
+import { planCalendar, planDays } from "./planCalendar";
 import styles from "./PlanView.module.css";
 
 import { SectionHead } from "@/components/patterns/PageHead";
@@ -31,16 +38,26 @@ const day = (iso: string) =>
 const longDay = (iso: string) =>
   formatBuffaloDate(iso, { month: "long", year: undefined });
 
+/** Short enough to sit side by side on a phone. */
+const WAY_WORDS: Record<PlanWay["way"], string> = {
+  any: "Any way",
+  home: "At home",
+  kitchen: "Licensed kitchen",
+};
+
 /** Places shown in each group at first. */
 const SHOWN = 4;
 
 export function PlanView({
   plan,
   today,
+  said,
   onAnswer,
 }: {
   plan: Plan;
   today: string;
+  /** What they told us came back, by the key it was about. */
+  said: (key: string) => PlanAnswer | undefined;
   /** Null for someone who can only read. */
   onAnswer: ((about: PlanAbout) => void) | null;
 }) {
@@ -58,7 +75,7 @@ export function PlanView({
 
   return (
     <div className={styles["plan"]}>
-      {way ? <Headline way={way} by={plan.by} today={today} /> : null}
+      {way ? <Headline plan={plan} way={way} today={today} /> : null}
       {barred.map(({ title, why }) => (
         <p key={title} className={styles["barred"]}>
           <strong>{why.text}</strong>{" "}
@@ -74,6 +91,7 @@ export function PlanView({
           place={plan.places.find(
             ({ opening }) => opening.key === plan.next?.key,
           )}
+          answer={said(plan.next.key)}
           onAnswer={onAnswer && about ? () => onAnswer(about) : null}
         />
       ) : null}
@@ -84,8 +102,8 @@ export function PlanView({
           options={open.map((each) => ({
             value: each.way,
             label: each.allowUntil
-              ? `${each.title}, ${day(each.allowUntil)}`
-              : each.title,
+              ? `${WAY_WORDS[each.way]}, ${day(each.allowUntil)}`
+              : WAY_WORDS[each.way],
           }))}
           value={way.way}
           onValueChange={setPicked}
@@ -94,7 +112,7 @@ export function PlanView({
       {way?.steps.length ? (
         <Road way={way} by={plan.by} today={today} onAnswer={onAnswer} />
       ) : null}
-      <Places places={plan.places} onAnswer={onAnswer} />
+      <Places places={plan.places} said={said} onAnswer={onAnswer} />
     </div>
   );
 }
@@ -110,40 +128,73 @@ function aboutOf(plan: Plan, key: string): PlanAbout | null {
   );
 }
 
+/** Gives them a file their calendar opens; nothing is sent anywhere. */
+function keepDays(plan: Plan, today: string) {
+  const url = URL.createObjectURL(
+    new Blob([planCalendar(plan, today, new Date())], {
+      type: "text/calendar",
+    }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "first-sale.ics";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 function Headline({
+  plan,
   way: { steps, allowUntil, untimed },
-  by,
   today,
 }: {
+  plan: Plan;
   way: PlanWay;
-  by: string | null;
   today: string;
 }) {
-  const left = steps.filter(({ state }) => state !== "done").length;
+  const { by } = plan;
+  const days = planDays(plan, today).length;
+  const left = steps.filter(
+    ({ state, maybe }) => state !== "done" && !maybe,
+  ).length;
+  const no = steps.find(({ state, maybe }) => state === "refused" && !maybe);
   const late = by && allowUntil ? dayNumber(allowUntil) - dayNumber(by) : null;
   return (
     <header className={styles["head"]}>
       <p className={styles["date"]}>
-        {allowUntil
-          ? `Allow until ${longDay(allowUntil)}`
-          : left
-            ? `${counted(left, "step")} left`
-            : "Ready to sell"}
+        {no
+          ? `${no.title}: they said no`
+          : allowUntil
+            ? `Plan on ${longDay(allowUntil)}`
+            : left
+              ? `${counted(left, "step")} left`
+              : "Ready to sell"}
       </p>
       <p className={styles["under"]}>
-        {!left
-          ? "Every step here is done."
-          : allowUntil
-            ? late === null
-              ? `${counted(dayNumber(allowUntil) - dayNumber(today), "day")}, by the times the offices give themselves.`
-              : late > 0
-                ? `That is ${counted(late, "day")} after ${longDay(by ?? allowUntil)}, by the times the offices give themselves.`
-                : `In time for ${longDay(by ?? allowUntil)}, by the times the offices give themselves.`
-            : "None of their offices says how long it takes."}
+        {no
+          ? (no.note ?? "")
+          : !left
+            ? "Every step here is done."
+            : allowUntil
+              ? late === null
+                ? `${counted(dayNumber(allowUntil) - dayNumber(today), "day")}, by the times the offices give themselves.`
+                : late > 0
+                  ? `That is ${counted(late, "day")} after ${longDay(by ?? allowUntil)}, by the times the offices give themselves.`
+                  : `In time for ${longDay(by ?? allowUntil)}, by the times the offices give themselves.`
+              : "None of their offices says how long it takes."}
         {left && allowUntil && untimed
           ? ` ${counted(untimed, "step")} ${untimed === 1 ? "gives" : "give"} no time, so ${untimed === 1 ? "it isn’t" : "they aren’t"} counted.`
           : null}
       </p>
+      {days ? (
+        <Button
+          className={styles["keep"]}
+          variant="link"
+          size="xs"
+          onClick={() => keepDays(plan, today)}
+        >
+          Put {days === 1 ? "the day" : `these ${days} days`} in my calendar
+        </Button>
+      ) : null}
     </header>
   );
 }
@@ -153,11 +204,13 @@ function Next({
   next,
   step,
   place,
+  answer,
   onAnswer,
 }: {
   next: NonNullable<Plan["next"]>;
   step: PlanStep | undefined;
   place: PlanPlace | undefined;
+  answer: PlanAnswer | undefined;
   onAnswer: (() => void) | null;
 }) {
   const href =
@@ -165,7 +218,6 @@ function Next({
     step?.sources[0]?.url ??
     place?.opening.sourceUrl ??
     place?.opening.url;
-  const asked = step?.state === "waiting";
   return (
     <section className={styles["next"]} aria-labelledby="plan-next">
       <div className={styles["nextWords"]}>
@@ -173,17 +225,25 @@ function Next({
           <span className={styles["nextLabel"]}>Next</span> {next.title}
         </h3>
         <p className={styles["why"]}>{next.why}</p>
-        {step?.cost ? <p className={styles["cost"]}>{step.cost}</p> : null}
+        {step?.state === "todo"
+          ? [step.who, step.cost].map((line) =>
+              line ? (
+                <p key={line} className={styles["cost"]}>
+                  {line}
+                </p>
+              ) : null,
+            )
+          : null}
       </div>
       <div className={styles["moves"]}>
         {href ? (
           <ButtonLink href={href} target="_blank" rel="noreferrer">
-            {step?.applyUrl ? "Open the form" : "Open their page"}
+            Open their page
           </ButtonLink>
         ) : null}
         {onAnswer ? (
           <Button variant="secondary" onClick={onAnswer}>
-            {asked ? "They answered" : step ? "I sent it" : "I asked them"}
+            {step ? stepMove(step) : placeMove(answer)}
           </Button>
         ) : null}
       </div>
@@ -215,6 +275,8 @@ function Road({
   today: string;
   onAnswer: ((about: PlanAbout) => void) | null;
 }) {
+  const steps = way.steps.filter(({ maybe }) => !maybe);
+  const some = way.steps.filter(({ maybe }) => maybe);
   const starts = way.steps.flatMap(({ askedOn }) => askedOn ?? []);
   const start = [today, ...starts].sort()[0] ?? today;
   const ends = [by, way.allowUntil, addDays(today, 28)].filter(
@@ -225,14 +287,13 @@ function Road({
   const span = Math.max(1, (dayNumber(end) - dayNumber(start)) * 1.04);
   const at = (iso: string) =>
     `${((dayNumber(iso) - dayNumber(start)) / span) * 100}%`;
-  const months = monthsBetween(start, end);
+  // One too near today would print over its word.
+  const months = monthsBetween(start, end).filter(
+    (mark) => Math.abs(dayNumber(mark) - dayNumber(today)) / span > 0.14,
+  );
   return (
     <section aria-labelledby="plan-road">
-      <SectionHead
-        id="plan-road"
-        title="The road there"
-        count={way.steps.length}
-      />
+      <SectionHead id="plan-road" title="The road there" count={steps.length} />
       <ol
         className={styles["road"]}
         // SAFETY: custom properties aren't in CSSProperties.
@@ -261,13 +322,26 @@ function Road({
             ))}
           </span>
         </li>
-        {way.steps.map((step) => (
+        {steps.map((step) => (
           <Step
             key={step.key}
             step={step}
             today={today}
             at={at}
             wanted={by}
+            onAnswer={onAnswer}
+          />
+        ))}
+        {some.length ? (
+          <li className={styles["some"]}>Only some people need these</li>
+        ) : null}
+        {some.map((step) => (
+          <Step
+            key={step.key}
+            step={step}
+            today={today}
+            at={at}
+            wanted={null}
             onAnswer={onAnswer}
           />
         ))}
@@ -290,7 +364,7 @@ function stateWords(step: PlanStep): string {
     case "refused":
       return "They said no";
     case "waiting":
-      return step.askedOn ? `Sent ${day(step.askedOn)}` : "Sent";
+      return step.askedOn ? `Started ${day(step.askedOn)}` : "Started";
     case "todo":
       return step.ready ? "Start any time" : "After the one before";
   }
@@ -309,7 +383,7 @@ function Step({
   wanted: string | null;
   onAnswer: ((about: PlanAbout) => void) | null;
 }) {
-  const from = step.askedOn ?? step.from ?? today;
+  const { from } = step;
   const until = step.state === "done" ? step.answeredOn : step.allowUntil;
   const missed = Boolean(
     wanted && step.sendBy && step.sendBy < today && step.state === "todo",
@@ -320,7 +394,9 @@ function Step({
         <div className={styles["row"]}>
           <Collapsible.Trigger className={styles["name"]}>
             <span className={styles["title"]}>{step.title}</span>
-            <span className={styles["office"]}>{step.organization}</span>
+            <span className={styles["office"]}>
+              {step.maybe && step.who ? step.who : step.organization}
+            </span>
           </Collapsible.Trigger>
           <span className={styles["track"]}>
             {until && until > from ? (
@@ -358,11 +434,7 @@ function Step({
               disabled={step.state === "todo" && !step.ready}
               onClick={() => onAnswer(step)}
             >
-              {step.state === "todo"
-                ? "I sent it"
-                : step.state === "waiting"
-                  ? "They answered"
-                  : "Change"}
+              {stepMove(step)}
             </Button>
           ) : null}
         </div>
@@ -403,15 +475,19 @@ const WHEN_WORDS: Record<PlanPlace["when"], string> = {
   now: "Taking sellers now",
   opens: "Opens later",
   ask: "Ask them: their page doesn’t say",
-  "closes-first": "Closes before you’d be ready",
+  "closes-first": "Applications close before your steps are done",
 };
 const WHEN_ORDER = ["now", "opens", "ask", "closes-first"] as const;
 
+type Said = (key: string) => PlanAnswer | undefined;
+
 function Places({
   places,
+  said,
   onAnswer,
 }: {
   places: readonly PlanPlace[];
+  said: Said;
   onAnswer: ((about: PlanAbout) => void) | null;
 }) {
   if (!places.length) {
@@ -430,6 +506,7 @@ function Places({
             key={when}
             title={WHEN_WORDS[when]}
             places={places.filter((each) => each.when === when)}
+            said={said}
             onAnswer={onAnswer}
           />
         ))}
@@ -441,10 +518,12 @@ function Places({
 function PlaceGroup({
   title,
   places,
+  said,
   onAnswer,
 }: {
   title: string;
   places: readonly PlanPlace[];
+  said: Said;
   onAnswer: ((about: PlanAbout) => void) | null;
 }) {
   const [all, setAll] = useState(false);
@@ -475,21 +554,33 @@ function PlaceGroup({
                 {[
                   opening.opensOn ? `Opens ${day(opening.opensOn)}` : null,
                   opening.closesOn ? `Closes ${day(opening.closesOn)}` : null,
-                  ...(opening.contacts ?? []).map(({ value }) => value),
                 ]
                   .filter(Boolean)
                   .join(" · ")}
               </span>
+              <span className={styles["contacts"]}>
+                {(opening.contacts ?? []).map(({ kind, value }) => (
+                  <a
+                    key={value}
+                    href={`${kind === "email" ? "mailto" : "tel"}:${value}`}
+                  >
+                    {value}
+                  </a>
+                ))}
+              </span>
             </div>
-            {onAnswer ? (
-              <Button
-                variant="secondary"
-                size="xs"
-                onClick={() => onAnswer(opening)}
-              >
-                I asked them
-              </Button>
-            ) : null}
+            <div className={styles["placeSaid"]}>
+              <SaidWord answer={said(opening.key)} />
+              {onAnswer ? (
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => onAnswer(opening)}
+                >
+                  {placeMove(said(opening.key))}
+                </Button>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>
@@ -504,5 +595,33 @@ function PlaceGroup({
         </Button>
       ) : null}
     </div>
+  );
+}
+
+const stepMove = ({ state }: PlanStep) =>
+  state === "todo"
+    ? "I’ve started"
+    : state === "waiting"
+      ? "They answered"
+      : "Change";
+const placeMove = (answer: PlanAnswer | undefined) =>
+  !answer ? "I asked them" : answer.said ? "Change" : "They answered";
+
+function SaidWord({ answer }: { answer: PlanAnswer | undefined }) {
+  if (!answer) {
+    return null;
+  }
+  return (
+    <StatusWord
+      status={
+        answer.said === "yes" ? "done" : answer.said ? "idle" : "building"
+      }
+    >
+      {answer.said === "yes"
+        ? "They said yes"
+        : answer.said
+          ? "They said no"
+          : `Asked ${day(answer.askedOn)}`}
+    </StatusWord>
   );
 }

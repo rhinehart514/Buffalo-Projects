@@ -271,36 +271,6 @@
     "contacts": []
   },
   {
-    "id": "cornell-client",
-    "title": "Sign up with Cornell's food center",
-    "organization": "Cornell Food Venture Center",
-    "products": ["sauce"],
-    "way": "kitchen",
-    "effect": "do",
-    "place": null,
-    "after": [],
-    "who": null,
-    "cost": {
-      "text": "$30 once, for a New York business.",
-      "source": {
-        "quote": "New York state business $30 one time fee",
-        "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
-        "checkedAt": "2026-12-26"
-      }
-    },
-    "wait": null,
-    "what": {
-      "text": "State and federal regulators recognize this center, and it helps people with food businesses.",
-      "source": {
-        "quote": "The Cornell Food Venture Center (CFVC) is recognized as a Processing Authority by state and federal regulatory agencies. CFVC provides education and comprehensive technical assistance to food entrepreneurs",
-        "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
-        "checkedAt": "2026-12-26"
-      }
-    },
-    "applyUrl": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
-    "contacts": []
-  },
-  {
     "id": "sauce-recipe-review",
     "title": "Have your recipe checked for safety",
     "organization": "Cornell Food Venture Center",
@@ -308,7 +278,7 @@
     "way": "kitchen",
     "effect": "do",
     "place": null,
-    "after": ["cornell-client"],
+    "after": [],
     "who": {
       "text": "The state requires this, also called a scheduled process, for any food that needs a controlled step to be safe.",
       "source": {
@@ -318,7 +288,7 @@
       }
     },
     "cost": {
-      "text": "$95 a product, or $190 for the faster service, for a New York business.",
+      "text": "$95 a product, or $190 for the faster service, plus $30 your first time, for a New York business.",
       "source": {
         "quote": "New York state business $95 per product / $190 per product (expedited)",
         "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",

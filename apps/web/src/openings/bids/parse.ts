@@ -186,6 +186,15 @@ export function parseEcwa(html: string): BidListing[] {
     throw new BidLayoutError("ECWA's list of bids is not where it was");
   }
   const items = children(list).filter((child) => child !== header);
+  // The header moved away from its rows: a page that still names a bid isn't empty.
+  if (
+    !items.length &&
+    rows.some(
+      (row) => row !== header && /Opening Date\D{0,20}\d/u.test(text(row)),
+    )
+  ) {
+    throw new BidLayoutError("ECWA's bids are not under their heading");
+  }
   return readRows("ECWA", items, (item) => {
     const link = tags(item, "h4")[0];
     const title = link ? text(link) : "";
@@ -222,9 +231,12 @@ const tagged = (xml: string, tag: string) =>
 
 /** The sentence a sealed-bid notice opens with, and the date inside it. */
 const SEALED = new RegExp(
-  `sealed bids\\b.{0,250}?\\breceived\\b.{0,400}?(${WRITTEN})`,
+  `sealed bids\\b.{0,250}?\\breceived\\b(.{0,400}?)(${WRITTEN})`,
   "iu",
 );
+/** Words that mean the first date isn't, or is no longer, when bids are due. */
+const OTHER_DAY = /\b(?:site visit|walk-?through|tour|inspection of)\b/iu;
+const MOVED = /\b(?:extended|rescheduled|revised (?:bid|due|opening))\b/iu;
 
 /**
  * The Sewer Authority's feed has no date field, and its post date is not a
@@ -244,15 +256,19 @@ export function parseSewer(xml: string): BidListing[] {
     const body = text(parse(tagged(item, "content:encoded")));
     // A meeting before bidding has a date of its own.
     const notice = body.split(/pre-?bid/iu)[0] ?? "";
-    const written = SEALED.exec(notice)?.[1];
-    const closesOn = written ? writtenDay(written) : null;
+    const [, between = "", written] = SEALED.exec(notice) ?? [];
+    const closesOn =
+      written && !OTHER_DAY.test(between) ? writtenDay(written) : null;
     return {
       day: closesOn,
       listing:
         closesOn &&
         title &&
         link.startsWith("https://buffalosewer.org/") &&
-        !CALLED_OFF.test(`${title} ${body}`)
+        !CALLED_OFF.test(title) &&
+        // "No bid may be withdrawn" is in every notice's small print.
+        !CALLED_OFF.test(body.replace(/\bwithdrawn\b/giu, "")) &&
+        !MOVED.test(body)
           ? {
               id: link,
               title,

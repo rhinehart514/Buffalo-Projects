@@ -48,14 +48,6 @@ const lengthOf = (days: number) =>
     ? counted(days / 7, "week")
     : counted(days, "day");
 
-/** How long its office says, as the end of "The state …". */
-const timeSaid = ({ days, means }: NonNullable<StepRule["wait"]>) =>
-  ({
-    "up-to": `says to allow up to ${lengthOf(days)}`,
-    about: `says it takes about ${lengthOf(days)}`,
-    before: `wants it at least ${lengthOf(days)} ahead`,
-  })[means];
-
 const counts = ({ steps }: Schedule) =>
   steps.filter(({ theirs }) => theirs !== "no");
 /**
@@ -136,7 +128,8 @@ function overdue(ways: readonly Schedule[], { today }: Asking): Next {
     title: `Ask ${rule.organization} where it stands`,
     why: sentences(
       `${rule.title}: you sent it ${day(answer.askedOn)}`,
-      `${rule.organization} ${timeSaid(late.rule.wait)}, and that passed ${day(allowUntil)}`,
+      late.rule.wait.text,
+      `That passed ${day(allowUntil)}`,
     ),
   };
 }
@@ -160,19 +153,18 @@ function whyStep(
   const several = line.filter(({ wait }) => wait).length > 1;
   const decides =
     tail > 0 && addDays(today, tail) === way.allowUntil
-      ? `, so this decides your date${undecided ? IF_THIS_WAY[rule.way] : ""}`
-      : "";
+      ? `This decides your date${undecided ? IF_THIS_WAY[rule.way] : ""}`
+      : null;
   const sendBy = by && tail > 0 ? addDays(by, -tail) : null;
   const no = refused
     .flatMap(counts)
     .find(({ state }) => state === "refused")?.rule;
   return sentences(
     no && `${no.title} came back no, and this way is still open`,
-    timed.wait
-      ? timed === rule
-        ? `${rule.organization} ${timeSaid(timed.wait)}${decides}`
-        : `It comes before “${timed.title}”. ${timed.organization} ${timeSaid(timed.wait)}${decides}`
-      : `${rule.organization} doesn’t say how long it takes, so ask when you start`,
+    timed !== rule && `It comes before “${timed.title}”.`,
+    timed.wait?.text ??
+      `${rule.organization} doesn’t say how long it takes, so ask when you start`,
+    decides,
     several && `Adding up each office’s time, that’s ${lengthOf(tail)}`,
     by !== null &&
       by < today &&
@@ -183,7 +175,6 @@ function whyStep(
       (sendBy >= today
         ? `To sell by ${day(by)}, start it by ${day(sendBy)}`
         : `To sell by ${day(by)} it had to be started by ${day(sendBy)}. Ask if it can go faster, or pick a later day`),
-    rule.who && `Who it’s for: ${rule.who.text}`,
     rule.place !== null && `This one is for ${PLACE_NAMES[rule.place]}`,
   );
 }
@@ -231,7 +222,8 @@ function aPlace(ways: readonly Schedule[], asking: Asking): Next {
     state === "todo" ? [rule.title] : [],
   );
   const check =
-    maybe.length > 0 && `See first if you need this: ${listOf(maybe)}`;
+    maybe.length > 0 &&
+    `Check first whether you need to: ${listOf(maybe.map((title) => title.charAt(0).toLowerCase() + title.slice(1)))}`;
   const said = ({ opening }: PlanPlace) => asking.answers.get(opening.key);
   const booked = asking.places.find((place) => said(place)?.said === "yes");
   if (booked) {

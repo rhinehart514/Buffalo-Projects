@@ -162,14 +162,14 @@ it("says a saved one is off the list, and closed once its day passes", async () 
 it("says we couldn’t check, never gone, when a source doesn’t answer", async () => {
   await save(list("bid").key);
   listed.clear();
-  // Missing from a live list before its day: one of its sources may be down.
+  // Every source answered, and it isn't listed: any kind says so, a new one too.
   expect((await saved())[0]).toMatchObject({
-    changed: [],
-    missing: { state: "unchecked" },
+    changed: ["closed or no longer listed"],
+    missing: { state: "closed" },
   });
   vi.mocked(sources.readOpeningSources).mockResolvedValue({
     events: [],
-    bids: undefined,
+    unanswered: ["bid"],
   });
   vi.setSystemTime(new Date("2027-02-02T12:00:00Z"));
   const [item] = await saved();

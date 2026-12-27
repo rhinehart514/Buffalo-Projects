@@ -26,10 +26,7 @@ const said = (place: PlaceToday, field: string) =>
   place.facts.filter((fact) => fact.field === field).map(({ text }) => text);
 
 export const place = defineKind<PlaceToday>({
-  list: ({ today, sources }) =>
-    (sources.places ?? listSellingPlaces(today)).filter(
-      ({ status }) => status !== "not-now",
-    ),
+  list: ({ today, sources }) => sources.places ?? listSellingPlaces(today),
   opening: (item) =>
     standing(
       {
@@ -57,7 +54,8 @@ export const place = defineKind<PlaceToday>({
       item.answer?.season?.until ?? "",
     ),
   fit: (item, { goal }) => {
-    if (goal.product === "service") {
+    // Still listed for whoever saved it, but not something to ask about now.
+    if (item.status === "not-now" || goal.product === "service") {
       return null;
     }
     if (!goal.goods) {

@@ -135,9 +135,7 @@ describe("the ways to make it", () => {
       barred: null,
     });
     expect(made.next).toMatchObject({ key: "step:tax", title: "Do tax" });
-    expect(made.next?.why).toBe(
-      "Office of tax wants it at least 20 days ahead, so this decides your date.",
-    );
+    expect(made.next?.why).toBe("Allow 20 days. This decides your date.");
   });
 
   it("is home and a kitchen for baked goods, each with its own date", () => {
@@ -161,7 +159,7 @@ describe("the ways to make it", () => {
     // The course has no time of its own; what it holds up has the longest.
     expect(made.next?.key).toBe("step:course");
     expect(made.next?.why).toBe(
-      "It comes before “Do register”. Office of register says to allow up to 16 weeks, so this decides your date if you make it at home.",
+      "It comes before “Do register”. Allow 112 days. This decides your date if you make it at home.",
     );
     expect(JSON.stringify(made)).not.toMatch(/recommend|best|qualif/iu);
   });
@@ -182,7 +180,7 @@ describe("the ways to make it", () => {
     expect(made.next?.key).toBe("step:review");
     // Two offices, one after the other: the reason names the sum too.
     expect(made.next?.why).toContain(
-      "It comes before “Do licence”. Office of licence says it takes about 60 days, so this decides your date. Adding up each office’s time, that’s 102 days.",
+      "It comes before “Do licence”. Allow 60 days. This decides your date. Adding up each office’s time, that’s 102 days.",
     );
   });
 
@@ -345,7 +343,7 @@ describe("what came back", () => {
     expect(sent("2026-12-05").next).toEqual({
       key: "step:tax",
       title: "Ask Office of tax where it stands",
-      why: "Do tax: you sent it Dec 5. Office of tax wants it at least 20 days ahead, and that passed Dec 25.",
+      why: "Do tax: you sent it Dec 5. Allow 20 days. That passed Dec 25.",
     });
     // No stated time is never late.
     expect(sent("2026-01-01", [rule({ id: "tax" })]).next).toBeNull();
@@ -390,7 +388,7 @@ describe("what came back", () => {
         key: "place:east",
         title: "Apply to The east market",
       });
-      expect(move?.why).toContain("See first if you need this");
+      expect(move?.why).toContain("Check first whether you need to");
       expect(
         next(licensed, taxed, sentHome, heard("place:east", "yes"))?.title,
       ).toBe("You’re booked at The east market");
@@ -439,7 +437,7 @@ describe("what came back", () => {
     const start = plan({ rules, places: [place("east")] });
     expect(start.next).toMatchObject({ key: "place:east" });
     expect(start.next?.why).toContain(
-      "See first if you need this: Do niagara-name and Do erie-name.",
+      "Check first whether you need to: do niagara-name and do erie-name.",
     );
     expect(plan({ rules }).next?.key).toBe("step:niagara-name");
     const made = plan({

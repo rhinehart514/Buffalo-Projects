@@ -141,7 +141,8 @@ function statusChanged(
       : "ask them when it opens";
   }
   if (current.status === "ask") {
-    return "no longer says it’s open";
+    // The same: the season we read may have run out, not the page changed.
+    return "ask them if it’s still open";
   }
   // "later" also covers one that stopped for now, with no day to open again.
   return current.opensOn ? "now says it opens later" : "not open now";

@@ -1,0 +1,59 @@
+/* One sentence to fill in, then the plan it makes. */
+
+.desk {
+  display: grid;
+  gap: calc(var(--spacing) * 10);
+  min-width: 0;
+  padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 16);
+}
+
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-variant-numeric: normal;
+  font-weight: 400;
+  letter-spacing: var(--text-page--letter-spacing);
+  line-height: var(--text-page--line-height);
+  word-spacing: var(--word-spacing-display);
+}
+
+.product {
+  width: calc(var(--spacing) * 72);
+  max-width: 100%;
+}
+
+.name {
+  width: calc(var(--spacing) * 64);
+}
+
+.by {
+  width: calc(var(--spacing) * 40);
+}
+
+.lede,
+.keep p {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+}
+
+.keep {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 6);
+  border-top: 1px solid var(--color-line);
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}

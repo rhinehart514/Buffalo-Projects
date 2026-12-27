@@ -58,10 +58,10 @@ const roleClosed = (id: string, at: Date, jobs: JobsSnapshot) =>
 function missingOpening(
   item: SavedOpportunity,
   today: string,
-  { unanswered, live }: SavedOpenings,
+  { unanswered }: SavedOpenings,
 ): { missing: MissingListing; changed: string[] } {
   const passed = !!item.date && item.date < today;
-  if (unanswered.has(item.id) || (live.has(item.id) && !passed)) {
+  if (unanswered.has(item.id)) {
     return { missing: { state: "unchecked", seenAt: null }, changed: [] };
   }
   return {

@@ -37,6 +37,7 @@
 }
 
 .barred a,
+.contacts a,
 .quote a {
   color: var(--color-link);
 }
@@ -82,7 +83,7 @@
 }
 
 .ways {
-  justify-self: start;
+  max-width: calc(var(--spacing) * 112);
 }
 
 .road {
@@ -112,6 +113,11 @@
   position: relative;
   align-self: stretch;
   min-height: calc(var(--spacing) * 6);
+}
+
+/* Through the row's own room above and below, so the two lines run unbroken. */
+.row .track {
+  margin-block: calc(var(--spacing) * -3);
 }
 
 /* Today, and the day they want, run down through every row. */
@@ -150,6 +156,7 @@
 
 .row {
   min-height: calc(var(--spacing) * 14);
+  padding-block: calc(var(--spacing) * 3);
 }
 
 .name {
@@ -281,13 +288,38 @@
   border-top: 1px solid var(--color-line);
 }
 
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--text-meta);
+}
+
 .placeWords {
   display: grid;
   gap: calc(var(--spacing) * 0.5);
 }
 
-.more {
+/* The words start on the column's edge, not the button's own room. */
+.more,
+.keep {
   justify-self: start;
+  margin-inline-start: calc(var(--spacing) * -2.25);
+}
+
+.placeSaid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: flex-end;
+  font-size: var(--text-body);
+}
+
+.some {
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 2);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
 }
 
 @media (max-width: 1023px) {
@@ -318,6 +350,7 @@
   }
 
   .row .track {
+    margin-block: 0;
     grid-column: 1 / -1;
     grid-row: 2;
   }

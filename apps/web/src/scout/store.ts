@@ -118,7 +118,7 @@ async function openingsAndPlan(
   const sources = named ?? (await readOpeningSources(now, look.kinds));
   return {
     standing: await openingsOf(project, look, now, sources),
-    plan: planOf(project, look, todayIso(now), kept, { rules, sources }),
+    plan: planOf(look, todayIso(now), kept, { rules, sources }),
   };
 }
 
