@@ -2,12 +2,10 @@ import type { Actor, EventKind } from "@buffalo/schema";
 
 import { DAY_MS } from "@/time/duration";
 
-// The two numbers that decide the builder side (docs/product.md, Builders,
-// "What we count"), counted weekly and for non-admins only:
+// Two numbers for the builder side, counted weekly and for non-admins only:
 //   1. builders whose project record updated from evidence in the last 7 days
 //   2. shared links opened by someone other than the owner
-// plus the February 28, 2027 test: builders who kept a record current for
-// four straight weeks. Pure: the reader in adoptionStore.ts hands it rows.
+// Pure: the reader in adoptionStore.ts hands it rows.
 // Counts only; no name, email or id ever leaves this module.
 
 /** The fields of one record event this module reads. */
@@ -49,10 +47,6 @@ export interface AdoptionReport {
   readonly at: string;
   /** Oldest first; the last week is the seven days ending at `at`. */
   readonly weeks: readonly AdoptionWeek[];
-  /** Non-admin builders with evidence in each of the last four weeks. */
-  readonly fourStraightWeeks: number;
-  /** product.md: fewer than this many by the deadline re-decides the builder side. */
-  readonly target: { readonly builders: 10; readonly by: "2027-02-28" };
 }
 
 const WEEK_MS = 7 * DAY_MS;
@@ -109,7 +103,7 @@ export function adoptionReport(input: {
   readonly now: Date;
   readonly weeks?: number;
 }): AdoptionReport {
-  const count = Math.max(4, input.weeks ?? ADOPTION_WEEKS);
+  const count = input.weeks ?? ADOPTION_WEEKS;
   const end = input.now.getTime();
   const weekOf = (iso: string): number | null => {
     const t = Date.parse(iso);
@@ -154,10 +148,6 @@ export function adoptionReport(input: {
       opened[week]! += 1;
     }
   }
-  const lastFour = builders.slice(-4);
-  const fourStraightWeeks = [...lastFour[0]!].filter((uid) =>
-    lastFour.every((week) => week.has(uid)),
-  ).length;
   return {
     at: input.now.toISOString(),
     weeks: builders.map((set, index) => ({
@@ -168,7 +158,5 @@ export function adoptionReport(input: {
       sharedOpens: opens[index]!,
       sharesOpened: opened[index]!,
     })),
-    fourStraightWeeks,
-    target: { builders: 10, by: "2027-02-28" },
   };
 }

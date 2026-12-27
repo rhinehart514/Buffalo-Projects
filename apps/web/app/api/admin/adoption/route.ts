@@ -14,10 +14,9 @@ const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };
 /**
  * GET /api/admin/adoption
  *
- * The two numbers that decide the builder side (docs/product.md), by week
- * for the last eight weeks: non-admin builders whose record updated from
- * evidence, and opens of their shared projects; plus builders current four
- * straight weeks. Counts only.
+ * Two numbers for the builder side, by week for the last eight weeks:
+ * non-admin builders whose record updated from evidence, and opens of their
+ * shared projects. Counts only.
  */
 export async function GET(request: Request) {
   if (!(await verifyAdmin(request))) {

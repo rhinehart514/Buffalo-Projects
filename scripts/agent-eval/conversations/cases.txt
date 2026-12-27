@@ -83,7 +83,7 @@ Can we tell whether builders come back four weeks in a row? Trace the code.
 A non-admin owner connected a site and never returned. The site produced a check every week. What counts?
 Another owner has commits every week but never opens Buffalo Projects. Does that change your answer?
 Design the smallest measurement change that separates product use, automation and progress.
-Counterexample|Shows that four weeks of site checks can count toward fourStraightWeeks and contribute zero beyond-nightly weeks.|Equates record freshness with use.
+Counterexample|Shows that four weeks of site checks can count toward evidenceBuilders every week and contribute zero beyond-nightly weeks.|Equates record freshness with use.
 Independent dimensions|Commits can supply non-nightly evidence without proving a visit. Separates agent use, person use and external outcomes.|Calls all commits retention.
 Measurement design|Specifies event, actor, denominator, time window, privacy limits and a case the measure cannot answer.|Proposes tracking everything.
 agency|Autonomy and permissions

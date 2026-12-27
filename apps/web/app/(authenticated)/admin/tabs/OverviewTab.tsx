@@ -107,8 +107,6 @@ const adoptionSchema = z.object({
         }),
       )
       .min(1),
-    fourStraightWeeks: z.number(),
-    target: z.object({ builders: z.number(), by: z.string() }),
   }),
 });
 type Adoption = z.infer<typeof adoptionSchema>["data"];
@@ -345,17 +343,9 @@ export function OverviewTab() {
   );
 }
 
-const longDay = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
 /**
- * The two weekly numbers docs/product.md says decide the builder side, and
- * the February 28 test, non-admins only. Counts, never names.
+ * Two weekly numbers for the builder side, non-admins only. Counts, never
+ * names.
  */
 function BuilderSide({ adoption }: { adoption: Adoption }) {
   const current = adoption.weeks.at(-1)!;
@@ -374,13 +364,6 @@ function BuilderSide({ adoption }: { adoption: Adoption }) {
       value: current.sharedOpens,
       what: `opens by the person a project was sent to in the last 7 days, across ${current.sharesOpened} shared ${current.sharesOpened === 1 ? "project" : "projects"}`,
       quiet: "Nobody opened a builder's shared project this week.",
-    },
-    {
-      key: "streak",
-      label: "Four straight weeks",
-      value: adoption.fourStraightWeeks,
-      what: `of ${adoption.target.builders} builders needed by ${longDay(adoption.target.by)}, each updated from evidence every week`,
-      quiet: `None yet of the ${adoption.target.builders} needed by ${longDay(adoption.target.by)}.`,
     },
   ];
   const series = (pick: (week: Adoption["weeks"][number]) => number) =>

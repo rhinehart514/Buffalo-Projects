@@ -32,7 +32,7 @@ export type CensusPing = z.infer<typeof censusPingSchema>;
  * like "2026-W51". No identifier. On the first page of a new week it sends
  * how this week relates to that one, once:
  * - "new": no week remembered (first visit, or storage was cleared)
- * - "back": last counted the week before, the bet's "every week"
+ * - "back": last counted the week before
  * - "again": last counted in some earlier week
  */
 export const CENSUS_WEEK_KEY = "buffalo-census-week";
