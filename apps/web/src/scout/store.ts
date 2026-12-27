@@ -16,11 +16,14 @@ import {
 } from "./contracts";
 import { scoutOpenFor } from "./gate";
 import { scoutNews, type ScoutNews } from "./news";
-import { standingOpenings } from "./openings";
+import { planOf, standingOpenings } from "./openings";
 
-import type { Standing } from "@/openings/contracts";
+import type { Opening, Standing } from "@/openings/contracts";
 import type { OpeningSources } from "@/openings/defineKind";
 import { readOpeningSources } from "@/openings/sources";
+import type { StepRule } from "@/openings/steps/contracts";
+import type { Plan } from "@/plan/contracts";
+import { planRules } from "@/plan/rules";
 import {
   findProject,
   loadProject,
@@ -99,6 +102,49 @@ async function openingsOf(
     sources ?? (await readOpeningSources(now, look.kinds)),
   );
 }
+
+/** What fits today, and the plan with what came back counted in. */
+async function openingsAndPlan(
+  project: RecordProject,
+  look: ScoutLook | null,
+  kept: readonly StoredAnswer[],
+  now: Date,
+  rules: readonly StepRule[],
+  named?: OpeningSources,
+): Promise<{ standing: Standing[]; plan: Plan | null }> {
+  if (!look) {
+    return { standing: [], plan: null };
+  }
+  const sources = named ?? (await readOpeningSources(now, look.kinds));
+  return {
+    standing: await openingsOf(project, look, now, sources),
+    plan: planOf(project, look, todayIso(now), kept, { rules, sources }),
+  };
+}
+
+type About = Pick<Opening, "key" | "kind" | "title" | "organization">;
+
+/** Everything on a plan someone can ask about, its next move included. */
+const onPlan = (plan: Plan | null, rules: readonly StepRule[]): About[] =>
+  plan
+    ? [
+        ...plan.places.map(({ opening }) => opening),
+        ...rules
+          .filter(
+            ({ id }) =>
+              plan.next?.key === `step:${id}` ||
+              plan.ways.some(({ steps }) =>
+                steps.some(({ key }) => key === `step:${id}`),
+              ),
+          )
+          .map(({ id, title, organization }) => ({
+            key: `step:${id}`,
+            kind: "step" as const,
+            title,
+            organization,
+          })),
+      ]
+    : [];
 
 export async function answersOn(
   db: Firestore,
@@ -201,6 +247,7 @@ export async function readScout(
   projectId: string,
   now: Date,
   sources?: OpeningSources,
+  rules: readonly StepRule[] = planRules(),
 ): Promise<ScoutView> {
   requireScout(grant);
   const project = await loadProject(db, projectId);
@@ -210,14 +257,27 @@ export async function readScout(
     answersOn(db, projectId),
     listeningFor(db, grant.principalId, projectId, now),
   ]);
-  const standing = look ? await openingsOf(project, look, now, sources) : [];
+  const { standing, plan } = await openingsAndPlan(
+    project,
+    look,
+    kept,
+    now,
+    rules,
+    sources,
+  );
   const counts = new Map<string, number>();
   const listed = standing.filter(({ kind }) => {
     const count = (counts.get(kind) ?? 0) + 1;
     counts.set(kind, count);
     return count <= LISTED;
   });
-  const keys = [...new Set([...listed, ...kept].map(({ key }) => key))];
+  const planned = [
+    ...(plan?.ways.flatMap(({ steps }) => steps) ?? []),
+    ...(plan?.places.map(({ opening }) => opening) ?? []),
+  ];
+  const keys = [
+    ...new Set([...listed, ...kept, ...planned].map(({ key }) => key)),
+  ];
   return {
     look,
     openings: listed.map(({ mark: _, ...opening }) => opening),
@@ -226,8 +286,7 @@ export async function readScout(
       ...answer,
       mine: uid === grant.principalId,
     })),
-    // The plan engine fills this in.
-    plan: null,
+    plan,
     others: await othersOf(db, keys),
     listening,
     canChange: mayRecord(grant, project),
@@ -265,8 +324,8 @@ export async function stopScout(
 }
 
 /**
- * Keep that someone asked, and what came back. It is on the scout's list or
- * already theirs, so its name is ours and never typed.
+ * Keep that someone asked, and what came back. It is on the scout's list, on
+ * its plan or already theirs, so its name is ours and never typed.
  */
 export async function saveScoutAnswer(
   db: Firestore,
@@ -275,6 +334,7 @@ export async function saveScoutAnswer(
   input: z.output<typeof scoutAnswerInputSchema>,
   now: Date,
   sources?: OpeningSources,
+  rules: readonly StepRule[] = planRules(),
 ): Promise<void> {
   requireScout(grant);
   if (input.share !== undefined && grant.scopes !== "person") {
@@ -296,11 +356,17 @@ export async function saveScoutAnswer(
   authorize(grant, project, "record");
   const look = await lookOf(db, projectId);
   const ref = answerRef(db, projectId, grant.principalId, input.key);
-  const listed = look
-    ? (await openingsOf(project, look, now, sources)).find(
-        ({ key }) => key === input.key,
-      )
-    : undefined;
+  const { standing, plan } = await openingsAndPlan(
+    project,
+    look,
+    look ? await answersOn(db, projectId) : [],
+    now,
+    rules,
+    sources,
+  );
+  const listed = [...standing, ...onPlan(plan, rules)].find(
+    ({ key }) => key === input.key,
+  );
   await db.runTransaction(async (tx) => {
     // Read again with the write: a project deleted meanwhile keeps nothing.
     authorize(grant, await loadProject(db, projectId, tx), "record");
