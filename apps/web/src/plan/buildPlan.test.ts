@@ -366,6 +366,60 @@ describe("what came back", () => {
     expect(made.next?.key).toBe("step:tax");
   });
 
+  describe("with one way done and the other once started", () => {
+    const rules = [
+      ...RULES,
+      rule({ id: "erie-name", place: "erie", days: 5 }),
+      rule({ id: "niagara-name", place: "niagara", days: 5 }),
+    ];
+    const licensed = heard("step:licence", "yes", "2026-12-15");
+    const sentHome = asked("step:register", "2026-08-01");
+    const next = (...answers: PlanAnswer[]) =>
+      plan({
+        product: "home-food",
+        by: "2027-06-05",
+        rules,
+        places: [place("east")],
+        answers,
+      }).next;
+    const taxed = heard("step:tax", "yes");
+
+    it("moves on to a place, with a county step still unanswered", () => {
+      const move = next(licensed, taxed, sentHome);
+      expect(move).toMatchObject({
+        key: "place:east",
+        title: "Apply to The east market",
+      });
+      expect(move?.why).toContain("See first if you need this");
+      expect(
+        next(licensed, taxed, sentHome, heard("place:east", "yes"))?.title,
+      ).toBe("You’re booked at The east market");
+    });
+
+    it("never starts the other way, even one touched later", () => {
+      const course = { ...heard("step:course", "yes"), askedOn: "2026-12-10" };
+      expect(next(licensed, taxed, course)?.key).toBe("place:east");
+      // What both ways need still comes first.
+      expect(next(licensed, course)?.key).toBe("step:tax");
+      expect(next(licensed, sentHome)?.key).toBe("step:tax");
+    });
+
+    it("still asks about a late one that both ways need", () => {
+      const late = asked("step:tax", "2026-11-01");
+      expect(next(licensed, sentHome, late)?.title).toBe(
+        "Ask Office of tax where it stands",
+      );
+      const name = asked("step:erie-name", "2026-12-24");
+      expect(next(licensed, taxed, sentHome, name)?.key).toBe("place:east");
+    });
+
+    it("works the same when home is the one done", () => {
+      const home = heard("step:register", "yes");
+      const kitchen = asked("step:licence", "2026-08-01");
+      expect(next(home, taxed, kitchen)?.key).toBe("place:east");
+    });
+  });
+
   it("puts behind them what a finished step needed first", () => {
     const made = plan({
       product: "home-food",

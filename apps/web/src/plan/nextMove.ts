@@ -1,4 +1,5 @@
 import type { Plan, PlanAnswer, PlanPlace } from "./contracts";
+import { mayChase } from "./mayChase";
 import type { Schedule, Timed } from "./schedule";
 
 import { counted, listOf } from "@/lib/counted";
@@ -55,22 +56,23 @@ const timeSaid = ({ days, means }: NonNullable<StepRule["wait"]>) =>
     before: `wants it at least ${lengthOf(days)} ahead`,
   })[means];
 
-/** Any words on its page against getting in touch are taken as a no to chasing it. */
-const DONT_ASK =
-  /\b(?:do not|don[’']t|please refrain|not to)\b[^.]{0,60}\b(?:call|contact|e-?mail|inquir|enquir|ask|reach out|phone|check (?:on )?(?:the )?status)/iu;
-const mayChase = ({ what, who, cost, wait }: StepRule) =>
-  ![what, who, cost, wait].some(
-    (said) =>
-      said && (DONT_ASK.test(said.source.quote) || DONT_ASK.test(said.text)),
-  );
-
 const counts = ({ steps }: Schedule) =>
   steps.filter(({ theirs }) => theirs !== "no");
-const finished = (way: Schedule) =>
-  way.steps.length > 0 && counts(way).every(({ state }) => state === "done");
+/**
+ * Every step that is only for making it this way is done, so this is how they
+ * make it, whatever they once started on the other and whatever is still left
+ * for both: sales tax, or a business name that is only maybe theirs.
+ */
+const settled = (way: Schedule) => {
+  const own = counts(way).filter(
+    ({ rule, state, theirs }) =>
+      rule.way === way.way && !(theirs === "maybe" && state === "todo"),
+  );
+  return own.length > 0 && own.every(({ state }) => state === "done");
+};
 
 /**
- * The ways the next move is read from: the one they finished or last started;
+ * The ways the next move is read from: the one they settled or last started;
  * before that, every way that can still make their day, so nothing here picks
  * one for them.
  */
@@ -78,7 +80,7 @@ export function waysInPlay(
   open: readonly Schedule[],
   by: string | null,
 ): readonly Schedule[] {
-  const done = open.find(finished);
+  const done = open.find(settled);
   if (done) {
     return [done];
   }
@@ -112,16 +114,17 @@ interface Asking {
 }
 
 /** One sent, whose office's own time has run out. */
-function overdue({ open, today }: Asking): Next {
+function overdue(ways: readonly Schedule[], { today }: Asking): Next {
   const day = dayAs(today);
-  const late = open
+  const late = ways
     .flatMap(counts)
     .filter(
-      ({ rule, state, allowUntil }) =>
+      ({ rule, state, answer, allowUntil }) =>
         state === "waiting" &&
+        answer !== null &&
         allowUntil !== null &&
         allowUntil < today &&
-        mayChase(rule),
+        mayChase(rule, answer.askedOn, today),
     )
     .sort((a, b) => (a.allowUntil ?? "").localeCompare(b.allowUntil ?? ""))[0];
   if (!late?.rule.wait || !late.answer || !late.allowUntil) {
@@ -306,7 +309,8 @@ export function nextMove(asking: Asking): Next {
   }
   const ways = waysInPlay(open, by);
   return (
-    (ways.some(finished) ? null : overdue(asking)) ??
+    // Until one is settled, a late answer on either way is worth asking about.
+    overdue(ways.some(settled) ? ways : open, asking) ??
     readyStep(ways, asking, "yes") ??
     aPlace(ways, asking) ??
     readyStep(ways, asking, "maybe")
