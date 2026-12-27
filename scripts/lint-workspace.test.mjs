@@ -52,6 +52,12 @@ test("a doc link to a file that moved fails; web links, anchors and live files p
   ]);
 });
 
+test("links into the agent tests pass only where that whole folder was taken out", () => {
+  const doc = "[a](../../scripts/agent-eval/README.md)";
+  assert.deepEqual(docLinkErrors("docs/agents/X.md", doc, () => false), []);
+  assert.equal(docLinkErrors("docs/agents/X.md", doc, (path) => path === "scripts/agent-eval").length, 1);
+});
+
 test("a baseline key naming a missing file fails", () => {
   const baseline = { categories: { rule: [{ file: "a.ts" }, { file: "gone.ts" }] }, suppressions: [{ file: "a.ts" }] };
   assert.deepEqual(staleBaselineKeys("b.json", baseline, (file) => file === "a.ts"), ["rename or remove key gone.ts in b.json"]);

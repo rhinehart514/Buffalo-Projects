@@ -65,13 +65,18 @@ export function docPathErrors(path, text, trackedFiles) {
   return errors;
 }
 
-/** Every relative link in a doc opens a file or folder that exists. */
+/** Taken out of a checkout whose agent is being tested, because it holds the answers. */
+const WITHHELD = "scripts/agent-eval";
+
+/** Every relative link in a doc opens a file or folder that exists, or one withheld from this checkout. */
 export function docLinkErrors(path, text, exists) {
   const errors = [];
   text.split("\n").forEach((line, index) => {
     for (const [, target] of line.matchAll(/\]\(([^)\s#]+)(?:#[^)\s]*)?\)/gu)) {
       if (/^(?:[a-z]+:|\/)/u.test(target)) continue;
-      if (!exists(join(dirname(path), target))) errors.push(`${path}:${index + 1}: link to ${target} opens nothing; point it at the file's current path or drop it`);
+      const file = join(dirname(path), target);
+      if (file.startsWith(`${WITHHELD}/`) && !exists(WITHHELD)) continue;
+      if (!exists(file)) errors.push(`${path}:${index + 1}: link to ${target} opens nothing; point it at the file's current path or drop it`);
     }
   });
   return errors;
