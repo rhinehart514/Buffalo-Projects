@@ -87,6 +87,9 @@
 }
 
 .road {
+  /* Off the page until they say which day they want. */
+  --by: -100vw;
+
   display: grid;
   margin: calc(var(--spacing) * 3) 0 0;
   padding: 0;
@@ -132,7 +135,7 @@
 }
 
 .track::after {
-  inset-inline-start: var(--by, -100vw);
+  inset-inline-start: var(--by);
   background: var(--color-link);
 }
 
