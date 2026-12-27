@@ -37,11 +37,12 @@ import { Tap } from "./Tap";
 import { say } from "@/components/patterns/Say/say";
 import { RocketMark } from "@/icons";
 import { ClientRequestError } from "@/services/http/clientRequest";
+import { LEFT_IN_BROWSER } from "@/services/http/pagePerson";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
 /** What somebody without an account typed, on this device only. */
-const HERE = "buffalo-projects.whole";
+const HERE = LEFT_IN_BROWSER.wholeApp;
 const SAVE_AFTER_MS = 600;
 const TRY_AGAIN_MS = 8_000;
 

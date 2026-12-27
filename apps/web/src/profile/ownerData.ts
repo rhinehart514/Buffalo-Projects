@@ -106,7 +106,7 @@ export function readReadings(
   projectIds: readonly string[],
   since: string | null = null,
   options: { force?: boolean } = {},
-): Promise<void> {
+): Promise<readonly OwnerRead<ProjectReadings | null>[]> {
   return readOwnerMany<ProjectReadings | null>(
     uid,
     projectIds.map((id) => readingsKey(id, since)),

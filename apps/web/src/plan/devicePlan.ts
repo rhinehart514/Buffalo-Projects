@@ -6,12 +6,13 @@ import { z } from "zod";
 import { type HeldAnswer, heldAnswerSchema } from "./request";
 
 import { PRODUCTS } from "@/openings/contracts";
+import { LEFT_IN_BROWSER } from "@/services/http/pagePerson";
 
 /*
  * A plan someone is following without an account: what they sell, by when, and
  * what came back, on this device only. A project can take it over later.
  */
-const KEY = "buffalo-projects:first-sale:v1";
+const KEY = LEFT_IN_BROWSER.sellPlan;
 const devicePlanSchema = z.object({
   product: z.enum(PRODUCTS).nullable(),
   by: z.iso.date().nullable(),
