@@ -68,6 +68,6 @@ Never point local work at production credentials.
 - [Architecture](docs/architecture.md): who owns what, and the rules each domain keeps
 - [Operations](docs/operations.md): release, the daily refresh, sources, audits
 - [MCP](docs/mcp.md): endpoints and tools
-- [AGENTS.md](AGENTS.md): rules for anyone, human or agent, changing this repo
+- [AGENTS.md](AGENTS.md): rules for anyone, human or agent, changing this repo, and which guide in `docs/agents/` fits the task
 
 Security issues: see [SECURITY.md](SECURITY.md). Don't open a public issue.

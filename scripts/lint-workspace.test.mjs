@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { docCommandErrors, docPathErrors, openAiDependencies, staleBaselineKeys, tsconfigLeaks } from "./lint-workspace.mjs";
+import { docCommandErrors, docLinkErrors, docPathErrors, openAiDependencies, staleBaselineKeys, tsconfigLeaks } from "./lint-workspace.mjs";
 
 test("a dev server's types folder in tsconfig fails, Next's own passes", () => {
   const include = [".next/types/**/*.ts", ".next-explore-review/types/**/*.ts", "node_modules/.cache/next-a/types/**/*.ts", "src"];
@@ -43,6 +43,19 @@ test("a doc naming a source file that moved fails; a path shortened from apps/we
   assert.deepEqual(docPathErrors("docs/x.md", doc, tracked), [
     "docs/x.md:2: `projectRecord/gone.ts` names no tracked file; point it at the file's current path or drop it",
   ]);
+});
+
+test("a doc link to a file that moved fails; web links, anchors and live files pass", () => {
+  const doc = "[a](../product.md#bets) [b](https://x.test/y.md) [c](#here)\n[d](GONE.md#top)";
+  assert.deepEqual(docLinkErrors("docs/agents/X.md", doc, (path) => path === "docs/product.md"), [
+    "docs/agents/X.md:2: link to GONE.md opens nothing; point it at the file's current path or drop it",
+  ]);
+});
+
+test("links into the agent tests pass only where that whole folder was taken out", () => {
+  const doc = "[a](../../scripts/agent-eval/README.md)";
+  assert.deepEqual(docLinkErrors("docs/agents/X.md", doc, () => false), []);
+  assert.equal(docLinkErrors("docs/agents/X.md", doc, (path) => path === "scripts/agent-eval").length, 1);
 });
 
 test("a baseline key naming a missing file fails", () => {

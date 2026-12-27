@@ -4,6 +4,8 @@ Our agents kept making the same mistakes: page-long replies, 200-character pull 
 
 It runs the real Claude Code on your own sign-in, so it spends your Claude allowance and CI doesn't run it. A case costs about 10 to 35 cents at list price and takes one to three minutes.
 
+These cases grade themselves. For exploring, design, reuse and judgment, which need a person to judge, use the [conversations](conversations/README.md). When to use which: [evaluations](../../docs/agents/EVALS.md).
+
 ## Run it
 
 ```
