@@ -1,5 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   A2A_TASK_STATE,
@@ -930,6 +930,90 @@ describe("waiting on you", () => {
     );
     expect((await readWaiting(db, ana)).total).toBe(0);
     expect((await readWaiting(db, bo)).total).toBe(3);
+  });
+});
+
+describe("a long finished history", () => {
+  async function busyAgent() {
+    const { db, values } = createFirestoreFixture();
+    const project = await createProject(
+      db,
+      ana,
+      { name: "Kiln", line: "", status: "active" },
+      T0,
+    );
+    await changeProjectMembers(
+      db,
+      ana,
+      project.id,
+      { add: { bo: "owner" } },
+      T0,
+    );
+    const koda = await agentOf(db, "ana");
+    const toBo = ask({ kind: "person", id: "bo" });
+    const toKoda = ask({ kind: "agent", keyId: koda.keyId });
+    const asked = await createHandoff(db, koda.grant, project.id, toBo, T0);
+    const handed = await createHandoff(db, bo, project.id, toKoda, T0);
+    for (const { id } of [asked, handed]) {
+      const done = { state: "completed" as const, message: "Sent" };
+      await updateHandoff(db, bo, project.id, id, done, at(1));
+      const stored = values.get(`recordHandoffs/${id}`)!;
+      for (let i = 0; i < 520; i += 1) {
+        const copy = `${id.slice(0, 30)}x${i}`;
+        values.set(`recordHandoffs/${copy}`, { ...stored, id: copy });
+      }
+    }
+    // Made after all of it, so an unfiltered read of 500 never reaches them.
+    const open = { clientId: "still-open" };
+    return {
+      db,
+      grant: koda.grant,
+      finished: asked.id,
+      asked: await createHandoff(
+        db,
+        koda.grant,
+        project.id,
+        { ...toBo, ...open },
+        at(2),
+      ),
+      handed: await createHandoff(
+        db,
+        bo,
+        project.id,
+        { ...toKoda, ...open },
+        at(3),
+      ),
+    };
+  }
+
+  it("never hides an agent's open work, and is not read to list it", async () => {
+    const { db, grant, asked, handed } = await busyAgent();
+    const parse = vi.spyOn(handoffSchema, "safeParse");
+    const read = await readWaiting(db, grant, { now: at(10) });
+    expect(read.asked.map((h) => h.id)).toEqual([asked.id]);
+    expect(read.waiting.map((h) => h.id)).toEqual([handed.id]);
+    expect(parse).toHaveBeenCalledTimes(2);
+    parse.mockRestore();
+  });
+
+  it("is read in full only for what changed since a cursor", async () => {
+    const { db, grant, asked, handed, finished } = await busyAgent();
+    const parse = vi.spyOn(handoffSchema, "safeParse");
+    const later = await readWaiting(db, grant, {
+      since: at(1).toISOString(),
+      now: at(10),
+    });
+    expect(later.changed?.map((h) => h.id)).toEqual([asked.id, handed.id]);
+    expect(parse).toHaveBeenCalledTimes(2);
+    parse.mockRestore();
+    const earlier = await readWaiting(db, grant, {
+      since: T0.toISOString(),
+      now: at(10),
+    });
+    expect(earlier.changed).toContainEqual(
+      expect.objectContaining({ id: finished, state: "completed" }),
+    );
+    expect(earlier.asked.map((h) => h.id)).toEqual([asked.id]);
   });
 });
 
