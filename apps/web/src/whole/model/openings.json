@@ -1,0 +1,4262 @@
+[
+  {
+    "id": "tindie-ai-hardware-challenge",
+    "kinds": ["device"],
+    "k": "money",
+    "title": "AI hardware build challenge",
+    "org": "Tindie",
+    "place": "Anywhere",
+    "big": "$2,500",
+    "why": "Prize pool for working AI hardware builds with a published report. Entries close January 31, Pacific time.",
+    "asks": [
+      {
+        "them": "A working physical build",
+        "part": "bench",
+        "quote": "Complete a working physical build"
+      },
+      {
+        "them": "Test results",
+        "part": null,
+        "quote": "Physical demonstration and test results"
+      },
+      {
+        "them": "A full public report",
+        "part": null,
+        "quote": "publish the complete report and submit it before the deadline"
+      },
+      {
+        "them": "A video, optional, bonus points",
+        "part": "video",
+        "quote": "A demonstration video is optional"
+      }
+    ],
+    "needs": ["bench"],
+    "due": "2027-01-31",
+    "when": null,
+    "link": "https://www.tindie.com/campaigns/ai-hardware-2026/",
+    "src": "https://www.tindie.com/campaigns/ai-hardware-2026/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "hardware with AI in it",
+    "about": "\\bai\\b|robot|vision|voice"
+  },
+  {
+    "id": "nlnet-open-call-jan-2027",
+    "kinds": ["device", "open"],
+    "k": "money",
+    "title": "Grants for open source and open internet work",
+    "org": "NLnet Foundation",
+    "place": "Anywhere",
+    "big": "€50,000",
+    "why": "First grants of €5,000 to €50,000 for open work. Closes noon CET; applicants outside Europe must explain the European fit.",
+    "asks": [
+      {
+        "them": "Open licences",
+        "part": null,
+        "quote": "Software, hardware and content must be released under open licences"
+      },
+      {
+        "them": "A budget",
+        "part": null,
+        "quote": "Between € 5 000 and € 50 000 for a first grant."
+      },
+      {
+        "them": "Written by people",
+        "part": null,
+        "quote": "Proposals and projects should be made by humans, not AI."
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-03",
+    "when": null,
+    "link": "https://nlnet.nl/propose/",
+    "src": "https://nlnet.nl/propose/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "work with an open license",
+    "about": "open.?source|library|open hardware"
+  },
+  {
+    "id": "luminate-cohort-10",
+    "kinds": ["device"],
+    "k": "money",
+    "title": "Light and imaging startup accelerator",
+    "org": "Luminate",
+    "place": "Rochester",
+    "big": "$100,000",
+    "why": "For optics, photonics, imaging or laser technology. $100K at program start. One week a month in person in Rochester.",
+    "asks": [
+      {
+        "them": "Proven at lab scale",
+        "part": "bench",
+        "quote": "proven your optics, photonics, or imaging enabled technology"
+      },
+      {
+        "them": "Two people full time",
+        "part": null,
+        "quote": "at least two members working on the business full-time"
+      },
+      {
+        "them": "An incorporated company",
+        "part": null,
+        "quote": "Your company must be incorporated."
+      }
+    ],
+    "needs": ["bench"],
+    "due": "2027-01-11",
+    "when": null,
+    "link": "https://luminate.org/apply/",
+    "src": "https://luminate.org/apply/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "light, lens and laser technology",
+    "about": "optic|photonic|laser|imaging|camera|lens"
+  },
+  {
+    "id": "floss-fund",
+    "kinds": ["open"],
+    "k": "money",
+    "title": "Funding for widely used open source",
+    "org": "FLOSS/fund",
+    "place": "Anywhere",
+    "big": "$100,000",
+    "why": "$10,000 to $100,000 a year for existing, widely used projects. Reviewed each quarter. Very new or barely used projects are not considered.",
+    "asks": [
+      {
+        "them": "People already use it",
+        "part": "user",
+        "quote": "supporting existing, widely used, and impactful projects"
+      },
+      {
+        "them": "A funding.json file in public",
+        "part": "repo",
+        "quote": "publish it on your website or project's repository"
+      }
+    ],
+    "needs": ["user"],
+    "due": null,
+    "when": null,
+    "link": "https://floss.fund/faq/",
+    "src": "https://floss.fund/faq/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "alpha-omega-jan-2027",
+    "kinds": ["open"],
+    "k": "money",
+    "title": "Grants to make open source safer",
+    "org": "Alpha-Omega",
+    "place": "Anywhere",
+    "big": "$100,000",
+    "why": "Security grants, typically $50,000 to $100,000. The next intake runs January 1 to 31.",
+    "asks": [
+      {
+        "them": "An approved open licence",
+        "part": "repo",
+        "quote": "All projects must utilize an OSI-approved open source license."
+      },
+      {
+        "them": "Why others depend on it",
+        "part": "user",
+        "quote": "How is your project critical infrastructure"
+      },
+      {
+        "them": "A short intake form",
+        "part": null,
+        "quote": "complete our lightweight intake form"
+      }
+    ],
+    "needs": ["repo", "user"],
+    "due": "2027-01-31",
+    "when": null,
+    "link": "https://alpha-omega.dev/grants/how-to-apply/",
+    "src": "https://alpha-omega.dev/grants/how-to-apply/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "bit-haven-friday-hangout",
+    "kinds": ["device", "open"],
+    "k": "room",
+    "title": "Friday night hackerspace hangout",
+    "org": "Bit Haven Hackerspace",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Weekly meetup to meet members, work on projects or talk shop. January 1 is the next one listed.",
+    "asks": [],
+    "needs": [],
+    "due": "2027-01-01",
+    "when": {
+      "date": "2027-01-01",
+      "start": "18:00",
+      "end": "20:00",
+      "place": "2495 Main St., Suite 351, Buffalo, NY"
+    },
+    "link": "https://www.meetup.com/bit-haven-hackerspace/events/317804563/",
+    "src": "https://www.meetup.com/bit-haven-hackerspace/events/317804563/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "buffalo-maker-faire-2027",
+    "kinds": ["device"],
+    "k": "room",
+    "title": "Show your build at Maker Faire",
+    "org": "Buffalo Maker Faire",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Listed for summer 2027 with no day or deadline yet. The maker call page still shows 2026 details, free for makers not selling.",
+    "asks": [
+      {
+        "them": "Something people can try",
+        "part": "bench",
+        "quote": "Exhibits that are interactive or highlight the process of making things"
+      },
+      {
+        "them": "A short entry about your project",
+        "part": null,
+        "quote": "submit an entry that tells us about yourself and your project"
+      }
+    ],
+    "needs": ["bench"],
+    "due": null,
+    "when": null,
+    "link": "https://buffalo.makerfaire.com/call-for-makers/",
+    "src": "https://buffalo.makerfaire.com/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "launch-pad-3d-printing-class",
+    "kinds": ["device"],
+    "k": "room",
+    "title": "Get certified on library 3D printers",
+    "org": "Buffalo & Erie County Public Library",
+    "place": "Buffalo",
+    "big": null,
+    "why": "One hour class required to use the 3D printers at the Launch Pad Maker Space. Registration asks for name and email.",
+    "asks": [
+      { "them": "Sign up first", "part": null, "quote": "Begin Registration" }
+    ],
+    "needs": [],
+    "due": "2027-01-09",
+    "when": {
+      "date": "2027-01-09",
+      "start": "12:00",
+      "end": "13:00",
+      "place": "Central Library, West Room, Buffalo, NY"
+    },
+    "link": "https://buffalolib.libcal.com/event/18322955",
+    "src": "https://buffalolib.libcal.com/event/18322955",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": null
+  },
+  {
+    "id": "bsides-buffalo-2027",
+    "kinds": ["open"],
+    "k": "room",
+    "title": "Give a talk at BSides Buffalo",
+    "org": "BSides Buffalo",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Security conference June 5. Call for speakers opens January 15, with no close date yet. Has a beginner track.",
+    "asks": [
+      {
+        "them": "A security or hacking talk",
+        "part": null,
+        "quote": "we welcome speakers on security and hacking topics"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-06-05",
+      "start": null,
+      "end": null,
+      "place": "Science Hall, Canisius University, Main Street, Buffalo, NY"
+    },
+    "link": "https://www.bsidesbuffalo.org/",
+    "src": "https://www.bsidesbuffalo.org/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "security and hacking talks",
+    "about": "security|hack|crypto|privacy"
+  },
+  {
+    "id": "bsidesroc-2027-cfp",
+    "kinds": ["open"],
+    "k": "room",
+    "title": "Talk at BSides Rochester",
+    "org": "BSidesROC",
+    "place": "Rochester",
+    "big": null,
+    "why": "Call for 20 or 50 minute security and hacking talks closes January 15. Conference is March 20. No product pitches.",
+    "asks": [
+      {
+        "them": "A technical security talk",
+        "part": null,
+        "quote": "any kind of security/hacking related talks"
+      },
+      {
+        "them": "Nothing you sell",
+        "part": null,
+        "quote": "we will not accept a talk about a service or product"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-15",
+    "when": {
+      "date": "2027-03-20",
+      "start": null,
+      "end": null,
+      "place": "RIT Inn & Conference Center, 5257 West Henrietta Road, Henrietta, NY 14467"
+    },
+    "link": "https://bsidesroc.com/cfp",
+    "src": "https://bsidesroc.com/cfp",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "security and hacking talks",
+    "about": "security|hack|crypto|privacy"
+  },
+  {
+    "id": "buffalo-wordpress-meetup-jan",
+    "kinds": ["open"],
+    "k": "room",
+    "title": "WordPress meetup on Hertel",
+    "org": "Buffalo WordPress Meetup",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Monthly in person meetup. Bring WordPress questions or anything you want to share.",
+    "asks": [
+      {
+        "them": "Something to share",
+        "part": null,
+        "quote": "anything you want to share"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-07",
+    "when": {
+      "date": "2027-01-07",
+      "start": "18:00",
+      "end": "20:00",
+      "place": "Dash's, 1770 Hertel Ave, Buffalo, NY"
+    },
+    "link": "https://www.meetup.com/buffalo-wordpress/events/317768426/",
+    "src": "https://www.meetup.com/buffalo-wordpress/events/317768426/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "WordPress people",
+    "about": "wordpress"
+  },
+  {
+    "id": "jacobs-institute-i2r",
+    "kinds": ["device"],
+    "k": "buyer",
+    "title": "Test a vascular device in Buffalo",
+    "org": "Jacobs Institute",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Product development hub for blood vessel treatment devices. Offers single testing sessions, prototyping and co-development through its contact page.",
+    "asks": [
+      {
+        "them": "A blood vessel treatment device",
+        "part": null,
+        "quote": "groundbreaking endovascular treatment technology"
+      },
+      {
+        "them": "Pick a session or more",
+        "part": null,
+        "quote": "Whether a single testing session or start-to-finish co-development"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://jacobsinstitute.org/contact-us/",
+    "src": "https://jacobsinstitute.org/idea-2-reality-i2r/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm making {thing}, a device for blood vessel treatment. {did} I read that the Idea to Reality Center offers a single testing session or longer co-development, and I'm in the Buffalo area. Could we set up a short call to see if one session makes sense? Thank you, [your name], [your phone or email]",
+    "only": "devices that treat blood vessels",
+    "about": "medical|vascular|stent|surgical|catheter"
+  },
+  {
+    "id": "cleveland-water-testbed",
+    "kinds": ["device"],
+    "k": "buyer",
+    "title": "Test water sensors on Lake Erie",
+    "org": "Cleveland Water Alliance",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Lake Erie testbeds look for sensors and supporting tech. The page asks about technology in any stage and has an Apply Now button.",
+    "asks": [
+      {
+        "them": "Water sensing or support tech",
+        "part": null,
+        "quote": "hundreds of data sensors deployed across the Lake Erie watershed"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.clevelandwateralliance.org/testbed-network",
+    "src": "https://www.clevelandwateralliance.org/testbed-network",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm making {thing}. {did} Your testbed page asks about technology in any stage for the Lake Erie watershed, and I think mine may fit. I'm based in the Buffalo area, on the same lake. Could we have a 20 minute call about what a first field test would need? Thank you, [your name], [your phone or email]",
+    "only": "water sensors",
+    "about": "water|lake|river|flood"
+  },
+  {
+    "id": "tindie-store",
+    "kinds": ["device"],
+    "k": "buyer",
+    "title": "Sell your board or kit",
+    "org": "Tindie",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Marketplace for original electronics, kits and modules. No listing or monthly fee; 5% on paid orders, plus possible payment, currency or payout fees.",
+    "asks": [
+      {
+        "them": "Hardware to list",
+        "part": null,
+        "quote": "Hardware boards and electronics parts"
+      },
+      {
+        "them": "Payout account checks",
+        "part": null,
+        "quote": "complete identity, business, tax, and bank-account verification through Stripe"
+      }
+    ],
+    "needs": ["bench", "cost"],
+    "due": null,
+    "when": null,
+    "link": "https://www.tindie.com/about/sell/",
+    "src": "https://www.tindie.com/about/sell/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm making {thing} and want to list it on Tindie. {did} I see there is no fee to list and a 5% fee on paid orders. Before I open my store, could you tell me if anything about my product needs checking first? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "console-dev-review",
+    "kinds": ["open"],
+    "k": "buyer",
+    "title": "Get your developer tool reviewed",
+    "org": "Console",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Weekly newsletter featuring 2 to 3 developer tools. It takes alpha, beta or pre-1.0 releases, not stable ones. Submit by email.",
+    "asks": [
+      {
+        "them": "Good docs",
+        "part": "docs",
+        "quote": "Does it have good documentation?"
+      },
+      {
+        "them": "Still maintained",
+        "part": "release",
+        "quote": "actively maintained with regular bug fixes and updates"
+      }
+    ],
+    "needs": ["docs"],
+    "due": null,
+    "when": null,
+    "link": "https://console.dev/selection-criteria",
+    "src": "https://console.dev/selection-criteria",
+    "checked": "2026-12-26",
+    "words": "Hi Console, I made {thing}, an open source tool for developers. {did} I read your selection criteria and you take submissions at this address. Anyone can try it on their own from the repository. Would you take a look and tell me if it is a fit? Thanks, [your name], [your phone or email]",
+    "only": "developer tools",
+    "about": "library|cli|tool|sdk|framework|developer|package"
+  },
+  {
+    "id": "open-source-collective-host",
+    "kinds": ["open"],
+    "k": "buyer",
+    "title": "Let a fiscal host hold funds",
+    "org": "Open Source Collective",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Nonprofit fiscal host that handles money, taxes and contracts for open source projects. Takes 10% of incoming funds. Apply online.",
+    "asks": [
+      {
+        "them": "Recent activity or real use",
+        "part": "user",
+        "quote": "show recent activity and/or have a significant degree of usage"
+      },
+      {
+        "them": "Repo under an organization",
+        "part": "repo",
+        "quote": "must be hosted under an organizational repository, not a personal account"
+      },
+      {
+        "them": "An open source licence",
+        "part": "repo",
+        "quote": "Your project must use an open source license"
+      }
+    ],
+    "needs": ["repo"],
+    "due": null,
+    "when": null,
+    "link": "https://docs.oscollective.org/getting-started/acceptance-criteria",
+    "src": "https://docs.oscollective.org/getting-started/acceptance-criteria",
+    "checked": "2026-12-26",
+    "words": "Hello, I maintain {thing}, an open source project. {did} I read that you host projects that show recent activity or usage, under an organization repository. I plan to apply so money can be handled properly. Is there anything you'd want me to fix in the repository first? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "software-freedom-conservancy",
+    "kinds": ["open"],
+    "k": "buyer",
+    "title": "Ask a charity to host your project",
+    "org": "Software Freedom Conservancy",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Email a short description and website. Needs a free licence and an existing community; projects under a year old are generally too new. Takes 10% of money it handles.",
+    "asks": [
+      {
+        "them": "An existing community",
+        "part": "user",
+        "quote": "an existing, vibrant, diverse community that develops and documents"
+      },
+      {
+        "them": "A short description and website",
+        "part": null,
+        "quote": "a very brief description of their project and a URL"
+      }
+    ],
+    "needs": ["user"],
+    "due": null,
+    "when": null,
+    "link": "https://sfconservancy.org/projects/apply/",
+    "src": "https://sfconservancy.org/projects/apply/",
+    "checked": "2026-12-26",
+    "words": "Hello, I work on {thing}, a free software project. {did} Your page says to start with a short inquiry and our website, so here it is. We want a long term home. Could you send your first questions so we can see whether we fit? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "kelvin-pcb-mcp",
+    "kinds": ["device"],
+    "k": "tool",
+    "title": "Design circuit boards with an AI agent",
+    "org": "Kelvin open source project",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Free PCB design tool that opens KiCad 10 projects and lets AI agents edit them. Still beta; latest version is 0.2.6.",
+    "asks": [],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://github.com/hridaya423/kelvin",
+    "src": "https://github.com/hridaya423/kelvin",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "emergent-ventures",
+    "kinds": ["app"],
+    "k": "money",
+    "title": "Grants for zero to one ideas",
+    "org": "Mercatus Center at George Mason University",
+    "place": "Anywhere",
+    "big": null,
+    "why": "A fellowship and grant program for ideas that aim to improve society. The page lists no closing date for general grants.",
+    "asks": [
+      {
+        "them": "A big idea that can grow",
+        "part": null,
+        "quote": "highly scalable, “zero to one” ideas"
+      },
+      {
+        "them": "Write it yourself",
+        "part": null,
+        "quote": "reject those using AI for anything other than proofreading"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.mercatus.org/emergent-ventures",
+    "src": "https://www.mercatus.org/emergent-ventures",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "swift-student-challenge-2027",
+    "kinds": ["app"],
+    "k": "money",
+    "title": "Apple's app contest for students",
+    "org": "Apple",
+    "place": "Anywhere",
+    "big": null,
+    "why": "For students 13 or older, older in some countries. No full-time developers. Opens February 8, 2027. Winners get a year of Apple Developer Program.",
+    "asks": [
+      {
+        "them": "An app for an Apple platform",
+        "part": "click",
+        "quote": "students can submit an app for any Apple platform"
+      },
+      {
+        "them": "Works in three minutes",
+        "part": "click",
+        "quote": "Create an app that can be experienced within three minutes."
+      },
+      {
+        "them": "Made by one person",
+        "part": null,
+        "quote": "Group work will not be considered."
+      }
+    ],
+    "needs": ["click"],
+    "due": "2027-02-28",
+    "when": null,
+    "link": "https://developer.apple.com/swift-student-challenge/",
+    "src": "https://developer.apple.com/swift-student-challenge/eligibility/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "students"
+  },
+  {
+    "id": "premio-archimede-2027",
+    "kinds": ["game"],
+    "k": "money",
+    "title": "Board game prize with royalty advances",
+    "org": "studiogiochi, Premio Archimede",
+    "place": "Anywhere",
+    "big": "3,500 euro",
+    "why": "Unpublished board games, €80 entry fee per game. Winners share a 3,500 euro royalty advance. Any age or residence.",
+    "asks": [
+      {
+        "them": "Send the game",
+        "part": "demo",
+        "quote": "Participating games must be sent in by February 28, 2027"
+      }
+    ],
+    "needs": ["demo"],
+    "due": "2027-02-28",
+    "when": null,
+    "link": "https://studiogiochi.com/en/premio-archimede-2/archimede-2027/",
+    "src": "https://studiogiochi.com/en/premio-archimede-2/archimede-2027/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "board games",
+    "about": "board|card|tabletop|dice"
+  },
+  {
+    "id": "maaf-artists-2027",
+    "kinds": ["game"],
+    "k": "money",
+    "title": "Up to $7,500 for media artwork",
+    "org": "Wave Farm with NYSCA",
+    "place": "Anywhere",
+    "big": "$7,500",
+    "why": "New York artists finishing or showing media art. No full-time students or music projects. Video games aren't mentioned, so ask first.",
+    "asks": [
+      {
+        "them": "Live in New York State",
+        "part": null,
+        "quote": "Applicant artist must reside in New York State."
+      },
+      {
+        "them": "Moving image or new tech",
+        "part": null,
+        "quote": "sound and moving image art, including emergent technology"
+      },
+      {
+        "them": "Nearly finished, if completing",
+        "part": "demo",
+        "quote": "the proposed project must be in the final stages of creation"
+      }
+    ],
+    "needs": ["demo"],
+    "due": "2027-01-15",
+    "when": null,
+    "link": "https://wavefarm.org/grants-services/nysca-regrants/maaf-artists/about",
+    "src": "https://wavefarm.org/grants-services/nysca-regrants/maaf-artists/about",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "moving image or new technology",
+    "about": "video|vr|digital|arcade|installation"
+  },
+  {
+    "id": "protospiel-rochester-2027",
+    "kinds": ["game"],
+    "k": "room",
+    "title": "Playtest weekend for unfinished tabletop games",
+    "org": "Protospiel Rochester",
+    "place": "Henrietta",
+    "big": null,
+    "why": "Designers bring unfinished tabletop games and people play them. Designer badges are $20 to $30 a day, or $60 for the weekend.",
+    "asks": [
+      {
+        "them": "A game you can play",
+        "part": "play",
+        "quote": "Got a game that's even vaguely playable? Bring it."
+      }
+    ],
+    "needs": ["play"],
+    "due": null,
+    "when": {
+      "date": "2027-01-22",
+      "start": "15:00",
+      "end": "23:00",
+      "place": "RIT Inn & Conference Center, 5257 W Henrietta Rd, Henrietta, NY 14467"
+    },
+    "link": "https://tabletop.events/conventions/protospiel-rochester-2027",
+    "src": "https://tabletop.events/conventions/protospiel-rochester-2027",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "tabletop games",
+    "about": "board|card|tabletop|dice"
+  },
+  {
+    "id": "bit-haven-friday-hangout-app",
+    "kinds": ["app", "game"],
+    "k": "room",
+    "title": "Friday night hangout for people building",
+    "org": "Bit Haven Hackerspace",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Weekly meetup to meet members, work on projects or talk shop. Listed every Friday until June 11, 2027. No cost is listed.",
+    "asks": [
+      {
+        "them": "Bring a project",
+        "part": null,
+        "quote": "meet other members, work on projects, or just talk shop"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-01",
+      "start": "18:00",
+      "end": "20:00",
+      "place": "2495 Main St., Suite 351, Buffalo, NY"
+    },
+    "link": "https://www.meetup.com/bit-haven-hackerspace/events/317804563/",
+    "src": "https://www.meetup.com/bit-haven-hackerspace/events/317804563/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "buffalo-wordpress-hertel-jan",
+    "kinds": ["app"],
+    "k": "room",
+    "title": "Monthly website meetup on Hertel",
+    "org": "Buffalo WordPress Users",
+    "place": "Buffalo",
+    "big": null,
+    "why": "An in person meetup upstairs at Dash's. Bring WordPress questions or anything you want to share.",
+    "asks": [
+      {
+        "them": "Bring a question or project",
+        "part": null,
+        "quote": "Bring your WordPress questions or anything you want to share!"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-07",
+      "start": "18:00",
+      "end": "20:00",
+      "place": "Dash's, 1770 Hertel Ave, Buffalo, NY"
+    },
+    "link": "https://www.meetup.com/buffalo-wordpress/events/317768426/",
+    "src": "https://www.meetup.com/buffalo-wordpress/events/317768426/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "buffalo-wordpress-lockport-coffee",
+    "kinds": ["app"],
+    "k": "room",
+    "title": "Morning coffee for web builders",
+    "org": "Buffalo WordPress Users",
+    "place": "Lockport",
+    "big": null,
+    "why": "Informal talk about web design and development. The page says everyone is welcome, including people curious about a first website.",
+    "asks": [],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-13",
+      "start": "09:00",
+      "end": "10:00",
+      "place": "Steamworks Coffee, 51 Canal St, Lockport, NY 14094"
+    },
+    "link": "https://www.meetup.com/buffalo-wordpress/events/317689825/",
+    "src": "https://www.meetup.com/buffalo-wordpress/events/317689825/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "erie-county-vendor-list",
+    "kinds": ["app"],
+    "k": "buyer",
+    "title": "Get on Erie County's vendor list",
+    "org": "Erie County Division of Purchasing",
+    "place": "Buffalo",
+    "big": null,
+    "why": "The county takes vendor applications by fax or mail. You mark which products or services you can supply. No closing date is listed.",
+    "asks": [
+      {
+        "them": "Fill out the vendor form",
+        "part": null,
+        "quote": "just fill out the vendor application below"
+      },
+      {
+        "them": "Say what you supply",
+        "part": null,
+        "quote": "which products and/or services you would be interested in supplying"
+      }
+    ],
+    "needs": ["live"],
+    "due": null,
+    "when": null,
+    "link": "https://www4.erie.gov/comptroller/add-your-name-county-vendor-list",
+    "src": "https://www4.erie.gov/comptroller/add-your-name-county-vendor-list",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm making {thing} and I'd like the county to consider it. {did}. I saw you ask vendors to apply for the county list, so I'm sending the application. Could you tell me which commodity category fits this best? Thank you, [your name], [your phone or email]",
+    "only": "things a county would buy",
+    "about": "city|county|government|school|permit"
+  },
+  {
+    "id": "claude-connectors-directory",
+    "kinds": ["app"],
+    "k": "buyer",
+    "title": "List your app inside Claude",
+    "org": "Anthropic",
+    "place": "Anywhere",
+    "big": null,
+    "why": "A directory for remote MCP servers, so this fits apps that have one. Needs a paid Claude plan; on team plans, an owner submits.",
+    "asks": [
+      {
+        "them": "Live at a web address",
+        "part": "live",
+        "quote": "Your server is remote and reachable over HTTPS"
+      },
+      {
+        "them": "Test it in Claude",
+        "part": "click",
+        "quote": "You've tested it in Claude"
+      },
+      {
+        "them": "A privacy policy and icon",
+        "part": null,
+        "quote": "documentation URL, privacy policy URL, support contact, an icon"
+      }
+    ],
+    "needs": ["live"],
+    "due": null,
+    "when": null,
+    "link": "https://claude.ai/directory/manage",
+    "src": "https://claude.com/docs/connectors/building/submission",
+    "checked": "2026-12-26",
+    "words": "{thing} lets people use it from inside Claude. {did}. I'm submitting it to the Connectors Directory, and getting a privacy policy, a support contact and an icon ready. Can you tell me if anything is missing before review? [your name], [your phone or email]",
+    "only": "apps an agent can use",
+    "about": "\\bmcp\\b|\\bai\\b|agent"
+  },
+  {
+    "id": "chatgpt-plugin-directory",
+    "kinds": ["app"],
+    "k": "buyer",
+    "title": "List your app in ChatGPT's plugins",
+    "org": "OpenAI",
+    "place": "Anywhere",
+    "big": null,
+    "why": "OpenAI reviews submitted plugins for its directory. Plugins with a server need test cases and a video walkthrough.",
+    "asks": [
+      {
+        "them": "A video showing it work",
+        "part": "video",
+        "quote": "provide an accessible recording URL"
+      },
+      {
+        "them": "Five tests that pass",
+        "part": "click",
+        "quote": "Five positive test cases."
+      },
+      {
+        "them": "Verify who you are",
+        "part": null,
+        "quote": "Complete individual or business verification"
+      }
+    ],
+    "needs": ["live", "video"],
+    "due": null,
+    "when": null,
+    "link": "https://developers.openai.com/apps-sdk/deploy/submission",
+    "src": "https://developers.openai.com/apps-sdk/deploy/submission",
+    "checked": "2026-12-26",
+    "words": "I'm submitting {thing} to the plugin directory. {did}. I'm preparing the test cases and the video walkthrough your submission page asks for. Could you tell me if anything else is needed for review? Thank you, [your name], [your phone or email]",
+    "only": "apps an agent can use",
+    "about": "\\bmcp\\b|\\bai\\b|agent"
+  },
+  {
+    "id": "buffalo-rising-pitch",
+    "kinds": ["app", "game"],
+    "k": "buyer",
+    "title": "Pitch your story to Buffalo Rising",
+    "org": "Buffalo Rising",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Readers can send article ideas about Buffalo. Submissions must be original and only for Buffalo Rising. They may not publish it.",
+    "asks": [
+      {
+        "them": "Tie it to Buffalo",
+        "part": null,
+        "quote": "pitch any topic as long as it relates to Buffalo"
+      },
+      {
+        "them": "Answer who, what, when, where, why",
+        "part": null,
+        "quote": "Answer the five Ws: WHO, WHAT, WHEN, WHERE, & WHY"
+      },
+      {
+        "them": "Only for them",
+        "part": null,
+        "quote": "All submissions must be original, and exclusive to Buffalo Rising."
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.buffalorising.com/share/",
+    "src": "https://www.buffalorising.com/contact/",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm making {thing} here in Buffalo. {did}. I saw you welcome article ideas from readers that relate to Buffalo, and this one does. I can write it just for Buffalo Rising, with photos. Would you be open to a short draft? Thanks, [your name], [your phone or email]"
+  },
+  {
+    "id": "stonemaier-submissions",
+    "kinds": ["game"],
+    "k": "buyer",
+    "title": "Pitch a tabletop game to Stonemaier",
+    "org": "Stonemaier Games",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Tentatively open, booked for years. No role-playing, campaign or legacy games. Games must play two people and usually at least five.",
+    "asks": [
+      {
+        "them": "A short video of play",
+        "part": "trailer",
+        "quote": "a short video highlighting a few turns and your favorite mechanisms"
+      },
+      {
+        "them": "Tested by strangers",
+        "part": "tried",
+        "quote": "extensively playtest (and blind playtest) your game before sending it"
+      }
+    ],
+    "needs": ["tried"],
+    "due": null,
+    "when": null,
+    "link": "https://stonemaiergames.com/about/submission-guidelines/",
+    "src": "https://stonemaiergames.com/about/submission-guidelines/",
+    "checked": "2026-12-26",
+    "words": "Hello, I designed {thing}. {did}. I read that you're tentatively open and still process submissions, though your schedule is booked for a few years. I've read your guidelines and I'm filling out the form. Is there one thing you'd want my short video to show? [your name], [your phone or email]",
+    "only": "tabletop games",
+    "about": "board|card|tabletop|dice"
+  },
+  {
+    "id": "overture-game-designers",
+    "kinds": ["game"],
+    "k": "buyer",
+    "title": "Pitch your tabletop game to Maestro",
+    "org": "Overture by Maestro Media",
+    "place": "Anywhere",
+    "big": null,
+    "why": "A publisher takes original tabletop games from designers January 1 to 30, 2027, New York time.",
+    "asks": [
+      { "them": "A one-page pitch", "part": null, "quote": "A one-page pitch" },
+      {
+        "them": "All the rules",
+        "part": "play",
+        "quote": "a complete rules document"
+      },
+      {
+        "them": "A way to play it",
+        "part": "demo",
+        "quote": "a way to actually play it"
+      }
+    ],
+    "needs": ["demo"],
+    "due": "2027-01-30",
+    "when": null,
+    "link": "https://overture.maestromedia.com/",
+    "src": "https://overture.maestromedia.com/",
+    "checked": "2026-12-26",
+    "words": "Hi, I designed {thing}, an original tabletop game. {did}. I saw your window for game designers runs January 1 to 30. I'm getting a one-page pitch, the rules and a way to play it ready. Which of your three lanes would you like me to name, if any? [your name], [your phone or email]",
+    "only": "tabletop games",
+    "about": "board|card|tabletop|dice"
+  },
+  {
+    "id": "buffalo-gift-emporium-vendor",
+    "kinds": ["game"],
+    "k": "buyer",
+    "title": "Sell your game in a gift shop",
+    "org": "Buffalo Gift Emporium",
+    "place": "Tonawanda",
+    "big": null,
+    "why": "A gift shop with stores in Tonawanda and Williamsville says it is accepting new small businesses. Its page does not mention games by local makers.",
+    "asks": [
+      {
+        "them": "Tell them about your brand",
+        "part": null,
+        "quote": "Introduce your brand, products and vision statement"
+      }
+    ],
+    "needs": ["demo"],
+    "due": null,
+    "when": null,
+    "link": "https://buffalogiftemporium.com/pages/vendor-application",
+    "src": "https://buffalogiftemporium.com/pages/vendor-application",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm a local maker of {thing}. {did}. I saw on your vendor page that you're accepting new small businesses, and I'd love to be on a shelf in Tonawanda or Williamsville. Could I drop off a copy for you to look at? Thank you, [your name], [your phone or email]",
+    "only": "games you can hold",
+    "about": "board|card|tabletop|dice|puzzle"
+  },
+  {
+    "id": "godot-4-8",
+    "kinds": ["game"],
+    "k": "tool",
+    "title": "Godot 4.8 game engine is out",
+    "org": "Godot Engine",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Released December 10, 2026. Adds built-in trail effects, sounds for buttons and menus, and easier Android setup.",
+    "asks": [],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://godotengine.org/releases/4.8/",
+    "src": "https://godotengine.org/blog/release/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "video games",
+    "about": "video|mobile|pc|steam|computer"
+  },
+  {
+    "id": "claude-install-as-app",
+    "kinds": ["app"],
+    "k": "tool",
+    "title": "Turn a Claude artifact into an app",
+    "org": "Anthropic",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Since November 24, 2026, artifacts can be installed as Mac or Windows apps and shared. In beta on all plans, with some exceptions.",
+    "asks": [],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://claude.com/resources/articles/install-as-app",
+    "src": "https://claude.com/resources/articles/install-as-app",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "her-agenda-breakthrough-grant",
+    "kinds": ["food", "craft"],
+    "k": "money",
+    "title": "Breakthrough Grant for women entrepreneurs",
+    "org": "Her Agenda",
+    "place": "Anywhere",
+    "big": "$5,000",
+    "why": "One $5,000 grant for a woman entrepreneur, no limits on use. $25 fee and a newsletter signup.",
+    "asks": [
+      {
+        "them": "A business you're growing",
+        "part": "sales",
+        "quote": "a woman entrepreneur actively growing her business"
+      }
+    ],
+    "needs": ["sales"],
+    "due": "2027-01-19",
+    "when": null,
+    "link": "https://grant.heragenda.com/",
+    "src": "https://heragenda.com/p/the-breakthrough-grant-returns-for-volume-iv-and-applications-are-open-now/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "women who own a business"
+  },
+  {
+    "id": "cerfplus-get-ready-grant",
+    "kinds": ["craft"],
+    "k": "money",
+    "title": "$500 to protect your craft studio",
+    "org": "CERF+",
+    "place": "Anywhere",
+    "big": "$500",
+    "why": "For adults living in the US two years who make 3D work by hand. Past winners excluded. Opens January 12; winners picked by lottery.",
+    "asks": [
+      {
+        "them": "A public craft practice",
+        "part": "photos",
+        "quote": "Have a public-facing craft practice"
+      },
+      {
+        "them": "An ID check",
+        "part": null,
+        "quote": "Applications are not considered complete until the ID verification"
+      }
+    ],
+    "needs": ["photos"],
+    "due": "2027-02-16",
+    "when": null,
+    "link": "https://cerfplus.org/grants/get-ready-grants/",
+    "src": "https://cerfplus.org/grants/get-ready-grants/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "3D work made by hand",
+    "about": "potter|ceramic|glass|wood|jewel|leather|furniture|sculpt"
+  },
+  {
+    "id": "bpl-cookbook-club-january",
+    "kinds": ["food"],
+    "k": "room",
+    "title": "Bring a dish to Cookbook Club",
+    "org": "Buffalo & Erie County Public Library",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Monthly lunchtime club at Central Library. Bring a dish and get taste testers. No registration.",
+    "asks": [
+      {
+        "them": "A dish to share",
+        "part": "recipe",
+        "quote": "Bring a dish and join us"
+      },
+      {
+        "them": "Something to test",
+        "part": "tried",
+        "quote": "Need taste testers for a new recipe?"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-06",
+    "when": {
+      "date": "2027-01-06",
+      "start": "12:00",
+      "end": "13:30",
+      "place": "Central Library, West Room, Buffalo"
+    },
+    "link": "https://buffalolib.libcal.com/event/17966996",
+    "src": "https://buffalolib.libcal.com/event/17966996",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "taste-of-buffalo-2027",
+    "kinds": ["food"],
+    "k": "room",
+    "title": "Serve at Taste of Buffalo 2027",
+    "org": "Taste of Buffalo",
+    "place": "Buffalo",
+    "big": null,
+    "why": "For restaurants and food trucks only, July 10 and 11. Items are small tasting portions. Space is limited.",
+    "asks": [
+      {
+        "them": "Small portions",
+        "part": "recipe",
+        "quote": "all menu items must be served in portions of 4 oz. or less"
+      },
+      {
+        "them": "Insurance once accepted",
+        "part": "ins",
+        "quote": "participation materials, insurance requirements, a blank W-9"
+      }
+    ],
+    "needs": ["food", "ins"],
+    "due": "2027-02-15",
+    "when": {
+      "date": "2027-07-10",
+      "start": "11:00",
+      "end": "20:00",
+      "place": "Delaware Avenue, Downtown Buffalo"
+    },
+    "link": "https://www.tasteofbuffalo.com/food-truck-application",
+    "src": "https://form.jotform.com/262226805637157",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "restaurants and food trucks",
+    "about": "truck|restaurant"
+  },
+  {
+    "id": "nys-fair-2027-vendor",
+    "kinds": ["food", "craft"],
+    "k": "room",
+    "title": "Sell at the 2027 State Fair",
+    "org": "The Great New York State Fair",
+    "place": "Syracuse",
+    "big": null,
+    "why": "Aug 25 to Sep 6. A 10 by 10 outdoor space runs about $2,300 to $2,550. Open all fair hours. Rates rise after March 15.",
+    "asks": [
+      {
+        "them": "Insurance papers",
+        "part": "ins",
+        "quote": "invoice payment and required documents (insurances)"
+      },
+      {
+        "them": "Something not already there",
+        "part": null,
+        "quote": "offering something the Fair doesn’t already have"
+      },
+      {
+        "them": "A real display",
+        "part": null,
+        "quote": "a table and tablecloth are not enough"
+      }
+    ],
+    "needs": ["ins", "sales"],
+    "due": "2027-03-15",
+    "when": {
+      "date": "2027-08-25",
+      "start": null,
+      "end": null,
+      "place": "New York State Fairgrounds, Syracuse"
+    },
+    "link": "https://nysfair.ny.gov/becoming-a-vendor/",
+    "src": "https://nysfair.ny.gov/becoming-a-vendor/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "garden-art-sale-2027",
+    "kinds": ["craft"],
+    "k": "room",
+    "title": "Garden Art Sale at Botanical Gardens",
+    "org": "Gardens Buffalo Niagara",
+    "place": "Buffalo",
+    "big": null,
+    "why": "June 26 and 27. Juried, garden-themed handmade work. Booths $200 to $250 if accepted, plus a $50 raffle item or $50 more.",
+    "asks": [
+      {
+        "them": "Five photos",
+        "part": "photos",
+        "quote": "Submit five digital images"
+      },
+      {
+        "them": "Made by you",
+        "part": null,
+        "quote": "All work must be original craft art"
+      },
+      {
+        "them": "Sales tax collected",
+        "part": "tax",
+        "quote": "responsible for collecting NYS sales tax"
+      }
+    ],
+    "needs": ["photos"],
+    "due": "2027-03-27",
+    "when": {
+      "date": "2027-06-26",
+      "start": "09:00",
+      "end": "16:00",
+      "place": "Buffalo & Erie County Botanical Gardens"
+    },
+    "link": "https://www.gardensbuffaloniagara.com/vendors",
+    "src": "https://www.gardensbuffaloniagara.com/vendors",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "garden-themed work",
+    "about": "garden|plant|flower|bird"
+  },
+  {
+    "id": "allentown-art-festival-2027",
+    "kinds": ["craft"],
+    "k": "room",
+    "title": "Show at Allentown Art Festival",
+    "org": "Allentown Art Festival",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Juried street art festival, June 12 and 13. 2027 applications are open through ZAPP. The page gives no deadline.",
+    "asks": [
+      {
+        "them": "Digital images of work",
+        "part": "photos",
+        "quote": "upload digital images of their artwork for jury review"
+      }
+    ],
+    "needs": ["photos"],
+    "due": null,
+    "when": {
+      "date": "2027-06-12",
+      "start": "11:00",
+      "end": "18:00",
+      "place": "Allentown, Buffalo"
+    },
+    "link": "https://www.allentownartfestival.com/artist-registration",
+    "src": "https://www.allentownartfestival.com/artist-registration",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "lexington-coop-local-vendor",
+    "kinds": ["food"],
+    "k": "buyer",
+    "title": "Get onto Lexington Co-op shelves",
+    "org": "Lexington Co-op",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Takes products made within 250 miles of its stores. Fill out the vendor interest form. Buys wholesale.",
+    "asks": [
+      {
+        "them": "A wholesale price list",
+        "part": null,
+        "quote": "supply us with samples, and a wholesale price list"
+      },
+      {
+        "them": "Insurance certificates",
+        "part": "ins",
+        "quote": "Certificates of Insurance"
+      },
+      {
+        "them": "Ingredient information",
+        "part": "label",
+        "quote": "Item and ingredient"
+      }
+    ],
+    "needs": ["food", "ins"],
+    "due": null,
+    "when": null,
+    "link": "https://www.lexington.coop/become-a-vendor",
+    "src": "https://www.lexington.coop/become-a-vendor",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name] and I make {thing} here in Western New York. {did} I saw the Co-op takes products made within 250 miles of its stores and buys them wholesale. I'd love to be considered. Could I send you samples and a price list? You can reach me at [your phone or email]."
+  },
+  {
+    "id": "buffalo-in-a-box-products",
+    "kinds": ["food"],
+    "k": "buyer",
+    "title": "Pitch a Buffalo food gift shipper",
+    "org": "BuffaloINaBox.com",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Ships Western New York foods and gifts. Says it keeps adding new products. Use the form on the page.",
+    "asks": [
+      {
+        "them": "A product to add",
+        "part": null,
+        "quote": "We are continually adding new products"
+      }
+    ],
+    "needs": ["label"],
+    "due": null,
+    "when": null,
+    "link": "https://buffaloinabox.com/pages/info",
+    "src": "https://buffaloinabox.com/pages/info",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name] and I make {thing} in Western New York. {did} Your page says you're always adding new products and source local foods for people who can't get them at home. I think mine could fit. Would you be open to trying a sample? Reach me at [your phone or email]."
+  },
+  {
+    "id": "wegmans-new-supplier",
+    "kinds": ["food"],
+    "k": "buyer",
+    "title": "Register as a new Wegmans supplier",
+    "org": "Wegmans",
+    "place": "Anywhere",
+    "big": null,
+    "why": "New suppliers register online through RangeMe. Incomplete forms or certificates can slow you down or end it.",
+    "asks": [
+      {
+        "them": "Complete forms",
+        "part": null,
+        "quote": "Any incomplete forms or certificates not supplied with required information"
+      }
+    ],
+    "needs": ["food", "label"],
+    "due": null,
+    "when": null,
+    "link": "https://app.rangeme.com/suppliers/register/wegmans",
+    "src": "https://www.wegmans.com/service/for-our-suppliers",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name] and I make {thing} in the Buffalo area. {did} I saw on your supplier page that new suppliers register through RangeMe, and I'm getting my forms and certificates in order. Could you point me to the buyer for my category? I'm at [your phone or email]."
+  },
+  {
+    "id": "whole-foods-potential-supplier",
+    "kinds": ["food"],
+    "k": "buyer",
+    "title": "Offer your product to Whole Foods",
+    "org": "Whole Foods Market",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Register on the Supplier Portal, then fill out the Potential Supplier Form. A reply is not guaranteed.",
+    "asks": [
+      {
+        "them": "Details on your product",
+        "part": null,
+        "quote": "tell us about your business and products"
+      },
+      {
+        "them": "Meets quality standards",
+        "part": null,
+        "quote": "must meet our rigorous Quality Standards"
+      }
+    ],
+    "needs": ["food", "label"],
+    "due": null,
+    "when": null,
+    "link": "https://www.wholefoodsmarket.com/company-info/information-potential-suppliers",
+    "src": "https://www.wholefoodsmarket.com/company-info/information-potential-suppliers",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name] and I make {thing} in Buffalo, New York. {did} Your supplier page says discovering new products is at the core of what you do, so I'm filling out the Potential Supplier Form. Could you tell me who looks at local products for this area? Reach me at [your phone or email]."
+  },
+  {
+    "id": "akg-museum-shop-artisans",
+    "kinds": ["craft"],
+    "k": "buyer",
+    "title": "Sell in the AKG museum shop",
+    "org": "Buffalo AKG Art Museum",
+    "place": "Buffalo",
+    "big": null,
+    "why": "The shop invites artisans to apply to be carried or to join Sip & Shop events, using its form.",
+    "asks": [
+      {
+        "them": "A submission form",
+        "part": null,
+        "quote": "please fill out the submission form"
+      }
+    ],
+    "needs": ["photos"],
+    "due": null,
+    "when": null,
+    "link": "https://form.asana.com/?k=ZgLGtmSEzG3YX4Pye8Z0HQ&d=1143219038035898",
+    "src": "https://buffaloakg.org/visit/shop",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name], a Buffalo maker of {thing}. {did} I saw the AKG Shop invites artisans to apply to have their work in the Shop or join Sip & Shop events, and I'd love to be considered for either. May I send a few photos and prices? You can reach me at [your phone or email]."
+  },
+  {
+    "id": "wny-book-arts-consignment",
+    "kinds": ["craft"],
+    "k": "buyer",
+    "title": "Consign at the Book Arts Shop",
+    "org": "WNY Book Arts Center",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Consignment shop for handcrafted goods, mostly handmade books and printed work. Other art welcome; they curate.",
+    "asks": [
+      {
+        "them": "About you and your work",
+        "part": null,
+        "quote": "Fill out this online form to introduce yourself"
+      },
+      {
+        "them": "Handcrafted pieces",
+        "part": null,
+        "quote": "we focus on mindfully handcrafted pieces"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://wnybookarts.org/consignment/",
+    "src": "https://wnybookarts.org/consignment/",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name] and I make {thing} here in Buffalo. {did} I read that your Artisan Shop sells work by local artists on consignment and curates handcrafted pieces. I'd love to introduce mine. Could I send a few photos, or bring a piece by? Reach me at [your phone or email].",
+    "only": "mostly books and prints",
+    "about": "book|print|paper|card"
+  },
+  {
+    "id": "put-a-plant-on-it-artists",
+    "kinds": ["craft"],
+    "k": "buyer",
+    "title": "Stock your plant-themed work on Elmwood",
+    "org": "Put a Plant On It",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Small Elmwood shop seeking local artists. Work must be for plants, from plants, or botanical themed.",
+    "asks": [
+      {
+        "them": "A plant connection",
+        "part": null,
+        "quote": "made for plants, made from plants, or have a botanical theme"
+      },
+      {
+        "them": "An artist form",
+        "part": null,
+        "quote": "please submit an artist form"
+      }
+    ],
+    "needs": ["ten"],
+    "due": null,
+    "when": null,
+    "link": "https://forms.gle/dwWSV1Z9BRQSizzK6",
+    "src": "https://putaplantonit.shop/pages/meet-the-maker",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name], a local maker of {thing}. {did} I saw you're always excited to find new local artists whose work has a botanical side, and I think mine fits your Elmwood shop. I'm sending your artist form. Would you take a quick look at a few photos? I'm at [your phone or email].",
+    "only": "plant-themed work",
+    "about": "plant|garden|flower|botanic"
+  },
+  {
+    "id": "shopcraft-maker-consignment",
+    "kinds": ["craft"],
+    "k": "buyer",
+    "title": "Ask ShopCraft about selling there",
+    "org": "ShopCraft",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Elmwood shop of local makers. A 2020 post says makers live within 35 miles and lists wholesale and consignment rates. Contact the shop.",
+    "asks": [
+      {
+        "them": "A wholesale price",
+        "part": "price",
+        "quote": "Typical wholesale is 50%"
+      },
+      {
+        "them": "Or consignment",
+        "part": null,
+        "quote": "typical consignment is 60%"
+      }
+    ],
+    "needs": ["price", "ten"],
+    "due": null,
+    "when": null,
+    "link": "https://buffaloshopcraft.com/the-shopcraft-family/",
+    "src": "https://buffaloshopcraft.com/the-shopcraft-family/",
+    "checked": "2026-12-26",
+    "words": "Hi, I'm [your name] and I make {thing} in Buffalo. {did} I read that ShopCraft carries work from more than 60 local makers, with consignment and wholesale options. Are you taking anyone new, or is there a list I can join? I can bring samples by. Reach me at [your phone or email]."
+  },
+  {
+    "id": "niagara-falls-facade-grant",
+    "kinds": ["shop"],
+    "k": "money",
+    "title": "Niagara Falls storefront front grant",
+    "org": "City of Niagara Falls",
+    "place": "Niagara Falls",
+    "big": "$30,000",
+    "why": "Pays half of outside storefront work, up to $30,000. Needs a city business license and city taxes paid up. Round 1 due January 8.",
+    "asks": [
+      {
+        "them": "A storefront in the city",
+        "part": "place",
+        "quote": "commercial, street-facing storefronts city-wide"
+      },
+      {
+        "them": "Open at least 3 months",
+        "part": null,
+        "quote": "businesses have operated for at least 3 months"
+      },
+      {
+        "them": "Owner's written consent if renting",
+        "part": null,
+        "quote": "notarized written consent from property owner (for tenants)"
+      },
+      {
+        "them": "Match it 50/50",
+        "part": null,
+        "quote": "Grants provide a 50/50 reimbursement match"
+      }
+    ],
+    "needs": ["place", "biz"],
+    "due": "2027-01-08",
+    "when": null,
+    "link": "https://cityofniagarafallsny.submittable.com/submit",
+    "src": "https://www.niagarafallsny.gov/government/departments/fa%C3%A7ade_improvement_grant.php",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "storefronts in Niagara Falls",
+    "about": "niagara falls"
+  },
+  {
+    "id": "cattaraugus-microenterprise-grant",
+    "kinds": ["shop", "service"],
+    "k": "money",
+    "title": "Cattaraugus County small business grant",
+    "org": "Cattaraugus County",
+    "place": "Cattaraugus County",
+    "big": "$35,000",
+    "why": "Reimburses $5,000 to $35,000. Five employees at most; needs a lower income owner or job created. You put in 10%. Startups welcome.",
+    "asks": [
+      {
+        "them": "Business in Cattaraugus County",
+        "part": null,
+        "quote": "must be located in Cattaraugus County"
+      },
+      {
+        "them": "A business plan",
+        "part": null,
+        "quote": "must submit an acceptable business plan"
+      },
+      {
+        "them": "A training course first",
+        "part": null,
+        "quote": "must complete an entrepreneurship training course"
+      },
+      {
+        "them": "10% of your own",
+        "part": null,
+        "quote": "10% match by the awardee"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-15",
+    "when": null,
+    "link": "https://ccbizhelp.com/MAP-Grant",
+    "src": "https://ccbizhelp.com/MAP-Grant",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "businesses in Cattaraugus County",
+    "about": "olean|salamanca|cattaraugus|ellicottville"
+  },
+  {
+    "id": "good-neighbor-wny",
+    "kinds": ["shop", "service", "app", "game", "food", "craft"],
+    "k": "money",
+    "title": "$1,000 for a new local business",
+    "org": "Good Neighbor Fund Western New York",
+    "place": "Buffalo",
+    "big": "$1,000",
+    "why": "Send a 60-second video. Members vote each quarter. No business plan or pitch deck needed. The page gives no date.",
+    "asks": [
+      {
+        "them": "A 60-second video",
+        "part": null,
+        "quote": "Record a 60-second video"
+      },
+      {
+        "them": "What you're starting and why",
+        "part": null,
+        "quote": "Say what you're starting, why it matters"
+      },
+      {
+        "them": "What you'd buy",
+        "part": null,
+        "quote": "what you'd buy with $1,000"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.goodneighbor.fund/pitch?chapter=wny",
+    "src": "https://www.goodneighbor.fund/wny",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "niagara-county-microenterprise",
+    "kinds": ["shop"],
+    "k": "money",
+    "title": "Niagara County microbusiness grant",
+    "org": "Niagara County Center for Economic Development",
+    "place": "Niagara County",
+    "big": "$25,000",
+    "why": "Reimburses startups under 6 months or expansions with five or fewer staff. Needs a lower-income job or owner, plus SBDC training.",
+    "asks": [
+      {
+        "them": "In a town or village",
+        "part": "place",
+        "quote": "locate their business in towns or villages within Niagara County"
+      },
+      {
+        "them": "A licensed, operating business",
+        "part": "biz",
+        "quote": "legal, licensed and operating"
+      },
+      {
+        "them": "10% in cash",
+        "part": null,
+        "quote": "at least 10%, in cash equity"
+      }
+    ],
+    "needs": ["numbers"],
+    "due": null,
+    "when": null,
+    "link": "https://www.niagaracountybusiness.com/microenterprise",
+    "src": "https://www.niagaracountybusiness.com/microenterprise",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "businesses in Niagara County’s towns and villages",
+    "about": "lewiston|youngstown|niagara county|newfane"
+  },
+  {
+    "id": "amber-grant",
+    "kinds": ["service", "food", "craft", "shop"],
+    "k": "money",
+    "title": "Amber Grant for women-owned businesses",
+    "org": "WomensNet",
+    "place": "Anywhere",
+    "big": "$15,000",
+    "why": "Monthly grants, idea stage included. Must be 18, at least half women-owned, and in the US or Canada. $15 fee. Closes month's end.",
+    "asks": [
+      {
+        "them": "Tell your story and plan",
+        "part": null,
+        "quote": "tell us about yourself and your business dream"
+      },
+      {
+        "them": "A $15 fee",
+        "part": null,
+        "quote": "The nominal $15 application fee"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://ambergrantsforwomen.com/get-an-amber-grant/apply-now/",
+    "src": "https://ambergrantsforwomen.com/about-us/faq-online-grants-for-women/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "businesses women own"
+  },
+  {
+    "id": "nase-growth-grant",
+    "kinds": ["service"],
+    "k": "money",
+    "title": "NASE Growth Grant, up to $4,000",
+    "org": "National Association for the Self-Employed",
+    "place": "Anywhere",
+    "big": "$4,000",
+    "why": "For annual, veteran or gold members, or monthly members after 90 days. Reviewed quarterly. Pays for things like equipment, marketing or a website.",
+    "asks": [
+      {
+        "them": "Be a paying member",
+        "part": null,
+        "quote": "applicant must be a member in good standing"
+      },
+      {
+        "them": "A business plan",
+        "part": null,
+        "quote": "A grant-use statement, business plan, recent tax return"
+      },
+      {
+        "them": "Tax return or profit statement",
+        "part": null,
+        "quote": "recent tax return or profit/loss statement"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.nase.org/become-a-member/grants-and-scholarships/growth-grants",
+    "src": "https://www.nase.org/become-a-member/grants-and-scholarships/growth-grants",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "members, who pay to join"
+  },
+  {
+    "id": "sbdc-entrepreneurship-101",
+    "kinds": ["shop", "service"],
+    "k": "room",
+    "title": "Start-your-business class, five Mondays",
+    "org": "Greater Buffalo SBDC",
+    "place": "Buffalo",
+    "big": "$25",
+    "why": "Five Monday evenings from February 1 on planning, start-up steps, money, insurance and marketing. $25 fee.",
+    "asks": [
+      {
+        "them": "$25 to register",
+        "part": null,
+        "quote": "Registration Fee: $25.00"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-02-01",
+      "start": "16:15",
+      "end": "18:30",
+      "place": "Butler Library 210, 1300 Elmwood Ave, Buffalo, NY 14222"
+    },
+    "link": "https://sbdc.buffalostate.edu/training",
+    "src": "https://sbdc.buffalostate.edu/sites/sbdc/files/documents/Spring%202027%20-%20E101%20-%20General%20Flyer.pdf",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "sbdc-contract-readiness",
+    "kinds": ["service"],
+    "k": "room",
+    "title": "Win contracts class, eight Wednesdays",
+    "org": "Greater Buffalo SBDC",
+    "place": "Buffalo",
+    "big": "$40",
+    "why": "For existing businesses that want contracts with government and large companies. 20 spots. Starts January 20. $40.",
+    "asks": [
+      {
+        "them": "An existing business",
+        "part": "biz",
+        "quote": "designed for existing entrepreneurs"
+      },
+      {
+        "them": "$40 to register",
+        "part": null,
+        "quote": "Registration Fee: $40."
+      }
+    ],
+    "needs": ["biz"],
+    "due": null,
+    "when": {
+      "date": "2027-01-20",
+      "start": "16:15",
+      "end": "19:30",
+      "place": "Larkin Exchange, 8th Floor Barton Room, 726 Exchange Street, Buffalo, NY 14210"
+    },
+    "link": "https://sbdc.buffalostate.edu/training",
+    "src": "https://sbdc.buffalostate.edu/sites/sbdc/files/documents/January%2020%202027%20MSCR%20Flyer%20Electronic%20Distribution%20%281%29.pdf",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "mwbe-certification-workshop",
+    "kinds": ["shop", "service"],
+    "k": "room",
+    "title": "Free minority and women-owned certification class",
+    "org": "Roswell Park, shared by NAWBO Buffalo/Niagara",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Free four-week class; registration required. For businesses 51% woman or minority owned and incorporated in New York a year or more. Starts January 7.",
+    "asks": [
+      {
+        "them": "Free, four weeks",
+        "part": null,
+        "quote": "free four-week NYS Certification Workshop"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-07",
+      "start": "17:30",
+      "end": "19:00",
+      "place": "610 Elm Street, Buffalo, NY 14203"
+    },
+    "link": "https://nawbowny.org/event/free-nys-mwbe-certification-workshop-3/",
+    "src": "https://nawbowny.org/event/free-nys-mwbe-certification-workshop-3/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "minority and women-owned businesses"
+  },
+  {
+    "id": "west-side-bazaar",
+    "kinds": ["shop"],
+    "k": "buyer",
+    "title": "A booth at the West Side Bazaar",
+    "org": "WEDI",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Small business incubator with food and retail booths, plus booths for pop-ups. Fill out a form and staff set a tour.",
+    "asks": [
+      {
+        "them": "A business idea to try",
+        "part": null,
+        "quote": "aspiring entrepreneurs incubate business concepts"
+      },
+      {
+        "them": "Fill out the form",
+        "part": null,
+        "quote": "A WEDI staff member will contact you to schedule a tour."
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.vistashare.com/forms/v2/intake/a43661a60cdb4eab8c16bc92458658c0/",
+    "src": "https://www.wedibuffalo.org/westside-bazaar",
+    "checked": "2026-12-26",
+    "words": "Hello, I am working on {thing} and would like to try it at the West Side Bazaar. {did} I saw that the Bazaar is a small business incubator with booths for pop-up events. Could I schedule a tour and ask what a pop-up there takes? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "buffalo-holiday-market",
+    "kinds": ["shop"],
+    "k": "buyer",
+    "title": "A chalet at Buffalo Holiday Market",
+    "org": "Buffalo Holiday Market",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Outdoor markets in wooden chalets. $25 to apply, then chalet fees, listed at $400 to $450 a weekend for full-event bookings.",
+    "asks": [
+      {
+        "them": "Product photos",
+        "part": null,
+        "quote": "photos are required"
+      },
+      {
+        "them": "$25 application fee",
+        "part": null,
+        "quote": "A card for the $25 application fee."
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.buffaloholidaymarket.com/vendor-application",
+    "src": "https://www.buffaloholidaymarket.com/vendor-application",
+    "checked": "2026-12-26",
+    "words": "Hello, I am making {thing} and would like to try selling it at one of your markets. {did} I saw that one application covers all of your markets and that you ask for product photos. Which upcoming market still has room for something like this? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "buffalo-waterfront-vendor",
+    "kinds": ["shop"],
+    "k": "buyer",
+    "title": "Sell at Canalside or Outer Harbor",
+    "org": "Buffalo Waterfront",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Food, drink and retail vendors can apply to operate there. Limited spots each season. The page gives no date.",
+    "asks": [
+      {
+        "them": "Food, drink or retail",
+        "part": null,
+        "quote": "Food, beverage, and retail vendors interested in operating"
+      }
+    ],
+    "needs": ["biz"],
+    "due": null,
+    "when": null,
+    "link": "https://buffalowaterfront.com/business-opportunities",
+    "src": "https://buffalowaterfront.com/business-opportunities",
+    "checked": "2026-12-26",
+    "words": "Hello, I run a small business making {thing} and I am interested in operating at Canalside or the Outer Harbor. {did} I saw that you take retail, food and beverage vendors, with limited spots each season. Could you tell me what is open for the coming season and what you need from me? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "eastern-hills-short-term-space",
+    "kinds": ["shop"],
+    "k": "buyer",
+    "title": "Short-term store space at Eastern Hills",
+    "org": "Uniland Development Company",
+    "place": "Clarence",
+    "big": null,
+    "why": "The mall takes questions about short-term, seasonal or long-term leases by phone, email or form.",
+    "asks": [
+      {
+        "them": "Say what lease you want",
+        "part": null,
+        "quote": "short-term, seasonal, or long-term leasing options"
+      }
+    ],
+    "needs": ["plan", "numbers"],
+    "due": null,
+    "when": null,
+    "link": "https://shopeasternhills.com/leasing/",
+    "src": "https://shopeasternhills.com/leasing/",
+    "checked": "2026-12-26",
+    "words": "Hello, I am planning {thing} and looking for a place to test it. {did} I saw that Eastern Hills takes questions about short-term, seasonal and long-term leasing. Is there a small space open for a short run, and what would it cost each month? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "erie-county-vendor-list-service",
+    "kinds": ["service"],
+    "k": "buyer",
+    "title": "Get on Erie County's vendor list",
+    "org": "Erie County Division of Purchase",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Fill out the form and check what you sell. The county then sends item lists to return, and may ask you for quotes.",
+    "asks": [
+      {
+        "them": "Vendor application",
+        "part": null,
+        "quote": "just fill out the vendor application"
+      },
+      {
+        "them": "Return the item lists",
+        "part": null,
+        "quote": "Vendors who fail to return this application will not be established"
+      }
+    ],
+    "needs": ["biz"],
+    "due": null,
+    "when": null,
+    "link": "https://www3.erie.gov/purchasing/add-your-name-county-vendor-list",
+    "src": "https://www3.erie.gov/purchasing/add-your-name-county-vendor-list",
+    "checked": "2026-12-26",
+    "words": "Hello, I run a business offering {thing} and would like to be on the County vendor list. {did} I understand I send the vendor application and then return the item lists for the categories I check. Which commodity category fits this service best, so I check the right one? Thank you, [your name], [your phone or email]",
+    "only": "things a county would buy",
+    "about": "city|county|government|school|permit"
+  },
+  {
+    "id": "nfta-bonfire-supplier",
+    "kinds": ["service"],
+    "k": "buyer",
+    "title": "Register to bid on NFTA work",
+    "org": "Niagara Frontier Transportation Authority",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Register on Bonfire to get notices of formal requests and send bids. Pick the codes that match your work.",
+    "asks": [
+      {
+        "them": "Register on Bonfire",
+        "part": null,
+        "quote": "Vendors must register on Bonfire"
+      },
+      {
+        "them": "Pick your business codes",
+        "part": null,
+        "quote": "select the appropriate Vendor Type and NAICS Code Set"
+      }
+    ],
+    "needs": ["biz", "ins"],
+    "due": null,
+    "when": null,
+    "link": "https://nfta.bonfirehub.com/portal/?tab=openOpportunities",
+    "src": "https://elements.nfta.com/departments/procurement/q-a-s",
+    "checked": "2026-12-26",
+    "words": "Hello, I offer {thing} and want to be considered for NFTA work. {did} I read that suppliers register on Bonfire and choose a vendor type and NAICS codes to get notices. Could you tell me which codes NFTA uses for this kind of service? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "buffalo-state-line-card",
+    "kinds": ["service"],
+    "k": "buyer",
+    "title": "Send Buffalo State your one-pager",
+    "org": "Buffalo State Procurement Services",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Purchasing asks businesses to email a line card or capability statement, or to set up a time to meet.",
+    "asks": [
+      {
+        "them": "A short capability sheet",
+        "part": null,
+        "quote": "to provide line card information"
+      },
+      {
+        "them": "Or ask to meet",
+        "part": null,
+        "quote": "or to set up an appointment"
+      }
+    ],
+    "needs": ["work"],
+    "due": null,
+    "when": null,
+    "link": "https://procurement.buffalostate.edu/sites/procurement/files/documents/SUNY%20Buffalo%20State-How%20to%20Do%20Business%20With%20Us.pdf",
+    "src": "https://procurement.buffalostate.edu/sites/procurement/files/documents/SUNY%20Buffalo%20State-How%20to%20Do%20Business%20With%20Us.pdf",
+    "checked": "2026-12-26",
+    "words": "Hello, I run a business offering {thing}. {did} Your guide says to email purchasing with line card information or to set up an appointment, so I am doing that. I can send a one-page summary of what I do and what I charge. Would a short meeting be possible? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "buffalo-purchasing-initiative",
+    "kinds": ["service"],
+    "k": "buyer",
+    "title": "Meet big local buyers through BPI",
+    "org": "Buffalo Purchasing Initiative",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Large Buffalo employers working to buy more from small local businesses. Make a login and fill out a form.",
+    "asks": [
+      {
+        "them": "Headquartered in Buffalo Niagara",
+        "part": null,
+        "quote": "business headquartered in the Buffalo Niagara Region"
+      },
+      {
+        "them": "Under 100 employees",
+        "part": null,
+        "quote": "have less than 100 employees"
+      },
+      {
+        "them": "Fill out the form",
+        "part": null,
+        "quote": "create a login and fill out a registration form"
+      }
+    ],
+    "needs": ["biz"],
+    "due": null,
+    "when": null,
+    "link": "https://bpi.gainfront.app/accounts/registration/",
+    "src": "https://racialequitybuffalo.org/initiative/business-leaders-task-force/buffalo-purchasing-initiative/",
+    "checked": "2026-12-26",
+    "words": "Hello, I run a small Buffalo area business offering {thing}. {did} I saw that the Buffalo Purchasing Initiative connects its members to qualified local vendors. I would like to learn how to work with your members. What should I have ready after I register? Thank you, [your name], [your phone or email]"
+  },
+  {
+    "id": "new-music-creator-fund",
+    "kinds": ["music"],
+    "k": "money",
+    "title": "New Music Creator Fund",
+    "org": "New Music USA",
+    "place": "Anywhere",
+    "big": "$3,500",
+    "why": "About 60 awards. You must be 21 or older, three years a professional, and usually not a student. New Yorkers apply every other year.",
+    "asks": [
+      {
+        "them": "Recent work samples",
+        "part": "record",
+        "quote": "Please submit 2–3 recent work samples"
+      },
+      {
+        "them": "At least one living collaborator",
+        "part": null,
+        "quote": "Each applicant must list between 1-5 collaborators on their application"
+      },
+      {
+        "them": "A resume",
+        "part": null,
+        "quote": "Applicants must include a resume/CV with their application materials."
+      }
+    ],
+    "needs": ["record"],
+    "due": "2027-01-07",
+    "when": null,
+    "link": "https://newmusicusa.org/program/new-music-creator-fund/",
+    "src": "https://newmusicusa.org/program/new-music-creator-fund/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "music made with a collaborator"
+  },
+  {
+    "id": "yellen-songwriter-scholarship",
+    "kinds": ["music"],
+    "k": "money",
+    "title": "Yellen Songwriter Scholarship",
+    "org": "Buffalo Music Hall of Fame",
+    "place": "Buffalo",
+    "big": "$500",
+    "why": "Two $500 awards for songwriters ages 13 to 18 and 19 to 23, solo or band. Winners may also get performance bookings.",
+    "asks": [
+      {
+        "them": "An MP3 and lyrics",
+        "part": "song",
+        "quote": "official form along with MP3 and lyrics"
+      },
+      {
+        "them": "Original songwriting",
+        "part": "song",
+        "quote": "originality, lyrics, melody, and composition"
+      }
+    ],
+    "needs": ["song"],
+    "due": "2027-06-30",
+    "when": null,
+    "link": "https://bmhof.org/Programs/Yellen-Songwiter-Scholarship.html",
+    "src": "https://bmhof.org/Programs/Yellen-Songwiter-Scholarship.html",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "songwriters aged 13 to 23"
+  },
+  {
+    "id": "squeaky-wheel-residency-2027",
+    "kinds": ["music"],
+    "k": "money",
+    "title": "Squeaky Wheel Workspace Residency",
+    "org": "Squeaky Wheel",
+    "place": "Buffalo",
+    "big": "$1,400",
+    "why": "Paid summer residency that includes sonic arts and performance. Apply January 12 to February 26. Most full-time students can't apply.",
+    "asks": [
+      {
+        "them": "Work that counts as media art",
+        "part": null,
+        "quote": "we invite you to define how your projects is part of media arts"
+      },
+      {
+        "them": "SSN or ITIN for payment",
+        "part": null,
+        "quote": "Applicants must have a U.S. Social Security Number"
+      },
+      {
+        "them": "Time to be there",
+        "part": null,
+        "quote": "Residents are expected to work ~30 hours/week on their projects."
+      }
+    ],
+    "needs": [],
+    "due": "2027-02-26",
+    "when": null,
+    "link": "https://squeaky.org/workspace-residency/",
+    "src": "https://squeaky.org/workspace-residency/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "nietzsches-monday-open-mic",
+    "kinds": ["music"],
+    "k": "room",
+    "title": "Nietzsche's Monday open mic",
+    "org": "Nietzsche's",
+    "place": "Buffalo",
+    "big": null,
+    "why": "A songwriter showcase from 8 to 9pm, then the open mic from 9pm to midnight every Monday. Sign up time isn't listed.",
+    "asks": [
+      {
+        "them": "Show up on a Monday",
+        "part": null,
+        "quote": "Buffalo's longest-running Open Mic Night from 9pm-12am"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2026-12-28",
+      "start": "21:00",
+      "end": "00:00",
+      "place": "248 Allen St, Buffalo, NY"
+    },
+    "link": "https://www.nietzschesbuffalo.com/events-music",
+    "src": "https://www.nietzschesbuffalo.com/events-music",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "gypsy-parlor-jazz-jam",
+    "kinds": ["music"],
+    "k": "room",
+    "title": "First Monday Jazz Jam",
+    "org": "The Gypsy Parlor",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Every first Monday the house band plays, then invites all musicians to come up with an instrument or voice.",
+    "asks": [
+      {
+        "them": "Bring your instrument or voice",
+        "part": null,
+        "quote": "Bring your guitar, your saxophone, your voice, whatever your choice"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-04",
+      "start": "19:00",
+      "end": "22:00",
+      "place": "376 Grant St, Buffalo, NY"
+    },
+    "link": "https://www.thegypsyparlor.com/buffalo-the-gypsy-parlor-events",
+    "src": "https://www.thegypsyparlor.com/buffalo-the-gypsy-parlor-events",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "squeaky-wheel-member-show",
+    "kinds": ["music", "show"],
+    "k": "room",
+    "title": "Member Screening and Show (and soup)",
+    "org": "Squeaky Wheel",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Members can show audio, video or performance on February 26, open to the public. Submit by January 15. Performances run 8 minutes or less.",
+    "asks": [
+      {
+        "them": "A Squeaky Wheel membership",
+        "part": null,
+        "quote": "Squeaky Wheel members! You’re invited to submit work"
+      },
+      {
+        "them": "One piece per member",
+        "part": null,
+        "quote": "each member may submit a single artwork"
+      },
+      {
+        "them": "Keep it short",
+        "part": null,
+        "quote": "screening and performance submissions should be 8 minutes or less"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-15",
+    "when": {
+      "date": "2027-02-26",
+      "start": null,
+      "end": null,
+      "place": "2495 Main Street, Suite 310, Buffalo, NY 14214"
+    },
+    "link": "https://squeaky.org/event/call-for-submissions-squeaky-wheel-member-screening-show-soup/",
+    "src": "https://squeaky.org/event/call-for-submissions-squeaky-wheel-member-screening-show-soup/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "nietzsches-booking",
+    "kinds": ["music"],
+    "k": "buyer",
+    "title": "Book a show at Nietzsche's",
+    "org": "Nietzsche's",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Email booking with your genre, links and whether you're local. They often book two to six months ahead.",
+    "asks": [
+      {
+        "them": "Links to your music",
+        "part": "record",
+        "quote": "Links to your Social Media and/or Website"
+      },
+      { "them": "Your genre", "part": null, "quote": "Applicable Genre(s)" },
+      {
+        "them": "Short and full of facts",
+        "part": null,
+        "quote": "we want as much information as possible without so many words"
+      }
+    ],
+    "needs": ["set"],
+    "due": null,
+    "when": null,
+    "link": "https://www.nietzschesbuffalo.com/nietzsches-booking",
+    "src": "https://www.nietzschesbuffalo.com/nietzsches-booking",
+    "checked": "2026-12-26",
+    "words": "Booking for Nietzsche's: local act from Buffalo. I make {thing}. {did} Your page says you often book two to six months ahead, so I'm asking early. Happy to share a bill or open a night. Is there a date this spring that could fit? [your name], [your phone or email]"
+  },
+  {
+    "id": "btpm-the-bridge-submit",
+    "kinds": ["music"],
+    "k": "buyer",
+    "title": "Get airplay on BTPM The Bridge",
+    "org": "Buffalo Toronto Public Media",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Looks for original bands with roots in Western New York and Southern Ontario. Airplay isn't guaranteed and they only reply if picked.",
+    "asks": [
+      {
+        "them": "Local roots",
+        "part": null,
+        "quote": "roots in Western New York and Southern Ontario"
+      },
+      {
+        "them": "Original music",
+        "part": "record",
+        "quote": "on the hunt for original bands"
+      },
+      {
+        "them": "OK for them to air it",
+        "part": null,
+        "quote": "you authorize BTPM The Bridge to air your music"
+      }
+    ],
+    "needs": ["record"],
+    "due": null,
+    "when": null,
+    "link": "https://www.btpm.org/the-bridge-submit-your-music",
+    "src": "https://www.btpm.org/the-bridge-submit-your-music",
+    "checked": "2026-12-26",
+    "words": "Hi BTPM The Bridge. I'm from here and I make {thing}. {did} Your page says you're looking for original music with Western New York roots, so I'm sending it your way. I know airplay isn't promised. Would you give it a listen for the station? [your name], [your phone or email]"
+  },
+  {
+    "id": "akg-first-fridays-performers",
+    "kinds": ["music"],
+    "k": "buyer",
+    "title": "Perform at the Buffalo AKG",
+    "org": "Buffalo AKG Art Museum",
+    "place": "Buffalo",
+    "big": null,
+    "why": "The museum is looking for Western New York performers. First Fridays offer music. Fill out the form and they contact you if interested.",
+    "asks": [
+      {
+        "them": "Based in Western New York",
+        "part": null,
+        "quote": "We are actively seeking Western New York-based performers"
+      },
+      {
+        "them": "Fill out their form",
+        "part": null,
+        "quote": "fill out the submission form for consideration"
+      }
+    ],
+    "needs": ["set"],
+    "due": null,
+    "when": null,
+    "link": "https://buffaloakg.org/events/mt-first-fridays",
+    "src": "https://buffaloakg.org/events/mt-first-fridays",
+    "checked": "2026-12-26",
+    "words": "Hello. I'm a Western New York performer and I make {thing}. {did} Your First Fridays page says you're looking for local performers, so I wanted to put myself forward. I can fit a short set to the room. Could you consider me for a coming First Friday? [your name], [your phone or email]"
+  },
+  {
+    "id": "briarbrothers-stage-at-silos",
+    "kinds": ["music"],
+    "k": "buyer",
+    "title": "Play the Stage at the Silos",
+    "org": "BriarBrothers Brewing",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Local bands play the patio through the summer. Send a message and choose Live Music Inquiry on the form.",
+    "asks": [
+      {
+        "them": "Send their inquiry form",
+        "part": null,
+        "quote": "choose Live Music Inquiry on the form"
+      },
+      {
+        "them": "A set for a summer patio",
+        "part": "set",
+        "quote": "local bands take the Stage at the Silos"
+      }
+    ],
+    "needs": ["set"],
+    "due": null,
+    "when": null,
+    "link": "https://briarbrothersbrewing.com/live-music/",
+    "src": "https://briarbrothersbrewing.com/live-music/",
+    "checked": "2026-12-26",
+    "words": "Hi BriarBrothers. I'm a local act and I make {thing}. {did} I saw that local bands play your Stage at the Silos through the summer, and I'd love to be considered before the calendar fills. Could I send you a sample and a few dates that work for me? [your name], [your phone or email]"
+  },
+  {
+    "id": "distrokid-untitled",
+    "kinds": ["music"],
+    "k": "tool",
+    "title": "Send drafts from [untitled] to DistroKid",
+    "org": "DistroKid",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Since December 1, audio, art and release details move from the [untitled] app into DistroKid's upload form. Needs a paid DistroKid plan.",
+    "asks": [
+      {
+        "them": "A project in [untitled]",
+        "part": "record",
+        "quote": "Open your project in [untitled] and click “Distribute.”"
+      },
+      {
+        "them": "A DistroKid account",
+        "part": null,
+        "quote": "Sign in to DistroKid or create an account."
+      }
+    ],
+    "needs": ["record"],
+    "due": null,
+    "when": null,
+    "link": "https://distrokid.com/resources/blog/distrokid-partners-with-untitled/",
+    "src": "https://distrokid.com/resources/blog/distrokid-partners-with-untitled/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "whickers-podcast-pitch-2027",
+    "kinds": ["show"],
+    "k": "money",
+    "title": "The Podcast Pitch",
+    "org": "The Whickers and Sheffield DocFest",
+    "place": "Anywhere",
+    "big": "£15,000",
+    "why": "Audio documentary by independent makers over 18. Finalists must attend in Sheffield, England. Runner up gets £5,000. Closes midday UK time.",
+    "asks": [
+      {
+        "them": "Up to four minutes of audio",
+        "part": "first",
+        "quote": "Up to four minutes of original taster audio recording is required"
+      },
+      {
+        "them": "A producer or mentor",
+        "part": null,
+        "quote": "should have an executive producer or named mentor on board"
+      },
+      {
+        "them": "English language",
+        "part": null,
+        "quote": "the programme must be in the English language"
+      }
+    ],
+    "needs": ["first"],
+    "due": "2027-02-26",
+    "when": null,
+    "link": "https://www.whickerawards.com/apply/the-podcast-pitch/",
+    "src": "https://www.whickerawards.com/apply/the-podcast-pitch/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "audio documentaries",
+    "about": "documentary|true|story|stories|histor"
+  },
+  {
+    "id": "fij-winter-2027",
+    "kinds": ["show"],
+    "k": "money",
+    "title": "Investigative reporting grants, Winter 2027",
+    "org": "Fund for Investigative Journalism",
+    "place": "Anywhere",
+    "big": "$10,000",
+    "why": "Investigative stories for US outlets in English, podcasts included. Up to $10,000 needs an outlet's commitment letter. Early reporting seed grants to $2,500.",
+    "asks": [
+      {
+        "them": "A story to investigate",
+        "part": null,
+        "quote": "A longer narrative of what the potential story is."
+      },
+      {
+        "them": "A costs estimate",
+        "part": null,
+        "quote": "Estimates of the preliminary reporting expenses"
+      },
+      {
+        "them": "Work samples",
+        "part": "first",
+        "quote": "Resume and two work samples."
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-29",
+    "when": null,
+    "link": "https://investigate.submittable.com/submit",
+    "src": "https://investigate.submittable.com/submit",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "investigative reporting",
+    "about": "investigat|news|report"
+  },
+  {
+    "id": "new-america-fellows-2028",
+    "kinds": ["show"],
+    "k": "money",
+    "title": "New America Fellows Program",
+    "org": "New America",
+    "place": "Anywhere",
+    "big": "$30,000",
+    "why": "$15,000 to $30,000 to finish nonfiction work already well underway, including podcasts. Required gatherings in October 2027 and May 2028. Two references.",
+    "asks": [
+      {
+        "them": "A nonfiction project",
+        "part": "first",
+        "quote": "books, films, longform articles, podcasts, and other creative nonfiction"
+      },
+      {
+        "them": "Two references",
+        "part": null,
+        "quote": "You will be asked to submit two reference letter requests"
+      }
+    ],
+    "needs": ["five"],
+    "due": "2027-02-01",
+    "when": null,
+    "link": "https://www.newamerica.org/fellowships/new-america-fellows/?tab=how-to-apply",
+    "src": "https://www.newamerica.org/fellowships/new-america-fellows/?tab=how-to-apply",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "nonfiction",
+    "about": "histor|news|politic|documentary"
+  },
+  {
+    "id": "buffalo-writers-critique-group",
+    "kinds": ["show"],
+    "k": "room",
+    "title": "Buffalo Writers' Critique Group",
+    "org": "Buffalo Writers' Critique Group",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Adults only. Meets at the Central Library on second and fourth Saturdays through spring. Useful if your show is a newsletter or a script.",
+    "asks": [],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-09",
+      "start": "14:00",
+      "end": "16:45",
+      "place": "Central Library, Atrium Room, Buffalo, NY"
+    },
+    "link": "https://buffalolib.libcal.com/event/17696253",
+    "src": "https://buffalolib.libcal.com/event/17696253",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "written work",
+    "about": "newsletter|script|blog"
+  },
+  {
+    "id": "ypx-seneca-one-jan",
+    "kinds": ["show"],
+    "k": "room",
+    "title": "Young Professionals Exchange meetup",
+    "org": "Serendipity Labs, Seneca One",
+    "place": "Buffalo",
+    "big": null,
+    "why": "A networking evening with light refreshments. A place to tell people about your show.",
+    "asks": [],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-21",
+      "start": "17:30",
+      "end": "19:30",
+      "place": "1 Seneca St, Floor 29, Buffalo, NY 14203"
+    },
+    "link": "https://www.meetup.com/serendipitylabssenecaone/events/316270135/",
+    "src": "https://www.meetup.com/serendipitylabssenecaone/events/316270135/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "lctv-community-producer",
+    "kinds": ["show"],
+    "k": "buyer",
+    "title": "Air your show on Lockport TV",
+    "org": "Lockport Community Television",
+    "place": "Lockport",
+    "big": null,
+    "why": "Anyone can produce; airing is free. Using equipment can cost $50 to $150 a year, classes extra. No commercial programs.",
+    "asks": [
+      {
+        "them": "Training to use equipment",
+        "part": null,
+        "quote": "each LCTV volunteer must attend training classes"
+      },
+      {
+        "them": "18, or a parent's letter",
+        "part": null,
+        "quote": "Producers must also be over the age of 18"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://lctv.net/?page_id=16",
+    "src": "https://lctv.net/?page_id=16",
+    "checked": "2026-12-26",
+    "words": "Hello LCTV. I make {thing}. {did} I read that both residents and non-residents can produce a program with you, as long as it isn't commercial. I'd like to learn what airing mine would take. When is your next orientation or training I could come to? [your name], [your phone or email]"
+  },
+  {
+    "id": "buffalo-rising-share",
+    "kinds": ["show"],
+    "k": "buyer",
+    "title": "Send a story to Buffalo Rising",
+    "org": "Buffalo Rising",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Readers can send articles. They review them and may publish ones that meet their criteria. They get many submissions.",
+    "asks": [
+      {
+        "them": "Who, what, when, where, why",
+        "part": null,
+        "quote": "WHO, WHAT, WHEN, WHERE, & WHY"
+      },
+      {
+        "them": "An article or idea",
+        "part": null,
+        "quote": "send us articles they would like to see published"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.buffalorising.com/share/",
+    "src": "https://www.buffalorising.com/share/",
+    "checked": "2026-12-26",
+    "words": "Hi Buffalo Rising. I make {thing} here in Buffalo. {did} Your page says readers can send articles they'd like to see published, so I have one in mind about what I'm making and who it's for locally. Could I send you a short draft to look at? [your name], [your phone or email]"
+  },
+  {
+    "id": "buffalo-spree-queries",
+    "kinds": ["show"],
+    "k": "buyer",
+    "title": "Pitch a story to Buffalo Spree",
+    "org": "Buffalo Spree",
+    "place": "Amherst",
+    "big": null,
+    "why": "Takes email queries for feature or department stories. Send your idea, samples of published writing and a resume.",
+    "asks": [
+      {
+        "them": "A story idea",
+        "part": null,
+        "quote": "Send an email with your story idea"
+      },
+      {
+        "them": "Published writing samples",
+        "part": "first",
+        "quote": "digital samples of other published writing"
+      },
+      { "them": "A resume", "part": null, "quote": "and a resume" }
+    ],
+    "needs": ["five"],
+    "due": null,
+    "when": null,
+    "link": "https://www.buffalospree.com/site/contact.html",
+    "src": "https://www.buffalospree.com/site/contact.html",
+    "checked": "2026-12-26",
+    "words": "Hello Buffalo Spree editors. I make {thing}. {did} I have a story idea for a feature or department piece that comes out of that work, and your contact page asks for the idea with published samples and a resume. I can send what I have. May I send them your way this week? [your name], [your phone or email]"
+  },
+  {
+    "id": "transom-the-listeners",
+    "kinds": ["show"],
+    "k": "buyer",
+    "title": "Transom's The Listeners",
+    "org": "Transom Story Lab",
+    "place": "Anywhere",
+    "big": "$500",
+    "why": "Pays a $500 honorarium to premiere finished short works, and takes a few pitches. You keep all rights. No date given.",
+    "asks": [
+      {
+        "them": "True local stories",
+        "part": null,
+        "quote": "true stories, rooted deeply in the community you, the producer, live in"
+      },
+      {
+        "them": "A finished short piece",
+        "part": "first",
+        "quote": "to premiere finished short works on our website"
+      }
+    ],
+    "needs": ["first"],
+    "due": null,
+    "when": null,
+    "link": "https://transom.org/the-listeners/",
+    "src": "https://transom.org/the-listeners/",
+    "checked": "2026-12-26",
+    "words": "Hello Transom. I make {thing} in Buffalo. {did} I read that The Listeners wants true stories rooted in the community the producer lives in, and that you premiere finished short works. I'm working in that spirit. Could I send you a short piece, or a pitch for one? [your name], [your phone or email]",
+    "only": "true local stories",
+    "about": "documentary|true|story|stories|histor"
+  },
+  {
+    "id": "buzzsprout-mcp",
+    "kinds": ["show"],
+    "k": "tool",
+    "title": "Run your podcast from ChatGPT or Claude",
+    "org": "Buzzsprout",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Upload episodes, fix transcripts, check downloads. All Buzzsprout plans. ChatGPT needs a Business, Enterprise or Edu workspace; Claude works on free accounts.",
+    "asks": [
+      {
+        "them": "A podcast on Buzzsprout",
+        "part": "first",
+        "quote": "Connect ChatGPT or Claude to your podcast"
+      }
+    ],
+    "needs": ["first"],
+    "due": null,
+    "when": null,
+    "link": "https://www.buzzsprout.com/ai",
+    "src": "https://www.buzzsprout.com/ai",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "jb-poetry-fellowship-2027",
+    "kinds": ["writing"],
+    "k": "money",
+    "title": "Just Buffalo Poetry Fellowship",
+    "org": "Just Buffalo Literary Center",
+    "place": "Buffalo",
+    "big": "$2,500",
+    "why": "A $2,500 stipend for a poet to live and write here, with a reading. Entry fee; waivers can be requested.",
+    "asks": [
+      {
+        "them": "Be 21 or older",
+        "part": null,
+        "quote": "Applicants must be 21 years or older"
+      },
+      {
+        "them": "Send everything by the deadline",
+        "part": null,
+        "quote": "A completed application must be received by 11:59 p.m."
+      }
+    ],
+    "needs": ["pages"],
+    "due": "2027-02-28",
+    "when": null,
+    "link": "https://www.justbuffalo.org/apply-for-the-2027-jb-poetry-fellowship/",
+    "src": "https://www.justbuffalo.org/apply-for-the-2027-jb-poetry-fellowship/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "poets",
+    "about": "poe[mt]"
+  },
+  {
+    "id": "nyfa-fiction-2027",
+    "kinds": ["writing"],
+    "k": "money",
+    "title": "NYSCA/NYFA Fellowship for fiction",
+    "org": "New York Foundation for the Arts",
+    "place": "Anywhere",
+    "big": "$8,000",
+    "why": "$8,000 unrestricted. You must be 25 or older, a New York resident for 2025 and 2026, and not in a degree program.",
+    "asks": [
+      {
+        "them": "One manuscript, up to 20 pages",
+        "part": "pages",
+        "quote": "Applicants must submit 1 manuscript, up to 20 pages in maximum length"
+      },
+      {
+        "them": "A short artist statement",
+        "part": null,
+        "quote": "A concise statement giving an overview of your artistic practice."
+      },
+      {
+        "them": "Live in New York State",
+        "part": null,
+        "quote": "Current residents of New York State"
+      }
+    ],
+    "needs": ["pages"],
+    "due": "2027-01-12",
+    "when": null,
+    "link": "https://apply.nyfa.org/submit",
+    "src": "https://www.nyfa.org/wp-content/uploads/2026/11/2027-Fiction-Fellowships-Guidelines-2.pdf",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "fiction",
+    "about": "novel|fiction|short stor"
+  },
+  {
+    "id": "slipstream-chapbook-2027",
+    "kinds": ["writing"],
+    "k": "money",
+    "title": "Slipstream poetry chapbook contest",
+    "org": "Slipstream Press",
+    "place": "Niagara Falls",
+    "big": "$1,000",
+    "why": "$1,000 and 25 printed copies for one poetry chapbook. $25 reading fee. Needs a U.S. mailing address. Deadline is January 1.",
+    "asks": [
+      {
+        "them": "Up to 40 pages of poems",
+        "part": "draft",
+        "quote": "Submit up to 40 pages of poetry: any style, format, or theme"
+      },
+      {
+        "them": "Pay the reading fee",
+        "part": null,
+        "quote": "There is a $25 reading fee to enter the contest"
+      }
+    ],
+    "needs": ["draft"],
+    "due": "2027-01-01",
+    "when": null,
+    "link": "https://www.slipstreampress.org/chapbook-contest",
+    "src": "https://www.slipstreampress.org/chapbook-contest",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "poetry",
+    "about": "poe[mt]"
+  },
+  {
+    "id": "buffalo-books-beer-jan-2027",
+    "kinds": ["writing"],
+    "k": "room",
+    "title": "Buffalo, Books & Beer barroom reading",
+    "org": "Buffalo, Books & Beer",
+    "place": "Buffalo",
+    "big": null,
+    "why": "A barroom reading with Niagara Falls native Mark Jacobs and the book Memory Falls. A place to meet writers.",
+    "asks": [
+      {
+        "them": "Come to the reading",
+        "part": null,
+        "quote": "BUFFALO, BOOKS & BEER PRESENTS MEMORY FALLS"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-07",
+      "start": "19:00",
+      "end": "21:00",
+      "place": "860 Seneca Street, Buffalo, NY 14210"
+    },
+    "link": "https://www.justbuffalo.org/events/buffalo-books-beer-2027-01-07/",
+    "src": "https://www.justbuffalo.org/events/buffalo-books-beer-2027-01-07/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "authors-lounge-marketplace-2027",
+    "kinds": ["writing"],
+    "k": "room",
+    "title": "The Author's Lounge Speaks and Marketplace",
+    "org": "AAARIA EDU",
+    "place": "Buffalo",
+    "big": null,
+    "why": "A marketplace where independent authors meet readers. The page invites authors to reserve a vendor space; no price given.",
+    "asks": [
+      {
+        "them": "Ask to show your work",
+        "part": null,
+        "quote": "Are you an independent author, self-published writer, or emerging storyteller?"
+      },
+      {
+        "them": "Books to put out",
+        "part": "out",
+        "quote": "promote your books"
+      }
+    ],
+    "needs": ["out"],
+    "due": null,
+    "when": {
+      "date": "2027-01-09",
+      "start": "12:00",
+      "end": "16:00",
+      "place": "Frank E. Merriweather Jr. Library, 1324 Jefferson Ave, Buffalo, NY 14208"
+    },
+    "link": "https://www.eventbrite.com/e/the-authors-lounge-speaks-marketplace-tickets-2004030779007",
+    "src": "https://www.eventbrite.com/e/the-authors-lounge-speaks-marketplace-tickets-2004030779007",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "talking-leaves-consignment",
+    "kinds": ["writing"],
+    "k": "buyer",
+    "title": "Talking Leaves takes local books on consignment",
+    "org": "Talking Leaves Books",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Western New York authors. $10 yearly membership, you get 60%. No books taken Thanksgiving to January 15. No deadline.",
+    "asks": [
+      {
+        "them": "A finished, printed book",
+        "part": "out",
+        "quote": "We will not accept stapled, spiral bound, or books without a spine."
+      },
+      {
+        "them": "No generative AI",
+        "part": null,
+        "quote": "We will not accept books written or designed by generative AI."
+      },
+      {
+        "them": "Live in Western New York",
+        "part": null,
+        "quote": "reserved for authors currently located in the Western New York region"
+      }
+    ],
+    "needs": ["out"],
+    "due": null,
+    "when": null,
+    "link": "https://tleavesbooks.com/consignment",
+    "src": "https://tleavesbooks.com/consignment",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I made {thing}. {did} I saw you take consignment books from authors in Western New York, with a $10 store membership. After January 15, could I send a short description and price so you can say whether it might fit? Reach me at [your phone or email]."
+  },
+  {
+    "id": "wny-family-magazine-writers",
+    "kinds": ["writing"],
+    "k": "buyer",
+    "title": "Western New York Family pays for articles",
+    "org": "Western New York Family Magazine",
+    "place": "Buffalo",
+    "big": null,
+    "why": "A mostly freelance parenting magazine. Pays $40 to $150 on publication. Prefers finished pieces. No deadline given.",
+    "asks": [
+      {
+        "them": "A finished article",
+        "part": "draft",
+        "quote": "WE PREFER COMPLETED MANUSCRIPTS OVER QUERIES"
+      },
+      {
+        "them": "A local parenting tie",
+        "part": null,
+        "quote": "current parenting issues with a Western New York tie-in"
+      },
+      {
+        "them": "A two sentence bio",
+        "part": null,
+        "quote": "a two sentence bio to be used at end of article"
+      }
+    ],
+    "needs": ["draft"],
+    "due": null,
+    "when": null,
+    "link": "https://www.wnyfamilymagazine.com/writer-s-guide/writer-s-guidelines",
+    "src": "https://www.wnyfamilymagazine.com/writer-s-guide/writer-s-guidelines",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name]. I wrote {thing}. {did} Your guidelines say you prefer completed manuscripts and look for a Western New York tie-in, so I'll paste the piece below and attach the Word file. Would you consider it for an upcoming issue? You can reach me at [your phone or email].",
+    "only": "parenting articles",
+    "about": "parent|famil|kids|mom|dad"
+  },
+  {
+    "id": "wny-heritage-articles",
+    "kinds": ["writing"],
+    "k": "buyer",
+    "title": "Western New York Heritage takes history articles",
+    "org": "Western New York Heritage",
+    "place": "Cheektowaga",
+    "big": null,
+    "why": "A quarterly and website on local history. Writers are usually not paid, and published pieces become the publisher's property. No deadline.",
+    "asks": [
+      {
+        "them": "Send an outline first",
+        "part": null,
+        "quote": "we strongly recommend that authors submit an outline or abstract"
+      },
+      {
+        "them": "New research or a fresh take",
+        "part": null,
+        "quote": "present products of new research or fresh interpretations"
+      },
+      {
+        "them": "Ideas for pictures",
+        "part": null,
+        "quote": "authors are strongly encouraged to explore the illustration possibilities"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.wnyheritage.org/download/Submission%20Guidelines%201_19",
+    "src": "https://www.wnyheritage.org/download/Submission%20Guidelines%201_19",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name], working on {thing}. {did} Your guidelines suggest sending an outline before the full piece, so I'd like to send mine. I know you usually can't pay writers, and I'd still like to share it. Would this angle interest you for the quarterly or the website? [your phone or email]",
+    "only": "local history",
+    "about": "histor"
+  },
+  {
+    "id": "blazevox-manuscripts",
+    "kinds": ["writing"],
+    "k": "buyer",
+    "title": "BlazeVOX reads poetry and fiction manuscripts",
+    "org": "BlazeVOX [books]",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Takes poetry and fiction by email. Says it publishes authors with current magazine or journal credits. Page is labeled old, so confirm first.",
+    "asks": [
+      {
+        "them": "A full manuscript",
+        "part": "draft",
+        "quote": "To send a manuscript to BlazeVOX books please email"
+      },
+      {
+        "them": "Poetry or fiction",
+        "part": null,
+        "quote": "We are currently accepting poetry and fiction submissions."
+      }
+    ],
+    "needs": ["draft", "edit"],
+    "due": null,
+    "when": null,
+    "link": "https://www.blazevox.org/submission-guidelines",
+    "src": "https://www.blazevox.org/submission-guidelines",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I wrote {thing}. {did} Your guidelines say you are accepting poetry and fiction and that there is always room for one more. Before I send the full manuscript, can you confirm this is still the right address for book submissions? [your phone or email]",
+    "only": "poetry and fiction",
+    "about": "poe[mt]|novel|fiction|short stor"
+  },
+  {
+    "id": "slipstream-issue-47",
+    "kinds": ["writing"],
+    "k": "buyer",
+    "title": "Slipstream wants poems on little things",
+    "org": "Slipstream Press",
+    "place": "Niagara Falls",
+    "big": null,
+    "why": "A poetry magazine reading for issue 47, theme The Little Things. Unpublished poems only, sent through Submittable.",
+    "asks": [
+      {
+        "them": "Up to five pages of poems",
+        "part": "pages",
+        "quote": "Submit up to five (5) pages of original, unpublished poems"
+      },
+      {
+        "them": "Nothing already published",
+        "part": null,
+        "quote": "No previously published work please."
+      }
+    ],
+    "needs": ["pages"],
+    "due": "2027-05-31",
+    "when": null,
+    "link": "https://www.slipstreampress.org/submit-poetry",
+    "src": "https://www.slipstreampress.org/submit-poetry",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name]. I've been writing {thing}. {did} I saw you're reading for Issue #47 on The Little Things, so I'm sending up to five pages of unpublished poems in one file. Would you consider them? Thank you for reading. [your phone or email]",
+    "only": "poems",
+    "about": "poe[mt]"
+  },
+  {
+    "id": "nyfa-video-film-2027",
+    "kinds": ["film"],
+    "k": "money",
+    "title": "NYSCA/NYFA Fellowship for video and film",
+    "org": "New York Foundation for the Arts",
+    "place": "Anywhere",
+    "big": "$8,000",
+    "why": "$8,000 grant. Must be 25 or older, a New York State resident since 2025, not in a degree program, no NYFA fellowship since 2022.",
+    "asks": [
+      {
+        "them": "Clip up to 5 minutes",
+        "part": "sample",
+        "quote": "Short Work Sample: Up to 5 minutes."
+      },
+      {
+        "them": "Longer clip up to 15 minutes",
+        "part": "cut",
+        "quote": "Long Work Sample: Up to 15 minutes."
+      },
+      {
+        "them": "From finished work",
+        "part": "cut",
+        "quote": "Work samples must be from completed works"
+      }
+    ],
+    "needs": ["cut"],
+    "due": "2027-01-12",
+    "when": null,
+    "link": "https://apply.nyfa.org/submit",
+    "src": "https://www.nyfa.org/wp-content/uploads/2026/11/2027-Video_Film-Fellowships-Guidelines-2.pdf",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "roy-w-dean-short-2027",
+    "kinds": ["film"],
+    "k": "money",
+    "title": "Roy W. Dean short film grant",
+    "org": "From the Heart Productions",
+    "place": "Anywhere",
+    "big": "$3,000",
+    "why": "$3,000 plus donated services. Narrative shorts under 40 minutes only, no documentaries. $48 fee. The page gives no closing date.",
+    "asks": [
+      {
+        "them": "One page synopsis",
+        "part": "idea",
+        "quote": "we want a one page synopsis (or outline) of the film"
+      },
+      { "them": "A budget", "part": "budget", "quote": "Budget (or Estimate)" },
+      {
+        "them": "A video of past work",
+        "part": "sample",
+        "quote": "Provide a URL to a video of your trailer or prior work"
+      }
+    ],
+    "needs": ["idea", "budget"],
+    "due": null,
+    "when": null,
+    "link": "https://fromtheheartproductions.com/roy-w-dean-short-film-grant/",
+    "src": "https://fromtheheartproductions.com/roy-w-dean-short-film-grant/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "short films",
+    "about": "short"
+  },
+  {
+    "id": "bcat-in-good-company-2027",
+    "kinds": ["art", "film"],
+    "k": "money",
+    "title": "BCAT paid teaching residency for artists",
+    "org": "Buffalo Center for Arts and Technology",
+    "place": "Buffalo",
+    "big": "$1,500",
+    "why": "For emerging Western New York artists, preferably 19 to 25. Nine youth classes, February 3 to March 15, then a show.",
+    "asks": [
+      {
+        "them": "Samples of current work",
+        "part": null,
+        "quote": "Portfolio / Work Samples (links or uploads demonstrating your current practice)"
+      },
+      {
+        "them": "A project for students",
+        "part": null,
+        "quote": "how you will share your practice/worldview through a collaborative project"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-03",
+    "when": null,
+    "link": "https://www.youthartsbcat.com/oppourtunities",
+    "src": "https://www.youthartsbcat.com/oppourtunities",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "squeaky-member-screening-2027",
+    "kinds": ["film"],
+    "k": "room",
+    "title": "Squeaky Wheel member screening and soup",
+    "org": "Squeaky Wheel Film & Media Art Center",
+    "place": "Buffalo",
+    "big": null,
+    "why": "A public screening of members' work on February 26, one piece each. Membership required. The page gives no start time.",
+    "asks": [
+      {
+        "them": "A piece 8 minutes or less",
+        "part": "cut",
+        "quote": "screening and performance submissions should be 8 minutes or less"
+      },
+      {
+        "them": "Be a member",
+        "part": null,
+        "quote": "each member may submit a single artwork"
+      }
+    ],
+    "needs": ["cut"],
+    "due": "2027-01-15",
+    "when": {
+      "date": "2027-02-26",
+      "start": null,
+      "end": null,
+      "place": "Squeaky Wheel, 2495 Main Street, Buffalo, NY"
+    },
+    "link": "https://squeaky.org/event/call-for-submissions-squeaky-wheel-member-screening-show-soup/",
+    "src": "https://squeaky.org/event/call-for-submissions-squeaky-wheel-member-screening-show-soup/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "biff-2027",
+    "kinds": ["film"],
+    "k": "room",
+    "title": "Buffalo International Film Festival 2027",
+    "org": "Buffalo International Film Festival",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Entries open January 1. Early deadline April 17, last July 12. The festival runs October 7 to 14.",
+    "asks": [
+      {
+        "them": "A film or episode",
+        "part": "cut",
+        "quote": "To submit a film or episode"
+      },
+      {
+        "them": "Send through FilmFreeway",
+        "part": null,
+        "quote": "please visit https://filmfreeway.com/buffalofilm"
+      }
+    ],
+    "needs": ["cut"],
+    "due": "2027-07-12",
+    "when": {
+      "date": "2027-10-07",
+      "start": null,
+      "end": null,
+      "place": "Buffalo, NY"
+    },
+    "link": "https://www.buffalofilm.org/submissions/",
+    "src": "https://www.buffalofilm.org/submissions/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "valkyrie-film-fest-2027",
+    "kinds": ["film"],
+    "k": "room",
+    "title": "Valkyrie International Film Festival",
+    "org": "Valkyrie International Film Festival",
+    "place": "Buffalo",
+    "big": null,
+    "why": "A Buffalo celebration of films directed by women, April 1 to 4. Has Western New York and student categories.",
+    "asks": [
+      {
+        "them": "Films directed by women",
+        "part": null,
+        "quote": "a Buffalo-based celebration of films directed by women"
+      },
+      {
+        "them": "A finished film",
+        "part": "cut",
+        "quote": "Submissions for VIFF 2027 are now open!"
+      }
+    ],
+    "needs": ["cut"],
+    "due": "2027-02-08",
+    "when": {
+      "date": "2027-04-01",
+      "start": null,
+      "end": null,
+      "place": "Buffalo, NY"
+    },
+    "link": "https://www.valkyriefilmfest.com/home",
+    "src": "https://www.valkyriefilmfest.com/home",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "films directed by women"
+  },
+  {
+    "id": "btpm-pbs-independent",
+    "kinds": ["film"],
+    "k": "buyer",
+    "title": "BTPM PBS reviews independent programs",
+    "org": "BTPM PBS",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Takes programs of 8 minutes to 2 hours relevant to its broadcast area or local issues. No funding. No deadline given.",
+    "asks": [
+      {
+        "them": "At least 8 minutes",
+        "part": "cut",
+        "quote": "At least 8 minutes in duration and no longer than 2 hours"
+      },
+      {
+        "them": "Rights cleared",
+        "part": null,
+        "quote": "broadcast and streaming clearances for talent, music, visual works"
+      },
+      {
+        "them": "Your own funding",
+        "part": "budget",
+        "quote": "The producer must secure all funding for the production."
+      }
+    ],
+    "needs": ["cut"],
+    "due": null,
+    "when": null,
+    "link": "https://www.btpm.org/independent-producer-submission",
+    "src": "https://www.btpm.org/independent-producer-submission",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I made {thing}. {did} Your page says you review independent programs from 8 minutes to 2 hours and that producers bring their own funding. I'd like to submit it through your form. Is there anything about clearances you want settled first? [your phone or email]"
+  },
+  {
+    "id": "hallwalls-screenings",
+    "kinds": ["film"],
+    "k": "buyer",
+    "title": "Hallwalls takes screening proposals all year",
+    "org": "Hallwalls Contemporary Arts Center",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Media screening submissions stay open all year. Experimental, documentary and independent work, including works in progress.",
+    "asks": [
+      {
+        "them": "Sample reel or links",
+        "part": "sample",
+        "quote": "short sample reel or links to specific, viewable works (Vimeo, YouTube)"
+      }
+    ],
+    "needs": ["sample"],
+    "due": null,
+    "when": null,
+    "link": "https://www.hallwalls.org/submission/",
+    "src": "https://www.hallwalls.org/submission/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name], making {thing}. {did} I read that your media screening submissions are open all year and may include works in progress. Here is a link to watch: [link]. Would you consider it for a screening? I'd be glad to talk at [your phone or email]."
+  },
+  {
+    "id": "roco-video-submissions",
+    "kinds": ["film"],
+    "k": "buyer",
+    "title": "Rochester Contemporary takes video proposals",
+    "org": "Rochester Contemporary Art Center",
+    "place": "Rochester",
+    "big": null,
+    "why": "Welcomes video proposals from anywhere for future seasons: 2 to 5 videos around a theme, each 20 minutes at most.",
+    "asks": [
+      {
+        "them": "2 to 5 videos",
+        "part": null,
+        "quote": "submit proposed programs featuring 2-5 single-channel artworks"
+      },
+      {
+        "them": "Videos 20 minutes or less",
+        "part": "cut",
+        "quote": "Each video should be a maximum length of 20 minutes"
+      },
+      {
+        "them": "Resumes and a letter",
+        "part": null,
+        "quote": "Artist/Curator Statement, and Letter of Intent"
+      }
+    ],
+    "needs": ["cut"],
+    "due": "2026-12-31",
+    "when": null,
+    "link": "https://www.rochestercontemporary.org/annual-call-for-submissions-and-exhibition-proposals/",
+    "src": "https://www.rochestercontemporary.org/annual-call-for-submissions-and-exhibition-proposals/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I made {thing}. {did} Your video guidelines welcome proposals from artists, built as programs of two to five works around a theme. I'm putting one together. Would a program including my piece be worth sending? [your phone or email]",
+    "only": "a set of 2 to 5 videos",
+    "about": "series|video art"
+  },
+  {
+    "id": "nyfa-painting-2027",
+    "kinds": ["art"],
+    "k": "money",
+    "title": "NYSCA/NYFA Fellowship for painting",
+    "org": "New York Foundation for the Arts",
+    "place": "Anywhere",
+    "big": "$8,000",
+    "why": "$8,000 unrestricted. You must be 25 or older, a New York resident for 2025 and 2026, and not in a degree program.",
+    "asks": [
+      {
+        "them": "Up to 10 images",
+        "part": "ten",
+        "quote": "Applicants can submit up to 10 images total"
+      },
+      {
+        "them": "A short artist statement",
+        "part": "statement",
+        "quote": "A concise statement giving an overview of your artistic practice."
+      }
+    ],
+    "needs": ["ten", "statement"],
+    "due": "2027-01-12",
+    "when": null,
+    "link": "https://apply.nyfa.org/submit",
+    "src": "https://www.nyfa.org/wp-content/uploads/2026/11/2027-Painting-Fellowships-Guidelines-1.pdf",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "painting",
+    "about": "paint"
+  },
+  {
+    "id": "garden-walk-poster-2027",
+    "kinds": ["art"],
+    "k": "money",
+    "title": "Garden Walk Buffalo poster contest",
+    "org": "Gardens Buffalo Niagara",
+    "place": "Buffalo",
+    "big": "$1,000",
+    "why": "US residents only. $1,000 for the 2027 Garden Walk poster art. Any medium, no AI, up to five entries.",
+    "asks": [
+      {
+        "them": "Original art, no AI",
+        "part": null,
+        "quote": "All submissions must be original and created without the use of AI."
+      },
+      {
+        "them": "No words or logos",
+        "part": null,
+        "quote": "Do not include lettering, words, logos, or other event details"
+      },
+      {
+        "them": "A short bio and why",
+        "part": null,
+        "quote": "Include a short biography and a brief explanation"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-31",
+    "when": null,
+    "link": "https://www.gardensbuffaloniagara.com/poster-contest",
+    "src": "https://www.gardensbuffaloniagara.com/poster-contest",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "garden-themed art",
+    "about": "garden|plant|flower|paint|illustrat"
+  },
+  {
+    "id": "schweinfurth-made-in-ny-2027",
+    "kinds": ["art"],
+    "k": "money",
+    "title": "Made in NY juried exhibition",
+    "org": "Schweinfurth Art Center",
+    "place": "Auburn",
+    "big": "$1,000",
+    "why": "For New York State artists 18 and up. $35 entry includes membership. Up to two works from the past three years. Deliver March 8 to 13.",
+    "asks": [
+      {
+        "them": "Live in New York State",
+        "part": null,
+        "quote": "artists residing in New York State"
+      },
+      {
+        "them": "Deliver the work yourself or ship",
+        "part": null,
+        "quote": "Artwork must be delivered, be hand or by delivery"
+      }
+    ],
+    "needs": [],
+    "due": "2027-01-22",
+    "when": null,
+    "link": "https://www.schweinfurthartcenter.org/opportunities",
+    "src": "https://www.schweinfurthartcenter.org/opportunities",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "allentown-art-festival-2027-art",
+    "kinds": ["art"],
+    "k": "room",
+    "title": "Allentown Art Festival 2027",
+    "org": "Allentown Art Festival",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Juried outdoor festival, June 12 and 13. Applications are open on ZAPP, $35 fee. The page gives no closing date.",
+    "asks": [
+      {
+        "them": "Five images of your work",
+        "part": "ten",
+        "quote": "Images: 5 (a booth shot is required)"
+      },
+      {
+        "them": "One shows your booth",
+        "part": null,
+        "quote": "a booth shot is required"
+      },
+      { "them": "Application fee", "part": null, "quote": "$35.00" }
+    ],
+    "needs": ["ten"],
+    "due": null,
+    "when": {
+      "date": "2027-06-12",
+      "start": "11:00",
+      "end": "18:00",
+      "place": "Allentown, Buffalo, NY"
+    },
+    "link": "https://www.zapplication.org/event-info.php?ID=15169",
+    "src": "https://www.allentownartfestival.com/artist-registration",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "garden-art-sale-2027-art",
+    "kinds": ["art"],
+    "k": "room",
+    "title": "Garden Art Sale at the Botanical Gardens",
+    "org": "Gardens Buffalo Niagara",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Juried sale of handmade garden work, June 26 and 27. Booths from $200 after acceptance, plus a $50 raffle item or fee.",
+    "asks": [
+      {
+        "them": "Four work photos, one booth photo",
+        "part": "ten",
+        "quote": "Upload four photos of the hand-crafted merchandise you will be selling"
+      },
+      {
+        "them": "Garden related work",
+        "part": null,
+        "quote": "works that can be displayed in a garden setting"
+      },
+      {
+        "them": "Collect sales tax",
+        "part": null,
+        "quote": "Each exhibitor is responsible for collecting NYS sales tax."
+      }
+    ],
+    "needs": ["ten"],
+    "due": "2027-03-27",
+    "when": {
+      "date": "2027-06-26",
+      "start": null,
+      "end": null,
+      "place": "Buffalo & Erie County Botanical Gardens, Buffalo, NY"
+    },
+    "link": "https://www.gardensbuffaloniagara.com/vendors",
+    "src": "https://www.gardensbuffaloniagara.com/vendors",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "garden-themed work",
+    "about": "garden|plant|flower|bird"
+  },
+  {
+    "id": "hallwalls-gallery",
+    "kinds": ["art"],
+    "k": "buyer",
+    "title": "Hallwalls gallery reviews artists twice yearly",
+    "org": "Hallwalls Contemporary Arts Center",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Takes art in any media from artists anywhere. Reviewed after February 28 and August 31.",
+    "asks": [
+      {
+        "them": "6 to 20 images",
+        "part": "ten",
+        "quote": "Submission packages for the gallery should include the following information"
+      },
+      {
+        "them": "One page artist statement",
+        "part": "statement",
+        "quote": "general artist's statement (one page max)"
+      },
+      {
+        "them": "One page biography",
+        "part": null,
+        "quote": "biography (one page max)"
+      }
+    ],
+    "needs": ["ten"],
+    "due": "2027-02-28",
+    "when": null,
+    "link": "https://www.hallwalls.org/submission/",
+    "src": "https://www.hallwalls.org/submission/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I make {thing}. {did} Your guidelines say you take work in any media and review gallery packages after February 28. I'm putting mine together as one PDF: statement, biography and images. Is there an exhibition fit you'd want me to keep in mind? [your phone or email]"
+  },
+  {
+    "id": "wny-book-arts-gallery",
+    "kinds": ["art"],
+    "k": "buyer",
+    "title": "Book Arts Center takes exhibition proposals",
+    "org": "WNY Book Arts Center",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Book arts only. Ages 18 and up living in New York State; no solo show there in three years. $400 stipend, 30% commission.",
+    "asks": [
+      {
+        "them": "Apply through their form",
+        "part": null,
+        "quote": "to be considered for a Book Arts Main Gallery Exhibition"
+      },
+      {
+        "them": "Price it if selling",
+        "part": "price",
+        "quote": "Artwork is welcome to be priced for sale"
+      }
+    ],
+    "needs": ["ten", "statement"],
+    "due": null,
+    "when": null,
+    "link": "https://wnybookarts.org/exhibit/",
+    "src": "https://wnybookarts.org/exhibit/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I make {thing}. {did} I saw you consider proposals for Main Gallery exhibitions, with a $400 stipend. Here is how my work connects to book arts: [one line on books or print]. I'm preparing the form. Could you tell me whether this sounds like a fit before I send it? [your phone or email]",
+    "only": "book and print art",
+    "about": "book|print|letterpress"
+  },
+  {
+    "id": "buffalo-arts-studio-proposals",
+    "kinds": ["art"],
+    "k": "buyer",
+    "title": "Buffalo Arts Studio exhibition proposals",
+    "org": "Buffalo Arts Studio",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Proposals are accepted on an ongoing basis, now for 2028 and 2029. No deadline.",
+    "asks": [
+      {
+        "them": "10 images in one PDF",
+        "part": "ten",
+        "quote": "Work sample (10 images as a single PDF)"
+      },
+      {
+        "them": "Artist statement, 250 words",
+        "part": "statement",
+        "quote": "statement (250 word limit)"
+      },
+      {
+        "them": "A project proposal",
+        "part": null,
+        "quote": "Letter of intent with a project proposal"
+      }
+    ],
+    "needs": ["ten", "statement"],
+    "due": null,
+    "when": null,
+    "link": "https://buffaloartsstudio.org/exhibitions/call-for-artists/",
+    "src": "https://buffaloartsstudio.org/exhibitions/call-for-artists/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I make {thing}. {did} Your call says proposals are accepted on an ongoing basis and you're building the 2028/2029 season. I'm putting together the statement, letter of intent and ten images. Is there anything you most want to see in the proposal? [your phone or email]"
+  },
+  {
+    "id": "jcc-buffalo-galleries",
+    "kinds": ["art"],
+    "k": "buyer",
+    "title": "JCC galleries show and sell local art",
+    "org": "Jewish Community Center of Greater Buffalo",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Two-month shows where artists can sell. Now taking paper work, photos, paintings and textiles, not 3D. 20% of sales goes to JCC.",
+    "asks": [
+      {
+        "them": "4 to 10 images",
+        "part": "ten",
+        "quote": "Please include 4–10 images"
+      },
+      {
+        "them": "Price for each piece",
+        "part": "price",
+        "quote": "title, year, dimensions, medium, and price"
+      },
+      {
+        "them": "You hang it",
+        "part": null,
+        "quote": "delivery, installation, and deinstallation of their work"
+      }
+    ],
+    "needs": ["ten"],
+    "due": null,
+    "when": null,
+    "link": "https://www.jccbuffalo.org/art-galleries/",
+    "src": "https://www.jccbuffalo.org/art-galleries/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I make {thing}. {did} I read that your galleries host two-month shows where artists can sell, reviewed on a rolling basis. I can send images, a résumé, a short bio and details for each piece. Would you consider my work for a future show? [your phone or email]"
+  },
+  {
+    "id": "gromoregood-garden-grant",
+    "kinds": ["group"],
+    "k": "money",
+    "title": "GroMoreGood youth garden grant",
+    "org": "KidsGardening",
+    "place": "Anywhere",
+    "big": "$1,500",
+    "why": "US youth gardens serving under-resourced communities, under $5,000 in 2026 grants. Recent KidsGardening grantees excluded. $750, some get double. Opens January 6.",
+    "asks": [
+      {
+        "them": "Nonprofit, school or tax-exempt group",
+        "part": "behind",
+        "quote": "Required attachments Tax-exempt verification"
+      },
+      {
+        "them": "At least 15 young people",
+        "part": null,
+        "quote": "serving at least 15 youth is eligible to apply."
+      },
+      {
+        "them": "Photos of the garden site",
+        "part": null,
+        "quote": "Current photos of the garden site."
+      }
+    ],
+    "needs": ["behind"],
+    "due": "2027-02-05",
+    "when": null,
+    "link": "https://kidsgardening.org/grant-opportunities/gromoregood-grassroots-grant/",
+    "src": "https://kidsgardening.org/grant-opportunities/gromoregood-grassroots-grant/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "gardens with young people",
+    "about": "garden"
+  },
+  {
+    "id": "cfgb-competitive-grant",
+    "kinds": ["group"],
+    "k": "money",
+    "title": "Community Foundation competitive grants",
+    "org": "Community Foundation for Greater Buffalo",
+    "place": "Buffalo",
+    "big": "$50,000",
+    "why": "Western New York nonprofits; 2026 winners of this grant can't apply. Nonprofit status since 2024 caps requests at $25,000. Opens January 4.",
+    "asks": [
+      {
+        "them": "Have 501(c)(3) status",
+        "part": "behind",
+        "quote": "only to organizations that have current Section 501(c)(3) status"
+      },
+      {
+        "them": "Match one of their listed solutions",
+        "part": null,
+        "quote": "a full application that aligns with their chosen Solution"
+      }
+    ],
+    "needs": ["behind"],
+    "due": "2027-02-04",
+    "when": null,
+    "link": "https://www.cfgb.org/nonprofits/grants/community-foundation/",
+    "src": "https://www.cfgb.org/nonprofits/grants/community-foundation/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "lunenfeld-beautification-grant",
+    "kinds": ["group"],
+    "k": "money",
+    "title": "Lunenfeld garden and block grant",
+    "org": "Gardens Buffalo Niagara",
+    "place": "Buffalo",
+    "big": "$1,500",
+    "why": "For block clubs and community groups doing public gardens in Buffalo. Page says apply January 15 to March 15, with no year shown.",
+    "asks": [
+      {
+        "them": "A nonprofit or nonprofit sponsor",
+        "part": "behind",
+        "quote": "registered non-profit 501(c)(3) or sponsored by a registered non-profit?"
+      },
+      {
+        "them": "A budget with matching funds",
+        "part": "budget",
+        "quote": "A budget for your project, including proposed plant materials"
+      },
+      {
+        "them": "A water source",
+        "part": null,
+        "quote": "Do you have a water source?"
+      }
+    ],
+    "needs": ["behind"],
+    "due": null,
+    "when": null,
+    "link": "https://www.gardensbuffaloniagara.com/lunenfeld-grants",
+    "src": "https://www.gardensbuffaloniagara.com/lunenfeld-grants",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "public gardens and blocks",
+    "about": "garden|block"
+  },
+  {
+    "id": "pollination-project-daily-grant",
+    "kinds": ["group"],
+    "k": "money",
+    "title": "Small seed grants for volunteer projects",
+    "org": "The Pollination Project",
+    "place": "Anywhere",
+    "big": null,
+    "why": "For volunteer-led projects already underway. Reopens January 1, 2027, with no closing date given for new rounds.",
+    "asks": [
+      {
+        "them": "Some work already started",
+        "part": "first",
+        "quote": "Some early work or planning has already started"
+      },
+      {
+        "them": "Total budget under $10,000",
+        "part": "budget",
+        "quote": "Total project budget under $10,000"
+      },
+      {
+        "them": "No paid staff",
+        "part": null,
+        "quote": "No paid staff (occasional professional services are allowed)"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://thepollinationproject.org/apply/",
+    "src": "https://thepollinationproject.org/apply/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "cfgb-grant-info-session",
+    "kinds": ["group"],
+    "k": "room",
+    "title": "Community Foundation grant info session",
+    "org": "Community Foundation for Greater Buffalo",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Online session on 2027 grants. Only 501(c)(3) nonprofits serving Western New York can apply for them. RSVP to get the Zoom link.",
+    "asks": [
+      {
+        "them": "Sign up first",
+        "part": null,
+        "quote": "The Zoom link will be emailed to all"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-05",
+      "start": "16:00",
+      "end": null,
+      "place": "Online (Zoom)"
+    },
+    "link": "https://www.cfgb.org/nonprofits/grants/community-foundation/",
+    "src": "https://www.cfgb.org/nonprofits/grants/community-foundation/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "say-yes-summer-proposal-info",
+    "kinds": ["group"],
+    "k": "room",
+    "title": "Say Yes summer camp info session",
+    "org": "Say Yes Buffalo",
+    "place": "Anywhere",
+    "big": null,
+    "why": "Online session for groups thinking of hosting a 2027 summer camp. A second one is at 5:30 the same day.",
+    "asks": [
+      {
+        "them": "Plan to send a proposal",
+        "part": null,
+        "quote": "If you plan on submitting a proposal to host a summer camp"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-14",
+      "start": "14:30",
+      "end": null,
+      "place": "Online (Zoom)"
+    },
+    "link": "https://sayyesbuffalo.org/summer-partners/",
+    "src": "https://sayyesbuffalo.org/summer-partners/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "groups that could host a summer camp",
+    "about": "camp|kids|school|youth"
+  },
+  {
+    "id": "library-native-plant-series",
+    "kinds": ["group", "grow"],
+    "k": "room",
+    "title": "Native plant evenings at the library",
+    "org": "Buffalo & Erie County Public Library",
+    "place": "Amherst",
+    "big": null,
+    "why": "Monthly talks on native plant gardens, starting January 6. More on February 3, March 3 and April 7.",
+    "asks": [
+      {
+        "them": "An interest in native plants",
+        "part": null,
+        "quote": "Gardeners in urban, suburban and rural residential communities"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-01-06",
+      "start": "18:00",
+      "end": "19:30",
+      "place": "350 John James Audubon Parkway, Amherst, NY 14228"
+    },
+    "link": "https://buffalolib.libcal.com/event/18276115",
+    "src": "https://buffalolib.libcal.com/event/18276115",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "gardens and plants",
+    "about": "garden|plant|flower|seed"
+  },
+  {
+    "id": "buffalo-library-meeting-rooms",
+    "kinds": ["group"],
+    "k": "buyer",
+    "title": "Hold your program at a library",
+    "org": "Buffalo & Erie County Public Library",
+    "place": "Buffalo",
+    "big": null,
+    "why": "City branch meeting rooms are free unless you charge admission. Apply at least three weeks ahead. No closing date.",
+    "asks": [
+      {
+        "them": "Describe the program",
+        "part": null,
+        "quote": "Describe program in detail"
+      },
+      {
+        "them": "Apply three weeks ahead",
+        "part": null,
+        "quote": "Submit application at least three (3) weeks prior to program date"
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://buffalolib.org/sites/default/files/library-system/policies/Bflo%20Libraries%20Application%20-%20Fee%20Structure%20Facility%20Use%201-12-2026%20fillable.pdf",
+    "src": "https://buffalolib.org/sites/default/files/library-system/policies/Bflo%20Libraries%20Application%20-%20Fee%20Structure%20Facility%20Use%201-12-2026%20fillable.pdf",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I'm starting {thing}. {did} I saw that city branch meeting rooms are free when there is no admission charge, and I'd like to hold a session open to the public at your branch. Could you tell me which dates are free next month? Reach me at [your phone or email]."
+  },
+  {
+    "id": "say-yes-summer-camp-host",
+    "kinds": ["group"],
+    "k": "buyer",
+    "title": "Host a Say Yes summer camp",
+    "org": "Say Yes Buffalo",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Recruiting community groups to host 2027 summer camps. Request for proposals comes out January 15.",
+    "asks": [
+      {
+        "them": "Send the interest form",
+        "part": null,
+        "quote": "please complete the interest form posted below"
+      },
+      {
+        "them": "A written proposal",
+        "part": null,
+        "quote": "RFPs are due by 5pm on February 9, 2027."
+      }
+    ],
+    "needs": ["first"],
+    "due": "2027-02-09",
+    "when": null,
+    "link": "https://sayyesbuffalo.org/summer-partners/",
+    "src": "https://sayyesbuffalo.org/summer-partners/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I run {thing}. {did} I saw that Say Yes is recruiting community partners to host 2027 summer camps, and I'd like to learn whether a group our size should send a proposal. Could you tell me what a host needs to have in place? Reach me at [your phone or email].",
+    "only": "groups that could host a summer camp",
+    "about": "camp|kids|school|youth"
+  },
+  {
+    "id": "niagara-wheatfield-community-ed",
+    "kinds": ["group"],
+    "k": "buyer",
+    "title": "Teach a community education class",
+    "org": "Niagara Wheatfield Community Education",
+    "place": "Sanborn",
+    "big": null,
+    "why": "Takes new class proposals. Spring 2027 classes run February 3 to June 2. The page gives no proposal deadline.",
+    "asks": [
+      {
+        "them": "Three references",
+        "part": null,
+        "quote": "You will need to provide three (3) references"
+      },
+      {
+        "them": "Short course description and schedule",
+        "part": null,
+        "quote": "a brief course description, and a proposed course Schedule."
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://www.nwcsd.org/community-ed",
+    "src": "https://www.nwcsd.org/community-ed",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I'm working on {thing}. {did} I read that new instructors can send a short course description and a schedule to Community Education. I'd like to offer a session through your program. Is there still room in spring 2027, and if not, when should I send it? Reach me at [your phone or email].",
+    "only": "classes",
+    "about": "class|teach|lesson|esl|tutor"
+  },
+  {
+    "id": "book-arts-workshop-proposal",
+    "kinds": ["group"],
+    "k": "buyer",
+    "title": "Propose a workshop at Book Arts",
+    "org": "Western New York Book Arts Center",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Takes workshop ideas through a form. They usually book two or more months out.",
+    "asks": [
+      {
+        "them": "A short workshop description",
+        "part": null,
+        "quote": "2-3 sentence description of what would be covered"
+      },
+      {
+        "them": "A photo of the activity",
+        "part": null,
+        "quote": "At least one photo detailing the process, tools used or sample project"
+      },
+      {
+        "them": "Dates two months out",
+        "part": null,
+        "quote": "We typically book workshops 2+ months out."
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": null,
+    "link": "https://wnybookarts.org/teaching-artists/",
+    "src": "https://wnybookarts.org/teaching-artists/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I'm building {thing}. {did} I'd like to propose a hands-on workshop at Book Arts, and I know you usually book two or more months out. I can send a short description and a photo of the activity. Would a Saturday this spring be worth proposing? Reach me at [your phone or email].",
+    "only": "hands-on workshops",
+    "about": "art|book|craft|workshop|class|teach"
+  },
+  {
+    "id": "fruitguys-community-fund",
+    "kinds": ["grow"],
+    "k": "money",
+    "title": "FruitGuys small farm grant",
+    "org": "FruitGuys Community Fund",
+    "place": "Anywhere",
+    "big": "$5,000",
+    "why": "Grants for small farms and farm nonprofits. Requests of $2,000 to $4,000 are encouraged. For-profit farms need two active years.",
+    "asks": [
+      {
+        "them": "Two years farming",
+        "part": null,
+        "quote": "For profit farms must be active for at least 2 years."
+      },
+      {
+        "them": "Project description, budget and timeline",
+        "part": null,
+        "quote": "provide detailed project description, budget, and timeline"
+      }
+    ],
+    "needs": ["crop"],
+    "due": "2027-01-31",
+    "when": null,
+    "link": "https://fruitguyscommunityfund.org/apply/",
+    "src": "https://fruitguyscommunityfund.org/apply/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "farms",
+    "about": "farm|vegetable|fruit|orchard|mushroom|eggs"
+  },
+  {
+    "id": "ascfg-grower-grant",
+    "kinds": ["grow"],
+    "k": "money",
+    "title": "Cut flower grower research grant",
+    "org": "Association of Specialty Cut Flower Growers",
+    "place": "Anywhere",
+    "big": "$2,000",
+    "why": "Research grants of $500 to $2,000 for members who have grown cut flowers commercially for three years.",
+    "asks": [
+      {
+        "them": "Three years selling flowers",
+        "part": null,
+        "quote": "grown cut flowers commercially for at least three years."
+      },
+      {
+        "them": "Be a member",
+        "part": null,
+        "quote": "open only to current ASCFG members"
+      },
+      {
+        "them": "Write up the results",
+        "part": null,
+        "quote": "submission of a complete, coherent report for publication"
+      }
+    ],
+    "needs": ["sales"],
+    "due": "2027-02-01",
+    "when": null,
+    "link": "https://www.ascfg.org/grower-research",
+    "src": "https://www.ascfg.org/grower-research",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "people who sell cut flowers",
+    "about": "flower"
+  },
+  {
+    "id": "farmer-veteran-fellowship",
+    "kinds": ["grow"],
+    "k": "money",
+    "title": "Farmer veteran small grant",
+    "org": "Farmer Veteran Coalition",
+    "place": "Anywhere",
+    "big": "$5,000",
+    "why": "Farmer Veteran Coalition members with a for-profit farm already operating. $1,000 to $5,000. Opens January 6, 2027.",
+    "asks": [
+      {
+        "them": "A business plan",
+        "part": null,
+        "quote": "upload the following additional document: A Business Plan"
+      },
+      {
+        "them": "Proof of military service",
+        "part": null,
+        "quote": "Proof of Service"
+      }
+    ],
+    "needs": ["crop"],
+    "due": "2027-02-17",
+    "when": null,
+    "link": "https://farmvetco.org/fvfellowship/",
+    "src": "https://farmvetco.org/fvfellowship/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "military veterans"
+  },
+  {
+    "id": "nofa-ny-winter-conference",
+    "kinds": ["grow"],
+    "k": "room",
+    "title": "NOFA-NY organic farming winter conference",
+    "org": "NOFA-NY",
+    "place": "Syracuse",
+    "big": null,
+    "why": "Two days of farmer-led sessions, February 5 and 6. Early price ends January 8. Scholarships and farmer reimbursement are listed.",
+    "asks": [
+      {
+        "them": "Register, early to save",
+        "part": null,
+        "quote": "Early Bird pricing expires January 8, 2027."
+      }
+    ],
+    "needs": [],
+    "due": null,
+    "when": {
+      "date": "2027-02-05",
+      "start": null,
+      "end": null,
+      "place": "Marriott Syracuse Downtown, 100 E Onondaga St, Syracuse, NY"
+    },
+    "link": "https://nofany.org/2027conference/",
+    "src": "https://nofany.org/2027conference/",
+    "checked": "2026-12-26",
+    "words": null
+  },
+  {
+    "id": "plantasia-garden-show",
+    "kinds": ["grow"],
+    "k": "room",
+    "title": "Sell plants at Plantasia garden show",
+    "org": "PLANT WNY",
+    "place": "Hamburg",
+    "big": null,
+    "why": "March 18 to 21. Garden and landscape goods or services only. Booths $820, or $590 for members with dues paid by February 1.",
+    "asks": [
+      {
+        "them": "Liability insurance",
+        "part": "ins",
+        "quote": "Liability insurance (sample in the application packet)"
+      },
+      {
+        "them": "Sales tax certificate",
+        "part": "tax",
+        "quote": "NYS Sales Tax Certificate required."
+      },
+      {
+        "them": "Booth fee",
+        "part": null,
+        "quote": "Cost per booth is $820 (non-member)"
+      }
+    ],
+    "needs": ["ins", "tax"],
+    "due": null,
+    "when": {
+      "date": "2027-03-18",
+      "start": "10:00",
+      "end": "19:00",
+      "place": "5820 South Park Ave, Hamburg, NY 14075"
+    },
+    "link": "https://www.plantasiany.com/for-vendors-landscape-garden-application/",
+    "src": "https://www.plantasiany.com/for-vendors-landscape-garden-application/",
+    "checked": "2026-12-26",
+    "words": null,
+    "only": "plants and garden goods",
+    "about": "plant|flower|seed"
+  },
+  {
+    "id": "lexington-coop-local-vendor-grow",
+    "kinds": ["grow"],
+    "k": "buyer",
+    "title": "Sell to Lexington Co-op",
+    "org": "Lexington Co-op",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Takes goods grown within 250 miles. They buy at wholesale and ask for samples if interested. No closing date.",
+    "asks": [
+      {
+        "them": "Grown within 250 miles",
+        "part": null,
+        "quote": "produced or grown within 250 miles of our stores."
+      },
+      {
+        "them": "Samples and wholesale price list",
+        "part": "price",
+        "quote": "supply us with samples, and a wholesale price list."
+      },
+      {
+        "them": "Insurance certificate",
+        "part": "ins",
+        "quote": "Certificates of Insurance"
+      }
+    ],
+    "needs": ["crop"],
+    "due": null,
+    "when": null,
+    "link": "https://lexington.coop/become-a-vendor",
+    "src": "https://lexington.coop/become-a-vendor",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I grow {thing} within 250 miles of your stores. {did} I saw that you look for local growers and buy at wholesale. I'd like to be considered, and I can bring samples and a price list. Would your purchasing team like to see some? Reach me at [your phone or email]."
+  },
+  {
+    "id": "east-aurora-farmers-market",
+    "kinds": ["grow"],
+    "k": "buyer",
+    "title": "East Aurora Farmers Market 2027",
+    "org": "East Aurora Farmers Market Association",
+    "place": "East Aurora",
+    "big": null,
+    "why": "Growers and producers only, no reselling. New 2027 applications are due January 31. Space is limited.",
+    "asks": [
+      {
+        "them": "Grow it yourself",
+        "part": "crop",
+        "quote": "grower/producer only market with no huckstering allowed."
+      },
+      {
+        "them": "$1,000,000 insurance question",
+        "part": "ins",
+        "quote": "liability insurance in the amount of at least $1,000,000"
+      },
+      {
+        "them": "Sales tax certificate question",
+        "part": "tax",
+        "quote": "Does your business have a NYS Department of Taxation Collection"
+      }
+    ],
+    "needs": ["crop"],
+    "due": "2027-01-31",
+    "when": null,
+    "link": "https://eastaurorafarmersmarket.com/new-vendor-applications/",
+    "src": "https://eastaurorafarmersmarket.com/new-vendor-applications/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I grow {thing}. {did} I saw that East Aurora is a grower and producer only market and that new vendor applications for 2027 are due January 31. I'd like to apply. Could you tell me whether there is room for what I grow? Reach me at [your phone or email]."
+  },
+  {
+    "id": "clarence-hollow-farmers-market",
+    "kinds": ["grow"],
+    "k": "buyer",
+    "title": "Vend at Clarence Hollow Farmers' Market",
+    "org": "Clarence Hollow Farmers' Market",
+    "place": "Clarence",
+    "big": null,
+    "why": "Saturdays June through October. Everything sold must be grown or made in New York State. Asks interested vendors to get in touch.",
+    "asks": [
+      {
+        "them": "Grown in New York",
+        "part": "crop",
+        "quote": "all products being grown or produced in New York State"
+      },
+      {
+        "them": "Describe your business and plans",
+        "part": null,
+        "quote": "a brief description of your business and your plans for vending."
+      }
+    ],
+    "needs": ["crop"],
+    "due": null,
+    "when": null,
+    "link": "http://www.clarencefarmersmarket.com/vendors.html",
+    "src": "http://www.clarencefarmersmarket.com/vendors.html",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I grow {thing} here in New York State. {did} I saw that your market asks new vendors to send a short description and their plans, and that the 2027 season opens June 5. I'd like to sell on Saturdays. Is there a spot for what I grow? Reach me at [your phone or email]."
+  },
+  {
+    "id": "botanical-gardens-vendor",
+    "kinds": ["grow"],
+    "k": "buyer",
+    "title": "Vend at Botanical Gardens events",
+    "org": "Buffalo and Erie County Botanical Gardens",
+    "place": "Buffalo",
+    "big": null,
+    "why": "Looking for local vendors for its events. A short form asks about your business. Reviewed on a regular basis.",
+    "asks": [
+      {
+        "them": "Tell them about your business",
+        "part": null,
+        "quote": "tell us about your business and what events you’re interested in."
+      }
+    ],
+    "needs": ["crop"],
+    "due": null,
+    "when": null,
+    "link": "https://www.buffalogardens.com/vendor-application/",
+    "src": "https://www.buffalogardens.com/vendor-application/",
+    "checked": "2026-12-26",
+    "words": "Hello, I'm [your name] and I grow {thing}. {did} I saw that the Botanical Gardens believes in working with local vendors and wants to hear about their businesses. I'd like to sell at one of your events. Which event this year would suit a small grower best? Reach me at [your phone or email]."
+  }
+]

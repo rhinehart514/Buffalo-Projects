@@ -1,0 +1,1483 @@
+[
+  {
+    "id": "buffalo-sbdc-counseling",
+    "title": "Book free business counseling",
+    "org": "Small Business Development Center, SUNY Buffalo State",
+    "say": "One-to-one help for people starting a business, with no charge for counseling.",
+    "quote": "Any existing small business, firm, or individual considering starting a small business may request assistance. There are no charges for direct counseling",
+    "url": "https://sbdc.buffalostate.edu/",
+    "checked": "2026-12-26",
+    "cost": "Free",
+    "forWords": [
+      "business",
+      "sell",
+      "shop",
+      "store",
+      "start a",
+      "company",
+      "side hustle",
+      "freelanc",
+      "llc",
+      "open a",
+      "idea",
+      "invent",
+      "thinking about",
+      "not sure",
+      "someday",
+      "dream",
+      "want to make"
+    ],
+    "tracks": ["make", "sell", "idea"],
+    "order": 35.5,
+    "ready": {
+      "label": "See the center",
+      "url": "https://sbdc.buffalostate.edu/"
+    }
+  },
+  {
+    "id": "wny-score-mentor",
+    "title": "Ask a free SCORE mentor",
+    "org": "SCORE Western NY",
+    "say": "Free mentoring for small business owners and people about to be one.",
+    "quote": "free, expert mentoring and practical business guidance",
+    "url": "https://www.score.org/western-ny",
+    "checked": "2026-12-26",
+    "cost": "Free",
+    "forWords": [
+      "business",
+      "sell",
+      "shop",
+      "store",
+      "start a",
+      "company",
+      "side hustle",
+      "freelanc",
+      "llc",
+      "open a",
+      "idea",
+      "invent",
+      "thinking about",
+      "not sure",
+      "someday",
+      "dream",
+      "want to make",
+      "mentor"
+    ],
+    "tracks": ["idea", "sell"],
+    "order": 36.5,
+    "ready": {
+      "label": "Find a mentor",
+      "url": "https://www.score.org/western-ny"
+    }
+  },
+  {
+    "id": "bpl-launch-pad",
+    "title": "Try it at the library makerspace",
+    "org": "Buffalo & Erie County Public Library",
+    "say": "Free tools at the downtown library: laser cutter, 3D printers, media studio.",
+    "quote": "free access to tools that inspire and empower people to make, create and learn skills",
+    "url": "https://www.buffalolib.org/makerspace-technology/launch-pad",
+    "checked": "2026-12-26",
+    "forWords": [
+      "idea",
+      "invent",
+      "thinking about",
+      "not sure",
+      "someday",
+      "dream",
+      "want to make",
+      "3d print",
+      "laser",
+      "prototype",
+      "makerspace",
+      "recording",
+      "podcast",
+      "craft"
+    ],
+    "tracks": ["idea"],
+    "order": 7,
+    "ready": {
+      "label": "See the Launch Pad",
+      "url": "https://www.buffalolib.org/makerspace-technology/launch-pad"
+    }
+  },
+  {
+    "id": "bpl-3d-printer",
+    "title": "Get certified on a 3D printer",
+    "org": "Buffalo & Erie County Public Library",
+    "say": "A tech trainer certifies you, then you can print at the Central Library.",
+    "quote": "Make an appointment with a Tech Trainer at the Central Library to become certified for use.",
+    "url": "https://www.buffalolib.org/launch-pad/3d-printing",
+    "checked": "2026-12-26",
+    "cost": "5¢ a gram for materials",
+    "after": ["bpl-launch-pad"],
+    "forWords": [
+      "3d print",
+      "prototype",
+      "hardware",
+      "enclosure",
+      "3d model",
+      "spare part",
+      "parts for",
+      "invent",
+      "gadget"
+    ],
+    "tracks": [],
+    "order": 8,
+    "ready": {
+      "label": "Book a trainer",
+      "url": "https://www.buffalolib.org/launch-pad/3d-printing"
+    }
+  },
+  {
+    "id": "ny-home-food-check",
+    "title": "Check if it can be made at home",
+    "org": "NY Agriculture and Markets",
+    "say": "Sauces, salsas and pickles cannot be made under the NY home kitchen exemption.",
+    "quote": "Sauces, salsas, marinades, mustards, ketchups, vinegars",
+    "url": "https://agriculture.ny.gov/food-safety/home-processing",
+    "checked": "2026-12-26",
+    "forWords": [
+      "sauce",
+      "salsa",
+      "hot sauce",
+      "pickl",
+      "condiment",
+      "ferment",
+      "marinade",
+      "mustard",
+      "ketchup"
+    ],
+    "tracks": [],
+    "order": 10,
+    "ready": {
+      "label": "Read the list",
+      "url": "https://agriculture.ny.gov/food-safety/home-processing"
+    }
+  },
+  {
+    "id": "ny-home-food-list",
+    "title": "Check it can be made at home",
+    "org": "NY Agriculture and Markets",
+    "say": "New York lists which foods you can make in a home kitchen and sell.",
+    "url": "https://agriculture.ny.gov/food-safety/home-processing",
+    "checked": "2026-12-26",
+    "forWords": [
+      "jam",
+      "jelly",
+      "food",
+      "snack",
+      "spice",
+      "granola",
+      "canning",
+      "recipe",
+      "bak",
+      "bread",
+      "cookie",
+      "cake",
+      "cupcake",
+      "pies",
+      "pastry",
+      "muffin",
+      "brownie",
+      "sweets",
+      "fudge",
+      "candy"
+    ],
+    "tracks": [],
+    "order": 10,
+    "ready": {
+      "label": "Read the list",
+      "url": "https://agriculture.ny.gov/food-safety/home-processing"
+    },
+    "quote": "this exemption is restricted to the following approved non-potentially hazardous home processed foods",
+    "notWords": [
+      "catering",
+      "food cart",
+      "food truck",
+      "open a bak",
+      "own bakery",
+      "pet food",
+      "pickl",
+      "pottery",
+      "restaurant",
+      "salsa",
+      "sauce",
+      "software",
+      "start a bakery"
+    ]
+  },
+  {
+    "id": "ny-home-processor-training",
+    "title": "Take a food handler course",
+    "org": "NY Agriculture and Markets",
+    "say": "New home kitchen applicants must send a food handler training certificate.",
+    "quote": "All individuals must successfully complete an approved food handler training course and the required Basic Sanitation Practices training.",
+    "url": "https://agriculture.ny.gov/food-safety/home-processing",
+    "checked": "2026-12-26",
+    "after": ["ny-home-food-list"],
+    "forWords": [
+      "bak",
+      "bread",
+      "cookie",
+      "cake",
+      "cupcake",
+      "pies",
+      "pastry",
+      "muffin",
+      "brownie",
+      "sweets",
+      "fudge",
+      "granola",
+      "jam",
+      "jelly",
+      "candy",
+      "home kitchen",
+      "at home",
+      "spice mix"
+    ],
+    "tracks": [],
+    "notWords": [
+      "app ",
+      "ceramic",
+      "nurs",
+      "open a bak",
+      "own bakery",
+      "pickl",
+      "pottery",
+      "salsa",
+      "sauce",
+      "software",
+      "start a bakery",
+      "weld"
+    ],
+    "order": 11,
+    "ready": {
+      "label": "See approved courses",
+      "url": "https://agriculture.ny.gov/food-safety/home-processing"
+    }
+  },
+  {
+    "id": "ny-home-processor",
+    "title": "Register your home kitchen",
+    "org": "NY Agriculture and Markets",
+    "say": "Free registration to sell certain shelf-stable foods made at home, in NY only.",
+    "quote": "Currently there is no fee associated with a New York State Department of Agriculture and Markets Home Processor Registration.",
+    "url": "https://agriculture.ny.gov/food-safety/home-processing",
+    "checked": "2026-12-26",
+    "cost": "No fee",
+    "after": ["ny-home-processor-training"],
+    "forWords": [
+      "bak",
+      "bread",
+      "cookie",
+      "cake",
+      "cupcake",
+      "pies",
+      "pastry",
+      "muffin",
+      "brownie",
+      "sweets",
+      "fudge",
+      "granola",
+      "jam",
+      "jelly",
+      "candy",
+      "home kitchen",
+      "home baker",
+      "spice mix"
+    ],
+    "tracks": [],
+    "notWords": [
+      "app ",
+      "ceramic",
+      "nurs",
+      "open a bak",
+      "own bakery",
+      "pickl",
+      "pottery",
+      "salsa",
+      "sauce",
+      "software",
+      "start a bakery",
+      "weld"
+    ],
+    "order": 12,
+    "ready": {
+      "label": "Get the request form",
+      "url": "https://agriculture.ny.gov/food-safety/home-processing"
+    }
+  },
+  {
+    "id": "ny-20c-license",
+    "title": "Ask about a 20-C food license",
+    "org": "NY Agriculture and Markets",
+    "say": "Food makers and processing plants outside the home exemption use this license.",
+    "quote": "Article 20-C Food Processing Establishment licenses apply to food manufactures, processing plants, wholesale bakeries",
+    "url": "https://agriculture.ny.gov/food-business-licensing",
+    "checked": "2026-12-26",
+    "after": ["ny-home-food-check"],
+    "forWords": [
+      "sauce",
+      "salsa",
+      "pickl",
+      "marinade",
+      "dressing",
+      "ketchup",
+      "mustard",
+      "bottl",
+      "roast",
+      "co-pack",
+      "wholesale bakery",
+      "packaged food"
+    ],
+    "tracks": [],
+    "notWords": ["pottery", "software", "pet food"],
+    "order": 13,
+    "ready": {
+      "label": "Read who needs it",
+      "url": "https://agriculture.ny.gov/food-business-licensing"
+    }
+  },
+  {
+    "id": "cornell-scheduled-process",
+    "title": "Send Cornell a sauce sample",
+    "org": "Cornell Food Venture Center",
+    "say": "It starts with a form and a 4-6 oz sample, once the lab reopens January 4.",
+    "quote": "We need a completed Submission Form and a 4-6 oz sample of the product to start the process.",
+    "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/frequently-asked-questions",
+    "checked": "2026-12-26",
+    "takes": "About 4-6 weeks for most products, once everything arrives",
+    "takesDays": 42,
+    "forWords": [
+      "sauce",
+      "salsa",
+      "pickl",
+      "marinade",
+      "dressing",
+      "acidified",
+      "ferment",
+      "hot pepper",
+      "shelf stable"
+    ],
+    "tracks": [],
+    "notWords": ["pottery", "software"],
+    "order": 14,
+    "ready": {
+      "label": "See how to send it",
+      "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/frequently-asked-questions"
+    },
+    "after": ["ny-home-food-check"],
+    "opens": "2027-01-04"
+  },
+  {
+    "id": "cornell-better-process-school",
+    "title": "Take the acidified foods course",
+    "org": "Cornell Food Venture Center",
+    "say": "Online January 25-26, for people who make acidified foods.",
+    "quote": "January 25, 2027 - January 26, 2027",
+    "url": "https://cals.cornell.edu/events/virtual-better-process-control-school-acidified-foods",
+    "checked": "2026-12-26",
+    "cost": "$360, plus an $85 textbook",
+    "after": ["cornell-scheduled-process"],
+    "forWords": [
+      "sauce",
+      "salsa",
+      "pickl",
+      "marinade",
+      "dressing",
+      "acidified",
+      "ferment"
+    ],
+    "tracks": [],
+    "order": 16,
+    "ready": {
+      "label": "See the course",
+      "url": "https://cals.cornell.edu/events/virtual-better-process-control-school-acidified-foods"
+    },
+    "happens": "2027-01-25"
+  },
+  {
+    "id": "wny-food-incubator-kitchen",
+    "title": "Ask about a shared kitchen",
+    "org": "WNY Food Incubator, Cornell Cooperative Extension",
+    "say": "An inspected commercial kitchen in Lockport that food makers can use.",
+    "quote": "our fully equipped commercial kitchen is inspected and certified by the Board of Health and New York State Agriculture and Markets",
+    "url": "https://cceniagaracounty.org/agriculture/wny-food-incubator/commercial-kitchen",
+    "checked": "2026-12-26",
+    "forWords": [
+      "sauce",
+      "salsa",
+      "pickl",
+      "commercial kitchen",
+      "shared kitchen",
+      "food business",
+      "packaged food",
+      "catering",
+      "commissary"
+    ],
+    "tracks": [],
+    "notWords": ["pottery", "software"],
+    "order": 17,
+    "ready": {
+      "label": "Contact the kitchen",
+      "url": "https://cceniagaracounty.org/agriculture/wny-food-incubator/commercial-kitchen"
+    }
+  },
+  {
+    "id": "wedi-small-business-training",
+    "title": "Take free small business training",
+    "org": "WEDI, Westminster Economic Development Initiative",
+    "say": "Up to 60 hours of free small business training, offered twice a year.",
+    "quote": "WEDI offers up to 60 hours of free small business training twice a year",
+    "url": "https://www.westsidebazaar.com/testfaq",
+    "checked": "2026-12-26",
+    "cost": "Free",
+    "forWords": [
+      "business",
+      "sell",
+      "shop",
+      "store",
+      "start a",
+      "company",
+      "side hustle",
+      "freelanc",
+      "llc",
+      "open a",
+      "restaurant",
+      "food business"
+    ],
+    "tracks": ["sell"],
+    "order": 38,
+    "ready": {
+      "label": "Read about it",
+      "url": "https://www.westsidebazaar.com/testfaq"
+    }
+  },
+  {
+    "id": "erie-temp-food-permit",
+    "title": "Get a temporary food stand permit",
+    "org": "Erie County Department of Health",
+    "say": "A food stand at a festival or event needs a county health permit.",
+    "quote": "To operate a temporary food stand, you must get an Erie County Health Permit",
+    "url": "https://www3.erie.gov/envhealth/restaurant-inspections-food-sanitation-services",
+    "checked": "2026-12-26",
+    "takes": "Send it at least 5 days before the event to avoid a $40 late fee",
+    "forWords": [
+      "food stand",
+      "food stall",
+      "food booth",
+      "concession",
+      "lemonade",
+      "taco",
+      "catering from a truck",
+      "sell food at market",
+      "sell food at festival",
+      "festival",
+      "event food",
+      "bake sale"
+    ],
+    "tracks": [],
+    "notWords": ["software", "pottery"],
+    "order": 20,
+    "ready": {
+      "label": "Get the application",
+      "url": "https://www3.erie.gov/envhealth/restaurant-inspections-food-sanitation-services"
+    }
+  },
+  {
+    "id": "erie-pushcart-commissary",
+    "title": "Line up a commissary kitchen",
+    "org": "Erie County Department of Health",
+    "say": "Food pushcarts must run out of a commissary kitchen.",
+    "quote": "pushcarts to be operated in conjunction with a Mobile Food Service Establishment Commissary",
+    "url": "https://www3.erie.gov/envhealth/restaurant-inspections-food-sanitation-services",
+    "checked": "2026-12-26",
+    "forWords": [
+      "coffee cart",
+      "food cart",
+      "pushcart",
+      "food truck",
+      "hot dog",
+      "vending cart",
+      "commissary"
+    ],
+    "tracks": [],
+    "order": 21,
+    "ready": {
+      "label": "Read the cart rules",
+      "url": "https://www3.erie.gov/envhealth/restaurant-inspections-food-sanitation-services"
+    }
+  },
+  {
+    "id": "erie-mobile-food-permit",
+    "title": "Apply for the county cart permit",
+    "org": "Erie County Department of Health",
+    "say": "Trucks and pushcarts apply at least 21 days before they start.",
+    "quote": "This application must be submitted at least 21 days before the start of operation",
+    "url": "https://www3.erie.gov/envhealth/sites/www3.erie.gov.envhealth/files/2023-03/foodservicepermitapplication.pdf",
+    "checked": "2026-12-26",
+    "takes": "Apply at least 21 days before you start",
+    "after": ["erie-pushcart-commissary"],
+    "forWords": [
+      "coffee cart",
+      "food cart",
+      "pushcart",
+      "food truck",
+      "hot dog",
+      "mobile food"
+    ],
+    "tracks": [],
+    "order": 22,
+    "ready": {
+      "label": "Open the application",
+      "url": "https://www3.erie.gov/envhealth/sites/www3.erie.gov.envhealth/files/2023-03/foodservicepermitapplication.pdf"
+    }
+  },
+  {
+    "id": "buffalo-food-truck-insurance",
+    "title": "Price your food truck insurance",
+    "org": "City of Buffalo",
+    "say": "The city requires liability, food products and property insurance for trucks.",
+    "quote": "The vendor shall furnish and maintain such public liability, food products liability, and property insurance",
+    "url": "https://ecode360.com/16265484",
+    "checked": "2026-12-26",
+    "forWords": [
+      "food truck",
+      "mobile food",
+      "coffee truck",
+      "taco truck",
+      "ice cream truck"
+    ],
+    "tracks": [],
+    "order": 23,
+    "ready": {
+      "label": "Read the city code",
+      "url": "https://ecode360.com/16265484"
+    }
+  },
+  {
+    "id": "buffalo-food-truck-license",
+    "title": "License your food truck in Buffalo",
+    "org": "City of Buffalo Office of Licenses",
+    "say": "Needed on city streets or property; every license expires April 1.",
+    "quote": "Each mobile food vehicle vending license shall expire on April 1 of every year.",
+    "url": "https://ecode360.com/16265484",
+    "checked": "2026-12-26",
+    "cost": "$800 first year, then $500 a year",
+    "closes": "2027-04-01",
+    "after": ["erie-mobile-food-permit", "buffalo-food-truck-insurance"],
+    "forWords": [
+      "food truck",
+      "mobile food",
+      "coffee truck",
+      "taco truck",
+      "ice cream truck"
+    ],
+    "tracks": [],
+    "order": 24,
+    "ready": {
+      "label": "Read the city code",
+      "url": "https://ecode360.com/16265484"
+    }
+  },
+  {
+    "id": "buffalo-peddler-license",
+    "title": "Get a city peddler license",
+    "org": "City of Buffalo",
+    "say": "Selling on Buffalo streets or door to door needs a license, carts too.",
+    "quote": "No person shall sell, peddle, hawk or vend any goods, wares or merchandise upon the streets or public places of the City",
+    "url": "https://ecode360.com/13624101",
+    "checked": "2026-12-26",
+    "forWords": [
+      "peddl",
+      "street vend",
+      "sell on the street",
+      "sidewalk",
+      "door to door",
+      "pushcart",
+      "coffee cart",
+      "vending cart",
+      "hot dog"
+    ],
+    "tracks": [],
+    "order": 25,
+    "ready": {
+      "label": "Read the city code",
+      "url": "https://ecode360.com/13624101"
+    }
+  },
+  {
+    "id": "ny-sales-tax-certificate",
+    "title": "Get your sales tax certificate",
+    "org": "NY Department of Taxation and Finance",
+    "say": "You cannot legally make taxable sales until the certificate arrives.",
+    "quote": "You cannot legally make any taxable sales until you have received your Certificate of Authority.",
+    "url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/how_to_register_for_nys_sales_tax.htm",
+    "checked": "2026-12-26",
+    "forWords": [
+      "craft",
+      "pottery",
+      "ceramic",
+      "candle",
+      "soap",
+      "jewelry",
+      "my art",
+      "artwork",
+      "artist",
+      "print",
+      "painting",
+      "knit",
+      "crochet",
+      "woodwork",
+      "sewing",
+      "sticker",
+      "vintage",
+      "handmade",
+      "etsy",
+      "my pots",
+      "mugs",
+      "sell",
+      "shop",
+      "store",
+      "retail",
+      "merch",
+      "market",
+      "vendor",
+      "food truck",
+      "coffee cart"
+    ],
+    "tracks": ["sell", "make"],
+    "order": 30,
+    "ready": {
+      "label": "Apply in Business Express",
+      "url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/how_to_register_for_nys_sales_tax.htm"
+    }
+  },
+  {
+    "id": "ny-show-vendor-certificate",
+    "title": "Get certified before a craft show",
+    "org": "NY Department of Taxation and Finance",
+    "say": "Craft show and flea market sellers need the regular certificate, even once.",
+    "quote": "you must apply for a regular Certificate of Authority, even if your sales are only on an isolated or occasional basis.",
+    "url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/how_to_register_for_nys_sales_tax.htm",
+    "checked": "2026-12-26",
+    "after": ["ny-sales-tax-certificate"],
+    "forWords": [
+      "craft",
+      "pottery",
+      "ceramic",
+      "candle",
+      "soap",
+      "jewelry",
+      "my art",
+      "artwork",
+      "artist",
+      "print",
+      "painting",
+      "knit",
+      "crochet",
+      "woodwork",
+      "sewing",
+      "sticker",
+      "vintage",
+      "handmade",
+      "etsy",
+      "my pots",
+      "mugs",
+      "craft show",
+      "craft fair",
+      "flea market",
+      "market",
+      "pop up",
+      "booth"
+    ],
+    "tracks": [],
+    "order": 31,
+    "ready": {
+      "label": "Read the rule",
+      "url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/how_to_register_for_nys_sales_tax.htm"
+    }
+  },
+  {
+    "id": "erie-dba",
+    "title": "File your business name",
+    "org": "Erie County Clerk",
+    "say": "Selling under a name other than your own needs a business certificate.",
+    "quote": "New York State Business Law Section 130 prohibits anyone from doing business under a name other than his / her own",
+    "url": "https://www4.erie.gov/clerk/assumed-name-filings",
+    "checked": "2026-12-26",
+    "forWords": [
+      "business",
+      "sell",
+      "shop",
+      "store",
+      "start a",
+      "company",
+      "side hustle",
+      "freelanc",
+      "llc",
+      "open a",
+      "business name",
+      "brand name",
+      "dba",
+      "shop name",
+      "studio"
+    ],
+    "tracks": ["sell", "make"],
+    "notWords": ["nurs", "apprentice"],
+    "order": 32,
+    "ready": {
+      "label": "See how to file",
+      "url": "https://www4.erie.gov/clerk/assumed-name-filings"
+    }
+  },
+  {
+    "id": "ny-llc-articles",
+    "title": "File to form an LLC",
+    "org": "NY Department of State",
+    "say": "Forming an LLC in New York starts with Articles of Organization.",
+    "quote": "The fee for filing the Articles of Organization is $200.",
+    "url": "https://dos.ny.gov/articles-organization-domestic-limited-liability-company-0",
+    "checked": "2026-12-26",
+    "cost": "$200",
+    "forWords": [
+      "llc",
+      "limited liability",
+      "incorporat",
+      "startup",
+      "company",
+      "co-founder",
+      "cofounder"
+    ],
+    "tracks": [],
+    "order": 33,
+    "ready": {
+      "label": "Read the instructions",
+      "url": "https://dos.ny.gov/articles-organization-domestic-limited-liability-company-0"
+    }
+  },
+  {
+    "id": "ny-llc-publication",
+    "title": "Publish your new LLC in two papers",
+    "org": "NY Department of State",
+    "say": "New LLCs have 120 days to publish, or lose authority to do business.",
+    "quote": "within 120 days after the effectiveness of the initial articles of organization",
+    "url": "https://dos.ny.gov/certificate-publication-domestic-limited-liability-company-0",
+    "checked": "2026-12-26",
+    "cost": "$50 certificate filing fee",
+    "after": ["ny-llc-articles"],
+    "forWords": [
+      "llc",
+      "limited liability",
+      "incorporat",
+      "startup",
+      "company",
+      "cofounder"
+    ],
+    "tracks": [],
+    "order": 34,
+    "ready": {
+      "label": "Read the steps",
+      "url": "https://dos.ny.gov/certificate-publication-domestic-limited-liability-company-0"
+    }
+  },
+  {
+    "id": "irs-ein",
+    "title": "Get a free EIN from the IRS",
+    "org": "Internal Revenue Service",
+    "say": "Free, and done online in minutes. Forming an LLC? File that with the state first.",
+    "quote": "Use this tool to get an EIN directly from the IRS in minutes for free.",
+    "url": "https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number",
+    "checked": "2026-12-26",
+    "cost": "Free",
+    "forWords": [
+      "business",
+      "sell",
+      "shop",
+      "store",
+      "start a",
+      "company",
+      "side hustle",
+      "freelanc",
+      "llc",
+      "open a",
+      "ein number",
+      "an ein",
+      "employer id",
+      "tax id",
+      "hire",
+      "employee",
+      "bank account",
+      "startup"
+    ],
+    "tracks": ["sell"],
+    "notWords": ["nurs", "apprentice"],
+    "order": 35,
+    "ready": {
+      "label": "Open the EIN tool",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number"
+    }
+  },
+  {
+    "id": "score-entity-webinar",
+    "title": "Join the business setup webinar",
+    "org": "SCORE Western NY",
+    "say": "A January 18 webinar on legal structure, licences and insurance.",
+    "quote": "Setting Up a New Business Entity – 1/18/2027",
+    "url": "https://www.score.org/western-ny",
+    "checked": "2026-12-26",
+    "forWords": [
+      "llc",
+      "business structure",
+      "licens",
+      "insurance",
+      "start a business",
+      "startup",
+      "sole propriet"
+    ],
+    "tracks": [],
+    "order": 37,
+    "ready": {
+      "label": "See the calendar",
+      "url": "https://www.score.org/western-ny"
+    },
+    "happens": "2027-01-18"
+  },
+  {
+    "id": "uspto-trademark",
+    "title": "Price a trademark for your name",
+    "org": "US Patent and Trademark Office",
+    "say": "The base federal filing fee is $350 per class of goods or services.",
+    "quote": "The base application filing fee for each class of goods or services in a Section 1 or Section 44 application is $350",
+    "url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+    "checked": "2026-12-26",
+    "cost": "$350 per class, more if incomplete",
+    "forWords": [
+      "trademark",
+      "brand",
+      "logo",
+      "protect my name",
+      "copy my name",
+      "product name"
+    ],
+    "tracks": [],
+    "order": 40,
+    "ready": {
+      "label": "Read the fees",
+      "url": "https://www.uspto.gov/trademarks/trademark-fee-information"
+    }
+  },
+  {
+    "id": "apple-developer-enroll",
+    "title": "Join the Apple Developer Program",
+    "org": "Apple",
+    "say": "Needed to publish under your name or company on the App Store.",
+    "quote": "The Apple Developer Program is 99 USD per membership year.",
+    "url": "https://developer.apple.com/programs/enroll/",
+    "checked": "2026-12-26",
+    "cost": "$99 a year",
+    "forWords": [
+      "iphone app",
+      "ios app",
+      "app store",
+      "mobile app",
+      "ipad",
+      "apple watch"
+    ],
+    "tracks": [],
+    "order": 41,
+    "ready": {
+      "label": "See what to bring",
+      "url": "https://developer.apple.com/programs/enroll/"
+    }
+  },
+  {
+    "id": "coppa-parent-consent",
+    "title": "Plan parent consent for kids’ apps",
+    "org": "Federal rule 16 CFR 312 (COPPA), text at Cornell LII",
+    "say": "Collecting data from children under 13 needs a parent’s consent first.",
+    "quote": "An operator is required to obtain verifiable parental consent before any collection, use, or disclosure of personal information from children",
+    "url": "https://www.law.cornell.edu/cfr/text/16/312.5",
+    "checked": "2026-12-26",
+    "forWords": [
+      "kid",
+      "child",
+      "children",
+      "toddler",
+      "student app",
+      "for schools",
+      "preschool"
+    ],
+    "tracks": [],
+    "notWords": ["nurs", "daycare job"],
+    "order": 42,
+    "ready": {
+      "label": "Read the rule",
+      "url": "https://www.law.cornell.edu/cfr/text/16/312.5"
+    }
+  },
+  {
+    "id": "sbir-reauthorized",
+    "title": "Look at SBIR research grants",
+    "org": "US Small Business Administration",
+    "say": "Federal small business research grants were renewed through September 2031.",
+    "quote": "S. 3971 reauthorizes SBIR and STTR programs through September 30, 2031",
+    "url": "https://www.sba.gov/article/2026/04/13/administrator-loeffler-applauds-sbir-sttr-reauthorization",
+    "checked": "2026-12-26",
+    "forWords": [
+      "sbir",
+      "sttr",
+      "grant",
+      "research",
+      "deep tech",
+      "biotech",
+      "medical device",
+      "sensor",
+      "robot",
+      "hardware",
+      "startup"
+    ],
+    "tracks": [],
+    "order": 43,
+    "ready": {
+      "label": "Read the announcement",
+      "url": "https://www.sba.gov/article/2026/04/13/administrator-loeffler-applauds-sbir-sttr-reauthorization"
+    }
+  },
+  {
+    "id": "irs-rd-payroll-credit",
+    "title": "Ask about the R&D payroll credit",
+    "org": "Internal Revenue Service",
+    "say": "Some small businesses can put research credit against payroll tax.",
+    "quote": "allow a qualified small business (\"QSB\") to elect to apply a portion of the research credit",
+    "url": "https://www.irs.gov/businesses/small-businesses-self-employed/qualified-small-business-payroll-tax-credit-for-increasing-research-activities",
+    "checked": "2026-12-26",
+    "forWords": [
+      "r&d",
+      "research",
+      "startup",
+      "software",
+      "hardware",
+      "engineer",
+      "payroll",
+      "tax credit"
+    ],
+    "tracks": [],
+    "order": 45,
+    "ready": {
+      "label": "Read the IRS page",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/qualified-small-business-payroll-tax-credit-for-increasing-research-activities"
+    }
+  },
+  {
+    "id": "ny-unemployment-claim",
+    "title": "File for unemployment this week",
+    "org": "NY Department of Labor",
+    "say": "File the first week you lose your job; apply even if you are unsure.",
+    "quote": "File the first week that you lose your job.",
+    "url": "https://dol.ny.gov/you-file-claim-unemployment-faqs",
+    "checked": "2026-12-26",
+    "forWords": [
+      "laid off",
+      "layoff",
+      "lost my job",
+      "got fired",
+      "was fired",
+      "been fired",
+      "unemploy",
+      "out of work",
+      "let go",
+      "downsized",
+      "job ended"
+    ],
+    "tracks": [],
+    "order": 50,
+    "ready": {
+      "label": "Start a claim",
+      "url": "https://dol.ny.gov/you-file-claim-unemployment-faqs"
+    }
+  },
+  {
+    "id": "suny-reconnect",
+    "title": "Check free tuition for adults",
+    "org": "SUNY Reconnect",
+    "say": "Ages 25 to 55: certain high-demand associate degrees can be free.",
+    "quote": "Starting in January 2027, free associate degrees through SUNY Reconnect are available to all New Yorkers 25",
+    "url": "https://www.suny.edu/reconnect/",
+    "checked": "2026-12-26",
+    "forWords": [
+      "college",
+      "degree",
+      "school",
+      "retrain",
+      "career change",
+      "go back",
+      "nurs",
+      "cyber",
+      "engineering",
+      "tuition",
+      "free training"
+    ],
+    "tracks": ["work"],
+    "order": 51,
+    "ready": {
+      "label": "See the programs",
+      "url": "https://www.suny.edu/reconnect/"
+    }
+  },
+  {
+    "id": "suny-erie-spring-2027",
+    "title": "Start SUNY Erie by January 19",
+    "org": "SUNY Erie Community College",
+    "say": "Spring classes begin Tuesday, January 19, 2027.",
+    "quote": "Instruction Begins Tuesday January 19",
+    "url": "https://www.ecc.edu/academics/Academic%20Year%20Calendar%202026-2027%20Revision%20-%20BOT%20Approved%206.18.2026.pdf",
+    "checked": "2026-12-26",
+    "forWords": [
+      "college",
+      "degree",
+      "classes",
+      "ecc",
+      "suny",
+      "nurs prerequisite",
+      "anatomy",
+      "retrain",
+      "go back to school"
+    ],
+    "tracks": [],
+    "order": 52,
+    "ready": {
+      "label": "See the calendar",
+      "url": "https://www.ecc.edu/academics/Academic%20Year%20Calendar%202026-2027%20Revision%20-%20BOT%20Approved%206.18.2026.pdf"
+    },
+    "happens": "2027-01-19"
+  },
+  {
+    "id": "northland-training",
+    "title": "Visit Northland Workforce Center",
+    "org": "Northland Workforce Training Center",
+    "say": "Trade and manufacturing training in Buffalo; cost depends on financial need.",
+    "quote": "It is expected that for many students there will be little to no cost to attend based on their financial situation.",
+    "url": "https://northlandwtc.org/about/faq/",
+    "checked": "2026-12-26",
+    "forWords": [
+      "trade",
+      "apprentice",
+      "union",
+      "job training",
+      "hands on work",
+      "factory",
+      "manufactur",
+      "machinist",
+      "weld",
+      "welder",
+      "fabricat",
+      "metalwork",
+      "iron work",
+      "ironwork",
+      "sheet metal",
+      "pipefit",
+      "steamfit",
+      "cnc",
+      "mechatronic",
+      "clean energy",
+      "solar",
+      "automotive",
+      "electric",
+      "hvac"
+    ],
+    "tracks": [],
+    "order": 53,
+    "ready": {
+      "label": "Read the FAQ",
+      "url": "https://northlandwtc.org/about/faq/"
+    },
+    "notTopics": ["trained"]
+  },
+  {
+    "id": "chs-cna-training",
+    "title": "Train as a nurse aide for free",
+    "org": "Catholic Health",
+    "say": "Free aide training, then a position in their long-term care or home care.",
+    "quote": "Our training programs are free and require minimal qualifications.",
+    "url": "https://www.chsbuffalo.org/education/cna-hha-training/",
+    "checked": "2026-12-26",
+    "cost": "Free",
+    "forWords": [
+      "nurs",
+      "cna",
+      "lpn",
+      "an rn",
+      " rn ",
+      "nurse aide",
+      "caregiver",
+      "patient care",
+      "home health aide",
+      "health care job",
+      "healthcare"
+    ],
+    "tracks": [],
+    "order": 60,
+    "ready": {
+      "label": "See openings",
+      "url": "https://www.chsbuffalo.org/education/cna-hha-training/"
+    },
+    "notWords": [
+      " cna now",
+      " i am a cna",
+      " i'm a cna",
+      " cna to",
+      " as a cna",
+      " my cna",
+      " cna want",
+      " be an rn",
+      " become an rn",
+      " cna looking",
+      " cna trying"
+    ],
+    "notTopics": ["has:cna"]
+  },
+  {
+    "id": "erie1-boces-lpn-teas",
+    "title": "Book the LPN entrance exam",
+    "org": "Erie 1 BOCES",
+    "say": "The TEAS test comes first for this LPN program; it is offered monthly.",
+    "quote": "The TEAS is the Test of Essential Academic Skills. The TEAS test is used for admission purposes to the Licensed Practical Nursing Program.",
+    "url": "https://wfd.e1b.org/ourprograms/licensed-practical-nursing/licensed-practical-nursing-registration",
+    "checked": "2026-12-26",
+    "cost": "$60 test fee, not refunded",
+    "forWords": [
+      "lpn",
+      "practical nurs",
+      "nurs",
+      "cna to lpn",
+      "become a nurse"
+    ],
+    "tracks": [],
+    "order": 61,
+    "ready": {
+      "label": "See the steps",
+      "url": "https://wfd.e1b.org/ourprograms/licensed-practical-nursing/licensed-practical-nursing-registration"
+    }
+  },
+  {
+    "id": "suny-erie-nursing-prereqs",
+    "title": "Finish nursing prerequisites",
+    "org": "SUNY Erie Community College",
+    "say": "RN applicants need college English and Anatomy & Physiology I with lab first.",
+    "quote": "Nursing applicants must complete the required prerequisites: College-Level English and Anatomy & Physiology I with Lab",
+    "url": "https://www.ecc.edu/academics/nursing.html",
+    "checked": "2026-12-26",
+    "forWords": [
+      "an rn",
+      " rn ",
+      "registered nurse",
+      "nursing degree",
+      "nursing school",
+      "become a nurse",
+      "lpn to rn"
+    ],
+    "tracks": [],
+    "order": 62,
+    "ready": {
+      "label": "See the program",
+      "url": "https://www.ecc.edu/academics/nursing.html"
+    }
+  },
+  {
+    "id": "suny-erie-rn-deadline",
+    "title": "Apply to RN school by February 15",
+    "org": "SUNY Erie Community College",
+    "say": "Closes February 15. It also asks for a 3.0 GPA and the A2 entrance exam.",
+    "quote": "application deadline date for North Campus is February 15 (Fall Admission)",
+    "url": "https://catalog.ecc.edu/preview_program.php?catoid=30&poid=3452&returnto=2547",
+    "checked": "2026-12-26",
+    "closes": "2027-02-15",
+    "after": ["suny-erie-nursing-prereqs"],
+    "forWords": [
+      "an rn",
+      " rn ",
+      "registered nurse",
+      "nursing degree",
+      "nursing school",
+      "lpn to rn",
+      "become a nurse"
+    ],
+    "tracks": [],
+    "order": 63,
+    "ready": {
+      "label": "Read admission rules",
+      "url": "https://catalog.ecc.edu/preview_program.php?catoid=30&poid=3452&returnto=2547"
+    }
+  },
+  {
+    "id": "ny-lpn-license",
+    "title": "Apply for your NY LPN license",
+    "org": "NY State Education Department",
+    "say": "After nursing school: apply to the state, then take the NCLEX-PN.",
+    "quote": "You must pay the $143 license and first registration fee by credit card.",
+    "url": "https://www.op.nysed.gov/professions/licensed-practical-nurses/license-requirements/pathway-1",
+    "checked": "2026-12-26",
+    "cost": "$143, exam fee separate",
+    "after": ["erie1-boces-lpn-teas"],
+    "forWords": ["lpn license", "nclex", "practical nurs", "lpn"],
+    "tracks": [],
+    "order": 64,
+    "ready": {
+      "label": "Read the steps",
+      "url": "https://www.op.nysed.gov/professions/licensed-practical-nurses/license-requirements/pathway-1"
+    }
+  },
+  {
+    "id": "catholic-health-tuition",
+    "title": "Ask about employer tuition help",
+    "org": "Catholic Health",
+    "say": "Help with tuition and books after one year of working there.",
+    "quote": "After just one year of service, Catholic Health’s tuition reimbursement programs can assist with your tuition and book costs",
+    "url": "https://www.chsbuffalo.org/careers/benefits/",
+    "checked": "2026-12-26",
+    "forWords": [
+      "lpn to rn",
+      "cna to",
+      "nurs",
+      "tuition",
+      "employer pay",
+      "pay for school"
+    ],
+    "tracks": [],
+    "order": 65,
+    "ready": {
+      "label": "See benefits",
+      "url": "https://www.chsbuffalo.org/careers/benefits/"
+    }
+  },
+  {
+    "id": "iron-workers-6-apply",
+    "title": "Apply to the ironworkers",
+    "org": "Ironworkers Local 6, via NY Department of Labor",
+    "say": "Apply in person on weekdays at 196 Orchard Park Road through July 31.",
+    "quote": "will conduct a recruitment from August 3, 2026 through July 31, 2027 for 20 Ironworker (outside) apprentices",
+    "url": "https://dol.ny.gov/ap/iron-workers-local-union-6",
+    "checked": "2026-12-26",
+    "closes": "2027-07-31",
+    "opens": "2026-08-03",
+    "forWords": [
+      "weld",
+      "welder",
+      "fabricat",
+      "metalwork",
+      "iron work",
+      "ironwork",
+      "sheet metal",
+      "pipefit",
+      "steamfit",
+      "steel",
+      "construction",
+      "union",
+      "apprentice"
+    ],
+    "tracks": [],
+    "order": 70,
+    "ready": {
+      "label": "Read the notice",
+      "url": "https://dol.ny.gov/ap/iron-workers-local-union-6"
+    }
+  },
+  {
+    "id": "ibew-41-apply",
+    "title": "Apply to the electricians union",
+    "org": "Electricians Local 41, via NY Department of Labor",
+    "say": "Pick up applications in person on Wednesdays, with a few dates excluded.",
+    "quote": "will conduct a recruitment from October 7, 2026 through September 29, 2027",
+    "url": "https://dol.ny.gov/ap/electricians-jac-buffalo-lu-41-1",
+    "checked": "2026-12-26",
+    "closes": "2027-09-29",
+    "opens": "2026-10-07",
+    "forWords": [
+      "electric",
+      "wiring",
+      "lineman",
+      "union",
+      "apprentice",
+      "construction trade"
+    ],
+    "tracks": [],
+    "order": 71,
+    "ready": {
+      "label": "Read the notice",
+      "url": "https://dol.ny.gov/ap/electricians-jac-buffalo-lu-41-1"
+    }
+  },
+  {
+    "id": "ua22-plumber-apply",
+    "title": "Apply as a plumber apprentice",
+    "org": "Plumbers & Steamfitters Local 22",
+    "say": "Applications open January 5, 2027, first Tuesday of each month, in person.",
+    "quote": "will conduct a recruitment from January 5, 2027 through January 4, 2028 for 15 Plumber apprentices",
+    "url": "https://dol.ny.gov/news/plumbers-steamfitters-lu-22-jac-western-ny-4",
+    "checked": "2026-12-26",
+    "opens": "2027-01-05",
+    "closes": "2028-01-04",
+    "forWords": [
+      "plumb",
+      "pipefit",
+      "steamfit",
+      "pipes",
+      "union",
+      "apprentice"
+    ],
+    "tracks": [],
+    "order": 72,
+    "ready": {
+      "label": "Read the notice",
+      "url": "https://dol.ny.gov/news/plumbers-steamfitters-lu-22-jac-western-ny-4"
+    }
+  },
+  {
+    "id": "ua22-steamfitter-apply",
+    "title": "Apply as a steamfitter apprentice",
+    "org": "Plumbers & Steamfitters Local 22",
+    "say": "This window ends January 12, 2027; pick up the form in person.",
+    "quote": "will conduct a recruitment from January 13, 2026 through January 12, 2027 for 15 Steamfitter apprentices",
+    "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny",
+    "checked": "2026-12-26",
+    "closes": "2027-01-12",
+    "forWords": ["steamfit", "pipefit", "weld", "pipes"],
+    "tracks": [],
+    "order": 73,
+    "ready": {
+      "label": "Read the notice",
+      "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny"
+    }
+  },
+  {
+    "id": "ua22-hvac-apply",
+    "title": "Apply as an HVAC apprentice",
+    "org": "Plumbers & Steamfitters Local 22",
+    "say": "This window ends January 19, 2027; pick up the form in person.",
+    "quote": "will conduct a recruitment from January 20, 2026 through January 19, 2027 for five Heating, Ventilation, & Air Conditioning Mechanic apprentices",
+    "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny1",
+    "checked": "2026-12-26",
+    "closes": "2027-01-19",
+    "forWords": [
+      "hvac",
+      "heating",
+      "air conditioning",
+      "refrigeration",
+      "furnace",
+      "heat pump"
+    ],
+    "tracks": [],
+    "order": 74,
+    "ready": {
+      "label": "Read the notice",
+      "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny1"
+    }
+  },
+  {
+    "id": "smart-71-apply",
+    "title": "Apply to the sheet metal union",
+    "org": "SMART Local 71",
+    "say": "Apply online; classes usually start in September.",
+    "quote": "Applications must be completed online through our website.",
+    "url": "https://www.smartlocal71.com/apprenticeship",
+    "checked": "2026-12-26",
+    "forWords": [
+      "sheet metal",
+      "ductwork",
+      "roofing",
+      "metalwork",
+      "weld",
+      "hvac",
+      "apprentice",
+      "union"
+    ],
+    "tracks": [],
+    "order": 75,
+    "ready": {
+      "label": "See the program",
+      "url": "https://www.smartlocal71.com/apprenticeship"
+    },
+    "notTopics": ["trained"]
+  },
+  {
+    "id": "northland-welding",
+    "title": "Look at welding school",
+    "org": "Northland Workforce Training Center",
+    "say": "Welding on plate and pipe, taught in Buffalo by SUNY Alfred State.",
+    "quote": "The high-tech Welding Technology program focuses on welding processes performed in all positions on both plate and pipe.",
+    "url": "https://northlandwtc.org/programs/technical-programs/",
+    "checked": "2026-12-26",
+    "after": ["northland-training"],
+    "forWords": [
+      "weld",
+      "welder",
+      "fabricat",
+      "metalwork",
+      "iron work",
+      "ironwork",
+      "sheet metal",
+      "pipefit",
+      "steamfit"
+    ],
+    "tracks": [],
+    "order": 76,
+    "ready": {
+      "label": "See the program",
+      "url": "https://northlandwtc.org/programs/technical-programs/"
+    },
+    "notTopics": ["trained"]
+  },
+  {
+    "id": "ny-cdl-permit",
+    "title": "Study for the CDL permit test",
+    "org": "NY Department of Motor Vehicles",
+    "say": "A first CDL takes a written test, practice driving and a road test.",
+    "quote": "To get your first CDL you will need to take and pass a written test, practice driving, and take and pass a road test.",
+    "url": "https://dmv.ny.gov/driver-license/commercial-driver-license",
+    "checked": "2026-12-26",
+    "forWords": [
+      "cdl",
+      "truck driv",
+      "trucking",
+      "semi truck",
+      "bus driv",
+      "tractor trailer",
+      "drive a truck",
+      "commercial driver"
+    ],
+    "tracks": [],
+    "order": 80,
+    "ready": {
+      "label": "Read the steps",
+      "url": "https://dmv.ny.gov/driver-license/commercial-driver-license"
+    }
+  },
+  {
+    "id": "ny-cdl-eldt",
+    "title": "Take CDL entry-level training",
+    "org": "NY Department of Motor Vehicles",
+    "say": "Required training must be done at least 7 days before the skills test.",
+    "quote": "The required training must be completed at least 7 days before the scheduled skills test.",
+    "url": "https://dmv.ny.gov/driver-license/commercial-drivers/entry-level-driver-training",
+    "checked": "2026-12-26",
+    "after": ["ny-cdl-permit"],
+    "forWords": [
+      "cdl",
+      "truck driv",
+      "trucking",
+      "semi truck",
+      "bus driv",
+      "tractor trailer",
+      "drive a truck",
+      "commercial driver"
+    ],
+    "tracks": [],
+    "order": 81,
+    "ready": {
+      "label": "Find the rules",
+      "url": "https://dmv.ny.gov/driver-license/commercial-drivers/entry-level-driver-training"
+    }
+  }
+]

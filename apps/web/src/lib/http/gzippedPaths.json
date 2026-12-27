@@ -26,5 +26,6 @@
   { "path": "/api/jobs", "type": "application/json" },
   { "path": "/api/jobs/sources", "type": "application/json" },
   { "path": "/api/events", "type": "application/json" },
-  { "path": "/api/map/neighborhoods", "type": "application/json" }
+  { "path": "/api/map/neighborhoods", "type": "application/json" },
+  { "path": "/api/whole/buffalo", "type": "application/json" }
 ]

@@ -117,6 +117,8 @@ const WEB_LAYERS = [
       "profile",
       "shell",
       "map",
+      // Everything open here and everything a person is making, on one screen.
+      "whole",
       "adapters",
     ],
   ],

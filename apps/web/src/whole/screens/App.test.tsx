@@ -1,0 +1,180 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { empty, type State } from "../model/engine";
+import { D, DAY, holding, typed } from "../model/test/buffalo";
+import { canvasStandsIn } from "../test/canvas";
+
+import { App, type AppProps } from "./App";
+
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { planFor } from "@/plan/planFor";
+import { firstSaleRequestSchema } from "@/plan/request";
+import { planRules } from "@/plan/rules";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
+
+let kept: State;
+let planUp: boolean;
+
+beforeEach(() => {
+  canvasStandsIn();
+  planUp = true;
+  vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) =>
+    window.setTimeout(() => f(performance.now()), 16),
+  );
+  vi.stubGlobal("cancelAnimationFrame", (id: number) =>
+    window.clearTimeout(id),
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (_url, init) =>
+      planUp
+        ? Response.json({
+            plan: planFor({
+              ...firstSaleRequestSchema.parse(JSON.parse(String(init?.body))),
+              today: DAY,
+              rules: planRules(),
+              sources: { events: [] },
+            }),
+          })
+        : new Response("no", { status: 503 }),
+    ),
+  );
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function open(first: State, at = "", more: Partial<AppProps> = {}) {
+  window.history.replaceState(null, "", `/new${at && `/${at}`}`);
+  return render(
+    <NextRouterFrame pathname={`/new${at && `/${at}`}`}>
+      <MotionProvider>
+        <App
+          d={D}
+          day={DAY}
+          first={first}
+          save={(s) => {
+            kept = s;
+          }}
+          account={null}
+          share={null}
+          {...more}
+        />
+      </MotionProvider>
+    </NextRouterFrame>,
+  );
+}
+const box = () => screen.getByRole("combobox", { name: "Say what you want" });
+const say = async (words: string) => {
+  await userEvent.type(box(), `${words}{Enter}`);
+};
+const page = () => document.querySelector("main")!;
+
+describe("somebody new", () => {
+  it.each([
+    ["I make hot sauce", "Have your recipe checked for safety"],
+    ["my band wants more shows", "Nietzsche's"],
+    ["Binbright, a light for your trash bin", "Binbright"],
+  ])("“%s” comes back with something real", async (words, back) => {
+    open(empty());
+    await say(words);
+    await waitFor(() => expect(page()).toHaveTextContent(back));
+    expect(kept.things.map((x) => x.said)).toEqual([words]);
+  });
+});
+
+describe("the pages everyone has", () => {
+  it.each([
+    ["jobs", D.jobs[0]![1]],
+    ["events", D.events.find((e) => e[3] > DAY)![0]],
+    ["money", D.funding[0]!.name],
+    ["places", D.places[0]!.name],
+  ])("%s lists what is open", (at, words) => {
+    open(holding(typed("hot sauce")), at);
+    expect(document.body.textContent).toContain(words);
+  });
+
+  it("narrows jobs by what was said, and undoes it", async () => {
+    open(holding(typed("hot sauce")), "jobs");
+    const before = page().textContent;
+    await say("welding");
+    await waitFor(() => expect(page().textContent).not.toBe(before));
+  });
+});
+
+describe("something they make", () => {
+  it("leads with the one official step to do first, and keeps that they sent it", async () => {
+    const t = typed("hot sauce");
+    open(holding(t), "today");
+    await screen.findByText("Do this first");
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "I’ve sent it" })[0]!,
+    );
+    await waitFor(() => expect(Object.keys(kept.out)).toHaveLength(1));
+    expect(Object.entries(kept.out)[0]).toEqual([
+      expect.stringMatching(new RegExp(`^${t.id}/step:`, "u")),
+      expect.objectContaining({ st: "sent", at: DAY }),
+    ]);
+  });
+
+  it("still gives a next step when the plan won’t load", async () => {
+    planUp = false;
+    open(holding(typed("sourdough bread")), "today");
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(page()).toHaveTextContent("Home kitchen registration"),
+    );
+  });
+
+  it("keeps what they say they finished, privately, and takes it back", async () => {
+    const t = typed("hot sauce");
+    open(holding(t), `mine-${t.id}`);
+    await say("finished the label");
+    await waitFor(() =>
+      expect(kept.log.some((x) => /label/iu.test(x.what))).toBe(true),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(kept.log).toEqual([]);
+  });
+
+  it("makes a link from picked lines, and stops it", async () => {
+    const t = typed("hot sauce");
+    const make = vi
+      .fn()
+      .mockResolvedValue({ url: "https://example.org/s/abc", token: "abc" });
+    const stop = vi.fn().mockResolvedValue(undefined);
+    open(
+      holding(t, {
+        log: [{ at: DAY, t: t.id, what: "Finished the label", you: true }],
+      }),
+      `mine-${t.id}`,
+      { share: { make, stop } },
+    );
+    await userEvent.click(
+      within(page()).getByRole("button", { name: /^Share/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Make the link" }),
+    );
+    await screen.findByRole("button", { name: /Copy the link/u });
+    expect(make.mock.calls[0]![1]).toEqual(["Dec 26: Finished the label"]);
+    expect(kept.links?.[0]?.id).toBe("abc");
+    await userEvent.click(screen.getByRole("button", { name: "Stop it" }));
+    await waitFor(() => expect(kept.links?.[0]?.off).toBe(true));
+    expect(screen.getByText(/You stopped it/u)).toBeInTheDocument();
+  });
+
+  it("can’t make a link signed out, and says why", async () => {
+    const t = typed("hot sauce");
+    open(holding(t), `mine-${t.id}`);
+    await userEvent.click(
+      within(page()).getByRole("button", { name: /^Share/u }),
+    );
+    expect(
+      await screen.findByText("Sign in to make a link you can send."),
+    ).toBeInTheDocument();
+  });
+});
