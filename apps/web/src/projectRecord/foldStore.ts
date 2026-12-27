@@ -1,33 +1,162 @@
 import {
   recordEventSchema,
   recordSourceSchema,
+  recordStageSchema,
+  sourceKindSchema,
   type RecordProject,
 } from "@buffalo/schema";
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentReference, Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
-import { trendSchema } from "./contracts";
+import { trendDaySchema, trendSchema } from "./contracts";
 import {
-  foldState,
+  foldFacts,
+  stateAt,
   storedTrendDay,
   trendWith,
+  type FoldedFacts,
   type ProjectState,
   type TrendDay,
 } from "./core";
+import { readingsRef } from "./evidenceStore";
+import { recordMark } from "./readingsCache";
+
+import { DAY_MS, HOUR_MS } from "@/time/duration";
 
 /*
  * A project's state, folded from its sources and events, and the copy kept
  * of it so a list of projects doesn't fold each one again.
+ *
+ * What is kept is only what was recorded (`FoldedFacts`), under the mark every
+ * write to the project's events or sources replaces (evidenceStore.ts). It
+ * holds until that mark moves. What time alone changes (quiet, which agents
+ * are on it, the activity strip, today's trend line) and what the project
+ * document says (its status, its people) is worked out per read.
  */
 
-const STATE_FRESH_MS = 5 * 60_000;
-
-/** Bump when foldState changes meaning, so cached states from before a deploy refold. */
-const FOLD_VERSION = 11;
+/**
+ * Bump when foldFacts or CurrentFold changes meaning or shape, so what was kept
+ * before a deploy refolds. foldStore.test.ts fails when they changed and this didn't.
+ */
+export const FOLD_VERSION = 12;
 
 const RECENT_EVENTS = 200;
 
-async function readParts(db: Firestore, project: RecordProject, now: Date) {
+/** How long a kept fold goes before its project is asked for its newest event. */
+const LOOK_EVERY_MS = 6 * HOUR_MS;
+/** How long before it is folded again whatever that says. */
+const KEPT_FOR_MS = 7 * DAY_MS;
+
+export const stateDoc = (
+  db: Firestore,
+  projectId: string,
+  id: "current" | "trend",
+) => projectRef(db, projectId).collection(RECORD_COLLECTIONS.state).doc(id);
+
+export interface CurrentState {
+  readonly state: ProjectState;
+  readonly trend: readonly TrendDay[];
+}
+
+/** What is kept of one fold. */
+interface CurrentFold {
+  readonly facts: FoldedFacts;
+  readonly trend: readonly TrendDay[];
+  /** The clock it was folded by. */
+  readonly folded: number;
+  /** The clock when the trend and `newest` were last brought up to date. */
+  readonly looked: number;
+  /** When the newest event it read was recorded. */
+  readonly newest: string | null;
+}
+
+const factsSchema: z.ZodType<FoldedFacts> = z.object({
+  stage: recordStageSchema,
+  publicStage: recordStageSchema,
+  lastMovementAt: z.string().nullable(),
+  measures: z.array(
+    z.object({
+      name: z.string(),
+      value: z.number(),
+      unit: z.string(),
+      target: z.number().nullable(),
+      at: z.string(),
+    }),
+  ),
+  failingChecks: z.array(
+    z.object({
+      name: z.string(),
+      at: z.string(),
+      sourceId: z.string().nullable(),
+    }),
+  ),
+  checks: z.array(
+    z.object({
+      name: z.string(),
+      result: z.enum(["pass", "warn", "fail"]),
+      simulated: z.boolean(),
+      title: z.string(),
+      at: z.string(),
+    }),
+  ),
+  sources: z.array(z.object({ kind: sourceKindSchema, label: z.string() })),
+  days: z.array(z.tuple([z.number(), z.number()])),
+  seen: z.array(
+    z.object({
+      keyId: z.string(),
+      label: z.string(),
+      holderId: z.string(),
+      at: z.string(),
+      until: z.string().nullable(),
+    }),
+  ),
+});
+const foldSchema: z.ZodType<CurrentFold> = z.object({
+  facts: factsSchema,
+  trend: z.array(trendDaySchema),
+  folded: z.number(),
+  looked: z.number(),
+  newest: z.string().nullable(),
+});
+
+/** What was kept; null when it can't be read, and the project folds again. */
+function readFold(body: string): CurrentFold | null {
+  try {
+    return foldSchema.safeParse(JSON.parse(body)).data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Write one of a project's kept documents, and take it back if the project
+ * went meanwhile. A deletion clears them once more after the project itself
+ * (projectTreeStore.ts), so whichever comes last leaves nothing behind. No
+ * transaction: one would hold the project while people open it at once.
+ */
+async function setWhileThere(
+  db: Firestore,
+  projectId: string,
+  ref: DocumentReference,
+  data:
+    | ReturnType<typeof stored>
+    | { days: ReturnType<typeof storedTrendDay>[] },
+): Promise<void> {
+  await ref.set(data);
+  if (!(await projectRef(db, projectId).get()).exists) {
+    await ref.delete();
+  }
+}
+
+const utcDay = (time: number) => Math.floor(time / DAY_MS);
+
+/** Whether a fold was looked at too long ago, or on another UTC day. */
+const looksOld = ({ looked }: CurrentFold, now: Date) =>
+  now.getTime() - looked >= LOOK_EVERY_MS ||
+  utcDay(looked) !== utcDay(now.getTime());
+
+async function readParts(db: Firestore, project: RecordProject) {
   const base = projectRef(db, project.id);
   const [sources, recent, latest] = await Promise.all([
     base.collection(RECORD_COLLECTIONS.sources).get(),
@@ -48,112 +177,233 @@ async function readParts(db: Firestore, project: RecordProject, now: Date) {
   const latestEvents = latest.docs
     .map((d) => recordEventSchema.parse(d.data()))
     .filter((e) => !recentIds.has(e.id));
-  const state = foldState({
-    project,
+  return {
     sources: parsedSources,
-    events: [...recentEvents, ...latestEvents],
-    now,
-  });
-  return { sources: parsedSources, recent: recentEvents, state };
+    recent: recentEvents,
+    facts: foldFacts({
+      sources: parsedSources,
+      events: [...recentEvents, ...latestEvents],
+    }),
+  };
 }
 
 /* Trends: one line per day per project, kept beside the cached state. */
 
+const sameDay = (a: TrendDay | undefined, b: TrendDay | undefined) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+/** Every recorded day with today's line; null when they couldn't be read or written. */
 async function rememberDay(
   db: Firestore,
   projectId: string,
   state: ProjectState,
   now: Date,
-): Promise<TrendDay[]> {
-  const ref = projectRef(db, projectId)
-    .collection(RECORD_COLLECTIONS.state)
-    .doc("trend");
+): Promise<TrendDay[] | null> {
+  const ref = stateDoc(db, projectId, "trend");
   try {
     const before = trendSchema.parse((await ref.get()).get("days"));
     const days = trendWith(before, state, now);
     // Written only when today's line moved, so a screen polling doesn't write.
-    if (JSON.stringify(days.at(-1)) !== JSON.stringify(before.at(-1))) {
-      await ref.set({ days: days.map(storedTrendDay) });
+    if (!sameDay(days.at(-1), before.at(-1))) {
+      await setWhileThere(db, projectId, ref, {
+        days: days.map(storedTrendDay),
+      });
     }
     return days;
   } catch {
-    return [];
+    return null;
   }
 }
 
-/** Its state folded now, with every recorded day, oldest first. */
+/** The mark to keep a fold under. Read it before `foldNow`, never after. */
+export async function readRecordMark(
+  db: Firestore,
+  projectId: string,
+): Promise<string | null> {
+  const [snap] = await db.getAll(readingsRef(db, projectId), {
+    fieldMask: ["mark"],
+  });
+  return recordMark(snap);
+}
+
+/** Its state folded now, with every recorded day, oldest first, and what to keep of it. */
 export async function foldNow(
   db: Firestore,
   project: RecordProject,
   now: Date,
 ) {
-  const parts = await readParts(db, project, now);
-  return {
-    ...parts,
-    trend: await rememberDay(db, project.id, parts.state, now),
+  const { facts, sources, recent } = await readParts(db, project);
+  const state = stateAt(facts, project, now);
+  const trend = await rememberDay(db, project.id, state, now);
+  // Without its days it is answered but not kept, so the next read has them.
+  const fold: CurrentFold | null = trend && {
+    facts,
+    trend,
+    folded: now.getTime(),
+    looked: now.getTime(),
+    newest: recent[0]?.recordedAt ?? null,
   };
+  return { parts: { sources, recent, state, trend: trend ?? [] }, fold };
 }
 
-const keptState = (db: Firestore, projectId: string) =>
-  projectRef(db, projectId).collection(RECORD_COLLECTIONS.state).doc("current");
+/** JSON, so each day and count isn't a stored, indexed field. */
+const stored = (fold: CurrentFold, mark: string | null) => ({
+  fold: FOLD_VERSION,
+  mark,
+  body: JSON.stringify(fold),
+});
 
-/** Keep a fold for `currentState`. Never throws: the next read folds again. */
+/** Keep a fold for `currentStates`. Never throws: the next read folds again. */
 export async function keepFold(
   db: Firestore,
-  project: RecordProject,
-  fold: CurrentState,
-  now: Date,
+  projectId: string,
+  fold: CurrentFold | null,
+  mark: string | null,
 ): Promise<void> {
-  await keptState(db, project.id)
-    .set({
-      state: fold.state,
-      trend: fold.trend,
-      foldedAt: now.toISOString(),
-      revision: project.revision,
-      fold: FOLD_VERSION,
-    })
-    .catch(() => undefined);
+  if (fold) {
+    await setWhileThere(
+      db,
+      projectId,
+      stateDoc(db, projectId, "current"),
+      stored(fold, mark),
+    ).catch(() => undefined);
+  }
 }
 
-export interface CurrentState {
-  readonly state: ProjectState;
-  readonly trend: readonly TrendDay[];
+interface Kept {
+  readonly project: RecordProject;
+  readonly mark: string | null;
+  readonly fold: CurrentFold;
 }
+
+/** `work` on each, so many at once. */
+async function eachOf<T>(
+  items: readonly T[],
+  atOnce: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  const queue = [...items];
+  const worker = async () => {
+    for (let item = queue.shift(); item; item = queue.shift()) {
+      await work(item);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(atOnce, items.length) }, worker),
+  );
+}
+
+/** A fold reads hundreds of documents; asking for the newest event reads one. */
+const FOLDS_AT_ONCE = 8;
+const LOOKS_AT_ONCE = 50;
+
+/** Two documents a project, well inside what one commit may hold. */
+const DAYS_PER_COMMIT = 100;
 
 /**
- * The state a list shows. A kept one is good until anything is recorded after
- * it was folded (every write appends an event), and for a few minutes at most,
- * since agents' cursors lapse and projects go quiet with time.
+ * Look at kept folds again: each gets today's trend line, and any whose newest
+ * event is not the one it read is left out, to be folded again. That catches
+ * an event written without the mark, which only a server from before it, or a
+ * hand in the database, can do.
  */
-export async function currentState(
+async function lookAgain(
   db: Firestore,
-  project: RecordProject,
+  kept: readonly Kept[],
   now: Date,
-): Promise<CurrentState> {
-  const [cached, newest] = await Promise.all([
-    keptState(db, project.id).get(),
-    projectRef(db, project.id)
+): Promise<Kept[]> {
+  const current: Kept[] = [];
+  await eachOf(kept, LOOKS_AT_ONCE, async (item) => {
+    const newest = await projectRef(db, item.project.id)
       .collection(RECORD_COLLECTIONS.events)
       .orderBy("recordedAt", "desc")
       .limit(1)
       .select("recordedAt")
-      .get(),
-  ]);
-  const foldedAt = cached.exists ? String(cached.get("foldedAt")) : "";
-  const lastWrite = newest.docs[0]
-    ? String(newest.docs[0].get("recordedAt"))
-    : "";
-  const fresh =
-    cached.exists &&
-    Date.parse(foldedAt) > now.getTime() - STATE_FRESH_MS &&
-    cached.get("revision") === project.revision &&
-    cached.get("fold") === FOLD_VERSION &&
-    lastWrite < foldedAt;
-  const state = fresh ? (cached.get("state") as ProjectState) : null;
-  if (state) {
-    return { state, trend: trendSchema.parse(cached.get("trend")) };
+      .get();
+    if ((newest.docs[0]?.get("recordedAt") ?? null) === item.fold.newest) {
+      current.push(item);
+    }
+  });
+  const rolled: Kept[] = [];
+  for (let i = 0; i < current.length; i += DAYS_PER_COMMIT) {
+    const chunk = current.slice(i, i + DAYS_PER_COMMIT);
+    const trends = await db.getAll(
+      ...chunk.map(({ project }) => stateDoc(db, project.id, "trend")),
+    );
+    const batch = db.batch();
+    chunk.forEach(({ project, mark, fold }, index) => {
+      const before = trendSchema.parse(trends[index]?.get("days"));
+      const trend = trendWith(before, stateAt(fold.facts, project, now), now);
+      const next = { ...fold, trend, looked: now.getTime() };
+      // An update fails, and the whole commit with it, once a deletion took one.
+      batch.update(stateDoc(db, project.id, "current"), stored(next, mark));
+      if (!sameDay(trend.at(-1), before.at(-1))) {
+        batch.set(stateDoc(db, project.id, "trend"), {
+          days: trend.map(storedTrendDay),
+        });
+      }
+      rolled.push({ project, mark, fold: next });
+    });
+    await batch.commit().catch(() => undefined);
   }
-  const fold = await foldNow(db, project, now);
-  await keepFold(db, project, fold, now);
-  return fold;
+  return rolled;
+}
+
+/**
+ * The state of each project in a list, by id. A kept fold is good until
+ * something is recorded, so when nothing was this is one batched read.
+ */
+export async function currentStates(
+  db: Firestore,
+  projects: readonly RecordProject[],
+  now: Date,
+): Promise<Map<string, CurrentState>> {
+  const states = new Map<string, CurrentState>();
+  if (projects.length === 0) {
+    return states;
+  }
+  const snaps = await db.getAll(
+    ...projects.flatMap(({ id }) => [
+      stateDoc(db, id, "current"),
+      readingsRef(db, id),
+    ]),
+    { fieldMask: ["fold", "mark", "body"] },
+  );
+  const good: Kept[] = [];
+  const old: Kept[] = [];
+  const marks = new Map<string, string | null>();
+  projects.forEach((project, index) => {
+    const current = snaps[index * 2];
+    const mark = recordMark(snaps[index * 2 + 1]);
+    marks.set(project.id, mark);
+    const fold =
+      current?.get("fold") === FOLD_VERSION && recordMark(current) === mark
+        ? readFold(String(current.get("body")))
+        : null;
+    if (fold && now.getTime() - fold.folded < KEPT_FOR_MS) {
+      (looksOld(fold, now) ? old : good).push({
+        project,
+        mark,
+        fold,
+      });
+    }
+  });
+  for (const { project, fold } of [
+    ...good,
+    ...(await lookAgain(db, old, now)),
+  ]) {
+    states.set(project.id, {
+      state: stateAt(fold.facts, project, now),
+      trend: fold.trend,
+    });
+  }
+  await eachOf(
+    projects.filter(({ id }) => !states.has(id)),
+    FOLDS_AT_ONCE,
+    async (project) => {
+      const { parts, fold } = await foldNow(db, project, now);
+      await keepFold(db, project.id, fold, marks.get(project.id) ?? null);
+      states.set(project.id, parts);
+    },
+  );
+  return states;
 }

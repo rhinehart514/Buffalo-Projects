@@ -843,6 +843,7 @@ test("a project's evidence is written only through the writer that leaves the ma
     `import { child, projectRef, RECORD_COLLECTIONS } from "./collectionsStore";\nexport async function change(db, tx, id, ids, data) {\n${body}\n}\n`;
   const around = {
     direct: "tx.set(child(db, id, RECORD_COLLECTIONS.events, data.id), data);",
+    latest: "tx.set(child(db, id, RECORD_COLLECTIONS.latest, data.id), data);",
     onRef:
       "await child(db, id, RECORD_COLLECTIONS.sources, data.id).set(data, { merge: true });",
     named:
