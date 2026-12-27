@@ -209,7 +209,7 @@ it("shows nothing the last person has going with an employer", async () => {
 });
 
 it("reads nothing more for the last person, and nothing of theirs as the next", async () => {
-  const { warmOwnerReads } = await import("./ownerData");
+  const { warmOwnerReads } = await import("./warmOwnerReads");
   await firebaseSays(person("bo"));
   await act(async () => warmOwnerReads("ana"));
   expectBlankAndSilent();

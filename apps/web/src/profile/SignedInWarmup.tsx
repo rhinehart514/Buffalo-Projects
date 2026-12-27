@@ -68,7 +68,7 @@ export function SignedInWarmup() {
     }
     return whenIdle(() => {
       [...YOURS, ...PLACES].forEach((href) => router.prefetch(href, FULL));
-      void import("@/profile/ownerData")
+      void import("@/profile/warmOwnerReads")
         .then(({ warmOwnerReads }) => warmOwnerReads(uid))
         .catch(() => undefined);
     });
