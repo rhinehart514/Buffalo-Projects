@@ -114,7 +114,7 @@
     "place": "niagara",
     "after": [],
     "who": {
-      "text": "Only if you do business under a name that isn't your own, or as a partnership.",
+      "text": "Only if you do business under a name that isn't your own, or as a partnership. That's state law, as Erie County's clerk puts it.",
       "source": {
         "quote": "New York State Business Law Section 130 prohibits anyone from doing business under a name other than his / her own (as a sole proprietorship) or as a partnership unless an Assumed Name Certificate is filed in the Clerk's Office.",
         "url": "https://www4.erie.gov/clerk/assumed-name-filings",
@@ -260,10 +260,10 @@
     "cost": null,
     "wait": null,
     "what": {
-      "text": "The state food license is for the place you make the food, so you need a kitchen before you apply.",
+      "text": "The state food license is only for the address on your application, and it can't move to a new kitchen.",
       "source": {
-        "quote": "The license is tied to the place where you make the food, so you need the kitchen before you apply.",
-        "url": "https://www.clarencecreativekitchen.com/guides/how-to-get-a-new-york-article-20-c-food-processing-license",
+        "quote": "Licenses are issued to the owner or business listed on the application as the operator of a food processing business at only the address listed on the application. A food processing establishment license cannot be transferred or assigned to new owner or a new location.",
+        "url": "https://agriculture.ny.gov/food-safety/application-food-processing-establishment-license-article-20-c",
         "checkedAt": "2026-12-26"
       }
     },
@@ -310,10 +310,10 @@
     "place": null,
     "after": ["cornell-client"],
     "who": {
-      "text": "Anyone making hot sauce, salsa, pickles or dressing that sits on a shelf in a sealed jar or bottle.",
+      "text": "The state requires this, also called a scheduled process, for any food that needs a controlled step to be safe.",
       "source": {
-        "quote": "If you make hot sauce, salsa, pickles, dressings or anything else that sits on a shelf in a sealed jar or bottle, someone qualified has to confirm that your recipe and method are safe.",
-        "url": "https://www.clarencecreativekitchen.com/guides/what-is-a-scheduled-process-review-and-do-i-need-one",
+        "quote": "A process review (scheduled process) is required for any food products manufactured in New York State for which a critical control point is necessary to address any or all public health hazards associated with the products.",
+        "url": "https://agriculture.ny.gov/food-business-licensing",
         "checkedAt": "2026-12-26"
       }
     },
@@ -336,10 +336,10 @@
       }
     },
     "what": {
-      "text": "The state asks for this review, called a scheduled process, when a food needs a controlled step to be safe.",
+      "text": "Cornell has you send in a sample so a recognized reviewer can check it. It's called a process review.",
       "source": {
-        "quote": "A process review (scheduled process) is required for any food products manufactured in New York State for which a critical control point is necessary to address any or all public health hazards associated with the products.",
-        "url": "https://agriculture.ny.gov/food-business-licensing",
+        "quote": "You’ll need a Process Review, which involves sending in your prototype(s) for formal analysis to be reviewed by the Processing Authority.",
+        "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/submit-your-product",
         "checkedAt": "2026-12-26"
       }
     },

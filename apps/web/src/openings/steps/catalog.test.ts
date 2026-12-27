@@ -5,6 +5,7 @@ import type { GoalContext } from "../defineKind";
 import { step } from "../kinds/step";
 import { STEP_ORDER, STEP_RULES } from "./catalog";
 import { stepRuleSchema, stepRulesSchema } from "./contracts";
+import { quotedIn } from "./sourceCheck";
 
 const context = (product: Product | null): GoalContext => ({
   today: "2026-12-26",
@@ -77,6 +78,30 @@ describe("what a rule here asks for", () => {
       days: 5,
       means: "before",
     });
+  });
+
+  // A kitchen for rent once spoke for the state here.
+  it("quotes each step from the office it names", () => {
+    const sites: ReadonlyArray<[RegExp, string]> = [
+      [/^New York State /u, "ny.gov"],
+      [/^Erie County /u, "erie.gov"],
+      [/^Niagara County /u, "niagaracounty.gov"],
+      [/^Cornell /u, "cornell.edu"],
+    ];
+    const isOn = (url: string, site: string) =>
+      new URL(url).hostname.endsWith(`.${site}`) ||
+      new URL(url).hostname === site;
+    for (const each of STEP_RULES) {
+      const own = sites.find(([name]) => name.test(each.organization))?.[1];
+      expect(own, each.organization).toBeDefined();
+      expect(isOn(each.what.source.url, own!), each.id).toBe(true);
+      for (const { url } of quotedIn(each)) {
+        expect(
+          sites.some(([, site]) => isOn(url, site)),
+          `${each.id}: ${url}`,
+        ).toBe(true);
+      }
+    }
   });
 
   it("puts one step after another only in someone's own words", () => {
