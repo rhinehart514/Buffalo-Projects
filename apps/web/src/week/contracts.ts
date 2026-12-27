@@ -53,7 +53,7 @@ export const weekSavedChangeSchema = z.object({
   change: z.enum(["gone", "changed", "unchecked"]),
   /**
    * For `changed`, what differs: "new time", "closes sooner". For a `gone`
-   * opening, "closed" or "no longer listed".
+   * opening, "closed" or "closed or no longer listed".
    */
   changed: z.array(z.string()).optional(),
   /** For `unchecked`, when its source last listed it; null when not known. */

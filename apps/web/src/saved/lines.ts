@@ -81,8 +81,11 @@ function line(
       : missing.state === "closed"
         ? "gone"
         : "unchecked";
+  // An opening that left its list says what we can tell of why.
+  const why =
+    state === "gone" && openingSavedAs(id) !== null && changed.length > 0;
   const news =
-    state === "gone" || state === "unchecked"
+    (state === "gone" && !why) || state === "unchecked"
       ? wordOf(id) === "Event" && !date && state === "unchecked"
         ? "Over, or we can’t check it right now"
         : missingWords(missing)

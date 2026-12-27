@@ -52,7 +52,8 @@ const roleClosed = (id: string, at: Date, jobs: JobsSnapshot) =>
 /**
  * What we can say of a saved opening that isn't listed. `closed` when the day
  * its source gave has passed, or a list we keep no longer holds it; a source
- * that may not have answered proves nothing.
+ * that may not have answered proves nothing. A kind lists only what stands, so
+ * one gone before its day may have closed while its page is still up.
  */
 function missingOpening(
   item: SavedOpportunity,
@@ -65,7 +66,7 @@ function missingOpening(
   }
   return {
     missing: { state: "closed", at: null },
-    changed: [passed ? "closed" : "no longer listed"],
+    changed: [passed ? "closed" : "closed or no longer listed"],
   };
 }
 

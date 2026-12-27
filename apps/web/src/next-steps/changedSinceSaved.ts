@@ -127,37 +127,60 @@ function moved(
   return [is < was ? words[0] : words[1]];
 }
 
+/** How a status that isn't "open" reads now, beside what was saved. */
+function statusChanged(
+  saved: StandingWatch,
+  current: StandingWatch,
+  today: string,
+): string {
+  if (saved.status === "later" && current.status === "ask") {
+    // Our own date rules end a "later" without its page changing, so never
+    // say the page dropped anything.
+    return saved.opensOn && saved.opensOn <= today
+      ? "opening day is here, ask them"
+      : "ask them when it opens";
+  }
+  if (current.status === "ask") {
+    return "no longer says it’s open";
+  }
+  // "later" also covers one that stopped for now, with no day to open again.
+  return current.opensOn ? "now says it opens later" : "not open now";
+}
+
 function standingChanged(
   saved: StandingWatch,
   current: StandingWatch,
   today: string,
 ): string[] {
-  // Its day passed and nothing newer is stated.
+  const passed = !!saved.closesOn && saved.closesOn < today;
+  // Its day passed and nothing newer says it is still open.
   if (
-    saved.closesOn &&
-    saved.closesOn < today &&
-    !(current.closesOn && current.closesOn >= today)
+    passed &&
+    !(current.closesOn ? current.closesOn >= today : current.status === "open")
   ) {
     return ["closed"];
   }
   const opened = saved.status !== "open" && current.status === "open";
+  // An "ask" after a "later" says nothing of why the days went.
+  const lapsed = saved.status === "later" && current.status === "ask";
   const changes = [
     ...(opened ? ["open now"] : []),
     ...(saved.status !== current.status && !opened
-      ? [
-          current.status === "later"
-            ? "now says it opens later"
-            : "no longer says it’s open",
-        ]
+      ? [statusChanged(saved, current, today)]
       : []),
-    ...moved(saved.closesOn, current.closesOn, [
-      "deadline moved sooner",
-      "deadline moved later",
-      "deadline added",
-      "deadline taken down",
-    ]),
+    // A day that has passed leaving the page isn't one taken down.
+    ...(passed && !current.closesOn
+      ? ["no deadline now"]
+      : lapsed && !current.closesOn
+        ? []
+        : moved(saved.closesOn, current.closesOn, [
+            "deadline moved sooner",
+            "deadline moved later",
+            "deadline added",
+            "deadline taken down",
+          ])),
     // Once open, its opening day leaving the page is no news.
-    ...(current.status === "open"
+    ...(current.status === "open" || (lapsed && !current.opensOn)
       ? []
       : moved(saved.opensOn, current.opensOn, [
           "opens sooner",

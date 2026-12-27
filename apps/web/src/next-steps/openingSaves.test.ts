@@ -136,21 +136,21 @@ it("says plainly what changed since it was saved", async () => {
   expect(await after({ closesOn: null, status: "ask" })).toEqual(["closed"]);
 });
 
-it("tells closed and no longer listed apart", async () => {
+it("says a saved one is off the list, and closed once its day passes", async () => {
   await save(list("place").key);
   listed.clear();
   const [off] = await saved();
   expect(off).toMatchObject({
-    changed: ["no longer listed"],
+    changed: ["closed or no longer listed"],
     missing: { state: "closed" },
   });
   // The week's news says which.
   expect(savedChange(off!)).toMatchObject({
     change: "gone",
-    changed: ["no longer listed"],
+    changed: ["closed or no longer listed"],
   });
   expect(accountLine(off!, "2026-12-26")).toMatchObject({
-    news: "No longer listed",
+    news: "Closed or no longer listed",
     facts: "Places to sell",
   });
   vi.setSystemTime(new Date("2027-02-02T12:00:00Z"));
@@ -235,4 +235,42 @@ it("removes these saves with the account", async () => {
   });
   await deleteAccountData("ana", "ana", async () => []);
   expect(fixture.values.has(path)).toBe(false);
+});
+
+it("never says a place dropped words it never said", async () => {
+  await save(list("place", { status: "later", closesOn: null }).key);
+  // What it said about next season ran out.
+  list("place", { status: "ask", closesOn: null, mark: "two" });
+  expect((await saved())[0]?.changed).toEqual(["ask them when it opens"]);
+});
+
+it("says the day has come, not that the page took it down", async () => {
+  const waiting = { status: "later", closesOn: null } as const;
+  await save(list("place", { ...waiting, opensOn: "2027-01-05" }).key);
+  list("place", { status: "ask", closesOn: null, mark: "two" });
+  vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
+  expect((await saved())[0]?.changed).toEqual([
+    "opening day is here, ask them",
+  ]);
+});
+
+it("never calls a place closed while it says it’s open", async () => {
+  await save(list("place", { closesOn: "2027-01-05" }).key);
+  list("place", { closesOn: null, mark: "two" });
+  vi.setSystemTime(new Date("2027-02-05T12:00:00Z"));
+  const [item] = await saved();
+  expect(item?.changed).toEqual(["no deadline now"]);
+  expect(accountLine(item!, "2027-02-05")).toMatchObject({
+    state: "open",
+    news: "No deadline now",
+  });
+});
+
+it("keeps the page of one that is listed but not open", async () => {
+  await save(list("place").key);
+  list("place", { status: "later", closesOn: null, mark: "two" });
+  expect((await saved())[0]).toMatchObject({
+    changed: ["not open now", "deadline taken down"],
+    now: { path: "https://example.org/vendors" },
+  });
 });
