@@ -122,6 +122,19 @@ describe("something they make", () => {
     ]);
   });
 
+  it("drops the food steps once they say it’s an app", async () => {
+    const t = { ...typed("hot sauce"), told: undefined };
+    open(holding(t), `mine-${t.id}`);
+    const step = "Have your recipe checked for safety";
+    await waitFor(() => expect(page()).toHaveTextContent(step));
+    await userEvent.click(screen.getByRole("button", { name: "Not food?" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "An app or a site" }),
+    );
+    await waitFor(() => expect(kept.things[0]?.kin).toBe("app"));
+    await waitFor(() => expect(page()).not.toHaveTextContent(step));
+  });
+
   it("still gives a next step when the plan won’t load", async () => {
     planUp = false;
     open(holding(typed("sourdough bread")), "today");

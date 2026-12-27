@@ -23,9 +23,17 @@ import type { Plan, PlanStep } from "@/plan/contracts";
 import { firstSaleRequestSchema } from "@/plan/request";
 
 const asksSchema = z.array(z.tuple([z.string(), firstSaleRequestSchema]));
-/** The plan for each thing they sell, kept on screen while an answer changes it. Null when it wouldn’t load. */
+interface HeldPlan {
+  readonly product: string;
+  readonly plan: Plan | null;
+}
+/**
+ * The plan for each thing they sell, kept on screen while an answer changes it,
+ * and dropped once the thing is no longer what the plan was for. Null when it
+ * wouldn’t load.
+ */
 export function usePlans(s: State): Record<string, Plan | null> {
-  const [plans, setPlans] = useState<Record<string, Plan | null>>({});
+  const [held, setHeld] = useState<Record<string, HeldPlan>>({});
   const asks = JSON.stringify(
     s.things.flatMap((t) => {
       const product = productOf(t);
@@ -36,16 +44,29 @@ export function usePlans(s: State): Record<string, Plan | null> {
     let live = true;
     const wanted = asksSchema.parse(JSON.parse(asks));
     for (const [id, ask] of wanted) {
+      const { product } = ask;
       planOf(ask).then(
-        (plan) => live && setPlans((held) => ({ ...held, [id]: plan })),
-        () => live && setPlans((held) => ({ ...held, [id]: held[id] ?? null })),
+        (plan) =>
+          live && setHeld((was) => ({ ...was, [id]: { product, plan } })),
+        () =>
+          live &&
+          setHeld((was) =>
+            was[id]?.product === product
+              ? was
+              : { ...was, [id]: { product, plan: null } },
+          ),
       );
     }
     return () => {
       live = false;
     };
   }, [asks]);
-  return plans;
+  return Object.fromEntries(
+    s.things.flatMap((t) => {
+      const mine = held[t.id];
+      return mine && mine.product === productOf(t) ? [[t.id, mine.plan]] : [];
+    }),
+  );
 }
 
 /** Holds the card's place while the plan is on its way. */
