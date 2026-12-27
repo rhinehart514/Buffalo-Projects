@@ -1,12 +1,11 @@
 /** One engine for everything somebody is doing: a thing they make, sell, look for or hire for. Pure: no screen, no network. */
-import type { Card, Data, Thing as Read, You } from "../contract";
+import type { Card, Data, Fil, Thing as Read, You } from "../contract";
 import type { JobRow, EventRow } from "../rows";
 
 import type { Step } from "./blanks";
 import { template } from "./claude";
 import { addDays, book, cap, clip, clock, siteOf } from "./data";
 import { KINDS, kindOf } from "./kinds";
-import type { Fil } from "./lists";
 import { reached, read } from "./read";
 
 export type Track = "make" | "sell" | "work" | "idea" | "hire";

@@ -1,34 +1,12 @@
 /** What the pages know, with no screen in it: pay, amounts, filters, the call an agent would make for the same list, and how plain words become calls. */
-import type { Program, CallArgs } from "../contract";
-import type { Data } from "../contract";
+import type { CallArgs, Data, Fil, Program, Unit } from "../contract";
 import type { JobRow } from "../rows";
 
 import { addDays, book, clock } from "./data";
 import * as E from "./engine";
 import type { Rec } from "./engine";
 
-export type Unit = "hour" | "year";
-/** One set of filters for every page. A person drags them, an agent passes them, and both land on the same list. */
-export type Fil = {
-  /** only what your own answers cover */ mine?: boolean;
-  q?: string;
-  town?: string;
-  unit?: Unit;
-  lo?: number;
-  hi?: number;
-  nodeg?: boolean;
-  fresh?: boolean;
-  topic?: string;
-  from?: string;
-  to?: string;
-  need?: number;
-  kind?: string;
-  makes?: string;
-  taking?: boolean;
-  /** the shift they want */ shift?: string;
-  /** shifts they can’t do */ no?: string[];
-  /** full-time or part-time */ job?: string;
-};
+export type { Fil, Unit };
 export type Pay = { lo: number; hi: number; unit: string };
 export function payOf(j: JobRow): Pay | null {
   if (!j[3]) {

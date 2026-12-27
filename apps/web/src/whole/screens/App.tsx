@@ -35,6 +35,7 @@ import { Start } from "./build";
 import { Dock, KIND, Sentence, actWords } from "./Dock";
 import { Editor, type Ln } from "./Editor";
 import { First, FirstPart, FirstSoon, usePlans } from "./First";
+import { Openings } from "./Openings";
 import {
   Brush,
   Jobs,
@@ -52,7 +53,6 @@ import {
   EX,
   Glyph,
   Names,
-  Openings,
   Room,
   SECTIONS,
   Sheet,
