@@ -2,6 +2,19 @@
 
 Build it in Buffalo: a builder's projects, private to them, next to the jobs, events, organizations and funding open in Buffalo and WNY. Open to people and to any agent, every fact sourced. What it is, what we are trying and the hard limits are in [product](docs/product.md); who owns which code in [architecture](docs/architecture.md); running things in [operations](docs/operations.md).
 
+## Pick the work path
+
+Start with the user's requested result. Use only the relevant row. Keep routine fixes local.
+
+| Task | Start here | Finish with |
+| --- | --- | --- |
+| Explore a product question | [Vision](docs/agents/VISION.md) and [possibilities](docs/agents/POSSIBILITIES.md) | Distinct workflows, the unknown that separates them and a way to test it. Leave the choice open during exploration. |
+| Build or redesign a workflow | [Principles](docs/agents/PRINCIPLES.md) and the relevant [capabilities](docs/agents/CAPABILITIES.md) | A working path for one person and proof of what another workflow can reuse. |
+| Fix a defect | Reproduce it, then find the owner in [architecture](docs/architecture.md). Check [prior failures](docs/agents/LEARNINGS.md) if relevant. | A regression test at the narrowest boundary that owns the rule. |
+| Review a change or improve these instructions | [Evaluations](docs/agents/EVALS.md) | A reproducible failure or evidence the behavior improved. |
+
+Trace one real example through the current code before proposing a replacement. If you find a larger opportunity outside the task, explain what it enables in one sentence and continue the requested work. When a finding changes the decision, show the evidence. Skip the process recap.
+
 ## Convictions (Jacob's)
 
 - **The mission isn't a bet.** Help more people in Buffalo build things, and help them get further. What we are trying now is a bet and can fail; never write one into the [mission or vision](docs/product.md#mission-and-vision).
