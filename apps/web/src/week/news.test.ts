@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   MARK_LENGTH,
-  markOf,
   matchesAfter,
   readCursor,
   untold,
   writeCursor,
   type NewsCursor,
 } from "./news";
+
+import { markOf } from "@/lib/markOf";
 
 const mark = (name: string, topic: keyof typeof MARK_LENGTH) =>
   markOf(MARK_LENGTH[topic], name);

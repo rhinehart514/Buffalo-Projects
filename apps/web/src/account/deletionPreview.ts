@@ -10,6 +10,9 @@ import { SAVED_OPPORTUNITIES } from "@/next-steps/savedOwners";
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import { teamMembers, teamsOf } from "@/teams/store";
 
+/** Where the new app keeps a person's list (`whole/saved.ts`), under `builders/{uid}`. */
+const WHOLE_COLLECTION = "whole";
+
 async function count(query: Query) {
   return (await query.count().get()).data().count;
 }
@@ -32,7 +35,7 @@ async function linkedCount(db: Firestore, uid: string, shownAs: LinkedCount) {
  * by the same rules the deletion follows (`deletionWorkflow.ts`): a project or
  * team nobody else is on is deleted, one shared with others is left, agent
  * keys stop working and are deleted, and the builder tree (profile, saved
- * items, saved searches), every follow, Organization request, share link,
+ * items, saved searches, what they kept in the new app), every follow, Organization request, share link,
  * order sent to them, email sign-up and unused sign-in link go. Read only; it changes nothing.
  */
 export async function accountDeletionPreview(
@@ -69,7 +72,11 @@ export async function accountDeletionPreview(
       .collection(RECORD_COLLECTIONS.agentKeys)
       .where("holderId", "==", uid)
       .get(),
-    count(home.collection(SAVED_OPPORTUNITIES)),
+    Promise.all(
+      [SAVED_OPPORTUNITIES, WHOLE_COLLECTION].map((name) =>
+        count(home.collection(name)),
+      ),
+    ),
     count(home.collection("savedSearches")),
     count(home.collection("applications")),
     count(
@@ -106,7 +113,7 @@ export async function accountDeletionPreview(
     projectsDeleted,
     projectsLeft: projects.docs.length - projectsDeleted,
     agentKeys: keys.docs.filter((doc) => !doc.get("revokedAt")).length,
-    savedItems,
+    savedItems: savedItems.reduce((sum, kept) => sum + kept, 0),
     savedSearches,
     applications,
     agentCalls,

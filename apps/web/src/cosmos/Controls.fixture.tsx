@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
 import { Switch } from "@/components/ui/Switch";
 import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
@@ -49,6 +50,13 @@ function AllControls() {
           <Button disabled>Disabled</Button>
           <Button status="pending">Saving</Button>
           <Button status="success">Saved</Button>
+        </div>
+      </FixtureSection>
+
+      <FixtureSection title="Press, for a surface that draws its own states">
+        <div className="flex flex-wrap items-center gap-4">
+          <Press>A card you open</Press>
+          <Press disabled>Nothing to open</Press>
         </div>
       </FixtureSection>
 

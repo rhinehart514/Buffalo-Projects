@@ -82,7 +82,7 @@ Record the SHA you verified and whether it was preview or production. A release 
 
 ### Send switches
 
-Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (none has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
+Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (only `PROJECT_SCOUT_OPEN` has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
 
 | Env name                       | What it sends                                                                                                                                                            | Default |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
@@ -95,6 +95,7 @@ Each is off unless set to `1` in production: a Secret Manager value, an `env` en
 | `BUFFALO_FINDS_ENABLED`        | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                        | off     |
 | `BUFFALO_AGENT_ALERTS_ENABLED` | Not a send: lets a signed-in agent ask what is new for its person ([agent alerts](#agent-alerts))                                                                        | off     |
 | `PROJECT_SCOUT_OPEN`           | Not an email: shows people what fits a project, and lets their agents be called when something new does ([agent alerts](#agent-alerts)). `1`, or account ids with commas | off     |
+| `FIRST_SALE_OPEN`              | Not an email: opens `/sell`, the dated plan to a first sale, to anyone with no account                                                                                   | off     |
 
 ### Agent alerts
 

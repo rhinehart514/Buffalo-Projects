@@ -6,7 +6,6 @@ import {
   scoutAnswerInputSchema,
   scoutLookSchema,
 } from "./contracts";
-import type { ScoutSources } from "./openings";
 import {
   forgetScoutAnswer,
   readScout,
@@ -18,6 +17,8 @@ import {
 import { teamResultsCsv } from "./teamResults";
 
 import { ACCOUNT_LINKS } from "@/account/deletion";
+import type { OpeningSources } from "@/openings/defineKind";
+import type { StepRule } from "@/openings/steps/contracts";
 import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import {
   createProject,
@@ -27,6 +28,7 @@ import {
   verifyAgentKey,
 } from "@/projectRecord/store";
 import type { Purchase } from "@/publicRecords/purchases";
+import { listSellingPlaces } from "@/selling/catalog";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const NOW = new Date("2026-12-25T15:00:00Z");
@@ -39,7 +41,7 @@ const mural: Purchase = {
   amountUsd: 4_200,
   dataset: "abcd-1234",
 };
-const sources: ScoutSources = {
+const sources: OpeningSources = {
   events: [],
   programs: [],
   places: [],
@@ -139,6 +141,7 @@ describe("who said yes", () => {
         askedOn: "2026-12-01",
         said: "yes",
         answeredOn: "2026-12-11",
+        note: null,
         share: false,
         mine: false,
       },
@@ -222,6 +225,149 @@ describe("who said yes", () => {
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
     await saveScoutAnswer(db, agent, projectId, said(key), NOW, sources);
+  });
+});
+
+describe("the plan to a first sale", () => {
+  const from = (text: string) => ({
+    text,
+    source: {
+      quote: `The page says ${text}`,
+      url: "https://office.test/rules",
+      checkedAt: "2026-12-20",
+    },
+  });
+  const office = (over: Partial<StepRule>): StepRule => ({
+    id: "register",
+    title: "Register your kitchen",
+    organization: "Test state office",
+    products: ["home-food"],
+    way: "home",
+    effect: "do",
+    place: null,
+    after: [],
+    who: null,
+    cost: null,
+    wait: { days: 112, means: "up-to", ...from("up to 16 weeks") },
+    what: from("home makers register"),
+    applyUrl: null,
+    contacts: [],
+    ...over,
+  });
+  const rules = [
+    office({}),
+    office({ id: "licence", title: "Get a licence", way: "kitchen" }),
+  ];
+  const places = listSellingPlaces("2026-12-25").filter(
+    ({ kind, makes }) => kind === "kitchen" || makes.includes("food"),
+  );
+  const BREAD = scoutLookSchema.parse({
+    making: "Sourdough",
+    // Places aren't among what they asked to watch, and the plan has them.
+    kinds: ["money"],
+    product: "home-food",
+    by: "2027-06-01",
+  });
+  const open = { ...sources, places };
+
+  async function baking() {
+    const made = await setup();
+    const { db, ana, projectId } = made;
+    await saveScoutLook(db, ana, projectId, BREAD, NOW);
+    return {
+      ...made,
+      view: () => readScout(db, ana, projectId, NOW, open, rules),
+      keep: (key: string, over: Partial<ScoutAnswerInput> = {}) =>
+        saveScoutAnswer(db, ana, projectId, said(key, over), NOW, open, rules),
+    };
+  }
+
+  it("is there once they say what they sell, with places and no kitchens to sell at", async () => {
+    const { view, db, ana, projectId } = await baking();
+    const { plan, openings } = await view();
+    expect(plan).toMatchObject({ product: "home-food", by: "2027-06-01" });
+    expect(plan?.next?.key).toBe("step:register");
+    expect(openings.filter(({ kind }) => kind === "place")).toEqual([]);
+    const listed = plan?.places.map(({ opening }) => opening.key);
+    expect(listed).toContain("place:lexington-co-op");
+    expect(listed).not.toContain("place:west-side-bazaar");
+    expect(JSON.stringify(plan)).not.toContain('"mark"');
+    // With no rules read there is no plan, never an empty one.
+    const unruled = await readScout(db, ana, projectId, NOW, open, []);
+    expect(unruled.plan).toBeNull();
+  });
+
+  it("keeps a no on a step only the plan lists, and shows the new plan at once", async () => {
+    const { view, keep } = await baking();
+    await keep("step:register", { said: "no", note: "They ask for a sink" });
+    const { plan, answers } = await view();
+    expect(answers).toMatchObject([
+      {
+        key: "step:register",
+        kind: "step",
+        title: "Register your kitchen",
+        organization: "Test state office",
+        note: "They ask for a sink",
+      },
+    ]);
+    expect(plan?.ways[0]?.steps[0]).toMatchObject({
+      state: "refused",
+      note: "They ask for a sink",
+    });
+    expect(plan?.next?.key).toBe("step:licence");
+    await expect(keep("step:made-up")).rejects.toMatchObject({
+      code: "not-found",
+    });
+  });
+
+  it("keeps a yes from a place, even after its page stops taking makers", async () => {
+    const { view, keep, db, ana, projectId } = await baking();
+    await keep("place:lexington-co-op");
+    const { plan } = await view();
+    expect(plan?.places[0]?.opening.key).toBe("place:lexington-co-op");
+    expect(plan?.places[0]?.opening.facts[0]).toMatch(/^You’re booked/u);
+    const later = await readScout(db, ana, projectId, NOW, sources, rules);
+    expect(later.plan?.places).toMatchObject([
+      { opening: { key: "place:lexington-co-op", title: "Lexington Co-op" } },
+    ]);
+  });
+
+  it("still reads a look and an answer kept before there was a plan", async () => {
+    const { db, projectId, ana, seed, view } = await setup().then((made) => ({
+      ...made,
+      view: () =>
+        readScout(made.db, made.ana, made.projectId, NOW, open, rules),
+    }));
+    seed(`${RECORD_COLLECTIONS.scouts}/${projectId}`, {
+      projectId,
+      look: {
+        making: "Murals",
+        kinds: ["place"],
+        goods: "art",
+        eventWords: [],
+        buyerWords: [],
+      },
+      updatedAt: NOW.toISOString(),
+    });
+    seed(`${RECORD_COLLECTIONS.scoutAnswers}/old`, {
+      projectId,
+      uid: "ana",
+      key: "place:the-foundry",
+      kind: "place",
+      title: "The Foundry",
+      organization: "The Foundry",
+      askedOn: "2026-12-01",
+      said: null,
+      answeredOn: null,
+      share: false,
+      updatedAt: NOW.toISOString(),
+    });
+    expect(await view()).toMatchObject({
+      look: { goods: "art", product: null, by: null },
+      plan: null,
+      answers: [{ key: "place:the-foundry", note: null }],
+    });
+    expect((await readScout(db, ana, projectId, NOW)).look).not.toBeNull();
   });
 });
 

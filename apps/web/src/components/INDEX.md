@@ -5,6 +5,7 @@ Every shared component, by job. Read this before deciding a component does not e
 ## Actions
 
 - Button: runs an action; `variant="move"` / `"move-quiet"` on profile and org screens, with `hint` (its key) and `working` (its word while pending). Use ConfirmButton when the action can't be undone. `@/components/ui/Button`
+- Press: a press with no look of its own, for a surface that draws every state itself (a card, a row, a mark on a map). An ordinary action is a Button. `@/components/ui/Press`
 - ConfirmButton: an action that can't be undone, asked twice in place. Use ConfirmDialog from Dialog only when the consequence needs a paragraph to explain. `@/components/ui/ConfirmButton`
 - LinkPending: inside a `next/link` `Link`, the row's quiet "on its way" state while navigation is pending. `@/components/ui/LinkPending`
 

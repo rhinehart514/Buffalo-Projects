@@ -28,8 +28,10 @@ const ANSWERED_FAMILIES = new Map([
   ["/events/holidays/[theme]", "listed while the holiday has enough events"],
   ["/events/week/[start]", "noindex, a view of /events"],
   ["/data/filings", "not found until PUBLIC_RECORDS_NAMED_OPEN is set"],
+  ["/sell", "not found until FIRST_SALE_OPEN is set"],
   ["/organizations/[slug]/claim", "noindex, a form"],
   ["/organizations/[slug]/corrections", "noindex, a form"],
+  ["/new/[[...path]]", "noindex, and not found until WHOLE_APP_OPEN is set"],
   ["/s/[token]", "noindex, a private link"],
 ]);
 
@@ -132,7 +134,7 @@ describe("the sitemap covers every page search engines may index", async () => {
   it("has a place for each page that isn't noindex", async () => {
     const missing: string[] = [];
     for (const { file, route } of pages) {
-      if (isListed(route) || ANSWERED_FAMILIES.has(route)) {
+      if (ANSWERED_FAMILIES.has(route) || isListed(route)) {
         continue;
       }
       // A family that builds its metadata from params has none to read here.

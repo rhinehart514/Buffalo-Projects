@@ -360,6 +360,187 @@
   --z-toast: 50;
 }
 
+/* The new app (src/whole), from the direction Jacob picked on 2026-12-24: a
+   city sky in Buffalo Blue, white paper over it, one soft colour per kind of
+   thing. These are its values; src/whole/whole.module.css only reads them.
+   Colours are named for their family and OKLCH lightness. Amber is a spark on
+   the city lights, never a surface. The washes are the sky itself: the one
+   place a blue gradient belongs. */
+:root {
+  --sky-amber-22: #241a00;
+  --sky-amber-35: #4c3700;
+  --sky-amber-82: #ffb14a;
+  --sky-amber-89: #ffd45c;
+  --sky-black: #000000;
+  --sky-blue-17: #030d2b;
+  --sky-blue-21: #0a1533;
+  --sky-blue-22: #061544;
+  --sky-blue-27: #0a2350;
+  --sky-blue-27b: #06205f;
+  --sky-blue-31: #0a2a6a;
+  --sky-blue-34: #24375f;
+  --sky-blue-37: #0a358f;
+  --sky-blue-39: #33456d;
+  --sky-blue-44: #0b46b8;
+  --sky-blue-44b: #2a4f94;
+  --sky-blue-45: #3d5480;
+  --sky-blue-47: #0a4fc4;
+  --sky-blue-49: #53607f;
+  --sky-blue-50: #0f55d6;
+  --sky-blue-52: #5c6a88;
+  --sky-blue-57: #0070f3;
+  --sky-blue-61: #1a80f8;
+  --sky-blue-70: #5b9dff;
+  --sky-blue-71: #8fa3c9;
+  --sky-blue-73: #7ea8f5;
+  --sky-blue-75: #5fb4ff;
+  --sky-blue-76: #8fb1ee;
+  --sky-blue-77: #7db8ff;
+  --sky-blue-79: #a9bddf;
+  --sky-blue-81: #8cc6ff;
+  --sky-blue-82: #a9c4f5;
+  --sky-blue-84: #9fd0ff;
+  --sky-blue-84b: #b9cdf0;
+  --sky-blue-87: #a8dcff;
+  --sky-blue-89: #c9dcff;
+  --sky-blue-93: #dfeafd;
+  --sky-blue-98: #f5f9ff;
+  --sky-coral-26: #401303;
+  --sky-coral-40: #7a2a0c;
+  --sky-coral-45: #7a4a00;
+  --sky-coral-48: #8a4b00;
+  --sky-coral-76: #ff8f6b;
+  --sky-coral-79: #ff9d7a;
+  --sky-coral-91: #ffd9cb;
+  --sky-mint-28: #06321f;
+  --sky-mint-39: #0a5236;
+  --sky-mint-43: #2b5a47;
+  --sky-mint-47: #0a6b45;
+  --sky-mint-56: #0a8a55;
+  --sky-mint-67: #1fae74;
+  --sky-mint-73: #35c48d;
+  --sky-mint-83: #5fe3ab;
+  --sky-mint-84: #7fe3b4;
+  --sky-mint-88: #8df0c4;
+  --sky-mint-93: #c8f2dd;
+  --sky-mint-95: #d9f7e8;
+  --sky-slate-13: #000814;
+  --sky-violet-35: #3a2380;
+  --sky-violet-77: #b9a4ff;
+  --sky-violet-81: #cbb2ff;
+  --sky-violet-91: #e6dcff;
+  --sky-white: #ffffff;
+  --sky-clear: #c9dcff00; /* where a lit word fades to */
+
+  --wash-night: linear-gradient(
+    var(--sky-blue-17),
+    var(--sky-blue-27b) 46%,
+    var(--sky-blue-44)
+  );
+  --wash-ink: linear-gradient(160deg, var(--sky-blue-22), var(--sky-blue-44));
+  --wash-flat: linear-gradient(160deg, var(--sky-blue-44), var(--sky-blue-57));
+  --wash-photo: linear-gradient(
+    color-mix(in srgb, var(--sky-blue-21) 0%, transparent) 38%,
+    color-mix(in srgb, var(--sky-blue-21) 80%, transparent)
+  );
+  --wash-mine: linear-gradient(165deg, var(--sky-blue-50), var(--sky-blue-37));
+  --wash-brush: linear-gradient(
+    color-mix(in srgb, var(--sky-blue-84) 0%, transparent),
+    color-mix(in srgb, var(--sky-blue-84) 18%, transparent)
+  );
+  --wash-photo-tall: linear-gradient(
+    color-mix(in srgb, var(--sky-blue-21) 0%, transparent) 24%,
+    color-mix(in srgb, var(--sky-blue-21) 85%, transparent)
+  );
+  --wash-morning: linear-gradient(
+    20deg,
+    var(--sky-blue-81),
+    var(--sky-blue-93)
+  );
+  --wash-afternoon: linear-gradient(
+    20deg,
+    var(--sky-blue-77),
+    var(--sky-blue-61)
+  );
+  --wash-evening: linear-gradient(
+    20deg,
+    var(--sky-blue-44),
+    var(--sky-blue-22)
+  );
+  --wash-back: radial-gradient(
+    120% 60% at 90% 0,
+    var(--sky-blue-47),
+    var(--sky-blue-27) 70%
+  );
+  --wash-reply: radial-gradient(
+    120% 70% at 100% 0,
+    var(--sky-blue-44),
+    var(--sky-blue-22) 65%
+  );
+  --wash-paper: linear-gradient(170deg, var(--sky-blue-98), var(--sky-blue-98));
+  --wash-room: radial-gradient(
+    120% 130% at 100% 0,
+    var(--sky-blue-44),
+    var(--sky-blue-22) 70%
+  );
+  --wash-hold: linear-gradient(
+    var(--sky-blue-17),
+    var(--sky-blue-27b) 50%,
+    var(--sky-blue-44)
+  );
+  --wash-terminal: radial-gradient(
+    130% 90% at 100% 0,
+    var(--sky-blue-37),
+    var(--sky-blue-22) 62%
+  );
+  --wash-prize: linear-gradient(165deg, var(--sky-blue-57), var(--sky-blue-37));
+
+  --type-12: 0.75rem;
+  --type-13: 0.8125rem;
+  --type-14: 0.875rem;
+  --type-15: 0.9375rem;
+  --type-16: 1rem;
+  --type-17: 1.0625rem;
+  --type-18: 1.125rem;
+  --type-20: 1.25rem;
+  --type-22: 1.375rem;
+  --type-24: 1.5rem;
+  --type-28: 1.75rem;
+  --type-32: 2rem;
+  --type-36: 2.25rem;
+  --type-42: 2.625rem;
+  --type-52: 3.25rem;
+  --type-64: 4rem;
+  --type-84: 5.25rem;
+  --type-fluid-1: clamp(40px, 4.2vw, 64px);
+  --type-fluid-2: clamp(60px, 7.4vw, 124px);
+  --type-fluid-3: clamp(72px, 9vw, 136px);
+  --type-fluid-4: clamp(19px, 1.55vw, 24px);
+  --type-fluid-5: clamp(22px, 2.4vw, 34px);
+  --type-fluid-6: clamp(17px, 1.6vw, 24px);
+  --type-fluid-7: clamp(29px, 4.2vw, 68px);
+
+  --leading-solid: 1;
+  --leading-display: 1.05;
+  --leading-note: 1.4;
+  --leading-read: 1.6;
+  --tracking-ui: -0.01em;
+  --tracking-title: -0.03em;
+  --tracking-head: -0.045em;
+  --tracking-poster: -0.055em;
+
+  --radius-tile: 14px;
+  --radius-panel: 18px;
+  --radius-pane: 24px;
+  --radius-stage: 28px;
+
+  --duration-glide: 300ms;
+  --duration-arrive: 550ms;
+  --duration-rise: 800ms;
+  --duration-drift: 1100ms;
+  --duration-sway: 1600ms;
+}
+
 /* Reduced motion keeps these durations: fades and color changes still ease.
    What it drops is travel, in globals.css. */
 

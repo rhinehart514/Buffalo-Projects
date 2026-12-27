@@ -3,11 +3,12 @@ import "server-only";
 import { STAGE_WORD } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import { daysToAnswer, SCOUT_KIND_LABELS } from "./contracts";
+import { daysToAnswer } from "./contracts";
 import { scoutOpenFor } from "./gate";
 import { answersOn } from "./store";
 
 import { toCsv } from "@/lib/csv";
+import { OPENING_KIND_LABELS } from "@/openings/contracts";
 import { type ActorGrant, RecordRuleBroken } from "@/projectRecord/core";
 import { readTeamTable } from "@/teams/tableStore";
 
@@ -49,7 +50,7 @@ export async function teamResultsCsv(
       return answers.length
         ? answers.map((answer) => [
             ...start,
-            SCOUT_KIND_LABELS[answer.kind],
+            OPENING_KIND_LABELS[answer.kind],
             answer.title,
             answer.organization,
             answer.askedOn,

@@ -1,7 +1,8 @@
 import type { ScoutLook } from "./contracts";
-import type { Standing } from "./openings";
 
-import { markOf, untold } from "@/week/news";
+import { markOf } from "@/lib/markOf";
+import type { Standing } from "@/openings/contracts";
+import { untold } from "@/week/news";
 
 /**
  * Where an agent left off with one project's scout. Like the week's cursor it
@@ -19,6 +20,7 @@ const lookMark = (look: ScoutLook) =>
   markOf(
     6,
     look.goods ?? "",
+    look.product ?? "",
     ...look.kinds,
     "|",
     ...look.eventWords,

@@ -100,6 +100,9 @@ const WEB_LAYERS = [
       "surfaces",
       "search",
       "demand",
+      // Everything open here, whatever kind; saves, plans and matching read it.
+      "openings",
+      "plan",
       "next-steps",
       "alerts",
       "notices",
@@ -114,6 +117,8 @@ const WEB_LAYERS = [
       "profile",
       "shell",
       "map",
+      // Everything open here and everything a person is making, on one screen.
+      "whole",
       "adapters",
     ],
   ],

@@ -14,6 +14,8 @@ import { RECORD_COLLECTIONS, findProject } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
 import { loadProject } from "./store";
 
+import { todayIso } from "@/time/buffaloDate";
+
 // A share link is how a Project leaves its owner: an unlisted address they
 // send to someone, read-only, never listed or indexed. Turning it off deletes
 // the link, and the address stops working at once.
@@ -192,6 +194,8 @@ const noteSchema = z.object({
     kind: z.literal("note"),
     text: z.string().min(1),
     links: z.array(handoffArtifactSchema).default([]),
+    /** The last Buffalo day it opens; null opens until it's turned off. */
+    endsOn: z.iso.date().nullable().default(null),
     /** A person, or an agent by the label its person gave it. */
     by: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("person") }),
@@ -208,6 +212,7 @@ export interface SharedNoteRead {
   readonly links: StoredNote["result"]["links"];
   readonly by: StoredNote["result"]["by"];
   readonly createdAt: string;
+  readonly endsOn: string | null;
 }
 
 /** What someone with a note's link sees: the note and the project's name, nothing else. */
@@ -217,6 +222,10 @@ export interface SharedNotePage extends Omit<SharedNoteRead, "token"> {
 
 const noteOf = (doc: DocumentSnapshot) =>
   noteSchema.safeParse(doc.data()).data ?? null;
+
+/** Past the last Buffalo day it opens. */
+const isOver = (note: StoredNote, today: string) =>
+  note.result.endsOn !== null && note.result.endsOn < today;
 
 /**
  * Share a note about a project by link. An owner, or their agent with the
@@ -237,10 +246,22 @@ export async function shareNote(
       `Only an owner of ${project.name} shares a note about it; ask them`,
     );
   }
+  const today = todayIso(now);
+  const endsOn = input.endsOn ?? null;
+  if (endsOn && endsOn < today) {
+    throw new RecordRuleBroken("invalid", "Pick a day that hasn’t passed");
+  }
   const held = await links(db).where("projectId", "==", projectId).get();
+  const notes = held.docs.flatMap((doc) => {
+    const note = noteOf(doc);
+    return note ? [{ ref: doc.ref, over: isOver(note, today) }] : [];
+  });
+  // A link past its day opens nothing, so its words needn't be kept.
+  await Promise.all(
+    notes.filter(({ over }) => over).map(({ ref }) => ref.delete()),
+  );
   if (
-    held.docs.filter((doc) => noteOf(doc)).length >=
-    SHARED_NOTE_LIMITS.perProject
+    notes.filter(({ over }) => !over).length >= SHARED_NOTE_LIMITS.perProject
   ) {
     throw new RecordRuleBroken(
       "invalid",
@@ -259,16 +280,23 @@ export async function shareNote(
       projectId,
       ownerUid: grant.principalId,
       createdAt,
-      result: { kind: "note", text: input.text, links: input.links, by },
+      result: {
+        kind: "note",
+        text: input.text,
+        links: input.links,
+        endsOn,
+        by,
+      },
     } satisfies StoredNote);
-  return { token, text: input.text, links: input.links, by, createdAt };
+  return { token, text: input.text, links: input.links, by, createdAt, endsOn };
 }
 
-/** A project's shared notes, newest first, for its owners and their agents. */
+/** A project's shared notes that still open, newest first, for its owners and their agents. */
 export async function sharedNotesOf(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,
+  today = todayIso(),
 ): Promise<SharedNoteRead[]> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "read");
@@ -279,7 +307,7 @@ export async function sharedNotesOf(
   return held.docs
     .flatMap((doc) => {
       const note = noteOf(doc);
-      return note
+      return note && !isOver(note, today)
         ? [
             {
               token: doc.id,
@@ -287,6 +315,7 @@ export async function sharedNotesOf(
               links: note.result.links,
               by: note.result.by,
               createdAt: note.createdAt,
+              endsOn: note.result.endsOn,
             },
           ]
         : [];
@@ -319,16 +348,17 @@ export async function turnOffSharedNote(
   }
 }
 
-/** What a note's link opens, or null when it is off or its project is gone. */
+/** What a note's link opens, or null when it is off, over or its project is gone. */
 export async function noteForShareLink(
   db: Firestore,
   token: string,
+  today = todayIso(),
 ): Promise<SharedNotePage | null> {
   if (!tokenSchema.safeParse(token).success) {
     return null;
   }
   const note = noteOf(await links(db).doc(token).get());
-  if (!note) {
+  if (!note || isOver(note, today)) {
     return null;
   }
   const project = await findProject(db, note.projectId);
@@ -341,5 +371,6 @@ export async function noteForShareLink(
     links: note.result.links,
     by: note.result.by,
     createdAt: note.createdAt,
+    endsOn: note.result.endsOn,
   };
 }

@@ -38,6 +38,7 @@ const PLACES = [
   ["Jobs", "/jobs"],
   ["Events", "/events"],
   ["Funding", "/funding"],
+  ["Places to sell", "/places-to-sell"],
 ] as const;
 
 export function SavedScreen({
@@ -190,7 +191,7 @@ export function SavedScreen({
               ? "Nothing in your account yet"
               : "Nothing saved yet"
           }
-          description="Press Save on a job, an event or a funding program to keep it here."
+          description="Press Save on a job, an event, funding or a place to sell to keep it here."
           action={
             <div className={styles["choices"]}>
               {PLACES.map(([word, href]) => (

@@ -1,0 +1,486 @@
+[
+  {
+    "id": "niagara-basic-food-safety",
+    "title": "Basic food safety class",
+    "organization": "Niagara County Department of Health",
+    "kind": "class",
+    "products": ["home-food", "sauce", "other-food"],
+    "status": "open",
+    "starts": [
+      "2027-01-11",
+      "2027-02-08",
+      "2027-03-15",
+      "2027-04-12",
+      "2027-06-07",
+      "2027-09-20",
+      "2027-11-15",
+      "2027-12-20"
+    ],
+    "until": null,
+    "what": {
+      "text": "A food safety class on what the state sanitary code asks for.",
+      "source": {
+        "quote": "This Food Safety class explains the importance of establishing and maintaining food safety procedures found in the New York State Sanitary Code 14.1",
+        "url": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": {
+      "text": "For people who own, run or work at a food service business.",
+      "source": {
+        "quote": "2027 Basic Food Safety Class Schedule The Niagara County Department of Health is offering a free basic Food Safety training class for owners, operators, managers and employees of Food Service Establishments.",
+        "url": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "when": {
+      "text": "Mondays, noon to 3pm, in Lockport.",
+      "source": {
+        "quote": "All Classes are on Mondays and will run from 12:00pm to 3:00pm. January 11 February 8 March 15 April 12 June 7 September 20 November 15 December 20",
+        "url": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "Free.",
+      "source": {
+        "quote": "The Niagara County Department of Health is offering a free basic Food Safety training class",
+        "url": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 439-7444"
+      }
+    ]
+  },
+  {
+    "id": "wholesale-show-basics",
+    "title": "How to do well at a wholesale show (online)",
+    "organization": "New York Small Business Development Center",
+    "kind": "class",
+    "products": ["crafts", "art"],
+    "status": "open",
+    "starts": ["2027-01-13"],
+    "until": null,
+    "what": {
+      "text": "An online class on doing well at a wholesale show.",
+      "source": {
+        "quote": "Strategies for a Successful Wholesale Show (Webinar)",
+        "url": "https://nysbdc.org/event/strategies-for-a-successful-wholesale-show-webinar/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": {
+      "text": "January 13, 2027. Its page gives no time.",
+      "source": {
+        "quote": "Strategies for a Successful Wholesale Show (Webinar) January 13, 2027",
+        "url": "https://nysbdc.org/event/strategies-for-a-successful-wholesale-show-webinar/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "Free.",
+      "source": {
+        "quote": "find free in-person workshops and webinars to attend on various business topics",
+        "url": "https://nysbdc.org/business-education-and-resources/webinars-workshops/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://nysbdc.org/event/strategies-for-a-successful-wholesale-show-webinar/",
+    "contacts": []
+  },
+  {
+    "id": "wholesale-show-booth",
+    "title": "How to build a better show booth (online)",
+    "organization": "New York Small Business Development Center",
+    "kind": "class",
+    "products": ["crafts", "art"],
+    "status": "open",
+    "starts": ["2027-01-21"],
+    "until": null,
+    "what": {
+      "text": "An online class on building a better booth for wholesale shows.",
+      "source": {
+        "quote": "Build a Better Booth for Wholesale Shows (Webinar)",
+        "url": "https://nysbdc.org/event/build-a-better-booth-for-wholesale-shows-webinar/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": {
+      "text": "January 21, 2027. Its page gives no time.",
+      "source": {
+        "quote": "Build a Better Booth for Wholesale Shows (Webinar) January 21, 2027",
+        "url": "https://nysbdc.org/event/build-a-better-booth-for-wholesale-shows-webinar/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "Free.",
+      "source": {
+        "quote": "find free in-person workshops and webinars to attend on various business topics",
+        "url": "https://nysbdc.org/business-education-and-resources/webinars-workshops/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://nysbdc.org/event/build-a-better-booth-for-wholesale-shows-webinar/",
+    "contacts": []
+  },
+  {
+    "id": "buffalo-state-entrepreneurship-101",
+    "title": "Entrepreneurship 101",
+    "organization": "Buffalo State Small Business Development Center",
+    "kind": "class",
+    "products": null,
+    "status": "open",
+    "starts": ["2027-02-01"],
+    "until": null,
+    "what": {
+      "text": "The basics of starting a business, from planning to pricing and bookkeeping.",
+      "source": {
+        "quote": "provides aspiring entrepreneurs with the essential knowledge and tools needed to successfully start their own business. Through expert-led sessions and practical guidance, participants gain a solid foundation in key areas of business planning, management, and execution.",
+        "url": "https://sbdc.buffalostate.edu/training",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": {
+      "text": "Five Mondays from February 1, 2027.",
+      "source": {
+        "quote": "Start Date: Monday, February 1st, 2027 Program Duration: 5 Mondays (February 1st, February 8th, February 22nd, March 1st, March 8th)",
+        "url": "https://sbdc.buffalostate.edu/training",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "$25, or free for Buffalo State students.",
+      "source": {
+        "quote": "Registration Fee: $25.00 (Registration is FREE for Buffalo State Students)",
+        "url": "https://sbdc.buffalostate.edu/training",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://sbdc.buffalostate.edu/training",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 878-4030"
+      },
+      {
+        "kind": "email",
+        "value": "smallbus@buffalostate.edu"
+      }
+    ]
+  },
+  {
+    "id": "buffalo-state-contract-readiness",
+    "title": "Marketing and getting ready for contracts",
+    "organization": "Buffalo State Small Business Development Center",
+    "kind": "class",
+    "products": ["service"],
+    "status": "open",
+    "starts": ["2027-01-20"],
+    "until": null,
+    "what": {
+      "text": "How to win work from large companies, government and main contractors.",
+      "source": {
+        "quote": "greatly increase their ability to conduct business with anchor institutions: large corporations, government entities, and prime contractors",
+        "url": "https://sbdc.buffalostate.edu/training",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": {
+      "text": "For people already in business. 20 places.",
+      "source": {
+        "quote": "designed for existing entrepreneurs to expand and grow their business through contracts",
+        "url": "https://sbdc.buffalostate.edu/training",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "when": {
+      "text": "Eight Wednesdays from January 20, 2027.",
+      "source": {
+        "quote": "Start Date: Wednesday, January 20th, 2027 Program Duration: 8 consecutive Wednesdays",
+        "url": "https://sbdc.buffalostate.edu/training",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "$40.",
+      "source": {
+        "quote": "Registration Fee: $40. All other costs are covered by our sponsors.",
+        "url": "https://sbdc.buffalostate.edu/training",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://sbdc.buffalostate.edu/training",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 878-4030"
+      },
+      {
+        "kind": "email",
+        "value": "smallbus@buffalostate.edu"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-contracting",
+    "title": "Get your business ready for contracts",
+    "organization": "SUNY Niagara Small Business Development Center",
+    "kind": "class",
+    "products": ["service"],
+    "status": "open",
+    "starts": ["2027-01-04"],
+    "until": null,
+    "what": {
+      "text": "How to sell to government and larger companies.",
+      "source": {
+        "quote": "helps small business owners break into government and corporate contracting by simplifying a complex process",
+        "url": "https://sunyniagara.edu/wp-content/uploads/2026/10/SCOPE-Flyer-Cohort-3-Final-5.pdf",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": {
+      "text": "Eight evenings in Sanborn from January 4, 2027.",
+      "source": {
+        "quote": "Jan 4, 7, 11, 14, 21, 25 & 28 and *Tuesday, Jan 19, 2027 6:00pm - 9:00pm",
+        "url": "https://sunyniagara.edu/wp-content/uploads/2026/10/SCOPE-Flyer-Cohort-3-Final-5.pdf",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "$40 for all eight.",
+      "source": {
+        "quote": "Eight Session Series - $40",
+        "url": "https://sunyniagara.edu/wp-content/uploads/2026/10/SCOPE-Flyer-Cohort-3-Final-5.pdf",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://sunyniagara.edu/sbdc/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 210-2515"
+      },
+      {
+        "kind": "email",
+        "value": "sbdc@niagaracc.suny.edu"
+      }
+    ]
+  },
+  {
+    "id": "wedi-training-series",
+    "title": "WEDI small business training",
+    "organization": "WEDI",
+    "kind": "class",
+    "products": null,
+    "status": "later",
+    "starts": [],
+    "until": "2027-06-20",
+    "what": {
+      "text": "60 hours of workshops and coaching for new and existing small businesses.",
+      "source": {
+        "quote": "WEDI offers 60 hrs of business support through our \"EAC Training Series\", tailored for new and existing small business owners. This training series will include workshops by various business experts and one-on-one coaching",
+        "url": "https://www.wedibuffalo.org/workshops",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": {
+      "text": "The next one starts in spring 2027. No date yet.",
+      "source": {
+        "quote": "Our next EAC Training Series will begin in Spring 2027. Stay tuned to our social media for updates.",
+        "url": "https://www.wedibuffalo.org/workshops",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": null,
+    "applyUrl": "https://www.wedibuffalo.org/workshops",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 393-4088"
+      },
+      {
+        "kind": "email",
+        "value": "info@wedibuffalo.org"
+      }
+    ]
+  },
+  {
+    "id": "entreskills-online",
+    "title": "Start-a-business course you take online",
+    "organization": "SUNY Niagara Small Business Development Center",
+    "kind": "class",
+    "products": null,
+    "status": "open",
+    "starts": [],
+    "until": null,
+    "what": {
+      "text": "Learn at your own pace, with help from the center's advisors.",
+      "source": {
+        "quote": "Learn how to grow / start your business at your own pace with complete support from advisors at the Niagara Small Business Development Center (SBDC).",
+        "url": "https://sunyniagara.edu/sbdc/online-training/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": null,
+    "cost": {
+      "text": "Free.",
+      "source": {
+        "quote": "Comprehensive training at NO CHARGE!",
+        "url": "https://sunyniagara.edu/sbdc/online-training/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://sunyniagara.edu/sbdc/online-training/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 210-2515"
+      },
+      {
+        "kind": "email",
+        "value": "sbdc@niagaracc.suny.edu"
+      }
+    ]
+  },
+  {
+    "id": "buffalo-state-business-advice",
+    "title": "One-to-one business advice in Buffalo",
+    "organization": "Buffalo State Small Business Development Center",
+    "kind": "counselling",
+    "products": null,
+    "status": "open",
+    "starts": [],
+    "until": null,
+    "what": {
+      "text": "Their staff give one-to-one advice to help a small business succeed.",
+      "source": {
+        "quote": "knowledgeable and experienced staff provide expert one-to-one counseling, training, and instructional programs to help small businesses succeed",
+        "url": "https://sbdc.buffalostate.edu/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": {
+      "text": "Any small business, or anyone thinking of starting one.",
+      "source": {
+        "quote": "Any existing small business, firm, or individual considering starting a small business may request assistance.",
+        "url": "https://sbdc.buffalostate.edu/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "when": {
+      "text": "Call to make an appointment.",
+      "source": {
+        "quote": "Please contact the center at (716) 878-4030 to set up an appointment.",
+        "url": "https://sbdc.buffalostate.edu/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "Free.",
+      "source": {
+        "quote": "There are no charges for direct counseling by the SBDC under this program.",
+        "url": "https://sbdc.buffalostate.edu/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://sbdc.buffalostate.edu/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 878-4030"
+      },
+      {
+        "kind": "email",
+        "value": "smallbus@buffalostate.edu"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-business-advice",
+    "title": "One-to-one business advice in Niagara County",
+    "organization": "SUNY Niagara Small Business Development Center",
+    "kind": "counselling",
+    "products": null,
+    "status": "open",
+    "starts": [],
+    "until": null,
+    "what": {
+      "text": "Private, one-to-one advice on small business questions.",
+      "source": {
+        "quote": "specializes in free and confidential one-on-one counseling, dealing with small-business opportunities and problems",
+        "url": "https://sunyniagara.edu/sbdc/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": {
+      "text": "Ask on their page, or call.",
+      "source": {
+        "quote": "Request Business Assistance at the link below or call us today at 716-210-2515.",
+        "url": "https://sunyniagara.edu/sbdc/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "Free.",
+      "source": {
+        "quote": "specializes in free and confidential one-on-one counseling",
+        "url": "https://sunyniagara.edu/sbdc/",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://sunyniagara.edu/sbdc/",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 210-2515"
+      },
+      {
+        "kind": "email",
+        "value": "sbdc@niagaracc.suny.edu"
+      }
+    ]
+  },
+  {
+    "id": "library-business-help",
+    "title": "An hour with a librarian",
+    "organization": "Buffalo & Erie County Public Library",
+    "kind": "counselling",
+    "products": null,
+    "status": "open",
+    "starts": [],
+    "until": null,
+    "what": {
+      "text": "A librarian helps you find what you need to know, one-to-one, for up to an hour.",
+      "source": {
+        "quote": "Meet one-on-one with a librarian for up to 1 hour and get help finding the right resources to meet your information needs.",
+        "url": "https://www.buffalolib.org/form/book-a-librarian",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "who": null,
+    "when": {
+      "text": "Fill in the form. They get back to you within 2 to 3 business days.",
+      "source": {
+        "quote": "Please submit the below form and a librarian will contact you within 2-3 business days",
+        "url": "https://www.buffalolib.org/form/book-a-librarian",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": null,
+    "applyUrl": "https://www.buffalolib.org/form/book-a-librarian",
+    "contacts": []
+  }
+]

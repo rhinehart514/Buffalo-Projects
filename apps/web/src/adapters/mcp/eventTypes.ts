@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 import { FUNDING_KINDS } from "@/funding/contracts";
-import { scoutOpeningSchema } from "@/scout/contracts";
+import { markOf } from "@/lib/markOf";
+import { openingSchema } from "@/openings/contracts";
 import type { ScoutNews } from "@/scout/news";
-import { markOf, newsDataSchemas, type NewsTopic } from "@/week/news";
+import { newsDataSchemas, type NewsTopic } from "@/week/news";
 import { NoSuchSearch, type News, type NewsQuery } from "@/week/newsReader";
 
 /**
@@ -161,7 +162,7 @@ export const EVENT_TYPES: readonly EventType[] = [
     name: "buffalo.saved",
     title: "Something they saved changed or came down",
     description:
-      "A job, event or funding program your person saved now reads differently at its source (change: changed, with changed naming what) or is no longer listed there (change: gone). One we can't check right now is never sent.",
+      "Something your person saved (a job, event, funding program, place to sell or other listing) now reads differently at its source (change: changed, with changed naming what) or has closed or is no longer listed (change: gone). One we can't check right now is never sent.",
   }),
   weekEvent(
     "funding",
@@ -200,7 +201,7 @@ export const EVENT_TYPES: readonly EventType[] = [
           "The project: projects[].project.id from buffalo.project. Say what to look for first, with the buffalo.scout tool.",
         ),
     }),
-    payload: scoutOpeningSchema.extend({ projectId: z.string() }),
+    payload: openingSchema.extend({ projectId: z.string() }),
     open: ({ scout }) => scout,
     read: async ({ readScout }, query, { project }) => {
       const news = await readScout({ ...query, projectId: project });

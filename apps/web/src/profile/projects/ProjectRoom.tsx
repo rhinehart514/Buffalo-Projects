@@ -32,6 +32,7 @@ import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
 import { ProjectScout } from "./ProjectScout";
 import { SOURCES_TAB } from "./ProjectsTabs";
+import { useScout } from "./scoutClient";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
@@ -251,6 +252,8 @@ export function ProjectRoom({
   const { programs, read: readFunding } = useFundingOpen(project.id);
   const readings = useProjectReadings(project.id);
   const handoffs = useHandoffs(uid, project.id);
+  // Someone following a plan needs it first, not "where does it live?".
+  const planned = Boolean(useScout(project.id).view?.plan);
 
   // An idea has nothing to measure yet, so what's open to it and the facts
   // that decide it are on the page; once it is built they move to settings.
@@ -394,6 +397,13 @@ export function ProjectRoom({
         team: item?.value.team ?? null,
       });
 
+  const scoutPart = (
+    <ProjectScout
+      projectId={project.id}
+      name={project.name}
+      className={room["stepAhead"]}
+    />
+  );
   // An idea is the same card /projects shows right after it starts: its
   // Stage and one question, where it lives. Measures, facts and sources
   // arrive with its first source.
@@ -407,6 +417,7 @@ export function ProjectRoom({
           tools={tools}
           action={canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
         />
+        {planned ? scoutPart : null}
         {item ? (
           <FirstStep
             item={item.value}
@@ -418,11 +429,7 @@ export function ProjectRoom({
           {funding}
         </div>
         <div className={room["stepAhead"]}>{ahead}</div>
-        <ProjectScout
-          projectId={project.id}
-          name={project.name}
-          className={room["stepAhead"]}
-        />
+        {planned ? null : scoutPart}
         <ProjectOrders projectId={project.id} className={room["stepAhead"]} />
         <div className={room["stepAhead"]}>{photos}</div>
         {settingsSheet}

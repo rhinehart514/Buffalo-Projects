@@ -1,0 +1,29 @@
+[
+  {
+    "step": "home-processor-registration",
+    "after": "food-handler-course",
+    "source": {
+      "quote": "The training certificate must be submitted with the application to obtain the Home Processor Exemption.",
+      "url": "https://agriculture.ny.gov/food-safety/home-processing",
+      "checkedAt": "2026-12-26"
+    }
+  },
+  {
+    "step": "food-processing-license",
+    "after": "licensed-shared-kitchen",
+    "source": {
+      "quote": "Licenses are issued to the owner or business listed on the application as the operator of a food processing business at only the address listed on the application. A food processing establishment license cannot be transferred or assigned to new owner or a new location.",
+      "url": "https://agriculture.ny.gov/food-safety/application-food-processing-establishment-license-article-20-c",
+      "checkedAt": "2026-12-26"
+    }
+  },
+  {
+    "step": "food-processing-license",
+    "after": "sauce-recipe-review",
+    "source": {
+      "quote": "The food inspector will be looking at your Good Manufacturing Practices, sanitation and production records, and your validated Scheduled Process.",
+      "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/frequently-asked-questions",
+      "checkedAt": "2026-12-26"
+    }
+  }
+]
