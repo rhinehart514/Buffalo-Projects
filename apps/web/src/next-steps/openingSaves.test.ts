@@ -274,3 +274,15 @@ it("keeps the page of one that is listed but not open", async () => {
     now: { path: "https://example.org/vendors" },
   });
 });
+
+it("never calls one gone because a second read answered", async () => {
+  await save(list("bid").key);
+  listed = new Map();
+  vi.spyOn(sources, "readOpeningSources")
+    .mockResolvedValueOnce({ events: [], bids: [], unanswered: ["bid"] })
+    .mockResolvedValue({ events: [], bids: [] });
+  expect((await saved())[0]).toMatchObject({
+    changed: [],
+    missing: { state: "unchecked" },
+  });
+});

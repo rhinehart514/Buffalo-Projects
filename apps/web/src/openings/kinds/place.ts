@@ -35,10 +35,12 @@ export const place = defineKind<PlaceToday>({
         title: item.name,
         organization: item.name,
         url: agentPageUrl(sellingPlacePath(item.id)),
-        sourceUrl:
-          item.answer?.source.kind === "page"
+        // What it told us isn't on a page, so no page is named as saying it.
+        sourceUrl: !item.answer
+          ? item.applyUrl
+          : item.answer.source.kind === "page"
             ? item.answer.source.url
-            : item.applyUrl,
+            : null,
         facts: [
           STATUS[item.status].says,
           ...said(item, "cost"),

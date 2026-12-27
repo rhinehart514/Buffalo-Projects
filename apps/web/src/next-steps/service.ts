@@ -94,9 +94,10 @@ export async function loadNextSteps(
     return item ? [item] : [];
   });
   const ids = items.map((item) => item.id);
+  const opened = readSavedOpenings(ids, at);
   const [current, openings] = await Promise.all([
-    savedSources(ids, at),
-    readSavedOpenings(ids, at),
+    savedSources(ids, at, opened),
+    opened,
   ]);
   const today = todayIso(at);
   return {
@@ -146,9 +147,10 @@ export async function mutateNextSteps(
   const home = adminDb.collection("builders").doc(actorId);
   if (body.action === "import-saves") {
     const at = new Date();
+    const opened = readSavedOpenings(body.ids, at);
     const [byId, { unanswered }] = await Promise.all([
-      savedSources(body.ids, at),
-      readSavedOpenings(body.ids, at),
+      savedSources(body.ids, at, opened),
+      opened,
     ]);
     const result = await adminDb.runTransaction(async (tx) => {
       const refs = body.ids.map((id) =>
@@ -197,9 +199,10 @@ export async function mutateNextSteps(
       await ref.delete();
     } else {
       const at = new Date();
-      const source = (await savedSources([body.id], at)).get(body.id);
+      const opened = readSavedOpenings([body.id], at);
+      const source = (await savedSources([body.id], at, opened)).get(body.id);
       if (!source) {
-        return (await readSavedOpenings([body.id], at)).unanswered.has(body.id)
+        return (await opened).unanswered.has(body.id)
           ? outcome(
               { error: "We couldn’t check that right now. Try again." },
               503,

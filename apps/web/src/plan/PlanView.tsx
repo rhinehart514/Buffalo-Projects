@@ -156,6 +156,10 @@ function Headline({
   const left = steps.filter(
     ({ state, maybe }) => state !== "done" && !maybe,
   ).length;
+  // Only some people need these, and nothing they said shows whether they do.
+  const unsure = steps.filter(
+    ({ state, maybe }) => state !== "done" && maybe,
+  ).length;
   const no = steps.find(({ state, maybe }) => state === "refused" && !maybe);
   const late = by && allowUntil ? dayNumber(allowUntil) - dayNumber(by) : null;
   return (
@@ -167,13 +171,17 @@ function Headline({
             ? `Plan on ${longDay(allowUntil)}`
             : left
               ? `${counted(left, "step")} left`
-              : "Ready to sell"}
+              : unsure
+                ? "Nearly ready to sell"
+                : "Ready to sell"}
       </p>
       <p className={styles["under"]}>
         {no
           ? (no.note ?? "")
           : !left
-            ? "Every step here is done."
+            ? unsure
+              ? `${counted(unsure, "step")} left ${unsure === 1 ? "is" : "are"} only for some people. Check whether ${unsure === 1 ? "it’s" : "they’re"} yours.`
+              : "Every step here is done."
             : allowUntil
               ? late === null
                 ? `${counted(dayNumber(allowUntil) - dayNumber(today), "day")}, by the times the offices give themselves.`

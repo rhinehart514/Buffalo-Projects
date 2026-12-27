@@ -9,7 +9,7 @@ import {
 import type { SavedNow } from "./contracts";
 import { openingSavedAs } from "./openingSaves";
 import { onMap, savedPathOf } from "./savedId";
-import { readSavedOpenings } from "./savedOpenings";
+import { readSavedOpenings, type SavedOpenings } from "./savedOpenings";
 
 import { findPublicEvent } from "@/events/publicIndex";
 import { type EventReadContext, readEventContext } from "@/events/readContext";
@@ -133,10 +133,15 @@ function fromOpening(
   };
 }
 
-/** Each saved id against today's public record; one not listed now is absent. */
+/**
+ * Each saved id against today's public record; one not listed now is absent.
+ * Hand in `opened` to also know which couldn't be checked: a second read could
+ * answer where this one didn't, and call something gone that is still listed.
+ */
 export async function savedSources(
   ids: readonly string[],
   now: Date,
+  opened: Promise<SavedOpenings> = readSavedOpenings(ids, now),
 ): Promise<ReadonlyMap<string, SavedSource>> {
   const paths = new Map(
     ids.flatMap((id) => {
@@ -149,7 +154,7 @@ export async function savedSources(
     readEventContext(),
     resolveListing([...paths.values()], now),
     mapIds.length ? getPublicMapObjectInspectors(mapIds) : null,
-    readSavedOpenings(ids, now),
+    opened,
   ]);
   return new Map(
     ids.flatMap((id) => {

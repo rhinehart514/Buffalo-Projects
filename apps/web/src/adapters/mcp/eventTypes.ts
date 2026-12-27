@@ -162,7 +162,7 @@ export const EVENT_TYPES: readonly EventType[] = [
     name: "buffalo.saved",
     title: "Something they saved changed or came down",
     description:
-      "Something your person saved (a job, event, funding program, place, step, class or public bid) now reads differently at its source (change: changed, with changed naming what) or has closed or is no longer listed (change: gone). One we can't check right now is never sent.",
+      "Something your person saved (a job, event, funding program, place to sell or other listing) now reads differently at its source (change: changed, with changed naming what) or has closed or is no longer listed (change: gone). One we can't check right now is never sent.",
   }),
   weekEvent(
     "funding",

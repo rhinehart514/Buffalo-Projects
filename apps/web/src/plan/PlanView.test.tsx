@@ -42,14 +42,18 @@ const rules = [
   }),
 ];
 
-const show = (answers: PlanAnswer[], onAnswer = vi.fn()) => {
+const show = (
+  answers: PlanAnswer[],
+  onAnswer = vi.fn(),
+  more: StepRule[] = [],
+) => {
   render(
     <PlanView
       plan={buildPlan({
         product: "sauce",
         by: "2027-03-01",
         today: TODAY,
-        rules,
+        rules: [...rules, ...more],
         places: [],
         answers,
       })}
@@ -85,6 +89,28 @@ it("moves when they say what came back", () => {
   ]);
   expect(screen.getByText("Ready to sell")).toBeVisible();
   expect(screen.getByText("Done Dec 20")).toBeVisible();
+});
+
+it("never says ready while a step only some people need is left", () => {
+  show(
+    [
+      {
+        key: "step:review",
+        askedOn: "2026-12-01",
+        said: "yes",
+        answeredOn: "2026-12-20",
+      },
+    ],
+    vi.fn(),
+    [rule("name", "File your business name", { place: "erie", wait: null })],
+  );
+  expect(screen.queryByText("Ready to sell")).toBeNull();
+  expect(screen.getByText("Nearly ready to sell")).toBeVisible();
+  expect(
+    screen.getByText(
+      "1 step left is only for some people. Check whether it’s yours.",
+    ),
+  ).toBeVisible();
 });
 
 it("says a no plainly, with what they were told", () => {

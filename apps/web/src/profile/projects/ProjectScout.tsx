@@ -211,8 +211,12 @@ export function ProjectScout({
             <LookSheet
               look={view.look}
               onSave={async (look) => {
+                // Only a project with no plan yet: one that has its own keeps it.
+                const first = !view.look?.product;
                 await scout.look(look);
-                await takeOver(look.product ?? null, scout.move);
+                if (first) {
+                  await takeOver(look.product ?? null, scout.move);
+                }
               }}
               onStop={scout.stop}
               onClose={() => setLooking(false)}
