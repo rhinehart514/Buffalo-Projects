@@ -42,5 +42,6 @@ export default function TuesdaysCard() {
           .map((week) => `No night ${dayLabel(week.date)} (${week.holiday})`)
           .join(" · ")
       : "Buffalo, NY",
+    cacheSeconds: revalidate,
   });
 }
