@@ -81,6 +81,9 @@ const spies = {
     },
     view: null,
   }),
+  names: vi
+    .spyOn(table, "readTeamNames")
+    .mockResolvedValue({ people: [], rows: [] }),
   define: vi.spyOn(table, "defineColumn").mockResolvedValue({
     id: "c1",
     name: "Busy",
@@ -189,6 +192,21 @@ describe("team routes", () => {
         )
       ).status,
     ).toBe(400);
+  });
+
+  it("read only names and project ids when that is all a screen asks for", async () => {
+    const read = (query: string) =>
+      one.GET(new Request(`${base}/t1?${query}`), params({ teamId: "t1" }));
+    const light = await read("fields=names");
+    expect(await light.json()).toEqual({ people: [], rows: [] });
+    expect(spies.names).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ principalId: "builder-1" }),
+      "t1",
+      expect.any(Date),
+    );
+    expect(spies.read).not.toHaveBeenCalled();
+    expect((await read("fields=everything")).status).toBe(400);
   });
 
   it("let an agent key list teams, read the table and write a value, and nothing else", async () => {
