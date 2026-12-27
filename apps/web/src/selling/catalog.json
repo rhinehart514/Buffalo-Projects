@@ -1405,6 +1405,143 @@
     ]
   },
   {
+    "id": "garden-art-sale",
+    "name": "Garden Art Sale",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": ["crafts", "art"],
+    "summary": "A two-day summer sale of garden art on the lawn of the Buffalo and Erie County Botanical Gardens.",
+    "applyUrl": "https://www.gardensbuffaloniagara.com/vendors",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 247-5004",
+        "url": "https://www.gardensbuffaloniagara.com/vendors",
+        "checkedAt": "2026-12-26"
+      },
+      {
+        "kind": "email",
+        "value": "info@gardensbuffaloniagara.com",
+        "url": "https://www.gardensbuffaloniagara.com/vendors",
+        "checkedAt": "2026-12-26"
+      }
+    ],
+    "answers": [
+      {
+        "status": "taking",
+        "deadline": "2027-03-27",
+        "opensAt": null,
+        "text": "Apply by March 27, 2027.",
+        "season": {
+          "label": "the 2027 sale",
+          "until": "2027-03-27"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Application deadline is Friday, March 27, 2027.",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Anything that suits a garden or a garden theme, but no plants on their own.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Items for sale, in any medium, must be works that can be displayed in a garden setting, or garden-themed.",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "who",
+        "text": "The artisan who made the work by hand applies.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All work must be original craft art, made by hand or with appropriate tools, by the artisan who is submitting the application.",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$250 for a 10 by 10 foot booth for both days. Send no payment until you're accepted.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Send no payment with application. Two-day Vendors $250 per 10'x10' booth",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "$200 for the same booth for one day.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "One-day Vendors: $200 per 10'x10' booth",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "Give an item worth $50 or more to the raffle, or pay $50 more.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "All vendors must donate one item of $50 or more value to the basket raffle OR add $50 to the booth fee.",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "June 26 and 27, 2027.",
+        "season": {
+          "label": "the 2027 sale",
+          "until": "2027-06-27"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Saturday & Sunday, June 26 & 27, 2027 Buffalo & Erie County Botanical Gardens",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "dates",
+        "text": "It emails its answers by April 15, 2027.",
+        "season": {
+          "label": "the 2027 sale",
+          "until": "2027-04-15"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "You will be notified by email about inclusion status by April 15, 2027.",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "how",
+        "text": "Apply online with four photos of your work and one of your booth.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Upload four photos of the hand-crafted merchandise you will be selling, and one of your overall booth, when you apply online.",
+          "url": "https://www.gardensbuffaloniagara.com/vendors",
+          "checkedAt": "2026-12-26"
+        }
+      }
+    ]
+  },
+  {
     "id": "hamburg-farmers-market",
     "name": "Hamburg Farmers Market",
     "kind": "market",
@@ -1949,6 +2086,109 @@
           "quote": "exquisite juried art created by regionally and nationally known artists",
           "url": "https://www.portagehillgallery.com/",
           "checkedAt": "2026-12-25"
+        }
+      }
+    ]
+  },
+  {
+    "id": "queen-city-market",
+    "name": "Queen City Market",
+    "kind": "market",
+    "towns": ["Buffalo"],
+    "makes": ["crafts", "food"],
+    "summary": "A one-day December market of handmade and vintage goods in downtown Buffalo.",
+    "applyUrl": "https://www.qcmbuffalo.com/apply",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "queencitymarket@gmail.com",
+        "url": "https://www.qcmbuffalo.com/about",
+        "checkedAt": "2026-12-26"
+      }
+    ],
+    "answers": [
+      {
+        "status": "later",
+        "deadline": "2027-08-15",
+        "opensAt": "2027-08-01",
+        "text": "It takes applications from August 1 to 15 each year.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "The Queen City Market accepts applications for two weeks from August 1st-15th each year.",
+          "url": "https://www.qcmbuffalo.com/about",
+          "checkedAt": "2026-12-26"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "field": "takes",
+        "text": "Handmade or vintage goods, such as jewelry, ceramics and local foods.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "selling either handmade or vintage items. Each vendor was handpicked to guarantee a wide selection of goods - including jewelry, ceramics, vintage clothing and housewares, local foods, and much more.",
+          "url": "https://www.qcmbuffalo.com/about",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "takes",
+        "text": "To sell food you need state or county papers that say you can.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "In order to sell food at the Queen City Market, vendors must have a certificate with the NYS Department of Agriculture & Markets and/or a Food Service Establishment permit from the Erie County Department of Health saying they are permitted to sell food.",
+          "url": "https://www.qcmbuffalo.com/apply",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "who",
+        "text": "Sellers from Western New York or nearby.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Applicants must be from Western New York or surrounding areas.",
+          "url": "https://www.qcmbuffalo.com/about",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "No fee to apply.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "The Queen City Market does not charge a fee to apply.",
+          "url": "https://www.qcmbuffalo.com/apply",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "cost",
+        "text": "A space was $135 at the 2026 market.",
+        "season": {
+          "label": "the 2026 market",
+          "until": "2026-12-05"
+        },
+        "source": {
+          "kind": "page",
+          "quote": "Vendor fee to participate in the Queen City Market is $135. Fees go towards the space, promotion and advertising, and other event costs. If accepted, payment is due by September 18, 2026.",
+          "url": "https://www.qcmbuffalo.com/apply",
+          "checkedAt": "2026-12-26"
+        }
+      },
+      {
+        "field": "how",
+        "text": "It asks you not to email about applying after the cut-off date.",
+        "season": null,
+        "source": {
+          "kind": "page",
+          "quote": "Late applications will be not be accepted, so please do not e-mail us asking if you can apply after the cut-off date.",
+          "url": "https://www.qcmbuffalo.com/about",
+          "checkedAt": "2026-12-26"
         }
       }
     ]

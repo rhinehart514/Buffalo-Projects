@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { scoutLookSchema, type ScoutLookInput } from "./contracts";
 import { scoutNews } from "./news";
-import { type ScoutSources, standingOpenings } from "./openings";
+import { standingOpenings } from "./openings";
 
 import type { PublishedEvent } from "@/events/schema";
 import { listOpenFunding } from "@/funding/catalog";
+import type { OpeningSources } from "@/openings/defineKind";
 import type { Purchase } from "@/publicRecords/purchases";
 import { listSellingPlaces } from "@/selling/catalog";
 import { bundledEvents } from "@/test/publishedReads";
@@ -30,7 +31,7 @@ const event = (
   dateOrCadence: date,
 });
 
-const none: ScoutSources = {
+const none: OpeningSources = {
   events: [],
   programs: [],
   places: [],
@@ -49,7 +50,7 @@ const look = (input: Partial<ScoutLookInput>) =>
   scoutLookSchema.parse({ making: "Murals", kinds: ["money"], ...input });
 const found = (
   input: Partial<ScoutLookInput>,
-  sources: Partial<ScoutSources>,
+  sources: Partial<OpeningSources>,
 ) =>
   standingOpenings({ brief }, look(input), TODAY, {
     ...none,
