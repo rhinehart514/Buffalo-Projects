@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { all, type Rec } from "./engine";
 import { jobsIn, listIn, type Fil } from "./lists";
-import { D, DAY, holding, typed } from "./test/buffalo";
+import { D, DAY, holding, typed } from "@/test/whole/buffalo";
 import {
   acts,
   amount,

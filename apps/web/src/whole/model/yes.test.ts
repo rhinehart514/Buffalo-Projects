@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { key, type Thing } from "./engine";
 import { partsOf } from "./projectKinds";
-import { D, DAY, holding, typed } from "./test/buffalo";
+import { D, DAY, holding, typed } from "@/test/whole/buffalo";
 import { hear, HOLD, looked, pairs, ready, room, seen } from "./yes";
 
 const welder = typed("looking for a welding job");

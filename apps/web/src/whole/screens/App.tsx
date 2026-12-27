@@ -159,6 +159,7 @@ const HELLO: Ln[] = [
 type Tab = "next" | "open" | "log" | "page";
 /** Where the new app lives until it takes over the site's own addresses. */
 const BASE = "/new";
+const SIGN_IN = `/signin?redirect=${encodeURIComponent(BASE)}`;
 const NONE: Find[] = [];
 const slugOfPath = (path: string) =>
   decodeURIComponent(path.slice(BASE.length + 1));
@@ -1460,7 +1461,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
           </div>
         )}
       </nav>
-      <a className={cx("item sand")} href={account || "/join"}>
+      <a className={cx("item sand")} href={account || SIGN_IN}>
         <GearSix size={20} weight="fill" />
         <span>{account ? "Account" : "Sign in"}</span>
       </a>
@@ -1706,7 +1707,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                     <a
                       className={cx("rnd")}
                       aria-label={account ? "Account" : "Sign in"}
-                      href={account || "/join"}
+                      href={account || SIGN_IN}
                     >
                       <GearSix size={19} weight="fill" />
                     </a>

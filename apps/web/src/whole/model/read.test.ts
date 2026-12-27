@@ -6,7 +6,7 @@ import type { Thing } from "../contract";
 import { template } from "./claude";
 import { kindOf, resolve } from "./kinds";
 import { read } from "./read";
-import { D, DAY } from "./test/buffalo";
+import { D, DAY } from "@/test/whole/buffalo";
 import { thingOf } from "./thing";
 import { normalize } from "./words";
 

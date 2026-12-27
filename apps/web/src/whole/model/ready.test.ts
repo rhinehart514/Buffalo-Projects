@@ -23,7 +23,7 @@ import {
   type Ask,
   type Me,
 } from "./ready";
-import { D, DAY, job, typed } from "./test/buffalo";
+import { D, DAY, job, typed } from "@/test/whole/buffalo";
 
 const welder = typed("looking for a welding job");
 const jobs = all(D, welder, DAY).filter((f) => f.kind === "job");

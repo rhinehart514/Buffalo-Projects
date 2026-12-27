@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { empty, type State } from "../model/engine";
-import { D, DAY, holding, typed } from "../model/test/buffalo";
-import { canvasStandsIn } from "../test/canvas";
+import { D, DAY, holding, typed } from "@/test/whole/buffalo";
+import { canvasStandsIn } from "@/test/whole/canvas";
 
 import { App, type AppProps } from "./App";
 
@@ -20,12 +20,6 @@ let planUp: boolean;
 beforeEach(() => {
   canvasStandsIn();
   planUp = true;
-  vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) =>
-    window.setTimeout(() => f(performance.now()), 16),
-  );
-  vi.stubGlobal("cancelAnimationFrame", (id: number) =>
-    window.clearTimeout(id),
-  );
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (_url, init) =>
@@ -87,6 +81,14 @@ describe("somebody new", () => {
 });
 
 describe("the pages everyone has", () => {
+  it("sends somebody signed out to sign in, and back here after", () => {
+    open(holding(typed("hot sauce")), "today");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/signin?redirect=%2Fnew",
+    );
+  });
+
   it.each([
     ["jobs", D.jobs[0]![1]],
     ["events", D.events.find((e) => e[3] > DAY)![0]],

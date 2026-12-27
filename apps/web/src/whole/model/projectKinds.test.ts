@@ -13,7 +13,7 @@ import {
   partsOf,
   shape,
 } from "./projectKinds";
-import { D, DAY, holding, typed } from "./test/buffalo";
+import { D, DAY, holding, typed } from "@/test/whole/buffalo";
 import { acts } from "./want";
 import { ready } from "./yes";
 

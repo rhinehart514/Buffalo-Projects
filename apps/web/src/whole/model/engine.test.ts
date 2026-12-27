@@ -31,7 +31,7 @@ import {
   type Rec,
   type Thing,
 } from "./engine";
-import { buffalo, D, DAY, holding, job, typed } from "./test/buffalo";
+import { buffalo, D, DAY, holding, job, typed } from "@/test/whole/buffalo";
 
 const RECS = ["job", "event", "program", "place"] as const satisfies Rec[];
 const jobAt = (title: string) => D.jobs.findIndex((j) => j[0] === title);

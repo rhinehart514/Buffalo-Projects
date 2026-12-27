@@ -31,7 +31,7 @@ import {
   unspot,
   type Fil,
 } from "./lists";
-import { D, DAY } from "./test/buffalo";
+import { D, DAY } from "@/test/whole/buffalo";
 
 const titles = (f: Fil) => jobsIn(D, f, DAY).map((i) => D.jobs[i]![0]);
 const first = (said: string) => hear(said, D, DAY)[0]!;

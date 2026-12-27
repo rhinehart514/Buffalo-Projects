@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { canvasStandsIn, type Drawn } from "../test/canvas";
+import { canvasStandsIn, type Drawn } from "@/test/whole/canvas";
 
+import { iconPath } from "./iconPath";
 import { World, type City, type View } from "./world";
 
 let drawn: Drawn;
@@ -212,5 +213,12 @@ describe("your own thing", () => {
     cv.dispatchEvent(new Event("webglcontextrestored"));
     run(0.1);
     expect(drawn.frames.length).toBeGreaterThan(before);
+  });
+});
+
+describe("the outline it draws", () => {
+  it("is the icon's own, or a light bulb for one it doesn't know", () => {
+    expect(iconPath("CookingPot")).not.toBe(iconPath("Lightbulb"));
+    expect(iconPath("Nothing")).toBe(iconPath("Lightbulb"));
   });
 });

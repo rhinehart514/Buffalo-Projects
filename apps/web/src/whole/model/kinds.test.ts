@@ -16,7 +16,7 @@ import {
 } from "./data";
 import { KINDS, kindOf, resolve, todo } from "./kinds";
 import { read } from "./read";
-import { buffalo, D, DAY, job } from "./test/buffalo";
+import { buffalo, D, DAY, job } from "@/test/whole/buffalo";
 import { countJobs, effective, now_, youOf } from "./you";
 
 const NOON = new Date(`${DAY}T12:00`);
