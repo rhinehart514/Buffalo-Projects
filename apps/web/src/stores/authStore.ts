@@ -7,6 +7,7 @@ import { logger } from "../utils/logger";
 
 import type { User } from "@/domain/authUser";
 import { setSessionCookie } from "@/lib/http/sessionCookie";
+import { AUTH_STORAGE_KEY, pagePerson } from "@/services/http/pagePerson";
 
 interface AuthState {
   user: User | null;
@@ -229,16 +230,20 @@ const createAuthStore = () => {
 
   const store = create<AuthState>()(
     persist(baseStore, {
-      name: "auth-storage",
+      name: AUTH_STORAGE_KEY,
       partialize: (state) => ({
         user: state.user,
       }),
     }),
   );
+  const remembered = store.getState().user;
+  if (remembered) {
+    pagePerson.remember(remembered.uid);
+  }
   // Signing out in one tab clears the stored user; every other tab drops its
   // private screens at once instead of waiting on Firebase to notice.
   window.addEventListener("storage", (event) => {
-    if (event.key !== "auth-storage" || !store.getState().user) {
+    if (event.key !== AUTH_STORAGE_KEY || !store.getState().user) {
       return;
     }
     let signedOut = event.newValue === null;
