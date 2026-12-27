@@ -124,6 +124,8 @@ it("asks once what to look for, and says what is missing", async () => {
   await waitFor(() =>
     expect(sent).toHaveBeenCalledWith("PUT", {
       making: "Murals for shops",
+      product: null,
+      by: null,
       kinds: ["money", "event"],
       goods: null,
       eventWords: ["craft fair", "Gallery opening"],

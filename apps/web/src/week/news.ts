@@ -1,10 +1,9 @@
-import { createHash } from "node:crypto";
-
 import { z } from "zod";
 
 import { ROW_WINDOW_DAYS } from "./matches";
 
 import { FUNDING_KINDS } from "@/funding/contracts";
+import { markOf } from "@/lib/markOf";
 import { savedKind } from "@/next-steps/contracts";
 import { DAY_MS } from "@/time/duration";
 
@@ -74,14 +73,6 @@ export type NewsItem = {
     readonly data: z.infer<(typeof newsDataSchemas)[Topic]>;
   };
 }[NewsTopic];
-
-/** A short stable name for something, from which it can't be read back. */
-export function markOf(length: number, ...parts: readonly string[]): string {
-  return createHash("sha256")
-    .update(JSON.stringify(parts))
-    .digest("base64url")
-    .slice(0, length);
-}
 
 interface Position {
   readonly at: string;

@@ -100,6 +100,9 @@ const WEB_LAYERS = [
       "surfaces",
       "search",
       "demand",
+      // Everything open here, whatever kind; saves, plans and matching read it.
+      "openings",
+      "plan",
       "next-steps",
       "alerts",
       "notices",

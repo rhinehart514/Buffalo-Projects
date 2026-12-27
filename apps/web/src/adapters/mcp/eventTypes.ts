@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 import { FUNDING_KINDS } from "@/funding/contracts";
-import { scoutOpeningSchema } from "@/scout/contracts";
+import { markOf } from "@/lib/markOf";
+import { openingSchema } from "@/openings/contracts";
 import type { ScoutNews } from "@/scout/news";
-import { markOf, newsDataSchemas, type NewsTopic } from "@/week/news";
+import { newsDataSchemas, type NewsTopic } from "@/week/news";
 import { NoSuchSearch, type News, type NewsQuery } from "@/week/newsReader";
 
 /**
@@ -200,7 +201,7 @@ export const EVENT_TYPES: readonly EventType[] = [
           "The project: projects[].project.id from buffalo.project. Say what to look for first, with the buffalo.scout tool.",
         ),
     }),
-    payload: scoutOpeningSchema.extend({ projectId: z.string() }),
+    payload: openingSchema.extend({ projectId: z.string() }),
     open: ({ scout }) => scout,
     read: async ({ readScout }, query, { project }) => {
       const news = await readScout({ ...query, projectId: project });

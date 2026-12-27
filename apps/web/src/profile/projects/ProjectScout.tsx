@@ -13,14 +13,16 @@ import { Collapsible } from "@/components/ui/Collapsible";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { counted } from "@/lib/counted";
 import { cn } from "@/lib/utils";
+import {
+  OPENING_KIND_LABELS,
+  type Opening as FoundOpening,
+  type OpeningKind,
+} from "@/openings/contracts";
 import { chatgptSteps } from "@/profile/public/record/agentClients";
 import { AGENT_MCP_URL } from "@/projectRecord/connect";
 import {
   daysToAnswer,
-  SCOUT_KIND_LABELS,
   type ScoutAnswer,
-  type ScoutKind,
-  type ScoutOpening,
   type ScoutOthers,
   type ScoutView,
 } from "@/scout/contracts";
@@ -36,7 +38,7 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 const SHOWN = 4;
 
 /** What an answer is about: one that fits now, or one that has since gone. */
-type Asked = Pick<ScoutOpening, "key" | "title" | "organization">;
+type Asked = Pick<FoundOpening, "key" | "title" | "organization">;
 
 const shortDay = (day: string) =>
   formatBuffaloDate(day, { month: "short", year: undefined });
@@ -181,7 +183,7 @@ function Kind({
   mine,
   onAsk,
 }: {
-  kind: ScoutKind;
+  kind: OpeningKind;
   view: ScoutView;
   mine: (key: string) => ScoutAnswer | undefined;
   onAsk: ((about: Asked) => void) | null;
@@ -194,7 +196,7 @@ function Kind({
   const more = openings.length - SHOWN;
   return (
     <div className={styles["kind"]}>
-      <h3 className={styles["label"]}>{SCOUT_KIND_LABELS[kind]}</h3>
+      <h3 className={styles["label"]}>{OPENING_KIND_LABELS[kind]}</h3>
       <ul className={styles["rows"]}>
         {(all ? openings : openings.slice(0, SHOWN)).map((opening) => (
           <li key={opening.key} className={styles["row"]}>
@@ -247,7 +249,7 @@ function Opening({
   opening,
   others,
 }: {
-  opening: ScoutOpening;
+  opening: FoundOpening;
   others: ScoutOthers | undefined;
 }) {
   const { kind, title, organization, url, sourceUrl, facts, closesOn } =

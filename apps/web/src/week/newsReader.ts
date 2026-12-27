@@ -6,7 +6,6 @@ import type { Firestore } from "firebase-admin/firestore";
 import type { WeekRow } from "./contracts";
 import {
   MARK_LENGTH,
-  markOf,
   matchesAfter,
   type NewMatch,
   type NewsCursor,
@@ -36,6 +35,7 @@ import {
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { findPublicJob } from "@/jobs/publicIndex";
 import { readPublishedJob } from "@/jobs/publicRead";
+import { markOf } from "@/lib/markOf";
 import { agentPageUrl } from "@/lib/publicPages";
 import type { ListingReads } from "@/listings/kept";
 import { listingSavedAs } from "@/listings/kinds";

@@ -14,11 +14,13 @@ import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { whyFailed } from "@/lib/http/whyFailed";
 import {
-  SCOUT_KIND_LABELS,
-  SCOUT_KINDS,
+  OPENING_KIND_LABELS,
+  OPENING_KINDS,
+  type OpeningKind,
+} from "@/openings/contracts";
+import {
   type ScoutAnswer,
   scoutAnswerInputSchema,
-  type ScoutKind,
   type ScoutLook,
   type ScoutLookInput,
   scoutLookSchema,
@@ -108,7 +110,7 @@ export function LookSheet({
   onClose: () => void;
 }) {
   const [making, setMaking] = useState(look?.making ?? "");
-  const [kinds, setKinds] = useState<readonly ScoutKind[]>(
+  const [kinds, setKinds] = useState<readonly OpeningKind[]>(
     look?.kinds ?? ["money"],
   );
   const [goods, setGoods] = useState<SellingMake | null>(look?.goods ?? null);
@@ -159,14 +161,14 @@ export function LookSheet({
           </Field.Root>
           <fieldset className={styles["kinds"]}>
             <legend className={styles["label"]}>Look for</legend>
-            {SCOUT_KINDS.map((kind) => (
+            {OPENING_KINDS.map((kind) => (
               <Checkbox
                 key={kind}
-                label={SCOUT_KIND_LABELS[kind]}
+                label={OPENING_KIND_LABELS[kind]}
                 checked={kinds.includes(kind)}
                 onCheckedChange={(on) =>
                   setKinds(
-                    SCOUT_KINDS.filter((each) =>
+                    OPENING_KINDS.filter((each) =>
                       each === kind ? on : kinds.includes(each),
                     ),
                   )

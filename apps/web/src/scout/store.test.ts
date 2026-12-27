@@ -139,6 +139,7 @@ describe("who said yes", () => {
         askedOn: "2026-12-01",
         said: "yes",
         answeredOn: "2026-12-11",
+        note: null,
         share: false,
         mine: false,
       },

@@ -16,9 +16,11 @@ import {
 } from "./contracts";
 import { scoutOpenFor } from "./gate";
 import { scoutNews, type ScoutNews } from "./news";
-import { standingOpenings, type ScoutSources, type Standing } from "./openings";
+import { standingOpenings } from "./openings";
 
-import { readEventContext } from "@/events/readContext";
+import type { Standing } from "@/openings/contracts";
+import type { OpeningSources } from "@/openings/defineKind";
+import { readOpeningSources } from "@/openings/sources";
 import {
   findProject,
   loadProject,
@@ -83,22 +85,18 @@ async function lookOf(
   return stored.success ? stored.data.look : null;
 }
 
-const liveSources = async (now: Date): Promise<ScoutSources> => ({
-  events: (await readEventContext(todayIso(now))).events,
-});
-
 /** What fits today, read from the lists every page reads. */
 async function openingsOf(
   project: RecordProject,
   look: ScoutLook,
   now: Date,
-  sources?: ScoutSources,
+  sources?: OpeningSources,
 ): Promise<Standing[]> {
   return standingOpenings(
     project,
     look,
     todayIso(now),
-    sources ?? (await liveSources(now)),
+    sources ?? (await readOpeningSources(now, look.kinds)),
   );
 }
 
@@ -202,7 +200,7 @@ export async function readScout(
   grant: ActorGrant,
   projectId: string,
   now: Date,
-  sources?: ScoutSources,
+  sources?: OpeningSources,
 ): Promise<ScoutView> {
   requireScout(grant);
   const project = await loadProject(db, projectId);
@@ -228,6 +226,8 @@ export async function readScout(
       ...answer,
       mine: uid === grant.principalId,
     })),
+    // The plan engine fills this in.
+    plan: null,
     others: await othersOf(db, keys),
     listening,
     canChange: mayRecord(grant, project),
@@ -274,7 +274,7 @@ export async function saveScoutAnswer(
   projectId: string,
   input: z.output<typeof scoutAnswerInputSchema>,
   now: Date,
-  sources?: ScoutSources,
+  sources?: OpeningSources,
 ): Promise<void> {
   requireScout(grant);
   if (input.share !== undefined && grant.scopes !== "person") {
@@ -324,6 +324,7 @@ export async function saveScoutAnswer(
         askedOn: input.askedOn,
         said: input.said,
         answeredOn: input.answeredOn,
+        note: input.note === undefined ? (held?.note ?? null) : input.note,
         share: input.share ?? held?.share ?? false,
         updatedAt: now.toISOString(),
       }),
@@ -352,7 +353,7 @@ export async function readScoutNews(
     readonly limit: number;
   },
   now: Date,
-  sources?: ScoutSources,
+  sources?: OpeningSources,
 ): Promise<ScoutNews | null> {
   if (!scoutOpenFor(grant.principalId)) {
     return null;
@@ -373,7 +374,10 @@ export async function readScoutNews(
   return look
     ? scoutNews({
         look,
-        standing: await openingsOf(project, look, now, sources),
+        // One whose page doesn’t say, or that opens later, hasn’t opened.
+        standing: (await openingsOf(project, look, now, sources)).filter(
+          ({ status = "open" }) => status === "open",
+        ),
         cursor: query.cursor,
         limit: query.limit,
       })
