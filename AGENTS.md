@@ -11,7 +11,8 @@ Start with the user's requested result. Use only the relevant row. Keep routine 
 | Explore a product question | [Vision](docs/agents/VISION.md) and [possibilities](docs/agents/POSSIBILITIES.md) | Distinct workflows, the unknown that separates them and a way to test it. Leave the choice open during exploration. |
 | Build or redesign a workflow | [Principles](docs/agents/PRINCIPLES.md) and the relevant [capabilities](docs/agents/CAPABILITIES.md) | A working path for one person and proof of what another workflow can reuse. |
 | Fix a defect | Reproduce it, then find the owner in [architecture](docs/architecture.md). Check [prior failures](docs/agents/LEARNINGS.md) if relevant. | A regression test at the narrowest boundary that owns the rule. |
-| Review a change or improve these instructions | [Evaluations](docs/agents/EVALS.md) | A reproducible failure or evidence the behavior improved. |
+| Review a change | The diff, the rules of the domain it touches in [architecture](docs/architecture.md#domain-rules) and [prior failures](docs/agents/LEARNINGS.md) | Each finding with the input that breaks it. |
+| Change these instructions, a guide or a skill | [Evaluations](docs/agents/EVALS.md) | Evidence that agents behave better with the change. |
 
 Trace one real example through the current code before proposing a replacement. If you find a larger opportunity outside the task, explain what it enables in one sentence and continue the requested work. When a finding changes the decision, show the evidence. Skip the process recap.
 

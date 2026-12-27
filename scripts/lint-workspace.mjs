@@ -65,6 +65,18 @@ export function docPathErrors(path, text, trackedFiles) {
   return errors;
 }
 
+/** Every relative link in a doc opens a file or folder that exists. */
+export function docLinkErrors(path, text, exists) {
+  const errors = [];
+  text.split("\n").forEach((line, index) => {
+    for (const [, target] of line.matchAll(/\]\(([^)\s#]+)(?:#[^)\s]*)?\)/gu)) {
+      if (/^(?:[a-z]+:|\/)/u.test(target)) continue;
+      if (!exists(join(dirname(path), target))) errors.push(`${path}:${index + 1}: link to ${target} opens nothing; point it at the file's current path or drop it`);
+    }
+  });
+  return errors;
+}
+
 /** Baseline keys name files; a moved or deleted file leaves a key nothing matches. */
 export function staleBaselineKeys(path, baseline, exists) {
   const entries = [...Object.values(baseline.categories ?? {}).flat(), ...(baseline.suppressions ?? [])];
@@ -79,7 +91,13 @@ function workspaceChecks() {
     .flatMap((dir) => readdirSync(join(ROOT, dir)).map((name) => `${dir}/${name}`));
   const manifests = ["package.json", ...packageDirs.map((dir) => `${dir}/package.json`)].filter((path) => existsSync(join(ROOT, path)));
   const skills = readdirSync(join(ROOT, ".claude/skills")).map((name) => `.claude/skills/${name}/SKILL.md`);
-  const docs = ["AGENTS.md", "DESIGN.md", ...readdirSync(join(ROOT, "docs")).filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`), ...skills];
+  const docs = [
+    "AGENTS.md",
+    "DESIGN.md",
+    "README.md",
+    ...["docs", "docs/agents", "scripts/agent-eval", "scripts/agent-eval/conversations"].filter((dir) => existsSync(join(ROOT, dir))).flatMap((dir) => readdirSync(join(ROOT, dir)).filter((name) => name.endsWith(".md")).map((name) => `${dir}/${name}`)),
+    ...skills,
+  ];
   const rootScripts = Object.keys(readJson("package.json").scripts);
   const webScripts = Object.keys(readJson("apps/web/package.json").scripts);
   const trackedFiles = spawnSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
@@ -88,6 +106,7 @@ function workspaceChecks() {
     ...manifests.flatMap((path) => openAiDependencies(path, readJson(path))),
     ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docCommandErrors(path, readFileSync(join(ROOT, path), "utf8"), rootScripts, webScripts)),
     ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docPathErrors(path, readFileSync(join(ROOT, path), "utf8"), trackedFiles)),
+    ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docLinkErrors(path, readFileSync(join(ROOT, path), "utf8"), (target) => existsSync(join(ROOT, target)))),
     ...staleBaselineKeys(".anti-slop-baseline.json", readJson(".anti-slop-baseline.json"), (file) => existsSync(join(ROOT, file))),
     ...staleBaselineKeys("apps/web/scripts/ui-drift-baseline.json", readJson("apps/web/scripts/ui-drift-baseline.json"), (file) => existsSync(join(ROOT, "apps/web", file))),
   ];
