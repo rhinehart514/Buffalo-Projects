@@ -2,6 +2,8 @@ import { LISTING_KINDS, listingSavedAs } from "@/listings/kinds";
 import { type MissingListing, missingWords } from "@/listings/missing";
 import { staysOut } from "@/listings/optOut";
 import type { SavedNow, SavedOpportunity } from "@/next-steps/contracts";
+import { openingSavedAs } from "@/next-steps/openingSaves";
+import { OPENING_KIND_LABELS } from "@/openings/contracts";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
@@ -29,6 +31,10 @@ type Told = Pick<SavedNow, "id" | "title" | "organization"> & {
 };
 
 const wordOf = (id: string) => {
+  const kind = openingSavedAs(id);
+  if (kind) {
+    return OPENING_KIND_LABELS[kind];
+  }
   const listing = listingSavedAs(id);
   return listing && LISTING_KINDS[listing.kind].word;
 };
@@ -66,15 +72,20 @@ function line(
   const closes = told.date ?? null;
   const opens = told.opensAt ?? null;
   const date = opens ?? closes;
+  // A passed day doesn't show an opening closed when we couldn't check it.
+  const unsure = openingSavedAs(id) !== null && missing.state === "unchecked";
   const state = now
     ? "open"
-    : closes && closes < today
+    : closes && closes < today && !unsure
       ? "past"
       : missing.state === "closed"
         ? "gone"
         : "unchecked";
+  // An opening that left its list says what we can tell of why.
+  const why =
+    state === "gone" && openingSavedAs(id) !== null && changed.length > 0;
   const news =
-    state === "gone" || state === "unchecked"
+    (state === "gone" && !why) || state === "unchecked"
       ? wordOf(id) === "Event" && !date && state === "unchecked"
         ? "Over, or we can’t check it right now"
         : missingWords(missing)
@@ -84,7 +95,14 @@ function line(
   return {
     id,
     title: title || "A saved item",
-    facts: [wordOf(id), organization, told.detail].filter(Boolean).join(" · "),
+    facts: [
+      wordOf(id),
+      // A place is its own organization: say its name once.
+      organization === title ? "" : organization,
+      told.detail,
+    ]
+      .filter(Boolean)
+      .join(" · "),
     path: now?.path ?? null,
     date,
     day: date ? dayOf(id, date, today, opens !== null) : "",

@@ -5,10 +5,12 @@ import {
   Peek,
   PeekAction,
   PeekFacts,
+  PeekKeep,
   PeekNote,
 } from "@/components/patterns/Peek";
 import { ButtonLink } from "@/components/ui/Button";
 import { displayHost } from "@/lib/displayHost";
+import { SaveButton } from "@/saved/SaveButton";
 import { getSellingPlace, sellingPlacePath } from "@/selling/catalog";
 import {
   SELLING_FACT_FIELDS,
@@ -40,6 +42,12 @@ export function PlacePeek({ id }: { id: string }) {
         ) : undefined
       }
     >
+      {/* One not taking makers isn't listed as open, so a save couldn't follow it. */}
+      {place.status === "not-now" ? null : (
+        <PeekKeep>
+          <SaveButton opening={`place:${place.id}`} title={place.name} />
+        </PeekKeep>
+      )}
       <PeekFacts
         facts={[
           {

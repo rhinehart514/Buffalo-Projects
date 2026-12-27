@@ -48,7 +48,7 @@ export const newsDataSchemas = {
     ...links,
     change: z
       .enum(["changed", "gone"])
-      .describe("gone: its source no longer lists it."),
+      .describe("gone: no longer on the list; changed says what we can tell."),
     changed: z.array(z.string()).describe("What differs, in a few words."),
     was: z.array(z.string()).describe("Its facts when the person saved it."),
     now: z.array(z.string()).describe("Its facts now; empty when gone."),

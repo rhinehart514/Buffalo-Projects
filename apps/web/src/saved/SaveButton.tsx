@@ -5,24 +5,31 @@ import { useSaved } from "./useSaved";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { BookmarkSimple } from "@/icons";
+import { openingSavedAs } from "@/next-steps/openingSaves";
 import { savedIdOf } from "@/next-steps/savedId";
 
+type Saves =
+  /** The record's own address: `/jobs/<slug>`, `/events/<id>`, `/funding/<id>`. */
+  | { path: string; opening?: never }
+  /** Any other opening, by its key: `place:<id>`. */
+  | { opening: string; path?: never };
+
 /**
- * Save on a job, an event or a funding program, private to whoever pressed
- * it. Signed out it is kept on this device. Pressed again it comes off
+ * Save on a job, an event, a funding program or any other opening, private to
+ * whoever pressed it. Signed out it is kept on this device. Pressed again it comes off
  * Saved, with an Undo.
  */
 export function SaveButton({
   path,
+  opening,
   title,
-}: {
-  /** The record's own address: `/jobs/<slug>`, `/events/<id>`, `/funding/<id>`. */
-  path: string;
+}: Saves & {
   /** The record's name, for the button's accessible name. */
   title: string;
 }) {
   const { saved, device, press } = useSaved();
-  const id = savedIdOf(path);
+  const id =
+    path === undefined ? openingSavedAs(opening) && opening : savedIdOf(path);
   if (!id) {
     return null;
   }
