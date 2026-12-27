@@ -1,0 +1,483 @@
+[
+  {
+    "id": "sales-tax-certificate",
+    "title": "Register for sales tax",
+    "organization": "New York State Department of Taxation and Finance",
+    "products": [
+      "crafts",
+      "art",
+      "home-food",
+      "sauce",
+      "other-food",
+      "farm",
+      "service"
+    ],
+    "way": "any",
+    "effect": "do",
+    "place": null,
+    "after": [],
+    "who": {
+      "text": "Anyone whose goods or service is taxed. Goods are, unless the state exempts them; most services aren't.",
+      "source": {
+        "quote": "Sales of tangible personal property are subject to New York sales tax unless they are specifically exempt. Sales of services are generally exempt from New York sales tax unless they are specifically taxable.",
+        "url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/do_i_need_to_register_for_sales_tax.htm",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": null,
+    "wait": {
+      "days": 20,
+      "means": "before",
+      "text": "Register at least 20 days before you start selling.",
+      "source": {
+        "quote": "If you expect to make taxable sales in New York State, you must register with the Tax Department at least 20 days before you begin business.",
+        "url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/how_to_register_for_nys_sales_tax.htm",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "what": {
+      "text": "You need the state's Certificate of Authority before you sell anything taxed.",
+      "source": {
+        "quote": "You cannot legally make any taxable sales until you have received your Certificate of Authority.",
+        "url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/how_to_register_for_nys_sales_tax.htm",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/how_to_register_for_nys_sales_tax.htm",
+    "contacts": []
+  },
+  {
+    "id": "business-name-erie",
+    "title": "File your business name in Erie County",
+    "organization": "Erie County Clerk",
+    "products": [
+      "crafts",
+      "art",
+      "home-food",
+      "sauce",
+      "other-food",
+      "farm",
+      "service"
+    ],
+    "way": "any",
+    "effect": "do",
+    "place": "erie",
+    "after": [],
+    "who": {
+      "text": "Only if you do business under a name that isn't your own.",
+      "source": {
+        "quote": "If you plan to conduct business under a name other than your own as a sole proprietorship or partnership, you are required to register the name.",
+        "url": "https://www4.erie.gov/clerk/business-center",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "$35 by mail.",
+      "source": {
+        "quote": "a $35.00 check or money order payable to Erie County Clerk",
+        "url": "https://www4.erie.gov/clerk/business-center",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "wait": null,
+    "what": {
+      "text": "You can file by mail. You'll need a certified copy for things like a business checking account.",
+      "source": {
+        "quote": "Business Certificates can be filed by mail. Certified copies are needed for many business purposes including opening a business checking account.",
+        "url": "https://www4.erie.gov/clerk/business-center",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://www4.erie.gov/clerk/business-center",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 858-8785"
+      }
+    ]
+  },
+  {
+    "id": "business-name-niagara",
+    "title": "File your business name in Niagara County",
+    "organization": "Niagara County Clerk",
+    "products": [
+      "crafts",
+      "art",
+      "home-food",
+      "sauce",
+      "other-food",
+      "farm",
+      "service"
+    ],
+    "way": "any",
+    "effect": "do",
+    "place": "niagara",
+    "after": [],
+    "who": {
+      "text": "Only if you do business under a name that isn't your own, or as a partnership.",
+      "source": {
+        "quote": "New York State Business Law Section 130 prohibits anyone from doing business under a name other than his / her own (as a sole proprietorship) or as a partnership unless an Assumed Name Certificate is filed in the Clerk's Office.",
+        "url": "https://www4.erie.gov/clerk/assumed-name-filings",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "$36 in person.",
+      "source": {
+        "quote": "A fee of $36.00 is required.",
+        "url": "https://downloads.niagaracounty.gov/Document_center/Department/A%20-F/County%20Clerk/Procedures%20for%20filing%20DBAs.pdf",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "wait": {
+      "days": 5,
+      "means": "up-to",
+      "text": "By mail, your copies come back within 2 to 3 business days of being accepted.",
+      "source": {
+        "quote": "If your document is acceptable, it will be processed and you should receive your certified copies within 2-3 business days.",
+        "url": "https://downloads.niagaracounty.gov/Document_center/Department/A%20-F/County%20Clerk/Procedures%20for%20filing%20DBAs.pdf",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "what": {
+      "text": "File it at the County Clerk's Office in Lockport.",
+      "source": {
+        "quote": "Come to the County Clerk’s Office, located at 175 Hawley Street, Lockport NY.",
+        "url": "https://downloads.niagaracounty.gov/Document_center/Department/A%20-F/County%20Clerk/Procedures%20for%20filing%20DBAs.pdf",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://www.niagaracounty.gov/departments/a-f/county_clerk/index.php",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 439-7022"
+      }
+    ]
+  },
+  {
+    "id": "food-handler-course",
+    "title": "Take a food handler course",
+    "organization": "New York State Department of Agriculture and Markets",
+    "products": ["home-food", "other-food"],
+    "way": "home",
+    "effect": "do",
+    "place": null,
+    "after": [],
+    "who": null,
+    "cost": null,
+    "wait": null,
+    "what": {
+      "text": "Take a course on the state's approved list and do its Basic Sanitation Practices training. The course certificate goes in with your home registration.",
+      "source": {
+        "quote": "All individuals must successfully complete an approved food handler training course and the required Basic Sanitation Practices training. The training certificate must be submitted with the application to obtain the Home Processor Exemption.",
+        "url": "https://agriculture.ny.gov/food-safety/home-processing",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://agriculture.ny.gov/approved-food-safety-training-courses",
+    "contacts": []
+  },
+  {
+    "id": "home-processor-registration",
+    "title": "Register to make food at home",
+    "organization": "New York State Department of Agriculture and Markets",
+    "products": ["home-food", "other-food"],
+    "way": "home",
+    "effect": "do",
+    "place": null,
+    "after": ["food-handler-course"],
+    "who": {
+      "text": "Only for foods on the state's approved list. It starts with breads, bagels, pretzels and rolls.",
+      "source": {
+        "quote": "this exemption is restricted to the following approved non-potentially hazardous home processed foods. Breads, Bagels, Pretzels, Rolls",
+        "url": "https://agriculture.ny.gov/food-safety/home-processing",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "No fee.",
+      "source": {
+        "quote": "Currently there is no fee associated with a New York State Department of Agriculture and Markets Home Processor Registration.",
+        "url": "https://agriculture.ny.gov/food-safety/home-processing",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "wait": {
+      "days": 112,
+      "means": "up-to",
+      "text": "The state says to allow up to 16 weeks.",
+      "source": {
+        "quote": "Please allow up to 16 weeks to review the request. Requests are processed in the order they are received.",
+        "url": "https://agriculture.ny.gov/food-safety/home-processing",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "what": {
+      "text": "The state has to approve your registration before you make or sell food from home.",
+      "source": {
+        "quote": "Your application must be reviewed and approved before production/sales can start.",
+        "url": "https://agriculture.ny.gov/food-safety/home-processor-registration-request-form",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://agriculture.ny.gov/food-safety/home-processing",
+    "contacts": []
+  },
+  {
+    "id": "sauce-not-at-home",
+    "title": "Sauces and pickles can't be made at home",
+    "organization": "New York State Department of Agriculture and Markets",
+    "products": ["sauce"],
+    "way": "home",
+    "effect": "bars",
+    "place": null,
+    "after": [],
+    "who": null,
+    "cost": null,
+    "wait": null,
+    "what": {
+      "text": "The state lists pickles, sauces and salsas among the foods you can't make at home to sell.",
+      "source": {
+        "quote": "Pickles, relishes, jalapenos or sauerkraut\nSauces, salsas, marinades, mustards, ketchups, vinegars",
+        "url": "https://agriculture.ny.gov/food-safety/home-processing",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": null,
+    "contacts": []
+  },
+  {
+    "id": "licensed-shared-kitchen",
+    "title": "Find a kitchen on the state's shared kitchen list",
+    "organization": "New York State Department of Agriculture and Markets",
+    "products": ["home-food", "sauce", "other-food"],
+    "way": "kitchen",
+    "effect": "do",
+    "place": null,
+    "after": [],
+    "who": null,
+    "cost": null,
+    "wait": null,
+    "what": {
+      "text": "The state food license is for the place you make the food, so you need a kitchen before you apply.",
+      "source": {
+        "quote": "The license is tied to the place where you make the food, so you need the kitchen before you apply.",
+        "url": "https://www.clarencecreativekitchen.com/guides/how-to-get-a-new-york-article-20-c-food-processing-license",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://agriculture.ny.gov/list-licensed-shared-kitchens",
+    "contacts": []
+  },
+  {
+    "id": "cornell-client",
+    "title": "Sign up with Cornell's food center",
+    "organization": "Cornell Food Venture Center",
+    "products": ["sauce"],
+    "way": "kitchen",
+    "effect": "do",
+    "place": null,
+    "after": [],
+    "who": null,
+    "cost": {
+      "text": "$30 once, for a New York business.",
+      "source": {
+        "quote": "New York state business $30 one time fee",
+        "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "wait": null,
+    "what": {
+      "text": "State and federal regulators recognize this center, and it helps people with food businesses.",
+      "source": {
+        "quote": "The Cornell Food Venture Center (CFVC) is recognized as a Processing Authority by state and federal regulatory agencies. CFVC provides education and comprehensive technical assistance to food entrepreneurs",
+        "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
+    "contacts": []
+  },
+  {
+    "id": "sauce-recipe-review",
+    "title": "Have your recipe checked for safety",
+    "organization": "Cornell Food Venture Center",
+    "products": ["sauce"],
+    "way": "kitchen",
+    "effect": "do",
+    "place": null,
+    "after": ["cornell-client"],
+    "who": {
+      "text": "Anyone making hot sauce, salsa, pickles or dressing that sits on a shelf in a sealed jar or bottle.",
+      "source": {
+        "quote": "If you make hot sauce, salsa, pickles, dressings or anything else that sits on a shelf in a sealed jar or bottle, someone qualified has to confirm that your recipe and method are safe.",
+        "url": "https://www.clarencecreativekitchen.com/guides/what-is-a-scheduled-process-review-and-do-i-need-one",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "$95 a product, or $190 for the faster service, for a New York business.",
+      "source": {
+        "quote": "New York state business $95 per product / $190 per product (expedited)",
+        "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "wait": {
+      "days": 42,
+      "means": "about",
+      "text": "4 to 6 weeks, or 2 to 3 weeks for the faster service.",
+      "source": {
+        "quote": "Current turnaround is 4-6 weeks (regular service) / 2-3 weeks (expedited service)",
+        "url": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "what": {
+      "text": "The state asks for this review, called a scheduled process, when a food needs a controlled step to be safe.",
+      "source": {
+        "quote": "A process review (scheduled process) is required for any food products manufactured in New York State for which a critical control point is necessary to address any or all public health hazards associated with the products.",
+        "url": "https://agriculture.ny.gov/food-business-licensing",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/cfvc-services-fees",
+    "contacts": []
+  },
+  {
+    "id": "food-processing-license",
+    "title": "Apply for the state food license",
+    "organization": "New York State Department of Agriculture and Markets",
+    "products": ["home-food", "sauce", "other-food"],
+    "way": "kitchen",
+    "effect": "do",
+    "place": null,
+    "after": ["licensed-shared-kitchen", "sauce-recipe-review"],
+    "who": null,
+    "cost": {
+      "text": "$175 for a small independent business. No fee the first time if you work in a recognized shared kitchen.",
+      "source": {
+        "quote": "$175 fee. This option is only available to independent operations with less than 10 full time employees AND cannot be a franchised operation/business. • No Fee is ONLY for a first-time operator working in a recognized incubator/shared kitchen.",
+        "url": "https://agriculture.ny.gov/food-safety/application-food-processing-establishment-license-article-20-c",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "wait": {
+      "days": 60,
+      "means": "about",
+      "text": "The state says to allow about 60 days.",
+      "source": {
+        "quote": "Please allow approximately 60 days to process license applications.",
+        "url": "https://agriculture.ny.gov/food-safety/application-food-processing-establishment-license-article-20-c",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "what": {
+      "text": "A business that makes food for people needs the state's Article 20-C license.",
+      "source": {
+        "quote": "An Agriculture and Markets Article 20C food processing establishment license is required for any business that makes food for people.",
+        "url": "https://agriculture.ny.gov/food-safety/application-food-processing-establishment-license-article-20-c",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://agriculture.ny.gov/food-safety/application-food-processing-establishment-license-article-20-c",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(518) 457-4492"
+      }
+    ]
+  },
+  {
+    "id": "food-stand-permit-erie",
+    "title": "Get a food stand permit in Erie County",
+    "organization": "Erie County Department of Health",
+    "products": ["other-food"],
+    "way": "any",
+    "effect": "do",
+    "place": "erie",
+    "after": [],
+    "who": {
+      "text": "Anyone serving food at an event. Farmers' markets, flea markets and craft fairs may be an exception.",
+      "source": {
+        "quote": "Exceptions to the temporary food establishment permit requirement may apply when the community event is considered a retail agricultural venue, such as a farmer’s market, flea market, or craft fair.",
+        "url": "https://www3.erie.gov/envhealth/restaurant-inspections-food-sanitation-services",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": {
+      "text": "$106 for 1 to 3 days if you send it 5 or more days before, $146 if later.",
+      "source": {
+        "quote": "1-3 fee is $106 fee is $146",
+        "url": "https://www3.erie.gov/envhealth/sites/www3.erie.gov.envhealth/files/2023-03/tempfoodserviceestablishmentapp.pdf",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "wait": {
+      "days": 5,
+      "means": "before",
+      "text": "Send it at least 5 days before the event.",
+      "source": {
+        "quote": "at least five (5) days prior to the event to avoid an additional $40.00 late filing fee",
+        "url": "https://www3.erie.gov/envhealth/restaurant-inspections-food-sanitation-services",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "what": {
+      "text": "A temporary food stand needs a county health permit.",
+      "source": {
+        "quote": "To operate a temporary food stand, you must get an Erie County Health Permit and follow the requirements of the NY State Sanitary Code for Temporary Food Service Establishments Part 14-2",
+        "url": "https://www3.erie.gov/envhealth/restaurant-inspections-food-sanitation-services",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://www3.erie.gov/envhealth/sites/www3.erie.gov.envhealth/files/2023-03/tempfoodserviceestablishmentapp.pdf",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 961-6800"
+      },
+      {
+        "kind": "email",
+        "value": "environmental.health@erie.gov"
+      }
+    ]
+  },
+  {
+    "id": "food-stand-permit-niagara",
+    "title": "Get a food stand permit in Niagara County",
+    "organization": "Niagara County Department of Health",
+    "products": ["other-food"],
+    "way": "any",
+    "effect": "do",
+    "place": "niagara",
+    "after": [],
+    "who": {
+      "text": "Anyone serving food from a fixed spot at one event of up to 14 days.",
+      "source": {
+        "quote": "with or without charge and which operates at a fixed location in conjunction with a single event or celebration of not more than 14 days duration",
+        "url": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "cost": null,
+    "wait": null,
+    "what": {
+      "text": "A temporary food stand needs a county health permit. Call to ask for the application.",
+      "source": {
+        "quote": "All such establishments are required to obtain a Niagara County Department of Health Permit to operate in Niagara County.",
+        "url": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+        "checkedAt": "2026-12-26"
+      }
+    },
+    "applyUrl": "https://downloads.niagaracounty.gov/departments/a-f/environmental_health/food_protection_information/index.php",
+    "contacts": [
+      {
+        "kind": "phone",
+        "value": "(716) 439-7444"
+      }
+    ]
+  }
+]

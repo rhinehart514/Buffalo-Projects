@@ -1,0 +1,38 @@
+[
+  {
+    "step": "home-processor-registration",
+    "after": "food-handler-course",
+    "source": {
+      "quote": "The training certificate must be submitted with the application to obtain the Home Processor Exemption.",
+      "url": "https://agriculture.ny.gov/food-safety/home-processing",
+      "checkedAt": "2026-12-26"
+    }
+  },
+  {
+    "step": "sauce-recipe-review",
+    "after": "cornell-client",
+    "source": {
+      "quote": "Register with Cornell. There is a small one-time registration fee, lower for New York businesses.\nSubmit your recipe and method on Cornell's form",
+      "url": "https://www.clarencecreativekitchen.com/guides/what-is-a-scheduled-process-review-and-do-i-need-one",
+      "checkedAt": "2026-12-26"
+    }
+  },
+  {
+    "step": "food-processing-license",
+    "after": "licensed-shared-kitchen",
+    "source": {
+      "quote": "The license is tied to the place where you make the food, so you need the kitchen before you apply.",
+      "url": "https://www.clarencecreativekitchen.com/guides/how-to-get-a-new-york-article-20-c-food-processing-license",
+      "checkedAt": "2026-12-26"
+    }
+  },
+  {
+    "step": "food-processing-license",
+    "after": "sauce-recipe-review",
+    "source": {
+      "quote": "For these products, the state won't issue your Article 20-C license until the scheduled process is done.",
+      "url": "https://www.clarencecreativekitchen.com/guides/what-is-a-scheduled-process-review-and-do-i-need-one",
+      "checkedAt": "2026-12-26"
+    }
+  }
+]
