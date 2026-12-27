@@ -1,0 +1,334 @@
+/* The road to a first sale: the day first, the one next move, then each wait at its true length. */
+
+.plan {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  min-width: 0;
+}
+
+.head {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.date {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-variant-numeric: normal;
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
+  word-spacing: var(--word-spacing-display);
+}
+
+.under,
+.barred {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-read);
+  line-height: var(--text-read--line-height);
+}
+
+.barred strong {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.barred a,
+.quote a {
+  color: var(--color-link);
+}
+
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 6);
+  align-items: center;
+  padding-block: calc(var(--spacing) * 5);
+  border-block: 1px solid var(--color-line);
+}
+
+.nextWords {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.nextTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-heading--line-height);
+}
+
+.nextLabel {
+  color: var(--color-link);
+}
+
+.why,
+.cost {
+  max-width: var(--page-measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.ways {
+  justify-self: start;
+}
+
+.road {
+  display: grid;
+  margin: calc(var(--spacing) * 3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scale,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 9rem 7rem;
+  gap: calc(var(--spacing) * 5);
+  align-items: center;
+}
+
+.scale {
+  height: calc(var(--spacing) * 6);
+}
+
+.scale .track {
+  grid-column: 2;
+}
+
+.track {
+  position: relative;
+  align-self: stretch;
+  min-height: calc(var(--spacing) * 6);
+}
+
+/* Today, and the day they want, run down through every row. */
+.track::before,
+.track::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--today);
+  width: 1px;
+  background: var(--color-line-strong);
+  content: "";
+}
+
+.track::after {
+  inset-inline-start: var(--by, -100vw);
+  background: var(--color-link);
+}
+
+.now,
+.month {
+  position: absolute;
+  inset-block-end: calc(var(--spacing) * 1);
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.now {
+  inset-inline-start: calc(var(--today) + var(--spacing));
+  color: var(--color-ink);
+}
+
+.step {
+  border-top: 1px solid var(--color-line);
+}
+
+.row {
+  min-height: calc(var(--spacing) * 14);
+}
+
+.name {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.title {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.office,
+.days {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+
+.bar,
+.dot {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  height: calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-mark);
+  background: var(--color-ink);
+  translate: 0 -50%;
+}
+
+.dot {
+  width: calc(var(--spacing) * 2.5);
+}
+
+.step[data-state="waiting"] .bar {
+  background: var(--color-live);
+}
+
+.step[data-state="done"] :is(.bar, .dot) {
+  background: var(--color-line-strong);
+}
+
+.step[data-state="refused"] :is(.bar, .dot) {
+  background: var(--color-error);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition:
+      inset-inline var(--duration-reveal) var(--ease-out),
+      background-color var(--duration-settle) var(--ease-out);
+  }
+}
+
+.when {
+  display: grid;
+  font-size: var(--text-body);
+}
+
+.detail {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  max-width: var(--page-measure);
+  padding-bottom: calc(var(--spacing) * 5);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+}
+
+.detail p,
+.quote {
+  margin: 0;
+}
+
+.detail .late {
+  color: var(--color-warn-ink);
+}
+
+.quote {
+  color: var(--color-ink-3);
+}
+
+.places {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 8);
+  align-items: start;
+}
+
+.group {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.count {
+  color: var(--color-ink-3);
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 4);
+  align-items: start;
+  padding-block: calc(var(--spacing) * 3);
+  border-top: 1px solid var(--color-line);
+}
+
+.placeWords {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.more {
+  justify-self: start;
+}
+
+@media (max-width: 1023px) {
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .scale {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scale .track {
+    grid-column: 1;
+  }
+
+  /* The road runs full width under each name, so its length still reads. */
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 3);
+  }
+
+  .row .track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .row .when {
+    grid-row: 3;
+  }
+
+  .row > button:last-child {
+    grid-row: 3;
+    grid-column: 2;
+    align-self: center;
+  }
+}

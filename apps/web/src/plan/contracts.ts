@@ -30,6 +30,8 @@ export const planStepSchema = z.object({
   askedOn: z.iso.date().nullable(),
   answeredOn: z.iso.date().nullable(),
   note: z.string().nullable(),
+  /** The day it was sent, or the first day it could be. */
+  from: z.iso.date().nullable().optional(),
   /**
    * The day to allow until, from the day it was sent or from today. Null when
    * no office says how long, or it is done.
