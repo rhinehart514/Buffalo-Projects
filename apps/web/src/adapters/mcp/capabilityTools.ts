@@ -1,0 +1,54 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
+import { WaitsForYes, waitsSchema } from "@/kernel/asks";
+import type { Capability } from "@/kernel/contract";
+import type { Kernel } from "@/kernel/kernel";
+
+const text = (value: object) => [
+  { type: "text" as const, text: JSON.stringify(value) },
+];
+
+/** What an agent sees of each effect, said once for every capability. */
+const ANNOTATIONS = {
+  reads: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  keeps: { readOnlyHint: false, idempotentHint: false, openWorldHint: false },
+  acts: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
+} as const;
+
+/** Any capability as an MCP tool, from what it already says about itself. */
+export function registerCapabilityTool(
+  server: McpServer,
+  kernel: Kernel,
+  capability: Capability,
+): void {
+  const acts = capability.effect === "acts";
+  server.registerTool(
+    capability.name,
+    {
+      title: capability.title,
+      description: acts
+        ? `${capability.about} Its owner is asked first: you get \`waits\` with the exact words and a link. Give your person the link, and check on it with what_happened.`
+        : capability.about,
+      inputSchema: capability.input,
+      // An agent never holds the owner's key, so asking is all it can do.
+      outputSchema: acts ? z.object({ waits: waitsSchema }) : capability.output,
+      annotations: {
+        ...ANNOTATIONS[capability.effect],
+        destructiveHint: false,
+      },
+    },
+    async (input) => {
+      try {
+        const { output } = await kernel.callByName(capability.name, input);
+        return { content: text(output), structuredContent: output };
+      } catch (error) {
+        if (error instanceof WaitsForYes) {
+          const waiting = { waits: error.waits };
+          return { content: text(waiting), structuredContent: waiting };
+        }
+        throw error;
+      }
+    },
+  );
+}

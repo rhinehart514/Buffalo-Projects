@@ -1,5 +1,7 @@
 import PUBLIC_TOOLS from "./publicTools.json";
 
+import { openKernel } from "@/capabilities/all";
+import type { Capability } from "@/kernel/contract";
 import { publicPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { FILINGS_TOOL, namedPublicRecordsOpen } from "@/publicRecords/filings";
@@ -43,11 +45,23 @@ export const PUBLIC_MCP_DESCRIPTION =
  */
 export const PUBLIC_MCP_TOOLS: readonly string[] = PUBLIC_TOOLS;
 
+/** Open capabilities that no hand-kept list names: they describe themselves. */
+export function addedCapabilities(): readonly Capability[] {
+  return openKernel()
+    .list()
+    .filter(
+      ({ name, effect }) =>
+        effect === "reads" && !PUBLIC_MCP_TOOLS.includes(name),
+    );
+}
+
 /** PUBLIC_MCP_TOOLS and any tool whose gate is open, as tools/list has them. */
 export function publicMcpTools(): readonly string[] {
-  return namedPublicRecordsOpen()
-    ? [...PUBLIC_MCP_TOOLS, FILINGS_TOOL]
-    : PUBLIC_MCP_TOOLS;
+  return [
+    ...PUBLIC_MCP_TOOLS,
+    ...(namedPublicRecordsOpen() ? [FILINGS_TOOL] : []),
+    ...addedCapabilities().map(({ name }) => name),
+  ];
 }
 
 /**

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   useQueryStates,
@@ -18,6 +19,7 @@ import {
 } from "react";
 
 import styles from "./Funding.module.css";
+import { NeedField } from "./NeedField";
 
 import { Link } from "@/components/common/Link";
 import { Empty } from "@/components/patterns/Empty";
@@ -30,6 +32,7 @@ import {
   filterChipClass,
   filterStripClass,
 } from "@/components/patterns/IndexFilters";
+import { SectionHead } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { Field } from "@/components/ui/Field";
@@ -57,6 +60,7 @@ import {
   type FundingFit,
   type FundingFitState,
 } from "@/funding/fit";
+import { sayNeed, splitByNeed, type AwardRange } from "@/funding/need";
 import { ListFilter } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -79,6 +83,10 @@ export interface FundingIndexItem {
   readonly noEquity: boolean;
   readonly searchText: string;
   readonly rules: readonly FundingRule[];
+  /** What its award quote says it gives, in dollars; null when it doesn't. */
+  readonly gives?: AwardRange | null;
+  /** The award in full, when the amount alone leaves out a condition. */
+  readonly awardCatch?: string | null;
 }
 
 export type Group = "money" | "competitions" | "programs";
@@ -155,6 +163,7 @@ const MWBE_LABELS = { yes: "Yes", no: "No" } as const;
  */
 const ADDRESS = {
   q: parseAsString.withDefault(""),
+  need: parseAsInteger,
   show: parseAsStringLiteral(FILTER_KEYS).withDefault("all"),
   where: parseAsStringLiteral(FUNDING_PLACES),
   age: parseAsStringLiteral(FUNDING_AGES),
@@ -169,6 +178,7 @@ type AddressPatch = { readonly [Key in keyof Address]?: Address[Key] | null };
 
 const EMPTY_ADDRESS: Address = {
   q: "",
+  need: null,
   show: "all",
   where: null,
   age: null,
@@ -179,7 +189,9 @@ const EMPTY_ADDRESS: Address = {
 };
 
 /** The answers an address holds. */
-export function answersFromAddress(address: Address): FundingAnswers {
+export function answersFromAddress(
+  address: Omit<Address, "q" | "need" | "show">,
+): FundingAnswers {
   return {
     place: address.where ?? undefined,
     age: address.age ?? undefined,
@@ -193,7 +205,7 @@ export function answersFromAddress(address: Address): FundingAnswers {
 /** The address keys for a set of answers; a missing answer clears its key. */
 export function addressFromAnswers(
   answers: FundingAnswers,
-): Omit<Address, "q" | "show"> {
+): Omit<Address, "q" | "need" | "show"> {
   return {
     where: answers.place ?? null,
     age: answers.age ?? null,
@@ -280,6 +292,7 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
 function fundingRow(
   item: FundingIndexItem,
   personalFit: FundingFit | null,
+  need: number | null,
 ): GridRow<Column> {
   const fit = personalFit?.state ?? null;
   const [, days, unit] = /^(\d+) (days?)$/u.exec(item.when) ?? [];
@@ -298,6 +311,9 @@ function fundingRow(
             <span className={styles["rowNotes"]}>
               {personalFit.notes.map((note) => note.line).join(" ")}
             </span>
+          ) : null}
+          {need !== null && item.awardCatch ? (
+            <span className={styles["rowNotes"]}>{item.awardCatch}</span>
           ) : null}
         </>
       ),
@@ -381,6 +397,8 @@ function Question<Value extends string>({
 interface FundingIndexProps {
   readonly items: readonly FundingIndexItem[];
   readonly peek?: (href: string) => Promise<ReactNode>;
+  /** Offers "I need $5,000". Off until its gate opens. */
+  readonly byNeed?: boolean;
 }
 
 /**
@@ -439,6 +457,7 @@ function AddressedFundingIndex(props: FundingIndexProps) {
 function FundingIndexBody({
   items,
   peek,
+  byNeed = false,
   address,
   update,
 }: FundingIndexProps & {
@@ -446,6 +465,7 @@ function FundingIndexBody({
   readonly update: (next: AddressPatch) => void;
 }) {
   const query = address.q;
+  const need = byNeed && (address.need ?? 0) > 0 ? address.need : null;
   const filter: Filter = address.show;
   const answers = useMemo(() => answersFromAddress(address), [address]);
   const setQuery = (q: string) => update({ q: q || null });
@@ -493,7 +513,7 @@ function FundingIndexBody({
     [items, personal, counts.open, counts.check],
   );
   // What the search finds; each chip counts its share of it.
-  const found = useMemo(() => {
+  const searched = useMemo(() => {
     const words = query
       .trim()
       .toLocaleLowerCase()
@@ -503,8 +523,16 @@ function FundingIndexBody({
       words.every((word) => item.searchText.includes(word)),
     );
   }, [items, query]);
-  const rows = useMemo(() => {
-    const shown = found.filter((item) =>
+  const split = useMemo(
+    () =>
+      need === null
+        ? null
+        : splitByNeed(searched, need, ({ gives }) => gives ?? null),
+    [searched, need],
+  );
+  const found = split?.gives ?? searched;
+  const rowsOf = (programs: readonly FundingIndexItem[]) => {
+    const shown = programs.filter((item) =>
       inFilter(item, filter, fits.get(item.id)?.state),
     );
     // With answers, what's open to them leads; each group keeps deadline order.
@@ -516,16 +544,23 @@ function FundingIndexBody({
         )
       : shown;
     return ordered.map((item) =>
-      fundingRow(item, personal ? (fits.get(item.id) ?? null) : null),
+      fundingRow(item, personal ? (fits.get(item.id) ?? null) : null, need),
     );
-  }, [found, filter, fits, personal]);
+  };
+  const rows = rowsOf(found);
+  const unsaid = split ? rowsOf(split.unsaid) : [];
+  const another = split ? rowsOf(split.another).length : 0;
 
   return (
     <div>
       {/* The search words only, never the answers below. */}
       <LookedForBeacon kind="funding" query={query} results={found.length} />
       <Collapsible.Root open={fitOpen} onOpenChange={setFitOpen}>
-        <div className={styles["toolbar"]} data-end="">
+        <div
+          className={styles["toolbar"]}
+          data-end=""
+          data-need={byNeed || undefined}
+        >
           <div className={styles["search"]}>
             <Input
               type="search"
@@ -538,6 +573,12 @@ function FundingIndexBody({
               autoComplete="off"
             />
           </div>
+          {byNeed ? (
+            <NeedField
+              need={need}
+              onChange={(next) => update({ need: next })}
+            />
+          ) : null}
           {/* The same chips as every Index list: links, sized to their words,
             each with how many it holds, scrolling when they run out of room. */}
           <nav className={styles["filters"]} aria-label="Show">
@@ -677,6 +718,19 @@ function FundingIndexBody({
           ) : null}
         </Collapsible.Panel>
       </Collapsible.Root>
+      {need !== null ? (
+        <p className={styles["needSummary"]} aria-live="polite">
+          <strong>
+            {rows.length === 0
+              ? `None state ${sayNeed(need)}.`
+              : `${rows.length} ${rows.length === 1 ? "states" : "state"} ${sayNeed(need)} or more on their own page.`}
+          </strong>{" "}
+          {another > 0
+            ? `${another} ${another === 1 ? "gives" : "give"} only less, or start higher. `
+            : null}
+          {rows.length > 1 ? "Smallest limit first." : null}
+        </p>
+      ) : null}
       {rows.length > 0 ? (
         <div className={styles["list"]}>
           {" "}
@@ -687,7 +741,7 @@ function FundingIndexBody({
             peek={peek}
           />
         </div>
-      ) : (
+      ) : need !== null && unsaid.length > 0 ? null : (
         <Empty
           headingAs="h2"
           title={
@@ -701,8 +755,7 @@ function FundingIndexBody({
               variant="secondary"
               size="sm"
               onClick={() => {
-                setQuery("");
-                setFilter("all");
+                update({ q: null, show: null, need: null });
               }}
             >
               Show everything
@@ -710,6 +763,23 @@ function FundingIndexBody({
           }
         />
       )}
+      {unsaid.length > 0 ? (
+        <section className={styles["unsaid"]} aria-labelledby="funding-unsaid">
+          <SectionHead
+            id="funding-unsaid"
+            title="Don’t say, so ask"
+            count={unsaid.length}
+          />
+          <div className={styles["list"]}>
+            <Grid
+              label="Programs that don’t say how much"
+              columns={columns(personal)}
+              rows={unsaid}
+              peek={peek}
+            />
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

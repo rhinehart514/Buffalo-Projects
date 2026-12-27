@@ -8,6 +8,7 @@ import {
 import { describePublicMcp } from "./manifest";
 import { PUBLIC_MCP_ICONS, PUBLIC_MCP_IDENTITY } from "./serverCard";
 
+import { registerCapabilityTool } from "@/adapters/mcp/capabilityTools";
 import { creditPublicResults } from "@/adapters/mcp/credit";
 import {
   registerDiscoveryAppResource,
@@ -21,6 +22,7 @@ import {
 } from "@/adapters/mcp/projectsApp";
 import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
 import { registerSearchGapsMcpTool } from "@/adapters/mcp/searchGapsMcp";
+import { openKernel } from "@/capabilities/all";
 import { PUBLIC_FEEDS, feedUrlVia } from "@/composition/publicFeeds";
 import type { SearchGapsOptions } from "@/demand/publicGaps";
 import {
@@ -28,6 +30,7 @@ import {
   registerEventsMcpTools,
   type EventsMcpServerOptions,
 } from "@/events/mcp";
+import { searchFundingByNeed } from "@/funding/capability";
 import {
   registerFederalFundingMcpTools,
   type FederalFundingMcpOptions,
@@ -58,6 +61,7 @@ import {
   findWhatMattersOutputSchema,
   type FindWhatMattersDependencies,
 } from "@/search/publicMcp";
+import { findPlacesToSell } from "@/selling/capability";
 import { registerSellingMcpTools } from "@/selling/mcp";
 
 export interface PublicMcpServerOptions extends OrganizationMcpOptions {
@@ -204,9 +208,22 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  registerFundingMcpTools(server, { today: events?.today });
+  const kernel = openKernel(events?.today);
+  registerFundingMcpTools(server, {
+    today: events?.today,
+    searchElsewhere: kernel.get(searchFundingByNeed.name) !== null,
+  });
   registerFederalFundingMcpTools(server, federalFunding);
-  registerSellingMcpTools(server, { today: events?.today });
+  // Places to sell keeps its place in the list whichever way it runs.
+  if (!kernel.get(findPlacesToSell.name)) {
+    registerSellingMcpTools(server, { today: events?.today });
+  }
+  // The public server only reads; what keeps or acts is on /api/lab/mcp.
+  for (const capability of kernel.list()) {
+    if (capability.effect === "reads") {
+      registerCapabilityTool(server, kernel, capability);
+    }
+  }
   registerPublicRecordsMcpTools(server, {
     ...publicRecords,
     optedOut: isEmployerNameOptedOut,
