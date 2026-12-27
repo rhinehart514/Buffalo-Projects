@@ -137,6 +137,7 @@
 }
 
 .now,
+.wanted,
 .month {
   position: absolute;
   inset-block-end: calc(var(--spacing) * 1);
@@ -148,6 +149,11 @@
 .now {
   inset-inline-start: calc(var(--today) + var(--spacing));
   color: var(--color-ink);
+}
+
+.wanted {
+  inset-inline-end: calc(100% - var(--by) + var(--spacing));
+  color: var(--color-link);
 }
 
 .step {

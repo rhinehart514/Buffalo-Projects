@@ -78,6 +78,7 @@
   "/reports/buffalo-jobs/[month]": "Read",
   "/reports/tech-hiring-pulse": "Read",
   "/reports/tech-hiring-pulse/[edition]": "Read",
+  "/sell": "Read",
   "/signin": "Form",
   "/support": "Read",
   "/signin/link": "Form",

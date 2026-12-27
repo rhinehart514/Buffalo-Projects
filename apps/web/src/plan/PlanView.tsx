@@ -287,9 +287,14 @@ function Road({
   const span = Math.max(1, (dayNumber(end) - dayNumber(start)) * 1.04);
   const at = (iso: string) =>
     `${((dayNumber(iso) - dayNumber(start)) / span) * 100}%`;
-  // One too near today would print over its word.
+  const apart = (a: string, b: string) => (dayNumber(b) - dayNumber(a)) / span;
+  // The day they want is written on its line, unless "Today" is there already.
+  const wanted = by && apart(today, by) > 0.28 ? by : null;
+  // A month too near either word would print over it.
   const months = monthsBetween(start, end).filter(
-    (mark) => Math.abs(dayNumber(mark) - dayNumber(today)) / span > 0.14,
+    (mark) =>
+      Math.abs(apart(today, mark)) > 0.14 &&
+      !(wanted && apart(mark, wanted) < 0.24 && apart(wanted, mark) < 0.02),
   );
   return (
     <section aria-labelledby="plan-road">
@@ -307,6 +312,9 @@ function Road({
         <li className={styles["scale"]} aria-hidden="true">
           <span className={styles["track"]}>
             <span className={styles["now"]}>Today</span>
+            {wanted ? (
+              <span className={styles["wanted"]}>{day(wanted)}</span>
+            ) : null}
             {months.map((mark) => (
               <span
                 key={mark}
