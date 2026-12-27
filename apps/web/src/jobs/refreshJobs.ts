@@ -39,6 +39,7 @@ import {
   refreshJobOccupations,
   type JobOccupationReport,
 } from "@/jobs/occupationCoding";
+import { placedReads, type OutsidePostings } from "@/jobs/outsidePostings";
 import { isFromPausedSource } from "@/jobs/pausedSources";
 import {
   aggregateDropError,
@@ -58,6 +59,7 @@ import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
   PublishedJobsSnapshotSchema,
   type JobSourceRun,
+  type NormalizedJobPosting,
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/schema";
@@ -127,6 +129,8 @@ interface RefreshReport {
   sourceDurationsMs?: Record<string, number>;
   /** Sources that waited out HTTP 429s, with the waits and total wait. */
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
+  /** Listed postings not read because an earlier run read them as outside WNY. */
+  knownOutside: Record<string, number>;
   facts: JobFactsReport | null;
   dedupe: JobDedupeReport | null;
   liveness: LivenessReport | null;
@@ -159,25 +163,31 @@ function organizationFor(config: RuntimeCollectorConfig): string {
   );
 }
 
-/** A source's raw postings as the refresh would publish them. */
-export function normalizedPublishedJobs(
+function normalizedJobs(
   rawJobs: readonly RawJobPosting[],
+  checkedAt: string,
+  config: RuntimeCollectorConfig,
+): NormalizedJobPosting[] {
+  const source = sourceFor(config, checkedAt);
+  return rawJobs.map((raw) =>
+    normalizeJobPosting({
+      ...raw,
+      source,
+      sourceId: sourceIdFor(config),
+      sector: source.sector,
+      sourceTier: source.sourceTier,
+      freshness: raw.freshness ?? "current",
+    }),
+  );
+}
+
+function toPublishedJobs(
+  normalized: readonly NormalizedJobPosting[],
   checkedAt: string,
   config: RuntimeCollectorConfig,
 ): PublishedJob[] {
   const now = new Date(checkedAt);
-  const source = sourceFor(config, checkedAt);
-  return rawJobs
-    .map((raw) =>
-      normalizeJobPosting({
-        ...raw,
-        source,
-        sourceId: sourceIdFor(config),
-        sector: source.sector,
-        sourceTier: source.sourceTier,
-        freshness: raw.freshness ?? "current",
-      }),
-    )
+  return normalized
     .filter((job) => isPostingActiveAtRead(job, now))
     .filter(isCollectedPlace)
     .map((job) =>
@@ -190,6 +200,19 @@ export function normalizedPublishedJobs(
         descriptionMarkdown,
       ),
     );
+}
+
+/** A source's raw postings as the refresh would publish them. */
+export function normalizedPublishedJobs(
+  rawJobs: readonly RawJobPosting[],
+  checkedAt: string,
+  config: RuntimeCollectorConfig,
+): PublishedJob[] {
+  return toPublishedJobs(
+    normalizedJobs(rawJobs, checkedAt, config),
+    checkedAt,
+    config,
+  );
 }
 
 function jobIds(
@@ -209,11 +232,21 @@ async function configuredPartition(
   rateLimitWaits: RefreshReport["rateLimitWaits"],
   collectSource: typeof collectConfiguredSource,
   judge: { run: JevRunner | null; cache: ExtractionCache },
+  knownOutside: RefreshReport["knownOutside"],
+  outsidePostings: OutsidePostings | undefined,
+  publishedIds: ReadonlySet<string | null>,
 ): Promise<CollectedSourcePartition> {
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
   try {
-    const result = await collectSource(config, { judge });
+    const outside = outsidePostings?.forSource(
+      sourceId,
+      JSON.stringify([config, jobSourcePolicy(sourceId)]),
+    );
+    const result = await collectSource(
+      outside ? { ...config, outsidePostings: outside } : config,
+      { judge },
+    );
     if (result.evidence?.rateLimitWaits) {
       // A retried source adds its second attempt's waits to its first's.
       const earlier = rateLimitWaits[sourceId];
@@ -222,7 +255,12 @@ async function configuredPartition(
         waitMs: (earlier?.waitMs ?? 0) + (result.evidence.rateLimitWaitMs ?? 0),
       };
     }
-    const jobs = normalizedPublishedJobs(result.jobs, attemptedAt, config);
+    const normalized = normalizedJobs(result.jobs, attemptedAt, config);
+    outside?.remember(placedReads(result.jobs, normalized, publishedIds));
+    if (result.knownOutsideCount) {
+      knownOutside[sourceId] = result.knownOutsideCount;
+    }
+    const jobs = toPublishedJobs(normalized, attemptedAt, config);
     const failureSummary = [...result.failures, ...result.detailFailures]
       .slice(0, 3)
       .map((failure) => failure.message)
@@ -248,7 +286,7 @@ async function configuredPartition(
       attemptedAt,
       status: inventory || scan.status === "failed" ? scan.status : "partial",
       jobs,
-      observed: result.jobs.length,
+      observed: result.jobs.length + (result.knownOutsideCount ?? 0),
       reason: inventory
         ? scan.reason
         : "JSON-LD configuration proves a detail page, not a complete source inventory",
@@ -420,6 +458,8 @@ export interface JobsRefreshInput {
   now: Date;
   run: JevRunner | null;
   extractionCache: ExtractionCache;
+  /** Postings earlier runs read as outside WNY; without it every page is read. */
+  outsidePostings?: OutsidePostings;
 }
 
 export async function refreshJobs({
@@ -433,8 +473,10 @@ export async function refreshJobs({
   run,
   extractionCache,
   readPosting,
+  outsidePostings,
 }: JobsRefreshInput) {
   const rateLimitWaits: RefreshReport["rateLimitWaits"] = {};
+  const knownOutside: RefreshReport["knownOutside"] = {};
   if (options.validateOnly) {
     if (!existing) {
       throw new Error("No published snapshot");
@@ -455,6 +497,7 @@ export async function refreshJobs({
       completenessDrift: [],
       sourceRuns: existing.sourceRuns,
       rateLimitWaits: {},
+      knownOutside: {},
       facts: null,
       dedupe: null,
       liveness: null,
@@ -474,6 +517,7 @@ export async function refreshJobs({
   }
 
   const sourceDurationsMs: Record<string, number> = {};
+  const publishedIds = new Set(baseline.jobs.map((job) => job.id));
   const collectPartition = async (config: RuntimeCollectorConfig) => {
     const started = performance.now();
     const partition = await configuredPartition(
@@ -484,6 +528,9 @@ export async function refreshJobs({
       rateLimitWaits,
       collectSource,
       { run, cache: extractionCache },
+      knownOutside,
+      outsidePostings,
+      publishedIds,
     );
     const sourceId = sourceIdFor(config);
     sourceDurationsMs[sourceId] =
@@ -542,10 +589,15 @@ export async function refreshJobs({
     if (applied.requiresReview) {
       reviewSources.add(partition.sourceId);
     }
+    // A complete scan that was still held back may have misread its places.
+    if (partition.status === "complete" && applied.run.status !== "healthy") {
+      outsidePostings?.forget(partition.sourceId);
+    }
     for (const [key, reason] of applied.removals) {
       removals.set(key, reason);
     }
   }
+  outsidePostings?.save();
   const unexpired = pruneExpiredUnattemptedJobs(
     jobs,
     new Set(attemptedRuns.keys()),
@@ -693,6 +745,7 @@ export async function refreshJobs({
     sourceRuns,
     sourceDurationsMs,
     rateLimitWaits,
+    knownOutside,
     facts: withFacts.report,
     dedupe: deduped.report,
     liveness: strikes.report,

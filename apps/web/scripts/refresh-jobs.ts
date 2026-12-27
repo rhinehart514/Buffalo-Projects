@@ -15,6 +15,7 @@ import {
 } from "../src/jobs/descriptionsSchema";
 import { describeCompletenessDrift } from "../src/jobs/completeness";
 import { liveReads } from "../src/jobs/finder/live";
+import { fileOutsidePostings } from "../src/jobs/outsidePostings";
 import { refreshJobs, type JobsRefreshOptions } from "../src/jobs/refreshJobs";
 import {
   PublishedJobsSnapshotSchema,
@@ -140,6 +141,11 @@ async function main(): Promise<void> {
     extractionCache,
     // A held drop is checked posting by posting before a person is asked.
     readPosting: liveReads().readPosting,
+    outsidePostings: fileOutsidePostings(
+      join(appRoot, ".cache", "outside-postings.json"),
+      join(appRoot, "src"),
+      now,
+    ),
   });
   const { report, snapshot, descriptions, ledger } = artifacts;
   for (const look of report.secondLooks ?? [])
