@@ -14,6 +14,18 @@ const colorLiteralRestriction = {
   message:
     "Avoid hardcoded colors. Import from @/tokens instead for design consistency.",
 };
+const nextLinkRestriction = {
+  name: "next/link",
+  importNames: ["default"],
+  message:
+    'Import { Link } from "@/components/common/Link". It prefetches on hover, touch or focus; next/link prefetches every link in view, and those uncacheable ?_rsc= requests were 85% of server time.',
+};
+const peekRestriction = {
+  group: ["**/ownerReads"],
+  importNames: ["peekOwnerRead"],
+  message:
+    "A component that peeks never draws again when the entry changes. Use useHeldRead, useHeldReads or useOwnerRead; after a read, use what readOwner answers; to edit what is held, use changeOwner.",
+};
 
 export default [
   { ignores: ["packages/**"] },
@@ -164,19 +176,20 @@ export default [
     rules: {
       "no-restricted-imports": [
         "error",
-        {
-          paths: [
-            {
-              name: "next/link",
-              importNames: ["default"],
-              message:
-                'Import { Link } from "@/components/common/Link". It prefetches on hover, touch or focus; next/link prefetches every link in view, and those uncacheable ?_rsc= requests were 85% of server time.',
-            },
-          ],
-        },
+        { paths: [nextLinkRestriction], patterns: [peekRestriction] },
       ],
     },
-  }, // Prefetch on intent
+  }, // Prefetch on intent; signed-in reads are followed, never peeked at
+  {
+    // The sidebar's store draws nothing itself, and tests look inside.
+    files: [
+      "src/profile/yourProjectsStore.ts",
+      "src/**/*.{test,spec}.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": ["error", { paths: [nextLinkRestriction] }],
+    },
+  }, // Who may peek
   {
     files: ["tests/**/*.{ts,tsx}"],
     languageOptions: {
