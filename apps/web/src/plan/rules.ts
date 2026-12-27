@@ -1,5 +1,4 @@
-import { STEP_RULES } from "./rulesUntilCatalog";
-
+import { STEP_RULES } from "@/openings/steps/catalog";
 import type { StepRule } from "@/openings/steps/contracts";
 
 /**

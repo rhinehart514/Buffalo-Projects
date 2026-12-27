@@ -283,7 +283,7 @@ describe("the plan to a first sale", () => {
   }
 
   it("is there once they say what they sell, with places and no kitchens to sell at", async () => {
-    const { view, read } = await baking();
+    const { view, db, ana, projectId } = await baking();
     const { plan, openings } = await view();
     expect(plan).toMatchObject({ product: "home-food", by: "2027-06-01" });
     expect(plan?.next?.key).toBe("step:register");
@@ -293,7 +293,8 @@ describe("the plan to a first sale", () => {
     expect(listed).not.toContain("place:west-side-bazaar");
     expect(JSON.stringify(plan)).not.toContain('"mark"');
     // With no rules read there is no plan, never an empty one.
-    expect((await read()).plan).toBeNull();
+    const unruled = await readScout(db, ana, projectId, NOW, open, []);
+    expect(unruled.plan).toBeNull();
   });
 
   it("keeps a no on a step only the plan lists, and shows the new plan at once", async () => {
