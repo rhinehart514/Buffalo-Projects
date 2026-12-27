@@ -837,6 +837,45 @@ test("skips the folder registry where there is no architecture doc", async () =>
   assert.deepEqual(await collectArchitectureViolations(root), []);
 });
 
+test("keeps data files out of browser modules, however long the import chain", async () => {
+  const root = await fixture({
+    "apps/web/src/events/data.json": "[]",
+    "apps/web/src/events/records.ts":
+      'import data from "./data.json";\nexport const records = data;\n',
+    "apps/web/src/events/feed.ts":
+      'import { records } from "./records";\nexport const FEED_PATH = "/events/feed";\nexport type Feed = typeof records;\n',
+    "apps/web/src/events/feedPaths.ts":
+      'export const FEED_PATH = "/events/feed";\n',
+    "apps/web/src/events/actions.ts":
+      '"use server";\nimport { records } from "./records";\nexport const count = async () => records.length;\n',
+    "apps/web/src/whatsNew/log.ts":
+      'export { FEED_PATH } from "@/events/feed";\n',
+    "apps/web/src/whatsNew/Ticker.tsx":
+      '// The header.\n"use client";\nimport { FEED_PATH } from "./log";\nexport const Ticker = () => FEED_PATH;\n',
+    "apps/web/src/whatsNew/Shell.tsx":
+      '"use client";\nimport { Ticker } from "./Ticker";\nexport const Shell = Ticker;\n',
+    "apps/web/src/whatsNew/Lazy.tsx":
+      '"use client";\nexport const load = () => import("@/events/records");\n',
+    // None of these sends the file to a browser.
+    "apps/web/src/whatsNew/Page.tsx":
+      'import { records } from "@/events/records";\nexport const Page = () => records.length;\n',
+    "apps/web/src/whatsNew/Fine.tsx":
+      '"use client";\nimport type { Feed } from "@/events/feed";\nimport {\n  type Feed as Same,\n} from "@/events/feed";\nimport { count } from "@/events/actions";\nimport { FEED_PATH } from "@/events/feedPaths";\nexport const Fine = (feed: Feed | Same) => [feed, count, FEED_PATH];\n',
+  });
+
+  const found = (await collectArchitectureViolations(root)).filter(
+    (item) => item.code === "browser-data-import",
+  );
+  assert.deepEqual(
+    found.map((item) => item.file),
+    ["apps/web/src/whatsNew/Lazy.tsx", "apps/web/src/whatsNew/Ticker.tsx"],
+  );
+  assert.match(
+    found[1].message,
+    /Ticker\.tsx -> apps\/web\/src\/whatsNew\/log\.ts -> apps\/web\/src\/events\/feed\.ts -> apps\/web\/src\/events\/records\.ts -> apps\/web\/src\/events\/data\.json/u,
+  );
+});
+
 test("a project's evidence is written only through the writer that leaves the mark", async () => {
   const store = "apps/web/src/projectRecord";
   const write = (body) =>
