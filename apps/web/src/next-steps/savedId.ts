@@ -1,4 +1,5 @@
 import { mapIdentity } from "./contracts";
+import { openingSavedAs } from "./openingSaves";
 
 import { addedPathSchema } from "@/listings/item";
 import {
@@ -13,7 +14,8 @@ import {
  * (`event:<id>`, `organization:<id>`); a page saves by its own address. An
  * event's page and its map item spell the same id, so an event saved from
  * both is one save. The map has no item for a single job or a program, so
- * `job:` and `funding:` belong to pages alone.
+ * `job:` and `funding:` belong to pages alone. Any other opening is saved
+ * under its key (`openingSaves.ts`), which names no listing and no map item.
  */
 
 /** The id a page is saved under, or null when it isn't something to save. */
@@ -44,8 +46,11 @@ export function savedPathOf(id: string): string | null {
   return addedPathSchema.safeParse(path).success ? path : null;
 }
 
-/** Whether the map can hold this id: everything but a single job or program. */
+/** Whether the map can hold this id: not a single job or program, or an opening. */
 export function onMap(id: string): boolean {
+  if (openingSavedAs(id)) {
+    return false;
+  }
   const listing = listingSavedAs(id);
   return !listing || (listing.id !== null && LISTING_KINDS[listing.kind].onMap);
 }

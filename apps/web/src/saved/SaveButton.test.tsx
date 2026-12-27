@@ -47,6 +47,17 @@ function as(user: typeof mockUser | null) {
   act(() => useAuthStore.setState({ user, initialized: true, loading: false }));
 }
 
+it("signed out, keeps an opening on this device by its key", async () => {
+  as(null);
+  render(<SaveButton opening="place:elmwood-market" title="Elmwood Market" />);
+  await userEvent.click(
+    screen.getByRole("button", { name: "Save Elmwood Market" }),
+  );
+  expect(JSON.parse(window.localStorage.getItem(KEY) ?? "null")).toMatchObject({
+    ids: ["place:elmwood-market"],
+  });
+});
+
 it("signed out, keeps it on this device and takes it off again", async () => {
   as(null);
   render(<SaveButton path="/jobs/acme-cook-1x" title="Line cook" />);

@@ -51,7 +51,10 @@ export const weekSavedChangeSchema = z.object({
    * `unchecked`: it isn't listed here now and no source showed why.
    */
   change: z.enum(["gone", "changed", "unchecked"]),
-  /** For `changed`, what differs: "new time", "closes sooner". */
+  /**
+   * For `changed`, what differs: "new time", "closes sooner". For a `gone`
+   * opening, "closed" or "no longer listed".
+   */
   changed: z.array(z.string()).optional(),
   /** For `unchecked`, when its source last listed it; null when not known. */
   seenAt: z.string().nullable().optional(),

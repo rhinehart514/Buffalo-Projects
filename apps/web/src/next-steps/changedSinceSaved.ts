@@ -3,12 +3,15 @@ import { z } from "zod";
 import { eventTimeChanged } from "@/events/eventTimeChanged";
 import { counted } from "@/lib/counted";
 import { moneyChanged } from "@/listings/statedMoney";
+import { OPENING_STATUSES } from "@/openings/contracts";
+import type { Standing } from "@/openings/contracts";
 import type { PublicMapItem } from "@/search/types";
 
 /**
  * The few public facts a save remembers so the Saved view can say what
  * changed since: an event's when and where, an organization's open roles and
- * their closing dates, one job's or program's closing date and pay or amount. Copied from the record at save time, never guessed;
+ * their closing dates, one job's or program's closing date and pay or amount,
+ * any other opening's dates and whether it was open. Copied from the record at save time, never guessed;
  * a save from before this field has none and shows no change. `when` and
  * `detail` are the words shown that day, compared by what they state.
  */
@@ -35,6 +38,14 @@ export const savedWatchSchema = z.discriminatedUnion("kind", [
     detail: z.string().max(400).nullable(),
     /** The day a program said it opens; absent on saves from before 12/24. */
     opensAt: z.string().max(40).nullable().optional(),
+  }),
+  z.object({
+    kind: z.literal("standing"),
+    closesOn: z.string().max(40).nullable(),
+    opensOn: z.string().max(40).nullable(),
+    status: z.enum(OPENING_STATUSES),
+    /** Changes when it opens again: a new deadline, season or year. */
+    mark: z.string().max(40),
   }),
 ]);
 export type SavedWatch = z.infer<typeof savedWatchSchema>;
@@ -82,6 +93,84 @@ export function watchListing(
     : { kind, date, detail, opensAt: opensAt ?? null };
 }
 
+type StandingWatch = Extract<SavedWatch, { kind: "standing" }>;
+
+/** What a save of an opening remembers of it. */
+export const watchStanding = ({
+  closesOn,
+  opensOn,
+  status,
+  mark,
+}: Pick<
+  Standing,
+  "closesOn" | "opensOn" | "status" | "mark"
+>): StandingWatch => ({
+  kind: "standing",
+  closesOn,
+  opensOn: opensOn ?? null,
+  status: status ?? "open",
+  mark,
+});
+
+/** A date's move in words, or that it appeared or was taken down. */
+function moved(
+  was: string | null,
+  is: string | null,
+  words: readonly [sooner: string, later: string, posted: string, gone: string],
+): string[] {
+  if (was === is) {
+    return [];
+  }
+  if (!was || !is) {
+    return [is ? words[2] : words[3]];
+  }
+  return [is < was ? words[0] : words[1]];
+}
+
+function standingChanged(
+  saved: StandingWatch,
+  current: StandingWatch,
+  today: string,
+): string[] {
+  // Its day passed and nothing newer is stated.
+  if (
+    saved.closesOn &&
+    saved.closesOn < today &&
+    !(current.closesOn && current.closesOn >= today)
+  ) {
+    return ["closed"];
+  }
+  const opened = saved.status !== "open" && current.status === "open";
+  const changes = [
+    ...(opened ? ["open now"] : []),
+    ...(saved.status !== current.status && !opened
+      ? [
+          current.status === "later"
+            ? "now says it opens later"
+            : "no longer says it’s open",
+        ]
+      : []),
+    ...moved(saved.closesOn, current.closesOn, [
+      "deadline moved sooner",
+      "deadline moved later",
+      "deadline added",
+      "deadline taken down",
+    ]),
+    // Once open, its opening day leaving the page is no news.
+    ...(current.status === "open"
+      ? []
+      : moved(saved.opensOn, current.opensOn, [
+          "opens sooner",
+          "opens later",
+          "opening date added",
+          "opening date taken down",
+        ])),
+  ];
+  return changes.length || saved.mark === current.mark
+    ? changes
+    : ["new dates"];
+}
+
 /**
  * What is different now from what was saved, in a few words each
  * ("new time", "2 new roles", "closes sooner"). Empty when nothing changed.
@@ -92,9 +181,13 @@ export function changedSinceSaved(
   saved: SavedWatch,
   current: SavedWatch | null,
   roleClosed: (id: string) => boolean,
+  today = "",
 ): string[] {
   if (!current || current.kind !== saved.kind) {
     return [];
+  }
+  if (saved.kind === "standing" && current.kind === "standing") {
+    return standingChanged(saved, current, today);
   }
   if (saved.kind === "event" && current.kind === "event") {
     return [

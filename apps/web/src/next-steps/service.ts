@@ -6,14 +6,18 @@ import {
   type nextStepMutationSchema,
   type SavedOpportunity,
 } from "./contracts";
+import { openingSavedAs } from "./openingSaves";
 import { savedPathOf } from "./savedId";
 import { savedSources, type SavedSource } from "./savedNow";
+import { readSavedOpenings, type SavedOpenings } from "./savedOpenings";
 import { SAVED_OPPORTUNITIES } from "./savedOwners";
 
 import type { JobsSnapshot } from "@/jobs/organizationRecord";
 import { jobStanding } from "@/listings/jobStanding";
 import { type ListingReads, readKept } from "@/listings/kept";
+import type { MissingListing } from "@/listings/missing";
 import { adminDb } from "@/services/firebaseAdmin";
+import { todayIso } from "@/time/buffaloDate";
 
 function outcome<T>(body: T, status = 200) {
   return { body, status };
@@ -46,6 +50,26 @@ const roleClosed = (id: string, at: Date, jobs: JobsSnapshot) =>
   jobStanding({ slug: null, ids: [id] }, at, at, jobs).state === "closed";
 
 /**
+ * What we can say of a saved opening that isn't listed. `closed` when the day
+ * its source gave has passed, or a list we keep no longer holds it; a source
+ * that may not have answered proves nothing.
+ */
+function missingOpening(
+  item: SavedOpportunity,
+  today: string,
+  { unanswered, live }: SavedOpenings,
+): { missing: MissingListing; changed: string[] } {
+  const passed = !!item.date && item.date < today;
+  if (unanswered.has(item.id) || (live.has(item.id) && !passed)) {
+    return { missing: { state: "unchecked", seenAt: null }, changed: [] };
+  }
+  return {
+    missing: { state: "closed", at: null },
+    changed: [passed ? "closed" : "no longer listed"],
+  };
+}
+
+/**
  * Everything this person saved, newest first, each against its source now.
  * One that isn't listed now is still here from what the save kept, with what
  * can be said of it, unless its employer has since asked to be left out.
@@ -68,10 +92,12 @@ export async function loadNextSteps(
     }).data;
     return item ? [item] : [];
   });
-  const current = await savedSources(
-    items.map((item) => item.id),
-    at,
-  );
+  const ids = items.map((item) => item.id);
+  const [current, openings] = await Promise.all([
+    savedSources(ids, at),
+    readSavedOpenings(ids, at),
+  ]);
+  const today = todayIso(at);
   return {
     items: readKept(
       items,
@@ -90,17 +116,25 @@ export async function loadNextSteps(
       (item) => current.get(item.id) ?? null,
       at,
       published,
-    ).map(({ row: item, now: source, missing }) => ({
-      ...item,
-      changed:
-        source && item.watched
-          ? changedSinceSaved(item.watched, source.watched, (id) =>
-              roleClosed(id, at, published.jobs),
-            )
-          : [],
-      now: source?.now ?? null,
-      missing,
-    })),
+    ).map(({ row: item, now: source, missing }) => {
+      const read = {
+        ...item,
+        changed:
+          source && item.watched
+            ? changedSinceSaved(
+                item.watched,
+                source.watched,
+                (id) => roleClosed(id, at, published.jobs),
+                today,
+              )
+            : [],
+        now: source?.now ?? null,
+        missing,
+      };
+      return !source && openingSavedAs(item.id)
+        ? Object.assign(read, missingOpening(item, today, openings))
+        : read;
+    }),
   };
 }
 
@@ -110,7 +144,11 @@ export async function mutateNextSteps(
 ) {
   const home = adminDb.collection("builders").doc(actorId);
   if (body.action === "import-saves") {
-    const byId = await savedSources(body.ids, new Date());
+    const at = new Date();
+    const [byId, { unanswered }] = await Promise.all([
+      savedSources(body.ids, at),
+      readSavedOpenings(body.ids, at),
+    ]);
     const result = await adminDb.runTransaction(async (tx) => {
       const refs = body.ids.map((id) =>
         home.collection(SAVED_OPPORTUNITIES).doc(id),
@@ -127,7 +165,10 @@ export async function mutateNextSteps(
         }
         const source = byId.get(id);
         if (!source) {
-          unavailable.push(id);
+          // One we couldn't check stays on their device to add another time.
+          if (!unanswered.has(id)) {
+            unavailable.push(id);
+          }
           continue;
         }
         tx.set(refs[index]!, {
@@ -157,7 +198,12 @@ export async function mutateNextSteps(
       const at = new Date();
       const source = (await savedSources([body.id], at)).get(body.id);
       if (!source) {
-        return outcome({ error: "This listing is no longer available." }, 404);
+        return (await readSavedOpenings([body.id], at)).unanswered.has(body.id)
+          ? outcome(
+              { error: "We couldn’t check that right now. Try again." },
+              503,
+            )
+          : outcome({ error: "This listing is no longer available." }, 404);
       }
       // The public facts are kept at save time, so the save outlives its source.
       await adminDb.runTransaction(async (tx) => {
