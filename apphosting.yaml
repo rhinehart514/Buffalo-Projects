@@ -105,6 +105,10 @@ env:
     secret: OAUTH_STATE_SECRET
   - variable: PROFILES_BETA_EMAILS
     secret: PROFILES_BETA_EMAILS
+  # Whose projects show "What fits": account ids, or 1 for everyone.
+  - variable: PROJECT_SCOUT_OPEN
+    secret: PROJECT_SCOUT_OPEN
+    availability: [RUNTIME]
   - variable: SESSION_SECRET
     secret: SESSION_SECRET
   - variable: SMTP_FROM
