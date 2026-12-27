@@ -13,7 +13,8 @@ interface QueryState {
     operator: string;
     value: unknown;
   }[];
-  readonly order?: { field: string; direction: string };
+  readonly order?: readonly { field: string; direction: string }[];
+  readonly after?: readonly string[];
   readonly limit?: number;
   readonly offset?: number;
 }
@@ -63,6 +64,7 @@ export function createFirestoreFixture() {
   const updated: Array<{ path: string; data: DocumentData }> = [];
   const deleted: string[] = [];
   let nextId = 0;
+  let trips = 0;
 
   function mergeFields(current: DocumentData | undefined, patch: DocumentData) {
     const next = { ...current };
@@ -112,7 +114,10 @@ export function createFirestoreFixture() {
       path,
       parent: collection(parentPath, parentDocument),
       collection: (name: string) => collection(`${path}/${name}`, reference),
-      get: async () => snapshot(path),
+      get: async () => {
+        trips += 1;
+        return snapshot(path);
+      },
       create: async (data: DocumentData) => {
         assertMarked([path]);
         if (values.has(path)) {
@@ -156,6 +161,7 @@ export function createFirestoreFixture() {
   };
   function query(state: QueryState) {
     const get = async () => {
+      trips += 1;
       const prefix = state.path ? `${state.path}/` : "";
       let paths = [...values.keys()].filter((path) => {
         if (state.group) {
@@ -188,15 +194,26 @@ export function createFirestoreFixture() {
         }),
       );
       if (state.order) {
-        const { field, direction } = state.order;
-        paths.sort((left, right) => {
-          const first = values.get(left)?.[field];
-          const second = values.get(right)?.[field];
-          return (
-            (first < second ? -1 : first > second ? 1 : 0) *
-            (direction === "desc" ? -1 : 1)
+        const order = state.order;
+        /** Where a document sits in the order, one sortable value a field. */
+        const placeOf = (path: string): string[] =>
+          order.map(({ field }) =>
+            field === "__name__"
+              ? (path.split("/").at(-1) ?? "")
+              : (values.get(path)?.[field] ?? ""),
           );
-        });
+        const compare = (left: readonly string[], right: readonly string[]) => {
+          const at = right.findIndex((value, i) => left[i] !== value);
+          return at === -1
+            ? 0
+            : ((left[at] ?? "") < (right[at] ?? "") ? -1 : 1) *
+                (order[at]?.direction === "desc" ? -1 : 1);
+        };
+        paths.sort((left, right) => compare(placeOf(left), placeOf(right)));
+        const { after } = state;
+        if (after) {
+          paths = paths.filter((path) => compare(placeOf(path), after) > 0);
+        }
       }
       const from = state.offset ?? 0;
       const docs = paths
@@ -222,7 +239,11 @@ export function createFirestoreFixture() {
           filters: [...state.filters, { field, operator, value }],
         }),
       orderBy: (field: string, direction: string) =>
-        query({ ...state, order: { field, direction } }),
+        query({
+          ...state,
+          order: [...(state.order ?? []), { field, direction }],
+        }),
+      startAfter: (...after: string[]) => query({ ...state, after }),
       limit: (limit: number) => query({ ...state, limit }),
       offset: (offset: number) => query({ ...state, offset }),
       /** Picking fields only saves bytes; the fixture hands back whole documents. */
@@ -333,10 +354,12 @@ export function createFirestoreFixture() {
       }
       return result;
     },
-    getAll: async (...targets: Array<{ path: string } | { fieldMask: [] }>) =>
-      targets.flatMap((target) =>
+    getAll: async (...targets: Array<{ path: string } | { fieldMask: [] }>) => {
+      trips += 1;
+      return targets.flatMap((target) =>
         "path" in target ? [snapshot(target.path)] : [],
-      ),
+      );
+    },
     /** A document and everything stored under it. */
     recursiveDelete: async (target: { path: string }) => {
       assertMarked([target.path]);
@@ -383,6 +406,8 @@ export function createFirestoreFixture() {
     created,
     updated,
     deleted,
+    /** Round trips so far: one a document or query, one a getAll of any size. */
+    trips: () => trips,
     seed: (path: string, data: DocumentData) => values.set(path, data),
   };
 }
