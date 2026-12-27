@@ -14,7 +14,7 @@ import { sellingPublicPages } from "../(public)/places-to-sell/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
 
-import { addedCapabilities, publicMcpTools } from "@/adapters/mcp/serverCard";
+import { publicMcpTools } from "@/adapters/mcp/serverCard";
 import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import { feedLinksMarkdown } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
@@ -99,12 +99,7 @@ ${llmsPageLinks([changelogPage])}
 ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
 - [Events API](${SITE_URL}/api/events): Free JSON, no key. Upcoming events soonest first, the same search and response as the MCP's search_events: q, topic, from, to, host, venue, type, newSince, limit up to 50, offset. Parameters are documented at /developers#events-api. Every published event as a calendar to subscribe to: ${SITE_URL}/events/calendar.ics.
-- [Places to sell API](${SITE_URL}/api/places-to-sell): Free JSON, no key. Markets, shops, shared kitchens and studios for makers, the same search and response as the MCP's find_places_to_sell: q, makes, kind, town, status, placeId, limit up to 50.${addedCapabilities()
-  .map(
-    ({ name, title, about }) =>
-      `\n- [${title}](${SITE_URL}/api/lab/${name}): ${about}`,
-  )
-  .join("")}
+- [Places to sell API](${SITE_URL}/api/places-to-sell): Free JSON, no key. Markets, shops, shared kitchens and studios for makers, the same search and response as the MCP's find_places_to_sell: q, makes, kind, town, status, placeId, limit up to 50.
 ${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
 ${llmsPageLinks(sellingPublicPages().slice(0, 1))}

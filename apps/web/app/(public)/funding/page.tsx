@@ -17,8 +17,6 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
 import { FUNDING_WATCH, agentWatchHosts } from "@/composition/agentWatch";
-import { awardCatch, awardRange } from "@/funding/amount";
-import { searchFundingByNeed } from "@/funding/capability";
 import {
   countFunding,
   fundingCheckedAt,
@@ -41,7 +39,6 @@ import {
   organizerShortName,
   fundingWhenCounted,
 } from "@/funding/display";
-import { capabilityOpen } from "@/kernel/gate";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/lib/pagePaths";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
@@ -81,11 +78,7 @@ const GROUPS: Record<FundingKind, Group> = {
   program: "programs",
 };
 
-function indexItem(
-  program: FundingProgram,
-  today: string,
-  byNeed: boolean,
-): FundingIndexItem {
+function indexItem(program: FundingProgram, today: string): FundingIndexItem {
   return {
     id: program.id,
     href: fundingProgramPath(program.id),
@@ -107,9 +100,6 @@ function indexItem(
     dueSoon: fundingDueSoon(program, today),
     noEquity: takesNoEquity(program),
     rules: program.rules,
-    ...(byNeed
-      ? { gives: awardRange(program), awardCatch: awardCatch(program) }
-      : {}),
     searchText: [
       program.name,
       program.organizer.name,
@@ -125,7 +115,6 @@ function indexItem(
 export default function FundingPage() {
   const today = todayIso();
   const programs = listOpenFunding(today);
-  const byNeed = capabilityOpen(searchFundingByNeed.name);
   const checkedAt = fundingCheckedAt(programs);
   const pageUrl = publicPageUrl(FUNDING_PATH);
   const structuredData = {
@@ -211,8 +200,7 @@ export default function FundingPage() {
       <NuqsAdapter>
         <MotionProvider>
           <FundingIndex
-            items={programs.map((program) => indexItem(program, today, byNeed))}
-            byNeed={byNeed}
+            items={programs.map((program) => indexItem(program, today))}
             peek={peekFunding}
           />
         </MotionProvider>

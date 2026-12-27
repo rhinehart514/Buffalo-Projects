@@ -9,8 +9,8 @@ import {
   checkFundingFitMcpOutputSchema,
   registerFundingMcpTools,
   SEARCH_FUNDING_TOOL,
+  searchFundingMcpOutputSchema,
 } from "@/funding/mcp";
-import { searchFundingMcpOutputSchema } from "@/funding/search";
 
 const TODAY = "2026-12-08";
 

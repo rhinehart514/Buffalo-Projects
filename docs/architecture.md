@@ -78,7 +78,6 @@ Keep published facts traceable. Check source failures, held drops and the age of
 Keep the same facts and permissions across the web, API, CLI, embeds and [MCP](mcp.md). Check protocol tests against the domain read. The domain owns what a tool can say or change.
 
 - **Agent reads**: owns `organizations/mcp.ts`, `search/jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/mcp.ts`, `funding/federal/mcp.ts`, `publicRecords/mcp.ts`, `selling/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are listed in `adapters/mcp/publicTools.json`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
-- **Capabilities**: owns `kernel/`, `capabilities/`, `/lab/[name]`, `/api/lab`. Rules: An experiment, off until `CAPABILITIES_OPEN` names what to open: one contract a page, an address, an agent and another capability all read ([how to make one](capabilities.md)). The kernel names no capability and no screen; a domain keeps its own capability beside its search (such as `selling/capability.ts`).
 - **Surfaces and embeds**: owns `surfaces/`, `embeds/`, `/embed`. Rules: Compiled read surfaces over published Jobs, Events and Organizations, and three widgets any site may frame (`/embed/funding`, `/embed/events`, `/embed/jobs?org=`), which show only what a public page already does.
 - **Contracts**: owns `packages/schema`, `packages/project-client`. Rules: Wire contracts shared by web, CLI and MCP.
 
@@ -308,6 +307,5 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 | The new app                         | `WHOLE_APP_OPEN=1`, or account ids separated by commas | `whole/gate.ts`                   |
 | A first sale plan with no account   | `FIRST_SALE_OPEN=1`                          | `plan/gate.ts`                    |
 | Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
-| Capabilities, and funding by amount | `CAPABILITIES_OPEN` (`1`, or names)          | `kernel/gate.ts`                  |
 | Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`                  |
 | What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`              |

@@ -1,6 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
-import { findPlacesToSell } from "./capability";
 import type { SellingPlace } from "./contracts";
 import {
   searchSellingPlaces,
@@ -10,7 +9,7 @@ import {
 
 import { todayIso } from "@/time/buffaloDate";
 
-export const FIND_PLACES_TO_SELL_TOOL = findPlacesToSell.name;
+export const FIND_PLACES_TO_SELL_TOOL = "find_places_to_sell";
 
 /** Register the read-only places-to-sell tool on any Buffalo Projects MCP server. */
 export function registerSellingMcpTools(
@@ -20,8 +19,9 @@ export function registerSellingMcpTools(
   server.registerTool(
     FIND_PLACES_TO_SELL_TOOL,
     {
-      title: findPlacesToSell.title,
-      description: findPlacesToSell.about,
+      title: "Find where makers can sell in Buffalo and WNY",
+      description:
+        "Find markets, shops, shared kitchens and studios around Buffalo and Western New York for someone who makes food, crafts, art or farm goods: whether each is taking new makers, how to apply, by when and what it costs, quoted from its own page with the day we checked. When its page doesn't say, the status is doesnt-say and askThem has its published phone or address.",
       inputSchema: sellingSearchSchema,
       outputSchema: sellingSearchOutputSchema,
       annotations: {

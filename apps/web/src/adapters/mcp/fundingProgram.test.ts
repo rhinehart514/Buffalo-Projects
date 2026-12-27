@@ -8,7 +8,7 @@ import { z } from "zod";
 import { createPublicMcpServer } from "./publicServer";
 
 import { listOpenFunding } from "@/funding/catalog";
-import { searchFundingMcpOutputSchema } from "@/funding/search";
+import { searchFundingMcpOutputSchema } from "@/funding/mcp";
 import { todayIso } from "@/time/buffaloDate";
 
 const textBlocks = z.array(z.object({ type: z.string(), text: z.string() }));

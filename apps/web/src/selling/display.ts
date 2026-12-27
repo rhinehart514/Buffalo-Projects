@@ -23,9 +23,7 @@ const shortDate = (day: string) =>
   formatBuffaloDate(day, { month: "short", year: undefined });
 
 /** "by Jan 31", "opens Mar 1", or nothing when no date is stated. */
-export function statusDate(place: {
-  readonly answer: Pick<SellingAnswer, "opensAt" | "deadline"> | null;
-}): string | null {
+export function statusDate(place: PlaceToday): string | null {
   const { opensAt = null, deadline = null } = place.answer ?? {};
   if (opensAt) {
     return `opens ${shortDate(opensAt)}`;

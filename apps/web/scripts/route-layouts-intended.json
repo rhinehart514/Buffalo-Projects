@@ -72,7 +72,6 @@
   "/organizations/[slug]/claim": "Form",
   "/organizations/[slug]/corrections": "Form",
   "/organizations/add": "Form",
-  "/lab/[name]": "Index",
   "/places-to-sell": "Index",
   "/places-to-sell/[id]": "Detail",
   "/reports": "Index",

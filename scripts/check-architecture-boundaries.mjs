@@ -62,8 +62,6 @@ const WEB_LAYERS = [
   [
     "domains",
     [
-      // What a capability is and how one is called; every domain may define one.
-      "kernel",
       "record",
       "places",
       "publicData",
@@ -98,8 +96,6 @@ const WEB_LAYERS = [
   [
     "application",
     [
-      // The list of capabilities, and the ones too small to be a domain.
-      "capabilities",
       "queries",
       "surfaces",
       "search",

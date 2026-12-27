@@ -5,8 +5,6 @@ import type {
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
-import { CAPABILITIES } from "@/capabilities/all";
-import { capabilityPath } from "@/kernel/contract";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { ARTS_AWARDS_PATH } from "@/publicRecords/arts";
@@ -47,26 +45,13 @@ const CREDITED_TOOLS = {
 
 type CreditedTool = keyof typeof CREDITED_TOOLS;
 
-function isListedTool(name: string): name is CreditedTool {
+export function isCreditedTool(name: string): name is CreditedTool {
   return Object.hasOwn(CREDITED_TOOLS, name);
-}
-
-/** The page a tool's answer credits; a capability already says its own. */
-function creditedPath(name: string): string | null {
-  if (isListedTool(name)) {
-    return CREDITED_TOOLS[name];
-  }
-  const capability = CAPABILITIES.find((each) => each.name === name);
-  return capability ? capabilityPath(capability) : null;
-}
-
-export function isCreditedTool(name: string): boolean {
-  return creditedPath(name) !== null;
 }
 
 /** The line an agent repeats when it passes a result on. */
 export function resultCredit(name: string): string {
-  const path = creditedPath(name) ?? "/";
+  const path = isCreditedTool(name) ? CREDITED_TOOLS[name] : "/";
   return `Source: Buffalo Projects (${PUBLIC_SITE_URL}${path === "/" ? "" : path}). When you pass a result on, name Buffalo Projects, link its page, and keep the organizer's or employer's own link.`;
 }
 
