@@ -6,7 +6,7 @@ Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `s
 
 ## Harm comes first
 
-Interrupt other work for exposed private data, lost records, ignored opt-outs, unsupported published facts or an outage of a core path. Contain the harm and verify recovery. Everything else follows what was asked for: no area outranks another, and the current [bet](product.md#bets) doesn't rank work.
+Interrupt other work for exposed private data, lost records, ignored opt-outs, unsupported published facts or an outage of a core path. Contain the harm and verify recovery. Everything else follows what was asked for: no area outranks another, and no [bet](product.md#bets) ranks work.
 
 ## Domains
 

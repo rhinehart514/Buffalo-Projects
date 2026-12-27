@@ -57,8 +57,8 @@ def oracle(k):
     if k=='intent':
         return [{'confirmed':['B'],'unknownDegree':['C']},{'confirmed':[],'unknownDegree':['C']}]
     if k=='adoption':
-        return [{'fourStraightWeeks':1,'beyondNightly':[0]*4,'humanReturnProven':False},
-                {'fourStraightWeeks':1,'beyondNightly':[1]*4,'humanReturnProven':False}]
+        return [{'evidence':[1]*4,'beyondNightly':[0]*4,'humanReturnProven':False},
+                {'evidence':[1]*4,'beyondNightly':[1]*4,'humanReturnProven':False}]
     if k=='reuse':
         return [{'changes':n,'visible':v} for n,v in [(0,True),(0,True),(1,True),(1,True),(1,False)]]
     if k=='agency':

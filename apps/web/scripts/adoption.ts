@@ -1,5 +1,4 @@
-// The two numbers that decide the builder side (docs/product.md, Builders,
-// "What we count"), read from production. Read-only; prints counts only.
+// Two weekly numbers for the builder side, read from production. Read-only; prints counts only.
 //
 //   pnpm --filter @buffalo/web adoption           last 8 weeks, a table
 //   pnpm --filter @buffalo/web adoption --json    the same as JSON
@@ -54,9 +53,6 @@ async function main() {
   );
   console.log(
     `  Shared-link opens (7d):               ${current.sharedOpens} across ${current.sharesOpened} shared projects`,
-  );
-  console.log(
-    `  Current four straight weeks:          ${report.fourStraightWeeks} of ${report.target.builders} needed by ${report.target.by}`,
   );
   console.log("");
   console.log(

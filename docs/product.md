@@ -30,9 +30,7 @@ What lasts is knowing what really happened: who said yes, how long it took, what
 
 A bet names what we expect, how we will know and the day we decide. An idea nobody is building isn't listed here.
 
-**Builders come back to a record that is kept true for them.** If by February 28, 2027 fewer than ten non-admin builders keep a record current for four straight weeks, the builder side is re-decided: fold it into organizations and discovery, or keep it as the builder tools alone.
-
-Two weekly numbers judge it, non-admin only: builders whose record updated from evidence, and shared links opened by someone other than the owner. Not signups or page views.
+None right now.
 
 ## Hard limits
 
