@@ -59,7 +59,12 @@ const raw = (node: Node): string => {
   return "childNodes" in node ? node.childNodes.map(raw).join(" ") : "";
 };
 
-const clean = (value: string) => value.replace(/\s+/gu, " ").trim();
+// Soft hyphens sit inside words as the agencies type them.
+const clean = (value: string) =>
+  value
+    .replace(/\u00ad/gu, "")
+    .replace(/\s+/gu, " ")
+    .trim();
 const text = (node: Node) => clean(raw(node));
 
 const MONTHS = [
@@ -76,8 +81,9 @@ const MONTHS = [
   "november",
   "december",
 ];
-// One post writes "April, 27, 2026".
-const WRITTEN = `(?:${MONTHS.join("|")}),? \\d{1,2},? \\d{4}`;
+// Posts also write "April, 27, 2026", "December 17,2025", "March 6 , 2025"
+// and "May 30th, 2024".
+const WRITTEN = `(?:${MONTHS.join("|")}),? \\d{1,2}(?:st|nd|rd|th)?(?: ?, ?| )\\d{4}`;
 const NUMERIC = "\\d{1,2}/\\d{1,2}/\\d{4}";
 /** The request was withdrawn or its date is in doubt, whatever date remains. */
 const CALLED_OFF = /\b(?:cancell?ed|postponed|rescinded|withdrawn)\b/iu;
@@ -95,7 +101,11 @@ function isoDay(year: number, month: number, day: number): string | null {
 
 function writtenDay(value: string): string | null {
   const [month = "", day, year] = value.toLowerCase().split(/[ ,]+/u);
-  return isoDay(Number(year), MONTHS.indexOf(month) + 1, Number(day));
+  return isoDay(
+    Number(year),
+    MONTHS.indexOf(month) + 1,
+    Number.parseInt(day ?? "", 10),
+  );
 }
 
 /** The one date in a cell; two dates leave which one closes it unsaid. */

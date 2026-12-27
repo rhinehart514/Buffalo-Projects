@@ -105,6 +105,31 @@ describe("the Sewer Authority's feed", () => {
     ]);
   });
 
+  // As the feed has printed them; the soft hyphen is its own.
+  it.each([
+    [
+      "*SEWER CLEANING & TELE\u00adVISING INSPECTIONS at 1 :00 P.M. local time on December 17,2025 Specifications are available",
+      "2025-12-17",
+    ],
+    [
+      "*MISCELLANEOUS SYSTEM WIDE SEWER REPAIR at 11 :00 A.M. local time on DECEMBER 17,2025 Specifications are available",
+      "2025-12-17",
+    ],
+    [
+      "at 11:00 AM , local time on THURSDAY , MARCH 6 , 2025 , for the “ Breckenridge Street Combined Sewer Overflow Control Project ”.",
+      "2025-03-06",
+    ],
+    [
+      "at its offices at 1038 City Hall, Buffalo, New York 14202, at 11:00 AM (EASTERN TIME) on Thursday, May 30th, 2024.",
+      "2024-05-30",
+    ],
+  ])("reads the date however it is spaced: %s", (said, closesOn) => {
+    const xml = `<item><title>Invitation to Bid</title><link>https://buffalosewer.org/a/</link><content:encoded><![CDATA[<p>Sealed bids for the following will be received, opened, and public\u00adly read aloud by the Buffalo Sewer Authority ${said}</p>]]></content:encoded></item>`;
+    expect(parseSewer(xml).map((listing) => listing.closesOn)).toEqual([
+      closesOn,
+    ]);
+  });
+
   it("fails when no post can be read or the feed is gone", () => {
     expect(() => parseSewer("<html></html>")).toThrow(BidLayoutError);
     expect(() =>

@@ -18,7 +18,7 @@ import { isMissingCacheContext } from "@/lib/publicReadCache";
 import { uncachedRead, type TimedRead } from "@/publicRecords/timedRead";
 import { todayIso } from "@/time/buffaloDate";
 
-/** Someone is waiting on these reads. */
+/** Someone is waiting: the most one source may take, all requests together. */
 const TIMEOUT_MS = 6_000;
 const HOUR_S = 3_600;
 
@@ -60,6 +60,25 @@ const fetchPage = async (url: string) =>
       retries: 0,
     })
   ).text;
+
+/**
+ * The transport's timeout covers only the page: its robots.txt read and its
+ * waits on a 429 run longer, and one stuck agency would hold back the others.
+ */
+async function withDeadline<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`no answer in ${TIMEOUT_MS}ms`)),
+      TIMEOUT_MS,
+    );
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const opening = (
   source: string,
@@ -103,7 +122,7 @@ export async function readBidSources(
     SOURCES.map(async ({ name, url, parse }) => {
       try {
         const { value, checkedAt } = await read([name], HOUR_S, async () =>
-          parse(await fetchText(url)),
+          parse(await withDeadline(fetchText(url))),
         );
         return value
           .filter(({ closesOn }) => closesOn >= today)

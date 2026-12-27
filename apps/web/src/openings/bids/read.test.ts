@@ -77,6 +77,24 @@ describe("open public work", () => {
     ]);
   });
 
+  it("does not hold the others for a source that never answers", async () => {
+    vi.useFakeTimers();
+    const reads = fetchText();
+    let answered: number | undefined;
+    void readBidSources(NOW, {
+      ...reads,
+      fetchText: (url) =>
+        url === BID_PAGES.ecwa
+          ? new Promise<string>(() => undefined)
+          : reads.fetchText(url),
+    }).then((result) => {
+      answered = result.answered;
+    });
+    await vi.advanceTimersByTimeAsync(6_000);
+    vi.useRealTimers();
+    expect(answered).toBe(2);
+  });
+
   it("is undefined, never empty, when every source fails", async () => {
     const down = fetchText(Object.values(BID_PAGES));
     expect(await readOpenBids(NOW, down)).toBeUndefined();
