@@ -71,7 +71,7 @@ describe("somebody new", () => {
   it.each([
     ["I make hot sauce", "Have your recipe checked for safety"],
     ["my band wants more shows", "Nietzsche's"],
-    ["Binbright, a light for your trash bin", "Binbright"],
+    ["Binbright, a light for your trash bin", "A light for your trash bin"],
   ])("“%s” comes back with something real", async (words, back) => {
     open(empty());
     await say(words);
@@ -169,9 +169,40 @@ describe("something they make", () => {
     expect(screen.getByText(/You stopped it/u)).toBeInTheDocument();
   });
 
-  it("can’t make a link signed out, and says why", async () => {
+  it("asks for something finished before there is anything to share", async () => {
     const t = typed("hot sauce");
     open(holding(t), `mine-${t.id}`);
+    await userEvent.click(
+      within(page()).getByRole("button", { name: /^Share/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Say it" }),
+    );
+    const said = await screen.findByRole("textbox", {
+      name: "What did you finish?",
+    });
+    expect(said).toHaveFocus();
+    await userEvent.type(said, "Printed the label{Enter}");
+    expect(kept.log.map((x) => x.what)).toEqual(["Printed the label"]);
+  });
+
+  it("shows what is open in the same place as what to do, and what isn’t yet", async () => {
+    const t = typed("hot sauce");
+    open(holding(t), `mine-${t.id}`);
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Not yet/u }),
+    );
+    expect(await screen.findAllByText(/^Needs /u)).not.toHaveLength(0);
+  });
+
+  it("can’t make a link signed out, and says why", async () => {
+    const t = typed("hot sauce");
+    open(
+      holding(t, {
+        log: [{ at: DAY, t: t.id, what: "Finished the label", you: true }],
+      }),
+      `mine-${t.id}`,
+    );
     await userEvent.click(
       within(page()).getByRole("button", { name: /^Share/u }),
     );

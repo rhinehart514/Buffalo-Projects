@@ -1,5 +1,5 @@
 /** The one thing to do first, why it's first, and what comes after it. */
-import { m } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -11,7 +11,14 @@ import { Tap } from "../Tap";
 import { spring } from "./bits";
 import { Glyph, say } from "./parts";
 
-import { ArrowUpRight, Check } from "@/icons";
+import {
+  ArrowUpRight,
+  CaretRight,
+  Check,
+  CurrencyDollar,
+  HourglassMedium,
+  Storefront,
+} from "@/icons";
 import type { Plan, PlanStep } from "@/plan/contracts";
 import { firstSaleRequestSchema } from "@/plan/request";
 
@@ -56,15 +63,13 @@ export function FirstSoon({ t }: { t: Thing }) {
   );
 }
 const word = (step: PlanStep) =>
-  step.state === "done"
-    ? "Done"
-    : step.state === "refused"
-      ? "They said no"
-      : step.state === "waiting"
-        ? `Sent ${step.askedOn ? say(step.askedOn) : ""}`
-        : step.maybe
-          ? "Maybe yours"
-          : "";
+  step.state === "refused"
+    ? "They said no"
+    : step.state === "waiting"
+      ? `Sent ${step.askedOn ? say(step.askedOn) : ""}`
+      : step.maybe
+        ? "Maybe yours"
+        : "";
 
 export function First({
   plan,
@@ -80,7 +85,9 @@ export function First({
   open: (key: string) => void;
   mark: (key: string, o: Pick<Out, "st" | "title" | "org">) => void;
 }) {
-  const { next } = plan;
+  const { next } = plan,
+    [why, setWhy] = useState(false),
+    selling = plan.places.filter(({ when }) => when === "now").length;
   if (!next) {
     return null;
   }
@@ -104,6 +111,7 @@ export function First({
       className={cx("offer first_")}
       initial={{ opacity: 0, y: 26 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -40, transition: { duration: 0.12 } }}
       transition={spring}
       aria-label={`Do this first: ${next.title}`}
     >
@@ -114,35 +122,35 @@ export function First({
             {many ? `${t.name}, do this first` : "Do this first"}
           </small>
           <h2>{next.title}</h2>
-          <p>{next.why}</p>
         </header>
         {step && (
           <dl className={cx("facts_")}>
             <div>
-              <dt>Ask</dt>
+              <dt>
+                <Storefront size={17} weight="fill" />
+                <span>Ask</span>
+              </dt>
               <dd>{step.organization}</dd>
             </div>
             {step.cost && (
               <div>
-                <dt>Costs</dt>
+                <dt>
+                  <CurrencyDollar size={17} weight="bold" />
+                  <span>Costs</span>
+                </dt>
                 <dd>{step.cost}</dd>
               </div>
             )}
             {step.allowUntil && step.state === "todo" && (
               <div>
-                <dt>Start today, allow until</dt>
-                <dd>{say(step.allowUntil)}</dd>
+                <dt>
+                  <HourglassMedium size={17} weight="fill" />
+                  <span>Time</span>
+                </dt>
+                <dd>Start today, allow until {say(step.allowUntil)}</dd>
               </div>
             )}
           </dl>
-        )}
-        {source && (
-          <p className={cx("cite")}>
-            <q>{source.quote}</q>{" "}
-            <a href={source.url} target="_blank" rel="noreferrer">
-              Their page, read {say(source.checkedAt)}
-            </a>
-          </p>
         )}
         <div className={cx("acts")}>
           {step?.state === "waiting" ? (
@@ -193,22 +201,51 @@ export function First({
             </>
           )}
         </div>
+        <Tap look="lnk why_b" aria-expanded={why} onClick={() => setWhy(!why)}>
+          Why this first
+          <CaretRight size={15} weight="bold" />
+        </Tap>
+        <AnimatePresence initial={false}>
+          {why && (
+            <m.div
+              className={cx("whyin")}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={spring}
+            >
+              <p>{next.why}</p>
+              {source && (
+                <p className={cx("cite")}>
+                  <q>{source.quote}</q>{" "}
+                  <a href={source.url} target="_blank" rel="noreferrer">
+                    Their page, read {say(source.checkedAt)}
+                  </a>
+                </p>
+              )}
+            </m.div>
+          )}
+        </AnimatePresence>
         {!!rest.length && (
           <div className={cx("then_")}>
-            <h3>The rest of the way</h3>
+            <h3>Then</h3>
             <ol>
               {rest.map((each) => (
-                <li key={each.key} data-state={each.state}>
-                  <i aria-hidden>
+                <m.li
+                  layout="position"
+                  key={each.key}
+                  data-state={each.state}
+                  transition={spring}
+                >
+                  <i
+                    role={each.state === "done" ? "img" : undefined}
+                    aria-label={each.state === "done" ? "Done" : undefined}
+                  >
                     {each.state === "done" && <Check size={13} weight="bold" />}
                   </i>
                   <span>
                     <b>{each.title}</b>
-                    <small>
-                      {[word(each), each.state !== "done" && each.wait]
-                        .filter(Boolean)
-                        .join(". ") || each.organization}
-                    </small>
+                    {word(each) && <small>{word(each)}</small>}
                   </span>
                   {each.state === "waiting" && (
                     <Tap
@@ -224,22 +261,18 @@ export function First({
                       It came through
                     </Tap>
                   )}
-                </li>
+                </m.li>
               ))}
               <li>
                 <i aria-hidden />
                 <span>
                   <b>Sell it</b>
-                  <small>
-                    {(() => {
-                      const n = plan.places.filter(
-                        ({ when }) => when === "now",
-                      ).length;
-                      return n
-                        ? `${n} ${n === 1 ? "place is" : "places are"} taking new makers now`
-                        : "We’ll say when a market opens to new makers";
-                    })()}
-                  </small>
+                  {!!selling && (
+                    <small>
+                      {selling} {selling === 1 ? "place is" : "places are"}{" "}
+                      taking new makers now
+                    </small>
+                  )}
                 </span>
               </li>
             </ol>
@@ -270,6 +303,7 @@ export function FirstPart({
       className={cx("offer first_")}
       initial={{ opacity: 0, y: 26 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -40, transition: { duration: 0.12 } }}
       transition={spring}
     >
       <div className={cx("yb")}>
@@ -279,15 +313,7 @@ export function FirstPart({
             {many ? `${t.name}, do this next` : "Do this next"}
           </small>
           <h2>{n.name}</h2>
-          <p>
-            {n.said}
-            {n.gains.length
-              ? `. It opens ${n.gains.length} more: ${n.gains
-                  .slice(0, 2)
-                  .map((f) => f.title)
-                  .join(", ")}`
-              : ""}
-          </p>
+          {!!n.gains.length && <p>Opens {n.gains.length} more</p>}
         </header>
         <div className={cx("acts")}>
           <Tap look="btn go_" onClick={done}>

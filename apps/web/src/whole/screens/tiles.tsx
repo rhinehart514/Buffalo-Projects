@@ -251,7 +251,7 @@ export function EventTile({
   const e = d.events[i]!,
     p = part(e[4]);
   return (
-    <Tap look={"t te " + p} aria-pressed={on} onClick={open}>
+    <Tap look={dated ? "t te" : "t te " + p} aria-pressed={on} onClick={open}>
       {tag}
       <b className={cx("hr")}>
         {dated ? say(e[3]) : e[4] ? clock(e[4]) : "Time not given"}
@@ -269,12 +269,7 @@ export function MoneyTile({ d, i, on, open, tag }: TP) {
     a = L.AMOUNTS[f.id],
     k = L.DEAL[L.dealOf(f)];
   return (
-    <Tap
-      look="t tm"
-      aria-pressed={on}
-      onClick={open}
-      style={vars({ "--k": k.color })}
-    >
+    <Tap look="t tm" aria-pressed={on} onClick={open}>
       {tag}
       <b className={cx("pay")}>
         {a ? (
@@ -287,19 +282,14 @@ export function MoneyTile({ d, i, on, open, tag }: TP) {
         )}
       </b>
       <span className={cx("ti")}>{f.name}</span>
-      <span className={cx("fx")}>
-        <span>
-          <i className={cx("dot")} />
-          {k.name}
-        </span>
-      </span>
       <span className={cx("by")}>
         <span>
+          {k.name}
           {f.date
-            ? f.when
+            ? `, ${f.when
                 .replace(/^apply by \w+, /, "by ")
-                .replace(/^opens \w+, /, "opens ")
-            : "No deadline"}
+                .replace(/^opens \w+, /, "opens ")}`
+            : ""}
         </span>
       </span>
     </Tap>
@@ -312,9 +302,13 @@ export function PlaceTile({
   open,
   hover,
   tag,
-}: TP & { hover?: (t: string | null) => void }) {
+  sorted,
+}: TP & {
+  hover?: (t: string | null) => void;
+  /** The list it sits in already says it's taking makers. */
+  sorted?: boolean;
+}) {
   const p = d.places[i]!,
-    cost = p.facts.find((x: string[]) => x[0] === "cost"),
     st = p.status;
   return (
     <Tap
@@ -325,27 +319,23 @@ export function PlaceTile({
       onPointerLeave={() => hover?.(null)}
     >
       {tag}
-      <span className={cx("st")}>
-        {st === "taking" ? (
-          <>
-            <Check size={16} weight="bold" />
-            Taking makers
-          </>
-        ) : st === "later" ? (
-          "Opens later"
-        ) : st === "not-now" ? (
-          "Full now"
-        ) : (
-          "Doesn’t say. Ask"
-        )}
-      </span>
       <span className={cx("ti")}>{p.name}</span>
-      <span className={cx("sm")}>
-        {st === "doesnt-say" ? cost?.[1] || p.summary : p.say}
-      </span>
       <span className={cx("by")}>
-        <MapPin size={16} weight="fill" />
         <span>{p.towns[0]}</span>
+        {st !== "doesnt-say" && !(sorted && st === "taking") && (
+          <span className={cx("st")}>
+            {st === "taking" ? (
+              <>
+                <Check size={15} weight="bold" />
+                Taking makers
+              </>
+            ) : st === "later" ? (
+              "Opens later"
+            ) : (
+              "Full now"
+            )}
+          </span>
+        )}
       </span>
     </Tap>
   );
@@ -380,19 +370,15 @@ export function FindTile({
   }
   const K = LOOK[f.kind];
   return (
-    <Tap
-      look="t tx"
-      aria-pressed={on}
-      onClick={open}
-      style={vars({ "--k": K.color })}
-    >
+    <Tap look="t tx" aria-pressed={on} onClick={open}>
       {tag}
-      <span className={cx("st")}>
+      <b className={cx("hr")}>
         <K.icon size={17} weight="fill" />
-        {K.name}
-      </span>
+        {f.when
+          ? `${say(f.when.date)}${f.when.start ? `, ${E.hour(f.when.start)}` : ""}`
+          : f.big || (f.due ? `By ${say(f.due)}` : K.name)}
+      </b>
       <span className={cx("ti")}>{f.title}</span>
-      <span className={cx("sm")}>{f.why}</span>
       <span className={cx("by")}>
         <span>{f.org || f.src.name}</span>
       </span>
@@ -505,16 +491,22 @@ export function Face({
       </div>
     );
   }
-  const n = f.due ? days(day, f.due) : -1;
+  // Something to go to happens on a day. It doesn't close.
+  const by = f.when?.date ?? f.due,
+    n = by ? days(day, by) : -1,
+    away = n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
   return (
     <div className={cx("face fx")} style={vars({ "--k": K.color })}>
       <K.icon className={cx("sky")} size={170} weight="fill" />
       <span className={cx("fdate")}>
-        {f.due ? (
+        {by ? (
           <>
-            <small>Closes</small>
-            <b>{say(f.due)}</b>
-            <i>{n ? `${plural(n, "day")} left` : "today"}</i>
+            <b>{say(by)}</b>
+            <i>
+              {f.when
+                ? away.replace(/^./, (x) => x.toUpperCase())
+                : `Closes ${away}`}
+            </i>
           </>
         ) : (
           <>
@@ -685,21 +677,13 @@ export function Back({
         </>
       )}
       {r && (
-        <>
-          <h4>
-            <Robot size={21} weight="fill" />
-            Your agent gets the same record
-          </h4>
-          <pre>{L.ink(r.call)}</pre>
-          <Tap
-            look="btn"
-            onClick={() =>
-              copy(L.paste(r.call), "Copied. Paste it to your agent")
-            }
-          >
-            Copy it for your agent
-          </Tap>
-        </>
+        <Tap
+          look="btn"
+          onClick={() => copy(L.paste(r.call), "Copied. Paste it to your AI")}
+        >
+          <Robot size={20} weight="fill" />
+          Copy it for your AI
+        </Tap>
       )}
     </div>
   );

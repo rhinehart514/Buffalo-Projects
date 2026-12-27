@@ -21,6 +21,7 @@ import { Say } from "./work";
 import { Dialog } from "@/components/ui/Dialog";
 import { Textarea } from "@/components/ui/Textarea";
 import {
+  ArrowRight,
   ArrowUpRight,
   Check,
   CopySimple,
@@ -281,7 +282,7 @@ export function YesCard({
                 }}
               >
                 <Robot size={19} weight="fill" />
-                My agent can fill it
+                My AI can fill it
               </Tap>
               <Tap look="btn soft ic" aria-label="Not this one" onClick={no}>
                 <X size={19} weight="bold" />
@@ -394,7 +395,7 @@ export function BuildCard({
               .join(", ")}
           </p>
         </header>
-        {b.why && <p className={cx("why_")}>{b.why}</p>}
+        {b.why && !b.rows.length && <p className={cx("why_")}>{b.why}</p>}
         {!!b.rows.length && (
           <table className={cx("pairs")}>
             <thead>
@@ -558,11 +559,8 @@ export const Quiet = ({
     <section className={cx("quiet")}>
       <h2>{some ? "That’s all that needs you" : "Nothing needs you yet"}</h2>
       <p>
-        It went through {n.jobs.toLocaleString("en-US")} jobs, {n.programs} ways
-        to get money and {n.places} places to sell
-        {some
-          ? "."
-          : ". It speaks up when your answers cover what one of them asks."}
+        Checked {n.jobs.toLocaleString("en-US")} jobs, {n.programs} programs and{" "}
+        {n.places} places to sell.
       </p>
     </section>
   );
@@ -575,12 +573,15 @@ export function Record({
   t,
   day,
   copy,
+  telling,
 }: {
   s: State;
   S: (f: (a: State) => State) => void;
   t: Thing;
   day: string;
   copy: Copy;
+  /** They came to say something, so the box is ready to type in. */
+  telling: boolean;
 }) {
   const [w, setW] = useState(""),
     saw = Y.seen(t),
@@ -609,28 +610,6 @@ export function Record({
   return (
     <div className={cx("two rec")}>
       <div className={cx("talk")}>
-        <section className={cx("src2")}>
-          <h3>Let it keep this for you</h3>
-          {t.project ? (
-            <a className={cx("repo")} href={`/projects/${t.project}`}>
-              <GitCommit size={24} weight="bold" />
-              <span>
-                <b>
-                  {saw.length ? "What it’s watching" : "Connect where you work"}
-                </b>
-                <small>GitHub, your site, your shop</small>
-              </span>
-              <ArrowUpRight size={17} weight="bold" />
-            </a>
-          ) : null}
-          <p className={cx("hint_")}>
-            {t.track === "work"
-              ? "Say what you finished, in the box below or to your agent."
-              : t.track === "sell"
-                ? "Say what you sold or made, in the box below or to your agent."
-                : "It keeps one line about each change. It doesn’t keep your code."}
-          </p>
-        </section>
         <form
           className={cx("who")}
           onSubmit={(e) => {
@@ -648,27 +627,44 @@ export function Record({
           }}
         >
           <Blank
+            autoFocus={telling}
             value={w}
             onChange={(e) => setW(e.target.value)}
-            placeholder="What happened?"
-            aria-label="What happened?"
+            placeholder="What did you finish?"
+            aria-label="What did you finish?"
             maxLength={140}
           />
           <Tap type="submit" look="yn" disabled={w.trim().length < 2}>
             Add
           </Tap>
         </form>
-        <Tap
-          look="lnk"
-          onClick={() =>
-            copy(
-              `${t.name}, what happened:\n${l.map((x) => `- ${x.at} ${x.what} (${x.saw ? `seen: ${x.saw.url}` : x.you ? "I said this" : "Buffalo Projects"})`).join("\n")}`,
-              "Copied",
-            )
-          }
-        >
-          Copy all of it
-        </Tap>
+        {t.project && (
+          <a className={cx("repo")} href={`/projects/${t.project}`}>
+            <GitCommit size={22} weight="bold" />
+            <span>
+              <b>{saw.length ? "What it’s watching" : "Connect your work"}</b>
+              <small>GitHub, your site, your shop</small>
+            </span>
+            <ArrowUpRight size={17} weight="bold" />
+          </a>
+        )}
+        <p className={cx("only_you")}>
+          <Lock size={16} weight="fill" />
+          Only you see this
+        </p>
+        {!!l.length && (
+          <Tap
+            look="lnk"
+            onClick={() =>
+              copy(
+                `${t.name}, what happened:\n${l.map((x) => `- ${x.at} ${x.what} (${x.saw ? `seen: ${x.saw.url}` : x.you ? "I said this" : "Buffalo Projects"})`).join("\n")}`,
+                "Copied",
+              )
+            }
+          >
+            Copy all of it
+          </Tap>
+        )}
       </div>
       <div className={cx("tl")}>
         {days.map((x) => (
@@ -704,25 +700,14 @@ export function Record({
                             {y.saw.files ? `, ${y.saw.files} files` : ""}
                             <ArrowUpRight size={13} weight="bold" />
                           </a>
-                        ) : y.you ? (
-                          "You said this"
-                        ) : (
-                          "Here"
-                        )}
+                        ) : null}
                       </small>
                     </div>
-                    {(y.saw || y.you) && (
-                      <span className={cx("vis")}>
-                        <Lock size={15} weight="fill" />
-                        Only you
-                      </span>
-                    )}
                   </li>
                 ))}
             </ol>
           </section>
         ))}
-        {!l.length && <p className={cx("none")}>Nothing yet.</p>}
       </div>
     </div>
   );
@@ -743,9 +728,12 @@ export function RoomCard({
   show: () => void;
 }) {
   const r = Y.room(s, t, day);
+  if (!r.did.length && !r.stuck) {
+    return null;
+  }
   return (
     <section className={cx("roomc")}>
-      <h3>For the next room you’re in</h3>
+      <h3>To show someone in person</h3>
       <div className={cx("facts")}>
         <div>
           <small>Since {say(r.since)}</small>
@@ -766,7 +754,7 @@ export function RoomCard({
             value={r.stuck}
             rows={3}
             maxLength={140}
-            placeholder="One thing you want help with"
+            placeholder="One thing"
             onChange={(e) => {
               const v = e.target.value;
               S((a) => ({ ...a, stuck: { ...a.stuck, [t.id]: v } }));
@@ -775,7 +763,7 @@ export function RoomCard({
         </label>
       </div>
       <Tap look="btn" onClick={show} disabled={!r.did.length && !r.stuck}>
-        Hold it up
+        Show it big
       </Tap>
     </section>
   );
@@ -865,12 +853,15 @@ export function Share({
   me,
   make,
   copy,
+  tell,
 }: {
   s: State;
   S: (f: (a: State) => State) => void;
   t: Thing;
   day: string;
   me: string;
+  /** Takes them to where they say what they finished. */
+  tell: () => void;
   make: ShareLink | null;
   copy: Copy;
 }) {
@@ -905,6 +896,19 @@ export function Share({
     links = (s.links || []).filter((x) => x.t === t.id),
     stuck = s.stuck?.[t.id] || "",
     until = addDays(day, n);
+  if (!all.length && !stuck && !links.length) {
+    return (
+      <div className={cx("fin")}>
+        <h2>Say what you finished, then share it</h2>
+        <div className={cx("acts")}>
+          <Tap look="btn" onClick={tell}>
+            Say it
+            <ArrowRight size={20} weight="bold" />
+          </Tap>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={cx("two share")}>
       <div className={cx("talk")}>
@@ -943,12 +947,6 @@ export function Share({
                   <b>Stuck on: {stuck}</b>
                 </span>
               </Tap>
-            </li>
-          )}
-          {!all.length && !stuck && (
-            <li className={cx("none")}>
-              Your record is empty. Say what you finished, and it can go on a
-              link.
             </li>
           )}
         </ul>

@@ -175,6 +175,7 @@ export function Fit({
   set,
   tile,
   more: foot,
+  also,
 }: {
   d: Data;
   t: Thing;
@@ -183,6 +184,8 @@ export function Fit({
   set: Set_;
   tile: (f: Find) => ReactNode;
   more?: ReactNode;
+  /** What else is open that asks for nothing. */
+  also?: ReactNode;
 }) {
   const work = t.track === "work",
     one_ = work ? "job" : "opening",
@@ -366,9 +369,6 @@ export function Fit({
             k: "all",
             head: "Yes to everything we found",
             l: have,
-            none: said
-              ? "None yet. The next answer may change that."
-              : "Answer one and they start to land here.",
           })}
           {Sec({ k: "ask", head: "Still a question or two", l: left })}
           {Sec({
@@ -379,6 +379,7 @@ export function Fit({
             l: short,
           })}
           {Sec({ k: "silent", head: "They don’t say what they need", l: mute })}
+          {also}
         </div>
       </LayoutGroup>
     </div>
@@ -665,55 +666,40 @@ export function Known({
   go: () => void;
 }) {
   const l = R.known(me, t);
+  if (!l.length) {
+    return null;
+  }
   return (
     <section className={cx("knownb")}>
-      <h3>What your agent would know about you</h3>
-      {l.length ? (
-        <>
-          <ul>
-            {l.map((x) => (
-              <li key={x.key} className={cx(x.v)}>
-                {x.v === "yes" ? (
-                  <Check size={15} weight="bold" />
-                ) : (
-                  <X size={14} weight="bold" />
-                )}
-                <b>{x.name}</b>
-                {x.line && <span>{x.line}</span>}
-              </li>
-            ))}
-          </ul>
-          <div className={cx("acts")}>
-            <Tap
-              look="btn"
-              onClick={() =>
-                copy(R.profile(me, t), "Copied. Paste it to your agent")
-              }
-            >
-              <CopySimple size={20} weight="bold" />
-              Copy for your agent
-            </Tap>
-            <Tap look="btn soft" onClick={go}>
-              Change an answer
-            </Tap>
-          </div>
-          <p className={cx("hint_")}>
-            It stays in this browser until you paste it.
-          </p>
-        </>
-      ) : (
-        <>
-          <p className={cx("none")}>
-            Nothing yet. Answer a few questions and any agent can start from
-            there.
-          </p>
-          <div className={cx("acts")}>
-            <Tap look="btn" onClick={go}>
-              Answer a few
-            </Tap>
-          </div>
-        </>
-      )}
+      <h3>What it knows about you</h3>
+      <ul>
+        {l.map((x) => (
+          <li key={x.key} className={cx(x.v)}>
+            {x.v === "yes" ? (
+              <Check size={15} weight="bold" />
+            ) : (
+              <X size={14} weight="bold" />
+            )}
+            <b>{x.name}</b>
+            {x.line && <span>{x.line}</span>}
+          </li>
+        ))}
+      </ul>
+      <div className={cx("acts")}>
+        <Tap
+          look="btn"
+          onClick={() => copy(R.profile(me, t), "Copied. Paste it to your AI")}
+        >
+          <CopySimple size={20} weight="bold" />
+          Copy for your AI
+        </Tap>
+        <Tap look="btn soft" onClick={go}>
+          Change an answer
+        </Tap>
+      </div>
+      <p className={cx("hint_")}>
+        It stays in this browser until you paste it.
+      </p>
     </section>
   );
 }

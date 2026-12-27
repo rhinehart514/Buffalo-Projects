@@ -1,37 +1,35 @@
 /** The first minute with any project: say what kind of thing it is if we couldn't tell, tap what exists, and watch what that opens. */
-import { AnimatePresence, m } from "motion/react";
+import { m } from "motion/react";
 import type { ReactNode } from "react";
 
 import { cx } from "../cx";
-import type { Find, Thing } from "../model/engine";
+import type { Thing } from "../model/engine";
 import * as K from "../model/projectKinds";
 import { Tap } from "../Tap";
 
-import { Num, spring } from "./bits";
+import { spring } from "./bits";
 import { Glyph } from "./parts";
 
 import { ArrowRight, Check } from "@/icons";
 
 export function Start({
   t,
-  open,
+  list,
   pick,
   toggle,
   done,
-  tile,
   first,
 }: {
   /** What the official rules say comes first, when there are any. */
   first?: ReactNode;
   t: Thing;
-  open: Find[];
+  /** What's open to it now. */
+  list: ReactNode;
   pick: (k: string) => void;
   toggle: (id: string) => void;
   done: () => void;
-  tile: (f: Find) => ReactNode;
 }) {
-  const ps = K.partsOf(t),
-    n = open.length;
+  const ps = K.partsOf(t);
   return (
     <div className={cx(t.kin ? "two begin" : "two begin ask1")}>
       <div className={cx("talk")}>
@@ -93,42 +91,7 @@ export function Start({
           </Tap>
         )}
       </div>
-      <div className={cx("lists")}>
-        {t.kin && (
-          <section>
-            <h3>
-              Open to you now{" "}
-              <em className={cx("big_")}>
-                <Num value={n} />
-              </em>
-            </h3>
-            <div className={cx("grid")}>
-              <AnimatePresence mode="popLayout">
-                {[...open]
-                  .sort(
-                    (a, b) =>
-                      Number(!!b.src.claude) - Number(!!a.src.claude) ||
-                      Number(!!b.near) - Number(!!a.near) ||
-                      Number(!!a.far) - Number(!!b.far),
-                  )
-                  .slice(0, 9)
-                  .map((f) => (
-                    <m.div
-                      key={f.id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.94 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.94 }}
-                      transition={spring}
-                    >
-                      {tile(f)}
-                    </m.div>
-                  ))}
-              </AnimatePresence>
-            </div>
-          </section>
-        )}
-      </div>
+      <div className={cx("lists")}>{t.kin && list}</div>
     </div>
   );
 }

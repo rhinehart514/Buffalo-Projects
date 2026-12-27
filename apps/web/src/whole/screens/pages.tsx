@@ -39,7 +39,6 @@ import {
   CopySimple,
   MapPin,
   Bot as Robot,
-  ShieldCheck,
   X,
 } from "@/icons";
 
@@ -503,9 +502,10 @@ export function Week({ d, ids, on, open, day, sm, fil, set }: P) {
           animate={{ opacity: 1, x: 0 }}
           transition={spring}
         >
-          {wk.map(([x, l]) => (
+          {wk.map(([x, l], n) => (
             <section
               key={x}
+              style={vars({ "--i": String(n) })}
               id={"d" + x}
               className={cx(x === day ? "now" : "")}
             >
@@ -635,7 +635,7 @@ export function Money({ d, ids, fil, set, on, open }: P) {
         </div>
         {need && <i className={cx("needle")} style={{ left: `${u}%` }} />}
         <ul>
-          {list.map((i) => {
+          {list.map((i, at) => {
             const f = d.funding[i]!,
               a = L.AMOUNTS[f.id]!,
               x0 = L.spot(a.lo) * 100,
@@ -648,6 +648,7 @@ export function Money({ d, ids, fil, set, on, open }: P) {
                   onClick={() => open(i)}
                   style={vars({
                     "--k": L.DEAL[L.dealOf(f)].color,
+                    "--i": String(Math.min(at, 14)),
                     "--a": `${x0}%`,
                     "--b": `${100 - x1}%`,
                   })}
@@ -696,10 +697,13 @@ export const Need = ({
   fil,
   set,
   n,
+  count,
 }: {
   fil: Fil;
   set: (f: Partial<Fil>) => void;
   n: number;
+  /** How many there are, until an amount says how many go that far. */
+  count: ReactNode;
 }) => (
   <div className={cx("need")}>
     <h1>
@@ -716,7 +720,9 @@ export const Need = ({
           }}
         />
       ) : (
-        <span className={cx("ghosty")}>$</span>
+        <span className={cx("ghosty")} aria-hidden>
+          $0
+        </span>
       )}
       <Blank
         id="need"
@@ -744,11 +750,13 @@ export const Need = ({
         }}
       />
     </div>
-    <p>
-      {fil.need
-        ? `${n} ${n === 1 ? "goes" : "go"} that far`
-        : "Type it, or slide the line"}
-    </p>
+    {fil.need ? (
+      <p>
+        {n} {n === 1 ? "goes" : "go"} that far
+      </p>
+    ) : (
+      count
+    )}
     {!!fil.need && (
       <Tap
         look="rnd"
@@ -821,7 +829,7 @@ export function Map_({
         aria-label="Places to sell across Western New York"
       >
         <path className={cx("land")} d={LAND} />
-        {pins.map((p) => {
+        {pins.map((p, at) => {
           const on = fil.town === p.t || hover === p.t,
             r = 13 + Math.sqrt(p.n) * 6;
           return (
@@ -846,19 +854,21 @@ export function Map_({
                 }
               }}
             >
-              <circle className={cx("hit")} r={Math.max(34, r + 8)} />
-              <circle className={cx("halo")} r={r + 10} />
-              <circle className={cx("core")} r={r} />
-              {p.n > 1 && (
-                <text className={cx("n")} y="8">
-                  {p.n}
-                </text>
-              )}
-              {(label.has(p.t) || on) && (
-                <text className={cx("nm")} x={r + 9} y="9">
-                  {p.t}
-                </text>
-              )}
+              <g className={cx("up_")} style={vars({ "--i": String(at) })}>
+                <circle className={cx("hit")} r={Math.max(34, r + 8)} />
+                <circle className={cx("halo")} r={r + 10} />
+                <circle className={cx("core")} r={r} />
+                {p.n > 1 && (
+                  <text className={cx("n")} y="8">
+                    {p.n}
+                  </text>
+                )}
+                {(label.has(p.t) || on) && (
+                  <text className={cx("nm")} x={r + 9} y="9">
+                    {p.t}
+                  </text>
+                )}
+              </g>
             </g>
           );
         })}
@@ -873,7 +883,8 @@ export function Places({
   open,
   hover,
 }: P & { hover: (t: string | null) => void }) {
-  const yes = ids.filter((i) => d.places[i]!.status !== "doesnt-say"),
+  const now = ids.filter((i) => d.places[i]!.status === "taking"),
+    later = ids.filter((i) => /later|not-now/.test(d.places[i]!.status)),
     ask = ids.filter((i) => d.places[i]!.status === "doesnt-say"),
     g = (l: number[]) => (
       <div className={cx("grid")}>
@@ -885,16 +896,28 @@ export function Places({
             on={on === i}
             open={() => open(i)}
             hover={hover}
+            sorted
           />
         ))}
       </div>
     );
   return (
     <>
-      {!!yes.length && g(yes)}
+      {!!now.length && (
+        <>
+          <h3>Taking makers now</h3>
+          {g(now)}
+        </>
+      )}
+      {!!later.length && (
+        <>
+          <h3 className={cx("sp")}>Not yet</h3>
+          {g(later)}
+        </>
+      )}
       {!!ask.length && (
         <>
-          <h3 className={cx("sp")}>Their page doesn’t say. Worth a call</h3>
+          <h3 className={cx("sp")}>Doesn’t say if it’s taking makers</h3>
           {g(ask)}
         </>
       )}
@@ -902,12 +925,11 @@ export function Places({
   );
 }
 
-/* ---------- the strip under every list: how fresh it is, what we couldn't read, and the same list as a call ---------- */
+/* ---------- the strip under every list: the box, and the same list as a call ---------- */
 export function Strip({
   k,
   fil,
   d,
-  trust,
   copy,
   mid,
   watch,
@@ -917,30 +939,11 @@ export function Strip({
   k: Rec;
   fil: Fil;
   d: Data;
-  trust: () => void;
   copy: (t: string, then?: string) => void;
 }) {
-  const c = L.callFor(k, fil, d),
-    bad = k === "job" ? d.employers.bad.length : 0;
+  const c = L.callFor(k, fil, d);
   return (
     <footer className={cx("strip")}>
-      <Tap look="fresh_" aria-label="What we read, and when" onClick={trust}>
-        <ShieldCheck size={19} weight="fill" />
-        <span>
-          Read {say(d.read)}
-          {bad ? (
-            <>
-              .{" "}
-              <b>
-                {bad} <span className={cx("wl")}>employers wouldn’t load</span>
-                <span className={cx("ws")}>missing</span>
-              </b>
-            </>
-          ) : (
-            ""
-          )}
-        </span>
-      </Tap>
       {mid}
       {watch && (
         <Tap look="wbtn" aria-pressed={watch.on} onClick={watch.hit}>
@@ -952,9 +955,8 @@ export function Strip({
         aria-label="Copy for your AI"
         onClick={() => copy(L.paste(c), "Copied. Paste it to your AI")}
       >
-        <Robot size={19} weight="fill" />
-        <span>Copy for your AI</span>
-        <CopySimple size={18} weight="bold" />
+        <Robot size={20} weight="fill" />
+        <CopySimple size={17} weight="bold" />
       </Tap>
     </footer>
   );

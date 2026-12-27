@@ -18,7 +18,6 @@ import {
   Check,
   CopySimple,
   HandPalm,
-  Lock,
   Bot as Robot,
   Stop,
 } from "@/icons";
@@ -203,8 +202,7 @@ const APPS: { id: string; name: string; steps: string; text: string }[] = [
   },
 ];
 const TRY = [
-  "Who’s hiring welders around Buffalo, and what do they pay?",
-  "What grants could a food business in Erie County ask about?",
+  "Who’s hiring welders, and what do they pay?",
   "Which markets are taking new makers right now?",
   "What should I do next on my project?",
 ];
@@ -224,7 +222,7 @@ export function AgentPage({
       {top}
       {mid}
       <section className={cx("plug")}>
-        <h3>Use it from your own AI</h3>
+        <h3>Connect it</h3>
         <div className={cx("tw")} role="group">
           {APPS.map((x) => (
             <Tap
@@ -236,7 +234,7 @@ export function AgentPage({
             </Tap>
           ))}
         </div>
-        <p>{a.steps}</p>
+        <p key={a.id}>{a.steps}</p>
         <div className={cx("addr")}>
           <code>{a.text}</code>
           <Tap look="btn" onClick={() => copy(a.text, "Copied")}>
@@ -244,13 +242,17 @@ export function AgentPage({
             Copy
           </Tap>
         </div>
+        <p className={cx("only_you")}>
+          <HandPalm size={18} weight="fill" />
+          It can look things up. Only you publish, apply or send.
+        </p>
         <a
           className={cx("lnk")}
           href="https://buffaloprojects.com/developers"
           target="_blank"
           rel="noreferrer"
         >
-          Every tool, on the live site
+          See every tool
           <ArrowUpRight size={15} weight="bold" />
         </a>
       </section>
@@ -273,35 +275,6 @@ export function AgentPage({
             </li>
           ))}
         </ul>
-      </section>
-      <section className={cx("line3")}>
-        <h3>What it can do, and what only you can</h3>
-        <div className={cx("zones")}>
-          <article>
-            <Check size={24} weight="bold" />
-            <b>Reads on its own</b>
-            <p>
-              Jobs, events, money and places to sell. No account, and it can’t
-              change anything.
-            </p>
-          </article>
-          <article>
-            <Lock size={24} weight="fill" />
-            <b>Keeps your work, once you sign in</b>
-            <p>
-              Your projects and what’s been done. Anything it adds carries its
-              name.
-            </p>
-          </article>
-          <article className={cx("you")}>
-            <HandPalm size={24} weight="fill" />
-            <b>Only you</b>
-            <p>
-              Publish. Send an application. Say yes to a step. Change who’s on a
-              team.
-            </p>
-          </article>
-        </div>
       </section>
     </div>
   );

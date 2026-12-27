@@ -55,37 +55,37 @@ export const LOOK: Record<
     yes: "I want it",
   },
   sell: {
-    color: "var(--sky-mint-88)",
-    name: "Could sell it",
+    color: "var(--sky-blue-82)",
+    name: "Place to sell",
     icon: Storefront,
     yes: "Ask them",
   },
   buyer: {
-    color: "var(--sky-mint-88)",
+    color: "var(--sky-blue-82)",
     name: "Might want one",
     icon: Student,
     yes: "Ask them",
   },
   money: {
-    color: "var(--sky-violet-81)",
+    color: "var(--sky-blue-82)",
     name: "Money",
     icon: CurrencyDollar,
     yes: "See what they ask",
   },
   room: {
-    color: "var(--sky-coral-79)",
-    name: "Be in the room",
+    color: "var(--sky-blue-82)",
+    name: "Meet people",
     icon: UsersThree,
     yes: "I’ll go",
   },
   step: {
-    color: "var(--sky-violet-81)",
-    name: "Do this first",
+    color: "var(--sky-blue-82)",
+    name: "To do",
     icon: Scales,
     yes: "Show me",
   },
   tech: {
-    color: "var(--sky-violet-81)",
+    color: "var(--sky-blue-82)",
     name: "New this month",
     icon: Lightning,
     yes: "Try it",
@@ -113,7 +113,6 @@ export const REC: [Rec, string][] = [
     "I make hot sauce",
     "Looking for a welding job, no nights",
     "I play in a band",
-    "An app for tutoring kids",
   ];
 export const say = (d: string) =>
     new Date(d + "T12:00").toLocaleDateString("en-US", {
@@ -1052,7 +1051,7 @@ export function Room({
                   }}
                 >
                   <CopySimple size={20} weight="bold" />
-                  Copy for your agent
+                  Copy for your AI
                 </Tap>
                 {later}
               </div>
@@ -1094,7 +1093,7 @@ export function Room({
               <div className={cx("also")}>
                 <Tap onClick={() => pass("Your agent")}>
                   <Robot size={20} weight="fill" />
-                  Give it to my agent
+                  Give it to my AI
                 </Tap>
                 <Tap onClick={() => setWho("")}>
                   <UserPlus size={20} weight="fill" />

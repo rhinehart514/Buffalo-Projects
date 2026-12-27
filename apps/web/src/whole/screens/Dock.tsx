@@ -445,7 +445,6 @@ export function Dock({
           aria-expanded={on}
           aria-controls="dl"
         />
-        {!hero && !on && <kbd>⌘K</kbd>}
         {on && q && (
           <Tap
             type="button"

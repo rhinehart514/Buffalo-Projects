@@ -317,7 +317,11 @@
 }
 
 /* Peek putting its record in the address is not a move between pages: the
-   page holds still and Peek draws its own motion (ProjectsTable). */
+   page holds still and Peek draws its own motion (ProjectsTable). The whole
+   app is one screen that moves by itself, so the page never fades over it. */
+:root:has(#whole)::view-transition-group(*),
+:root:has(#whole)::view-transition-old(*),
+:root:has(#whole)::view-transition-new(*),
 :root[data-peek-address]::view-transition-group(*),
 :root[data-peek-address]::view-transition-old(*),
 :root[data-peek-address]::view-transition-new(*) {

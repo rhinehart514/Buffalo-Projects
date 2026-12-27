@@ -108,7 +108,7 @@ export function Editor({
             }
           }}
           placeholder="Say anything"
-          aria-label="Type to your agent"
+          aria-label="Type to your AI"
           autoComplete="off"
           spellCheck={false}
         />

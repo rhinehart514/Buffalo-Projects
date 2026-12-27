@@ -30,7 +30,7 @@ import { FIRE, RC, SUN, World, type Body, type Tower } from "../sky/world";
 import { Blank, Tap } from "../Tap";
 
 import { AgentPage, ask as askRun, RunView, type Run } from "./agent";
-import { spring, useSize } from "./bits";
+import { Num, spring, useSize } from "./bits";
 import { Start } from "./build";
 import { Dock, KIND, Sentence, actWords } from "./Dock";
 import { Editor, type Ln } from "./Editor";
@@ -79,6 +79,7 @@ import {
   ArrowUpRight,
   Briefcase,
   CalendarBlank,
+  CaretRight,
   Check,
   CurrencyDollar,
   Eye,
@@ -98,12 +99,12 @@ import type { Plan } from "@/plan/contracts";
 SUN.splice(0, 3, 0.66, 0.9, 1);
 FIRE[0].splice(0, 3, 0.25, 0.55, 1);
 FIRE[1].splice(0, 3, 0.65, 0.43, 0);
-RC.event.splice(0, 3, 0.98, 0.78, 0.9);
+RC.event.splice(0, 3, 0.72, 0.87, 1);
 RC.program.splice(
   0,
   3,
-  0.78,
-  0.7,
+  0.66,
+  0.8,
   1,
 ); /* one blue: what lights up is a brighter sky, not yellow */
 
@@ -142,7 +143,6 @@ const PLACES: Place[] = [
 const HOME: { slug: string; name: string; icon: Icon }[] = [
   { slug: "today", name: "Today", icon: Sun },
   { slug: "waiting", name: "Waiting", icon: HourglassMedium },
-  { slug: "agent", name: "In your tools", icon: Robot },
 ];
 type Side =
   | { v: "rec"; f: Find; t: Thing }
@@ -156,11 +156,22 @@ const HELLO: Ln[] = [
     text: "Listening while you work. Say what you want, what you finished, or what you’re stuck on.",
   },
 ];
-type Tab = "next" | "open" | "log" | "page";
+type Tab = "next" | "log" | "page";
 /** Where the new app lives until it takes over the site's own addresses. */
 const BASE = "/new";
 const SIGN_IN = `/signin?redirect=${encodeURIComponent(BASE)}`;
 const NONE: Find[] = [];
+/** What the question page already sorts by your answers. */
+const JOBS: Kind[] = ["job"],
+  ASKS: Kind[] = ["sell", "money"],
+  NOTHING: Kind[] = [];
+/** What they said it is, without its name said twice. */
+const saidOf = ({ name, said }: Thing) => {
+  const rest = said.toLowerCase().startsWith(`${name.toLowerCase()}, `)
+    ? said.slice(name.length + 2)
+    : said;
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+};
 const slugOfPath = (path: string) =>
   decodeURIComponent(path.slice(BASE.length + 1));
 
@@ -187,6 +198,40 @@ const Tabs = <T extends string>({
       </Tap>
     ))}
   </div>
+);
+/** One row of the sidebar. The white behind the open one slides to wherever you go next. */
+const Item = ({
+  to,
+  icon,
+  name,
+  n,
+  hotN,
+  at,
+  go,
+}: {
+  to: string;
+  icon: ReactNode;
+  name: string;
+  n?: number;
+  hotN?: boolean;
+  /** Where they are now. */
+  at: string;
+  go: (to: string) => void;
+}) => (
+  <Tap
+    look={"item" + (hotN ? " hotn" : "")}
+    aria-current={at === to ? "page" : undefined}
+    onClick={() => go(to)}
+  >
+    {at === to && <m.i layoutId="here" transition={spring} />}
+    {icon}
+    <span>{name}</span>
+    {!!n && (
+      <em>
+        <Num value={n} />
+      </em>
+    )}
+  </Tap>
 );
 const Line = ({
   badge,
@@ -241,6 +286,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     ),
     [side, setSide] = useState<Side[]>([]),
     [tab, setTab] = useState<Tab>("next"),
+    [telling, setTelling] = useState(false),
     ask_ = useRef<HTMLInputElement>(null),
     [thinkL, think] = useState<Set<string> | null>(null),
     [held, hold] = useState<string | null>(null),
@@ -838,7 +884,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
         a,
         th.id,
         st === "given"
-          ? `Gave ${f.title} to ${to === "Your agent" ? "your agent" : to}`
+          ? `Gave ${f.title} to ${to === "Your agent" ? "your AI" : to}`
           : f.go === "room"
             ? `Going to ${f.title}`
             : f.go === "ask"
@@ -858,7 +904,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
       text:
         st === "given"
           ? to === "Your agent"
-            ? "Copied. Send it to your agent"
+            ? "Copied. Paste it to your AI"
             : `Copied. Send it to ${to}`
           : f.go === "room"
             ? "You’re going"
@@ -872,7 +918,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
       log: note(
         a,
         th.id,
-        `${o.to === "Your agent" ? "Your agent" : o.to} sent ${o.title}`,
+        `${o.to === "Your agent" ? "Your AI" : o.to} sent ${o.title}`,
         o.kind,
       ),
     }));
@@ -1003,19 +1049,21 @@ export function App({ d, day, first, save, account, share }: AppProps) {
 
   const minePlan = mine && plans[mine.id],
     planCard = (x: Thing, plan: Plan) => (
-      <First
-        key={x.id}
-        plan={plan}
-        t={x}
-        many={page === "today" && s.things.length > 1}
-        open={(key) => {
-          const f = find(`${x.id}/${key}`);
-          if (f) {
-            visit(f, x);
-          }
-        }}
-        mark={(key, o) => stepped(x, key, o)}
-      />
+      <AnimatePresence key={x.id} mode="wait">
+        <First
+          key={plan.next?.key}
+          plan={plan}
+          t={x}
+          many={page === "today" && s.things.length > 1}
+          open={(key) => {
+            const f = find(`${x.id}/${key}`);
+            if (f) {
+              visit(f, x);
+            }
+          }}
+          mark={(key, o) => stepped(x, key, o)}
+        />
+      </AnimatePresence>
     );
   /* asking. Each call lands on the page it is about, with the same filters a person would set */
   const askIt = (q_: string) => {
@@ -1344,65 +1392,44 @@ export function App({ d, day, first, save, account, share }: AppProps) {
       ))}
     </div>
   );
-  const Item = ({
-    to,
-    icon,
-    name,
-    n,
-    hotN,
-  }: {
-    to: string;
-    icon: ReactNode;
-    name: string;
-    n?: number;
-    hotN?: boolean;
-  }) => (
-    <Tap
-      look={"item" + (hotN ? " hotn" : "")}
-      aria-current={
-        (page === "home" ? "" : page === "today" ? "today" : slug) === to
-          ? "page"
-          : undefined
+  const at = page === "home" ? "" : page === "today" ? "today" : slug,
+    to_ = (to: string) => {
+      if (to.startsWith("mine-")) {
+        S((a) => ({ ...a, on: to.slice(5) }));
       }
-      onClick={() => {
-        if (to.startsWith("mine-")) {
-          S((a) => ({ ...a, on: to.slice(5) }));
-        }
-        setTab("next");
-        go(to);
-      }}
-    >
-      {icon}
-      <span>{name}</span>
-      {!!n && <em>{n.toLocaleString("en-US")}</em>}
-    </Tap>
-  );
+      setTab("next");
+      go(to);
+    };
   const bar = (
     <aside className={cx("bar")}>
       <Tap look="logo" onClick={() => go(s.things.length ? "today" : "home")}>
         <RocketMark />
         <span>Buffalo Projects</span>
       </Tap>
-      <nav aria-label="Main">
-        <div>
-          {HOME.map((h) => (
-            <Item
-              key={h.slug}
-              to={h.slug}
-              icon={<h.icon size={20} weight="fill" />}
-              name={h.name}
-              n={
-                h.slug === "waiting"
-                  ? out
-                  : h.slug === "today"
-                    ? yeses_.length
-                    : undefined
-              }
-              hotN
-            />
-          ))}
-        </div>
-        <div>
+      <m.nav aria-label="Main" layoutScroll>
+        <m.div layout="position" transition={spring}>
+          {HOME.filter((h) => h.slug !== "waiting" || !!waits.length).map(
+            (h) => (
+              <Item
+                at={at}
+                go={to_}
+                key={h.slug}
+                to={h.slug}
+                icon={<h.icon size={20} weight="fill" />}
+                name={h.name}
+                n={
+                  h.slug === "waiting"
+                    ? out
+                    : h.slug === "today"
+                      ? yeses_.length
+                      : undefined
+                }
+                hotN
+              />
+            ),
+          )}
+        </m.div>
+        <m.div layout="position" transition={spring}>
           <h2>
             Yours
             <Tap
@@ -1412,20 +1439,34 @@ export function App({ d, day, first, save, account, share }: AppProps) {
               <Plus size={16} weight="bold" />
             </Tap>
           </h2>
-          {s.things.map((x) => (
-            <Item
-              key={x.id}
-              to={"mine-" + x.id}
-              icon={<Glyph t={x} s={20} />}
-              name={x.name}
-              n={opens[x.id]?.length}
-            />
-          ))}
-        </div>
-        <div>
+          <AnimatePresence initial={false} mode="popLayout">
+            {s.things.map((x) => (
+              <m.div
+                key={x.id}
+                layout="position"
+                initial={{ opacity: 0, x: -18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18, transition: { duration: 0.14 } }}
+                transition={spring}
+              >
+                <Item
+                  at={at}
+                  go={to_}
+                  to={"mine-" + x.id}
+                  icon={<Glyph t={x} s={20} />}
+                  name={x.name}
+                  n={opens[x.id]?.length}
+                />
+              </m.div>
+            ))}
+          </AnimatePresence>
+        </m.div>
+        <m.div layout="position" transition={spring}>
           <h2>Buffalo</h2>
           {PLACES.map((p) => (
             <Item
+              at={at}
+              go={to_}
               key={p.slug}
               to={p.slug}
               icon={<p.icon size={20} weight="fill" />}
@@ -1433,9 +1474,9 @@ export function App({ d, day, first, save, account, share }: AppProps) {
               n={counts[p.rec]}
             />
           ))}
-        </div>
+        </m.div>
         {!!s.watch.length && (
-          <div>
+          <m.div layout="position" transition={spring}>
             <h2>Watching</h2>
             {s.watch.map((w) => (
               <Tap
@@ -1458,9 +1499,16 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                 )}
               </Tap>
             ))}
-          </div>
+          </m.div>
         )}
-      </nav>
+      </m.nav>
+      <Item
+        at={at}
+        go={to_}
+        to="agent"
+        icon={<Robot size={20} weight="fill" />}
+        name="Your AI"
+      />
       <a className={cx("item sand")} href={account || SIGN_IN}>
         <GearSix size={20} weight="fill" />
         <span>{account ? "Account" : "Sign in"}</span>
@@ -1488,7 +1536,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
           ["today", "Today", Sun, "today"],
           ["mine", "Yours", RocketMark, t ? "mine-" + t.id : "today"],
           ["place", "Buffalo", Briefcase, place?.slug || "jobs"],
-          ["agent", "Tools", Robot, "agent"],
+          ["agent", "Your AI", Robot, "agent"],
         ] as const
       ).map(([k, l, I, to]) => (
         <Tap
@@ -1573,7 +1621,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
       mine: [
         mine?.name || "",
         mine && mine.said.toLowerCase() !== mine.name.toLowerCase()
-          ? mine.said
+          ? saidOf(mine)
           : "",
       ],
       place: [
@@ -1581,12 +1629,44 @@ export function App({ d, day, first, save, account, share }: AppProps) {
         place
           ? isOn
             ? `${ids.length.toLocaleString("en-US")} of ${counts[kind].toLocaleString("en-US")}`
-            : `${counts[kind].toLocaleString("en-US")} open`
+            : kind === "program"
+              ? plural(counts[kind], "program")
+              : kind === "place"
+                ? plural(counts[kind], "place")
+                : `${counts[kind].toLocaleString("en-US")} open, read ${say(d.read)}`
           : "",
       ],
-      agent: ["In your tools", "The same record, without coming here."],
+      agent: ["Your AI", ""],
       home: ["", ""],
     }),
+  );
+  const openings = (without = NOTHING) =>
+    mine && (
+      <Openings
+        key={mine.id}
+        d={d}
+        t={mine}
+        s={s}
+        day={day}
+        on={rec?.id}
+        without={without}
+        open={(f) => visit(f, mine)}
+      />
+    );
+  /* how many, and the way to what was read and what wouldn't load */
+  const countLine = (
+    <Tap look="count_ read_" onClick={() => show_({ v: "trust", k: kind })}>
+      <span>
+        {isOn ? (
+          <>
+            <Num value={ids.length} /> of {counts[kind].toLocaleString("en-US")}
+          </>
+        ) : (
+          HEAD.get("place")![1]
+        )}
+      </span>
+      <CaretRight size={15} weight="bold" />
+    </Tap>
   );
   const waitRow = ({ k, o, t: th }: (typeof waits)[number], head: string) => {
     const f = find(k);
@@ -1714,7 +1794,12 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                   </div>
                 )}
                 {place?.rec === "program" ? (
-                  <Need fil={fil} set={setF_} n={ids.length} />
+                  <Need
+                    fil={fil}
+                    set={setF_}
+                    n={ids.length}
+                    count={countLine}
+                  />
                 ) : (
                   <m.div
                     className={cx("title")}
@@ -1759,7 +1844,12 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                       !(
                         page === "mine" &&
                         !!((s.want?.[mine!.id] || []) as Part[]).length
-                      ) && <p className={cx("count_")}>{HEAD.get(page)![1]}</p>}
+                      ) &&
+                      (place ? (
+                        countLine
+                      ) : (
+                        <p className={cx("count_")}>{HEAD.get(page)![1]}</p>
+                      ))}
                     {place && (
                       <Sentence
                         d={d}
@@ -1886,12 +1976,12 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                     on={tab}
                     set={(k) => {
                       setTab(k);
+                      setTelling(false);
                       setSlim(false);
                       shut();
                     }}
                     list={[
                       ["next", "Next"],
-                      ["open", "Open", opened.length],
                       ["log", "Record"],
                       ["page", "Share"],
                     ]}
@@ -2193,81 +2283,6 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                           </div>
                         </section>
                       )}
-                      {maker ? (
-                        <section>
-                          <h3>
-                            {s.things.length > 1
-                              ? `${bt!.name}, next`
-                              : "Do next"}
-                          </h3>
-                          <ul className={cx("lines")}>
-                            {E.next(d, bt!, day)
-                              .filter(
-                                (m) =>
-                                  m.gains.length &&
-                                  // Its plan already says these, with dates.
-                                  !(
-                                    plans[bt!.id] &&
-                                    /^(?:food|tax|biz|sales)$/.test(m.id)
-                                  ),
-                              )
-                              .slice(0, 4)
-                              .map((m) => (
-                                <Line
-                                  key={m.id}
-                                  badge={
-                                    <span className={cx("tile")}>
-                                      <Glyph t={bt!} />
-                                    </span>
-                                  }
-                                  title={m.name}
-                                  sub={m.said}
-                                  open={() => {
-                                    setTab("next");
-                                    go("mine-" + bt!.id);
-                                    setSel(m.id);
-                                  }}
-                                  end={
-                                    <em className={cx("end plus")}>
-                                      opens {m.gains.length}
-                                    </em>
-                                  }
-                                />
-                              ))}
-                          </ul>
-                        </section>
-                      ) : (
-                        <section>
-                          <h3>Next steps</h3>
-                          <ul className={cx("lines")}>
-                            {s.things.map((x) => {
-                              const m = E.next(d, x, day)[0];
-                              return m && m.gains.length ? (
-                                <Line
-                                  key={x.id}
-                                  badge={
-                                    <span className={cx("tile")}>
-                                      <Glyph t={x} />
-                                    </span>
-                                  }
-                                  title={m.name}
-                                  sub={x.name}
-                                  open={() => {
-                                    S((a) => ({ ...a, on: x.id }));
-                                    setTab("next");
-                                    go("mine-" + x.id);
-                                  }}
-                                  end={
-                                    <em className={cx("end plus")}>
-                                      +{m.gains.length}
-                                    </em>
-                                  }
-                                />
-                              ) : null;
-                            })}
-                          </ul>
-                        </section>
-                      )}
                     </div>
                   </div>
                 )}
@@ -2298,6 +2313,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                         />
                       )
                     }
+                    also={openings(mine.track === "work" ? JOBS : ASKS)}
                     more={
                       mine.track !== "work" &&
                       !!nexts.filter((m) => m.get).length && (
@@ -2341,9 +2357,15 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                   )}
                 {page === "mine" && mine && tab === "next" && starting && (
                   <Start
-                    first={minePlan ? planCard(mine, minePlan) : undefined}
+                    first={
+                      minePlan ? (
+                        planCard(mine, minePlan)
+                      ) : productOf(mine) && minePlan === undefined ? (
+                        <FirstSoon t={mine} />
+                      ) : undefined
+                    }
                     t={mine}
-                    open={opened}
+                    list={openings()}
                     pick={(k) =>
                       change(mine.id, (x) =>
                         k
@@ -2367,14 +2389,6 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                       change(mine.id, (x) => ({ ...x, told: true }));
                       go("today");
                     }}
-                    tile={(f) => (
-                      <FindTile
-                        d={d}
-                        f={f}
-                        on={rec?.id === f.id}
-                        open={() => visit(f, mine)}
-                      />
-                    )}
                   />
                 )}
                 {page === "mine" &&
@@ -2400,7 +2414,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                               >
                                 <span>
                                   <b>{m.name}</b>
-                                  <small>{m.said}</small>
+                                  {cur?.id === m.id && <small>{m.said}</small>}
                                 </span>
                                 {!!m.gains.length && <em>+{m.gains.length}</em>}
                               </Tap>
@@ -2437,91 +2451,67 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                         </div>
                       </div>
                       <div className={cx("lists")}>
-                        <section className={cx(cur!.gains.length ? "" : "nil")}>
-                          <h3>And it opens</h3>
+                        <section>
+                          <h3>
+                            {cur!.gains.length ? "This opens" : "Asks for it"}
+                          </h3>
                           <div className={cx("grid")} key={cur!.id}>
-                            {cur!.gains.slice(0, 30).map((f, i) => (
-                              <m.div
-                                key={f.id}
-                                initial={{ opacity: 0, y: 18 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{
-                                  delay: Math.min(i, 8) * 0.04,
-                                  ...spring,
-                                }}
-                              >
-                                <FindTile
-                                  d={d}
-                                  f={f}
-                                  on={rec?.id === f.id}
-                                  open={() => visit(f, mine)}
-                                />
-                              </m.div>
-                            ))}
-                          </div>
-                          {!cur!.gains.length && !wants_(cur!.id).length && (
-                            <p className={cx("none")}>
-                              Nothing on the record asks for this yet.
-                            </p>
-                          )}
-                        </section>
-                        {!!wants_(cur!.id).length && (
-                          <section>
-                            <h3>Asks for it</h3>
-                            <div className={cx("grid")}>
-                              {wants_(cur!.id).map((f) => (
-                                <FindTile
+                            {(cur!.gains.length ? cur!.gains : wants_(cur!.id))
+                              .slice(0, 6)
+                              .map((f, i) => (
+                                <m.div
                                   key={f.id}
-                                  d={d}
-                                  f={f}
-                                  on={rec?.id === f.id}
-                                  open={() => visit(f, mine)}
-                                />
+                                  initial={{ opacity: 0, y: 18 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{
+                                    delay: Math.min(i, 8) * 0.04,
+                                    ...spring,
+                                  }}
+                                >
+                                  <FindTile
+                                    d={d}
+                                    f={f}
+                                    on={rec?.id === f.id}
+                                    open={() => visit(f, mine)}
+                                  />
+                                </m.div>
                               ))}
-                            </div>
-                          </section>
-                        )}
+                          </div>
+                        </section>
+                        {openings()}
                       </div>
                     </div>
                   ) : (
-                    <div className={cx("fin")}>
-                      <h2>
-                        {mine.track === "hire"
-                          ? "Say who you need"
-                          : opened.length
-                            ? "Nothing’s in the way"
-                            : "All of it is done"}
-                      </h2>
-                      <div className={cx("acts")}>
-                        <Tap
-                          look="btn"
-                          onClick={() => {
-                            const p = opened.find((f) => f.kind === "post");
-                            if (p) {
-                              visit(p, mine);
-                            } else {
-                              setTab("open");
-                            }
-                          }}
-                        >
-                          {mine.track === "hire"
-                            ? "Write the job"
-                            : "See what’s open"}
-                          <ArrowRight size={20} weight="bold" />
-                        </Tap>
-                      </div>
-                    </div>
+                    <>
+                      {(mine.track === "hire" || !opened.length) && (
+                        <div className={cx("fin")}>
+                          <h2>
+                            {mine.track === "hire"
+                              ? "Say who you need"
+                              : "All of it is done"}
+                          </h2>
+                          {mine.track === "hire" &&
+                            opened.some((f) => f.kind === "post") && (
+                              <div className={cx("acts")}>
+                                <Tap
+                                  look="btn"
+                                  onClick={() =>
+                                    visit(
+                                      opened.find((f) => f.kind === "post")!,
+                                      mine,
+                                    )
+                                  }
+                                >
+                                  Write the job
+                                  <ArrowRight size={20} weight="bold" />
+                                </Tap>
+                              </div>
+                            )}
+                        </div>
+                      )}
+                      {openings()}
+                    </>
                   ))}
-                {page === "mine" && mine && tab === "open" && (
-                  <Openings
-                    key={mine.id}
-                    d={d}
-                    t={mine}
-                    s={s}
-                    day={day}
-                    open={(f) => visit(f, mine)}
-                  />
-                )}
                 {page === "mine" && mine && tab === "log" && (
                   <>
                     <RoomCard
@@ -2531,7 +2521,14 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                       day={day}
                       show={() => hold(mine.id)}
                     />
-                    <Log s={s} S={S} t={mine} day={day} copy={copy} />
+                    <Log
+                      s={s}
+                      S={S}
+                      t={mine}
+                      day={day}
+                      copy={copy}
+                      telling={telling}
+                    />
                   </>
                 )}
                 {page === "mine" && mine && tab === "page" && F && (
@@ -2544,6 +2541,10 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                       me={s.me["your name"] || ""}
                       make={share}
                       copy={copy}
+                      tell={() => {
+                        setTab("log");
+                        setTelling(true);
+                      }}
                     />
                     {mine.track !== "work" && mine.track !== "hire" && (
                       <section className={cx("hand")}>
@@ -2686,7 +2687,6 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                   fil={eff}
                   d={d}
                   copy={copy}
-                  trust={() => show_({ v: "trust", k: kind })}
                   mid={dock()}
                   watch={
                     dq && ids.length
@@ -2698,7 +2698,9 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                   }
                 />
               )}
-              {!place && <div className={cx("dockbar")}>{dock()}</div>}
+              {!place && !(page === "mine" && tab !== "next") && (
+                <div className={cx("dockbar")}>{dock()}</div>
+              )}
             </section>
           )}
         </main>
@@ -2913,9 +2915,14 @@ export function App({ d, day, first, save, account, share }: AppProps) {
             <m.div
               className={cx("toast")}
               role="status"
-              initial={{ y: 30, opacity: 0 }}
+              initial={{ y: sm ? -30 : 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{
+                y: sm ? -30 : 30,
+                opacity: 0,
+                transition: { duration: 0.16 },
+              }}
+              transition={spring}
             >
               {toast.text}
               {toast.undo && (
