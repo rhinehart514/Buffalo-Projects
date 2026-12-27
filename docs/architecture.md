@@ -4,18 +4,9 @@ Who owns what in `apps/web/src`, and the rules that keep data true, private and 
 
 Paths are under `apps/web/src` unless they start with `apps/`, `packages/` or `scripts/`.
 
-## Areas and priorities
+## Harm comes first
 
-Pick one lead area by the outcome that changes. The entries below locate the code. A shared dependency can help several areas without taking over the work.
-
-1. **P0 · Protect people and the public record.** Interrupt other work for exposed private data, lost records, ignored opt-outs, unsupported published facts or an outage of a core path. Contain the harm and verify recovery.
-2. **P1 · Test the current [product bet](product.md#bets).** Builders leads while the question is whether people keep projects current for four straight weeks. Work in another area takes the same priority when it directly blocks that outcome.
-3. **P2 · Remove a measured bottleneck.** Name the failed task, recurring manual work or rising cost and the measure that should improve. Recheck it after the change.
-4. **P3 · Defer expansion.** Revisit a new channel, service or workflow when demand or a repeated constraint justifies it.
-
-Builders leads P1 for the current bet. Across the other nine areas, start measured improvements at P2 and new bets at P3. Impact overrides these defaults in every area.
-
-For example, if a connected source stops updating private projects, Builders leads the repair across the reader, site and agent. If the reader exposes another person's data, the same work becomes P0. A request for another connector starts at P3.
+Interrupt other work for exposed private data, lost records, ignored opt-outs, unsupported published facts or an outage of a core path. Contain the harm and verify recovery. Everything else follows what was asked for: no area outranks another, and the current [bet](product.md#bets) doesn't rank work.
 
 ## Domains
 

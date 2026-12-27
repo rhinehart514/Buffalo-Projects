@@ -474,7 +474,7 @@ Refresh-time checks that complement it:
 
 ## Agent eval
 
-`node scripts/agent-eval/run.mjs` runs the real Claude Code on the mistakes our agents keep making and grades what it did with today's `AGENTS.md`, skills and scripts. Run the cases a change should move before and after changing any of those. It spends the operator's Claude allowance, so CI doesn't run it. How to run it and add a case: [its README](../scripts/agent-eval/README.md).
+`node scripts/agent-eval/run.mjs` runs the real Claude Code on the mistakes our agents keep making and grades what it did with today's `AGENTS.md`, skills and scripts. Run the cases a change should move before and after changing any of those. It spends the operator's Claude allowance, so CI doesn't run it. How to run it and add a case: [its README](../scripts/agent-eval/README.md). Longer conversations a person judges sit beside it, and [evaluations](agents/EVALS.md) says which to use.
 
 ## Inbox
 

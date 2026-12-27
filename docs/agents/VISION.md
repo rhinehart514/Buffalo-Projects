@@ -1,6 +1,6 @@
 # What would change for someone in Buffalo?
 
-Read the [mission and hard limits](../product.md) when a decision affects who we serve, what we promise or what we can share. Keep the current bet separate from the mission.
+Read the [direction](../product.md#direction) first: it says what this is for and what lasts. Read the [mission](../product.md#mission-and-vision) and [hard limits](../product.md#hard-limits) when a decision affects who we serve, what we promise or what we can share. Keep the current bet separate from the mission.
 
 For a substantial product decision, work through one person's next move.
 
