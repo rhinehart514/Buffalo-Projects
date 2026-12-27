@@ -1443,29 +1443,26 @@ export async function readWaiting(
     checkInSnap,
     deliveredLines,
   ] = await Promise.all([
-      handoffs(db)
-        .where("waitingOn", "array-contains", holder)
-        .limit(500)
-        .get(),
-      actor.kind === "agent"
-        ? openOnes.where("assignee", "==", mine).limit(500).get()
-        : null,
-      openOnes.where("asker", "==", mine).limit(500).get(),
-      !options.since
-        ? null
-        : actor.kind === "agent"
-          ? finishedSince(db, mine, options.since)
-          : handoffs(db)
-              .where("involved", "array-contains", holder)
-              .limit(500)
-              .get(),
-      handoffs(db)
-        .where("assignee", "==", `p:${holder}`)
-        .where("checkIn.accepted", "==", true)
-        .limit(500)
-        .get(),
-      readDelivered(db, holder),
-    ]);
+    handoffs(db).where("waitingOn", "array-contains", holder).limit(500).get(),
+    actor.kind === "agent"
+      ? openOnes.where("assignee", "==", mine).limit(500).get()
+      : null,
+    openOnes.where("asker", "==", mine).limit(500).get(),
+    !options.since
+      ? null
+      : actor.kind === "agent"
+        ? finishedSince(db, mine, options.since)
+        : handoffs(db)
+            .where("involved", "array-contains", holder)
+            .limit(500)
+            .get(),
+    handoffs(db)
+      .where("assignee", "==", `p:${holder}`)
+      .where("checkIn.accepted", "==", true)
+      .limit(500)
+      .get(),
+    readDelivered(db, holder),
+  ]);
   const accepted = parsed(checkInSnap).map(({ handoff }) => handoff);
   const byId = new Map(accepted.map((handoff) => [handoff.id, handoff]));
   for (const snap of [personSnap, assignedSnap, askedSnap, changedSnap]) {

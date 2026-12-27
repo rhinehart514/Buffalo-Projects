@@ -27,7 +27,10 @@ async function withClient<T>(
     await Promise.all([client.close(), server.close()]);
   }
 }
-const search = async (open: string, question: Record<string, string | number>) =>
+const search = async (
+  open: string,
+  question: Record<string, string | number>,
+) =>
   withClient(open, async (client) =>
     client.callTool({ name, arguments: question }),
   );
@@ -55,7 +58,10 @@ describe("search_funding, either way", () => {
     { programId: "luminate-ny-cohort-10" },
     { programId: "gone" },
   ])("answers %j the same, without an amount", async (question) => {
-    const [off, on] = [await search("", question), await search(name, question)];
+    const [off, on] = [
+      await search("", question),
+      await search(name, question),
+    ];
     expect(off.isError).toBeFalsy();
     expect(searchFundingMcpOutputSchema.parse(on.structuredContent)).toEqual(
       searchFundingMcpOutputSchema.parse(off.structuredContent),

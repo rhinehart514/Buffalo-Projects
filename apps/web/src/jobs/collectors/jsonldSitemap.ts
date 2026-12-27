@@ -109,7 +109,10 @@ export function sitemapPostings(
     throw new CollectorError("Sitemap is not a urlset", "invalid_response");
   }
   return postingsAt(
-    xmlChildren(root, "url").map((entry) => xmlChildText(entry, "loc")),
+    xmlChildren(root, "url").map((entry) => ({
+      address: xmlChildText(entry, "loc"),
+      lastmod: xmlChildText(entry, "lastmod"),
+    })),
     origin,
     pattern,
   );
@@ -117,13 +120,13 @@ export function sitemapPostings(
 
 /** The posting pages among a site's addresses, in order, deduped by id. */
 function postingsAt(
-  addresses: readonly (string | null)[],
+  listed: readonly { address: string | null; lastmod: string | null }[],
   origin: string,
   pattern: RegExp,
 ): SitemapPosting[] {
   const seen = new Set<string>();
   const postings: SitemapPosting[] = [];
-  for (const address of addresses) {
+  for (const { address, lastmod } of listed) {
     const url = canonicalUrl(address);
     if (!url || new URL(url).origin !== origin) {
       continue;
@@ -140,7 +143,7 @@ function postingsAt(
       url,
       id,
       state,
-      lastmod: xmlChildText(entry, "lastmod"),
+      lastmod,
       place: town && state ? `${town}, ${state.toUpperCase()}` : null,
     });
   }
@@ -209,7 +212,7 @@ export async function collectJsonLdListJobsResult(
           [...response.text.matchAll(HREF)].map((match) => {
             const link = new URL(decodeHtmlEntities(match[1]!), url);
             // Tracking parameters are not part of a posting's address.
-            return `${link.origin}${link.pathname}`;
+            return { address: `${link.origin}${link.pathname}`, lastmod: null };
           }),
           origin,
           pattern,
