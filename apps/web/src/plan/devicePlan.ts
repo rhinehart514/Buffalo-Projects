@@ -45,8 +45,10 @@ export function changeDevicePlan(change: Partial<DevicePlan>): boolean {
   held = { ...devicePlan(), ...change };
   let kept = true;
   try {
-    raw = JSON.stringify(held);
-    window.localStorage.setItem(KEY, raw);
+    const next = JSON.stringify(held);
+    window.localStorage.setItem(KEY, next);
+    // Only once it is kept: else the old one there reads as a newer change.
+    raw = next;
   } catch {
     kept = false;
   }

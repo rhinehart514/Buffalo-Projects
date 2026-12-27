@@ -175,7 +175,11 @@ export function SellDesk({
             said={said}
             onAnswer={setAbout}
           />
-          <Keep keeps={keeps} name={held?.name ?? ""} />
+          <Keep
+            keeps={keeps}
+            name={held?.name ?? ""}
+            product={held?.product ?? FIRST}
+          />
         </>
       ) : null}
       {failed ? (
@@ -202,7 +206,15 @@ export function SellDesk({
 }
 
 /** Where the plan lives, and the way to have it anywhere. */
-function Keep({ keeps, name }: { keeps: boolean; name: string }) {
+function Keep({
+  keeps,
+  name,
+  product,
+}: {
+  keeps: boolean;
+  name: string;
+  product: Product;
+}) {
   const router = useRouter();
   const signedIn = useAuthStore((state) => state.user !== null);
   const [busy, setBusy] = useState(false);
@@ -213,6 +225,8 @@ function Keep({ keeps, name }: { keeps: boolean; name: string }) {
       setProblem("Give it a name first.");
       return;
     }
+    // The one the page opened on is theirs once they keep its plan.
+    changeDevicePlan({ product });
     if (!signedIn) {
       // The plan and its name are on the device, so they're here on return.
       router.push(`/signin?redirect=${encodeURIComponent("/sell")}`);

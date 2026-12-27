@@ -14,6 +14,7 @@ import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
 import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
 import { sellingPublicPages } from "./(public)/places-to-sell/publicPage";
+import { sellPublicPages } from "./(public)/sell/publicPage";
 import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
 
@@ -75,6 +76,7 @@ function staticPublicPages(
     ...guidePublicPages(context),
     ...fundingPublicPages(context.today),
     ...sellingPublicPages(context.today),
+    ...sellPublicPages(),
     artsAwardsPage,
     addressPage,
     ...filingsPublicPages(),
