@@ -33,6 +33,25 @@ Both sides of the transaction are supported from the beginning. Buffalo Projects
 - **Buffalo Projects:** regional knowledge, permissions, matching and agent execution.
 - **Real-world outcomes:** hires, attendance, sales, funding, bookings. Every verified outcome improves future execution.
 
+Buffalo Projects makes economic activity happen. It does not simply facilitate discovery between two registered parties. A marketplace waits for both sides to join; this does not. Any one example, such as a hot sauce maker, is a test case, not a product direction.
+
+- **Eliminate the cold-start dependency.** Agents discover opportunities outside Buffalo Projects. Neither party needs an account for the first interaction.
+- **Build persistent execution.** An agent pursues a desired outcome, identifies alternatives, follows up and adapts until it succeeds or exhausts the available options.
+- **Support both sides of every transaction.** Employers find workers. Workers find employers. Businesses find customers. Customers find businesses.
+- **Make verified outcomes reusable.** Learn which organizations respond, what requirements exist, how long processes take and what leads to successful outcomes, subject to consent and privacy.
+- **Make the engine programmable.** External agents and developers can build entirely new experiences on top of these capabilities.
+
+The immediate priority is persistent execution, followed by outcome learning. Without them, we are building a better Craigslist. With them, we are building infrastructure that makes Buffalo increasingly easier to operate in.
+
+What compounds, repeated across every economic domain:
+
+1. More people express what they want.
+2. Agents discover and pursue opportunities.
+3. Real-world outcomes are verified.
+4. Knowledge of the local economy improves.
+5. Future agents become more effective.
+6. More economic activity occurs.
+
 Do not build six independent agent products. Build shared capabilities that all domains inherit:
 
 - Understand what someone wants.
@@ -76,7 +95,7 @@ Changing one takes Jacob's explicit yes.
 - **Never invent activity.** No made-up counts, adoption, partners or users.
 - **People decide what is shared.** Nothing of theirs is published, sent or joined without their own yes, and they can withdraw or delete it. Showing up, using an agent or being photographed is not a yes. Private sources stay private.
 - **Organizations control what they submit.** Employers can opt out, everywhere. No page compares employers' pay. Interest in a partnership is not an agreement.
-- **Job applications go to the employer.** We don't receive, rank or forward them. A person can keep their own private note of where they applied.
+- **Job applications go to the employer.** We don't receive, rank or forward them. A job seeker can choose to be found by employers, controls who sees them, and can end it any time. A person can keep their own private note of where they applied.
 - **Finding things is free.** Jobs, events, funding and places to sell need no account or payment on the site, API, data files or MCP. Jobs data is CC BY 4.0. Nonprofit status is unconfirmed, so never claim it.
 - **469 Franklin is independently operated.** We never say we own or run it. Public copy never names or positions against other Buffalo programs.
 
