@@ -18,6 +18,7 @@ import { getIndustryEmployment, getJobsReport } from "@/reports/capability";
 import { jobs } from "@/search/jobs/capability";
 import { findPlacesToSell } from "@/selling/capability";
 import { adminDb } from "@/services/firebaseAdmin";
+import { saveToList } from "@/whole/capability";
 
 /** Every capability there is. Adding one is a line here; no way in names it. */
 export const CAPABILITIES: readonly Capability[] = [
@@ -44,6 +45,7 @@ export const CAPABILITIES: readonly Capability[] = [
   listSearchGaps,
   shareFind,
   understandRequest,
+  saveToList,
 ];
 
 const keep = createFirestoreKeep(() => adminDb);

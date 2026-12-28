@@ -31,12 +31,8 @@ const ids = z.array(z.string().min(1).max(512)).max(10).optional();
  */
 export const discoveryAppToolInputSchema = z
   .object({
-    jobs: ids.describe(
-      'Job ids exactly as search_jobs returned them in jobs[].id. The key is "jobs".',
-    ),
-    events: ids.describe(
-      'Event ids exactly as search_events returned them in events[].id. The key is "events".',
-    ),
+    jobs: ids.describe("jobs[].id from search_jobs."),
+    events: ids.describe("events[].id from search_events."),
   })
   .strict();
 
@@ -125,7 +121,7 @@ export function registerDiscoveryAppTools(
     {
       title: "Show a Buffalo Jobs and Events shortlist",
       description:
-        "Display 1–10 selected Job and Event IDs after calling search_jobs or search_events. Choose the IDs that answer the person's request; this rechecks current published availability and reports unavailable IDs. Never pass full records or personal information. The credited employer or organizer remains authoritative; this does not apply or register anyone.",
+        "Show the person 1 to 10 Jobs and Events you picked with search_jobs or search_events, checked again now. Ids only, never records or personal information. It applies to nothing and registers nobody.",
       inputSchema: discoveryAppToolInputSchema,
       outputSchema: discoveryAppOutputSchema,
       annotations: {

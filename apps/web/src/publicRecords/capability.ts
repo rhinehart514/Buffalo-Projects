@@ -42,14 +42,14 @@ const cityRecordsInputSchema = z
       .min(1)
       .max(200)
       .optional()
-      .describe("As a person writes it: 341 Delaware Ave"),
+      .describe("341 Delaware Ave"),
     trade: z
       .string()
       .trim()
       .min(1)
       .max(80)
       .optional()
-      .describe("A kind of business, such as restaurant or tattoo"),
+      .describe("Such as restaurant or tattoo."),
     limit: cappedLimit(50, 10),
   })
   .strict()
@@ -69,14 +69,14 @@ const artsAwardsInputSchema = z
       .max(200)
       .optional()
       .describe(
-        "Organization, town, program or project words, such as dance; never an artist's name",
+        "Organization, town, program or project words; never an artist's name.",
       ),
     county: z.enum(WNY_COUNTIES).optional(),
     sinceYear: z.number().int().min(2000).max(2100).optional(),
     forArtists: z
       .boolean()
       .optional()
-      .describe("true: only grants that backed one artist's project"),
+      .describe("Only grants that backed one artist's project."),
     limit: cappedLimit(50, 10),
   })
   .strict();
@@ -122,7 +122,7 @@ export function publicRecordsCapabilities({
     name: CITY_RECORDS_TOOL,
     title: "City of Buffalo records for an address or trade",
     about:
-      "The city's own records for an address or a trade: zone, permits, business licenses with expiry dates, and planning, zoning and preservation approvals, each dated and linked. Use when someone is considering a building or asks who holds a kind of license. City of Buffalo only. Records, never whether something is allowed, licensed or needed today: for that, coverage.cityOffice. When status is several, ask which candidate they mean. ok false means that source did not answer; say so. No people, owners or complaints.",
+      "City of Buffalo records for an address or a trade: zone, permits, business licenses with expiry dates, and zoning and preservation approvals. Use when someone is considering a building or asks who holds a license. Never says what is allowed today: for that, coverage.cityOffice. status several: ask which candidate they mean. ok false: that source didn't answer.",
     by: "Buffalo Projects",
     effect: "reads",
     outside: true,
@@ -135,7 +135,7 @@ export function publicRecordsCapabilities({
     name: ARTS_AWARDS_TOOL,
     title: "State arts awards in Western New York",
     about:
-      "New York State Council on the Arts grants since 2003, newest first: who was paid, for what, how much. Use when an artist or arts organization asks who won state arts money, or who sponsors artists' projects (forArtists: true). Past awards, not open calls (search_funding).",
+      "New York State Council on the Arts grants already paid since 2003, newest first: who, for what, how much. For open calls use search_funding.",
     by: "Buffalo Projects",
     effect: "reads",
     outside: true,

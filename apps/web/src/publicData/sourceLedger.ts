@@ -94,9 +94,7 @@ export function validateSourceLedgerRuns(
 export const SourcePageCursorSchema = z
   .string()
   .regex(/^\d{1,6}$/u, "Pass pagination.nextCursor from the previous page.")
-  .describe(
-    "pagination.nextCursor from the previous page; omit for the first.",
-  );
+  .describe("pagination.nextCursor from the last page.");
 
 export const SourcePageSchema = z.object({
   limit: z.number().int().min(1),

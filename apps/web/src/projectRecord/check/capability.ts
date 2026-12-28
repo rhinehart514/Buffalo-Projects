@@ -99,7 +99,7 @@ const input = z
       .min(1)
       .max(500)
       .describe(
-        'The address: a site (example.com), https://github.com/owner/repo, a channel (youtube.com/@name), a feed, a package (its registry page, or "npm zod", "pypi requests") or a shop',
+        'example.com, https://github.com/owner/repo, youtube.com/@name, a feed, a shop, or "npm zod".',
       ),
   })
   .strict();
@@ -110,7 +110,7 @@ export function projectCheckCapability(deps: AddressCheckDeps = {}) {
     name: "check_project_address",
     title: "Check any site, repository, package, feed or shop, anywhere",
     about:
-      "Check anything someone makes by its public address right now: a website, a public GitHub repository, a YouTube channel, a Substack or Medium newsletter, a podcast, an npm, PyPI or Hugging Face package, a Shopify store, a Kickstarter campaign, or a Luma or Meetup events page. Returns its Stage (Idea, Building, Live, Used, Paid) and dated lines, each with the page it came from: whether a site answers and what it shows a visitor, a repository's recent commits, what a channel, feed or package last published. Nothing is stored. Use when someone asks whether a project, channel, package or shop is active, when it last shipped, or how it looks to a stranger.",
+      "Check something someone makes by its public address, now: is it active, when did it last ship, how does it look to a stranger. A site, GitHub repository, YouTube channel, Substack or Medium, podcast, npm, PyPI or Hugging Face package, Shopify store, Kickstarter, or Luma or Meetup page. Returns its Stage and dated lines, each with the page it came from. Nothing is stored.",
     by: "Buffalo Projects",
     effect: "reads",
     outside: true,

@@ -49,6 +49,7 @@ import {
 import { ipIdentifier } from "@/services/http/rateLimit";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { isAgentAlertsEnabled } from "@/week/config";
+import { wholeOpenFor, wholeOpenToAll } from "@/whole/gate";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */
 const BODY_LIMIT = 300_000;
@@ -206,6 +207,7 @@ const defaultDependencies: AgentMcpDependencies = {
         orderPages: orderPagesOpen(),
         agentPosting: agentJobPostingOpen(),
         scout: scoutOpenFor(grant.principalId),
+        savedList: wholeOpenFor(grant.principalId),
       },
       who: grant,
     }),
@@ -218,6 +220,7 @@ const defaultDependencies: AgentMcpDependencies = {
             canManage: false,
             orderPages: orderPagesOpen(),
             agentPosting: agentJobPostingOpen(),
+            savedList: wholeOpenToAll(),
           }
         : false,
       signedOut: true,

@@ -25,7 +25,7 @@ import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 export const checkFundingFitMcpInputSchema = z
   .object({
     ...naturalFundingAnswerFields,
-    kind: z.enum(FUNDING_KINDS).optional().describe("Only this kind."),
+    kind: z.enum(FUNDING_KINDS).optional(),
     includeNotForYou: z
       .boolean()
       .default(false)
@@ -35,7 +35,7 @@ export const checkFundingFitMcpInputSchema = z
       .enum(["money", "programs"])
       .optional()
       .describe(
-        "Where the builder says the project is going, in their words: money (grants, investment, loans) or programs (accelerators, incubators). Returns the route there. Never pick one for them.",
+        "Only as the builder says it: money (grants, investment, loans) or programs (accelerators, incubators).",
       ),
   })
   .strict();

@@ -43,23 +43,17 @@ export const getEventMcpInputSchema = z
       .string()
       .min(1)
       .max(200)
-      .describe(
-        "An event id from search_events (events[].id) or the last part of a buffaloprojects.com/events/{id} URL.",
-      ),
+      .describe("events[].id, or the end of its page URL."),
     history: z
       .boolean()
       .optional()
-      .describe(
-        "Adds `history`: the host's past and upcoming dates on record.",
-      ),
+      .describe("Adds the host's past and upcoming dates."),
     host: z
       .string()
       .min(1)
       .max(120)
       .optional()
-      .describe(
-        "Only with history: another host to read, as search_events returns it in `host`.",
-      ),
+      .describe("With history: another host, as search_events returns it."),
   })
   .strict();
 
@@ -358,12 +352,8 @@ export const listEventSourcesMcpInputSchema = z
     detail: z
       .enum(["summary", "full"])
       .default("summary")
-      .describe(
-        "summary (default) gives each source's health, check times and published count; full adds its collector and observed and previous counts.",
-      ),
-    limit: cappedLimit(200, 50).describe(
-      "Sources per page: default 50, most 200.",
-    ),
+      .describe("full adds its collector and earlier counts."),
+    limit: cappedLimit(200, 50).describe("Default 50, most 200."),
     cursor: SourcePageCursorSchema.optional(),
   })
   .strict();

@@ -25,7 +25,7 @@ const numberOf = (id: string) => Number(id.slice(1)) || 0;
  * The next free number. What one they took off had sent and noted stays under
  * its number, so that number is never given to something else.
  */
-const nextId = (s: State, things: readonly Thing[]) =>
+export const nextId = (s: State, things: readonly Thing[]) =>
   1 +
   Math.max(
     0,

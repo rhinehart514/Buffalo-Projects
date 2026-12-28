@@ -76,41 +76,33 @@ const input = z
       .string()
       .max(200)
       .optional()
-      .describe("Words to match in the title, agency or program"),
-    agency: z
-      .string()
-      .max(120)
-      .optional()
-      .describe("Agency name or words from it, such as NSF or Energy."),
+      .describe("Words in the title, agency or program."),
+    agency: z.string().max(120).optional().describe("Such as NSF or Energy."),
     wnyRecord: z
       .enum(["small-business-wins", "wny-wins", "all"])
       .default("wny-wins")
       .describe(
-        "small-business-wins: programs that paid WNY small businesses; wny-wins: programs that paid anyone in WNY; all: every open call",
+        "Programs that paid WNY small businesses, or anyone in WNY; all: every open call.",
       ),
     status: z
       .enum(["posted", "forecasted", "all"])
       .default("all")
-      .describe(
-        "posted: accepting applications now; forecasted: announced but not yet open.",
-      ),
+      .describe("posted: open now. forecasted: announced."),
     closingBy: z.iso
       .date()
       .optional()
-      .describe("Only calls with a stated deadline on or before this day"),
+      .describe("Stated deadline on or before this day."),
     limit: cappedLimit(25, 10),
     buyers: z
       .boolean()
       .optional()
       .describe(
-        "true: return who buys from WNY small businesses under buyers, not calls. query then matches words or a NAICS code, limit caps buyers, and the other filters are ignored.",
+        "true: who buys from WNY small businesses, not calls. Only query (words or a NAICS code), by and limit apply.",
       ),
     by: z
       .enum(["agency", "industry"])
       .default("industry")
-      .describe(
-        "With buyers: group awards by federal agency or by industry (NAICS).",
-      ),
+      .describe("With buyers: group by agency or industry."),
   })
   .strict();
 
@@ -123,7 +115,7 @@ export function federalFundingCapability({
     name: "find_funding_calls",
     title: "Open federal funding calls, with WNY's track record",
     about:
-      "Find federal grant and cooperative-agreement calls open now (or forecast) to small businesses, from Grants.gov, each joined to what the same Assistance Listings already paid recipients in Western New York (USAspending). Calls whose programs paid WNY small businesses come first, then those that paid anyone in WNY. Use when a builder, founder, researcher or small business asks what federal money they could go after. Never tells anyone they qualify: send them to the call's url. To sell to the federal government instead, pass buyers: true: the agencies or industries (NAICS) that paid WNY small businesses through contracts, with their largest awards and a SAM.gov link to open solicitations.",
+      "Federal grant calls open now or forecast to small businesses (Grants.gov), with what the same programs already paid in Western New York (USAspending). Never says anyone qualifies: send them to the call's url. To sell to the government instead, buyers: true lists the agencies or industries that bought from WNY small businesses, with a SAM.gov link.",
     by: "Buffalo Projects",
     effect: "reads",
     outside: true,

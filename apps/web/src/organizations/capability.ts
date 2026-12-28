@@ -31,7 +31,7 @@ export function organizationCapabilities(
     name: "find_organizations",
     title: "Find Organizations",
     about:
-      "Find source-backed Buffalo and WNY Organizations by name, alias, description or website, or omit query to browse them all a page at a time. Read-only.",
+      "Find Buffalo and WNY Organizations by name, alias, description or website; no query browses them all.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/organizations",
@@ -63,7 +63,7 @@ export function organizationCapabilities(
     name: "get_organization",
     title: "Get an Organization",
     about:
-      "Get one public Organization with its sources and the current Jobs and Events those sources state, plus what its page shows: the offerings it published, its open roles with days up and employer-posted pay, and the pulse lines on top. With activity true, also its current Jobs and Events as a short list.",
+      "One Organization: its sources, current Jobs and Events, and what its page shows: offerings, open roles with days up and employer-posted pay.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/organizations",

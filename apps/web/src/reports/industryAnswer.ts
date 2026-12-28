@@ -29,19 +29,19 @@ export const getIndustryEmploymentInputSchema = z
       .max(120)
       .optional()
       .describe(
-        'A NAICS code ("62", "31-33", "3345") with the industries inside it, or title words.',
+        'A NAICS code ("62", "31-33") with what is inside it, or title words.',
       ),
     county: z
       .enum(WNY_COUNTY_NAMES)
       .optional()
-      .describe("One county; omit for all eight summed."),
+      .describe("All eight summed by default."),
     digits: z
       .number()
       .int()
       .min(2)
       .max(6)
       .optional()
-      .describe("NAICS detail, 2 (sectors) to 6. Default 2 with no industry."),
+      .describe("NAICS detail, 2 (sectors) to 6."),
     limit: cappedLimit(100, 25),
     offset: z.number().int().min(0).max(5000).default(0),
   })

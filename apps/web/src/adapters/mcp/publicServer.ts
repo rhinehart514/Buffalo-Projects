@@ -75,6 +75,7 @@ import {
 } from "@/search/publicMcp";
 import type { PublicSearchJev } from "@/search/publicSearchJev";
 import { findPlacesToSell } from "@/selling/capability";
+import { saveToList } from "@/whole/capability";
 
 export interface PublicMcpServerOptions {
   /** Where the request came from, for a tool that counts how often. */
@@ -118,6 +119,8 @@ export interface PublicMcpServerOptions {
         readonly agentPosting?: boolean;
         /** The scout is open to this caller: buffalo.scout is listed. */
         readonly scout?: boolean;
+        /** The new app is open to this caller: their agent may add to their list. */
+        readonly savedList?: boolean;
       };
   /** Whose key it is, for what is somebody's own. */
   readonly who?: ActorGrant;
@@ -296,6 +299,10 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       server,
       record === true ? { projectsAppUri } : { ...record, projectsAppUri },
     );
+    // After the record tools, so it takes `preview` as every write there does.
+    if (record !== true && record.savedList) {
+      registerCapabilityTool(server, kernel, saveToList);
+    }
   }
   server.registerResource(
     "releases",

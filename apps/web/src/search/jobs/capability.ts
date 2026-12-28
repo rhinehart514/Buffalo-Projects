@@ -51,7 +51,7 @@ export function jobsCapabilities({
     name: "search_jobs",
     title: "Search Buffalo and Western New York jobs",
     about:
-      'Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Describe what the person wants in `query`, in plain language; the result\'s `interpreted` shows the filters it was understood as, so you can correct them with explicit filters. Returns source-backed facts and canonical application links, plus `employers`: who posts the most of everything that matched, so one call answers who is hiring. For a short list, pass coverageDetail: "compact" to keep the coverage block small. Use non-identifying criteria only.',
+      "Search open jobs, internships, apprenticeships, civil service, training and temporary work in Buffalo and WNY. Say what the person wants in `query`; `interpreted` shows the filters it was read as, so correct them with the ones below. Returns facts from each posting, application links, and `employers`: who posts the most of what matched. Non-identifying criteria only.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/jobs",
@@ -63,8 +63,7 @@ export function jobsCapabilities({
   const get = defineCapability({
     name: "get_job",
     title: "Get a Buffalo job",
-    about:
-      "Load one active, source-backed opening by an ID returned from search_jobs.",
+    about: "One open job in full, by its id from search_jobs.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/jobs",
@@ -77,7 +76,7 @@ export function jobsCapabilities({
     name: "list_job_sources",
     title: "List Buffalo Jobs sources",
     about:
-      'List job sources with their health, last successful check and published posting count, a page at a time (50 by default; follow pagination.nextCursor). Pass detail: "full" to add each source\'s quality: the share of its postings that state pay, work mode, employment type, and a posted date, and its latest accuracy audit (or not-yet-audited).',
+      "Where jobs are read from: each source's health, last check and posting count.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/jobs",
@@ -94,7 +93,7 @@ export function jobsCapabilities({
     name: "report_job_issue",
     title: "Report a wrong Buffalo job listing",
     about:
-      "Tell Buffalo Projects that a listing from search_jobs or get_job looks wrong: closed, wrong pay, location, or date, or not a real job. Stores one report for maintainers to review; it does not change the listing. Limited to 20 reports an hour per network address.",
+      "Report a listing that is closed, wrong or not a real job. Maintainers review it; the listing doesn't change. At most 20 an hour.",
     by: "Buffalo Projects",
     effect: "keeps",
     input: reportJobIssueMcpInputSchema,
