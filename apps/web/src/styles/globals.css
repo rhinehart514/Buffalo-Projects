@@ -53,11 +53,6 @@
     scrollbar-gutter: stable;
   }
 
-  /* Past the ends of a page in the site's frame is still the night. */
-  html:has([data-public-sidebar]) {
-    background: var(--sky-blue-17);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -336,30 +331,30 @@
   animation: bp-route-enter var(--duration-settle) var(--ease-out) both;
 }
 
-/* The shell holds still across every move, Linear's way: the sidebar and
-   the phone bar are captured on their own and drawn new at once, so they
+/* The shell holds still across every move, Linear's way: the bar and the
+   box at the foot are captured on their own and drawn new at once, so they
    never fade or lift with the page, even between page groups that mount
    the shell anew. */
-[data-public-sidebar] {
-  view-transition-name: bp-shell-side;
+[data-ask-bar] {
+  view-transition-name: bp-shell-ask;
 }
 
 [data-public-bar] {
   view-transition-name: bp-shell-bar;
 }
 
-::view-transition-group(bp-shell-side),
+::view-transition-group(bp-shell-ask),
 ::view-transition-group(bp-shell-bar) {
   animation: none;
   z-index: 2;
 }
 
-::view-transition-old(bp-shell-side),
+::view-transition-old(bp-shell-ask),
 ::view-transition-old(bp-shell-bar) {
   display: none;
 }
 
-::view-transition-new(bp-shell-side),
+::view-transition-new(bp-shell-ask),
 ::view-transition-new(bp-shell-bar) {
   animation: none;
 }

@@ -1,5 +1,6 @@
-/* The one big question on a cover: white, whatever ground it is on. */
+/* The one big question: a white box that floats, on a page or a picture. */
 .ask {
+  border: 1px solid transparent;
   display: flex;
   width: 100%;
   max-width: var(--container-prose);
@@ -9,11 +10,11 @@
   padding: calc(var(--spacing) * 2);
   border-radius: var(--radius-pill);
   background: var(--sky-white);
+  box-shadow: var(--shadow-float);
 }
 
 .ask:focus-within {
-  outline: 3px solid var(--color-link);
-  outline-offset: 2px;
+  box-shadow: var(--shadow-float), var(--shadow-focus);
 }
 
 .ask .field {
@@ -24,13 +25,13 @@
   border: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--sky-blue-21);
+  color: var(--sky-black);
   font-size: var(--text-lede);
   outline: none;
 }
 
 .ask .field::placeholder {
-  color: var(--sky-blue-52);
+  color: var(--sky-blue-49);
 }
 
 @media (max-width: 639px) {

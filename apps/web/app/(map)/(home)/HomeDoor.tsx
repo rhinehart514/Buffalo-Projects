@@ -16,6 +16,7 @@ import {
 import styles from "./Home.module.css";
 
 import { RocketMark } from "@/icons";
+import { onWords, takeWords } from "@/shell/wordsOnTheWay";
 
 /*
  * Home is two things at one address. `/` is the front: the question and what
@@ -60,9 +61,25 @@ const HomeContext = createContext<Home>({
 export const useHome = () => use(HomeContext);
 
 /** The screen the address names. Its own part, so the front stays static. */
-function Address({ onChange }: { onChange: (on: string | null) => void }) {
-  const on = useSearchParams().get("on");
-  useEffect(() => onChange(on), [on, onChange]);
+function Address({
+  onChange,
+  start,
+}: {
+  onChange: (on: string | null) => void;
+  start: Home["start"];
+}) {
+  const params = useSearchParams(),
+    on = params.get("on"),
+    said = params.get("said")?.trim();
+  useEffect(() => {
+    // Sent before the page woke: the form came back here with their words.
+    if (said && !on) {
+      window.history.replaceState(null, "", "/");
+      start(said);
+      return;
+    }
+    onChange(on);
+  }, [on, said, onChange, start]);
   return null;
 }
 
@@ -86,10 +103,21 @@ export function HomeDoor({ children }: { children: ReactNode }) {
     }),
     [],
   );
+  useEffect(() => {
+    // Typed into the box on another page, or in ⌘K here.
+    const hear = () => {
+      const words = takeWords();
+      if (words) {
+        home.start(words);
+      }
+    };
+    hear();
+    return onWords(hear);
+  }, [home]);
   return (
     <HomeContext value={home}>
       <Suspense fallback={null}>
-        <Address onChange={moved} />
+        <Address onChange={moved} start={home.start} />
       </Suspense>
       {on ? <Door at={on} said={said} /> : children}
     </HomeContext>

@@ -230,7 +230,7 @@ export function PeopleBoard({
   );
   if (phone) {
     return (
-      <ul className={styles["phoneRows"]} aria-label="Who holds what">
+      <ul className={styles["tiles"]} aria-label="Who holds what">
         {lanes.map((lane) => (
           <li key={lane.key} className={styles["phoneLane"]}>
             {head(lane)}

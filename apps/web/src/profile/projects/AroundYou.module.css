@@ -1,5 +1,5 @@
-/* Coming up in Buffalo: rows on hairlines. A mono figure in a fixed first
-   column (the night's day, a deadline's days), the name, one quiet line. */
+/* Coming up in Buffalo: a tile each, led by the night's day or a deadline's
+   days, then the name and one quiet line. */
 
 .around {
   display: grid;
@@ -22,34 +22,37 @@
 
 .rows {
   display: grid;
-  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 2) 0 0;
   padding: 0;
-  border-bottom: 1px solid var(--color-line);
   list-style: none;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 11ch minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: calc(var(--spacing) * 4);
-  align-items: baseline;
-  padding-block: calc(var(--spacing) * 3);
-  border-top: 1px solid var(--color-line);
+  height: 100%;
+  align-content: start;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 4.5) calc(var(--spacing) * 5);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
   color: var(--color-ink);
   text-decoration: none;
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
-  .row:hover .name {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .row:hover {
+    background: var(--color-hover);
   }
 }
 
 .figure {
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
+  font-size: var(--type-20);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-title);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -70,17 +73,4 @@
   line-height: var(--leading-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* A phone: the figure stays first; the quiet line goes under the name. */
-@media (max-width: 639px) {
-  .row {
-    grid-template-columns: 9ch minmax(0, 1fr);
-    row-gap: calc(var(--spacing) * 0.5);
-  }
-
-  .line {
-    grid-column: 2;
-    white-space: normal;
-  }
 }

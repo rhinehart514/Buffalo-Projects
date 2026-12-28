@@ -5,7 +5,6 @@ import { DayPiles, type WeekBrowsing, WeekCard, WeekItems } from "./WeekCards";
 
 import { Button } from "@/components/ui/Button";
 import { openingDay, type ShownWeek } from "@/events/weekShown";
-import { formatClock } from "@/time/buffaloDate";
 
 /** Phone: one day at a time, with the days as a strip. */
 export function WeekDayList({
@@ -54,6 +53,13 @@ export function WeekDayList({
       ) : null}
       <h2 className={styles["phoneDay"]}>{current.label}</h2>
       <ol className={styles["list"]}>
+        {[...hours].map(([hour, items]) => (
+          <li key={hour} className={styles["listRow"]}>
+            <div className={styles["listItems"]}>
+              <WeekItems items={items} browsing={browsing} />
+            </div>
+          </li>
+        ))}
         {allDay.length + piles.length > 0 ? (
           <li className={styles["listRow"]}>
             <span className={styles["listTime"]}>All day</span>
@@ -63,17 +69,7 @@ export function WeekDayList({
             </div>
           </li>
         ) : null}
-        {[...hours].map(([hour, items]) => (
-          <li key={hour} className={styles["listRow"]}>
-            <span className={styles["listTime"]}>
-              {formatClock(hour * 60, "6 PM")}
-            </span>
-            <div className={styles["listItems"]}>
-              <WeekItems items={items} browsing={browsing} />
-            </div>
-          </li>
-        ))}
-        {/* What runs all week goes under the day's own events, so a phone
+        {/* Each card says its own time. What runs all week goes under the day's own events, so a phone
           opens on what happens today, not the same library programs every
           day. */}
         {spanning.length > 0 ? (

@@ -21,7 +21,7 @@ export type PlaceIcon = ComponentType<{
   "aria-hidden"?: boolean;
 }>;
 
-/** Each place's icon in the sidebar, the phone bar and the command menu. */
+/** Each place's icon in the command menu and the account menu. */
 export const PLACE_ICONS: Record<ShellPlaceKey | YourPlace["key"], PlaceIcon> =
   {
     jobs: Briefcase,

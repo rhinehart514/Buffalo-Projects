@@ -66,8 +66,7 @@ function oklch(value: string): [number, number, number, number] {
   return [L * 100, Math.hypot(A, B), H, alpha];
 }
 
-/** `night` is one of the night's own colours, written in hex in both. */
-type Role = Exclude<keyof typeof FOUNDATIONS, "night">;
+type Role = keyof typeof FOUNDATIONS;
 const CSS_NAME: Record<Role, string> = {
   canvas: "canvas",
   card: "card",
@@ -96,11 +95,7 @@ const CSS_NAME: Record<Role, string> = {
 };
 
 describe("FOUNDATIONS mirrors foundations.css", () => {
-  const { night, ...roles } = FOUNDATIONS;
-  it("night equals --sky-blue-17", () => {
-    expect(css).toContain(`--sky-blue-17: ${night.toLowerCase()};`);
-  });
-  for (const [key, value] of Object.entries(roles)) {
+  for (const [key, value] of Object.entries(FOUNDATIONS)) {
     it(`${key} equals --color-${CSS_NAME[key as Role]}`, () => {
       const [l, c, h, a] = cssColor(CSS_NAME[key as Role]);
       const [el, ec, eh, ea] = oklch(value);

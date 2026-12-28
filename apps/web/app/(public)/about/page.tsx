@@ -83,7 +83,7 @@ export default function AboutPage() {
               York. It publishes only what a source said, and links the source.
             </p>
           </section>
-          <nav className="flex flex-wrap gap-5 border-t border-line pt-8 text-control text-ink">
+          <nav className="flex flex-wrap gap-5 pt-4 text-control text-ink">
             <Link
               className="focus-blue underline underline-offset-4"
               href={PROJECTS_PATH}

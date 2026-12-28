@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { createPortal } from "react-dom";
 
 import type { Data } from "../contract";
 import { cx } from "../cx";
@@ -31,6 +32,7 @@ import { Blank, Tap } from "../Tap";
 import { ask as askRun, RunView, type Run } from "./agent";
 import { Num, spring, useSize } from "./bits";
 import { Start } from "./build";
+import { Dates } from "./Dates";
 import { Dock, KIND, Sentence } from "./Dock";
 import { First, FirstPart, FirstSoon, usePlans } from "./First";
 import { Openings } from "./Openings";
@@ -57,6 +59,7 @@ import {
   plural,
   say,
 } from "./parts";
+import { Road, roadOf } from "./Road";
 import { Back, Face, FindTile, JobTile } from "./tiles";
 import { Fit, Known, Mine, One, after } from "./work";
 import {
@@ -73,7 +76,6 @@ import {
 import {
   ArrowRight,
   ArrowsClockwise,
-  ArrowUpRight,
   Briefcase,
   CalendarBlank,
   CaretRight,
@@ -81,8 +83,10 @@ import {
   CurrencyDollar,
   Eye,
   HourglassMedium,
+  ScrollText,
   Plus,
   Bot as Robot,
+  Share2,
   Storefront,
   Sun,
   Trash2 as Trash,
@@ -91,6 +95,7 @@ import {
 } from "@/icons";
 import { makesOf } from "@/intent/said";
 import type { Plan } from "@/plan/contracts";
+import { YOURS_SLOT } from "@/shell/yoursSlot";
 
 /* ---------- what the product holds. A new kind of thing is one more row here ---------- */
 type Place = { slug: string; rec: Rec; name: string; icon: Icon; find: string };
@@ -146,29 +151,6 @@ const saidOf = ({ name, said }: Thing) => {
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 };
 /* ---------- the frame's own parts ---------- */
-const Tabs = <T extends string>({
-  id,
-  list,
-  on,
-  set,
-}: {
-  id: string;
-  list: [T, string, number?][];
-  on: T;
-  set: (k: T) => void;
-}) => (
-  <div className={cx("tabs")} role="group">
-    {list.map(([k, l, n]) => (
-      <Tap key={k} aria-pressed={on === k} onClick={() => set(k)}>
-        {on === k && <m.i layoutId={"tab-" + id} transition={spring} />}
-        <span>
-          {l}
-          {n !== undefined && <em>{n.toLocaleString("en-US")}</em>}
-        </span>
-      </Tap>
-    ))}
-  </div>
-);
 const Line = ({
   badge,
   title,
@@ -216,7 +198,15 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
     [W] = useSize(),
     sm = W < 1024;
   const [s, S] = useState(first);
-  const [slug, setSlug] = useState(at || "today"),
+  const [slug, setSlug] = useState(() =>
+      // With one thing on the go and nothing ready to send, that thing is today.
+      at === "today" &&
+      !said &&
+      first.things.length === 1 &&
+      !Y.ready(d, first, day).length
+        ? `mine-${first.things[0]!.id}`
+        : at || "today",
+    ),
     [side, setSide] = useState<Side[]>([]),
     [tab, setTab] = useState<Tab>("next"),
     [telling, setTelling] = useState(false),
@@ -229,6 +219,7 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
     } | null>(null),
     [asked, setAsked] = useState(false),
     [sel, setSel] = useState<string | null>(null),
+    [slot] = useState(() => document.getElementById(YOURS_SLOT)),
     [slim, setSlim] = useState(false);
   const [fils, setFils] = useState<Record<string, Fil>>({}),
     [flip, setFlip] = useState(false),
@@ -482,10 +473,13 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
         place: d.places.length,
       },
       (i) => d.jobs[i]![17] >= d.read,
+      "white",
     );
     setF(f);
     return () => f.stop();
   }, [d]);
+  // Only a list draws its dots; the other pages open on their name.
+  useEffect(() => F?.rest(page !== "place"), [F, page]);
   const show = page === "today" && lead ? lead.t : t;
   const body: Body = useMemo(() => {
     if (!show) {
@@ -537,12 +531,14 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
   const high = Math.max(1, ...towers.map((x) => x.top)),
     ground = CH - (page === "place" ? (payMode ? 30 : sm ? 6 : 8) : 5),
     // Where the title ends: nothing in the sky stands higher than that.
-    under = sm ? 160 : W >= 2400 ? 290 : W >= 1900 ? 230 : 205,
+    under = sm ? 160 : W >= 2400 ? 236 : W >= 1900 ? 186 : 161,
     room_ = CH - under - 8,
     lift =
       page === "place"
         ? Math.min(1, (payMode ? CH - under - 30 : room_) / high)
-        : Math.min(0.5, (CH * 0.4) / high);
+        : page === "mine"
+          ? 0
+          : Math.min(0.5, (CH * 0.4) / high);
   const hot =
     page === "today" && lead
       ? lead.f.part
@@ -561,17 +557,13 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
         : sm
           ? {
               x: CW - 158,
-              y: 40,
+              y: page === "mine" ? 58 : 40,
               w: 150,
-              h:
-                CH -
-                (page !== "mine"
-                  ? 96
-                  : (s.want?.[mine!.id] || []).length > 1
-                    ? 196
-                    : 158),
+              h: CH - (page === "mine" ? 178 : 96),
             }
-          : { x: CW - z - 24, y: 14, w: z, h: CH - 24 };
+          : page === "mine"
+            ? { x: CW - z - 200, y: 14, w: z, h: CH - 122 }
+            : { x: CW - z - 24, y: 14, w: z, h: CH - 24 };
     F.set({
       body,
       rect,
@@ -582,7 +574,7 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
       pickT: org || null,
       lift,
       ground,
-      dim: page === "place" ? 1 : 0.42,
+      dim: page === "place" ? 1 : page === "mine" ? 0 : 0.42,
       lit,
       spot: rec?.dot ? rec.dot.t + rec.dot.i : null,
       pan: page === "place" && !payMode,
@@ -958,10 +950,12 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
     planCard = (x: Thing, plan: Plan) => (
       <AnimatePresence key={x.id} mode="wait">
         <First
-          key={plan.next?.key}
+          key={(page === "mine" && sel) || plan.next?.key}
           plan={plan}
           t={x}
           many={page === "today" && s.things.length > 1}
+          road={page === "mine"}
+          at={page === "mine" ? (sel ?? undefined) : undefined}
           open={(key) => {
             const f = find(`${x.id}/${key}`);
             if (f) {
@@ -1166,12 +1160,16 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
   };
   /* what is yours, one press apart: the site's own menu holds the rest */
   const yours: { to: string; name: string; icon: ReactNode; n?: number }[] = [
-    {
-      to: "today",
-      name: "Today",
-      icon: <Sun size={18} weight="fill" />,
-      n: yeses_.length,
-    },
+    ...(s.things.length === 1 && !yeses_.length
+      ? []
+      : [
+          {
+            to: "today",
+            name: "Today",
+            icon: <Sun size={18} weight="fill" />,
+            n: yeses_.length,
+          },
+        ]),
     ...(waits.length
       ? [
           {
@@ -1189,7 +1187,7 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
     })),
   ];
   const strip = (
-    <nav className={cx("yours_")} aria-label="Yours">
+    <>
       {yours.map((x) => (
         <Tap
           key={x.to}
@@ -1214,8 +1212,47 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
       >
         <Plus size={18} weight="bold" />
       </Tap>
-    </nav>
+    </>
   );
+  /* the way there, in place of the skyline, on the page of one thing */
+  const road = mine
+      ? roadOf(
+          mine,
+          s,
+          minePlan,
+          nexts,
+          opened.filter((f) => f.kind === "job").length,
+        )
+      : [],
+    onRoad =
+      minePlan && road.some(({ key }) => key === minePlan.next?.key)
+        ? minePlan.next?.key
+        : (road.find(({ state }) => state === "todo")?.key ?? road.at(-1)?.key),
+    remove = (gone: Thing) => {
+      const was = s,
+        l = s.things.filter((x) => x.id !== gone.id);
+      S({
+        ...s,
+        things: l,
+        on: l[0]?.id || "",
+        hid: gone.project ? [...(s.hid ?? []), gone.project] : s.hid,
+      });
+      go("today");
+      setToast({
+        text: `${gone.name} is gone`,
+        undo: () => {
+          S(was);
+          go(slug);
+        },
+      });
+    },
+    // Its record and its link: one press on, the same press off.
+    turnTo = (k: Tab) => {
+      setTab(tab === k ? "next" : k);
+      setTelling(false);
+      setSlim(false);
+      shut();
+    };
 
   const yeses = t
       ? waits.filter((x) => x.t!.id === t.id && x.o.st === "yes").length
@@ -1310,6 +1347,22 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
         day={day}
         on={rec?.id}
         without={without}
+        narrow={
+          mine.track === "work"
+            ? null
+            : ((s.want?.[mine.id] || []) as Part[]).map((p, i) => (
+                <Sentence
+                  key={p.kind + i}
+                  d={d}
+                  kind={p.kind}
+                  fil={p.fil}
+                  thing
+                  set={(f) => setWant(mine.id, i, f)}
+                  day={day}
+                  keep={(x) => pool.has(KIND[p.kind].dot + x)}
+                />
+              ))
+        }
         open={(f) => visit(f, mine)}
       />
     );
@@ -1416,7 +1469,63 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
                   : "Drag to turn it"
               }
             />
-            {strip}
+            {slot ? (
+              createPortal(
+                <div className={cx("yours_ up_")}>{strip}</div>,
+                slot,
+              )
+            ) : (
+              <nav className={cx("yours_")} aria-label="Yours">
+                {strip}
+              </nav>
+            )}
+            {page === "mine" && mine && (
+              <div
+                className={cx("mytools")}
+                role="group"
+                aria-label={mine.name}
+              >
+                <Tap
+                  aria-pressed={tab === "log"}
+                  aria-label="Record"
+                  onClick={() => turnTo("log")}
+                >
+                  <ScrollText size={18} weight="fill" />
+                  {!sm && "Record"}
+                </Tap>
+                <Tap
+                  aria-pressed={tab === "page"}
+                  aria-label="Share"
+                  onClick={() => turnTo("page")}
+                >
+                  <Share2 size={18} weight="fill" />
+                  {!sm && "Share"}
+                </Tap>
+                <Tap
+                  aria-label={`Remove ${mine.name}`}
+                  onClick={() => remove(mine)}
+                >
+                  <Trash size={18} weight="fill" />
+                </Tap>
+              </div>
+            )}
+            {page === "mine" && road.length > 1 && (
+              <Road
+                key={`road-${slug}`}
+                stops={road}
+                at={onRoad}
+                on={minePlan ? (sel ?? onRoad) : (cur?.id ?? onRoad)}
+                pick={
+                  mine?.track === "work"
+                    ? undefined
+                    : (key) => {
+                        setTab("next");
+                        setSel(key);
+                        shut();
+                      }
+                }
+              />
+            )}
             {place?.rec === "program" ? (
               <Need fil={fil} set={setF_} n={ids.length} count={countLine} />
             ) : (
@@ -1479,7 +1588,7 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
                   />
                 )}
                 {page === "mine" &&
-                  mine &&
+                  mine?.track === "work" &&
                   ((s.want?.[mine.id] || []) as Part[])
                     .slice(0, sm ? 2 : 3)
                     .map((p, i) => (
@@ -1562,53 +1671,6 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
             )}
           </header>
           <section className={cx("sheet")} key={slug}>
-            {page === "mine" && mine && (
-              <div className={cx("tools")}>
-                <Tabs
-                  id="mine"
-                  on={tab}
-                  set={(k) => {
-                    setTab(k);
-                    setTelling(false);
-                    setSlim(false);
-                    shut();
-                  }}
-                  list={[
-                    ["next", "Next"],
-                    ["log", "Record"],
-                    ["page", "Share"],
-                  ]}
-                />
-                <span className={cx("gap")} />
-                <Tap
-                  look="tool ic"
-                  aria-label={`Remove ${mine.name}`}
-                  onClick={() => {
-                    const was = s,
-                      name = mine.name,
-                      l = s.things.filter((x) => x.id !== mine.id);
-                    S({
-                      ...s,
-                      things: l,
-                      on: l[0]?.id || "",
-                      hid: mine.project
-                        ? [...(s.hid ?? []), mine.project]
-                        : s.hid,
-                    });
-                    go("today");
-                    setToast({
-                      text: `${name} is gone`,
-                      undo: () => {
-                        S(was);
-                        go(slug);
-                      },
-                    });
-                  }}
-                >
-                  <Trash size={19} weight="fill" />
-                </Tap>
-              </div>
-            )}
             <div
               className={cx("body")}
               key={slug + tab + (place ? fil.town || "" : "")}
@@ -1747,49 +1809,29 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
                     {!!soonest.length && (
                       <section>
                         <h3>Coming up</h3>
-                        <ol className={cx("rail")}>
-                          {[...new Set(soonest.map((x) => x.at))]
-                            .map((at) => ({
-                              at,
-                              l: soonest.filter((x) => x.at === at),
-                            }))
-                            .map(({ at, l }) => {
-                              const n = Math.round(
-                                (Date.parse(at) - Date.parse(day)) / 864e5,
-                              );
-                              return (
-                                <li key={at}>
-                                  <time>
-                                    <b>{say(at).split(" ")[1]}</b>
-                                    <small>{say(at).split(" ")[0]}</small>
-                                    <em>
-                                      {n === 1 ? "tomorrow" : `${n} days`}
-                                    </em>
-                                  </time>
-                                  <div className={cx("grid")}>
-                                    {l.map((x) => (
-                                      <FindTile
-                                        key={x.t.id + x.f.id}
-                                        d={d}
-                                        f={x.f}
-                                        on={rec?.id === x.f.id}
-                                        open={() => visit(x.f, x.t)}
-                                        tag={
-                                          <em className={cx("tag")}>
-                                            <Glyph t={x.t} s={14} />
-                                            {x.t.name}
-                                            {x.f.due && !x.f.when
-                                              ? ", last day"
-                                              : ""}
-                                          </em>
-                                        }
-                                      />
-                                    ))}
-                                  </div>
-                                </li>
-                              );
-                            })}
-                        </ol>
+                        <Dates
+                          day={day}
+                          list={soonest.map((x) => ({
+                            key: x.t.id + x.f.id,
+                            at: x.at,
+                            tile: (
+                              <FindTile
+                                undated
+                                d={d}
+                                f={x.f}
+                                on={rec?.id === x.f.id}
+                                open={() => visit(x.f, x.t)}
+                                tag={
+                                  <em className={cx("tag")}>
+                                    <Glyph t={x.t} s={14} />
+                                    {x.t.name}
+                                    {x.f.due && !x.f.when ? ", last day" : ""}
+                                  </em>
+                                }
+                              />
+                            ),
+                          }))}
+                        />
                       </section>
                     )}
                     {!!s.watch.length && (
@@ -1931,13 +1973,6 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
                   }
                 />
               )}
-              {page === "mine" &&
-                mine &&
-                tab === "next" &&
-                !starting &&
-                minePlan && (
-                  <div className={cx("ontop_")}>{planCard(mine, minePlan)}</div>
-                )}
               {page === "mine" && mine && tab === "next" && starting && (
                 <Start
                   first={
@@ -1968,7 +2003,6 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
                   }}
                   done={() => {
                     change(mine.id, (x) => ({ ...x, told: true }));
-                    go("today");
                   }}
                 />
               )}
@@ -1980,54 +2014,24 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
                 (nexts.length ? (
                   <div className={cx("two moves")}>
                     <div>
-                      <h3>{mine.track === "work" ? "Get this" : "Do this"}</h3>
-                      <ul className={cx("parts")}>
-                        {nexts.map((m) => (
-                          <li key={m.id}>
-                            <Tap
-                              aria-pressed={cur?.id === m.id}
-                              onClick={() => {
-                                setSel(m.id);
-                                shut();
-                              }}
-                            >
-                              <span>
-                                <b>{m.name}</b>
-                                {cur?.id === m.id && <small>{m.said}</small>}
-                              </span>
-                              {!!m.gains.length && <em>+{m.gains.length}</em>}
-                            </Tap>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className={cx("acts")}>
-                        {cur && (
-                          <Tap
-                            look="btn"
-                            onClick={() =>
-                              done(
-                                mine,
-                                cur.id,
-                                K.partsOf(mine).find((p) => p.id === cur.id)
-                                  ?.done || cur.name,
-                              )
-                            }
-                          >
-                            <Check size={20} weight="bold" />I have it
-                          </Tap>
-                        )}
-                        {cur?.get && (
-                          <a
-                            className={cx("btn soft")}
-                            href={cur.get.url}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            How to get it
-                            <ArrowUpRight size={18} weight="bold" />
-                          </a>
-                        )}
-                      </div>
+                      {cur && !minePlan && (
+                        <FirstPart
+                          key={cur.id}
+                          t={mine}
+                          n={cur}
+                          many={false}
+                          done={() => {
+                            setSel(null);
+                            done(
+                              mine,
+                              cur.id,
+                              K.partsOf(mine).find((p) => p.id === cur.id)
+                                ?.done || cur.name,
+                            );
+                          }}
+                        />
+                      )}
+                      {minePlan && planCard(mine, minePlan)}
                     </div>
                     <div className={cx("lists")}>
                       <section>
@@ -2062,6 +2066,11 @@ export function App({ d, day, first, save, at, said, share }: AppProps) {
                   </div>
                 ) : (
                   <>
+                    {minePlan && (
+                      <div className={cx("ontop_")}>
+                        {planCard(mine, minePlan)}
+                      </div>
+                    )}
                     {(mine.track === "hire" || !opened.length) && (
                       <div className={cx("fin")}>
                         <h2>

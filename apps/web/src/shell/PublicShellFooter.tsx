@@ -76,11 +76,7 @@ export function PublicShellFooter() {
     return null;
   }
   return (
-    <footer
-      data-public-shell-footer
-      data-ground="night"
-      className="print:hidden"
-    >
+    <footer data-public-shell-footer className="print:hidden">
       <div className="grid gap-10 px-(--page-gutter) py-12 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start">
         <div className="grid content-start gap-3">
           <Link

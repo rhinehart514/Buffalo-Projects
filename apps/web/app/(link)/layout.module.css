@@ -1,12 +1,11 @@
-/* The site's night and sheet with nothing else on it (layout.tsx). */
+/* The site's white page with nothing else on it (layout.tsx). */
 .frame {
   --layout-nav-offset: 0px;
 
   display: flex;
   min-height: 100svh;
   flex-direction: column;
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3) 0;
-  background: var(--wash-night) fixed;
+  background: var(--color-canvas);
 }
 
 .frame main,
@@ -19,6 +18,4 @@
 
 .frame main:not(:has([data-page-sheet])) {
   padding: var(--page-top) var(--page-gutter) var(--page-bottom);
-  border-radius: var(--radius-stage) var(--radius-stage) 0 0;
-  background: var(--color-canvas);
 }

@@ -426,7 +426,7 @@
 .strip {
   display: flex;
   min-width: 0;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 1);
   margin: 0;
   padding: 0;
   overflow-x: auto;
@@ -482,7 +482,7 @@
   padding: 0 calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--color-card);
+  background: transparent;
   color: var(--color-ink-2);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
@@ -518,13 +518,10 @@
   }
 }
 
-/* The current chip is filled, so what the list is narrowed to reads first. */
+/* The current chip sits on gray, so what the list is narrowed to reads first. */
 .chip:is([aria-current="page"], [aria-pressed="true"]) {
-  background: var(--color-link);
-  color: var(--color-inverse);
-}
-.chip:is([aria-current="page"], [aria-pressed="true"]) span {
-  color: inherit;
+  background: var(--color-hover);
+  color: var(--color-ink);
 }
 
 /* Chips and the jump strip scroll sideways when they outrun the column. The

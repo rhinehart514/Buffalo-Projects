@@ -176,6 +176,7 @@ function PayTable({
         count={rows.length}
       />
       <Grid
+        look="table"
         label={PERIOD_HEADINGS[period]}
         columns={PAY_COLUMNS}
         rows={rows.map((row) => payRow(row, period))}
@@ -270,7 +271,7 @@ export default async function PostedPayPage() {
             now.
           </p>
         ) : null}
-        <div className="grid gap-3 border-t border-line pt-6 text-meta text-ink-2">
+        <div className="grid gap-3 pt-6 text-meta text-ink-2">
           <p>
             The pay Buffalo and WNY employers wrote into their current postings.
             These are the employers&rsquo; own figures: hourly and yearly pay

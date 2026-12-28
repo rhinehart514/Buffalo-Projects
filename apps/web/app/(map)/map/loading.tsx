@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 const ROWS = 6;
 
 /**
- * The map's shape while it loads, beside the site's sidebar: the list panel
+ * The map's shape while it loads, under the site's bar: the list panel
  * on the leading side and the quiet field where the map draws. No spinner.
  */
 export default function Loading() {

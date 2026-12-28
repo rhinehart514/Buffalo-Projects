@@ -19,10 +19,10 @@ import { boardCells, UNSHIPPED_AFTER } from "@/projectRecord/board";
 import { nextStageOf } from "@/projectRecord/nextStage";
 import type { ProjectReadings } from "@/projectRecord/readings";
 
-// A Projects row's cells (columns follow sources): how the last twelve
+// What a project's tile says (each part follows its source): how the last twelve
 // weeks went, the newest thing a source wrote, when it last went live, what
 // funding is open to it and what stands before its next Stage, each from the
-// project's own readings. People and Sales are columns only once a project
+// project's own readings. People and Sales show only once a project
 // in view has the source that counts them. Breakdowns open in Peek.
 
 export interface BoardColumn {
@@ -35,19 +35,16 @@ export interface BoardColumn {
     | "funding"
     | "goal";
   readonly label: string;
-  readonly unit: string;
-  readonly width?: number;
 }
 
 const ALL_COLUMNS: readonly BoardColumn[] = [
-  { key: "weeks", label: "12 weeks", unit: "days a week", width: 44 },
-  // The one column without a width: it takes the room a wide screen gives.
-  { key: "latest", label: "Latest", unit: "newest evidence" },
-  { key: "shipped", label: "Live", unit: "last", width: 22 },
-  { key: "people", label: "People", unit: "this week", width: 22 },
-  { key: "sales", label: "Sales", unit: "days", width: 20 },
-  { key: "funding", label: "Funding", unit: "open to it", width: 22 },
-  { key: "goal", label: "Next Stage", unit: "steps", width: 26 },
+  { key: "weeks", label: "Last 12 weeks" },
+  { key: "latest", label: "Latest" },
+  { key: "shipped", label: "Went live" },
+  { key: "people", label: "People this week" },
+  { key: "sales", label: "Days with sales" },
+  { key: "funding", label: "Money open to it" },
+  { key: "goal", label: "To the next Stage" },
 ];
 
 /** Each set of columns drawn so far, by its keys. */
@@ -121,8 +118,8 @@ function Goal({ item, r }: { item: YourProject; r: ProjectReadings }) {
   );
 }
 
-/** A row chart's height: it sits inside a 36px row. */
-const CHART = 20;
+/** The weeks' height on a tile. */
+const CHART = 48;
 
 /** One cell's content, by column. */
 export function BoardCell({
@@ -130,12 +127,15 @@ export function BoardCell({
   item,
   r,
   when = null,
+  height = CHART,
 }: {
   column: BoardColumn["key"];
   item: YourProject;
   r: ProjectReadings;
   /** `latestWhen`, for the Latest column. */
   when?: string | null;
+  /** The weeks' height, where they stand on one line. */
+  height?: number;
 }) {
   const cells = boardCells(r);
   switch (column) {
@@ -155,7 +155,7 @@ export function BoardCell({
             behind={r.reports.live ? made : undefined}
             tone={r.reports.live ? "measure" : "base"}
             max={7}
-            height={CHART}
+            height={height}
             title={item.project.name}
             tip={(week) => ({
               when: weekWord(r.from, week),

@@ -7,7 +7,7 @@ import type { ShownWeek } from "@/events/weekShown";
 import { itemStart } from "@/events/weekView";
 import { formatClock } from "@/time/buffaloDate";
 
-/** Desktop: the days side by side, every event at its hour. */
+/** Desktop: the days side by side, each a list of what's on, soonest first. */
 export function WeekGrid({
   shown,
   today,
@@ -21,23 +21,14 @@ export function WeekGrid({
   browsing: WeekBrowsing;
 }) {
   const { days, spanning, period } = shown;
-  const nowHour = nowMinutes === null ? null : Math.floor(nowMinutes / 60);
-  // The hour it is now always has a row, so today shows where now falls.
-  const hours = [
-    ...new Set([
-      ...(nowHour === null ? [] : [nowHour]),
-      ...days.flatMap((day) => [...day.hours.keys()]),
-    ]),
-  ].sort((a, b) => a - b);
   return (
     <div className={styles["scroller"]}>
       <div
         className={styles["week"]}
-        aria-label={`Events ${period}, by day and hour`}
+        aria-label={`Events ${period}, by day`}
         role="region"
       >
         <div className={styles["row"]} data-head="">
-          <span className={styles["ruler"]} />
           {days.map(({ day, count }) => (
             <div
               key={day.date}
@@ -50,14 +41,42 @@ export function WeekGrid({
                 {day.date === today ? "Today" : day.weekday}
               </span>
               <b>{day.day}</b>
-              <span className={styles["count"]}>{count}</span>
             </div>
           ))}
         </div>
+        <div className={styles["row"]}>
+          {days.map(({ day, allDay, hours, piles }) => {
+            const timed = [...hours.values()].flat();
+            const isToday = nowMinutes !== null && day.date === today;
+            const begun = isToday
+              ? timed.filter((item) => itemStart(item) < nowMinutes)
+              : [];
+            return (
+              <div
+                key={day.date}
+                className={styles["cell"]}
+                data-today={day.date === today ? "" : undefined}
+              >
+                <WeekItems items={begun} browsing={browsing} />
+                {isToday ? (
+                  <div className={styles["now"]} aria-hidden="true">
+                    <span>Now {formatClock(nowMinutes, "6 PM")}</span>
+                  </div>
+                ) : null}
+                <WeekItems
+                  items={timed.slice(begun.length)}
+                  browsing={browsing}
+                />
+                <WeekItems items={allDay} browsing={browsing} />
+                <DayPiles date={day.date} piles={piles} browsing={browsing} />
+              </div>
+            );
+          })}
+        </div>
 
         {spanning.length > 0 ? (
-          <div className={styles["running"]}>
-            <span className={styles["label"]}>On several days</span>
+          <section className={styles["running"]}>
+            <h2>On several days</h2>
             <ul
               className={styles["runs"]}
               aria-label={`${spanning.length} events on several days, each listed once`}
@@ -72,74 +91,15 @@ export function WeekGrid({
                     }
                     onClick={browsing.onSelect(card.key)}
                   >
+                    <span>{when}</span>
                     <b>{card.name}</b>
-                    <span>
-                      {card.host} · {when}
-                    </span>
+                    <span>{card.host}</span>
                   </a>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ) : null}
-
-        {days.some((day) => day.allDay.length + day.piles.length > 0) ? (
-          <div className={styles["row"]}>
-            <span className={styles["ruler"]}>All day</span>
-            {days.map(({ day, allDay, piles }) => (
-              <div
-                key={day.date}
-                className={styles["cell"]}
-                data-today={day.date === today ? "" : undefined}
-              >
-                <WeekItems items={allDay} browsing={browsing} />
-                <DayPiles date={day.date} piles={piles} browsing={browsing} />
-              </div>
-            ))}
-          </div>
-        ) : null}
-
-        {hours.map((hour) => (
-          <div key={hour} className={styles["row"]}>
-            <span className={styles["ruler"]}>
-              {formatClock(hour * 60, "6 PM")}
-            </span>
-            {days.map(({ day, hours: byHour }) => {
-              const items = byHour.get(hour) ?? [];
-              return (
-                <div
-                  key={day.date}
-                  className={styles["cell"]}
-                  data-today={day.date === today ? "" : undefined}
-                >
-                  {nowMinutes !== null &&
-                  nowHour === hour &&
-                  day.date === today ? (
-                    <>
-                      <WeekItems
-                        items={items.filter(
-                          (item) => itemStart(item) < nowMinutes,
-                        )}
-                        browsing={browsing}
-                      />
-                      <div className={styles["now"]} aria-hidden="true">
-                        <span>Now {formatClock(nowMinutes, "6 PM")}</span>
-                      </div>
-                      <WeekItems
-                        items={items.filter(
-                          (item) => itemStart(item) >= nowMinutes,
-                        )}
-                        browsing={browsing}
-                      />
-                    </>
-                  ) : (
-                    <WeekItems items={items} browsing={browsing} />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ))}
       </div>
     </div>
   );

@@ -96,17 +96,30 @@ export function First({
   plan,
   t,
   many,
+  at,
+  road = false,
   open,
   mark,
 }: {
   plan: Plan;
   t: Thing;
   many: boolean;
+  /** Another step to show, picked on the road. */
+  at?: string | undefined;
+  /** The road above already says what comes after. */
+  road?: boolean;
   /** Opens a place on the plan. */
   open: (key: string) => void;
   mark: (key: string, o: Pick<Out, "st" | "title" | "org">) => void;
 }) {
-  const { next } = plan,
+  const picked = plan.ways
+      .find((each) => !each.barred)
+      ?.steps.find(({ key }) => key === at),
+    first = !picked || picked.key === plan.next?.key,
+    next =
+      first || !picked
+        ? plan.next
+        : { key: picked.key, title: picked.title, why: picked.what },
     [why, setWhy] = useState(false),
     selling = plan.places.filter(({ when }) => when === "now").length;
   if (!next) {
@@ -134,13 +147,21 @@ export function First({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -40, transition: { duration: 0.12 } }}
       transition={spring}
-      aria-label={`Do this first: ${next.title}`}
+      aria-label={first ? `Do this first: ${next.title}` : next.title}
     >
       <div className={cx("yb")}>
         <header>
           <small className={cx("kick_")}>
             <Glyph t={t} s={15} />
-            {many ? `${t.name}, do this first` : "Do this first"}
+            {!first
+              ? step?.state === "done"
+                ? "Done"
+                : step?.ready
+                  ? "You can start this now too"
+                  : "Comes after what’s before it"
+              : many
+                ? `${t.name}, do this first`
+                : "Do this first"}
           </small>
           <h2>{next.title}</h2>
         </header>
@@ -174,7 +195,7 @@ export function First({
           </dl>
         )}
         <div className={cx("acts")}>
-          {step?.state === "waiting" ? (
+          {step?.state === "done" ? null : step?.state === "waiting" ? (
             <>
               <Tap
                 look="btn go_"
@@ -223,7 +244,7 @@ export function First({
           )}
         </div>
         <Tap look="lnk why_b" aria-expanded={why} onClick={() => setWhy(!why)}>
-          Why this first
+          {first ? "Why this first" : "What it is"}
           <CaretRight size={15} weight="bold" />
         </Tap>
         <AnimatePresence initial={false}>
@@ -247,7 +268,7 @@ export function First({
             </m.div>
           )}
         </AnimatePresence>
-        {!!rest.length && (
+        {!road && !!rest.length && (
           <div className={cx("then_")}>
             <h3>Then</h3>
             <ol>
@@ -316,7 +337,8 @@ export function FirstPart({
   n: Next;
   many: boolean;
   done: () => void;
-  go: () => void;
+  /** Where what it opens is shown, when that isn't this page. */
+  go?: () => void;
 }) {
   return (
     <m.article
@@ -334,15 +356,28 @@ export function FirstPart({
             {many ? `${t.name}, do this next` : "Do this next"}
           </small>
           <h2>{n.name}</h2>
+          {n.said && <p>{n.said}</p>}
           {!!n.gains.length && <p>Opens {n.gains.length} more</p>}
         </header>
         <div className={cx("acts")}>
           <Tap look="btn go_" onClick={done}>
             <Check size={19} weight="bold" />I have it
           </Tap>
-          <Tap look="btn quiet_" onClick={go}>
-            See what it opens
-          </Tap>
+          {go ? (
+            <Tap look="btn quiet_" onClick={go}>
+              See what it opens
+            </Tap>
+          ) : n.get ? (
+            <a
+              className={cx("btn quiet_")}
+              href={n.get.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              How to get it
+              <ArrowUpRight size={18} weight="bold" />
+            </a>
+          ) : null}
         </div>
       </div>
     </m.article>

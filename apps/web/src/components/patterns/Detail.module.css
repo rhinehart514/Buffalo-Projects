@@ -97,14 +97,6 @@
   list-style: none;
 }
 
-.row {
-  border-bottom: 1px solid var(--d-line);
-}
-
-.row:last-child {
-  border-bottom: 0;
-}
-
 .rowLine {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;

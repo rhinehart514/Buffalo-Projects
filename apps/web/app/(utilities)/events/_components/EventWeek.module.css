@@ -1,9 +1,8 @@
-/* The week: a ruler and its days side by side, a floating inspector for the
-   pick. The hour ruler is the one hairline, because it lines the days up. */
+/* The week: its days side by side, each a column of cards, and a floating
+   inspector for the pick. */
 .page {
   /* How many days are side by side: seven, or fewer for ?when=. */
   --days: 7;
-  --ruler: calc(var(--spacing) * 14);
   --inspector: calc(var(--spacing) * 72);
 
   font-family: var(--font-sans);
@@ -11,12 +10,10 @@
   color: var(--color-ink);
 }
 
-.label,
 .weekday,
 .count,
 .time,
 .host,
-.ruler,
 .listTime {
   font-family: var(--font-sans);
   font-size: var(--text-micro);
@@ -59,21 +56,17 @@
   gap: calc(var(--spacing) * 2);
 }
 
-/* Two questions, when and what: a hairline between the groups so each
-   reads as its own pick, not two picks in one row. */
+/* Two questions, when and what: room between, so each reads as its own pick. */
 .show {
-  column-gap: calc(var(--spacing) * 3);
+  column-gap: calc(var(--spacing) * 6);
 }
 .show > .chips {
   flex: none;
   flex-wrap: nowrap;
-}
-.show > .chips + .chips {
-  padding-left: calc(var(--spacing) * 3);
-  border-left: 1px solid var(--color-line);
+  gap: calc(var(--spacing) * 1);
 }
 
-/* ── The week: a ruler and seven days ────────────────────────────────── */
+/* ── The week: seven days ────────────────────────────────────────────── */
 .board {
   position: relative;
 }
@@ -84,34 +77,32 @@
 }
 
 .week {
-  min-width: calc(var(--ruler) + var(--spacing) * 30 * var(--days));
+  min-width: calc(var(--spacing) * 38 * var(--days));
 }
 
 .row {
   display: grid;
-  grid-template-columns: var(--ruler) repeat(var(--days), minmax(0, 1fr));
-  border-top: 1px solid var(--color-line);
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
 }
 
 .row[data-head] {
   position: sticky;
   top: var(--layout-nav-offset);
   z-index: 2;
-  padding-top: calc(var(--spacing) * 2);
-  border-top: 0;
   background-color: var(--color-canvas);
-}
-
-.ruler {
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1) 0 0;
-  white-space: nowrap;
 }
 
 .dayHead {
   display: flex;
-  gap: calc(var(--spacing) * 1.5);
+  gap: calc(var(--spacing) * 2);
   align-items: baseline;
-  padding: 0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1)
+    calc(var(--spacing) * 3);
+}
+
+.dayHead .weekday {
+  font-size: var(--text-control);
 }
 
 .dayHead b {
@@ -123,12 +114,7 @@
   line-height: var(--text-title--line-height);
 }
 
-.dayHead .count::before {
-  content: "· ";
-}
-
 /* How many that day: a figure, so the busy days show before scrolling. */
-.dayHead .count,
 .stripDay .count {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -141,56 +127,56 @@
 
 .cell {
   display: grid;
-  /* A day with room (today, the weekend) sets its frames side by side. */
+  /* A day with room (today, the weekend) sets its cards side by side. */
   grid-template-columns: repeat(
     auto-fill,
     minmax(min(100%, calc(var(--spacing) * 60)), 1fr)
   );
   align-content: start;
-  gap: calc(var(--spacing) * 1.5);
+  gap: calc(var(--spacing) * 2);
   min-width: 0;
-  padding: calc(var(--spacing) * 1.5);
 }
 
 .running {
-  display: grid;
-  grid-template-columns: var(--ruler) minmax(0, 1fr);
-  padding: calc(var(--spacing) * 1.5) 0;
-  border-top: 1px solid var(--color-line);
+  margin-top: calc(var(--spacing) * 14);
 }
 
-.running .label {
-  padding-top: calc(var(--spacing) * 2);
+.running h2 {
+  margin: 0 0 calc(var(--spacing) * 4);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--text-title--line-height);
 }
 
 .runs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 1.5);
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, calc(var(--spacing) * 70)), 1fr)
+  );
+  gap: calc(var(--spacing) * 3);
   margin: 0;
-  padding: 0 calc(var(--spacing) * 1.5);
+  padding: 0;
   list-style: none;
 }
 
 .run {
-  border: 1px solid transparent;
-  display: inline-flex;
-  gap: calc(var(--spacing) * 2);
-  align-items: baseline;
-  max-width: calc(var(--spacing) * 90);
-  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
-  border-radius: var(--radius-tag);
+  display: grid;
+  height: 100%;
+  align-content: start;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-menu);
   background: var(--color-card);
-  box-shadow: var(--shadow-card);
   color: var(--color-ink);
   text-decoration: none;
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
-/* The name is what a reader scans: the host and days give way first. */
 .run b {
-  flex: none;
-  max-width: 70%;
   overflow: hidden;
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -213,27 +199,23 @@
   grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 1);
   min-width: 0;
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5)
-    calc(var(--spacing) * 2.25);
-  border-radius: var(--radius-tag);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5)
+    calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-menu);
   background: var(--color-card);
-  box-shadow: var(--shadow-card);
   color: var(--color-ink);
   text-decoration: none;
+  transition: background-color var(--duration-micro) var(--ease-out);
 }
 
-/* The pick: a neutral well ground and the action edge, never a blue tint. */
+/* The pick: a darker gray and the action edge, never a blue tint. */
 .card[data-selected],
 .run[data-selected] {
   background: var(--color-hover);
-  box-shadow: inset 2px 0 0 var(--color-action);
+  box-shadow: inset 0 0 0 2px var(--color-action);
 }
 
-/* Already under way today: flat on the ground, its name a step quieter. */
-.card[data-past] {
-  box-shadow: 0 0 0 1px var(--color-line);
-}
-
+/* Already under way today: its name a step quieter. */
 .card[data-past] .cardName {
   color: var(--color-ink-2);
 }
@@ -263,12 +245,6 @@
   @starting-style {
     opacity: 0;
   }
-}
-
-.card[data-live] {
-  box-shadow:
-    inset 2px 0 0 var(--color-live),
-    var(--shadow-card);
 }
 
 .tag {
@@ -343,16 +319,7 @@
   -webkit-line-clamp: 2;
 }
 
-/* A host's busy day, folded: a pile of frames that opens in place. */
-.stack {
-  box-shadow:
-    var(--shadow-card),
-    calc(var(--spacing) * 0.75) calc(var(--spacing) * 0.75) 0 -1px
-      var(--color-card),
-    calc(var(--spacing) * 0.75) calc(var(--spacing) * 0.75) 0 0
-      var(--color-line-strong);
-}
-
+/* A host's busy day, folded: one card that opens in place. */
 .stackHead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -395,11 +362,7 @@
 }
 
 .stackCards .card {
-  box-shadow: 0 0 0 1px var(--color-line);
-}
-
-.stackCards .card[data-selected] {
-  box-shadow: inset 2px 0 0 var(--color-action);
+  background: var(--color-canvas);
 }
 
 /* Now, on today's column, in live blue. */
@@ -646,12 +609,9 @@
 
 @media (hover: hover) {
   .card:hover,
-  .run:hover {
-    box-shadow: var(--shadow-float);
-  }
-
-  .card[data-selected]:hover {
-    box-shadow: inset 2px 0 0 var(--color-action);
+  .run:hover,
+  .pilesHead:hover {
+    background: var(--color-hover);
   }
 
   .facts a:hover,
@@ -665,12 +625,12 @@
   }
 }
 
-/* With the sidebar beside the page, a pick on the last days floats its
+/* On a wide window a pick on the last days floats its
    inspector over the first ones instead. */
 @media (min-width: 1024px) {
   .inspector[data-side="left"] {
     right: auto;
-    left: calc(var(--shell-side) + var(--page-gutter) + var(--ruler));
+    left: var(--page-gutter);
     transform-origin: left top;
 
     @starting-style {
@@ -745,8 +705,7 @@
   }
 
   .stripDay[aria-pressed="true"] {
-    background: var(--color-card);
-    box-shadow: var(--shadow-card);
+    background: var(--color-hover);
   }
 
   .phoneDay {
@@ -760,7 +719,7 @@
 
   .list {
     display: grid;
-    gap: calc(var(--spacing) * 4);
+    gap: calc(var(--spacing) * 2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -768,12 +727,12 @@
 
   .listRow {
     display: grid;
-    grid-template-columns: calc(var(--spacing) * 14) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--spacing) * 2);
   }
 
   .listTime {
-    padding-top: calc(var(--spacing) * 2.5);
+    padding-top: calc(var(--spacing) * 4);
   }
 
   .listItems {
@@ -806,13 +765,15 @@
 }
 
 .pilesHead {
-  justify-self: start;
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 0.5);
+  min-height: var(--size-control);
+  padding: 0 calc(var(--spacing) * 3.5);
   border: 0;
-  background: none;
-  color: var(--color-link);
-  font-family: var(--font-sans);
-  font-size: var(--text-micro);
+  border-radius: var(--radius-menu);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
   cursor: pointer;
 }
 

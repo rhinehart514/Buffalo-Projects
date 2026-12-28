@@ -1,4 +1,5 @@
-/* How every page opens: its cover on the night, then the white sheet. */
+/* How every page opens: its name and what it is, then its contents, all on
+   the same white. */
 
 /* ── The cover ───────────────────────────────────────────────────────── */
 
@@ -6,12 +7,12 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: calc(var(--spacing) * 5);
+  gap: calc(var(--spacing) * 4);
   min-width: 0;
-  padding: calc(var(--spacing) * 4) var(--page-gutter) calc(var(--spacing) * 10);
+  padding: calc(var(--spacing) * 3) var(--page-gutter) calc(var(--spacing) * 4);
 }
 .cover:not([data-trail]) {
-  padding-top: calc(var(--spacing) * 9);
+  padding-top: calc(var(--spacing) * 8);
 }
 .cover[data-size="bar"] {
   gap: calc(var(--spacing) * 1);
@@ -72,7 +73,7 @@
     right: var(--page-gutter);
   }
   .cover[data-size="page"]:not([data-trail]) .ends {
-    top: calc(var(--spacing) * 9);
+    top: calc(var(--spacing) * 8);
   }
   .cover[data-size="bar"] .ends {
     margin-inline-start: auto;
@@ -85,7 +86,7 @@
   min-height: var(--size-control);
   padding: 0 calc(var(--spacing) * 4);
   border-radius: var(--radius-pill);
-  background: var(--color-card);
+  background: var(--color-well);
   color: var(--color-ink);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
@@ -106,7 +107,7 @@
 .words {
   display: grid;
   justify-items: start;
-  gap: calc(var(--spacing) * 3);
+  gap: calc(var(--spacing) * 2);
   min-width: 0;
 }
 .words > * {
@@ -187,46 +188,14 @@
   }
 }
 
-/* The list's own figures as a skyline of dots, standing on the sheet. */
-.skyline {
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 72px;
-  margin-bottom: calc(var(--spacing) * -10);
-  fill: var(--color-glyph);
-  opacity: 0.55;
-}
-@media (min-width: 1024px) {
-  .skyline {
-    position: absolute;
-    right: var(--page-gutter);
-    bottom: 0;
-    width: 46%;
-    height: 72%;
-    margin: 0;
-  }
-  .cover:has(.skyline) .words {
-    max-width: 58%;
-  }
-}
-
 /* ── The sheet ───────────────────────────────────────────────────────── */
 
-/* The page fills it, so its corners are the only edge it draws. */
 .sheet {
   position: relative;
   flex: 1;
   min-width: 0;
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
-  border-radius: var(--radius-stage) var(--radius-stage) 0 0;
-  background: var(--color-canvas);
+  padding: calc(var(--spacing) * 2) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
-}
-@media (min-width: 1024px) {
-  .sheet {
-    border-radius: var(--radius-stage);
-  }
 }
 
 /* ── A title on the sheet ────────────────────────────────────────────── */

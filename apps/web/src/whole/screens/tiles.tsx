@@ -230,12 +230,21 @@ export function EventTile({
   on,
   open,
   dated,
+  plain,
   tag,
-}: TP & { dated?: boolean }) {
+}: TP & {
+  dated?: boolean;
+  /** No colour for the time of day. */
+  plain?: boolean;
+}) {
   const e = d.events[i]!,
     p = part(e[4]);
   return (
-    <Tap look={dated ? "t te" : "t te " + p} aria-pressed={on} onClick={open}>
+    <Tap
+      look={dated || plain ? "t te" : "t te " + p}
+      aria-pressed={on}
+      onClick={open}
+    >
       {tag}
       <b className={cx("hr")}>
         {dated ? say(e[3]) : e[4] ? clock(e[4]) : "Time not given"}
@@ -331,12 +340,15 @@ export function FindTile({
   open,
   on,
   tag,
+  undated = false,
 }: {
   d: Data;
   f: Find;
   open: () => void;
   on?: boolean;
   tag?: ReactNode;
+  /** The day is already said beside it: say the hour. */
+  undated?: boolean;
 }) {
   const k = E.recOf(f),
     p = { d, i: f.dot?.i ?? 0, on, open, tag };
@@ -344,7 +356,7 @@ export function FindTile({
     return <JobTile {...p} town />;
   }
   if (k === "event") {
-    return <EventTile {...p} dated />;
+    return <EventTile {...p} dated={!undated} plain={undated} />;
   }
   if (k === "program") {
     return <MoneyTile {...p} />;
@@ -359,8 +371,13 @@ export function FindTile({
       <b className={cx("hr")}>
         <K.icon size={17} weight="fill" />
         {f.when
-          ? `${say(f.when.date)}${f.when.start ? `, ${E.hour(f.when.start)}` : ""}`
-          : f.big || (f.due ? `By ${say(f.due)}` : K.name)}
+          ? undated
+            ? f.when.start
+              ? E.hour(f.when.start)
+              : K.name
+            : `${say(f.when.date)}${f.when.start ? `, ${E.hour(f.when.start)}` : ""}`
+          : f.big ||
+            (undated ? "Last day" : f.due ? `By ${say(f.due)}` : K.name)}
       </b>
       <span className={cx("ti")}>{f.title}</span>
       <span className={cx("by")}>

@@ -140,7 +140,6 @@ function WeekBody({
       style={{ "--days": shown.days.length } as CSSProperties}
     >
       <WeekHead
-        shown={shown}
         query={state.query}
         calendarPath={calendarPath}
         mapPath={mapPath}

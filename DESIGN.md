@@ -4,22 +4,22 @@ name: Buffalo Projects
 description: The live, sourced record of Buffalo's builders, companies and opportunities, readable by people and agents.
 colors:
   canvas: "#FFFFFF"
-  card: "#FFFFFF"
-  well: "#FFFFFF"
-  hover: "#EFF6FF"
-  ink: "#09090B"
-  ink-2: "#52525B"
-  ink-3: "#6A6A73"
+  card: "#F5F7FA"
+  well: "#F0F3F8"
+  hover: "#E8EDF4"
+  ink: "#0C111B"
+  ink-2: "#565E6C"
+  ink-3: "#5E6675"
   inverse: "#FFFFFF"
   brand: "#51ABF6"
   brand-on: "#F5F4EF"
-  line: "#E4E4E7"
-  line-strong: "#D4D4D8"
+  line: "#E6EBF2"
+  line-strong: "#CDD5E0"
   line-active: "rgba(0, 112, 243, 0.30)"
   action: "#0070F3"
   action-hover: "#0062D1"
   action-pressed: "#0055B8"
-  link: "#0066E0"
+  link: "#0A4FC4"
   live: "#0A84FF"
   live-tint: "#E8F2FF"
   warn: "#D97706"
@@ -28,13 +28,13 @@ colors:
   error-ink: "#B91C1C"
 typography:
   hero:
-    fontFamily: "Cal Sans"
+    fontFamily: "Geist"
     fontSize: 32px
     fontWeight: 400
     lineHeight: 1.1
     letterSpacing: -0.025em
   page:
-    fontFamily: "Cal Sans"
+    fontFamily: "Geist"
     fontSize: 24px
     fontWeight: 400
     lineHeight: 1.2
@@ -43,13 +43,13 @@ typography:
     fontSize: 20px
     lineHeight: 1.3
   number:
-    fontFamily: "Cal Sans"
+    fontFamily: "Geist"
     fontSize: 24px
     fontWeight: 400
     lineHeight: 1.1
     letterSpacing: -0.02em
   title:
-    fontFamily: "Cal Sans"
+    fontFamily: "Geist"
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.3
@@ -86,17 +86,17 @@ typography:
     lineHeight: 1.35
 rounded:
   mark: 2px
-  tag: 4px
-  control: 6px
-  well: 8px
-  menu: 10px
-  card: 10px
+  tag: 8px
+  control: 12px
+  well: 14px
+  menu: 16px
+  card: 20px
   pill: 9999px
 spacing:
   unit: 4px
   gutter: 16px
 elevation:
-  card: "0 0 0 1px #E4E4E7"
+  card: "none"
   card-hover: "0 0 0 1px #D4D4D8"
   float: "0 0 0 1px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.08)"
   focus: "0 0 0 1px #0070F3, 0 0 0 4px rgba(10, 132, 255, 0.25)"
@@ -155,7 +155,7 @@ components:
 
 # Buffalo Projects
 
-A record people check facts against, drawn in Linear's geometry (Jacob, 2026-12-14): flat surfaces on hairlines, small radii, a compact scale, one blue. Buffalo shows up in the content and on home, not in decoration.
+A record people check facts against, drawn the way the AI labs draw theirs (Jacob, 2026-12-28: "dont get artistic just beautiful elements that are clean"): white pages, soft plates, round corners, one blue. Buffalo shows up in the content and in home's one picture, not in decoration.
 
 ## Source
 
@@ -165,27 +165,31 @@ Lead: canvas (Jacob, 2026-12-16: "get all of everything in the canvas and overri
 
 ## Rules
 
-1. Light only. No dark theme, no `dark:` variants, no dark surface, and no black cards (Jacob, 2026-12-14): a deadline is a mono count in a row like any other figure.
-2. Flat, edged by hairlines (2026-12-14). A card, a plate and the page pane are white with a 1px hairline (`shadow-card`, a ring, over `border: 1px solid transparent` so forced-colors mode still draws the edge); hovering one that opens something darkens the ring (`shadow-card-hover`). Only what floats casts a shadow: menus, popovers, drawers, modals and toasts on `shadow-float`, and one exception, the Needs you deck on Projects (Jacob, 2026-12-16: "ban the borders", "overlapped cards on the right side"), whose cards have no hairline and lift on `shadow-stack`. A 1px `line` divides rows, table cells, inputs and selected edges. No light gray fills (Jacob, 2026-12-15): the page, cards, wells and secondary buttons are all white, and a hairline, not a gray fill, gives a box its shape. No glow, no gradient.
-3. Small radii: `mark` 2 for data marks (a bar, a swatch, a diagram unit), `tag` 4, `control` 6, `well` 8, `menu` and `card` 10. Every `border-radius` is one of these, `0`, `50%` for a true circle, or `inherit`. A nested radius is the outer minus the inset between them (a segmented track is `control` 6 around 4px thumbs at 2px, a tab list `well` 8 around them at 4px; a menu is `menu` 10 around 4px items at 6px). Past 24px of inset they are separate surfaces. `pill` only for avatars, dots, a switch and its thumb, a sheet's grab bar, and thin progress lines; never a button, chip or field.
-4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. The one exception is `hover`, a faint blue tint (#EFF6FF) for a hovered or selected row, chip or nav item, so those states are never gray. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. The brand in a top bar, the sidebar and the footer is the rocket in 3D (`BuffaloProjectsMark`): a rendered still with no tile, never under 24px, that turns once when its link is hovered and keeps turning while a page loads; it is the only shaded object in the product. An agent's face stays the dot rocket on its tile. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
+1. Light only. No dark theme, no `dark:` variants and no black cards. The night is one framed picture, on home; `data-ground="night"` is used nowhere else.
+2. White pages, soft plates. A card is a `card` fill with no outline and no shadow; hovering one that opens something takes `hover`. Every gray carries a little of the blue (hue 255 to 265, Jacob, 2026-12-22: "i like the idea of blue"), never a flat light gray, which he hates (12/15). Space separates things, not rules: a 1px `line` only between the rows of a table. A field is white with a `line-strong` edge. Only what floats casts a shadow, `shadow-float`: menus, drawers, modals, toasts and the box at the foot. No glow, no gradient, except a scrim under words on a photo.
+3. Round, by size: `mark` 2 for data marks, `tag` 8, `control` 12, `well` 14, `menu` 16, `card` 20, and `pill` for buttons, chips, avatars and switches. Every `border-radius` is one of these, `0`, `50%` for a true circle, or `inherit`. A nested radius is the outer minus the inset between them.
+4. Blue has two jobs. `action` fills primary buttons; `live`, `link` and `live-tint` mark what is live and what you can follow. A chosen chip or tab is `hover` with ink words, not blue. Nothing else is blue. The rocket's own sky blue, `brand`, is the mark's color only. The brand in a top bar, the sidebar and the footer is the rocket in 3D (`BuffaloProjectsMark`): a rendered still with no tile, never under 24px, that turns once when its link is hovered and keeps turning while a page loads; it is the only shaded object in the product. An agent's face stays the dot rocket on its tile. `live` (#0A84FF) is for dots, lines and halos; live text is `link`.
 5. Status is a word in its tone (`StatusWord`): live and done in `link`, building in `warn-ink`, failed in `error-ink`, queued and idle in `ink-2`. No dot, pill or box, except `Freshness`, the mark beside a record. Warning text is `warn-ink`; error text is `error-ink`.
-6. Every text token reads at 4.5:1 or more on every surface it can sit on, row hover included (`ink-3` is #6A6A73 so metadata passes inside a `well` and under a hovered row). `live` (3.65:1 on white) is never text and never a fill under text.
-7. Type. Linear's interface scale (Jacob, 2026-12-15). What is scanned or pressed is 13: rows, cells, labels, buttons, nav and one-line notes (`text-body`, `text-control`). What is read is 15 at a looser 1.6 line: paragraphs, guide, report and about prose, answers under a question, empty-state and sheet sentences (`text-read`), and the line under a page title (`text-lede`). A list row's second line stays 13; a paragraph is 15. Titles are display sizes, tracked tighter as they grow: a section title 15 (`text-title`), a page title and a number 24 (`text-page`, `text-number`), the hero 32 (`text-hero`); each carries its own letter-spacing and line-height tokens. Cal Sans (`font-display`, one weight) for page titles, section titles and numbers, never synthesised bold. Geist (`font-sans`) at 400 and 500 for everything else, labels included: a label is `text-micro` 12, sentence case, no tracking. Nothing is set in capitals. Geist Mono (`font-mono`) only for figures in a column. Figures are tabular, except in the display face: its tabular figures widen spaces and punctuation, and Cal Sans's own space is drawn for 32px and runs 13px names together, so display text takes proportional figures and a wider word space (how, and what checks it, is in the `design-system` skill). Cal Sans is never below 15px: the page bar's title is Geist 13 like the trail beside it (2026-12-16).
+6. Every text token reads at 4.5:1 or more on every surface it can sit on, row hover included (`ink-3` is #5E6675 so metadata passes inside a `well` and under a hovered row). `live` (3.65:1 on white) is never text and never a fill under text.
+7. Type. Geist throughout (`font-sans`), 400, 500 and 600. What is scanned is `text-body` 15, a control `text-control` 14, a label or metadata 13, what is read `text-read` 17 at 1.6. A section title is `text-title` 18, a figure `text-number` 28, a page's name `text-hero`, and home's three words `text-poster`; each carries its own tracking and line height. Nothing is set in capitals. Geist Mono (`font-mono`) only for code and figures in a column. Figures are tabular.
 8. Focus is `shadow-focus` on `:focus-visible` only, never on static tags or mouse clicks.
 9. Motion: `--duration-micro` for hover and press, and with `ease-out` the default for a bare transition; `ease-drawer` for a sheet travelling its own height; `--duration-draw` (180) for a chart drawing in, `--duration-stagger` (40) between siblings, `--duration-stagger-row` (24) between chart rows; `--duration-snap` with `ease-snap` for switches, `--duration-settle` with `ease-settle` for drawers and modals entering, `--duration-exit` with `ease-exit` for leaving, `--duration-reveal` (400) for a one-time reveal meant to be watched (a sheet's contents, a diagram building), `--duration-ambient` (2s) with `ease-in-out` for a loop while something works or waits; slower beats are multiples of it. Every duration and curve is one of these; `linear` only where progress tracks time or scroll one to one. Reduced motion keeps the durations, so fades and colour changes still ease, and drops travel: transform, size and position land at once (`globals.css`). Nothing pulses, except an agent at work on a record right now (`AgentPresence`): its ring breathes, and stands still under reduced motion.
-10. Imagery: pictures are photos, never printed as dots or filtered. The grain elevators photo sits on home only, with "Build it in Buffalo." and the start under them at `text-hero` and the week's three numbers on the same floor (home has no page bar); a list never opens on a photo or a stat block. A record may carry its place's photo. An event's cover shows as its host published it; with none, its day. A picture fades in once it has drawn, with no credit line under it (credits are on `/legal/credits`). A photo carries a 1px `outline` edge inset by 1px; a logo or mark on transparency takes none.
+10. Imagery: pictures are photos in their own colours, never tinted or printed as dots. Home's framed night, with the rocket and the skyline, is the one drawn picture. A record may carry its place's photo; a place with none is a plain tile with its name. An event's cover shows as its host published it; with none, its day. A photo carries a 1px `outline` edge inset by 1px; a logo or mark on transparency takes none.
 11. A `:hover` style sits inside `@media (hover: hover)`, so a tap on touch never leaves it stuck.
-12. A line measure is written `calc(n * var(--ch))` (Geist) or `calc(n * var(--ch-display))` (Cal Sans), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives. Running text stops at `--page-measure` (70).
-13. Sizes: type 12/13/15/20/24/32 (rule 7; 20 is `text-heading`), controls `--size-tag` 24 (extra-small buttons), `--size-control` 32 (small buttons, chips, sidebar items), `--size-input` 36 (buttons and fields), `--size-cta` 40, `--size-row` 40 (a table row), `--size-header` 48 (the page bar), `--size-touch` 44 (the phone floor). The signed-in screens (`/projects`, `/agents`, `/saved`, a project) are denser (Jacob, 12/18: "have buttons be smaller"): inside `data-density="compact"`, set once by `app/(profile)/layout.tsx`, small buttons, chips and icon buttons are 28, buttons and fields 32 and the large button 36, with a touch screen still at 44; the shell around them keeps the usual sizes. A switch is 36 by 20 everywhere, its off track in `line-strong` so it still reads as a switch, with a 44px hit area. Space is `calc(var(--spacing) * n)`, Tailwind's 4px base; 1, 2, 3, 4, 5, 6, 8 and 12 are the usual steps.
+12. A line measure is written `calc(n * var(--ch))` (Geist), never a bare `ch`: `ch` is read from whichever face has loaded, so a bare measure rewraps when the web font arrives. Running text stops at `--page-measure` (70).
+13. Sizes: controls `--size-tag` 28 (extra-small buttons), `--size-control` 40 (small buttons, chips), `--size-input` 44 (buttons and fields), `--size-cta` 48, `--size-row` 48 (a table row), `--size-touch` 44 (the phone floor). The signed-in screens (`/projects`, `/agents`, `/saved`, a project) are denser (Jacob, 12/18: "have buttons be smaller"): inside `data-density="compact"`, set once by `app/(profile)/layout.tsx`, small buttons, chips and icon buttons are 36, buttons and fields 40 and the large button 44, with a touch screen still at 44; the shell around them keeps the usual sizes. A switch is 36 by 20 everywhere, its off track in `line-strong` so it still reads as a switch, with a 44px hit area. Space is `calc(var(--spacing) * n)`, Tailwind's 4px base; 1, 2, 3, 4, 5, 6, 8 and 12 are the usual steps.
 
 ## Layouts
 
-Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`). Three widths, and no others: a phone below 640 (`max-width: 639px`), a top bar below 1024 (`max-width: 1023px`), and the roomy desktop from 1280 (`min-width: 1280px`); a layout that depends on its own room rather than the window uses a container query. All sit in one frame, Linear's at shadcn's scale (2026-12-11): from 1024px a 256px sidebar sits flush on `well` and the page is one white pane inset 8px beside it on its hairline; below that a top bar. Every page opens with the page bar, 48px across the pane and sticky, its line running edge to edge. Inside the pane: `--page-gutter` (16 to 24) on both sides, `--page-top` under the bar, `--page-bottom` 64 below, `--page-section` 32 between sections, a `--page-rail` 320 rail `--page-rail-gap` 24 from the column from 1024px, running text to `--page-measure` 70ch, the frame stopping at `--page-max` 1440, except a list with columns, which fills the pane as Linear's does.
+Four, and every route is one of them or exempt on purpose (`apps/web/scripts/route-layouts.mjs`). Three widths, and no others: a phone below 640 (`max-width: 639px`), a top bar below 1024 (`max-width: 1023px`), and the roomy desktop from 1280 (`min-width: 1280px`); a layout that depends on its own room rather than the window uses a container query. All sit in one frame (2026-12-28): a white window, one 60px bar across its top at every width, one box floating at its foot, and the page between them. There is no sidebar and no tab bar. Every page opens with the page bar, 48px across the pane and sticky, its line running edge to edge. Inside the pane: `--page-gutter` (16 to 24) on both sides, `--page-top` under the bar, `--page-bottom` 64 below, `--page-section` 32 between sections, a `--page-rail` 320 rail `--page-rail-gap` 24 from the column from 1024px, running text to `--page-measure` 70ch, the frame stopping at `--page-max` 1440, except a list with columns, which fills the pane as Linear's does.
 
-Search lives in the sidebar on a desktop, in the same place on every page: on a list without its own field it searches that list, and anywhere else the same box reads "Search Buffalo ⌘K" and opens ⌘K, which searches them all. A list that searches in a field of its own (Organizations and Funding, listed in `OWN_SEARCH`) gets "Search Buffalo ⌘K" in the sidebar instead of a second box. The board's own field is `IndexSearch`, which takes "/"; a route that renders it adds its path to `OWN_SEARCH`. On a phone (canvas, 12/17) the top bar holds a search glass that opens ⌘K and the menu, and a bottom tab bar (`PhoneBar`) holds five tabs, each an icon over its word (12/21): Projects first ("Start" until you have one), then Jobs, Events, Organizations and Funding. A sheet, its backdrop and its buttons always sit above the tabs; the search bar at the foot is the map's only, above the tabs.
+The bar (`PublicShell`) holds our name, what is yours and who you are. Yours is up to four of your projects and the way to the rest; on home's working screens it is the things you are doing (`YOURS_SLOT`). On a phone our name gives its room to them. Projects, Agents, Saved, What's new and Settings are in the menu behind your picture.
 
-Signed out, the sidebar's foot is one card: "Sign in to put your projects on this board." and a Sign in button. The sidebar has two halves (12/14): yours on top, Buffalo's places under a "Buffalo" label. Signed out, yours is Start a project and Saved. Signed in, it is the one raised card on the well (who you are, by name and picture, never letters in a tile; from the first project, the last 28 days as dots, one per day a connected source saw work, today ringed). With no project yet the places are Start a project and Saved; from the first, Projects with each project under it (its Stage glyph and its last 7 days as smaller dots, greyed after 14 quiet days), Agents and Saved. Until the page knows who is here, yours holds its room empty, never the signed-out places first. A place's count shows only when it isn't zero. Signed-in screens (Projects and its Sources view, a project, Agents, Saved) carry no site footer. Every other page ends in one, in three named groups: Build, Buffalo and About, its links named as the sidebar names them. The dots are the brand's, the same ones the rocket and the skylines are drawn in; a dot is only ever a sourced day.
+The box (`AskBar`) is the one thing at the foot of every page. On a list it searches that list where it stands; anywhere else it opens the command menu, which takes a place, a search or a sentence. A sentence goes home and opens the working screens on it, carried in memory and never in the address. The rocket in it opens everything there is to go to, with how much is in each. It steps aside while a page's own question is on screen (`data-asks`) and on home's working screens (`data-working`), so two boxes never ask at once. "/" reaches it from anywhere.
+
+The page of one thing (`whole/screens`) is the way there: a road with a stop for each step, the rocket at the one to do now, that step as the one card with a blue button, then the days ahead in order. Jobs, funding, events and places to sell answer a question in the same place ("Where can I sell it?") instead of being pages to visit.
+
+Pages for reading end in a footer in three groups: Build, Buffalo and About. Signed-in screens and home's working screens carry none.
 
 - **Index**: a list. The page bar names it with its counts (one count on a phone), one line under it, chips, then rows on one plate, each opening the record's Detail page, with facts in the rail. The canvas's board (12/17) is the spec for every public list; `IndexPage` builds it (the `design-system` skill) and no route renders it yet: a page bar with the title, its purpose, the chips as one hairline group (pills on a phone), the stamp and one blue button; a lead row of four figures; the list's own filter field; a Cal Sans lead sentence with a legend of dots; then groups, each a head (title, count, how it's ordered) over edge-to-edge rows on hairlines: a 28px tile, the name over its meta line (its new part blue), a middle column (a DayStrip, a pay Tag, a time), a right column of one line over a quiet one, and one secondary button; past five rows a blue "Show 175 more employers". A list with columns has no plate, and its row opens the record in a Peek beside it; its checkboxes show on hover until a row is picked. Every name in its first column starts on one edge: a row that folds others carries its chevron after the name. Every list's chips are the one chip (32px, 13px words, its count after), and questions that narrow a list beyond its chips fold behind one more chip at the toolbar's end (Funding's "Which fit you") so the rows come first.
 - **Detail**: one record, its column and a sticky side rail; without the rail it reads reports, guides and docs.

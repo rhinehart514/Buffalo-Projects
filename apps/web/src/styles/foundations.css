@@ -1,10 +1,10 @@
 /*
   Buffalo Projects foundations: the only place a design value is written.
-  Light only. Every page is a white sheet over a city night: the night holds
-  the sidebar and the page's name, the sheet holds what you came to read.
-  Plates on the sheet are soft fills, never outlines, and only things that
-  float (menus, drawers, modals, toasts) cast a shadow. Geist throughout.
-  Buffalo Blue is the action and the live signal.
+  Light only. Every page is white, its fills are neutral grays and its words
+  near black, so what stands out is the thing itself. Plates are soft fills,
+  never outlines, and only things that float (the box, menus, drawers, modals,
+  toasts) cast a shadow. Geist throughout. Buffalo Blue is the action and the
+  live signal. Home alone is a night sky, behind the rocket.
 
   The namespace resets below remove Tailwind's default palette, type scale,
   radii, shadows and easings, so a class either names a value from this file
@@ -16,32 +16,32 @@
   /* Color */
   --color-*: initial;
 
-  /* Never gray: every surface is white or a Buffalo Blue so pale it reads
-     as paper, and hover is one step deeper. */
+  /* The page is white and its fills are neutral, so the only colour on it is
+     the one that means something: blue to act, a logo, a photo. */
   --color-canvas: oklch(100% 0 89.9); /* #FFFFFF the sheet */
   --color-card: oklch(
-    98.1% 0.009 258.3
-  ); /* #F5F9FF a soft plate on the sheet: a fill, never an outline */
+    97.5% 0.005 258.3
+  ); /* #F5F7FA a soft plate on the page: a fill, never an outline */
   --color-well: oklch(
-    98.1% 0.009 258.3
-  ); /* #F5F9FF boxed data, fields, quiet buttons */
-  --color-hover: oklch(95% 0.022 260.7); /* #E6EFFE hovered and selected */
+    96.3% 0.007 260.7
+  ); /* #F0F3F8 fields, quiet buttons, boxed data */
+  --color-hover: oklch(94.4% 0.011 256.7); /* #E8EDF4 hovered and selected */
   --color-raised: oklch(
     100% 0 0
   ); /* #FFFFFF what floats, and a thumb in its track */
   --color-scrim: oklch(
-    17% 0.056 266 / 52%
-  ); /* the night behind drawers and modals */
+    0% 0 0 / 32%
+  ); /* the dimmed page behind drawers and modals */
 
-  --color-ink: oklch(20.6% 0.061 266); /* #0A1533 titles and values */
-  --color-ink-2: oklch(49.1% 0.053 266.8); /* #53607F body and one-liners */
+  --color-ink: oklch(17.8% 0.022 263.8); /* #0C111B titles and values */
+  --color-ink-2: oklch(48% 0.025 261.7); /* #565E6C body and one-liners */
   --color-ink-3: oklch(
-    52.4% 0.051 265.2
-  ); /* #5C6A88 times and counts; 4.5:1 on every surface, hover included */
+    50.9% 0.026 263.1
+  ); /* #5E6675 times and counts; 4.5:1 on every surface, hover included */
   --color-inverse: oklch(100% 0 0); /* text on blue and ink fills */
   --color-glyph: oklch(
-    39.5% 0.072 264.9
-  ); /* #33456D counted days in a chart glyph */
+    36.6% 0.03 261.9
+  ); /* #363F4F counted days in a chart glyph */
 
   --color-brand: oklch(
     71.9% 0.139 247
@@ -52,12 +52,12 @@
   ); /* #78350F a face with no photo */
 
   --color-line: oklch(
-    92.2% 0.027 260.3
-  ); /* #DBE6F8 the rule between two rows */
+    93.8% 0.011 256.7
+  ); /* #E6EBF2 the rule between two rows */
   --color-outline: oklch(0% 0 0 / 10%); /* the 1px edge inside a photo */
   --color-line-strong: oklch(
-    84.5% 0.054 261.6
-  ); /* #B9CDF0 a rule that must hold, a hovered edge */
+    87% 0.018 256.3
+  ); /* #CDD5E0 a rule that must hold, a hovered edge */
   --color-line-active: oklch(57.3% 0.214 258 / 30%); /* selected row */
 
   --color-action: oklch(57.3% 0.214 258); /* #0070F3 primary buttons */
@@ -86,7 +86,7 @@
   --color-error-tint: oklch(95.7% 0.018 17.5); /* #FDECEC */
   --color-error-line: oklch(57.7% 0.215 27 / 22%);
 
-  --color-heat-0: oklch(95% 0.022 260.7); /* #E6EFFE an empty heat cell */
+  --color-heat-0: oklch(94.4% 0.011 256.7); /* #E8EDF4 an empty heat cell */
   --color-heat-1: oklch(62.4% 0.206 255 / 16%);
   --color-heat-2: oklch(62.4% 0.206 255 / 32%);
   --color-heat-3: oklch(62.4% 0.206 255 / 48%);
@@ -129,12 +129,12 @@
   --text-page--letter-spacing: -0.035em;
   --text-lede: 1.125rem; /* 18 the line under a page's name */
   --text-lede--line-height: 1.55;
-  --text-hero: clamp(2.25rem, 4.2vw, 4rem); /* a page's name on the night */
+  --text-hero: clamp(1.75rem, 2.6vw, 2.5rem); /* a page's name */
   --text-popup-row: 0.875rem; /* 14 rows and buttons in the What's new pop-up, as drawn */
   --text-popup-lead: 1.125rem; /* 18 the lead change in the pop-up */
   --text-popup-title: 1.75rem; /* 28 the pop-up's title */
-  --text-hero--line-height: 1.05;
-  --text-hero--letter-spacing: -0.045em;
+  --text-hero--line-height: 1.12;
+  --text-hero--letter-spacing: -0.035em;
   --text-poster: clamp(3.75rem, 7vw, 7.5rem); /* home's three words */
   --text-poster--line-height: 0.98;
   --text-poster--letter-spacing: -0.055em;
@@ -161,16 +161,16 @@
   --radius-tag: 8px; /* tags, badges, pills inside controls */
   --radius-control: 12px; /* buttons, inputs, menu items */
   --radius-well: 14px; /* wells, inner panels, tab list: 4px thumbs at 4px */
-  --radius-menu: 18px; /* menus, popovers: 4px items at 6px */
-  --radius-card: 18px; /* cards, modals */
+  --radius-menu: 16px; /* menus, popovers: items at 6px */
+  --radius-card: 20px; /* cards, modals */
   --radius-pill: 9999px; /* buttons, chips, avatars, dots, switches */
 
   --shadow-*: initial;
   --shadow-card: 0 0 0 1px transparent; /* a plate is its fill: no hairline, no lift */
   --shadow-card-hover: 0 0 0 2px var(--color-line-strong); /* a card that opens something, hovered */
   --shadow-float:
-    0 0 0 1px oklch(20.6% 0.061 266 / 6%),
-    0 16px 48px oklch(17% 0.056 266 / 22%); /* menus, popovers, drawers, modals, toasts */
+    0 0 0 1px oklch(0% 0 0 / 6%), 0 2px 6px oklch(0% 0 0 / 4%),
+    0 12px 40px oklch(0% 0 0 / 10%); /* the box, menus, popovers, drawers, modals, toasts */
   --shadow-stack:
     0 1px 2px oklch(20.6% 0.061 266 / 5%),
     0 12px 32px oklch(20.6% 0.061 266 / 10%); /* a card in a pile: lift, no hairline (Needs you deck) */
@@ -427,63 +427,19 @@
     var(--sky-blue-27b) 46%,
     var(--sky-blue-44)
   );
-  --wash-ink: linear-gradient(160deg, var(--sky-blue-22), var(--sky-blue-44));
-  --wash-flat: linear-gradient(160deg, var(--sky-blue-44), var(--sky-blue-57));
   --wash-photo: linear-gradient(
-    color-mix(in srgb, var(--sky-blue-21) 0%, transparent) 38%,
-    color-mix(in srgb, var(--sky-blue-21) 80%, transparent)
+    color-mix(in srgb, var(--sky-black) 0%, transparent) 38%,
+    color-mix(in srgb, var(--sky-black) 62%, transparent)
   );
-  --wash-mine: linear-gradient(165deg, var(--sky-blue-50), var(--sky-blue-37));
   --wash-brush: linear-gradient(
-    color-mix(in srgb, var(--sky-blue-84) 0%, transparent),
-    color-mix(in srgb, var(--sky-blue-84) 18%, transparent)
+    color-mix(in srgb, var(--sky-blue-57) 0%, transparent),
+    color-mix(in srgb, var(--sky-blue-57) 9%, transparent)
   );
   --wash-photo-tall: linear-gradient(
-    color-mix(in srgb, var(--sky-blue-21) 0%, transparent) 24%,
-    color-mix(in srgb, var(--sky-blue-21) 85%, transparent)
-  );
-  --wash-morning: linear-gradient(
-    20deg,
-    var(--sky-blue-81),
-    var(--sky-blue-93)
-  );
-  --wash-afternoon: linear-gradient(
-    20deg,
-    var(--sky-blue-77),
-    var(--sky-blue-61)
-  );
-  --wash-evening: linear-gradient(
-    20deg,
-    var(--sky-blue-44),
-    var(--sky-blue-22)
-  );
-  --wash-back: radial-gradient(
-    120% 60% at 90% 0,
-    var(--sky-blue-47),
-    var(--sky-blue-27) 70%
-  );
-  --wash-reply: radial-gradient(
-    120% 70% at 100% 0,
-    var(--sky-blue-44),
-    var(--sky-blue-22) 65%
+    color-mix(in srgb, var(--sky-black) 0%, transparent) 24%,
+    color-mix(in srgb, var(--sky-black) 66%, transparent)
   );
   --wash-paper: linear-gradient(170deg, var(--sky-blue-98), var(--sky-blue-98));
-  --wash-room: radial-gradient(
-    120% 130% at 100% 0,
-    var(--sky-blue-44),
-    var(--sky-blue-22) 70%
-  );
-  --wash-hold: linear-gradient(
-    var(--sky-blue-17),
-    var(--sky-blue-27b) 50%,
-    var(--sky-blue-44)
-  );
-  --wash-terminal: radial-gradient(
-    130% 90% at 100% 0,
-    var(--sky-blue-37),
-    var(--sky-blue-22) 62%
-  );
-  --wash-prize: linear-gradient(165deg, var(--sky-blue-57), var(--sky-blue-37));
 
   --type-12: 0.75rem;
   --type-13: 0.8125rem;

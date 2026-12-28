@@ -1,9 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { IndexFilters } from "./IndexFilters";
-
-import { COUNT_EVENT } from "@/components/ui/RollingNumber";
 
 const FILTERS = [
   { href: "/jobs", label: "All", count: 3 },
@@ -34,21 +32,8 @@ function press(name: RegExp) {
   fireEvent.click(link);
 }
 
-const counts: number[] = [];
-const onCount = (event: Event) => {
-  if (event instanceof CustomEvent && Number.isFinite(event.detail)) {
-    counts.push(Number(event.detail));
-  }
-};
-
-afterEach(() => {
-  window.removeEventListener(COUNT_EVENT, onCount);
-  counts.length = 0;
-});
-
 describe("IndexFilters", () => {
   it("answers a pressed chip before the narrowed list arrives", () => {
-    window.addEventListener(COUNT_EVENT, onCount);
     page("/jobs");
     press(/Remote/u);
 
@@ -62,8 +47,6 @@ describe("IndexFilters", () => {
     expect(screen.getByText("Remote role")).toBeVisible();
     expect(screen.getByText("Office role")).not.toBeVisible();
     expect(screen.getByText("Unpaid role")).not.toBeVisible();
-    // The page's count is told the chip's number at once.
-    expect(counts).toEqual([1]);
   });
 
   it("leaves the rows alone for a chip without a tag", () => {
@@ -73,10 +56,8 @@ describe("IndexFilters", () => {
   });
 
   it("does nothing for the chip already on", () => {
-    window.addEventListener(COUNT_EVENT, onCount);
     page("/jobs");
     press(/All/u);
-    expect(counts).toEqual([]);
     expect(screen.getByText("Office role")).toBeVisible();
   });
 });

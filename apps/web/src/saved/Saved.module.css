@@ -23,7 +23,7 @@
   display: grid;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--color-line);
+  gap: calc(var(--spacing) * 2);
   list-style: none;
 }
 
@@ -32,7 +32,8 @@
 .swipe {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
 }
 
 /* What letting go would do, under the row: save on the left, not for me
@@ -44,8 +45,7 @@
   align-items: center;
   justify-content: space-between;
   padding-inline: calc(var(--spacing) * 4);
-  background: var(--color-well);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: var(--color-hover);
   color: var(--color-ink-2);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
@@ -86,6 +86,8 @@
 
 .row {
   position: relative;
+  padding-inline: calc(var(--spacing) * 5);
+  background: var(--color-card);
   touch-action: pan-y;
   transition: transform var(--duration-settle) var(--ease-settle);
   user-select: none;
@@ -97,7 +99,9 @@
 
 .line {
   grid-template-columns: 16px minmax(0, 1fr) auto;
-  border-bottom: 1px solid var(--color-line);
+  padding-inline: calc(var(--spacing) * 5);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
 }
 
 /* Applied: the role, what its listing says today, then the person's marks. */
@@ -114,8 +118,9 @@
 
 .ask {
   grid-template-columns: minmax(0, 1fr) auto;
-  padding-block: calc(var(--spacing) * 3);
-  border-bottom: 1px solid var(--color-line);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
 }
 
 .mark {
@@ -198,8 +203,10 @@
   gap: 0 calc(var(--spacing) * 3);
   align-items: center;
   min-height: var(--size-touch);
-  padding-block: calc(var(--spacing) * 2);
-  border-bottom: 1px solid var(--color-line);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
+    calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
 }
 
 .day {

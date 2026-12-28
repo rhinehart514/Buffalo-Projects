@@ -17,7 +17,7 @@ Four product areas own the work people come here to do. Six [shared responsibili
 Keep a private project current and share it by choice. Check weekly evidence updates and share links opened by someone other than the owner.
 
 - **Builders**: owns `builders/`, `account/` (deletion, and what a person's own agent reads), `domain/` (builder contract, privacy, status, URL safety, `authUser.ts`). Rules: Name, handle, picture, one line, account lifecycle and deletion. `account/deletionPreview.ts` counts what deleting would remove, by the same rules. `account/personRead.ts` and `GET /api/agents/person` are what a person's own agent reads about them: an allowlist, for the person or a key that reads all their projects, never public.
-- **Profile**: owns `profile/`, `profile/projects/`, `profile/public/`. Rules: Composes, stores nothing. `profile/projects/` is Your projects at `/projects`; `profile/public/` is what a share link shows at `/s/[token]`. `stores/ownerReads.ts` is the one in-browser cache the signed-in pages and the sidebar share; no screen makes a read of its own.
+- **Profile**: owns `profile/`, `profile/projects/`, `profile/public/`. Rules: Composes, stores nothing. `profile/projects/` is Your projects at `/projects`; `profile/public/` is what a share link shows at `/s/[token]`. `stores/ownerReads.ts` is the one in-browser cache the signed-in pages and the top bar share; no screen makes a read of its own.
 - **Record**: owns `record/`. Rules: Freshness and since-visit for what a page shows; stores nothing.
 - **Builder MCP record tools**: owns `apps/mcp`, `/api/agent/mcp`, `projectRecord/`, `/api/projects`, `/api/agent-keys`, `/api/agents`, `/agents` (`profile/agents/`). Rules: See [Project record](#project-record).
 - **Sources**: owns `projectRecord/connectors/` (Stripe, Plausible and Square readers, `seal.ts`, `connect.ts`, `squareSignIn.ts`), `projectRecord/sourceSecretStore.ts`, `/api/projects/:id/connections`, `profile/sources/` (`coverage.ts` says which source fills each column). Rules: Sources read with a read-only key a person or their agent brings. The key is sealed, opened only by the reader, never returned past its last four characters, and deleted with its source, its project and the person who brought it. What a source says is written by its own adapter. A number an agent reports for a source we read is never charted; one reported on a source no reader has read counts only in the project's private readings, marked `reported` (`projectRecord/readings.ts`).
@@ -41,7 +41,7 @@ Find and save a local opportunity. Check searches with no results against source
 - **Next steps**: owns `next-steps/`, `/api/builder/next-steps`. Rules: Jobs, events and funding a signed-in person saved, with the public facts copied at save time and the few it compares against later (`next-steps/changedSinceSaved.ts`), so Saved says what changed. Older saves remembered none and say nothing.
 - **Saved**: owns `saved/`, `week/`, `/saved`, `/api/saved`, `/api/week`. Rules: See [Saved](#saved). Signed out, what this device kept.
 - **Openings**: owns `openings/` (`contracts.ts`, `defineKind.ts`, `registry.ts`, one file a kind in `openings/kinds/`). Rules: Everything open here answers the same questions: what it is, who says so, what can change, who it could matter to, what to do about it. Matching, saving, alerts and plans read those answers, never the kind. A new kind is one name in `OPENING_KINDS` and one file in `openings/kinds/`. A page that doesn't say is "ask", never "no". A source that couldn't be read goes in `unanswered`, so a save from it is never called gone. `openings/bids/` reads the open bids each county page lists, and a page whose layout moved fails rather than reading as empty; `openings/steps/` holds each office's rules as verbatim quotes, re-read by `pnpm --filter @buffalo/web steps:check`.
-- **Home**: owns `/` (`app/(map)/(home)/`), `whole/`, `/api/whole/*`. Rules: `/` prints the question and what is open now on the server. An answer opens the working screens in its place at `/?on=…`, with no reload; their code and data load only then. The files they look things up in (`whole/appData.ts`) stay on the server and are asked for by name, so no page carries them. The screens read what the public pages read (`whole/buffalo.ts`), and its rows are never filtered or reordered on the way. What a person is making is their real project; taking it off the list hides it and never deletes it. What else they typed is private, in one document under their own, and an older window never overwrites a newer one. It puts their words beside a page's own words and never says they qualify.
+- **Home**: owns `/` (`apps/web/app/(map)/(home)/`), `whole/`, `/api/whole/*`. Rules: `/` prints the question and what is open now on the server. An answer opens the working screens in its place at `/?on=…`, with no reload; their code and data load only then. The files they look things up in (`whole/appData.ts`) stay on the server and are asked for by name, so no page carries them. The screens read what the public pages read (`intent/readRows.ts`), and its rows are never filtered or reordered on the way. What a person is making is their real project; taking it off the list hides it and never deletes it. What else they typed is private, in one document under their own, and an older window never overwrites a newer one. It puts their words beside a page's own words and never says they qualify.
 - **First sale plan**: owns `plan/`, `/sell`, `/api/first-sale`, `profile/projects/keepPlan.ts`. Rules: What has to happen before a first sale, worked out on each read from quoted rules and the person's own answers. It counts days only from times an office states, and never says someone meets a rule. A step only some people need stays out of the date. `plan/planFor.ts` is the one place it is worked out, for a project and for `/sell`. With no account the answers stay on the person's device and the route keeps nothing; a note is never sent. `plan/mayChase.ts` decides from the office's quoted words whether the plan may suggest asking where a late one stands; unclear wording means no.
 - **What fits a project**: owns `scout/`, `/api/projects/:id/scout`, `/api/teams/:id/results`, `profile/projects/ProjectScout.tsx`, `publicRecords/purchases.ts`. Rules: See [What fits a project](#what-fits-a-project).
 - **Exchanges**: owns `exchanges/`. Rules: Job Questions, their pools and their `/x/[token]` links. Stored shares and ask responses are kept, closed, and read by nothing but deletion.
@@ -295,18 +295,19 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 
 ## Built, gated off
 
-| Feature                             | Gate                                         | Code                              |
-| ----------------------------------- | -------------------------------------------- | --------------------------------- |
-| Notices email                       | `RECORD_NOTICES=1`                           | `notices/`                        |
-| Other outbound email                | [send switches](operations.md#send-switches) |                                   |
-| Public records refresh              | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts`        |
-| Public records by name              | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts`        |
-| Project cards                       | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`          |
-| Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`               |
-| Order pages                         | `ORDER_PAGES_OPEN=1`                         | `projectRecord/orderPageStore.ts` |
-| Agents that keep jobs current       | `AGENT_JOB_POSTING_OPEN=1`                   | `organizations/agentPosting.ts`   |
-| What fits a project                 | `PROJECT_SCOUT_OPEN` (`1`, or account ids)   | `scout/`                          |
-| A first sale plan with no account   | `FIRST_SALE_OPEN=1`                          | `plan/gate.ts`                    |
-| Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
-| Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`                  |
-| What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`              |
+| Feature                              | Gate                                         | Code                              |
+| ------------------------------------ | -------------------------------------------- | --------------------------------- |
+| Notices email                        | `RECORD_NOTICES=1`                           | `notices/`                        |
+| Other outbound email                 | [send switches](operations.md#send-switches) |                                   |
+| Public records refresh               | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts`        |
+| Public records by name               | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts`        |
+| Project cards                        | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`          |
+| Continue with Claude for everyone    | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`               |
+| Order pages                          | `ORDER_PAGES_OPEN=1`                         | `projectRecord/orderPageStore.ts` |
+| Agents that keep jobs current        | `AGENT_JOB_POSTING_OPEN=1`                   | `organizations/agentPosting.ts`   |
+| What fits a project                  | `PROJECT_SCOUT_OPEN` (`1`, or account ids)   | `scout/`                          |
+| A first sale plan with no account    | `FIRST_SALE_OPEN=1`                          | `plan/gate.ts`                    |
+| Searches that found nothing, public  | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
+| Saved lists from the app, for agents | `WHOLE_APP_OPEN` (`1`, or account ids)       | `whole/gate.ts`                   |
+| Pages shared by any agent            | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/config.ts`                 |
+| What is new, for a person's agent    | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`              |

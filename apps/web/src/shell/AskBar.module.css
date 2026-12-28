@@ -1,0 +1,104 @@
+/* The one box at the foot of every page. It floats over the page's end and
+   the page keeps that much room under its last line (PublicShell's .body). */
+
+.bar {
+  position: fixed;
+  z-index: var(--z-rail);
+  inset: auto 0
+    calc(
+      max(calc(var(--spacing) * 4), env(safe-area-inset-bottom, 0px)) +
+        var(--bp-consent-offset)
+    );
+  display: flex;
+  justify-content: center;
+  padding: 0 calc(var(--spacing) * 3);
+  pointer-events: none;
+  transition:
+    translate var(--duration-settle) var(--ease-out),
+    opacity var(--duration-settle) var(--ease-out);
+}
+
+/* The page's own question is on screen: this one waits below the window. */
+.bar[data-aside] {
+  opacity: 0;
+  translate: 0 120px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}
+
+.box {
+  border: 1px solid transparent;
+  display: flex;
+  width: min(100%, 600px);
+  height: 60px;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  padding: 0 calc(var(--spacing) * 2);
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  pointer-events: auto;
+  transition: box-shadow var(--duration-micro) var(--ease-out);
+}
+
+.box:focus-within {
+  box-shadow: var(--shadow-float), var(--shadow-focus);
+}
+
+.box .all {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--color-link);
+}
+
+.box .all svg {
+  width: 28px;
+  height: 28px;
+}
+
+.box .say {
+  display: flex;
+  min-width: 0;
+  height: 44px;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  padding: 0 calc(var(--spacing) * 3) 0 calc(var(--spacing) * 2);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-3);
+  font-size: var(--type-16);
+  font-weight: var(--font-weight-normal);
+}
+
+@media (hover: hover) {
+  .box .all:hover {
+    background: var(--color-hover);
+  }
+
+  .box .say:hover {
+    background: transparent;
+    color: var(--color-ink);
+  }
+}
+
+@media (hover: none), (max-width: 639px) {
+  .key {
+    display: none;
+  }
+}
+
+/* Home's working screens have their own box. */
+:global(body):has([data-working]) .bar {
+  display: none;
+}

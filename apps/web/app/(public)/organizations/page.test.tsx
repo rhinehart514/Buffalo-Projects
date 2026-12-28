@@ -3,7 +3,7 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { directoryFigures, directoryItem } from "./directoryItems";
+import { directoryItem } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
 import { metadata } from "./page";
 import { organizationsCollectionJsonLd } from "./structuredData";
@@ -170,23 +170,5 @@ describe("OrganizationsPage", () => {
         organization: { ...tapecon.organization, displayName: "Tapecon" },
       }).mark,
     ).toBe("/jobs/brands/tapecon-mark.png");
-  });
-
-  it("counts listed, hiring and hosting events from the rows it lists", () => {
-    const row = (jobCount: number, eventCount: number) => ({
-      identityState: "reviewed",
-      name: `Org ${jobCount}${eventCount}`,
-      slug: `org-${jobCount}-${eventCount}`,
-      jobCount,
-      eventCount,
-      location: null,
-    });
-    expect(
-      directoryFigures([row(3, 0), row(0, 2), row(1, 1), row(0, 0)]),
-    ).toEqual([
-      { value: "4", label: "listed" },
-      { value: "2", label: "hiring" },
-      { value: "2", label: "hosting events" },
-    ]);
   });
 });

@@ -21,7 +21,7 @@ import { CannotCall, defineCapability, whoIn } from "@/kernel/contract";
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { adminDb } from "@/services/firebaseAdmin";
 
-const LIST_PATH = "/new";
+const LIST_PATH = "/?on=today";
 
 const inputSchema = z.strictObject({
   said: z

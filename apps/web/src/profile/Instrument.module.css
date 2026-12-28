@@ -43,6 +43,25 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* A page that opens on its own name: this field adds no ground and no edges
+   of its own. */
+.screen:has([data-page-cover]) {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+  background: none;
+}
+
+/* Waiting for who is here: our mark, quiet. */
+.waitMark {
+  display: grid;
+  min-height: 80svh;
+  place-items: center;
+  color: var(--color-ink-3);
+}
+
 /* Arriving by the skip link draws no ring around the whole page. */
 .screen main[tabindex]:focus-visible {
   outline: none;
@@ -2868,60 +2887,6 @@ a.name:focus-visible,
  */
 
 /* The site's inputs, inside Settings, are the same white field. */
-
-/* Waiting: a sheet and three rows where the page will be, breathing once
-   every two seconds. Still when motion is reduced. */
-.waitRows {
-  display: flex;
-  max-width: 880px;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 3);
-  padding-top: calc(var(--spacing) * 10);
-}
-
-.waitRows > span {
-  height: 44px;
-  border-radius: var(--radius-control);
-  background: var(--color-well);
-}
-
-.waitRows > span:first-child {
-  height: 168px;
-  margin-bottom: calc(var(--spacing) * 5);
-  border-radius: var(--radius-card);
-}
-
-.waitRows > span:nth-child(3) {
-  width: 82%;
-}
-
-.waitRows > span:nth-child(4) {
-  width: 64%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .waitRows > span {
-    animation: wait-breathe var(--duration-ambient) var(--ease-in-out) infinite;
-  }
-
-  .waitRows > span:nth-child(2) {
-    animation-delay: calc(var(--duration-stagger) * 3);
-  }
-
-  .waitRows > span:nth-child(3) {
-    animation-delay: calc(var(--duration-stagger) * 6);
-  }
-
-  .waitRows > span:nth-child(4) {
-    animation-delay: calc(var(--duration-stagger) * 9);
-  }
-}
-
-@keyframes wait-breathe {
-  50% {
-    opacity: 0.55;
-  }
-}
 
 /* ── Fifth pass: weight ─────────────────────────────────────────────── */
 

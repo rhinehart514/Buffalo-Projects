@@ -5,20 +5,18 @@
  */
 export const FOUNDATIONS = {
   canvas: "#FFFFFF",
-  card: "#F5F9FF",
-  well: "#F5F9FF",
-  hover: "#E6EFFE",
-  ink: "#0A1533",
-  ink2: "#53607F",
-  ink3: "#5C6A88",
-  glyph: "#33456D",
-  /** The top of the night (--sky-blue-17): the phone's top bar. */
-  night: "#030D2B",
+  card: "#F5F7FA",
+  well: "#F0F3F8",
+  hover: "#E8EDF4",
+  ink: "#0C111B",
+  ink2: "#565E6C",
+  ink3: "#5E6675",
+  glyph: "#363F4F",
   inverse: "#FFFFFF",
   brand: "#51ABF6",
   brandOn: "#F5F4EF",
-  line: "#DBE6F8",
-  lineStrong: "#B9CDF0",
+  line: "#E6EBF2",
+  lineStrong: "#CDD5E0",
   action: "#0070F3",
   actionHover: "#0062D1",
   actionPressed: "#0055B8",
@@ -29,7 +27,7 @@ export const FOUNDATIONS = {
   warnInk: "#B45309",
   error: "#DC2626",
   errorInk: "#B91C1C",
-  heat0: "#E6EFFE",
+  heat0: "#E8EDF4",
 } as const;
 
 /** Seconds, for Motion. Mirrors the --duration-* values in foundations.css. */

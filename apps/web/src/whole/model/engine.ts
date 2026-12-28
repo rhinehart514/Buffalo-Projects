@@ -188,7 +188,7 @@ const ICONS: [RegExp, string][] = [
   [/shop|store/, "Storefront"],
   [/office|admin|account|bank/, "Briefcase"],
 ];
-const icon = (t: string, track: Track) =>
+export const icon = (t: string, track: Track) =>
   track === "hire"
     ? "UsersThree"
     : ICONS.map(([re, n]) => ({ n, at: t.search(re) }))

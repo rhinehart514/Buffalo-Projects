@@ -70,7 +70,7 @@ function renderWeek(searchParams = "") {
 }
 
 function desktopWeek() {
-  return screen.getByRole("region", { name: /by day and hour/u });
+  return screen.getByRole("region", { name: /, by day$/u });
 }
 
 beforeEach(() => {
@@ -126,7 +126,10 @@ describe("the week", () => {
       within(grid).queryByRole("link", { name: /Event tuesday/u }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "This weekend", pressed: true }),
+      screen.getByRole("button", {
+        name: /^This weekend/u,
+        pressed: true,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -176,19 +179,16 @@ describe("the week", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("names the week in the page bar with its three counts, no band above", () => {
+  it("names the week and says how many each chip holds", () => {
     const { container } = renderWeek();
     // Linear's frame (2026-12-11): a list opens on its page bar, not a band.
     expect(container.querySelector("figure img")).toBeNull();
     const bar = container.querySelector("[data-page-cover]");
     expect(bar).toHaveTextContent("Events in Buffalo");
-    const figure = (label: string) =>
-      screen.getByText(label, { selector: "dt" }).nextElementSibling
-        ?.textContent;
     // Six events: four Wednesday (today), one Friday, one Tuesday.
-    expect(figure("This week")).toBe("6");
-    expect(figure("Today")).toBe("4");
-    expect(figure("This weekend")).toBe("1");
+    for (const name of ["This week 6", "Today 4", "This weekend 1"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
   });
 
   it("opens a later week with no today in it", () => {
@@ -211,10 +211,9 @@ describe("the week", () => {
         ),
       },
     );
-    expect(screen.getByRole("link", { name: "Week of Jan 4" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      screen.getByRole("link", { name: "Week of Jan 4 0" }),
+    ).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "This week" })).toHaveAttribute(
       "href",
       "/events?only=free",
@@ -225,12 +224,11 @@ describe("the week", () => {
     ).toBeInTheDocument();
   });
 
-  it("counts the figures through the filter", async () => {
+  it("counts the chips through the filter", async () => {
     renderWeek("?only=free");
-    const figure = (label: string) =>
-      screen.getByText(label, { selector: "dt" }).nextElementSibling
-        ?.textContent;
-    expect(figure("This week")).toBe("0");
+    expect(
+      screen.getByRole("button", { name: "This week 0" }),
+    ).toBeInTheDocument();
   });
 
   it("says what is on now and what starts next, today, by the reader's clock", () => {
@@ -343,26 +341,22 @@ describe("a filtered weekend (found on /events, 2026-12-16)", () => {
     today,
     () => null,
   );
-  it("opens the phone on the first day with a match and leads the bar with the weekend", () => {
-    const { container } = render(
-      <EventWeek week={weekend} calendarPath="/c.ics" mapPath="/m" />,
-      {
-        wrapper: ({ children }) => (
-          <NuqsTestingAdapter searchParams="?when=weekend&only=free">
-            {children}
-          </NuqsTestingAdapter>
-        ),
-      },
-    );
+  it("opens the phone on the first day with a match", () => {
+    render(<EventWeek week={weekend} calendarPath="/c.ics" mapPath="/m" />, {
+      wrapper: ({ children }) => (
+        <NuqsTestingAdapter searchParams="?when=weekend&only=free">
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    });
     // Friday has nothing free; Saturday does.
     expect(
       screen.getByRole("heading", { level: 2, name: "Saturday, December 12" }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Nothing that matches/u)).toBeNull();
-    // A phone shows the bar's first count: the span being looked at.
-    const first = container.querySelector("[data-page-cover] dl > div");
-    expect(first).toHaveTextContent("This weekend");
-    expect(first).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", { name: "This weekend 2" }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/2 of 6 this weekend/u)).toBeInTheDocument();
   });
 

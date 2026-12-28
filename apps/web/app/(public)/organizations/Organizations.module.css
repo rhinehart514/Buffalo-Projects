@@ -24,10 +24,16 @@
 .next {
   color: var(--color-ink-3);
 }
-/* What it has open, by name, quiet after the name on the same 32px row. */
+/* What it has open, by name, quiet on the line under its own. */
 .openings {
-  margin-inline-start: calc(var(--spacing) * 3);
+  display: block;
+  overflow: hidden;
+  margin-top: calc(var(--spacing) * 1);
   color: var(--color-ink-3);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-normal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* A contested name says so beside it, quieter than the name. */
 .review {

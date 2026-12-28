@@ -7,8 +7,6 @@ import { Link } from "@/components/common/Link";
 import { HoverGround } from "@/components/patterns/HoverGround";
 import {
   type PageCrumb,
-  type PageFigure,
-  type PageSkyline,
   PageCover,
   PageSheet,
   SectionHead,
@@ -43,9 +41,7 @@ export function IndexPage({
   summary,
   stamp = null,
   actions = null,
-  figures = [],
   photo = null,
-  skyline = null,
   jump = [],
   filters = [],
   filtersLabel = "Filters",
@@ -65,12 +61,8 @@ export function IndexPage({
   stamp?: SourceStampProps | null;
   /** Quiet links at the cover's far end, such as Map or a calendar. */
   actions?: ReactNode;
-  /** Up to three numbers on the cover, each counted today. */
-  figures?: readonly PageFigure[];
   /** A photo of the page's place, beside its name on the cover. */
   photo?: ReactNode;
-  /** The list's own figures as a skyline of dots on the cover. */
-  skyline?: PageSkyline | null;
   /** Sections a person can jump to, such as days; shown when there are two or more. */
   jump?: readonly IndexJump[];
   /** Ways to narrow the list, as filter chips in a toolbar above it. */
@@ -101,9 +93,7 @@ export function IndexPage({
         title={title}
         summary={summary}
         stamp={stamp}
-        figures={figures}
         actions={actions}
-        skyline={skyline}
         picture={photo}
       />
       <PageSheet className={styles["body"]} aside={Boolean(aside)}>

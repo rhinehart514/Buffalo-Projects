@@ -105,8 +105,9 @@ describe("route-layouts", () => {
     assert.equal(doublesTitle({ layouts: [] }, "<h1>Home</h1>"), false);
   });
 
-  it("has the four layouts, and Read as Detail without its rail", () => {
+  it("has home, the four layouts, and Read as Detail without its rail", () => {
     assert.deepEqual(Object.keys(LIBRARY_LAYOUTS), [
+      "Home",
       "Index",
       "Detail",
       "Read",

@@ -34,15 +34,13 @@ const ONLY_CHIPS = [
   ["free", "Free"],
 ] as const;
 
-/** The page's cover: its name, what it is for and the week's numbers. */
+/** The page's top: its name and what it is for. */
 export function WeekHead({
-  shown,
   query,
   calendarPath,
   mapPath,
   stamp,
 }: {
-  shown: ShownWeek;
   query: string | null;
   calendarPath: string;
   mapPath: string;
@@ -56,10 +54,6 @@ export function WeekHead({
       }
       summary="Worth leaving the house for."
       stamp={stamp}
-      figures={shown.figures.map((figure) => ({
-        label: figure.label,
-        value: figure.value.toLocaleString("en-US"),
-      }))}
       actions={
         <>
           <Link href={mapPath}>Map</Link>
@@ -67,6 +61,12 @@ export function WeekHead({
         </>
       }
     />
+  );
+}
+
+function ChipCount({ value }: { value: number | undefined }) {
+  return value === undefined ? null : (
+    <span>{value.toLocaleString("en-US")}</span>
   );
 }
 
@@ -86,6 +86,8 @@ export function WeekTools({
   newCount: number;
 }) {
   const { filtered, period, span } = shown;
+  const countOf = (span: "today" | "weekend" | null) =>
+    shown.figures.find((figure) => figure.span === span)?.value;
   const nowNext = [
     clock.onNow > 0 ? `${clock.onNow.toLocaleString("en-US")} on now` : null,
     clock.next === null ? null : `next ${clock.next.toLocaleLowerCase()}`,
@@ -104,7 +106,7 @@ export function WeekTools({
                 aria-pressed={when === value}
                 onClick={() => setWhen(value)}
               >
-                {label}
+                {label} <ChipCount value={countOf(value)} />
               </Button>
             ))
           ) : (
@@ -117,7 +119,7 @@ export function WeekTools({
                 className={filterChipClass}
                 aria-current="page"
               >
-                {sentence(shown.weekOf)}
+                {sentence(shown.weekOf)} <ChipCount value={countOf(null)} />
               </Link>
             </>
           )}

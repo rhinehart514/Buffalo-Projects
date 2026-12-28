@@ -40,15 +40,20 @@ import { CrosshairProvider, WeekBars } from "@/components/patterns/Chart";
 import {
   BrandMark,
   FigureGrid,
-  PageBar,
   RecordRows,
   type RecordRowItem,
   type StageName,
 } from "@/components/patterns/Instrument";
-import { PageSheet, SectionHead } from "@/components/patterns/PageHead";
+import {
+  PageCover,
+  PageSheet,
+  SectionHead,
+  type SourceStampProps,
+} from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
@@ -97,8 +102,10 @@ function failed(text: string) {
 }
 
 /**
- * One of your projects: the Stage ladder dated from evidence, then
- * one line through today, its last twelve weeks on the left and what is ahead
+ * One of your projects: its name and the road from an idea to
+ * getting paid, each stop dated from evidence. Under them, while
+ * nothing has been read from it, the one thing to do first beside the money
+ * open now; after that, one line through today, its last twelve weeks on the left and what is ahead
  * on the right (the jobs, events and money its people added, after what waits
  * on you), then handoffs, its orders, its photos and its five latest facts. The bar's blue
  * move adds from Buffalo; every measure, and Health, is one press away in a
@@ -258,12 +265,27 @@ export function ProjectRoom({
   // An idea has nothing to measure yet, so what's open to it and the facts
   // that decide it are on the page; once it is built they move to settings.
   const idea = mine && (stepping || project.stage === "idea");
-  const funding = (
+  const facts = <CompanyFacts projectId={project.id} onSaved={readFunding} />;
+  const funding = idea ? (
+    <div className={room["money"]}>
+      <FundingOpen programs={programs} tiles />
+      <Collapsible.Root id="company-facts">
+        <Collapsible.Trigger
+          render={
+            <Button variant="secondary" size="sm">
+              See which fit you
+            </Button>
+          }
+        />
+        <Collapsible.Panel className={room["facts"]}>{facts}</Collapsible.Panel>
+      </Collapsible.Root>
+    </div>
+  ) : (
     <>
       <FundingOpen programs={programs} />
       <section className={styles["pane"]} id="company-facts">
         <h3 className={styles["paneHead"]}>Company facts</h3>
-        <CompanyFacts projectId={project.id} onSaved={readFunding} />
+        {facts}
       </section>
     </>
   );
@@ -377,6 +399,7 @@ export function ProjectRoom({
       people={handoffs.value?.people ?? {}}
       programs={Array.isArray(programs) ? programs : []}
       fitWord={fitWord}
+      hideEmpty={idea}
     />
   );
   const photos = (
@@ -407,26 +430,57 @@ export function ProjectRoom({
   // An idea is the same card /projects shows right after it starts: its
   // Stage and one question, where it lives. Measures, facts and sources
   // arrive with its first source.
+  const cover = (stamped: SourceStampProps | null) => (
+    <div className={room["cover"]}>
+      <PageCover
+        crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
+        title={project.name}
+        beside={
+          mine ? (
+            <SharingChip projectId={project.id} name={project.name} />
+          ) : (
+            <span className={room["whose"]}>{whose}</span>
+          )
+        }
+        stamp={stamped}
+        actions={
+          <>
+            {tools}
+            {canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
+          </>
+        }
+      >
+        <section aria-label="Stage" className={room["road"]}>
+          <ProjectLadder
+            stage={stage}
+            r={r ?? undefined}
+            next={
+              mine && !stepping ? (
+                <NextRung stage={stage} onAttach={() => openSettings(true)} />
+              ) : null
+            }
+          />
+        </section>
+      </PageCover>
+    </div>
+  );
   if (stepping) {
     return (
       <div className={room["page"]}>
-        <PageBar
-          crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
-          title={project.name}
-          purpose=""
-          tools={tools}
-          action={canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
-        />
+        {cover(null)}
         <PageSheet>
           {planned ? scoutPart : null}
-          {item ? (
-            <FirstStep
-              item={item.value}
-              onAdded={again}
-              onDone={() => setStepping(false)}
-            />
-          ) : null}
-          <div className={cn(room["ideaFunding"], room["stepAhead"])}>
+          <div className={room["first"]}>
+            {item ? (
+              <FirstStep
+                item={item.value}
+                named
+                onAdded={again}
+                onDone={() => setStepping(false)}
+              />
+            ) : (
+              <Skeleton variant="block" className={room["firstLoading"]} />
+            )}
             {funding}
           </div>
           <div className={room["stepAhead"]}>{ahead}</div>
@@ -467,48 +521,15 @@ export function ProjectRoom({
 
   return (
     <div className={room["page"]}>
-      <PageBar
-        crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
-        title={project.name}
-        purpose=""
-        stamp={stamp}
-        beside={
-          mine ? (
-            <SharingChip projectId={project.id} name={project.name} />
-          ) : (
-            // Whose it is stays in the bar on a phone too, where purpose hides.
-            <span className={room["whose"]}>{whose}</span>
-          )
-        }
-        tools={tools}
-        action={canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
-      />
+      {cover(stamp)}
       <PageSheet>
         <CrosshairProvider>
           <div className={room["stack"]}>
-            <section aria-label="Stage">
-              <ProjectLadder
-                stage={stage}
-                r={r ?? undefined}
-                next={
-                  mine ? (
-                    <NextRung
-                      stage={stage}
-                      onAttach={() => openSettings(true)}
-                    />
-                  ) : null
-                }
-              />
-            </section>
             <div className={room["line"]} data-past={past ? "" : undefined}>
               {past}
               {ahead}
             </div>
-            {idea ? (
-              <div className={cn(room["ideaFunding"], room["stepAhead"])}>
-                {funding}
-              </div>
-            ) : null}
+            {idea ? funding : null}
             <ProjectHandoffs
               projectId={project.id}
               canHand={canAdd}
@@ -834,6 +855,7 @@ function AllLines({
 }
 
 const PROGRAMS = 5;
+const TILES = 6;
 
 /**
  * What a program's stated rules say of this project, never "eligible"; null
@@ -876,12 +898,22 @@ function useFundingOpen(projectId: string) {
 /** Read only; each program opens on /funding. */
 function FundingOpen({
   programs,
+  tiles = false,
 }: {
   programs: readonly ProgramOpenToIt[] | "unread" | null;
+  /** On an idea's own page, where the money is most of what there is. */
+  tiles?: boolean;
 }) {
   return (
-    <section className={styles["pane"]} aria-busy={programs === null}>
-      <h3 className={styles["paneHead"]}>Funding</h3>
+    <section
+      className={tiles ? room["open"] : styles["pane"]}
+      aria-busy={programs === null}
+    >
+      {tiles ? (
+        <SectionHead title="Money open now" />
+      ) : (
+        <h3 className={styles["paneHead"]}>Funding</h3>
+      )}
       {programs === null ? (
         <p className={styles["quiet"]}>Reading what’s open today…</p>
       ) : programs === "unread" ? (
@@ -894,13 +926,17 @@ function FundingOpen({
         </p>
       ) : (
         <>
-          {programs.every((program) => program.fit === null) ? (
+          {!tiles && programs.every((program) => program.fit === null) ? (
             <p className={styles["quiet"]}>
               Fill in the company facts to see which fit.
             </p>
           ) : null}
-          <ul className={cn(styles["list"], styles["programs"])}>
-            {programs.slice(0, PROGRAMS).map((program) => (
+          <ul
+            className={
+              tiles ? room["tiles"] : cn(styles["list"], styles["programs"])
+            }
+          >
+            {programs.slice(0, tiles ? TILES : PROGRAMS).map((program) => (
               <li key={program.id}>
                 <span>
                   <Link href={program.path} className={styles["noteName"]}>

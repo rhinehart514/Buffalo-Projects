@@ -554,3 +554,196 @@
     display: block;
   }
 }
+
+/* ── A list of records ─────────────────────────────────────────────────
+   Each row is a tile: its name, who it is, then on its foot the one figure
+   people choose by (the pay, the deadline) over the rest on one line. The header is the way to order them. A table of figures to
+   compare down a column asks for `look="table"` and keeps its columns. */
+@media (min-width: 640px) {
+  .table[data-look="tiles"],
+  .table[data-look="tiles"] tbody:has(.message) {
+    display: block;
+  }
+  .table[data-look="tiles"] thead {
+    position: sticky;
+    z-index: var(--z-rail);
+    top: var(--layout-nav-offset);
+    display: block;
+    background: var(--color-canvas);
+  }
+  .table[data-look="tiles"] thead tr {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+  .table[data-look="tiles"] thead tr::before {
+    padding-right: calc(var(--spacing) * 1);
+    color: var(--color-ink-3);
+    content: "Sort by";
+    font-size: var(--text-control);
+  }
+  .table[data-look="tiles"]:not(:has([data-sortable])) thead {
+    display: none;
+  }
+  .table[data-look="tiles"] thead th {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .table[data-look="tiles"] thead th:not([data-sortable]) {
+    display: none;
+  }
+  .table[data-look="tiles"] .sort {
+    height: 36px;
+    margin: 0;
+    padding: 0 calc(var(--spacing) * 3);
+    border-radius: var(--radius-pill);
+    flex-direction: row;
+    font-size: var(--text-control);
+  }
+  .table[data-look="tiles"] .head[data-sorted] .sort {
+    background: var(--color-hover);
+  }
+  .table[data-look="tiles"] tbody:not(:has(.message)) {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, calc(var(--spacing) * 79)), 1fr)
+    );
+    gap: calc(var(--spacing) * 3);
+  }
+  .table[data-look="tiles"] .row {
+    position: relative;
+    display: flex;
+    height: auto;
+    min-height: 136px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 4.5) calc(var(--spacing) * 5);
+    border-radius: var(--radius-card);
+    background: var(--color-card);
+    transition: background-color var(--duration-micro) var(--ease-out);
+  }
+  .table[data-look="tiles"] .row[hidden] {
+    display: none;
+  }
+  .table[data-look="tiles"] .row > td {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+  .table[data-look="tiles"] .cell[data-phone="side"] {
+    order: 4;
+    flex: 1 1 100%;
+    min-width: 0;
+    padding-right: calc(var(--spacing) * 8);
+    color: var(--color-ink);
+    font-size: var(--type-18);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-title);
+  }
+  .table[data-look="tiles"] .cell[data-numeric] .cellInner {
+    justify-content: flex-start;
+  }
+  .table[data-look="tiles"] .cell[data-phone="title"] {
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+    font-size: var(--type-16);
+  }
+  .table[data-look="tiles"] .cell[data-phone="title"] .text {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  /* The figure stands under the words, with room between. */
+  .table[data-look="tiles"] .row::before {
+    order: 3;
+    flex: 1 0 100%;
+    height: calc(var(--spacing) * 3);
+    content: "";
+  }
+  .table[data-look="tiles"] .cell[data-phone="meta"] {
+    order: 5;
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    font-size: var(--text-control);
+  }
+  .table[data-look="tiles"] .cell[data-phone="meta"][data-empty],
+  .table[data-look="tiles"] .cell[data-phone="hide"],
+  .table[data-look="tiles"] .number,
+  .table[data-look="tiles"] .picture:has(> [data-slot="mark"][data-empty]) {
+    display: none;
+  }
+  /* Who it is has a line of its own; where and when share the next. */
+  .table[data-look="tiles"]
+    .cell[data-phone="title"]
+    + .cell[data-phone="meta"] {
+    order: 2;
+    flex: 1 1 100%;
+  }
+  .table[data-look="tiles"] .fold {
+    margin-block: calc(var(--spacing) * -2);
+  }
+  .table[data-look="tiles"] .row > .select {
+    position: absolute;
+    top: calc(var(--spacing) * 5);
+    right: calc(var(--spacing) * 5);
+    width: auto;
+  }
+  .table[data-look="tiles"] .row > .actions {
+    position: absolute;
+    right: calc(var(--spacing) * 4);
+    bottom: calc(var(--spacing) * 8);
+    width: 0;
+  }
+  .table[data-look="tiles"] .cellInner[data-depth] {
+    padding-left: 0;
+  }
+  .table[data-look="tiles"] .row[data-depth] {
+    background: var(--color-canvas);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .table[data-look="tiles"] .row[data-selected] {
+    background: var(--color-hover);
+    box-shadow: inset 0 0 0 2px var(--color-action);
+  }
+  .table[data-look="tiles"] .row[data-opened] {
+    background: var(--color-hover);
+  }
+  .table[data-look="tiles"] .row > td:first-child {
+    box-shadow: none;
+  }
+}
+@media (min-width: 640px) and (hover: hover) {
+  .table[data-look="tiles"] .row[data-row]:hover {
+    background: var(--color-hover);
+  }
+}
+
+/* On a phone the tiles are one column. */
+@media (max-width: 639px) {
+  .table[data-look="tiles"] tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 2);
+  }
+  .table[data-look="tiles"] .row {
+    min-width: 0;
+    padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--color-card);
+  }
+}

@@ -24,14 +24,12 @@
 
 /* ---------- lead row ---------- */
 
-/* Right under the bar, across the whole pane, on hairlines that line up
-   the figures. */
+/* Right under the bar, a plate for each figure. */
 .lead {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  margin: calc(var(--spacing) * -4) calc(var(--page-gutter) * -1) 0;
-  border-bottom: 1px solid var(--color-line);
+  gap: calc(var(--spacing) * 3);
 }
 
 /* The canvas's Figure: label, the number at 24 with its small
@@ -42,11 +40,9 @@
   grid-template-rows: auto auto 1fr;
   gap: calc(var(--spacing) * 1);
   min-width: 0;
-  padding: calc(var(--spacing) * 3.5) var(--page-gutter);
-}
-
-.figure + .figure {
-  border-left: 1px solid var(--color-line);
+  padding: calc(var(--spacing) * 4.5) calc(var(--spacing) * 5);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
 }
 
 .figureLabel {
@@ -223,14 +219,6 @@
   .lead:has(> .sentence) {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .figure:nth-child(odd) {
-    border-left: 0;
-  }
-
-  .figure:nth-child(n + 3) {
-    border-top: 1px solid var(--color-line);
-  }
 }
 
 @media (max-width: 639px) {
@@ -247,12 +235,6 @@
   .lead:not(:has(> .sentence)) > .figure {
     /* Holds the number's screen-reader copy inside the scroller. */
     position: relative;
-    border-top: 0;
-    border-left: 1px solid var(--color-line);
-  }
-
-  .lead:not(:has(> .sentence)) > .figure:first-child {
-    border-left: 0;
   }
 
   .figure {
@@ -894,40 +876,15 @@ a.evidenceTitle {
 }
 /* ---------- figure grid ---------- */
 
-/* Figures further down a page (four to a row) or in Peek (two), on the
-   lead row's hairlines. */
+/* Figures further down a page (four to a row) or in Peek (two). */
 .figures {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-inline: calc(var(--page-gutter) * -1);
-  border-bottom: 1px solid var(--color-line);
+  gap: calc(var(--spacing) * 3);
 }
 
 .figures[data-columns="2"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-inline: 0;
-  border-top: 1px solid var(--color-line);
-}
-
-.figures > .figure {
-  border-left: 1px solid var(--color-line);
-}
-
-.figures > .figure:first-child,
-.figures[data-columns="2"] > .figure:nth-child(odd) {
-  border-left: 0;
-}
-
-.figures[data-columns="2"] > .figure {
-  padding-inline: calc(var(--spacing) * 3);
-}
-
-.figures[data-columns="2"] > .figure:nth-child(odd) {
-  padding-left: 0;
-}
-
-.figures[data-columns="2"] > .figure:nth-child(n + 3) {
-  border-top: 1px solid var(--color-line);
 }
 
 .figures[data-columns="2"] .figureValue {
@@ -939,28 +896,11 @@ a.evidenceTitle {
   .figures[data-columns="2"] {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .figures[data-columns="2"] > .figure {
-    padding-inline: 0;
-    border-left: 0;
-  }
-
-  .figures[data-columns="2"] > .figure + .figure {
-    border-top: 1px solid var(--color-line);
-  }
 }
 
 @media (max-width: 1023px) {
   .figures:not([data-columns="2"]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .figures:not([data-columns="2"]) > .figure:nth-child(odd) {
-    border-left: 0;
-  }
-
-  .figures:not([data-columns="2"]) > .figure:nth-child(n + 3) {
-    border-top: 1px solid var(--color-line);
   }
 }
 
@@ -1058,24 +998,92 @@ a.evidenceTitle {
   font-size: var(--text-micro);
 }
 
-@media (max-width: 639px) {
-  .ladder:not([data-compact]) .rungName {
-    font-size: var(--text-micro);
-  }
+/* Drawn as the road home draws: a stop for each Stage, dots between them. On
+   a phone it runs past the screen's edge and scrolls. */
+.ladder:not([data-compact]) {
+  grid-template-columns: repeat(5, minmax(calc(var(--spacing) * 32), 1fr));
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 
-  .ladder:not([data-compact]) .rungName > svg {
-    display: none;
-  }
+.ladder:not([data-compact]) .rung {
+  position: relative;
+  gap: calc(var(--spacing) * 0.5);
+  padding-inline-end: calc(var(--spacing) * 4);
+}
 
-  .ladder:not([data-compact]) .rungSlot {
-    padding: 0;
-    border: 0;
-  }
+.ladder:not([data-compact]) .rung:not(:last-child)::before {
+  position: absolute;
+  top: calc(var(--spacing) * 4.5);
+  right: calc(var(--spacing) * 2);
+  left: calc(var(--spacing) * 11);
+  border-top: 4px dotted var(--color-line-strong);
+  content: "";
+}
 
-  .ladder:not([data-compact]) .rungSlot > span:last-child,
-  .ladder:not([data-compact]) .rungFact time {
-    display: none;
-  }
+.ladder:not([data-compact]) .rung[data-state="done"]::before {
+  border-color: var(--color-ink);
+}
+
+.ladder:not([data-compact]) .rungBar {
+  display: grid;
+  width: calc(var(--spacing) * 9);
+  height: 40px;
+  margin: 0;
+  place-items: center;
+  border: 0;
+  background: none;
+}
+
+.ladder:not([data-compact]) .rungBar::before {
+  width: calc(var(--spacing) * 4);
+  height: 16px;
+  grid-area: 1 / 1;
+  border-radius: 50%;
+  background: var(--color-line-strong);
+  content: "";
+}
+
+.ladder:not([data-compact]) .rungBar > svg {
+  z-index: 1;
+  grid-area: 1 / 1;
+  color: var(--color-canvas);
+}
+
+.ladder:not([data-compact]) .rung[data-state="done"] .rungBar::before {
+  width: calc(var(--spacing) * 6);
+  height: 24px;
+  background: var(--color-ink);
+}
+
+.ladder:not([data-compact]) .rung[data-state="current"] .rungBar::before {
+  width: calc(var(--spacing) * 9);
+  height: 36px;
+  background: var(--color-action);
+}
+
+.ladder:not([data-compact]) .rung[data-state="current"] .rungBar > svg {
+  color: var(--color-inverse);
+}
+
+.ladder:not([data-compact]) .rungName {
+  color: var(--color-ink-2);
+  font-size: var(--type-16);
+}
+
+.ladder:not([data-compact]) .rung[data-state="current"] .rungName {
+  color: var(--color-ink);
+}
+
+.ladder:not([data-compact]) .rungFact {
+  font-size: var(--text-meta);
+}
+
+.ladder:not([data-compact]) .rungSlot {
+  padding: 0;
+  border: 0;
+  font-size: var(--text-meta);
 }
 
 /* ---------- record rows ---------- */
@@ -1083,7 +1091,9 @@ a.evidenceTitle {
 .records {
   display: grid;
   margin: 0;
-  padding: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 5);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
   list-style: none;
 }
 
@@ -1093,8 +1103,7 @@ a.evidenceTitle {
   gap: calc(var(--spacing) * 3);
   align-items: center;
   min-height: var(--size-row);
-  border-bottom: 1px solid var(--color-line);
-  font-size: var(--text-meta);
+  font-size: var(--text-body);
 }
 
 .recordDate {

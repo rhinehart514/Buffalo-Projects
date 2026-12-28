@@ -16,10 +16,9 @@ import { MAP_PATH } from "@/search/view";
 
 /**
  * The one search on the site, which searches the list you are on
- * (`siteSearchFor`): a field at the top of the sidebar on a wide screen
- * (`placement="side"`), or the list's own filter field under its figures
- * (`placement="page"`, through `IndexSearch`); on the map a phone keeps a bar
- * at the foot of the page above the tab bar (`placement="dock"`). A plain GET
+ * (`siteSearchFor`): the box at the foot of the page
+ * (`placement="dock"`), or the list's own filter field under its figures
+ * (`placement="page"`, through `IndexSearch`). A plain GET
  * form, so it works before the page wakes up and every search is a link. "/"
  * focuses it (⌘K opens the CommandMenu). On the list it searches, it shows the
  * search already made there and keeps the chip that is on (`?show=`), so it is
@@ -36,7 +35,7 @@ export function PublicShellSearch({
   ref,
 }: {
   search: SiteSearch;
-  placement: "side" | "dock" | "page";
+  placement: "dock" | "page";
   ref?: Ref<HTMLInputElement>;
 }) {
   const pathname = usePathname();
@@ -61,11 +60,7 @@ export function PublicShellSearch({
   }
   return (
     <div
-      className={
-        placement === "page"
-          ? page["field"]
-          : styles[placement === "side" ? "searchSide" : "searchDock"]
-      }
+      className={placement === "page" ? page["field"] : styles["searchDock"]}
       data-site-search={placement}
     >
       <form
@@ -86,7 +81,7 @@ export function PublicShellSearch({
         }}
       >
         {placement === "page" ? null : (
-          <MagnifyingGlass size={placement === "side" ? 16 : 20} aria-hidden />
+          <MagnifyingGlass size={20} aria-hidden />
         )}
         {[...hidden].map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
@@ -151,9 +146,8 @@ function searchHref(form: HTMLFormElement, action: string): string {
 /**
  * A list's own filter field, under its figures:
  * "Filter jobs: nurse, remote, Amherst, over $25/hr…". It searches the list
- * at `action` as the sidebar search did; give the list
- * `ownField` in publicNavigation's `SITE_PAGES` so the sidebar shows "Search Buffalo ⌘K"
- * there instead of a second box. "/" reaches it.
+ * at `action`; give the list `ownField` in publicNavigation's `SITE_PAGES` so
+ * the box at the foot asks anything there instead of searching it twice. "/" reaches it.
  */
 export function IndexSearch({
   action,

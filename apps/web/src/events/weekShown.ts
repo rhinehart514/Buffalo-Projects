@@ -185,15 +185,17 @@ export function openingDay<
 }
 
 export interface WeekFigure {
+  /** The days it counts: null for the whole week. */
+  readonly span: WeekWhen | null;
   readonly label: string;
   readonly value: number;
 }
 
-/** The bar's counts, the span of days being looked at first: a phone shows one. */
+/** How many match in each span of days a reader can narrow to. */
 function figuresFor(
   week: EventWeek,
   counts: ReadonlyMap<string, number>,
-  { when, later }: WeekAsk,
+  { later }: WeekAsk,
   today: string,
   weekOf: string,
 ): WeekFigure[] {
@@ -212,9 +214,7 @@ function figuresFor(
         // A week with no weekend left in it shows no weekend figure.
         ...(weekend.days < whole.days ? [weekend] : []),
       ];
-  return figures
-    .sort((a, b) => Number(b.span === when) - Number(a.span === when))
-    .map(({ label, value }) => ({ label, value }));
+  return figures.map(({ span, label, value }) => ({ span, label, value }));
 }
 
 /** An event on several days, with the days it is on: "Mon–Fri", "All week". */

@@ -6,8 +6,7 @@ import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
 
 /**
  * A page someone opens from a link they were handed. It carries no site
- * navigation: the person came for one thing, and the page is only that, one
- * sheet on the same night as the rest of the site.
+ * navigation: the person came for one thing, and the page is only that.
  */
 export default function LinkLayout({ children }: { children: ReactNode }) {
   return (

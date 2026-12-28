@@ -14,19 +14,9 @@ export interface PageCrumb {
   readonly href?: string | undefined;
 }
 
-/** A picture on a page's cover: a list's own figures as columns of dots. */
-export interface PageSkyline {
-  /** One number per column, in order: jobs per pay step, events per day. */
-  readonly values: readonly number[];
-  /** What the columns are, for assistive tech: "Events per day". */
-  readonly label: string;
-}
-
 /**
- * The top of every page: its trail, its name and what it is, on the night.
- * What the page holds follows it on a `PageSheet`. Everything placed here
- * reads the night's own roles (`data-ground="night"`), so a stamp, a button
- * or a figure needs no second look for it.
+ * The top of every page: its trail, its name and what it is.
+ * What the page holds follows it on a `PageSheet`, on the same white.
  */
 export function PageCover({
   crumbs = [],
@@ -39,7 +29,6 @@ export function PageCover({
   figures = [],
   filters = null,
   picture = null,
-  skyline = null,
   size = "page",
   children = null,
 }: {
@@ -63,7 +52,6 @@ export function PageCover({
   filters?: ReactNode;
   /** The record's own photo, beside its name. */
   picture?: ReactNode;
-  skyline?: PageSkyline | null;
   /** `bar` is a working screen's: one short band that leaves room for work. */
   size?: "page" | "bar";
   children?: ReactNode;
@@ -75,7 +63,6 @@ export function PageCover({
       className={styles["cover"]}
       data-page-cover=""
       data-trail={trail.length ? "" : undefined}
-      data-ground="night"
       data-size={size}
     >
       {trail.length ? (
@@ -116,7 +103,6 @@ export function PageCover({
         {picture ? <div className={styles["picture"]}>{picture}</div> : null}
         {actions ? <div className={styles["ends"]}>{actions}</div> : null}
       </div>
-      {skyline ? <Skyline {...skyline} /> : null}
     </header>
   );
 }
@@ -134,49 +120,7 @@ function CoverFigures({ figures }: { figures: readonly PageFigure[] }) {
   );
 }
 
-const DOT = 6;
-const SKYLINE_ROWS = 14;
-
-/** Real numbers as columns of dots, the tallest the most. Nothing invented:
- * no numbers, no skyline. */
-function Skyline({ values, label }: PageSkyline) {
-  const most = Math.max(0, ...values);
-  if (most === 0) {
-    return null;
-  }
-  const wide = values.length * DOT;
-  const tall = SKYLINE_ROWS * DOT;
-  return (
-    <svg
-      className={styles["skyline"]}
-      viewBox={`0 0 ${wide} ${tall}`}
-      preserveAspectRatio="xMaxYMax meet"
-      role="img"
-      aria-label={label}
-    >
-      {values.map((value, column) =>
-        Array.from(
-          {
-            length:
-              value > 0
-                ? Math.max(1, Math.round((value / most) * SKYLINE_ROWS))
-                : 0,
-          },
-          (_, row) => (
-            <circle
-              key={`${column}-${row}`}
-              cx={column * DOT + DOT / 2}
-              cy={tall - row * DOT - DOT / 2}
-              r={1.9}
-            />
-          ),
-        ),
-      )}
-    </svg>
-  );
-}
-
-/** The white sheet a page's contents sit on, under its cover. */
+/** What the page holds, under its name. */
 export function PageSheet({
   className,
   aside = false,

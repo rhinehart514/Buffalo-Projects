@@ -11,11 +11,7 @@ import { spring } from "./bits";
 import { plural } from "./parts";
 import { TileOf } from "./tiles";
 
-import {
-  Check,
-  Bot as Robot,
-  Stop,
-} from "@/icons";
+import { Check, Bot as Robot, Stop } from "@/icons";
 import { answerRequest } from "@/intent/answer";
 import { readRequest } from "@/intent/read";
 
@@ -31,11 +27,11 @@ export type Run = {
   busy: boolean;
 };
 const WORD: Record<Rec, string> = {
-    job: "Jobs",
-    event: "Events",
-    program: "Funding",
-    place: "Places to sell",
-  };
+  job: "Jobs",
+  event: "Events",
+  program: "Funding",
+  place: "Places to sell",
+};
 /** Runs one question. `see` is told about each call as it happens, so the page can follow. */
 export async function ask(
   d: Data,

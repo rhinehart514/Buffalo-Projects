@@ -55,10 +55,10 @@ test.describe("Edge Cases — uncaught errors", () => {
 });
 
 test.describe("Edge Cases — images and links", () => {
-  test("every image on the home page has alternative text", async ({
+  test("every logo and picture on a list has alternative text", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/jobs");
     await page.waitForLoadState("networkidle");
 
     const images = await page.locator("img").all();
@@ -101,7 +101,7 @@ test.describe("Edge Cases — without JavaScript", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { level: 1, name: "Build it in Buffalo." }),
+      page.getByRole("heading", { level: 1, name: "Build it in Buffalo" }),
     ).toBeVisible();
     await page.goto("/jobs", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

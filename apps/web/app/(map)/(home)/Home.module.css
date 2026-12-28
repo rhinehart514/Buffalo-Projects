@@ -1,10 +1,14 @@
-/* Home: the question on the night with the rocket over the city, then what is
-   open in Buffalo on the sheet. */
+/* Home: the question on one framed picture, the rocket over the city at
+   night, then what is open in Buffalo on the page. */
 
 .cover {
   position: relative;
   display: flex;
+  overflow: clip;
   min-height: clamp(520px, 74svh, 860px);
+  margin: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-stage);
+  background: var(--wash-night);
   flex-direction: column;
   justify-content: center;
   padding: calc(var(--spacing) * 10) var(--page-gutter)
@@ -86,13 +90,13 @@
   display: grid;
   min-height: 80svh;
   place-items: center;
-  color: var(--sky-white);
+  color: var(--color-ink-3);
 }
 
 /* ── What is open ─────────────────────────────────────────────────── */
 
 .now {
-  margin: 0 0 calc(var(--spacing) * 8);
+  margin: calc(var(--spacing) * 10) 0 calc(var(--spacing) * 8);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-page--letter-spacing);

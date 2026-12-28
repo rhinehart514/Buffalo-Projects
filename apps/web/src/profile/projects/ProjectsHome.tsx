@@ -40,9 +40,10 @@ import { YourAhead } from "./YourAhead";
 
 import type { Want } from "@/builders/wants";
 import { Link } from "@/components/common/Link";
+import { AskField } from "@/components/patterns/AskField";
 import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
-import { PageSheet } from "@/components/patterns/PageHead";
+import { PageCover, PageSheet } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
@@ -767,37 +768,80 @@ export function ProjectsHome({
     yourWants.wants !== null &&
     (yourWants.asking || yourWants.wants.length === 0);
 
+  const words =
+    "What you’re building in a sentence, or a repository or site address";
+  const checking = readingAddress
+    ? "Checking its last twelve weeks. This takes up to half a minute."
+    : null;
+
   return (
     <div className={styles["page"]}>
-      <PageBar
-        title="Projects"
-        purpose={
-          empty ? "" : "Where each project stands, from what it’s connected to"
-        }
-        beside={empty ? null : <ProjectsTabs current="board" />}
-        stamp={stamp}
-        tools={all.length && !phone ? filter : null}
-        action={
-          empty ? null : (
-            <Button
-              size="sm"
-              aria-expanded={open}
-              aria-controls="add-project"
-              onClick={() => {
-                setAdding(!open);
-                if (!open) {
-                  window.requestAnimationFrame(() => field.current?.focus());
-                }
-              }}
-            >
-              <Icon name="plus" size={16} />
-              <span>
-                Start <span className={styles["addWord"]}>a project</span>
-              </span>
-            </Button>
-          )
-        }
-      />
+      {starting && !deciding ? (
+        // The same question the page asks signed out, in the same place.
+        <PageCover
+          title="What are you building?"
+          summary="A sentence is enough. Paste a GitHub repository or a site and we check it now. Only you see it until you share it."
+        >
+          <AskField
+            ref={field}
+            id="projects-said"
+            name="idea"
+            label={words}
+            action={PROJECTS_PATH}
+            onSubmit={submit}
+            value={said}
+            onChange={(event) => setSaid(event.target.value)}
+            placeholder="e.g. a delivery app for Buffalo bakeries"
+            data-shell-bar=""
+            button={
+              <Button
+                type="submit"
+                size="lg"
+                disabled={keeping}
+                status={readingAddress ? "pending" : "idle"}
+                widest="Checking"
+              >
+                {readingAddress ? "Checking" : "Start"}
+              </Button>
+            }
+          />
+          <p className={styles["startNote"]} role="status">
+            {checking}
+          </p>
+        </PageCover>
+      ) : (
+        <PageBar
+          title="Projects"
+          purpose={
+            empty
+              ? ""
+              : "Where each project stands, from what it’s connected to"
+          }
+          beside={empty ? null : <ProjectsTabs current="board" />}
+          stamp={stamp}
+          tools={all.length && !phone ? filter : null}
+          action={
+            empty ? null : (
+              <Button
+                size="sm"
+                aria-expanded={open}
+                aria-controls="add-project"
+                onClick={() => {
+                  setAdding(!open);
+                  if (!open) {
+                    window.requestAnimationFrame(() => field.current?.focus());
+                  }
+                }}
+              >
+                <Icon name="plus" size={16} />
+                <span>
+                  Start <span className={styles["addWord"]}>a project</span>
+                </span>
+              </Button>
+            )
+          }
+        />
+      )}
       <PageSheet>
         <div className={styles["body"]}>
           {uid ? <TeamJoin /> : null}
@@ -813,8 +857,7 @@ export function ProjectsHome({
               className={styles["add"]}
               data-picking={picking ? "" : undefined}
               data-starting={starting ? "" : undefined}
-              aria-label={starting ? undefined : "Start a project"}
-              aria-labelledby={starting ? "start-title" : undefined}
+              aria-label="Start a project"
             >
               {picking && repos.status === "ready" ? (
                 <section
@@ -841,72 +884,61 @@ export function ProjectsHome({
               {picking ? (
                 <p className={styles["or"]}>Or start from an idea or a link</p>
               ) : null}
-              {starting ? (
-                <div className={styles["startHead"]}>
-                  <h2 id="start-title" className={styles["pickTitle"]}>
-                    Start your first project
-                  </h2>
-                  <p className={styles["startNote"]}>
-                    A sentence is enough. Paste a GitHub repository or a site
-                    and we check it now. Only you see it until you share it.
+              {starting ? null : (
+                <>
+                  <form className={styles["ask"]} onSubmit={submit}>
+                    <Input
+                      ref={field}
+                      name="said"
+                      value={said}
+                      onChange={(event) => setSaid(event.target.value)}
+                      aria-label={words}
+                      placeholder="e.g. a delivery app for Buffalo bakeries"
+                      // The shell gives / to this field instead of its filter.
+                      data-shell-bar=""
+                      maxLength={500}
+                      autoComplete="off"
+                    />
+                    <Button
+                      type="submit"
+                      disabled={keeping}
+                      status={readingAddress ? "pending" : "idle"}
+                      widest="Checking"
+                    >
+                      {readingAddress ? "Checking" : "Start"}
+                    </Button>
+                    <div
+                      className={styles["ways"]}
+                      role="group"
+                      aria-label="Add from"
+                    >
+                      {WAYS.filter(
+                        (item) =>
+                          item.way !== "idea" &&
+                          !(picking && item.way === "github"),
+                      ).map((item) => (
+                        <Button
+                          key={item.way}
+                          type="button"
+                          variant={way === item.way ? "secondary" : "ghost"}
+                          size="xs"
+                          aria-pressed={way === item.way}
+                          aria-label={item.label}
+                          onClick={() =>
+                            setWay(way === item.way ? null : item.way)
+                          }
+                        >
+                          {item.icon}
+                          {item.short}
+                        </Button>
+                      ))}
+                    </div>
+                  </form>
+                  <p className={styles["startNote"]} role="status">
+                    {checking}
                   </p>
-                </div>
-              ) : null}
-              <form className={styles["ask"]} onSubmit={submit}>
-                <Input
-                  ref={field}
-                  name="said"
-                  value={said}
-                  onChange={(event) => setSaid(event.target.value)}
-                  aria-label="What you’re building in a sentence, or a repository or site address"
-                  placeholder="e.g. a delivery app for Buffalo bakeries"
-                  // The shell gives / to this field instead of its filter.
-                  data-shell-bar=""
-                  maxLength={500}
-                  autoComplete="off"
-                />
-                <Button
-                  type="submit"
-                  disabled={keeping}
-                  status={readingAddress ? "pending" : "idle"}
-                  widest="Checking"
-                >
-                  {readingAddress ? "Checking" : "Start"}
-                </Button>
-                {starting ? null : (
-                  <div
-                    className={styles["ways"]}
-                    role="group"
-                    aria-label="Add from"
-                  >
-                    {WAYS.filter(
-                      (item) =>
-                        item.way !== "idea" &&
-                        !(picking && item.way === "github"),
-                    ).map((item) => (
-                      <Button
-                        key={item.way}
-                        type="button"
-                        variant={way === item.way ? "secondary" : "ghost"}
-                        size="xs"
-                        aria-pressed={way === item.way}
-                        aria-label={item.label}
-                        onClick={() =>
-                          setWay(way === item.way ? null : item.way)
-                        }
-                      >
-                        {item.icon}
-                        {item.short}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              </form>
-              <p className={styles["startNote"]} role="status">
-                {readingAddress
-                  ? "Checking its last twelve weeks. This takes up to half a minute."
-                  : null}
-              </p>
+                </>
+              )}
               {starting && onBring ? (
                 <AgentWay
                   wants={yourWants.wants ?? wants}

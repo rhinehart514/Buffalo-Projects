@@ -43,8 +43,8 @@ maplibregl.setWorkerUrl("/vendor/maplibre/maplibre-gl-worker.mjs");
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const MAP_READY_TIMEOUT_MS = 10_000;
 const BUFFALO_CAMERA = {
-  center: [-78.8736, 42.9145] as [number, number],
-  zoom: 12.45,
+  center: [-78.8736, 42.8975] as [number, number],
+  zoom: 11.9,
   pitch: 42,
   bearing: -12,
 };
@@ -657,7 +657,8 @@ export function PublicMapCanvas({
     map.setPadding({
       top: 0,
       right: 0,
-      bottom: 0,
+      // The box at the foot floats over this much of the map.
+      bottom: 92,
       left: occludedLeftRef.current,
     });
     // The discovery list can change width without a window resize.

@@ -13,7 +13,7 @@
   padding: calc(var(--spacing) * 1);
   overflow-x: auto;
   border-radius: var(--radius-pill);
-  background: var(--color-card);
+  background: var(--color-well);
   list-style: none;
   scrollbar-width: none;
 }
@@ -33,7 +33,7 @@
 
 .segmentItem[aria-current="page"] {
   background: var(--color-raised);
-  color: var(--sky-blue-47);
+  color: var(--color-ink);
 }
 
 @media (hover: hover) {

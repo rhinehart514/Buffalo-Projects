@@ -27,7 +27,23 @@ describe("commandItems", () => {
       "/organizations?q=data%20engineer",
       "/funding?q=data%20engineer",
       "/map?q=data%20engineer",
+      "/",
     ]);
+  });
+
+  it("takes a sentence home before anything else", () => {
+    for (const words of [
+      "I make hot sauce",
+      "welding job no nights",
+      "my band wants more shows",
+      "help me sell candles",
+      "where do I get a permit",
+    ]) {
+      expect(commandItems(words, places)[0]).toMatchObject({
+        href: "/",
+        said: words,
+      });
+    }
   });
 
   it("keeps the filters of the list you are on and drops them elsewhere", () => {
@@ -71,6 +87,6 @@ describe("commandItems", () => {
   it("puts a place named by the words first", () => {
     const items = commandItems("eve", places);
     expect(items[0]).toMatchObject({ href: "/events", label: "Events" });
-    expect(items).toHaveLength(6);
+    expect(items).toHaveLength(7);
   });
 });

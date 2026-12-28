@@ -328,9 +328,9 @@ function QueueWaiting({ uid }: { uid: string | null }) {
 }
 
 /**
- * Needs you: on the left, how much is
- * yours and every item as a quiet line; on the right, a deck. The item in
- * hand is the front card with its one move; the next ones sit behind it,
+ * Needs you: on the left, a deck; beside it, how much is yours and every item
+ * as a quiet line. The item in hand is the front card, blue as the first move
+ * is everywhere, with its one move; the next ones sit behind it,
  * offset and smaller, so the pile shows how much is left. Picking a line
  * brings its card forward; Snooze sends the front card off the deck.
  */
@@ -428,36 +428,41 @@ export function Queue({
           {notes.length ? (
             <p className={styles["notes"]}>{notes.join(" · ")}</p>
           ) : null}
-          <ol className={styles["index"]}>
-            {shown.map((item) => {
-              const age = ageOf(item);
-              return (
-                <li key={item.key}>
-                  <Button
-                    variant="surface"
-                    className={styles["line"]}
-                    aria-current={item.key === active?.key ? "true" : undefined}
-                    data-overdue={item.overdue ? "" : undefined}
-                    data-calm={
-                      item.tier === 3 || selfClosing(item) ? "" : undefined
-                    }
-                    onClick={() => setActiveKey(item.key)}
-                  >
-                    <span className={styles["lineWho"]}>
-                      {holderWords(item.holder)}
-                    </span>
-                    <span className={styles["lineWhat"]}>
-                      <span className={styles["lineProject"]}>
-                        {item.projectName}
-                      </span>{" "}
-                      {item.fact}
-                    </span>
-                    <span className={styles["lineAge"]}>{age}</span>
-                  </Button>
-                </li>
-              );
-            })}
-          </ol>
+          {/* One item is already the card. */}
+          {open.length > 1 ? (
+            <ol className={styles["index"]}>
+              {shown.map((item) => {
+                const age = ageOf(item);
+                return (
+                  <li key={item.key}>
+                    <Button
+                      variant="surface"
+                      className={styles["line"]}
+                      aria-current={
+                        item.key === active?.key ? "true" : undefined
+                      }
+                      data-overdue={item.overdue ? "" : undefined}
+                      data-calm={
+                        item.tier === 3 || selfClosing(item) ? "" : undefined
+                      }
+                      onClick={() => setActiveKey(item.key)}
+                    >
+                      <span className={styles["lineWho"]}>
+                        {holderWords(item.holder)}
+                      </span>
+                      <span className={styles["lineWhat"]}>
+                        <span className={styles["lineProject"]}>
+                          {item.projectName}
+                        </span>{" "}
+                        {item.fact}
+                      </span>
+                      <span className={styles["lineAge"]}>{age}</span>
+                    </Button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : null}
           {more > 0 || all ? (
             <Button variant="link" size="xs" onClick={() => setAll(!all)}>
               {all ? "Fewer" : `${more} more`}

@@ -253,9 +253,29 @@ describe("something they make", () => {
     const t = typed("hot sauce");
     open(holding(t), `mine-${t.id}`);
     await userEvent.click(
-      await screen.findByRole("button", { name: /^Not yet/u }),
+      await screen.findByRole("button", {
+        name: /^What’s not open to me yet/u,
+      }),
     );
     expect(await screen.findAllByText(/^Needs /u)).not.toHaveLength(0);
+  });
+
+  it("draws the way there, and shows a later step when it's picked", async () => {
+    const t = typed("hot sauce");
+    open(holding(t), `mine-${t.id}`);
+    const road = await screen.findByRole("list", { name: "The way there" });
+    await screen.findByText("Do this first");
+    expect(road.querySelector('[aria-current="step"]')).toHaveTextContent(
+      "Have your recipe checked for safety",
+    );
+    await userEvent.click(
+      within(road).getByRole("button", { name: /Register for sales tax/u }),
+    );
+    expect(
+      await within(page()).findByRole("article", {
+        name: /^Register for sales tax/u,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("can’t make a link signed out, and says why", async () => {

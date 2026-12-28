@@ -48,17 +48,10 @@ export function WatchWithAI({ hosts, calendarUrl = null, className }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={
-          <Button
-            variant="link"
-            size="content"
-            className={className}
-            aria-label="Have your AI watch this"
-          />
-        }
+        render={<Button variant="secondary" size="sm" className={className} />}
       >
-        <BellSimple aria-hidden="true" className="size-4 sm:mr-1.5" />
-        <span className="sr-only sm:not-sr-only">Have your AI watch this</span>
+        <BellSimple aria-hidden="true" className="mr-1.5 size-4" />
+        Have your AI watch this
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {hosts.map(({ label, href, prompt }) => (

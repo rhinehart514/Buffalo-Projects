@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { PublicShell } from "./PublicShell";
+import { takeWords } from "./wordsOnTheWay";
 
 import { ProjectsHome } from "@/profile/projects/ProjectsHome";
 import type { ShellYours } from "@/profile/yourProjects";
@@ -23,7 +24,7 @@ import {
   writeSeen,
 } from "@/releases/whatsNew/store";
 
-/** What the sidebar reads for someone with `count` projects. */
+/** What the bar reads for someone with `count` projects. */
 function yoursWith(count: number): ShellYours {
   return {
     name: "Avery",
@@ -56,7 +57,7 @@ function renderShell(
     seen?: string | null;
   } = {},
 ) {
-  // The sidebar's read, as the server would answer it; no request goes out.
+  // The bar's read, as the server would answer it; no request goes out.
   useShellYoursStore.setState({
     yours: user && projects !== null ? yoursWith(projects) : null,
     refresh: async () => undefined,
@@ -82,204 +83,119 @@ function renderShell(
   );
 }
 
-function sidebar() {
-  const aside = document.querySelector<HTMLElement>("[data-public-sidebar]");
-  if (!aside) {
-    throw new Error("No sidebar rendered");
-  }
-  return within(aside);
-}
+const yours = () => screen.getByRole("navigation", { name: "Yours" });
+const everything = async () => {
+  await userEvent.click(
+    screen.getByRole("button", { name: "Everything here" }),
+  );
+  return screen.findByRole("dialog", { name: "Go to" });
+};
 
 describe("PublicShell", () => {
-  it("marks the current place by aria-current and nothing else", () => {
-    renderShell("/jobs/full-time");
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(within(nav).getByRole("link", { name: "Jobs" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+  it("shows a visitor no menu of places: one box, and everything behind the rocket", async () => {
+    renderShell("/about");
+    expect(within(yours()).queryAllByRole("link")).toHaveLength(0);
     expect(
-      within(nav)
-        .getAllByRole("link")
-        .filter((link) => link.getAttribute("aria-current")),
-    ).toHaveLength(1);
-    expect(
-      within(nav).getByRole("link", { name: "Start a project" }),
+      screen.getByRole("button", { name: /What do you want to do/u }),
     ).toBeVisible();
-  });
-
-  it("marks Start a project on a builder's page signed out, and shows each place's count", () => {
-    useAuthStore.setState({
-      user: null,
-      initialized: true,
-      initialize: vi.fn(async () => undefined),
-    });
-    render(
-      <NextRouterFrame pathname="/b/someone">
-        <PublicShell
-          counts={{
-            jobs: { count: 1284, window: "today" },
-            events: { count: 46, window: "this week" },
-          }}
-        >
-          <main id="main-content">Page</main>
-        </PublicShell>
-      </NextRouterFrame>,
-    );
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(
-      within(nav).getByRole("link", { name: "Start a project" }),
-    ).toHaveAttribute("aria-current", "page");
-    // Each number says its window, so the sidebar and /events never disagree.
-    expect(within(nav).getByRole("link", { name: /Jobs/ })).toHaveTextContent(
-      "Jobs1,284 today",
-    );
-    expect(
-      within(nav).getByRole("link", { name: /Events/ }),
-    ).toHaveAccessibleName(/^Events\s*46\s*this week$/u);
-  });
-
-  it("offers everyone one list: what they are making first, Saved last", () => {
-    renderShell("/jobs");
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    const names = within(nav)
-      .getAllByRole("link")
-      .map((link) => link.textContent);
-    expect(names).toEqual([
-      "Start a project",
-      "Jobs",
-      "Events",
-      "Funding",
-      "Places to sell",
-      "Organizations",
-      "Map",
-      "Saved",
-    ]);
-    expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
-      "href",
-      "/saved",
-    );
-  });
-
-  it("leads a signed-in builder's sidebar with their own places, and leaves Settings to the avatar menu", () => {
-    renderShell("/projects", { user: { uid: "u1" } });
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    // Each project's own row sits under Projects; the places are the rest.
-    const places = within(nav)
-      .getAllByRole("link")
-      .filter((link) => !link.getAttribute("href")?.startsWith("/b/"));
-    // Projects is listed once, as yours, never again as Start a project.
-    expect(places.map((link) => link.textContent)).toEqual([
-      "Projects2 projects",
-      "Agents",
-      "Jobs",
-      "Events",
-      "Funding",
-      "Places to sell",
-      "Organizations",
-      "Map",
-      "Saved",
-    ]);
-    expect(places[0]).toHaveAttribute("href", "/projects");
-    expect(places[0]).toHaveAttribute("aria-current", "page");
-    expect(places[1]).toHaveAttribute("href", "/agents");
-    expect(places.at(-1)).toHaveAttribute("href", "/saved");
-    // Who you are moves from the foot into the Yours card at the top.
-    expect(sidebar().getByRole("region", { name: "Yours" })).toBeVisible();
-    for (const name of ["Team", "Settings", "Asks"]) {
-      expect(within(nav).queryByRole("link", { name })).toBeNull();
+    const menu = await everything();
+    for (const name of [
+      /Jobs/u,
+      /Events/u,
+      /Funding/u,
+      /Places to sell/u,
+      /Organizations/u,
+      /Map/u,
+      /Saved/u,
+    ]) {
+      expect(within(menu).getByRole("option", { name })).toBeVisible();
     }
   });
 
-  it("gives someone with no project Start a project, and nothing about building", () => {
-    renderShell("/saved", { user: { uid: "u1" }, projects: 0 });
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    const [first] = within(nav).getAllByRole("link");
-    expect(first).toHaveTextContent("Start a project");
-    expect(first).toHaveAttribute("href", "/projects");
-    expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    for (const name of [/^Agents/u, /^Projects/u]) {
-      expect(within(nav).queryByRole("link", { name })).toBeNull();
-    }
-    // No days to count yet: the card is just who you are.
-    expect(
-      within(sidebar().getByRole("region", { name: "Yours" })).queryByText(
-        /count your days|days worked/u,
-      ),
-    ).toBeNull();
-  });
-
-  it("holds the room, never the signed-out start, while your projects load", () => {
-    renderShell("/saved", { user: { uid: "u1" }, projects: null });
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(
-      within(nav).queryByRole("link", { name: "Start a project" }),
-    ).toBeNull();
-    expect(within(nav).getByRole("link", { name: "Jobs" })).toBeVisible();
-  });
-
-  it("shows a place's count only when there is something to count", () => {
-    useAuthStore.setState({
-      user: null,
-      initialized: true,
-      initialize: vi.fn(async () => undefined),
-    });
+  it("says how much is in each place, and nothing where there is nothing", async () => {
     render(
       <NextRouterFrame pathname="/about">
         <PublicShell
           counts={{
-            jobs: { count: 0, window: "today" },
-            events: { count: 4, window: "this week" },
+            jobs: { count: 1284, window: "today" },
+            events: { count: 0, window: "this week" },
           }}
         >
           <main id="main-content">Page</main>
         </PublicShell>
       </NextRouterFrame>,
     );
-    expect(sidebar().getByRole("link", { name: "Jobs" })).toHaveTextContent(
-      /^Jobs$/u,
-    );
-    expect(sidebar().getByRole("link", { name: /^Events/u })).toHaveTextContent(
-      /4/u,
-    );
-  });
-
-  it("marks Agents as where you are on /agents", () => {
-    renderShell("/agents", { user: { uid: "u1" } });
-    const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    expect(within(nav).getByRole("link", { name: "Agents" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    const menu = await everything();
     expect(
-      within(nav).getByRole("link", { name: /^Projects/u }),
-    ).not.toHaveAttribute("aria-current");
+      within(menu).getByRole("option", { name: /^Jobs/u }),
+    ).toHaveTextContent("Jobs1,284");
+    expect(
+      within(menu).getByRole("option", { name: /^Events/u }),
+    ).not.toHaveTextContent(/\d/u);
   });
 
-  it("gives every page one search field, and / focuses it", async () => {
-    renderShell("/about");
-    // The sidebar holds it; a phone reaches ⌘K from the top bar's glass, and
-    // the foot holds the tab bar instead (12/17).
+  it("puts what you're making across the top, the one you're in marked", () => {
+    renderShell("/b/avery/p1", { user: { uid: "u1" } });
+    const links = within(yours()).getAllByRole("link");
+    expect(links.slice(0, 2).map((link) => link.getAttribute("href"))).toEqual([
+      "/b/avery/p0",
+      "/b/avery/p1",
+    ]);
+    expect(
+      links.filter((link) => link.getAttribute("aria-current")),
+    ).toHaveLength(1);
+    expect(links[1]).toHaveAttribute("aria-current", "page");
+  });
+
+  it("names a few and leaves the rest one press away", () => {
+    renderShell("/jobs", { user: { uid: "u1" }, projects: 9 });
+    const links = within(yours()).getAllByRole("link");
+    expect(
+      links.filter((link) => link.getAttribute("href")?.startsWith("/b/")),
+    ).toHaveLength(4);
+    expect(
+      links.some((link) => link.getAttribute("href") === "/projects"),
+    ).toBe(true);
+  });
+
+  it("searches a list where it stands, and / focuses it", async () => {
+    renderShell("/jobs");
     const bars = screen.getAllByRole("search", { name: "Search Buffalo jobs" });
     expect(bars).toHaveLength(1);
     const bar = bars[0]!;
-    expect(bar.closest("[data-site-search]")).toHaveAttribute(
-      "data-site-search",
-      "side",
-    );
+    expect(bar.closest("[data-ask-bar]")).not.toBeNull();
     expect(bar).toHaveAttribute("action", "/jobs");
     expect(bar).toHaveAttribute("method", "get");
     const field = within(bar).getByRole("searchbox");
     expect(field).toHaveAttribute("name", "q");
-    expect(field).toBeRequired();
-    expect(screen.queryByRole("button", { name: /Jump to/u })).toBeNull();
     await act(async () => {
       fireEvent.keyDown(document.body, { key: "/" });
     });
     expect(field).toHaveFocus();
+  });
+
+  it("opens the box with / where there is no list to search", async () => {
+    renderShell("/about");
+    expect(screen.queryByRole("search")).toBeNull();
+    await act(async () => {
+      fireEvent.keyDown(document.body, { key: "/" });
+    });
+    expect(
+      await screen.findByRole("dialog", { name: "Go to" }),
+    ).toBeInTheDocument();
+  });
+
+  it("takes a whole sentence home, and never puts it in the address", async () => {
+    renderShell("/about");
+    const menu = await everything();
+    fireEvent.change(within(menu).getByRole("combobox"), {
+      target: { value: "I make hot sauce" },
+    });
+    const [first] = within(menu).getAllByRole("option");
+    expect(first).toHaveTextContent("I make hot sauce");
+    await userEvent.click(first!);
+    expect(takeWords()).toBe("I make hot sauce");
+    expect(window.location.href).not.toContain("sauce");
   });
 
   it("opens the command menu with Cmd+K and goes where it is told", async () => {
@@ -376,48 +292,6 @@ describe("PublicShell", () => {
     ).toBeNull();
   });
 
-  it("gives a phone a tab bar: yours, three lists, then Saved, the current one marked", () => {
-    renderShell("/events/holidays");
-    const tabs = screen.getByRole("navigation", { name: "Places" });
-    const links = within(tabs).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual([
-      "Start",
-      "Jobs",
-      "Events",
-      "Funding",
-      "Saved",
-    ]);
-    expect(within(tabs).getByRole("link", { name: "Events" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByRole("button", { name: "Search Buffalo" })).toBeTruthy();
-  });
-
-  it("calls the phone's first tab Projects once you have one", () => {
-    renderShell("/projects", { user: { uid: "u1" } });
-    const tabs = screen.getByRole("navigation", { name: "Places" });
-    expect(within(tabs).getAllByRole("link")).toHaveLength(5);
-    expect(
-      within(tabs).getByRole("link", { name: "Projects" }),
-    ).toHaveAttribute("aria-current", "page");
-  });
-
-  it("closes the phone menu as Feedback opens from it", async () => {
-    const user = userEvent.setup();
-    renderShell("/jobs", { user: { uid: "u1" } });
-    await user.click(screen.getByRole("button", { name: "Menu" }));
-    const sheet = await screen.findByRole("dialog", { name: "Menu" });
-    await user.click(within(sheet).getByRole("button", { name: /Feedback/u }));
-    expect(useWhatsNewStore.getState()).toMatchObject({
-      open: true,
-      tab: "feedback",
-    });
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull(),
-    );
-  });
-
   it("never opens What's new by itself for a visitor or an account it has not met", async () => {
     renderShell("/projects");
     await act(async () => undefined);
@@ -434,25 +308,8 @@ describe("PublicShell", () => {
     expect(document.querySelector('[data-site-search="dock"]')).not.toBeNull();
   });
 
-  it("asks a visitor to sign in from the sidebar's foot", () => {
+  it("keeps the way in at the end of the bar", () => {
     renderShell("/jobs");
-    const card = sidebar().getByRole("region", { name: "Sign in" });
-    expect(
-      within(card).getByText(
-        "Sign in to start a project and add what it needs.",
-      ),
-    ).toBeTruthy();
-    expect(within(card).getByRole("button", { name: "Sign in" })).toBeTruthy();
-  });
-
-  it("opens the same places in a sheet from the phone menu", async () => {
-    const user = userEvent.setup();
-    renderShell("/organizations");
-    await user.click(screen.getByRole("button", { name: "Menu" }));
-    const sheet = await screen.findByRole("dialog", { name: "Menu" });
-    expect(
-      within(sheet).getByRole("link", { name: "Organizations" }),
-    ).toHaveAttribute("aria-current", "page");
-    expect(within(sheet).queryByRole("link", { name: "Reports" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
   });
 });

@@ -27,7 +27,7 @@ const ORGANIZATIONS: ShellPlace = {
 };
 // Never a bare "Projects": on a site called Buffalo Projects it reads as a
 // list of Buffalo's projects. Signed out it is where one starts; signed in,
-// Projects leads the sidebar (`yourPlaces`).
+// Projects leads them (`yourPlaces`).
 const PROJECTS: ShellPlace = {
   key: "projects",
   href: PROJECTS_PATH,
@@ -45,7 +45,7 @@ const PLACES_TO_SELL: ShellPlace = {
 };
 const MAP: ShellPlace = { key: "map", href: MAP_PATH, label: "Map" };
 /**
- * The one list of places, in the sidebar, the phone menu and ⌘K, so a page
+ * The one list of places, in ⌘K and the footer, so a page
  * reached from a shared link offers the same ways on. What you are making
  * leads it (`yourPlaces` signed in) and what you saved ends it.
  */
@@ -93,7 +93,7 @@ type SearchedList = "jobs" | "events" | "organizations" | "funding" | "map";
 interface SitePage {
   /** Its addresses, the pages below each included. */
   readonly under: readonly string[];
-  /** The sidebar item that holds it. */
+  /** The place that holds it. */
   readonly place?: ShellPlaceKey | "agents" | "saved";
   /**
    * Whose screen it is, when it isn't everyone's: "always" is only ever the
@@ -110,11 +110,11 @@ interface SitePage {
   readonly ownField?: true;
 }
 
-/** Any page not named below: everyone's, in no sidebar item, searching jobs. */
+/** Any page not named below: everyone's, in no place, searching jobs. */
 const OTHER_PAGE: SitePage = { under: [], search: "jobs" };
 
 /**
- * Every page that isn't an ordinary public one, said once. The sidebar, the
+ * Every page that isn't an ordinary public one, said once. The box, the
  * phone bar, the search bar and the footer all read this. There is no builder
  * directory: a builder shows up inline, as one of the people on a project.
  */
@@ -191,7 +191,7 @@ export interface FooterGroup {
 }
 
 /**
- * The footer in the sidebar's words: what you do here, what is in Buffalo,
+ * The footer in ⌘K's words: what you do here, what is in Buffalo,
  * and who we are. Every sitemap page needs an inbound link, or search engines
  * treat it as an orphan and leave it unindexed; for several of these the
  * footer is the only one.

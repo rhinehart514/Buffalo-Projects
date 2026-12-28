@@ -18,8 +18,10 @@ import {
   SITE_SEARCHES,
   isUnder,
   yourPlaces,
+  type ShellCounts,
 } from "./publicNavigation";
 import { useSignedIn } from "./useShellSession";
+import { leaveWords } from "./wordsOnTheWay";
 
 import { useReportPending } from "@/components/common/navigationPending";
 import { Sheet } from "@/components/patterns/Sheet";
@@ -35,6 +37,10 @@ export interface CommandItem {
   readonly label: string;
   readonly href: string;
   readonly icon: PlaceIcon;
+  /** How much is there: "3,928". */
+  readonly count?: string | undefined;
+  /** Words to take home to the working screens, not a place to go. */
+  readonly said?: string;
 }
 
 /** Your own projects, each at its room; none signed out. */
@@ -48,7 +54,7 @@ function useProjects(): CommandItem[] {
 }
 
 /** The places: Buffalo's, then yours. */
-function usePlaces(): CommandItem[] {
+function usePlaces(counts: ShellCounts): CommandItem[] {
   const signedIn = useSignedIn();
   const places = shellPlaces();
   const start = places.find((place) => place.key === "projects");
@@ -85,6 +91,9 @@ function usePlaces(): CommandItem[] {
       label: place.label,
       href: place.href,
       icon: PLACE_ICONS[place.key],
+      count: counts[place.key]?.count
+        ? counts[place.key]?.count.toLocaleString("en-US")
+        : undefined,
     }));
   return [...buffalo, ...yours];
 }
@@ -131,8 +140,22 @@ export function commandItems(
   const matching = [...projects, ...places].filter((item) =>
     item.label.toLowerCase().includes(lower),
   );
-  return [...matching, ...searches];
+  const say: CommandItem = {
+    key: "say",
+    label: `“${words}”`,
+    href: "/",
+    icon: PLACE_ICONS.start,
+    said: words,
+  };
+  // Several words are something somebody wants, not the name of a place.
+  return isSentence(words)
+    ? [say, ...matching, ...searches]
+    : [...matching, ...searches, say];
 }
+
+/** "I make hot sauce", "welding job no nights": more than a name or a word. */
+export const isSentence = (words: string): boolean =>
+  words.trim().split(/\s+/u).length > 2;
 
 /** Whether this key press asks for the menu: ⌘K, or Ctrl+K off a Mac. */
 function asksForMenu(event: KeyboardEvent): boolean {
@@ -146,7 +169,7 @@ function asksForMenu(event: KeyboardEvent): boolean {
 
 const OPEN_EVENT = "buffalo:search";
 
-/** Opens the menu from a control: the sidebar's Search on a page with no list to search. */
+/** Opens the menu from a control: the box at the foot of a page. */
 export function openCommandMenu() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
@@ -157,7 +180,7 @@ export function openCommandMenu() {
  * page's own field (Projects' filter) takes "/", never ⌘K. Built on `Sheet`,
  * so on a phone it is a drawer at the foot of the window.
  */
-export function CommandMenu() {
+export function CommandMenu({ counts = {} }: { counts?: ShellCounts }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [going, startGoing] = useTransition();
@@ -196,8 +219,12 @@ export function CommandMenu() {
       >
         <CommandList
           field={field}
-          onGo={(href) => {
+          counts={counts}
+          onGo={({ href, said }) => {
             setOpen(false);
+            if (said) {
+              leaveWords(said);
+            }
             startGoing(() => router.push(href));
           }}
         />
@@ -208,13 +235,15 @@ export function CommandMenu() {
 
 function CommandList({
   field,
+  counts,
   onGo,
 }: {
   field: RefObject<HTMLInputElement | null>;
-  onGo: (href: string) => void;
+  counts: ShellCounts;
+  onGo: (item: CommandItem) => void;
 }) {
   const [query, setQuery] = useState("");
-  const places = usePlaces();
+  const places = usePlaces(counts);
   const items = commandItems(
     query,
     places,
@@ -244,7 +273,7 @@ function CommandList({
           <Autocomplete.Input
             ref={field}
             aria-label="Go to a place or a project, or search jobs, events, organizations and funding"
-            placeholder="Go to, or search Buffalo…"
+            placeholder="I make hot sauce, a welding job, free events…"
             render={<Input variant="surface" />}
             spellCheck={false}
             autoComplete="off"
@@ -256,10 +285,16 @@ function CommandList({
               key={item.key}
               value={item}
               className={styles["option"]}
-              onClick={() => onGo(item.href)}
+              onClick={() => onGo(item)}
             >
               <item.icon size={16} aria-hidden />
               <span className={styles["words"]}>{item.label}</span>
+              {item.said ? (
+                <span className={styles["count"]}>See what’s open for it</span>
+              ) : null}
+              {item.count ? (
+                <span className={styles["count"]}>{item.count}</span>
+              ) : null}
               <span className={styles["enter"]}>
                 <Key>↵</Key>
               </span>

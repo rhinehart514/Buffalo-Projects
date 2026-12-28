@@ -56,12 +56,23 @@ const FIRE: [V3, V3] = [
   [0.25, 0.55, 1],
   [0.65, 0.43, 0],
 ];
+/** On a white page every dot is the one action blue. */
+const DAY: V3 = [0, 0.44, 0.95];
 const RC: Record<Rec, V3> = {
   job: [0.62, 0.78, 1],
   event: [0.72, 0.87, 1],
   program: [0.66, 0.8, 1],
   place: [0.55, 0.94, 0.77],
 };
+/** Where the logo's three flames meet the tail, from the rocket's middle. */
+export const JETS: readonly (readonly [number, number])[] = [
+  [-118, 84],
+  [-88, 103],
+  [-55, 122],
+];
+/** Straight back from the nose, one unit long. */
+export const AFT: readonly [number, number] = [-0.478, 0.878];
+const FLAME_DOTS = 900;
 const rng = (s: number) => () => {
   s = (s + 0x6d2b79f5) | 0;
   let t = Math.imul(s ^ (s >>> 15), 1 | s);
@@ -216,6 +227,8 @@ export class World {
     private cv: HTMLCanvasElement,
     private counts: Record<Rec, number>,
     isNew: (i: number) => boolean,
+    /** The ground it is drawn on: home's night, or a white page. */
+    private on: "night" | "white" = "night",
   ) {
     this.n = DOTS;
     this.nc = counts.job + counts.event + counts.program + counts.place;
@@ -777,6 +790,10 @@ export class World {
         if (isLit) {
           a *= Math.min(1, this.dim * 2);
         }
+        if (this.on === "white") {
+          [r, g, b] = DAY;
+          a = own ? Math.min(1, a * 1.15) : 0;
+        }
         if (own && up < 0 && this.pickId >= 0 && !this.pickSet!.has(i)) {
           a *= 0.34;
         }
@@ -894,14 +911,20 @@ export class World {
         r1 = this.r[i + 1]!,
         r2 = this.r[i + 2]!,
         u = (r0 + (still ? 0 : t * (0.45 + r2 * 0.5))) % 1;
-      if (fire > 0.01 && at - f0 < 760) {
-        const ang = (r1 - 0.5) * (0.5 + u * 0.5),
-          d = 30 + u * 250;
+      if (fire > 0.01 && at - f0 < FLAME_DOTS) {
+        // Each jet starts on the tail and leaves along the rocket's own line,
+        // turning and bobbing with it.
+        const [jx, jy] = JETS[(at - f0) % JETS.length]!,
+          along = u * 215,
+          wide = (r1 - 0.5) * (13 + u * 34) * (1 - u * 0.45),
+          x = jx + AFT[0] * along - AFT[1] * wide,
+          y = jy + AFT[1] * along + AFT[0] * wide,
+          z = (r2 - 0.5) * (18 + u * 20);
         put(
           at,
-          rx + (-152 - d * 0.36 + (r2 - 0.5) * (46 + u * 80)) * rk * rc,
-          ry + (118 + d * 0.93 + ang * 18) * rk,
-          (3.6 - u * 2.2) * clamp(rk, 0.6, 1.3),
+          rx + (x * rc + z * rs) * rk,
+          ry + y * rk + (still ? 0 : Math.sin(t * 0.8) * 5),
+          (3.4 - u * 2.1) * clamp(rk, 0.6, 1.3),
           (1 - u) * 0.95 * fire,
           FIRE[0][0] + (1 - u) * FIRE[1][0],
           FIRE[0][1] + (1 - u) * FIRE[1][1],

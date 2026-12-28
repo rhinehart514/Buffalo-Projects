@@ -9,7 +9,6 @@ import { Link } from "@/components/common/Link";
 import { AskField } from "@/components/patterns/AskField";
 import { Button } from "@/components/ui/Button";
 import { ArrowRight, ArrowUp } from "@/icons";
-import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { LEFT_IN_BROWSER } from "@/services/http/pagePerson";
 import { useSignedIn } from "@/shell/useShellSession";
 
@@ -47,12 +46,12 @@ export function HomeAsk() {
     }
   };
   return (
-    <div className={styles["ask"]}>
+    <div className={styles["ask"]} data-asks="">
       <AskField
         id="home-said"
-        name="idea"
+        name="said"
         label="What you are making or looking for, in your own words"
-        action={PROJECTS_PATH}
+        action="/"
         onSubmit={submit}
         value={said}
         onChange={(event) => setSaid(event.target.value)}

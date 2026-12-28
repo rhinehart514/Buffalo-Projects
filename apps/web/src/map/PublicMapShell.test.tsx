@@ -601,7 +601,7 @@ describe("PublicMapShell", () => {
     await user.click(row);
 
     expect(
-      await screen.findByText("2 mapped job geographies", {
+      await screen.findByText("2 places on the map", {
         selector: "strong",
       }),
     ).toBeInTheDocument();

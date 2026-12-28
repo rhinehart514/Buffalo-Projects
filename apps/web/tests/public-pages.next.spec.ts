@@ -18,7 +18,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toHaveText("Build it in Buffalo.");
+    await expect(h1).toHaveText("Build it in Buffalo");
     await page.waitForLoadState("load");
     await expect(
       page.locator('a[href="/organizations"]').first(),
@@ -60,7 +60,7 @@ test.describe("Public Pages — Home", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toHaveText("Build it in Buffalo.");
+    await expect(page.locator("h1").first()).toHaveText("Build it in Buffalo");
     expect(hydrationMessages).toEqual([]);
   });
 });

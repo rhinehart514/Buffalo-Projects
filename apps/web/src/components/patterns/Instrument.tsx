@@ -24,6 +24,7 @@ import {
   Bot,
   Broadcast,
   CaretRight,
+  Check,
   Coins,
   GitCommitHorizontal,
   Globe,
@@ -31,6 +32,7 @@ import {
   Lightbulb,
   Plugs,
   Rocket,
+  RocketMark,
   Users,
 } from "@/icons";
 import { SourceMark, type SourceMarkName } from "@/icons/SourceMark";
@@ -989,9 +991,9 @@ export interface Marked {
 }
 
 /**
- * Where a record stands on the five Stage rungs: done in ink, the current
- * rung in blue, each rung not reached yet a dashed slot with the marks of
- * the sources that would fill it. `reached` dates a rung from the evidence
+ * Where a record stands on the road from an idea to getting paid: each Stage
+ * passed is ticked, the rocket is at the one it is in, and dots lead on to
+ * the ones ahead, which name the sources that would reach them. `reached` dates a rung from the evidence
  * that filled it, and `next` is the move that fills the first one ahead,
  * standing in that rung. `compact` (Peek) keeps the marks and drops the words.
  */
@@ -1029,9 +1031,15 @@ export function StageLadder({
             data-state={state}
             aria-current={state === "current" ? "step" : undefined}
           >
-            <span className={styles["rungBar"]} aria-hidden="true" />
+            <span className={styles["rungBar"]} aria-hidden="true">
+              {compact ? null : state === "current" ? (
+                <RocketMark s={24} />
+              ) : state === "done" ? (
+                <Check size={13} />
+              ) : null}
+            </span>
             <span className={styles["rungName"]}>
-              <Glyph size={16} aria-hidden="true" />
+              {compact ? <Glyph size={16} aria-hidden="true" /> : null}
               {word}
             </span>
             {state !== "ahead" && evidence ? (

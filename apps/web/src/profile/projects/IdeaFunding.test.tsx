@@ -73,6 +73,9 @@ it("shows an idea's funding on its own page, and answers again when a fact is gi
   ).closest("li")!;
   expect(within(row).queryByText("Check their page first")).toBeNull();
 
+  await userEvent.click(
+    screen.getByRole("button", { name: "See which fit you" }),
+  );
   await userEvent.selectOptions(
     screen.getByRole("combobox", { name: "Based in" }),
     "buffalo-city",

@@ -1,42 +1,32 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { AskBar } from "./AskBar";
 import { CommandMenu, openCommandMenu } from "./CommandMenu";
-import { PhoneBar } from "./PhoneBar";
-import { PLACE_ICONS } from "./placeIcons";
 import {
-  isPlaceCurrent,
-  shellPlaces,
-  SAVED,
-  yourPlaces,
-  type YourPlace,
   siteSearchFor,
   type ShellCount,
   type ShellCounts,
-  type ShellPlace,
 } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
-import { PublicShellSearch } from "./PublicShellSearch";
-import { useYourProjectCount, YourProjectRows, YoursStrip } from "./ShellYours";
 import { useHomeHref, useShellSession } from "./useShellSession";
 import { YouMenu, YouTrigger } from "./YouMenu";
+import { YOURS_SLOT } from "./yoursSlot";
 
 import { Link } from "@/components/common/Link";
-import { Sheet } from "@/components/patterns/Sheet";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button } from "@/components/ui/Button";
-import { Key } from "@/components/ui/Key";
-import { Tooltip } from "@/components/ui/Tooltip";
-import { BookmarkSimple, MagnifyingGlass, Menu } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { cn } from "@/lib/utils";
 import { useShellYours } from "@/profile/yourProjectsStore";
-import { SidebarNews, WhatsNewHost } from "@/releases/whatsNew/WhatsNew";
-import { MAP_PATH } from "@/search/view";
-import { useAuthStore } from "@/stores/authStore";
+import { WhatsNewHost } from "@/releases/whatsNew/WhatsNew";
 
 export type { ShellCount, ShellCounts };
+
+/** How many projects the top bar names before "All". */
+const YOURS_SHOWN = 4;
 
 /** Whether a key press lands in something a person is typing into. */
 function isTyping(target: EventTarget | null): boolean {
@@ -54,209 +44,48 @@ function pageOwnField(): HTMLElement | null {
 
 // ── Parts ──────────────────────────────────────────────────────────────
 
-function PlaceLink({
-  place,
-  current,
-  count,
-  onNavigate,
-}: {
-  place: ShellPlace;
-  current: boolean;
-  count?: ShellCount | undefined;
-  onNavigate?: () => void;
-}) {
-  // Signed out, /projects is where a project starts: a plus, not a grid.
-  const PlaceIcon = PLACE_ICONS[place.key === "projects" ? "start" : place.key];
-  return (
-    <Link
-      href={place.href}
-      aria-current={current ? "page" : undefined}
-      className={styles["place"]}
-      onClick={onNavigate}
-    >
-      <PlaceIcon size={20} weight="fill" aria-hidden />
-      <span className={styles["word"]}>{place.label}</span>
-      {count === undefined || count.count === 0 ? null : (
-        <Tooltip
-          side="right"
-          label={`${count.count.toLocaleString("en-US")} ${count.window}`}
-        >
-          <span className={styles["count"]}>
-            {count.count.toLocaleString("en-US")}
-            <span className="sr-only"> {count.window}</span>
-          </span>
-        </Tooltip>
-      )}
-    </Link>
-  );
-}
+/** /jobs?q= may be served from /jobs/search and /jobs?show= from /jobs/show/…. */
+const isListTwin = (action: string, pathname: string) =>
+  pathname === `${action}/search` || pathname.startsWith(`${action}/show/`);
 
-/** What you saved, on this device or in your account: the end of the list. */
-function SavedLink({
-  current,
-  onNavigate,
-}: {
-  current: boolean;
-  onNavigate?: (() => void) | undefined;
-}) {
-  return (
-    <Link
-      href={SAVED.href}
-      aria-current={current ? "page" : undefined}
-      className={styles["place"]}
-      data-saved-link
-      onClick={onNavigate}
-    >
-      <BookmarkSimple size={20} weight="fill" aria-hidden />
-      <span className={styles["word"]}>{SAVED.label}</span>
-    </Link>
+/** What somebody is making, one press apart, across the top of every page. */
+function YoursRow({ pathname }: { pathname: string }) {
+  const yours = useShellYours();
+  if (!yours?.projects.length) {
+    return null;
+  }
+  const isHere = (path: string) =>
+    pathname === path || pathname.startsWith(`${path}/`);
+  const shown = yours.projects.filter(
+    (project, index) => index < YOURS_SHOWN || isHere(project.path),
   );
-}
-
-/** One of your own places, with what is waiting on you beside it. */
-function YourLink({
-  place,
-  current,
-  onNavigate,
-}: {
-  place: YourPlace;
-  current: boolean;
-  onNavigate?: (() => void) | undefined;
-}) {
-  const PlaceIcon = PLACE_ICONS[place.key];
-  const projectCount = useYourProjectCount();
-  const count = place.key === "projects" ? projectCount : null;
-  return (
-    <Link
-      href={place.href}
-      aria-current={current ? "page" : undefined}
-      className={styles["place"]}
-      onClick={onNavigate}
-    >
-      <PlaceIcon size={20} weight="fill" aria-hidden />
-      <span className={styles["word"]}>{place.label}</span>
-      {count === null ? null : (
-        <span className={styles["count"]}>
-          {count}
-          <span className="sr-only"> projects</span>
-        </span>
-      )}
-    </Link>
-  );
-}
-
-/**
- * One list: what you are making, Buffalo's places, then what you saved.
- * Signed in, Projects holds a row for each project; signed out, the first
- * place is where one starts.
- */
-function PlaceList({
-  places,
-  current,
-  counts,
-  onNavigate,
-}: {
-  places: readonly ShellPlace[];
-  current: (place: ShellPlace) => boolean;
-  counts: ShellCounts;
-  onNavigate?: () => void;
-}) {
-  const pathname = usePathname() ?? "";
   return (
     <ul>
-      <Making places={places} current={current} onNavigate={onNavigate} />
-      {places
-        .filter((place) => place.key !== "projects")
-        .map((place) => (
-          <li key={place.key}>
-            <PlaceLink
-              place={place}
-              current={current(place)}
-              count={counts[place.key]}
-              onNavigate={onNavigate}
-            />
-          </li>
-        ))}
-      <li>
-        <SavedLink
-          current={isPlaceCurrent(SAVED, pathname)}
-          onNavigate={onNavigate}
-        />
-      </li>
+      {shown.map((project) => (
+        <li key={project.id}>
+          <Link
+            href={project.path}
+            aria-current={isHere(project.path) ? "page" : undefined}
+            className={styles["place"]}
+          >
+            <span className={styles["word"]}>{project.name}</span>
+          </Link>
+        </li>
+      ))}
+      {yours.projects.length > shown.length ? (
+        <li>
+          <Link href={PROJECTS_PATH} className={styles["place"]}>
+            All {yours.projects.length}
+          </Link>
+        </li>
+      ) : null}
     </ul>
   );
 }
 
-/** What you are making: your projects, or where the first one starts. */
-function Making({
-  places,
-  current,
-  onNavigate,
-}: {
-  places: readonly ShellPlace[];
-  current: (place: ShellPlace) => boolean;
-  onNavigate?: (() => void) | undefined;
-}) {
-  const session = useShellSession();
-  const projects = useYourProjectCount();
-  const pathname = usePathname() ?? "";
-  const start = places.find((place) => place.key === "projects");
-  // In a project's room the project's own row is where you are.
-  const inRoom = /^\/b\//u.test(pathname);
-  // Until the page knows who is here, or how many projects they have, the
-  // first place holds its room empty: never the signed-out one, then a swap.
-  if (session === "pending" || (session === "in" && projects === null)) {
-    return <li aria-hidden className={styles["holding"]} />;
-  }
-  if (session === "out") {
-    return start ? (
-      <li>
-        <PlaceLink
-          place={start}
-          current={current(start)}
-          onNavigate={onNavigate}
-        />
-      </li>
-    ) : null;
-  }
-  return yourPlaces(projects ?? 0).map((place) => (
-    <li key={place.key}>
-      <YourLink
-        place={place}
-        current={!inRoom && isPlaceCurrent(place, pathname)}
-        onNavigate={onNavigate}
-      />
-      {place.key === "projects" ? (
-        <YourProjectRows pathname={pathname} onNavigate={onNavigate} />
-      ) : null}
-    </li>
-  ));
-}
-
-/** Who you are and your four weeks: the top of the sidebar, signed in. */
-function YoursCard() {
-  const yours = useShellYours();
-  // The days worked start with the first project; before it, just you.
-  return (
-    <section aria-label="Yours" className={styles["yours"]}>
-      <Account row who={yours?.name ?? null} />
-      {yours?.projects.length ? <YoursStrip /> : null}
-    </section>
-  );
-}
-
-function Account({
-  row = false,
-  who = null,
-}: {
-  row?: boolean;
-  /** Your name from your Builder, when the sign-in carries none. */
-  who?: string | null;
-}) {
+/** Who you are, at the end of the bar: your picture, or the way in. */
+function Account({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
-  const displayName = useAuthStore((state) => state.user?.displayName ?? null);
-  const photo = useAuthStore((state) => state.user?.photoURL ?? null);
-  const name = displayName ?? who;
   return (
     <YouMenu
       open={open}
@@ -267,25 +96,20 @@ function Account({
           size="content"
           data-shell-control
           data-account
-          aria-label="Your account"
+          aria-label={signedIn ? "Your account" : "Sign in"}
         />
       }
     >
-      {/* Your picture when the sign-in has one; never letters in a tile. */}
-      {row && name && !photo ? null : <YouTrigger avatarSize={row ? 24 : 32} />}
-      {row && name ? <span className={styles["word"]}>{name}</span> : null}
+      <YouTrigger avatarSize={32} />
     </YouMenu>
   );
 }
 
 /**
- * The site's one frame: a city night with a sidebar on it, and the page's
- * cover and white sheet beside it. From 1024px the sidebar holds the brand,
- * the search, the one list of places with their counts, and who you are.
- * Narrower, a compact top bar opens the same places in a sheet and a tab bar
- * holds the few a thumb reaches. The one search, which searches the list you
- * are on, sits at the top of the sidebar on a wide screen; a page with its
- * own field (Projects) keeps that one instead.
+ * The site's one frame: a white page with one bar across the top and one box at
+ * the foot. There is no menu of
+ * places. The bar holds what is yours, the box takes what you want, and each
+ * page says where it sits in its own trail.
  */
 export function PublicShell({
   counts = {},
@@ -297,23 +121,21 @@ export function PublicShell({
 }) {
   // Null outside a route match (a not-found page rendered on its own).
   const pathname = usePathname() ?? "";
-  const places = shellPlaces();
   const session = useShellSession();
-  const hasProjects = Boolean(useYourProjectCount());
   const home = useHomeHref();
-  const [menu, setMenu] = useState(false);
-  const search = siteSearchFor(pathname, counts);
-  const sideSearchRef = useRef<HTMLInputElement>(null);
-  const dockSearchRef = useRef<HTMLInputElement>(null);
-  // The map keeps its search bar at a phone's foot; every other list has
-  // its own field or the top bar's glass (the tab bar took the foot).
-  const docked = search?.action === MAP_PATH;
+  const field = useRef<HTMLInputElement>(null);
+  const found = siteSearchFor(pathname, counts);
+  // Only the list itself is searched in place; its records ask anything.
+  const search =
+    found && (pathname === found.action || isListTwin(found.action, pathname))
+      ? found
+      : null;
 
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {
       // "/" reaches the field for this page: its own (Projects' filter, a
-      // list's IndexSearch), else the list search in the sidebar. ⌘K is
-      // the CommandMenu's, on every page.
+      // list's IndexSearch), else the box at the foot. ⌘K is the
+      // CommandMenu's, on every page.
       const slash =
         event.key === "/" &&
         !event.metaKey &&
@@ -323,74 +145,24 @@ export function PublicShell({
       if (!slash) {
         return;
       }
-      const field =
-        pageOwnField() ??
-        [sideSearchRef.current, dockSearchRef.current].find(
-          (input) => input?.offsetParent,
-        ) ??
-        sideSearchRef.current;
-      if (!field) {
-        return;
-      }
       event.preventDefault();
-      setMenu(false);
-      field.focus();
+      const own = pageOwnField() ?? field.current;
+      if (own) {
+        own.focus();
+      } else {
+        openCommandMenu();
+      }
     };
     document.addEventListener("keydown", focus);
     return () => document.removeEventListener("keydown", focus);
   }, []);
 
-  const current = (place: ShellPlace) => isPlaceCurrent(place, pathname);
   return (
     <div className={styles["shell"]}>
       <a href="#main-content" className={styles["skip"]}>
         Skip to content
       </a>
-      <aside
-        className={cn(styles["side"], "print:hidden")}
-        data-public-sidebar
-        data-ground="night"
-      >
-        <div className={styles["head"]}>
-          <Link
-            href={home}
-            aria-label="Buffalo Projects home"
-            className={styles["brand"]}
-          >
-            <BuffaloProjectsMark signal />
-            <span className={styles["word"]}>Buffalo Projects</span>
-          </Link>
-        </div>
-        {/* One search, in one place on every page: the list you are on,
-            or, where there is none, the ⌘K menu that searches them all. */}
-        {search ? (
-          <Suspense fallback={<SearchOpener />}>
-            <PublicShellSearch
-              ref={sideSearchRef}
-              search={search}
-              placement="side"
-            />
-          </Suspense>
-        ) : (
-          <SearchOpener />
-        )}
-        {session === "in" ? <YoursCard /> : null}
-        <nav aria-label="Main navigation" className={styles["places"]}>
-          <PlaceList places={places} current={current} counts={counts} />
-        </nav>
-        {session === "in" ? <SidebarNews /> : null}
-        {session === "out" ? (
-          <div className={styles["foot"]}>
-            <SignInCard />
-          </div>
-        ) : null}
-      </aside>
-
-      <header
-        className={cn(styles["bar"], "print:hidden")}
-        data-public-bar
-        data-ground="night"
-      >
+      <header className={cn(styles["bar"], "print:hidden")} data-public-bar>
         <Link
           href={home}
           aria-label="Buffalo Projects home"
@@ -399,75 +171,17 @@ export function PublicShell({
           <BuffaloProjectsMark signal />
           <span className={styles["barWord"]}>Buffalo Projects</span>
         </Link>
+        <nav aria-label="Yours" className={styles["yours"]} id={YOURS_SLOT}>
+          {session === "in" ? <YoursRow pathname={pathname} /> : null}
+        </nav>
         <div className={styles["barEnd"]}>
-          <Button
-            variant="ghost"
-            size="content"
-            data-shell-control
-            aria-label="Search Buffalo"
-            aria-haspopup="dialog"
-            onClick={openCommandMenu}
-          >
-            <MagnifyingGlass size={20} aria-hidden />
-          </Button>
-          <Button
-            variant="ghost"
-            size="content"
-            data-shell-control
-            aria-label="Menu"
-            aria-haspopup="dialog"
-            aria-expanded={menu}
-            onClick={() => setMenu(true)}
-          >
-            <Menu size={20} aria-hidden />
-          </Button>
+          <Account signedIn={session === "in"} />
         </div>
       </header>
 
-      <div className={styles["body"]}>
-        {children}
-        {search && docked ? (
-          <Suspense fallback={null}>
-            <PublicShellSearch
-              ref={dockSearchRef}
-              search={search}
-              placement="dock"
-            />
-          </Suspense>
-        ) : null}
-      </div>
-      <PhoneBar />
-
-      {/* Sheets mount inside the nearest [data-instrument]. */}
-      <div data-instrument="" className={styles["overlays"]}>
-        {menu ? (
-          <Sheet title="Menu" onClose={() => setMenu(false)}>
-            {session === "in" && hasProjects ? (
-              <div className={styles["menuYours"]}>
-                <YoursStrip />
-              </div>
-            ) : null}
-            <nav aria-label="Main navigation" className={styles["menu"]}>
-              <PlaceList
-                places={places}
-                current={current}
-                counts={counts}
-                onNavigate={() => setMenu(false)}
-              />
-            </nav>
-            {session === "out" ? (
-              <div className={styles["menuFoot"]}>
-                <SignInCard />
-              </div>
-            ) : null}
-            {session === "in" ? (
-              // What these rows open replaces the menu, never opens behind it.
-              <SidebarNews onOpen={() => setMenu(false)} />
-            ) : null}
-          </Sheet>
-        ) : null}
-      </div>
-      <CommandMenu />
+      <div className={styles["body"]}>{children}</div>
+      <AskBar ref={field} pathname={pathname} search={search} />
+      <CommandMenu counts={counts} />
       {/* Signed in only: a visitor is never met by a pop-up. */}
       {session === "in" ? (
         // Never over an organization's page, nor the sign-in link on the way
@@ -481,49 +195,6 @@ export function PublicShell({
           }
         />
       ) : null}
-    </div>
-  );
-}
-
-/**
- * Signed out, the sidebar's foot (the canvas's visitor sidebar):
- * why to sign in, in one line, and Sign in, which opens the same door as
- * the You menu.
- */
-function SignInCard() {
-  const [open, setOpen] = useState(false);
-  return (
-    <section aria-label="Sign in" className={styles["signIn"]}>
-      <p>Sign in to start a project and add what it needs.</p>
-      <YouMenu
-        open={open}
-        onOpenChange={setOpen}
-        trigger={<Button data-account />}
-      >
-        Sign in
-      </YouMenu>
-    </section>
-  );
-}
-
-/** The sidebar's search where the page has no list of its own: it opens ⌘K. */
-function SearchOpener() {
-  return (
-    <div className={styles["searchSide"]} data-site-search="side">
-      <Button
-        variant="surface"
-        size="content"
-        className={cn(styles["search"], styles["searchOpen"])}
-        aria-keyshortcuts="Meta+K"
-        aria-haspopup="dialog"
-        onClick={openCommandMenu}
-      >
-        <MagnifyingGlass size={16} aria-hidden />
-        <span className={styles["searchWord"]}>Search Buffalo</span>
-        <span className={styles["searchKey"]} aria-hidden>
-          <Key>⌘K</Key>
-        </span>
-      </Button>
     </div>
   );
 }
