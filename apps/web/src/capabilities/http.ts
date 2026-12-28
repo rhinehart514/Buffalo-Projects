@@ -97,8 +97,8 @@ function askedFrom(request: Request): Asked {
   return { key: key ?? undefined, with: extras?.split(",") };
 }
 
-const body = ({ output, added }: Answer) =>
-  added ? { ...output, added } : output;
+/** `added` and `did` are beside the answer, and only there when they are set. */
+const body = ({ output, added, did }: Answer) => ({ ...output, added, did });
 
 /** GET for any capability that only reads: its input as parameters. */
 export function getCapability(
@@ -121,13 +121,14 @@ export function getCapability(
     }
     const answer = await kernel.callByName(name, input, askedFrom(request));
     return jsonResponse(body(answer), {
-      headers: capability?.needs
-        ? NEVER_STORED
-        : {
-            "Cache-Control":
-              "public, max-age=30, s-maxage=300, must-revalidate",
-            Vary: "Accept",
-          },
+      headers:
+        capability?.needs || capability?.fresh
+          ? NEVER_STORED
+          : {
+              "Cache-Control":
+                "public, max-age=30, s-maxage=300, must-revalidate",
+              Vary: "Accept",
+            },
     });
   });
 }
@@ -162,13 +163,22 @@ export function readBody(text: string): Json {
 }
 
 const BEAT_MS = 20_000;
+/** A server takes 80 requests at once; watching must never use them all. */
+const MOST_STREAMING = 30;
+/** Ended before Cloud Run would cut it, and the page comes back (client.ts). */
+const LONGEST_MS = 4 * 60 * 1000;
+let streaming = 0;
 
 /** Sends what `read` gives now, and again each time `watch` says it changed. */
 export function liveResponse(
   request: Request,
   read: () => Promise<object>,
-  watch: (changed: () => void) => () => void,
+  watch: (changed: () => void, lost: () => void) => () => void,
 ): Response {
+  if (streaming >= MOST_STREAMING) {
+    throw new CannotCall("unavailable", "Too many are watching. Ask again.");
+  }
+  streaming += 1;
   const encoder = new TextEncoder();
   let stop = () => undefined as void;
   const stream = new ReadableStream<Uint8Array>({
@@ -187,22 +197,29 @@ export function liveResponse(
           controller.error(error);
         });
       };
-      const unwatch = watch(send);
+      const end = () => {
+        if (open) {
+          stop();
+          controller.close();
+        }
+      };
+      const unwatch = watch(send, end);
+      const last = setTimeout(end, LONGEST_MS);
       const beat = setInterval(
         () => controller.enqueue(encoder.encode(": still here\n\n")),
         BEAT_MS,
       );
       stop = () => {
+        if (!open) {
+          return;
+        }
         open = false;
+        streaming -= 1;
         clearInterval(beat);
+        clearTimeout(last);
         unwatch();
       };
-      request.signal.addEventListener("abort", () => {
-        if (open) {
-          stop();
-          controller.close();
-        }
-      });
+      request.signal.addEventListener("abort", end);
       send();
       await sending;
     },
@@ -233,6 +250,7 @@ function watchCapability(
   return liveResponse(
     request,
     async () => body(await kernel.callByName(name, input)),
-    (changed) => kernel.watch(name, input, changed) ?? (() => undefined),
+    (changed, lost) =>
+      kernel.watch(name, input, changed, lost) ?? (() => undefined),
   );
 }

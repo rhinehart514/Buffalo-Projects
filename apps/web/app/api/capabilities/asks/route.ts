@@ -43,7 +43,7 @@ export function GET(request: Request): Promise<Response> {
           at,
         })),
       }),
-      (changed) => kernel.watchWaiting(key, changed),
+      (changed, lost) => kernel.watchWaiting(key, changed, lost),
     );
   });
 }

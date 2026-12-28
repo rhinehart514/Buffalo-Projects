@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ASK_STATES } from "@/kernel/asks";
 import { defineCapability, type Capability } from "@/kernel/contract";
 import { fitsAfter } from "@/kernel/fit";
 import type { Kernel } from "@/kernel/kernel";
@@ -179,28 +180,22 @@ export function findingCapabilities(kernel: () => Kernel) {
     name: "what_happened",
     title: "Check on something waiting for a yes",
     about:
-      "Whether a person has said yes, no or nothing yet to something you asked for, and what came of it.",
+      "Whether a person has said yes, no or nothing yet to something you asked for, and how it went. unsure: it started and no record says how it ended, so look before asking again.",
     by: "Buffalo Projects",
     effect: "reads",
+    fresh: true,
     input: z.strictObject({ ask: z.string().max(40) }),
+    // Never what came of it: the id alone doesn't say whose it is.
     output: z.object({
       words: z.string().nullable(),
-      state: z.enum([
-        "waiting",
-        "doing",
-        "done",
-        "no",
-        "failed",
-        "undone",
-        "gone",
-      ]),
-      output: z.record(z.string(), z.unknown()).nullable(),
+      state: z.enum([...ASK_STATES, "gone"]),
     }),
     async run({ ask }) {
       const found = await kernel().ask(ask);
-      return found
-        ? { words: found.words, state: found.state, output: found.output }
-        : { words: null, state: "gone" as const, output: null };
+      return {
+        words: found?.words ?? null,
+        state: found?.state ?? ("gone" as const),
+      };
     },
   });
 

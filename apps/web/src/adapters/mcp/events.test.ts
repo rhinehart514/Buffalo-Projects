@@ -5,6 +5,7 @@ import type { Auth } from "firebase-admin/auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { createAgentMcpPostHandler } from "./endpoint";
 import { eventCallsFor } from "./eventCalls";
 import { eventReadsFor } from "./eventReads";
 import type { EventReads } from "./eventTypes";
@@ -549,23 +550,17 @@ describe("the gate", () => {
     expect(cursor(tools(off.tools))).toBeUndefined();
   });
 
-  it("while off, turns a 2026-07-28 client away as before and reads nothing", async () => {
+  it("while off, still speaks 2026-07-28, says nothing of events and reads nothing", async () => {
     vi.stubEnv("BUFFALO_AGENT_ALERTS_ENABLED", "");
     const read = vi.fn();
-    for (const method of ["server/discover", "events/list", "events/poll"]) {
+    const options = { overrides: { events: readingWith(read) } };
+    const { status, result } = await modern("server/discover", {}, options);
+    expect(status).toBe(200);
+    expect(JSON.stringify(result)).not.toContain(`${META}events`);
+    for (const method of ["events/list", "events/poll"]) {
       expect(
-        await modern(
-          method,
-          { name: "buffalo.match" },
-          { overrides: { events: readingWith(read) } },
-        ),
-      ).toMatchObject({
-        status: 400,
-        error: {
-          code: -32000,
-          message: expect.stringContaining("Unsupported protocol version"),
-        },
-      });
+        await modern(method, { name: "buffalo.match" }, options),
+      ).toMatchObject({ status: 404, error: { code: -32601 } });
     }
     expect(read).not.toHaveBeenCalled();
   });
@@ -582,4 +577,59 @@ it("reads the week only as the person whose key it is", async () => {
   await expect(reads.readNews(query)).rejects.toThrow("stop here");
   expect(read.mock.calls[0]?.[2]).toBe("ana");
   read.mockRestore();
+});
+
+describe("a 2026-07-28 client with no key", () => {
+  const answer = createAgentMcpPostHandler(
+    { countSearches: () => Promise.resolve() },
+    { open: true },
+  );
+  const ask = async (method: string, params: Params = {}) => {
+    const { data: name } = z.string().safeParse(params["name"]);
+    const response = await answer(
+      new Request("https://buffaloprojects.com/mcp", {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/event-stream",
+          "Content-Type": "application/json",
+          "MCP-Protocol-Version": MODERN,
+          "Mcp-Method": method,
+          ...(name ? { "Mcp-Name": name } : null),
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 7,
+          method,
+          params: {
+            ...params,
+            _meta: {
+              [`${META}protocolVersion`]: MODERN,
+              [`${META}clientCapabilities`]: {},
+              [`${META}clientInfo`]: { name: "test", version: "1" },
+            },
+          },
+        }),
+      }),
+    );
+    return { status: response.status, text: await response.text() };
+  };
+
+  it("finds the tools, uses one, and hears nothing of events", async () => {
+    const found = await ask("server/discover");
+    expect(found.status).toBe(200);
+    expect(found.text).not.toContain(`${META}events`);
+    expect((await ask("tools/list")).text).toContain("search_funding");
+    const used = await ask("tools/call", {
+      name: "search_funding",
+      arguments: { query: "startup" },
+    });
+    expect(used.status).toBe(200);
+    expect(used.text).toContain("Buffalo Projects");
+    expect((await ask("events/list")).status).toBe(404);
+  });
+
+  it("is still asked to sign in for what is somebody's own", async () => {
+    const own = await ask("tools/call", { name: "buffalo.now", arguments: {} });
+    expect(own.status).toBe(401);
+  });
 });

@@ -13,7 +13,8 @@ export interface Keep {
     id: string,
     change: (current: string | null) => string,
   ): Promise<Kept<string>>;
-  watch(id: string, changed: () => void): () => void;
+  /** `lost`: it can no longer tell, so whoever watches should come back. */
+  watch(id: string, changed: () => void, lost?: () => void): () => void;
 }
 
 const MOST_KEPT = 5_000;

@@ -2,9 +2,22 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { z } from "zod";
 
+import { CannotCall } from "./contract";
 import type { Keep, Shelf } from "./keep";
 import { shelfFor, shelfId } from "./keep";
 import type { ActorGrant } from "./who";
+
+export const ASK_STATES = [
+  "waiting",
+  "doing",
+  "done",
+  "no",
+  "failed",
+  "undoing",
+  "undone",
+  // Started, and nobody wrote down how it ended: look before trying again.
+  "unsure",
+] as const;
 
 /** A question one person answers, about one exact change. */
 const askSchema = z.object({
@@ -16,7 +29,9 @@ const askSchema = z.object({
   page: z.string(),
   at: z.iso.datetime(),
   until: z.iso.datetime(),
-  state: z.enum(["waiting", "doing", "done", "no", "failed", "undone"]),
+  state: z.enum(ASK_STATES),
+  /** When it last moved on. */
+  moved: z.iso.datetime(),
   output: z.record(z.string(), z.unknown()).nullable(),
 });
 export type Ask = z.output<typeof askSchema>;
@@ -40,6 +55,8 @@ export class WaitsForYes extends Error {
 
 const HOUR_MS = 60 * 60 * 1000;
 const MOST_WAITING = 20;
+/** Longer than any request lives, so one still going by then was cut off. */
+const CUT_OFF_MS = 10 * 60 * 1000;
 const idsSchema = z.array(z.string());
 
 export function newKey(): string {
@@ -81,18 +98,30 @@ export function publicAsk({ id, words, page, until }: Ask): Waits {
 /** The questions waiting on people, kept like anything else a capability keeps. */
 export function createAsks(keep: Keep, now: () => Date) {
   const shelf: Shelf = shelfFor(keep, "asks");
-  const read = async (id: string) =>
-    (await shelf.read(id, askSchema))?.value ?? null;
+  const read = async (id: string): Promise<Ask | null> => {
+    const ask = (await shelf.read(id, askSchema))?.value ?? null;
+    const cutOff =
+      (ask?.state === "doing" || ask?.state === "undoing") &&
+      Date.parse(ask.moved) + CUT_OFF_MS < now().getTime();
+    return ask && cutOff ? { ...ask, state: "unsure" } : ask;
+  };
   const expired = (ask: Ask) =>
     ask.state === "waiting" && ask.until < now().toISOString();
 
   return {
     read,
     watchId: (owner: string) => shelfId("asks", `of:${owner}`),
-    /** The same change asked twice is one question. */
+    /**
+     * The same change asked twice is one question. A person doing it
+     * themselves (`own`) starts it at once: only the record is kept.
+     */
     async open(
       asking: Pick<Ask, "capability" | "input" | "words" | "owner" | "page">,
+      own = false,
     ): Promise<Ask> {
+      const listed = new Set(
+        (await shelf.read(`of:${asking.owner}`, idsSchema))?.value,
+      );
       const open = await this.waiting(asking.owner);
       const same = open.find(
         (ask) =>
@@ -100,8 +129,16 @@ export function createAsks(keep: Keep, now: () => Date) {
           ask.capability === asking.capability &&
           JSON.stringify(ask.input) === JSON.stringify(asking.input),
       );
-      if (same) {
-        return same;
+      const started =
+        own && same && (await this.move(same.id, "waiting", "doing"));
+      if (started || (same && !own)) {
+        return started || same;
+      }
+      if (!own && open.length >= MOST_WAITING) {
+        throw new CannotCall(
+          "refused",
+          `${MOST_WAITING} questions already wait on this person. Let them answer first.`,
+        );
       }
       const at = now();
       const ask: Ask = {
@@ -109,13 +146,19 @@ export function createAsks(keep: Keep, now: () => Date) {
         id: randomBytes(9).toString("base64url"),
         at: at.toISOString(),
         until: new Date(at.getTime() + HOUR_MS).toISOString(),
-        state: "waiting",
+        moved: at.toISOString(),
+        state: own ? "doing" : "waiting",
         output: null,
       };
       await shelf.change(ask.id, askSchema, () => ask);
-      await shelf.change(`of:${ask.owner}`, idsSchema, (ids) =>
-        [ask.id, ...(ids ?? [])].slice(0, MOST_WAITING),
-      );
+      if (!own) {
+        // Those past their hour leave as new ones come; none waiting ever does.
+        const waiting = new Set(open.map(({ id }) => id));
+        await shelf.change(`of:${ask.owner}`, idsSchema, (ids) => [
+          ask.id,
+          ...(ids ?? []).filter((id) => waiting.has(id) || !listed.has(id)),
+        ]);
+      }
       return ask;
     },
     async waiting(owner: string): Promise<Ask[]> {
@@ -139,15 +182,18 @@ export function createAsks(keep: Keep, now: () => Date) {
         }
         moved = ask.state === from && !expired(ask);
         return moved
-          ? { ...ask, state: to, output: output ?? ask.output }
+          ? {
+              ...ask,
+              state: to,
+              moved: now().toISOString(),
+              output: output ?? ask.output,
+            }
           : ask;
       });
-      if (moved) {
+      if (moved && from === "waiting") {
         // Whoever watches this person's questions hears about it.
-        await shelf.change(
-          `of:${after.value.owner}`,
-          idsSchema,
-          (ids) => ids ?? [],
+        await shelf.change(`of:${after.value.owner}`, idsSchema, (ids) =>
+          (ids ?? []).filter((each) => each !== id),
         );
       }
       return moved ? after.value : null;

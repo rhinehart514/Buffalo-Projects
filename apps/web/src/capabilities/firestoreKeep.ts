@@ -59,7 +59,7 @@ export function createFirestoreKeep(
         });
         return { version, value };
       }),
-    watch(id, changed) {
+    watch(id, changed, lost) {
       let first = true;
       return refOf(id).onSnapshot(
         () => {
@@ -69,8 +69,8 @@ export function createFirestoreKeep(
           }
           first = false;
         },
-        // The stream ends and the page comes back for a new one (client.ts).
-        () => undefined,
+        // Firestore stops telling for good after an error.
+        () => lost?.(),
       );
     },
   };

@@ -392,3 +392,117 @@ describe("whose it is", () => {
     expect(createKernel({ capabilities: [shut] }).list()).toEqual([]);
   });
 });
+
+describe("what a yes set off", () => {
+  const owner = hashKey(OWNER);
+  const act = (over: Partial<Capability>): Capability => ({
+    name: "act",
+    title: "Act",
+    about: "Acts.",
+    by: "test",
+    effect: "acts",
+    input: z.strictObject({ n: z.number().default(0) }),
+    output: z.object({ said: z.string() }),
+    asks: (input) => ({ words: `Do ${JSON.stringify(input)}?`, owner }),
+    run: () => ({ said: "ok" }),
+    ...over,
+  });
+  const asked = async (capability: Capability, keep = createMemoryKeep()) => {
+    const here = createKernel({ capabilities: [capability], keep });
+    await here.callByName("act", {}).catch(() => undefined);
+    const [ask] = await here.waiting(OWNER);
+    return { here, id: ask!.id };
+  };
+
+  it("never says it failed when it happened", async () => {
+    const run = vi.fn(() => ({ said: "x".repeat(70_000) }));
+    const { here, id } = await asked(act({ run }));
+    await expect(here.decide(id, OWNER, true)).rejects.toThrow("It was done");
+    expect((await here.ask(id))?.state).toBe("done");
+    await expect(here.decide(id, OWNER, true)).rejects.toThrow();
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it("says it isn't sure when it was cut off", async () => {
+    let at = new Date("2026-12-27T12:00:00Z");
+    const keep = createMemoryKeep(() => at.getTime());
+    let going: () => void = () => undefined;
+    const started = new Promise<void>((done) => (going = done));
+    const here = createKernel({
+      capabilities: [
+        act({
+          run: () => {
+            going();
+            return new Promise(() => undefined);
+          },
+        }),
+      ],
+      keep,
+      now: () => at,
+    });
+    await here.callByName("act", {}).catch(() => undefined);
+    const [ask] = await here.waiting(OWNER);
+    void here.decide(ask!.id, OWNER, true);
+    await started;
+    expect((await here.ask(ask!.id))?.state).toBe("doing");
+    at = new Date("2026-12-27T12:11:00Z");
+    expect((await here.ask(ask!.id))?.state).toBe("unsure");
+  });
+
+  it("can be undone again when undoing went wrong", async () => {
+    const undo = vi.fn().mockRejectedValueOnce(new Error("Down"));
+    const { here, id } = await asked(act({ undo }));
+    await here.decide(id, OWNER, true);
+    await expect(here.undo(id, OWNER)).rejects.toThrow("Down");
+    expect((await here.undo(id, OWNER)).state).toBe("undone");
+  });
+
+  it("gives whoever does it one id for each yes, and the person a way back", async () => {
+    const once: (string | null)[] = [];
+    const undo = vi.fn();
+    const capability = act({
+      undo,
+      run: (_, ctx) => {
+        once.push(ctx.once);
+        return { said: "ok" };
+      },
+    });
+    const here = createKernel({ capabilities: [capability] });
+    const { did } = await here.callByName("act", {}, { key: OWNER });
+    expect(once).toEqual([did]);
+    await here.undo(did!, OWNER);
+    expect(undo).toHaveBeenCalledOnce();
+    expect(await here.waiting(OWNER)).toEqual([]);
+  });
+
+  it("refuses a twenty-first question and drops none", async () => {
+    const here = createKernel({ capabilities: [act({})] });
+    for (let n = 0; n < 20; n += 1) {
+      await here.callByName("act", { n }).catch(() => undefined);
+    }
+    await expect(here.callByName("act", { n: 20 })).rejects.toThrow(
+      "already wait",
+    );
+    const waiting = await here.waiting(OWNER);
+    expect(waiting).toHaveLength(20);
+    await here.decide(waiting[0]!.id, OWNER, false);
+    await expect(here.callByName("act", { n: 21 })).rejects.toBeInstanceOf(
+      WaitsForYes,
+    );
+  });
+
+  it("stops one answer from using too many others", async () => {
+    const greedy = defineCapability({
+      ...shops,
+      name: "greedy",
+      run: async (_, ctx) => {
+        for (;;) {
+          await ctx.call(shops, {});
+        }
+      },
+    });
+    await expect(
+      createKernel({ capabilities: [greedy, shops] }).call(greedy, {}),
+    ).rejects.toThrow("too much at once");
+  });
+});

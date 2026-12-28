@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { CAPABILITIES, openKernel } from "./all";
 import { createFirestoreKeep } from "./firestoreKeep";
-import { getCapability, postCapability } from "./http";
+import { getCapability, liveResponse, postCapability } from "./http";
 
 import { GET as placesToSell } from "../../app/api/places-to-sell/route";
 
@@ -148,5 +148,35 @@ describe("what every server remembers together", () => {
     await expect(
       keep().change("a/b", () => "x".repeat(64_001)),
     ).rejects.toThrow("more than can be kept");
+  });
+});
+
+describe("watching", () => {
+  const watched = (
+    watch: Parameters<typeof liveResponse>[2] = () => () => undefined,
+  ) =>
+    liveResponse(
+      new Request("https://buffaloprojects.com/api/capabilities/x?live"),
+      () => Promise.resolve({ at: 1 }),
+      watch,
+    );
+
+  it("ends when it can no longer tell, so the page comes back", async () => {
+    let lose: () => void = () => undefined;
+    const response = watched((_, lost) => {
+      lose = lost;
+      return () => undefined;
+    });
+    const reader = response.body!.getReader();
+    await reader.read();
+    lose();
+    expect((await reader.read()).done).toBe(true);
+  });
+
+  it("never takes every request a server can hold, and frees each place", async () => {
+    const open = Array.from({ length: 30 }, () => watched());
+    expect(() => watched()).toThrow("Too many are watching");
+    await Promise.all(open.map(({ body }) => body?.cancel()));
+    await watched().body?.cancel();
   });
 });

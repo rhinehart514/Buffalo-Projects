@@ -34,6 +34,8 @@ export interface Answer<O = z.output<z.ZodObject>> {
   readonly used: readonly Used[];
   /** What other capabilities added, by name. The answer itself never changes. */
   readonly added?: Added;
+  /** Set when the person acted themselves: what undo() takes. */
+  readonly did?: string | undefined;
 }
 
 /** Who is asking, and what else they want on the answer. */
@@ -55,10 +57,19 @@ export interface Kernel {
   /** The same, for a caller that only has a name and unchecked input. */
   callByName(name: string, input: Json, asked?: Asked): Promise<Answer>;
   /** Calls `changed` whenever this answer may be different. Null: it never is. */
-  watch(name: string, input: Json, changed: () => void): (() => void) | null;
+  watch(
+    name: string,
+    input: Json,
+    changed: () => void,
+    lost?: () => void,
+  ): (() => void) | null;
   /** What waits on whoever holds this key, or on the person signed in. */
   waiting(key?: string): Promise<readonly Ask[]>;
-  watchWaiting(key: string | undefined, changed: () => void): () => void;
+  watchWaiting(
+    key: string | undefined,
+    changed: () => void,
+    lost?: () => void,
+  ): () => void;
   ask(id: string): Promise<Ask | null>;
   decide(id: string, key: string | undefined, yes: boolean): Promise<Ask>;
   undo(id: string, key?: string): Promise<Ask>;
@@ -72,6 +83,25 @@ interface KernelOptions {
   /** Who is asking. One kernel serves one request. */
   readonly who?: ActorGrant | null;
 }
+
+/** One answer being made, however many capabilities it takes. */
+interface Trip {
+  readonly used: Used[];
+  calls: number;
+  readonly until: number;
+  /** The record of what the person did themselves, so they can undo it. */
+  did?: string;
+}
+const MOST_CALLS = 60;
+const MOST_MS = 20_000;
+const newTrip = (): Trip => ({
+  used: [],
+  calls: 0,
+  until: performance.now() + MOST_MS,
+});
+
+/** It ran, and what it said can't be read or kept. Never "it failed". */
+class RanAnyway extends Error {}
 
 type Outer = Pick<Capability, "name" | "effect" | "needs">;
 
@@ -139,8 +169,14 @@ export function createKernel({
     }
   }
 
-  function ctxFor(outer: Outer, used: Used[], depth: number): Ctx {
+  function ctxFor(
+    outer: Outer,
+    trip: Trip,
+    depth: number,
+    once: string | null,
+  ): Ctx {
     return {
+      once,
       today: today(),
       now: now(),
       who: outer.needs ? who : null,
@@ -161,7 +197,7 @@ export function createKernel({
             `${next.name} is somebody's own, so ${outer.name} must say it needs them.`,
           );
         }
-        return run(next, input, used, depth + 1);
+        return run(next, input, trip, depth + 1);
       },
     };
   }
@@ -169,9 +205,9 @@ export function createKernel({
   async function run<I extends z.ZodObject, O extends z.ZodObject>(
     capability: Capability<I, O>,
     raw: Json | z.input<I>,
-    used: Used[],
+    trip: Trip,
     depth: number,
-    allowed?: Proof & { readonly yes?: true },
+    allowed?: Proof & { readonly once?: string },
   ): Promise<z.output<O>> {
     if (depth > MOST_NESTED) {
       throw new CannotCall(
@@ -179,10 +215,17 @@ export function createKernel({
         `${capability.name} is inside too many others. Stop at ${MOST_NESTED}.`,
       );
     }
+    trip.calls += 1;
+    if (trip.calls > MOST_CALLS || performance.now() > trip.until) {
+      throw new CannotCall(
+        "refused",
+        `That takes too much at once: ${MOST_CALLS} uses in ${MOST_MS / 1000} seconds is the most. Ask for less.`,
+      );
+    }
     letIn(capability);
     const input = readInput(capability, raw);
-    const ctx = ctxFor(capability, used, depth);
-    if (capability.effect === "acts" && !allowed?.yes) {
+    const ctx = ctxFor(capability, trip, depth, allowed?.once ?? null);
+    if (capability.effect === "acts" && allowed?.once === undefined) {
       const asking = await capability.asks?.(input, ctx);
       if (!asking?.owner) {
         throw new CannotCall(
@@ -190,25 +233,35 @@ export function createKernel({
           `Nobody is there to say yes to ${capability.name}.`,
         );
       }
-      if (!isOwner(allowed ?? {}, asking.owner)) {
-        throw new WaitsForYes(
-          publicAsk(
-            await asks.open({
-              capability: capability.name,
-              input,
-              words: asking.words,
-              owner: asking.owner,
-              page: asking.page ?? capabilityPath(capability),
-            }),
-          ),
-        );
+      const own = isOwner(allowed ?? {}, asking.owner);
+      const ask = await asks.open(
+        {
+          capability: capability.name,
+          input,
+          words: asking.words,
+          owner: asking.owner,
+          page: asking.page ?? capabilityPath(capability),
+        },
+        own,
+      );
+      if (!own) {
+        throw new WaitsForYes(publicAsk(ask));
       }
+      trip.did = ask.id;
+      return capability.output.parse((await carryOut(ask, trip)).output);
     }
     const start = performance.now();
     try {
-      return capability.output.parse(await capability.run(input, ctx));
+      const said = await capability.run(input, ctx);
+      const read = capability.output.safeParse(said);
+      if (read.success) {
+        return read.data;
+      }
+      throw capability.effect === "acts"
+        ? new RanAnyway(read.error.message)
+        : read.error;
     } finally {
-      used.push({
+      trip.used.push({
         name: capability.name,
         ms: performance.now() - start,
         depth,
@@ -216,31 +269,64 @@ export function createKernel({
     }
   }
 
+  /**
+   * Does what a person said yes to, and writes down how it ended. Only what
+   * threw while it ran is "failed": something that happened and couldn't be
+   * written down says so, because trying it again would do it twice.
+   */
+  async function carryOut(ask: Ask, trip: Trip): Promise<Ask> {
+    let output: Ask["output"] = null;
+    try {
+      output = await run(known(ask.capability), ask.input, trip, 0, {
+        once: ask.id,
+      });
+    } catch (error) {
+      if (!(error instanceof RanAnyway)) {
+        await asks.move(ask.id, "doing", "failed").catch(() => null);
+        throw error;
+      }
+    }
+    const done = await asks
+      .move(ask.id, "doing", "done", output)
+      // What it said may be too long to keep; that it happened never is.
+      .catch(() => asks.move(ask.id, "doing", "done"))
+      .catch(() => null);
+    if (!done?.output) {
+      throw new CannotCall(
+        "unavailable",
+        "It was done, but we couldn't keep a record of it. Look before trying again.",
+      );
+    }
+    return done;
+  }
+
   async function answer<I extends z.ZodObject, O extends z.ZodObject>(
     capability: Capability<I, O>,
     input: Json | z.input<I>,
     asked: Asked = {},
   ): Promise<Answer<z.output<O>>> {
-    const used: Used[] = [];
+    const trip = newTrip();
     const extras = (asked.with ?? []).map(known);
     const output = await run(
       capability,
       input,
-      used,
+      trip,
       0,
       // The person themselves asked for exactly this, so that is their yes.
       { key: asked.key, who },
     );
+    const { used, did } = trip;
     return extras.length === 0
-      ? { output, used }
+      ? { output, used, did }
       : {
           output,
           used,
+          did,
           added: await addTo(
             capability,
             sent(output),
             extras,
-            async (extra, given) => sent(await run(extra, given, used, 1)),
+            async (extra, given) => sent(await run(extra, given, trip, 1)),
           ),
         };
   }
@@ -268,18 +354,18 @@ export function createKernel({
     get: (name) => byName.get(name) ?? null,
     call: answer,
     callByName: async (name, input, asked) => answer(known(name), input, asked),
-    watch(name, raw, changed) {
+    watch(name, raw, changed, lost) {
       const capability = known(name);
       letIn(capability);
       const id = capability.live?.(readInput(capability, raw)) ?? null;
-      return id === null ? null : keep.watch(shelfId(name, id), changed);
+      return id === null ? null : keep.watch(shelfId(name, id), changed, lost);
     },
     waiting: async (key) => asks.waiting(owner(key)),
-    watchWaiting: (key, changed) =>
-      keep.watch(asks.watchId(owner(key)), changed),
+    watchWaiting: (key, changed, lost) =>
+      keep.watch(asks.watchId(owner(key)), changed, lost),
     ask: (id) => asks.read(id),
     async decide(id, key, yes) {
-      const ask = await mine(id, key);
+      await mine(id, key);
       const moved = await asks.move(id, "waiting", yes ? "doing" : "no");
       if (!moved) {
         throw passed();
@@ -287,15 +373,7 @@ export function createKernel({
       if (!yes) {
         return moved;
       }
-      try {
-        const output = await run(known(ask.capability), ask.input, [], 0, {
-          yes: true,
-        });
-        return (await asks.move(id, "doing", "done", output)) ?? moved;
-      } catch (error) {
-        await asks.move(id, "doing", "failed");
-        throw error;
-      }
+      return carryOut(moved, newTrip());
     },
     async undo(id, key) {
       const ask = await mine(id, key);
@@ -303,16 +381,21 @@ export function createKernel({
       if (!capability.undo || !ask.output) {
         throw new CannotCall("refused", "That can't be put back.");
       }
-      const moved = await asks.move(id, "done", "undone");
+      const moved = await asks.move(id, "done", "undoing");
       if (!moved) {
         throw passed();
       }
-      await capability.undo(
-        readInput(capability, ask.input),
-        capability.output.parse(ask.output),
-        ctxFor(capability, [], 0),
-      );
-      return moved;
+      try {
+        await capability.undo(
+          readInput(capability, ask.input),
+          capability.output.parse(ask.output),
+          ctxFor(capability, newTrip(), 0, id),
+        );
+      } catch (error) {
+        await asks.move(id, "undoing", "done");
+        throw error;
+      }
+      return (await asks.move(id, "undoing", "undone")) ?? moved;
     },
   };
 }

@@ -212,6 +212,7 @@ const defaultDependencies: AgentMcpDependencies = {
         scout: scoutOpenFor(grant.principalId),
       },
       searchGaps: searchGapsOptions(),
+      who: grant,
     }),
   createOpenServer: (request, listsOwnTools) =>
     createPublicMcpServer({
@@ -368,10 +369,9 @@ export function createAgentMcpPostHandler(
           const run = (sent: Request, text: string) =>
             runMcp(server, sent, text, open);
           const reads = dependencies.events(grant);
-          if (!anyEventOpen(reads)) {
-            return run(request, body);
-          }
-          const events = { ...reads, calls: dependencies.eventCalls(grant) };
+          const events = anyEventOpen(reads)
+            ? { ...reads, calls: dependencies.eventCalls(grant) }
+            : null;
           const modern = await answerModern(request, body, {
             run,
             serverInfo: PUBLIC_MCP_SERVER_INFO,
@@ -379,7 +379,8 @@ export function createAgentMcpPostHandler(
           });
           return modern
             ? { response: modern, raw: await modern.clone().text() }
-            : ((await answerOlderEvents(request, body, { run, events })) ??
+            : ((events &&
+                (await answerOlderEvents(request, body, { run, events }))) ??
                 run(request, body));
         },
       );
@@ -469,7 +470,16 @@ async function answerOpen(
   const server = dependencies.createOpenServer(request, toolCalls === 0);
   let answered: string | null = null;
   try {
-    const { response, raw } = await runMcp(server, request, body, true);
+    const run = (sent: Request, text: string) =>
+      runMcp(server, sent, text, true);
+    const modern = await answerModern(request, body, {
+      run,
+      serverInfo: PUBLIC_MCP_SERVER_INFO,
+      events: null,
+    });
+    const { response, raw } = modern
+      ? { response: modern, raw: await modern.clone().text() }
+      : await run(request, body);
     answered = raw;
     await within(
       dependencies.countSearches(request, body, raw),

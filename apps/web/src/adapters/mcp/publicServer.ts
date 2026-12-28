@@ -37,6 +37,7 @@ import {
 } from "@/funding/federal/mcp";
 import type { PublicFinds } from "@/inbox/findsRuntime";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import type { ActorGrant } from "@/kernel/who";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import {
   registerOrganizationMcpTools,
@@ -95,6 +96,8 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         /** The scout is open to this caller: buffalo.scout is listed. */
         readonly scout?: boolean;
       };
+  /** Whose key it is, for what is somebody's own. */
+  readonly who?: ActorGrant;
   /** The caller has no key: say what works now and what asks them to sign in. */
   readonly signedOut?: boolean;
 }
@@ -161,6 +164,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     publicRecords,
     record,
     signedOut,
+    who,
     ...organizationOptions
   } = options;
   const server = new McpServer(PUBLIC_MCP_SERVER_INFO, {
@@ -206,7 +210,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  const kernel = openKernel({ today: events?.today });
+  const kernel = openKernel({ today: events?.today, who: who ?? null });
   registerCapabilityTool(server, kernel, searchFunding);
   registerCapabilityTool(server, kernel, checkFundingFit);
   registerFederalFundingMcpTools(server, federalFunding);

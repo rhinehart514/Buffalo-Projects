@@ -20,6 +20,11 @@ export interface Ctx {
    * that could be kept for everybody never depends on one person.
    */
   readonly who: ActorGrant | null;
+  /**
+   * The same for every try of one yes, and null for anything that needs none.
+   * Hand it to whoever does the thing, so trying again can't do it twice.
+   */
+  readonly once: string | null;
   /** What this capability remembers. Nobody else's. */
   readonly shelf: Shelf;
   /** Use another capability, typed by the one you hand over. */
@@ -62,6 +67,8 @@ export interface Capability<
   readonly open?: () => boolean;
   /** Its answer comes from somebody else's server as you ask, not from ours. */
   readonly outside?: true;
+  /** Its answer may change any second, so no copy of it is ever kept. */
+  readonly fresh?: true;
   readonly input: I;
   readonly output: O;
   /** The page a person sees it on, when it has one of its own. */
