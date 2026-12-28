@@ -19,7 +19,7 @@ import { readAgentJob } from "@/search/jobs/agentJobs";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
-import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
+import type { PublicOrganizationReader } from "@/organizations/publicAnswer";
 import { runPluginAcceptance } from "../../../scripts/chatgpt-plugin-smoke.mjs";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 
@@ -132,7 +132,7 @@ const events = {
   ),
 };
 
-const publicReader: PublicOrganizationMcpReader = {
+const publicReader: PublicOrganizationReader = {
   findOrganizations: async () => [],
   getOrganization: async () => null,
   listOrganizationActivity: async (input) => ({
@@ -148,7 +148,6 @@ const fixtureGetJob = (id: string) =>
 /** report_job_issue with a store that knows no jobs, so no test files one. */
 const jobs = {
   reports: {
-    identifier: "ip:test",
     limit: async () => null,
     findJob: () => null,
     save: async () => undefined,

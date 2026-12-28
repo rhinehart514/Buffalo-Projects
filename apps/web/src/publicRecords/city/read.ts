@@ -36,6 +36,7 @@ import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { todayIso } from "@/time/buffaloDate";
 
 export const CITY_RECORDS_PATH = "/data/address";
+export const CITY_RECORDS_TOOL = "look_up_city_records";
 /** Permit and Inspection Services: permits, zoning and licenses. */
 export const CITY_OFFICE_URL =
   "https://www.buffalony.gov/435/Permit-Inspection-Services";

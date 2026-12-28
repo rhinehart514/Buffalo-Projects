@@ -1,9 +1,7 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_FUNDING_SNAPSHOT } from "./__fixtures__/snapshot";
+import { federalFundingCapability } from "./capability";
 import {
   fundingWindow,
   grantsGovDate,
@@ -11,7 +9,6 @@ import {
   readWnySmallBusinessAwards,
   type FundingFetch,
 } from "./fetchers";
-import { registerFederalFundingMcpTools } from "./mcp";
 import {
   callsForBuilders,
   callTier,
@@ -20,6 +17,8 @@ import {
   summarize,
 } from "./model";
 import { loadFundingSnapshot } from "./read";
+
+import { agentWith } from "@/test/capabilityMcp";
 
 function answering(
   route: (url: string, requestBody: string) => object,
@@ -266,18 +265,14 @@ describe("find_funding_calls", () => {
     query?: string;
     by?: "agency" | "industry";
   }) {
-    const server = new McpServer({ name: "federal-test", version: "0.0.0" });
-    registerFederalFundingMcpTools(server, {
-      read: async () => FIXTURE_FUNDING_SNAPSHOT,
-      today: () => "2026-12-06",
-    });
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
-    const client = new Client({ name: "federal-client", version: "1.0.0" });
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
+    const client = await agentWith(
+      [
+        federalFundingCapability({
+          read: async () => FIXTURE_FUNDING_SNAPSHOT,
+        }),
+      ],
+      "2026-12-06",
+    );
     try {
       const { tools } = await client.listTools();
       const result = await client.callTool({

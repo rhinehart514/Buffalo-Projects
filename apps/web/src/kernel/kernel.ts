@@ -33,7 +33,9 @@ export interface Answer<O = z.output<z.ZodObject>> {
   readonly output: O;
   readonly used: readonly Used[];
   /** What other capabilities added, by name. The answer itself never changes. */
-  readonly added?: Added;
+  readonly added?: Added | undefined;
+  /** Whether a copy may be handed to the next to ask the same. */
+  readonly keepable: boolean;
   /** Set when the person acted themselves: what undo() takes. */
   readonly did?: string | undefined;
 }
@@ -83,13 +85,17 @@ interface KernelOptions {
   /** Who is asking. One kernel serves one request. */
   readonly who?: ActorGrant | null;
   /** The address asking, for whatever counts how often one may. */
-  readonly from?: string | null | undefined;
+  readonly from?: string | null;
+  /** Called before anything reads somebody else's server; throws to stop it. */
+  readonly beforeOutside?: (() => Promise<void>) | undefined;
 }
 
 /** One answer being made, however many capabilities it takes. */
 interface Trip {
   readonly used: Used[];
   calls: number;
+  /** False once any part may be different a second later. */
+  keepable: boolean;
   readonly until: number;
   /** The record of what the person did themselves, so they can undo it. */
   did?: string;
@@ -99,6 +105,7 @@ const MOST_MS = 20_000;
 const newTrip = (): Trip => ({
   used: [],
   calls: 0,
+  keepable: true,
   until: performance.now() + MOST_MS,
 });
 
@@ -133,6 +140,7 @@ export function createKernel({
   keep = createMemoryKeep(),
   who = null,
   from = null,
+  beforeOutside,
 }: KernelOptions): Kernel {
   const byName = new Map<string, Capability>();
   for (const capability of capabilities) {
@@ -219,6 +227,10 @@ export function createKernel({
         `${capability.name} is inside too many others. Stop at ${MOST_NESTED}.`,
       );
     }
+    // Holding a capability is not a way around its gate: shut, it is nowhere.
+    if (capability.open?.() === false) {
+      throw new CannotCall("unknown", `No ${capability.name}.`);
+    }
     trip.calls += 1;
     if (trip.calls > MOST_CALLS || performance.now() > trip.until) {
       throw new CannotCall(
@@ -227,6 +239,10 @@ export function createKernel({
       );
     }
     letIn(capability);
+    if (capability.outside) {
+      await beforeOutside?.();
+    }
+    trip.keepable &&= !capability.outside && !capability.fresh;
     const input = readInput(capability, raw);
     const ctx = ctxFor(capability, trip, depth, allowed?.once ?? null);
     if (capability.effect === "acts" && allowed?.once === undefined) {
@@ -319,20 +335,14 @@ export function createKernel({
       // The person themselves asked for exactly this, so that is their yes.
       { key: asked.key, who },
     );
-    const { used, did } = trip;
-    return extras.length === 0
-      ? { output, used, did }
-      : {
-          output,
-          used,
-          did,
-          added: await addTo(
-            capability,
-            sent(output),
-            extras,
-            async (extra, given) => sent(await run(extra, given, trip, 1)),
-          ),
-        };
+    const added =
+      extras.length > 0
+        ? await addTo(capability, sent(output), extras, async (extra, given) =>
+            sent(await run(extra, given, trip, 1)),
+          )
+        : undefined;
+    const { used, did, keepable } = trip;
+    return { output, used, did, keepable, added };
   }
 
   /** The question, only for the person it was put to. */

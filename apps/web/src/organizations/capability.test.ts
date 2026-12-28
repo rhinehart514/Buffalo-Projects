@@ -1,19 +1,19 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { organizationCapabilities } from "./capability";
 import {
+  createPublicOrganizationReader,
   organizationEventTimes,
-  registerOrganizationMcpTools,
-  type PublicOrganizationMcpReader,
-} from "./mcp";
+  type PublicOrganizationReader,
+} from "./publicAnswer";
 
 import {
   organizationRecordFixture,
   organizationSourceFixture,
 } from "@/organizationRecord/testFixtures";
+import { agentWith } from "@/test/capabilityMcp";
+import { todayIso } from "@/time/buffaloDate";
 
 const event = (dateOrCadence: string, occurrenceDates: string[]) => ({
   recordType: "events.event" as const,
@@ -69,8 +69,7 @@ describe("an Organization with a lot to say", () => {
     const record = organizationRecordFixture({
       authoredDescription: description,
     });
-    const server = new McpServer({ name: "org-test", version: "0.0.0" });
-    registerOrganizationMcpTools(server, {
+    const reader = createPublicOrganizationReader({
       organizationRepository: {
         get: async () => record,
         getBySlug: async () => record,
@@ -80,7 +79,7 @@ describe("an Organization with a lot to say", () => {
           organizationSourceFixture({ sourceOwnerName: "Owner ".repeat(60) }),
         ],
       },
-      readOrganizationPage: async () => ({
+      readPage: async () => ({
         offerings: [],
         openRoles: {
           asOf: null,
@@ -103,13 +102,10 @@ describe("an Organization with a lot to say", () => {
         pulse: { lines: [], checked: null, standsBehind: "Public listings" },
       }),
     });
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
-    const client = new Client({ name: "org-test-client", version: "1.0.0" });
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
+    const client = await agentWith(
+      Object.values(organizationCapabilities(reader)),
+      todayIso(),
+    );
     await client.listTools();
 
     const found = await client.callTool({
@@ -173,28 +169,23 @@ describe("get_organization with activity", () => {
 
   async function connect() {
     const listOrganizationActivity = vi.fn<
-      PublicOrganizationMcpReader["listOrganizationActivity"]
+      PublicOrganizationReader["listOrganizationActivity"]
     >(async (input) => ({
       contractVersion: "2.0.0",
       organizationId: input.organizationId,
       jobs: [],
       events: [],
     }));
-    const server = new McpServer({ name: "org-test", version: "0.0.0" });
-    registerOrganizationMcpTools(server, {
-      publicReader: {
-        findOrganizations: async () => [],
-        getOrganization: async () => organization,
-        listOrganizationActivity,
-      },
-    });
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
-    const client = new Client({ name: "org-test-client", version: "1.0.0" });
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
+    const client = await agentWith(
+      Object.values(
+        organizationCapabilities({
+          findOrganizations: async () => [],
+          getOrganization: async () => organization,
+          listOrganizationActivity,
+        }),
+      ),
+      todayIso(),
+    );
     // Listing tools makes the client validate structuredContent against each outputSchema.
     const { tools } = await client.listTools();
     return { client, listOrganizationActivity, tools };

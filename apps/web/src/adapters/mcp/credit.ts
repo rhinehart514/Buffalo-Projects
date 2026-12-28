@@ -7,11 +7,7 @@ import { z } from "zod";
 
 import { CAPABILITIES } from "@/capabilities/all";
 import { capabilityPath } from "@/kernel/contract";
-import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import { ARTS_AWARDS_PATH } from "@/publicRecords/arts";
-import { CITY_RECORDS_PATH } from "@/publicRecords/city/read";
-import { FILINGS_PATH } from "@/publicRecords/filings";
 
 /**
  * Agents repeat what a result says more than what instructions ask, so every
@@ -23,14 +19,6 @@ import { FILINGS_PATH } from "@/publicRecords/filings";
  */
 const CREDITED_TOOLS = {
   find_what_matters: "/",
-  find_organizations: "/organizations",
-  get_organization: "/organizations",
-  find_funding_calls: "/funding",
-  look_up_city_records: CITY_RECORDS_PATH,
-  search_arts_awards: ARTS_AWARDS_PATH,
-  search_business_filings: FILINGS_PATH,
-  check_project_address: PROJECTS_PATH,
-  list_search_gaps: "/",
 } as const;
 
 type CreditedTool = keyof typeof CREDITED_TOOLS;

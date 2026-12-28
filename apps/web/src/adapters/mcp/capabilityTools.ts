@@ -28,13 +28,20 @@ export function capabilityToolName({
   return needs ? `buffalo.${name}` : name;
 }
 
-/** Any capability as an MCP tool, from what it already says about itself. */
+/**
+ * Any capability as an MCP tool, from what it already says about itself. One
+ * this kernel doesn't have, because its gate is shut, is not listed.
+ */
 export function registerCapabilityTool(
   server: McpServer,
   kernel: Kernel,
   capability: Capability,
 ): void {
+  if (!kernel.get(capability.name)) {
+    return;
+  }
   const acts = capability.effect === "acts";
+  const hints = ANNOTATIONS[capability.effect];
   server.registerTool(
     capabilityToolName(capability),
     {
@@ -46,8 +53,9 @@ export function registerCapabilityTool(
       // An agent never holds the owner's key, so asking is all it can do.
       outputSchema: acts ? z.object({ waits: waitsSchema }) : capability.output,
       annotations: {
-        ...ANNOTATIONS[capability.effect],
-        openWorldHint: capability.outside ?? capability.effect === "acts",
+        ...hints,
+        idempotentHint: capability.idempotent ?? hints.idempotentHint,
+        openWorldHint: capability.outside ?? acts,
         destructiveHint: false,
       },
     },

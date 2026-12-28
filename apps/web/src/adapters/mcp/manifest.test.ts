@@ -10,27 +10,27 @@ import { describePublicMcp } from "./manifest";
 import { createPublicMcpServer } from "./publicServer";
 import { PUBLIC_MCP_TOOLS } from "./serverCard";
 
-import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
+import type { PublicOrganizationReader } from "@/organizations/publicAnswer";
 
 function network() {
   return {
     findOrganizations: vi
-      .fn<PublicOrganizationMcpReader["findOrganizations"]>()
+      .fn<PublicOrganizationReader["findOrganizations"]>()
       .mockResolvedValue([]),
     getOrganization: vi
-      .fn<PublicOrganizationMcpReader["getOrganization"]>()
+      .fn<PublicOrganizationReader["getOrganization"]>()
       .mockResolvedValue(null),
     listOrganizationActivity: vi
-      .fn<PublicOrganizationMcpReader["listOrganizationActivity"]>()
+      .fn<PublicOrganizationReader["listOrganizationActivity"]>()
       .mockImplementation(async (input) => ({
         contractVersion: "2.0.0",
         organizationId: input.organizationId,
         jobs: [],
         events: [],
       })),
-  } satisfies PublicOrganizationMcpReader;
+  } satisfies PublicOrganizationReader;
 }
-function factory(reader: PublicOrganizationMcpReader = network()) {
+function factory(reader: PublicOrganizationReader = network()) {
   return () => createPublicMcpServer({ publicReader: reader });
 }
 
@@ -63,7 +63,6 @@ describe("actual public capability registration", () => {
         publicReader: network(),
         jobs: {
           reports: {
-            identifier: "ip:test",
             limit: async () => null,
             findJob: () => null,
             save: async () => undefined,

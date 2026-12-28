@@ -74,6 +74,8 @@ export interface Capability<
   readonly outside?: true;
   /** Its answer may change any second, so no copy of it is ever kept. */
   readonly fresh?: true;
+  /** For what `keeps`: asked the same thing again, it leaves nothing more. */
+  readonly idempotent?: true;
   readonly input: I;
   readonly output: O;
   /** The page a person sees it on, when it has one of its own. */
@@ -125,8 +127,9 @@ export class CannotCall extends Error {
       | "too-many"
       | "unavailable",
     message: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
     this.name = "CannotCall";
   }
 }

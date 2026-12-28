@@ -146,8 +146,9 @@ export function getCapability(
     }
     const answer = await kernel.callByName(name, input, askedFrom(request));
     return jsonResponse(body(answer), {
+      // Read from outside just now, a source may have been down; see `keepable`.
       headers:
-        capability?.needs || capability?.fresh
+        capability?.needs || !answer.keepable
           ? NEVER_STORED
           : {
               "Cache-Control":

@@ -3,15 +3,15 @@ import type { ReactNode } from "react";
 
 import { publicPage } from "./publicPage";
 
+import { openKernel } from "@/capabilities/all";
+import { cityRecords } from "@/capabilities/publicRecords";
 import { Link } from "@/components/common/Link";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { DetailRows, DetailSection } from "@/components/patterns/Detail";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { formatDollars } from "@/funding/display";
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { lookUpCityRecords } from "@/publicRecords/cachedRead";
 import type {
   AddressRecords,
   LicenseRecord,
@@ -308,10 +308,8 @@ export default async function AddressPage({ searchParams }: PageProps) {
   const { address, trade } = questionOf(await searchParams);
   const records =
     address || trade
-      ? await lookUpCityRecords(
-          { address, trade, limit: ROWS },
-          isEmployerNameOptedOut,
-        )
+      ? (await openKernel().call(cityRecords, { address, trade, limit: ROWS }))
+          .output
       : null;
   const sources = records?.coverage.sources ?? [];
   const [checkedAt = null] = sources

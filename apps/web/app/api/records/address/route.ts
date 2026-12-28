@@ -1,8 +1,7 @@
 import { recordsFeed } from "../recordsFeed";
 
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
-import { lookUpCityRecords } from "@/publicRecords/cachedRead";
-import { cityRecordsInputSchema } from "@/publicRecords/mcp";
+import { openKernel } from "@/capabilities/all";
+import { cityRecords } from "@/capabilities/publicRecords";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -11,8 +10,8 @@ export const revalidate = 0;
 export function GET(request: Request) {
   return recordsFeed(request, {
     path: "/api/records/address",
-    schema: cityRecordsInputSchema,
-    read: (input) => lookUpCityRecords(input, isEmployerNameOptedOut),
+    schema: cityRecords.input,
+    read: async (input) => (await openKernel().call(cityRecords, input)).output,
     answered: ({ coverage: { sources } }) =>
       sources.every(({ ok }) => ok)
         ? "all"

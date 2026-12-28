@@ -14,9 +14,7 @@ import { createPublicMcpServer, PUBLIC_MCP_SERVER_INFO } from "./publicServer";
 
 import { agentSearches } from "@/demand/agentSearches";
 import { countSearches } from "@/demand/lookedForStore";
-import { searchGapsOptions } from "@/demand/publicGaps";
 import { DEMAND_BUDGET_MS } from "@/demand/record";
-import { publicFinds } from "@/inbox/findsRuntime";
 import { publicJobReporting } from "@/jobs/reports/reporting";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
 import { mcpJsonRpcError } from "@/lib/http/mcp";
@@ -199,10 +197,8 @@ const defaultDependencies: AgentMcpDependencies = {
   authenticate: (request) => authenticateRecord(request),
   createServer: (request, grant) =>
     createPublicMcpServer({
-      jobs: {
-        reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
-      },
-      finds: publicFinds(ipIdentifier(request)),
+      jobs: { reports: publicJobReporting() },
+      from: ipIdentifier(request),
       record: {
         canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
         waitingCount: () => countWaiting(adminDb, grant),
@@ -211,15 +207,12 @@ const defaultDependencies: AgentMcpDependencies = {
         agentPosting: agentJobPostingOpen(),
         scout: scoutOpenFor(grant.principalId),
       },
-      searchGaps: searchGapsOptions(),
       who: grant,
     }),
   createOpenServer: (request, listsOwnTools) =>
     createPublicMcpServer({
-      jobs: {
-        reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
-      },
-      finds: publicFinds(ipIdentifier(request)),
+      jobs: { reports: publicJobReporting() },
+      from: ipIdentifier(request),
       record: listsOwnTools
         ? {
             canManage: false,
@@ -228,7 +221,6 @@ const defaultDependencies: AgentMcpDependencies = {
           }
         : false,
       signedOut: true,
-      searchGaps: searchGapsOptions(),
     }),
   baseUrl: getSiteUrl,
   events: (grant) => eventReadsFor(adminDb, adminAuth, grant),

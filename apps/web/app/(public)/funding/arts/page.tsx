@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 
 import { publicPage } from "./publicPage";
 
+import { openKernel } from "@/capabilities/all";
+import { artsAwards } from "@/capabilities/publicRecords";
 import { Link } from "@/components/common/Link";
 import { DetailRows, DetailSection } from "@/components/patterns/Detail";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { FUNDING_PATH } from "@/funding/catalog";
 import { formatDollars } from "@/funding/display";
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import type { ArtsAward } from "@/publicRecords/arts";
-import { findArtsAwards } from "@/publicRecords/cachedRead";
 import {
   asked,
   type PageSearchParams,
@@ -27,6 +27,7 @@ const TITLE = "Who has won state arts money in WNY";
 const DESCRIPTION =
   "Every grant the New York State Council on the Arts has made in Western New York since 2003: who was paid, for what, and how much. Search by organization, town or kind of work.";
 const ROWS = 50;
+const MOST_ASKED = 200;
 
 interface PageProps {
   searchParams: Promise<PageSearchParams>;
@@ -34,7 +35,7 @@ interface PageProps {
 
 function questionOf(params: PageSearchParams) {
   return {
-    query: asked(params, "query", 200),
+    query: asked(params, "query", MOST_ASKED),
     county: asked(params, "county", 40),
   };
 }
@@ -74,14 +75,16 @@ function awardSaid(award: ArtsAward): string {
 export default async function ArtsAwardsPage({ searchParams }: PageProps) {
   const typed = questionOf(await searchParams);
   const county = countyNamed(typed.county);
-  // A town typed as a county still finds its grants.
+  // A town typed as a county still finds its grants. Together they can be
+  // longer than one question may be.
   const query =
-    [typed.query, county ? null : typed.county].filter(Boolean).join(" ") ||
-    undefined;
-  const { coverage, awards, total, totalUsd } = await findArtsAwards(
-    { query, county, limit: ROWS },
-    isEmployerNameOptedOut,
-  );
+    [typed.query, county ? null : typed.county]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, MOST_ASKED) || undefined;
+  const {
+    output: { coverage, awards, total, totalUsd },
+  } = await openKernel().call(artsAwards, { query, county, limit: ROWS });
   const { source, years } = coverage;
   return (
     <IndexPage

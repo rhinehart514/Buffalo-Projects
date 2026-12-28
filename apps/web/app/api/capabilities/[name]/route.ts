@@ -1,9 +1,10 @@
 import { CAPABILITIES, openKernel } from "@/capabilities/all";
 import { getCapability, postCapability } from "@/capabilities/http";
+import { CannotCall } from "@/kernel/contract";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { authenticateRecord } from "@/projectRecord/http";
-import { ipIdentifier } from "@/services/http/rateLimit";
+import { enforce, ipIdentifier } from "@/services/http/rateLimit";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,20 @@ async function guarded(
     openKernel({
       who: matters ? await authenticateRecord(request) : null,
       from: matters ? addressOf(request) : null,
+      // Whatever it is inside of, reading somebody else's server spends what
+      // the records routes do.
+      beforeOutside: async () => {
+        const limited = await enforce(
+          "api.public-records",
+          ipIdentifier(request),
+        );
+        if (limited) {
+          throw new CannotCall(
+            limited.status === 429 ? "too-many" : "unavailable",
+            "Too many lookups in the public records just now. Try again in a minute.",
+          );
+        }
+      },
     }),
     name,
     request,

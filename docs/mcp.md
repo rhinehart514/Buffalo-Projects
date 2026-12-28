@@ -11,17 +11,17 @@ The public tool list is `apps/web/src/adapters/mcp/publicTools.json` (`PUBLIC_MC
 
 ## Endpoints
 
-| Endpoint                                            | Use                                                                           | Auth                                                          |
-| --------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `https://buffaloprojects.com/mcp`                   | Every public tool, plus a person's record tools once they sign in             | None for public tools; OAuth sign-in or a key for `buffalo.*` |
-| `https://buffaloprojects.com/api/agent/mcp`         | The same server, for a person's own work: apps sign in as soon as it is added | OAuth sign-in or a key, on every call                         |
-| `GET /api/events`                                   | `search_events` over HTTP: the same capability, so filters never differ       | None                                                          |
-| `GET /api/places-to-sell`                           | `find_places_to_sell` over HTTP: the same function (`searchSellingPlaces`)    | None                                                          |
-| `GET /api/records/address`, `GET /api/records/arts` | `look_up_city_records` and `search_arts_awards` over HTTP: the same functions | None                                                          |
-| `GET /api/records/filings`                          | `search_business_filings` over HTTP; 404 while its gate is closed             | None                                                          |
-| `/api/jobs/mcp`, `/api/events/mcp`                  | Retired. Every method answers 308 to `/mcp`                                   | None                                                          |
-| `apps/cli`                                          | The `buffalo` command: a builder's own Projects, run locally                  | Local, owner-authorized                                       |
-| `buffalo-projects-tools` (separate public repo)     | Job-application helper with local candidate state                             | Local; not this transport                                     |
+| Endpoint                                            | Use                                                                              | Auth                                                          |
+| --------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `https://buffaloprojects.com/mcp`                   | Every public tool, plus a person's record tools once they sign in                | None for public tools; OAuth sign-in or a key for `buffalo.*` |
+| `https://buffaloprojects.com/api/agent/mcp`         | The same server, for a person's own work: apps sign in as soon as it is added    | OAuth sign-in or a key, on every call                         |
+| `GET /api/events`                                   | `search_events` over HTTP: the same capability, so filters never differ          | None                                                          |
+| `GET /api/places-to-sell`                           | `find_places_to_sell` over HTTP: the same function (`searchSellingPlaces`)       | None                                                          |
+| `GET /api/records/address`, `GET /api/records/arts` | `look_up_city_records` and `search_arts_awards` over HTTP: the same capabilities | None                                                          |
+| `GET /api/records/filings`                          | `search_business_filings` over HTTP; 404 while its gate is closed                | None                                                          |
+| `/api/jobs/mcp`, `/api/events/mcp`                  | Retired. Every method answers 308 to `/mcp`                                      | None                                                          |
+| `apps/cli`                                          | The `buffalo` command: a builder's own Projects, run locally                     | Local, owner-authorized                                       |
+| `buffalo-projects-tools` (separate public repo)     | Job-application helper with local candidate state                                | Local; not this transport                                     |
 
 There is no local MCP server. The npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 

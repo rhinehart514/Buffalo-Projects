@@ -45,8 +45,8 @@ export function publishedPublicRecordCounts(): PublicRecordCounts | null {
 }
 
 /**
- * The records by name, the one read behind the page, the API and the MCP
- * tool: null while the gate is off or when this build has no snapshot.
+ * The records by name, the read beneath search_business_filings:
+ * null while the gate is off or when this build has no snapshot.
  */
 export function publishedFilings(
   query: FilingsQuery,

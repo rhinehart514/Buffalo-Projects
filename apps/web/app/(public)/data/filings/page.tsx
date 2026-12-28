@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { openKernel } from "@/capabilities/all";
+import { businessFilings } from "@/capabilities/publicRecords";
 import { DetailRows, DetailSection } from "@/components/patterns/Detail";
 import { IndexPage } from "@/components/patterns/IndexPage";
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import { CannotCall } from "@/kernel/contract";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import {
@@ -13,7 +15,6 @@ import {
   FILINGS_PATH,
   namedPublicRecordsOpen,
 } from "@/publicRecords/filings";
-import { publishedFilings } from "@/publicRecords/read";
 import {
   asked,
   type PageSearchParams,
@@ -76,16 +77,30 @@ function filingSaid(filing: Filing): string {
     .join(" · ");
 }
 
+/** Each kind's newest. Not found while the gate is off or there is no copy. */
+async function filingsOf(question: ReturnType<typeof questionOf>) {
+  const kernel = openKernel();
+  try {
+    return await Promise.all(
+      FILING_KINDS.map(async (kind) => ({
+        kind,
+        ...(
+          await kernel.call(businessFilings, { ...question, kind, limit: ROWS })
+        ).output,
+      })),
+    );
+  } catch (error) {
+    if (error instanceof CannotCall) {
+      notFound();
+    }
+    throw error;
+  }
+}
+
 /** The records behind the counts, by name. Not found until its gate opens. */
 export default async function FilingsPage({ searchParams }: PageProps) {
   const question = questionOf(await searchParams);
-  const sections = FILING_KINDS.flatMap((kind) => {
-    const filings = publishedFilings(
-      { ...question, kind, limit: ROWS },
-      isEmployerNameOptedOut,
-    );
-    return filings ? [{ kind, ...filings }] : [];
-  });
+  const sections = await filingsOf(question);
   const [first] = sections;
   if (!first) {
     notFound();

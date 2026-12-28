@@ -12,14 +12,14 @@ import { signedInMcp } from "@/test/signedInMcp";
 import {
   createPublicMcpServer,
   type PublicMcpServerOptions,
-  type RequestJobReporting,
 } from "./publicServer";
 import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
 import { isCreditedTool, resultCredit } from "@/adapters/mcp/credit";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicMapItem } from "@/search/types";
-import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
+import type { PublicOrganizationReader } from "@/organizations/publicAnswer";
+import type { JobReporting } from "@/search/jobs/capability";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
 import { publishedPayByRole, readPayByRole } from "@/citations/payByRole";
 import { readIndustryEmployment } from "@/reports/industryAnswer";
@@ -114,7 +114,7 @@ const discoveryItems = [
   discoveryEvent("concert", "Holiday concert", "2026-12-12", ["music"]),
 ];
 
-const publicReader: PublicOrganizationMcpReader = {
+const publicReader: PublicOrganizationReader = {
   findOrganizations: async (input) =>
     organizations
       .filter((card) =>
@@ -170,8 +170,7 @@ interface ToolCallParameters {
 }
 
 /** report_job_issue's store and budget, replaced so no test writes a report. */
-const jobReports: RequestJobReporting = {
-  identifier: "ip:test",
+const jobReports: JobReporting = {
   limit: async () => null,
   findJob: () => null,
   save: async () => undefined,
@@ -250,6 +249,7 @@ async function post(
             jev: { run: null, spendBudget: async () => true },
             today: () => "2026-12-10",
           },
+          from: "ip:test",
           jobs: { reports: jobReports },
           events: eventOptions,
           federalFunding: {

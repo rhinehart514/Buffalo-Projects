@@ -70,9 +70,9 @@ beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-23T14:00:00Z"));
   const server = createPublicMcpServer({
+    from: "ip:test",
     jobs: {
       reports: {
-        identifier: "ip:test",
         limit: async () => null,
         findJob: (id) =>
           id === "gone"
