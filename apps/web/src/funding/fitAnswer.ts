@@ -25,12 +25,7 @@ import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 export const checkFundingFitMcpInputSchema = z
   .object({
     ...naturalFundingAnswerFields,
-    kind: z
-      .enum(FUNDING_KINDS)
-      .optional()
-      .describe(
-        "Only this kind.",
-      ),
+    kind: z.enum(FUNDING_KINDS).optional().describe("Only this kind."),
     includeNotForYou: z
       .boolean()
       .default(false)

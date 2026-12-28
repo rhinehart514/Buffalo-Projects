@@ -2,6 +2,7 @@ import type { z } from "zod";
 
 import type { Waits } from "@/kernel/asks";
 import type { Capability } from "@/kernel/contract";
+import { isText, sent } from "@/kernel/json";
 
 /*
  * Any capability from a screen, with its real types:
@@ -39,10 +40,13 @@ interface Options {
   readonly signal?: AbortSignal;
 }
 
-const headers = ({ key }: Options): HeadersInit => ({
-  "Content-Type": "application/json",
-  ...(key ? { "x-owner-key": key } : {}),
-});
+function headers({ key }: Options): Headers {
+  const said = new Headers({ "Content-Type": "application/json" });
+  if (key) {
+    said.set("x-owner-key", key);
+  }
+  return said;
+}
 
 export async function ask<C extends Capability>(
   name: C["name"],
@@ -53,7 +57,7 @@ export async function ask<C extends Capability>(
     method: "POST",
     headers: headers(options),
     body: JSON.stringify(input),
-    ...(options.signal ? { signal: options.signal } : {}),
+    signal: options.signal ?? null,
   });
   // SAFETY: the kernel parsed this with the capability's own output schema.
   return (await read(response)) as OutputOf<C>;
@@ -73,7 +77,7 @@ async function follow<T>(
     try {
       const response = await fetch(url, {
         headers: headers(options),
-        ...(signal ? { signal } : {}),
+        signal: signal ?? null,
       });
       const reader = response.ok
         ? response.body?.pipeThrough(new TextDecoderStream()).getReader()
@@ -110,13 +114,8 @@ export function watch<C extends Capability>(
 ): () => void {
   const stop = new AbortController();
   const params = new URLSearchParams({ live: "1" });
-  for (const [field, value] of Object.entries(input)) {
-    if (value !== undefined) {
-      params.set(
-        field,
-        typeof value === "string" ? value : JSON.stringify(value),
-      );
-    }
+  for (const [field, value] of Object.entries(sent(input))) {
+    params.set(field, isText(value) ? value : JSON.stringify(value));
   }
   void follow(`/api/capabilities/${name}?${params}`, got, {
     signal: stop.signal,

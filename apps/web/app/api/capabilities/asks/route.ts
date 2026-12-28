@@ -4,8 +4,8 @@ import { openKernel } from "@/capabilities/all";
 import {
   liveResponse,
   OWNER_KEY_HEADER,
-  readJson,
-  refusal,
+  answering,
+  readBody,
 } from "@/capabilities/http";
 import { CannotCall } from "@/kernel/contract";
 import { jsonResponse } from "@/lib/http/response";
@@ -27,8 +27,8 @@ async function answerer(request: Request) {
 }
 
 /** What waits on this person, sent again as it changes. */
-export async function GET(request: Request): Promise<Response> {
-  try {
+export function GET(request: Request): Promise<Response> {
+  return answering(async () => {
     const limit = await enforceApiRateLimit(request, undefined, { limit: 120 });
     if (!limit.allowed) {
       return limit.response;
@@ -45,20 +45,18 @@ export async function GET(request: Request): Promise<Response> {
       }),
       (changed) => kernel.watchWaiting(key, changed),
     );
-  } catch (error) {
-    return refusal(error);
-  }
+  });
 }
 
 /** A person's yes, no or undo. An agent holds neither thing that lets it count. */
-export async function POST(request: Request): Promise<Response> {
-  try {
+export function POST(request: Request): Promise<Response> {
+  return answering(async () => {
     const limit = await enforceApiRateLimit(request, undefined, { limit: 120 });
     if (!limit.allowed) {
       return limit.response;
     }
     const { key, kernel } = await answerer(request);
-    const said = answerSchema.safeParse(readJson(await request.text()));
+    const said = answerSchema.safeParse(readBody(await request.text()));
     if (!said.success) {
       throw new CannotCall("input", "Say yes, no or undo to one question.");
     }
@@ -71,7 +69,5 @@ export async function POST(request: Request): Promise<Response> {
       { state, output },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch (error) {
-    return refusal(error);
-  }
+  });
 }

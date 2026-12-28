@@ -1,10 +1,11 @@
 import { CannotCall, type Capability } from "./contract";
+import type { JsonObject } from "./json";
 import {
   firstAt,
   kindOf,
   neededFields,
   portsOf,
-  shapeOf,
+  fieldsOf,
   type Kind,
 } from "./shape";
 
@@ -27,7 +28,7 @@ export interface Fit {
 export function fitOf(from: Capability, to: Capability): Fit | null {
   const gives = portsOf(from.output);
   const needed = neededFields(to.input);
-  const by = Object.entries(shapeOf(to.input)).flatMap(([field, schema]) => {
+  const by = Object.entries(fieldsOf(to.input)).flatMap(([field, schema]) => {
     const kind = kindOf(schema);
     const port = kind && gives.find((each) => each.kind === kind);
     return port ? [{ kind: port.kind, path: port.path, field }] : [];
@@ -50,17 +51,14 @@ export function fitsAfter(
 
 /** What another capability says about one part of an answer, or why it couldn't. */
 export type AddedPart =
-  | { readonly at: string; readonly output: Record<string, unknown> }
+  | { readonly at: string; readonly output: JsonObject }
   | { readonly at: string; readonly missing: string };
 export type Added = Readonly<Record<string, readonly AddedPart[]>>;
 
 const MOST_PARTS = 20;
 const WAIT_MS = 4_000;
 
-type Run = (
-  extra: Capability,
-  input: Record<string, unknown>,
-) => Promise<Record<string, unknown>>;
+type Run = (extra: Capability, input: JsonObject) => Promise<JsonObject>;
 
 async function inTime<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -86,7 +84,7 @@ async function inTime<T>(work: Promise<T>): Promise<T> {
  */
 export async function addTo(
   capability: Capability,
-  output: Record<string, unknown>,
+  output: JsonObject,
   extras: readonly Capability[],
   run: Run,
 ): Promise<Added> {
@@ -104,9 +102,9 @@ export async function addTo(
       const targets = Array.isArray(rows)
         ? rows
             .slice(0, MOST_PARTS)
-            .map((row: unknown, index) => ({ at: `${list}.${index}`, row }))
+            .map((row, index) => ({ at: `${list}.${index}`, row }))
         : [{ at: "", row: output }];
-      const asked = new Map<string, Promise<Record<string, unknown>>>();
+      const asked = new Map<string, Promise<JsonObject>>();
       const added = await Promise.all(
         targets.map(async ({ at, row }): Promise<AddedPart> => {
           const input = Object.fromEntries(

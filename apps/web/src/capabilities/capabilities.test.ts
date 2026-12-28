@@ -9,6 +9,7 @@ import { getCapability, postCapability } from "./http";
 
 import { GET as placesToSell } from "../../app/api/places-to-sell/route";
 
+import type { JsonObject } from "@/kernel/json";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { agentWith } from "@/test/capabilityMcp";
 import { todayIso } from "@/time/buffaloDate";
@@ -21,16 +22,18 @@ const get = (name: string, query = "") =>
   );
 
 /** Questions any capability can be asked; the right answer may be "no". */
-const ASKED: Readonly<Record<string, readonly Record<string, unknown>[]>> = {
-  find_places_to_sell: [
-    { query: "handmade", makes: "crafts", town: "Buffalo" },
-    { placeId: "no-such-place" },
-    { kind: "bakery" },
-    { city: "Buffalo" },
-  ],
-  search_funding: [{ amount: 5000 }, { query: "food" }, { amount: "lots" }],
-  check_funding_fit: [{ heading: "money" }, { heading: "sideways" }],
-};
+const ASKED = new Map<string, readonly JsonObject[]>(
+  Object.entries({
+    find_places_to_sell: [
+      { query: "handmade", makes: "crafts", town: "Buffalo" },
+      { placeId: "no-such-place" },
+      { kind: "bakery" },
+      { city: "Buffalo" },
+    ],
+    search_funding: [{ amount: 5000 }, { query: "food" }, { amount: "lots" }],
+    check_funding_fit: [{ heading: "money" }, { heading: "sideways" }],
+  }),
+);
 
 describe("one answer, whoever asks", () => {
   it.each(
@@ -39,7 +42,7 @@ describe("one answer, whoever asks", () => {
     "$name says the same to an agent, an app and a page",
     async (capability) => {
       const agent = await agentWith([capability], todayIso());
-      for (const question of [{}, ...(ASKED[capability.name] ?? [])]) {
+      for (const question of [{}, ...(ASKED.get(capability.name) ?? [])]) {
         const told = await agent.callTool({
           name: capability.name,
           arguments: question,
@@ -90,7 +93,7 @@ describe("asking over the web", () => {
 });
 
 describe("run_steps", () => {
-  const run = async (joined: object) =>
+  const run = async (joined: JsonObject) =>
     (await openKernel().callByName("run_steps", joined)).output;
 
   it("joins two in one call and gives back only what was asked", async () => {
@@ -99,7 +102,7 @@ describe("run_steps", () => {
       openKernel().get("run_steps")?.about ?? "",
     )?.[1];
     const { problems, answer } = await run(
-      z.record(z.string(), z.unknown()).parse(JSON.parse(shown ?? "")),
+      z.record(z.string(), z.json()).parse(JSON.parse(shown ?? "")),
     );
     expect(problems).toEqual([]);
     expect(

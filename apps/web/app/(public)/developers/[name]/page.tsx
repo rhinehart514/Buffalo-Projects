@@ -7,7 +7,8 @@ import { AutoView, type AutoField } from "@/capabilities/AutoView";
 import { VIEWS } from "@/capabilities/views";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import type { Capability } from "@/kernel/contract";
-import { neededFields, plain, shapeOf } from "@/kernel/shape";
+import { isText } from "@/kernel/json";
+import { neededFields, plain, fieldsOf } from "@/kernel/shape";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Named): Promise<Metadata> {
 
 function autoFields({ input }: Capability): AutoField[] {
   const needed = new Set(neededFields(input));
-  return Object.entries(shapeOf(input)).map(([name, schema]) => {
+  return Object.entries(fieldsOf(input)).map(([name, schema]) => {
     const field = plain(schema);
     const start = z.json().safeParse(z.safeParse(schema, undefined).data);
     return {
@@ -42,7 +43,7 @@ function autoFields({ input }: Capability): AutoField[] {
       start:
         !start.success || start.data === null
           ? ""
-          : typeof start.data === "string"
+          : isText(start.data)
             ? start.data
             : JSON.stringify(start.data),
     };

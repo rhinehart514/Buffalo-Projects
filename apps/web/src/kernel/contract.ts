@@ -57,7 +57,7 @@ export interface Capability<
   readonly by: string;
   readonly effect: Effect;
   /** It is somebody's own: they sign in, and their agent holds this scope. */
-  readonly needs?: AgentScope;
+  readonly needs?: AgentScope | undefined;
   /** False while its gate is shut: then it is nowhere at all. */
   readonly open?: () => boolean;
   /** Its answer comes from somebody else's server as you ask, not from ours. */

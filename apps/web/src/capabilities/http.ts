@@ -2,20 +2,16 @@ import { z } from "zod";
 
 import { WaitsForYes } from "@/kernel/asks";
 import { CannotCall, type Capability } from "@/kernel/contract";
+import { readJson, type Json, type JsonObject } from "@/kernel/json";
 import type { Answer, Asked, Kernel } from "@/kernel/kernel";
-import { plain, shapeOf } from "@/kernel/shape";
+import { plain, fieldsOf } from "@/kernel/shape";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { httpResponse, jsonResponse } from "@/lib/http/response";
 import { RecordRuleBroken } from "@/projectRecord/core";
 import { RECORD_ERROR_STATUS } from "@/projectRecord/http";
 
 /** An address only holds text, so each value is read as its field's type. */
-const asJson = z.json();
-
-function readValue(
-  schema: z.core.$ZodType,
-  text: string,
-): z.core.util.JSONType {
+function readValue(schema: z.core.$ZodType, text: string): Json {
   const field = plain(schema);
   if (field instanceof z.ZodNumber) {
     return text.trim() === "" ? Number.NaN : Number(text);
@@ -26,11 +22,7 @@ function readValue(
   if (field instanceof z.ZodString || field instanceof z.ZodEnum) {
     return text;
   }
-  try {
-    return asJson.parse(JSON.parse(text));
-  } catch {
-    return text;
-  }
+  return readJson(text) ?? text;
 }
 
 /** Parameters about the answer rather than the question. */
@@ -40,14 +32,14 @@ function inputFrom(
   capability: Capability,
   params: URLSearchParams,
   also: Readonly<Record<string, string>>,
-): Record<string, unknown> {
-  const input: Record<string, unknown> = {};
+): JsonObject {
+  const input: JsonObject = {};
   for (const [key, text] of params) {
     if (ASKED_FOR.has(key)) {
       continue;
     }
     const name = also[key] ?? key;
-    const field = shapeOf(capability.input)[name];
+    const field = fieldsOf(capability.input)[name];
     if (!field) {
       throw new CannotCall("input", `Unknown parameter: ${key}`);
     }
@@ -67,27 +59,33 @@ const STATUS = {
 } as const;
 const NEVER_STORED = { "Cache-Control": CACHE_CONTROL.noStore };
 
-/** An error a caller can act on, as an answer; anything else is thrown on. */
-export function refusal(error: unknown): Response {
-  if (error instanceof WaitsForYes) {
-    return jsonResponse(
-      { waits: error.waits },
-      { status: 202, headers: NEVER_STORED },
-    );
+/** Runs it, and says an error a caller can act on as an answer. */
+export async function answering(
+  work: () => Promise<Response>,
+): Promise<Response> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof WaitsForYes) {
+      return jsonResponse(
+        { waits: error.waits },
+        { status: 202, headers: NEVER_STORED },
+      );
+    }
+    if (error instanceof RecordRuleBroken) {
+      return jsonResponse(
+        { error: error.message },
+        { status: RECORD_ERROR_STATUS[error.code], headers: NEVER_STORED },
+      );
+    }
+    if (error instanceof CannotCall) {
+      return jsonResponse(
+        { error: error.message },
+        { status: STATUS[error.kind], headers: NEVER_STORED },
+      );
+    }
+    throw error;
   }
-  if (error instanceof RecordRuleBroken) {
-    return jsonResponse(
-      { error: error.message },
-      { status: RECORD_ERROR_STATUS[error.code], headers: NEVER_STORED },
-    );
-  }
-  if (error instanceof CannotCall) {
-    return jsonResponse(
-      { error: error.message },
-      { status: STATUS[error.kind], headers: NEVER_STORED },
-    );
-  }
-  throw error;
 }
 
 /** The page of whoever may say yes sends their key here, never in an address. */
@@ -96,24 +94,21 @@ export const OWNER_KEY_HEADER = "x-owner-key";
 function askedFrom(request: Request): Asked {
   const key = request.headers.get(OWNER_KEY_HEADER);
   const extras = new URL(request.url).searchParams.get("with");
-  return {
-    ...(key ? { key } : {}),
-    ...(extras ? { with: extras.split(",") } : {}),
-  };
+  return { key: key ?? undefined, with: extras?.split(",") };
 }
 
 const body = ({ output, added }: Answer) =>
   added ? { ...output, added } : output;
 
 /** GET for any capability that only reads: its input as parameters. */
-export async function getCapability(
+export function getCapability(
   kernel: Kernel,
   name: string,
   request: Request,
   /** Other names a parameter goes by, such as q for query. */
   also: Readonly<Record<string, string>> = {},
 ): Promise<Response> {
-  try {
+  return answering(async () => {
     const capability = kernel.get(name);
     const input = capability
       ? inputFrom(capability, new URL(request.url).searchParams, also)
@@ -134,40 +129,36 @@ export async function getCapability(
             Vary: "Accept",
           },
     });
-  } catch (error) {
-    return refusal(error);
-  }
+  });
 }
 
 /** POST for any capability: its input as JSON. */
-export async function postCapability(
+export function postCapability(
   kernel: Kernel,
   name: string,
   request: Request,
 ): Promise<Response> {
-  try {
+  return answering(async () => {
     const text = await request.text();
     if (text.length > MOST_SENT) {
       throw new CannotCall("input", "That is too much to send at once.");
     }
     const answer = await kernel.callByName(
       name,
-      readJson(text),
+      readBody(text),
       askedFrom(request),
     );
     return jsonResponse(body(answer), { headers: NEVER_STORED });
-  } catch (error) {
-    return refusal(error);
-  }
+  });
 }
 const MOST_SENT = 64_000;
 
-export function readJson(text: string): z.core.util.JSONType {
-  try {
-    return asJson.parse(JSON.parse(text || "{}"));
-  } catch {
+export function readBody(text: string): Json {
+  const body = readJson(text || "{}");
+  if (body === null) {
     throw new CannotCall("input", "Send JSON.");
   }
+  return body;
 }
 
 const BEAT_MS = 20_000;
@@ -191,7 +182,7 @@ export function liveResponse(
             controller.enqueue(encoder.encode(`data: ${text}\n\n`));
           }
         });
-        sending.catch((error: unknown) => {
+        sending.catch((error: Error) => {
           stop();
           controller.error(error);
         });
@@ -230,7 +221,7 @@ export function liveResponse(
 function watchCapability(
   kernel: Kernel,
   name: string,
-  input: Record<string, unknown>,
+  input: JsonObject,
   request: Request,
 ): Response {
   // Asked now, so a capability with nothing to watch says so as an error.

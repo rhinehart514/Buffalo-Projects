@@ -6,6 +6,7 @@ import { z } from "zod";
 import { hashKey, personOwner, WaitsForYes } from "./asks";
 import { defineCapability, whoIn, type Capability } from "./contract";
 import { fitOf } from "./fit";
+import type { JsonObject } from "./json";
 import { createMemoryKeep } from "./keep";
 import { createKernel } from "./kernel";
 import { means } from "./shape";
@@ -76,7 +77,7 @@ const lamp = defineCapability({
 });
 const all = [shops, sky, lamp];
 const kernel = () => createKernel({ capabilities: all });
-const steps = (spec: object) => {
+const steps = (spec: JsonObject) => {
   const { get, list } = kernel();
   return makeFromSteps(
     { name: "made", title: "Made", about: "Made.", by: "a stranger", ...spec },
@@ -195,7 +196,7 @@ describe("a person's yes", () => {
     const here = kernel();
     const waits = await here
       .call(lamp, { words: "Closed" })
-      .catch((error: unknown) => error);
+      .catch((error: Error) => error);
     expect(waits).toBeInstanceOf(WaitsForYes);
     // Asked again, it is the same question.
     await here.call(lamp, { words: "Closed" }).catch(() => undefined);

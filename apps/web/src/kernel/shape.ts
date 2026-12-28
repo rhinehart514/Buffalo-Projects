@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isObject, type Json } from "./json";
+
 /**
  * Reading a schema: what a field really is under its wrappers, what sits at a
  * path inside an answer, and which parts mean something other capabilities
@@ -52,7 +54,7 @@ export function kindOf(schema: Schema): Kind | null {
   return inner === schema ? null : (MEANINGS.get(inner)?.kind ?? null);
 }
 
-export function shapeOf(schema: Schema): Readonly<Record<string, Schema>> {
+export function fieldsOf(schema: Schema): Readonly<Record<string, Schema>> {
   const field = plain(schema);
   return field instanceof z.ZodObject ? field.shape : {};
 }
@@ -66,7 +68,7 @@ export function stepInto(schema: Schema, step: string): Schema | null {
   if (field instanceof z.ZodRecord) {
     return field.valueType;
   }
-  return shapeOf(field)[step] ?? null;
+  return fieldsOf(field)[step] ?? null;
 }
 
 export interface Port {
@@ -88,25 +90,28 @@ export function portsOf(
   if (field instanceof z.ZodArray) {
     return portsOf(field.element, [...path, "*"]);
   }
-  return Object.entries(shapeOf(field)).flatMap(([name, inner]) =>
+  return Object.entries(fieldsOf(field)).flatMap(([name, inner]) =>
     portsOf(inner, [...path, name]),
   );
 }
 
 /** What a capability must be given: the fields without a default. */
 export function neededFields(input: Schema): readonly string[] {
-  return Object.entries(shapeOf(input))
+  return Object.entries(fieldsOf(input))
     .filter(([, field]) => !z.safeParse(field, undefined).success)
     .map(([name]) => name);
 }
 
 /** The first value along a path, taking the first of any list. */
-export function firstAt(value: unknown, path: readonly string[]): unknown {
+export function firstAt(
+  value: Json | undefined,
+  path: readonly string[],
+): Json | undefined {
   let at = value;
   for (const step of path) {
     if (Array.isArray(at)) {
       at = at[step === "*" ? 0 : Number(step)];
-    } else if (at !== null && typeof at === "object") {
+    } else if (isObject(at)) {
       at = Object.entries(at).find(([name]) => name === step)?.[1];
     } else {
       return undefined;

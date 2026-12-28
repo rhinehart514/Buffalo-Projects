@@ -16,6 +16,7 @@ import {
   type Ctx,
 } from "./contract";
 import { addTo, type Added } from "./fit";
+import { sent, type Json } from "./json";
 import { createMemoryKeep, shelfFor, shelfId, type Keep } from "./keep";
 import { hasScope, type ActorGrant } from "./who";
 
@@ -28,7 +29,7 @@ export interface Used {
   readonly depth: number;
 }
 
-export interface Answer<O = Record<string, unknown>> {
+export interface Answer<O = z.output<z.ZodObject>> {
   readonly output: O;
   readonly used: readonly Used[];
   /** What other capabilities added, by name. The answer itself never changes. */
@@ -38,9 +39,9 @@ export interface Answer<O = Record<string, unknown>> {
 /** Who is asking, and what else they want on the answer. */
 export interface Asked {
   /** Proves an owner. A page holds it; it is never given to an agent. */
-  readonly key?: string;
+  readonly key?: string | undefined;
   /** Other capabilities to put beside each part of the answer they fit. */
-  readonly with?: readonly string[];
+  readonly with?: readonly string[] | undefined;
 }
 
 export interface Kernel {
@@ -52,9 +53,9 @@ export interface Kernel {
     asked?: Asked,
   ): Promise<Answer<z.output<O>>>;
   /** The same, for a caller that only has a name and unchecked input. */
-  callByName(name: string, input: unknown, asked?: Asked): Promise<Answer>;
+  callByName(name: string, input: Json, asked?: Asked): Promise<Answer>;
   /** Calls `changed` whenever this answer may be different. Null: it never is. */
-  watch(name: string, input: unknown, changed: () => void): (() => void) | null;
+  watch(name: string, input: Json, changed: () => void): (() => void) | null;
   /** What waits on whoever holds this key, or on the person signed in. */
   waiting(key?: string): Promise<readonly Ask[]>;
   watchWaiting(key: string | undefined, changed: () => void): () => void;
@@ -65,7 +66,7 @@ export interface Kernel {
 
 interface KernelOptions {
   readonly capabilities: readonly Capability[];
-  readonly today?: () => string;
+  readonly today?: (() => string) | undefined;
   readonly now?: () => Date;
   readonly keep?: Keep;
   /** Who is asking. One kernel serves one request. */
@@ -79,7 +80,7 @@ const MOST_NESTED = 6;
 
 function readInput<I extends z.ZodObject>(
   capability: Capability<I>,
-  raw: unknown,
+  raw: Json | z.input<I>,
 ): z.output<I> {
   const input = capability.input.safeParse(raw);
   if (input.success) {
@@ -167,7 +168,7 @@ export function createKernel({
 
   async function run<I extends z.ZodObject, O extends z.ZodObject>(
     capability: Capability<I, O>,
-    raw: unknown,
+    raw: Json | z.input<I>,
     used: Used[],
     depth: number,
     allowed?: Proof & { readonly yes?: true },
@@ -217,7 +218,7 @@ export function createKernel({
 
   async function answer<I extends z.ZodObject, O extends z.ZodObject>(
     capability: Capability<I, O>,
-    input: unknown,
+    input: Json | z.input<I>,
     asked: Asked = {},
   ): Promise<Answer<z.output<O>>> {
     const used: Used[] = [];
@@ -235,8 +236,11 @@ export function createKernel({
       : {
           output,
           used,
-          added: await addTo(capability, output, extras, (extra, given) =>
-            run(extra, given, used, 1),
+          added: await addTo(
+            capability,
+            sent(output),
+            extras,
+            async (extra, given) => sent(await run(extra, given, used, 1)),
           ),
         };
   }

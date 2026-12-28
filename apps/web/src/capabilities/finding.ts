@@ -8,7 +8,7 @@ import {
   KINDS,
   neededFields,
   portsOf,
-  shapeOf,
+  fieldsOf,
   type Kind,
 } from "@/kernel/shape";
 import { makeFromSteps, stepSchema } from "@/kernel/steps";
@@ -51,12 +51,14 @@ export function cardOf(
     title: capability.title,
     about: capability.about,
     effect: capability.effect,
-    takes: Object.entries(shapeOf(capability.input)).map(([field, schema]) => ({
-      field,
-      kind: kindOf(schema),
-      needed: needed.has(field),
-      about: z.globalRegistry.get(schema)?.description ?? null,
-    })),
+    takes: Object.entries(fieldsOf(capability.input)).map(
+      ([field, schema]) => ({
+        field,
+        kind: kindOf(schema),
+        needed: needed.has(field),
+        about: z.globalRegistry.get(schema)?.description ?? null,
+      }),
+    ),
     gives: portsOf(capability.output).map((port) => ({
       path: port.path.join(".").replaceAll("*", "0"),
       kind: port.kind,
@@ -67,16 +69,12 @@ export function cardOf(
         .map(({ field, path }) => `${field} from ${path.join(".")}`)
         .join(", "),
     })),
-    ...(whole
-      ? {
-          input: jsonObject.parse(
-            z.toJSONSchema(capability.input, { io: "input" }),
-          ),
-          output: jsonObject.parse(
-            z.toJSONSchema(capability.output, { io: "output" }),
-          ),
-        }
-      : {}),
+    input: whole
+      ? jsonObject.parse(z.toJSONSchema(capability.input, { io: "input" }))
+      : undefined,
+    output: whole
+      ? jsonObject.parse(z.toJSONSchema(capability.output, { io: "output" }))
+      : undefined,
   };
 }
 
@@ -111,7 +109,7 @@ export function findingCapabilities(kernel: () => Kernel) {
     run({ words, takes, gives, name }) {
       const all = kernel().list();
       const found = all.filter((capability) => {
-        const inputs = Object.values(shapeOf(capability.input)).map(kindOf);
+        const inputs = Object.values(fieldsOf(capability.input)).map(kindOf);
         return (
           (!name || capability.name === name) &&
           (!takes || inputs.includes(takes)) &&

@@ -3,12 +3,20 @@ import { z } from "zod";
 import { waitsSchema, WaitsForYes } from "./asks";
 import type { Capability, Ctx } from "./contract";
 import {
+  isNumber,
+  isObject,
+  isText,
+  sent,
+  type Json,
+  type JsonObject,
+} from "./json";
+import {
   firstAt,
   KINDS,
   kindOf,
   means,
   plain,
-  shapeOf,
+  fieldsOf,
   stepInto,
 } from "./shape";
 
@@ -88,7 +96,6 @@ const MOST_EACH = 20;
 const WHOLE = /^\$([A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9_]+)*)$/u;
 const INSIDE = /\{\$([A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9_]+)*)\}/gu;
 
-type Json = z.core.util.JSONType;
 type Schema = z.core.$ZodType;
 
 function inputSchema({ input }: ReadSteps): z.ZodObject {
@@ -117,13 +124,13 @@ function schemaAt(ref: string, known: ReadonlyMap<string, Schema>) {
 }
 
 function refsIn(value: Json): string[] {
-  if (typeof value === "string") {
+  if (isText(value)) {
     const whole = WHOLE.exec(value)?.[1];
     return whole
       ? [whole]
       : [...value.matchAll(INSIDE)].flatMap(([, ref]) => ref ?? []);
   }
-  return value !== null && typeof value === "object"
+  return Array.isArray(value) || isObject(value)
     ? Object.values(value).flatMap(refsIn)
     : [];
 }
@@ -137,7 +144,7 @@ interface Checked {
 
 /** Everything wrong at once, each with what would work; or the capability. */
 export function makeFromSteps(
-  raw: unknown,
+  raw: Json,
   lookup: (name: string) => Capability | null,
   names: readonly string[],
 ): Checked {
@@ -161,7 +168,7 @@ export function makeFromSteps(
   }
   const input = inputSchema(spec);
   const known = new Map<string, Schema>([
-    ...Object.entries(shapeOf(input)),
+    ...Object.entries(fieldsOf(input)),
     ["today", means("day", z.iso.date())],
   ]);
   let effect: Capability["effect"] = "reads";
@@ -196,7 +203,7 @@ export function makeFromSteps(
         problems.push(`${at}: ask for one yes at a time, without each.`);
       }
     }
-    const takes = shapeOf(capability.input);
+    const takes = fieldsOf(capability.input);
     for (const [name, value] of Object.entries(step.with)) {
       const target = takes[name];
       if (!target) {
@@ -205,8 +212,7 @@ export function makeFromSteps(
         );
         continue;
       }
-      const whole =
-        typeof value === "string" ? WHOLE.exec(value)?.[1] : undefined;
+      const whole = isText(value) ? WHOLE.exec(value)?.[1] : undefined;
       const source = whole ? schemaAt(whole, here) : null;
       if (!source) {
         continue;
@@ -272,31 +278,31 @@ export function makeFromSteps(
       about: spec.about,
       by: spec.by,
       effect,
-      ...(needs ? { needs } : {}),
+      needs,
       input,
       output: z.object(answer),
-      run: (given, ctx) => runSteps(spec, given, ctx, lookup),
+      run: (given, ctx) => runSteps(spec, sent(given), ctx, lookup),
     },
   };
 }
 
-type Values = ReadonlyMap<string, unknown>;
+type Values = ReadonlyMap<string, Json | undefined>;
 
-function valueAt(ref: string, values: Values): unknown {
+function valueAt(ref: string, values: Values): Json | undefined {
   const [root = "", ...path] = ref.split(".");
   return firstAt(values.get(root), path);
 }
 
 /** A value said inside a line of words. */
-function textOf(value: unknown): string {
-  if (typeof value === "string") {
+function textOf(value: Json | undefined): string {
+  if (isText(value)) {
     return value;
   }
   return value === null || value === undefined ? "" : JSON.stringify(value);
 }
 
-function fill(value: Json, values: Values): unknown {
-  if (typeof value === "string") {
+function fill(value: Json, values: Values): Json | undefined {
+  if (isText(value)) {
     const whole = WHOLE.exec(value)?.[1];
     return whole
       ? valueAt(whole, values)
@@ -305,11 +311,15 @@ function fill(value: Json, values: Values): unknown {
         );
   }
   if (Array.isArray(value)) {
-    return value.map((each) => fill(each, values));
+    return value.map((each) => fill(each, values) ?? null);
   }
-  return value !== null && typeof value === "object"
+  return isObject(value)
     ? Object.fromEntries(
-        Object.entries(value).map(([key, each]) => [key, fill(each, values)]),
+        Object.entries(value).map(([key, each]) => [
+          key,
+          // An answer's empty field, inside a list or an object, says nothing.
+          fill(each, values) ?? null,
+        ]),
       )
     : value;
 }
@@ -318,10 +328,8 @@ function holds(test: z.output<typeof testSchema>, values: Values): boolean {
   const have = fill(test.of, values);
   return (
     (test.is === undefined || have === test.is) &&
-    (test.over === undefined ||
-      (typeof have === "number" && have > test.over)) &&
-    (test.under === undefined ||
-      (typeof have === "number" && have < test.under)) &&
+    (test.over === undefined || (isNumber(have) && have > test.over)) &&
+    (test.under === undefined || (isNumber(have) && have < test.under)) &&
     (test.has === undefined ||
       JSON.stringify(have ?? "")
         .toLowerCase()
@@ -332,13 +340,13 @@ function holds(test: z.output<typeof testSchema>, values: Values): boolean {
 /** Steps that don't wait on each other run together. */
 async function runSteps(
   spec: ReadSteps,
-  given: Record<string, unknown>,
+  given: JsonObject,
   ctx: Ctx,
   lookup: (name: string) => Capability | null,
-): Promise<Record<string, unknown>> {
-  const done = new Map<string, Promise<unknown>>();
+): Promise<z.output<z.ZodObject>> {
+  const done = new Map<string, Promise<Json>>();
   const gather = async (refs: readonly string[]): Promise<Values> => {
-    const values = new Map<string, unknown>([
+    const values = new Map<string, Json | undefined>([
       ...Object.entries(given),
       ["today", ctx.today],
     ]);
@@ -353,12 +361,12 @@ async function runSteps(
     capability: Capability,
     step: ReadSteps["steps"][string],
     values: Values,
-  ) => {
+  ): Promise<Json> => {
     if (!step.only.every((test) => holds(test, values))) {
       return null;
     }
     try {
-      return await ctx.call(
+      const answer = await ctx.call(
         capability,
         Object.fromEntries(
           Object.entries(step.with).flatMap(([name, value]) => {
@@ -370,9 +378,10 @@ async function runSteps(
           }),
         ),
       );
+      return sent(answer);
     } catch (error) {
       if (error instanceof WaitsForYes) {
-        return { waits: error.waits };
+        return { waits: { ...error.waits } };
       }
       throw error;
     }
@@ -387,7 +396,7 @@ async function runSteps(
       step.each ?? "",
       ...step.only.map(({ of }) => of),
     ]);
-    const work = gather(refs).then(async (values) => {
+    const work = gather(refs).then(async (values): Promise<Json> => {
       if (step.each === undefined) {
         return one(capability, step, values);
       }
@@ -395,7 +404,7 @@ async function runSteps(
       return Promise.all(
         (Array.isArray(list) ? list : [])
           .slice(0, MOST_EACH)
-          .map(async (item: unknown) => ({
+          .map(async (item) => ({
             of: item,
             got: await one(capability, step, new Map(values).set("item", item)),
           })),

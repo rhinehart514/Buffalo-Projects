@@ -29,7 +29,7 @@ export function openKernel({ today, who = null }: Opened = {}): Kernel {
     capabilities: [...CAPABILITIES, ...findingCapabilities(() => kernel)],
     keep,
     who,
-    ...(today ? { today } : {}),
+    today,
   });
   return kernel;
 }

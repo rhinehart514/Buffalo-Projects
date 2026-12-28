@@ -10,9 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
-
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-type JsonObject = { [key: string]: Json };
+import { isObject, isText, type Json } from "@/kernel/json";
 
 export interface AutoField {
   readonly name: string;
@@ -23,8 +21,6 @@ export interface AutoField {
   readonly start: string;
 }
 
-const isObject = (value: Json | undefined): value is JsonObject =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
 /** askThem and wet_days, as a person writes them. */
 const said = (key: string) => {
   const words = key
@@ -34,11 +30,7 @@ const said = (key: string) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 const textOf = (value: Json) =>
-  value === null
-    ? "Not stated"
-    : typeof value === "string"
-      ? value
-      : JSON.stringify(value);
+  value === null ? "Not stated" : isText(value) ? value : JSON.stringify(value);
 const NAMES = ["name", "title", "headline", "label"];
 
 /** An answer drawn from its own shape, for a capability with no screen yet. */
@@ -66,7 +58,7 @@ function Part({ value }: { readonly value: Json }) {
       <span>{text}</span>
     );
   }
-  const name = NAMES.find((key) => typeof value[key] === "string");
+  const name = NAMES.find((key) => isText(value[key]));
   const rest = Object.entries(value).filter(
     ([key, each]) =>
       key !== name &&
@@ -79,7 +71,10 @@ function Part({ value }: { readonly value: Json }) {
       {name ? <strong>{textOf(value[name] ?? null)}</strong> : null}
       <dl>
         {rest.map(([key, each]) => (
-          <div key={key} data-deep={typeof each === "object" ? "" : undefined}>
+          <div
+            key={key}
+            data-deep={Array.isArray(each) || isObject(each) ? "" : undefined}
+          >
             <dt>{said(key)}</dt>
             <dd>
               <Part value={each} />
@@ -147,7 +142,7 @@ export function AutoView({
       const input = Object.fromEntries(
         fields.flatMap((field) => {
           const text = form.get(field.name);
-          return typeof text === "string" && text !== ""
+          return text && !(text instanceof File)
             ? [[field.name, readField(field, text)]]
             : [];
         }),

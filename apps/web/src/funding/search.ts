@@ -57,12 +57,7 @@ export const searchFundingMcpInputSchema = z
       .max(200)
       .optional()
       .describe("Words to match, e.g. 'food', 'clean energy', 'pre-seed'."),
-    kind: z
-      .enum(FUNDING_KINDS)
-      .optional()
-      .describe(
-        "Only this kind.",
-      ),
+    kind: z.enum(FUNDING_KINDS).optional().describe("Only this kind."),
     deadlineBefore: z.iso
       .date()
       .optional()
@@ -210,15 +205,17 @@ export async function answerFundingSearch(
   const split =
     amount === undefined ? null : splitByNeed(matches, amount, awardRange);
   const shown = split?.gives ?? matches;
-  return {
+  const answer = {
     ...about,
     programs: shown.slice(0, limit).map(toAgentProgram),
     total: shown.length,
-    ...(split && amount !== undefined
-      ? {
-          doesntSay: split.unsaid.map(toAgentProgram),
-          guidance: `These programs' own pages state ${sayNeed(amount)} or more, smallest limit first; doesntSay lists the ones to ask, and ${split.another.length} state only less or start higher. It is not a promise of the full amount; loans are paid back and investment takes a share. ${GUIDANCE}`,
-        }
-      : {}),
+  };
+  if (!split || amount === undefined) {
+    return answer;
+  }
+  return {
+    ...answer,
+    doesntSay: split.unsaid.map(toAgentProgram),
+    guidance: `These programs' own pages state ${sayNeed(amount)} or more, smallest limit first; doesntSay lists the ones to ask, and ${split.another.length} state only less or start higher. It is not a promise of the full amount; loans are paid back and investment takes a share. ${GUIDANCE}`,
   };
 }

@@ -2,7 +2,11 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { Timestamp, type Firestore } from "firebase-admin/firestore";
+import {
+  Timestamp,
+  type DocumentSnapshot,
+  type Firestore,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { keptFor, tooMuch, type Keep, type Kept } from "@/kernel/keep";
@@ -32,10 +36,7 @@ export function createFirestoreKeep(
     db()
       .collection(CAPABILITY_KEEP)
       .doc(createHash("sha256").update(id).digest("hex"));
-  const heldIn = (doc: {
-    readonly exists: boolean;
-    data(): unknown;
-  }): Kept<string> | null => {
+  const heldIn = (doc: DocumentSnapshot): Kept<string> | null => {
     if (!doc.exists) {
       return null;
     }

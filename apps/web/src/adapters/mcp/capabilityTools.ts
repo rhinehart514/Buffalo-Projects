@@ -3,17 +3,18 @@ import { z } from "zod";
 
 import { WaitsForYes, waitsSchema } from "@/kernel/asks";
 import type { Capability } from "@/kernel/contract";
+import { sent } from "@/kernel/json";
 import type { Kernel } from "@/kernel/kernel";
 
-const text = (value: object) => [
+const text = (value: z.output<z.ZodObject>) => [
   { type: "text" as const, text: JSON.stringify(value) },
 ];
 
 /** What an agent sees of each effect, said once for every capability. */
 const ANNOTATIONS = {
-  reads: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  keeps: { readOnlyHint: false, idempotentHint: false, openWorldHint: false },
-  acts: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
+  reads: { readOnlyHint: true, idempotentHint: true },
+  keeps: { readOnlyHint: false, idempotentHint: false },
+  acts: { readOnlyHint: false, idempotentHint: true },
 } as const;
 
 /**
@@ -46,13 +47,16 @@ export function registerCapabilityTool(
       outputSchema: acts ? z.object({ waits: waitsSchema }) : capability.output,
       annotations: {
         ...ANNOTATIONS[capability.effect],
-        ...(capability.outside ? { openWorldHint: true } : {}),
+        openWorldHint: capability.outside ?? capability.effect === "acts",
         destructiveHint: false,
       },
     },
     async (input) => {
       try {
-        const { output } = await kernel.callByName(capability.name, input);
+        const { output } = await kernel.callByName(
+          capability.name,
+          sent(input),
+        );
         return { content: text(output), structuredContent: output };
       } catch (error) {
         if (error instanceof WaitsForYes) {
