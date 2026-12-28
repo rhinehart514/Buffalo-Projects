@@ -14,12 +14,12 @@
 .date {
   margin: 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-hero);
   font-variant-numeric: normal;
   letter-spacing: var(--text-hero--letter-spacing);
   line-height: var(--text-hero--line-height);
-  word-spacing: var(--word-spacing-display);
 }
 
 .under,

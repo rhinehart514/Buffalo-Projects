@@ -197,7 +197,7 @@ async function peek(href: string) {
   await new Promise((resolve) => setTimeout(resolve, 400));
   return (
     <div className="grid gap-2">
-      <h2 className="font-display text-title">{href}</h2>
+      <h2 className="text-title font-medium">{href}</h2>
       <p className="text-body text-ink-2">
         The role&apos;s pay, place, source check and posting open here.
       </p>

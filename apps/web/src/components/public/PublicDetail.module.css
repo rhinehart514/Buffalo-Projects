@@ -10,14 +10,6 @@
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 3);
-  margin-bottom: calc(var(--spacing) * 3);
-}
-.eyebrow {
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-meta);
-  line-height: var(--leading-ui);
-  font-weight: var(--font-weight-medium);
 }
 .summary {
   max-width: calc(60 * var(--ch));
@@ -198,10 +190,9 @@
 }
 .asideTitle {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-title);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
   line-height: var(--leading-snug);

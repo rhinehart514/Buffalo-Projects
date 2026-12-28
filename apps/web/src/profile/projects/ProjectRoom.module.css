@@ -2,10 +2,7 @@
    today: the last twelve weeks on the left, what is ahead on the right. */
 
 .page {
-  min-height: calc(100svh - var(--layout-nav-offset));
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
-  background: var(--color-canvas);
 }
 
 .stack {
@@ -88,9 +85,9 @@
 
 /* On the page they are sections, so they open as "Ahead" does. */
 .ideaFunding h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   letter-spacing: var(--text-title--letter-spacing);

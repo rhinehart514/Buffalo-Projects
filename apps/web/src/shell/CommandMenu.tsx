@@ -26,9 +26,8 @@ import { Sheet } from "@/components/patterns/Sheet";
 import { Autocomplete } from "@/components/ui/Autocomplete";
 import { Input } from "@/components/ui/Input";
 import { Key } from "@/components/ui/Key";
-import { MagnifyingGlass, MapTrifold } from "@/icons";
+import { MagnifyingGlass } from "@/icons";
 import { useShellYours } from "@/profile/yourProjectsStore";
-import { MAP_PATH } from "@/search/view";
 
 /** One row of the menu: a place to go, or a search to run. */
 export interface CommandItem {
@@ -48,14 +47,14 @@ function useProjects(): CommandItem[] {
   }));
 }
 
-/** The places: Buffalo's, then the map, then yours. */
+/** The places: Buffalo's, then yours. */
 function usePlaces(): CommandItem[] {
   const signedIn = useSignedIn();
   const places = shellPlaces();
   const start = places.find((place) => place.key === "projects");
   const projects = useShellYours()?.projects.length ?? 0;
   const yours: CommandItem[] = signedIn
-    ? yourPlaces(projects).map((place) => ({
+    ? [...yourPlaces(projects), SAVED].map((place) => ({
         key: `go-${place.key}`,
         label: place.label,
         href: place.href,
@@ -87,11 +86,7 @@ function usePlaces(): CommandItem[] {
       href: place.href,
       icon: PLACE_ICONS[place.key],
     }));
-  return [
-    ...buffalo,
-    { key: "go-map", label: "Map", href: MAP_PATH, icon: MapTrifold },
-    ...yours,
-  ];
+  return [...buffalo, ...yours];
 }
 
 /**

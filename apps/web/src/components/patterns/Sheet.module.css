@@ -31,7 +31,7 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
 }
@@ -157,13 +157,12 @@
     calc(var(--spacing) * 6);
 }
 
-/* A sheet's title speaks like every other title: Cal Sans. */
+/* A sheet's title speaks like every other title. */
 .modalTitle {
   margin: 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
@@ -378,7 +377,7 @@
 }
 
 .day[aria-pressed="true"] > b {
-  color: var(--color-card);
+  color: var(--color-inverse);
 }
 
 /* Any later date: quiet words at the end of the section's name. */
@@ -458,7 +457,7 @@
 
 .chip[aria-pressed="true"] {
   background: var(--color-ink);
-  color: var(--color-card);
+  color: var(--color-inverse);
   font-weight: var(--font-weight-medium);
 }
 
@@ -760,7 +759,7 @@
 
 .chip.chip[aria-pressed="true"] {
   background: var(--color-ink);
-  color: var(--color-card);
+  color: var(--color-inverse);
 }
 
 /* "Still hiring: <role>" offered instead of a copy: it wraps, never spills. */

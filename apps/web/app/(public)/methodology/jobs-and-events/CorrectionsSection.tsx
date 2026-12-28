@@ -19,7 +19,7 @@ export function CorrectionsSection({
     >
       <h2
         id="corrections-heading"
-        className="font-display text-title leading-snug tracking-display text-ink"
+        className="text-title leading-snug font-medium text-ink"
       >
         Corrections
       </h2>

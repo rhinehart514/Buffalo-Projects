@@ -4,7 +4,7 @@ import styles from "./About.module.css";
 import { publicPage } from "./publicPage";
 
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -57,17 +57,16 @@ export default function AboutPage() {
   return (
     <DetailPage
       trail={[{ label: "Buffalo Projects", href: "/" }, { label: "About" }]}
+      head={{
+        title: "About Buffalo Projects",
+        lede: "Buffalo Projects is for building things in Buffalo. Keep your project here, private to you and checked every night, next to the jobs, events, organizations and funding open in Buffalo and WNY. Every listing links to its source. On Tuesday nights, people building things meet at 469 Franklin, which is independently operated.",
+      }}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <article>
-        <DetailHead
-          title="About Buffalo Projects"
-          lede="Buffalo Projects is for building things in Buffalo. Keep your project here, private to you and checked every night, next to the jobs, events, organizations and funding open in Buffalo and WNY. Every listing links to its source. On Tuesday nights, people building things meet at 469 Franklin, which is independently operated."
-        />
-
         <div className={styles["story"]}>
           <section id="free">
             <h2>Free for the person</h2>

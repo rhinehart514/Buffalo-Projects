@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-live";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 const linkClass = `bp-hover-link text-control text-ink-2 hover:text-ink ${focusRing}`;
 
 /** A footer row: tight under a pointer, 44 high under a finger. */
@@ -78,19 +78,20 @@ export function PublicShellFooter() {
   return (
     <footer
       data-public-shell-footer
-      className="bp-system bg-canvas text-ink print:hidden"
+      data-ground="night"
+      className="print:hidden"
     >
-      <div className="mx-auto grid max-w-295 gap-8 px-6 py-6 sm:px-6 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-6">
+      <div className="grid gap-10 px-(--page-gutter) py-12 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start">
         <div className="grid content-start gap-3">
           <Link
             href={home}
             data-brand-link
             className={cn(
-              "inline-flex min-h-11 w-fit items-center gap-3 rounded-control text-body font-medium tracking-display text-ink",
+              "inline-flex min-h-11 w-fit items-center gap-3 rounded-control text-lede font-semibold tracking-display text-ink",
               focusRing,
             )}
           >
-            <BuffaloProjectsMark className="size-8" />
+            <BuffaloProjectsMark />
             <span>Buffalo Projects</span>
           </Link>
           <FooterAccount pathname={pathname} />

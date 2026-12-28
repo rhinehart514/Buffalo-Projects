@@ -12,13 +12,14 @@ import styles from "./EventWeek.module.css";
 import type { WeekBrowsing } from "./WeekCards";
 import { WeekDayList } from "./WeekDayList";
 import { WeekGrid } from "./WeekGrid";
-import { WeekHead } from "./WeekHead";
+import { WeekHead, WeekTools } from "./WeekHead";
 import { WeekInspector } from "./WeekInspector";
 import { PLAIN_WEEK, useWeekState, type WeekState } from "./weekState";
 
 import { Link } from "@/components/common/Link";
 import { Empty } from "@/components/patterns/Empty";
 import type { SourceStampProps } from "@/components/patterns/PageHead";
+import { PageSheet } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { LookedForBeacon } from "@/demand/LookedForBeacon";
 import { useBuffaloClock } from "@/events/useBuffaloClock";
@@ -140,54 +141,60 @@ function WeekBody({
     >
       <WeekHead
         shown={shown}
-        state={state}
-        clock={clock}
-        weekStart={later ? week.start : null}
+        query={state.query}
         calendarPath={calendarPath}
         mapPath={mapPath}
         stamp={stamp}
-        newCount={newCount}
       />
-      {/* Only this week was searched, so one match is an answer. */}
-      {later || when !== null || only !== null ? null : (
-        <LookedForBeacon
-          kind="event"
-          query={query}
-          results={shown.empty ? 0 : Number.POSITIVE_INFINITY}
-        />
-      )}
-      {shown.empty ? (
-        <NothingShown
+      <PageSheet>
+        <WeekTools
           shown={shown}
           state={state}
-          narrowed={when !== null}
-          mapPath={mapPath}
+          clock={clock}
+          weekStart={later ? week.start : null}
+          newCount={newCount}
         />
-      ) : (
-        <div className={styles["board"]}>
-          <WeekGrid
-            shown={shown}
-            today={today}
-            nowMinutes={clock.minutes}
-            browsing={browsing}
+        {/* Only this week was searched, so one match is an answer. */}
+        {later || when !== null || only !== null ? null : (
+          <LookedForBeacon
+            kind="event"
+            query={query}
+            results={shown.empty ? 0 : Number.POSITIVE_INFINITY}
           />
-          <WeekDayList
+        )}
+        {shown.empty ? (
+          <NothingShown
             shown={shown}
-            today={today}
-            dayParam={state.dayParam}
-            onDay={state.setDay}
-            browsing={browsing}
+            state={state}
+            narrowed={when !== null}
+            mapPath={mapPath}
           />
-          {picked ? (
-            <WeekInspector
-              card={picked}
-              week={week}
+        ) : (
+          <div className={styles["board"]}>
+            <WeekGrid
               shown={shown}
-              onClose={() => setSelected(null)}
+              today={today}
+              nowMinutes={clock.minutes}
+              browsing={browsing}
             />
-          ) : null}
-        </div>
-      )}
+            <WeekDayList
+              shown={shown}
+              today={today}
+              dayParam={state.dayParam}
+              onDay={state.setDay}
+              browsing={browsing}
+            />
+            {picked ? (
+              <WeekInspector
+                card={picked}
+                week={week}
+                shown={shown}
+                onClose={() => setSelected(null)}
+              />
+            ) : null}
+          </div>
+        )}
+      </PageSheet>
     </div>
   );
 }

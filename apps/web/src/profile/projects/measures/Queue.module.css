@@ -33,9 +33,9 @@
 .headline {
   margin: calc(var(--spacing) * 1) 0 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-title);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-title--line-height);
@@ -184,7 +184,7 @@
   min-height: 13.5rem;
   padding: calc(var(--spacing) * 5);
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-stack);
   transform: translateY(calc(var(--depth) * var(--spacing) * 3))
     scale(calc(1 - var(--depth) * 0.05));
@@ -255,9 +255,8 @@
   overflow: hidden;
   margin: 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);

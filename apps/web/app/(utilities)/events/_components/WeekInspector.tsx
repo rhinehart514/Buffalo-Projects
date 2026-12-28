@@ -42,7 +42,7 @@ function usePlacement(
     const card = [
       ...document.querySelectorAll<HTMLElement>("[data-selected]"),
     ].find((element) => element.getBoundingClientRect().width > 0);
-    const bar = document.querySelector("[data-page-bar]");
+    const bar = document.querySelector("[data-page-cover]");
     const firstDay = document.querySelector("[data-day-head]");
     const board = firstDay?.closest("[role=region]")?.parentElement;
     setPlacement(

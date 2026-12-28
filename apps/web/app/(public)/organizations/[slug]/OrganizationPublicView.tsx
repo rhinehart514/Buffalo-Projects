@@ -4,11 +4,7 @@ import { EventMonths } from "./EventMonths";
 import styles from "./OrganizationRecord.module.css";
 
 import { Link } from "@/components/common/Link";
-import {
-  DetailHead,
-  DetailPage,
-  DetailSection,
-} from "@/components/patterns/Detail";
+import { DetailPage, DetailSection } from "@/components/patterns/Detail";
 import type { PageFigure } from "@/components/patterns/PageHead";
 import { ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
@@ -530,52 +526,56 @@ export function OrganizationPublicView({
         { label: organization.displayName },
       ]}
       side={side}
-    >
-      {townPhoto ? null : <p className={styles["kind"]}>{mark}</p>}
-      <DetailHead
-        title={organization.displayName}
-        figures={organizationFigures({
+      head={{
+        title: organization.displayName,
+        figures: organizationFigures({
           openRoles: jobs.length,
           newThisWeek: jobs.filter((job) => newIds.has(job.recordId)).length,
-        })}
-      >
-        <TeamAbout>{lede}</TeamAbout>
-        <ul className={styles["pulse"]}>
-          {pulse.lines.map((line) => (
-            <li key={line.key}>
-              {line.href ? (
-                <a className={styles["pulseLead"]} href={line.href}>
-                  {line.lead}
-                </a>
-              ) : (
-                <strong className={styles["pulseLead"]}>{line.lead}</strong>
-              )}
-              {line.detail ? ` ${line.detail}` : null}
-            </li>
-          ))}
-        </ul>
-        <p className={styles["provenance"]}>
-          {checked ? (
-            <span
-              className={styles["liveDot"]}
-              data-fresh={checked.fresh}
-              aria-hidden="true"
+        }),
+        more: (
+          <>
+            <TeamAbout>{lede}</TeamAbout>
+            <ul className={styles["pulse"]}>
+              {pulse.lines.map((line) => (
+                <li key={line.key}>
+                  {line.href ? (
+                    <a className={styles["pulseLead"]} href={line.href}>
+                      {line.lead}
+                    </a>
+                  ) : (
+                    <strong className={styles["pulseLead"]}>{line.lead}</strong>
+                  )}
+                  {line.detail ? ` ${line.detail}` : null}
+                </li>
+              ))}
+            </ul>
+            <p className={styles["provenance"]}>
+              {checked ? (
+                <span
+                  className={styles["liveDot"]}
+                  data-fresh={checked.fresh}
+                  aria-hidden="true"
+                />
+              ) : null}
+              {/* The claim beside the name already says nobody confirmed it. */}
+              {claimable ? "Built from public listings." : pulse.standsBehind}
+              {checked
+                ? ` Read ${checked.label}${checked.fresh ? "" : `, ${pulse.checked?.ago ?? ""}`}.`
+                : ""}
+            </p>
+            <SinceVisit
+              recordKey={`organization:${organization.slug}`}
+              events={sinceEvents}
+              className={styles["since"]}
+              listClassName={styles["sinceList"]}
             />
-          ) : null}
-          {/* The claim beside the name already says nobody confirmed it. */}
-          {claimable ? "Built from public listings." : pulse.standsBehind}
-          {checked
-            ? ` Read ${checked.label}${checked.fresh ? "" : `, ${pulse.checked?.ago ?? ""}`}.`
-            : ""}
-        </p>
-        <SinceVisit
-          recordKey={`organization:${organization.slug}`}
-          events={sinceEvents}
-          className={styles["since"]}
-          listClassName={styles["sinceList"]}
-        />
-        {moves}
-      </DetailHead>
+            {moves}
+          </>
+        ),
+      }}
+    >
+      {townPhoto ? null : <p className={styles["kind"]}>{mark}</p>}
+
       {aroundTheReader ? (
         <YouAndOrganization
           slug={organization.slug}
@@ -826,7 +826,7 @@ export function OrganizationPublicView({
     <>
       {townPhoto ? (
         <div className={styles["banner"]}>
-          <PlaceBand photo={townPhoto} size="cover" mark={mark} />
+          <PlaceBand photo={townPhoto} mark={mark} />
         </div>
       ) : null}
       {page}

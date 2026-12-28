@@ -19,7 +19,8 @@ import { Code, CodeBlock, DocSection, inlineLink, prose } from "./parts";
 import { ReportListing } from "./ReportListing";
 
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import type { DetailHead} from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
 import {
@@ -113,24 +114,19 @@ function ClientSteps({ url, label }: { url: string; label?: string }) {
   );
 }
 
-function Hero() {
-  return (
-    <section className="pb-4">
-      <p className="eyebrow mb-3">Developers</p>
-      <DetailHead
-        title="Build with Buffalo jobs and events."
-        lede="Current openings and events across Buffalo and Western New York, from a JSON API, open CSV files and one MCP server for agents. No key and no account."
-      >
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink render={<a href="#quickstart" />}>Quickstart</ButtonLink>
-          <ButtonLink render={<a href="#limits" />} variant="secondary">
-            Data quality and limits
-          </ButtonLink>
-        </div>
-      </DetailHead>
-    </section>
-  );
-}
+const HEAD: DetailHead = {
+  title: "Build with Buffalo jobs and events.",
+  eyebrow: "Developers",
+  lede: "Current openings and events across Buffalo and Western New York, from a JSON API, open CSV files and one MCP server for agents. No key and no account.",
+  more: (
+    <div className="flex flex-wrap gap-3">
+      <ButtonLink render={<a href="#quickstart" />}>Quickstart</ButtonLink>
+      <ButtonLink render={<a href="#limits" />} variant="secondary">
+        Data quality and limits
+      </ButtonLink>
+    </div>
+  ),
+};
 
 function Surfaces() {
   return (
@@ -697,7 +693,7 @@ function AccountTools() {
         <div className="py-12">
           <span id="auth" aria-hidden="true" className="block scroll-mt-24" />
           <p className="eyebrow">Your account</p>
-          <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
+          <h2 className="mt-2 text-title leading-snug font-medium text-ink">
             Your projects, from your own tools.
           </h2>
           <p className={cn("mt-5", prose)}>
@@ -750,7 +746,7 @@ function AccountTools() {
         <div className="grid gap-8 py-12">
           <div>
             <p className="eyebrow">Privacy</p>
-            <h2 className="mt-2 font-display text-title leading-snug tracking-display text-ink">
+            <h2 className="mt-2 text-title leading-snug font-medium text-ink">
               Your account and your work.
             </h2>
           </div>
@@ -778,8 +774,8 @@ export function DevelopersScreen() {
         { label: "Buffalo Projects", href: "/" },
         { label: "Developers" },
       ]}
+      head={HEAD}
     >
-      <Hero />
       <Surfaces />
       <Quickstart />
       <McpSetup />

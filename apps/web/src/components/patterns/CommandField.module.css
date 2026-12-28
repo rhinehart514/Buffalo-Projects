@@ -33,7 +33,7 @@
   padding: calc(var(--spacing) * 1);
   border: 1px solid transparent;
   border-radius: var(--radius-menu);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   list-style: none;
 }

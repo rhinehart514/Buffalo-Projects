@@ -5,7 +5,7 @@ import { CorrectionsSection } from "./CorrectionsSection";
 import { publicPage } from "./publicPage";
 
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -63,20 +63,21 @@ export default function MethodologyPage() {
         { label: "Buffalo Projects", href: "/" },
         { label: "Methodology" },
       ]}
+      head={{
+        title: "How Buffalo Projects publishes jobs and events",
+        eyebrow: (
+          <p className="mb-3 text-control font-medium text-ink-2">
+            Methodology · Updated October 26, 2026
+          </p>
+        ),
+        lede: "Every public fact should be traceable to a credited source. Missing facts stay missing, and thin pages are kept out of the sitemap.",
+      }}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <article>
-        <p className="mb-3 text-control font-medium text-ink-2">
-          Methodology · Updated October 26, 2026
-        </p>
-        <DetailHead
-          title="How Buffalo Projects publishes jobs and events"
-          lede="Every public fact should be traceable to a credited source. Missing facts stay missing, and thin pages are kept out of the sitemap."
-        />
-
         <ol className="space-y-2">
           {steps.map(([title, description], index) => (
             <li
@@ -93,7 +94,7 @@ export default function MethodologyPage() {
         </ol>
 
         <section id="coverage" className="mt-16 text-ink-2">
-          <h2 className="font-display text-title leading-snug tracking-display text-ink">
+          <h2 className="text-title leading-snug font-medium text-ink">
             Which jobs we cover
           </h2>
           <p className="mt-4">
@@ -170,7 +171,7 @@ export default function MethodologyPage() {
         <CorrectionsSection entries={correctionLog()} />
 
         <section className="mt-16 text-ink-2">
-          <h2 className="font-display text-title leading-snug tracking-display text-ink">
+          <h2 className="text-title leading-snug font-medium text-ink">
             Limits
           </h2>
           <p className="mt-4">
@@ -192,7 +193,7 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mt-16 text-control text-ink-2">
-          <h2 className="font-display text-title leading-snug tracking-display text-ink">
+          <h2 className="text-title leading-snug font-medium text-ink">
             Map credits
           </h2>
           <p className="mt-3">

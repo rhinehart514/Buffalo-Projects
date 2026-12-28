@@ -42,6 +42,7 @@ import type { Want } from "@/builders/wants";
 import { Link } from "@/components/common/Link";
 import { CommandField } from "@/components/patterns/CommandField";
 import { PageBar } from "@/components/patterns/Instrument";
+import { PageSheet } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
@@ -797,273 +798,280 @@ export function ProjectsHome({
           )
         }
       />
-      <div className={styles["body"]}>
-        {uid ? <TeamJoin /> : null}
-        {phone && all.length > PHONE_FILTER_FROM ? filter : null}
-        {deciding ? (
-          <p className={styles["note"]} role="status">
-            Opening your projects…
-          </p>
-        ) : null}
-        {open && !deciding ? (
-          <section
-            id="add-project"
-            className={styles["add"]}
-            data-picking={picking ? "" : undefined}
-            data-starting={starting ? "" : undefined}
-            aria-label={starting ? undefined : "Start a project"}
-            aria-labelledby={starting ? "start-title" : undefined}
-          >
-            {picking && repos.status === "ready" ? (
-              <section className={styles["pick"]} aria-labelledby="pick-repos">
-                <div className={styles["pickHead"]}>
-                  <h2 id="pick-repos" className={styles["pickTitle"]}>
-                    Your repositories
+      <PageSheet>
+        <div className={styles["body"]}>
+          {uid ? <TeamJoin /> : null}
+          {phone && all.length > PHONE_FILTER_FROM ? filter : null}
+          {deciding ? (
+            <p className={styles["note"]} role="status">
+              Opening your projects…
+            </p>
+          ) : null}
+          {open && !deciding ? (
+            <section
+              id="add-project"
+              className={styles["add"]}
+              data-picking={picking ? "" : undefined}
+              data-starting={starting ? "" : undefined}
+              aria-label={starting ? undefined : "Start a project"}
+              aria-labelledby={starting ? "start-title" : undefined}
+            >
+              {picking && repos.status === "ready" ? (
+                <section
+                  className={styles["pick"]}
+                  aria-labelledby="pick-repos"
+                >
+                  <div className={styles["pickHead"]}>
+                    <h2 id="pick-repos" className={styles["pickTitle"]}>
+                      Your repositories
+                    </h2>
+                    <p className={styles["note"]}>
+                      Each ticked one becomes its own project, measured from its
+                      commits. Untick any that aren’t yours to measure.
+                    </p>
+                  </div>
+                  <RepoPicker
+                    candidates={repos.list}
+                    startTicked
+                    adding={addingRepos}
+                    onAdd={(names) => void addRepos(names)}
+                  />
+                </section>
+              ) : null}
+              {picking ? (
+                <p className={styles["or"]}>Or start from an idea or a link</p>
+              ) : null}
+              {starting ? (
+                <div className={styles["startHead"]}>
+                  <h2 id="start-title" className={styles["pickTitle"]}>
+                    Start your first project
                   </h2>
-                  <p className={styles["note"]}>
-                    Each ticked one becomes its own project, measured from its
-                    commits. Untick any that aren’t yours to measure.
+                  <p className={styles["startNote"]}>
+                    A sentence is enough. Paste a GitHub repository or a site
+                    and we check it now. Only you see it until you share it.
                   </p>
                 </div>
-                <RepoPicker
-                  candidates={repos.list}
-                  startTicked
-                  adding={addingRepos}
-                  onAdd={(names) => void addRepos(names)}
+              ) : null}
+              <form className={styles["ask"]} onSubmit={submit}>
+                <Input
+                  ref={field}
+                  name="said"
+                  value={said}
+                  onChange={(event) => setSaid(event.target.value)}
+                  aria-label="What you’re building in a sentence, or a repository or site address"
+                  placeholder="e.g. a delivery app for Buffalo bakeries"
+                  // The shell gives / to this field instead of its filter.
+                  data-shell-bar=""
+                  maxLength={500}
+                  autoComplete="off"
                 />
-              </section>
-            ) : null}
-            {picking ? (
-              <p className={styles["or"]}>Or start from an idea or a link</p>
-            ) : null}
-            {starting ? (
-              <div className={styles["startHead"]}>
-                <h2 id="start-title" className={styles["pickTitle"]}>
-                  Start your first project
-                </h2>
-                <p className={styles["startNote"]}>
-                  A sentence is enough. Paste a GitHub repository or a site and
-                  we check it now. Only you see it until you share it.
-                </p>
-              </div>
-            ) : null}
-            <form className={styles["ask"]} onSubmit={submit}>
-              <Input
-                ref={field}
-                name="said"
-                value={said}
-                onChange={(event) => setSaid(event.target.value)}
-                aria-label="What you’re building in a sentence, or a repository or site address"
-                placeholder="e.g. a delivery app for Buffalo bakeries"
-                // The shell gives / to this field instead of its filter.
-                data-shell-bar=""
-                maxLength={500}
-                autoComplete="off"
-              />
-              <Button
-                type="submit"
-                disabled={keeping}
-                status={readingAddress ? "pending" : "idle"}
-                widest="Checking"
-              >
-                {readingAddress ? "Checking" : "Start"}
-              </Button>
-              {starting ? null : (
-                <div
-                  className={styles["ways"]}
-                  role="group"
-                  aria-label="Add from"
+                <Button
+                  type="submit"
+                  disabled={keeping}
+                  status={readingAddress ? "pending" : "idle"}
+                  widest="Checking"
                 >
-                  {WAYS.filter(
-                    (item) =>
-                      item.way !== "idea" &&
-                      !(picking && item.way === "github"),
-                  ).map((item) => (
-                    <Button
-                      key={item.way}
-                      type="button"
-                      variant={way === item.way ? "secondary" : "ghost"}
-                      size="xs"
-                      aria-pressed={way === item.way}
-                      aria-label={item.label}
-                      onClick={() => setWay(way === item.way ? null : item.way)}
-                    >
-                      {item.icon}
-                      {item.short}
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </form>
-            <p className={styles["startNote"]} role="status">
-              {readingAddress
-                ? "Checking its last twelve weeks. This takes up to half a minute."
-                : null}
-            </p>
-            {starting && onBring ? (
-              <AgentWay
-                wants={yourWants.wants ?? wants}
-                onWants={(next) => {
-                  yourWants.keep(next);
-                  onWants?.(next);
-                }}
-                onPaste={() => {
-                  onWants?.([...(yourWants.wants ?? wants)]);
-                  onBring();
-                }}
-              />
-            ) : null}
-            {way !== null ? (
-              <div className={styles["import"]}>
-                <ImportPanel
-                  signedIn={Boolean(uid)}
-                  ready={yours.status === "ready"}
-                  repos={repos}
-                  adding={addingRepos}
-                  onRepos={(names) => void addRepos(names)}
-                  github={!picking}
-                  focus={way}
-                  onAddress={addAddress}
-                  onClose={() => setWay(null)}
-                />
-              </div>
-            ) : null}
-          </section>
-        ) : null}
-
-        {yours.status === "failed" ? (
-          <p className={styles["note"]} role="status">
-            {whyFailed(yours.error)}{" "}
-            <Button variant="link" size="xs" onClick={() => void load()}>
-              Try again
-            </Button>
-          </p>
-        ) : null}
-        {reading ? <BoardWaiting uid={uid} /> : null}
-        <JoinRequests />
-        {first && !adding && projects.length === 1 ? (
-          <>
-            {/* With nothing waiting, its one step below is the move. */}
-            {queue?.length ? <Queue uid={uid} items={queue} /> : null}
-            {ahead}
-          </>
-        ) : null}
-        {first && !adding ? (
-          <FirstStep
-            key={first.project.id}
-            item={first}
-            onAdded={() => {
-              setLanded(first.project.id);
-              void load();
-            }}
-            onDone={() => setLanded(null)}
-          />
-        ) : null}
-        {projects.length > (first && !adding ? 1 : 0) ? (
-          <ProjectsTable
-            handle={table}
-            uid={uid}
-            queue={queue}
-            ahead={ahead}
-            view={view}
-            narrowed={
-              view.kind === "quiet" || view.kind === "moving" ? (
-                <>
-                  {view.kind === "quiet"
-                    ? `Showing projects quiet ${view.days} days or more.`
-                    : "Showing projects moving this week."}{" "}
-                  <Button
-                    variant="link"
-                    size="xs"
-                    onClick={() => setView({ kind: "all" })}
-                  >
-                    Show all
-                  </Button>
-                </>
-              ) : null
-            }
-            since={lookedAt}
-            onAdd={() => openAdd()}
-            onDelete={(item) => deleteWithUndo(item.project)}
-            onBackBurner={toBackBurner}
-            onTeam={moveToTeam}
-            around={around}
-            projects={projects}
-            readings={readings}
-            onRetry={() =>
-              void readMeasures(projects.map((item) => item.project.id))
-            }
-          />
-        ) : null}
-        {projectsRead.value?.stopsAt ? (
-          <p className={styles["note"]}>
-            Only {projectsRead.value.stopsAt} of your projects show here. The
-            rest are still saved, and each opens at its own link.
-          </p>
-        ) : null}
-        {askingWants ? (
-          <div className={styles["wants"]}>
-            <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
-          </div>
-        ) : null}
-        {backBurner.length ? (
-          <p className={styles["note"]}>
-            Back burner:{" "}
-            {backBurner.map((item, index) => (
-              <span key={item.project.id}>
-                {index ? ", " : null}
-                <Link href={item.project.path}>{item.project.name}</Link>
-              </span>
-            ))}
-          </p>
-        ) : null}
-        {all.length && !askingWants && yourWants.wants?.length ? (
-          <div className={styles["around"]}>
-            <WantsRoute
-              key={lead?.project.id}
-              yours={yourWants}
-              projectId={lead?.project.id ?? null}
-              from={from}
-              today={today}
-              around={around}
-            />
-          </div>
-        ) : all.length || starting ? (
-          <AroundYou around={around} className={styles["around"]} />
-        ) : null}
-        <LastCheckIn steps={waiting?.lastCheckIn ?? []} />
-        <Delivered lines={waiting?.delivered ?? []} />
-        {uid && !reading ? (
-          <Collapsible.Root
-            className={styles["team"]}
-            defaultOpen={teamInAddress() !== null}
-          >
-            <Collapsible.Trigger
-              render={
-                <Button variant="ghost" className={styles["teamLine"]}>
-                  <CaretRight size={12} aria-hidden="true" />
-                  Teams
-                  <span className={styles["teamNote"]}>
-                    Start one, invite people, choose which projects they see
-                  </span>
+                  {readingAddress ? "Checking" : "Start"}
                 </Button>
+                {starting ? null : (
+                  <div
+                    className={styles["ways"]}
+                    role="group"
+                    aria-label="Add from"
+                  >
+                    {WAYS.filter(
+                      (item) =>
+                        item.way !== "idea" &&
+                        !(picking && item.way === "github"),
+                    ).map((item) => (
+                      <Button
+                        key={item.way}
+                        type="button"
+                        variant={way === item.way ? "secondary" : "ghost"}
+                        size="xs"
+                        aria-pressed={way === item.way}
+                        aria-label={item.label}
+                        onClick={() =>
+                          setWay(way === item.way ? null : item.way)
+                        }
+                      >
+                        {item.icon}
+                        {item.short}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </form>
+              <p className={styles["startNote"]} role="status">
+                {readingAddress
+                  ? "Checking its last twelve weeks. This takes up to half a minute."
+                  : null}
+              </p>
+              {starting && onBring ? (
+                <AgentWay
+                  wants={yourWants.wants ?? wants}
+                  onWants={(next) => {
+                    yourWants.keep(next);
+                    onWants?.(next);
+                  }}
+                  onPaste={() => {
+                    onWants?.([...(yourWants.wants ?? wants)]);
+                    onBring();
+                  }}
+                />
+              ) : null}
+              {way !== null ? (
+                <div className={styles["import"]}>
+                  <ImportPanel
+                    signedIn={Boolean(uid)}
+                    ready={yours.status === "ready"}
+                    repos={repos}
+                    adding={addingRepos}
+                    onRepos={(names) => void addRepos(names)}
+                    github={!picking}
+                    focus={way}
+                    onAddress={addAddress}
+                    onClose={() => setWay(null)}
+                  />
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
+          {yours.status === "failed" ? (
+            <p className={styles["note"]} role="status">
+              {whyFailed(yours.error)}{" "}
+              <Button variant="link" size="xs" onClick={() => void load()}>
+                Try again
+              </Button>
+            </p>
+          ) : null}
+          {reading ? <BoardWaiting uid={uid} /> : null}
+          <JoinRequests />
+          {first && !adding && projects.length === 1 ? (
+            <>
+              {/* With nothing waiting, its one step below is the move. */}
+              {queue?.length ? <Queue uid={uid} items={queue} /> : null}
+              {ahead}
+            </>
+          ) : null}
+          {first && !adding ? (
+            <FirstStep
+              key={first.project.id}
+              item={first}
+              onAdded={() => {
+                setLanded(first.project.id);
+                void load();
+              }}
+              onDone={() => setLanded(null)}
+            />
+          ) : null}
+          {projects.length > (first && !adding ? 1 : 0) ? (
+            <ProjectsTable
+              handle={table}
+              uid={uid}
+              queue={queue}
+              ahead={ahead}
+              view={view}
+              narrowed={
+                view.kind === "quiet" || view.kind === "moving" ? (
+                  <>
+                    {view.kind === "quiet"
+                      ? `Showing projects quiet ${view.days} days or more.`
+                      : "Showing projects moving this week."}{" "}
+                    <Button
+                      variant="link"
+                      size="xs"
+                      onClick={() => setView({ kind: "all" })}
+                    >
+                      Show all
+                    </Button>
+                  </>
+                ) : null
+              }
+              since={lookedAt}
+              onAdd={() => openAdd()}
+              onDelete={(item) => deleteWithUndo(item.project)}
+              onBackBurner={toBackBurner}
+              onTeam={moveToTeam}
+              around={around}
+              projects={projects}
+              readings={readings}
+              onRetry={() =>
+                void readMeasures(projects.map((item) => item.project.id))
               }
             />
-            <Collapsible.Panel>
-              <TeamPanel
-                key={teamMoves}
-                // Only an owner puts a project in a team.
-                projects={all
-                  .filter((item) => item.role === "owner")
-                  .map((item) => ({
-                    id: item.project.id,
-                    name: item.project.name,
-                  }))}
+          ) : null}
+          {projectsRead.value?.stopsAt ? (
+            <p className={styles["note"]}>
+              Only {projectsRead.value.stopsAt} of your projects show here. The
+              rest are still saved, and each opens at its own link.
+            </p>
+          ) : null}
+          {askingWants ? (
+            <div className={styles["wants"]}>
+              <WantsAsk key={String(yourWants.asking)} yours={yourWants} />
+            </div>
+          ) : null}
+          {backBurner.length ? (
+            <p className={styles["note"]}>
+              Back burner:{" "}
+              {backBurner.map((item, index) => (
+                <span key={item.project.id}>
+                  {index ? ", " : null}
+                  <Link href={item.project.path}>{item.project.name}</Link>
+                </span>
+              ))}
+            </p>
+          ) : null}
+          {all.length && !askingWants && yourWants.wants?.length ? (
+            <div className={styles["around"]}>
+              <WantsRoute
+                key={lead?.project.id}
+                yours={yourWants}
+                projectId={lead?.project.id ?? null}
+                from={from}
+                today={today}
+                around={around}
               />
-            </Collapsible.Panel>
-          </Collapsible.Root>
-        ) : null}
-      </div>
+            </div>
+          ) : all.length || starting ? (
+            <AroundYou around={around} className={styles["around"]} />
+          ) : null}
+          <LastCheckIn steps={waiting?.lastCheckIn ?? []} />
+          <Delivered lines={waiting?.delivered ?? []} />
+          {uid && !reading ? (
+            <Collapsible.Root
+              className={styles["team"]}
+              defaultOpen={teamInAddress() !== null}
+            >
+              <Collapsible.Trigger
+                render={
+                  <Button variant="ghost" className={styles["teamLine"]}>
+                    <CaretRight size={12} aria-hidden="true" />
+                    Teams
+                    <span className={styles["teamNote"]}>
+                      Start one, invite people, choose which projects they see
+                    </span>
+                  </Button>
+                }
+              />
+              <Collapsible.Panel>
+                <TeamPanel
+                  key={teamMoves}
+                  // Only an owner puts a project in a team.
+                  projects={all
+                    .filter((item) => item.role === "owner")
+                    .map((item) => ({
+                      id: item.project.id,
+                      name: item.project.name,
+                    }))}
+                />
+              </Collapsible.Panel>
+            </Collapsible.Root>
+          ) : null}
+        </div>
+      </PageSheet>
     </div>
   );
 }

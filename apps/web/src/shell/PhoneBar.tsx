@@ -6,8 +6,10 @@ import styles from "./PhoneBar.module.css";
 import { PLACE_ICONS, type PlaceIcon } from "./placeIcons";
 import {
   isPlaceCurrent,
+  SAVED,
   shellPlaces,
   type ShellPlace,
+  type YourPlace,
 } from "./publicNavigation";
 import { useYourProjectCount } from "./ShellYours";
 import { useShellSession } from "./useShellSession";
@@ -21,7 +23,7 @@ function Tab({
   icon: Icon = PLACE_ICONS[place.key],
   pathname,
 }: {
-  place: ShellPlace;
+  place: ShellPlace | YourPlace;
   label?: string;
   icon?: PlaceIcon;
   pathname: string;
@@ -33,7 +35,7 @@ function Tab({
         aria-current={isPlaceCurrent(place, pathname) ? "page" : undefined}
         className={styles["tab"]}
       >
-        <Icon size={22} aria-hidden />
+        <Icon size={22} weight="fill" aria-hidden />
         <span>{label}</span>
       </Link>
     </li>
@@ -66,11 +68,13 @@ function ProjectsTab({
   );
 }
 
+/** Buffalo's places a thumb reaches; the menu holds the rest. */
+const TABS = new Set<ShellPlace["key"]>(["jobs", "events", "funding"]);
+
 /**
- * The phone's bottom tab bar: yours first, as in the sidebar, then
- * Buffalo's four places, each an icon over its word, the one you are in in
- * ink. Under 1024px only; search is the top bar's glass and each list's own
- * filter field.
+ * The phone's bottom tab bar: what you are making, the three lists people
+ * open most and Saved, each an icon over its word. Under 1024px only; the
+ * whole list of places is in the menu, and search is the top bar's glass.
  */
 export function PhoneBar() {
   // Null outside a route match (a not-found page rendered on its own).
@@ -86,10 +90,11 @@ export function PhoneBar() {
       <ul>
         {projects ? <ProjectsTab place={projects} pathname={pathname} /> : null}
         {places
-          .filter((place) => place.key !== "projects")
+          .filter((place) => TABS.has(place.key))
           .map((place) => (
             <Tab key={place.key} place={place} pathname={pathname} />
           ))}
+        <Tab place={SAVED} pathname={pathname} />
       </ul>
     </nav>
   );

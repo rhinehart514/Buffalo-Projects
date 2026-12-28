@@ -139,14 +139,22 @@ describe("PublicShell", () => {
     ).toHaveAccessibleName(/^Events\s*46\s*this week$/u);
   });
 
-  it("offers Saved to everyone, right after Start a project, above Buffalo's places", () => {
+  it("offers everyone one list: what they are making first, Saved last", () => {
     renderShell("/jobs");
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     const names = within(nav)
       .getAllByRole("link")
       .map((link) => link.textContent);
-    expect(names.indexOf("Saved")).toBe(names.indexOf("Start a project") + 1);
-    expect(names.indexOf("Jobs")).toBeGreaterThan(names.indexOf("Saved"));
+    expect(names).toEqual([
+      "Start a project",
+      "Jobs",
+      "Events",
+      "Funding",
+      "Places to sell",
+      "Organizations",
+      "Map",
+      "Saved",
+    ]);
     expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
       "href",
       "/saved",
@@ -156,46 +164,43 @@ describe("PublicShell", () => {
   it("leads a signed-in builder's sidebar with their own places, and leaves Settings to the avatar menu", () => {
     renderShell("/projects", { user: { uid: "u1" } });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    const lists = within(nav).getAllByRole("list");
     // Each project's own row sits under Projects; the places are the rest.
-    const yours = within(lists[0]!)
+    const places = within(nav)
       .getAllByRole("link")
       .filter((link) => !link.getAttribute("href")?.startsWith("/b/"));
-    expect(yours.map((link) => link.textContent)).toEqual([
+    // Projects is listed once, as yours, never again as Start a project.
+    expect(places.map((link) => link.textContent)).toEqual([
       "Projects2 projects",
       "Agents",
+      "Jobs",
+      "Events",
+      "Funding",
+      "Places to sell",
+      "Organizations",
+      "Map",
       "Saved",
     ]);
-    expect(yours[0]).toHaveAttribute("href", "/projects");
-    expect(yours[0]).toHaveAttribute("aria-current", "page");
-    expect(yours[1]).toHaveAttribute("href", "/agents");
-    expect(yours[2]).toHaveAttribute("href", "/saved");
-    // Projects is listed once, as yours; Buffalo's places follow it.
-    expect(
-      within(nav).queryByRole("link", { name: "Start a project" }),
-    ).toBeNull();
+    expect(places[0]).toHaveAttribute("href", "/projects");
+    expect(places[0]).toHaveAttribute("aria-current", "page");
+    expect(places[1]).toHaveAttribute("href", "/agents");
+    expect(places.at(-1)).toHaveAttribute("href", "/saved");
     // Who you are moves from the foot into the Yours card at the top.
     expect(sidebar().getByRole("region", { name: "Yours" })).toBeVisible();
-    expect(
-      within(lists.at(-1)!).getByRole("link", { name: "Jobs" }),
-    ).toBeVisible();
     for (const name of ["Team", "Settings", "Asks"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
   });
 
-  it("gives someone with no project Start a project and Saved, and nothing about building", () => {
+  it("gives someone with no project Start a project, and nothing about building", () => {
     renderShell("/saved", { user: { uid: "u1" }, projects: 0 });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
-    const yours = within(within(nav).getAllByRole("list")[0]!).getAllByRole(
-      "link",
+    const [first] = within(nav).getAllByRole("link");
+    expect(first).toHaveTextContent("Start a project");
+    expect(first).toHaveAttribute("href", "/projects");
+    expect(within(nav).getByRole("link", { name: "Saved" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
-    expect(yours.map((link) => link.textContent)).toEqual([
-      "Start a project",
-      "Saved",
-    ]);
-    expect(yours[0]).toHaveAttribute("href", "/projects");
-    expect(yours[1]).toHaveAttribute("aria-current", "page");
     for (const name of [/^Agents/u, /^Projects/u]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
@@ -207,13 +212,12 @@ describe("PublicShell", () => {
     ).toBeNull();
   });
 
-  it("holds the room, never the signed-out places, while your projects load", () => {
+  it("holds the room, never the signed-out start, while your projects load", () => {
     renderShell("/saved", { user: { uid: "u1" }, projects: null });
     const nav = sidebar().getByRole("navigation", { name: "Main navigation" });
     expect(
       within(nav).queryByRole("link", { name: "Start a project" }),
     ).toBeNull();
-    expect(within(nav).queryByRole("link", { name: "Saved" })).toBeNull();
     expect(within(nav).getByRole("link", { name: "Jobs" })).toBeVisible();
   });
 
@@ -372,7 +376,7 @@ describe("PublicShell", () => {
     ).toBeNull();
   });
 
-  it("gives a phone a tab bar: yours, then Buffalo's four places, the current one marked", () => {
+  it("gives a phone a tab bar: yours, three lists, then Saved, the current one marked", () => {
     renderShell("/events/holidays");
     const tabs = screen.getByRole("navigation", { name: "Places" });
     const links = within(tabs).getAllByRole("link");
@@ -380,8 +384,8 @@ describe("PublicShell", () => {
       "Start",
       "Jobs",
       "Events",
-      "Organizations",
       "Funding",
+      "Saved",
     ]);
     expect(within(tabs).getByRole("link", { name: "Events" })).toHaveAttribute(
       "aria-current",

@@ -26,7 +26,6 @@ import {
   findUngatedHover,
   findCardsOnALine,
   findRingsWithoutEdge,
-  findDisplayWithoutSpacing,
   findUnreadTokenDefinitions,
   UI_TOKEN_FINDING_FIXES,
   UI_TOKEN_FINDING_NAMES,
@@ -352,7 +351,6 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
         ...findUngatedHover({ file: rel, source }),
         ...findCardsOnALine({ file: rel, source }),
         ...findRingsWithoutEdge({ file: rel, source }),
-        ...findDisplayWithoutSpacing({ file: rel, source }),
       ]) {
         addFinding(finding);
       }

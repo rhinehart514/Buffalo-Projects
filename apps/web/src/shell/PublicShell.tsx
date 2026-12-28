@@ -74,7 +74,7 @@ function PlaceLink({
       className={styles["place"]}
       onClick={onNavigate}
     >
-      <PlaceIcon size={16} aria-hidden />
+      <PlaceIcon size={20} weight="fill" aria-hidden />
       <span className={styles["word"]}>{place.label}</span>
       {count === undefined || count.count === 0 ? null : (
         <Tooltip
@@ -91,7 +91,7 @@ function PlaceLink({
   );
 }
 
-/** What a signed-out visitor kept on this device, under Start a project. */
+/** What you saved, on this device or in your account: the end of the list. */
 function SavedLink({
   current,
   onNavigate,
@@ -107,7 +107,7 @@ function SavedLink({
       data-saved-link
       onClick={onNavigate}
     >
-      <BookmarkSimple size={16} aria-hidden />
+      <BookmarkSimple size={20} weight="fill" aria-hidden />
       <span className={styles["word"]}>{SAVED.label}</span>
     </Link>
   );
@@ -131,10 +131,9 @@ function YourLink({
       href={place.href}
       aria-current={current ? "page" : undefined}
       className={styles["place"]}
-      data-saved-link={place.key === "saved" ? "" : undefined}
       onClick={onNavigate}
     >
-      <PlaceIcon size={16} aria-hidden />
+      <PlaceIcon size={20} weight="fill" aria-hidden />
       <span className={styles["word"]}>{place.label}</span>
       {count === null ? null : (
         <span className={styles["count"]}>
@@ -147,9 +146,9 @@ function YourLink({
 }
 
 /**
- * The places as a list, in two halves: yours on top, Buffalo's under
- * their name. Signed in, yours is Your projects with each project under it,
- * then Saved; signed out, Start a project, then Saved.
+ * One list: what you are making, Buffalo's places, then what you saved.
+ * Signed in, Projects holds a row for each project; signed out, the first
+ * place is where one starts.
  */
 function PlaceList({
   places,
@@ -162,6 +161,42 @@ function PlaceList({
   counts: ShellCounts;
   onNavigate?: () => void;
 }) {
+  const pathname = usePathname() ?? "";
+  return (
+    <ul>
+      <Making places={places} current={current} onNavigate={onNavigate} />
+      {places
+        .filter((place) => place.key !== "projects")
+        .map((place) => (
+          <li key={place.key}>
+            <PlaceLink
+              place={place}
+              current={current(place)}
+              count={counts[place.key]}
+              onNavigate={onNavigate}
+            />
+          </li>
+        ))}
+      <li>
+        <SavedLink
+          current={isPlaceCurrent(SAVED, pathname)}
+          onNavigate={onNavigate}
+        />
+      </li>
+    </ul>
+  );
+}
+
+/** What you are making: your projects, or where the first one starts. */
+function Making({
+  places,
+  current,
+  onNavigate,
+}: {
+  places: readonly ShellPlace[];
+  current: (place: ShellPlace) => boolean;
+  onNavigate?: (() => void) | undefined;
+}) {
   const session = useShellSession();
   const projects = useYourProjectCount();
   const pathname = usePathname() ?? "";
@@ -169,101 +204,33 @@ function PlaceList({
   // In a project's room the project's own row is where you are.
   const inRoom = /^\/b\//u.test(pathname);
   // Until the page knows who is here, or how many projects they have, the
-  // group holds its room empty: never the signed-out places, then a swap.
+  // first place holds its room empty: never the signed-out one, then a swap.
   if (session === "pending" || (session === "in" && projects === null)) {
-    return (
-      <>
-        <ul aria-hidden className={styles["holding"]}>
-          {[0, 1, 2].map((row) => (
-            <li key={row} />
-          ))}
-        </ul>
-        <BuffaloPlaces
-          places={places}
-          current={current}
-          counts={counts}
+    return <li aria-hidden className={styles["holding"]} />;
+  }
+  if (session === "out") {
+    return start ? (
+      <li>
+        <PlaceLink
+          place={start}
+          current={current(start)}
           onNavigate={onNavigate}
         />
-      </>
-    );
+      </li>
+    ) : null;
   }
-  return (
-    <>
-      <ul>
-        {session === "in" ? (
-          yourPlaces(projects ?? 0).map((place) => (
-            <li key={place.key}>
-              <YourLink
-                place={place}
-                current={!inRoom && isPlaceCurrent(place, pathname)}
-                onNavigate={onNavigate}
-              />
-              {place.key === "projects" ? (
-                <YourProjectRows pathname={pathname} onNavigate={onNavigate} />
-              ) : null}
-            </li>
-          ))
-        ) : (
-          <>
-            {start ? (
-              <li>
-                <PlaceLink
-                  place={start}
-                  current={current(start)}
-                  onNavigate={onNavigate}
-                />
-              </li>
-            ) : null}
-            <li>
-              <SavedLink
-                current={isPlaceCurrent(SAVED, pathname)}
-                onNavigate={onNavigate}
-              />
-            </li>
-          </>
-        )}
-      </ul>
-      <BuffaloPlaces
-        places={places}
-        current={current}
-        counts={counts}
+  return yourPlaces(projects ?? 0).map((place) => (
+    <li key={place.key}>
+      <YourLink
+        place={place}
+        current={!inRoom && isPlaceCurrent(place, pathname)}
         onNavigate={onNavigate}
       />
-    </>
-  );
-}
-
-/** Buffalo's places, under its name: the same for everyone. */
-function BuffaloPlaces({
-  places,
-  current,
-  counts,
-  onNavigate,
-}: {
-  places: readonly ShellPlace[];
-  current: (place: ShellPlace) => boolean;
-  counts: ShellCounts;
-  onNavigate?: (() => void) | undefined;
-}) {
-  return (
-    <>
-      <p className={styles["group"]}>Buffalo</p>
-      <ul>
-        {places
-          .filter((place) => place.key !== "projects")
-          .map((place) => (
-            <li key={place.key}>
-              <PlaceLink
-                place={place}
-                current={current(place)}
-                count={counts[place.key]}
-                onNavigate={onNavigate}
-              />
-            </li>
-          ))}
-      </ul>
-    </>
-  );
+      {place.key === "projects" ? (
+        <YourProjectRows pathname={pathname} onNavigate={onNavigate} />
+      ) : null}
+    </li>
+  ));
 }
 
 /** Who you are and your four weeks: the top of the sidebar, signed in. */
@@ -312,14 +279,13 @@ function Account({
 }
 
 /**
- * The public site's frame: Linear's, as shadcn's inset sidebar. At 1024px
- * and wider a 256px sidebar holds the brand, the search, the places with
- * their counts, and
- * your avatar menu (settings, sign out) at its foot. Narrower, a compact top
- * bar opens the same places in a sheet. The one search, which searches the
- * list you are on, sits at the top of the sidebar on a wide screen
- * and at the foot of the page on a phone; a page with its own field (the
- * map, the Projects canvas) keeps that one instead.
+ * The site's one frame: a city night with a sidebar on it, and the page's
+ * cover and white sheet beside it. From 1024px the sidebar holds the brand,
+ * the search, the one list of places with their counts, and who you are.
+ * Narrower, a compact top bar opens the same places in a sheet and a tab bar
+ * holds the few a thumb reaches. The one search, which searches the list you
+ * are on, sits at the top of the sidebar on a wide screen; a page with its
+ * own field (Projects) keeps that one instead.
  */
 export function PublicShell({
   counts = {},
@@ -380,7 +346,11 @@ export function PublicShell({
       <a href="#main-content" className={styles["skip"]}>
         Skip to content
       </a>
-      <aside className={cn(styles["side"], "print:hidden")} data-public-sidebar>
+      <aside
+        className={cn(styles["side"], "print:hidden")}
+        data-public-sidebar
+        data-ground="night"
+      >
         <div className={styles["head"]}>
           <Link
             href={home}
@@ -416,7 +386,11 @@ export function PublicShell({
         ) : null}
       </aside>
 
-      <header className={cn(styles["bar"], "print:hidden")} data-public-bar>
+      <header
+        className={cn(styles["bar"], "print:hidden")}
+        data-public-bar
+        data-ground="night"
+      >
         <Link
           href={home}
           aria-label="Buffalo Projects home"
@@ -524,7 +498,7 @@ function SignInCard() {
       <YouMenu
         open={open}
         onOpenChange={setOpen}
-        trigger={<Button variant="secondary" size="sm" data-account />}
+        trigger={<Button data-account />}
       >
         Sign in
       </YouMenu>

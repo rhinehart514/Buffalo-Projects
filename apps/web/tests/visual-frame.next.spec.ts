@@ -26,8 +26,8 @@ const WIDTHS = [390, 1440, 1920, 2560] as const;
 
 /** What changes with the data or the clock. */
 const VOLATILE = [
-  "[data-page-bar] dl",
-  "[data-page-bar] [aria-live]",
+  "[data-page-cover] dl",
+  "[data-page-cover] [aria-live]",
   "time",
   "nav [data-count]",
 ];
@@ -43,7 +43,7 @@ for (const width of WIDTHS) {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(path, { waitUntil: "load" });
         await page.evaluate(() => document.fonts.ready);
-        const bar = page.locator("[data-page-bar]").first();
+        const bar = page.locator("[data-page-cover]").first();
         await expect(bar).toBeVisible({ timeout: 60_000 });
         await expect(bar).toHaveScreenshot(`${name}-bar-${width}.png`, {
           animations: "disabled",

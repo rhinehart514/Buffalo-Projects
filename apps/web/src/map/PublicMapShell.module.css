@@ -13,6 +13,14 @@
   background: var(--color-canvas);
   color: var(--color-ink);
 }
+/* The map is the sheet: it runs to the frame's edge, with its corners. */
+@media (min-width: 1024px) {
+  .shell {
+    height: calc(100dvh - var(--shell-inset) * 2);
+    margin-top: var(--shell-inset);
+    border-radius: var(--radius-stage);
+  }
+}
 /* The map is an app, not a document: a drag past the list's end or on the
    bar must not pull-to-refresh or rubber-band the whole page. Reading pages
    keep both. */
@@ -81,10 +89,9 @@
   flex: none;
 }
 .discoveryHeading h1 {
-  max-width: calc(16 * var(--ch-display));
-  font-family: var(--font-display);
+  max-width: calc(16 * var(--ch));
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   line-height: var(--leading-tight);
   font-weight: var(--font-weight-medium);
@@ -247,9 +254,8 @@
 }
 .mixedResultGroupHeading h2,
 .eventTimeGroupHeading h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
@@ -475,10 +481,8 @@
   color: var(--color-ink-2);
 }
 .emptyState strong {
-  font-family: var(--font-display);
-  /* Cal Sans's tabular figures widen its spaces. */
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   font-weight: var(--font-weight-medium);
@@ -599,7 +603,7 @@
   overscroll-behavior: contain;
   border: 1px solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   color: var(--color-ink);
   box-shadow: var(--shadow-float);
 }
@@ -903,7 +907,7 @@
   padding: calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -972,7 +976,7 @@
   left: 16px;
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border-radius: var(--radius-control);
-  color: var(--color-card);
+  color: var(--color-inverse);
   background: var(--color-ink);
 }
 .shell button:focus-visible,
@@ -1135,7 +1139,7 @@
   padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
   border: 1px solid color-mix(in srgb, var(--color-ink) 13%, transparent);
   border-radius: var(--radius-control);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
   font-family: var(--font-sans);

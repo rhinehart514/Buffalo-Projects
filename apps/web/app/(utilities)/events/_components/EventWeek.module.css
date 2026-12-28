@@ -1,14 +1,11 @@
-/* The week (picked 2026-12-09), as a page in the shell's B-prime parts:
-   flat --color-canvas, the site's type, sentence-case labels, white frames on
-   --shadow-card, a floating inspector for the pick. The hour ruler is the
-   one hairline, because it lines the days up. */
+/* The week: a ruler and its days side by side, a floating inspector for the
+   pick. The hour ruler is the one hairline, because it lines the days up. */
 .page {
   /* How many days are side by side: seven, or fewer for ?when=. */
   --days: 7;
   --ruler: calc(var(--spacing) * 14);
   --inspector: calc(var(--spacing) * 72);
 
-  padding: var(--page-top) var(--page-gutter) 0;
   font-family: var(--font-sans);
   font-size: var(--text-control);
   color: var(--color-ink);
@@ -26,8 +23,7 @@
   color: var(--color-ink-3);
 }
 
-/* ── The head: the week it shows and the chips; the title and the week's
-   numbers are in the page bar ───────────────────────────────────────── */
+/* ── The chips, and the line that counts what they show ──────────────── */
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -35,20 +31,6 @@
   align-items: flex-end;
   justify-content: space-between;
   margin-bottom: calc(var(--spacing) * 6);
-}
-
-/* The section's line and its proof stamp, across the head. */
-.lede {
-  display: grid;
-  flex-basis: 100%;
-  gap: calc(var(--spacing) * 2);
-}
-
-.voice {
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
 }
 
 /* The count and what starts next, on one line at the far end of the
@@ -133,9 +115,8 @@
 }
 
 .dayHead b {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -328,9 +309,10 @@
   overflow: hidden;
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-title);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   color: var(--color-ink-3);
 }
@@ -473,7 +455,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--radius-control);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   /* It grows in from the edge it floats against the first time a pick
      opens it; moving to another pick swaps what's inside, instantly. */
@@ -533,9 +515,9 @@
   overflow: hidden;
   border-radius: var(--radius-tag);
   background: var(--color-well);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   letter-spacing: var(--text-page--letter-spacing);
   color: var(--color-ink-3);
@@ -543,9 +525,8 @@
 
 .inspectName {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -619,9 +600,8 @@
 
 .questions h2 {
   margin: calc(var(--spacing) * 10) 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   letter-spacing: var(--text-title--letter-spacing);
   font-weight: var(--font-weight-medium);
@@ -771,9 +751,8 @@
 
   .phoneDay {
     margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 4);
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-variant-numeric: normal;
-    word-spacing: var(--word-spacing-display);
     font-size: var(--text-title);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--text-title--letter-spacing);

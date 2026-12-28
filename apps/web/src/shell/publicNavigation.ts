@@ -8,6 +8,8 @@ export type ShellPlaceKey =
   | "events"
   | "organizations"
   | "funding"
+  | "places-to-sell"
+  | "map"
   | "projects";
 
 export interface ShellPlace {
@@ -36,16 +38,22 @@ const FUNDING: ShellPlace = {
   href: "/funding",
   label: "Funding",
 };
+const PLACES_TO_SELL: ShellPlace = {
+  key: "places-to-sell",
+  href: "/places-to-sell",
+  label: "Places to sell",
+};
+const MAP: ShellPlace = { key: "map", href: MAP_PATH, label: "Map" };
 /**
- * The places every public page shows, in the sidebar and the phone menu, so a
- * page reached from a shared link offers the same ways on. A signed-in
- * builder's own page and settings are in the avatar menu, not here.
+ * The one list of places, in the sidebar, the phone menu and ⌘K, so a page
+ * reached from a shared link offers the same ways on. What you are making
+ * leads it (`yourPlaces` signed in) and what you saved ends it.
  */
 export function shellPlaces(): ShellPlace[] {
-  return [JOBS, EVENTS, PROJECTS, ORGANIZATIONS, FUNDING];
+  return [PROJECTS, JOBS, EVENTS, FUNDING, PLACES_TO_SELL, ORGANIZATIONS, MAP];
 }
 
-/** A place that is the signed-in person's own, above Buffalo's places. */
+/** A place that is the signed-in person's own. */
 export interface YourPlace {
   readonly key: "projects" | "start" | "agents" | "saved";
   readonly href: string;
@@ -62,22 +70,18 @@ export const SAVED: YourPlace = {
 };
 
 /**
- * Signed in, your own places lead the sidebar. With no project yet they are
- * Start a project and Saved; from the first, Projects, Agents (who works on
- * your projects) and Saved. What needs you and the sources are on Projects.
+ * Signed in, what you are making leads the list. With no project yet that is
+ * Start a project; from the first, Projects and Agents (who works on them).
+ * Saved ends the list for everyone. What needs you and the sources are on Projects.
  * Settings stay in the account menu.
  */
 export function yourPlaces(projects: number): readonly YourPlace[] {
   if (projects === 0) {
-    return [
-      { key: "start", href: PROJECTS_PATH, label: "Start a project" },
-      SAVED,
-    ];
+    return [{ key: "start", href: PROJECTS_PATH, label: "Start a project" }];
   }
   return [
     { key: "projects", href: PROJECTS_PATH, label: "Projects" },
     { key: "agents", href: "/agents", label: "Agents" },
-    SAVED,
   ];
 }
 
@@ -124,8 +128,8 @@ const SITE_PAGES: readonly SitePage[] = [
     ownField: true,
   },
   { under: ["/funding"], place: "funding", search: "funding", ownField: true },
-  { under: ["/places-to-sell"], search: null },
-  { under: [MAP_PATH], search: "map" },
+  { under: ["/places-to-sell"], place: "places-to-sell", search: null },
+  { under: [MAP_PATH], place: "map", search: "map" },
   {
     under: [PROJECTS_PATH],
     place: "projects",

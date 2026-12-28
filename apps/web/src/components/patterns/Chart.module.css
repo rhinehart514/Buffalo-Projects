@@ -121,7 +121,7 @@
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);

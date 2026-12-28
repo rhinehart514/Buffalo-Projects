@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getJobRoles, monthLabel, PAY_CSV_PATH } from "../_lib/roles";
 
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import {
   Grid,
   type GridColumn,
@@ -230,31 +230,33 @@ export default async function PostedPayPage() {
         { label: "Jobs by role", href: "/jobs/role" },
         { label: "Posted pay by role" },
       ]}
+      head={{
+        title: title,
+        lede: `${roleCount.toLocaleString("en-US")} roles with at least ${MIN_PAY_SAMPLE} current openings that list pay, as of ${asOf}.`,
+        more: (
+          <p className="flex flex-wrap gap-x-5 gap-y-1">
+            <a
+              className="text-link underline underline-offset-4"
+              href={PAY_CSV_PATH}
+              download
+            >
+              Download the table (CSV)
+            </a>
+            <Link
+              className="text-link underline underline-offset-4"
+              href="/jobs/role"
+            >
+              All roles
+            </Link>
+          </p>
+        ),
+      }}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <DetailHead
-        title={title}
-        lede={`${roleCount.toLocaleString("en-US")} roles with at least ${MIN_PAY_SAMPLE} current openings that list pay, as of ${asOf}.`}
-      >
-        <p className="flex flex-wrap gap-x-5 gap-y-1">
-          <a
-            className="text-link underline underline-offset-4"
-            href={PAY_CSV_PATH}
-            download
-          >
-            Download the table (CSV)
-          </a>
-          <Link
-            className="text-link underline underline-offset-4"
-            href="/jobs/role"
-          >
-            All roles
-          </Link>
-        </p>
-      </DetailHead>
+
       <div className="grid gap-10">
         {SUMMARIZED_PAY_PERIODS.map((period) => {
           const periodRows = rows.filter((row) => row.pay.period === period);

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import styles from "./FormPage.module.css";
 
-import { PageHead } from "@/components/patterns/PageHead";
+import { PageCover, PageSheet } from "@/components/patterns/PageHead";
 import { cn } from "@/lib/utils";
 
 const WIDTH = {
@@ -12,10 +12,11 @@ const WIDTH = {
 } as const;
 
 /**
- * The Form layout: one task in one column on the canvas, with no box around
- * it and nothing beside it. Sign-in, claims, invites and every other page
- * that asks one thing of a person render it. The only centred column. An
- * optional step count with its bar sits above the title.
+ * The Form layout: one task. Its cover asks the question; the sheet holds one
+ * column, on the cover's own left edge, with nothing beside it. Sign-in,
+ * claims, invites and every other page that asks one thing of a person render
+ * it. A form that renders its own heading has no cover and centres on the
+ * sheet.
  */
 export function FormPage({
   children,
@@ -51,45 +52,64 @@ export function FormPage({
   role?: "main" | "region" | undefined;
 }) {
   const column = WIDTH[width ?? (wide ? "wide" : "default")];
+  const progress = step ? <FormStep {...step} /> : null;
+  const body = (
+    <>
+      <div data-slot="form-page-column" className={cn("w-full", column)}>
+        {title ? null : progress}
+        {children}
+      </div>
+      {fineprint ? (
+        <div className={cn("mt-4 w-full", !title && "text-center", column)}>
+          {fineprint}
+        </div>
+      ) : null}
+    </>
+  );
   return (
     <div
       data-slot="form-page"
       data-layout="form"
       role={role}
-      className={cn(
-        styles["page"],
-        "bp-system",
-        align === "top" ? "justify-start" : "justify-center",
-      )}
+      className={cn(styles["page"], "bp-system")}
     >
-      <div data-slot="form-page-column" className={cn("w-full", column)}>
-        {step ? (
-          <div className={styles["step"]}>
-            <div
-              className={styles["bar"]}
-              role="progressbar"
-              aria-valuemin={1}
-              aria-valuemax={step.of}
-              aria-valuenow={step.at}
-              aria-label={`Step ${step.at} of ${step.of}`}
-            >
-              <span style={{ width: `${(step.at / step.of) * 100}%` }} />
-            </div>
-            <p>
-              Step {step.at} of {step.of}
-            </p>
-          </div>
-        ) : null}
-        {title ? (
-          <PageHead className="mb-8" title={title} summary={summary}>
-            {lede ? <div className={styles["lede"]}>{lede}</div> : null}
-          </PageHead>
-        ) : null}
-        {children}
+      {title ? (
+        <>
+          <PageCover title={title} summary={lede ?? summary} eyebrow={progress}>
+            {lede && summary ? summary : null}
+          </PageCover>
+          <PageSheet className={styles["sheet"]}>{body}</PageSheet>
+        </>
+      ) : (
+        <div
+          className={cn(
+            styles["alone"],
+            align === "top" ? "justify-start" : "justify-center",
+          )}
+        >
+          {body}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FormStep({ at, of }: { at: number; of: number }) {
+  return (
+    <div className={styles["step"]}>
+      <div
+        className={styles["bar"]}
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuemax={of}
+        aria-valuenow={at}
+        aria-label={`Step ${at} of ${of}`}
+      >
+        <span style={{ width: `${(at / of) * 100}%` }} />
       </div>
-      {fineprint ? (
-        <div className={cn("mt-4 w-full text-center", column)}>{fineprint}</div>
-      ) : null}
+      <p>
+        Step {at} of {of}
+      </p>
     </div>
   );
 }

@@ -53,7 +53,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
     >
       <h2
         id="accuracy-heading"
-        className="font-display text-title leading-snug tracking-display text-ink"
+        className="text-title leading-snug font-medium text-ink"
       >
         Accuracy
       </h2>
@@ -66,7 +66,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
       </p>
       {latest ? (
         <>
-          <p className="mt-6 font-display text-title leading-snug tracking-display text-ink">
+          <p className="mt-6 text-title leading-snug font-medium text-ink">
             Last check {longDate(latest.checkedOn)}: {latest.counts.exact} of{" "}
             {latest.counts.verified} jobs exactly right.
           </p>

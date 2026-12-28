@@ -117,7 +117,7 @@
 
 .choice[aria-pressed="true"] {
   background: var(--color-ink);
-  color: var(--color-canvas);
+  color: var(--color-inverse);
 }
 
 .choice[aria-pressed="true"] kbd {

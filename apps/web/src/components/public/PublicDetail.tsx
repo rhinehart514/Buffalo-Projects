@@ -4,11 +4,7 @@ import type { ReactNode } from "react";
 import { HowWeKnow } from "./HowWeKnow";
 import styles from "./PublicDetail.module.css";
 
-import {
-  DetailHead,
-  DetailPage,
-  DetailSection,
-} from "@/components/patterns/Detail";
+import { DetailPage, DetailSection } from "@/components/patterns/Detail";
 import type { PageFigure } from "@/components/patterns/PageHead";
 import { ResolvingImage } from "@/components/ui/ResolvingImage";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -132,6 +128,19 @@ export function PublicDetail({
         cover={cover}
         side={aside}
         sideFirst
+        head={{
+          title,
+          eyebrow:
+            (kind === "job" && picture) || eyebrow ? (
+              <div className={styles["top"]}>
+                {kind === "job" ? picture : null}
+                {eyebrow ? <p>{eyebrow}</p> : null}
+              </div>
+            ) : null,
+          lede: subtitle,
+          figures: figures,
+          more: <p className={styles["summary"]}>{summary}</p>,
+        }}
       >
         {structuredData.map((value, index) => (
           <script
@@ -140,15 +149,7 @@ export function PublicDetail({
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(value) }}
           />
         ))}
-        {(kind === "job" && picture) || eyebrow ? (
-          <div className={styles["top"]}>
-            {kind === "job" ? picture : null}
-            {eyebrow ? <p className={styles["eyebrow"]}>{eyebrow}</p> : null}
-          </div>
-        ) : null}
-        <DetailHead title={title} lede={subtitle} figures={figures}>
-          <p className={styles["summary"]}>{summary}</p>
-        </DetailHead>
+
         {kind === "event" ? picture : null}
         <DetailSection id={section.id} title={section.title}>
           {section.lead ? (

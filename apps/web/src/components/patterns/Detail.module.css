@@ -1,29 +1,13 @@
 /*
- * One record: crumbs that stick under the shell, the record's column, and
- * its properties in a rail beside it from 1024px. Every edge is a page-frame
- * token; hairlines part rows; type stays small and dense so a whole record
- * fits a screen.
+ * One record's sheet: its column, and its properties in a rail beside it
+ * from 1024px. Every edge is a page-frame token; hairlines part rows.
  */
-
-/* The record's picture runs edge to edge of the pane above the crumbs. */
-.cover {
-  margin: calc(var(--page-top) * -1) calc(var(--page-gutter) * -1) 0;
-}
-
-/* The bar starts where the picture ends. */
-.cover > figure {
-  margin-bottom: 0;
-}
 
 .page {
   --d-line: var(--color-line);
-  --d-row: 40px;
+  --d-row: 48px;
 
-  max-width: var(--page-max);
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
-  background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
@@ -53,7 +37,7 @@
 }
 
 /* A Read page (no rail: a guide, report or doc) is running text, so its
-   column reads at 15; rows and the feed keep the 13 a list is scanned at. */
+   column reads at 17; rows and the feed keep the size a list is scanned at. */
 .panes[data-read] .main {
   font-size: var(--text-read);
   line-height: var(--text-read--line-height);
@@ -77,36 +61,18 @@
 @media (min-width: 1024px) {
   .side {
     position: sticky;
-    top: calc(var(--layout-nav-offset) + var(--size-header));
-    margin-top: calc(var(--spacing) * 2);
+    top: calc(var(--layout-nav-offset) + var(--page-top));
+    margin-top: 0;
   }
 }
 
-/* When the record asks for it, a phone reads the head, then the side (the way
-   to apply), then the rest of the record: the column's parts join the panes
-   so the side can sit between them. */
+/* When the record asks for it, a phone reads the side (the way to apply)
+   before the rest of the record. */
 @media (max-width: 1023px) {
-  .panes[data-side-first] .main {
-    display: contents;
-  }
-  .panes[data-side-first] .main > .head,
-  .panes[data-side-first] .main > :has(~ .head) {
-    order: -2;
-  }
   .panes[data-side-first] .side {
     order: -1;
-    margin-block: calc(var(--spacing) * 6);
+    margin-block: 0 var(--page-section);
   }
-  /* The side's own margin parts it from the head; the head's would double it. */
-  .panes[data-side-first] .main > .head {
-    margin-bottom: 0;
-  }
-}
-
-/* ── The record's head ───────────────────────────────── */
-
-.head {
-  margin-bottom: calc(var(--spacing) * 10);
 }
 
 /* ── Sections and rows ───────────────────────────────── */
@@ -119,7 +85,7 @@
   margin-top: var(--page-section);
 }
 
-.head + .section {
+.section:first-child {
   margin-top: 0;
 }
 

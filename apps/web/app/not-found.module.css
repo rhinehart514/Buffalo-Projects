@@ -44,9 +44,8 @@
   line-height: var(--leading-body);
 }
 .content h1 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   line-height: var(--leading-tight);
   letter-spacing: var(--text-page--letter-spacing);

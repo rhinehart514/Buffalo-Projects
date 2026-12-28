@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { formatGuideDate, guideModifiedAt } from "../_lib/guideDates";
 
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
@@ -87,14 +87,11 @@ export function GuidePage({
   return (
     <DetailPage
       trail={[{ label: "Buffalo Projects", href: "/" }, { label: title }]}
-    >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
-      />
-      <article>
-        <p className="eyebrow mb-3">{eyebrow}</p>
-        <DetailHead title={title} lede={answer}>
+      head={{
+        title: title,
+        eyebrow: <p className="eyebrow mb-3">{eyebrow}</p>,
+        lede: answer,
+        more: (
           <p className="text-control text-ink-2">
             Reviewed <span className="text-ink">{reviewed}</span>
             {listingsCheckedAt ? (
@@ -108,14 +105,20 @@ export function GuidePage({
             ) : null}{" "}
             · Published by Buffalo Projects
           </p>
-        </DetailHead>
-
+        ),
+      }}
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+      />
+      <article>
         <div className="space-y-12 text-ink-2">{children}</div>
 
         <section className="mt-16" aria-labelledby="guide-faq">
           <h2
             id="guide-faq"
-            className="font-display text-title leading-snug tracking-display text-ink"
+            className="text-title leading-snug font-medium text-ink"
           >
             Direct answers
           </h2>
@@ -137,7 +140,7 @@ export function GuidePage({
         <section className="mt-16" aria-labelledby="guide-sources">
           <h2
             id="guide-sources"
-            className="font-display text-title leading-snug tracking-display text-ink"
+            className="text-title leading-snug font-medium text-ink"
           >
             Sources and useful next steps
           </h2>
