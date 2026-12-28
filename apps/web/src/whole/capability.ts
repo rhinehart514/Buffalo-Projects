@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { Rule } from "./contract";
 import { readBuffaloRows } from "./buffalo";
+import type { Rule } from "./contract";
 import { wholeOpen, wholeOpenFor } from "./gate";
 import { prepare } from "./model/data";
 import { start, type State, type Thing } from "./model/engine";
@@ -30,9 +30,7 @@ const inputSchema = z.strictObject({
     .min(2)
     .max(400)
     .optional()
-    .describe(
-      "What they're doing, in their own words: I make candles in Tonawanda.",
-    ),
+    .describe("In their own words: I make candles in Tonawanda."),
   for: trackSchema
     .optional()
     .describe("Only when the words leave it open. work: a job they want."),
@@ -45,13 +43,8 @@ const inputSchema = z.strictObject({
     .array(z.string().trim().min(1).max(80))
     .max(20)
     .optional()
-    .describe("Parts they told you they already have. Adds; never takes off."),
-  stuck: z
-    .string()
-    .trim()
-    .max(400)
-    .optional()
-    .describe("What they said they're stuck on. Empty clears it."),
+    .describe("Parts they already have. Adds; never takes off."),
+  stuck: z.string().trim().max(400).optional().describe("Empty clears it."),
 });
 type Change = z.output<typeof inputSchema>;
 
@@ -195,7 +188,7 @@ export const saveToList = defineCapability({
   name: "save_to_list",
   title: "Add to your person's list",
   about:
-    "Add what your person says they're making, selling, looking for or stuck on to their own list on Buffalo Projects, or change one that's there. Only when they ask you to keep it, in their words. It shows on their list when they sign in, marked as added by you, and only they can take it off. Private to them. Asking twice adds it once.",
+    "Add what your person says they're making, selling, looking for or stuck on to their own list, or change one there. Only when they ask, in their words. It shows on their list as added by you, private to them, and only they can take it off.",
   by: "Buffalo Projects",
   effect: "keeps",
   idempotent: true,

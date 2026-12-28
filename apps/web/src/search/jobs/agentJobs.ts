@@ -103,11 +103,7 @@ const interpretedQuerySchema = z
 
 export const getJobMcpInputSchema = z
   .object({
-    id: z
-      .string()
-      .min(1)
-      .max(512)
-      .describe("A job id from search_jobs (jobs[].id)."),
+    id: z.string().min(1).max(512).describe("jobs[].id"),
   })
   .strict();
 
@@ -264,11 +260,9 @@ export const listJobSourcesMcpInputSchema = z
       .enum(["summary", "full"])
       .default("summary")
       .describe(
-        "summary (default) lists each source compactly; full adds each source's quality breakdown and is several times larger.",
+        "full adds how often its postings state pay, work mode, type and date, and its last accuracy audit.",
       ),
-    limit: cappedLimit(150, 50).describe(
-      "Sources per page: default 50, most 150.",
-    ),
+    limit: cappedLimit(150, 50).describe("Default 50, most 150."),
     cursor: SourcePageCursorSchema.optional(),
   })
   .strict();
@@ -303,16 +297,16 @@ export const reportJobIssueMcpInputSchema = z
       .trim()
       .min(1)
       .max(300)
-      .describe("The job's `id` from search_jobs or get_job."),
+      .describe("The job's id from search_jobs or get_job."),
     reason: JobReportReasonSchema.describe(
-      '"closed": the posting is gone or its link fails. "wrong-pay", "wrong-location", "wrong-date": Buffalo Projects shows a different value than the posting. "not-real": not a real opening. "other": explain in note.',
+      "closed: gone or its link fails. wrong-*: we show something else than the posting. other: say in note.",
     ),
     note: z
       .string()
       .max(JOB_REPORT_NOTE_MAX)
       .optional()
       .describe(
-        "What the posting actually says, such as its stated pay. Describe the listing only: no names, contact details, or anything about the job seeker.",
+        "What the posting says. Nothing about the job seeker, no names or contact details.",
       ),
   })
   .strict();

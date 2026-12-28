@@ -19,8 +19,7 @@ import { call, type Json } from "./hosted.js";
  * record's own rules run only on the real call.
  */
 
-const PREVIEW_HELP =
-  "true: write nothing; answers what would be sent and who would see it, to show your person first.";
+const PREVIEW_HELP = "true: writes nothing, shows what would happen.";
 
 const inputFields = z.record(z.string(), z.instanceof(z.ZodType));
 const argsSchema = z.record(z.string(), z.json());

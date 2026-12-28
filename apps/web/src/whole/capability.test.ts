@@ -192,7 +192,7 @@ describe("over /mcp", () => {
     return z.object({ result: z.looseObject({}) }).parse(await response.json())
       .result;
   };
-  const call = (args: object) =>
+  const call = (args: { said: string; preview?: boolean; color?: string }) =>
     ask("tools/call", { name: "buffalo.save_to_list", arguments: args });
   const listed = async () => JSON.stringify(await ask("tools/list"));
 

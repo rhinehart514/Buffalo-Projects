@@ -56,19 +56,19 @@ export const searchFundingMcpInputSchema = z
       .trim()
       .max(200)
       .optional()
-      .describe("Words to match, e.g. 'food', 'clean energy', 'pre-seed'."),
-    kind: z.enum(FUNDING_KINDS).optional().describe("Only this kind."),
+      .describe("Words to match: food, clean energy, pre-seed."),
+    kind: z.enum(FUNDING_KINDS).optional(),
     deadlineBefore: z.iso
       .date()
       .optional()
-      .describe("Only programs whose deadline falls on or before this day."),
+      .describe("Deadline on or before this day."),
     noEquity: z
       .boolean()
       .optional()
-      .describe("Only programs whose own page says they take no equity."),
+      .describe("Its page says it takes no equity."),
     amount: means("money", z.number().min(1).max(1_000_000_000))
       .optional()
-      .describe("Dollars needed: only programs whose page states that much."),
+      .describe("Dollars needed: its page states that much."),
     // Ten is about 15K characters; total says how many more there are.
     limit: cappedLimit(50, 10),
     programId: z
@@ -77,9 +77,7 @@ export const searchFundingMcpInputSchema = z
       .min(1)
       .max(200)
       .optional()
-      .describe(
-        "Load one program instead of searching: its id or page URL. The other inputs are ignored.",
-      ),
+      .describe("One program instead of a search: its id or page URL."),
   })
   .strict();
 

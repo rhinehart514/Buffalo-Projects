@@ -43,14 +43,12 @@ export const getJobsReportInputSchema = z
     report: z
       .enum(REPORT_KINDS)
       .default("buffalo-jobs")
-      .describe('Which report. "coverage" is today\'s; it has no editions.'),
+      .describe("coverage has no editions."),
     edition: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/u, "Use a month as YYYY-MM.")
       .optional()
-      .describe(
-        "The edition's month, such as 2026-11. Leave it out for the newest; `editions` lists every one.",
-      ),
+      .describe("A month, such as 2026-11; newest by default."),
   })
   .strict();
 

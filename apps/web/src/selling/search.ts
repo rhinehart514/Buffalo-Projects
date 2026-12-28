@@ -36,33 +36,24 @@ export const sellingSearchSchema = z
       .trim()
       .max(200)
       .optional()
-      .describe("Words to match, such as candles or consignment."),
+      .describe("Words to match: candles, consignment."),
     makes: z
       .enum(SELLING_MAKES)
       .optional()
       .describe(
-        "Only places whose own page takes this; makesNotStated counts the ones that don't say.",
+        "Only places whose page takes this; makesNotStated counts the ones that don't say.",
       ),
-    kind: z
-      .enum(SELLING_KINDS)
-      .optional()
-      .describe("kitchen: a shared kitchen."),
-    town: means("town", z.string().trim().min(1).max(60))
-      .optional()
-      .describe("Such as Buffalo or East Aurora."),
+    kind: z.enum(SELLING_KINDS).optional(),
+    town: means("town", z.string().trim().min(1).max(60)).optional(),
     status: z
       .enum(SELLING_STATUSES)
       .optional()
-      .describe(
-        "taking: new makers now. later: says when it opens. not-now: closed or full. doesnt-say: ask it.",
-      ),
+      .describe("later: says when it opens. not-now: closed or full."),
     // Ten is about 20K characters; total says how many more there are.
     limit: cappedLimit(50, 10),
     placeId: means("place", z.string().trim().min(1).max(200))
       .optional()
-      .describe(
-        "Load this one place: its id or page URL. Other inputs are ignored.",
-      ),
+      .describe("One place instead of a search: its id or page URL."),
   })
   .strict();
 export type SellingSearchInput = z.input<typeof sellingSearchSchema>;

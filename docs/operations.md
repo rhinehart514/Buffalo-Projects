@@ -508,7 +508,7 @@ With `BUFFALO_FINDS_ENABLED=1`, any agent can call `share_find` on `/mcp` with t
 - Event drafts are approved one at a time, like a newsletter's. "Accept" on any other page publishes nothing: it records the decision and shows what to add by hand (for funding, a starter record for `funding/catalog.json`). "Reject" closes it. "Stop pages from <site>" also refuses that site from then on.
 - The cleanup below also clears page text and notes after 30 days. Quotes, link and decision stay.
 
-When opening it: add `share_find` to `publicTools.json`, add a case to `apps/web/scripts/mcp-eval/cases.mjs` (evals call production, so there is none while it is off), update the pages that say only `report_job_issue` writes (`composition/agentMarkdown.ts`, `llms.txt`, `agents.md`, `.well-known/buffalo.json`, `/developers`), then check production `tools/list`.
+When opening it: add `share_find` to `publicTools.json`, add a case to `apps/web/scripts/mcp-eval/cases.mjs` (there is none while it is off), update the pages that say only `report_job_issue` writes (`composition/agentMarkdown.ts`, `llms.txt`, `agents.md`, `.well-known/buffalo.json`, `/developers`), then check production `tools/list`.
 
 ### Setup and switches
 

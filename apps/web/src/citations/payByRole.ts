@@ -121,14 +121,12 @@ export const getPayByRoleInputSchema = z
       .max(120)
       .optional()
       .describe(
-        'Words from the role\'s O*NET title ("registered nurses", "software developers"), its role page slug, or its O*NET-SOC or SOC code ("29-1141"). Every word must match. Leave it out for every role.',
+        'Words from its O*NET title ("registered nurses"), or its SOC code. Every word must match. None: every role.',
       ),
     period: z
       .enum(SUMMARIZED_PAY_PERIODS)
       .optional()
-      .describe(
-        '"hour" or "year". Hourly and yearly pay are never mixed or converted.',
-      ),
+      .describe("Hourly and yearly pay are never mixed."),
     occupation: z
       .string()
       .trim()
@@ -136,7 +134,7 @@ export const getPayByRoleInputSchema = z
       .max(120)
       .optional()
       .describe(
-        'Also return the state\'s own figures for one occupation: a SOC code ("29-1141") or words from its title ("registered nurses"). Every word must match. Unless role is set, rows narrow to the same occupation.',
+        "Adds the state's figures: a SOC code or words from its title.",
       ),
     occupationLimit: z
       .number()
@@ -144,19 +142,15 @@ export const getPayByRoleInputSchema = z
       .min(1)
       .max(10)
       .optional()
-      .describe(
-        "Occupations to return when words match several, default 5, at most 10.",
-      ),
-    limit: cappedLimit(100, 25).describe(
-      "Rows per page: default 25, most 100.",
-    ),
+      .describe("Default 5."),
+    limit: cappedLimit(100, 25).describe("Default 25, most 100."),
     offset: z
       .number()
       .int()
       .min(0)
       .max(5000)
       .default(0)
-      .describe("pagination.nextOffset from the previous page."),
+      .describe("pagination.nextOffset from the last page."),
   })
   .strict();
 

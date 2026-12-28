@@ -23,7 +23,7 @@ export function eventsCapabilities(
     name: "search_events",
     title: "Search Buffalo and Western New York events",
     about:
-      "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, venue, or type. Pass venue (a /events/venue/{slug} slug, URL, or the place's name) for what's on at one place. For startup or tech events, pass topic instead of searching word by word. Returns events soonest first, or with none, noMatch: the closest ones and which filter to drop; get_event has one event in full, and with history true a host's past dates.",
+      "Search upcoming events in Western New York, soonest first. For startup or tech events pass topic instead of searching word by word. With none, noMatch has the closest ones and which filter to drop.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/events",
@@ -35,7 +35,7 @@ export function eventsCapabilities(
     name: "get_event",
     title: "Get a Buffalo event",
     about:
-      "Load one published event by an ID returned from search_events or a buffaloprojects.com/events/{id} URL. With history true, the answer also carries `history`: what the event's host has listed over time, past and upcoming date counts, the first date on record, and each recurring series, counted only from dates Buffalo Projects saw in the host's sources. Never a stated or predicted cadence. Pass host to read another host's record.",
+      "One event, by its id from search_events or its page URL. history adds what its host has listed over time and each recurring series, counted from dates we saw, never predicted.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/events",
@@ -47,7 +47,7 @@ export function eventsCapabilities(
     name: "list_event_sources",
     title: "List Buffalo Events sources",
     about:
-      "List source health, check times, and published event counts for the current Events snapshot, a page at a time (50 by default; follow pagination.nextCursor), plus the calendar feeds and pages Buffalo Projects reads.",
+      "Where events are read from: each source's health, last check and event count, plus the calendar feeds.",
     by: "Buffalo Projects",
     effect: "reads",
     path: "/events",

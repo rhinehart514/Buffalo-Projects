@@ -330,17 +330,13 @@ export const findOrganizationInputSchema = z
       .trim()
       .max(240)
       .optional()
-      .describe(
-        'An organization name or words from it, such as "43North" or "Kaleida". Omit to browse every published Organization.',
-      ),
+      .describe("Name or words from it."),
     limit: cappedLimit(50, 10),
     cursor: z
       .string()
       .regex(/^\d{1,5}$/u, "Pass pagination.nextCursor from the previous page.")
       .optional()
-      .describe(
-        "pagination.nextCursor from the previous page; omit for the first.",
-      ),
+      .describe("pagination.nextCursor from the last page."),
   })
   .strict();
 type FindOrganizationInput = z.infer<typeof findOrganizationInputSchema>;
@@ -353,25 +349,19 @@ export const getOrganizationInputSchema = z
       .min(1)
       .max(200)
       .describe(
-        "The id or slug find_organizations returned, or the last part of a buffaloprojects.com organization URL.",
+        "id or slug from find_organizations, or the end of its page URL.",
       ),
     activity: z
       .boolean()
       .optional()
-      .describe(
-        "Adds `activity`, its current Jobs and Events as a short list.",
-      ),
+      .describe("Adds `activity`: its Jobs and Events as a short list."),
     include: z
       .array(z.enum(["jobs", "events"]))
       .min(1)
       .max(2)
       .default(["jobs", "events"])
-      .describe(
-        "Only with activity: which to list, jobs, events, or both (default).",
-      ),
-    limit: cappedLimit(100, 25).describe(
-      "Only with activity: the most Jobs and the most Events to list.",
-    ),
+      .describe("With activity: which to list."),
+    limit: cappedLimit(100, 25).describe("With activity: the most of each."),
   })
   .strict();
 type GetOrganizationInput = z.infer<typeof getOrganizationInputSchema>;

@@ -14,11 +14,19 @@
  * which fields are required, and defaults (an answer always carries its value).
  * A field that may be null says so in its type, not as a choice of two schemas.
  *
- * Inputs drop three checks the server still makes and an agent can't act on:
- * that an object inside the input takes nothing else (the input itself says so),
- * that a string isn't empty, and the shape of a record id or a cursor, which is
- * copied from an earlier answer. A tool also drops `execution` when it only repeats
- * the protocol's default, that the tool doesn't run as a task.
+ * They keep each field's name and type, nothing else.
+ *
+ * Inputs drop the checks the server still makes and an agent can't act on: the
+ * least and most a number may be, that a list or string isn't empty, patterns
+ * (the description gives an example), that nothing else is taken, and a default
+ * of false. How long a string may be stays on a tool that writes, where an agent
+ * composes the words, and only under 1,000 characters. A choice of objects told
+ * apart by `kind` is listed as one object with every field any of them has: it
+ * is copied from an earlier answer, and many clients can't read `oneOf`. The
+ * server checks the real thing on the call, and says what was wrong.
+ *
+ * A tool also drops `execution` when it only repeats the protocol's default,
+ * that the tool doesn't run as a task.
  */
 
 const FORMATS_THAT_SAY_IT = new Set([
@@ -30,12 +38,6 @@ const FORMATS_THAT_SAY_IT = new Set([
   "uuid",
 ]);
 const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
-/** RecordIdSchema's pattern, and changesCursorSchema's. */
-const COPIED_PATTERNS: readonly Json[] = [
-  "^[A-Za-z0-9_-]+$",
-  "^\\d{4}-\\d{2}-\\d{2}T[\\d:.]+Z~[A-Za-z0-9_-]{1,128}$",
-];
-
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 function isRecord(value: Json): value is { [key: string]: Json } {
@@ -79,15 +81,6 @@ export function leanSchema(schema: Json, underProperties = false): Json {
         continue;
       }
       if (isSafeIntegerBound(key, value)) {
-        continue;
-      }
-      if (key === "minLength" && value === 1) {
-        continue;
-      }
-      if (
-        COPIED_PATTERNS.includes(schema["pattern"] ?? null) &&
-        (key === "pattern" || key === "maxLength")
-      ) {
         continue;
       }
     }
@@ -144,14 +137,92 @@ const OUTPUT_CHECKS_ONLY = [
   "pattern",
   "default",
   "required",
+  "minimum",
+  "maximum",
+  "description",
+  "format",
+  "enum",
 ];
 
-/** An input says at its top that it takes nothing else; objects inside it don't repeat it. */
-function withoutNestedClosing(schema: Json): void {
-  subschemas(schema, (node) => {
+/** What the server checks and an agent can't act on. */
+const INPUT_CHECKS_ONLY = [
+  "minLength",
+  "minItems",
+  "minimum",
+  "maximum",
+  "pattern",
+];
+/** RecordIdSchema's pattern, and changesCursorSchema's: copied from an answer, so never too long. */
+const COPIED_PATTERNS: readonly Json[] = [
+  "^[A-Za-z0-9_-]+$",
+  "^\\d{4}-\\d{2}-\\d{2}T[\\d:.]+Z~[A-Za-z0-9_-]{1,128}$",
+];
+/** Nobody asks a question this long; somebody may write a note this long. */
+const LONG_ENOUGH = 1000;
+
+function withoutInputChecks(schema: Json, reads: boolean): void {
+  const strip = (node: JsonObject) => {
+    if (COPIED_PATTERNS.includes(node["pattern"] ?? null)) {
+      delete node["maxLength"];
+    }
+    for (const key of INPUT_CHECKS_ONLY) {
+      delete node[key];
+    }
     if (node["additionalProperties"] === false) {
       delete node["additionalProperties"];
     }
+    if (node["default"] === false) {
+      delete node["default"];
+    }
+    if (reads) {
+      delete node["maxItems"];
+    }
+    const longest = node["maxLength"] ?? null;
+    if (reads || (isNumber(longest) && longest >= LONG_ENOUGH)) {
+      delete node["maxLength"];
+    }
+    oneObject(node);
+  };
+  if (isRecord(schema)) {
+    strip(schema);
+    subschemas(schema, strip);
+  }
+}
+
+/** The one `kind` each of these objects is for, or null when they aren't told apart by it. */
+function kindIn(option: Json): string | null {
+  const properties = isRecord(option) ? (option["properties"] ?? null) : null;
+  const kind = isRecord(properties) ? (properties["kind"] ?? null) : null;
+  const name = isRecord(kind) ? (kind["const"] ?? null) : null;
+  return isString(name) ? name : null;
+}
+
+/** `oneOf` objects told apart by `kind`, as one object with all their fields. */
+function oneObject(node: JsonObject): void {
+  const options = node["oneOf"] ?? null;
+  if (!Array.isArray(options)) {
+    return;
+  }
+  const kinds = options.map(kindIn);
+  if (!kinds.every((kind) => kind !== null)) {
+    return;
+  }
+  const properties: JsonObject = {};
+  const needed: Json[][] = [];
+  for (const option of options.filter(isRecord)) {
+    const fields = option["properties"] ?? null;
+    const required = option["required"] ?? null;
+    Object.assign(properties, isRecord(fields) ? fields : {}, properties);
+    needed.push(Array.isArray(required) ? required : []);
+  }
+  properties["kind"] = { type: "string", enum: kinds };
+  delete node["oneOf"];
+  Object.assign(node, {
+    type: "object",
+    properties,
+    required: (needed[0] ?? []).filter((field) =>
+      needed.every((each) => each.includes(field)),
+    ),
   });
 }
 
@@ -183,10 +254,10 @@ function withoutOutputChecks(schema: Json): void {
     if (node["additionalProperties"] === false) {
       delete node["additionalProperties"];
     }
+    nullableInPlace(node);
     for (const key of OUTPUT_CHECKS_ONLY) {
       delete node[key];
     }
-    nullableInPlace(node);
   };
   if (isRecord(schema)) {
     strip(schema);
@@ -308,6 +379,14 @@ export function shallowOutputSchema(schema: Json, depth = 1): Json {
   return out;
 }
 
+/** A list in an answer is only said to be a list. */
+function withoutItems(schema: Json): Json {
+  subschemas(schema, (node) => {
+    delete node["items"];
+  });
+  return schema;
+}
+
 /** A JSON-RPC tools/list response body with each tool's schemas leaned. */
 export function leanToolListBody(body: string): string {
   let parsed: Json;
@@ -332,6 +411,8 @@ export function leanToolListBody(body: string): string {
     if (JSON.stringify(tool["execution"]) === '{"taskSupport":"forbidden"}') {
       delete lean["execution"];
     }
+    const hints = tool["annotations"] ?? null;
+    const reads = isRecord(hints) && hints["readOnlyHint"] === true;
     for (const key of ["inputSchema", "outputSchema"]) {
       const schema = tool[key];
       if (schema === undefined) {
@@ -341,11 +422,12 @@ export function leanToolListBody(body: string): string {
       if (key === "outputSchema") {
         withoutOutputChecks(leaned);
       } else {
-        withoutNestedClosing(leaned);
+        withoutInputChecks(leaned, reads);
       }
-      lean[key] = sharedDefinitions(
-        key === "outputSchema" ? shallowOutputSchema(leaned) : leaned,
-      );
+      lean[key] =
+        key === "outputSchema"
+          ? withoutItems(shallowOutputSchema(leaned))
+          : sharedDefinitions(leaned);
     }
     return lean;
   });

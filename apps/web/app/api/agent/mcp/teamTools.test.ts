@@ -80,7 +80,7 @@ describe("team tools", () => {
     });
     expect(team?.description).toContain("Nothing here measures a person");
     expect(column?.description).toContain(
-      "ask your person with buffalo.team_ask; only they start a team (ask with buffalo.team_ask kind start) or change who is on it",
+      "ask your person with buffalo.team_ask; only they start a team or change who is on it",
     );
     const ask = tools.find((tool) => tool.name === "buffalo.team_ask");
     expect(ask?.description).toContain(

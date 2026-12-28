@@ -115,14 +115,14 @@ const WEB_LAYERS = [
       "saved",
       "embeds",
       "citations",
-      // The list of capabilities, so it sits below every domain that has one.
-      "capabilities",
       "account",
       "profile",
       "shell",
       "map",
       // Everything open here and everything a person is making, on one screen.
       "whole",
+      // The list of capabilities, so it sits below every domain that has one.
+      "capabilities",
       "adapters",
     ],
   ],
