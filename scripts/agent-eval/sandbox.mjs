@@ -57,7 +57,7 @@ export function buildTemplate(ref, overlay) {
   mkdirSync(join(home, ".claude"), { recursive: true });
   if (existsSync(join(agents, "AGENTS.md"))) {
     mkdirSync(join(home, ".agents"), { recursive: true });
-    for (const name of ["AGENTS.md", "OUTPUT.md", "WRITING.md", "skills", "state"]) {
+    for (const name of ["AGENTS.md", "OUTPUT.md", "WRITING.md", "context", "skills", "state"]) {
       const from = join(agents, name);
       if (existsSync(from)) cpSync(realpathSync(from), join(home, ".agents", name), { recursive: true, dereference: true });
     }
