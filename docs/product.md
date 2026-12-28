@@ -13,7 +13,43 @@ These last. Everything under [Bets](#bets) can fail without changing them.
 
 ## Direction
 
-Buffalo Projects helps anyone in Buffalo get further with what they're trying to do, whether that's a job, a project or a business. What they make can be for anyone, anywhere.
+**Tell Buffalo Projects what you want to happen in Western New York. It works toward making it happen.**
+
+Not another search engine. Not another directory. Not another chatbot. An environment where people, organizations and their agents can discover each other, communicate and transact.
+
+Both sides of the transaction are supported from the beginning. Buffalo Projects does not just help people find opportunities. It helps people create, fill and complete them.
+
+| Domain | Person seeking | Organization offering |
+| --- | --- | --- |
+| Jobs | Find me a job that pays $30/hour. | Find me five qualified machinists. |
+| Events | Find events worth attending this week. | Get 100 relevant people to my event. |
+| Funding | Help me secure funding for my business. | Find eligible businesses for our grant. |
+| Commerce | Help me sell 500 bottles of hot sauce. | Find local suppliers for 500 gift boxes. |
+| Space | Find me an affordable commercial kitchen. | Find businesses to fill my unused kitchen. |
+| Projects | Find people who can help build my product. | Find projects where my skills are valuable. |
+
+- **Demand:** what someone needs.
+- **Supply:** what someone offers.
+- **Buffalo Projects:** regional knowledge, permissions, matching and agent execution.
+- **Real-world outcomes:** hires, attendance, sales, funding, bookings. Every verified outcome improves future execution.
+
+Do not build six independent agent products. Build shared capabilities that all domains inherit:
+
+- Understand what someone wants.
+- Discover relevant people, organizations and opportunities.
+- Identify mutual interests.
+- Prepare communications, applications and proposals.
+- Act with authorization.
+- Coordinate between parties.
+- Receive responses.
+- Follow up and pursue alternatives.
+- Verify outcomes.
+- Learn from what actually worked.
+- Expose every capability to external agents.
+
+Adding a new domain should primarily require new domain knowledge, rules, integrations and evaluations, not an entirely new execution engine.
+
+**The long-term advantage is becoming the infrastructure through which economic activity happens in Western New York, rather than the website where people learn about it.**
 
 Public pages for jobs, events and funding are how people find us. Keep them free, fast and accurate; their layout can change. Build the core actions cleanly so a person's own AI can use them directly, while making everything important work on the web today without an AI.
 

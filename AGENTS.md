@@ -2,6 +2,22 @@
 
 Build it in Buffalo: a builder's projects, private to them, next to the jobs, events, organizations and funding open in Buffalo and WNY. Open to people and to any agent, every fact sourced. What it is, what we are trying and the hard limits are in [product](docs/product.md); who owns which code in [architecture](docs/architecture.md); running things in [operations](docs/operations.md).
 
+## What we are building
+
+Build Buffalo Projects as active regional infrastructure for both sides of economic activity.
+
+Jobs, events, funding, commerce, space and projects are not separate products. They are different manifestations of people and organizations attempting to accomplish something.
+
+Assume capable AI agents are abundant in 2027. Buffalo Projects must give those agents the regional knowledge, relationships, permissions and execution capabilities they cannot obtain independently.
+
+Support both people seeking opportunities and organizations seeking people. Agents should actively work toward outcomes rather than merely presenting information.
+
+Preserve external agent interoperability. Build shared primitives that make every subsequent capability disproportionately easier to implement.
+
+Do not require both parties to join Buffalo Projects before delivering value. Work with existing websites, email, applications and organizational workflows.
+
+Measure success through verified real-world outcomes, not searches, listings, conversations or agent activity.
+
 ## Pick the work path
 
 Start with the user's requested result. Use only the relevant row. Keep routine fixes local.
@@ -21,7 +37,7 @@ Trace one real example through the current code before proposing a replacement. 
 - **The mission isn't a bet.** Help more people in Buffalo build things, and help them get further. What we are trying now is a bet and can fail; never write one into the [mission or vision](docs/product.md#mission-and-vision).
 - **Build for every builder,** not work done for one. Worth it to one person on day one; there is no network yet.
 - **Agents are real users.** Anything a person can read on the site, a signed-in agent can reach through [MCP](docs/mcp.md).
-- **Trust is the whole asset.** Publish only what a source said. Owners stay in control. Our agents never generate ideas, hunt leads or consult. Discovery is free.
+- **Trust is the whole asset.** Publish only what a source said. Owners stay in control. Our agents find what's open to a person, do the legwork, and act only after their yes. They never invent facts. Discovery is free.
 - **Modality is friction.** One object in many places, edited where you see it. Consent and publishing stay explicit.
 - **Simple.** Few words, plain ones. A new noun reaches the UI only if a Buffalo builder who doesn't code gets it in two seconds: [today's nouns](docs/product.md#nouns).
 - **Old decisions are background.** They say why something exists, not what comes next. Don't shrink an idea to fit one. What Jacob asks for now wins over any bet written down: answer it on its own terms, and don't rank, limit or argue against it by that bet. Only the [hard limits](docs/product.md#hard-limits) and the safeguards below hold.
@@ -51,7 +67,7 @@ Every one of these happened.
 ## Where things live
 
 - Find the owner in [architecture](docs/architecture.md) before creating a file; nothing fits, add the row in the same change.
-- AI is the fallback behind a zod contract per record, never the backbone.
+- Agents do the work. Code checks every fact, permission and send.
 - UI rules: the `design-system` skill and [DESIGN.md](DESIGN.md). Framework code: read `node_modules/next/dist/docs/` first.
 - Corrected twice? Make it a check whose error names the fix, not another line here.
 - Docs describe what exists. Plans, status reports and research stay out of the repo.
