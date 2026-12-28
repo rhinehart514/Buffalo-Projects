@@ -6,6 +6,7 @@ import { z } from "zod";
 import { CAPABILITIES, openKernel } from "./all";
 import { createFirestoreKeep } from "./firestoreKeep";
 import { getCapability, liveResponse, postCapability } from "./http";
+import { openApi } from "./openapi";
 
 import { GET as placesToSell } from "../../app/api/places-to-sell/route";
 
@@ -89,6 +90,27 @@ describe("asking over the web", () => {
 
   it("says plainly when there is no such thing", async () => {
     expect((await get("teleport")).status).toBe(404);
+  });
+});
+
+describe("the description other tools read", () => {
+  it("has every capability, each reference landing inside its own part", () => {
+    const said = openApi(CAPABILITIES, "https://example.com");
+    const paths = z
+      .record(
+        z.string(),
+        z.object({ post: z.object({ operationId: z.string() }) }),
+      )
+      .parse(said["paths"]);
+    expect(Object.values(paths).map(({ post }) => post.operationId)).toEqual(
+      CAPABILITIES.map(({ name }) => name),
+    );
+    for (const [path, { post }] of Object.entries(paths)) {
+      expect(path).toBe(`/api/capabilities/${post.operationId}`);
+    }
+    const text = JSON.stringify(said);
+    const refs = [...text.matchAll(/"\$ref":"([^"]*)"/g)].map(([, to]) => to);
+    expect(refs.filter((to) => !to?.startsWith("#"))).toEqual([]);
   });
 });
 

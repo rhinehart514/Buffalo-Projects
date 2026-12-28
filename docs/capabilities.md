@@ -19,7 +19,7 @@ export const convert = defineCapability({
 });
 ```
 
-It is now at `POST /api/capabilities/inches_to_feet` (and `GET`, when it only reads), in `GET /api/capabilities`, on a working page at `/developers/inches_to_feet`, and usable by any other. A server page calls `openKernel().call(convert, { inches: 30 })`; a client component calls `ask<typeof convert>(…)` from `src/capabilities/client.ts`. Both are typed.
+It is now at `POST /api/capabilities/inches_to_feet` (and `GET`, when it only reads), in `GET /api/capabilities`, in `GET /api/openapi.json` for tools that read OpenAPI, on a working page at `/developers/inches_to_feet`, and usable by any other. A server page calls `openKernel().call(convert, { inches: 30 })`; a client component calls `ask<typeof convert>(…)` from `src/capabilities/client.ts`. Both are typed.
 
 To offer it to agents, add `registerCapabilityTool(server, kernel, convert)` in `adapters/mcp/publicServer.ts` and its name in `publicTools.json`. That is a choice each time: agents read the whole list on every turn, and a test holds it to 80,000 characters.
 

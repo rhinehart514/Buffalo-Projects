@@ -105,6 +105,7 @@ ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
 ${llmsPageLinks(sellingPublicPages().slice(0, 1))}
 ${llmsPageLinks([artsAwardsPage, addressPage, ...filingsPublicPages()])}
 ${llmsPageLinks([eventIndexPage()])}
+- [OpenAPI description](${SITE_URL}/api/openapi.json): Capabilities you can call at /api/capabilities/<name>, with what each takes and gives. The ones that only read public facts need no key.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
 ${llmsPageLinks([methodologyPage])}
