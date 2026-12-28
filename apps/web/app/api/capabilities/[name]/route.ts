@@ -1,6 +1,9 @@
 import { CAPABILITIES, openKernel } from "@/capabilities/all";
 import { getCapability, postCapability } from "@/capabilities/http";
+import { isTrustedSiteOrigin } from "@/lib/http/origin";
+import { getSiteUrl } from "@/lib/siteOrigin";
 import { authenticateRecord } from "@/projectRecord/http";
+import { ipIdentifier } from "@/services/http/rateLimit";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";
@@ -21,12 +24,32 @@ async function guarded(
   }
   const { name } = await params;
   const asked = CAPABILITIES.find((each) => each.name === name);
-  // Who is asking matters only to what is somebody's own, or needs a yes.
-  const who =
-    asked && (asked.needs || asked.effect !== "reads")
-      ? await authenticateRecord(request)
-      : null;
-  return answer(openKernel({ who }), name, request);
+  // Who is asking matters only to what is somebody's own, or changes something.
+  const matters = asked && (asked.needs || asked.effect !== "reads");
+  return answer(
+    openKernel({
+      who: matters ? await authenticateRecord(request) : null,
+      from: matters ? addressOf(request) : null,
+    }),
+    name,
+    request,
+  );
+}
+
+/**
+ * The address a change counts against: one of our own pages, or a script. A
+ * browser on somebody else's site has none, so no page elsewhere can spend a
+ * visitor's budget.
+ */
+function addressOf(request: Request): string | null {
+  const ours =
+    !request.headers.has("origin") ||
+    isTrustedSiteOrigin(
+      request,
+      getSiteUrl(),
+      process.env.NODE_ENV === "production",
+    );
+  return ours ? ipIdentifier(request) : null;
 }
 
 export const GET = (request: Request, named: Named) =>

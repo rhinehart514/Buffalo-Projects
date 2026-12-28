@@ -97,9 +97,13 @@ export interface JobSearchQuery {
  * asks for in its own words (skills, licenses, "entry level") and the
  * occupation Jev classified it as, so "SQL" or "data analyst" finds a role
  * titled "Regional Analytics Analyst". Full description text stays out:
- * nearly every posting mentions Excel or "support".
+ * nearly every posting mentions Excel or "support". The search on /jobs reads
+ * the same fields.
  */
-function searchableFields(posting: PublishedJob, includeDisplay: boolean) {
+export function searchableFields(
+  posting: PublishedJob,
+  includeDisplay: boolean,
+) {
   return [
     posting.title,
     posting.employer,
@@ -363,7 +367,7 @@ export function searchJobs(
     jobs: page.map(({ posting, key }) => toPublicJob(posting, key.firstSeenAt)),
     pagination: {
       limit: query.limit,
-      cursor: cursor ? "provided" : null,
+      cursor: cursor ? ("provided" as const) : null,
       nextCursor: hasMore && last ? encodeCursor(last.key) : null,
       hasMore,
       totalMatching: matchingPostings.length,

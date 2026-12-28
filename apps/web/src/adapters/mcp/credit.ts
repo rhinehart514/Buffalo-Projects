@@ -25,15 +25,6 @@ const CREDITED_TOOLS = {
   find_what_matters: "/",
   find_organizations: "/organizations",
   get_organization: "/organizations",
-  search_jobs: "/jobs",
-  get_job: "/jobs",
-  list_job_sources: "/jobs",
-  get_jobs_report: "/reports",
-  get_pay_by_role: "/data/jobs",
-  get_industry_employment: "/data/jobs",
-  search_events: "/events",
-  get_event: "/events",
-  list_event_sources: "/events",
   find_funding_calls: "/funding",
   look_up_city_records: CITY_RECORDS_PATH,
   search_arts_awards: ARTS_AWARDS_PATH,
@@ -54,7 +45,9 @@ function creditedPath(name: string): string | null {
     return CREDITED_TOOLS[name];
   }
   const capability = CAPABILITIES.find((each) => each.name === name);
-  return capability && !capability.needs ? capabilityPath(capability) : null;
+  return capability?.effect === "reads" && !capability.needs
+    ? capabilityPath(capability)
+    : null;
 }
 
 export function isCreditedTool(name: string): boolean {

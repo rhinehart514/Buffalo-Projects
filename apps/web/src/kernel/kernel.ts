@@ -82,6 +82,8 @@ interface KernelOptions {
   readonly keep?: Keep;
   /** Who is asking. One kernel serves one request. */
   readonly who?: ActorGrant | null;
+  /** The address asking, for whatever counts how often one may. */
+  readonly from?: string | null | undefined;
 }
 
 /** One answer being made, however many capabilities it takes. */
@@ -130,6 +132,7 @@ export function createKernel({
   now = () => new Date(),
   keep = createMemoryKeep(),
   who = null,
+  from = null,
 }: KernelOptions): Kernel {
   const byName = new Map<string, Capability>();
   for (const capability of capabilities) {
@@ -180,6 +183,7 @@ export function createKernel({
       today: today(),
       now: now(),
       who: outer.needs ? who : null,
+      from: outer.effect === "reads" ? null : from,
       shelf: shelfFor(keep, outer.name),
       // A nested call never carries the key: an owner's yes to one thing is
       // not a yes to whatever is inside it.

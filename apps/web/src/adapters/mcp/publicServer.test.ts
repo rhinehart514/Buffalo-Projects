@@ -12,20 +12,17 @@ import { signedInMcp } from "@/test/signedInMcp";
 import {
   createPublicMcpServer,
   type PublicMcpServerOptions,
+  type RequestJobReporting,
 } from "./publicServer";
 import { PUBLIC_MCP_TOOLS, publicMcpServerCard } from "./serverCard";
 
 import { isCreditedTool, resultCredit } from "@/adapters/mcp/credit";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicMapItem } from "@/search/types";
-import type { JobsMcpReporting } from "@/search/jobs/jobsMcpService";
 import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
-import {
-  readIndustryEmployment,
-  publishedPayByRole,
-  readPayByRole,
-} from "@/adapters/mcp/reportsMcp";
+import { publishedPayByRole, readPayByRole } from "@/citations/payByRole";
+import { readIndustryEmployment } from "@/reports/industryAnswer";
 import { citationOccupations } from "@/citations/live";
 import { JOBS_EDITIONS, LATEST_JOBS_EDITION } from "@/reports/editions";
 import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
@@ -173,7 +170,7 @@ interface ToolCallParameters {
 }
 
 /** report_job_issue's store and budget, replaced so no test writes a report. */
-const jobReports: JobsMcpReporting = {
+const jobReports: RequestJobReporting = {
   identifier: "ip:test",
   limit: async () => null,
   findJob: () => null,

@@ -8,10 +8,10 @@ import { describe, expect, it, vi } from "vitest";
 import {
   interpretedJobFilters,
   listJobSourcesMcpOutputSchema,
-  searchJobsForMcp,
+  answerJobsSearch,
   searchJobsMcpOutputSchema,
   toAgentJob,
-} from "@/search/jobs/jobsMcpService";
+} from "@/search/jobs/agentJobs";
 import {
   getPublishedJobById,
   listPublishedJobSources,
@@ -152,7 +152,7 @@ describe("jobs MCP output contract", () => {
     };
     const search = async (employmentType: string) =>
       (
-        await searchJobsForMcp(
+        await answerJobsSearch(
           searchJobsMcpInputSchema.parse({ employmentType, limit: 50 }),
           { now: NOW, snapshot },
           noKey,
@@ -210,7 +210,7 @@ describe("jobs MCP output contract", () => {
   });
 
   it("matches every fixture search result and source list", async () => {
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
       searchOptions,
       noKey,
@@ -232,13 +232,13 @@ describe("jobs MCP output contract", () => {
   });
 
   it("leaves facts out of search results unless detail is full", async () => {
-    const summary = await searchJobsForMcp(
+    const summary = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
       searchOptions,
       noKey,
     );
     expect(summary.jobs.every((job) => !("facts" in job))).toBe(true);
-    const full = await searchJobsForMcp(
+    const full = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ limit: 500, detail: "full" }),
       searchOptions,
       noKey,
@@ -270,7 +270,7 @@ describe("jobs MCP output contract", () => {
   });
 
   it("returns a valid empty result when a snapshot has no matching jobs", async () => {
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ sector: "finance_insurance" }),
       searchOptions,
       noKey,
@@ -305,7 +305,7 @@ describe("jobs MCP output contract", () => {
         },
       ],
     };
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ employer: "M&T Bank" }),
       { now: NOW, snapshot },
       noKey,
@@ -326,7 +326,7 @@ describe("jobs MCP output contract", () => {
       now: new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt),
       snapshot: PUBLISHED_JOBS_SNAPSHOT,
     };
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
       options,
       noKey,
@@ -344,7 +344,7 @@ describe("jobs MCP output contract", () => {
 
     // A scout that passes the snapshot its last search read sees nothing
     // until a refresh adds openings.
-    const again = await searchJobsForMcp(
+    const again = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ newSince: result.coverage.checkedAt }),
       options,
       noKey,
@@ -362,7 +362,7 @@ describe("plain-language search_jobs", () => {
     );
     const spendBudget = vi.fn(async () => true);
 
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({
         query: "healthcare jobs with no degree",
         limit: 50,
@@ -396,7 +396,7 @@ describe("plain-language search_jobs", () => {
         ? { sector_healthcare: 0.95, layer_job: 0.97 }
         : {},
     );
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({
         query: "hospital surgeon jobs",
         limit: 50,
@@ -417,7 +417,7 @@ describe("plain-language search_jobs", () => {
   });
 
   it("links each job's Buffalo Projects page beside the employer's", async () => {
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ limit: 1 }),
       searchOptions,
       noKey,
@@ -428,7 +428,7 @@ describe("plain-language search_jobs", () => {
   });
 
   it("does not relax a search whose words matched", async () => {
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({ query: "hospital jobs", limit: 50 }),
       searchOptions,
       noKey,
@@ -438,7 +438,7 @@ describe("plain-language search_jobs", () => {
   });
 
   it("says entry-level was a preference, with the filter that applies it and how many it keeps", async () => {
-    const asked = await searchJobsForMcp(
+    const asked = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({
         query: "entry level hospital jobs",
         limit: 50,
@@ -446,7 +446,7 @@ describe("plain-language search_jobs", () => {
       searchOptions,
       noKey,
     );
-    const narrowed = await searchJobsForMcp(
+    const narrowed = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({
         query: "entry level hospital jobs",
         seniority: "entry",
@@ -469,7 +469,7 @@ describe("plain-language search_jobs", () => {
   });
 
   it("interprets locally without a key, and explicit filters win", async () => {
-    const result = await searchJobsForMcp(
+    const result = await answerJobsSearch(
       searchJobsMcpInputSchema.parse({
         query: "remote jobs near amherst",
         workMode: "onsite",

@@ -1,9 +1,5 @@
-import {
-  cappedLimit,
-  EVENT_TOPIC_SLUGS,
-  searchEventsMcpInputSchema,
-} from "@buffalo/schema";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { searchEventsMcpInputSchema } from "@buffalo/schema";
+import { cappedLimit, EVENT_TOPIC_SLUGS } from "@buffalo/schema";
 import { z } from "zod";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
@@ -41,7 +37,7 @@ import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 const isoDate = z.iso.date();
 
-const getEventMcpInputSchema = z
+export const getEventMcpInputSchema = z
   .object({
     id: z
       .string()
@@ -357,7 +353,7 @@ export const listEventSourcesMcpOutputSchema = z.object({
   pagination: SourcePageSchema.optional(),
 });
 
-const listEventSourcesMcpInputSchema = z
+export const listEventSourcesMcpInputSchema = z
   .object({
     detail: z
       .enum(["summary", "full"])
@@ -372,7 +368,8 @@ const listEventSourcesMcpInputSchema = z
   })
   .strict();
 
-export interface EventsMcpServerOptions {
+/** Fixed reads for tests; each defaults to what is published now. */
+export interface EventsReadOptions {
   snapshot?: PublishedEventsSnapshot;
   today?: () => string;
   /** Past dates on record; defaults to the live records and ledger. */
@@ -440,20 +437,6 @@ function isAtVenue(event: PublishedEvent, venue: string, slug: string) {
   return known !== null && seriesSlug(known.shortName) === at.slug;
 }
 
-function jsonResult<T extends object>(result: T) {
-  return {
-    content: [{ type: "text" as const, text: JSON.stringify(result) }],
-    structuredContent: result,
-  };
-}
-
-const READ_ONLY = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-} as const;
-
 /** What `/mcp`'s instructions say about the Events tools. */
 export const EVENTS_MCP_INSTRUCTIONS = [
   "Events: give the organizer and the date as they wrote it (dateOrCadence), and send people to the organizer to confirm or register. Never imply that Buffalo Projects runs or endorses an event, or registered anyone.",
@@ -463,7 +446,7 @@ export type SearchEventsInput = z.output<typeof searchEventsMcpInputSchema>;
 export type SearchEventsResult = z.infer<typeof searchEventsMcpOutputSchema>;
 
 /** The live readers every Events tool shares, or the fixed ones tests pass. */
-function eventsReaders(options: EventsMcpServerOptions) {
+function eventsReaders(options: EventsReadOptions) {
   const readSnapshot = async () =>
     options.snapshot ??
     (await (await import("./readContext")).readEventContext()).snapshot;
@@ -564,12 +547,12 @@ async function noEventsMatched(
 }
 
 /**
- * One search of published events: search_events answers with it on /mcp and
- * GET /api/events over HTTP, so the two can never disagree.
+ * One search of published events, as search_events answers it on /mcp, at
+ * GET /api/events and everywhere else.
  */
 export async function searchAgentEvents(
   input: SearchEventsInput,
-  options: EventsMcpServerOptions = {},
+  options: EventsReadOptions = {},
 ): Promise<SearchEventsResult> {
   const { readSnapshot, today, listedAfter } = eventsReaders(options);
   const snapshot = await readSnapshot();
@@ -632,126 +615,92 @@ export async function searchAgentEvents(
   });
 }
 
-/** Register the Events read tools on the public server. */
-export function registerEventsMcpTools(
-  server: McpServer,
-  options: EventsMcpServerOptions = {},
-): void {
+/**
+ * One published event by id, with its next date from today on: get_event and
+ * the ChatGPT card both read it here.
+ */
+export function findAgentEvent(
+  events: readonly PublishedEvent[],
+  id: string,
+  today: string,
+): AgentEvent | null {
+  const event = events.find((candidate) => candidate.id === id);
+  return event
+    ? toAgentEvent(
+        event,
+        event.occurrenceDates.find((date) => date >= today) ?? null,
+      )
+    : null;
+}
+
+/** One host's observed record, read only when get_event is asked for it. */
+async function readHostHistory(
+  host: string,
+  events: readonly PublishedEvent[],
+  day: string,
+  fixedPast: readonly PastEventEntry[] | undefined,
+): Promise<z.input<typeof eventHistorySchema>> {
+  const past = fixedPast ?? (await readPastEvents(day));
+  const record = hostHistory(host, events, day, past);
+  return {
+    record: record
+      ? {
+          ...record,
+          summary: historySentence(record, "event", day),
+          series: record.series.map(({ path, ...series }) => ({
+            ...series,
+            detailUrl: path ? agentPageUrl(path) : null,
+            summary: historySentence(series, "date", day),
+          })),
+        }
+      : null,
+    note: 'Counts and dates are what the host\'s public sources listed while Buffalo Projects read them, starting when it began reading. Say "on record"; do not describe them as how often the host runs events.',
+  };
+}
+
+async function readPastEvents(day: string): Promise<readonly PastEventEntry[]> {
+  const [{ readEventContext }, { collectPastEventEntries }] = await Promise.all(
+    [import("./readContext"), import("./history")],
+  );
+  const context = await readEventContext(day);
+  return collectPastEventEntries(day, context.records, context.firstSeen);
+}
+
+export async function answerEvent(
+  { id, history, host }: z.output<typeof getEventMcpInputSchema>,
+  options: EventsReadOptions = {},
+): Promise<z.input<typeof getEventMcpOutputSchema>> {
   const { readSnapshot, today } = eventsReaders(options);
+  const { events } = await readSnapshot();
+  const day = today();
+  const event = findAgentEvent(events, id, day);
+  const historyHost = host ?? event?.host;
+  return {
+    event,
+    history:
+      history && historyHost
+        ? await readHostHistory(historyHost, events, day, options.past)
+        : undefined,
+    guidance: eventsGuidance(),
+  };
+}
 
-  /** One host's observed record, read only when get_event is asked for it. */
-  async function readHostHistory(
-    host: string,
-    events: readonly PublishedEvent[],
-  ): Promise<z.input<typeof eventHistorySchema>> {
-    const day = today();
-    const past =
-      options.past ??
-      (await (async () => {
-        const [{ readEventContext }, { collectPastEventEntries }] =
-          await Promise.all([import("./readContext"), import("./history")]);
-        const context = await readEventContext(day);
-        return collectPastEventEntries(day, context.records, context.firstSeen);
-      })());
-    const record = hostHistory(host, events, day, past);
-    return {
-      record: record
-        ? {
-            ...record,
-            summary: historySentence(record, "event", day),
-            series: record.series.map(({ path, ...series }) => ({
-              ...series,
-              detailUrl: path ? agentPageUrl(path) : null,
-              summary: historySentence(series, "date", day),
-            })),
-          }
-        : null,
-      note: 'Counts and dates are what the host\'s public sources listed while Buffalo Projects read them, starting when it began reading. Say "on record"; do not describe them as how often the host runs events.',
-    };
-  }
-
-  server.registerTool(
-    "search_events",
-    {
-      title: "Search Buffalo and Western New York events",
-      description:
-        "Search the free Buffalo Projects index of upcoming, source-backed Western New York events by topic, words, date range, host, venue, or type. Pass venue (a /events/venue/{slug} slug, URL, or the place's name) for what's on at one place. For startup or tech events, pass topic instead of searching word by word. Returns events soonest first, or with none, noMatch: the closest ones and which filter to drop; get_event has one event in full, and with history true a host's past dates.",
-      inputSchema: searchEventsMcpInputSchema,
-      outputSchema: searchEventsMcpOutputSchema,
-      annotations: READ_ONLY,
-    },
-    async (input) => jsonResult(await searchAgentEvents(input, options)),
-  );
-
-  server.registerTool(
-    "get_event",
-    {
-      title: "Get a Buffalo event",
-      description:
-        "Load one published event by an ID returned from search_events or a buffaloprojects.com/events/{id} URL. With history true, the answer also carries `history`: what the event's host has listed over time, past and upcoming date counts, the first date on record, and each recurring series, counted only from dates Buffalo Projects saw in the host's sources. Never a stated or predicted cadence. Pass host to read another host's record.",
-      inputSchema: getEventMcpInputSchema,
-      outputSchema: getEventMcpOutputSchema,
-      annotations: READ_ONLY,
-    },
-    async ({ id, history, host }) => {
-      const snapshot = await readSnapshot();
-      const event = snapshot.events.find((candidate) => candidate.id === id);
-      const historyHost = host ?? event?.host;
-      const result = getEventMcpOutputSchema.parse({
-        event: event
-          ? toAgentEvent(
-              event,
-              event.occurrenceDates.find((date) => date >= today()) ?? null,
-            )
-          : null,
-        history:
-          history && historyHost
-            ? await readHostHistory(historyHost, snapshot.events)
-            : undefined,
-        guidance: eventsGuidance(),
-      });
-      return event
-        ? jsonResult(result)
-        : {
-            content: [
-              {
-                type: "text" as const,
-                text: "No published event matched that ID.",
-              },
-            ],
-            structuredContent: result,
-          };
-    },
-  );
-
-  server.registerTool(
-    "list_event_sources",
-    {
-      title: "List Buffalo Events sources",
-      description:
-        "List source health, check times, and published event counts for the current Events snapshot, a page at a time (50 by default; follow pagination.nextCursor), plus the calendar feeds and pages Buffalo Projects reads.",
-      inputSchema: listEventSourcesMcpInputSchema,
-      outputSchema: listEventSourcesMcpOutputSchema,
-      annotations: READ_ONLY,
-    },
-    async ({ detail, limit, cursor }) => {
-      const snapshot = await readSnapshot();
-      const page = pageSourceRuns(snapshot.sourceRuns, { limit, cursor });
-      return jsonResult(
-        listEventSourcesMcpOutputSchema.parse({
-          checkedAt: snapshot.generatedAt,
-          coverage: snapshot.coverage,
-          sources:
-            detail === "full"
-              ? page.items
-              : page.items.map(
-                  ({ collector: _c, observed: _o, previous: _p, ...run }) =>
-                    run,
-                ),
-          feeds: EVENT_FEEDS,
-          pagination: page.pagination,
-        }),
-      );
-    },
-  );
+export async function answerEventSources(
+  { detail, limit, cursor }: z.output<typeof listEventSourcesMcpInputSchema>,
+  options: EventsReadOptions = {},
+): Promise<z.input<typeof listEventSourcesMcpOutputSchema>> {
+  const snapshot = await eventsReaders(options).readSnapshot();
+  const page = pageSourceRuns(snapshot.sourceRuns, { limit, cursor });
+  return {
+    checkedAt: snapshot.generatedAt,
+    coverage: snapshot.coverage,
+    sources:
+      detail === "full"
+        ? page.items
+        : page.items.map(
+            ({ collector: _c, observed: _o, previous: _p, ...run }) => run,
+          ),
+    feeds: [...EVENT_FEEDS],
+    pagination: page.pagination,
+  };
 }

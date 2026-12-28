@@ -1,3 +1,4 @@
+import { matchesWords } from "@/lib/wordMatch";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import { JOB_FACETS } from "@/queries/jobFacets";
 import { readMinimumPay } from "@/search/publicSearch";
@@ -104,12 +105,14 @@ export function readJobsQuery(query: string): JobsQuery {
 }
 
 /**
- * True when an opening is what the search asks for. Pay is compared only
+ * True when an opening is what the search asks for. `fields` are what search
+ * reads in it everywhere (`searchableFields`). Pay is compared only
  * where the posting states it: one that states none never passes a pay ask.
  */
 export function matchesJobsQuery(
   job: BuffaloNowJob,
   { words, kind, facets, minimumAnnualPay }: JobsQuery,
+  fields: readonly (string | null | undefined)[],
 ): boolean {
   if (kind !== null && !JOB_FACETS[kind].matches(job)) {
     return false;
@@ -123,22 +126,26 @@ export function matchesJobsQuery(
   ) {
     return false;
   }
-  if (!words.length) {
-    return true;
-  }
-  const text =
-    `${job.title} ${job.employer} ${job.city ?? ""} ${job.location ?? ""} ${job.occupation?.title ?? ""}`
-      .toLocaleLowerCase()
-      // As the search's own words lose them: "Lowe's" is one word in both.
-      .replace(/['\u2019]/gu, "")
-      .replace(/[^\p{L}\p{N}]+/gu, " ");
-  return words.every((word) => startsWord(text, word));
+  return words.length === 0 || saysEvery(words, fields);
 }
 
-/** A word matches where a word starts; one of two letters or fewer matches whole words only ("it" is not "accounting"). */
-function startsWord(text: string, word: string): boolean {
-  const padded = ` ${text} `;
-  return word.length <= 2
-    ? padded.includes(` ${word} `)
-    : padded.includes(` ${word}`);
+const isShort = (word: string) => word.length <= 2;
+
+/** Words match as they do in every search, except that one of two letters or fewer is a whole word ("it" is not "item"). */
+function saysEvery(
+  words: readonly string[],
+  fields: readonly (string | null | undefined)[],
+): boolean {
+  // The typed words lost their apostrophes: "Lowe's" is one word in both.
+  const text = fields.flatMap((field) =>
+    field ? [field, field.replace(/['\u2019]/gu, "")] : [],
+  );
+  const whole = ` ${text
+    .join(" ")
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  return (
+    words.filter(isShort).every((word) => whole.includes(` ${word} `)) &&
+    matchesWords(text, words.filter((word) => !isShort(word)).join(" "))
+  );
 }

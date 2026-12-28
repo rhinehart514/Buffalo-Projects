@@ -1,5 +1,4 @@
 import { cappedLimit, searchJobsMcpInputSchema } from "@buffalo/schema";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import {
@@ -9,26 +8,22 @@ import {
   listPublishedJobSources,
   searchJobs,
   type JobSearchQuery,
+  type SnapshotOptions,
 } from "./jobSearchService";
 
-import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   PublicCompensationSchema,
   PublicJobSchema,
   PublicJobSourceSchema,
   type PublicJob,
 } from "@/jobs/publicJobSchema";
-import { JOB_REPORT_INVALID_MESSAGE } from "@/jobs/reports/http";
 import {
   JOB_REPORT_NOTE_MAX,
-  JobReportInputSchema,
   JobReportReasonSchema,
 } from "@/jobs/reports/schema";
-import {
-  submitJobReport,
-  type JobReportSubmitDependencies,
-} from "@/jobs/reports/submit";
 import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import { InvalidCursorError } from "@/jobs/searchHelpers";
+import { CannotCall } from "@/kernel/contract";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords } from "@/lib/wordMatch";
 import {
@@ -106,7 +101,7 @@ const interpretedQuerySchema = z
     "How `query` was understood: jev when TypeSafe's Jev interpreted it, local for the deterministic parser alone. Null without a query.",
   );
 
-const getJobMcpInputSchema = z
+export const getJobMcpInputSchema = z
   .object({
     id: z
       .string()
@@ -263,6 +258,21 @@ export const getJobMcpOutputSchema = z.object({
   guidance: jobsGuidanceSchema,
 });
 
+export const listJobSourcesMcpInputSchema = z
+  .object({
+    detail: z
+      .enum(["summary", "full"])
+      .default("summary")
+      .describe(
+        "summary (default) lists each source compactly; full adds each source's quality breakdown and is several times larger.",
+      ),
+    limit: cappedLimit(150, 50).describe(
+      "Sources per page: default 50, most 150.",
+    ),
+    cursor: SourcePageCursorSchema.optional(),
+  })
+  .strict();
+
 export const listJobSourcesMcpOutputSchema = z.object({
   checkedAt: z.string(),
   coverage: JobsSnapshotCoverageSchema,
@@ -313,25 +323,6 @@ export const reportJobIssueMcpOutputSchema = z.object({
   reason: JobReportReasonSchema,
   next: z.string(),
 });
-
-/** Storage and abuse control for `report_job_issue`, bound to one HTTP request. */
-export interface JobsMcpReporting extends JobReportSubmitDependencies {
-  /** The caller's rate-limit bucket, shared with POST /api/jobs/reports. */
-  identifier: string;
-  /** Returns a 429/503 response when the caller is over budget, else null. */
-  limit: (identifier: string) => Promise<Response | null>;
-}
-
-export interface JobsMcpServerOptions {
-  /** Jev access for interpreting plain-language queries. */
-  jev?: PublicSearchJev;
-  /** Registers `report_job_issue`. Without it the tools are read-only. */
-  reports?: JobsMcpReporting;
-  onSearchCompleted?: (result: {
-    matchingCount: number;
-    returnedCount: number;
-  }) => Promise<void> | void;
-}
 
 function only<T>(values: readonly T[]): T | undefined {
   return values.length === 1 ? values[0] : undefined;
@@ -556,9 +547,10 @@ function noMatchOf(
   };
 }
 
-export async function searchJobsForMcp(
+/** One search of the openings, as search_jobs answers it everywhere. */
+export async function answerJobsSearch(
   input: SearchJobsMcpInput,
-  searchOptions: Parameters<typeof searchJobs>[1],
+  searchOptions: SnapshotOptions & { readonly now?: Date },
   jev: PublicSearchJev = publicSearchJev("jobs-mcp-search"),
 ) {
   const query = input.query?.trim();
@@ -577,7 +569,7 @@ export async function searchJobsForMcp(
     : null;
   const searchQuery = toSearchQuery(input, interpreted?.filters ?? {});
   const search = (query: JobSearchQuery) => searchJobs(query, searchOptions);
-  let result = search(searchQuery);
+  let result = firstPage(search, searchQuery);
   // An agent's first query often repeats its filters in words ("tech jobs
   // with pay listed" plus techOnly and payDisclosed), and the leftover words
   // match no title. Rather than an empty list, keep every filter and the
@@ -664,6 +656,45 @@ export async function searchJobsForMcp(
 
 type PublishedJobSearch = ReturnType<typeof searchJobs>;
 
+/** A cursor that isn't one of ours is the caller's mistake, so say it as one. */
+function firstPage(
+  search: (query: JobSearchQuery) => PublishedJobSearch,
+  query: JobSearchQuery,
+): PublishedJobSearch {
+  try {
+    return search(query);
+  } catch (error) {
+    throw error instanceof InvalidCursorError
+      ? new CannotCall("input", error.message)
+      : error;
+  }
+}
+
+/** One open job by its id, as every answer to an agent shows it. */
+export function readAgentJob(
+  id: string,
+  options: SnapshotOptions & { readonly now?: Date },
+): AgentJob | null {
+  const job = getPublishedJobById(id, options);
+  return job && toAgentJob(job);
+}
+
+export function answerJob(
+  id: string,
+  options: Parameters<typeof readAgentJob>[1],
+): z.input<typeof getJobMcpOutputSchema> {
+  return { job: readAgentJob(id, options), guidance: jobsGuidance() };
+}
+
+export function answerJobSources(
+  { detail, limit, cursor }: z.output<typeof listJobSourcesMcpInputSchema>,
+  { snapshot }: SnapshotOptions,
+): z.input<typeof listJobSourcesMcpOutputSchema> {
+  const all = listPublishedJobSources({ snapshot, detail });
+  const page = pageSourceRuns(all.sources, { limit, cursor });
+  return { ...all, sources: page.items, pagination: page.pagination };
+}
+
 /**
  * `coverageDetail: "compact"`: the coverage an agent acts on, without the
  * constant fields or each failed read's reason. On 12/10 the reasons alone
@@ -707,199 +738,3 @@ function compactCoverage({ coverage, unreadSources }: PublishedJobSearch) {
 export const JOBS_MCP_INSTRUCTIONS = [
   "Jobs: send only non-identifying criteria, never a resume, name, contact details, case notes, disability or immigration status. Give the application link and whether the pay is the employer's own. facts quote the posting; attributes marked classified are a model's reading, so say so when you rely on one. For unreadSources, say those openings could not be read and when they last were, never that there are none. Never imply that Buffalo Projects confirmed eligibility, ranked a candidate or submitted an application. A listing that is closed or wrong: report_job_issue.",
 ] as const;
-
-function toolError(text: string) {
-  return { content: [{ type: "text" as const, text }], isError: true };
-}
-
-/**
- * Same validation, budget, and store as POST /api/jobs/reports. A report is
- * a note for maintainers; it never changes the listing by itself.
- */
-function registerReportJobIssue(
-  server: McpServer,
-  reports: JobsMcpReporting,
-): void {
-  server.registerTool(
-    "report_job_issue",
-    {
-      title: "Report a wrong Buffalo job listing",
-      description:
-        "Tell Buffalo Projects that a listing from search_jobs or get_job looks wrong: closed, wrong pay, location, or date, or not a real job. Stores one report for maintainers to review; it does not change the listing. Limited to 20 reports an hour per network address.",
-      inputSchema: reportJobIssueMcpInputSchema,
-      outputSchema: reportJobIssueMcpOutputSchema,
-      annotations: {
-        readOnlyHint: false,
-        destructiveHint: false,
-        idempotentHint: false,
-        openWorldHint: false,
-      },
-    },
-    async (input) => {
-      const limited = await reports.limit(reports.identifier);
-      if (limited) {
-        return toolError(
-          limited.status === 429
-            ? "Too many reports from this address. Try again in an hour."
-            : "Reports are temporarily unavailable. Try again later.",
-        );
-      }
-      const parsed = JobReportInputSchema.safeParse(input);
-      if (!parsed.success) {
-        return toolError(JOB_REPORT_INVALID_MESSAGE);
-      }
-      const outcome = await submitJobReport(
-        parsed.data,
-        { identifier: reports.identifier, channel: "mcp" },
-        reports,
-      );
-      if (outcome.kind !== "received") {
-        return toolError(
-          outcome.kind === "not-found"
-            ? "No published job matched that id. Use an id from search_jobs or get_job."
-            : outcome.error,
-        );
-      }
-      const result = {
-        status: "received" as const,
-        jobId: outcome.jobId,
-        reason: input.reason,
-        next: "Buffalo Projects maintainers review reports and correct the listing or its source when the posting confirms the problem. The listing stays as it is until then.",
-      };
-      return {
-        content: [{ type: "text", text: JSON.stringify(result) }],
-        structuredContent: result,
-      };
-    },
-  );
-}
-
-/**
- * Register the Jobs tools on the public server. The read tools always;
- * `report_job_issue` only when `options.reports` is given, since it needs the
- * caller's rate-limit bucket.
- */
-export function registerJobsMcpTools(
-  server: McpServer,
-  options: JobsMcpServerOptions = {},
-): void {
-  server.registerTool(
-    "search_jobs",
-    {
-      title: "Search Buffalo and Western New York jobs",
-      description:
-        'Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Describe what the person wants in `query`, in plain language; the result\'s `interpreted` shows the filters it was understood as, so you can correct them with explicit filters. Returns source-backed facts and canonical application links, plus `employers`: who posts the most of everything that matched, so one call answers who is hiring. For a short list, pass coverageDetail: "compact" to keep the coverage block small. Use non-identifying criteria only.',
-      inputSchema: searchJobsMcpInputSchema,
-      outputSchema: searchJobsMcpOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-      },
-    },
-    async (input) => {
-      const result = await searchJobsForMcp(
-        input,
-        { snapshot: await readJobsSnapshot() },
-        options.jev,
-      );
-      await options.onSearchCompleted?.({
-        matchingCount: result.pagination.totalMatching,
-        returnedCount: result.jobs.length,
-      });
-      return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(result),
-          },
-        ],
-        structuredContent: result,
-      };
-    },
-  );
-
-  server.registerTool(
-    "get_job",
-    {
-      title: "Get a Buffalo job",
-      description:
-        "Load one active, source-backed opening by an ID returned from search_jobs.",
-      inputSchema: getJobMcpInputSchema,
-      outputSchema: getJobMcpOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-      },
-    },
-    async ({ id }) => {
-      const job = getPublishedJobById(id, {
-        snapshot: await readJobsSnapshot(),
-      });
-      if (!job) {
-        return {
-          content: [{ type: "text", text: "No active job matched that ID." }],
-          structuredContent: { job: null, guidance: jobsGuidance() },
-        };
-      }
-      const result = { job: toAgentJob(job), guidance: jobsGuidance() };
-      return {
-        content: [{ type: "text", text: JSON.stringify(result) }],
-        structuredContent: result,
-      };
-    },
-  );
-
-  server.registerTool(
-    "list_job_sources",
-    {
-      title: "List Buffalo Jobs sources",
-      description:
-        'List job sources with their health, last successful check and published posting count, a page at a time (50 by default; follow pagination.nextCursor). Pass detail: "full" to add each source\'s quality: the share of its postings that state pay, work mode, employment type, and a posted date, and its latest accuracy audit (or not-yet-audited).',
-      inputSchema: z
-        .object({
-          detail: z
-            .enum(["summary", "full"])
-            .default("summary")
-            .describe(
-              "summary (default) lists each source compactly; full adds each source's quality breakdown and is several times larger.",
-            ),
-          limit: cappedLimit(150, 50).describe(
-            "Sources per page: default 50, most 150.",
-          ),
-          cursor: SourcePageCursorSchema.optional(),
-        })
-        .strict(),
-      outputSchema: listJobSourcesMcpOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-      },
-    },
-    async ({ detail, limit, cursor }) => {
-      const all = listPublishedJobSources({
-        snapshot: await readJobsSnapshot(),
-        detail,
-      });
-      const page = pageSourceRuns(all.sources, { limit, cursor });
-      const result = {
-        ...all,
-        sources: page.items,
-        pagination: page.pagination,
-      };
-      return {
-        content: [{ type: "text", text: JSON.stringify(result) }],
-        structuredContent: result,
-      };
-    },
-  );
-
-  if (options.reports) {
-    registerReportJobIssue(server, options.reports);
-  }
-}

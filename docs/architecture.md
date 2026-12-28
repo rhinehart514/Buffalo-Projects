@@ -47,7 +47,7 @@ Find and save a local opportunity. Check searches with no results against source
 - **Alerts**: owns `alerts/`, `searchNotifications/`, `services/mailer.ts`. Rules: Saved searches and the daily digest.
 - **Interest**: owns `interest/`. Rules: One person's "tell me", expires in 90 days.
 - **Notices**: owns `notices/`, `/api/cron/record-notices`. Rules: One message per person: record signals plus job-question answers.
-- **Citation kit**: owns `citations/`. Rules: One occupation as a pasteable paragraph.
+- **Citation kit**: owns `citations/`. Rules: One occupation as a pasteable paragraph, and posted pay by role (`payByRole.ts`), for the page and for agents.
 
 ### Organization claims and corrections
 
@@ -77,8 +77,8 @@ Keep published facts traceable. Check source failures, held drops and the age of
 
 Keep the same facts and permissions across the web, API, CLI, embeds and [MCP](mcp.md). Check protocol tests against the domain read. The domain owns what a tool can say or change.
 
-- **Agent reads**: owns `organizations/mcp.ts`, `search/jobs/jobsMcpService.ts`, `events/mcp.ts`, `funding/federal/mcp.ts`, `publicRecords/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are listed in `adapters/mcp/publicTools.json`, and [mcp](mcp.md) describes them. The Your projects card is `adapters/mcp/projectsApp.ts`.
-- **Capabilities**: owns `kernel/`, `capabilities/`, `/developers/[name]`, `/api/capabilities`. Rules: One thing Buffalo Projects can do is written once, beside the domain that knows it (such as `funding/capability.ts`), and a page, the API, `/mcp` and any other capability all use that one ([how to make one](capabilities.md)). The kernel decides who may use it, what it may do and what needs a person's yes, for every way in. It names no capability and no screen.
+- **Agent reads**: owns `organizations/mcp.ts`, `funding/federal/mcp.ts`, `publicRecords/mcp.ts`, `search/publicMcp.ts`, `projectRecord/check/checkMcp.ts`, `adapters/mcp/`, `apps/web/app/mcp`. Rules: One public MCP at `/mcp`; its tools are listed in `adapters/mcp/publicTools.json`, and [mcp](mcp.md) describes them. Funding, selling, jobs, events, the jobs report and the pay and industry figures are capabilities (next row), not tools written here. The Your projects card is `adapters/mcp/projectsApp.ts`.
+- **Capabilities**: owns `kernel/`, `capabilities/`, `/developers/[name]`, `/api/capabilities`. Rules: One thing Buffalo Projects can do is written once, beside the domain that knows it (`funding/`, `selling/`, `search/jobs/`, `events/`, `reports/` and `citations/` each have a `capability.ts`), and a page, the API, `/mcp` and any other capability all use that one ([how to make one](capabilities.md)). The kernel decides who may use it, what it may do and what needs a person's yes, for every way in. It names no capability and no screen.
 - **Surfaces and embeds**: owns `surfaces/`, `embeds/`, `/embed`. Rules: Compiled read surfaces over published Jobs, Events and Organizations, and three widgets any site may frame (`/embed/funding`, `/embed/events`, `/embed/jobs?org=`), which show only what a public page already does.
 - **Contracts**: owns `packages/schema`, `packages/project-client`. Rules: Wire contracts shared by web, CLI and MCP.
 
@@ -294,19 +294,19 @@ None of these appear on a screen. Words people see: [product](product.md#nouns).
 
 ## Built, gated off
 
-| Feature                             | Gate                                         | Code                              |
-| ----------------------------------- | -------------------------------------------- | --------------------------------- |
-| Notices email                       | `RECORD_NOTICES=1`                           | `notices/`                        |
-| Other outbound email                | [send switches](operations.md#send-switches) |                                   |
-| Public records refresh              | `PUBLIC_RECORDS_REFRESH=1`                   | `publicRecords/refresh.ts`        |
-| Public records by name              | `PUBLIC_RECORDS_NAMED_OPEN=1`                | `publicRecords/filings.ts`        |
-| Project cards                       | `PROJECT_CARDS_OPEN=1`                       | `projectRecord/cards.ts`          |
-| Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                       | `lib/claudeDoor.ts`               |
-| Order pages                         | `ORDER_PAGES_OPEN=1`                         | `projectRecord/orderPageStore.ts` |
-| Agents that keep jobs current       | `AGENT_JOB_POSTING_OPEN=1`                   | `organizations/agentPosting.ts`   |
-| What fits a project                 | `PROJECT_SCOUT_OPEN` (`1`, or account ids)   | `scout/`                          |
+| Feature                             | Gate                                                   | Code                              |
+| ----------------------------------- | ------------------------------------------------------ | --------------------------------- |
+| Notices email                       | `RECORD_NOTICES=1`                                     | `notices/`                        |
+| Other outbound email                | [send switches](operations.md#send-switches)           |                                   |
+| Public records refresh              | `PUBLIC_RECORDS_REFRESH=1`                             | `publicRecords/refresh.ts`        |
+| Public records by name              | `PUBLIC_RECORDS_NAMED_OPEN=1`                          | `publicRecords/filings.ts`        |
+| Project cards                       | `PROJECT_CARDS_OPEN=1`                                 | `projectRecord/cards.ts`          |
+| Continue with Claude for everyone   | `CLAUDE_SIGNIN_OPEN=1`                                 | `lib/claudeDoor.ts`               |
+| Order pages                         | `ORDER_PAGES_OPEN=1`                                   | `projectRecord/orderPageStore.ts` |
+| Agents that keep jobs current       | `AGENT_JOB_POSTING_OPEN=1`                             | `organizations/agentPosting.ts`   |
+| What fits a project                 | `PROJECT_SCOUT_OPEN` (`1`, or account ids)             | `scout/`                          |
 | The new app                         | `WHOLE_APP_OPEN=1`, or account ids separated by commas | `whole/gate.ts`                   |
-| A first sale plan with no account   | `FIRST_SALE_OPEN=1`                          | `plan/gate.ts`                    |
-| Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                         | `demand/publicGaps.ts`            |
-| Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                    | `inbox/finds.ts`                  |
-| What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`             | `week/newsReader.ts`              |
+| A first sale plan with no account   | `FIRST_SALE_OPEN=1`                                    | `plan/gate.ts`                    |
+| Searches that found nothing, public | `SEARCH_GAPS_OPEN=1`                                   | `demand/publicGaps.ts`            |
+| Pages shared by any agent           | `BUFFALO_FINDS_ENABLED=1`                              | `inbox/finds.ts`                  |
+| What is new, for a person's agent   | `BUFFALO_AGENT_ALERTS_ENABLED=1`                       | `week/newsReader.ts`              |

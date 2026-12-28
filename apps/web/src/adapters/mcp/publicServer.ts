@@ -20,16 +20,16 @@ import {
   projectsAppResourceUri,
   registerProjectsAppResource,
 } from "@/adapters/mcp/projectsApp";
-import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
 import { registerSearchGapsMcpTool } from "@/adapters/mcp/searchGapsMcp";
 import { openKernel } from "@/capabilities/all";
+import { getPayByRole } from "@/citations/capability";
 import { PUBLIC_FEEDS, feedUrlVia } from "@/composition/publicFeeds";
 import type { SearchGapsOptions } from "@/demand/publicGaps";
 import {
   EVENTS_MCP_INSTRUCTIONS,
-  registerEventsMcpTools,
-  type EventsMcpServerOptions,
-} from "@/events/mcp";
+  type EventsReadOptions,
+} from "@/events/agentEvents";
+import { eventsCapabilities } from "@/events/capability";
 import { checkFundingFit, searchFunding } from "@/funding/capability";
 import {
   registerFederalFundingMcpTools,
@@ -50,24 +50,32 @@ import {
   type PublicRecordsMcpOptions,
 } from "@/publicRecords/mcp";
 import { RELEASES_RESOURCE, readReleasesResource } from "@/releases/mcp";
-import {
-  JOBS_MCP_INSTRUCTIONS,
-  registerJobsMcpTools,
-  type JobsMcpServerOptions,
-} from "@/search/jobs/jobsMcpService";
+import { getIndustryEmployment, getJobsReport } from "@/reports/capability";
+import { JOBS_MCP_INSTRUCTIONS } from "@/search/jobs/agentJobs";
+import { jobsCapabilities, type JobReporting } from "@/search/jobs/capability";
 import {
   findWhatMatters,
   findWhatMattersInputSchema,
   findWhatMattersOutputSchema,
   type FindWhatMattersDependencies,
 } from "@/search/publicMcp";
+import type { PublicSearchJev } from "@/search/publicSearchJev";
 import { findPlacesToSell } from "@/selling/capability";
+
+/** Storage and abuse control for report_job_issue, for one request. */
+export interface RequestJobReporting extends JobReporting {
+  /** The caller's rate-limit bucket, shared with POST /api/jobs/reports. */
+  readonly identifier: string;
+}
 
 export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly discoveryDependencies?: FindWhatMattersDependencies;
   /** Jobs options; `jobs.reports` turns on report_job_issue for one request. */
-  readonly jobs?: JobsMcpServerOptions;
-  readonly events?: EventsMcpServerOptions;
+  readonly jobs?: {
+    readonly jev?: PublicSearchJev;
+    readonly reports?: RequestJobReporting;
+  };
+  readonly events?: EventsReadOptions;
   readonly discoveryApp?: DiscoveryAppOptions;
   readonly federalFunding?: FederalFundingMcpOptions;
   /** Turns on share_find for one request; undefined while its gate is off. */
@@ -202,15 +210,39 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       };
     },
   );
-  registerJobsMcpTools(server, jobs);
-  registerReportsMcpTools(server);
-  registerEventsMcpTools(server, events);
+  const reports = jobs?.reports;
+  const aboutJobs = jobsCapabilities({
+    jev: jobs?.jev,
+    reporting: reports && (() => reports),
+    channel: "mcp",
+  });
+  const aboutEvents = eventsCapabilities(events);
+  const kernel = openKernel({
+    today: events?.today,
+    who: who ?? null,
+    from: reports?.identifier,
+    instead: [...Object.values(aboutJobs), ...Object.values(aboutEvents)],
+  });
+  for (const capability of [
+    aboutJobs.search,
+    aboutJobs.get,
+    aboutJobs.sources,
+    // Only a request with an address to count may file one.
+    ...(reports ? [aboutJobs.report] : []),
+    getJobsReport,
+    getPayByRole,
+    getIndustryEmployment,
+    aboutEvents.search,
+    aboutEvents.get,
+    aboutEvents.sources,
+  ]) {
+    registerCapabilityTool(server, kernel, capability);
+  }
   registerDiscoveryAppResource(server);
   registerDiscoveryAppTools(server, {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  const kernel = openKernel({ today: events?.today, who: who ?? null });
   registerCapabilityTool(server, kernel, searchFunding);
   registerCapabilityTool(server, kernel, checkFundingFit);
   registerFederalFundingMcpTools(server, federalFunding);

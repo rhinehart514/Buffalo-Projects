@@ -1,7 +1,7 @@
 import { searchEventsMcpInputSchema } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
-import { searchAgentEvents } from "@/events/mcp";
+import { searchAgentEvents } from "@/events/agentEvents";
 import { GET } from "./route";
 
 const request = (query = "") =>

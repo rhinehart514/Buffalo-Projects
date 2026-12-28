@@ -25,6 +25,22 @@ function readValue(schema: z.core.$ZodType, text: string): Json {
   return readJson(text) ?? text;
 }
 
+/** A list of set choices (topic=tech,startups) is easy to write in an address. */
+function listOfChoices(schema: z.core.$ZodType): boolean {
+  const field = plain(schema);
+  return (
+    field instanceof z.ZodArray && plain(field.element) instanceof z.ZodEnum
+  );
+}
+
+/** Said more than once or between commas; an empty one says nothing. */
+function choices(texts: readonly string[]): string[] {
+  return texts
+    .flatMap((text) => text.split(","))
+    .map((text) => text.trim())
+    .filter(Boolean);
+}
+
 /** Parameters about the answer rather than the question. */
 const ASKED_FOR = new Set(["via", "with", "live"]);
 
@@ -34,7 +50,11 @@ function inputFrom(
   also: Readonly<Record<string, string>>,
 ): JsonObject {
   const input: JsonObject = {};
-  for (const [key, text] of params) {
+  // A short name wins over the long one it stands for, wherever each sits.
+  const keys = [...new Set(params.keys())].sort(
+    (a, b) => Number(Object.hasOwn(also, b)) - Number(Object.hasOwn(also, a)),
+  );
+  for (const key of keys) {
     if (ASKED_FOR.has(key)) {
       continue;
     }
@@ -43,7 +63,11 @@ function inputFrom(
     if (!field) {
       throw new CannotCall("input", `Unknown parameter: ${key}`);
     }
-    input[name] ??= readValue(field, text);
+    const [first = "", ...more] = params.getAll(key);
+    const list = listOfChoices(field) ? choices([first, ...more]) : null;
+    if (list?.length !== 0) {
+      input[name] ??= list ?? readValue(field, first);
+    }
   }
   return input;
 }
@@ -55,6 +79,7 @@ const STATUS = {
   nested: 400,
   "sign-in": 401,
   refused: 403,
+  "too-many": 429,
   unavailable: 503,
 } as const;
 const NEVER_STORED = { "Cache-Control": CACHE_CONTROL.noStore };

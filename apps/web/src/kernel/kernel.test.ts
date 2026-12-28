@@ -387,6 +387,31 @@ describe("whose it is", () => {
     ).rejects.toMatchObject({ kind: "refused" });
   });
 
+  it("knows the address only when it changes something", async () => {
+    const seen = vi.fn();
+    const where = (effect: "reads" | "keeps") =>
+      defineCapability({
+        ...mine,
+        name: effect,
+        needs: undefined,
+        effect,
+        run: (_, ctx) => {
+          seen(effect, ctx.from);
+          return { whose: "" };
+        },
+      });
+    const both = [where("reads"), where("keeps")] as const;
+    const from = createKernel({ capabilities: both, from: "ip:1" });
+    await from.call(both[0], {});
+    await from.call(both[1], {});
+    await createKernel({ capabilities: both }).call(both[1], {});
+    expect(seen.mock.calls).toEqual([
+      ["reads", null],
+      ["keeps", "ip:1"],
+      ["keeps", null],
+    ]);
+  });
+
   it("is nowhere while its gate is shut", () => {
     const shut = { ...mine, open: () => false };
     expect(createKernel({ capabilities: [shut] }).list()).toEqual([]);

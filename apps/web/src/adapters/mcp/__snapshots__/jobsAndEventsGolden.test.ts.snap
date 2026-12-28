@@ -1,0 +1,624 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`jobs and events > GET /api/events?city=buffalo 1`] = `
+{
+  "body": {
+    "error": "Unknown parameter: city",
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-type": "application/json",
+  },
+  "status": 400,
+}
+`;
+
+exports[`jobs and events > GET /api/events?limit=many 1`] = `
+{
+  "body": {
+    "error": "limit: Invalid input: expected number, received NaN",
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-type": "application/json",
+  },
+  "status": 400,
+}
+`;
+
+exports[`jobs and events > GET /api/events?q=library&limit=3 1`] = `
+{
+  "body": {
+    "events": [
+      "bpl-3d-printer-20261107",
+      "ai-unleashed-create-stunning-presentations-in-minutes-2026-11-11",
+      "cstep-insights-for-engineering-2026-11-16",
+    ],
+    "pagination": {
+      "limit": 3,
+      "nextOffset": 3,
+      "offset": 0,
+      "totalMatching": 13,
+    },
+    "says": "events pagination coverage guidance",
+  },
+  "headers": {
+    "cache-control": "public, max-age=30, s-maxage=300, must-revalidate",
+    "content-type": "application/json",
+    "vary": "Accept",
+  },
+  "status": 200,
+}
+`;
+
+exports[`jobs and events > GET /api/events?topic=tech,startups&limit=3 1`] = `
+{
+  "body": {
+    "events": [
+      "bme-speaker-series-quantitative-mri-and-physics-informed-pan-2026-10-23",
+      "villa-maria-college-presents-bgsjamxxii-2026-10-23",
+      "ip-for-ai-startups-how-founders-can-create-a-defensible-moat-2026-10-26",
+    ],
+    "pagination": {
+      "limit": 3,
+      "nextOffset": 3,
+      "offset": 0,
+      "totalMatching": 39,
+    },
+    "says": "events pagination coverage guidance",
+  },
+  "headers": {
+    "cache-control": "public, max-age=30, s-maxage=300, must-revalidate",
+    "content-type": "application/json",
+    "vary": "Accept",
+  },
+  "status": 200,
+}
+`;
+
+exports[`jobs and events > GET /api/jobs?limit=no 1`] = `
+{
+  "body": {
+    "error": "limit must be a positive integer",
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-type": "application/json",
+  },
+  "status": 400,
+}
+`;
+
+exports[`jobs and events > GET /api/jobs?q=nurse&limit=3 1`] = `
+{
+  "body": {
+    "jobs": [
+      "erie-county-medical-center-ecmc-www-ecmc-edu-careers:13ae1f49-e95e-4a9d-8632-94a3dd960575",
+      "people-inc-www-people-inc-org-careers:63eb2b2c-8026-46fb-aab6-e360c5f6190c",
+      "erie-county-medical-center-ecmc-www-ecmc-edu-careers:05e8e297-7b60-4b70-9e3c-983b1332b959",
+    ],
+    "pagination": {
+      "cursor": null,
+      "hasMore": true,
+      "limit": 3,
+      "nextCursor": "eyJmaXQiOjAuMDEsImZpcnN0U2VlbkF0IjoiMjAyNi0xMC0xM1QxODoyMTo1MC40OTNaIiwicG9zdGVkQXQiOiIyMDI2LTEwLTAxVDE3OjAwOjQzLjMyOVoiLCJ0aWUiOiJlcmllLWNvdW50eS1tZWRpY2FsLWNlbnRlci1lY21jLXd3dy1lY21jLWVkdS1jYXJlZXJzOjA1ZThlMjk3LTdiNjAtNGI3MC05ZTNjLTk4M2IxMzMyYjk1OSJ9",
+      "totalMatching": 11,
+    },
+    "says": "jobs pagination employers coverage unreadSources",
+  },
+  "headers": {
+    "cache-control": "public, max-age=30, s-maxage=60, must-revalidate",
+    "content-type": "application/json",
+    "vary": "Accept",
+  },
+  "status": 200,
+}
+`;
+
+exports[`jobs and events > get_event {"id":"no-such-event"} 1`] = `
+{
+  "event": null,
+  "says": "event guidance credit",
+}
+`;
+
+exports[`jobs and events > get_industry_employment {"county":"Kings"} 1`] = `
+{
+  "error": "MCP error -32602: Input validation error: Invalid arguments for tool get_industry_employment: Invalid option: expected one of "Erie"|"Niagara"|"Chautauqua"|"Cattaraugus"|"Allegany"|"Wyoming"|"Genesee"|"Orleans" at county",
+}
+`;
+
+exports[`jobs and events > get_industry_employment {"industry":"62","county":"Erie"} 1`] = `
+{
+  "pagination": {
+    "limit": 25,
+    "nextOffset": 25,
+    "offset": 0,
+    "totalMatching": 92,
+  },
+  "says": "area counties period referenceMonth totals rows pagination withheld method source credit",
+}
+`;
+
+exports[`jobs and events > get_job {"id":"43north-jobs-43north-org-jobs:38546"} 1`] = `
+{
+  "job": "43north-jobs-43north-org-jobs:38546",
+  "says": "job guidance credit",
+}
+`;
+
+exports[`jobs and events > get_job {"id":"no-such-job"} 1`] = `
+{
+  "job": null,
+  "says": "job guidance credit",
+}
+`;
+
+exports[`jobs and events > get_jobs_report {"edition":"2026-10"} 1`] = `
+{
+  "jobs": undefined,
+  "says": "report latest jobs editions sources license guidance credit",
+  "sources": 3,
+}
+`;
+
+exports[`jobs and events > get_pay_by_role {"role":"astronaut"} 1`] = `
+{
+  "pagination": {
+    "limit": 25,
+    "nextOffset": null,
+    "offset": 0,
+    "totalMatching": 0,
+  },
+  "says": "rows pagination checkedAt asOf pageUrl csvUrl minimumPostings method occupationSource license credit",
+}
+`;
+
+exports[`jobs and events > get_pay_by_role {"role":"registered nurses"} 1`] = `
+{
+  "pagination": {
+    "limit": 25,
+    "nextOffset": null,
+    "offset": 0,
+    "totalMatching": 1,
+  },
+  "says": "rows pagination checkedAt asOf pageUrl csvUrl minimumPostings method occupationSource license credit",
+}
+`;
+
+exports[`jobs and events > list_event_sources {"limit":2} 1`] = `
+{
+  "pagination": {
+    "cursor": null,
+    "limit": 2,
+    "nextCursor": "2",
+    "totalSources": 148,
+  },
+  "says": "checkedAt coverage sources feeds pagination credit",
+  "sources": 2,
+}
+`;
+
+exports[`jobs and events > list_job_sources {"limit":2} 1`] = `
+{
+  "pagination": {
+    "cursor": null,
+    "limit": 2,
+    "nextCursor": "2",
+    "totalSources": 30,
+  },
+  "says": "checkedAt coverage sources pagination credit",
+  "sources": 2,
+}
+`;
+
+exports[`jobs and events > offers agents the same tools 1`] = `
+[
+  {
+    "name": "search_jobs",
+    "reads": true,
+    "takes": "query location employer opportunityKind sector workMode employmentType sourceTier minPay compensationPeriod minAnnualPay payDisclosed noDegreeRequired seniority skill occupation techOnly license shift entryLevel newSince sort cursor limit detail coverageDetail",
+    "title": "Search Buffalo and Western New York jobs",
+  },
+  {
+    "name": "get_job",
+    "reads": true,
+    "takes": "id",
+    "title": "Get a Buffalo job",
+  },
+  {
+    "name": "list_job_sources",
+    "reads": true,
+    "takes": "detail limit cursor",
+    "title": "List Buffalo Jobs sources",
+  },
+  {
+    "name": "report_job_issue",
+    "reads": false,
+    "takes": "jobId reason note",
+    "title": "Report a wrong Buffalo job listing",
+  },
+  {
+    "name": "get_jobs_report",
+    "reads": true,
+    "takes": "report edition",
+    "title": "Get a Buffalo jobs report edition",
+  },
+  {
+    "name": "get_pay_by_role",
+    "reads": true,
+    "takes": "role period occupation occupationLimit limit offset",
+    "title": "Get posted pay by role in Buffalo",
+  },
+  {
+    "name": "get_industry_employment",
+    "reads": true,
+    "takes": "industry county digits limit offset",
+    "title": "Get jobs by industry in Western New York",
+  },
+  {
+    "name": "search_events",
+    "reads": true,
+    "takes": "query from to host venue type topic newSince offset limit detail",
+    "title": "Search Buffalo and Western New York events",
+  },
+  {
+    "name": "get_event",
+    "reads": true,
+    "takes": "id history host",
+    "title": "Get a Buffalo event",
+  },
+  {
+    "name": "list_event_sources",
+    "reads": true,
+    "takes": "detail limit cursor",
+    "title": "List Buffalo Events sources",
+  },
+]
+`;
+
+exports[`jobs and events > report_job_issue {"jobId":"43north-jobs-43north-org-jobs:38546","reason":"closed"} 1`] = `
+{
+  "says": "status jobId reason next",
+}
+`;
+
+exports[`jobs and events > report_job_issue {"jobId":"gone","reason":"closed"} 1`] = `
+{
+  "error": "No published job matched that id. Use an id from search_jobs or get_job.",
+}
+`;
+
+exports[`jobs and events > search_events {"from":"2026-12-20","to":"2026-12-01"} 1`] = `
+{
+  "error": "MCP error -32602: Input validation error: Invalid arguments for tool search_events: to must be on or after from at to",
+}
+`;
+
+exports[`jobs and events > search_events {"query":"library","limit":3} 1`] = `
+{
+  "events": [
+    "bpl-3d-printer-20261107",
+    "ai-unleashed-create-stunning-presentations-in-minutes-2026-11-11",
+    "cstep-insights-for-engineering-2026-11-16",
+  ],
+  "pagination": {
+    "limit": 3,
+    "nextOffset": 3,
+    "offset": 0,
+    "totalMatching": 13,
+  },
+  "says": "events pagination coverage guidance credit",
+}
+`;
+
+exports[`jobs and events > search_events {"query":"robot yoga zzz startup"} 1`] = `
+{
+  "events": [],
+  "noMatch": {
+    "closest": {
+      "events": [
+        {
+          "audience": "aspiring and early-stage founders",
+          "checkedAt": "2026-10-23T11:28:19.282Z",
+          "dateOrCadence": "2026-10-26 8:30 PM to 10:30 PM",
+          "detailUrl": "https://buffaloprojects.com/events/ip-for-ai-startups-how-founders-can-create-a-defensible-moat-2026-10-26?via=mcp",
+          "end": "2026-10-26T22:30:00-04:00",
+          "host": "Founder Institute / Startup Founder 101",
+          "id": "ip-for-ai-startups-how-founders-can-create-a-defensible-moat-2026-10-26",
+          "isRecurring": false,
+          "name": "IP for AI Startups: How Founders Can Create a Defensible Moat",
+          "nextDate": "2026-10-26",
+          "organization": {
+            "id": "organization:founder-institute-startup-founder-101-10drlit",
+            "name": "Founder Institute / Startup Founder 101",
+          },
+          "place": null,
+          "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316992398/",
+          "start": "2026-10-26T20:30:00-04:00",
+          "startDate": "2026-10-26",
+          "status": "upcoming",
+          "timeZone": "America/New_York",
+          "topics": [
+            "tech",
+            "startups",
+            "meetups",
+          ],
+          "type": "founder education meetup",
+          "upcomingDates": [
+            "2026-10-26",
+          ],
+          "venue": "Online",
+        },
+        {
+          "audience": "founders builders operators and community members",
+          "checkedAt": "2026-10-23T11:28:44.360Z",
+          "dateOrCadence": "2026-10-27 7:30 AM to 9:00 AM",
+          "detailUrl": "https://buffaloprojects.com/events/bocc-20261027?via=mcp",
+          "end": "2026-10-27T09:00:00-04:00",
+          "host": "Buffalo Open Coffee Club and BootSector",
+          "id": "bocc-20261027",
+          "isRecurring": false,
+          "name": "Buffalo Open Coffee Club",
+          "nextDate": "2026-10-27",
+          "organization": {
+            "id": "organization:buffalo-open-coffee-club-and-bootsector-11ixyij",
+            "name": "Buffalo Open Coffee Club and BootSector",
+          },
+          "place": {
+            "id": "place:source-buffalo-open-coffee-club-and-bootsector-https-fyr5fw",
+            "label": "Seneca One lobby, 1 Seneca Street Buffalo",
+          },
+          "sourceUrl": "https://www.eventbrite.com/e/buffalo-open-coffee-club-tickets-1983098086761",
+          "start": "2026-10-27T07:30:00-04:00",
+          "startDate": "2026-10-27",
+          "status": "upcoming",
+          "timeZone": "America/New_York",
+          "topics": [
+            "startups",
+            "networking",
+            "meetups",
+          ],
+          "type": "founder coffee meetup",
+          "upcomingDates": [
+            "2026-10-27",
+            "2026-11-03",
+            "2026-11-10",
+            "2026-11-17",
+          ],
+          "venue": "Seneca One lobby, 1 Seneca Street Buffalo",
+        },
+        {
+          "audience": "Upstate New York founders and startups",
+          "checkedAt": "2026-10-23T11:28:19.282Z",
+          "dateOrCadence": "2026-10-27 8:00 AM to 8:00 PM",
+          "detailUrl": "https://buffaloprojects.com/events/investor-connect-2026-10-27?via=mcp",
+          "end": "2026-10-27T20:00:00-04:00",
+          "host": "Launch NY",
+          "id": "investor-connect-2026-10-27",
+          "isRecurring": false,
+          "name": "Investor Connect",
+          "nextDate": "2026-10-27",
+          "organization": {
+            "id": "organization:launch-ny-fpi6hj",
+            "name": "Launch NY",
+          },
+          "place": null,
+          "sourceUrl": "https://luma.com/zuy5rvn5",
+          "start": "2026-10-27T08:00:00-04:00",
+          "startDate": "2026-10-27",
+          "status": "upcoming",
+          "timeZone": "America/New_York",
+          "topics": [
+            "startups",
+          ],
+          "type": "startup support workshop",
+          "upcomingDates": [
+            "2026-10-27",
+          ],
+          "venue": "Online",
+        },
+        {
+          "audience": "Upstate New York founders and startups",
+          "checkedAt": "2026-10-23T11:28:19.282Z",
+          "dateOrCadence": "2026-10-27 5:30 PM to 7:30 PM",
+          "detailUrl": "https://buffaloprojects.com/events/investors-founders-celebration-reception-2026-10-27?via=mcp",
+          "end": "2026-10-27T19:30:00-04:00",
+          "host": "Launch NY",
+          "id": "investors-founders-celebration-reception-2026-10-27",
+          "isRecurring": false,
+          "name": "Investors & Founders Celebration Reception",
+          "nextDate": "2026-10-27",
+          "organization": {
+            "id": "organization:launch-ny-fpi6hj",
+            "name": "Launch NY",
+          },
+          "place": {
+            "id": "place:source-launch-ny-https-luma-com-1syz84zf-idjj1x-buff-1diugt0",
+            "label": "Buffalo Convention Center, 153 Franklin St Young Men's Christian Association Central Building, NY 14202",
+          },
+          "sourceUrl": "https://luma.com/1syz84zf",
+          "start": "2026-10-27T17:30:00-04:00",
+          "startDate": "2026-10-27",
+          "status": "upcoming",
+          "timeZone": "America/New_York",
+          "topics": [
+            "startups",
+            "networking",
+          ],
+          "type": "startup support workshop",
+          "upcomingDates": [
+            "2026-10-27",
+          ],
+          "venue": "Buffalo Convention Center, 153 Franklin St Young Men's Christian Association Central Building, NY 14202",
+        },
+        {
+          "audience": "startups manufacturers researchers economic developers",
+          "checkedAt": "2026-10-23T11:28:42.314Z",
+          "dateOrCadence": "2026-10-27 to 2026-10-28",
+          "detailUrl": "https://buffaloprojects.com/events/nys-innovation-summit-2026?via=mcp",
+          "end": "2026-10-28",
+          "host": "FuzeHub / NYSTAR",
+          "id": "nys-innovation-summit-2026",
+          "isRecurring": false,
+          "name": "New York State Innovation Summit 2026",
+          "nextDate": "2026-10-27",
+          "organization": {
+            "id": "organization:fuzehub-nystar-9ekbhl",
+            "name": "FuzeHub / NYSTAR",
+          },
+          "place": {
+            "id": "place:source-fuzehub-nystar-https-nysinnovationsummit-com--48pmw1",
+            "label": "Buffalo Convention Center",
+          },
+          "sourceUrl": "https://nysinnovationsummit.com/",
+          "start": "2026-10-27",
+          "startDate": "2026-10-27",
+          "status": "upcoming",
+          "timeZone": "America/New_York",
+          "topics": [
+            "startups",
+          ],
+          "type": "innovation summit",
+          "upcomingDates": [
+            "2026-10-27",
+          ],
+          "venue": "Buffalo Convention Center",
+        },
+      ],
+      "matching": 22,
+      "search": {
+        "topic": [
+          "startups",
+        ],
+      },
+    },
+    "note": "No listed event matches "robot yoga zzz startup" with these filters. The closest are 22 under the topic startups: say they are not what was asked for. Dropping one filter leaves: query 65.",
+    "without": [
+      {
+        "filter": "query",
+        "matching": 65,
+      },
+    ],
+  },
+  "pagination": {
+    "limit": 10,
+    "nextOffset": null,
+    "offset": 0,
+    "totalMatching": 0,
+  },
+  "says": "events noMatch pagination coverage guidance credit",
+}
+`;
+
+exports[`jobs and events > search_jobs {"cursor":"junk"} 1`] = `
+{
+  "error": "cursor is invalid",
+}
+`;
+
+exports[`jobs and events > search_jobs {"query":"nurse jobs with pay listed","limit":3} 1`] = `
+{
+  "jobs": [
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:13ae1f49-e95e-4a9d-8632-94a3dd960575",
+    "people-inc-www-people-inc-org-careers:63eb2b2c-8026-46fb-aab6-e360c5f6190c",
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:05e8e297-7b60-4b70-9e3c-983b1332b959",
+  ],
+  "pagination": {
+    "cursor": null,
+    "hasMore": true,
+    "limit": 3,
+    "nextCursor": "eyJmaXQiOjAuMDEsImZpcnN0U2VlbkF0IjoiMjAyNi0xMC0xM1QxODoyMTo1MC40OTNaIiwicG9zdGVkQXQiOiIyMDI2LTEwLTAxVDE3OjAwOjQzLjMyOVoiLCJ0aWUiOiJlcmllLWNvdW50eS1tZWRpY2FsLWNlbnRlci1lY21jLXd3dy1lY21jLWVkdS1jYXJlZXJzOjA1ZThlMjk3LTdiNjAtNGI3MC05ZTNjLTk4M2IxMzMyYjk1OSJ9",
+    "totalMatching": 11,
+  },
+  "says": "interpreted jobs pagination employers coverage unreadSources guidance credit",
+}
+`;
+
+exports[`jobs and events > search_jobs {"query":"purple submarine whisperer"} 1`] = `
+{
+  "jobs": [
+    "m-and-t-bank-www-mtb-com-careers:r91100",
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5055",
+    "43north-jobs-43north-org-jobs:8811944002",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36953",
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:13ae1f49-e95e-4a9d-8632-94a3dd960575",
+    "keybank-www-key-com-about-careers-html:r-41528",
+    "43north-jobs-43north-org-jobs:40498",
+    "43north-jobs-43north-org-jobs:17cb87ad-6af0-4a02-a4ae-6be301bb34ca",
+    "43north-jobs-43north-org-jobs:a635c519-29a0-4f77-9f77-a451cae77ba2",
+    "43north-jobs-43north-org-jobs:c52dc2d8-6c41-4386-9b29-de15be9cf4c7",
+    "geico-geico-wd1-myworkdayjobs-com-external:r0064735",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36976",
+    "43north-jobs-43north-org-jobs:4480284283",
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3472dfae-2928-4da4-ba58-b250e058d2fc",
+    "43north-jobs-43north-org-jobs:5d397260-4fee-4150-932f-f91facee5b76",
+    "43north-jobs-43north-org-jobs:7221809",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37007",
+    "keybank-www-key-com-about-careers-html:r-42651",
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j288339",
+    "m-and-t-bank-www-mtb-com-careers:r88390",
+  ],
+  "pagination": {
+    "cursor": null,
+    "hasMore": true,
+    "limit": 20,
+    "nextCursor": "eyJmaXQiOjAuMTYsImZpcnN0U2VlbkF0IjoiMjAyNi0xMC0xOVQyMDoxNToyNi40NjhaIiwicG9zdGVkQXQiOiIyMDI2LTEwLTE5VDAwOjAwOjAwLjAwMFoiLCJ0aWUiOiJtLWFuZC10LWJhbmstd3d3LW10Yi1jb20tY2FyZWVyczpyODgzOTAifQ",
+    "totalMatching": 236,
+  },
+  "says": "interpreted jobs pagination employers coverage unreadSources guidance credit",
+}
+`;
+
+exports[`jobs and events > search_jobs {"workMode":"remote","sort":"builder-fit","limit":3} 1`] = `
+{
+  "jobs": [
+    "43north-jobs-43north-org-jobs:618814",
+    "43north-jobs-43north-org-jobs:618478",
+    "43north-jobs-43north-org-jobs:5d397260-4fee-4150-932f-f91facee5b76",
+  ],
+  "pagination": {
+    "cursor": null,
+    "hasMore": true,
+    "limit": 3,
+    "nextCursor": "eyJmaXQiOjAuODYsImZpcnN0U2VlbkF0IjoiMjAyNi0xMC0yMFQxMToxNzoxMy44MDZaIiwicG9zdGVkQXQiOiIyMDI2LTEwLTIwVDAwOjAwOjAwLjAwMFoiLCJ0aWUiOiI0M25vcnRoLWpvYnMtNDNub3J0aC1vcmctam9iczo1ZDM5NzI2MC00ZmVlLTQxNTAtOTMyZi1mOTFmYWNlZTViNzYifQ",
+    "totalMatching": 21,
+  },
+  "says": "interpreted jobs pagination employers coverage unreadSources guidance credit",
+}
+`;
+
+exports[`jobs and events > search_jobs {} 1`] = `
+{
+  "jobs": [
+    "m-and-t-bank-www-mtb-com-careers:r91100",
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5055",
+    "43north-jobs-43north-org-jobs:8811944002",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36953",
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:13ae1f49-e95e-4a9d-8632-94a3dd960575",
+    "keybank-www-key-com-about-careers-html:r-41528",
+    "43north-jobs-43north-org-jobs:40498",
+    "43north-jobs-43north-org-jobs:17cb87ad-6af0-4a02-a4ae-6be301bb34ca",
+    "43north-jobs-43north-org-jobs:a635c519-29a0-4f77-9f77-a451cae77ba2",
+    "43north-jobs-43north-org-jobs:c52dc2d8-6c41-4386-9b29-de15be9cf4c7",
+    "geico-geico-wd1-myworkdayjobs-com-external:r0064735",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36976",
+    "43north-jobs-43north-org-jobs:4480284283",
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3472dfae-2928-4da4-ba58-b250e058d2fc",
+    "43north-jobs-43north-org-jobs:5d397260-4fee-4150-932f-f91facee5b76",
+    "43north-jobs-43north-org-jobs:7221809",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37007",
+    "keybank-www-key-com-about-careers-html:r-42651",
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j288339",
+    "m-and-t-bank-www-mtb-com-careers:r88390",
+  ],
+  "pagination": {
+    "cursor": null,
+    "hasMore": true,
+    "limit": 20,
+    "nextCursor": "eyJmaXQiOjAuMTYsImZpcnN0U2VlbkF0IjoiMjAyNi0xMC0xOVQyMDoxNToyNi40NjhaIiwicG9zdGVkQXQiOiIyMDI2LTEwLTE5VDAwOjAwOjAwLjAwMFoiLCJ0aWUiOiJtLWFuZC10LWJhbmstd3d3LW10Yi1jb20tY2FyZWVyczpyODgzOTAifQ",
+    "totalMatching": 236,
+  },
+  "says": "interpreted jobs pagination employers coverage unreadSources guidance credit",
+}
+`;

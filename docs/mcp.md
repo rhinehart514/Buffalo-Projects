@@ -11,17 +11,17 @@ The public tool list is `apps/web/src/adapters/mcp/publicTools.json` (`PUBLIC_MC
 
 ## Endpoints
 
-| Endpoint                                            | Use                                                                                         | Auth                                                          |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `https://buffaloprojects.com/mcp`                   | Every public tool, plus a person's record tools once they sign in                           | None for public tools; OAuth sign-in or a key for `buffalo.*` |
-| `https://buffaloprojects.com/api/agent/mcp`         | The same server, for a person's own work: apps sign in as soon as it is added               | OAuth sign-in or a key, on every call                         |
-| `GET /api/events`                                   | `search_events` over HTTP: the same function (`searchAgentEvents`), so filters never differ | None                                                          |
-| `GET /api/places-to-sell`                           | `find_places_to_sell` over HTTP: the same function (`searchSellingPlaces`)                  | None                                                          |
-| `GET /api/records/address`, `GET /api/records/arts` | `look_up_city_records` and `search_arts_awards` over HTTP: the same functions               | None                                                          |
-| `GET /api/records/filings`                          | `search_business_filings` over HTTP; 404 while its gate is closed                           | None                                                          |
-| `/api/jobs/mcp`, `/api/events/mcp`                  | Retired. Every method answers 308 to `/mcp`                                                 | None                                                          |
-| `apps/cli`                                          | The `buffalo` command: a builder's own Projects, run locally                                | Local, owner-authorized                                       |
-| `buffalo-projects-tools` (separate public repo)     | Job-application helper with local candidate state                                           | Local; not this transport                                     |
+| Endpoint                                            | Use                                                                           | Auth                                                          |
+| --------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `https://buffaloprojects.com/mcp`                   | Every public tool, plus a person's record tools once they sign in             | None for public tools; OAuth sign-in or a key for `buffalo.*` |
+| `https://buffaloprojects.com/api/agent/mcp`         | The same server, for a person's own work: apps sign in as soon as it is added | OAuth sign-in or a key, on every call                         |
+| `GET /api/events`                                   | `search_events` over HTTP: the same capability, so filters never differ       | None                                                          |
+| `GET /api/places-to-sell`                           | `find_places_to_sell` over HTTP: the same function (`searchSellingPlaces`)    | None                                                          |
+| `GET /api/records/address`, `GET /api/records/arts` | `look_up_city_records` and `search_arts_awards` over HTTP: the same functions | None                                                          |
+| `GET /api/records/filings`                          | `search_business_filings` over HTTP; 404 while its gate is closed             | None                                                          |
+| `/api/jobs/mcp`, `/api/events/mcp`                  | Retired. Every method answers 308 to `/mcp`                                   | None                                                          |
+| `apps/cli`                                          | The `buffalo` command: a builder's own Projects, run locally                  | Local, owner-authorized                                       |
+| `buffalo-projects-tools` (separate public repo)     | Job-application helper with local candidate state                             | Local; not this transport                                     |
 
 There is no local MCP server. The npm package `buffalo-projects-mcp` is from an older codebase and calls endpoints that no longer exist.
 
@@ -312,11 +312,11 @@ Run it with `RUNS=3` before changing a tool's name, description, inputs or `next
 
 ## Changing MCP
 
-1. A new public read ships to MCP in the same change, registered where the server composes tools (`apps/web/src/adapters/mcp/publicServer.ts`) and named in `publicTools.json` beside it.
+1. A new public read ships to MCP in the same change, written as a [capability](capabilities.md), registered where the server composes tools (`apps/web/src/adapters/mcp/publicServer.ts`) and named in `publicTools.json` beside it.
 2. Add a protocol test in `apps/web/src/adapters/mcp/publicServer.test.ts`.
 3. After deploy, confirm the tool in production `tools/list`. Merged is not shipped.
 4. Never register a private write or a protected command among the public tools: the set `createPublicMcpServer({ record: false })` builds, which `buffalo://capabilities` and the server card list.
-5. Every public read result carries `credit`, in structured content (declared optional in the output schema) and inside the text. `creditPublicResults` in `src/adapters/mcp/credit.ts` adds it to each tool registered after it, so a new read tool gets it by being added to that file's list. `report_job_issue` and `share_find` (writes), `show_buffalo_opportunities` (the ChatGPT card's strict contract) and the `buffalo.*` tools don't carry it.
+5. Every public read result carries `credit`, in structured content (declared optional in the output schema) and inside the text. `creditPublicResults` in `src/adapters/mcp/credit.ts` adds it to each tool registered after it, and a capability that only reads gets it by itself, crediting its `path`; any other read tool has to be added to that file's list. `report_job_issue` and `share_find` (writes), `show_buffalo_opportunities` (the ChatGPT card's strict contract) and the `buffalo.*` tools don't carry it.
 6. The A2A agent card at `/.well-known/agent-card.json` (`src/adapters/mcp/agentCard.ts`) describes the same reads as skills and points at `/mcp`; we serve MCP, not A2A, and the card says so.
 7. `pnpm --filter @buffalo/web mcp:usage` reports who is calling, from Cloud Logging (needs gcloud, logged in). Our own tools send `x-buffalo-client` (`FIRST_PARTY_CLIENT_HEADER` in `src/ops/mcpUsage.ts`) and are counted as ours. Every other public search adds one to a daily count, with listed topics only, never its words ([searches that miss](operations.md#searches-that-miss)).
    - Quote readers and real reads, not callers. A probe only connects. An agent lists or calls tools. A real read is any tool call except `CONNECT_TOOLS` (`scripts/mcp-usage.mjs`). Readers back another day is the retention number.

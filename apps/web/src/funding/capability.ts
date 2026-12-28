@@ -19,7 +19,7 @@ export function fundingCapabilities(programs?: readonly FundingProgram[]) {
     name: "search_funding",
     title: "Find funding for builders in Buffalo and WNY",
     about:
-      "Search grants, loans, investment, pitch competitions, accelerators and incubators open to people starting companies in Buffalo and Western New York. Each result quotes the organizer's own page and links to where to apply. Soonest deadline first. Pass programId (an id from a result, or a buffaloprojects.com/funding/{id} URL) to load one open program with every fact quoted from its source; program is null once its deadline has passed.",
+      "Search grants, loans, investment, pitch competitions, accelerators and incubators open to people starting companies in Buffalo and Western New York. Each result quotes the organizer's own page and links to where to apply. Soonest deadline first. Pass programId (an id from a result, or a buffaloprojects.com/funding/{id} URL) for one open program, every fact quoted; program is null once its deadline has passed.",
     by: "Buffalo Projects",
     effect: "reads",
     path: FUNDING_PATH,

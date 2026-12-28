@@ -522,6 +522,7 @@ describe("buffalo.now", () => {
         profile: null,
         going: [1, 2, 3, 4, 5, 6].map(night),
         went: [],
+        making: [],
         interests: [
           {
             kind: "organization",
@@ -555,7 +556,9 @@ describe("buffalo.now", () => {
         focus: null,
       }).person,
     ).toBeNull();
-    expect(personSummary({ going: [], interests: [], more: 0 })).toBeNull();
+    expect(
+      personSummary({ going: [], interests: [], making: [], more: 0 }),
+    ).toBeNull();
   });
 
   it("counts what is new in their week since they last looked", () => {
