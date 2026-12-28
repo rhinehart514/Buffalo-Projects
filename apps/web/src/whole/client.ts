@@ -6,10 +6,10 @@ import { prepare } from "./model/data";
 import type { State, Thing } from "./model/engine";
 import { fix } from "./model/engine";
 import { cents } from "./model/lists";
-import RULES from "./model/rules.json";
-import { buffaloRowsSchema } from "./rows";
 import { wholeMineSchema } from "./savedContract";
 
+import { buffaloRowsSchema } from "@/intent/rows";
+import RULES from "@/intent/rules.json";
 import {
   authorizedRequest,
   ClientRequestError,

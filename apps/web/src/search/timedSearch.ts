@@ -10,26 +10,20 @@ import {
   type PublicMapSearch,
   type PublicSearchJev,
 } from "./publicSearchJev";
-import {
-  eventFits,
-  readNextWeekend,
-  readTime,
-  readTopics,
-  type ParsedRequest,
-  type RequestWindow,
-} from "./requestReading";
-import {
-  FOLLOW_UP_WORDS,
-  leavesOutEvents,
-  PLACE_WORDS,
-  ROLE_NAMES,
-} from "./requestWords";
+import { eventFits, readTopics, type ParsedRequest } from "./requestReading";
 import type {
   PublicSearchCriterion,
   PublicSearchResponse,
 } from "./searchContract";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
+import {
+  FOLLOW_UP_WORDS,
+  leavesOutEvents,
+  PLACE_WORDS,
+  ROLE_NAMES,
+} from "@/intent/requestWords";
+import { readTime, type RequestWindow } from "@/intent/when";
 import { todayIso } from "@/time/buffaloDate";
 
 // /api/map/search reads time words and event topics as filters before the
@@ -82,9 +76,7 @@ function readTimedRequest(
   if (noEvents && BARE_DAY.test(typed.replace(DATED_DAY, " "))) {
     return null;
   }
-  const read = turns.map(
-    (turn) => readNextWeekend(turn, today) ?? readTime(turn, today),
-  );
+  const read = turns.map((turn) => readTime(turn, today));
   // The newest turn that names a time replaces the earlier ones.
   const window = read.reduce<RequestWindow | null>(
     (latest, turn) => turn.window ?? latest,

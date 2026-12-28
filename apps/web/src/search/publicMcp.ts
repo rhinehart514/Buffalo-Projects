@@ -11,12 +11,7 @@ import {
   searchPublicMap,
   type PublicSearchJev,
 } from "./publicSearchJev";
-import {
-  eventFits,
-  parseRequest,
-  type ParsedRequest,
-  type RequestWindow,
-} from "./requestReading";
+import { eventFits, parseRequest, type ParsedRequest } from "./requestReading";
 import {
   ClarificationAnswersSchema,
   INTENT_REMOVABLE_CRITERIA,
@@ -26,6 +21,13 @@ import {
 } from "./searchContract";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
+import { answerRequest, listsFor } from "@/intent/answer";
+import { readingSchema, type Reading } from "@/intent/contracts";
+import { listIn, townsOf, type Shelf } from "@/intent/match";
+import { readRequest } from "@/intent/read";
+import { readBuffaloRows } from "@/intent/readRows";
+import { answerSchema, viewAnswer } from "@/intent/view";
+import type { RequestWindow } from "@/intent/when";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { addDays, todayIso } from "@/time/buffaloDate";
@@ -40,7 +42,7 @@ export const findWhatMattersInputSchema = z
       .min(1)
       .max(240)
       .describe(
-        "The job, event, or connected location the person wants to find in Buffalo or Western New York, in their own words.",
+        "What the person wants in Buffalo or Western New York, in their own words.",
       ),
     kinds: z
       .array(PublicMapLayerSchema)
@@ -83,20 +85,30 @@ export const findWhatMattersOutputSchema = PublicSearchResponseSchema.omit({
     .nullable()
     .optional()
     .describe(
-      'The Buffalo-local date window read from time words such as "this week", "tonight" or "this weekend"; events outside it are left out. Null when the request named no time.',
+      'The Buffalo dates read from words such as "tonight" or "this weekend"; events outside them are left out. Null when no time was named.',
     ),
   topics: z
     .array(z.string())
     .optional()
     .describe(
-      'Event topics read from the request, filed by the same rules as search_events topic. Each event result is in every one, or in any one when the request joined them ("startup or tech").',
+      'Event topics read, as search_events files them. Each event is in every one, or in any when joined by "or".',
     ),
   relaxed: z
     .object({ dropped: z.string(), note: z.string() })
     .nullable()
     .optional()
     .describe(
-      "Set when nothing matched the whole request and `results` answer an easier one: what was let go, and the sentence to tell the person.",
+      "Set when nothing matched it all and `results` answer an easier request: what was let go, and what to tell the person.",
+    ),
+  understood: readingSchema
+    .nullable()
+    .optional()
+    .describe("What the words were read as. Null when `kinds` was given."),
+  answer: answerSchema
+    .nullable()
+    .optional()
+    .describe(
+      "Tell the person `say`. Covers every kind; `results` holds only jobs and events.",
     ),
   boundaries: z.object({
     sourceOwnership: z.string(),
@@ -195,6 +207,8 @@ export type FindWhatMattersOutput = z.infer<typeof findWhatMattersOutputSchema>;
 
 export interface FindWhatMattersDependencies {
   getItems?: () => readonly PublicMapItem[] | Promise<readonly PublicMapItem[]>;
+  /** Everything open, as rows. Items handed in without their rows are searched alone. */
+  getShelf?: (now: Date) => Shelf | Promise<Shelf>;
   jev?: PublicSearchJev;
   siteUrl?: string;
   /** Today in Buffalo; tests pin it. */
@@ -233,6 +247,33 @@ function withAbsoluteUrls(
   };
 }
 
+/** What each reading looks through here. Money, places and steps are only in `answer`. */
+const LAYERS: Readonly<
+  Partial<Record<Reading["want"], readonly PublicMapLayer[]>>
+> = {
+  job: ["job"],
+  event: ["event"],
+  meet: ["event"],
+  organization: ["job", "event", "place"],
+  unclear: ["job", "event", "place"],
+};
+
+/** Only the openings these filters keep, so no other is offered as a match. */
+function onlyOpenings(
+  items: readonly PublicMapItem[],
+  paths: ReadonlySet<string>,
+): PublicMapItem[] {
+  return items.flatMap((item) => {
+    if (item.kind !== "job") {
+      return [item];
+    }
+    const openings = (item.openings ?? []).filter(({ detailPath }) =>
+      paths.has(detailPath),
+    );
+    return openings.length ? [{ ...item, openings }] : [];
+  });
+}
+
 export async function findWhatMatters(
   rawInput: FindWhatMattersInput,
   dependencies: FindWhatMattersDependencies = {},
@@ -243,13 +284,50 @@ export async function findWhatMatters(
     (async () => publicSearchItems(await readBuffaloNowProjection()));
   const siteUrl = dependencies.siteUrl ?? PUBLIC_SITE_URL;
   const today = (dependencies.today ?? todayIso)();
-  let parsed = parseRequest(input.request, input.kinds, today);
-  const layers: PublicMapLayer[] =
-    input.kinds ?? (parsed.eventsOnly ? ["event"] : ["job", "event", "place"]);
   const now = dependencies.now ?? new Date();
-  const everything = (await getItems()).filter(
+  const getShelf =
+    dependencies.getShelf ??
+    (dependencies.getItems ? undefined : readBuffaloRows);
+  const shelf = input.kinds ? undefined : await getShelf?.(now);
+  const understood = shelf
+    ? readRequest(input.request, { today, towns: townsOf(shelf) })
+    : null;
+  const answer =
+    shelf && understood ? answerRequest(understood, shelf, today) : null;
+  const readLayers = understood ? (LAYERS[understood.want] ?? []) : undefined;
+  let parsed = parseRequest(
+    input.request,
+    input.kinds ?? (readLayers?.length === 1 ? readLayers : undefined),
+    today,
+  );
+  const layers: PublicMapLayer[] = [
+    ...(input.kinds ??
+      (readLayers?.length ? readLayers : undefined) ??
+      (parsed.eventsOnly ? ["event"] : ["job", "event", "place"])),
+  ];
+  let everything = (await getItems()).filter(
     (item) => eventTimePresentation(item, now)?.state !== "earlier",
   );
+  if (readLayers && !readLayers.length) {
+    everything = [];
+  }
+  const wanted =
+    shelf && understood?.want === "job" ? listsFor(understood)[0] : undefined;
+  if (shelf && wanted && Object.keys(wanted.fil).length) {
+    everything = onlyOpenings(
+      everything,
+      new Set(
+        answer?.exact
+          ? listIn(shelf, "job", wanted.fil, today).map(
+              (i) => shelf.jobs[i]![16],
+            )
+          : [],
+      ),
+    );
+  }
+  const jev = everything.length
+    ? (dependencies.jev ?? publicSearchJev("public-mcp-find"))
+    : NO_JEV;
   // Parsing drops the response's own query and layers for the output shape.
   const search = (request: ParsedRequest, jev: PublicSearchJev) =>
     searchPublicMap(
@@ -264,10 +342,11 @@ export async function findWhatMatters(
       jev,
       now,
     );
-  let response = await search(
-    parsed,
-    dependencies.jev ?? publicSearchJev("public-mcp-find"),
-  );
+  let response = await search(parsed, jev);
+  if (!response.results.length && wanted && everything.length) {
+    // The rules already chose these; the words that found them need not be in each one.
+    response = await search({ ...parsed, query: "jobs" }, NO_JEV);
+  }
   let relaxed: { dropped: string; note: string } | null = null;
   if (response.results.length === 0 && parsed.eventsOnly) {
     for (const step of easier(parsed, today)) {
@@ -297,6 +376,8 @@ export async function findWhatMatters(
     when: parsed.window,
     topics: parsed.topics,
     relaxed,
+    understood,
+    answer: answer && shelf ? viewAnswer(answer, shelf) : null,
     results: response.results.map((result) =>
       withAbsoluteUrls(result, siteUrl),
     ),

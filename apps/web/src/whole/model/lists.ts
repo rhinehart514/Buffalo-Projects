@@ -1,35 +1,27 @@
-/** What the pages know, with no screen in it: pay, amounts, filters, the call an agent would make for the same list, and how plain words become calls. */
+/** What the pages know, with no screen in it: pay, amounts, filters, the call an agent would make for the same list. */
 import type { CallArgs, Data, Fil, Program, Unit } from "../contract";
-import type { JobRow } from "../rows";
 
-import { addDays, book, clock } from "./data";
-import * as E from "./engine";
+import { book, clock } from "./data";
 import type { Rec } from "./engine";
 
-export type { Fil, Unit };
-export type Pay = { lo: number; hi: number; unit: string };
-export function payOf(j: JobRow): Pay | null {
-  if (!j[3]) {
-    return null;
-  }
-  const n = [...String(j[3][0]).matchAll(/([\d,.]+)\s*(K|M)?/g)]
-    .map((m) => ({ v: parseFloat(m[1]!.replace(/,/g, "")), k: m[2] }))
-    .filter((x) => x.v > 0);
-  if (!n.length) {
-    return null;
-  }
-  const up = (x: { v: number; k?: string }) =>
-    x.v * (x.k === "K" ? 1e3 : x.k === "M" ? 1e6 : 1);
-  return {
-    lo: up(n[0]!),
-    hi: up(n.at(-1)!),
-    unit: String(j[3][1]).replace(/^an? /, ""),
-  };
-}
-export const STEP: Record<Unit, { by: number; min: number; max: number }> = {
-  hour: { by: 1, min: 15, max: 70 },
-  year: { by: 5000, min: 30000, max: 200000 },
-};
+import { payOf, STEP, topicId, topicName, type Amount } from "@/intent/match";
+import type { JobRow } from "@/intent/rows";
+
+export type { Amount, Fil, Unit };
+export {
+  AMOUNTS,
+  covers,
+  eventsIn,
+  jobsIn,
+  listIn,
+  moneyIn,
+  payOf,
+  placesIn,
+  STEP,
+  topicId,
+  topicName,
+  type Pay,
+} from "@/intent/match";
 export const cash = (n: number) =>
   n >= 1e6
     ? `$${+(n / 1e6).toFixed(1)}M`
@@ -58,104 +50,6 @@ export function payCols(
   }
   return out;
 }
-export function jobsIn(d: Data, f: Fil, day: string): number[] {
-  const u = f.unit || "hour",
-    s = STEP[u],
-    at = (n: number) =>
-      Math.max(s.min, Math.min(s.max, Math.floor(n / s.by) * s.by));
-  return E.search(d, "job", f.q || "", day, f.fresh).filter((i) => {
-    const j = d.jobs[i]!;
-    if (f.town && j[2] !== f.town) {
-      return false;
-    }
-    if (f.nodeg && j[6] !== "not_required") {
-      return false;
-    }
-    if (f.shift && !(j[9] || []).includes(f.shift)) {
-      return false;
-    }
-    if (f.no?.some((x) => (j[9] || []).includes(x))) {
-      return false;
-    }
-    if (f.job && j[5] !== f.job) {
-      return false;
-    }
-    if (f.lo !== undefined || f.hi !== undefined) {
-      const p = payOf(j);
-      if (!p || p.unit !== u) {
-        return false;
-      }
-      if (f.lo !== undefined && p.lo < f.lo && !(f.lo <= s.min)) {
-        return false;
-      }
-      if (f.hi !== undefined && f.hi < s.max && at(p.lo) > f.hi) {
-        return false;
-      }
-    }
-    return true;
-  });
-}
-const TOPIC = book({
-  "Making things": "maker",
-  "At a library": "library",
-  "Kids and family": "family",
-  Arts: "arts-culture",
-  Food: "food-drink",
-  "Small business": "small-business",
-});
-export const topicId = (t: string) => TOPIC.get(t) || t.toLowerCase();
-export const topicName = (id: string) =>
-  [...TOPIC].find(([, v]) => v === id)?.[0] ||
-  id.replace(/^\w/, (c) => c.toUpperCase());
-export const eventsIn = (d: Data, f: Fil, day: string): number[] =>
-  E.search(d, "event", f.q || "", day)
-    .filter(
-      (i) =>
-        (!f.topic || E.tags(d, "event", i).includes(f.topic)) &&
-        (!f.from || d.events[i]![3] >= f.from) &&
-        (!f.to || d.events[i]![3] <= f.to),
-    )
-    .sort((a, b) =>
-      (d.events[a]![3] + (d.events[a]![4] || "00")).localeCompare(
-        d.events[b]![3] + (d.events[b]![4] || "00"),
-      ),
-    );
-export const placesIn = (d: Data, f: Fil, day: string): number[] =>
-  E.search(d, "place", f.q || "", day)
-    .filter((i) => {
-      const p = d.places[i]!;
-      return (
-        (!f.town || p.towns.includes(f.town)) &&
-        (!f.makes || p.makes.includes(f.makes)) &&
-        (!f.taking || p.status === "taking") &&
-        (!f.kind || p.kind === f.kind)
-      );
-    })
-    .sort((a, b) => rank(d.places[a]!.status) - rank(d.places[b]!.status));
-const rank = (s: string) =>
-  ["taking", "later", "doesnt-say", "not-now"].indexOf(s);
-
-/* ---------- money: what each page says it gives. A test checks every figure against the page's own sentence ---------- */
-export type Amount = { lo: number; hi: number; open?: boolean };
-export const AMOUNTS = Object.fromEntries<Amount>(
-  Object.entries({
-    "luminate-ny-cohort-10": { lo: 1e5, hi: 1e6 },
-    "reach-east-marketing-accelerator-spring-2027": { lo: 0, hi: 5e3 },
-    "ccida-al-tech-revolving-loan-fund": { lo: 0, hi: 1e6 },
-    "nys-bridge-to-success-loan-program": { lo: 75e3, hi: 2e5 },
-    "ccida-chautauqua-revolving-loan-fund": { lo: 0, hi: 75e3 },
-    "nys-main-street-capital-loan-fund": { lo: 0, hi: 1e5 },
-    "wedi-microloans": { lo: 500, hi: 2e4 },
-    "nys-small-business-revolving-loan-fund-round-2": { lo: 500, hi: 25e3 },
-    "niagara-county-microenterprise-grant": { lo: 0, hi: 25e3 },
-    "niagara-county-revolving-loan-fund": { lo: 0, hi: 2e5 },
-    "ny-ventures-pre-seed-seed-matching-fund": { lo: 5e4, hi: 25e4 },
-    "ecida-rdc-business-expansion-loans": { lo: 0, hi: 3e6 },
-    "ecida-rdc-small-business-line-of-credit": { lo: 0, hi: 1e5 },
-    "nys-regional-revolving-loan-trust-fund-wny": { lo: 0, hi: 1e5 },
-    "fuzehub-manufacturing-grants-2027-round-1": { lo: 0, hi: 7e4 },
-  }),
-);
 export type Deal = "keep" | "back" | "share" | "help";
 export const DEAL: Record<Deal, { name: string; color: string }> = {
   keep: { name: "Yours to keep", color: "var(--sky-mint-73)" },
@@ -182,26 +76,6 @@ export const unspot = (u: number) => {
     s = n / p < 2 ? p / 10 : n / p < 5 ? p / 4 : p / 2;
   return Math.round(n / s) * s;
 };
-export const covers = (a: Amount | undefined, need: number) =>
-  !!a && need >= a.lo && need <= a.hi;
-export const moneyIn = (d: Data, f: Fil, day: string): number[] =>
-  E.search(d, "program", f.q || "", day).filter((i) => {
-    const p = d.funding[i]!;
-    return (
-      (!f.kind || p.kind.toLowerCase() === f.kind) &&
-      (!f.need || covers(AMOUNTS[p.id], f.need))
-    );
-  });
-
-export const listIn = (d: Data, k: Rec, f: Fil, day: string): number[] =>
-  (k === "job"
-    ? jobsIn
-    : k === "event"
-      ? eventsIn
-      : k === "program"
-        ? moneyIn
-        : placesIn)(d, f, day);
-
 /* ---------- the same list, as the call an agent makes. Names and arguments are the live server's own ---------- */
 export type Call = {
   tool: string;
@@ -292,9 +166,6 @@ const isCount = (x: Arg): x is number =>
   typeof x === "number" && Number.isFinite(x) && x >= 0;
 // SAFETY: a Fil is only ever built from its own named keys.
 export const keysOf = (f: Fil) => Object.keys(f) as (keyof Fil)[];
-/** A call without the words nobody gave it. */
-const given = (a: CallArgs): CallArgs =>
-  Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined));
 /** The filters that say something. */
 function stated(f: Fil): Fil {
   const out = { ...f };
@@ -423,150 +294,6 @@ export function answer(d: Data, k: Rec, ids: number[], n = 8) {
       };
     }),
   };
-}
-
-/* ---------- plain words, no AI: which calls they ask for ---------- */
-const DROP =
-  /\b(who|what|which|where|when|how|is|are|was|do|does|did|can|could|should|would|will|i|me|my|we|us|our|you|the|a|an|any|some|there|that|this|these|for|to|of|in|on|at|near|around|here|with|from|by|and|or|about|please|find|show|get|give|gives|giving|need|want|looking|look|pay|pays|paying|paid|hiring|hire|hires|open|right|now|today|tonight|tomorrow|week|weekend|month|next|going|happening|things?|stuff|jobs?|work|working|openings?|positions?|events?|meetups?|money|grants?|loans?|funding|fund|places?|sell|selling|sold|make|making|made|taking|makers?|vendors?|least|over|above|more|than|up|hour|hourly|hr|year|yearly|salary|no|without|degree|college|new|latest|free|up|start|starting|started|startups?|business|people|someone|somebody|markets?|shops?|online|be|if|it|im|ill|whats|whos|wheres|its|hey|ok|just|good|best|city|buffalo|wny|dollars?|bucks|k|an?|as|per|hours?|shifts?|part|full|time|really|also|want|have|has|got|go|am|not|dont|part-time|full-time)\b/g;
-export function hear(said: string, d: Data, day: string): Call[] {
-  const s =
-      " " + said.toLowerCase().replace(/[’']/g, "").replace(/[?!]/g, " ") + " ",
-    out: Call[] = [],
-    dow = new Date(day + "T12:00").getDay();
-  const town = d.towns
-    .filter(
-      (t) =>
-        (t.length > 3 && s.includes(` ${t.toLowerCase()} `)) ||
-        s.includes(` ${t.toLowerCase()},`),
-    )
-    .sort((a, b) => b.length - a.length)[0];
-  const money =
-      /\$\s?([\d,.]+)\s?(k)?|\b([\d,.]+)\s?(k|dollars|bucks|an hour|\/ ?h|per hour|hourly)\b/.exec(
-        s,
-      ),
-    n = money
-      ? parseFloat((money[1] || money[3])!.replace(/,/g, "")) *
-        (money[2] || money[4] === "k" ? 1000 : 1)
-      : 0;
-  const words = s
-    .replace(/\$?[\d,.]+k?\b/g, " ")
-    .replace(town ? new RegExp(town.toLowerCase(), "g") : /$^/, " ")
-    .replace(DROP, " ")
-    .replace(/[^a-z& ]+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length > 1)
-    .slice(0, 4)
-    .join(" ");
-  const sell =
-      /\b(sell|selling|consign|vendors?|farmers market|booth|stall|shared kitchen|commercial kitchen|where can i cook)\b/.test(
-        s,
-      ),
-    fund =
-      /\b(grants?|loans?|fund(ing|s|ed)?|invest(or|ors|ment)?|borrow|capital|accelerator|incubator|raise|money for|money to)\b/.test(
-        s,
-      ),
-    ev =
-      /\b(events?|meetups?|tonight|weekend|happening|going on|whats on|classes|class|workshops?|concerts?|tomorrow|this week|networking|music|festival)\b/.test(
-        s,
-      ),
-    work =
-      /\b(jobs?|hiring|hire|hires|work|openings?|salary|an hour|per hour|hourly|part.?time|full.?time|positions?|careers?|employ\w*|shifts?|internships?)\b/.test(
-        s,
-      );
-  if (sell) {
-    const makes =
-      /\b(food|sauce|salsa|bak(e|ed|ing|ery)|bread|cookies?|cakes?|jam|coffee|snacks?|pickles?|honey|cook)\b/.test(
-        s,
-      )
-        ? "food"
-        : /\b(vegetables?|eggs|produce|flowers|meat|plants)\b/.test(s)
-          ? "farm"
-          : /\b(art|paintings?|prints?|photos?|photographs?)\b/.test(s)
-            ? "art"
-            : /\b(crafts?|candles?|soaps?|jewelry|pottery|ceramics|knit\w*|quilts?|wood\w*|mugs?|handmade)\b/.test(
-                  s,
-                )
-              ? "crafts"
-              : undefined;
-    out.push({
-      tool: "find_places_to_sell",
-      args: given({
-        makes,
-        town,
-        kind: /kitchen|cook/.test(s) ? "kitchen" : undefined,
-        status: /\b(now|taking|open)\b/.test(s) ? "taking" : undefined,
-      }),
-    });
-  }
-  if (fund) {
-    const kind = /\bgrants?\b/.test(s)
-      ? "grant"
-      : /\b(loans?|borrow)\b/.test(s)
-        ? "loan"
-        : /\binvest/.test(s)
-          ? "investment"
-          : /accelerator/.test(s)
-            ? "accelerator"
-            : /incubator/.test(s)
-              ? "incubator"
-              : undefined;
-    out.push({ tool: "search_funding", args: given({ kind }) });
-  }
-  if (ev) {
-    const topic = /\b(music|concerts?|band)\b/.test(s)
-      ? "music"
-      : /\b(startups?|founders?)\b/.test(s)
-        ? "startups"
-        : /\b(tech|coding|software|developers?|ai)\b/.test(s)
-          ? "tech"
-          : /\b(kids?|family|children)\b/.test(s)
-            ? "family"
-            : /\bnetworking\b/.test(s)
-              ? "networking"
-              : /\bfree\b/.test(s)
-                ? "free"
-                : /\b(business)\b/.test(s)
-                  ? "small-business"
-                  : /\bart|gallery\b/.test(s)
-                    ? "arts-culture"
-                    : undefined;
-    const w: CallArgs = topic
-      ? { topic: [topic] }
-      : words
-        ? { query: words }
-        : {};
-    if (/\b(today|tonight)\b/.test(s)) {
-      w["from"] = day;
-      w["to"] = day;
-    } else if (/\btomorrow\b/.test(s)) {
-      w["from"] = w["to"] = addDays(day, 1);
-    } else if (/\bweekend\b/.test(s)) {
-      const sat = dow === 0 ? 0 : 6 - dow;
-      w["from"] = dow === 0 ? day : addDays(day, sat);
-      w["to"] = addDays(day, dow === 0 ? 0 : sat + 1);
-    } else if (/\bthis week\b/.test(s)) {
-      w["from"] = day;
-      w["to"] = addDays(day, 6);
-    }
-    out.push({ tool: "search_events", args: w });
-  }
-  if (work || !out.length) {
-    out.push({
-      tool: "search_jobs",
-      args: given({
-        query: words || undefined,
-        location: town || (/\bin buffalo\b/.test(s) ? "Buffalo" : undefined),
-        minPay: n || undefined,
-        compensationPeriod: n ? (n > 500 ? "year" : "hour") : undefined,
-        noDegreeRequired:
-          /\b(no|without( a)?|dont have a|dont need a) (college )?degree\b/.test(
-            s,
-          ) || undefined,
-      }),
-    });
-  }
-  return out.slice(0, 3);
 }
 
 /* ---------- what a source did and didn't say ---------- */

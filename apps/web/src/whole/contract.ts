@@ -1,4 +1,4 @@
-import type { BuffaloRows, FundingRow } from "./rows";
+import type { BuffaloRows, FundingRow } from "@/intent/rows";
 
 /**
  * The whole product in one file. Everything else reads from here.
@@ -289,25 +289,4 @@ export type CallArgs = Record<
   string | number | boolean | readonly string[] | undefined
 >;
 
-export type Unit = "hour" | "year";
-/** One set of filters for every page. A person drags them, an agent passes them, and both land on the same list. */
-export type Fil = {
-  /** only what your own answers cover */ mine?: boolean;
-  q?: string;
-  town?: string;
-  unit?: Unit;
-  lo?: number;
-  hi?: number;
-  nodeg?: boolean;
-  fresh?: boolean;
-  topic?: string;
-  from?: string;
-  to?: string;
-  need?: number;
-  kind?: string;
-  makes?: string;
-  taking?: boolean;
-  /** the shift they want */ shift?: string;
-  /** shifts they can’t do */ no?: string[];
-  /** full-time or part-time */ job?: string;
-};
+export type { Fil, Unit } from "@/intent/match";

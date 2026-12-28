@@ -4,8 +4,10 @@ import type { Data } from "../contract";
 import { addDays, book } from "./data";
 import * as E from "./engine";
 import type { Find, Kind, Move, Thing } from "./engine";
-import RAW from "./openings.json";
 import { NEWS, withA } from "./thing";
+
+import { guess } from "@/intent/making";
+import { OPENINGS, type Opening } from "@/intent/officialPages";
 
 export type Part = {
   id: string;
@@ -14,33 +16,6 @@ export type Part = {
   /** the same part, once it exists */ done: string;
 };
 export type Ask = { them: string; part: string | null; quote?: string };
-type Opening = {
-  id: string;
-  kinds: string[];
-  k: "money" | "room" | "buyer" | "tool";
-  title: string;
-  org: string;
-  place: string;
-  big: string | null;
-  why: string;
-  asks: Ask[];
-  needs: string[];
-  due: string | null;
-  when: {
-    date: string;
-    /** empty when the page gives no time */ start: string | null;
-    end: string | null;
-    place: string;
-  } | null;
-  link: string;
-  src: string;
-  checked: string;
-  words: string | null;
-  /** who it is limited to, when the page limits it in a way a part can’t answer */ only?:
-    | string
-    | null;
-  /** words that say this one is about the same thing */ about?: string;
-};
 const P = (id: string, name: string, said: string, done: string): Part => ({
   id,
   name,
@@ -430,80 +405,6 @@ export const KINDS = Object.fromEntries<Shape>(
     },
   }),
 );
-/* The first match wins, so the thing being made comes before what it is about: a podcast about food is a podcast. */
-/** A light somebody makes ("a bin light", "a light that clips on"), not lights somebody hangs, sees or performs under. */
-const LIGHT =
-  /(?<!\b(?:northern|city|christmas|holiday|traffic|stage|string|hang|hanging|install|installing|the|in) )\blights?(?= ?(?:$|[,.;:!?-]|(?:that|which|for|you|on|onto|with|to|goes|clips|called)\b))|\blights? up (?:the|your|a|an|my|any)\b|\b(?:that|which) lights? up\b/;
-const TELLS: [string, RegExp][] = [
-  [
-    "show",
-    /\b(podcasts?|newsletter|zine|magazine|youtube|channel|radio show|blog|substack)\b/,
-  ],
-  [
-    "film",
-    /\b(documentar\w+|films?|movies?|short film|web series|filmmaker|screenplay)\b/,
-  ],
-  [
-    "game",
-    /\b((video|board|card|tabletop|mobile) ?games?|games?\b(?! (night|club)))\b/,
-  ],
-  [
-    "open",
-    /\bopen.?source\b|\b(library|package|cli|framework|sdk) (for|that|in)\b|\b(npm|pypi|crate)\b/,
-  ],
-  [
-    "group",
-    /\b(non.?profit|community (garden|group|fridge|center)|mutual aid|block club|after.?school|clubs?|volunteers?|meetup|festival|study group|parade|esl|refugees|teaches kids|youth program|support group|free (classes|lessons))\b/,
-  ],
-  [
-    "music",
-    /\b(band|album|songs?|music|ep|mixtape|rapper|singer|beats|dj|guitarist|musician|producer of)\b/,
-  ],
-  [
-    "writing",
-    /\b(novel|memoir|poem|poems|poetry|short stor\w+|children.?s book|book|writing a|writer|comic)\b/,
-  ],
-  ["service", /\bteach (?!.*\b(app|site|software)\b)/],
-  [
-    "app",
-    /\b(apps?|web ?sites?|software|saas|platform|ai (tool|agent|assistant)|(chat|discord|slack|telegram) ?bot|(browser|chrome) extension|course|dashboard|marketplace|plugin|online tool)\b/,
-  ],
-  [
-    "device",
-    /\b(devices?|robots?|sensors?|hardware|gadget|drones?|circuit|arduino|esp32|raspberry|e.?ink|wearable|3d.?print\w*|machines?|kit that|shovel|tool for|composter|prototype|electronic\w*|solar|invention|tool that|lamps?|clips? (on|onto|to) (your|the|a|any)|(door|led|smart) signs?|trackers?|thermostats?|alarms?|doorbells?|(plugs?|screws?|snaps?|straps?|mounts?) (in|into|onto|on|to) (your|the|a|any))\b/,
-  ],
-  [
-    "food",
-    /\b(sauces?|salsa|bak(e|es|ing|ery|er)|bread|cookies?|cakes?|candy|chocolate|jam|pickles?|food truck|tacos?|catering|cater|meals?|spices?|kombucha|beer|granola|food|empanadas?|pierogi)\b/,
-  ],
-  [
-    "shop",
-    /\b(cafe|café|coffee ?shop|restaurant|salon|barber ?shop|store|storefront|boutique|day ?care|child ?care|gym|studio space|bar|brewery|bookstore|open (a|my|our) (own )?(shop|store|place)|shop|laundromat)\b/,
-  ],
-  [
-    "grow",
-    /\b(grow|growing|farm\w*|mushrooms?|vegetables?|flowers|eggs|honey|bees?\w*|chickens|orchard|microgreens|seedlings|maple syrup)\b/,
-  ],
-  [
-    "service",
-    /\b(landscap\w+|lawns?|clean(ing|er|s)?|photograph(y|er)|repair\w*|fix|tutor\w*|handyman|plumb\w+|electrician|contractor|moving|painting houses|house paint\w*|dog walk\w*|groom\w*|consult\w*|design agency|freelance|bookkeep\w*|massage|personal train\w*|coach\w*|snow (removal|plow\w*|shovel(ing| service))|detailing|cut hair|braid\w*|do hair|do nails|translation)\b/,
-  ],
-  [
-    "craft",
-    /\b(candles?|soaps?|jewel\w+|earrings?|pottery|ceramics?|mugs?|clothes|clothing|shirts?|knit\w*|crochet|quilts?|sew\w*|leather|furniture|woodwork\w*|toys?|handmade|fashion|stickers?|crafts?|bags|sneakers|hats?|clothing brand)\b/,
-  ],
-  [
-    "art",
-    /\b(murals?|paint\w*|art|artist|illustrat\w+|sculpt\w*|draw\w*|prints?|gallery|photos?|collage|tattoo\w*)\b/,
-  ],
-  ["app", /\b(site|tool|online|code|coding|startup|tech|ai)\b/],
-];
-export const guess = (said: string): string | undefined => {
-  const s = said.toLowerCase().replace(/[’]/g, "'");
-  return TELLS.find(
-    ([k, re]) => re.test(s) || (k === "device" && LIGHT.test(s)),
-  )?.[0];
-};
 export const kin = (t?: Thing) => (t && t.kin ? KINDS[t.kin] : undefined);
 export const partsOf = (t: Thing): Part[] => kin(t)?.parts || [];
 const ICON_OK = book({
@@ -726,8 +627,6 @@ const host = (u: string) => {
     return u;
   }
 };
-// SAFETY: openings.test.ts reads every entry of the file against this shape.
-export const OPENINGS = RAW as Opening[];
 const VERBY =
   /^(fix|cut|tutor|teach|repair|clean|walk|groom|braid|help|do|band)(e?s|t?ing)?\b/i;
 const NAMED =

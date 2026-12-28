@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Door } from "./Door";
 import { empty, type State, type Thing } from "./model/engine";
-import type { BuffaloRows } from "./rows";
+import type { BuffaloRows } from "@/intent/rows";
 import type { OwnProject, WholeMine } from "./savedContract";
 import * as screens from "./screens/App";
 

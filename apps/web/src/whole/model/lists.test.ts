@@ -12,7 +12,6 @@ import {
   dealOf,
   eventsIn,
   filFrom,
-  hear,
   hoursOf,
   ink,
   jobsIn,
@@ -32,9 +31,13 @@ import {
   type Fil,
 } from "./lists";
 import { D, DAY } from "@/test/whole/buffalo";
+import { understand } from "./want";
 
 const titles = (f: Fil) => jobsIn(D, f, DAY).map((i) => D.jobs[i]![0]);
-const first = (said: string) => hear(said, D, DAY)[0]!;
+const first = (said: string, day = DAY) => {
+  const { kind, fil } = understand(said, D, day)[0]!;
+  return callFor(kind, fil, D);
+};
 
 describe("pay", () => {
   it("reads only what the employer posted", () => {
@@ -317,7 +320,7 @@ describe("plain questions", () => {
     ["events tomorrow", "2026-12-27", "2026-12-27", DAY],
     ["workshops this week", DAY, "2027-01-01", DAY],
   ])("%s runs %s to %s when it is asked on %s", (said, from, to, day) => {
-    const call = hear(said, D, day)[0]!;
+    const call = first(said, day);
     expect(call.tool).toBe("search_events");
     expect(call.args).toMatchObject({ from, to });
   });

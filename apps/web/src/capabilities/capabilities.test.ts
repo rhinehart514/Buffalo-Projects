@@ -74,6 +74,11 @@ const ASKED = new Map<string, readonly JsonObject[]>(
     search_business_filings: [{ near: "Buffalo", limit: 2 }, { kind: "deed" }],
     check_project_address: [{}, { address: "" }],
     list_search_gaps: [{ kind: "x" }],
+    understand_request: [
+      { request: "nursing job, no nights" },
+      { request: "how do I get a food truck permit" },
+      { request: "" },
+    ],
   }),
 );
 

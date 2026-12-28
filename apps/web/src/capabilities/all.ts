@@ -8,6 +8,7 @@ import { events } from "@/events/capability";
 import { checkFundingFit, searchFunding } from "@/funding/capability";
 import { findFundingCalls } from "@/funding/federal/capability";
 import { shareFind } from "@/inbox/capability";
+import { understandRequest } from "@/intent/capability";
 import type { Capability } from "@/kernel/contract";
 import { createKernel, type Kernel } from "@/kernel/kernel";
 import type { ActorGrant } from "@/kernel/who";
@@ -42,6 +43,7 @@ export const CAPABILITIES: readonly Capability[] = [
   checkProjectAddress,
   listSearchGaps,
   shareFind,
+  understandRequest,
 ];
 
 const keep = createFirestoreKeep(() => adminDb);

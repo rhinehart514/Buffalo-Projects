@@ -80,6 +80,38 @@ describe("somebody new", () => {
   });
 });
 
+describe("asking for something that isn't here", () => {
+  it.each([
+    "zookeeper jobs with no weekends",
+    "need a second shift pharmacy job no degree",
+  ])(
+    "“%s” is said plainly, and no card claims the questions are done",
+    async (words) => {
+      open(empty());
+      await say(words);
+      await waitFor(() => expect(page()).toHaveTextContent(/No .*jobs?/u));
+      expect(page()).not.toHaveTextContent("That’s every question");
+      expect(page()).not.toHaveTextContent("What they ask for");
+    },
+  );
+
+  it("shows the office's own steps for a permit, with a link to each", async () => {
+    open(empty());
+    await say("how do I get a food truck permit");
+    const [step] = await screen.findAllByRole("link", { name: /food/iu });
+    expect(step).toHaveAttribute("href", expect.stringMatching(/^https:/u));
+    expect(page()).toHaveTextContent("Check with them before you pay");
+    expect(kept?.things ?? []).toEqual([]);
+  });
+
+  it("says it doesn't introduce people, beside events to go to", async () => {
+    open(empty());
+    await say("I want to meet a cofounder");
+    await waitFor(() => expect(page()).toHaveTextContent("Find a Cofounder"));
+    expect(document.body).toHaveTextContent("We don’t introduce people");
+  });
+});
+
 describe("the pages everyone has", () => {
   it("sends somebody signed out to sign in, and back here after", () => {
     open(holding(typed("hot sauce")), "today");

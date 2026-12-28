@@ -1,5 +1,4 @@
 // Parsing and ranking share the public search contract.
-import { JOB_OR_SALARY, TYPE_NAMED, TYPE_WORDS } from "./requestWords";
 import {
   type ClarificationAnswers,
   type CriterionId,
@@ -12,6 +11,7 @@ import {
 import type { PublicMapItem, PublicMapLayer, PublicMapOpening } from "./types";
 import { publicMapItemLayers } from "./view";
 
+import { JOB_OR_SALARY, TYPE_NAMED, TYPE_WORDS } from "@/intent/requestWords";
 import { PLAUSIBLE_PAY } from "@/jobs/payPlausibility";
 import { ANNUAL_FACTOR } from "@/jobs/payUnits";
 import { readPlaces, segmentText } from "@/places/searchPlaces";

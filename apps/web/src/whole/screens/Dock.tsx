@@ -137,7 +137,7 @@ export const actWords = (
       return {
         icon: Sparkle,
         title: "Look it up",
-        sub: `“${a.q}”`,
+        sub: a.say ?? `“${a.q}”`,
       };
   }
 };

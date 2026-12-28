@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import OPENINGS from "./openings.json";
+import OPENINGS from "@/intent/openings.json";
 import { KINDS } from "./projectKinds";
-import RULES from "./rules.json";
+import RULES from "@/intent/rules.json";
 
 const day = z.string().regex(/^\d{4}-\d\d-\d\d$/);
 const page = z.url({ protocol: /^https?$/ });

@@ -98,6 +98,8 @@ const WEB_LAYERS = [
   [
     "application",
     [
+      // What somebody's plain words ask for, and what is here for it.
+      "intent",
       "queries",
       "surfaces",
       "search",
@@ -1177,12 +1179,12 @@ const BROWSER_DATA_READERS = new Map([
   // The new app works out what fits as someone types, and draws its own icons
   // and map. Only /new loads Door.
   ...[
-    "model/openings.json",
-    "model/rules.json",
-    "sky/icons.json",
-    "screens/map.json",
+    "intent/openings.json",
+    "intent/rules.json",
+    "whole/sky/icons.json",
+    "whole/screens/map.json",
   ].map((data) => [
-    `apps/web/src/whole/${data}`,
+    `apps/web/src/${data}`,
     new Set(["apps/web/src/whole/Door.tsx"]),
   ]),
 ]);

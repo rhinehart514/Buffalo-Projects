@@ -94,6 +94,7 @@ import {
   type LucideIcon as Icon,
   RocketMark,
 } from "@/icons";
+import { makesOf } from "@/intent/said";
 import type { Plan } from "@/plan/contracts";
 
 SUN.splice(0, 3, 0.66, 0.9, 1);
@@ -366,6 +367,10 @@ export function App({ d, day, first, save, account, share }: AppProps) {
   /* what there is */
   const yeses_ = useMemo(() => Y.ready(d, s, day), [d, s, day]),
     lead = yeses_[0];
+  const none_ = useMemo(
+    () => (mine ? W_.noneSuch(d, mine, day) : undefined),
+    [d, mine, day],
+  );
   const hasJobs = useMemo(
       () =>
         !!mine &&
@@ -429,7 +434,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     out = waits.filter((x) => x.o.st === "sent" || x.o.st === "given").length;
   const fitPage =
       mine?.track === "work"
-        ? hasJobs
+        ? hasJobs || !!none_
         : asksN > 0 &&
           !K.isBuild(mine) &&
           mine?.track !== "make" &&
@@ -777,7 +782,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
       x.track === "sell" &&
       !want.some((p) => p.kind === "place" && p.fil.kind !== "kitchen")
     ) {
-      const makes = W_.makesOf(w);
+      const makes = makesOf(w);
       want.unshift({ kind: "place", fil: makes ? { makes } : {} });
     }
     want.sort(
@@ -1311,8 +1316,15 @@ export function App({ d, day, first, save, account, share }: AppProps) {
             : "Say a little more.",
         });
       } else {
+        if (a.do === "ask" && a.say) {
+          put({ by: "bp", text: a.say });
+        }
         const parts =
-          a.do === "see" ? [a.p] : W_.understand(x, d, day).slice(0, 2);
+          a.do === "see"
+            ? [a.p]
+            : a.do === "ask" && a.say
+              ? W_.nearest(x, d, day)
+              : W_.understand(x, d, day).slice(0, 2);
         for (const p of parts) {
           const l = L.listIn(d, p.kind, p.fil, day),
             c = L.callFor(p.kind, p.fil, d);

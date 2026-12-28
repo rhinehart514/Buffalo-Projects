@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import { all, next, open } from "./engine";
 import {
-  guess,
   isBuild,
   KINDS,
   kin,
@@ -13,6 +12,7 @@ import {
   partsOf,
   shape,
 } from "./projectKinds";
+import { guess } from "@/intent/making";
 import { D, DAY, holding, typed } from "@/test/whole/buffalo";
 import { acts } from "./want";
 import { ready } from "./yes";

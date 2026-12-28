@@ -1,13 +1,14 @@
 /** What fits, what opens it, and what goes first. */
 import { describe, expect, it } from "vitest";
 
+import { hiring } from "@/intent/read";
+
 import {
   all,
   brief,
   chips,
   deckOf,
   groups,
-  hires,
   hour,
   ics,
   key,
@@ -110,7 +111,7 @@ describe("somebody hiring", () => {
     ["looking for a baker job", ""],
     ["I need a welder", ""],
   ])("%s", (said, role) => {
-    expect(hires(said)).toBe(role);
+    expect(hiring(said) ?? "").toBe(role);
   });
 
   it("offers a posting to write, the going jobs and a room full of people", () => {

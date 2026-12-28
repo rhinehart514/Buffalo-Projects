@@ -1,12 +1,17 @@
 /** One engine for everything somebody is doing: a thing they make, sell, look for or hire for. Pure: no screen, no network. */
 import type { Card, Data, Fil, Thing as Read, You } from "../contract";
-import type { JobRow, EventRow } from "../rows";
 
 import type { Step } from "./blanks";
 import { template } from "./claude";
 import { addDays, book, cap, clip, clock, siteOf } from "./data";
 import { KINDS, kindOf } from "./kinds";
 import { reached, read } from "./read";
+
+import { search, stem, type Rec } from "@/intent/match";
+import { hiring, toBecome } from "@/intent/read";
+import type { EventRow, JobRow } from "@/intent/rows";
+
+export { search, type Rec };
 
 export type Track = "make" | "sell" | "work" | "idea" | "hire";
 export type Kind =
@@ -206,36 +211,8 @@ export function nameOf(said: string): string {
   }
   return cap(clip(s.split(/[,.;]| and i | but /i)[0]!, 30));
 }
-const HIRE =
-  /\b(?:i|we)?\s*(?:need|hiring|hire|looking to hire|want to hire|looking for)\s+(?:a|an|another|two|three|some|my first)?\s*([a-z][a-z -]{2,30}?)\b(?: for my| at my| in my| to help|[.,]|$)/i;
-const ROLE =
-  /\b(baker|cook|chef|cashier|driver|welder|machinist|developer|designer|engineer|electrician|plumber|mechanic|server|bartender|barista|manager|assistant|helper|teacher|tutor|nurse|cleaner|sales ?person|bookkeeper|technician|intern|carpenter|employee|worker|staff)s?\b/i;
-export function hires(said: string): string {
-  if (/\b(jobs?|work)\b/i.test(said) && !/\bhir(e|ing)\b/i.test(said)) {
-    return "";
-  }
-  const boss =
-    /\b(hiring|hire)\b/i.test(said) ||
-    /\b(run|own|have) (a|an|my)\b/i.test(said) ||
-    /\bmy (shop|business|company|bakery|restaurant|crew)\b/i.test(said);
-  const m = HIRE.exec(said);
-  return boss && m && ROLE.test(m[1]!)
-    ? ROLE.exec(m[1]!)![1]!.toLowerCase()
-    : "";
-}
-/** The words, put the way the reader knows them. "I want to be a truck driver" is a job hunt. */
-function plain(said: string): string {
-  const be =
-    /\b(?:want|like|hope|trying|going) to (?:be|become) (?:a |an )?([a-z ]{3,30})/i.exec(
-      said,
-    );
-  if (be && !/founder|artist|author|owner|entrepreneur/i.test(be[1]!)) {
-    return `looking for a ${be[1]!.trim()} job`;
-  }
-  return said;
-}
 export function start(d: Data, said: string, today: string, n = 0): Thing {
-  const role = hires(said);
+  const role = hiring(said);
   if (role) {
     return {
       id: `t${n}`,
@@ -247,7 +224,7 @@ export function start(d: Data, said: string, today: string, n = 0): Thing {
       made: today,
     };
   }
-  const r = read(d, plain(said), new Date(today + "T12:00")),
+  const r = read(d, toBecome(said), new Date(today + "T12:00")),
     low = said.toLowerCase(),
     vague = /\b(don'?t know|no idea|not sure|something)\b/.test(low),
     track: Track =
@@ -353,7 +330,7 @@ const rule = (d: Data, id?: string): Move["get"] => {
 const reader = (d: Data, t: Thing, today: string): Read => {
   const r = read(
     d,
-    t.track === "hire" ? "a business" : plain(t.said),
+    t.track === "hire" ? "a business" : toBecome(t.said),
     new Date(today + "T12:00"),
   );
   if (t.track === "make" && r.track === "idea") {
@@ -634,7 +611,7 @@ export function next(d: Data, t: Thing, today: string): Next[] {
   }
   if (t.track === "work") {
     const had = new Set(open(d, t, today).map((f) => f.id)),
-      r = read(d, plain(t.said)),
+      r = read(d, toBecome(t.said)),
       ids = [
         ...LIC.keys(),
         "degree",
@@ -815,8 +792,6 @@ export const brief = (t: Thing, f: Find): string =>
     .join("\n\n");
 
 /* ---------- all of Buffalo ---------- */
-export type Rec = "job" | "event" | "program" | "place";
-const stem = (w: string) => w.replace(/^(.{4,}?)(ing|ers?|s)$/, "$1");
 export const nobody: Thing = {
   id: "me",
   said: "",
@@ -847,60 +822,6 @@ export function record(
         c,
       );
   return f ? { ...f, needs: [], seen: "" } : null;
-}
-let bag: Record<Rec, string[]> | null = null,
-  bagOf: Data | null = null;
-const text = (d: Data) => {
-  if (bag && bagOf === d) {
-    return bag;
-  }
-  bagOf = d;
-  const j = (x: readonly (string | string[])[]) =>
-    " " + JSON.stringify(x).toLowerCase();
-  return (bag = {
-    job: d.jobs.map((x) => j([x[0], x[1], x[2]])),
-    event: d.events.map((x) => j([x[0], x[1], x[2], x[5]])),
-    program: d.funding.map((x) => j([x.name, x.org, x.kind, x.summary])),
-    place: d.places.map((x) =>
-      j([x.name, x.kind, x.towns, x.makes, x.summary]),
-    ),
-  });
-};
-export function search(
-  d: Data,
-  kind: Rec,
-  q: string,
-  today: string,
-  fresh = false,
-): number[] {
-  const ws = q
-      .toLowerCase()
-      .split(/[^a-z0-9&]+/)
-      .filter(
-        (w) =>
-          w && !/^(a|an|the|in|for|near|jobs?|events?|me|find|and|of)$/.test(w),
-      )
-      .map(stem),
-    b = text(d)[kind],
-    out: number[] = [];
-  b.forEach((s, i) => {
-    if (kind === "event" && d.events[i]![3] < today) {
-      return;
-    }
-    if (
-      kind === "job" &&
-      ((d.jobs[i]![12] && d.jobs[i]![12] < today) ||
-        (fresh && d.jobs[i]![17] < d.read))
-    ) {
-      return;
-    }
-    if (
-      ws.every((w) => new RegExp(`[^a-z0-9]${w.replace(/&/g, "\\&")}`).test(s))
-    ) {
-      out.push(i);
-    }
-  });
-  return out;
 }
 export const groupKey = (d: Data, kind: Rec, i: number): string =>
   kind === "job"

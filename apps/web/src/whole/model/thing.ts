@@ -1,6 +1,6 @@
 import type { Thing } from "../contract";
 
-import { normalize } from "./words";
+import { normalize } from "@/intent/words";
 
 /** "my app" as somebody else would hear it: "an app". */
 export const withA = (noun: string) => {

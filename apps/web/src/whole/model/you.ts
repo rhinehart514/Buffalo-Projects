@@ -1,6 +1,7 @@
 /** What is true about the person right now (their words, then their answers), and whether a job agrees with it. */
 import type { Data, Entry, Thing, Track, You } from "../contract";
-import type { JobRow } from "../rows";
+
+import type { JobRow } from "@/intent/rows";
 
 export const has = (y: You, ...topics: string[]): boolean =>
   topics.some((t) => y.topics?.includes(t));
