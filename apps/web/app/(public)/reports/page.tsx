@@ -73,7 +73,7 @@ function Latest({ report }: { report: PublishedReport }) {
         </p>
         <h2
           id="latest-title"
-          className="font-display text-title leading-snug tracking-display text-ink"
+          className="text-title leading-snug font-medium text-ink"
         >
           <Link href={report.path} className="hover:underline">
             {report.title}
@@ -100,7 +100,7 @@ function Latest({ report }: { report: PublishedReport }) {
       </div>
       {openings === undefined ? null : (
         <p className="grid gap-1 sm:text-right">
-          <span className="font-display text-number leading-tight text-ink">
+          <span className="text-number font-medium leading-tight text-ink">
             {openings.toLocaleString("en-US")}
           </span>
           <span className="text-control text-ink-2">current openings</span>

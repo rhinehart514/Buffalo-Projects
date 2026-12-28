@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  DetailHead,
   DetailPage,
   DetailProperties,
   DetailProperty,
@@ -19,11 +18,7 @@ import {
   IndexPage,
   IndexRow,
 } from "@/components/patterns/IndexPage";
-import {
-  PageCrumbs,
-  PageHead,
-  SectionHead,
-} from "@/components/patterns/PageHead";
+import { PageCover, SectionHead } from "@/components/patterns/PageHead";
 import { Properties, Property } from "@/components/patterns/Properties";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -130,11 +125,11 @@ function Detail() {
           </DetailProperty>
         </DetailProperties>
       }
+      head={{
+        title: "Software Engineer II",
+        lede: "Builds the bank's customer apps with a team of eight in Buffalo.",
+      }}
     >
-      <DetailHead
-        title="Software Engineer II"
-        lede="Builds the bank's customer apps with a team of eight in Buffalo."
-      />
       <DetailSection id="detail-steps" title="How to apply" count={2}>
         <DetailRows>
           <DetailRow state="open" title="Apply on the employer's site" />
@@ -150,11 +145,11 @@ function Read() {
   return (
     <DetailPage
       trail={[{ label: "Reports", href: "/reports" }, { label: "November" }]}
+      head={{
+        title: "Buffalo tech jobs in November",
+        lede: "What changed in the month's listings, from the employers' own pages.",
+      }}
     >
-      <DetailHead
-        title="Buffalo tech jobs in November"
-        lede="What changed in the month's listings, from the employers' own pages."
-      />
       <DetailSection id="read-summary" title="What changed">
         <p>
           Hiring held steady through the month. Hybrid roles outnumbered fully
@@ -170,16 +165,14 @@ function Read() {
 function Parts() {
   return (
     <div className="grid gap-8 bg-canvas p-6">
-      <PageCrumbs
+      <PageCover
+        title="Entry-level tech jobs in Buffalo"
+        summary="4 open roles from 4 employers, checked this morning"
+        actions={<a href="/jobs.ics">Subscribe</a>}
         crumbs={[
           { label: "Jobs", href: "/jobs" },
           { label: "Entry level", href: "/jobs/entry-level" },
         ]}
-      />
-      <PageHead
-        title="Entry-level tech jobs in Buffalo"
-        summary="4 open roles from 4 employers, checked this morning"
-        actions={<a href="/jobs.ics">Subscribe</a>}
       />
       <SectionHead
         id="parts-week"
@@ -200,7 +193,7 @@ function Form() {
   return (
     <FormPage width="narrow" fineprint="We only use your email to sign you in.">
       <form className="grid gap-4">
-        <h1 className="text-page font-display">Sign in</h1>
+        <h1 className="text-page">Sign in</h1>
         <Field.Root>
           <Field.Label>Email</Field.Label>
           <Input type="email" placeholder="you@example.com" />

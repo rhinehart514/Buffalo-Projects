@@ -5,7 +5,6 @@ import { AskThem, PlaceStatus } from "../PlaceParts";
 import styles from "../Places.module.css";
 
 import {
-  DetailHead,
   DetailPage,
   DetailProperties,
   DetailProperty,
@@ -176,13 +175,17 @@ export default async function PlaceToSellPage({ params }: { params: Params }) {
             </DetailProperties>
           </>
         }
+        head={{
+          title: place.name,
+          lede: place.summary,
+          more: (
+            <p className={styles["standing"]}>
+              <PlaceStatus status={place.status} date={statusDate(place)} />.{" "}
+              {statusLine(place)}
+            </p>
+          ),
+        }}
       >
-        <DetailHead title={place.name} lede={place.summary}>
-          <p className={styles["standing"]}>
-            <PlaceStatus status={place.status} date={statusDate(place)} />.{" "}
-            {statusLine(place)}
-          </p>
-        </DetailHead>
         {place.answer ? (
           <DetailSection id="answer" title="On new makers, in their words">
             <ul className={styles["statements"]}>

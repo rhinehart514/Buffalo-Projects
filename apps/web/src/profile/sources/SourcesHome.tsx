@@ -33,6 +33,7 @@ import {
   LeadRow,
   PageBar,
 } from "@/components/patterns/Instrument";
+import { PageSheet } from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -251,19 +252,21 @@ export function SourcesHome({
     return (
       <div className={styles["page"]}>
         <PageBar title="Projects" purpose="What we check for each project" />
-        <Empty
-          variant="gated"
-          title="Sign in to see your sources"
-          description="Sources are private to you and the people on your projects."
-          action={{
-            href: `/signin?redirect=${encodeURIComponent(
-              ask
-                ? `${SOURCES_TAB}&connect=${ask.connector}&project=${ask.projectId}`
-                : SOURCES_TAB,
-            )}`,
-            label: "Sign in",
-          }}
-        />
+        <PageSheet>
+          <Empty
+            variant="gated"
+            title="Sign in to see your sources"
+            description="Sources are private to you and the people on your projects."
+            action={{
+              href: `/signin?redirect=${encodeURIComponent(
+                ask
+                  ? `${SOURCES_TAB}&connect=${ask.connector}&project=${ask.projectId}`
+                  : SOURCES_TAB,
+              )}`,
+              label: "Sign in",
+            }}
+          />
+        </PageSheet>
       </div>
     );
   }
@@ -348,73 +351,79 @@ export function SourcesHome({
           stamp={stamp}
           action={connectAction}
         />
-        {loaded.status === "failed" ? (
-          <Empty
-            variant="error"
-            title="Your sources didn’t load"
-            description={whyFailed(loaded.error)}
-            action={
-              <Button variant="secondary" size="sm" onClick={() => void load()}>
-                Try again
-              </Button>
-            }
-          />
-        ) : !ready || !data ? (
-          <div className={styles["loading"]} aria-busy="true">
-            <Skeleton className="h-6 w-1/2" />
-            <Skeleton className="h-6 w-2/3" />
-            <Skeleton className="h-6 w-1/3" />
-          </div>
-        ) : projects.length === 0 ? (
-          <Empty
-            title="Sources belong to a project, and you don’t have one yet."
-            description={`Start one here, or let your agent do it: add ${AGENT_MCP_URL} to Claude or ChatGPT and say “start my projects on Buffalo Projects.”`}
-            action={{ href: PROJECTS_PATH, label: "Start a project" }}
-          />
-        ) : (
-          <>
-            <Lead
-              projects={projects}
-              read={read}
-              rows={data.sources}
-              onConnect={(connector) =>
-                setOpening({ projectId: firstOwned, connector })
+        <PageSheet>
+          {loaded.status === "failed" ? (
+            <Empty
+              variant="error"
+              title="Your sources didn’t load"
+              description={whyFailed(loaded.error)}
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void load()}
+                >
+                  Try again
+                </Button>
               }
-              canConnect={ownedProjects.length > 0}
-              square={square}
             />
-            {phone ? (
-              <CoverageList
+          ) : !ready || !data ? (
+            <div className={styles["loading"]} aria-busy="true">
+              <Skeleton className="h-6 w-1/2" />
+              <Skeleton className="h-6 w-2/3" />
+              <Skeleton className="h-6 w-1/3" />
+            </div>
+          ) : projects.length === 0 ? (
+            <Empty
+              title="Sources belong to a project, and you don’t have one yet."
+              description={`Start one here, or let your agent do it: add ${AGENT_MCP_URL} to Claude or ChatGPT and say “start my projects on Buffalo Projects.”`}
+              action={{ href: PROJECTS_PATH, label: "Start a project" }}
+            />
+          ) : (
+            <>
+              <Lead
                 projects={projects}
-                read={readings}
-                loading={read === null}
-                owners={owners}
-                onOpen={setOpening}
+                read={read}
+                rows={data.sources}
+                onConnect={(connector) =>
+                  setOpening({ projectId: firstOwned, connector })
+                }
+                canConnect={ownedProjects.length > 0}
+                square={square}
               />
-            ) : (
-              <CoverageTable
-                projects={projects}
-                read={readings}
-                loading={read === null}
-                owners={owners}
-                open={opening?.projectId ?? null}
-                onOpen={setOpening}
-              />
-            )}
-            <SourceList
-              sources={listed(data.sources, readings)}
-              paths={Object.fromEntries(
-                projects.map((item) => [item.project.id, item.project.path]),
+              {phone ? (
+                <CoverageList
+                  projects={projects}
+                  read={readings}
+                  loading={read === null}
+                  owners={owners}
+                  onOpen={setOpening}
+                />
+              ) : (
+                <CoverageTable
+                  projects={projects}
+                  read={readings}
+                  loading={read === null}
+                  owners={owners}
+                  open={opening?.projectId ?? null}
+                  onOpen={setOpening}
+                />
               )}
-              phone={phone}
-              onOpen={setOpening}
-            />
-            <p className={styles["agentLine"]}>
-              Your agent connects these with <code>buffalo.connect</code>, or
-              sends you a link to finish here.
-            </p>
-          </>
-        )}
+              <SourceList
+                sources={listed(data.sources, readings)}
+                paths={Object.fromEntries(
+                  projects.map((item) => [item.project.id, item.project.path]),
+                )}
+                phone={phone}
+                onOpen={setOpening}
+              />
+              <p className={styles["agentLine"]}>
+                Your agent connects these with <code>buffalo.connect</code>, or
+                sends you a link to finish here.
+              </p>
+            </>
+          )}
+        </PageSheet>
       </div>
       {opening && data && (phone ? overlays : true)
         ? (() => {

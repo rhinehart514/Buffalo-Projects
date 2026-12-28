@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-import board from "./IndexBoard.module.css";
+import views from "./IndexFilters.module.css";
 import styles from "./IndexPage.module.css";
 
 import { Link } from "@/components/common/Link";
@@ -117,8 +117,8 @@ export function IndexFilters({
   /** One control at the row's end, such as Save this search. */
   end?: ReactNode;
   /**
-   * `bar`: the canvas's chips in the page bar, one hairline group
-   * beside the title ("All 3,846 | Full-time 1,721"), the one on tinted.
+   * `bar`: two or three views of a screen as one track on its cover
+   * ("Board | Sources"), the one on in white.
    */
   look?: "toolbar" | "bar";
 }) {
@@ -165,7 +165,7 @@ export function IndexFilters({
     <nav
       ref={nav}
       aria-label={label}
-      className={look === "bar" ? board["segment"] : styles["toolbar"]}
+      className={look === "bar" ? views["segment"] : styles["toolbar"]}
       data-end={end ? "" : undefined}
     >
       <ul className={look === "bar" ? undefined : styles["strip"]}>
@@ -176,7 +176,7 @@ export function IndexFilters({
               prefetch={false}
               scroll={false}
               transitionTypes={["list-filter"]}
-              className={look === "bar" ? board["segmentItem"] : styles["chip"]}
+              className={look === "bar" ? views["segmentItem"] : styles["chip"]}
               aria-current={filter.href === picked ? "page" : undefined}
               onClick={(event) => press(event, filter)}
             >

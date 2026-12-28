@@ -70,7 +70,6 @@ export const EXEMPT = [
   "/agents", // Agents: the same Instrument frame, a table of charts filling the pane (12/14)
   "/saved", // Saved: the same Instrument frame, what you kept and what is new for it (12/21)
   "/events/week/[start]", // /events?week=…: a later week on /events' own map and list (12/21)
-  "/new/[[...path]]", // the whole app behind its gate: one full-screen frame that draws its own pages (12/26)
   "/map", // the full-screen map, moved from / on 12/10
 ];
 

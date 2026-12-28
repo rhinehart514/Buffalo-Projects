@@ -17,7 +17,7 @@ import { citationDiagrams, citationKit } from "@/citations/live";
 import { SaveOccupation } from "@/citations/SaveOccupation";
 import { CopyButton } from "@/components/common/CopyButton";
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import {
@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const whole = (value: number) => value.toLocaleString("en-US");
 const row = "grid gap-4";
-const label = "font-display text-title leading-snug tracking-display text-ink";
+const label = "text-title leading-snug font-medium text-ink";
 const muted = "text-control text-ink-2";
 
 export default async function Page({ params }: Props) {
@@ -147,41 +147,45 @@ export default async function Page({ params }: Props) {
           { label: "Cite", href: CITATION_KIT_PATH },
           { label: kit.title },
         ]}
+        head={{
+          title: kit.title,
+          lede: "A paragraph, its figures and a citation for each source.",
+          more: (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyButton
+                  text={citationKitText(kit)}
+                  label="Copy with sources"
+                />
+                <CopyButton
+                  text={kit.paragraph}
+                  label="Copy paragraph only"
+                  variant="ghost"
+                  size="sm"
+                />
+              </div>
+              <div>
+                <SaveOccupation socCode={kit.socCode} />
+              </div>
+              <p className={muted}>
+                SOC {kit.socCode}
+                <br />
+                {kit.openings > 0 ? (
+                  <>
+                    Postings read{" "}
+                    <time dateTime={kit.asOf}>
+                      {formatBuffaloDate(kit.asOf)}
+                    </time>
+                  </>
+                ) : (
+                  "State figures only. No open posting is coded to this occupation today."
+                )}
+              </p>
+            </>
+          ),
+        }}
       >
         <article>
-          <DetailHead
-            title={kit.title}
-            lede="A paragraph, its figures and a citation for each source."
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <CopyButton
-                text={citationKitText(kit)}
-                label="Copy with sources"
-              />
-              <CopyButton
-                text={kit.paragraph}
-                label="Copy paragraph only"
-                variant="ghost"
-                size="sm"
-              />
-            </div>
-            <div>
-              <SaveOccupation socCode={kit.socCode} />
-            </div>
-            <p className={muted}>
-              SOC {kit.socCode}
-              <br />
-              {kit.openings > 0 ? (
-                <>
-                  Postings read{" "}
-                  <time dateTime={kit.asOf}>{formatBuffaloDate(kit.asOf)}</time>
-                </>
-              ) : (
-                "State figures only. No open posting is coded to this occupation today."
-              )}
-            </p>
-          </DetailHead>
-
           <div className="space-y-8">
             {jobs && headline ? (
               <div className={row}>

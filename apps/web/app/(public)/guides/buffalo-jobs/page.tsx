@@ -123,7 +123,7 @@ export default async function BuffaloJobsGuide() {
       ]}
     >
       <section>
-        <h2 className="font-display text-title leading-snug tracking-display text-ink">
+        <h2 className="text-title leading-snug font-medium text-ink">
           Search broadly, verify narrowly
         </h2>
         <p className="mt-4">
@@ -136,7 +136,7 @@ export default async function BuffaloJobsGuide() {
       <section aria-labelledby="browse-current-jobs">
         <h2
           id="browse-current-jobs"
-          className="font-display text-title leading-snug tracking-display text-ink"
+          className="text-title leading-snug font-medium text-ink"
         >
           Browse current openings
         </h2>

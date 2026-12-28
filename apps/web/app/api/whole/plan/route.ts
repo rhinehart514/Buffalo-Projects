@@ -4,16 +4,12 @@ import { planFor } from "@/plan/planFor";
 import { firstSaleRequestSchema } from "@/plan/request";
 import { planRules } from "@/plan/rules";
 import { todayIso } from "@/time/buffaloDate";
-import { wholeOpen } from "@/whole/gate";
 
 export const dynamic = "force-dynamic";
 const MOST_BYTES = 64_000;
 
 /** POST /api/whole/plan: the way to a first sale from what they said. Keeps nothing. */
 export async function POST(request: Request) {
-  if (!wholeOpen()) {
-    return buildJson({ error: "Not found" }, 404);
-  }
   const body = await readJsonBody(request, { maxBytes: MOST_BYTES }).catch(
     () => null,
   );

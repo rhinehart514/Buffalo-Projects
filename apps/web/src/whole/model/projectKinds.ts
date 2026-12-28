@@ -7,7 +7,7 @@ import type { Find, Kind, Move, Thing } from "./engine";
 import { NEWS, withA } from "./thing";
 
 import { guess } from "@/intent/making";
-import { OPENINGS, type Opening } from "@/intent/officialPages";
+import type { Opening } from "@/intent/officialPages";
 
 export type Part = {
   id: string;
@@ -780,10 +780,11 @@ export function findsFor(d: Data, t: Thing, today: string): Find[] {
   if (!t.kin) {
     return [];
   }
-  const own = OPENINGS.filter(
-      (o) =>
-        o.kinds.includes(t.kin!) && !((o.when?.date || o.due || "9") < today),
-    )
+  const own = d.openings
+      .filter(
+        (o) =>
+          o.kinds.includes(t.kin!) && !((o.when?.date || o.due || "9") < today),
+      )
       .map((o) => asFind(o, t))
       .filter((f) => !f.far),
     re = ROOMS.get(t.kin),

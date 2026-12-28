@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -175,7 +174,7 @@ class Keeper {
     if (this.stopped) {
       return;
     }
-    logger.error("Keeping the new app’s state failed", error);
+    logger.error("Keeping what they typed failed", error);
     if (isFinal(error)) {
       failed(
         error instanceof ClientRequestError && error.status === 400
@@ -361,20 +360,37 @@ interface Ready {
   uid: string | null;
 }
 
-/** Opens the app: who they are, what they kept, and what's open in Buffalo. */
-export function Door({ toAll }: { toAll: boolean }) {
-  const router = useRouter();
+/**
+ * Opens home's working screens: who they are, what they kept, and what's open
+ * in Buffalo. With an account it is kept there; without one, on this device.
+ */
+export function Door({
+  at,
+  said = null,
+}: {
+  /** The screen the address names: "today", "jobs", "mine-t1". */
+  at: string;
+  /** What they just said on home. */
+  said?: string | null;
+}) {
   const known = useAuthStore((state) => state.initialized && !state.loading);
+  const initialize = useAuthStore((state) => state.initialize);
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const [ready, setReady] = useState<Ready | null>(null);
-  const [failedTo, setFailedTo] = useState<"load" | "closed" | null>(null);
+  const [failedTo, setFailedTo] = useState(false);
   const [tries, setTries] = useState(0);
   const keeper = useRef<Keeper | null>(null);
+
+  useEffect(() => void initialize(), [initialize]);
+
+  // First, so it runs before the keeper is stopped: going back to the front
+  // sends what the last moment changed.
+  useEffect(() => () => void keeper.current?.flush(true), []);
 
   /** Loads for whoever is signed in; the returned stop drops a late answer. */
   const open = useCallback(() => {
     let left = false;
-    setFailedTo(null);
+    setFailedTo(false);
     const load = async (): Promise<Ready | null> => {
       if (!uid) {
         const { d, today } = await openInBuffalo();
@@ -408,12 +424,8 @@ export function Door({ toAll }: { toAll: boolean }) {
       },
       (error: Error) => {
         if (!left) {
-          logger.error("The new app didn’t load", error);
-          setFailedTo(
-            error instanceof ClientRequestError && error.status === 404
-              ? "closed"
-              : "load",
-          );
+          logger.error("Home’s working screens didn’t load", error);
+          setFailedTo(true);
         }
       },
     );
@@ -424,18 +436,7 @@ export function Door({ toAll }: { toAll: boolean }) {
     };
   }, [uid]);
 
-  useEffect(() => {
-    if (!known) {
-      return;
-    }
-    if (!uid && !toAll) {
-      router.replace(
-        `/signin?redirect=${encodeURIComponent(window.location.pathname)}`,
-      );
-      return;
-    }
-    return open();
-  }, [known, uid, toAll, open, router, tries]);
+  useEffect(() => (known ? open() : undefined), [known, open, tries]);
 
   useEffect(() => {
     const leave = () => void keeper.current?.flush(true);
@@ -453,37 +454,35 @@ export function Door({ toAll }: { toAll: boolean }) {
     };
   }, []);
 
-  if (ready && ready.uid === uid) {
-    return (
-      <App
-        key={uid ?? "here"}
-        d={ready.d}
-        day={ready.day}
-        first={ready.first}
-        save={ready.save}
-        account={uid ? "/app/settings" : null}
-        share={uid ? share : null}
-      />
-    );
-  }
   return (
-    <div className={cx("boot")}>
-      {failedTo === "closed" ? (
-        <>
-          <p>This isn’t open to your account yet.</p>
-          <a className={cx("btn")} href="/">
-            Go to Buffalo Projects
-          </a>
-        </>
-      ) : failedTo ? (
-        <>
-          <p>It didn’t load.</p>
-          <Tap look="btn" onClick={() => setTries((n) => n + 1)}>
-            Try again
-          </Tap>
-        </>
+    <div className={cx("whole")} id="whole" data-page-sheet="" data-working="">
+      {ready && ready.uid === uid ? (
+        <App
+          key={uid ?? "here"}
+          d={ready.d}
+          day={ready.day}
+          first={ready.first}
+          save={ready.save}
+          at={at}
+          said={said}
+          share={uid ? share : null}
+        />
       ) : (
-        <RocketMark s={44} />
+        <div className={cx("boot")} role="status">
+          {failedTo ? (
+            <>
+              <p>It didn’t load.</p>
+              <Tap look="btn" onClick={() => setTries((n) => n + 1)}>
+                Try again
+              </Tap>
+            </>
+          ) : (
+            <>
+              <RocketMark s={44} />
+              <span className="sr-only">Opening</span>
+            </>
+          )}
+        </div>
       )}
     </div>
   );

@@ -1,0 +1,41 @@
+/* The one big question on a cover: white, whatever ground it is on. */
+.ask {
+  display: flex;
+  width: 100%;
+  max-width: var(--container-prose);
+  height: 64px;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-pill);
+  background: var(--sky-white);
+}
+
+.ask:focus-within {
+  outline: 3px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.ask .field {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0 calc(var(--spacing) * 5);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sky-blue-21);
+  font-size: var(--text-lede);
+  outline: none;
+}
+
+.ask .field::placeholder {
+  color: var(--sky-blue-52);
+}
+
+@media (max-width: 639px) {
+  .ask .field {
+    padding: 0 calc(var(--spacing) * 3);
+    font-size: var(--text-read);
+  }
+}

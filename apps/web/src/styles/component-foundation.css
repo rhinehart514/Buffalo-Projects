@@ -84,20 +84,21 @@
   .ui-switch
 ):focus-visible,
 [data-slot="segmented-control-item"]:focus-visible {
-  outline: 2px solid var(--color-live);
-  outline-offset: 4px;
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
   box-shadow: none;
 }
 
 /* ── Actions ─────────────────────────────────────────────────────────────
-   Flat planes on shadcn's 32/36/40 scale (sm, md, lg; 2026-12-11). The one blue carries the primary; the
-   field tone carries everything else. No glow, no drop shadow, no outline
-   box: `outline` is kept as an API name and renders like `secondary`. */
+   Pills on 40/44/48 (sm, md, lg). The one blue fill carries the primary; a
+   soft blue one with deep words carries the rest. No glow, no shadow, no
+   outline box: `outline` is kept as an API name and renders `secondary`. */
 .ui-action {
-  --action-pad: 12px;
+  --action-pad: 16px;
   position: relative;
   min-height: var(--size-control);
   padding: 0 var(--action-pad);
+  border-radius: var(--radius-pill);
   line-height: var(--leading-action);
   cursor: pointer;
   text-decoration: none;
@@ -110,11 +111,11 @@
 }
 /* `:where` keeps this at two classes, so the 44px touch floor below wins. */
 .ui-action.ui-size-md:not(:where(.ui-action-icon, .ui-action-content)) {
-  --action-pad: 16px;
+  --action-pad: 20px;
   min-height: var(--size-input);
 }
 .ui-action.ui-size-xs {
-  --action-pad: 8px;
+  --action-pad: 12px;
   min-height: var(--size-tag);
   padding: 0 var(--action-pad);
   font-size: var(--text-meta);
@@ -160,12 +161,12 @@
   .ui-action[data-variant="secondary"],
   .ui-action[data-variant="outline"] {
     background: var(--color-well);
-    color: var(--color-ink);
+    color: var(--color-link);
   }
   .ui-action[data-variant="ghost"],
   .ui-action[data-variant="link"] {
     background: transparent;
-    color: var(--color-ink);
+    color: var(--color-link);
   }
   .ui-action[data-variant="link"] {
     text-decoration: underline;
@@ -195,12 +196,6 @@
     }
   }
 }
-/* No gray fill gives a secondary its shape: a white face and a hairline
-   border do (Jacob, 2026-12-15). Unlayered, because the base rule's
-   transparent border is unlayered too. */
-.ui-action:is([data-variant="secondary"], [data-variant="outline"]) {
-  border-color: var(--color-line-strong);
-}
 .ui-action:active:not(:disabled) {
   transform: scale(0.96);
   transition-duration: var(--duration-micro);
@@ -213,6 +208,9 @@
   ):active:not(:disabled) {
   background: var(--color-action-pressed);
 }
+.ui-action-content {
+  border-radius: var(--radius-control);
+}
 /* A whole row is a button too: 4% of a 540px row is a 22px lurch, so a
    wide press settles by 1%, the same felt depth as a 32px button's 4%. */
 .ui-action.ui-action-content:active:not(:disabled) {
@@ -224,7 +222,6 @@
 }
 .ui-action:disabled:not([data-status="pending"]) {
   background: var(--color-well);
-  border-color: var(--color-line);
   color: var(--color-ink-2);
   opacity: 0.65;
 }
@@ -295,16 +292,16 @@
 
 /* ── Fields ──────────────────────────────────────────────────────────────
    Text entry keeps one edge: it is the affordance that says "type here".
-   The edge holds 3:1 against the field and white planes (`--input`). */
+   The field is the soft plate with a tinted edge. */
 .ui-input {
   display: block;
   width: 100%;
   height: auto;
   min-width: 0;
   min-height: var(--size-input);
-  padding: 0 12px;
+  padding: 0 16px;
   border: 1px solid var(--color-line);
-  background: var(--color-card);
+  background: var(--color-well);
   color: var(--color-ink);
   font-size: var(--text-body);
   line-height: 24px;
@@ -370,13 +367,13 @@
 }
 /* A native select reads as the same field as the Base UI trigger: the
    browser's own fill and arrow go, and the chevron is drawn from two
-   gradients in the field's quiet ink. */
+   gradients in the field's own ink. */
 [data-slot="native-select"] {
   appearance: none;
   padding-right: calc(var(--spacing) * 8);
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--color-ink-2) 50%),
-    linear-gradient(135deg, var(--color-ink-2) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position:
     calc(100% - 16px) 50%,
     calc(100% - 12px) 50%;
@@ -415,9 +412,7 @@
 }
 
 /* ── Filters and tags ────────────────────────────────────────────────────
-   White on a hairline (DESIGN rules 2 and 4): the blue tint is only for a
-   hovered chip, so a resting one never reads as chosen. A tag is a small
-   square-cornered label, never a pill. */
+   Soft pills; the chosen one is filled deep blue. A tag is a small label. */
 .ui-selection,
 .ui-tag {
   border: 1px solid transparent;
@@ -427,20 +422,20 @@
 }
 .ui-selection {
   min-height: var(--size-control);
-  padding: 0 12px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
   line-height: var(--leading-action);
   cursor: pointer;
 }
 @media (hover: hover) {
-  .ui-selection:hover {
+  .ui-selection:hover:not([data-pressed]) {
     background: var(--color-hover);
   }
 }
-/* Chosen reads as a neutral field with a 2px blue edge, never a blue tint. */
+/* Chosen is filled, so it reads at a glance and never by colour alone. */
 .ui-selection[data-pressed] {
-  background: var(--color-card);
-  color: var(--color-ink);
-  box-shadow: inset 0 0 0 2px var(--color-action);
+  background: var(--color-link);
+  color: var(--color-inverse);
 }
 .ui-selection:active:not(:disabled) {
   transform: scale(0.96);
@@ -485,8 +480,6 @@
   padding: 16px;
   text-align: left;
   color: var(--color-ink);
-  /* White on a hairline at rest (DESIGN rules 2 and 4): the blue tint is
-     only for hover, so four unpicked choices never read as selected. */
   background: var(--color-card);
   border: 1px solid transparent;
   box-shadow: var(--shadow-card);
@@ -583,7 +576,7 @@
   width: 16px;
   height: 16px;
   border-radius: var(--radius-pill);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: 0 0 transparent;
   transition:
     transform var(--duration-snap) var(--ease-out),
@@ -595,11 +588,9 @@
 }
 
 /* ── Plates ──────────────────────────────────────────────────────────────
-   A plate is a card: a white plane raised off the canvas on the card
-   shadow (a 1px ring, lift, depth), 16px curve. Its border is transparent so
-   it keeps its size and forced-colors mode, which drops every shadow, still
-   draws the edge. Selected and the tones colour that border. A floating
-   plate is a sheet of its own: white, the floating shadow, a fixed inset. */
+   A plate is a soft fill on the sheet: no outline, no lift. Its border is
+   transparent so forced-colors mode still draws the edge, and the selected
+   and toned plates colour it. A floating plate is white on its shadow. */
 /* The plate's border sits in the components layer so a caller's border
    colour (an alert's error tone) still wins over it. */
 @layer components {
@@ -663,7 +654,7 @@
   gap: 24px;
   padding: 28px;
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
 }
@@ -779,7 +770,7 @@
   padding: calc(var(--spacing) * 8);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   color: var(--color-ink);
   backdrop-filter: none;
   max-width: calc(100vw - 48px);
@@ -872,28 +863,25 @@
 }
 
 /* ── Segmented controls ──────────────────────────────────────────────────
-   A toned track; the chosen segment is the one raised white plane in it,
-   lifted on the card shadow. At the canvas's size (Library, SegmentedControl /
-   Item): 24px segments in meta type; the track's 6px curve is the thumb's
-   4px plus its 2px inset. */
+   A toned track; the chosen segment is the one raised white pill in it. */
 [data-slot="segmented-control"] {
-  padding: 2px;
+  padding: 3px;
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--color-hover);
   box-shadow: none;
 }
 [data-slot="segmented-control-item"] {
   padding: 0 12px;
   height: auto;
-  border-radius: var(--radius-tag);
+  border-radius: var(--radius-pill);
   font-weight: var(--font-weight-medium);
   white-space: normal;
 }
 [data-slot="segmented-control-thumb"] {
   border: 1px solid transparent;
-  border-radius: var(--radius-tag);
-  background: var(--color-card);
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
   box-shadow: var(--shadow-card);
 }
 /* 21st.dev segmented control: the moving surface carries its own ink. The
@@ -911,7 +899,7 @@
 }
 .ui-segment-label {
   display: block;
-  padding: 4px 10px;
+  padding: 7px 14px;
   color: var(--color-ink-2);
   text-align: center;
   font-size: var(--text-meta);
@@ -1571,7 +1559,7 @@
   max-width: min(240px, calc(100vw - 32px));
   padding: 4px 8px;
   border-radius: var(--radius-tag);
-  background: var(--color-card);
+  background: var(--color-raised);
   color: var(--color-ink);
   box-shadow: var(--shadow-float);
   font-size: var(--text-meta);
@@ -1599,13 +1587,12 @@
   }
 }
 
-/* Buffalo surface behavior. Hairline: hover darkens the edge or the fill;
-   nothing lifts and nothing casts a shadow. Press settles with a small
-   scale so a click still reads as a click. */
+/* Buffalo surface behavior: hover deepens the fill; nothing lifts and nothing
+   casts a shadow. Press settles with a small scale so a click still reads as
+   a click. */
 .bp-system,
 body:has(.bp-system[data-material="workspace"]) {
   color: var(--color-ink);
-  background: var(--color-canvas);
   font-family: var(--font-sans);
 }
 
@@ -1780,11 +1767,8 @@ body:has(.bp-system[data-material="workspace"]) {
    dots stand still. */
 [data-slot="skeleton"] {
   background-color: var(--color-well);
-  background-image: radial-gradient(
-    circle,
-    var(--color-line-strong) 30%,
-    transparent 36%
-  );
+  color: var(--color-line-strong);
+  background-image: radial-gradient(circle, currentColor 30%, transparent 36%);
   background-size: var(--spacing) var(--spacing);
 }
 
@@ -1797,11 +1781,8 @@ body:has(.bp-system[data-material="workspace"]) {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
-    circle,
-    var(--color-ink-3) 30%,
-    transparent 36%
-  );
+  color: var(--color-ink-3);
+  background-image: radial-gradient(circle, currentColor 30%, transparent 36%);
   background-size: var(--spacing) var(--spacing);
   opacity: 0.4;
   mask-image: linear-gradient(

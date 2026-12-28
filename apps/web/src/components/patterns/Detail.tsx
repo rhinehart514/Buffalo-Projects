@@ -6,8 +6,8 @@ import { Link } from "@/components/common/Link";
 import {
   type PageCrumb,
   type PageFigure,
-  PageCrumbs,
-  PageHead,
+  PageCover,
+  PageSheet,
   SectionHead,
 } from "@/components/patterns/PageHead";
 import { Properties, Property } from "@/components/patterns/Properties";
@@ -15,80 +15,79 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 /**
- * The Detail layout: one record. Crumbs that stick under the shell, then the
- * record's column (its head, its sections of rows, its activity) with its
- * properties in a sticky rail beside it from 1024px. The project page and a
- * person's page both compose from these parts, so every record reads the
+ * The Detail layout: one record. Its cover names it (`head`), then the
+ * sheet holds the record's column (sections of rows, its activity) with its
+ * properties in a sticky rail beside it from 1024px. Every record reads the
  * same way.
  */
 export function DetailPage({
   trail,
-  actions,
+  actions = null,
+  head = null,
   cover = null,
   side,
   sideFirst = false,
   children,
 }: {
   /** Where this record sits, outermost first; the last is this record, which
-   * its `DetailHead` names, so the crumbs stop before it. */
+   * its `head` names, so the crumbs stop before it. */
   trail: readonly PageCrumb[];
   /** A few quiet actions at the crumbs' far end. */
   actions?: ReactNode;
-  /** The record's own picture across the top, above the crumbs, in colour
-   * with its credit (`PlaceBand tone="color"`). */
+  /** Its name and what it is, on the cover. */
+  head?: DetailHead | null;
+  /** The record's own photo, in colour, beside its name (`PlaceBand`). */
   cover?: ReactNode;
-  /** The record's properties. Without them the page is Read: one column on
-   * the gutter for a report, guide or doc. */
+  /** The record's properties. Without them the page is Read: one column for
+   * a report, guide or doc. */
   side?: ReactNode;
-  /** Below 1024px, put the side right after the record's head, before the
-   * rest of the column: a role's or an event's way to apply belongs on the
-   * first screen of a phone. */
+  /** Below 1024px, put the side before the column: a role's or an event's way
+   * to apply belongs on the first screen of a phone. */
   sideFirst?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className={styles["page"]}>
-      {cover ? <div className={styles["cover"]}>{cover}</div> : null}
-      <PageCrumbs crumbs={trail.slice(0, -1)} actions={actions} />
-      <div
-        className={styles["panes"]}
-        data-read={side ? undefined : ""}
-        data-side-first={side && sideFirst ? "" : undefined}
+      <PageCover
+        crumbs={trail.slice(0, -1)}
+        actions={actions}
+        eyebrow={head?.eyebrow}
+        title={head?.title}
+        summary={head?.lede}
+        figures={head?.figures}
+        picture={cover}
       >
-        <div className={styles["main"]}>{children}</div>
-        {side ? (
-          <aside className={styles["side"]} aria-label="Properties">
-            {side}
-          </aside>
-        ) : null}
-      </div>
+        {head?.more}
+      </PageCover>
+      <PageSheet>
+        <div
+          className={styles["panes"]}
+          data-read={side ? undefined : ""}
+          data-side-first={side && sideFirst ? "" : undefined}
+        >
+          <div className={styles["main"]}>{children}</div>
+          {side ? (
+            <aside className={styles["side"]} aria-label="Properties">
+              {side}
+            </aside>
+          ) : null}
+        </div>
+      </PageSheet>
     </div>
   );
 }
 
-/** The record's name and, when it has one, what it is in a sentence. */
-export function DetailHead({
-  title,
-  lede,
-  figures,
-  children,
-}: {
-  title: ReactNode;
-  lede?: ReactNode;
-  /** Up to three facts as figures beside the name: pay, a date, a count. */
-  figures?: readonly PageFigure[];
-  children?: ReactNode;
-}) {
-  return (
-    <PageHead
-      className={styles["head"]}
-      title={title}
-      summary={lede}
-      figures={figures}
-    >
-      {children}
-    </PageHead>
-  );
+/** The record's name and what it is, as its cover says them. */
+export interface DetailHead {
+  readonly title: ReactNode;
+  /** A word or two above the name: the kind of record. */
+  readonly eyebrow?: ReactNode;
+  /** What it is, in a sentence. */
+  readonly lede?: ReactNode;
+  /** Up to three facts as figures: pay, a date, a count. */
+  readonly figures?: readonly PageFigure[];
+  /** Anything else the cover carries: a stamp, its few actions. */
+  readonly more?: ReactNode;
 }
 
 /** A named group of rows, with how many and a note or action at its end. */

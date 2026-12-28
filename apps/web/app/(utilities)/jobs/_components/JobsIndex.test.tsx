@@ -75,9 +75,10 @@ describe("the jobs list", () => {
     const count = Number(
       /([\d,]+)$/u.exec(chip?.textContent ?? "")?.[1]?.replace(",", ""),
     );
-    // The chip's count is the bar's Open for the list it opens.
-    expect(bar()[0]).toBe(count.toLocaleString("en-US"));
-    expect(bar()[1]).toBe(bar()[0]);
+    // The stamp's employers come first; then Open, for the list the chip opens.
+    const [, opened, fresh] = bar();
+    expect(opened).toBe(count.toLocaleString("en-US"));
+    expect(fresh).toBe(opened);
   });
 
   it("reaches the jobs after the first page through the address, keeping the search", async () => {
@@ -133,7 +134,7 @@ describe("the jobs list", () => {
     });
     fireEvent.click(link);
 
-    // Open, New this week, Show pay and the employers in the stamp, together.
+    // The employers in the stamp, Open, New this week and Show pay, together.
     expect(landed).toHaveLength(4);
     expect(before).not.toEqual(landed);
     expect(bar()).toEqual(landed);

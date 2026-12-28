@@ -18,7 +18,7 @@ import { vars } from "../paint";
 import { Tap } from "../Tap";
 
 import { spring } from "./bits";
-import MAP from "./map.json";
+import { useLand } from "./land";
 import { Glyph, LOOK, days, long, plural, say } from "./parts";
 import { JobPips } from "./work";
 
@@ -61,29 +61,12 @@ export const CREDITS: [string, string][] = [...PHOTO].map(([t, p]) => [
   t,
   p[1],
 ]);
-const TOWNS = new Map(
-  Object.entries({
-    ...MAP.towns,
-    Snyder: [548, 319],
-    "Niagara University": [407, 193],
-    Getzville: [562, 280],
-  }).map(([town, [x = 0, y = 0]]): [string, [number, number]] => [
-    town,
-    [x, y],
-  ]),
-);
-export const townAt = (t?: string): [number, number] | null =>
-  (t && TOWNS.get(t)) || null;
-export const MW = MAP.w,
-  MH = MAP.h,
-  LAND = (MAP.dots as [number, number][])
-    .map(([x, y]) => `M${x} ${y}h0`)
-    .join("");
 const near = new Map<string, string>();
 /** The land around one town, in dots, with the town lit. */
 export function Spot({ town }: { town: string }) {
-  const at = townAt(town);
-  if (!at) {
+  const land = useLand();
+  const at = land?.towns.get(town);
+  if (!land || !at) {
     return null;
   }
   const W = 300,
@@ -92,7 +75,7 @@ export function Spot({ town }: { town: string }) {
     y0 = at[1] - H / 2;
   let p = near.get(town);
   if (!p) {
-    p = (MAP.dots as [number, number][])
+    p = land.dots
       .filter(
         ([x, y]) =>
           x > x0 - 9 && x < x0 + W + 9 && y > y0 - 9 && y < y0 + H + 9,
@@ -124,7 +107,8 @@ export function Ink({
   u?: MotionValue<number>;
   tall?: boolean;
 }) {
-  const p = photoOf(town);
+  const p = photoOf(town),
+    land = useLand();
   return p ? (
     <span className={cx("ink" + (tall ? " tall" : ""))}>
       <img src={p.src} alt="" loading="lazy" draggable={false} />
@@ -137,7 +121,7 @@ export function Ink({
         style={u ? { opacity: u } : undefined}
       />
     </span>
-  ) : town && townAt(town) ? (
+  ) : town && land?.towns.has(town) ? (
     <span className={cx("ink dotted")}>
       <Spot town={town} />
     </span>
@@ -409,7 +393,8 @@ export function Face({
   day: string;
 }) {
   const k = E.recOf(f),
-    i = f.dot?.i ?? 0;
+    i = f.dot?.i ?? 0,
+    land = useLand();
   if (k === "job") {
     const j = d.jobs[i]!,
       m = d.marks[j[1]];
@@ -473,14 +458,9 @@ export function Face({
       </div>
     );
   }
-  const town =
-      k === "place"
-        ? d.places[i]!.towns[0]
-        : [f.org, f.title, f.why].flatMap((x) =>
-            Object.keys(TOWNS).filter((t) => t.length > 4 && x.includes(t)),
-          )[0],
+  const town = k === "place" ? d.places[i]!.towns[0] : undefined,
     K = LOOK[f.kind];
-  if (town && townAt(town)) {
+  if (town && (photoOf(town) || land?.towns.has(town))) {
     return (
       <div className={cx("face fp")}>
         <Ink town={photoOf(town) ? town : town} u={u} />

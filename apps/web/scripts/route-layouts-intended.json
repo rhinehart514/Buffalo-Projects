@@ -15,7 +15,6 @@
   "/b/[handle]/[project]": "Detail",
   "/c/[cardId]": "Read",
   "/projects": "Special",
-  "/new/[[...path]]": "Special",
   "/s/[token]": "Detail",
   "/cli/login": "Form",
   "/data/address": "Index",

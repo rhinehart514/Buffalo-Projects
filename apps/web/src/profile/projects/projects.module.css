@@ -3,7 +3,7 @@
    right, the question as a bar along the bottom. The site's type, Geist Mono
    for labels and figures, 4px frames, 8px floating tools. Palette unchanged. */
 .page {
-  --canvas-display: var(--font-display);
+  --canvas-display: var(--font-sans);
   --canvas-sans: var(--font-sans);
   --canvas-mono: var(--font-mono);
 
@@ -14,11 +14,6 @@
   font-size: var(--text-control);
   color: var(--color-ink);
   background-color: var(--color-canvas);
-  background-image: radial-gradient(
-    var(--color-line-strong) 1px,
-    transparent 1px
-  );
-  background-size: calc(var(--spacing) * 5) calc(var(--spacing) * 5);
 }
 
 .label {

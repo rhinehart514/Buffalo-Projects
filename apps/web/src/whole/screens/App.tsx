@@ -1,6 +1,5 @@
-/** Buffalo Projects, for you and your agent. One frame, a different shape for each kind of thing, a back to everything, and an agent that uses the same screen. */
+/** The working screens home opens in its place: a shape for each kind of thing, a back to everything, and one box to say what you want. The site’s frame is round them. */
 import { AnimatePresence, m } from "motion/react";
-import { usePathname } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -26,14 +25,13 @@ import * as W_ from "../model/want";
 import type { Act, Part } from "../model/want";
 import * as Y from "../model/yes";
 import { iconPath } from "../sky/iconPath";
-import { FIRE, RC, SUN, World, type Body, type Tower } from "../sky/world";
+import { World, type Body, type Tower } from "../sky/world";
 import { Blank, Tap } from "../Tap";
 
-import { AgentPage, ask as askRun, RunView, type Run } from "./agent";
+import { ask as askRun, RunView, type Run } from "./agent";
 import { Num, spring, useSize } from "./bits";
 import { Start } from "./build";
-import { Dock, KIND, Sentence, actWords } from "./Dock";
-import { Editor, type Ln } from "./Editor";
+import { Dock, KIND, Sentence } from "./Dock";
 import { First, FirstPart, FirstSoon, usePlans } from "./First";
 import { Openings } from "./Openings";
 import {
@@ -50,7 +48,6 @@ import {
 import {
   Badge,
   Company,
-  EX,
   Glyph,
   Names,
   Room,
@@ -83,7 +80,6 @@ import {
   Check,
   CurrencyDollar,
   Eye,
-  GearSix,
   HourglassMedium,
   Plus,
   Bot as Robot,
@@ -92,22 +88,9 @@ import {
   Trash2 as Trash,
   X,
   type LucideIcon as Icon,
-  RocketMark,
 } from "@/icons";
 import { makesOf } from "@/intent/said";
 import type { Plan } from "@/plan/contracts";
-
-SUN.splice(0, 3, 0.66, 0.9, 1);
-FIRE[0].splice(0, 3, 0.25, 0.55, 1);
-FIRE[1].splice(0, 3, 0.65, 0.43, 0);
-RC.event.splice(0, 3, 0.72, 0.87, 1);
-RC.program.splice(
-  0,
-  3,
-  0.66,
-  0.8,
-  1,
-); /* one blue: what lights up is a brighter sky, not yellow */
 
 /* ---------- what the product holds. A new kind of thing is one more row here ---------- */
 type Place = { slug: string; rec: Rec; name: string; icon: Icon; find: string };
@@ -129,7 +112,7 @@ const PLACES: Place[] = [
   {
     slug: "money",
     rec: "program",
-    name: "Money",
+    name: "Funding",
     icon: CurrencyDollar,
     find: "A grant, loan or program",
   },
@@ -141,26 +124,15 @@ const PLACES: Place[] = [
     find: "A market, shop or kitchen",
   },
 ];
-const HOME: { slug: string; name: string; icon: Icon }[] = [
-  { slug: "today", name: "Today", icon: Sun },
-  { slug: "waiting", name: "Waiting", icon: HourglassMedium },
-];
 type Side =
   | { v: "rec"; f: Find; t: Thing }
   | { v: "org"; name: string }
   | { v: "won"; head: string; got: Find[]; t: Thing }
   | { v: "run" }
   | { v: "trust"; k: Rec };
-const HELLO: Ln[] = [
-  {
-    by: "bp",
-    text: "Listening while you work. Say what you want, what you finished, or what you’re stuck on.",
-  },
-];
 type Tab = "next" | "log" | "page";
-/** Where the new app lives until it takes over the site's own addresses. */
-const BASE = "/new";
-const SIGN_IN = `/signin?redirect=${encodeURIComponent(BASE)}`;
+/** Where a working screen lives: home, with the screen in its query. */
+const addressOf = (slug: string) => `/?on=${encodeURIComponent(slug)}`;
 const NONE: Find[] = [];
 /** What the question page already sorts by your answers. */
 const JOBS: Kind[] = ["job"],
@@ -173,9 +145,6 @@ const saidOf = ({ name, said }: Thing) => {
     : said;
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 };
-const slugOfPath = (path: string) =>
-  decodeURIComponent(path.slice(BASE.length + 1));
-
 /* ---------- the frame's own parts ---------- */
 const Tabs = <T extends string>({
   id,
@@ -199,40 +168,6 @@ const Tabs = <T extends string>({
       </Tap>
     ))}
   </div>
-);
-/** One row of the sidebar. The white behind the open one slides to wherever you go next. */
-const Item = ({
-  to,
-  icon,
-  name,
-  n,
-  hotN,
-  at,
-  go,
-}: {
-  to: string;
-  icon: ReactNode;
-  name: string;
-  n?: number;
-  hotN?: boolean;
-  /** Where they are now. */
-  at: string;
-  go: (to: string) => void;
-}) => (
-  <Tap
-    look={"item" + (hotN ? " hotn" : "")}
-    aria-current={at === to ? "page" : undefined}
-    onClick={() => go(to)}
-  >
-    {at === to && <m.i layoutId="here" transition={spring} />}
-    {icon}
-    <span>{name}</span>
-    {!!n && (
-      <em>
-        <Num value={n} />
-      </em>
-    )}
-  </Tap>
 );
 const Line = ({
   badge,
@@ -266,12 +201,14 @@ export interface AppProps {
   first: State;
   /** Called with every change, and the way to change it back. */
   save: (s: State, set: Dispatch<SetStateAction<State>>) => void;
-  /** Their own account pages; null when nobody is signed in. */
-  account: string | null;
+  /** The screen the address names: "today", "jobs", "mine-t1". */
+  at: string | null;
+  /** What they just said on home, to act on once. */
+  said: string | null;
   /** Turns what they picked into a link they can send; null when nobody is signed in. */
   share: ShareLink | null;
 }
-export function App({ d, day, first, save, account, share }: AppProps) {
+export function App({ d, day, first, save, at, said, share }: AppProps) {
   const cv = useRef<HTMLCanvasElement>(null),
     stage = useRef<HTMLDivElement>(null),
     body_ = useRef<HTMLDivElement>(null),
@@ -279,19 +216,13 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     [W] = useSize(),
     sm = W < 1024;
   const [s, S] = useState(first);
-  const path = usePathname();
-  const [slug, setSlug] = useState(() =>
-      first.things.length || slugOfPath(path)
-        ? slugOfPath(path) || "today"
-        : "home",
-    ),
+  const [slug, setSlug] = useState(at || "today"),
     [side, setSide] = useState<Side[]>([]),
     [tab, setTab] = useState<Tab>("next"),
     [telling, setTelling] = useState(false),
     ask_ = useRef<HTMLInputElement>(null),
     [thinkL, think] = useState<Set<string> | null>(null),
-    [held, hold] = useState<string | null>(null),
-    [term, setTerm] = useState<Ln[]>([]);
+    [held, hold] = useState<string | null>(null);
   const [toast, setToast] = useState<{
       text: string;
       undo?: () => void;
@@ -315,38 +246,32 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     setFils({});
     setSel(null);
     setSlug(x);
-    window.history.pushState(null, "", x === "home" ? BASE : `${BASE}/${x}`);
+    window.history.pushState(null, "", addressOf(x));
     setSlim(false);
   }, []);
   useEffect(() => {
     // Back and forward: the address moved without `go`.
-    const x = slugOfPath(path);
-    if (x) {
+    if (at) {
       setSlug((o) => {
-        if (o !== x) {
+        if (o !== at) {
           setSide([]);
           setFlip(false);
         }
-        return x;
+        return at;
       });
     }
-  }, [path]);
+  }, [at]);
   const place = PLACES.find((p) => p.slug === slug),
     mine = slug.startsWith("mine-")
       ? s.things.find((x) => "mine-" + x.id === slug)
       : undefined,
-    page =
-      !s.things.length && !place
-        ? "home"
-        : place
-          ? "place"
-          : mine
-            ? "mine"
-            : slug === "waiting"
-              ? "waiting"
-              : slug === "agent"
-                ? "agent"
-                : "today";
+    page = place
+      ? "place"
+      : mine
+        ? "mine"
+        : slug === "waiting"
+          ? "waiting"
+          : "today";
   const t = mine || s.things.find((x) => x.id === s.on) || s.things[0],
     top_ = side.at(-1),
     show_ = (x: Side, fresh = true) => {
@@ -561,8 +486,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     setF(f);
     return () => f.stop();
   }, [d]);
-  const show =
-    page === "today" && lead ? lead.t : page === "home" ? undefined : t;
+  const show = page === "today" && lead ? lead.t : t;
   const body: Body = useMemo(() => {
     if (!show) {
       return { id: "rocket", parts: [] };
@@ -611,28 +535,14 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     );
   }, [page, show, cur, opens, tab, payMode, ids, fil.lo, fil.hi, thinkL]);
   const high = Math.max(1, ...towers.map((x) => x.top)),
-    ground =
-      CH -
-      (page === "home"
-        ? sm
-          ? 40
-          : 64
-        : page === "place"
-          ? payMode
-            ? 30
-            : sm
-              ? 6
-              : 8
-          : 5),
-    room_ = CH - (sm ? 148 : 126),
+    ground = CH - (page === "place" ? (payMode ? 30 : sm ? 6 : 8) : 5),
+    // Where the title ends: nothing in the sky stands higher than that.
+    under = sm ? 160 : W >= 2400 ? 290 : W >= 1900 ? 230 : 205,
+    room_ = CH - under - 8,
     lift =
       page === "place"
-        ? Math.min(1, (payMode ? CH - (sm ? 132 : 112) : room_) / high)
-        : page === "home"
-          ? sm
-            ? 0.3
-            : 0.6
-          : Math.min(0.5, (CH * 0.4) / high);
+        ? Math.min(1, (payMode ? CH - under - 30 : room_) / high)
+        : Math.min(0.5, (CH * 0.4) / high);
   const hot =
     page === "today" && lead
       ? lead.f.part
@@ -646,26 +556,22 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     F.size(CW, CH);
     const z = Math.min(CW * 0.5, CH * 1.1);
     const rect =
-      page === "home"
-        ? sm
-          ? { x: CW * 0.12, y: 56, w: CW * 0.76, h: CH * 0.38 }
-          : { x: CW * 0.5, y: 30, w: CW * 0.44, h: CH * 0.62 }
-        : page === "place"
-          ? { x: CW * 0.4, y: -CH * 2, w: 200, h: 200 }
-          : sm
-            ? {
-                x: CW - 158,
-                y: 40,
-                w: 150,
-                h:
-                  CH -
-                  (page !== "mine"
-                    ? 96
-                    : (s.want?.[mine!.id] || []).length > 1
-                      ? 196
-                      : 158),
-              }
-            : { x: CW - z - 24, y: 14, w: z, h: CH - 24 };
+      page === "place"
+        ? { x: CW * 0.4, y: -CH * 2, w: 200, h: 200 }
+        : sm
+          ? {
+              x: CW - 158,
+              y: 40,
+              w: 150,
+              h:
+                CH -
+                (page !== "mine"
+                  ? 96
+                  : (s.want?.[mine!.id] || []).length > 1
+                    ? 196
+                    : 158),
+            }
+          : { x: CW - z - 24, y: 14, w: z, h: CH - 24 };
     F.set({
       body,
       rect,
@@ -676,7 +582,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
       pickT: org || null,
       lift,
       ground,
-      dim: page === "place" ? 1 : page === "home" ? 0.9 : 0.42,
+      dim: page === "place" ? 1 : 0.42,
       lit,
       spot: rec?.dot ? rec.dot.t + rec.dot.i : null,
       pan: page === "place" && !payMode,
@@ -989,11 +895,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
           : [...a.watch, { ...w, at: day }],
       }));
       setToast({
-        text: on
-          ? "Stopped watching"
-          : sm
-            ? "Watching. It’s in Today"
-            : "It’s in your sidebar now",
+        text: on ? "Stopped watching" : "Watching. It’s in Today",
       });
     },
     watched = (k: Rec, x: string) =>
@@ -1103,7 +1005,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
     }
     setFils((a) => ({ ...a, [to]: f }));
     setSlug(to);
-    window.history.pushState(null, "", `${BASE}/${to}`);
+    window.history.pushState(null, "", addressOf(to));
   };
   useEffect(() => () => stopper.current?.abort(), []);
 
@@ -1198,160 +1100,25 @@ export function App({ d, day, first, save, account, share }: AppProps) {
         askIt(a.q);
     }
   };
-  /* the same thing from a terminal: words back, and the same record changed */
-  const tell = (y: Y.Yes): Ln => ({
-    by: "bp",
-    text: y.full
-      ? "One thing is ready for your yes:"
-      : `One thing is a question away: ${y.left!.q}`,
-    yes: {
-      title: `${y.f.title}${y.f.org ? `, ${y.f.org}` : ""}`,
-      pairs: y.pairs.slice(0, 3).map((p) => [p.you, p.them]),
-    },
-  });
-  const termRun = (x: string) => {
-    const th = t,
-      out: Ln[] = [{ by: "you", text: x }],
-      low = x.toLowerCase().trim(),
-      put = (l: Ln) => out.push(l),
-      up = [...term].reverse().find((l) => l.yes),
-      y = yeses_[0];
-    if (
-      /^git (push|commit)/.test(low) ||
-      /^(deploy|npm publish|gh pr merge)/.test(low)
-    ) {
-      const b = Y.seen(th)[0];
-      if (th && b) {
-        put({ by: "tool", text: b.raw });
-        put({
-          by: "bp",
-          text: `Kept one line for ${th.name}, private: “${b.what}.” You didn’t have to write it up.`,
-        });
-        if (y) {
-          put(tell(y));
-        }
-      } else {
-        put({
-          by: "bp",
-          text: th
-            ? `${th.name} isn’t watching a repo, so there’s nothing to keep.`
-            : "Say what you’re making first.",
-        });
-      }
-    } else if (/^(y|yes)$/.test(low) && up && y) {
-      put({
-        by: "bp",
-        text: y.full
-          ? "Your note is on the clipboard and their page is open in Buffalo Projects. You send it."
-          : `Tell me first: ${y.left!.q}`,
-      });
-      if (y.full) {
-        if (y.f.kind === "job") {
-          void copy(R.letter(R.draft(d, y.f, y.t, s.me).bits));
-        }
-        visit(y.f, y.t);
-      }
-    } else if (/^(n|no|skip)$/.test(low) && up && y) {
-      S((a) => ({ ...a, past: [...a.past, E.key(y.t, y.f)] }));
-      put({ by: "bp", text: "Gone. It won’t come back." });
-    } else {
-      const a = W_.acts(x, { things: s.things }, d, day)[0];
-      if (
-        !a ||
-        (a.do === "see" &&
-          !a.n &&
-          !/job|hir|work|event|grant|loan|fund|sell|market|money/i.test(x))
-      ) {
-        put({
-          by: "bp",
-          text: "I didn’t get that. Say what you want, what you finished, or what you’re stuck on.",
-        });
-      } else if (a.do === "ready") {
-        if (y) {
-          put(tell(y));
-          put({
-            by: "bp",
-            text: y.full
-              ? "y opens it with your note copied. n lets it go."
-              : "Say the answer and I’ll look again.",
-          });
-        } else {
-          const n = Y.looked(d, day);
-          put({
-            by: "bp",
-            text: `Nothing needs you. I went through ${n.jobs.toLocaleString("en-US")} jobs, ${n.programs} ways to get money and ${n.places} places to sell.`,
-          });
-        }
-      } else if (a.do === "stuck" && th) {
-        S((z) => ({ ...z, stuck: { ...z.stuck, [th.id]: a.what } }));
-        put({
-          by: "bp",
-          text: `Got it. “${a.what}” is on your card for the next room. Only you can see it.`,
-        });
-      } else if (a.do === "done" && th) {
-        S((z) => ({ ...z, log: note(z, th.id, a.what, undefined, true) }));
-        put({
-          by: "bp",
-          text: `On the record for ${th.name}, as something you said.`,
-        });
-      } else if (a.do === "tell") {
-        const w =
-          s.things.find((z) => z.track === "work") &&
-          a.facts.some((z) => z.key === "years" || z.key === "cdl")
-            ? s.things.find((z) => z.track === "work")!
-            : th;
-        if (w) {
-          tellYou(w, a.facts);
-          put({
-            by: "bp",
-            text: `Remembered: ${actWords(a).title}. I’ll check what that opens.`,
-          });
-        }
-      } else if (a.do === "mine") {
-        const n = add(x, a.parts, true);
-        put({
-          by: "bp",
-          text: n
-            ? `Looking for ${n.name.toLowerCase()} from now on. I’ll stay quiet until something’s ready.`
-            : "Say a little more.",
-        });
-      } else {
-        if (a.do === "ask" && a.say) {
-          put({ by: "bp", text: a.say });
-        }
-        const parts =
-          a.do === "see"
-            ? [a.p]
-            : a.do === "ask" && a.say
-              ? W_.nearest(x, d, day)
-              : W_.understand(x, d, day).slice(0, 2);
-        for (const p of parts) {
-          const l = L.listIn(d, p.kind, p.fil, day),
-            c = L.callFor(p.kind, p.fil, d);
-          put({ by: "tool", text: L.ink(c) });
-          put({
-            by: "bp",
-            text: l.length
-              ? `${l.length.toLocaleString("en-US")} ${KIND[p.kind].name.toLowerCase()}. Read ${say(d.read)}.`
-              : "Nothing on the record says that right now.",
-            list: l.slice(0, 4).map((i) => ({
-              ...E.line(d, p.kind, i),
-              go: () => {
-                const f = E.record(d, whose(p.kind, i), p.kind, i, day);
-                if (f) {
-                  visit(f, whose(p.kind, i) || E.nobody);
-                }
-              },
-            })),
-          });
-        }
-      }
+  /* what they said on home, done once they are here */
+  const heardIt = useRef(false);
+  useEffect(() => {
+    if (!said || heardIt.current) {
+      return;
     }
-    setTerm((l) => [...l, ...out]);
-  };
+    heardIt.current = true;
+    const a = W_.acts(said, { things: s.things }, d, day)[0];
+    if (a && (a.do !== "tell" || t)) {
+      act(a, said);
+    } else {
+      add(said);
+    }
+    // Once, for the words they came with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* the pieces of the frame */
-  const dock = (hero = false) => (
+  const dock = (
     <Dock
       d={d}
       day={day}
@@ -1360,7 +1127,6 @@ export function App({ d, day, first, save, account, share }: AppProps) {
       wanted={wanted}
       run={act}
       think={think}
-      hero={hero}
       ask={ask_}
       open={(k, i) => {
         const f = E.record(d, whose(k, i), k, i, day);
@@ -1375,195 +1141,79 @@ export function App({ d, day, first, save, account, share }: AppProps) {
         go("mine-" + x.id);
       }}
       hold={
-        hero
-          ? sm
-            ? "What are you working on?"
-            : "What are you making, or looking for?"
-          : place
-            ? place.rec === "job"
-              ? "Try “no nights, near Batavia”"
-              : place.rec === "event"
-                ? "Try “free, this weekend”"
-                : place.rec === "place"
-                  ? "Try “food, taking makers”"
-                  : "Try “a $10,000 grant”"
-            : page === "mine" && mine?.track === "work"
-              ? "Try “I have 5 years and a CDL”"
-              : page === "mine"
-                ? "Say what you finished, or what you’re stuck on"
-                : "Say what you want"
+        place
+          ? place.rec === "job"
+            ? "Try “no nights, near Batavia”"
+            : place.rec === "event"
+              ? "Try “free, this weekend”"
+              : place.rec === "place"
+                ? "Try “food, taking makers”"
+                : "Try “a $10,000 grant”"
+          : page === "mine" && mine?.track === "work"
+            ? "Try “I have 5 years and a CDL”"
+            : page === "mine"
+              ? "Say what you finished, or what you’re stuck on"
+              : "Say what you want"
       }
     />
   );
-  const exs = (
-    <div className={cx("exs")}>
-      {EX.map((x) => (
-        <Tap key={x} onClick={() => add(x)}>
-          {x}
-        </Tap>
-      ))}
-    </div>
-  );
-  const at = page === "home" ? "" : page === "today" ? "today" : slug,
-    to_ = (to: string) => {
-      if (to.startsWith("mine-")) {
-        S((a) => ({ ...a, on: to.slice(5) }));
-      }
-      setTab("next");
-      go(to);
-    };
-  const bar = (
-    <aside className={cx("bar")}>
-      <Tap look="logo" onClick={() => go(s.things.length ? "today" : "home")}>
-        <RocketMark />
-        <span>Buffalo Projects</span>
-      </Tap>
-      <m.nav aria-label="Main" layoutScroll>
-        <m.div layout="position" transition={spring}>
-          {HOME.filter((h) => h.slug !== "waiting" || !!waits.length).map(
-            (h) => (
-              <Item
-                at={at}
-                go={to_}
-                key={h.slug}
-                to={h.slug}
-                icon={<h.icon size={20} weight="fill" />}
-                name={h.name}
-                n={
-                  h.slug === "waiting"
-                    ? out
-                    : h.slug === "today"
-                      ? yeses_.length
-                      : undefined
-                }
-                hotN
-              />
-            ),
-          )}
-        </m.div>
-        <m.div layout="position" transition={spring}>
-          <h2>
-            Yours
-            <Tap
-              aria-label="Add something you’re doing"
-              onClick={() => ask_.current?.focus()}
-            >
-              <Plus size={16} weight="bold" />
-            </Tap>
-          </h2>
-          <AnimatePresence initial={false} mode="popLayout">
-            {s.things.map((x) => (
-              <m.div
-                key={x.id}
-                layout="position"
-                initial={{ opacity: 0, x: -18 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18, transition: { duration: 0.14 } }}
-                transition={spring}
-              >
-                <Item
-                  at={at}
-                  go={to_}
-                  to={"mine-" + x.id}
-                  icon={<Glyph t={x} s={20} />}
-                  name={x.name}
-                  n={opens[x.id]?.length}
-                />
-              </m.div>
-            ))}
-          </AnimatePresence>
-        </m.div>
-        <m.div layout="position" transition={spring}>
-          <h2>Buffalo</h2>
-          {PLACES.map((p) => (
-            <Item
-              at={at}
-              go={to_}
-              key={p.slug}
-              to={p.slug}
-              icon={<p.icon size={20} weight="fill" />}
-              name={p.name}
-              n={counts[p.rec]}
-            />
-          ))}
-        </m.div>
-        {!!s.watch.length && (
-          <m.div layout="position" transition={spring}>
-            <h2>Watching</h2>
-            {s.watch.map((w) => (
-              <Tap
-                key={w.kind + w.q}
-                look="item"
-                onClick={() =>
-                  toPlace(w.kind, w.org ? { org: w.q } : { q: w.q })
-                }
-              >
-                {w.org && d.marks[w.q] ? (
-                  <img src={d.marks[w.q]} alt="" />
-                ) : (
-                  <Eye size={20} weight="fill" />
-                )}
-                <span>{w.q}</span>
-                {!!E.news(d, w, day).fresh.length && (
-                  <em className={cx("fresh")}>
-                    {E.news(d, w, day).fresh.length} new
-                  </em>
-                )}
-              </Tap>
-            ))}
-          </m.div>
-        )}
-      </m.nav>
-      <Item
-        at={at}
-        go={to_}
-        to="agent"
-        icon={<Robot size={20} weight="fill" />}
-        name="Your AI"
-      />
-      <a className={cx("item sand")} href={account || SIGN_IN}>
-        <GearSix size={20} weight="fill" />
-        <span>{account ? "Account" : "Sign in"}</span>
-      </a>
-    </aside>
-  );
-  const siblings =
-    page === "mine" && s.things.length > 1
-      ? s.things.map((x) => ({
-          to: "mine-" + x.id,
-          name: x.name,
-          icon: <Glyph t={x} s={18} />,
-        }))
-      : page === "place"
-        ? PLACES.map((p) => ({
-            to: p.slug,
-            name: p.name,
-            icon: <p.icon size={17} weight="fill" />,
-          }))
-        : [];
-  const foot = (
-    <nav className={cx("foot")} aria-label="Main">
-      {(
-        [
-          ["today", "Today", Sun, "today"],
-          ["mine", "Yours", RocketMark, t ? "mine-" + t.id : "today"],
-          ["place", "Buffalo", Briefcase, place?.slug || "jobs"],
-          ["agent", "Your AI", Robot, "agent"],
-        ] as const
-      ).map(([k, l, I, to]) => (
+  const to_ = (to: string) => {
+    if (to.startsWith("mine-")) {
+      S((a) => ({ ...a, on: to.slice(5) }));
+    }
+    setTab("next");
+    go(to);
+  };
+  /* what is yours, one press apart: the site's own menu holds the rest */
+  const yours: { to: string; name: string; icon: ReactNode; n?: number }[] = [
+    {
+      to: "today",
+      name: "Today",
+      icon: <Sun size={18} weight="fill" />,
+      n: yeses_.length,
+    },
+    ...(waits.length
+      ? [
+          {
+            to: "waiting",
+            name: "Waiting",
+            icon: <HourglassMedium size={18} weight="fill" />,
+            n: out,
+          },
+        ]
+      : []),
+    ...s.things.map((x) => ({
+      to: "mine-" + x.id,
+      name: x.name,
+      icon: <Glyph t={x} s={18} />,
+    })),
+  ];
+  const strip = (
+    <nav className={cx("yours_")} aria-label="Yours">
+      {yours.map((x) => (
         <Tap
-          key={k}
-          aria-current={page === k ? "page" : undefined}
-          onClick={() => {
-            setTab("next");
-            go(to);
-          }}
+          key={x.to}
+          ref={
+            slug === x.to
+              ? (el) =>
+                  el?.scrollIntoView({ inline: "nearest", block: "nearest" })
+              : undefined
+          }
+          aria-current={slug === x.to ? "page" : undefined}
+          onClick={() => to_(x.to)}
         >
-          {k === "mine" ? <RocketMark s={24} /> : <I size={23} weight="fill" />}
-          <span>{l}</span>
-          {k === "today" && !!yeses_.length && <em>{yeses_.length}</em>}
+          {x.icon}
+          {x.name}
+          {!!x.n && <em>{x.n}</em>}
         </Tap>
       ))}
+      <Tap
+        look="add_"
+        aria-label="Add something you’re doing"
+        onClick={() => ask_.current?.focus()}
+      >
+        <Plus size={18} weight="bold" />
+      </Tap>
     </nav>
   );
 
@@ -1645,11 +1295,9 @@ export function App({ d, day, first, save, account, share }: AppProps) {
               ? plural(counts[kind], "program")
               : kind === "place"
                 ? plural(counts[kind], "place")
-                : `${counts[kind].toLocaleString("en-US")} open, read ${say(d.read)}`
+                : `${counts[kind].toLocaleString("en-US")} open${sm ? "" : `, read ${say(d.read)}`}`
           : "",
       ],
-      agent: ["Your AI", ""],
-      home: ["", ""],
     }),
   );
   const openings = (without = NOTHING) =>
@@ -1758,9 +1406,7 @@ export function App({ d, day, first, save, account, share }: AppProps) {
           `frame p-${page}${sm ? " sm" : ""}${W >= 1700 ? " roomy_" : ""}${W >= 1900 ? " wide_" : ""}${W >= 2400 ? " vast_" : ""}${top_ ? " has" : ""}${place ? " k-" + place.slug : ""}${payMode ? " pay" : ""}${sm && slim ? " slim" : ""} t-${tab}`,
         )}
       >
-        <div className={cx("night")} />
-        {page !== "home" && !sm && bar}
-        <main>
+        <div className={cx("stage_")} data-stage="">
           <header className={cx("cover")} ref={stage}>
             <canvas
               ref={cv}
@@ -1770,952 +1416,834 @@ export function App({ d, day, first, save, account, share }: AppProps) {
                   : "Drag to turn it"
               }
             />
-            {page === "home" ? (
-              <div className={cx("hero")}>
-                <div className={cx("hl")}>
-                  <RocketMark />
-                  <b>Buffalo Projects</b>
-                </div>
-                <h1>
-                  Build it
-                  <br />
-                  in Buffalo
-                </h1>
-                {dock(true)}
-                {exs}
-              </div>
+            {strip}
+            {place?.rec === "program" ? (
+              <Need fil={fil} set={setF_} n={ids.length} count={countLine} />
             ) : (
-              <>
-                {sm && (
-                  <div className={cx("mtop")}>
-                    <Tap
-                      look="logo"
-                      onClick={() => go("today")}
-                      aria-label="Today"
-                    >
-                      <RocketMark s={28} />
-                    </Tap>
-                    <span />
-                    <a
-                      className={cx("rnd")}
-                      aria-label={account ? "Account" : "Sign in"}
-                      href={account || SIGN_IN}
-                    >
-                      <GearSix size={19} weight="fill" />
-                    </a>
-                  </div>
-                )}
-                {place?.rec === "program" ? (
-                  <Need
-                    fil={fil}
-                    set={setF_}
-                    n={ids.length}
-                    count={countLine}
-                  />
-                ) : (
-                  <m.div
-                    className={cx("title")}
-                    key={slug}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={spring}
-                  >
-                    {page === "mine" && mine ? (
-                      <h1>
-                        <Blank
-                          look="nm_"
-                          style={{
-                            width: `${Math.max(3, mine.name.length + 1)}ch`,
-                          }}
-                          value={mine.name}
-                          maxLength={30}
-                          aria-label="Its name"
-                          onChange={(e) =>
-                            change(mine.id, (x) => ({
-                              ...x,
-                              name: e.target.value,
-                            }))
-                          }
-                          onBlur={(e) => {
-                            if (!e.target.value.trim()) {
-                              change(mine.id, (x) => ({
-                                ...x,
-                                name: K.nameFor(x.said),
-                              }));
-                            }
-                          }}
-                          onKeyDown={(e) =>
-                            e.key === "Enter" && e.currentTarget.blur()
-                          }
-                        />
-                      </h1>
-                    ) : (
-                      <h1>{HEAD.get(page)![0]}</h1>
-                    )}
-                    {HEAD.get(page)![1] &&
-                      !(
-                        page === "mine" &&
-                        !!((s.want?.[mine!.id] || []) as Part[]).length
-                      ) &&
-                      (place ? (
-                        countLine
-                      ) : (
-                        <p className={cx("count_")}>{HEAD.get(page)![1]}</p>
-                      ))}
-                    {place && (
-                      <Sentence
-                        d={d}
-                        kind={place.rec}
-                        fil={fil}
-                        set={setF_}
-                        day={day}
-                      />
-                    )}
-                    {page === "mine" &&
-                      mine &&
-                      ((s.want?.[mine.id] || []) as Part[])
-                        .slice(0, sm ? 2 : 3)
-                        .map((p, i) => (
-                          <Sentence
-                            key={p.kind + i}
-                            d={d}
-                            kind={p.kind}
-                            fil={p.fil}
-                            thing
-                            set={(f) => setWant(mine.id, i, f)}
-                            day={day}
-                            keep={(x) => pool.has(KIND[p.kind].dot + x)}
-                          />
-                        ))}
-                  </m.div>
-                )}
-                {place?.rec === "place" && (
-                  <Map_
-                    d={d}
-                    ids={L.placesIn(d, { ...eff, town: undefined }, day)}
-                    fil={fil}
-                    set={setF_}
-                    hover={hov}
-                  />
-                )}
-                {payMode && (
-                  <Brush
-                    towers={towers}
-                    mid={CW / 2}
-                    ground={ground}
-                    H={CH}
-                    fil={fil}
-                    set={setF_}
-                    unit={unit}
-                    n={ids.length}
-                  />
-                )}
-                {place?.rec === "job" && (
-                  <div className={cx("how")} role="group">
-                    {(
-                      [
-                        ["hour", "By the hour"],
-                        ["year", "By the year"],
-                      ] as const
-                    ).map(([k, l]) => (
-                      <Tap
-                        key={k}
-                        aria-pressed={payMode && unit === k}
-                        onClick={() => {
-                          setBy("pay");
-                          setF_({ unit: k, lo: undefined, hi: undefined });
-                        }}
-                      >
-                        {l}
-                      </Tap>
-                    ))}
-                    <Tap
-                      aria-pressed={!payMode}
-                      onClick={() => {
-                        setBy("org");
-                        setF_({ lo: undefined, hi: undefined });
+              <m.div
+                className={cx("title")}
+                key={slug}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={spring}
+              >
+                {page === "mine" && mine ? (
+                  <h1>
+                    <Blank
+                      look="nm_"
+                      style={{
+                        width: `${Math.max(3, mine.name.length + 1)}ch`,
                       }}
-                    >
-                      By company
-                    </Tap>
-                  </div>
+                      value={mine.name}
+                      maxLength={30}
+                      aria-label="Its name"
+                      onChange={(e) =>
+                        change(mine.id, (x) => ({
+                          ...x,
+                          name: e.target.value,
+                        }))
+                      }
+                      onBlur={(e) => {
+                        if (!e.target.value.trim()) {
+                          change(mine.id, (x) => ({
+                            ...x,
+                            name: K.nameFor(x.said),
+                          }));
+                        }
+                      }}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && e.currentTarget.blur()
+                      }
+                    />
+                  </h1>
+                ) : (
+                  <h1>{HEAD.get(page)![0]}</h1>
                 )}
-                {place?.rec === "job" && !payMode && F && (
-                  <Names
-                    F={F}
-                    towers={towers}
-                    kind={kind}
-                    W={sm ? 390 : 1200}
-                    ground={ground}
-                    lift={lift}
-                    mid={CW / 2}
-                    on={org || undefined}
-                    pick={(x) => F.tap?.(x)}
+                {HEAD.get(page)![1] &&
+                  !(
+                    page === "mine" &&
+                    !!((s.want?.[mine!.id] || []) as Part[]).length
+                  ) &&
+                  (place ? (
+                    countLine
+                  ) : (
+                    <p className={cx("count_")}>{HEAD.get(page)![1]}</p>
+                  ))}
+                {place && (
+                  <Sentence
+                    d={d}
+                    kind={place.rec}
+                    fil={fil}
+                    set={setF_}
+                    day={day}
                   />
                 )}
-              </>
+                {page === "mine" &&
+                  mine &&
+                  ((s.want?.[mine.id] || []) as Part[])
+                    .slice(0, sm ? 2 : 3)
+                    .map((p, i) => (
+                      <Sentence
+                        key={p.kind + i}
+                        d={d}
+                        kind={p.kind}
+                        fil={p.fil}
+                        thing
+                        set={(f) => setWant(mine.id, i, f)}
+                        day={day}
+                        keep={(x) => pool.has(KIND[p.kind].dot + x)}
+                      />
+                    ))}
+              </m.div>
+            )}
+            {place?.rec === "place" && (
+              <Map_
+                d={d}
+                ids={L.placesIn(d, { ...eff, town: undefined }, day)}
+                fil={fil}
+                set={setF_}
+                hover={hov}
+              />
+            )}
+            {payMode && (
+              <Brush
+                towers={towers}
+                mid={CW / 2}
+                ground={ground}
+                H={CH}
+                fil={fil}
+                set={setF_}
+                unit={unit}
+                n={ids.length}
+              />
+            )}
+            {place?.rec === "job" && (
+              <div className={cx("how")} role="group">
+                {(
+                  [
+                    ["hour", sm ? "Hourly" : "By the hour"],
+                    ["year", sm ? "Yearly" : "By the year"],
+                  ] as const
+                ).map(([k, l]) => (
+                  <Tap
+                    key={k}
+                    aria-pressed={payMode && unit === k}
+                    onClick={() => {
+                      setBy("pay");
+                      setF_({ unit: k, lo: undefined, hi: undefined });
+                    }}
+                  >
+                    {l}
+                  </Tap>
+                ))}
+                <Tap
+                  aria-pressed={!payMode}
+                  onClick={() => {
+                    setBy("org");
+                    setF_({ lo: undefined, hi: undefined });
+                  }}
+                >
+                  By company
+                </Tap>
+              </div>
+            )}
+            {place?.rec === "job" && !payMode && F && (
+              <Names
+                F={F}
+                towers={towers}
+                kind={kind}
+                W={sm ? 390 : 1200}
+                ground={ground}
+                lift={lift}
+                mid={CW / 2}
+                on={org || undefined}
+                pick={(x) => F.tap?.(x)}
+              />
             )}
           </header>
-          {page !== "home" && (
-            <section className={cx("sheet")} key={slug}>
-              {sm && !!siblings.length && (
-                <div className={cx("sibs")}>
-                  {siblings.map((x) => (
-                    <Tap
-                      key={x.to}
-                      ref={
-                        slug === x.to
-                          ? (el) =>
-                              el?.scrollIntoView({
-                                inline: "center",
-                                block: "nearest",
-                              })
-                          : undefined
-                      }
-                      aria-pressed={slug === x.to}
-                      onClick={() => go(x.to)}
-                    >
-                      {x.icon}
-                      {x.name}
-                    </Tap>
-                  ))}
-                </div>
-              )}
-              {page === "mine" && mine && (
-                <div className={cx("tools")}>
-                  <Tabs
-                    id="mine"
-                    on={tab}
-                    set={(k) => {
-                      setTab(k);
-                      setTelling(false);
-                      setSlim(false);
-                      shut();
-                    }}
-                    list={[
-                      ["next", "Next"],
-                      ["log", "Record"],
-                      ["page", "Share"],
-                    ]}
-                  />
-                  <span className={cx("gap")} />
-                  <Tap
-                    look="tool ic"
-                    aria-label={`Remove ${mine.name}`}
-                    onClick={() => {
-                      const was = s,
-                        name = mine.name,
-                        l = s.things.filter((x) => x.id !== mine.id);
-                      S({
-                        ...s,
-                        things: l,
-                        on: l[0]?.id || "",
-                        hid: mine.project
-                          ? [...(s.hid ?? []), mine.project]
-                          : s.hid,
-                      });
-                      go(l.length ? "today" : "home");
-                      setToast({
-                        text: `${name} is gone`,
-                        undo: () => {
-                          S(was);
-                          go(slug);
-                        },
-                      });
-                    }}
-                  >
-                    <Trash size={19} weight="fill" />
-                  </Tap>
-                </div>
-              )}
-              <div
-                className={cx("body")}
-                key={slug + tab + (place ? fil.town || "" : "")}
-                ref={body_}
-                onScroll={(e) => {
-                  if (!sm) {
-                    return;
-                  }
-                  const el = e.currentTarget;
-                  if (
-                    !slim &&
-                    el.scrollTop > 40 &&
-                    el.scrollHeight - el.clientHeight > 240
-                  ) {
-                    setSlim(true);
-                  } else if (slim && el.scrollTop < 4) {
+          <section className={cx("sheet")} key={slug}>
+            {page === "mine" && mine && (
+              <div className={cx("tools")}>
+                <Tabs
+                  id="mine"
+                  on={tab}
+                  set={(k) => {
+                    setTab(k);
+                    setTelling(false);
                     setSlim(false);
-                  }
-                }}
-              >
-                {page === "today" && (
-                  <div className={cx("two day")}>
-                    <div className={cx("yeses")}>
-                      <AnimatePresence mode="popLayout">
-                        {yeses_.map((y, i) =>
-                          y.build ? (
-                            <BuildCard
-                              key={E.key(y.t, y.f)}
-                              many={s.things.length > 1}
-                              first={!i}
-                              y={y}
-                              s={s}
-                              day={day}
-                              d={d}
-                              look={() => visit(y.f, y.t)}
-                              no={() => skip(y)}
-                              me={(k, v) =>
-                                S((a) => ({ ...a, me: { ...a.me, [k]: v } }))
-                              }
-                              copy={copy}
-                              mark={(st, to) => mark(y.f, y.t, st, to)}
-                            />
-                          ) : (
-                            <YesCard
-                              key={E.key(y.t, y.f)}
-                              first={!i}
-                              y={y}
-                              d={d}
-                              s={s}
-                              day={day}
-                              many={s.things.length > 1}
-                              look={() => visit(y.f, y.t)}
-                              no={() => skip(y)}
-                              answer={(a, v) => say_(y.t, a, v)}
-                              me={(k, v) =>
-                                S((a) => ({ ...a, me: { ...a.me, [k]: v } }))
-                              }
-                              copy={copy}
-                              mark={(st, to) => mark(y.f, y.t, st, to)}
-                            />
-                          ),
-                        )}
-                      </AnimatePresence>
-                      {firsts.map((x) =>
-                        x.plan ? (
-                          planCard(x.t, x.plan)
-                        ) : x.n ? (
-                          <FirstPart
-                            key={x.t.id}
-                            t={x.t}
-                            n={x.n}
+                    shut();
+                  }}
+                  list={[
+                    ["next", "Next"],
+                    ["log", "Record"],
+                    ["page", "Share"],
+                  ]}
+                />
+                <span className={cx("gap")} />
+                <Tap
+                  look="tool ic"
+                  aria-label={`Remove ${mine.name}`}
+                  onClick={() => {
+                    const was = s,
+                      name = mine.name,
+                      l = s.things.filter((x) => x.id !== mine.id);
+                    S({
+                      ...s,
+                      things: l,
+                      on: l[0]?.id || "",
+                      hid: mine.project
+                        ? [...(s.hid ?? []), mine.project]
+                        : s.hid,
+                    });
+                    go("today");
+                    setToast({
+                      text: `${name} is gone`,
+                      undo: () => {
+                        S(was);
+                        go(slug);
+                      },
+                    });
+                  }}
+                >
+                  <Trash size={19} weight="fill" />
+                </Tap>
+              </div>
+            )}
+            <div
+              className={cx("body")}
+              key={slug + tab + (place ? fil.town || "" : "")}
+              ref={body_}
+              onScroll={(e) => {
+                if (!sm) {
+                  return;
+                }
+                const el = e.currentTarget;
+                if (
+                  !slim &&
+                  el.scrollTop > 40 &&
+                  el.scrollHeight - el.clientHeight > 240
+                ) {
+                  setSlim(true);
+                } else if (slim && el.scrollTop < 4) {
+                  setSlim(false);
+                }
+              }}
+            >
+              {page === "today" && (
+                <div className={cx("two day")}>
+                  <div className={cx("yeses")}>
+                    <AnimatePresence mode="popLayout">
+                      {yeses_.map((y, i) =>
+                        y.build ? (
+                          <BuildCard
+                            key={E.key(y.t, y.f)}
                             many={s.things.length > 1}
-                            done={() =>
-                              done(
-                                x.t,
-                                x.n!.id,
-                                K.partsOf(x.t).find((p) => p.id === x.n!.id)
-                                  ?.done || x.n!.name,
-                              )
+                            first={!i}
+                            y={y}
+                            s={s}
+                            day={day}
+                            d={d}
+                            look={() => visit(y.f, y.t)}
+                            no={() => skip(y)}
+                            me={(k, v) =>
+                              S((a) => ({ ...a, me: { ...a.me, [k]: v } }))
                             }
-                            go={() => {
-                              setSel(x.n!.id);
-                              setTab("next");
-                              go("mine-" + x.t.id);
-                            }}
+                            copy={copy}
+                            mark={(st, to) => mark(y.f, y.t, st, to)}
                           />
-                        ) : productOf(x.t) && x.plan === undefined ? (
-                          <FirstSoon key={x.t.id} t={x.t} />
-                        ) : null,
+                        ) : (
+                          <YesCard
+                            key={E.key(y.t, y.f)}
+                            first={!i}
+                            y={y}
+                            d={d}
+                            s={s}
+                            day={day}
+                            many={s.things.length > 1}
+                            look={() => visit(y.f, y.t)}
+                            no={() => skip(y)}
+                            answer={(a, v) => say_(y.t, a, v)}
+                            me={(k, v) =>
+                              S((a) => ({ ...a, me: { ...a.me, [k]: v } }))
+                            }
+                            copy={copy}
+                            mark={(st, to) => mark(y.f, y.t, st, to)}
+                          />
+                        ),
                       )}
-                      {firsts.some(
-                        (x) => x.plan || x.n || productOf(x.t),
-                      ) ? null : maker ? (
-                        <section className={cx("quiet")}>
-                          <h2>
-                            {yeses_.length
-                              ? "That’s all that needs you"
-                              : "Nothing needs you yet"}
-                          </h2>
-                          {locked > 0 && <p>{locked} more open as you go.</p>}
-                        </section>
-                      ) : (
-                        <Quiet d={d} day={day} some={!!yeses_.length} />
-                      )}
-                    </div>
-                    <div className={cx("lists")}>
-                      {sm && !!waits.length && (
-                        <Tap look="wlink" onClick={() => go("waiting")}>
-                          <HourglassMedium size={19} weight="fill" />
-                          <b>Waiting to hear</b>
-                          <em>{out || waits.length}</em>
-                          <ArrowRight size={17} weight="bold" />
-                        </Tap>
-                      )}
-                      {(() => {
-                        const l = waits
-                          .filter((x) => SECTIONS[0]![1](x.o))
-                          .slice(0, 3);
-                        return (
-                          !!l.length && (
-                            <section>
-                              <h3>Heard back?</h3>
-                              <ul className={cx("lines")}>
-                                {l.map((x) => waitRow(x, "Heard back?"))}
-                              </ul>
-                            </section>
-                          )
-                        );
-                      })()}
-                      {asker && (
-                        <One
-                          d={d}
-                          t={asker}
-                          s={s}
-                          day={day}
-                          set={(a, v) => say_(asker, a, v)}
+                    </AnimatePresence>
+                    {firsts.map((x) =>
+                      x.plan ? (
+                        planCard(x.t, x.plan)
+                      ) : x.n ? (
+                        <FirstPart
+                          key={x.t.id}
+                          t={x.t}
+                          n={x.n}
+                          many={s.things.length > 1}
+                          done={() =>
+                            done(
+                              x.t,
+                              x.n!.id,
+                              K.partsOf(x.t).find((p) => p.id === x.n!.id)
+                                ?.done || x.n!.name,
+                            )
+                          }
                           go={() => {
-                            S((a) => ({ ...a, on: asker.id }));
+                            setSel(x.n!.id);
                             setTab("next");
-                            go("mine-" + asker.id);
+                            go("mine-" + x.t.id);
                           }}
                         />
-                      )}
-                      {!!soonest.length && (
-                        <section>
-                          <h3>Coming up</h3>
-                          <ol className={cx("rail")}>
-                            {[...new Set(soonest.map((x) => x.at))]
-                              .map((at) => ({
-                                at,
-                                l: soonest.filter((x) => x.at === at),
-                              }))
-                              .map(({ at, l }) => {
-                                const n = Math.round(
-                                  (Date.parse(at) - Date.parse(day)) / 864e5,
-                                );
-                                return (
-                                  <li key={at}>
-                                    <time>
-                                      <b>{say(at).split(" ")[1]}</b>
-                                      <small>{say(at).split(" ")[0]}</small>
-                                      <em>
-                                        {n === 1 ? "tomorrow" : `${n} days`}
-                                      </em>
-                                    </time>
-                                    <div className={cx("grid")}>
-                                      {l.map((x) => (
-                                        <FindTile
-                                          key={x.t.id + x.f.id}
-                                          d={d}
-                                          f={x.f}
-                                          on={rec?.id === x.f.id}
-                                          open={() => visit(x.f, x.t)}
-                                          tag={
-                                            <em className={cx("tag")}>
-                                              <Glyph t={x.t} s={14} />
-                                              {x.t.name}
-                                              {x.f.due && !x.f.when
-                                                ? ", last day"
-                                                : ""}
-                                            </em>
-                                          }
-                                        />
-                                      ))}
-                                    </div>
-                                  </li>
-                                );
-                              })}
-                          </ol>
-                        </section>
-                      )}
-                      {sm && !!s.watch.length && (
-                        <section>
-                          <h3>Watching</h3>
-                          <ul className={cx("lines")}>
-                            {s.watch.map((w) => {
-                              const n = E.news(d, w, day);
+                      ) : productOf(x.t) && x.plan === undefined ? (
+                        <FirstSoon key={x.t.id} t={x.t} />
+                      ) : null,
+                    )}
+                    {firsts.some(
+                      (x) => x.plan || x.n || productOf(x.t),
+                    ) ? null : maker ? (
+                      <section className={cx("quiet")}>
+                        <h2>
+                          {yeses_.length
+                            ? "That’s all that needs you"
+                            : "Nothing needs you yet"}
+                        </h2>
+                        {locked > 0 && <p>{locked} more open as you go.</p>}
+                      </section>
+                    ) : (
+                      <Quiet d={d} day={day} some={!!yeses_.length} />
+                    )}
+                  </div>
+                  <div className={cx("lists")}>
+                    {(() => {
+                      const l = waits
+                        .filter((x) => SECTIONS[0]![1](x.o))
+                        .slice(0, 3);
+                      return (
+                        !!l.length && (
+                          <section>
+                            <h3>Heard back?</h3>
+                            <ul className={cx("lines")}>
+                              {l.map((x) => waitRow(x, "Heard back?"))}
+                            </ul>
+                          </section>
+                        )
+                      );
+                    })()}
+                    {asker && (
+                      <One
+                        d={d}
+                        t={asker}
+                        s={s}
+                        day={day}
+                        set={(a, v) => say_(asker, a, v)}
+                        go={() => {
+                          S((a) => ({ ...a, on: asker.id }));
+                          setTab("next");
+                          go("mine-" + asker.id);
+                        }}
+                      />
+                    )}
+                    {!!soonest.length && (
+                      <section>
+                        <h3>Coming up</h3>
+                        <ol className={cx("rail")}>
+                          {[...new Set(soonest.map((x) => x.at))]
+                            .map((at) => ({
+                              at,
+                              l: soonest.filter((x) => x.at === at),
+                            }))
+                            .map(({ at, l }) => {
+                              const n = Math.round(
+                                (Date.parse(at) - Date.parse(day)) / 864e5,
+                              );
                               return (
-                                <Line
-                                  key={w.kind + w.q}
-                                  badge={
-                                    <span className={cx("tile")}>
-                                      {w.org && d.marks[w.q] ? (
-                                        <img src={d.marks[w.q]} alt="" />
-                                      ) : (
-                                        <Eye size={20} weight="fill" />
-                                      )}
-                                    </span>
-                                  }
-                                  title={w.q}
-                                  open={() =>
-                                    toPlace(
-                                      w.kind,
-                                      w.org ? { org: w.q } : { q: w.q },
-                                    )
-                                  }
-                                  end={
-                                    <em className={cx("end")}>
-                                      {n.fresh.length
-                                        ? `${n.fresh.length} new`
-                                        : `${n.all.length} open`}
+                                <li key={at}>
+                                  <time>
+                                    <b>{say(at).split(" ")[1]}</b>
+                                    <small>{say(at).split(" ")[0]}</small>
+                                    <em>
+                                      {n === 1 ? "tomorrow" : `${n} days`}
                                     </em>
-                                  }
-                                />
+                                  </time>
+                                  <div className={cx("grid")}>
+                                    {l.map((x) => (
+                                      <FindTile
+                                        key={x.t.id + x.f.id}
+                                        d={d}
+                                        f={x.f}
+                                        on={rec?.id === x.f.id}
+                                        open={() => visit(x.f, x.t)}
+                                        tag={
+                                          <em className={cx("tag")}>
+                                            <Glyph t={x.t} s={14} />
+                                            {x.t.name}
+                                            {x.f.due && !x.f.when
+                                              ? ", last day"
+                                              : ""}
+                                          </em>
+                                        }
+                                      />
+                                    ))}
+                                  </div>
+                                </li>
                               );
                             })}
-                          </ul>
-                        </section>
-                      )}
-                      {!maker && !!news.length && (
-                        <section>
-                          <h3>
-                            New since yesterday
-                            <Tap
-                              look="lnk"
-                              onClick={() => {
-                                go("jobs");
-                                setFils({ jobs: { fresh: true } });
-                              }}
-                            >
-                              All {fresh}
-                            </Tap>
-                          </h3>
-                          <div className={cx("grid")}>
-                            {news.map((i) => (
-                              <JobTile
-                                key={i}
-                                d={d}
-                                i={i}
-                                town
-                                open={() => {
-                                  const f = E.record(
-                                    d,
-                                    whose("job", i),
-                                    "job",
-                                    i,
-                                    day,
-                                  );
-                                  if (f) {
-                                    visit(f, whose("job", i) || E.nobody);
-                                  }
-                                }}
-                              />
-                            ))}
-                          </div>
-                        </section>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {page === "mine" && mine && tab === "next" && fitPage && (
-                  <Fit
-                    key={mine.id}
-                    d={d}
-                    t={mine}
-                    s={s}
-                    day={day}
-                    set={(a, v) => say_(mine, a, v)}
-                    tile={(f) =>
-                      f.kind === "job" ? (
-                        <JobTile
-                          d={d}
-                          i={f.dot!.i}
-                          town
-                          on={rec?.id === f.id}
-                          open={() => visit(f, mine)}
-                        />
-                      ) : (
-                        <FindTile
-                          d={d}
-                          f={f}
-                          on={rec?.id === f.id}
-                          open={() => visit(f, mine)}
-                        />
-                      )
-                    }
-                    also={openings(mine.track === "work" ? JOBS : ASKS)}
-                    more={
-                      mine.track !== "work" &&
-                      !!nexts.filter((m) => m.get).length && (
-                        <section className={cx("howto")}>
-                          <h3>How to get one</h3>
-                          <ul className={cx("lines")}>
-                            {nexts
-                              .filter((m) => m.get)
-                              .slice(0, 4)
-                              .map((m) => (
-                                <li key={m.id}>
-                                  <a
-                                    href={m.get!.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    <b>{m.name}</b>
-                                    <small>{m.said}</small>
-                                  </a>
-                                  {!!m.gains.length && (
-                                    <em className={cx("end plus")}>
-                                      +{m.gains.length}
-                                    </em>
-                                  )}
-                                </li>
-                              ))}
-                          </ul>
-                        </section>
-                      )
-                    }
-                  />
-                )}
-                {page === "mine" &&
-                  mine &&
-                  tab === "next" &&
-                  !starting &&
-                  minePlan && (
-                    <div className={cx("ontop_")}>
-                      {planCard(mine, minePlan)}
-                    </div>
-                  )}
-                {page === "mine" && mine && tab === "next" && starting && (
-                  <Start
-                    first={
-                      minePlan ? (
-                        planCard(mine, minePlan)
-                      ) : productOf(mine) && minePlan === undefined ? (
-                        <FirstSoon t={mine} />
-                      ) : undefined
-                    }
-                    t={mine}
-                    list={openings()}
-                    pick={(k) =>
-                      change(mine.id, (x) =>
-                        k
-                          ? { ...K.shape(x, k), name: x.name }
-                          : { ...x, kin: undefined, have: [] },
-                      )
-                    }
-                    toggle={(p) => {
-                      const on = mine.have.includes(p);
-                      if (!on) {
-                        F?.ship(p);
-                      }
-                      change(mine.id, (x) => ({
-                        ...x,
-                        have: on
-                          ? x.have.filter((h) => h !== p)
-                          : [...x.have, p],
-                      }));
-                    }}
-                    done={() => {
-                      change(mine.id, (x) => ({ ...x, told: true }));
-                      go("today");
-                    }}
-                  />
-                )}
-                {page === "mine" &&
-                  mine &&
-                  tab === "next" &&
-                  !fitPage &&
-                  !starting &&
-                  (nexts.length ? (
-                    <div className={cx("two moves")}>
-                      <div>
-                        <h3>
-                          {mine.track === "work" ? "Get this" : "Do this"}
-                        </h3>
-                        <ul className={cx("parts")}>
-                          {nexts.map((m) => (
-                            <li key={m.id}>
-                              <Tap
-                                aria-pressed={cur?.id === m.id}
-                                onClick={() => {
-                                  setSel(m.id);
-                                  shut();
-                                }}
-                              >
-                                <span>
-                                  <b>{m.name}</b>
-                                  {cur?.id === m.id && <small>{m.said}</small>}
-                                </span>
-                                {!!m.gains.length && <em>+{m.gains.length}</em>}
-                              </Tap>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className={cx("acts")}>
-                          {cur && (
-                            <Tap
-                              look="btn"
-                              onClick={() =>
-                                done(
-                                  mine,
-                                  cur.id,
-                                  K.partsOf(mine).find((p) => p.id === cur.id)
-                                    ?.done || cur.name,
-                                )
-                              }
-                            >
-                              <Check size={20} weight="bold" />I have it
-                            </Tap>
-                          )}
-                          {cur?.get && (
-                            <a
-                              className={cx("btn soft")}
-                              href={cur.get.url}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              How to get it
-                              <ArrowUpRight size={18} weight="bold" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                      <div className={cx("lists")}>
-                        <section>
-                          <h3>
-                            {cur!.gains.length ? "This opens" : "Asks for it"}
-                          </h3>
-                          <div className={cx("grid")} key={cur!.id}>
-                            {(cur!.gains.length ? cur!.gains : wants_(cur!.id))
-                              .slice(0, 6)
-                              .map((f, i) => (
-                                <m.div
-                                  key={f.id}
-                                  initial={{ opacity: 0, y: 18 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  transition={{
-                                    delay: Math.min(i, 8) * 0.04,
-                                    ...spring,
-                                  }}
-                                >
-                                  <FindTile
-                                    d={d}
-                                    f={f}
-                                    on={rec?.id === f.id}
-                                    open={() => visit(f, mine)}
-                                  />
-                                </m.div>
-                              ))}
-                          </div>
-                        </section>
-                        {openings()}
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      {(mine.track === "hire" || !opened.length) && (
-                        <div className={cx("fin")}>
-                          <h2>
-                            {mine.track === "hire"
-                              ? "Say who you need"
-                              : "All of it is done"}
-                          </h2>
-                          {mine.track === "hire" &&
-                            opened.some((f) => f.kind === "post") && (
-                              <div className={cx("acts")}>
-                                <Tap
-                                  look="btn"
-                                  onClick={() =>
-                                    visit(
-                                      opened.find((f) => f.kind === "post")!,
-                                      mine,
-                                    )
-                                  }
-                                >
-                                  Write the job
-                                  <ArrowRight size={20} weight="bold" />
-                                </Tap>
-                              </div>
-                            )}
-                        </div>
-                      )}
-                      {openings()}
-                    </>
-                  ))}
-                {page === "mine" && mine && tab === "log" && (
-                  <>
-                    <RoomCard
-                      s={s}
-                      S={S}
-                      t={mine}
-                      day={day}
-                      show={() => hold(mine.id)}
-                    />
-                    <Log
-                      s={s}
-                      S={S}
-                      t={mine}
-                      day={day}
-                      copy={copy}
-                      telling={telling}
-                    />
-                  </>
-                )}
-                {page === "mine" && mine && tab === "page" && F && (
-                  <>
-                    <Share
-                      s={s}
-                      S={S}
-                      t={mine}
-                      day={day}
-                      me={s.me["your name"] || ""}
-                      make={share}
-                      copy={copy}
-                      tell={() => {
-                        setTab("log");
-                        setTelling(true);
-                      }}
-                    />
-                    {mine.track !== "work" && mine.track !== "hire" && (
-                      <section className={cx("hand")}>
-                        <h3>On paper</h3>
-                        <Sheet
-                          F={F}
-                          t={mine}
-                          body={body}
-                          yeses={yeses}
-                          done={(ok) =>
-                            setToast({
-                              text: ok ? "Saved" : "It didn’t save. Try again",
-                            })
-                          }
-                        />
+                        </ol>
                       </section>
                     )}
-                  </>
-                )}
-
-                {page === "waiting" &&
-                  (waits.length ? (
-                    <div className={cx("lists wide")}>
-                      {SECTIONS.map(([head, is]) => {
-                        const l = waits.filter((x) => is(x.o));
-                        return (
-                          !!l.length && (
-                            <section key={head}>
-                              <h3>{head}</h3>
-                              <ul className={cx("lines")}>
-                                {l.map((x) => waitRow(x, head))}
-                              </ul>
-                            </section>
-                          )
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className={cx("fin")}>
-                      <h2>Nothing’s out yet</h2>
-                      <div className={cx("acts")}>
-                        <Tap look="btn" onClick={() => go("today")}>
-                          See what’s open
-                          <ArrowRight size={20} weight="bold" />
-                        </Tap>
-                      </div>
-                    </div>
-                  ))}
-
-                {page === "agent" && (
-                  <AgentPage
-                    mid={
-                      (seeker || t) && (
-                        <Known
-                          t={(seeker || t)!}
-                          me={s.me}
-                          copy={copy}
-                          go={() => {
-                            const x = (seeker || t)!;
-                            setTab("next");
-                            go("mine-" + x.id);
-                          }}
-                        />
-                      )
-                    }
-                    top={
-                      !sm &&
-                      /app|open|game|device/.test(t?.kin ?? "") && (
-                        <Editor
-                          lines={term.length ? term : HELLO}
-                          run={termRun}
-                          tries={[
-                            ...(Y.seen(t).length ? ["git push"] : []),
-                            "anything for me?",
-                            "stuck on pricing",
-                            ...(maker
-                              ? [
-                                  "finished the first version",
-                                  "free events this weekend",
-                                ]
-                              : [
-                                  "welding jobs from $25 in Batavia",
-                                  "I have 5 years and a CDL",
-                                ]),
-                          ]}
-                        />
-                      )
-                    }
-                    copy={copy}
-                  />
-                )}
-                {place &&
-                  (() => {
-                    const p = {
-                      d,
-                      ids,
-                      fil,
-                      set: setF_,
-                      on:
-                        rec?.dot && E.recOf(rec) === kind
-                          ? rec.dot.i
-                          : undefined,
-                      day,
-                      sm,
-                      open: (i: number) => {
-                        const f = E.record(d, whose(kind, i), kind, i, day);
-                        if (f) {
-                          visit(f, whose(kind, i) || E.nobody);
-                        }
-                      },
-                    };
-                    return kind === "job" ? (
-                      <Jobs
-                        key={JSON.stringify({ ...eff, q: dq })}
-                        {...p}
-                        mine={fits}
-                      />
-                    ) : kind === "event" ? (
-                      <Week {...p} />
-                    ) : kind === "program" ? (
-                      <Money {...p} />
-                    ) : (
-                      <Places {...p} hover={setHov} />
-                    );
-                  })()}
-                {place && !ids.length && kind !== "program" && (
-                  <p className={cx("none")}>
-                    Nothing says that right now.
-                    {isOn && (
-                      <Tap look="btn soft" onClick={() => setFils({})}>
-                        Show everything
-                      </Tap>
+                    {!!s.watch.length && (
+                      <section>
+                        <h3>Watching</h3>
+                        <ul className={cx("lines")}>
+                          {s.watch.map((w) => {
+                            const n = E.news(d, w, day);
+                            return (
+                              <Line
+                                key={w.kind + w.q}
+                                badge={
+                                  <span className={cx("tile")}>
+                                    {w.org && d.marks[w.q] ? (
+                                      <img src={d.marks[w.q]} alt="" />
+                                    ) : (
+                                      <Eye size={20} weight="fill" />
+                                    )}
+                                  </span>
+                                }
+                                title={w.q}
+                                open={() =>
+                                  toPlace(
+                                    w.kind,
+                                    w.org ? { org: w.q } : { q: w.q },
+                                  )
+                                }
+                                end={
+                                  <em className={cx("end")}>
+                                    {n.fresh.length
+                                      ? `${n.fresh.length} new`
+                                      : `${n.all.length} open`}
+                                  </em>
+                                }
+                              />
+                            );
+                          })}
+                        </ul>
+                      </section>
                     )}
-                  </p>
-                )}
-              </div>
-              {place && (
-                <Strip
-                  k={kind}
-                  fil={eff}
+                    {!maker && !!news.length && (
+                      <section>
+                        <h3>
+                          New since yesterday
+                          <Tap
+                            look="lnk"
+                            onClick={() => {
+                              go("jobs");
+                              setFils({ jobs: { fresh: true } });
+                            }}
+                          >
+                            All {fresh}
+                          </Tap>
+                        </h3>
+                        <div className={cx("grid")}>
+                          {news.map((i) => (
+                            <JobTile
+                              key={i}
+                              d={d}
+                              i={i}
+                              town
+                              open={() => {
+                                const f = E.record(
+                                  d,
+                                  whose("job", i),
+                                  "job",
+                                  i,
+                                  day,
+                                );
+                                if (f) {
+                                  visit(f, whose("job", i) || E.nobody);
+                                }
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {page === "mine" && mine && tab === "next" && fitPage && (
+                <Fit
+                  key={mine.id}
                   d={d}
-                  copy={copy}
-                  mid={dock()}
-                  watch={
-                    dq && ids.length
-                      ? {
-                          on: watched(kind, dq),
-                          hit: () => eye({ kind, q: dq }),
-                        }
-                      : undefined
+                  t={mine}
+                  s={s}
+                  day={day}
+                  set={(a, v) => say_(mine, a, v)}
+                  tile={(f) =>
+                    f.kind === "job" ? (
+                      <JobTile
+                        d={d}
+                        i={f.dot!.i}
+                        town
+                        on={rec?.id === f.id}
+                        open={() => visit(f, mine)}
+                      />
+                    ) : (
+                      <FindTile
+                        d={d}
+                        f={f}
+                        on={rec?.id === f.id}
+                        open={() => visit(f, mine)}
+                      />
+                    )
+                  }
+                  also={openings(mine.track === "work" ? JOBS : ASKS)}
+                  more={
+                    mine.track !== "work" &&
+                    !!nexts.filter((m) => m.get).length && (
+                      <section className={cx("howto")}>
+                        <h3>How to get one</h3>
+                        <ul className={cx("lines")}>
+                          {nexts
+                            .filter((m) => m.get)
+                            .slice(0, 4)
+                            .map((m) => (
+                              <li key={m.id}>
+                                <a
+                                  href={m.get!.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  <b>{m.name}</b>
+                                  <small>{m.said}</small>
+                                </a>
+                                {!!m.gains.length && (
+                                  <em className={cx("end plus")}>
+                                    +{m.gains.length}
+                                  </em>
+                                )}
+                              </li>
+                            ))}
+                        </ul>
+                      </section>
+                    )
                   }
                 />
               )}
-              {!place && !(page === "mine" && tab !== "next") && (
-                <div className={cx("dockbar")}>{dock()}</div>
+              {page === "mine" &&
+                mine &&
+                tab === "next" &&
+                !starting &&
+                minePlan && (
+                  <div className={cx("ontop_")}>{planCard(mine, minePlan)}</div>
+                )}
+              {page === "mine" && mine && tab === "next" && starting && (
+                <Start
+                  first={
+                    minePlan ? (
+                      planCard(mine, minePlan)
+                    ) : productOf(mine) && minePlan === undefined ? (
+                      <FirstSoon t={mine} />
+                    ) : undefined
+                  }
+                  t={mine}
+                  list={openings()}
+                  pick={(k) =>
+                    change(mine.id, (x) =>
+                      k
+                        ? { ...K.shape(x, k), name: x.name }
+                        : { ...x, kin: undefined, have: [] },
+                    )
+                  }
+                  toggle={(p) => {
+                    const on = mine.have.includes(p);
+                    if (!on) {
+                      F?.ship(p);
+                    }
+                    change(mine.id, (x) => ({
+                      ...x,
+                      have: on ? x.have.filter((h) => h !== p) : [...x.have, p],
+                    }));
+                  }}
+                  done={() => {
+                    change(mine.id, (x) => ({ ...x, told: true }));
+                    go("today");
+                  }}
+                />
               )}
-            </section>
-          )}
-        </main>
+              {page === "mine" &&
+                mine &&
+                tab === "next" &&
+                !fitPage &&
+                !starting &&
+                (nexts.length ? (
+                  <div className={cx("two moves")}>
+                    <div>
+                      <h3>{mine.track === "work" ? "Get this" : "Do this"}</h3>
+                      <ul className={cx("parts")}>
+                        {nexts.map((m) => (
+                          <li key={m.id}>
+                            <Tap
+                              aria-pressed={cur?.id === m.id}
+                              onClick={() => {
+                                setSel(m.id);
+                                shut();
+                              }}
+                            >
+                              <span>
+                                <b>{m.name}</b>
+                                {cur?.id === m.id && <small>{m.said}</small>}
+                              </span>
+                              {!!m.gains.length && <em>+{m.gains.length}</em>}
+                            </Tap>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className={cx("acts")}>
+                        {cur && (
+                          <Tap
+                            look="btn"
+                            onClick={() =>
+                              done(
+                                mine,
+                                cur.id,
+                                K.partsOf(mine).find((p) => p.id === cur.id)
+                                  ?.done || cur.name,
+                              )
+                            }
+                          >
+                            <Check size={20} weight="bold" />I have it
+                          </Tap>
+                        )}
+                        {cur?.get && (
+                          <a
+                            className={cx("btn soft")}
+                            href={cur.get.url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            How to get it
+                            <ArrowUpRight size={18} weight="bold" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <div className={cx("lists")}>
+                      <section>
+                        <h3>
+                          {cur!.gains.length ? "This opens" : "Asks for it"}
+                        </h3>
+                        <div className={cx("grid")} key={cur!.id}>
+                          {(cur!.gains.length ? cur!.gains : wants_(cur!.id))
+                            .slice(0, 6)
+                            .map((f, i) => (
+                              <m.div
+                                key={f.id}
+                                initial={{ opacity: 0, y: 18 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  delay: Math.min(i, 8) * 0.04,
+                                  ...spring,
+                                }}
+                              >
+                                <FindTile
+                                  d={d}
+                                  f={f}
+                                  on={rec?.id === f.id}
+                                  open={() => visit(f, mine)}
+                                />
+                              </m.div>
+                            ))}
+                        </div>
+                      </section>
+                      {openings()}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {(mine.track === "hire" || !opened.length) && (
+                      <div className={cx("fin")}>
+                        <h2>
+                          {mine.track === "hire"
+                            ? "Say who you need"
+                            : "All of it is done"}
+                        </h2>
+                        {mine.track === "hire" &&
+                          opened.some((f) => f.kind === "post") && (
+                            <div className={cx("acts")}>
+                              <Tap
+                                look="btn"
+                                onClick={() =>
+                                  visit(
+                                    opened.find((f) => f.kind === "post")!,
+                                    mine,
+                                  )
+                                }
+                              >
+                                Write the job
+                                <ArrowRight size={20} weight="bold" />
+                              </Tap>
+                            </div>
+                          )}
+                      </div>
+                    )}
+                    {openings()}
+                  </>
+                ))}
+              {page === "mine" && mine && tab === "log" && (
+                <>
+                  <RoomCard
+                    s={s}
+                    S={S}
+                    t={mine}
+                    day={day}
+                    show={() => hold(mine.id)}
+                  />
+                  <Log
+                    s={s}
+                    S={S}
+                    t={mine}
+                    day={day}
+                    copy={copy}
+                    telling={telling}
+                  />
+                  <Known
+                    t={mine}
+                    me={s.me}
+                    copy={copy}
+                    go={() => setTab("next")}
+                  />
+                </>
+              )}
+              {page === "mine" && mine && tab === "page" && F && (
+                <>
+                  <Share
+                    s={s}
+                    S={S}
+                    t={mine}
+                    day={day}
+                    me={s.me["your name"] || ""}
+                    make={share}
+                    copy={copy}
+                    tell={() => {
+                      setTab("log");
+                      setTelling(true);
+                    }}
+                  />
+                  {mine.track !== "work" && mine.track !== "hire" && (
+                    <section className={cx("hand")}>
+                      <h3>On paper</h3>
+                      <Sheet
+                        F={F}
+                        t={mine}
+                        body={body}
+                        yeses={yeses}
+                        done={(ok) =>
+                          setToast({
+                            text: ok ? "Saved" : "It didn’t save. Try again",
+                          })
+                        }
+                      />
+                    </section>
+                  )}
+                </>
+              )}
+
+              {page === "waiting" &&
+                (waits.length ? (
+                  <div className={cx("lists wide")}>
+                    {SECTIONS.map(([head, is]) => {
+                      const l = waits.filter((x) => is(x.o));
+                      return (
+                        !!l.length && (
+                          <section key={head}>
+                            <h3>{head}</h3>
+                            <ul className={cx("lines")}>
+                              {l.map((x) => waitRow(x, head))}
+                            </ul>
+                          </section>
+                        )
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className={cx("fin")}>
+                    <h2>Nothing’s out yet</h2>
+                    <div className={cx("acts")}>
+                      <Tap look="btn" onClick={() => go("today")}>
+                        See what’s open
+                        <ArrowRight size={20} weight="bold" />
+                      </Tap>
+                    </div>
+                  </div>
+                ))}
+
+              {place &&
+                (() => {
+                  const p = {
+                    d,
+                    ids,
+                    fil,
+                    set: setF_,
+                    on:
+                      rec?.dot && E.recOf(rec) === kind ? rec.dot.i : undefined,
+                    day,
+                    sm,
+                    open: (i: number) => {
+                      const f = E.record(d, whose(kind, i), kind, i, day);
+                      if (f) {
+                        visit(f, whose(kind, i) || E.nobody);
+                      }
+                    },
+                  };
+                  return kind === "job" ? (
+                    <Jobs
+                      key={JSON.stringify({ ...eff, q: dq })}
+                      {...p}
+                      mine={fits}
+                    />
+                  ) : kind === "event" ? (
+                    <Week {...p} />
+                  ) : kind === "program" ? (
+                    <Money {...p} />
+                  ) : (
+                    <Places {...p} hover={setHov} />
+                  );
+                })()}
+              {place && !ids.length && kind !== "program" && (
+                <p className={cx("none")}>
+                  Nothing says that right now.
+                  {isOn && (
+                    <Tap look="btn soft" onClick={() => setFils({})}>
+                      Show everything
+                    </Tap>
+                  )}
+                </p>
+              )}
+            </div>
+            {place && (
+              <Strip
+                k={kind}
+                fil={eff}
+                d={d}
+                copy={copy}
+                mid={dock}
+                watch={
+                  dq && ids.length
+                    ? {
+                        on: watched(kind, dq),
+                        hit: () => eye({ kind, q: dq }),
+                      }
+                    : undefined
+                }
+              />
+            )}
+            {!place && !(page === "mine" && tab !== "next") && (
+              <div className={cx("dockbar")}>{dock}</div>
+            )}
+          </section>
+        </div>
         <AnimatePresence>
           {top_ && (
             <m.aside
@@ -2910,7 +2438,6 @@ export function App({ d, day, first, save, account, share }: AppProps) {
             </m.aside>
           )}
         </AnimatePresence>
-        {sm && page !== "home" && foot}
         <AnimatePresence>
           {held && s.things.some((x) => x.id === held) && (
             <RoomShow

@@ -1,6 +1,10 @@
-import PATHS from "./icons.json";
+let paths = new Map<string, string>();
 
-const paths = new Map(Object.entries(PATHS));
+/** The outlines arrive with everything open in Buffalo (`client.ts`). */
+export const drawIconsFrom = (icons: Readonly<Record<string, string>>) => {
+  paths = new Map(Object.entries(icons));
+};
+
 /** The outline the sky and a tile draw for an icon's name. */
 export const iconPath = (name: string): string =>
-  paths.get(name) || PATHS.Lightbulb;
+  paths.get(name) ?? paths.get("Lightbulb") ?? "";

@@ -12,13 +12,12 @@
 .title {
   margin: 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-hero);
-  font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
 }
 
 .ledger {
@@ -61,11 +60,12 @@
 
 .stampDay {
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-title);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-page);
   line-height: var(--leading-snug);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
 }
 
 .stampMonth {

@@ -10,8 +10,7 @@ import {
   filterStripClass,
 } from "@/components/patterns/IndexFilters";
 import {
-  PageCrumbs,
-  SourceStamp,
+  PageCover,
   type SourceStampProps,
 } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
@@ -35,15 +34,48 @@ const ONLY_CHIPS = [
   ["free", "Free"],
 ] as const;
 
-/** The page bar, the chips and the line that counts what is shown. */
+/** The page's cover: its name, what it is for and the week's numbers. */
 export function WeekHead({
+  shown,
+  query,
+  calendarPath,
+  mapPath,
+  stamp,
+}: {
+  shown: ShownWeek;
+  query: string | null;
+  calendarPath: string;
+  mapPath: string;
+  stamp: SourceStampProps | undefined;
+}) {
+  return (
+    <PageCover
+      crumbs={[{ label: "Buffalo Projects", href: "/" }]}
+      title={
+        query === null ? "Events in Buffalo" : `Events matching “${query}”`
+      }
+      summary="Worth leaving the house for."
+      stamp={stamp}
+      figures={shown.figures.map((figure) => ({
+        label: figure.label,
+        value: figure.value.toLocaleString("en-US"),
+      }))}
+      actions={
+        <>
+          <Link href={mapPath}>Map</Link>
+          <a href={calendarPath}>Add to calendar</a>
+        </>
+      }
+    />
+  );
+}
+
+/** The chips and the line that counts what is shown, on top of the week. */
+export function WeekTools({
   shown,
   state: { only, setOnly, when, setWhen, query },
   clock,
   weekStart,
-  calendarPath,
-  mapPath,
-  stamp,
   newCount,
 }: {
   shown: ShownWeek;
@@ -51,9 +83,6 @@ export function WeekHead({
   clock: WeekNow;
   /** The Monday of a week still to come; null for the week from today. */
   weekStart: string | null;
-  calendarPath: string;
-  mapPath: string;
-  stamp: SourceStampProps | undefined;
   newCount: number;
 }) {
   const { filtered, period, span } = shown;
@@ -62,97 +91,75 @@ export function WeekHead({
     clock.next === null ? null : `next ${clock.next.toLocaleLowerCase()}`,
   ].filter(Boolean);
   return (
-    <>
-      <PageCrumbs
-        crumbs={[{ label: "Buffalo Projects", href: "/" }]}
-        title={
-          query === null ? "Events in Buffalo" : `Events matching “${query}”`
-        }
-        figures={shown.figures.map((figure) => ({
-          label: figure.label,
-          value: figure.value.toLocaleString("en-US"),
-        }))}
-        actions={
-          <>
-            <Link href={mapPath}>Map</Link>
-            <a href={calendarPath}>Add to calendar</a>
-          </>
-        }
-      />
-      <header className={styles["head"]}>
-        <div className={styles["lede"]}>
-          <p className={styles["voice"]}>Worth leaving the house for.</p>
-          {stamp ? <SourceStamp {...stamp} /> : null}
-        </div>
-        <div className={cn(filterStripClass, styles["show"])}>
-          <div role="group" aria-label="When" className={styles["chips"]}>
-            {weekStart === null ? (
-              WHEN_CHIPS.map(([value, label]) => (
-                <Button
-                  variant="surface"
-                  key={label}
-                  type="button"
-                  className={filterChipClass}
-                  aria-pressed={when === value}
-                  onClick={() => setWhen(value)}
-                >
-                  {label}
-                </Button>
-              ))
-            ) : (
-              <>
-                <Link href={eventsHref({ only })} className={filterChipClass}>
-                  This week
-                </Link>
-                <Link
-                  href={eventsHref({ week: weekStart, only })}
-                  className={filterChipClass}
-                  aria-current="page"
-                >
-                  {sentence(shown.weekOf)}
-                </Link>
-              </>
-            )}
-          </div>
-          <div role="group" aria-label="Show" className={styles["chips"]}>
-            {ONLY_CHIPS.map(([value, label]) => (
+    <div className={styles["head"]}>
+      <div className={cn(filterStripClass, styles["show"])}>
+        <div role="group" aria-label="When" className={styles["chips"]}>
+          {weekStart === null ? (
+            WHEN_CHIPS.map(([value, label]) => (
               <Button
                 variant="surface"
                 key={label}
                 type="button"
                 className={filterChipClass}
-                aria-pressed={only === value}
-                onClick={() => setOnly(value)}
+                aria-pressed={when === value}
+                onClick={() => setWhen(value)}
               >
                 {label}
               </Button>
-            ))}
-            {newCount > 0 ? (
-              <Link href="/events?new=1" className={filterChipClass}>
-                New this week <span>{newCount.toLocaleString("en-US")}</span>
+            ))
+          ) : (
+            <>
+              <Link href={eventsHref({ only })} className={filterChipClass}>
+                This week
               </Link>
-            ) : null}
-          </div>
-          {query === null ? null : (
-            <SaveSearchButton worded query={query} layers={EVENT_LAYER} />
+              <Link
+                href={eventsHref({ week: weekStart, only })}
+                className={filterChipClass}
+                aria-current="page"
+              >
+                {sentence(shown.weekOf)}
+              </Link>
+            </>
           )}
         </div>
-        <p className={styles["figure"]}>
-          {/* Only the count is announced: the clock below changes each minute. */}
-          <span aria-live="polite">
-            {filtered
-              ? `${shown.total.toLocaleString("en-US")} of ${shown.listed.toLocaleString("en-US")} `
-              : ""}
-            {/* A later week's chip already names it: only its days are left. */}
-            {weekStart !== null && !filtered
-              ? span
-              : `${filtered ? period : sentence(period)} · ${span}`}
-          </span>
-          {nowNext.length > 0 ? (
-            <span className={styles["nowNext"]}>{nowNext.join(" · ")}</span>
+        <div role="group" aria-label="Show" className={styles["chips"]}>
+          {ONLY_CHIPS.map(([value, label]) => (
+            <Button
+              variant="surface"
+              key={label}
+              type="button"
+              className={filterChipClass}
+              aria-pressed={only === value}
+              onClick={() => setOnly(value)}
+            >
+              {label}
+            </Button>
+          ))}
+          {newCount > 0 ? (
+            <Link href="/events?new=1" className={filterChipClass}>
+              New this week <span>{newCount.toLocaleString("en-US")}</span>
+            </Link>
           ) : null}
-        </p>
-      </header>
-    </>
+        </div>
+        {query === null ? null : (
+          <SaveSearchButton worded query={query} layers={EVENT_LAYER} />
+        )}
+      </div>
+      <p className={styles["figure"]}>
+        {/* Only the count is announced: the clock below changes each minute. */}
+        <span aria-live="polite">
+          {filtered
+            ? `${shown.total.toLocaleString("en-US")} of ${shown.listed.toLocaleString("en-US")} `
+            : ""}
+          {/* A later week's chip already names it: only its days are left. */}
+          {weekStart !== null && !filtered
+            ? span
+            : `${filtered ? period : sentence(period)} · ${span}`}
+        </span>
+        {nowNext.length > 0 ? (
+          <span className={styles["nowNext"]}>{nowNext.join(" · ")}</span>
+        ) : null}
+      </p>
+    </div>
   );
 }

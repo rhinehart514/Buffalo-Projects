@@ -1,75 +1,11 @@
-/* /projects signed out: one question in one centred column and the sentence
-   field, with nothing above it (the photo sits on home only, DESIGN.md
-   rule 10); once typed, the sentence becomes the headline over the email that
-   keeps it. */
+/* /projects signed out: one question and its field on the night, then the
+   other ways in on the sheet. */
 .page {
-  padding-bottom: var(--page-bottom);
-  background: var(--color-canvas);
   color: var(--color-ink);
 }
 
-/* The field is the hero: with no bar or picture above it, the question
-   starts a step down the pane, as Vercel's /new does. */
-.column {
+.column > * {
   max-width: var(--container-prose);
-  margin: 0 auto;
-  padding: calc(var(--spacing) * 12) var(--page-gutter) 0;
-  box-sizing: content-box;
-}
-
-/* The sentence and its button share one 52px shell, raised like a card. */
-.ask {
-  border: 1px solid transparent;
-  display: flex;
-  height: 52px;
-  align-items: center;
-  gap: calc(var(--spacing) * 1);
-  margin-top: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 1.5);
-  border-radius: var(--radius-menu);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow var(--duration-micro) var(--ease-out);
-}
-
-.ask:focus-within {
-  box-shadow: var(--shadow-card), var(--shadow-focus);
-}
-
-.said {
-  height: 100%;
-  min-width: 0;
-  flex: 1;
-  padding: 0 calc(var(--spacing) * 3);
-  border: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: var(--text-lede);
-  outline: none;
-}
-
-.said::placeholder {
-  color: var(--color-ink-3);
-}
-
-/* A phone: the button drops under the sentence, and the top bar already
-   sits above the question. */
-@media (max-width: 639px) {
-  .column {
-    padding-top: var(--page-top);
-  }
-
-  .ask {
-    height: auto;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .said {
-    flex: none;
-    height: 42px;
-  }
 }
 
 /* What is open in Buffalo, a section below the question. */

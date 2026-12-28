@@ -32,7 +32,6 @@ const ANSWERED_FAMILIES = new Map([
   ["/sell", "not found until FIRST_SALE_OPEN is set"],
   ["/organizations/[slug]/claim", "noindex, a form"],
   ["/organizations/[slug]/corrections", "noindex, a form"],
-  ["/new/[[...path]]", "noindex, and not found until WHOLE_APP_OPEN is set"],
   ["/s/[token]", "noindex, a private link"],
 ]);
 

@@ -68,7 +68,7 @@ export const LOOK: Record<
   },
   money: {
     color: "var(--sky-blue-82)",
-    name: "Money",
+    name: "Funding",
     icon: CurrencyDollar,
     yes: "See what they ask",
   },
@@ -104,16 +104,11 @@ export const LOOK: Record<
   },
 };
 export const REC: [Rec, string][] = [
-    ["job", "Jobs"],
-    ["event", "Events"],
-    ["program", "Money"],
-    ["place", "Places to sell"],
-  ],
-  EX = [
-    "I make hot sauce",
-    "Looking for a welding job, no nights",
-    "I play in a band",
-  ];
+  ["job", "Jobs"],
+  ["event", "Events"],
+  ["program", "Funding"],
+  ["place", "Places to sell"],
+];
 export const say = (d: string) =>
     new Date(d + "T12:00").toLocaleDateString("en-US", {
       month: "short",

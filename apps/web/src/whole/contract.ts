@@ -1,3 +1,4 @@
+import type { Opening } from "@/intent/officialPages";
 import type { BuffaloRows, FundingRow } from "@/intent/rows";
 
 /**
@@ -209,6 +210,8 @@ export type Kind = {
 export interface Data extends BuffaloRows {
   funding: Program[];
   rules: Rule[];
+  /** Hand-checked openings for a kind of project (model/openings.json). */
+  openings: readonly Opening[];
   /** Each kind's record ids, and where each sits in its list. */
   ix: Record<RecordKind, { ids: string[]; at: Map<string, number> }>;
   /** Each job's title, lower case, to match words against. */

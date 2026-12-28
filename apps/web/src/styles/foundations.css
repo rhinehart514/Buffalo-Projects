@@ -1,11 +1,10 @@
 /*
   Buffalo Projects foundations: the only place a design value is written.
-  Light only, Linear's geometry (Jacob, 2026-12-14). Cal Sans for names
-  and numbers, Geist for everything read or pressed and for labels, Geist
-  Mono for figures in a column. Surfaces are flat: a 1px
-  hairline draws every edge, small radii, and only things that float
-  (menus, popovers, drawers, modals, toasts) cast a shadow. Buffalo Blue is
-  the action and the live signal.
+  Light only. Every page is a white sheet over a city night: the night holds
+  the sidebar and the page's name, the sheet holds what you came to read.
+  Plates on the sheet are soft fills, never outlines, and only things that
+  float (menus, drawers, modals, toasts) cast a shadow. Geist throughout.
+  Buffalo Blue is the action and the live signal.
 
   The namespace resets below remove Tailwind's default palette, type scale,
   radii, shadows and easings, so a class either names a value from this file
@@ -17,28 +16,32 @@
   /* Color */
   --color-*: initial;
 
-  /* No light gray fills (Jacob, 2026-12-15: "i absolutely hate the light
-     gray look on things"). Every surface is white and a hairline draws its
-     edge; hover and selected take a faint Buffalo Blue, never gray. */
-  --color-canvas: oklch(100% 0 0); /* #FFFFFF page ground */
-  --color-card: oklch(100% 0 0); /* #FFFFFF raised surface */
+  /* Never gray: every surface is white or a Buffalo Blue so pale it reads
+     as paper, and hover is one step deeper. */
+  --color-canvas: oklch(100% 0 89.9); /* #FFFFFF the sheet */
+  --color-card: oklch(
+    98.1% 0.009 258.3
+  ); /* #F5F9FF a soft plate on the sheet: a fill, never an outline */
   --color-well: oklch(
+    98.1% 0.009 258.3
+  ); /* #F5F9FF boxed data, fields, quiet buttons */
+  --color-hover: oklch(95% 0.022 260.7); /* #E6EFFE hovered and selected */
+  --color-raised: oklch(
     100% 0 0
-  ); /* #FFFFFF boxed data: always with a --color-line edge */
-  --color-hover: oklch(
-    97% 0.014 254.6
-  ); /* #EFF6FF row hover and selected: a blue tint, never gray */
-  --color-scrim: oklch(14.1% 0.004 286 / 32%); /* behind drawers and modals */
+  ); /* #FFFFFF what floats, and a thumb in its track */
+  --color-scrim: oklch(
+    17% 0.056 266 / 52%
+  ); /* the night behind drawers and modals */
 
-  --color-ink: oklch(14.1% 0.004 286); /* #09090B titles and values */
-  --color-ink-2: oklch(44.2% 0.015 286); /* #52525B body and one-liners */
+  --color-ink: oklch(20.6% 0.061 266); /* #0A1533 titles and values */
+  --color-ink-2: oklch(49.1% 0.053 266.8); /* #53607F body and one-liners */
   --color-ink-3: oklch(
-    52.8% 0.014 286
-  ); /* #6A6A73 handles, times, counts; 4.5:1 on every surface, hover included */
+    52.4% 0.051 265.2
+  ); /* #5C6A88 times and counts; 4.5:1 on every surface, hover included */
   --color-inverse: oklch(100% 0 0); /* text on blue and ink fills */
   --color-glyph: oklch(
-    37% 0.012 286
-  ); /* #3F3F46 counted days in a chart glyph */
+    39.5% 0.072 264.9
+  ); /* #33456D counted days in a chart glyph */
 
   --color-brand: oklch(
     71.9% 0.139 247
@@ -49,20 +52,22 @@
   ); /* #78350F a face with no photo */
 
   --color-line: oklch(
-    92% 0.004 286.3
-  ); /* #E4E4E7 dividers, inputs, rows, card edges (canvas) */
+    92.2% 0.027 260.3
+  ); /* #DBE6F8 the rule between two rows */
   --color-outline: oklch(0% 0 0 / 10%); /* the 1px edge inside a photo */
   --color-line-strong: oklch(
-    87.1% 0.005 286.3
-  ); /* #D4D4D8 dividers that must hold, hover edges */
+    84.5% 0.054 261.6
+  ); /* #B9CDF0 a rule that must hold, a hovered edge */
   --color-line-active: oklch(57.3% 0.214 258 / 30%); /* selected row */
 
   --color-action: oklch(57.3% 0.214 258); /* #0070F3 primary buttons */
   --color-action-hover: oklch(51.7% 0.188 258); /* #0062D1 */
   --color-action-pressed: oklch(46.9% 0.172 258); /* #0055B8 */
-  --color-link: oklch(53.8% 0.203 258); /* #0066E0 links and live text */
+  --color-link: oklch(
+    46.8% 0.194 261.1
+  ); /* #0A4FC4 links, live words and quiet buttons */
   --color-link-soft: oklch(
-    53.8% 0.203 258 / 40%
+    46.8% 0.194 261 / 40%
   ); /* the dotted underline under a number that opens */
   --color-live: oklch(
     62.4% 0.206 255
@@ -81,9 +86,7 @@
   --color-error-tint: oklch(95.7% 0.018 17.5); /* #FDECEC */
   --color-error-line: oklch(57.7% 0.215 27 / 22%);
 
-  --color-heat-0: oklch(
-    94% 0.004 286
-  ); /* #EBEBEE an empty heat cell, a telemetry baseline */
+  --color-heat-0: oklch(95% 0.022 260.7); /* #E6EFFE an empty heat cell */
   --color-heat-1: oklch(62.4% 0.206 255 / 16%);
   --color-heat-2: oklch(62.4% 0.206 255 / 32%);
   --color-heat-3: oklch(62.4% 0.206 255 / 48%);
@@ -96,52 +99,50 @@
 
   /* Type */
   --font-*: initial;
-  /* Cal Sans for names, titles and numbers, Geist for everything read,
-     Geist Mono for figures in a column. */
+  /* Geist for everything a person reads; titles are the same face, larger
+     and tighter. Geist Mono for figures in a column. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    var(--font-cal-sans), "Cal Sans Fallback", var(--font-geist), ui-sans-serif,
-    sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --text-*: initial;
-  /* Linear's interface scale (Jacob, 2026-12-15): 13px for everything
-     pressed and scanned, 15 for running text, display sizes tracked tight. */
-  --text-micro: 0.75rem; /* 12 labels, sentence case */
+  --text-micro: 0.8125rem; /* 13 labels, sentence case */
   --text-micro--line-height: 1.35;
   --text-micro--letter-spacing: 0em;
-  --text-meta: 0.75rem; /* 12 metadata and tags */
+  --text-meta: 0.8125rem; /* 13 metadata and tags */
   --text-meta--line-height: 1.35;
-  --text-control: 0.8125rem; /* 13 buttons, controls, technical strings */
+  --text-control: 0.875rem; /* 14 buttons, controls, crumbs */
   --text-control--line-height: 1.3;
-  --text-body: 0.8125rem; /* 13 rows, cells, one-liners: what is scanned */
+  --text-body: 0.9375rem; /* 15 rows, cells, one-liners: what is scanned */
   --text-body--line-height: 1.5;
-  --text-read: 0.9375rem; /* 15 running text: paragraphs, guides, answers */
+  --text-read: 1.0625rem; /* 17 running text: paragraphs, guides, answers */
   --text-read--line-height: 1.6;
-  --text-title: 0.9375rem; /* 15 display section and card titles */
+  --text-title: 1.125rem; /* 18 section and card titles */
   --text-title--line-height: 1.3;
-  --text-title--letter-spacing: -0.012em;
-  --text-number: 1.5rem; /* 24 display hero numbers */
+  --text-title--letter-spacing: -0.02em;
+  --text-number: 1.75rem; /* 28 figures */
   --text-number--line-height: 1.1;
-  --text-number--letter-spacing: -0.02em;
-  --text-heading: 1.25rem;
+  --text-number--letter-spacing: -0.035em;
+  --text-heading: 1.375rem; /* 22 */
   --text-heading--line-height: 1.3;
-  --text-page: 1.5rem; /* 24 display page titles */
+  --text-page: 1.75rem; /* 28 a heading on the sheet */
   --text-page--line-height: 1.2;
-  --text-page--letter-spacing: -0.02em;
-  --text-lede: 0.9375rem; /* 15 the lede under a display heading */
+  --text-page--letter-spacing: -0.035em;
+  --text-lede: 1.125rem; /* 18 the line under a page's name */
   --text-lede--line-height: 1.55;
-  --text-hero: 2rem; /* 32 display */
+  --text-hero: clamp(2.25rem, 4.2vw, 4rem); /* a page's name on the night */
   --text-popup-row: 0.875rem; /* 14 rows and buttons in the What's new pop-up, as drawn */
   --text-popup-lead: 1.125rem; /* 18 the lead change in the pop-up */
   --text-popup-title: 1.75rem; /* 28 the pop-up's title */
-  --text-hero--line-height: 1.1;
-  --text-hero--letter-spacing: -0.025em;
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.045em;
+  --text-poster: clamp(3.75rem, 7vw, 7.5rem); /* home's three words */
+  --text-poster--line-height: 0.98;
+  --text-poster--letter-spacing: -0.055em;
 
   --font-weight-*: initial;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 600; /* Geist only: Cal Sans ships one weight */
+  --font-weight-semibold: 600;
 
   --leading-*: initial;
   --leading-tight: 1.1;
@@ -150,27 +151,29 @@
   --leading-body: 1.5;
 
   --tracking-*: initial;
-  --tracking-display: -0.02em;
+  --tracking-display: -0.03em;
   --tracking-normal: 0em;
   --tracking-micro: 0em;
 
   /* Shape */
   --radius-*: initial;
   --radius-mark: 2px; /* data marks: heat cells, bars, a swatch, a diagram unit, a bullet's track */
-  --radius-tag: 4px; /* tags, badges, pills inside controls */
-  --radius-control: 6px; /* buttons, inputs, menu items */
-  --radius-well: 8px; /* wells, inner panels, tab list: 4px thumbs at 4px */
-  --radius-menu: 10px; /* menus, popovers: 4px items at 6px */
-  --radius-card: 10px; /* cards, modals */
-  --radius-pill: 9999px; /* avatars, dots, a switch, a grab bar, progress lines; never a control */
+  --radius-tag: 8px; /* tags, badges, pills inside controls */
+  --radius-control: 12px; /* buttons, inputs, menu items */
+  --radius-well: 14px; /* wells, inner panels, tab list: 4px thumbs at 4px */
+  --radius-menu: 18px; /* menus, popovers: 4px items at 6px */
+  --radius-card: 18px; /* cards, modals */
+  --radius-pill: 9999px; /* buttons, chips, avatars, dots, switches */
 
   --shadow-*: initial;
-  --shadow-card: 0 0 0 1px var(--color-line); /* cards: a hairline, no lift */
-  --shadow-card-hover: 0 0 0 1px var(--color-line-strong); /* a card that opens something, hovered */
+  --shadow-card: 0 0 0 1px transparent; /* a plate is its fill: no hairline, no lift */
+  --shadow-card-hover: 0 0 0 2px var(--color-line-strong); /* a card that opens something, hovered */
   --shadow-float:
-    0 0 0 1px oklch(0% 0 0 / 8%), 0 4px 16px oklch(0% 0 0 / 8%); /* menus, popovers, drawers, modals, toasts */
+    0 0 0 1px oklch(20.6% 0.061 266 / 6%),
+    0 16px 48px oklch(17% 0.056 266 / 22%); /* menus, popovers, drawers, modals, toasts */
   --shadow-stack:
-    0 1px 2px oklch(0% 0 0 / 5%), 0 8px 24px oklch(0% 0 0 / 8%); /* a card in a pile: lift, no hairline (Needs you deck) */
+    0 1px 2px oklch(20.6% 0.061 266 / 5%),
+    0 12px 32px oklch(20.6% 0.061 266 / 10%); /* a card in a pile: lift, no hairline (Needs you deck) */
   --shadow-knob: 0 1px 2px oklch(0% 0 0 / 15%); /* switch knob */
   --shadow-focus:
     0 0 0 1px var(--color-action), 0 0 0 4px oklch(62.4% 0.206 255 / 25%); /* :focus-visible */
@@ -293,15 +296,6 @@
   --duration-settle: 220ms; /* drawer and modal enter, with --ease-settle */
   --duration-exit: 120ms; /* drawer and menu close, with --ease-exit */
   --duration-stagger: 40ms; /* between siblings arriving together */
-}
-
-/* Values with no Tailwind namespace. */
-:root {
-  --duration-micro: 120ms; /* hover, press, focus */
-  --duration-snap: 160ms; /* press, pill switch, with --ease-snap */
-  --duration-settle: 220ms; /* drawer and modal enter, with --ease-settle */
-  --duration-exit: 120ms; /* drawer and menu close, with --ease-exit */
-  --duration-stagger: 40ms; /* between siblings arriving together */
   --duration-stagger-row: 24ms; /* chart rows drawing in on load */
   --duration-stagger-glyph: 2ms; /* glyphs in one chart drawing in on load */
   --duration-draw: 180ms; /* a chart drawing in once on load */
@@ -312,14 +306,13 @@
      (a breathing ring, a live dot, a loader); slower beats are multiples. */
   --duration-ambient: 2s;
 
-  --size-tag: 24px;
+  --size-tag: 28px;
   --leading-action: 24px; /* a button's line: with its padding it sets the height */
-  --size-control: 32px;
-  --size-input: 36px;
-  --size-cta: 40px;
+  --size-control: 40px;
+  --size-input: 44px;
+  --size-cta: 48px;
   --size-touch: 44px;
-  --size-row: 40px; /* a table row: shadcn TableHead h-10 (2026-12-11) */
-  --size-header: 48px; /* the page bar under the shell: shadcn --header-height */
+  --size-row: 48px; /* a table row */
 
   /* The smallest type a field may have on a touch screen: below it iOS
      zooms the page on focus. Pixels: it is iOS's fixed threshold, not a
@@ -333,12 +326,16 @@
      2026-12-03: every page title starts on the gutter, never centred.
      2026-12-11: Linear's frame at shadcn's scale, the dashboard block's
      px-4 lg:px-6 and gap-4 md:gap-6. */
-  --page-gutter: clamp(1rem, 2vw, 1.5rem); /* 16 on a phone, 24 from 1200 */
-  --page-top: clamp(1rem, 2vw, 1.5rem); /* under the page bar */
+  --page-gutter: clamp(
+    1.25rem,
+    2.4vw,
+    2.5rem
+  ); /* 20 on a phone, 40 from 1660 */
+  --page-top: clamp(1.25rem, 2vw, 2rem); /* the sheet's own top */
   --page-bottom: 4rem; /* below the last section */
   --page-rail: var(--container-rail); /* 320 side column, from 1024 */
-  --page-rail-gap: 1.5rem; /* between the column and the rail */
-  --page-section: 2rem; /* between one section of a page and the next */
+  --page-rail-gap: 2.5rem; /* between the column and the rail */
+  --page-section: 2.75rem; /* between one section of a page and the next */
   --page-measure: calc(70 * var(--ch)); /* longest line of running text */
   --page-max: var(--container-page); /* the frame stops growing */
 
@@ -347,11 +344,6 @@
      rewrapped, moving everything under it. Measures written as
      calc(35 * var(--ch)) hold from the first frame. */
   --ch: 0.663em; /* Geist */
-  --ch-display: 0.614em; /* Cal Sans */
-  /* Cal Sans's own word space is 0.15em, drawn for 32px titles; at 13 and
-     15 it runs names together ("MakeaHolidayCard!"). This brings it to
-     Geist's 0.25em. */
-  --word-spacing-display: 0.1em;
 
   --z-rail: 10; /* sticky rail and header */
   --z-popover: 20;
@@ -360,12 +352,10 @@
   --z-toast: 50;
 }
 
-/* The new app (src/whole), from the direction Jacob picked on 2026-12-24: a
-   city sky in Buffalo Blue, white paper over it, one soft colour per kind of
-   thing. These are its values; src/whole/whole.module.css only reads them.
-   Colours are named for their family and OKLCH lightness. Amber is a spark on
-   the city lights, never a surface. The washes are the sky itself: the one
-   place a blue gradient belongs. */
+/* The night and its colours, one soft colour per kind of thing. Named for
+   their family and OKLCH lightness. Amber is a spark on the city lights,
+   never a surface. The washes are the sky itself: the one place a blue
+   gradient belongs. */
 :root {
   --sky-amber-22: #241a00;
   --sky-amber-35: #4c3700;
@@ -544,21 +534,6 @@
 /* Reduced motion keeps these durations: fades and color changes still ease.
    What it drops is travel, in globals.css. */
 
-/* next/font has no metrics for Cal Sans, so it ships no matched fallback and
-   every heading reflowed when the face arrived (names wrapped to two lines,
-   then snapped to one). Arial sized to Cal Sans's own metrics holds each line
-   where Cal Sans will put it. Generated with Capsize from the latin woff2
-   (unitsPerEm 1000, ascent 1000, descent -300, xWidthAvg 442); regenerate if
-   the face changes, never hand-tune. */
-@font-face {
-  font-family: "Cal Sans Fallback";
-  src: local("Arial");
-  size-adjust: 99.15%;
-  ascent-override: 100.86%;
-  descent-override: 30.26%;
-  line-gap-override: 0%;
-}
-
 @layer base {
   html {
     color-scheme: light;
@@ -571,12 +546,9 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Names and titles keep proportional figures; tabular ones are for
-     columns of numbers, and in Cal Sans they widen each word space fourfold. */
-  :where(h1, h2),
-  .font-display {
+  /* Titles keep proportional figures; tabular ones are for columns. */
+  :where(h1, h2) {
     font-variant-numeric: normal;
-    word-spacing: var(--word-spacing-display);
   }
 
   ::selection {
@@ -591,12 +563,38 @@
   }
 }
 
-/* The signed-in screens are denser (Jacob, 12/18: "have buttons be smaller"):
-   every control sits one step down inside them. Set by `app/(profile)/layout.tsx`.
-   A touch screen keeps its 44px floor (component-foundation.css). */
+/* On the night: the same roles, said in pale blue on dark. Anything placed
+   on a cover, in the sidebar or in the footer keeps its own code and reads
+   right, because it only names roles. */
+[data-ground="night"] {
+  color-scheme: dark;
+  --color-canvas: var(--sky-blue-27b);
+  --color-card: color-mix(in srgb, var(--sky-white) 9%, transparent);
+  --color-well: color-mix(in srgb, var(--sky-white) 11%, transparent);
+  --color-hover: color-mix(in srgb, var(--sky-white) 16%, transparent);
+  --color-ink: var(--sky-white);
+  --color-ink-2: var(--sky-blue-89);
+  --color-ink-3: var(--sky-blue-89);
+  --color-glyph: var(--sky-blue-84);
+  --color-line: color-mix(in srgb, var(--sky-white) 16%, transparent);
+  --color-line-strong: color-mix(in srgb, var(--sky-white) 34%, transparent);
+  --color-link: var(--sky-blue-84);
+  --color-live: var(--sky-blue-77);
+  --color-warn: var(--sky-amber-82);
+  --color-warn-ink: var(--sky-amber-89);
+  --color-heat-0: color-mix(in srgb, var(--sky-white) 14%, transparent);
+  --shadow-focus: 0 0 0 2px var(--sky-blue-27b), 0 0 0 4px var(--sky-white);
+
+  color: var(--color-ink);
+}
+
+/* The signed-in boards hold more at once: every control and row sits one step
+   down inside them. Set by `app/(profile)/layout.tsx`. A touch screen keeps
+   its 44px floor (component-foundation.css). */
 [data-density="compact"] {
-  --size-control: 28px;
-  --size-input: 32px;
-  --size-cta: 36px;
-  --leading-action: 20px;
+  --size-control: 36px;
+  --size-input: 40px;
+  --size-cta: 44px;
+  --size-row: 44px;
+  --text-body: 0.875rem;
 }

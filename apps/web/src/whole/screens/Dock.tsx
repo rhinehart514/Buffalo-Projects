@@ -49,7 +49,7 @@ import {
 export const KIND: Record<Rec, { name: string; icon: Icon; dot: string }> = {
   job: { name: "Jobs", icon: Briefcase, dot: "j" },
   event: { name: "Events", icon: CalendarBlank, dot: "e" },
-  program: { name: "Money", icon: CurrencyDollar, dot: "f" },
+  program: { name: "Funding", icon: CurrencyDollar, dot: "f" },
   place: { name: "Places to sell", icon: Storefront, dot: "p" },
 };
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1),

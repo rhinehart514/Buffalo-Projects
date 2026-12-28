@@ -180,7 +180,7 @@ describe("the week", () => {
     const { container } = renderWeek();
     // Linear's frame (2026-12-11): a list opens on its page bar, not a band.
     expect(container.querySelector("figure img")).toBeNull();
-    const bar = container.querySelector("[data-page-bar]");
+    const bar = container.querySelector("[data-page-cover]");
     expect(bar).toHaveTextContent("Events in Buffalo");
     const figure = (label: string) =>
       screen.getByText(label, { selector: "dt" }).nextElementSibling
@@ -360,7 +360,7 @@ describe("a filtered weekend (found on /events, 2026-12-16)", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/Nothing that matches/u)).toBeNull();
     // A phone shows the bar's first count: the span being looked at.
-    const first = container.querySelector("[data-page-bar] dl > div");
+    const first = container.querySelector("[data-page-cover] dl > div");
     expect(first).toHaveTextContent("This weekend");
     expect(first).toHaveTextContent("2");
     expect(screen.getByText(/2 of 6 this weekend/u)).toBeInTheDocument();

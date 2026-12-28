@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import {
-  DetailHead,
   DetailPage,
   DetailProperties,
   DetailProperty,
@@ -52,11 +51,11 @@ function Detail() {
             </DetailProperties>
           </>
         }
+        head={{
+          title: "Trailhead Ride Share",
+          lede: "Shared rides to Western New York trailheads, for people without a car.",
+        }}
       >
-        <DetailHead
-          title="Trailhead Ride Share"
-          lede="Shared rides to Western New York trailheads, for people without a car."
-        />
         <DetailSection id="work" title="Work" count={4}>
           <DetailRows>
             <DetailRow

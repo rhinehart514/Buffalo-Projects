@@ -8,7 +8,7 @@ import { MOTION_GATE, ReportMotion } from "./ReportMotion";
 
 import { CopyButton } from "@/components/common/CopyButton";
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import type { Sector, SourceTier } from "@/jobs/schema";
 import {
@@ -1232,6 +1232,80 @@ export function JobsEditionReport({
         { label: "Reports", href: "/reports" },
         { label: `Buffalo jobs report, ${edition.monthLabel}` },
       ]}
+      head={{
+        title: `Buffalo jobs report: ${edition.monthLabel}`,
+        eyebrow: (
+          <p className={post["kicker"]}>
+            <Link href={JOBS_EDITIONS_PATH} className={post["kickerTag"]}>
+              Buffalo jobs report
+            </Link>
+            <span>Labor market</span>
+            <span aria-hidden="true">·</span>
+            <span>Edition {edition.edition}</span>
+          </p>
+        ),
+        more: (
+          <>
+            <div className={post["bigRow"]}>
+              <p className={post["bigNumber"]}>
+                <span className={post["srOnly"]}>{openings}</span>
+                <span className={post["digits"]} aria-hidden="true">
+                  {[...openings].map((char, index) => (
+                    <span key={index} style={stagger(index)}>
+                      {char}
+                    </span>
+                  ))}
+                </span>
+              </p>
+              <div className={post["bigCaption"]}>
+                <p className={post["bigLabel"]}>
+                  open jobs in Western New York, checked at the source{" "}
+                  {checkedWindow(edition)}
+                </p>
+              </div>
+            </div>
+            <div className={post["dekRow"]}>
+              <p className={post["dek"]}>{dek}</p>
+              <div className={post["metaColumn"]}>
+                <dl className={post["byline"]}>
+                  <div className={post["bylineItem"]}>
+                    <dt>Published</dt>
+                    <dd>
+                      <time dateTime={edition.publishedOn}>
+                        {formatReportDay(edition.publishedOn)}
+                      </time>
+                    </dd>
+                  </div>
+                  <div className={post["bylineItem"]}>
+                    <dt>Data as of</dt>
+                    <dd>{formatReportDay(edition.snapshotGeneratedAt)}</dd>
+                  </div>
+                  <div className={post["bylineItem"]}>
+                    <dt>Author</dt>
+                    <dd>Buffalo Projects</dd>
+                  </div>
+                  <div className={post["bylineItem"]}>
+                    <dt>License</dt>
+                    <dd>
+                      <a href={JOBS_DATA_LICENSE_URL} rel="license">
+                        CC BY 4.0
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+                <div className={post["actions"]}>
+                  <ButtonLink href={csvPath(edition)} download>
+                    Download all {openings} rows as CSV
+                  </ButtonLink>
+                  <ButtonLink variant="secondary" href={`#${SECTION_IDS.cite}`}>
+                    Cite this report
+                  </ButtonLink>
+                </div>
+              </div>
+            </div>
+          </>
+        ),
+      }}
     >
       <article className={post["paper"]} data-report suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: MOTION_GATE }} />
@@ -1242,78 +1316,7 @@ export function JobsEditionReport({
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
         />
         <div className={post["masthead"]}>
-          <div className={post["mastInner"]}>
-            <p className={post["kicker"]}>
-              <Link href={JOBS_EDITIONS_PATH} className={post["kickerTag"]}>
-                Buffalo jobs report
-              </Link>
-              <span>Labor market</span>
-              <span aria-hidden="true">·</span>
-              <span>Edition {edition.edition}</span>
-            </p>
-            <DetailHead title={`Buffalo jobs report: ${edition.monthLabel}`}>
-              <div className={post["bigRow"]}>
-                <p className={post["bigNumber"]}>
-                  <span className={post["srOnly"]}>{openings}</span>
-                  <span className={post["digits"]} aria-hidden="true">
-                    {[...openings].map((char, index) => (
-                      <span key={index} style={stagger(index)}>
-                        {char}
-                      </span>
-                    ))}
-                  </span>
-                </p>
-                <div className={post["bigCaption"]}>
-                  <p className={post["bigLabel"]}>
-                    open jobs in Western New York, checked at the source{" "}
-                    {checkedWindow(edition)}
-                  </p>
-                </div>
-              </div>
-              <div className={post["dekRow"]}>
-                <p className={post["dek"]}>{dek}</p>
-                <div className={post["metaColumn"]}>
-                  <dl className={post["byline"]}>
-                    <div className={post["bylineItem"]}>
-                      <dt>Published</dt>
-                      <dd>
-                        <time dateTime={edition.publishedOn}>
-                          {formatReportDay(edition.publishedOn)}
-                        </time>
-                      </dd>
-                    </div>
-                    <div className={post["bylineItem"]}>
-                      <dt>Data as of</dt>
-                      <dd>{formatReportDay(edition.snapshotGeneratedAt)}</dd>
-                    </div>
-                    <div className={post["bylineItem"]}>
-                      <dt>Author</dt>
-                      <dd>Buffalo Projects</dd>
-                    </div>
-                    <div className={post["bylineItem"]}>
-                      <dt>License</dt>
-                      <dd>
-                        <a href={JOBS_DATA_LICENSE_URL} rel="license">
-                          CC BY 4.0
-                        </a>
-                      </dd>
-                    </div>
-                  </dl>
-                  <div className={post["actions"]}>
-                    <ButtonLink href={csvPath(edition)} download>
-                      Download all {openings} rows as CSV
-                    </ButtonLink>
-                    <ButtonLink
-                      variant="secondary"
-                      href={`#${SECTION_IDS.cite}`}
-                    >
-                      Cite this report
-                    </ButtonLink>
-                  </div>
-                </div>
-              </div>
-            </DetailHead>
-          </div>
+          <div className={post["mastInner"]}></div>
         </div>
 
         <section className={post["hero"]} aria-label="Edition totals">

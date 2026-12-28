@@ -2,11 +2,7 @@ import type { ReactNode } from "react";
 
 import own from "./EventRecord.module.css";
 
-import {
-  DetailHead,
-  DetailPage,
-  DetailSection,
-} from "@/components/patterns/Detail";
+import { DetailPage, DetailSection } from "@/components/patterns/Detail";
 import type { PageFigure } from "@/components/patterns/PageHead";
 import { DetailTransition } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
@@ -59,13 +55,19 @@ export function EventRecord({
           photo ? (
             <PlaceBand
               photo={photo}
-              size="cover"
               mark={logo ? <Mark name={host} src={logo.src} size="lg" /> : null}
             />
           ) : null
         }
         side={aside}
         sideFirst
+        head={{
+          title,
+          eyebrow,
+          lede: subtitle,
+          figures: figures,
+          more: <p className={styles["summary"]}>{summary}</p>,
+        }}
       >
         {structuredData.map((value, index) => (
           <script
@@ -74,12 +76,7 @@ export function EventRecord({
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(value) }}
           />
         ))}
-        <div className={styles["top"]}>
-          <p className={styles["eyebrow"]}>{eyebrow}</p>
-        </div>
-        <DetailHead title={title} lede={subtitle} figures={figures}>
-          <p className={styles["summary"]}>{summary}</p>
-        </DetailHead>
+
         {picture}
         {children}
       </DetailPage>

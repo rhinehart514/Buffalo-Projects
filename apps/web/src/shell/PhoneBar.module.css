@@ -1,4 +1,4 @@
-/* The phone's bottom tab bar (the canvas's PhoneBar; five tabs). */
+/* The phone's bottom tab bar: white, like the sheet it stands under. */
 
 .bar {
   position: fixed;
@@ -7,13 +7,12 @@
   inset: auto 0 var(--bp-consent-offset);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--color-line);
-  background: var(--color-card);
+  background: var(--color-canvas);
 }
 
 .bar ul {
   display: grid;
-  /* Even, except that Organizations keeps its whole word at 360. */
-  grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,22 +25,14 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--spacing) * 1);
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
   font-size: var(--text-micro);
+  font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
 }
 
-.tab svg {
-  color: var(--color-glyph);
-}
-
 .tab[aria-current="page"] {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-
-.tab[aria-current="page"] svg {
-  color: var(--color-ink);
+  color: var(--color-link);
 }
 
 .tab:focus-visible {

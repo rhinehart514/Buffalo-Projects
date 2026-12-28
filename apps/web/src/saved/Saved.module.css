@@ -1,10 +1,7 @@
 /* Saved: what changed or is new, what is kept, and what was applied to. */
 
 .page {
-  min-height: calc(100svh - var(--layout-nav-offset));
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
-  background: var(--color-canvas);
 }
 
 .section {

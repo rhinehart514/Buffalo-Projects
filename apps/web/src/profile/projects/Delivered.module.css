@@ -21,9 +21,8 @@
   gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
   align-items: baseline;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);

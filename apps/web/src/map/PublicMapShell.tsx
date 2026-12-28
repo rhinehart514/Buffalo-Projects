@@ -1602,6 +1602,7 @@ export function PublicMapShell({
       as="div"
       className={cn(styles["shell"], "bp-system")}
       data-bp-map-shell
+      data-page-sheet=""
       data-lens={activeLens}
       data-display={displayMode}
       data-hydrated={hydrated ? "true" : undefined}

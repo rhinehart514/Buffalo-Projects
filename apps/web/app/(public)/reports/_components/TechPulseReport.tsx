@@ -5,7 +5,7 @@ import { formatReportDay } from "./formatReportDay";
 import { ReportCorrections } from "./ReportCorrections";
 
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import {
   COMPUTER_OCCUPATION_SOC_CODES,
@@ -731,38 +731,40 @@ export function TechPulseReport({
         { label: "WNY tech hiring", href: TECH_PULSE_PATH },
         { label: editionName(edition) },
       ]}
+      head={{
+        title: "WNY tech hiring",
+        eyebrow: (
+          <p className="mb-3 text-control font-medium text-ink-2">
+            Original regional analysis · {editionName(edition)}
+          </p>
+        ),
+        lede: coded
+          ? `${number(edition.tech.active)} tech postings among ${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems.`
+          : `${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems. This edition sets the baseline later months are compared against.`,
+        more: (
+          <>
+            <p className="text-control text-ink-2">
+              Coverage caveat: these are the postings of the{" "}
+              {edition.coverage.employers.length} employers Buffalo Projects
+              collects, not the whole regional job market.
+            </p>
+            <ButtonLink
+              variant="secondary"
+              className="justify-self-start print:hidden"
+              href={csvPath(edition)}
+              download
+            >
+              Download the tables as CSV
+            </ButtonLink>
+          </>
+        ),
+      }}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <article>
-        <p className="mb-3 text-control font-medium text-ink-2">
-          Original regional analysis · {editionName(edition)}
-        </p>
-        <DetailHead
-          title="WNY tech hiring"
-          lede={
-            coded
-              ? `${number(edition.tech.active)} tech postings among ${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems.`
-              : `${number(edition.all.active)} Western New York job postings ${period(edition)}, from ${edition.coverage.employers.length} employers at ${edition.coverage.sources} sources, mostly the employers' own career systems. This edition sets the baseline later months are compared against.`
-          }
-        >
-          <p className="text-control text-ink-2">
-            Coverage caveat: these are the postings of the{" "}
-            {edition.coverage.employers.length} employers Buffalo Projects
-            collects, not the whole regional job market.
-          </p>
-          <ButtonLink
-            variant="secondary"
-            className="justify-self-start print:hidden"
-            href={csvPath(edition)}
-            download
-          >
-            Download the tables as CSV
-          </ButtonLink>
-        </DetailHead>
-
         <ReportCorrections publishedOn={edition.publishedOn} />
 
         <StatGrid edition={edition} />

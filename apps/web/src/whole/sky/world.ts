@@ -49,18 +49,17 @@ const TAU = Math.PI * 2,
     return v * v * (3 - 2 * v);
   },
   out3 = (u: number) => 1 - Math.pow(1 - clamp(u), 3);
-/** What lights up, and what it lights as. A page can set its own before the first frame. */
-export const SUN: V3 = [1, 0.82, 0.34];
+/** One blue: what lights up is a brighter sky, never a second colour. */
+const SUN: V3 = [0.66, 0.9, 1];
 /** the fire: its colour where it dies out, and what the hot end adds */
-export const FIRE: [V3, V3] = [
-  [1, 0.55, 0.3],
-  [0, 0.38, 0.3],
+const FIRE: [V3, V3] = [
+  [0.25, 0.55, 1],
+  [0.65, 0.43, 0],
 ];
-
-export const RC: Record<Rec, V3> = {
+const RC: Record<Rec, V3> = {
   job: [0.62, 0.78, 1],
-  event: [1, 0.68, 0.52],
-  program: [1, 0.85, 0.42],
+  event: [0.72, 0.87, 1],
+  program: [0.66, 0.8, 1],
   place: [0.55, 0.94, 0.77],
 };
 const rng = (s: number) => () => {
@@ -207,6 +206,8 @@ export class World {
   private pickKey: string | null = null;
   private last = 0;
   private raf = 0;
+  private resting = false;
+  private loop: (t: number) => void = () => undefined;
   private still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   tap: ((tower: Tower | null) => void) | null = null;
   onPan: ((x: number) => void) | null = null;
@@ -297,14 +298,22 @@ export class World {
       { passive: false },
     );
     const loop = (t: number) => {
-      this.raf = window.requestAnimationFrame(loop);
+      this.raf = this.resting ? 0 : window.requestAnimationFrame(loop);
       const dt = Math.min(0.05, (t - this.last) / 1000 || 0.016);
       this.last = t;
       if (this.v) {
         this.frame(dt);
       }
     };
+    this.loop = loop;
     this.raf = window.requestAnimationFrame(loop);
+  }
+  /** Nobody can see it: draw nothing until somebody can. */
+  rest(on: boolean) {
+    this.resting = on;
+    if (!on && !this.raf) {
+      this.raf = window.requestAnimationFrame(this.loop);
+    }
   }
   stop() {
     window.cancelAnimationFrame(this.raf);

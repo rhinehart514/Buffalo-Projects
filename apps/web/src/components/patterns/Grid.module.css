@@ -1,5 +1,4 @@
-/* The grid: 40px rows (shadcn's table, 2026-12-11) straight on the page,
-   no plate (Linear's list), fixed column widths, a sticky header. Widths are steps, never measured from content, so sorting
+/* The grid: rows straight on the sheet, no plate, fixed column widths, a sticky header. Widths are steps, never measured from content, so sorting
    and ticking rows never move a column. */
 .root {
   container-type: inline-size;
@@ -7,7 +6,7 @@
 }
 
 .frame {
-  background: var(--color-card);
+  background: var(--color-canvas);
 }
 
 /* A row's checkbox shows when the row is pointed at or focused, or once
@@ -67,14 +66,14 @@
 }
 
 /* Header */
-/* Sticks under the page bar (PageCrumbs, --size-header high). */
+/* Sticks under the shell while the page scrolls. */
 .table thead th {
   position: sticky;
   z-index: var(--z-rail);
-  top: calc(var(--layout-nav-offset) + var(--size-header));
+  top: var(--layout-nav-offset);
   height: var(--size-row);
   border-bottom: 1px solid var(--color-line);
-  background: var(--color-card);
+  background: var(--color-canvas);
   color: var(--color-ink-3);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
@@ -347,7 +346,7 @@
   width: min(var(--container-drawer), 100vw);
   flex-direction: column;
   border-left: 1px solid var(--color-line);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   outline: none;
 }

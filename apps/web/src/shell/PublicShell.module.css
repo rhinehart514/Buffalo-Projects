@@ -1,46 +1,80 @@
-/* The public site's frame: Linear's, at shadcn's scale (2026-12-11), drawn
-   as shadcn's inset sidebar. From 1024px a 256px sidebar sits flush on the
-   well and the page is one pane inset 8px beside it, raised on the card
-   shadow; the same frame on every place, the Projects canvas included.
-   Below that a 56px top bar holds the brand, You and the menu.
-   --layout-nav-offset says how much fixed bar sits over the page at this
-   width, so pages that clear or stick under it read one value. */
+/* The site's one frame: the night fills the window and never scrolls. The
+   sidebar stands on it, then each page's cover, and the page's contents are
+   a white sheet over it. --layout-nav-offset says how much fixed bar sits
+   over the page at this width, so pages that clear or stick under it read
+   one value. */
 
 .shell {
   --shell-bar: 56px;
   --layout-nav-offset: var(--shell-bar);
-  --phone-bar: 56px; /* the phone's bottom tab bar */
-  --shell-side: 256px; /* shadcn SIDEBAR_WIDTH, 16rem */
-  --shell-inset: 8px; /* the pane's inset: shadcn m-2 */
+  --phone-bar: 60px; /* the phone's bottom tab bar */
+  --shell-side: 264px;
+  --shell-inset: 12px; /* the night left showing round the sheet */
+
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-height: 100svh;
   flex: 1;
   flex-direction: column;
 }
 
-/* The page's ground is white (2026-12-11, Linear's pane): inside it the
-   canvas role is the card white, so every layout's sticky bars and grounds
-   follow without naming it. The grey stays outside, under the sidebar. */
-.body {
-  --color-canvas: var(--color-card);
+.shell::before {
+  position: fixed;
+  z-index: -1;
+  background: var(--wash-night);
+  content: "";
+  inset: 0;
+}
 
+.body {
   display: flex;
   min-width: 0;
   min-height: 100svh;
   flex: 1;
   flex-direction: column;
   padding-top: var(--layout-nav-offset);
+}
+
+/* The page's sheet reaches the foot of the window, whatever wraps it. */
+.body > *,
+.body main,
+.body main :has([data-page-sheet]) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.body > :has(main),
+.body main,
+.body main :has([data-page-sheet]) {
+  flex: 1;
+}
+
+/* Home's working screens fill the window: nothing sits under them. */
+.body:has([data-working]) footer:not([data-working] footer) {
+  display: none;
+}
+
+/* A page with no cover of its own is one sheet. */
+.body main:not(:has([data-page-sheet])) {
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+  border-radius: var(--radius-stage) var(--radius-stage) 0 0;
   background: var(--color-canvas);
 }
 
 @media print {
+  .shell::before {
+    display: none;
+  }
+
   .body {
     padding-top: 0;
   }
 }
 
-/* A record open beside a Grid (picked 2026-12-10): wide enough for both, the
-   page and its search dock move over so the panel covers nothing. */
+/* A record open beside a Grid: wide enough for both, the page moves over so
+   the panel covers nothing. */
 @media (min-width: 1280px) {
   .body:has([data-beside]) {
     padding-inline-end: calc(
@@ -70,7 +104,7 @@
   left: 8px;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   border-radius: var(--radius-control);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
 }
@@ -81,23 +115,23 @@
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 2.5);
   color: var(--color-ink);
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-normal);
+  font-size: var(--type-17);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-title);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.brand [data-slot="brand-rocket"] {
-  width: 24px;
-  height: 24px;
+@media (hover: hover) {
+  .brand:hover {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
 }
 
-/* A place: 32 high, the icon quiet until the place is current. */
+/* A place: 40 high, its icon filled, the one you are in a white pill. */
 .place,
 .shell
   [data-shell-control]:is([data-slot="button"], [data-slot="button-link"]) {
@@ -106,11 +140,11 @@
   min-height: var(--size-control);
   align-items: center;
   justify-content: flex-start;
-  gap: calc(var(--spacing) * 2);
-  padding: 0 calc(var(--spacing) * 2);
-  border-radius: var(--radius-control);
+  gap: calc(var(--spacing) * 3);
+  padding: 0 calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-tile);
   color: var(--color-ink-2);
-  font-size: var(--text-control);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
   white-space: nowrap;
@@ -122,7 +156,6 @@
 .place svg,
 .shell [data-shell-control] svg {
   flex: none;
-  color: var(--color-ink-3);
 }
 
 .word {
@@ -140,24 +173,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Hover is a lighter step than where you are, so pointing at a place never
-   reads as being there. */
 @media (hover: hover) {
   .place:hover,
   .shell [data-shell-control]:hover {
-    background: var(--color-hover);
+    background: var(--color-card);
     color: var(--color-ink);
+    text-decoration: none;
   }
 }
 
-.place[aria-current="page"] {
-  background: var(--color-hover);
-  color: var(--color-ink);
+.side .place[aria-current="page"] {
+  background: var(--sky-white);
+  color: var(--sky-blue-47);
 }
 
-.place[aria-current="page"] svg,
-.place[aria-current="page"] .count {
-  color: var(--color-ink);
+.side .place[aria-current="page"] .count {
+  color: var(--sky-blue-49);
+}
+
+.menu .place[aria-current="page"] {
+  background: var(--color-hover);
+  color: var(--color-link);
 }
 
 .shell [data-shell-control][data-popup-open] {
@@ -168,8 +204,12 @@
 .brand:focus-visible,
 .skip:focus-visible,
 .shell [data-shell-control]:focus-visible {
-  outline: 2px solid var(--color-live);
+  outline: 2px solid var(--color-ink);
   outline-offset: -2px;
+}
+
+.side .place[aria-current="page"]:focus-visible {
+  outline-color: var(--sky-blue-57);
 }
 
 .shell [data-account] img {
@@ -185,23 +225,12 @@
 
 .head {
   display: flex;
-  height: var(--size-header);
+  height: 52px;
   align-items: center;
-  padding: 0 calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 3);
 }
 
-/* Buffalo's places, under their name: the second half of the sidebar. */
-.group {
-  margin: 0;
-  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 2)
-    calc(var(--spacing) * 1);
-  color: var(--color-ink-3);
-  font-size: var(--text-micro);
-  font-weight: var(--font-weight-medium);
-}
-
-/* Yours: who you are and your four weeks, the one raised thing on
-   the well, so the top half reads as yours before a word does. */
+/* Yours: who you are and your four weeks. */
 .yours {
   display: flex;
   flex-direction: column;
@@ -228,9 +257,9 @@
   font-size: var(--text-body);
 }
 
-/* Your places while the page learns who is here: their room, empty, so
-   nothing swaps under the pointer when they arrive. */
-.holding li {
+/* What you are making, while the page learns who is here: its room, empty,
+   so nothing swaps under the pointer when it arrives. */
+.holding {
   height: var(--size-control);
 }
 
@@ -267,11 +296,8 @@
     display: grid;
     grid-template-columns: var(--shell-side) minmax(0, 1fr);
     align-items: start;
-    background: var(--color-well);
-    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
-  /* Flush on the well: no card, no edge. */
   .side {
     position: sticky;
     z-index: var(--z-rail);
@@ -283,18 +309,22 @@
     height: 100dvh;
     flex-direction: column;
     gap: calc(var(--spacing) * 1);
-    padding: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3)
+      calc(var(--spacing) * 4);
+    scrollbar-width: none;
   }
 
-  /* The pane: the page, raised beside the sidebar. It clips, never
-     scrolls, so the window still scrolls and sticky bars stick to it. */
+  /* It clips, never scrolls, so the window still scrolls and sticky bars
+     stick to it. */
   .shell > .body {
-    min-height: calc(100svh - var(--shell-inset) * 2);
-    margin: var(--shell-inset) var(--shell-inset) var(--shell-inset) 0;
+    min-height: calc(100svh - var(--shell-inset));
+    margin: 0 var(--shell-inset) var(--shell-inset) 0;
     overflow: clip;
-    border: 1px solid transparent;
-    border-radius: var(--radius-menu);
-    box-shadow: var(--shadow-card);
+  }
+
+  .body main:not(:has([data-page-sheet])) {
+    margin-top: var(--shell-inset);
+    border-radius: var(--radius-stage);
   }
 
   .bar {
@@ -316,8 +346,7 @@
   /* Clear of the notch when a phone turns sideways (viewport-fit=cover). */
   padding: 0 max(calc(var(--spacing) * 2), env(safe-area-inset-right, 0px)) 0
     max(calc(var(--spacing) * 4), env(safe-area-inset-left, 0px));
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-card);
+  background: var(--sky-blue-17);
 }
 
 .barEnd {
@@ -361,12 +390,11 @@
 .signIn {
   display: grid;
   justify-items: start;
-  gap: calc(var(--spacing) * 2.5);
-  padding: calc(var(--spacing) * 3);
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   background: var(--color-card);
-  box-shadow: var(--shadow-card);
 }
 
 .signIn p {
@@ -429,16 +457,17 @@
   display: none;
 }
 
-/* The sidebar's field, from 1024px: 32px, shadcn's small input. */
+/* The sidebar's field, from 1024px. */
 .searchSide {
   display: none;
   margin: 0 0 calc(var(--spacing) * 2);
 }
 .searchSide .search {
   border: 1px solid transparent;
+  background: var(--color-card);
   gap: calc(var(--spacing) * 2);
-  padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 2);
-  border-radius: var(--radius-control);
+  padding: 0 calc(var(--spacing) * 2.5) 0 calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-card);
 }
 .searchSide .search:focus-within {
@@ -459,6 +488,14 @@
     border: 1px solid transparent;
     box-shadow: var(--shadow-card-hover);
   }
+}
+.shell .signIn [data-account]:is([data-slot="button"]) {
+  width: auto;
+  min-height: var(--size-control);
+  padding: 0 calc(var(--spacing) * 5);
+  border-radius: var(--radius-pill);
+  background: var(--sky-white);
+  color: var(--sky-blue-47);
 }
 .searchWord {
   flex: 1;
@@ -486,7 +523,7 @@
   padding: 0 calc(var(--spacing) * 2.5) 0 calc(var(--spacing) * 4);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
   pointer-events: auto;

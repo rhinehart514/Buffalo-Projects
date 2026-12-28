@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as buffalo from "./buffalo/route";
+import * as data from "./data/[name]/route";
 import * as me from "./me/route";
 import * as plan from "./plan/route";
 
@@ -48,39 +49,23 @@ beforeEach(() => {
   vi.spyOn(rateLimit, "enforceApiRateLimit").mockResolvedValue({
     allowed: true,
   });
-  vi.stubEnv("WHOLE_APP_OPEN", "builder-1");
 });
 afterEach(() => {
   restoreAdminNetworkFixture();
-  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
-describe("the gate", () => {
-  it("off, every route is a 404, signed in or not", async () => {
-    vi.stubEnv("WHOLE_APP_OPEN", "");
-    const answers = await Promise.all([
-      me.GET(request(URL_ME)),
-      me.GET(request(URL_ME, "GET", undefined, {})),
-      save(0),
-      me.PUT(request(URL_ME, "PUT", {}, {})),
-      getBuffalo(),
-      askPlan({ product: "sauce" }),
-    ]);
-    expect(answers.map(({ status }) => status)).toEqual(answers.map(() => 404));
-  });
-
-  it("on for some, somebody else's list still answers 404 and nothing is kept", async () => {
-    signInAs("builder-2", "two@example.org");
-    expect((await me.GET(request(URL_ME))).status).toBe(404);
-    expect((await save(0)).status).toBe(404);
-    expect(
-      fixture.values.get("builders/builder-2/whole/state"),
-    ).toBeUndefined();
-  });
-});
-
 describe("/api/whole/me", () => {
+  it("keeps each person's list apart", async () => {
+    const list: State = { ...empty(), saw: "2026-12-26" };
+    await save(0, list);
+    signInAs("builder-2", "two@example.org");
+    expect(await (await me.GET(request(URL_ME))).json()).toMatchObject({
+      state: null,
+      revision: 0,
+    });
+  });
+
   it("needs a signed-in person, never an agent's key", async () => {
     expect((await me.GET(request(URL_ME, "GET", undefined, {}))).status).toBe(
       401,
@@ -145,10 +130,25 @@ describe("/api/whole/buffalo", () => {
     const same = await getBuffalo({ "If-None-Match": `"other", ${etag}` });
     expect(same.status).toBe(304);
     expect(await same.text()).toBe("");
+  });
+});
 
-    // A browser holding a copy still learns that the gate closed.
-    vi.stubEnv("WHOLE_APP_OPEN", "");
-    expect((await getBuffalo({ "If-None-Match": etag })).status).toBe(404);
+describe("/api/whole/data/{name}", () => {
+  const read = (name: string) =>
+    data.GET(request(`http://localhost/api/whole/data/${name}`), {
+      params: Promise.resolve({ name }),
+    });
+
+  it("answers each of the app's own files, and nothing else", async () => {
+    const names = data.generateStaticParams().map(({ name }) => name);
+    expect(names).toEqual(["openings", "rules", "icons", "land"]);
+    for (const name of names) {
+      const answer = await read(name);
+      expect(answer.status).toBe(200);
+      expect(answer.headers.get("Cache-Control")).toContain("public");
+      expect(await answer.json()).toBeTruthy();
+    }
+    expect((await read("constructor")).status).toBe(404);
   });
 });
 

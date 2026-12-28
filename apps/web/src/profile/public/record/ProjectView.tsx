@@ -8,7 +8,6 @@ import { factLabel, sourceWord, STAGE } from "./words";
 
 import { Audience } from "@/components/patterns/Audience";
 import {
-  DetailHead,
   DetailPage,
   DetailProperties,
   DetailProperty,
@@ -198,9 +197,10 @@ export function ProjectView({
           </DetailProperties>
         </>
       }
-    >
-      <DetailHead title={project.name} lede={ledeOf(project)}>
-        {project.picture ? (
+      head={{
+        title: project.name,
+        lede: ledeOf(project),
+        more: project.picture ? (
           <span className={styles["face"]}>
             <Thumb
               name={project.name}
@@ -209,8 +209,9 @@ export function ProjectView({
               size="tile"
             />
           </span>
-        ) : null}
-      </DetailHead>
+        ) : null,
+      }}
+    >
       <DetailSection
         id="lines"
         title="What happened"

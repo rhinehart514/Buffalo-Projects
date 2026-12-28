@@ -13,9 +13,8 @@
 .story > section > h2 {
   margin: 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   letter-spacing: var(--text-title--letter-spacing);

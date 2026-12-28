@@ -1,10 +1,6 @@
 import type { ReactNode } from "react";
 
-import {
-  DetailHead,
-  DetailPage,
-  DetailSection,
-} from "@/components/patterns/Detail";
+import { DetailPage, DetailSection } from "@/components/patterns/Detail";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageUrl } from "@/lib/publicPages";
 
@@ -46,20 +42,20 @@ export function PublicLegalPage({
   return (
     <DetailPage
       trail={[{ label: "Buffalo Projects", href: "/" }, { label: title }]}
+      head={{
+        title: title,
+        lede: (
+          <>
+            Last updated <time dateTime={updatedAt}>{updatedLabel}</time>
+          </>
+        ),
+      }}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <article data-slot="public-legal-page">
-        <DetailHead
-          title={title}
-          lede={
-            <>
-              Last updated <time dateTime={updatedAt}>{updatedLabel}</time>
-            </>
-          }
-        />
         {sections.map((section) => (
           <DetailSection
             key={section.heading}

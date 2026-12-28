@@ -9,7 +9,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
 import {
-  PageCrumbs,
+  PageCover,
   type PageCrumb,
   SourceStamp,
   type SourceStampProps,
@@ -39,7 +39,7 @@ import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
 /*
  * The Instrument frame, shared by every signed-in page so no page
- * drifts: the 48px page bar (title, a purpose of six words or fewer, one
+ * drifts: a short cover (title, a purpose of six words or fewer, one
  * blue button), one lead row (up to four figures each with a chart, or one
  * sentence from data and one chart), then a chart table where every column
  * is a chart. Real marks for real things (BrandMark), Stage as a glyph
@@ -50,7 +50,7 @@ import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 /* ---------- the page bar ---------- */
 
 /**
- * Every signed-in page opens with it: title, what the page is for in six
+ * Every signed-in page opens with it, a `PageSheet` after it: title, what the page is for in six
  * words or fewer, the stamp, then one blue button at the far end. `tools`
  * sits before the button (a range switch), never a second blue button.
  */
@@ -78,10 +78,11 @@ export function PageBar({
   action?: ReactNode;
 }) {
   return (
-    <PageCrumbs
+    <PageCover
+      size="bar"
       crumbs={crumbs}
       title={title}
-      purpose={purpose}
+      summary={purpose}
       beside={beside}
       filters={filters}
       actions={
@@ -229,7 +230,7 @@ export interface FigureDelta {
 }
 
 /**
- * The lead sentence: one Cal Sans sentence built from data that answers the
+ * The lead sentence: one large sentence built from data that answers the
  * visitor's question, with a hero chart beside it (signed in), or a plain
  * line and a `legend` of what the list holds under it (public pages).
  */

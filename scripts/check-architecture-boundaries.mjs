@@ -1176,8 +1176,8 @@ const BROWSER_DATA_READERS = new Map([
       "apps/web/src/profile/projects/Wants.tsx",
     ]),
   ],
-  // The new app works out what fits as someone types, and draws its own icons
-  // and map. Only /new loads Door.
+  // Home's working screens ask for these (whole/appData.ts); no page carries
+  // them.
   ...[
     "intent/openings.json",
     "intent/rules.json",

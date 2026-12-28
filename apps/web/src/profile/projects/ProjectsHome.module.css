@@ -2,10 +2,7 @@
    open, then the lead row and the table across the whole pane. */
 
 .page {
-  min-height: calc(100svh - var(--layout-nav-offset));
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
-  background: var(--color-canvas);
 }
 
 .body {
@@ -84,9 +81,8 @@
 
 .pickTitle {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);

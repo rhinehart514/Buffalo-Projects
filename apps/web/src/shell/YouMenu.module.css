@@ -4,7 +4,7 @@
   width: min(23rem, calc(100vw - 2rem));
   padding: calc(var(--spacing) * 2);
   border-radius: var(--radius-menu);
-  background: var(--color-canvas);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
-import { HomeWeek } from "./HomeWeek";
-import { nextForBuilders } from "./nextUp";
-import { buildHomeWeek } from "./weekSelection";
+import { HomeDoor } from "./HomeDoor";
+import { HomeFront } from "./HomeFront";
+import { buildHomeOpen } from "./homeOpen";
+import { HOME_ROWS } from "./limits";
 
+import { openKernel } from "@/capabilities/all";
 import { readEventContext } from "@/events/readContext";
 import { buildEventWeek } from "@/events/week";
 import { listOpenFunding } from "@/funding/catalog";
@@ -23,6 +25,7 @@ import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { buffaloNowProjection } from "@/queries/buffaloNow";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
 import { MAP_PATH } from "@/search/view";
+import { findPlacesToSell } from "@/selling/capability";
 
 /** The week is counted from today, so the page is rebuilt each hour. */
 export const revalidate = 3600;
@@ -140,24 +143,26 @@ const jsonLd = {
 };
 
 /**
- * Home: start a project, with what is coming up for builders to put
- * in it, then the week in Buffalo and WNY from the reads the site already
- * makes. New jobs come from the first-seen ledger, events from the same seven
- * days /events shows, deadlines from the programs /funding lists.
+ * Home: one question, then what is open in Buffalo and WNY now, from the
+ * reads the site already makes. New jobs come from the first-seen ledger,
+ * events from the seven days /events shows, deadlines from the programs
+ * /funding lists and places from the answer /places-to-sell gives. All of it
+ * is in the page the server sends; the working screens load when wanted.
  */
 export default async function HomePage() {
-  const [jobs, eventContext] = await Promise.all([
+  const [jobs, eventContext, places] = await Promise.all([
     readJobsSnapshot(),
     readEventContext(),
+    openKernel().call(findPlacesToSell, { limit: HOME_ROWS }),
   ]);
   const { today } = eventContext;
   const projection = buffaloNowProjection(jobs, eventContext);
-  const programs = listOpenFunding(today);
-  const update = selectNewThisWeek(projection);
-  const week = buildHomeWeek({
+  const open = buildHomeOpen({
     week: buildEventWeek(eventContext.events, today, noHostPages),
-    newJobs: update.jobs,
-    programs,
+    jobs: projection.data.jobs,
+    newJobs: selectNewThisWeek(projection).jobs,
+    programs: listOpenFunding(today),
+    places: places.output,
   });
   return (
     <>
@@ -165,15 +170,9 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <HomeWeek
-        week={week}
-        next={nextForBuilders({
-          events: eventContext.searchIndexedEvents,
-          programs,
-          today,
-          now: new Date(),
-        })}
-      />
+      <HomeDoor>
+        <HomeFront open={open} />
+      </HomeDoor>
     </>
   );
 }

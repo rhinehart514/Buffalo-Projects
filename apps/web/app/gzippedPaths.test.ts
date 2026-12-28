@@ -30,6 +30,7 @@ import { GET as neighborhoods } from "./api/map/neighborhoods/route";
 import { GET as sources } from "./api/jobs/sources/route";
 import { GET as jobs } from "./api/jobs/route";
 import { GET as wholeBuffalo } from "./api/whole/buffalo/route";
+import { GET as wholeData } from "./api/whole/data/[name]/route";
 import { GET as llms } from "./llms.txt/route";
 
 import gzippedPaths from "@/lib/http/gzippedPaths.json";
@@ -71,6 +72,10 @@ const handlers = new Map<string, Handler>([
   ["/api/events", events],
   ["/api/map/neighborhoods", neighborhoods],
   ["/api/whole/buffalo", wholeBuffalo],
+  ...["openings", "rules", "icons", "land"].map((name): [string, Handler] => [
+    `/api/whole/data/${name}`,
+    (request) => wholeData(request, { params: Promise.resolve({ name }) }),
+  ]),
 ]);
 
 const rules = (await nextConfig.headers?.()) ?? [];
@@ -94,7 +99,6 @@ afterEach(() => {
   server?.closeAllConnections();
   server?.close();
   vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
 });
 
 async function serve(answer: Handler): Promise<number> {
@@ -158,7 +162,6 @@ describe("gzipped paths", () => {
     "$path is gzipped with the handler's own type",
     async ({ path, type }) => {
       vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-      vi.stubEnv("WHOLE_APP_OPEN", "1");
       const handler = handlers.get(path);
       const answer = await handler?.(new Request(`http://localhost${path}`));
       expect(answer?.status).toBe(200);
@@ -188,9 +191,8 @@ describe("gzipped paths", () => {
     },
   );
 
-  it("sends the new app's rows whole, once, and only while its gate is open", async () => {
+  it("sends home's rows whole, and only once", async () => {
     vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-    vi.stubEnv("WHOLE_APP_OPEN", "1");
     const port = await serve(async (request) => {
       // The stand-in server above passes on the address only.
       const etag = new URL(request.url).searchParams.get("has");
@@ -210,10 +212,6 @@ describe("gzipped paths", () => {
     const same = await open(port, again);
     expect(same.statusCode).toBe(304);
     expect(await bodyOf(same)).toHaveLength(0);
-    vi.stubEnv("WHOLE_APP_OPEN", "");
-    const closed = await open(port, again);
-    expect(closed.statusCode).toBe(404);
-    expect(closed.headers["cache-control"]).toBe("private, no-store");
   });
 
   it("keeps an API error's type and status", async () => {

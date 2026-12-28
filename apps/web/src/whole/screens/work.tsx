@@ -721,9 +721,7 @@ export function Known({
           Change an answer
         </Tap>
       </div>
-      <p className={cx("hint_")}>
-        It stays in this browser until you paste it.
-      </p>
+      <p className={cx("hint_")}>Only you see it until you paste it.</p>
     </section>
   );
 }

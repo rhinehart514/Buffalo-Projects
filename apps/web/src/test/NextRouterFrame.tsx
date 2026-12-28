@@ -28,17 +28,20 @@ export function recordingRouter(): AppRouterInstance & { visits: string[] } {
  */
 export function NextRouterFrame({
   pathname,
+  search = "",
   router = recordingRouter(),
   children,
 }: {
   pathname: string;
+  /** What `useSearchParams` reads: "on=today". */
+  search?: string;
   router?: AppRouterInstance;
   children: ReactNode;
 }) {
   return (
     <AppRouterContext.Provider value={router}>
       <PathnameContext.Provider value={pathname}>
-        <SearchParamsContext.Provider value={new URLSearchParams()}>
+        <SearchParamsContext.Provider value={new URLSearchParams(search)}>
           {children}
         </SearchParamsContext.Provider>
       </PathnameContext.Provider>

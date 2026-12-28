@@ -4,10 +4,7 @@
    these are the page's own parts: glyph rows, phone rows, the panel. */
 
 .page {
-  min-height: calc(100svh - var(--layout-nav-offset));
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
-  background: var(--color-canvas);
 }
 
 .body {

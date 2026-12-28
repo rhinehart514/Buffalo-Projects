@@ -10,11 +10,14 @@ import {
   Calendar,
   CurrencyDollar,
   GridFour,
+  MapTrifold,
   Plus,
+  Storefront,
 } from "@/icons";
 
 export type PlaceIcon = ComponentType<{
   size?: number;
+  weight?: "regular" | "bold" | "fill";
   "aria-hidden"?: boolean;
 }>;
 
@@ -25,6 +28,8 @@ export const PLACE_ICONS: Record<ShellPlaceKey | YourPlace["key"], PlaceIcon> =
     events: Calendar,
     organizations: Buildings,
     funding: CurrencyDollar,
+    "places-to-sell": Storefront,
+    map: MapTrifold,
     projects: GridFour,
     agents: Bot,
     saved: BookmarkSimple,

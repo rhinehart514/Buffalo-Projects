@@ -71,5 +71,6 @@ export function canvasStandsIn(withGl = false): Drawn {
     value: { load: () => Promise.resolve([]) },
   });
   HTMLCanvasElement.prototype.setPointerCapture = nothing;
+  Element.prototype.scrollIntoView = nothing;
   return drawn;
 }

@@ -27,5 +27,9 @@
   { "path": "/api/jobs/sources", "type": "application/json" },
   { "path": "/api/events", "type": "application/json" },
   { "path": "/api/map/neighborhoods", "type": "application/json" },
-  { "path": "/api/whole/buffalo", "type": "application/json" }
+  { "path": "/api/whole/buffalo", "type": "application/json" },
+  { "path": "/api/whole/data/openings", "type": "application/json" },
+  { "path": "/api/whole/data/rules", "type": "application/json" },
+  { "path": "/api/whole/data/icons", "type": "application/json" },
+  { "path": "/api/whole/data/land", "type": "application/json" }
 ]

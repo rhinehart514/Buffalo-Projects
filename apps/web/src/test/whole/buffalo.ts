@@ -5,6 +5,8 @@ import { prepare } from "@/whole/model/data";
 import type { State, Thing } from "@/whole/model/engine";
 import { empty, fix, start } from "@/whole/model/engine";
 import { shape } from "@/whole/model/projectKinds";
+import OPENINGS from "@/intent/openings.json";
+import type { Opening } from "@/intent/officialPages";
 import RULES from "@/intent/rules.json";
 
 /** A Saturday. */
@@ -347,6 +349,8 @@ export const buffalo = (x: { jobs?: JobRow[]; rules?: Rule[] } = {}): Data =>
     }),
     // SAFETY: openings.test.ts reads every rule in the file against this shape.
     x.rules ?? (RULES as Rule[]),
+    // SAFETY: openings.test.ts reads every entry of the file against this shape.
+    OPENINGS as Opening[],
   );
 export const D = buffalo();
 
