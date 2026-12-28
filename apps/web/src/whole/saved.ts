@@ -3,6 +3,7 @@ import "server-only";
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { KINDS } from "./model/projectKinds";
 import {
   SAVED_MOST,
   savedStateSchema,
@@ -10,6 +11,7 @@ import {
   type WholeMine,
 } from "./savedContract";
 
+import type { SavedThing } from "@/account/personRead";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
 import {
@@ -138,6 +140,42 @@ export async function readMine(
     }),
   );
   return { ...saved, projects };
+}
+
+const ANSWERS = new Map([
+  ["sent", "sent, no answer yet"],
+  ["yes", "they said yes"],
+  ["no", "they said no"],
+  ["given", "handed over"],
+]);
+
+/** Their own list as their agent reads it: their words, never our filters. */
+export async function savedThings(
+  db: Firestore,
+  uid: string,
+): Promise<SavedThing[]> {
+  const { state } = await readState(db, uid);
+  return (state?.things ?? []).map((thing) => {
+    const parts = thing.kin ? KINDS[thing.kin]?.parts : undefined;
+    return {
+      said: thing.said,
+      name: thing.name,
+      for: thing.track,
+      have: thing.have.map(
+        (id) => parts?.find((part) => part.id === id)?.done ?? id,
+      ),
+      projectId: thing.project ?? null,
+      stuck: state?.stuck?.[thing.id] ?? null,
+      sent: Object.entries(state?.out ?? {})
+        .filter(([key]) => key.startsWith(`${thing.id}/`))
+        .map(([, out]) => ({
+          what: out.title,
+          to: out.org,
+          on: out.at,
+          state: ANSWERS.get(out.st) ?? out.st,
+        })),
+    };
+  });
 }
 
 /** Keep it, unless another window saved since this one read. */

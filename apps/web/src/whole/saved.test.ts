@@ -3,7 +3,7 @@ import type { DocumentReference } from "firebase-admin/firestore";
 import { describe, expect, it } from "vitest";
 
 import { empty } from "./model/engine";
-import { readMine, saveMine } from "./saved";
+import { readMine, savedThings, saveMine } from "./saved";
 import { SAVED_MOST, savedStateSchema } from "./savedContract";
 
 import { deleteAccountData } from "@/account/deletion";
@@ -51,6 +51,63 @@ describe("what a person kept", () => {
       state: null,
       revision: 0,
     });
+  });
+
+  it("reaches their own agent in words, and nobody else's", async () => {
+    const { db } = setup();
+    const things = [
+      {
+        id: "t1",
+        said: "a soil sensor for tomato farms",
+        name: "Soil sensor",
+        icon: "Cpu",
+        track: "make",
+        kin: "device",
+        have: ["bench"],
+        made: "2026-12-18",
+      },
+    ];
+    await saveMine(
+      db,
+      "ana",
+      {
+        from: 0,
+        state: savedStateSchema.parse({
+          ...empty(),
+          things,
+          stuck: { t1: "finding a farm to try it" },
+          out: {
+            "t1/ask": {
+              st: "sent",
+              at: "2026-12-17",
+              title: "Can we try it?",
+              org: "A farm",
+            },
+            "t11/ask": { st: "yes", at: "x", title: "Not this one", org: "B" },
+          },
+        }),
+      },
+      NOW,
+    );
+    expect(await savedThings(db, "ana")).toEqual([
+      {
+        said: "a soil sensor for tomato farms",
+        name: "Soil sensor",
+        for: "make",
+        have: ["It works on the bench"],
+        projectId: null,
+        stuck: "finding a farm to try it",
+        sent: [
+          {
+            what: "Can we try it?",
+            to: "A farm",
+            on: "2026-12-17",
+            state: "sent, no answer yet",
+          },
+        ],
+      },
+    ]);
+    expect(await savedThings(db, "bo")).toEqual([]);
   });
 
   it("refuses an older window's save and keeps the newer one", async () => {
