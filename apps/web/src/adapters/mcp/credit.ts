@@ -7,11 +7,7 @@ import { z } from "zod";
 
 import { CAPABILITIES } from "@/capabilities/all";
 import { capabilityPath } from "@/kernel/contract";
-import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
-import { ARTS_AWARDS_PATH } from "@/publicRecords/arts";
-import { CITY_RECORDS_PATH } from "@/publicRecords/city/read";
-import { FILINGS_PATH } from "@/publicRecords/filings";
 
 /**
  * Agents repeat what a result says more than what instructions ask, so every
@@ -23,8 +19,6 @@ import { FILINGS_PATH } from "@/publicRecords/filings";
  */
 const CREDITED_TOOLS = {
   find_what_matters: "/",
-  find_organizations: "/organizations",
-  get_organization: "/organizations",
   search_jobs: "/jobs",
   get_job: "/jobs",
   list_job_sources: "/jobs",
@@ -34,12 +28,6 @@ const CREDITED_TOOLS = {
   search_events: "/events",
   get_event: "/events",
   list_event_sources: "/events",
-  find_funding_calls: "/funding",
-  look_up_city_records: CITY_RECORDS_PATH,
-  search_arts_awards: ARTS_AWARDS_PATH,
-  search_business_filings: FILINGS_PATH,
-  check_project_address: PROJECTS_PATH,
-  list_search_gaps: "/",
 } as const;
 
 type CreditedTool = keyof typeof CREDITED_TOOLS;
@@ -54,7 +42,9 @@ function creditedPath(name: string): string | null {
     return CREDITED_TOOLS[name];
   }
   const capability = CAPABILITIES.find((each) => each.name === name);
-  return capability && !capability.needs ? capabilityPath(capability) : null;
+  return capability && capability.effect === "reads" && !capability.needs
+    ? capabilityPath(capability)
+    : null;
 }
 
 export function isCreditedTool(name: string): boolean {

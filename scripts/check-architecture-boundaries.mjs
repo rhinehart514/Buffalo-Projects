@@ -98,12 +98,12 @@ const WEB_LAYERS = [
   [
     "application",
     [
-      // The list of capabilities, and the ones too small to be a domain.
-      "capabilities",
       "queries",
       "surfaces",
       "search",
       "demand",
+      // The list of capabilities, so it sits above every folder that has one.
+      "capabilities",
       // Everything open here, whatever kind; saves, plans and matching read it.
       "openings",
       "plan",

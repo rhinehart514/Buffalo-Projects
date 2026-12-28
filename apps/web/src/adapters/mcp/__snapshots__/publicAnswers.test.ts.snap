@@ -1,0 +1,248 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`agents are told the same as before 1`] = `
+{
+  "told": {
+    "check_project_address {"address":""}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool check_project_address: Too small: expected string to have >=1 characters at address",
+        "type": "text",
+      },
+    ],
+    "check_project_address {"address":"gone.example"}": "3996117fbcfd",
+    "check_project_address {"address":"inside.example"}": "fb4323b35e88",
+    "check_project_address {"address":"tool.example"}": "78b1dfb933a3",
+    "check_project_address {}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool check_project_address: Invalid input: expected string, received undefined at address",
+        "type": "text",
+      },
+    ],
+    "check_project_address, source down": "78b1dfb933a3",
+    "find_funding_calls {"buyers":true,"by":"agency"}": "bdafec895b39",
+    "find_funding_calls {"buyers":true,"query":"computer"}": "a96e27a07d1d",
+    "find_funding_calls {"closingBy":"soon"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool find_funding_calls: Invalid ISO date at closingBy",
+        "type": "text",
+      },
+    ],
+    "find_funding_calls {"query":"battery","status":"posted","closingBy":"2027-02-01"}": "2072041c7b60",
+    "find_funding_calls {"query":"nothing like this"}": "c3bc71813205",
+    "find_funding_calls {"topic":"food"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool find_funding_calls: Unrecognized key: "topic"",
+        "type": "text",
+      },
+    ],
+    "find_funding_calls {"wnyRecord":"all","limit":1}": "f88f2c88c0d0",
+    "find_funding_calls {}": "e732d5c36e30",
+    "find_funding_calls, source down": "cb5828aca01c",
+    "find_organizations {"cursor":"next"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool find_organizations: Pass pagination.nextCursor from the previous page. at cursor",
+        "type": "text",
+      },
+    ],
+    "find_organizations {"limit":1,"cursor":"1"}": "172ccb38b781",
+    "find_organizations {"limit":1}": "fb1ce3c26d13",
+    "find_organizations {"limit":500}": "f0c5303e3871",
+    "find_organizations {"query":"  TWO "}": "f9fc67839c01",
+    "find_organizations {"query":"nobody at all"}": "deb643bf77ef",
+    "find_organizations {"town":"Buffalo"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool find_organizations: Unrecognized key: "town"",
+        "type": "text",
+      },
+    ],
+    "find_organizations {}": "0f6ba910b554",
+    "find_organizations, source down": [
+      {
+        "text": "Public Organizations could not be read",
+        "type": "text",
+      },
+    ],
+    "get_organization {"idOrSlug":"nobody","activity":true}": "1da88957e678",
+    "get_organization {"idOrSlug":"nobody"}": "1da88957e678",
+    "get_organization {"idOrSlug":"one-organization","limit":0}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool get_organization: Too small: expected number to be >=1 at limit",
+        "type": "text",
+      },
+    ],
+    "get_organization {"idOrSlug":"one-organization"}": "d5716be7753e",
+    "get_organization {"idOrSlug":"organization:two","activity":true,"include":["events"]}": "193356868e16",
+    "get_organization {}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool get_organization: Invalid input: expected string, received undefined at idOrSlug",
+        "type": "text",
+      },
+    ],
+    "get_organization, source down": [
+      {
+        "text": "Organization public record could not be read",
+        "type": "text",
+      },
+    ],
+    "list_search_gaps {"kind":"any"}": "2d7f43a65f8e",
+    "list_search_gaps {"kind":"event"}": "d0f65545af9d",
+    "list_search_gaps {"kind":"x"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool list_search_gaps: Invalid option: expected one of "job"|"event"|"funding"|"organization"|"any" at kind",
+        "type": "text",
+      },
+    ],
+    "list_search_gaps {}": "21840aac90d4",
+    "list_search_gaps, source down": [
+      {
+        "text": "Could not read the search gaps. Try again later.",
+        "type": "text",
+      },
+    ],
+    "look_up_city_records {"address":"   "}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool look_up_city_records: Too small: expected string to have >=1 characters at address",
+        "type": "text",
+      },
+    ],
+    "look_up_city_records {"address":"1 Nowhere Blvd","trade":"juggler"}": "ac318fbf2453",
+    "look_up_city_records {"address":"341 delawere avenue apt 2"}": "f17115899b7a",
+    "look_up_city_records {"owner":"Doe"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool look_up_city_records: Unrecognized key: "owner"
+Pass an address, a trade, or both at address",
+        "type": "text",
+      },
+    ],
+    "look_up_city_records {"trade":"restaurant","limit":1}": "001baa67aa78",
+    "look_up_city_records {}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool look_up_city_records: Pass an address, a trade, or both at address",
+        "type": "text",
+      },
+    ],
+    "look_up_city_records, source down": "6e86d238db11",
+    "search_arts_awards {"county":"Kings"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool search_arts_awards: Invalid option: expected one of "Erie"|"Niagara"|"Chautauqua"|"Cattaraugus"|"Allegany"|"Wyoming"|"Genesee"|"Orleans" at county",
+        "type": "text",
+      },
+    ],
+    "search_arts_awards {"forArtists":true,"sinceYear":2024,"limit":1}": "73626b688d2a",
+    "search_arts_awards {"query":"Jane Doe"}": "8b62538c6564",
+    "search_arts_awards {"query":"dance","county":"Erie"}": "79f462cff933",
+    "search_arts_awards {}": "77ccbbc7927a",
+    "search_arts_awards, source down": "a5ba29d5c142",
+    "search_business_filings {"kind":"deed"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool search_business_filings: Invalid option: expected one of "liquor_license"|"agency_project" at kind",
+        "type": "text",
+      },
+    ],
+    "search_business_filings {"limit":2}": "6f6ec826a59c",
+    "search_business_filings {"near":"Lockprt","kind":"liquor_license"}": "c9a82986cf14",
+    "search_business_filings {"query":"nothing like this"}": "546ffd8009c3",
+    "search_business_filings {"since":"2026-01-01","kind":"agency_project"}": "c56aef14a705",
+    "search_business_filings, source down": [
+      {
+        "text": "These records are not available right now.",
+        "type": "text",
+      },
+    ],
+    "share_find {"kind":"event"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool share_find: Invalid input: expected string, received undefined at url",
+        "type": "text",
+      },
+    ],
+    "share_find {"url":"http://fund.example.org","kind":"funding"}": "1bc9123692e3",
+    "share_find {"url":"https://fund.example.org/apply","kind":"funding","note":"Look at the deadline"}": "46322143254b",
+    "share_find {"url":"https://fund.example.org/apply","kind":"person"}": [
+      {
+        "text": "MCP error -32602: Input validation error: Invalid arguments for tool share_find: Invalid option: expected one of "event"|"funding"|"place-to-sell"|"organization" at kind",
+        "type": "text",
+      },
+    ],
+    "share_find, 429 for this caller": [
+      {
+        "text": "Too many pages shared from this address. Try again in an hour.",
+        "type": "text",
+      },
+    ],
+    "share_find, 503 for this caller": [
+      {
+        "text": "Sharing pages is temporarily unavailable. Try again later.",
+        "type": "text",
+      },
+    ],
+    "share_find, full today": [
+      {
+        "text": "Buffalo Projects has taken all the pages it can check today. Try again tomorrow.",
+        "type": "text",
+      },
+    ],
+    "share_find, source down": [
+      {
+        "text": "Sharing pages is temporarily unavailable. Try again later.",
+        "type": "text",
+      },
+    ],
+  },
+  "tools": {
+    "check_project_address": {
+      "digest": "c330c7be788a",
+      "gives": "status message address name checkedAt stage lines pageUrl guidance credit",
+      "hints": "readOnlyHint idempotentHint openWorldHint",
+      "takes": "address",
+    },
+    "find_funding_calls": {
+      "digest": "6cebef8d68ff",
+      "gives": "coverage total calls buyers credit",
+      "hints": "readOnlyHint idempotentHint openWorldHint",
+      "takes": "query agency wnyRecord status closingBy limit buyers by",
+    },
+    "find_organizations": {
+      "digest": "a061198021ca",
+      "gives": "contractVersion query results pagination boundaries credit",
+      "hints": "readOnlyHint idempotentHint",
+      "takes": "query limit cursor",
+    },
+    "get_organization": {
+      "digest": "60e77d6d9170",
+      "gives": "contractVersion organization activity credit",
+      "hints": "readOnlyHint idempotentHint",
+      "takes": "idOrSlug activity include limit",
+    },
+    "list_search_gaps": {
+      "digest": "542476e870bb",
+      "gives": "window updatedAt gaps floor note credit",
+      "hints": "readOnlyHint idempotentHint",
+      "takes": "kind",
+    },
+    "look_up_city_records": {
+      "digest": "8f3d576a770a",
+      "gives": "coverage address trade credit",
+      "hints": "readOnlyHint idempotentHint openWorldHint",
+      "takes": "address trade limit",
+    },
+    "search_arts_awards": {
+      "digest": "66b044002ea3",
+      "gives": "coverage total totalUsd awards credit",
+      "hints": "readOnlyHint idempotentHint openWorldHint",
+      "takes": "query county sinceYear forArtists limit",
+    },
+    "search_business_filings": {
+      "digest": "fe8b9f39dbc8",
+      "gives": "coverage message total namesWithheld filings credit",
+      "hints": "readOnlyHint idempotentHint",
+      "takes": "near query kind since limit",
+    },
+    "share_find": {
+      "digest": "3769ed094663",
+      "gives": "status message listings",
+      "hints": "idempotentHint openWorldHint",
+      "takes": "url kind note",
+    },
+  },
+}
+`;

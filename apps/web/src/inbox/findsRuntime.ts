@@ -1,4 +1,3 @@
-import { isFindsEnabled } from "./config";
 import type { FindKind } from "./contracts";
 import { findExtractionRunner } from "./extractionRuntime";
 import { readFindPage } from "./findPage";
@@ -56,11 +55,8 @@ export interface PublicFinds extends FindDependencies {
   readonly limit: () => Promise<Response | null>;
 }
 
-/** What share_find runs on; undefined while the gate is off, so no tool. */
-export function publicFinds(identifier: string): PublicFinds | undefined {
-  if (!isFindsEnabled()) {
-    return undefined;
-  }
+/** What share_find runs on, counted against one caller. Its gate is its own. */
+export function publicFinds(identifier: string): PublicFinds {
   return {
     limit: () => enforce("api.find-share-public", identifier),
     limitAll: () => enforce("api.find-share-global-day", GLOBAL_RATE_LIMIT_KEY),

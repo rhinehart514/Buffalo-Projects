@@ -1,4 +1,6 @@
-import { readSearchGaps, searchGapsOpen } from "@/demand/publicGaps";
+import { openKernel } from "@/capabilities/all";
+import { listSearchGaps } from "@/demand/capability";
+import { searchGapsOpen } from "@/demand/publicGaps";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
@@ -17,7 +19,8 @@ export async function GET() {
     return jsonResponse({ error: "Not found" }, { status: 404, headers });
   }
   try {
-    return jsonResponse(await readSearchGaps(), { headers });
+    const { output } = await openKernel().call(listSearchGaps, {});
+    return jsonResponse(output, { headers });
   } catch (error) {
     logger.error("Failed to read the public search gaps", error);
     return jsonResponse(

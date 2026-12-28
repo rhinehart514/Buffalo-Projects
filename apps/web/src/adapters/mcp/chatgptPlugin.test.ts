@@ -19,7 +19,7 @@ import { getPublishedJobById } from "@/search/jobs/jobSearchService";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
-import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
+import type { PublicOrganizationReader } from "@/organizations/publicAnswer";
 import { runPluginAcceptance } from "../../../scripts/chatgpt-plugin-smoke.mjs";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 
@@ -132,7 +132,7 @@ const events = {
   ),
 };
 
-const publicReader: PublicOrganizationMcpReader = {
+const publicReader: PublicOrganizationReader = {
   findOrganizations: async () => [],
   getOrganization: async () => null,
   listOrganizationActivity: async (input) => ({

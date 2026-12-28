@@ -126,13 +126,15 @@ export async function getCapability(
     }
     const answer = await kernel.callByName(name, input, askedFrom(request));
     return jsonResponse(body(answer), {
-      headers: capability?.needs
-        ? NEVER_STORED
-        : {
-            "Cache-Control":
-              "public, max-age=30, s-maxage=300, must-revalidate",
-            Vary: "Accept",
-          },
+      // What came from outside just now may be missing a source that was down.
+      headers:
+        capability?.needs || capability?.outside
+          ? NEVER_STORED
+          : {
+              "Cache-Control":
+                "public, max-age=30, s-maxage=300, must-revalidate",
+              Vary: "Accept",
+            },
     });
   } catch (error) {
     return refusal(error);

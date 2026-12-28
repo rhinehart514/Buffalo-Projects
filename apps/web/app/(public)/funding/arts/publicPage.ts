@@ -1,6 +1,5 @@
 import type { PublicPageDescriptor } from "@/lib/publicPages";
-import { ARTS_AWARDS_PATH } from "@/publicRecords/arts";
-import { ARTS_AWARDS_TOOL } from "@/publicRecords/mcp";
+import { ARTS_AWARDS_PATH, ARTS_AWARDS_TOOL } from "@/publicRecords/arts";
 
 const LABEL = "Past state arts grants in Western New York";
 

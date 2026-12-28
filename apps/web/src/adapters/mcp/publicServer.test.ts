@@ -19,7 +19,7 @@ import { isCreditedTool, resultCredit } from "@/adapters/mcp/credit";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicMapItem } from "@/search/types";
 import type { JobsMcpReporting } from "@/search/jobs/jobsMcpService";
-import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
+import type { PublicOrganizationReader } from "@/organizations/publicAnswer";
 import { FIXTURE_FUNDING_SNAPSHOT } from "@/funding/federal/__fixtures__/snapshot";
 import {
   readIndustryEmployment,
@@ -117,7 +117,7 @@ const discoveryItems = [
   discoveryEvent("concert", "Holiday concert", "2026-12-12", ["music"]),
 ];
 
-const publicReader: PublicOrganizationMcpReader = {
+const publicReader: PublicOrganizationReader = {
   findOrganizations: async (input) =>
     organizations
       .filter((card) =>

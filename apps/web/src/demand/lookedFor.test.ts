@@ -19,7 +19,7 @@ import {
   SearchMissDaySchema,
   type SearchMissDay,
 } from "./lookedForStore";
-import { publicSearchGaps, searchGapsOptions } from "./publicGaps";
+import { publicSearchGaps, searchGapsOpen } from "./publicGaps";
 import { filterTerm, termIds, termLabel, termsNamedIn } from "./terms";
 
 import { EVENT_TOPICS } from "@/events/topics";
@@ -466,9 +466,9 @@ describe("the public version", () => {
   it("is off unless its gate is set to 1", () => {
     for (const value of ["", "0", "true"]) {
       vi.stubEnv("SEARCH_GAPS_OPEN", value);
-      expect(searchGapsOptions()).toBeUndefined();
+      expect(searchGapsOpen()).toBe(false);
     }
     vi.stubEnv("SEARCH_GAPS_OPEN", "1");
-    expect(searchGapsOptions()).toBeDefined();
+    expect(searchGapsOpen()).toBe(true);
   });
 });

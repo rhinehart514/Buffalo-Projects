@@ -390,4 +390,38 @@ describe("whose it is", () => {
     const shut = { ...mine, open: () => false };
     expect(createKernel({ capabilities: [shut] }).list()).toEqual([]);
   });
+
+  it("can't be used by someone already holding it, once its gate is shut", async () => {
+    const ran = vi.fn(() => ({ shops: [] }));
+    const shut = { ...shops, name: "shut", open: () => false, run: ran };
+    const opener = defineCapability({
+      ...shops,
+      name: "opener",
+      run: (input, ctx) => ctx.call(shut, input),
+    });
+    const { call } = createKernel({ capabilities: [shut, opener] });
+    for (const each of [shut, opener]) {
+      await expect(call(each, {})).rejects.toMatchObject({ kind: "unknown" });
+    }
+    expect(ran).not.toHaveBeenCalled();
+  });
+
+  it("knows where a question came from only when it isn't a plain read", async () => {
+    const seen: (string | null)[] = [];
+    const reads = defineCapability({
+      ...shops,
+      run: (_, { from }) => {
+        seen.push(from);
+        return { shops: [] };
+      },
+    });
+    const keeps = { ...reads, name: "keeps", effect: "keeps" as const };
+    const { call } = createKernel({
+      capabilities: [reads, keeps],
+      from: "ip:one",
+    });
+    await call(reads, {});
+    await call(keeps, {});
+    expect(seen).toEqual([null, "ip:one"]);
+  });
 });

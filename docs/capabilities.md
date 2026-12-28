@@ -25,7 +25,10 @@ To offer it to agents, add `registerCapabilityTool(server, kernel, convert)` in 
 
 - **`effect`** decides the rules everywhere. `reads` changes nothing, and the kernel stops it from using anything that does. `keeps` remembers something. `acts` changes something another person will notice: give `asks`, the exact words and who may say yes (`personOwner(uid)`). The person themselves can do it at once; their agent can only ask, and nothing runs until they say yes. Give `undo` when it can be put back.
 - **`needs`** says it is somebody's own: they are signed in, and their agent's key holds that scope. Read them with `whoIn(ctx)`. Without `needs`, `ctx.who` is always null, because the answer may be cached for everybody. A public one can't use one that `needs` somebody. Whether they may open one particular project is still `authorize()`.
-- **`open`** is its gate, when it has one. Shut, it is nowhere.
+- **`open`** is its gate, when it has one. Shut, it is nowhere, even for code that holds it.
+- **`outside`** says it reads somebody else's server as it is asked. Its answers are never cached at `/api/capabilities`, and asking there spends the small budget the records routes have.
+- **`idempotent`** is for one that `keeps`: asked the same thing again, it leaves nothing more. `ctx.from` is where the question came from, only for counting how often; one that `reads` never sees it.
+- **Other sources in a test, or for one request:** export a function that makes it, with the real sources as defaults (`federalFundingCapability({ read })`), and hand the result to `openKernel({ instead })`.
 - **`input` and `output`** are zod. What isn't in `output` never leaves.
 - **`means("town", …)`** tags a field with one of the shared `KINDS` (`src/kernel/shape.ts`), so others can find it, feed it and use its answer.
 - **`ctx.call(other, input)`** uses another capability, typed. **`ctx.shelf`** is this one's own short memory, shared by every server and gone a week after its last change; `live` names the shelf id whose changes make its answer new, and then `?live=1` streams it. A person's lasting things belong under their account in the domain that owns them, so deleting the account deletes them.

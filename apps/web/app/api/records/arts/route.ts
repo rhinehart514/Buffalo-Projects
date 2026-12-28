@@ -1,8 +1,7 @@
 import { recordsFeed } from "../recordsFeed";
 
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
-import { findArtsAwards } from "@/publicRecords/cachedRead";
-import { artsAwardsInputSchema } from "@/publicRecords/mcp";
+import { openKernel } from "@/capabilities/all";
+import { artsAwards } from "@/capabilities/publicRecords";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -11,8 +10,8 @@ export const revalidate = 0;
 export function GET(request: Request) {
   return recordsFeed(request, {
     path: "/api/records/arts",
-    schema: artsAwardsInputSchema,
-    read: (input) => findArtsAwards(input, isEmployerNameOptedOut),
+    schema: artsAwards.input,
+    read: async (input) => (await openKernel().call(artsAwards, input)).output,
     answered: ({ coverage }) => (coverage.source.ok ? "all" : "none"),
   });
 }

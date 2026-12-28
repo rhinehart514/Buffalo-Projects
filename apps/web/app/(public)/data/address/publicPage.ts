@@ -1,6 +1,8 @@
 import type { PublicPageDescriptor } from "@/lib/publicPages";
-import { CITY_RECORDS_PATH } from "@/publicRecords/city/read";
-import { CITY_RECORDS_TOOL } from "@/publicRecords/mcp";
+import {
+  CITY_RECORDS_PATH,
+  CITY_RECORDS_TOOL,
+} from "@/publicRecords/city/read";
 
 const LABEL = "What the City of Buffalo's records say about an address";
 

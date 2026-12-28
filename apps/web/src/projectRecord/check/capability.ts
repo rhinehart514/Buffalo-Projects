@@ -1,4 +1,3 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import {
@@ -7,10 +6,9 @@ import {
   type AddressCheckResult,
 } from "./addressCheck";
 
+import { defineCapability } from "@/kernel/contract";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { agentPageUrl } from "@/lib/publicPages";
-
-export const PROJECT_CHECK_MCP_TOOL = "check_project_address";
 
 const lineSchema = z.object({
   tone: z.enum(["good", "problem", "fact"]),
@@ -18,7 +16,7 @@ const lineSchema = z.object({
   source: z.string(),
 });
 
-export const projectCheckOutputSchema = z.object({
+const projectCheckOutputSchema = z.object({
   status: z.enum(["checked", "refused"]),
   message: z.string().nullable(),
   address: z.string().nullable(),
@@ -43,7 +41,7 @@ export const projectCheckOutputSchema = z.object({
   }),
 });
 
-export type ProjectCheckOutput = z.infer<typeof projectCheckOutputSchema>;
+type ProjectCheckOutput = z.infer<typeof projectCheckOutputSchema>;
 
 const GUIDANCE = {
   stage:
@@ -55,9 +53,7 @@ const GUIDANCE = {
 };
 
 /** The check as an agent reads it: the same lines the page shows, with their sources. */
-export function projectCheckForAgents(
-  result: AddressCheckResult,
-): ProjectCheckOutput {
+function projectCheckForAgents(result: AddressCheckResult): ProjectCheckOutput {
   if (result.status === "refused") {
     return {
       status: "refused",
@@ -96,42 +92,34 @@ export function projectCheckForAgents(
   };
 }
 
-/** Register the no-account project check on a public Buffalo Projects MCP server. */
-export function registerProjectCheckMcpTool(
-  server: McpServer,
-  deps: AddressCheckDeps = {},
-): void {
-  server.registerTool(
-    PROJECT_CHECK_MCP_TOOL,
-    {
-      title: "Check any site, repository, package, feed or shop, anywhere",
-      description:
-        "Check anything someone makes by its public address right now: a website, a public GitHub repository, a YouTube channel, a Substack or Medium newsletter, a podcast, an npm, PyPI or Hugging Face package, a Shopify store, a Kickstarter campaign, or a Luma or Meetup events page. Returns its Stage (Idea, Building, Live, Used, Paid) and dated lines, each with the page it came from: whether a site answers and what it shows a visitor, a repository's recent commits, what a channel, feed or package last published. Nothing is stored. Use when someone asks whether a project, channel, package or shop is active, when it last shipped, or how it looks to a stranger.",
-      inputSchema: z
-        .object({
-          address: z
-            .string()
-            .min(1)
-            .max(500)
-            .describe(
-              'The address: a site (example.com), https://github.com/owner/repo, a channel (youtube.com/@name), a feed, a package (its registry page, or "npm zod", "pypi requests") or a shop',
-            ),
-        })
-        .strict(),
-      outputSchema: projectCheckOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-      },
-    },
-    async ({ address }) => {
-      const result = projectCheckForAgents(await checkAddress(address, deps));
-      return {
-        content: [{ type: "text" as const, text: JSON.stringify(result) }],
-        structuredContent: result,
-      };
-    },
-  );
+const input = z
+  .object({
+    address: z
+      .string()
+      .min(1)
+      .max(500)
+      .describe(
+        'The address: a site (example.com), https://github.com/owner/repo, a channel (youtube.com/@name), a feed, a package (its registry page, or "npm zod", "pypi requests") or a shop',
+      ),
+  })
+  .strict();
+
+/** The check, with no account; a test hands in the outside world it reads. */
+export function projectCheckCapability(deps: AddressCheckDeps = {}) {
+  return defineCapability({
+    name: "check_project_address",
+    title: "Check any site, repository, package, feed or shop, anywhere",
+    about:
+      "Check anything someone makes by its public address right now: a website, a public GitHub repository, a YouTube channel, a Substack or Medium newsletter, a podcast, an npm, PyPI or Hugging Face package, a Shopify store, a Kickstarter campaign, or a Luma or Meetup events page. Returns its Stage (Idea, Building, Live, Used, Paid) and dated lines, each with the page it came from: whether a site answers and what it shows a visitor, a repository's recent commits, what a channel, feed or package last published. Nothing is stored. Use when someone asks whether a project, channel, package or shop is active, when it last shipped, or how it looks to a stranger.",
+    by: "Buffalo Projects",
+    effect: "reads",
+    outside: true,
+    path: PROJECTS_PATH,
+    input,
+    output: projectCheckOutputSchema,
+    run: async ({ address }) =>
+      projectCheckForAgents(await checkAddress(address, deps)),
+  });
 }
+
+export const checkProjectAddress = projectCheckCapability();

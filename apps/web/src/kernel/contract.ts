@@ -20,6 +20,12 @@ export interface Ctx {
    * that could be kept for everybody never depends on one person.
    */
   readonly who: ActorGrant | null;
+  /**
+   * Where the question came from, only for counting how often one place asks.
+   * Null for what `reads`, whose answer never depends on who asked, and when
+   * the way in doesn't say.
+   */
+  readonly from: string | null;
   /** What this capability remembers. Nobody else's. */
   readonly shelf: Shelf;
   /** Use another capability, typed by the one you hand over. */
@@ -62,6 +68,8 @@ export interface Capability<
   readonly open?: () => boolean;
   /** Its answer comes from somebody else's server as you ask, not from ours. */
   readonly outside?: true;
+  /** For what `keeps`: asked the same thing again, it leaves nothing more. */
+  readonly idempotent?: true;
   readonly input: I;
   readonly output: O;
   /** The page a person sees it on, when it has one of its own. */
@@ -112,8 +120,9 @@ export class CannotCall extends Error {
       | "refused"
       | "unavailable",
     message: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
     this.name = "CannotCall";
   }
 }

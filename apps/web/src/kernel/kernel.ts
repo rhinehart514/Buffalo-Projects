@@ -70,6 +70,8 @@ interface KernelOptions {
   readonly keep?: Keep;
   /** Who is asking. One kernel serves one request. */
   readonly who?: ActorGrant | null;
+  /** Where the request came from, for a capability that counts how often. */
+  readonly from?: string | null;
 }
 
 type Outer = Pick<Capability, "name" | "effect" | "needs">;
@@ -99,6 +101,7 @@ export function createKernel({
   now = () => new Date(),
   keep = createMemoryKeep(),
   who = null,
+  from = null,
 }: KernelOptions): Kernel {
   const byName = new Map<string, Capability>();
   for (const capability of capabilities) {
@@ -143,6 +146,7 @@ export function createKernel({
       today: today(),
       now: now(),
       who: outer.needs ? who : null,
+      from: outer.effect === "reads" ? null : from,
       shelf: shelfFor(keep, outer.name),
       // A nested call never carries the key: an owner's yes to one thing is
       // not a yes to whatever is inside it.
@@ -177,6 +181,10 @@ export function createKernel({
         "nested",
         `${capability.name} is inside too many others. Stop at ${MOST_NESTED}.`,
       );
+    }
+    // Holding a capability is not a way around its gate: shut, it is nowhere.
+    if (capability.open?.() === false) {
+      throw new CannotCall("unknown", `No ${capability.name}.`);
     }
     letIn(capability);
     const input = readInput(capability, raw);
