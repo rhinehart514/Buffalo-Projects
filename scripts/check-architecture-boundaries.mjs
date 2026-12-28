@@ -1174,17 +1174,14 @@ const BROWSER_DATA_READERS = new Map([
       "apps/web/src/profile/projects/Wants.tsx",
     ]),
   ],
-  // The new app works out what fits as someone types, and draws its own icons
-  // and map. Only /new loads Door.
+  // Home's working screens ask for these (whole/appData.ts); no page carries
+  // them.
   ...[
     "model/openings.json",
     "model/rules.json",
     "sky/icons.json",
     "screens/map.json",
-  ].map((data) => [
-    `apps/web/src/whole/${data}`,
-    new Set(["apps/web/src/whole/Door.tsx"]),
-  ]),
+  ].map((data) => [`apps/web/src/whole/${data}`, new Set()]),
 ]);
 
 function hasDirective(source, directive) {

@@ -39,6 +39,7 @@ it("keeps nothing of a person's in the browser unless it is known to be safe", (
     "What outlives the page shows to the next person. File it under their uid, or name it in LEFT_IN_BROWSER so a switch forgets it, then list the file here.",
   ).toEqual([
     // LEFT_IN_BROWSER: a switch forgets it.
+    "app/(map)/(home)/HomeAsk.tsx",
     "app/(public)/funding/FundingIndex.tsx",
     // Something a visitor asked for before signing in, taken once.
     "src/alerts/saveSearchState.ts",

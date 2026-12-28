@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import LAND from "./map.json";
 import { empty, type State } from "../model/engine";
 import { D, DAY, holding, typed } from "@/test/whole/buffalo";
 import { canvasStandsIn } from "@/test/whole/canvas";
@@ -22,17 +23,19 @@ beforeEach(() => {
   planUp = true;
   vi.stubGlobal(
     "fetch",
-    vi.fn<typeof fetch>(async (_url, init) =>
-      planUp
-        ? Response.json({
-            plan: planFor({
-              ...firstSaleRequestSchema.parse(JSON.parse(String(init?.body))),
-              today: DAY,
-              rules: planRules(),
-              sources: { events: [] },
-            }),
-          })
-        : new Response("no", { status: 503 }),
+    vi.fn<typeof fetch>(async (url, init) =>
+      String(url).endsWith("/data/land")
+        ? Response.json(LAND)
+        : planUp
+          ? Response.json({
+              plan: planFor({
+                ...firstSaleRequestSchema.parse(JSON.parse(String(init?.body))),
+                today: DAY,
+                rules: planRules(),
+                sources: { events: [] },
+              }),
+            })
+          : new Response("no", { status: 503 }),
     ),
   );
 });
@@ -41,10 +44,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function open(first: State, at = "", more: Partial<AppProps> = {}) {
-  window.history.replaceState(null, "", `/new${at && `/${at}`}`);
+function open(first: State, at = "today", more: Partial<AppProps> = {}) {
+  window.history.replaceState(null, "", `/${at && `?on=${at}`}`);
   return render(
-    <NextRouterFrame pathname={`/new${at && `/${at}`}`}>
+    <NextRouterFrame pathname="/">
       <MotionProvider>
         <App
           d={D}
@@ -53,7 +56,8 @@ function open(first: State, at = "", more: Partial<AppProps> = {}) {
           save={(s) => {
             kept = s;
           }}
-          account={null}
+          at={at}
+          said={null}
           share={null}
           {...more}
         />
@@ -65,7 +69,7 @@ const box = () => screen.getByRole("combobox", { name: "Say what you want" });
 const say = async (words: string) => {
   await userEvent.type(box(), `${words}{Enter}`);
 };
-const page = () => document.querySelector("main")!;
+const page = () => document.querySelector<HTMLElement>("[data-stage]")!;
 
 describe("somebody new", () => {
   it.each([
@@ -80,15 +84,26 @@ describe("somebody new", () => {
   });
 });
 
-describe("the pages everyone has", () => {
-  it("sends somebody signed out to sign in, and back here after", () => {
-    open(holding(typed("hot sauce")), "today");
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
-      "href",
-      "/signin?redirect=%2Fnew",
+describe("what home was told", () => {
+  it("is acted on once, as if it were typed here", async () => {
+    open(empty(), "today", { said: "I make hot sauce" });
+    await waitFor(() =>
+      expect(page()).toHaveTextContent("Have your recipe checked for safety"),
     );
+    expect(kept.things.map((x) => x.said)).toEqual(["I make hot sauce"]);
+    expect(window.location.search).toMatch(/^\?on=mine-/u);
   });
 
+  it("keeps what they already have in reach on every screen", () => {
+    open(holding(typed("hot sauce")), "jobs");
+    const strip = screen.getByRole("navigation", { name: "Yours" });
+    expect(
+      within(strip).getByRole("button", { name: "Hot sauce" }),
+    ).toBeVisible();
+  });
+});
+
+describe("the pages everyone has", () => {
   it.each([
     ["jobs", D.jobs[0]![1]],
     ["events", D.events.find((e) => e[3] > DAY)![0]],

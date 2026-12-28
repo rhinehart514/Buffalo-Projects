@@ -4,7 +4,8 @@ import type { EventRow, FundingRow, JobRow, PlaceRow } from "@/whole/rows";
 import { prepare } from "@/whole/model/data";
 import type { State, Thing } from "@/whole/model/engine";
 import { empty, fix, start } from "@/whole/model/engine";
-import { shape } from "@/whole/model/projectKinds";
+import OPENINGS from "@/whole/model/openings.json";
+import { shape, type Opening } from "@/whole/model/projectKinds";
 import RULES from "@/whole/model/rules.json";
 
 /** A Saturday. */
@@ -347,6 +348,8 @@ export const buffalo = (x: { jobs?: JobRow[]; rules?: Rule[] } = {}): Data =>
     }),
     // SAFETY: openings.test.ts reads every rule in the file against this shape.
     x.rules ?? (RULES as Rule[]),
+    // SAFETY: openings.test.ts reads every entry of the file against this shape.
+    OPENINGS as Opening[],
   );
 export const D = buffalo();
 

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { APP_DATA, isAppData } from "./appData";
 import { Door } from "./Door";
 import { empty, type State, type Thing } from "./model/engine";
 import type { BuffaloRows } from "./rows";
@@ -24,11 +25,9 @@ import { logger } from "@/utils/logger";
 
 const DAY = "2026-12-18";
 const HERE = "buffalo-projects.whole";
-const replace = vi.fn();
-const router = { ...recordingRouter(), replace };
-const door = (toAll: boolean) => (
-  <NextRouterFrame pathname="/new" router={router}>
-    <Door toAll={toAll} />
+const door = (said: string | null = null) => (
+  <NextRouterFrame pathname="/" router={recordingRouter()}>
+    <Door at="today" said={said} />
   </NextRouterFrame>
 );
 
@@ -111,6 +110,10 @@ async function serve(
     return given();
   }
   const body = init?.body ? JSON.parse(String(init.body)) : null;
+  const file = /^GET \/api\/whole\/data\/(\w+)$/u.exec(key)?.[1];
+  if (file && isAppData(file)) {
+    return Response.json(APP_DATA[file]);
+  }
   if (key === "GET /api/whole/buffalo") {
     return Response.json(rows);
   }
@@ -174,8 +177,8 @@ const person = (uid: string | null) =>
     });
   });
 
-async function opened(toAll = false) {
-  const view = render(door(toAll));
+async function opened(said: string | null = null) {
+  const view = render(door(said));
   await settle();
   return view;
 }
@@ -189,7 +192,6 @@ beforeEach(() => {
   instead = new Map();
   calls = [];
   localStorage.clear();
-  replace.mockReset();
   say.mockReset();
   vi.spyOn(screens, "App").mockImplementation(StandIn);
   vi.stubGlobal("fetch", serve);
@@ -205,25 +207,25 @@ afterEach(() => {
 describe("opening", () => {
   it("waits, then shows their list", async () => {
     mine = { ...mine, projects: [project("p1", "Kiln")] };
-    const view = render(door(false));
+    const view = render(door());
     expect(view.container.querySelector("ul")).toBeNull();
-    await settle();
-    expect(names()).toEqual(["Kiln"]);
-    expect(shown).toMatchObject({ day: DAY, account: "/app/settings" });
+    await waitFor(() => expect(names()).toEqual(["Kiln"]));
+    await waitFor(() =>
+      expect(shown).toMatchObject({ day: DAY, at: "today", said: null }),
+    );
   });
 
-  it("sends somebody signed out to sign in", async () => {
-    person(null);
-    await opened();
-    expect(replace).toHaveBeenCalledWith("/signin?redirect=%2F");
-    expect(calls).toEqual([]);
+  it("hands on what they just said on home", async () => {
+    await opened("I make hot sauce");
+    expect(shown.said).toBe("I make hot sauce");
   });
 
-  it("says it isn't open to them", async () => {
-    next("GET /api/whole/me", () => no(404));
-    await opened();
-    expect(screen.getByText(/isn’t open to your account/u)).toBeVisible();
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/");
+  it("sends the last change when they go back to the front", async () => {
+    const view = await opened();
+    act(() => change((s) => ({ ...s, saw: DAY })));
+    view.unmount();
+    await settle(0);
+    expect(mine.state?.saw).toBe(DAY);
   });
 
   it("says it didn't load, and loads when asked again", async () => {
@@ -234,7 +236,7 @@ describe("opening", () => {
     );
     await opened();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(await screen.findByRole("button", { name: "Try again" }));
     await settle();
     await user.click(await screen.findByRole("button", { name: "Try again" }));
     await waitFor(() => expect(screen.getByRole("list")).toBeInTheDocument());
@@ -244,19 +246,26 @@ describe("opening", () => {
 describe("with no account", () => {
   it("keeps the list on this device, and reads nothing private", async () => {
     person(null);
-    const view = await opened(true);
-    expect(shown).toMatchObject({ account: null, share: null });
+    const view = await opened();
+    expect(shown).toMatchObject({ share: null });
     act(() => change(add(thing("t1", "soap"))));
     view.unmount();
-    await opened(true);
+    await opened();
     expect(names()).toEqual(["soap"]);
-    expect(new Set(calls)).toEqual(new Set(["GET /api/whole/buffalo"]));
+    expect(new Set(calls)).toEqual(
+      new Set([
+        "GET /api/whole/buffalo",
+        "GET /api/whole/data/rules",
+        "GET /api/whole/data/openings",
+        "GET /api/whole/data/icons",
+      ]),
+    );
   });
 
   it("starts empty when what's here can't be read", async () => {
     person(null);
     localStorage.setItem(HERE, "{");
-    await opened(true);
+    await opened();
     expect(names()).toEqual([]);
   });
 
@@ -333,7 +342,7 @@ describe("keeping what they do", () => {
     expect(mine.state?.saw).toBe(DAY);
   });
 
-  it("says so when it closed to them meanwhile", async () => {
+  it("says to reload when their list can no longer be kept", async () => {
     next("PUT /api/whole/me", () => no(404));
     await opened();
     act(() => change((s) => ({ ...s, saw: DAY })));

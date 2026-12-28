@@ -259,6 +259,15 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
   { from: "/manage/actions", to: "/admin", status: 308 },
   { from: "/manage/*", to: "/app", status: 308 },
 
+  // The new app before it was home (December 27, 2026): its lists are the
+  // site's own, and its working screens open on home.
+  { from: "/new/jobs", to: "/jobs", status: 308 },
+  { from: "/new/events", to: "/events", status: 308 },
+  { from: "/new/money", to: "/funding", status: 308 },
+  { from: "/new/places", to: "/places-to-sell", status: 308 },
+  { from: "/new/agent", to: "/developers", status: 308 },
+  { from: "/new/*", to: "/", status: 308 },
+
   // Short addresses people type and directory forms ask for.
   { from: "/data", to: "/data/jobs", status: 308, query: "keep" },
   { from: "/terms", to: "/legal/terms", status: 308 },

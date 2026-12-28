@@ -1,14 +1,16 @@
 import { startedAnswerSchema } from "@buffalo/schema";
 import { z } from "zod";
 
+import { readAppData } from "./appDataClient";
 import type { Rule } from "./contract";
 import { prepare } from "./model/data";
 import type { State, Thing } from "./model/engine";
 import { fix } from "./model/engine";
 import { cents } from "./model/lists";
-import RULES from "./model/rules.json";
+import type { Opening } from "./model/projectKinds";
 import { buffaloRowsSchema } from "./rows";
 import { wholeMineSchema } from "./savedContract";
+import { drawIconsFrom } from "./sky/iconPath";
 
 import {
   authorizedRequest,
@@ -17,7 +19,12 @@ import {
 
 /** Everything open in Buffalo, ready for the app to search. */
 export async function openInBuffalo() {
-  const response = await fetch("/api/whole/buffalo");
+  const [response, rules, openings, icons] = await Promise.all([
+    fetch("/api/whole/buffalo"),
+    readAppData<Rule[]>("rules"),
+    readAppData<Opening[]>("openings"),
+    readAppData<Record<string, string>>("icons"),
+  ]);
   if (!response.ok) {
     throw new ClientRequestError("Buffalo didn’t load", response.status);
   }
@@ -27,7 +34,8 @@ export async function openInBuffalo() {
       pay[0] = cents(pay[0]);
     }
   }
-  return { d: prepare(rows, RULES as Rule[]), today: rows.today };
+  drawIconsFrom(icons);
+  return { d: prepare(rows, rules, openings), today: rows.today };
 }
 
 async function asked<T>(

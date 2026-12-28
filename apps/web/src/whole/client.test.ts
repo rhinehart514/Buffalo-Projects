@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { APP_DATA, isAppData } from "./appData";
 import {
   nameProject,
   openInBuffalo,
@@ -82,18 +83,28 @@ describe("everything open", () => {
     today: DAY,
   };
 
+  /** The app's own files answer; `open` is what the rows' route says. */
+  const files = <T>(open: T, status = 200) =>
+    fetcher.mockImplementation(async (url) => {
+      const file = /\/data\/(\w+)$/u.exec(String(url))?.[1] ?? "";
+      return isAppData(file)
+        ? Response.json(APP_DATA[file])
+        : Response.json(open, { status });
+    });
+
   it("comes back ready to search", async () => {
-    answer(rows);
+    files(rows);
     const { d, today } = await openInBuffalo();
     expect(today).toBe(DAY);
     expect(d.ix.job.ids).toEqual(["a"]);
     expect(d.rules.length).toBeGreaterThan(0);
+    expect(d.openings.length).toBeGreaterThan(0);
   });
 
   it("fails with its status, and on rows of another shape", async () => {
-    answer({ error: "Not found" }, 404);
+    files({ error: "Not found" }, 404);
     await expect(openInBuffalo()).rejects.toMatchObject({ status: 404 });
-    answer({ ...rows, jobs: [["Welder"]] });
+    files({ ...rows, jobs: [["Welder"]] });
     await expect(openInBuffalo()).rejects.toThrow();
   });
 });

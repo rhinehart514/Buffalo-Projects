@@ -1,6 +1,5 @@
-/** Claude inside the page. It gets the live server's own tools, by name, and every call moves the page you're looking at. Without Claude, plain words still become the same calls. */
+/** A question asked in plain words becomes the same calls an agent makes, and every call moves the page you're looking at. */
 import { m } from "motion/react";
-import { useState, type ReactNode } from "react";
 
 import type { CallArgs } from "../contract";
 import type { Data } from "../contract";
@@ -13,14 +12,7 @@ import { spring } from "./bits";
 import { plural } from "./parts";
 import { TileOf } from "./tiles";
 
-import {
-  ArrowUpRight,
-  Check,
-  CopySimple,
-  HandPalm,
-  Bot as Robot,
-  Stop,
-} from "@/icons";
+import { Check, Bot as Robot, Stop } from "@/icons";
 
 export type Step = { call: L.Call; kind: Rec; n: number };
 export type Run = {
@@ -34,7 +26,7 @@ export type Run = {
 const WORD: Record<Rec, string> = {
     job: "Jobs",
     event: "Events",
-    program: "Money",
+    program: "Funding",
     place: "Places to sell",
   },
   ONE: Record<Rec, string> = {
@@ -174,109 +166,4 @@ export function RunView({
   );
 }
 
-/* ---------- the agent page ---------- */
-const APPS: { id: string; name: string; steps: string; text: string }[] = [
-  {
-    id: "claude",
-    name: "Claude",
-    steps: "Settings, Connectors, Add custom connector. Paste this.",
-    text: "https://buffaloprojects.com/mcp",
-  },
-  {
-    id: "code",
-    name: "Claude Code",
-    steps: "Paste this in your terminal.",
-    text: "claude mcp add --transport http buffalo https://buffaloprojects.com/mcp",
-  },
-  {
-    id: "cursor",
-    name: "Cursor",
-    steps: "Put this in your MCP settings.",
-    text: '{ "mcpServers": { "buffalo": { "url": "https://buffaloprojects.com/mcp" } } }',
-  },
-  {
-    id: "any",
-    name: "Anything else",
-    steps: "Any app that takes an MCP address.",
-    text: "https://buffaloprojects.com/mcp",
-  },
-];
-const TRY = [
-  "Who’s hiring welders, and what do they pay?",
-  "Which markets are taking new makers right now?",
-  "What should I do next on my project?",
-];
-export function AgentPage({
-  copy,
-  mid,
-  top,
-}: {
-  mid?: ReactNode;
-  top?: ReactNode;
-  copy: (t: string, then?: string) => void;
-}) {
-  const [app, setApp] = useState("claude"),
-    a = APPS.find((x) => x.id === app)!;
-  return (
-    <div className={cx("agentp")}>
-      {top}
-      {mid}
-      <section className={cx("plug")}>
-        <h3>Connect it</h3>
-        <div className={cx("tw")} role="group">
-          {APPS.map((x) => (
-            <Tap
-              key={x.id}
-              aria-pressed={app === x.id}
-              onClick={() => setApp(x.id)}
-            >
-              {x.name}
-            </Tap>
-          ))}
-        </div>
-        <p key={a.id}>{a.steps}</p>
-        <div className={cx("addr")}>
-          <code>{a.text}</code>
-          <Tap look="btn" onClick={() => copy(a.text, "Copied")}>
-            <CopySimple size={19} weight="bold" />
-            Copy
-          </Tap>
-        </div>
-        <p className={cx("only_you")}>
-          <HandPalm size={18} weight="fill" />
-          It can look things up. Only you publish, apply or send.
-        </p>
-        <a
-          className={cx("lnk")}
-          href="https://buffaloprojects.com/developers"
-          target="_blank"
-          rel="noreferrer"
-        >
-          See every tool
-          <ArrowUpRight size={15} weight="bold" />
-        </a>
-      </section>
-      <section className={cx("can")}>
-        <h3>Then ask it</h3>
-        <ul className={cx("try_")}>
-          {TRY.map((q) => (
-            <li key={q}>
-              <Tap
-                onClick={() =>
-                  copy(
-                    `Using Buffalo Projects: ${q}`,
-                    "Copied. Paste it to your AI",
-                  )
-                }
-              >
-                <span>{q}</span>
-                <CopySimple size={18} weight="bold" />
-              </Tap>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  );
-}
 export const count = plural;

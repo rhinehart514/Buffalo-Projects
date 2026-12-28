@@ -16,7 +16,7 @@ const HEADS: [Kind, string][] = [
   ["buyer", "Might want one"],
   ["sell", "Places to sell"],
   ["job", "Jobs"],
-  ["money", "Money"],
+  ["money", "Funding"],
   ["room", "Meet people"],
   ["tech", "New this month"],
   ["price", "What it’s worth"],

@@ -1,0 +1,201 @@
+/* Home: the question on the night with the rocket over the city, then what is
+   open in Buffalo on the sheet. */
+
+.cover {
+  position: relative;
+  display: flex;
+  min-height: clamp(520px, 74svh, 860px);
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--spacing) * 10) var(--page-gutter)
+    calc(var(--spacing) * 28);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  transition: opacity var(--duration-ambient) var(--ease-out);
+}
+
+.sky[data-drawn] {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .sky {
+    pointer-events: none;
+  }
+}
+
+/* The words sit over the picture; the picture still turns under a drag. */
+.words {
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  pointer-events: none;
+}
+
+.words > * {
+  pointer-events: auto;
+}
+
+.words h1 {
+  width: fit-content;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-poster);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-poster--letter-spacing);
+  line-height: var(--text-poster--line-height);
+}
+
+.ask {
+  display: grid;
+  width: min(100%, 600px);
+  justify-items: start;
+  gap: calc(var(--spacing) * 3.5);
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pickUp {
+  display: inline-flex;
+  min-height: var(--size-control);
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.3em;
+}
+
+.opening {
+  display: grid;
+  min-height: 80svh;
+  place-items: center;
+  color: var(--sky-white);
+}
+
+/* ── What is open ─────────────────────────────────────────────────── */
+
+.now {
+  margin: 0 0 calc(var(--spacing) * 8);
+  font-size: var(--text-page);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-page--letter-spacing);
+  line-height: var(--text-page--line-height);
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 12) var(--page-rail-gap);
+}
+
+.all {
+  color: var(--color-link);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.rows {
+  margin: calc(var(--spacing) * 2) calc(var(--spacing) * -3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  min-height: 60px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-well);
+  color: var(--color-ink);
+  transition: background-color var(--duration-micro) var(--ease-out);
+}
+
+.name,
+.who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.who {
+  grid-row: 2;
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+}
+
+.fact {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-card);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}
+
+@media (min-width: 1024px) {
+  .lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .cover {
+    min-height: 0;
+    padding-top: 56%;
+    padding-bottom: calc(var(--spacing) * 26);
+  }
+
+  .words {
+    gap: calc(var(--spacing) * 6);
+  }
+
+  /* One line that scrolls, to the screen's edge. */
+  .examples {
+    width: calc(100% + var(--page-gutter));
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-inline-end: var(--page-gutter);
+    scrollbar-width: none;
+  }
+
+  .examples li {
+    flex: none;
+  }
+}

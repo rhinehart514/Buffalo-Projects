@@ -4,7 +4,6 @@ import type { Data } from "../contract";
 import { addDays, book } from "./data";
 import * as E from "./engine";
 import type { Find, Kind, Move, Thing } from "./engine";
-import RAW from "./openings.json";
 import { NEWS, withA } from "./thing";
 
 export type Part = {
@@ -14,7 +13,8 @@ export type Part = {
   /** the same part, once it exists */ done: string;
 };
 export type Ask = { them: string; part: string | null; quote?: string };
-type Opening = {
+/** One hand-checked opening; the file is read on the server and arrives with `Data`. */
+export type Opening = {
   id: string;
   kinds: string[];
   k: "money" | "room" | "buyer" | "tool";
@@ -726,8 +726,6 @@ const host = (u: string) => {
     return u;
   }
 };
-// SAFETY: openings.test.ts reads every entry of the file against this shape.
-export const OPENINGS = RAW as Opening[];
 const VERBY =
   /^(fix|cut|tutor|teach|repair|clean|walk|groom|braid|help|do|band)(e?s|t?ing)?\b/i;
 const NAMED =
@@ -881,10 +879,11 @@ export function findsFor(d: Data, t: Thing, today: string): Find[] {
   if (!t.kin) {
     return [];
   }
-  const own = OPENINGS.filter(
-      (o) =>
-        o.kinds.includes(t.kin!) && !((o.when?.date || o.due || "9") < today),
-    )
+  const own = d.openings
+      .filter(
+        (o) =>
+          o.kinds.includes(t.kin!) && !((o.when?.date || o.due || "9") < today),
+      )
       .map((o) => asFind(o, t))
       .filter((f) => !f.far),
     re = ROOMS.get(t.kin),

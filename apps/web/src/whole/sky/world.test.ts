@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { canvasStandsIn, type Drawn } from "@/test/whole/canvas";
 
-import { iconPath } from "./iconPath";
+import { drawIconsFrom, iconPath } from "./iconPath";
+import ICONS from "./icons.json";
 import { World, type City, type View } from "./world";
 
 let drawn: Drawn;
@@ -59,7 +60,10 @@ const jar = (on: boolean): View["body"] => ({
 const run = (seconds: number) => {
   for (const end = now + seconds * 1000; now < end; ) {
     now += 50;
-    frame(now);
+    // As a browser does: a frame runs once, and again only if asked for.
+    const due = frame;
+    frame = () => undefined;
+    due(now);
   }
 };
 function sky(): { w: World; cv: HTMLCanvasElement } {
@@ -216,8 +220,25 @@ describe("your own thing", () => {
   });
 });
 
+describe("out of sight", () => {
+  it("draws nothing until it is seen again", () => {
+    const { w } = sky();
+    w.set(view());
+    run(0.1);
+    w.rest(true);
+    run(0.1);
+    const before = drawn.frames.length;
+    run(0.2);
+    expect(drawn.frames).toHaveLength(before);
+    w.rest(false);
+    run(0.1);
+    expect(drawn.frames.length).toBeGreaterThan(before);
+  });
+});
+
 describe("the outline it draws", () => {
   it("is the icon's own, or a light bulb for one it doesn't know", () => {
+    drawIconsFrom(ICONS);
     expect(iconPath("CookingPot")).not.toBe(iconPath("Lightbulb"));
     expect(iconPath("Nothing")).toBe(iconPath("Lightbulb"));
   });

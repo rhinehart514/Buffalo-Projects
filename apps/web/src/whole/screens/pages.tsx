@@ -16,19 +16,16 @@ import type { Tower } from "../sky/world";
 import { Blank, Tap } from "../Tap";
 
 import { Num, spring } from "./bits";
+import { useLand } from "./land";
 import { Glyph, say } from "./parts";
 import {
   EventTile,
   Ink,
   JobTile,
   CREDITS,
-  LAND,
-  MH,
   MoneyTile,
-  MW,
   PlaceTile,
   photoOf,
-  townAt,
 } from "./tiles";
 
 import {
@@ -783,6 +780,7 @@ export function Map_({
   set: (f: Partial<Fil>) => void;
   hover: string | null;
 }) {
+  const land = useLand();
   const pins = useMemo(() => {
     const m = new Map<string, { n: number; yes: number }>();
     for (const i of ids) {
@@ -796,10 +794,10 @@ export function Map_({
       m.set(t, a);
     }
     return [...m]
-      .map(([t, v]) => ({ t, ...v, at: townAt(t) }))
+      .map(([t, v]) => ({ t, ...v, at: land?.towns.get(t) }))
       .filter((x) => x.at)
       .sort((a, b) => a.n - b.n);
-  }, [d, ids]);
+  }, [d, ids, land]);
   const used: [number, number, number, number][] = [],
     label = new Set<string>();
   for (const p of [...pins].sort((a, b) => b.n - a.n)) {
@@ -818,17 +816,23 @@ export function Map_({
     used.push(b);
     label.add(p.t);
   }
+  if (!land) {
+    return null;
+  }
   return (
     <>
       <small className={cx("osm")}>© OpenStreetMap contributors</small>
       <svg
         className={cx("map")}
-        viewBox={`-20 -20 ${MW + 60} ${MH + 40}`}
+        viewBox={`-20 -20 ${land.w + 60} ${land.h + 40}`}
         preserveAspectRatio="xMidYMid meet"
         role="group"
         aria-label="Places to sell across Western New York"
       >
-        <path className={cx("land")} d={LAND} />
+        <path
+          className={cx("land")}
+          d={land.dots.map(([x, y]) => `M${x} ${y}h0`).join("")}
+        />
         {pins.map((p, at) => {
           const on = fil.town === p.t || hover === p.t,
             r = 13 + Math.sqrt(p.n) * 6;

@@ -155,7 +155,11 @@ function index(ids: string[]): { ids: string[]; at: Map<string, number> } {
 }
 
 export type Ix = { ids: string[]; at: Map<string, number> };
-export function prepare(raw: BuffaloRows, rules: readonly Rule[] = []): Data {
+export function prepare(
+  raw: BuffaloRows,
+  rules: readonly Rule[] = [],
+  openings: Data["openings"] = [],
+): Data {
   const good = rules.filter((r) => r.id && r.title && r.url && r.quote);
   const { jobs, events, places } = raw;
   const funding = raw.funding.map((f) => ({ ...f, ...money(f) }));
@@ -163,6 +167,7 @@ export function prepare(raw: BuffaloRows, rules: readonly Rule[] = []): Data {
     ...raw,
     funding,
     rules: good,
+    openings,
     ix: {
       job: index(
         jobs.map((j) => j[16].replace(/^\/jobs\//, "") || slug(j[13])),
