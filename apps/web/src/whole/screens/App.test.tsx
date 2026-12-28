@@ -98,9 +98,12 @@ describe("asking for something that isn't here", () => {
   it("shows the office's own steps for a permit, with a link to each", async () => {
     open(empty());
     await say("how do I get a food truck permit");
-    const [step] = await screen.findAllByRole("link", { name: /food/iu });
+    // The answer replaces the page they asked from, so wait for it, not for a link.
+    await waitFor(() =>
+      expect(page()).toHaveTextContent("Check with them before you pay"),
+    );
+    const [step] = screen.getAllByRole("link", { name: /food/iu });
     expect(step).toHaveAttribute("href", expect.stringMatching(/^https:/u));
-    expect(page()).toHaveTextContent("Check with them before you pay");
     expect(kept?.things ?? []).toEqual([]);
   });
 
