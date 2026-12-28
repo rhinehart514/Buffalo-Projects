@@ -1,6 +1,3 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 
 import catalogJson from "./catalog.json";
@@ -16,13 +13,11 @@ import {
   fundingProgramSchema,
   type FundingProgram,
 } from "./contracts";
-import {
-  CHECK_FUNDING_FIT_TOOL,
-  checkFundingFitMcpOutputSchema,
-  registerFundingMcpTools,
-  SEARCH_FUNDING_TOOL,
-  searchFundingMcpOutputSchema,
-} from "./mcp";
+import { fundingCapabilities } from "./capability";
+import { checkFundingFitMcpOutputSchema } from "./fitAnswer";
+import { searchFundingMcpOutputSchema } from "./search";
+
+import { agentWith } from "@/test/capabilityMcp";
 
 const base = {
   organizer: { name: "Fixture Fund", url: "https://fixture.example/" },
@@ -197,28 +192,17 @@ describe("funding catalog", () => {
   });
 });
 
-async function connect() {
-  const server = new McpServer({ name: "funding-test", version: "0.0.0" });
-  registerFundingMcpTools(server, {
-    today: () => "2026-12-07",
-    programs: PROGRAMS,
-  });
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: "funding-client", version: "1.0.0" });
-  await Promise.all([
-    server.connect(serverTransport),
-    client.connect(clientTransport),
-  ]);
-  return client;
-}
+const connect = () => {
+  const { search, fit } = fundingCapabilities(PROGRAMS);
+  return agentWith([search, fit], "2026-12-07");
+};
 
 describe("funding MCP tools", () => {
   it("registers two read-only tools", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [CHECK_FUNDING_FIT_TOOL, SEARCH_FUNDING_TOOL].sort(),
+      ["check_funding_fit", "search_funding"].sort(),
     );
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint).toBe(true);
@@ -230,7 +214,7 @@ describe("funding MCP tools", () => {
   it("searches open programs with their quotes, source and page", async () => {
     const client = await connect();
     const result = await client.callTool({
-      name: SEARCH_FUNDING_TOOL,
+      name: "search_funding",
       arguments: { noEquity: true },
     });
     const output = searchFundingMcpOutputSchema.parse(result.structuredContent);
@@ -252,7 +236,7 @@ describe("funding MCP tools", () => {
   it("reads one program by id or page URL, and null once it closed", async () => {
     const client = await connect();
     const byUrl = await client.callTool({
-      name: SEARCH_FUNDING_TOOL,
+      name: "search_funding",
       arguments: {
         programId: "https://buffaloprojects.com/funding/rolling-loan",
       },
@@ -261,7 +245,7 @@ describe("funding MCP tools", () => {
       searchFundingMcpOutputSchema.parse(byUrl.structuredContent).program?.id,
     ).toBe("rolling-loan");
     const closed = await client.callTool({
-      name: SEARCH_FUNDING_TOOL,
+      name: "search_funding",
       arguments: { programId: "closed-accelerator" },
     });
     expect(
@@ -273,7 +257,7 @@ describe("funding MCP tools", () => {
   it("rejects unknown arguments", async () => {
     const client = await connect();
     const result = await client.callTool({
-      name: SEARCH_FUNDING_TOOL,
+      name: "search_funding",
       arguments: { resume: "private" },
     });
     expect(result.isError).toBe(true);
@@ -388,20 +372,10 @@ describe("funding fit", () => {
   });
 
   it("checks fit over MCP without listing what a rule rules out", async () => {
-    const server = new McpServer({ name: "fit-test", version: "0.0.0" });
-    registerFundingMcpTools(server, {
-      today: () => "2026-12-07",
-      programs: [...PROGRAMS, local],
-    });
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
-    const client = new Client({ name: "fit-client", version: "1.0.0" });
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
+    const { fit } = fundingCapabilities([...PROGRAMS, local]);
+    const client = await agentWith([fit], "2026-12-07");
     const result = await client.callTool({
-      name: CHECK_FUNDING_FIT_TOOL,
+      name: "check_funding_fit",
       arguments: { place: "niagara" },
     });
     const output = checkFundingFitMcpOutputSchema.parse(

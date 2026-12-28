@@ -8,6 +8,7 @@ import {
 import { describePublicMcp } from "./manifest";
 import { PUBLIC_MCP_ICONS, PUBLIC_MCP_IDENTITY } from "./serverCard";
 
+import { registerCapabilityTool } from "@/adapters/mcp/capabilityTools";
 import { creditPublicResults } from "@/adapters/mcp/credit";
 import {
   registerDiscoveryAppResource,
@@ -21,6 +22,7 @@ import {
 } from "@/adapters/mcp/projectsApp";
 import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
 import { registerSearchGapsMcpTool } from "@/adapters/mcp/searchGapsMcp";
+import { openKernel } from "@/capabilities/all";
 import { PUBLIC_FEEDS, feedUrlVia } from "@/composition/publicFeeds";
 import type { SearchGapsOptions } from "@/demand/publicGaps";
 import {
@@ -28,11 +30,11 @@ import {
   registerEventsMcpTools,
   type EventsMcpServerOptions,
 } from "@/events/mcp";
+import { checkFundingFit, searchFunding } from "@/funding/capability";
 import {
   registerFederalFundingMcpTools,
   type FederalFundingMcpOptions,
 } from "@/funding/federal/mcp";
-import { registerFundingMcpTools } from "@/funding/mcp";
 import type { PublicFinds } from "@/inbox/findsRuntime";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
@@ -58,7 +60,7 @@ import {
   findWhatMattersOutputSchema,
   type FindWhatMattersDependencies,
 } from "@/search/publicMcp";
-import { registerSellingMcpTools } from "@/selling/mcp";
+import { findPlacesToSell } from "@/selling/capability";
 
 export interface PublicMcpServerOptions extends OrganizationMcpOptions {
   readonly discoveryDependencies?: FindWhatMattersDependencies;
@@ -204,9 +206,11 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  registerFundingMcpTools(server, { today: events?.today });
+  const kernel = openKernel({ today: events?.today });
+  registerCapabilityTool(server, kernel, searchFunding);
+  registerCapabilityTool(server, kernel, checkFundingFit);
   registerFederalFundingMcpTools(server, federalFunding);
-  registerSellingMcpTools(server, { today: events?.today });
+  registerCapabilityTool(server, kernel, findPlacesToSell);
   registerPublicRecordsMcpTools(server, {
     ...publicRecords,
     optedOut: isEmployerNameOptedOut,

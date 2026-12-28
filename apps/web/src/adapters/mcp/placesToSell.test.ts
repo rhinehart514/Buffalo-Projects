@@ -8,7 +8,7 @@ import { z } from "zod";
 import { createPublicMcpServer } from "./publicServer";
 
 import { listSellingPlaces } from "@/selling/catalog";
-import { FIND_PLACES_TO_SELL_TOOL } from "@/selling/mcp";
+import { findPlacesToSell } from "@/selling/capability";
 import { sellingSearchOutputSchema } from "@/selling/search";
 
 const TODAY = "2026-12-25";
@@ -36,7 +36,7 @@ async function withClient<Result>(run: (client: Client) => Promise<Result>) {
 
 async function findPlaces(args: Record<string, string | number | boolean>) {
   const result = await withClient((client) =>
-    client.callTool({ name: FIND_PLACES_TO_SELL_TOOL, arguments: args }),
+    client.callTool({ name: findPlacesToSell.name, arguments: args }),
   );
   return {
     isError: result.isError === true,
@@ -52,7 +52,7 @@ describe("find_places_to_sell over tools/call", () => {
 
   it("is listed as a tool that only reads", async () => {
     const { tools } = await withClient((client) => client.listTools());
-    const tool = tools.find(({ name }) => name === FIND_PLACES_TO_SELL_TOOL);
+    const tool = tools.find(({ name }) => name === findPlacesToSell.name);
     expect(tool?.annotations).toMatchObject({
       readOnlyHint: true,
       destructiveHint: false,

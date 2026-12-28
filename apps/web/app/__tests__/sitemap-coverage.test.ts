@@ -26,6 +26,7 @@ const APP = path.resolve(__dirname, "..");
 const ANSWERED_FAMILIES = new Map([
   ["/organizations/[slug]", "organizationPublicPages reads the store"],
   ["/events/holidays/[theme]", "listed while the holiday has enough events"],
+  ["/developers/[name]", "noindex, trying one capability"],
   ["/events/week/[start]", "noindex, a view of /events"],
   ["/data/filings", "not found until PUBLIC_RECORDS_NAMED_OPEN is set"],
   ["/sell", "not found until FIRST_SALE_OPEN is set"],

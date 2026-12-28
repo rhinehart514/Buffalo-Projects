@@ -71,7 +71,8 @@ export function leanSchema(schema: Json, underProperties = false): Json {
   const lean: { [key: string]: Json } = {};
   for (const [key, value] of Object.entries(schema)) {
     if (!underProperties) {
-      if (key === "$schema" || key === "title") {
+      // Every name in JSON is a string, which is all zod says here.
+      if (key === "$schema" || key === "title" || key === "propertyNames") {
         continue;
       }
       if (key === "pattern" && formatSaysIt) {

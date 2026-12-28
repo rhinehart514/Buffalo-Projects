@@ -32,6 +32,7 @@ import {
   type NextStage,
 } from "./nextStage";
 
+import type { ActorGrant } from "@/kernel/who";
 import { DAY_MS } from "@/time/duration";
 
 /**
@@ -65,14 +66,7 @@ export function projectRecordEnabledFor(uid: string): boolean {
   return uid.length > 0;
 }
 
-/** The credential behind an Actor. A person has none. */
-export interface ActorGrant {
-  readonly actor: Actor;
-  /** The person whose access an agent borrows; the person themselves otherwise. */
-  readonly principalId: string;
-  readonly scopes: readonly AgentScope[] | "person";
-  readonly projectIds: readonly string[] | null;
-}
+export type { ActorGrant } from "@/kernel/who";
 
 const ACTION_SCOPE: Readonly<Record<RecordAction, AgentScope | null>> = {
   read: "read",
