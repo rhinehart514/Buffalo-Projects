@@ -95,6 +95,20 @@ export const WORK: readonly Occupation[] = [
     ["registered nurse", "nurse", "rn", "lpn", "licensed practical", "nursing"],
   ),
   of(
+    "phlebotomy",
+    "phlebotomy",
+    /\b(phlebotom\w*|blood draw\w*)\b/,
+    /\bphlebotom/,
+    ["phlebotom", "laboratory", "medical assistant"],
+  ),
+  of(
+    "medical-office",
+    "medical office",
+    /\b(medical (?:billing|billers?|coding|coders?|records?|receptionists?|secretar\w*|assistants?|office))\b/,
+    /\b(medical (?:bill|cod|record|reception|secretar|assistant|office)|patient (?:access|registr))/,
+    ["medical", "patient access", "billing"],
+  ),
+  of(
     "childcare",
     "childcare",
     /\b(day ?care|child ?care|preschool|nanny|child care)\b/,

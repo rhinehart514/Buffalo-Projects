@@ -2,6 +2,8 @@
 import type { BuffaloRows, JobRow } from "./rows";
 import { isWork, workSearched } from "./work";
 
+import { listWnyMunicipalities } from "@/places/wnyMunicipalities";
+
 /** What a request is matched against. */
 export type Shelf = Pick<
   BuffaloRows,
@@ -251,10 +253,16 @@ export const listIn = (d: Shelf, k: Rec, f: Fil, day: string): number[] =>
       : k === "program"
         ? moneyIn
         : placesIn)(d, f, day);
-/** The towns our jobs and places are in: the ones a request can name. */
+/**
+ * The towns a request can name: every one in Western New York, and any other
+ * our jobs and places are in. One with nothing today is still a town.
+ */
 export const townsOf = ({ jobs, places }: Shelf): string[] => [
   ...new Set(
-    [...jobs.map((job) => job[2]), ...places.flatMap(({ towns }) => towns)] //
-      .filter((town) => town && !/County$/u.test(town)),
+    [
+      ...jobs.map((job) => job[2]),
+      ...places.flatMap(({ towns }) => towns),
+      ...listWnyMunicipalities().map(({ name }) => name),
+    ].filter((town) => town && !/County$/u.test(town)),
   ),
 ];

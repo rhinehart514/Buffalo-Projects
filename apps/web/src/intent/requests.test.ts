@@ -156,14 +156,12 @@ describe("what somebody typed, read the same way everywhere", () => {
     expect((await score(hear, OPEN)).failed).toEqual([]);
     expect((await score(hear, FRESH)).failed).toEqual([]);
     expect((await score(hear, LAST)).failed).toEqual([]);
-    // Looked up as words instead: the rules don't know what these are.
+    // Looked up as words instead: the rules don't know what this is.
     expect((await score(hear, LATER)).failed).toEqual([
-      "medical billing: want unclear, not job",
-      "phlebotomist: want unclear, not job",
       "good sushi: want unclear, not elsewhere",
     ]);
     // Never read while fixing, so only the count is held. Raise it, never lower it.
-    expect((await score(hear, HELD_BACK)).passed).toBeGreaterThanOrEqual(59);
+    expect((await score(hear, HELD_BACK)).passed).toBeGreaterThanOrEqual(60);
   });
 });
 
