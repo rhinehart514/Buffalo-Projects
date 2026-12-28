@@ -1,20 +1,12 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  registerJobsMcpTools,
-  type JobsMcpReporting,
-} from "@/search/jobs/jobsMcpService";
-
-import {
-  readPayByRole,
-  registerReportsMcpTools,
-} from "@/adapters/mcp/reportsMcp";
+import { getPayByRole } from "@/citations/capability";
 import { citationOccupations } from "@/citations/live";
+import { readPayByRole } from "@/citations/payByRole";
 import type { JobReportRecord } from "@/jobs/reports/schema";
 import { hashReporter } from "@/jobs/reports/store";
+import { jobsCapabilities, type JobReporting } from "@/search/jobs/capability";
+import { agentWith } from "@/test/capabilityMcp";
 import { bundledProjection } from "@/test/publishedReads";
 
 const KNOWN = {
@@ -31,25 +23,11 @@ interface ReportArguments {
   note?: string;
 }
 
-async function connect(reports?: JobsMcpReporting) {
-  const server = new McpServer({ name: "jobs-test", version: "0.0.0" });
-  registerJobsMcpTools(server, { reports });
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: "jobs-test-client", version: "1.0.0" });
-  await Promise.all([
-    server.connect(serverTransport),
-    client.connect(clientTransport),
-  ]);
-  return client;
-}
-
 /** The Jobs tools with the report store and budget replaced by fakes. */
 function setup(limited: Response | null = null) {
   const saved: JobReportRecord[] = [];
   const limit = vi.fn(async () => limited);
-  const reports: JobsMcpReporting = {
-    identifier: "ip:203.0.113.9",
+  const reports: JobReporting = {
     limit,
     findJob: (jobId) =>
       jobId === KNOWN.recordId || jobId === KNOWN.slug ? KNOWN : null,
@@ -59,8 +37,16 @@ function setup(limited: Response | null = null) {
     salt: () => "test-salt",
     now: () => new Date("2026-10-26T15:00:00.000Z"),
   };
-  const call = async (args: ReportArguments) => {
-    const client = await connect(reports);
+  const { report } = jobsCapabilities({
+    reporting: () => reports,
+    channel: "mcp",
+  });
+  const call = async (args: ReportArguments, from?: string) => {
+    const client = await agentWith(
+      [report],
+      "2026-10-26",
+      from ?? "ip:203.0.113.9",
+    );
     try {
       // SAFETY: report_job_issue answers with text content and, on success,
       // structuredContent; the tests read only these fields.
@@ -136,15 +122,12 @@ describe("report_job_issue", () => {
     expect(saved).toHaveLength(0);
   });
 
-  it("is absent when the tools are registered without reporting", async () => {
-    const client = await connect();
-    const { tools } = await client.listTools();
-    await client.close();
-    expect(tools.map((tool) => tool.name)).toEqual([
-      "search_jobs",
-      "get_job",
-      "list_job_sources",
-    ]);
+  it("files nothing for a caller with no address to count", async () => {
+    const { call, saved, limit } = setup();
+    const result = await call({ jobId: KNOWN.slug, reason: "closed" }, "");
+    expect(result.isError).toBe(true);
+    expect(limit).not.toHaveBeenCalled();
+    expect(saved).toHaveLength(0);
   });
 });
 
@@ -206,15 +189,7 @@ describe("get_pay_by_role with occupation", () => {
   });
 
   it("validates against the tool's outputSchema in both modes", async () => {
-    const server = new McpServer({ name: "reports-test", version: "0.0.0" });
-    registerReportsMcpTools(server);
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
-    const client = new Client({ name: "reports-client", version: "1.0.0" });
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
+    const client = await agentWith([getPayByRole], "2026-12-10");
     try {
       const { tools } = await client.listTools();
       expect(tools.map((tool) => tool.name)).not.toContain(

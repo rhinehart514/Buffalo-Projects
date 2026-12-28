@@ -6,22 +6,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { bundledEventContext } from "@/test/publishedReads";
+import { offer } from "@/test/capabilityMcp";
+import { eventsCapabilities } from "@/events/capability";
+import { todayIso } from "@/time/buffaloDate";
 import { publicJsonSchema } from "@/composition/publicSchemas";
 import { EVENT_FEEDS } from "@/events/feeds";
 import {
   getEventMcpOutputSchema,
-  registerEventsMcpTools,
   requestedVenueSlug,
   searchAgentEvents,
   searchEventsMcpOutputSchema,
-  type EventsMcpServerOptions,
+  type EventsReadOptions,
   type SearchEventsInput,
-} from "@/events/mcp";
+} from "@/events/agentEvents";
 
 /** The Events tools alone, as /mcp registers them. */
-function createEventsMcpServer(options?: EventsMcpServerOptions) {
+function createEventsMcpServer(options?: EventsReadOptions) {
   const server = new McpServer({ name: "events-test", version: "0.0.0" });
-  registerEventsMcpTools(server, options);
+  offer(server, Object.values(eventsCapabilities(options)), {
+    today: options?.today?.() ?? todayIso(),
+  });
   return server;
 }
 

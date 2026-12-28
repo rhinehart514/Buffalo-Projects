@@ -98,8 +98,6 @@ const WEB_LAYERS = [
   [
     "application",
     [
-      // The list of capabilities, and the ones too small to be a domain.
-      "capabilities",
       "queries",
       "surfaces",
       "search",
@@ -117,6 +115,8 @@ const WEB_LAYERS = [
       "saved",
       "embeds",
       "citations",
+      // The list of capabilities, so it sits below every domain that has one.
+      "capabilities",
       "account",
       "profile",
       "shell",

@@ -1,6 +1,6 @@
 import type { JobPay } from "@buffalo/schema";
 
-import type { BuffaloNowJob } from "./buffaloNow";
+import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 import type { JobCollectionLink } from "./jobCollections";
 
 import { majorGroup } from "@/jobs/occupations";
@@ -259,3 +259,23 @@ export const PAY_PERIOD_LABELS: Readonly<Record<SummarizedPayPeriod, string>> =
     hour: "Hourly",
     year: "Yearly",
   };
+
+export interface JobRoles {
+  readonly roles: readonly JobRoleSummary[];
+  /** The newest source check behind the figures. */
+  readonly checkedAt: string;
+}
+
+/** The roles open now and when they were last checked: one list for every page and answer. */
+export function readJobRoles(projection: BuffaloNowProjection): JobRoles {
+  let newestCheck: string | undefined;
+  for (const job of projection.data.jobs) {
+    if (newestCheck === undefined || job.checkedAt > newestCheck) {
+      newestCheck = job.checkedAt;
+    }
+  }
+  return {
+    roles: listJobRoles(projection),
+    checkedAt: newestCheck ?? projection.generatedAt,
+  };
+}

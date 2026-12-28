@@ -15,7 +15,7 @@ import {
   discoveryAppResourceUri,
 } from "@/adapters/mcp/discoveryApp";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { getPublishedJobById } from "@/search/jobs/jobSearchService";
+import { readAgentJob } from "@/search/jobs/agentJobs";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
@@ -144,7 +144,7 @@ const publicReader: PublicOrganizationMcpReader = {
 };
 const fixtureNow = new Date();
 const fixtureGetJob = (id: string) =>
-  getPublishedJobById(id, { snapshot: jobSnapshot, now: fixtureNow });
+  readAgentJob(id, { snapshot: jobSnapshot, now: fixtureNow });
 /** report_job_issue with a store that knows no jobs, so no test files one. */
 const jobs = {
   reports: {

@@ -1,4 +1,8 @@
-import { matchesJobsQuery, readJobsQuery } from "./jobsQuery";
+import {
+  type JobsQuery,
+  matchesJobsQuery as matches,
+  readJobsQuery,
+} from "./jobsQuery";
 
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 
@@ -13,6 +17,9 @@ function job(fields: Partial<BuffaloNowJob>): BuffaloNowJob {
     ...fields,
   } as BuffaloNowJob;
 }
+
+const matchesJobsQuery = (row: BuffaloNowJob, asked: JobsQuery) =>
+  matches(row, asked, [row.title, row.employer, row.city, row.location]);
 
 describe("the /jobs search", () => {
   it("reads a job type and an hourly pay from plain words", () => {
@@ -113,6 +120,10 @@ describe("the /jobs search", () => {
         ),
       ).toBe(true);
     }
+    // Two letters are a whole word; a longer one may be a plural.
+    const isIt = (title: string) =>
+      matchesJobsQuery(job({ title }), readJobsQuery("IT"));
+    expect([isIt("Item Processor"), isIt("IT Support")]).toEqual([false, true]);
     expect(readJobsQuery("no degree needed").facets).toEqual(["no-degree"]);
   });
 });

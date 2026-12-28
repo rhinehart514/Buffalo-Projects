@@ -19,6 +19,7 @@ import {
 import { type CountFigures, RollingCount } from "@/components/ui/RollingNumber";
 import { LookedForBeacon } from "@/demand/LookedForBeacon";
 import { isJobsShow, type JobsShow, readPage } from "@/jobs/jobsAddress";
+import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobsSinceYouLooked } from "@/jobs/SinceYouLooked";
 import { counted } from "@/lib/counted";
@@ -32,6 +33,7 @@ import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { jobsQuestions, mapFaqPage } from "@/map/mapQuestions";
+import { jobKey } from "@/publicData/jobIds";
 import {
   type BuffaloNowJob,
   readBuffaloNowProjection,
@@ -42,6 +44,7 @@ import {
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
 import { selectNewThisWeek } from "@/queries/newThisWeek";
+import { searchableFields } from "@/search/jobs/jobSearchService";
 
 /** A search saved from Jobs watches jobs. */
 const JOB_LAYER = ["job"] as const;
@@ -162,11 +165,22 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const asksFor = first(params["show"]);
   const show = isJobsShow(asksFor) ? asksFor : null;
   const page = readPage(first(params["page"]));
-  const projection = await readBuffaloNowProjection();
+  const [projection, snapshot] = await Promise.all([
+    readBuffaloNowProjection(),
+    readJobsSnapshot(),
+  ]);
   const allJobs = projection.data.jobs;
   // "full time $25/hr" is a job type and a least pay, not three words.
   const asked = readJobsQuery(query);
-  const found = allJobs.filter((job) => matchesJobsQuery(job, asked));
+  // Typed words look where search looks everywhere else.
+  const fields = new Map(
+    asked.words.length
+      ? snapshot.jobs.map((job) => [jobKey(job), searchableFields(job, true)])
+      : [],
+  );
+  const found = allJobs.filter((job) =>
+    matchesJobsQuery(job, asked, fields.get(job.id) ?? []),
+  );
   // First seen in the last seven days, not counting a board's first read.
   const update = selectNewThisWeek(projection);
   const firstSeen = new Map(

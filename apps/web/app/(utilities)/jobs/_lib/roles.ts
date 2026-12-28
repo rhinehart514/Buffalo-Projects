@@ -5,24 +5,13 @@ import { cache } from "react";
 import { counted } from "@/lib/counted";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { readBuffaloNowProjection } from "@/queries/buffaloNow";
-import { listJobRoles, type JobRoleSummary } from "@/queries/jobRoles";
+import { type JobRoleSummary, readJobRoles } from "@/queries/jobRoles";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 // Share one role list between metadata and rendering within a request.
-export const getJobRoles = cache(async () => {
-  const projection = await readBuffaloNowProjection();
-  let newestCheck: string | undefined;
-  for (const job of projection.data.jobs) {
-    if (newestCheck === undefined || job.checkedAt > newestCheck) {
-      newestCheck = job.checkedAt;
-    }
-  }
-  return {
-    roles: listJobRoles(projection),
-    /** The newest source check behind the figures. */
-    checkedAt: newestCheck ?? projection.generatedAt,
-  };
-});
+export const getJobRoles = cache(async () =>
+  readJobRoles(await readBuffaloNowProjection()),
+);
 
 /**
  * What people type into a search box for a role whose standard name they

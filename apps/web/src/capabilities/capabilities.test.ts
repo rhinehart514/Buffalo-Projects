@@ -1,5 +1,7 @@
 // @vitest-environment node
 
+import "@/test/pinJobsSnapshotClock";
+
 import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -7,8 +9,12 @@ import { CAPABILITIES, openKernel } from "./all";
 import { createFirestoreKeep } from "./firestoreKeep";
 import { getCapability, postCapability } from "./http";
 
+import * as named from "../../app/api/capabilities/[name]/route";
+import { GET as eventsOverHttp } from "../../app/api/events/route";
 import { GET as placesToSell } from "../../app/api/places-to-sell/route";
 
+import { searchAgentEvents } from "@/events/agentEvents";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { agentWith } from "@/test/capabilityMcp";
 import { todayIso } from "@/time/buffaloDate";
@@ -20,6 +26,10 @@ const get = (name: string, query = "") =>
     new Request(`https://example.com/api/capabilities/${name}?${query}`),
   );
 
+const A_JOB = PUBLISHED_JOBS_SNAPSHOT.jobs[0]?.id ?? "";
+const AN_EVENT =
+  (await searchAgentEvents({ limit: 1, offset: 0 })).events[0]?.id ?? "";
+
 /** Questions any capability can be asked; the right answer may be "no". */
 const ASKED: Readonly<Record<string, readonly Record<string, unknown>[]>> = {
   find_places_to_sell: [
@@ -30,6 +40,24 @@ const ASKED: Readonly<Record<string, readonly Record<string, unknown>[]>> = {
   ],
   search_funding: [{ amount: 5000 }, { query: "food" }, { amount: "lots" }],
   check_funding_fit: [{ heading: "money" }, { heading: "sideways" }],
+  search_jobs: [
+    { query: "nurse", limit: 2 },
+    { workMode: "remote", minPay: 900_000_000 },
+    { cursor: "junk" },
+    { resume: "me" },
+  ],
+  get_job: [{ id: A_JOB }, { id: "no-such-job" }],
+  list_job_sources: [{ limit: 2, detail: "full" }, { cursor: "junk" }],
+  get_jobs_report: [{ report: "coverage" }, { edition: "2020-01" }],
+  get_pay_by_role: [{ role: "registered nurses" }, { role: "astronaut" }],
+  get_industry_employment: [{ industry: "62", county: "Erie" }],
+  search_events: [
+    { query: "library", limit: 2 },
+    { topic: ["tech"], limit: 2 },
+    { from: "2026-12-20", to: "2026-12-01" },
+  ],
+  get_event: [{ id: AN_EVENT }, { id: "no-such-event" }],
+  list_event_sources: [{ limit: 2, detail: "full" }, { cursor: "junk" }],
 };
 
 describe("one answer, whoever asks", () => {
@@ -82,6 +110,60 @@ describe("asking over the web", () => {
     );
     expect(wrong.status).toBe(400);
     expect(await wrong.json()).toEqual({ error: "Unknown parameter: city" });
+  });
+
+  it("takes a list of set choices between commas or said again", async () => {
+    const both = await (
+      await get("search_events", "topic=tech,startups&limit=4")
+    ).json();
+    expect(both).toEqual(
+      (
+        await openKernel().callByName("search_events", {
+          topic: ["tech", "startups"],
+          limit: 4,
+        })
+      ).output,
+    );
+    for (const same of [
+      "topic=tech&topic=startups",
+      "topic=tech,,%20startups",
+    ]) {
+      expect(
+        await (await get("search_events", `${same}&limit=4`)).json(),
+      ).toEqual(both);
+    }
+    expect(await (await get("search_events", "topic=&limit=4")).json()).toEqual(
+      await (await get("search_events", "limit=4")).json(),
+    );
+    expect((await get("search_events", "topic=bogus")).status).toBe(400);
+  });
+
+  it("goes by the short name when both are said, in either order", async () => {
+    const asks = (query: string) =>
+      eventsOverHttp(new Request(`https://example.com/api/events?${query}`));
+    const short = await (await asks("q=library&limit=2")).json();
+    for (const query of ["q=library&query=robot", "query=robot&q=library"]) {
+      expect(await (await asks(`${query}&limit=2`)).json()).toEqual(short);
+    }
+  });
+
+  it("never changes anything over GET, or for a page on somebody else's site", async () => {
+    const report = { jobId: A_JOB, reason: "closed" };
+    const link = await get(
+      "report_job_issue",
+      new URLSearchParams(report).toString(),
+    );
+    expect(link.status).toBe(403);
+    expect(link.headers.get("cache-control")).toContain("no-store");
+    const elsewhere = await named.POST(
+      new Request("https://buffaloprojects.com/api/capabilities/x", {
+        method: "POST",
+        headers: { Origin: "https://elsewhere.example" },
+        body: JSON.stringify(report),
+      }),
+      { params: Promise.resolve({ name: "report_job_issue" }) },
+    );
+    expect(elsewhere.status).toBe(403);
   });
 
   it("says plainly when there is no such thing", async () => {

@@ -25,11 +25,16 @@ To offer it to agents, add `registerCapabilityTool(server, kernel, convert)` in 
 
 - **`effect`** decides the rules everywhere. `reads` changes nothing, and the kernel stops it from using anything that does. `keeps` remembers something. `acts` changes something another person will notice: give `asks`, the exact words and who may say yes (`personOwner(uid)`). The person themselves can do it at once; their agent can only ask, and nothing runs until they say yes. Give `undo` when it can be put back.
 - **`needs`** says it is somebody's own: they are signed in, and their agent's key holds that scope. Read them with `whoIn(ctx)`. Without `needs`, `ctx.who` is always null, because the answer may be cached for everybody. A public one can't use one that `needs` somebody. Whether they may open one particular project is still `authorize()`.
+- **`ctx.from`** is the address asking, for something that counts how often one may (`report_job_issue`; over budget is `new CannotCall("too-many", …)`, a 429). Null in anything that only reads, and for a page on another site.
 - **`open`** is its gate, when it has one. Shut, it is nowhere.
 - **`input` and `output`** are zod. What isn't in `output` never leaves.
 - **`means("town", …)`** tags a field with one of the shared `KINDS` (`src/kernel/shape.ts`), so others can find it, feed it and use its answer.
 - **`ctx.call(other, input)`** uses another capability, typed. **`ctx.shelf`** is this one's own short memory, shared by every server and gone a week after its last change; `live` names the shelf id whose changes make its answer new, and then `?live=1` streams it. A person's lasting things belong under their account in the domain that owns them, so deleting the account deletes them.
 - Fail by throwing `new CannotCall("input", "what was wrong and what would work")`.
+
+When a request brings its own parts (a model, a reader, a store), write a function that makes the capability, export the everyday one it makes, and hand the special one to `openKernel({ instead: [ … ] })`. `search/jobs/capability.ts` does this.
+
+In an address, a list of set choices is written `topic=tech,startups`, or the parameter is said again. Every other list is JSON.
 
 `capabilities/capabilities.test.ts` asks every public one the same questions as an agent, an app and a page, and fails when the answers differ. Add a new one's questions to `ASKED`.
 

@@ -20,6 +20,11 @@ export interface Ctx {
    * that could be kept for everybody never depends on one person.
    */
   readonly who: ActorGrant | null;
+  /**
+   * The address this came from, as a budget counts it. Null when it only
+   * reads, for the same reason, and when nobody could say.
+   */
+  readonly from: string | null;
   /** What this capability remembers. Nobody else's. */
   readonly shelf: Shelf;
   /** Use another capability, typed by the one you hand over. */
@@ -110,6 +115,7 @@ export class CannotCall extends Error {
       | "missing"
       | "sign-in"
       | "refused"
+      | "too-many"
       | "unavailable",
     message: string,
   ) {
