@@ -15,6 +15,7 @@ import { GET as eventsOverHttp } from "../../app/api/events/route";
 import { GET as listCapabilities } from "../../app/api/capabilities/route";
 import { GET as placesToSell } from "../../app/api/places-to-sell/route";
 
+import { PUBLIC_MCP_TOOLS } from "@/adapters/mcp/serverCard";
 import type { JsonObject } from "@/kernel/json";
 import { searchAgentEvents } from "@/events/agentEvents";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -278,6 +279,15 @@ describe("what is read from somebody else's server", () => {
     expect(beforeOutside).toHaveBeenCalledOnce();
     expect(answer.headers.get("cache-control")).toContain("no-store");
   });
+});
+
+it("is what every public tool is, but for two written before it", () => {
+  const names = new Set(CAPABILITIES.map(({ name }) => name));
+  // This list only gets shorter: write a new tool as a capability instead.
+  expect(PUBLIC_MCP_TOOLS.filter((name) => !names.has(name))).toEqual([
+    "find_what_matters",
+    "show_buffalo_opportunities",
+  ]);
 });
 
 it("describes every open one in full, for whoever is choosing", async () => {
