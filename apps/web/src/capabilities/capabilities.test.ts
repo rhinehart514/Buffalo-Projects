@@ -435,3 +435,57 @@ describe("watching", () => {
     await watched().body?.cancel();
   });
 });
+
+describe("a job search in plain words", () => {
+  const search = async (query: string) =>
+    z
+      .object({
+        interpreted: z.object({ filters: z.record(z.string(), z.json()) }),
+        jobs: z.array(z.object({ title: z.string().nullable() })),
+      })
+      .parse(
+        (await openKernel().callByName("search_jobs", { query, limit: 20 }))
+          .output,
+      );
+
+  it.each([
+    ["nurse, no nights", { words: "nurse", withoutShifts: ["night"] }],
+    [
+      "cant work weekends, nurse",
+      { words: "nurse", withoutShifts: ["weekend"] },
+    ],
+    ["2nd shift nurse", { words: "nurse", shift: "evening" }],
+    ["nursing on second shift", { words: "nursing", shift: "evening" }],
+    ["evening shift nurse", { words: "nurse", shift: "evening" }],
+    ["forklift Tonawanda", { words: "forklift", location: "Tonawanda" }],
+    ["nurse North Tonawanda", { words: "nurse", location: "North Tonawanda" }],
+  ])("%s", async (query, filters) => {
+    expect((await search(query)).interpreted.filters).toEqual(filters);
+  });
+
+  it.each([
+    ["nurse jobs posted in the last 7 days", 7],
+    ["nurse, past two weeks", 14],
+    ["new nurse jobs this week", 7],
+    ["nurse last 3 days", 3],
+    ["nurse from the past month", 30],
+  ])("%s", async (query, days) => {
+    const { filters } = (await search(query)).interpreted;
+    const since = Date.parse(z.string().parse(filters["newSince"]));
+    expect(Math.round((Date.now() - since) / 86_400_000)).toBe(days);
+    expect(filters["words"]).toBe("nurse");
+  });
+
+  it("never offers somebody nights they said they can't work", async () => {
+    const { jobs } = await search("nurse, no nights");
+    expect(jobs.length).toBeGreaterThan(0);
+    expect(jobs.filter(({ title }) => /night/iu.test(title ?? ""))).toEqual([]);
+  });
+
+  it.each(["zookeeper", "basket weaver", "second shift machinist"])(
+    "%s: says there is none, instead of offering every job",
+    async (query) => {
+      expect((await search(query)).jobs).toEqual([]);
+    },
+  );
+});

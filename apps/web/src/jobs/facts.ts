@@ -307,6 +307,8 @@ export interface JobFactFilters {
   license?: string | null;
   /** A shift the posting says the job works. */
   shift?: Shift | null;
+  /** Shifts they can't work. */
+  withoutShifts?: readonly Shift[];
   /** Only postings that say they are entry level or need no experience. */
   entryLevel?: boolean;
 }
@@ -315,8 +317,27 @@ export function jobLicenses(job: PublishedJob): License[] {
   return job.facts.licenses.map((license) => license.value);
 }
 
-function jobShifts(job: PublishedJob): Shift[] {
-  return job.facts.shifts.map((shift) => shift.value);
+/** Hours in a posting's own title: "Nurse - Night Shift", "Overnight Stocker". */
+function shiftsTitled(title: string): Shift[] {
+  const text = title.toLowerCase();
+  return (
+    [
+      ["night", /\b(night ?shift|nights|overnights?|3rd shift|third shift)\b/],
+      ["evening", /\b(evenings?|2nd shift|second shift)\b/],
+      ["weekend", /\b(weekends?|weekender)\b/],
+      ["day", /\b(day ?shift|days|1st shift|first shift)\b/],
+    ] as const
+  ).flatMap(([shift, re]) => (re.test(text) ? [shift] : []));
+}
+
+/** The shifts its posting or its title says it works. */
+export function jobShifts(job: PublishedJob): Shift[] {
+  return [
+    ...new Set([
+      ...job.facts.shifts.map((shift) => shift.value),
+      ...shiftsTitled(job.title ?? ""),
+    ]),
+  ];
 }
 
 /**
@@ -374,6 +395,10 @@ export function matchesFactFilters(
     return false;
   }
   if (filters.shift && !jobShifts(job).includes(filters.shift)) {
+    return false;
+  }
+  // One that doesn't say its hours stays: whoever asks can find out.
+  if (filters.withoutShifts?.some((shift) => jobShifts(job).includes(shift))) {
     return false;
   }
   if (filters.entryLevel && job.facts.entryLevel === null) {

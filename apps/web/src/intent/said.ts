@@ -142,19 +142,6 @@ export function shiftsIn(s: string): {
   }
   return { shift, without, rest };
 }
-/** Hours in a posting's own title: "Nurse - Night Shift", "Overnight Stocker". */
-export function shiftsTitled(title: string): Shift[] {
-  const text = title.toLowerCase();
-  return (
-    [
-      ["night", /\b(night ?shift|nights|overnights?|3rd shift|third shift)\b/],
-      ["evening", /\b(evenings?|2nd shift|second shift)\b/],
-      ["weekend", /\b(weekends?|weekender)\b/],
-      ["day", /\b(day ?shift|days|1st shift|first shift)\b/],
-    ] as const
-  ).flatMap(([shift, re]) => (re.test(text) ? [shift] : []));
-}
-
 export const NO_DEGREE =
   /\b(?:(?:no|without an?|without|dont have an?|dont have|dont need an?|dont need|never went to|didnt go to|didnt finish|skip) ?(?:college )?(?:degrees?|college|diploma)|(?:only|just) (?:have )?(?:a )?(?:ged|high school(?: diploma)?)|high school only|degree not required)\b/;
 export const NEW_TO_IT =

@@ -537,36 +537,24 @@ exports[`jobs and events > search_jobs {"query":"nurse jobs with pay listed","li
 
 exports[`jobs and events > search_jobs {"query":"purple submarine whisperer"} 1`] = `
 {
-  "jobs": [
-    "m-and-t-bank-www-mtb-com-careers:r91100",
-    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5055",
-    "43north-jobs-43north-org-jobs:8811944002",
-    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36953",
-    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:13ae1f49-e95e-4a9d-8632-94a3dd960575",
-    "keybank-www-key-com-about-careers-html:r-41528",
-    "43north-jobs-43north-org-jobs:40498",
-    "43north-jobs-43north-org-jobs:17cb87ad-6af0-4a02-a4ae-6be301bb34ca",
-    "43north-jobs-43north-org-jobs:a635c519-29a0-4f77-9f77-a451cae77ba2",
-    "43north-jobs-43north-org-jobs:c52dc2d8-6c41-4386-9b29-de15be9cf4c7",
-    "geico-geico-wd1-myworkdayjobs-com-external:r0064735",
-    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36976",
-    "43north-jobs-43north-org-jobs:4480284283",
-    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3472dfae-2928-4da4-ba58-b250e058d2fc",
-    "43north-jobs-43north-org-jobs:5d397260-4fee-4150-932f-f91facee5b76",
-    "43north-jobs-43north-org-jobs:7221809",
-    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37007",
-    "keybank-www-key-com-about-careers-html:r-42651",
-    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j288339",
-    "m-and-t-bank-www-mtb-com-careers:r88390",
-  ],
+  "jobs": [],
+  "noMatch": {
+    "note": "No posting matches every filter. Dropping one leaves: query words 236.",
+    "without": [
+      {
+        "filter": "query words",
+        "matching": 236,
+      },
+    ],
+  },
   "pagination": {
     "cursor": null,
-    "hasMore": true,
+    "hasMore": false,
     "limit": 20,
-    "nextCursor": "eyJmaXQiOjAuMTYsImZpcnN0U2VlbkF0IjoiMjAyNi0xMC0xOVQyMDoxNToyNi40NjhaIiwicG9zdGVkQXQiOiIyMDI2LTEwLTE5VDAwOjAwOjAwLjAwMFoiLCJ0aWUiOiJtLWFuZC10LWJhbmstd3d3LW10Yi1jb20tY2FyZWVyczpyODgzOTAifQ",
-    "totalMatching": 236,
+    "nextCursor": null,
+    "totalMatching": 0,
   },
-  "says": "interpreted jobs pagination employers coverage unreadSources guidance credit",
+  "says": "interpreted noMatch jobs pagination employers coverage unreadSources guidance credit",
 }
 `;
 

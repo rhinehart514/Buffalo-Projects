@@ -81,6 +81,8 @@ export interface JobSearchQuery {
   license?: string | null;
   /** A shift the posting says the job works. */
   shift?: Shift | null;
+  /** Shifts they can't work. */
+  withoutShifts?: readonly Shift[];
   /** Only postings that say they are entry level or need no experience. */
   entryLevel?: boolean;
   /** Only postings Buffalo Projects first published after this time. */
@@ -195,6 +197,7 @@ function matchesQuery(
       techOnly: query.techOnly,
       license: query.license ?? null,
       shift: query.shift ?? null,
+      withoutShifts: query.withoutShifts ?? [],
       entryLevel: query.entryLevel ?? false,
     })
   ) {

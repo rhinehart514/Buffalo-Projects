@@ -3,7 +3,6 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import type { BuffaloRows, EventRow, JobRow } from "./rows";
-import { shiftsTitled } from "./said";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { upcomingEvents } from "@/events/datedEvents";
@@ -14,7 +13,7 @@ import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { FUNDING_FACT_LABELS, FUNDING_KIND_LABELS } from "@/funding/contracts";
 import { fundingWhen } from "@/funding/display";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
-import { annualMinimumPay } from "@/jobs/facts";
+import { annualMinimumPay, jobShifts } from "@/jobs/facts";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { publicOpening } from "@/jobs/publicOpening";
 import {
@@ -62,12 +61,7 @@ function jobRow(job: PublishedJob, snapshot: PublishedJobsSnapshot): JobRow {
     facts.licenses.map(({ value }) => value),
     facts.experience?.value.minYears ?? -1,
     // The hours a title gives count too: "Nurse - Night Shift".
-    [
-      ...new Set([
-        ...facts.shifts.map(({ value }) => value),
-        ...shiftsTitled(job.title ?? ""),
-      ]),
-    ],
+    jobShifts(job),
     opening.attributes.seniority?.value ?? "",
     job.postedAt ?? "",
     opening.deadline ?? "",

@@ -11,6 +11,7 @@ import {
   type SnapshotOptions,
 } from "./jobSearchService";
 
+import { shiftsIn, townIn } from "@/intent/said";
 import {
   PublicCompensationSchema,
   PublicJobSchema,
@@ -21,11 +22,12 @@ import {
   JOB_REPORT_NOTE_MAX,
   JobReportReasonSchema,
 } from "@/jobs/reports/schema";
-import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import { JobsSnapshotCoverageSchema, SHIFTS } from "@/jobs/schema";
 import { InvalidCursorError } from "@/jobs/searchHelpers";
 import { CannotCall } from "@/kernel/contract";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords } from "@/lib/wordMatch";
+import { listWnyMunicipalities } from "@/places/wnyMunicipalities";
 import {
   pageSourceRuns,
   SourceLedgerRunSchema,
@@ -56,8 +58,16 @@ export const InterpretedJobFiltersSchema = searchJobsMcpInputSchema
     minAnnualPay: true,
     payDisclosed: true,
     noDegreeRequired: true,
+    newSince: true,
+    shift: true,
   })
   .extend({
+    withoutShifts: z
+      .array(z.enum(SHIFTS))
+      .optional()
+      .describe(
+        "Shifts they said they can't work. A posting that doesn't state its hours stays, so say to ask.",
+      ),
     words: z
       .string()
       .optional()
@@ -404,6 +414,7 @@ function toSearchQuery(
   input: SearchJobsMcpInput,
   interpreted: InterpretedJobFilters,
 ): JobSearchQuery {
+  const newSince = input.newSince ?? interpreted.newSince;
   return {
     search: interpreted.words ?? null,
     location: input.location?.trim() || interpreted.location || null,
@@ -425,9 +436,10 @@ function toSearchQuery(
     occupation: input.occupation ?? null,
     techOnly: input.techOnly ?? interpreted.techOnly ?? false,
     license: input.license ?? null,
-    shift: input.shift ?? null,
+    shift: input.shift ?? interpreted.shift ?? null,
+    withoutShifts: interpreted.withoutShifts ?? [],
     entryLevel: input.entryLevel ?? false,
-    newSince: input.newSince ? new Date(input.newSince) : null,
+    newSince: newSince ? new Date(newSince) : null,
     sort: input.sort,
     cursor: input.cursor ?? null,
     limit: input.limit,
@@ -541,6 +553,98 @@ function noMatchOf(
   };
 }
 
+const WORK_FILTERS = [
+  "techOnly",
+  "sector",
+  "occupation",
+  "skill",
+  "license",
+  "opportunityKind",
+  "employer",
+] as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOURS_SAID = {
+  day: "day shift",
+  evening: "evening shift",
+  night: "night shift",
+  weekend: "weekends",
+} as const;
+
+/** "Posted in the last 7 days", "new this week". */
+const LATELY =
+  /\b(?:(?:posted|added|listed|new) )?(?:(?:in|within|from|over) )?(?:the )?(?:(?:last|past) (?:(\d+|two|three|four|five|six|ten|few|couple(?: of)?) )?|this )(day|week|month)s?\b/u;
+const COUNTED = new Map([
+  ["few", 3],
+  ["three", 3],
+  ["four", 4],
+  ["five", 5],
+  ["six", 6],
+  ["ten", 10],
+]);
+const DAYS_IN = new Map([
+  ["day", 1],
+  ["week", 7],
+  ["month", 30],
+]);
+
+/** The hours and the days said in a query, as filters, and the query without them. */
+function timesAsked(query: string, now: Date) {
+  const filters: Pick<
+    InterpretedJobFilters,
+    "shift" | "withoutShifts" | "newSince"
+  > = {};
+  const says: string[] = [];
+  let plain = ` ${query.toLocaleLowerCase("en-US").replaceAll(/['’]/gu, "")} `;
+  const lately = LATELY.exec(plain);
+  if (lately) {
+    const [words, said = "1", unit = "day"] = lately;
+    const days =
+      (Number(said) || (COUNTED.get(said) ?? 2)) * (DAYS_IN.get(unit) ?? 1);
+    filters.newSince = new Date(now.getTime() - days * DAY_MS).toISOString();
+    says.push(`new in the last ${days} days`);
+    plain = plain.replace(words, " ");
+  }
+  const { shift, without, rest } = shiftsIn(plain);
+  if (shift) {
+    filters.shift = shift;
+    says.push(HOURS_SAID[shift]);
+  }
+  if (without.length > 0) {
+    filters.withoutShifts = without;
+    says.push(...without.map((each) => `no ${HOURS_SAID[each]}`));
+  }
+  if (says.length === 0) {
+    return { rest: query, filters, says };
+  }
+  // "Second shift jobs" leaves only a word about asking; "shift" is spent.
+  const left = rest
+    .replaceAll(/\b(?:shifts?|posted)\b/gu, " ")
+    .replaceAll(/\s+/gu, " ")
+    .trim();
+  return { rest: left || "jobs", filters, says };
+}
+
+const TOWNS = listWnyMunicipalities().map(({ name }) => name);
+
+/** A town said without "in" ("forklift Tonawanda") is still where. */
+function withTown(filters: InterpretedJobFilters): InterpretedJobFilters {
+  const town = filters.location
+    ? undefined
+    : townIn(` ${filters.words ?? ""} `, TOWNS);
+  if (!town) {
+    return filters;
+  }
+  const words = ` ${filters.words ?? ""} `
+    .replace(` ${town.toLowerCase()} `, " ")
+    .trim();
+  return {
+    ...filters,
+    location: town,
+    words: words === "" ? undefined : words,
+  };
+}
+
 /** One search of the openings, as search_jobs answers it everywhere. */
 export async function answerJobsSearch(
   input: SearchJobsMcpInput,
@@ -548,15 +652,20 @@ export async function answerJobsSearch(
   jev: PublicSearchJev = publicSearchJev("jobs-mcp-search"),
 ) {
   const query = input.query?.trim();
+  const asked = timesAsked(query ?? "", searchOptions.now ?? new Date());
   let entryLevelAsked = false;
   const interpreted: z.infer<typeof interpretedQuerySchema> = query
-    ? await interpretPublicSearchQuery(query, [], jev).then(
+    ? await interpretPublicSearchQuery(asked.rest, [], jev).then(
         ({ intent, mode }) => {
           entryLevelAsked = intent.entryLevel;
+          const { filters, says } = asked;
           return {
             mode,
-            interpretation: describeIntent(intent),
-            filters: interpretedJobFilters(query, intent),
+            interpretation: [describeIntent(intent), ...says].join(", "),
+            filters: {
+              ...withTown(interpretedJobFilters(asked.rest, intent)),
+              ...filters,
+            },
           };
         },
       )
@@ -584,7 +693,10 @@ export async function answerJobsSearch(
       ...searchQuery,
       search: closest?.kept ?? null,
     });
-    if (relaxed.jobs.length > 0) {
+    // With no word of theirs left, only a filter that says what the work is can
+    // stand in. Otherwise a machinist on second shift is offered a pharmacy.
+    const saysTheWork = WORK_FILTERS.some((filter) => searchQuery[filter]);
+    if (relaxed.jobs.length > 0 && (closest || saysTheWork)) {
       result = relaxed;
       interpreted.relaxed = closest
         ? {
