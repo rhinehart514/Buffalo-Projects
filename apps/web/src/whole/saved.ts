@@ -8,6 +8,7 @@ import {
   SAVED_MOST,
   savedStateSchema,
   type OwnProject,
+  type SavedState,
   type WholeMine,
 } from "./savedContract";
 
@@ -149,33 +150,76 @@ const ANSWERS = new Map([
   ["given", "handed over"],
 ]);
 
-/** Their own list as their agent reads it: their words, never our filters. */
+/** One of their things as their agent reads it: their words, never our filters. */
+function asRead(state: SavedState, thing: SavedState["things"][number]) {
+  const parts = thing.kin ? KINDS[thing.kin]?.parts : undefined;
+  return {
+    id: thing.id,
+    said: thing.said,
+    name: thing.name,
+    for: thing.track,
+    have: thing.have.map(
+      (id) => parts?.find((part) => part.id === id)?.done ?? id,
+    ),
+    projectId: thing.project ?? null,
+    stuck: state.stuck?.[thing.id] || null,
+    sent: Object.entries(state.out)
+      .filter(([key]) => key.startsWith(`${thing.id}/`))
+      .map(([, out]) => ({
+        what: out.title,
+        to: out.org,
+        on: out.at,
+        state: ANSWERS.get(out.st) ?? out.st,
+      })),
+  } satisfies SavedThing;
+}
+
 export async function savedThings(
   db: Firestore,
   uid: string,
 ): Promise<SavedThing[]> {
   const { state } = await readState(db, uid);
-  return (state?.things ?? []).map((thing) => {
-    const parts = thing.kin ? KINDS[thing.kin]?.parts : undefined;
-    return {
-      said: thing.said,
-      name: thing.name,
-      for: thing.track,
-      have: thing.have.map(
-        (id) => parts?.find((part) => part.id === id)?.done ?? id,
-      ),
-      projectId: thing.project ?? null,
-      stuck: state?.stuck?.[thing.id] ?? null,
-      sent: Object.entries(state?.out ?? {})
-        .filter(([key]) => key.startsWith(`${thing.id}/`))
-        .map(([, out]) => ({
-          what: out.title,
-          to: out.org,
-          on: out.at,
-          state: ANSWERS.get(out.st) ?? out.st,
-        })),
-    };
-  });
+  return state ? state.things.map((thing) => asRead(state, thing)) : [];
+}
+
+/** One more try than two windows and an agent saving at once need. */
+const TRIES = 4;
+
+/**
+ * Changes one thing on their list, through the same save the site makes, and
+ * gives it back as it now reads. `change` runs again on the newer list when
+ * another window saved first, and says null when there is nothing to save.
+ */
+export async function changeThing(
+  db: Firestore,
+  uid: string,
+  now: Date,
+  change: (state: SavedState | null) => {
+    readonly state: SavedState | null;
+    readonly id: string;
+  },
+): Promise<SavedThing> {
+  for (let left = TRIES; ; left -= 1) {
+    const held = await readState(db, uid);
+    const { state, id } = change(held.state);
+    try {
+      if (state) {
+        await saveMine(db, uid, { from: held.revision, state }, now);
+      }
+      const list = state ?? held.state;
+      const thing = list?.things.find((each) => each.id === id);
+      if (!list || !thing) {
+        throw new Error("What was saved isn’t on the list");
+      }
+      return asRead(list, thing);
+    } catch (error) {
+      const again =
+        error instanceof RecordRuleBroken && error.code === "conflict";
+      if (!again || left <= 1) {
+        throw error;
+      }
+    }
+  }
 }
 
 /** Keep it, unless another window saved since this one read. */

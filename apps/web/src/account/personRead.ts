@@ -5,6 +5,8 @@ import type { ActorGrant } from "@/projectRecord/core";
 
 /** One thing they said they're doing, and how far it has got. */
 export interface SavedThing {
+  /** What to call it by when changing it. */
+  readonly id: string;
   readonly said: string;
   readonly name: string;
   readonly for: "make" | "sell" | "work" | "idea" | "hire";

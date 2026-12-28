@@ -91,6 +91,7 @@ describe("what a person kept", () => {
     );
     expect(await savedThings(db, "ana")).toEqual([
       {
+        id: "t1",
         said: "a soil sensor for tomato farms",
         name: "Soil sensor",
         for: "make",

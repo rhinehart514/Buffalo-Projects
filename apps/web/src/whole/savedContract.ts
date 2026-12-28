@@ -11,12 +11,15 @@ const short = z.string().max(400);
 export const THINGS_MOST = 100;
 const byKey = <T extends z.ZodType>(value: T) => z.record(short, value);
 
+/** What somebody says it is: something they make or sell, a job they want, an idea, or somebody they need. */
+export const trackSchema = z.enum(["make", "sell", "work", "idea", "hire"]);
+
 const thingSchema = z.looseObject({
   id: z.string().regex(/^t\d{1,6}$/u),
   said: words,
   name: short,
   icon: short,
-  track: z.enum(["make", "sell", "work", "idea", "hire"]),
+  track: trackSchema,
   have: z.array(short).max(100),
   made: short,
   project: short.optional(),
@@ -71,6 +74,8 @@ const ownProjectSchema = z.object({
   ),
 });
 export type OwnProject = z.infer<typeof ownProjectSchema>;
+
+export type SavedState = z.infer<typeof savedStateSchema>;
 
 export const wholeMineSchema = z.object({
   /** Null until they first save something. */

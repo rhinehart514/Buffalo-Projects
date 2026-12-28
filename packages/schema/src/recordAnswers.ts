@@ -513,6 +513,7 @@ export const personAnswerSchema = z.looseObject({
   making: z
     .array(
       z.looseObject({
+        id: z.string().optional(),
         said: z.string(),
         name: z.string(),
         for: z.enum(["make", "sell", "work", "idea", "hire"]),
