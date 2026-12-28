@@ -3,6 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import type { BuffaloRows, EventRow, JobRow } from "./rows";
+import { shiftsTitled } from "./said";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { upcomingEvents } from "@/events/datedEvents";
@@ -60,7 +61,13 @@ function jobRow(job: PublishedJob, snapshot: PublishedJobsSnapshot): JobRow {
     opening.attributes.degree?.value ?? "",
     facts.licenses.map(({ value }) => value),
     facts.experience?.value.minYears ?? -1,
-    facts.shifts.map(({ value }) => value),
+    // The hours a title gives count too: "Nurse - Night Shift".
+    [
+      ...new Set([
+        ...facts.shifts.map(({ value }) => value),
+        ...shiftsTitled(job.title ?? ""),
+      ]),
+    ],
     opening.attributes.seniority?.value ?? "",
     job.postedAt ?? "",
     opening.deadline ?? "",

@@ -6,7 +6,9 @@
  * Arrays are never filtered or reordered, so a dot's index keeps meaning the same record.
  */
 import type { Card, Data, ISODate, Rule } from "../contract";
-import type { BuffaloRows, FundingRow } from "../rows";
+
+import { townsOf } from "@/intent/match";
+import type { BuffaloRows, FundingRow } from "@/intent/rows";
 
 const MON = [
   "Jan",
@@ -173,12 +175,6 @@ export function prepare(raw: BuffaloRows, rules: readonly Rule[] = []): Data {
       rule: index(good.map((r) => r.id)),
     },
     lower: jobs.map((j) => ` ${j[0].toLowerCase()}`),
-    towns: [
-      ...new Set(
-        [...jobs.map((j) => j[2]), ...places.flatMap((p) => p.towns)].filter(
-          (t) => t && !/County$/.test(t),
-        ),
-      ),
-    ],
+    towns: townsOf(raw),
   };
 }

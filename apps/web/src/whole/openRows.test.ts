@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readBuffaloAnswer, readBuffaloRows } from "./buffalo";
+import { readBuffaloAnswer, readBuffaloRows } from "@/intent/readRows";
 import { prepare } from "./model/data";
-import { buffaloRowsSchema } from "./rows";
+import { buffaloRowsSchema } from "@/intent/rows";
 
 import * as eventReads from "@/events/readContext";
 import * as jobReads from "@/jobs/jobsSnapshot";

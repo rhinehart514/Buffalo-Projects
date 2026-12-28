@@ -1,8 +1,7 @@
-/** Claude inside the page. It gets the live server's own tools, by name, and every call moves the page you're looking at. Without Claude, plain words still become the same calls. */
+/** Claude inside the page. It gets the live server's own tools, by name, and every call moves the page you're looking at. Without Claude, plain words are read by the same rules an agent’s are. */
 import { m } from "motion/react";
 import { useState, type ReactNode } from "react";
 
-import type { CallArgs } from "../contract";
 import type { Data } from "../contract";
 import { cx } from "../cx";
 import type { Rec } from "../model/engine";
@@ -21,29 +20,28 @@ import {
   Bot as Robot,
   Stop,
 } from "@/icons";
+import { answerRequest } from "@/intent/answer";
+import { readRequest } from "@/intent/read";
 
 export type Step = { call: L.Call; kind: Rec; n: number };
+type Link = { title: string; sub: string; url: string };
 export type Run = {
   id: number;
   q: string;
   steps: Step[];
   text: string;
   picks: [Rec, number][];
+  /** Pages of somebody else's the answer points to. */ links?: Link[];
   busy: boolean;
 };
 const WORD: Record<Rec, string> = {
-    job: "Jobs",
-    event: "Events",
-    program: "Money",
-    place: "Places to sell",
-  },
-  ONE: Record<Rec, string> = {
-    job: "job",
-    event: "event",
-    program: "program",
-    place: "place",
-  };
-/** Runs one question. `see` is told about each call as it happens, so the page can follow. */
+  job: "Jobs",
+  event: "Events",
+  program: "Money",
+  place: "Places to sell",
+};
+
+/** Runs one question over what the page already holds. `see` is told about each list as it opens, so the page can follow. */
 export async function ask(
   d: Data,
   day: string,
@@ -52,47 +50,61 @@ export async function ask(
   see: (k: Rec, f: L.Fil) => void,
   signal: AbortSignal,
 ): Promise<void> {
-  const run = (tool: string, args: CallArgs) => {
-    const kind = L.kindOfTool(tool)!,
-      f = L.filFrom(tool, args || {}, d),
-      ids = L.listIn(d, kind, f, day);
+  const reading = readRequest(q, { today: day, towns: d.towns }),
+    a = answerRequest(reading, d, day),
+    many = reading.also.length > 0,
+    picks: [Rec, number][] = [],
+    links: Link[] = [];
+  for (const { kind, fil } of a.lists) {
+    await new Promise((r) => setTimeout(r, 420));
     if (signal.aborted) {
-      throw new Error("stopped");
+      return;
     }
+    const ids = L.listIn(d, kind, fil, day);
     up((r) => ({
       ...r,
-      steps: [...r.steps, { call: L.callFor(kind, f, d), kind, n: ids.length }],
+      steps: [
+        ...r.steps,
+        { call: L.callFor(kind, fil, d), kind, n: ids.length },
+      ],
     }));
-    see(kind, f);
-    return { ids, kind };
-  };
-  const calls = L.hear(q, d, day),
-    picks: [Rec, number][] = [],
-    bits: string[] = [];
-  for (const c of calls) {
-    await new Promise((r) => setTimeout(r, 420));
-    let x = run(c.tool, c.args);
-    if (!x.ids.length && c.args["query"] && Object.keys(c.args).length > 1) {
-      const { query, ...rest } = c.args;
-      void rest;
-      x = run(c.tool, { query: String(query) });
+    see(kind, fil);
+  }
+  for (const hit of a.found.length ? a.found : a.close) {
+    if ("i" in hit) {
+      picks.push([hit.kind, hit.i]);
+    } else if (hit.kind === "step") {
+      const { title, org, say, url } = hit.step;
+      links.push({ title, sub: `${org}. ${say}`, url });
+    } else if (hit.kind === "opening") {
+      const { title, org, why, link } = hit.opening;
+      links.push({ title, sub: `${org}. ${why}`, url: link });
+    } else {
+      links.push({ title: hit.title, sub: hit.detail, url: hit.url });
     }
-    bits.push(
-      `${x.ids.length.toLocaleString("en-US")} ${x.ids.length === 1 ? ONE[x.kind] : ONE[x.kind] + "s"}`,
-    );
-    picks.push(
-      ...x.ids
-        .slice(0, calls.length > 1 ? 3 : 6)
-        .map((i): [Rec, number] => [x.kind, i]),
-    );
+  }
+  // Somebody who asked for two things gets both, each with its own answer.
+  const more = many
+    ? reading.also
+        .filter((want) => want !== "make")
+        .map((want) => answerRequest({ ...reading, want, also: [] }, d, day))
+    : [];
+  for (const x of more) {
+    for (const hit of (x.found.length ? x.found : x.close).slice(0, 3)) {
+      if (
+        "i" in hit &&
+        !picks.some(([k, i]) => k === hit.kind && i === hit.i)
+      ) {
+        picks.push([hit.kind, hit.i]);
+      }
+    }
   }
   up((r) => ({
     ...r,
     picks,
+    links,
     busy: false,
-    text: picks.length
-      ? `${bits.join(" and ")} ${bits.length === 1 && bits[0]!.startsWith("1 ") ? "matches" : "match"}.`
-      : "Nothing on the record matches that right now.",
+    text: [a.say, ...more.map((x) => x.say)].join(" "),
   }));
 }
 
@@ -164,6 +176,18 @@ export function RunView({
             </m.div>
           ))}
         </div>
+      )}
+      {!!r.links?.length && (
+        <ul className={cx("lines")}>
+          {r.links.map((x) => (
+            <li key={x.url + x.title}>
+              <a href={x.url} target="_blank" rel="noreferrer">
+                <b>{x.title}</b>
+                <small>{x.sub}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
       {!r.busy && (
         <p className={cx("who_")}>

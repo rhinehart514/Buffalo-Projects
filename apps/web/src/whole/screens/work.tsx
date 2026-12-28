@@ -9,7 +9,7 @@ import * as E from "../model/engine";
 import type { Find, State, Thing } from "../model/engine";
 import * as R from "../model/ready";
 import type { Ans, Ask } from "../model/ready";
-import { within } from "../model/want";
+import { noneSuch, within } from "../model/want";
 import { vars } from "../paint";
 import { Blank, Tap } from "../Tap";
 
@@ -198,7 +198,15 @@ export function Fit({
     [skip, setSkip] = useState<string[]>([]),
     q = R.question(tally.filter((x) => !skip.includes(x.a.key))),
     [more, setMore] = useState<Record<string, number>>({}),
-    [every, setEvery] = useState(false);
+    [every, setEvery] = useState(false),
+    none_ = useMemo(() => noneSuch(d, t, day), [d, t, day]),
+    // With nothing left to show, the nearest ones stand in, under a line that says so.
+    near = jobs.length
+      ? []
+      : (none_?.near ?? [])
+          .map((i) => E.record(d, t, "job", i, day))
+          .filter((f) => f !== null && f !== undefined),
+    [told, ...rest] = none_?.say.split(/(?<=\.) /) ?? [];
   const g = (k: R.Group) =>
       all
         .filter((x) => R.groupOf(x.s) === k)
@@ -257,6 +265,12 @@ export function Fit({
   return (
     <div className={cx("two fit")}>
       <div className={cx("talk")}>
+        {(!!told || !jobs.length) && (
+          <section className={cx("qcard end")}>
+            <h2>{told ?? `No ${one_}s fit all of that right now.`}</h2>
+            {!!rest.length && <p>{rest.join(" ")}</p>}
+          </section>
+        )}
         <AnimatePresence mode="popLayout" initial={false}>
           {q ? (
             <m.section
@@ -283,7 +297,7 @@ export function Fit({
                 Skip
               </Tap>
             </m.section>
-          ) : (
+          ) : tally.length ? (
             <m.section
               className={cx("qcard end")}
               key="end"
@@ -306,7 +320,7 @@ export function Fit({
                 </Tap>
               )}
             </m.section>
-          )}
+          ) : null}
         </AnimatePresence>
         {!!asked && (
           <div
@@ -339,7 +353,7 @@ export function Fit({
             </p>
           </div>
         )}
-        <h3>What they ask for</h3>
+        {!!tally.length && <h3>What they ask for</h3>}
         <ul className={cx("ledger")}>
           {tally.slice(0, every ? 60 : 8).map((x) => (
             <m.li layout="position" key={x.a.key} transition={spring}>
@@ -365,6 +379,16 @@ export function Fit({
       </div>
       <LayoutGroup>
         <div className={cx("lists")} id="fits">
+          {!!near.length && (
+            <section>
+              <h3>Closest</h3>
+              <div className={cx("grid")}>
+                {near.map((f) => (
+                  <div key={f.id}>{tile(f)}</div>
+                ))}
+              </div>
+            </section>
+          )}
           {Sec({
             k: "all",
             head: "Yes to everything we found",

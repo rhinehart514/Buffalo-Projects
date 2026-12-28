@@ -2,6 +2,7 @@ import { findingCapabilities } from "./finding";
 import { createFirestoreKeep } from "./firestoreKeep";
 
 import { checkFundingFit, searchFunding } from "@/funding/capability";
+import { understandRequest } from "@/intent/capability";
 import type { Capability } from "@/kernel/contract";
 import { createKernel, type Kernel } from "@/kernel/kernel";
 import type { ActorGrant } from "@/kernel/who";
@@ -13,6 +14,7 @@ export const CAPABILITIES: readonly Capability[] = [
   findPlacesToSell,
   searchFunding,
   checkFundingFit,
+  understandRequest,
 ];
 
 const keep = createFirestoreKeep(() => adminDb);

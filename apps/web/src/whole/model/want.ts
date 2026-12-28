@@ -6,8 +6,22 @@ import * as E from "./engine";
 import type { Rec, State, Thing } from "./engine";
 import * as L from "./lists";
 import type { Fil } from "./lists";
-import { guess } from "./projectKinds";
 import { LIC, skillName } from "./ready";
+
+import { answerRequest, listsFor } from "@/intent/answer";
+import type { Reading, Want } from "@/intent/contracts";
+import { readRequest } from "@/intent/read";
+import {
+  amount,
+  isCeiling,
+  MAKES,
+  NO_DEGREE,
+  plainWords,
+  shiftsIn,
+  topicIn,
+  townIn,
+} from "@/intent/said";
+import { readTime } from "@/intent/when";
 
 export type Part = { kind: Rec; fil: Fil };
 /** The filters that ask for something. */
@@ -21,88 +35,6 @@ const clean = (o: Fil): Fil => {
   }
   return out;
 };
-const norm = (x: string) =>
-  " " +
-  x
-    .toLowerCase()
-    .replace(/[’']/g, "")
-    .replace(/[?!.;:]+(?=\s|$)/g, " ")
-    .replace(/\s+/g, " ")
-    .trim() +
-  " ";
-const WORDS = book({
-  ten: 10,
-  fifteen: 15,
-  twenty: 20,
-  thirty: 30,
-  forty: 40,
-  fifty: 50,
-  sixty: 60,
-  hundred: 100,
-});
-/** The first amount somebody names. "5 grand", "$25/hr", "60k" and "twenty five an hour" all count. */
-export function amount(
-  s: string,
-): { n: number; unit?: L.Unit; at: string } | null {
-  const w =
-      /\b(ten|fifteen|twenty|thirty|forty|fifty|sixty)[ -]?(one|two|three|four|five|six|seven|eight|nine)?\b(?= (?:an|a|per|dollars|bucks|hour))/.exec(
-        s,
-      ),
-    un = [
-      "",
-      "one",
-      "two",
-      "three",
-      "four",
-      "five",
-      "six",
-      "seven",
-      "eight",
-      "nine",
-    ];
-  const per = /\b(an hour|per hour|hourly|hr)\b|\/ ?h/.test(s)
-    ? ("hour" as const)
-    : /\b(a year|per year|yearly|annual(ly)?|salary)\b|\/ ?y/.test(s)
-      ? ("year" as const)
-      : undefined;
-  if (w) {
-    return {
-      n: (WORDS.get(w[1]!) ?? 0) + Math.max(0, un.indexOf(w[2] || "")),
-      unit: per || "hour",
-      at: w[0],
-    };
-  }
-  const m =
-    /\$\s?(\d[\d,]*(?:\.\d+)?)\s?(k|grand|thousand|m|million)?\b|\b(\d[\d,]*(?:\.\d+)?)\s?(k|grand|thousand|million)\b|\b(\d[\d,]*(?:\.\d+)?)\s?(?=dollars|bucks|an hour|a year|per hour|per year|\/ ?h|hourly|hr\b)|(?:at least|over|above|more than|under|below|less than|up to|from|make|pays?|paying|min(?:imum)?) (\d[\d,]*(?:\.\d+)?)\b(?! (?:years?|miles?|minutes?|days?|people))/.exec(
-      s,
-    );
-  if (!m) {
-    return null;
-  }
-  const v = parseFloat((m[1] || m[3] || m[5] || m[6])!.replace(/,/g, "")),
-    k = m[2] || m[4] || "",
-    n = v * (/^m/.test(k) ? 1e6 : k ? 1e3 : 1);
-  return n > 0
-    ? { n, unit: per || (n >= 500 ? "year" : "hour"), at: m[0] }
-    : null;
-}
-export function townIn(s: string, d: Data): string | undefined {
-  return d["towns"]
-    .filter(
-      (t) =>
-        (t.length > 3 && s.includes(` ${t.toLowerCase()} `)) ||
-        s.includes(` ${t.toLowerCase()},`),
-    )
-    .sort((a, b) => b.length - a.length)[0];
-}
-const SHIFT: [string, RegExp][] = [
-  ["night", /\b(nights?|night ?shifts?|third shift|3rd shift|overnights?)\b/],
-  ["evening", /\b(evenings?|second shift|2nd shift)\b/],
-  ["weekend", /\b(weekends?|saturdays?|sundays?)\b/],
-  ["day", /\b(days|day ?shifts?|daytime|first shift|1st shift|mornings?)\b/],
-];
-const NOT =
-  "(?:no|not|never|without|except|cant (?:do|work)|cannot (?:do|work)|wont (?:do|work)|dont want|hate|avoid|skip|nothing at|nothing on|nothing)(?: (?:any|to|do|work|working|on|at))*";
 const SHIFT_NAME = book({
   day: "days",
   evening: "evenings",
@@ -126,7 +58,7 @@ export function steer(
   d: Data,
   day: string,
 ): Steer | null {
-  let s = norm(said);
+  let s = plainWords(said);
   const f: Fil = { ...from, no: [...(from.no || [])] },
     did: string[] = [],
     eat = (r: RegExp) => {
@@ -164,7 +96,7 @@ export function steer(
     },
     "any town",
   );
-  const town = townIn(s, d);
+  const town = townIn(s, d.towns);
   if (town && (kind === "job" || kind === "place")) {
     f.town = town;
     did.push(`in ${town}`);
@@ -195,7 +127,7 @@ export function steer(
     );
     const a = amount(s);
     if (a) {
-      const hi = /\b(under|below|less than|up to|at most|max(imum)?)\b/.test(s),
+      const hi = isCeiling(s),
         n = a.unit === "year" && a.n < 500 ? a.n * 1000 : a.n;
       if (f.unit && f.unit !== a.unit) {
         f.lo = f.hi = undefined;
@@ -218,29 +150,26 @@ export function steer(
       );
       eatWord(a.at);
     }
-    const nd =
-      /\b(?:no|without a?|dont have a?|dont need a?|never went to|didnt go to|skip) ?(?:college )?(?:degrees?|college|diploma)\b/;
-    if (nd.test(s)) {
+    if (NO_DEGREE.test(s)) {
       f.nodeg = true;
       did.push("no degree");
-      eat(nd);
+      eat(NO_DEGREE);
     }
-    for (const [k, re] of SHIFT) {
-      const no = new RegExp(`\\b${NOT} ${re.source.replace(/^\\b/, "")}`);
-      if (no.test(s)) {
-        f.no = [...new Set([...(f.no || []), k])];
-        if (f.shift === k) {
-          f.shift = undefined;
-        }
-        did.push(`no ${shiftName(k)}`);
-        eat(no);
-      } else if (re.test(s)) {
-        f.shift = k;
-        f.no = (f.no || []).filter((x) => x !== k);
-        did.push(shiftName(k));
-        eat(re);
+    const hours = shiftsIn(s);
+    for (const k of hours.without) {
+      f.no = [...new Set([...(f.no || []), k])];
+      if (f.shift === k) {
+        f.shift = undefined;
       }
+      did.push(`no ${shiftName(k)}`);
     }
+    if (hours.shift) {
+      const k = hours.shift;
+      f.shift = k;
+      f.no = (f.no || []).filter((x) => x !== k);
+      did.push(shiftName(k));
+    }
+    s = hours.rest;
     if (/\bpart.?time\b/.test(s)) {
       f.job = "part_time";
       did.push("part-time");
@@ -321,20 +250,18 @@ export function steer(
       },
       "any day",
     );
-    const w = when(s, day);
+    const { window: w, rest } = readTime(s, day);
     if (w) {
       f.from = w.from;
       f.to = w.to;
-      did.push(w.say);
-      eat(w.re);
+      did.push(w.label);
+      s = plainWords(rest);
     }
-    for (const [k, re] of TOPICS) {
-      if (re.test(s)) {
-        f.topic = L.topicName(k);
-        did.push(L.topicName(k).toLowerCase());
-        eat(re);
-        break;
-      }
+    const about = topicIn(s);
+    if (about) {
+      f.topic = L.topicName(about.topic);
+      did.push(f.topic.toLowerCase());
+      eat(about.re);
     }
   }
   const miss = s
@@ -345,196 +272,41 @@ export function steer(
     .trim();
   return did.length || miss ? { fil: clean(f), did, miss } : null;
 }
-const MAKES: [string, RegExp][] = [
-  [
-    "food",
-    /\b(food|sauces?|salsa|bak(?:e|ed|ing|ery)|bread|cookies?|cakes?|jams?|coffee|snacks?|pickles?|honey|candy)\b/,
-  ],
-  [
-    "farm",
-    /\b(farm(?: goods)?|vegetables?|eggs|produce|flowers|meat|plants)\b/,
-  ],
-  ["art", /\b(art|paintings?|prints?|photos?)\b/],
-  [
-    "crafts",
-    /\b(crafts?|candles?|soaps?|jewelry|pottery|ceramics|knit\w*|quilts?|mugs?|handmade)\b/,
-  ],
-];
-export const makesOf = (said: string): string | undefined =>
-  MAKES.find(([, re]) => re.test(norm(said)))?.[0];
-const TOPICS: [string, RegExp][] = [
-  ["startups", /\b(startups?|founders?|cofounders?)\b/],
-  ["small-business", /\bsmall business\b/],
-  ["free", /\bfree\b/],
-  ["music", /\b(music|concerts?|bands?)\b/],
-  ["tech", /\b(tech|coding|software|developers?|hackers?)\b/],
-  ["family", /\b(kids?|family|children)\b/],
-  ["networking", /\b(networking|meet people)\b/],
-  ["maker", /\b(makers?|making things|hands.on)\b/],
-  ["arts-culture", /\b(arts?|gallery|theat(?:er|re))\b/],
-  ["library", /\blibrar(?:y|ies)\b/],
-];
-function when(
-  s: string,
-  day: string,
-): { from: string; to: string; say: string; re: RegExp } | null {
-  const dow = new Date(day + "T12:00").getDay(),
-    D = [
-      "sunday",
-      "monday",
-      "tuesday",
-      "wednesday",
-      "thursday",
-      "friday",
-      "saturday",
-    ];
-  if (/\b(today|tonight)\b/.test(s)) {
-    return { from: day, to: day, say: "today", re: /\b(today|tonight)\b/ };
-  }
-  if (/\btomorrow\b/.test(s)) {
-    return {
-      from: addDays(day, 1),
-      to: addDays(day, 1),
-      say: "tomorrow",
-      re: /\btomorrow\b/,
-    };
-  }
-  const sat = dow === 0 ? 0 : 6 - dow;
-  if (/\bnext weekend\b/.test(s)) {
-    const x = addDays(day, sat + (dow === 0 ? 6 : 7));
-    return {
-      from: x,
-      to: addDays(x, 1),
-      say: "next weekend",
-      re: /\bnext weekend\b/,
-    };
-  }
-  if (/\b(this )?weekend\b/.test(s)) {
-    return {
-      from: dow === 0 ? day : addDays(day, sat),
-      to: addDays(day, dow === 0 ? 0 : sat + 1),
-      say: "this weekend",
-      re: /\b(this )?weekend\b/,
-    };
-  }
-  if (/\bnext week\b/.test(s)) {
-    const m = addDays(day, (8 - dow) % 7 || 7);
-    return {
-      from: m,
-      to: addDays(m, 6),
-      say: "next week",
-      re: /\bnext week\b/,
-    };
-  }
-  if (/\bthis week\b/.test(s)) {
-    return {
-      from: day,
-      to: addDays(day, 6),
-      say: "this week",
-      re: /\bthis week\b/,
-    };
-  }
-  if (/\bthis month\b/.test(s)) {
-    return {
-      from: day,
-      to: addDays(day, 30),
-      say: "in the next month",
-      re: /\bthis month\b/,
-    };
-  }
-  for (let i = 0; i < 7; i++) {
-    if (new RegExp(`\\b${D[i]}s?\\b`).test(s)) {
-      const x = addDays(day, (i - dow + 7) % 7);
-      return {
-        from: x,
-        to: x,
-        say: D[i]!.replace(/^./, (c) => c.toUpperCase()),
-        re: new RegExp(`\\b(on )?(this |next )?${D[i]}s?\\b`),
-      };
-    }
-  }
-  return null;
-}
-
-/** Everything one sentence asks for. "I make hot sauce, need $5,000 and a kitchen in Lockport" is three things. */
+/** What a sentence asks our own lists for. "I make hot sauce, need $5,000 and a kitchen in Lockport" is money and a kitchen. */
 export function understand(said: string, d: Data, day: string): Part[] {
-  const out: Part[] = [],
-    put = (kind: Rec, fil: Fil) => {
-      const kit = fil.kind === "kitchen",
-        had = out.find(
-          (p) =>
-            p.kind === kind &&
-            (kind !== "place" || (p.fil.kind === "kitchen") === kit),
-        );
-      if (had) {
-        had.fil = { ...had.fil, ...clean(fil) };
-      } else {
-        out.push({ kind, fil: clean(fil) });
-      }
-    };
-  const cl = said
-      .split(/,(?!\d)|;|\.\s| and | then | plus | but /i)
-      .map((x) => x.trim())
-      .filter((x) => x.length > 2),
-    makes = MAKES.find(([, re]) => re.test(norm(said)))?.[0],
-    town = townIn(norm(said), d);
-  for (const c of cl) {
-    const n = norm(c),
-      a = amount(n),
-      job =
-        /\b(jobs?|hiring|hire|hires|work|shifts?|an hour|hourly|part.?time|full.?time|careers?|internships?|openings?)\b/.test(
-          n,
-        ),
-      kit = /\bkitchen\b/.test(n),
-      hall =
-        /\b(sell|selling|stall|booth|farmers markets?|markets? (?:that|to|for|near|in)|consign)\b/.test(
-          n,
-        );
-    if (kit && !job) {
-      put("place", { kind: "kitchen", town });
-    } else if (hall && !job) {
-      put("place", { makes, town });
-    }
-    if (
-      !job &&
-      (/\b(grants?|loans?|fund(?:s|ed|ing)?|investors?|investment|borrow|capital|raise|money)\b/.test(
-        n,
-      ) ||
-        (a &&
-          a.n >= 500 &&
-          /\b(need|want|looking for|raise|get|find|borrow)\b/.test(n)))
-    ) {
-      put("program", steer(c, "program", {}, d, day)?.fil || {});
-    }
-    for (const x of L.hear(c, d, day)) {
-      const k = L.kindOfTool(x.tool)!;
-      if (k === "event") {
-        put(k, L.filFrom(x.tool, x.args, d));
-      } else if (k === "job" && job) {
-        put(k, {
-          ...steer(c, "job", {}, d, day)?.fil,
-          q: L.filFrom(x.tool, x.args, d).q,
-        });
-      }
-    }
-  }
-  if (out.some((p) => p.kind === "job")) {
-    const r = steer(said, "job", {}, d, day);
-    if (r) {
-      put("job", { ...r.fil });
-    }
-  }
-  if (!out.length) {
-    for (const x of L.hear(said, d, day)) {
-      put(L.kindOfTool(x.tool)!, L.filFrom(x.tool, x.args, d));
-    }
-  }
-  return out;
+  return partsOf(readRequest(said, { today: day, towns: d.towns }));
 }
+/** What to say when nothing here is the work they asked for, and the jobs nearest it. Nothing when some is. */
+export function noneSuch(
+  d: Data,
+  t: Thing,
+  day: string,
+): { say: string; near: number[] } | undefined {
+  const reading = readRequest(t.said, { today: day, towns: d.towns });
+  if (t.track !== "work" || reading.want !== "job") {
+    return undefined;
+  }
+  const a = answerRequest(reading, d, day);
+  return a.exact
+    ? undefined
+    : {
+        say: a.say,
+        near: a.close.flatMap((hit) => (hit.kind === "job" ? [hit.i] : [])),
+      };
+}
+/** The lists behind the answer to a sentence: its own, or the nearest when nothing matches. */
+export const nearest = (said: string, d: Data, day: string): Part[] =>
+  answerRequest(
+    readRequest(said, { today: day, towns: d.towns }),
+    d,
+    day,
+  ).lists.map(({ kind, fil }) => ({ kind, fil }));
+const partsOf = (reading: Reading): Part[] =>
+  listsFor(reading).map(({ kind, fil }) => ({ kind, fil }));
 
 /** Facts said out loud. "I've got 5 years of welding and a CDL, no degree" answers three questions at once. */
 export function told(said: string): { key: string; v: string; name: string }[] {
-  const s = norm(said),
+  const s = plainWords(said),
     out: { key: string; v: string; name: string }[] = [],
     put = (key: string, v: string, name: string) => {
       if (!out.some((x) => x.key === key)) {
@@ -623,7 +395,11 @@ export type Act =
   | { do: "stuck"; what: string }
   | { do: "done"; what: string }
   | { do: "ready" }
-  | { do: "ask"; q: string };
+  | {
+      do: "ask";
+      q: string;
+      /** The answer already known, when it isn't a list to open. */ say?: string;
+    };
 const tail = (s: string, re: RegExp) => {
   const x = s
     .replace(re, "")
@@ -639,15 +415,14 @@ const MINE =
     /\b(?:i|we|i['’]?m|im|we['’]?re|i['’]d|my|our)\b[^?]*\b(?:make|making|sell|selling|build|building|run|open|opening|start|starting|look|looking|want|need|need|hire|hiring|bake|create|design|grow|teach|got laid off|lost my job|write|produce|roast|sew)\b|^(?:looking for|hiring|opening|starting|building|making|selling)\b|^an? (?:app|site|website|game|tool|podcast|newsletter|company|startup|business|shop|store|food truck|band|zine|robot|device|kit)\b|^(?:https?:\/\/)?(?:github\.com\/)?[\w.-]+\/[\w.-]+$|^https?:\/\//i,
   ASKS =
     /\?$|^(?:who|what|which|where|when|how|why|is|are|do|does|can|could|should|any)\b/i;
-/** "I cut lawns", "a board game about snow": somebody saying what they do, not what to look up. */
-const makes = (s: string) =>
-  /^(?:so |hey |hi |ok )*(?:i|we|i['’]?m|im|we['’]?re|i['’]?ve|my|our|an?|the|trying to)\b/i.test(
-    s,
-  ) &&
-  !!guess(s) &&
-  !/\b(jobs?|hiring|shifts?|an hour|hourly|part.?time|full.?time|events?|tonight|tomorrow|this week(end)?|near me|to (?:go|see|attend|eat))\b/i.test(
-    s,
-  );
+/** Wants no list of ours holds: the answer is said, with where to go. */
+const TOLD = new Set<Want>([
+  "steps",
+  "records",
+  "meet",
+  "organization",
+  "elsewhere",
+]);
 export function acts(
   said: string,
   at: { place?: { kind: Rec; fil: Fil }; things: Thing[]; wanted?: Part },
@@ -681,10 +456,20 @@ export function acts(
   if (own && facts.length) {
     push({ do: "tell", facts });
   }
+  const reading = readRequest(s, { today: day, towns: d.towns }),
+    { want } = reading,
+    parts = partsOf(reading);
   const w = s.split(/\s+/).length,
-    mine = (MINE.test(s) || makes(s)) && !ASKS.test(s) && !facts.length;
+    mine =
+      !TOLD.has(want) &&
+      (want === "make" ||
+        want === "hire" ||
+        reading.also.includes("make") ||
+        (MINE.test(s) && want !== "funding")) &&
+      !ASKS.test(s) &&
+      !facts.length;
   const p = at.place || at.wanted,
-    about = facts.length > 0 && /\b(i|im|ive|my|me|we)\b/.test(norm(s));
+    about = facts.length > 0 && /\b(i|im|ive|my|me|we)\b/.test(plainWords(s));
   if (p && !mine && !out.some((x) => x.do === "done")) {
     const r = steer(s, p.kind, p.fil, d, day);
     if (r?.did.length) {
@@ -696,7 +481,7 @@ export function acts(
           r.miss = "";
         }
       }
-      const other = understand(s, d, day)[0],
+      const other = parts[0],
         jump =
           other &&
           other.kind !== p.kind &&
@@ -715,17 +500,43 @@ export function acts(
     push({
       do: "mine",
       said: s,
-      parts: understand(s, d, day).filter((x) => x.kind !== "event"),
+      parts: parts.filter((x) => x.kind !== "event"),
     });
   }
-  const parts = understand(s, d, day);
-  if (!out.some((x) => x.do === "tell" || x.do === "done")) {
+  if (!out.length && !facts.length && want !== "unclear") {
+    const told_ = answerRequest(reading, d, day);
+    if (TOLD.has(want) || (parts.length === 1 && !told_.lists.length)) {
+      return [
+        { do: "ask", q: s, say: told_.say },
+        ...parts.flatMap((p_): Act[] => {
+          const c = n(p_);
+          return c ? [{ do: "see", p: p_, n: c }] : [];
+        }),
+      ];
+    }
+    if (!told_.exact && parts.length === 1) {
+      push({ do: "ask", q: s, say: told_.say });
+      for (const p_ of told_.lists) {
+        push({ do: "see", p: p_, n: n(p_) });
+      }
+    }
+  }
+  if (!out.length && !facts.length && want === "unclear") {
+    // Words the rules can't place are still looked up.
+    for (const p_ of answerRequest(reading, d, day).lists) {
+      push({ do: "see", p: p_, n: n(p_) });
+    }
+  }
+  if (!out.some((x) => ["tell", "done", "ask"].includes(x.do))) {
     for (const x of parts.slice(0, 3)) {
       const c = n(x);
       if (c || (parts.length === 1 && !mine)) {
         push({ do: "see", p: x, n: c });
       }
     }
+  }
+  if (out.some((x) => x.do === "ask")) {
+    return out.slice(0, 5);
   }
   if (ASKS.test(s) && w > 2) {
     out.splice(out[0]?.do === "steer" ? 1 : 0, 0, { do: "ask", q: s });
@@ -764,6 +575,9 @@ export type Slot =
   | "deg"
   | "mine"
   | "fresh"
+  | "remote"
+  | "entry"
+  | "free"
   | "day"
   | "topic"
   | "makes"
@@ -809,6 +623,8 @@ export function sentence(kind: Rec, f: Fil, thing?: boolean): Tok[] {
       { t: ", " },
       b("deg", f.nodeg ? "no degree" : undefined, "degree or not"),
       ...(f.mine ? [{ t: ", " }, b("mine", "fits my answers", "")] : []),
+      ...(f.remote ? [{ t: ", " }, b("remote", "from home", "")] : []),
+      ...(f.entry ? [{ t: ", " }, b("entry", "no experience", "")] : []),
       ...(f.fresh ? [{ t: ", " }, b("fresh", "new", "")] : []),
     ];
   }
@@ -827,6 +643,7 @@ export function sentence(kind: Rec, f: Fil, thing?: boolean): Tok[] {
       ),
       { t: ", " },
       b("topic", f.topic?.toLowerCase(), "about anything"),
+      ...(f.free ? [{ t: ", " }, b("free", "free", "")] : []),
     ];
   }
   if (kind === "place") {
@@ -975,6 +792,12 @@ export function options(
       return [o("Whether it fits or not", { mine: undefined }, false)];
     case "fresh":
       return [o("New or not", { fresh: undefined }, false)];
+    case "remote":
+      return [o("Anywhere", { remote: undefined }, false)];
+    case "entry":
+      return [o("Any experience", { entry: undefined }, false)];
+    case "free":
+      return [o("Free or not", { free: undefined }, false)];
     case "day":
       return [
         o("Any day", { from: undefined, to: undefined }, !f.from),

@@ -10,7 +10,7 @@ import {
   stopSharing,
 } from "./client";
 import { empty, type Thing } from "./model/engine";
-import type { BuffaloRows } from "./rows";
+import type { BuffaloRows } from "@/intent/rows";
 
 import * as tokens from "@/services/http/getIdToken";
 

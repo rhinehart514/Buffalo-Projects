@@ -1,10 +1,11 @@
 /** What they ask, set against what you've said. You answer a thing once and every opening that asks for it knows. Nothing here ever says somebody qualifies: it only counts your answers against their words. */
 import type { Data } from "../contract";
-import type { JobRow } from "../rows";
 
 import { book } from "./data";
 import * as E from "./engine";
 import type { Find, Thing } from "./engine";
+
+import type { JobRow } from "@/intent/rows";
 
 /** `them`: their page has these words. `read`: a model read it from the posting. `soft`: they'd like it, they don't demand it. `n`: how many years. */
 export type Ask = {

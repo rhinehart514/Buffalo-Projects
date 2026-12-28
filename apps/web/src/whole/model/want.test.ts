@@ -3,12 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { all, type Rec } from "./engine";
 import { jobsIn, listIn, type Fil } from "./lists";
+import { amount, makesOf } from "@/intent/said";
 import { D, DAY, holding, typed } from "@/test/whole/buffalo";
 import {
   acts,
-  amount,
   LICENSES,
-  makesOf,
   options,
   sentence,
   steer,
@@ -136,7 +135,7 @@ describe("changing the other lists", () => {
     ["on Tuesday", "2026-12-29", "2026-12-29", DAY],
     ["next week", "2026-12-28", "2027-01-03", DAY],
     ["this week", DAY, "2027-01-01", DAY],
-    ["this month", DAY, "2027-01-25", DAY],
+    ["this month", DAY, "2026-12-31", DAY],
   ])("%s is %s to %s, asked on %s... %s", (said, from, to, day) => {
     expect(S(said, {}, "event", day).fil).toEqual({ from, to });
   });
@@ -200,7 +199,7 @@ describe("one sentence, all of it", () => {
   it("a market to sell at, and an evening out", () => {
     expect(understand("sell candles at farmers markets", D, DAY)[0]).toEqual({
       kind: "place",
-      fil: { makes: "crafts" },
+      fil: { makes: "crafts", kind: "market" },
     });
     expect(understand("concerts tomorrow", D, DAY)[0]?.kind).toBe("event");
   });
@@ -409,5 +408,18 @@ describe("holding a project to its sentence", () => {
       "Welder Fabricator",
     ]);
     expect(some.some((f) => f.kind === "step")).toBe(true);
+  });
+});
+
+describe("what was read can be seen and taken off", () => {
+  it.each([
+    ["job", { remote: true }, "remote", "from home"],
+    ["job", { entry: true }, "entry", "no experience"],
+    ["event", { topic: "Music", free: true }, "free", "free"],
+  ] as const)("%s %o says so", (kind, fil, slot, words) => {
+    expect(sentence(kind, fil)).toContainEqual({ slot, t: words, on: true });
+    expect(options(D, kind, fil, slot, DAY)[0]?.fil).toEqual({
+      [slot]: undefined,
+    });
   });
 });

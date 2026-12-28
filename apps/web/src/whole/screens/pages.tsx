@@ -11,7 +11,6 @@ import type { Rec, Thing } from "../model/engine";
 import * as L from "../model/lists";
 import type { Fil } from "../model/lists";
 import { vars } from "../paint";
-import type { JobRow } from "../rows";
 import type { Tower } from "../sky/world";
 import { Blank, Tap } from "../Tap";
 
@@ -41,6 +40,7 @@ import {
   Bot as Robot,
   X,
 } from "@/icons";
+import type { JobRow } from "@/intent/rows";
 
 type P = {
   d: Data;

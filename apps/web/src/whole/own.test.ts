@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { BuffaloRows } from "./rows";
+import type { BuffaloRows } from "@/intent/rows";
 import { prepare } from "./model/data";
 import { empty, type State, type Thing } from "./model/engine";
 import { isBuild, kept, mergeStates, seenBy, withProjects } from "./own";

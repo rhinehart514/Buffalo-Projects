@@ -1,11 +1,11 @@
 /** A small made-up Buffalo for the logic tests: every employer, event and place is invented, and the day is fixed. */
 import type { Data, Rule } from "@/whole/contract";
-import type { EventRow, FundingRow, JobRow, PlaceRow } from "@/whole/rows";
+import type { EventRow, FundingRow, JobRow, PlaceRow } from "@/intent/rows";
 import { prepare } from "@/whole/model/data";
 import type { State, Thing } from "@/whole/model/engine";
 import { empty, fix, start } from "@/whole/model/engine";
 import { shape } from "@/whole/model/projectKinds";
-import RULES from "@/whole/model/rules.json";
+import RULES from "@/intent/rules.json";
 
 /** A Saturday. */
 export const DAY = "2026-12-26";

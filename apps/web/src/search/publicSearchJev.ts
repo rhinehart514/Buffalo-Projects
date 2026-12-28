@@ -11,7 +11,6 @@ import {
   rankPublicMapItems,
   removeCriteria,
 } from "./publicSearch";
-import { FOLLOW_UP } from "./requestWords";
 import { JUDGEABLE_CRITERIA, type JudgeableCriterion } from "./searchChecks";
 import {
   type PublicSearchConversationTurn,
@@ -37,6 +36,7 @@ import {
 } from "./searchResults";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
+import { FOLLOW_UP } from "@/intent/requestWords";
 import {
   INTERPRETATION_GATES,
   interpretSearchRequest,

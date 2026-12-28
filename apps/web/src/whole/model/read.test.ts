@@ -8,7 +8,7 @@ import { kindOf, resolve } from "./kinds";
 import { read } from "./read";
 import { D, DAY } from "@/test/whole/buffalo";
 import { thingOf } from "./thing";
-import { normalize } from "./words";
+import { normalize } from "@/intent/words";
 
 const NOON = new Date(`${DAY}T12:00`);
 const R = (said: string) => read(D, said, NOON);

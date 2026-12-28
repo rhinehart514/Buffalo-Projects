@@ -29,6 +29,11 @@ const ASKED: Readonly<Record<string, readonly Record<string, unknown>[]>> = {
     { city: "Buffalo" },
   ],
   search_funding: [{ amount: 5000 }, { query: "food" }, { amount: "lots" }],
+  understand_request: [
+    { request: "nursing job, no nights" },
+    { request: "how do I get a food truck permit" },
+    { request: "" },
+  ],
   check_funding_fit: [{ heading: "money" }, { heading: "sideways" }],
 };
 

@@ -4,7 +4,6 @@
  */
 import type { Program, RecordKind } from "../contract";
 import type { Card, Data, ISODate, Kind, Rule, Thing } from "../contract";
-import type { JobRow, EventRow, PlaceRow } from "../rows";
 
 import {
   addDays,
@@ -19,8 +18,10 @@ import {
   siteOf,
 } from "./data";
 import { thingOf } from "./thing";
-import { normalize } from "./words";
 import { has, jobFits, wordAt } from "./you";
+
+import type { JobRow, EventRow, PlaceRow } from "@/intent/rows";
+import { normalize } from "@/intent/words";
 
 const at = (d: Data, kind: RecordKind, id: string): number =>
   d.ix[kind].at.get(id) ?? -1;
@@ -175,7 +176,11 @@ function eventScore(e: EventRow, t: Thing): number {
     ) {
       return 9;
     }
-    if (is("careers")) {
+    // A college's own careers calendar is for the people enrolled there.
+    if (
+      is("careers") &&
+      (has(y, "school") || !/universit|college/i.test(String(e[1])))
+    ) {
       return 6;
     }
     if (

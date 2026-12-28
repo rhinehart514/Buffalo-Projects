@@ -1,5 +1,5 @@
+import { readBuffaloAnswer } from "@/intent/readRows";
 import { buildJson, httpResponse } from "@/lib/http/response";
-import { readBuffaloAnswer } from "@/whole/buffalo";
 import { wholeOpen } from "@/whole/gate";
 
 export const dynamic = "force-dynamic";
