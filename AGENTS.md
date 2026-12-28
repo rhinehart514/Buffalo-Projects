@@ -12,6 +12,8 @@ Assume capable AI agents are abundant in 2027. Buffalo Projects must give those 
 
 Support both people seeking opportunities and organizations seeking people. Agents should actively work toward outcomes rather than merely presenting information.
 
+Make economic activity happen; do not build a marketplace that waits for two registered parties. Discover opportunities outside Buffalo Projects. Pursue an outcome persistently: identify alternatives, follow up and adapt until it succeeds or the options run out. Then learn from verified outcomes, subject to consent and privacy.
+
 Preserve external agent interoperability. Build shared primitives that make every subsequent capability disproportionately easier to implement.
 
 Do not require both parties to join Buffalo Projects before delivering value. Work with existing websites, email, applications and organizational workflows.
