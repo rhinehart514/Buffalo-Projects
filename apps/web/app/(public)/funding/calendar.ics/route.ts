@@ -1,7 +1,7 @@
 import { fundingDeadlinesCalendar } from "@/funding/calendar";
 import { listOpenFunding } from "@/funding/catalog";
-import { FUNDING_CALENDAR_PATH } from "@/funding/feed";
 import { calendarResponse } from "@/lib/feeds";
+import { FUNDING_CALENDAR_PATH } from "@/lib/pagePaths";
 import { logFeedRead } from "@/ops/mcpUsage";
 
 export const dynamic = "force-dynamic";

@@ -8,9 +8,11 @@ import { z } from "zod";
  * `/job/{title}/{city}-{st}/{id}/`).
  *
  * When the posting path names its place, postings outside the configured
- * states, or not in WNY, are counted without fetching their page. A sitemap
- * can name postings that have closed, so a posting is published only when
- * its page still answers with a JobPosting; a 404 or 410 is a closed one.
+ * states, or not in WNY, are counted without fetching their page. When it
+ * doesn't, a page an earlier run read as outside WNY is skipped until its
+ * recheck (outsidePostings.ts). A sitemap can name postings that have
+ * closed, so a posting is published only when its page still answers with a
+ * JobPosting; a 404 or 410 is a closed one.
  */
 import type { RawJobPosting } from "../types";
 
@@ -93,6 +95,7 @@ interface SitemapPosting {
   /** "Amherst, NY" when the path names the place; else null. */
   place: string | null;
   state: string | null;
+  lastmod: string | null;
 }
 
 /** The posting pages a sitemap names, in sitemap order, deduped by id. */
@@ -106,7 +109,10 @@ export function sitemapPostings(
     throw new CollectorError("Sitemap is not a urlset", "invalid_response");
   }
   return postingsAt(
-    xmlChildren(root, "url").map((entry) => xmlChildText(entry, "loc")),
+    xmlChildren(root, "url").map((entry) => ({
+      address: xmlChildText(entry, "loc"),
+      lastmod: xmlChildText(entry, "lastmod"),
+    })),
     origin,
     pattern,
   );
@@ -114,13 +120,13 @@ export function sitemapPostings(
 
 /** The posting pages among a site's addresses, in order, deduped by id. */
 function postingsAt(
-  addresses: readonly (string | null)[],
+  listed: readonly { address: string | null; lastmod: string | null }[],
   origin: string,
   pattern: RegExp,
 ): SitemapPosting[] {
   const seen = new Set<string>();
   const postings: SitemapPosting[] = [];
-  for (const address of addresses) {
+  for (const { address, lastmod } of listed) {
     const url = canonicalUrl(address);
     if (!url || new URL(url).origin !== origin) {
       continue;
@@ -137,6 +143,7 @@ function postingsAt(
       url,
       id,
       state,
+      lastmod,
       place: town && state ? `${town}, ${state.toUpperCase()}` : null,
     });
   }
@@ -205,7 +212,7 @@ export async function collectJsonLdListJobsResult(
           [...response.text.matchAll(HREF)].map((match) => {
             const link = new URL(decodeHtmlEntities(match[1]!), url);
             // Tracking parameters are not part of a posting's address.
-            return `${link.origin}${link.pathname}`;
+            return { address: `${link.origin}${link.pathname}`, lastmod: null };
           }),
           origin,
           pattern,
@@ -304,7 +311,15 @@ async function collectPostingPages(
     );
   }
 
-  for (const { url, id, place } of candidates.slice(0, maxJobs)) {
+  const inReach = candidates.slice(0, maxJobs);
+  // A failed sitemap lists nothing, which says nothing about its postings.
+  const knownOutside =
+    (sourceTotal === null ? null : config.outsidePostings?.skip(inReach)) ??
+    new Set<string>();
+  for (const { url, id, place } of inReach) {
+    if (knownOutside.has(url)) {
+      continue;
+    }
     let posting: RawJobPosting | undefined;
     try {
       const response = await fetchTextWithStatus(url, {
@@ -354,6 +369,7 @@ async function collectPostingPages(
     failures,
     truncated,
   );
+  result.knownOutsideCount = knownOutside.size;
   result.evidence = {
     sourceTotal,
     outOfScopeCount,

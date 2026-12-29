@@ -523,6 +523,7 @@ describe("career-site sitemap failures and edges", () => {
         url: `${SITE}/job/x/buffalo-ny/1/`,
         id: "1",
         state: "ny",
+        lastmod: null,
         place: "buffalo, NY",
       },
     ]);

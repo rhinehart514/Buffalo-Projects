@@ -135,14 +135,22 @@ const PLATFORM_HOSTS = "(.*\\.hosted\\.app|.*\\.run\\.app)";
 const nextConfig = {
   reactStrictMode: true,
   env: { BUILD_SHA },
-  // App Hosting only (apphosting.yaml): deploy.yml deploys a commit after CI
-  // typechecked it, so the deploy build skips the minute-long repeat. Every
-  // other build, CI's included, still typechecks.
+  // App Hosting (apphosting.yaml) deploys a commit after CI typechecked it, so
+  // the deploy build skips the minute-long repeat. CI's build skips it too: its
+  // deep checks job runs the same typecheck beside the build (ci.yml). Every
+  // other build still typechecks.
   typescript: {
     ignoreBuildErrors: process.env.SKIP_BUILD_TYPECHECK === "1",
   },
   experimental: {
     webpackMemoryOptimizations: true,
+    // CI's gate build (scripts/verify.mjs) traces the server's files while the
+    // pages render, which saves 10 to 20 seconds and needs webpack in workers.
+    // The deploy build doesn't: its 8 GB builder hasn't been measured with it.
+    ...(process.env.TRACE_BESIDE_BUILD === "1" && {
+      webpackBuildWorker: true,
+      parallelServerBuildTraces: true,
+    }),
     // Pages rendered on demand (job, event, organization pages) were written
     // to the instance's disk, which on Cloud Run is RAM, with no limit: an
     // instance that served ~900 job pages ran out of its 2 GiB and was killed.
@@ -262,6 +270,18 @@ const nextConfig = {
           {
             key: "Cache-Control",
             value: "public, max-age=3600, s-maxage=86400",
+          },
+        ],
+      },
+      {
+        // Next fixes app/sitemap.ts at max-age=0, so every crawler visit sent
+        // 1.2 MB from the server. An hour, like the sitemap's own revalidate.
+        // A failed render carries this too, but the CDN never stores a 500.
+        source: "/sitemap.xml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=3600, must-revalidate",
           },
         ],
       },

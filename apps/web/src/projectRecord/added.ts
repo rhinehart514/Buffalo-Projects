@@ -24,6 +24,14 @@ export interface AddedRead {
   readonly added: readonly AddedItem[];
 }
 
+/** At most this many projects in one POST /api/projects/added. */
+export const ADDED_PROJECTS_MAX = 200;
+
+/** By project: one that can't be read, or didn't load, is left out. */
+export interface AddedAcrossRead {
+  readonly added: Readonly<Record<string, readonly AddedItem[]>>;
+}
+
 /** The pages a link carries (`with=/jobs/a,/funding/b`): each once, at most PICKS_MAX. */
 export function picksOf(value: string): string[] {
   const paths = value

@@ -4,6 +4,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { sha256 } from "./core";
 import { readingsRef } from "./evidenceStore";
+import { stateDoc } from "./foldStore";
 import { deleteProjectPhotos } from "./photoFiles";
 import { removeBoardPins } from "./sharedBoardsStore";
 import { deleteProjectSignals } from "./signalStore";
@@ -60,12 +61,16 @@ export async function deleteProjectTree(db: Firestore, projectId: string) {
   await deleteProjectSourceSecrets(db, projectId);
   await deleteProjectPhotos(db, projectId);
   await db.recursiveDelete(base);
-  // A read still running may have kept its readings while the tree went; with
-  // the project gone nothing keeps them again.
-  await readingsRef(db, projectId).delete();
-  // So may a photo someone was adding as it went.
+  // A photo someone was adding as the tree went goes too.
   await deleteProjectPhotos(db, projectId);
   // The same for an order page someone was saving, under the project's own id.
   await db.collection(RECORD_COLLECTIONS.orderPages).doc(projectId).delete();
   await db.collection(RECORD_COLLECTIONS.scouts).doc(projectId).delete();
+  // A read still running may have kept its readings or state while the tree
+  // went; with the project gone nothing keeps them again.
+  const kept = db.batch();
+  kept.delete(readingsRef(db, projectId));
+  kept.delete(stateDoc(db, projectId, "current"));
+  kept.delete(stateDoc(db, projectId, "trend"));
+  await kept.commit();
 }

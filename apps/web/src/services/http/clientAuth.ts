@@ -5,6 +5,8 @@
 
 import type { User } from "firebase/auth";
 
+import { pagePerson } from "./pagePerson";
+
 type Listen = (callback: (user: User | null) => void) => () => void;
 
 /** Null when the app has no Firebase settings, so nobody can sign in. */
@@ -13,7 +15,14 @@ async function loadFirebaseAuth(): Promise<Listen | null> {
     import("firebase/auth"),
     import("@/services/firebaseAuthClient"),
   ]);
-  return auth ? (callback) => onAuthStateChanged(auth, callback) : null;
+  return auth
+    ? (callback) =>
+        onAuthStateChanged(auth, (user) => {
+          if (!user || pagePerson.isFor(user)) {
+            callback(user);
+          }
+        })
+    : null;
 }
 
 /**

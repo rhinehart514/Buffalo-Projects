@@ -54,11 +54,10 @@ import { PROJECTS_PATH } from "@/lib/pagePaths";
 import {
   fetchLookedAt,
   fetchYourProjects,
-  heldReadings,
   LOOKED,
   PROJECTS,
   readReadings,
-  useHeldReads,
+  useReadings,
   useYourProjects,
 } from "@/profile/ownerData";
 import {
@@ -67,6 +66,7 @@ import {
   readYourNews,
   repositoryCandidates,
   setBackBurner,
+  type YourProject,
   type YourProjects,
 } from "@/profile/public/record/ownerActions";
 import { ownerToken } from "@/profile/public/record/ownerClient";
@@ -76,7 +76,7 @@ import { queueOf } from "@/projectRecord/queue";
 import { repoFullName } from "@/projectRecord/repoName";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead, readOwner } from "@/stores/ownerReads";
+import { readOwner, useHeldRead } from "@/stores/ownerReads";
 import { TeamJoin, TeamPanel, teamInAddress } from "@/teams/TeamPanel";
 
 /*
@@ -107,6 +107,8 @@ type Yours =
 
 /** A phone's bar has no room for the filter: past this many, it leads the page. */
 const PHONE_FILTER_FROM = 6;
+/** Before your projects are read; one object, so the board's rows stay put. */
+const WAITING: Readings = { status: "loading" };
 /** Rows held while your projects are first read, when the count isn't known. */
 const ROWS_HELD = 3;
 
@@ -210,24 +212,20 @@ export function ProjectsHome({
         .map((item) => item.project.id),
     [projectsRead.value],
   );
-  // Re-renders as each reading lands.
-  useHeldReads();
   // When the person last looked before this sitting: what arrived after it
   // rises, marked. Read once a sitting (held across pages, so coming back
   // keeps the marks); undefined until it is.
-  const looked = peekOwnerRead<string | null>(uid, LOOKED);
+  const looked = useHeldRead<string | null>(uid, LOOKED);
   const since = looked.at ? (looked.value ?? null) : undefined;
   const lookedAt = since ?? null;
   useEffect(() => {
-    if (uid && !peekOwnerRead(uid, LOOKED).at) {
+    if (uid && !looked.at) {
       void readOwner(uid, LOOKED, fetchLookedAt);
     }
-  }, [uid]);
+  }, [uid, looked.at]);
   // Until the marks are read, the plain readings (the same charts) show.
-  const readings: Readings =
-    projectsRead.value === undefined
-      ? { status: "loading" }
-      : heldReadings(uid, readingIds, lookedAt);
+  const held = useReadings(uid, readingIds, lookedAt);
+  const readings: Readings = projectsRead.value === undefined ? WAITING : held;
   useEffect(() => {
     if (uid && readingIds.length && since !== undefined) {
       polled.current = new Date().toISOString();
@@ -248,8 +246,9 @@ export function ProjectsHome({
     if (!uid) {
       return;
     }
-    await readOwner(uid, PROJECTS, fetchYourProjects, { force: true });
-    const value = peekOwnerRead<YourProjects | null>(uid, PROJECTS).value;
+    const { value } = await readOwner(uid, PROJECTS, fetchYourProjects, {
+      force: true,
+    });
     await readMeasures(
       (value?.projects ?? [])
         .filter((item) => item.project.status !== "paused")
@@ -406,14 +405,18 @@ export function ProjectsHome({
       return;
     }
     ran.current = true;
+    if (keep || start) {
+      // At once: read again from the address, these words would be saved for
+      // whoever is signed in by then.
+      window.history.replaceState(null, "", PROJECTS_PATH);
+    }
     if (keep) {
       if (takeKeepHandoff(keep)) {
-        void keepIt(keep).then(() => router.replace(PROJECTS_PATH));
+        void keepIt(keep);
       } else {
         // A link someone sent: put the words in the field and let them choose.
         setSaid(keep);
         setAdding(true);
-        router.replace(PROJECTS_PATH);
         field.current?.focus();
         say({
           look: "toast",
@@ -424,7 +427,7 @@ export function ProjectsHome({
     } else if (start.trim().length >= 3) {
       void keepIt(start.trim());
     }
-  }, [initialized, uid, keep, start, load, keepIt, router]);
+  }, [initialized, uid, keep, start, load, keepIt]);
 
   // Records that arrive while the page is open move into their cells: a
   // small check a minute for anything new, then only the projects that
@@ -493,6 +496,13 @@ export function ProjectsHome({
       });
     },
     [load],
+  );
+
+  // One function for the board's life, so its rows only draw when they change.
+  const toBackBurner = useCallback(
+    (item: YourProject) =>
+      void moveToBackBurner(item.project.id, item.project.name, true),
+    [moveToBackBurner],
   );
 
   // How many times a row's menu moved a project in or out of a team: the
@@ -979,9 +989,7 @@ export function ProjectsHome({
             since={lookedAt}
             onAdd={() => openAdd()}
             onDelete={(item) => deleteWithUndo(item.project)}
-            onBackBurner={(item) =>
-              void moveToBackBurner(item.project.id, item.project.name, true)
-            }
+            onBackBurner={toBackBurner}
             onTeam={moveToTeam}
             around={around}
             projects={projects}
@@ -990,6 +998,12 @@ export function ProjectsHome({
               void readMeasures(projects.map((item) => item.project.id))
             }
           />
+        ) : null}
+        {projectsRead.value?.stopsAt ? (
+          <p className={styles["note"]}>
+            Only {projectsRead.value.stopsAt} of your projects show here. The
+            rest are still saved, and each opens at its own link.
+          </p>
         ) : null}
         {askingWants ? (
           <div className={styles["wants"]}>

@@ -13,6 +13,18 @@ import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 export const SHARE_CARD_SIZE = { width: 1200, height: 630 } as const;
 export const SHARE_CARD_TYPE = "image/png";
 
+/**
+ * What lets the CDN keep a share image; without it every unfurl reaches the
+ * server. Give the page's own `revalidate`, so an image never outlives its
+ * page. Each public image opts in here rather than by an address rule in
+ * next.config, so a private link's image or an error can't be cached by it.
+ */
+export function shareImageCache(seconds: number): { "Cache-Control": string } {
+  return {
+    "Cache-Control": `public, max-age=0, s-maxage=${seconds}, must-revalidate`,
+  };
+}
+
 export interface ShareCard {
   /** "Job", "Event", "Holiday events": after "Buffalo Projects ·". */
   readonly kind: string;
@@ -25,6 +37,8 @@ export interface ShareCard {
   readonly footer?: string | null;
   /** A data URI from `shareCardPhoto`; the card's right third when present. */
   readonly photo?: string | null;
+  /** How long the CDN keeps it. Only for a public thing; left out, not at all. */
+  readonly cacheSeconds?: number;
 }
 
 export function clipText(value: string, length: number): string {
@@ -141,7 +155,12 @@ export function shareCardImage(card: ShareCard): ImageResponse {
         />
       ) : null}
     </div>,
-    SHARE_CARD_SIZE,
+    {
+      ...SHARE_CARD_SIZE,
+      headers: card.cacheSeconds
+        ? shareImageCache(card.cacheSeconds)
+        : undefined,
+    },
   );
 }
 
