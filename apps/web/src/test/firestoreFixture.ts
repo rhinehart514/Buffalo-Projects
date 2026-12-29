@@ -13,7 +13,8 @@ interface QueryState {
     operator: string;
     value: unknown;
   }[];
-  readonly order?: { field: string; direction: string };
+  readonly order?: readonly { field: string; direction: string }[];
+  readonly after?: readonly string[];
   readonly limit?: number;
 }
 
@@ -192,15 +193,26 @@ export function createFirestoreFixture() {
         }),
       );
       if (state.order) {
-        const { field, direction } = state.order;
-        paths.sort((left, right) => {
-          const first = values.get(left)?.[field];
-          const second = values.get(right)?.[field];
-          return (
-            (first < second ? -1 : first > second ? 1 : 0) *
-            (direction === "desc" ? -1 : 1)
+        const order = state.order;
+        /** Where a document sits in the order, one sortable value a field. */
+        const placeOf = (path: string): string[] =>
+          order.map(({ field }) =>
+            field === "__name__"
+              ? (path.split("/").at(-1) ?? "")
+              : (values.get(path)?.[field] ?? ""),
           );
-        });
+        const compare = (left: readonly string[], right: readonly string[]) => {
+          const at = right.findIndex((value, i) => left[i] !== value);
+          return at === -1
+            ? 0
+            : ((left[at] ?? "") < (right[at] ?? "") ? -1 : 1) *
+                (order[at]?.direction === "desc" ? -1 : 1);
+        };
+        paths.sort((left, right) => compare(placeOf(left), placeOf(right)));
+        const { after } = state;
+        if (after) {
+          paths = paths.filter((path) => compare(placeOf(path), after) > 0);
+        }
       }
       const docs = paths.slice(0, state.limit).map(snapshot);
       return { docs, empty: docs.length === 0, size: docs.length };
@@ -223,7 +235,11 @@ export function createFirestoreFixture() {
           filters: [...state.filters, { field, operator, value }],
         }),
       orderBy: (field: string, direction: string) =>
-        query({ ...state, order: { field, direction } }),
+        query({
+          ...state,
+          order: [...(state.order ?? []), { field, direction }],
+        }),
+      startAfter: (...after: string[]) => query({ ...state, after }),
       limit: (limit: number) => query({ ...state, limit }),
       /** Picking fields only saves bytes; the fixture hands back whole documents. */
       select: () => query(state),
@@ -338,6 +354,7 @@ export function createFirestoreFixture() {
       return targets.flatMap((target) =>
         "path" in target ? [snapshot(target.path)] : [],
       );
+    },
     },
     /** A document and everything stored under it. */
     recursiveDelete: async (target: { path: string }) => {
