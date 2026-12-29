@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import styles from "./Home.module.css";
 import { useHome } from "./HomeDoor";
@@ -35,26 +35,28 @@ function startedHere(): boolean {
 /** Home's one question. What they answer opens the working screens on it. */
 export function HomeAsk() {
   const { start, ready } = useHome();
-  const [said, setSaid] = useState("");
   const [started, setStarted] = useState(false);
   const signedIn = useSignedIn();
   useEffect(() => setStarted(startedHere()), []);
+  // The field keeps its own words. When React held them, everything typed
+  // while the working screens' code was still loading was wiped.
+  const field = useRef<HTMLInputElement>(null);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (said.trim().length > 1) {
-      start(said.trim());
+    const said = field.current?.value.trim() ?? "";
+    if (said.length > 1) {
+      start(said);
     }
   };
   return (
     <div className={styles["ask"]} data-asks="">
       <AskField
+        ref={field}
         id="home-said"
         name="said"
         label="What you are making or looking for, in your own words"
         action="/"
         onSubmit={submit}
-        value={said}
-        onChange={(event) => setSaid(event.target.value)}
         onFocus={ready}
         placeholder="What are you making, or looking for?"
         button={
