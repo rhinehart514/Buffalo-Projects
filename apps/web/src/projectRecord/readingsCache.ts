@@ -1,4 +1,9 @@
-import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
+import type {
+  DocumentData,
+  DocumentSnapshot,
+  Firestore,
+  UpdateData,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { projectRef } from "./collectionsStore";
@@ -11,7 +16,8 @@ import { readingsRef } from "./evidenceStore";
  * own commit (`evidenceWriter`), and one entry per audience, each with the mark
  * it was read under. An entry counts only while that is still the mark, so one
  * kept late, after a write, is never shown. A project's kept state
- * (foldStore.ts) goes by the same mark.
+ * (foldStore.ts) goes by the same mark, and `picture`, read from its source
+ * facts, by both marks.
  *
  * A write to source facts alone replaces `facts` instead: readings use them, a
  * project's state doesn't, so the nightly reader leaves every state kept.
@@ -58,6 +64,46 @@ function readingsMark(snap: DocumentSnapshot | undefined): string | null {
   return facts ? `${recordMark(snap) ?? ""}+${facts}` : recordMark(snap);
 }
 
+const pictureSchema = z.object({
+  mark: z.string().nullable(),
+  url: z.string().nullable(),
+});
+
+/** What `keptPicture` reads of the document. */
+export const PICTURE_FIELDS = ["mark", "facts", "picture"] as const;
+
+/**
+ * The picture a project's own sources showed of themselves, as its people see
+ * it: `url` once kept (null when none showed one), undefined when it has to be
+ * read again. Any write to its events, sources or source facts moves the mark
+ * it is kept under.
+ */
+export function keptPicture(snap: DocumentSnapshot | undefined): {
+  readonly exists: boolean;
+  readonly mark: string | null;
+  readonly url: string | null | undefined;
+} {
+  const mark = readingsMark(snap);
+  const kept = pictureSchema.safeParse(snap?.get("picture")).data;
+  return {
+    exists: snap?.exists ?? false,
+    mark,
+    url: kept && kept.mark === mark ? kept.url : undefined,
+  };
+}
+
+/** Keep that picture under the mark read before it was. Never throws. */
+export async function keepPicture(
+  db: Firestore,
+  projectId: string,
+  seen: { readonly exists: boolean; readonly mark: string | null },
+  url: string | null,
+): Promise<void> {
+  await keepBeside(db, projectId, seen.exists, {
+    picture: { mark: seen.mark, url },
+  });
+}
+
 /** What was there before the events were read: hand it to `keepReadings`. */
 interface SeenReadings {
   readonly exists: boolean;
@@ -85,22 +131,21 @@ export async function keptReadings(
 }
 
 /**
- * Keep readings under the mark seen before their events were read. An update
+ * Keep something under the mark seen before its events were read. An update
  * fails on a document that isn't there, so a read that outlives its project
- * can't bring its readings back. Losing any race only means the next read
- * works them out again, so nothing here fails a read.
+ * can't bring its copy back. Losing any race only means the next read works it
+ * out again, so nothing here fails a read.
  */
-export async function keepReadings(
+async function keepBeside(
   db: Firestore,
   projectId: string,
-  audience: ReadingsAudience,
-  seen: SeenReadings,
-  entry: KeptEntry,
+  exists: boolean,
+  kept: UpdateData<DocumentData>,
 ): Promise<void> {
   const ref = readingsRef(db, projectId);
   try {
-    if (!seen.exists) {
-      // Nothing recorded since marks began: an empty document to keep them in,
+    if (!exists) {
+      // Nothing recorded since marks began: an empty document to keep it in,
       // taken back if the project went meanwhile.
       await ref.set({}, { merge: true });
       if (!(await projectRef(db, projectId).get()).exists) {
@@ -108,8 +153,21 @@ export async function keepReadings(
         return;
       }
     }
-    await ref.update({ [audience]: { ...entry, mark: seen.mark } });
+    await ref.update(kept);
   } catch {
     // The project is gone, or the database is busy.
   }
+}
+
+/** Keep readings under the mark seen before their events were read. */
+export async function keepReadings(
+  db: Firestore,
+  projectId: string,
+  audience: ReadingsAudience,
+  seen: SeenReadings,
+  entry: KeptEntry,
+): Promise<void> {
+  await keepBeside(db, projectId, seen.exists, {
+    [audience]: { ...entry, mark: seen.mark },
+  });
 }
