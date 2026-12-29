@@ -11,6 +11,7 @@ vi.mock("firebase/analytics", () => analyticsMocks);
 vi.mock("firebase/auth", () => ({
   getAuth: vi.fn(() => ({ app: { name: "[DEFAULT]" } })),
   connectAuthEmulator: vi.fn(),
+  onAuthStateChanged: vi.fn(),
 }));
 vi.mock("firebase/storage", () => ({
   getStorage: vi.fn(() => ({ app: { name: "[DEFAULT]" } })),

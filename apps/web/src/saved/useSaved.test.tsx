@@ -5,9 +5,14 @@ import { z } from "zod";
 import { useDeviceImport, useSaved } from "./useSaved";
 
 import type { SavedOpportunity } from "@/next-steps/contracts";
+import { pagePerson } from "@/services/http/pagePerson";
 import { forgetOwnerReads } from "@/stores/ownerReads";
 import { useAuthStore } from "@/stores/authStore";
-import { mockAuth, mockUser } from "@/test/setup/firebase-mocks";
+import {
+  mockAuth,
+  mockAuthSignedOut,
+  mockUser,
+} from "@/test/setup/firebase-mocks";
 
 type ImportResult = {
   imported: string[];
@@ -79,6 +84,7 @@ beforeEach(() => {
   account.requests = 0;
   account.importSaves.mockReset();
   vi.stubGlobal("fetch", vi.fn(nextStepsEndpoint));
+  mockAuthSignedOut();
   signIn(null);
 });
 afterEach(() => {
@@ -185,6 +191,8 @@ it("keeps Not now dismissed for the same account during the browser session", as
   expect(sameAccount.result.current.guestImport).toBeNull();
   sameAccount.unmount();
 
+  // Another person gets a new page.
+  pagePerson.newPage();
   signIn("builder-2");
   const otherAccount = await renderLoaded();
   await waitFor(() =>

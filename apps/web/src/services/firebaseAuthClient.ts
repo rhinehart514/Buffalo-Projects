@@ -1,4 +1,9 @@
-import { getAuth, connectAuthEmulator, type Auth } from "firebase/auth";
+import {
+  connectAuthEmulator,
+  getAuth,
+  onAuthStateChanged,
+  type Auth,
+} from "firebase/auth";
 
 import {
   firebaseApp,
@@ -6,6 +11,7 @@ import {
   useEmulator,
 } from "./firebaseClientApp";
 import { firebaseEmulatorConfig } from "./firebaseEnvironment";
+import { pagePerson } from "./http/pagePerson";
 
 export const auth: Auth | null = isFirebaseConfigured
   ? getAuth(firebaseApp())
@@ -39,6 +45,14 @@ if (auth && useEmulator) {
       throw error;
     }
   }
+}
+
+// The first to hear of any change, in this tab or another, so a switch blanks
+// the page before a screen can draw the next person.
+if (auth && typeof window !== "undefined") {
+  onAuthStateChanged(auth, (user) =>
+    user ? pagePerson.isFor(user) : pagePerson.signedOut(),
+  );
 }
 
 export function requireFirebaseAuth(): Auth {
