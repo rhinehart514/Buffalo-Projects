@@ -57,7 +57,7 @@ it("finishes on the page that loads again when it replaced someone else", async 
   pagePerson.remember("ana");
   const old = renderHook(() => useHandoffSignIn("GitHub"));
   await waitFor(() =>
-    expect(document.documentElement.style.display).toBe("none"),
+    expect(document.body.style.display).toBe("none"),
   );
   expect(old.result.current).toBe("working");
   old.unmount();

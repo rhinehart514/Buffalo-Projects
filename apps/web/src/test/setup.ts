@@ -15,7 +15,7 @@ if (typeof document !== "undefined") {
     cleanup();
     // Each test is a new page, whoever the last one had signed in.
     pagePerson.newPage();
-    document.documentElement.style.removeProperty("display");
+    document.body.style.removeProperty("display");
   });
 }
 

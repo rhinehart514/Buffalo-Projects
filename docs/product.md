@@ -13,7 +13,62 @@ These last. Everything under [Bets](#bets) can fail without changing them.
 
 ## Direction
 
-Buffalo Projects helps anyone in Buffalo get further with what they're trying to do, whether that's a job, a project or a business. What they make can be for anyone, anywhere.
+**Tell Buffalo Projects what you want to happen in Western New York. It works toward making it happen.**
+
+Not another search engine. Not another directory. Not another chatbot. An environment where people, organizations and their agents can discover each other, communicate and transact.
+
+Both sides of the transaction are supported from the beginning. Buffalo Projects does not just help people find opportunities. It helps people create, fill and complete them.
+
+| Domain | Person seeking | Organization offering |
+| --- | --- | --- |
+| Jobs | Find me a job that pays $30/hour. | Find me five qualified machinists. |
+| Events | Find events worth attending this week. | Get 100 relevant people to my event. |
+| Funding | Help me secure funding for my business. | Find eligible businesses for our grant. |
+| Commerce | Help me sell 500 bottles of hot sauce. | Find local suppliers for 500 gift boxes. |
+| Space | Find me an affordable commercial kitchen. | Find businesses to fill my unused kitchen. |
+| Projects | Find people who can help build my product. | Find projects where my skills are valuable. |
+
+- **Demand:** what someone needs.
+- **Supply:** what someone offers.
+- **Buffalo Projects:** regional knowledge, permissions, matching and agent execution.
+- **Real-world outcomes:** hires, attendance, sales, funding, bookings. Every verified outcome improves future execution.
+
+Buffalo Projects makes economic activity happen. It does not simply facilitate discovery between two registered parties. A marketplace waits for both sides to join; this does not. Any one example, such as a hot sauce maker, is a test case, not a product direction.
+
+- **Eliminate the cold-start dependency.** Agents discover opportunities outside Buffalo Projects. Neither party needs an account for the first interaction.
+- **Build persistent execution.** An agent pursues a desired outcome, identifies alternatives, follows up and adapts until it succeeds or exhausts the available options.
+- **Support both sides of every transaction.** Employers find workers. Workers find employers. Businesses find customers. Customers find businesses.
+- **Make verified outcomes reusable.** Learn which organizations respond, what requirements exist, how long processes take and what leads to successful outcomes, subject to consent and privacy.
+- **Make the engine programmable.** External agents and developers can build entirely new experiences on top of these capabilities.
+
+The immediate priority is persistent execution, followed by outcome learning. Without them, we are building a better Craigslist. With them, we are building infrastructure that makes Buffalo increasingly easier to operate in.
+
+What compounds, repeated across every economic domain:
+
+1. More people express what they want.
+2. Agents discover and pursue opportunities.
+3. Real-world outcomes are verified.
+4. Knowledge of the local economy improves.
+5. Future agents become more effective.
+6. More economic activity occurs.
+
+Do not build six independent agent products. Build shared capabilities that all domains inherit:
+
+- Understand what someone wants.
+- Discover relevant people, organizations and opportunities.
+- Identify mutual interests.
+- Prepare communications, applications and proposals.
+- Act with authorization.
+- Coordinate between parties.
+- Receive responses.
+- Follow up and pursue alternatives.
+- Verify outcomes.
+- Learn from what actually worked.
+- Expose every capability to external agents.
+
+Adding a new domain should primarily require new domain knowledge, rules, integrations and evaluations, not an entirely new execution engine.
+
+**The long-term advantage is becoming the infrastructure through which economic activity happens in Western New York, rather than the website where people learn about it.**
 
 Public pages for jobs, events and funding are how people find us. Keep them free, fast and accurate; their layout can change. Build the core actions cleanly so a person's own AI can use them directly, while making everything important work on the web today without an AI.
 
@@ -40,7 +95,7 @@ Changing one takes Jacob's explicit yes.
 - **Never invent activity.** No made-up counts, adoption, partners or users.
 - **People decide what is shared.** Nothing of theirs is published, sent or joined without their own yes, and they can withdraw or delete it. Showing up, using an agent or being photographed is not a yes. Private sources stay private.
 - **Organizations control what they submit.** Employers can opt out, everywhere. No page compares employers' pay. Interest in a partnership is not an agreement.
-- **Job applications go to the employer.** We don't receive, rank or forward them. A person can keep their own private note of where they applied.
+- **Job applications go to the employer.** We don't receive, rank or forward them. A job seeker can choose to be found by employers, controls who sees them, and can end it any time. A person can keep their own private note of where they applied.
 - **Finding things is free.** Jobs, events, funding and places to sell need no account or payment on the site, API, data files or MCP. Jobs data is CC BY 4.0. Nonprofit status is unconfirmed, so never claim it.
 - **469 Franklin is independently operated.** We never say we own or run it. Public copy never names or positions against other Buffalo programs.
 

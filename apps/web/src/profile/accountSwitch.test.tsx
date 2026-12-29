@@ -73,7 +73,7 @@ const sentAs = (uid: string) =>
   );
 
 function expectBlankAndSilent() {
-  expect(document.documentElement).not.toBeVisible();
+  expect(document.body).not.toBeVisible();
   expect(sentAs("bo")).toEqual([]);
 }
 
@@ -106,7 +106,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   mockAuth.currentUser = mockUser;
-  document.documentElement.style.removeProperty("display");
+  document.body.style.removeProperty("display");
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
