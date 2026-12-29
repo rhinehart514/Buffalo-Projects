@@ -6,10 +6,9 @@ import {
   type AgentsView,
 } from "@/projectRecord/agentsContract";
 import { mintedKeySchema } from "@/projectRecord/contracts";
-import type { ProjectReadings } from "@/projectRecord/readings";
 import { clientRequest } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead, sourceOf } from "@/stores/ownerReads";
+import { sourceOf } from "@/stores/ownerReads";
 
 /** What the Agents page asks of the server. Tests hand it a fake. */
 export interface AgentsApi {
@@ -110,20 +109,16 @@ export const agentsApi: AgentsApi = {
     }
     // From the readings Projects and the sidebar share, never a second read of
     // them. Loaded on use: they are only reached from a signed-in page.
-    const { readingsKey, readReadings } = await import("@/profile/ownerData");
+    const { readReadings } = await import("@/profile/ownerData");
     const ids = projectIds.slice(0, 200);
-    await readReadings(uid, ids);
+    const reads = await readReadings(uid, ids);
     const help: Record<string, AgentHelp> = {};
-    for (const id of ids) {
-      const held = peekOwnerRead<Pick<ProjectReadings, "agentHelp"> | null>(
-        uid,
-        readingsKey(id),
-      );
+    for (const [index, held] of reads.entries()) {
       if (held.error !== null || !held.at) {
         return null;
       }
       if (held.value) {
-        help[id] = held.value.agentHelp;
+        help[ids[index]!] = held.value.agentHelp;
       }
     }
     return help;

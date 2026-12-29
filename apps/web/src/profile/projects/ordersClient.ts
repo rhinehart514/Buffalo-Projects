@@ -18,7 +18,7 @@ import {
   clientRequest,
 } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
-import { peekOwnerRead, useOwnerRead, writeOwner } from "@/stores/ownerReads";
+import { changeOwner, useOwnerRead } from "@/stores/ownerReads";
 
 /*
  * A project's order page and the orders sent to it, in the browser. While
@@ -69,9 +69,10 @@ export function useOrders(projectId: string) {
 
   /** The answer as it is held now, not as this render saw it: two moves can overlap. */
   const put = (next: (held: OrderPageAnswer) => OrderPageAnswer) => {
-    const held = peekOwnerRead<OrderPageAnswer | null>(uid, key).value;
-    if (uid && held) {
-      writeOwner(uid, key, next(held));
+    if (uid && value) {
+      changeOwner<OrderPageAnswer | null>(uid, key, (held) =>
+        next(held ?? value),
+      );
     }
   };
   const keep = (read: OrderPageRead) => {

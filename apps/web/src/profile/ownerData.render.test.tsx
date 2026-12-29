@@ -103,6 +103,29 @@ describe("who draws again when a signed-in read lands", () => {
     expect(await screen.findByText("bo's")).toBeInTheDocument();
   });
 
+  it("says readings failed only when there are none to show", async () => {
+    const ids = ["p1", "p2"];
+    function Board() {
+      const read = useReadings("ana", ids);
+      return (
+        <p>
+          {read.status === "ready"
+            ? Object.keys(read.value).join()
+            : read.status}
+        </p>
+      );
+    }
+    render(<Board />);
+    await act(() =>
+      readOwner("ana", readingsKey("p1"), () =>
+        Promise.reject(new Error("Offline")),
+      ),
+    );
+    expect(screen.getByText("failed")).toBeInTheDocument();
+    act(() => writeOwner("ana", readingsKey("p2"), EMPTY));
+    expect(screen.getByText("p2")).toBeInTheDocument();
+  });
+
   it("keeps the board still while a project is warmed behind it", async () => {
     const ids = ["p1", "p2"];
     let drawn = 0;

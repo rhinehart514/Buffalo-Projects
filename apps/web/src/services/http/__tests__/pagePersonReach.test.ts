@@ -52,6 +52,8 @@ it("keeps nothing of a person's in the browser unless it is known to be safe", (
     "src/emailDoor/contracts.ts",
     // When this browser last looked at public lists.
     "src/jobs/SinceYouLooked.tsx",
+    // A review page a maintainer opens as a local file, never on the site.
+    "src/jobs/finder/reviewPage.ts",
     // What a visitor picked before signing in, taken once.
     "src/profile/projects/Wants.tsx",
     // Whether to leave room for dates: yes or no.
@@ -69,8 +71,7 @@ it("keeps nothing of a person's in the browser unless it is known to be safe", (
     // When this browser last looked at a public record.
     "src/record/SinceVisit.tsx",
     "src/record/visitMemory.ts",
-    // Folded or not, and the last news seen, filed under the person.
-    "src/releases/season/Workspace.tsx",
+    // The last news seen, filed under the person.
     "src/releases/whatsNew/WhatsNew.tsx",
     // What a visitor saved before signing in, offered to whoever signs in.
     "src/saved/deviceSaves.ts",

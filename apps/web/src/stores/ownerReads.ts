@@ -151,13 +151,14 @@ export function changeOwner<T>(
 /**
  * Read many keys with one request: `read` gets the keys not fresh and not
  * already on their way, and answers a value per key (missing ones are null).
+ * Answers what is held then, in the order asked.
  */
 export function readOwnerMany<T>(
   uid: string,
   keys: readonly string[],
   read: (keys: readonly string[]) => Promise<Readonly<Record<string, T>>>,
   { force = false }: { force?: boolean } = {},
-): Promise<void> {
+): Promise<readonly OwnerRead<T>[]> {
   as(uid);
   const now = Date.now();
   const waits: Promise<void>[] = [];
@@ -208,7 +209,9 @@ export function readOwnerMany<T>(
     }
     waits.push(settled);
   }
-  return Promise.all(waits).then(() => undefined);
+  return Promise.all(waits).then(() =>
+    keys.map((key) => peekOwnerRead<T>(uid, key)),
+  );
 }
 
 function subscribe(listener: () => void) {

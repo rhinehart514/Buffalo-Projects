@@ -28,7 +28,10 @@ import { useProjectReadings } from "./projects/measures/MeasuresOpen";
 import { PeopleBoard } from "./projects/measures/People";
 import { RowHandOff } from "./projects/measures/RowMenu";
 import { useHandoffs } from "./projects/ProjectHandoffs";
+import { useOrders } from "./projects/ordersClient";
+import { usePhotos } from "./projects/photosClient";
 import { ProjectsHome } from "./projects/ProjectsHome";
+import { useScout } from "./projects/scoutClient";
 import * as ownerClient from "./public/record/ownerClient";
 import { OwnerSwitch } from "./public/record/OwnerSwitch";
 import { useSharing } from "./public/record/Share";
@@ -226,6 +229,27 @@ const READERS: readonly Reader[] = [
     draw: () => (
       <RowHandOff projectId="p1" onClose={vi.fn()} onMade={vi.fn()} />
     ),
+  },
+  {
+    file: "profile/projects/ordersClient.ts",
+    name: "useOrders",
+    keys: ["orders:p1"],
+    value: null,
+    draw: uses(() => useOrders("p1")),
+  },
+  {
+    file: "profile/projects/photosClient.ts",
+    name: "usePhotos",
+    keys: ["photos:p1"],
+    value: { photos: [], people: {} },
+    draw: uses(() => usePhotos("p1")),
+  },
+  {
+    file: "profile/projects/scoutClient.ts",
+    name: "useScout",
+    keys: ["scout:p1"],
+    value: null,
+    draw: uses(() => useScout("p1")),
   },
   {
     file: "profile/public/record/Share.tsx",

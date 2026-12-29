@@ -106,7 +106,12 @@ export interface ShellReads {
  * costs those reads once, not once for the page and again for the sidebar.
  */
 export function createShellYoursStore(
-  reads: ShellReads = { fetchYourProjects, readReadings },
+  reads: ShellReads = {
+    fetchYourProjects,
+    readReadings: async (uid, projectIds) => {
+      await readReadings(uid, projectIds);
+    },
+  },
 ) {
   return create<ShellYoursState>((set) => ({
     yours: null,
