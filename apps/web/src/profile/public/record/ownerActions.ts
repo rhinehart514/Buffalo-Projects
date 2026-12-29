@@ -31,6 +31,8 @@ import {
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
 import { projectsWithNews } from "@/projectRecord/newsStore";
 import {
+  pastProjectsShown,
+  PROJECTS_SHOWN,
   readBuilderPage,
   readProjectPage,
   readProjectsYouAreOn,
@@ -697,6 +699,8 @@ export interface YourProjects {
   readonly handle: string;
   readonly name: string;
   readonly projects: readonly YourProject[];
+  /** How many this read stops at, when they are on more; null when it has all. */
+  readonly stopsAt: number | null;
 }
 
 /**
@@ -713,10 +717,11 @@ export async function readYourProjects(
     if (!own?.handle) {
       return null;
     }
-    const [page, theirs, teams] = await Promise.all([
+    const [page, theirs, teams, more] = await Promise.all([
       readBuilderPage(adminDb, own.handle, subject.uid),
       readProjectsYouAreOn(adminDb, subject.uid),
       teamsOf(subject.uid, adminDb),
+      pastProjectsShown(adminDb, subject.uid),
     ]);
     if (!page || "movedTo" in page || !page.isOwner) {
       return null;
@@ -839,7 +844,12 @@ export async function readYourProjects(
         };
       }),
     );
-    return { handle: own.handle, name: own.name, projects };
+    return {
+      handle: own.handle,
+      name: own.name,
+      projects,
+      stopsAt: more ? PROJECTS_SHOWN : null,
+    };
   });
 }
 
