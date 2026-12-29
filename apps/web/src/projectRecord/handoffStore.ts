@@ -1236,6 +1236,7 @@ export async function readOpenHandoffsOf(
         project,
         listed: parsed(snap)
           .map(({ handoff }) => handoff)
+          .filter((handoff) => shownTo(handoff, grant.principalId))
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       };
     }),

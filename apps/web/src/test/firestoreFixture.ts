@@ -360,7 +360,6 @@ export function createFirestoreFixture() {
         "path" in target ? [snapshot(target.path)] : [],
       );
     },
-    },
     /** A document and everything stored under it. */
     recursiveDelete: async (target: { path: string }) => {
       assertMarked([target.path]);

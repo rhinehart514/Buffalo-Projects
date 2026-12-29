@@ -163,8 +163,7 @@ function organizationFor(config: RuntimeCollectorConfig): string {
   );
 }
 
-/** A source's raw postings as the refresh would publish them. */
-export function normalizedPublishedJobs(
+function normalizedJobs(
   rawJobs: readonly RawJobPosting[],
   checkedAt: string,
   config: RuntimeCollectorConfig,
@@ -182,7 +181,7 @@ export function normalizedPublishedJobs(
   );
 }
 
-function normalizedPublishedJobs(
+function toPublishedJobs(
   normalized: readonly NormalizedJobPosting[],
   checkedAt: string,
   config: RuntimeCollectorConfig,
@@ -201,6 +200,19 @@ function normalizedPublishedJobs(
         descriptionMarkdown,
       ),
     );
+}
+
+/** A source's raw postings as the refresh would publish them. */
+export function normalizedPublishedJobs(
+  rawJobs: readonly RawJobPosting[],
+  checkedAt: string,
+  config: RuntimeCollectorConfig,
+): PublishedJob[] {
+  return toPublishedJobs(
+    normalizedJobs(rawJobs, checkedAt, config),
+    checkedAt,
+    config,
+  );
 }
 
 function jobIds(
@@ -248,7 +260,7 @@ async function configuredPartition(
     if (result.knownOutsideCount) {
       knownOutside[sourceId] = result.knownOutsideCount;
     }
-    const jobs = normalizedPublishedJobs(normalized, attemptedAt, config);
+    const jobs = toPublishedJobs(normalized, attemptedAt, config);
     const failureSummary = [...result.failures, ...result.detailFailures]
       .slice(0, 3)
       .map((failure) => failure.message)
