@@ -3,7 +3,7 @@
 import type { JSONRPCRequest } from "@modelcontextprotocol/sdk/types.js";
 import { describe, expect, it } from "vitest";
 
-import type { PublicOrganizationMcpReader } from "@/organizations/mcp";
+import type { PublicOrganizationReader } from "@/organizations/publicAnswer";
 import type { OrganizationPublicRepository } from "@/organizations/capabilities";
 import {
   ORGANIZATION_NOW,
@@ -56,7 +56,7 @@ const organization = {
   events: [],
 };
 
-function reader(): PublicOrganizationMcpReader {
+function reader(): PublicOrganizationReader {
   return {
     findOrganizations: async () => [
       {

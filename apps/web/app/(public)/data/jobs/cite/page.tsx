@@ -4,7 +4,7 @@ import { CITATION_KIT_PATH } from "@/citations/kit";
 import { citationOccupations } from "@/citations/live";
 import { OccupationPicker } from "@/citations/OccupationPicker";
 import { SavedOccupations } from "@/citations/SavedOccupations";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { breadcrumbList, serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
@@ -27,7 +27,7 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 const row = "grid gap-4 lg:grid-cols-4 lg:gap-8";
-const label = "font-display text-title leading-snug tracking-display text-ink";
+const label = "text-title leading-snug font-medium text-ink";
 const muted = "text-control text-ink-2";
 
 export default async function Page() {
@@ -66,15 +66,13 @@ export default async function Page() {
           { label: "Buffalo Jobs Data", href: DATA_JOBS_PATH },
           { label: "Cite" },
         ]}
+        head={{
+          title: "Cite Buffalo jobs",
+          lede: "Pick an occupation. Copy a paragraph for a grant, a story or a report, with the figures behind it and a citation for each source.",
+          more: <p className={muted}>Free. No account needed to copy.</p>,
+        }}
       >
         <article>
-          <DetailHead
-            title="Cite Buffalo jobs"
-            lede="Pick an occupation. Copy a paragraph for a grant, a story or a report, with the figures behind it and a citation for each source."
-          >
-            <p className={muted}>Free. No account needed to copy.</p>
-          </DetailHead>
-
           <div className="space-y-4 lg:space-y-8">
             <OccupationPicker occupations={occupations} />
 

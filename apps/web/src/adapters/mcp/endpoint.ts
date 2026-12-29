@@ -14,9 +14,7 @@ import { createPublicMcpServer, PUBLIC_MCP_SERVER_INFO } from "./publicServer";
 
 import { agentSearches } from "@/demand/agentSearches";
 import { countSearches } from "@/demand/lookedForStore";
-import { searchGapsOptions } from "@/demand/publicGaps";
 import { DEMAND_BUDGET_MS } from "@/demand/record";
-import { publicFinds } from "@/inbox/findsRuntime";
 import { publicJobReporting } from "@/jobs/reports/reporting";
 import { BodyReadError, readTextBody } from "@/lib/http/body";
 import { mcpJsonRpcError } from "@/lib/http/mcp";
@@ -51,6 +49,7 @@ import {
 import { ipIdentifier } from "@/services/http/rateLimit";
 import { enforceApiRateLimit } from "@/services/http/requestRateLimit";
 import { isAgentAlertsEnabled } from "@/week/config";
+import { wholeOpenFor, wholeOpenToAll } from "@/whole/gate";
 
 /** Fifty events with long bodies fit in 256 KiB; the JSON-RPC envelope needs a little more. */
 const BODY_LIMIT = 300_000;
@@ -199,10 +198,8 @@ const defaultDependencies: AgentMcpDependencies = {
   authenticate: (request) => authenticateRecord(request),
   createServer: (request, grant) =>
     createPublicMcpServer({
-      jobs: {
-        reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
-      },
-      finds: publicFinds(ipIdentifier(request)),
+      jobs: { reports: publicJobReporting() },
+      from: ipIdentifier(request),
       record: {
         canManage: grant.scopes === "person" || grant.scopes.includes("manage"),
         waitingCount: () => countWaiting(adminDb, grant),
@@ -210,24 +207,23 @@ const defaultDependencies: AgentMcpDependencies = {
         orderPages: orderPagesOpen(),
         agentPosting: agentJobPostingOpen(),
         scout: scoutOpenFor(grant.principalId),
+        savedList: wholeOpenFor(grant.principalId),
       },
-      searchGaps: searchGapsOptions(),
+      who: grant,
     }),
   createOpenServer: (request, listsOwnTools) =>
     createPublicMcpServer({
-      jobs: {
-        reports: { identifier: ipIdentifier(request), ...publicJobReporting() },
-      },
-      finds: publicFinds(ipIdentifier(request)),
+      jobs: { reports: publicJobReporting() },
+      from: ipIdentifier(request),
       record: listsOwnTools
         ? {
             canManage: false,
             orderPages: orderPagesOpen(),
             agentPosting: agentJobPostingOpen(),
+            savedList: wholeOpenToAll(),
           }
         : false,
       signedOut: true,
-      searchGaps: searchGapsOptions(),
     }),
   baseUrl: getSiteUrl,
   events: (grant) => eventReadsFor(adminDb, adminAuth, grant),
@@ -368,10 +364,9 @@ export function createAgentMcpPostHandler(
           const run = (sent: Request, text: string) =>
             runMcp(server, sent, text, open);
           const reads = dependencies.events(grant);
-          if (!anyEventOpen(reads)) {
-            return run(request, body);
-          }
-          const events = { ...reads, calls: dependencies.eventCalls(grant) };
+          const events = anyEventOpen(reads)
+            ? { ...reads, calls: dependencies.eventCalls(grant) }
+            : null;
           const modern = await answerModern(request, body, {
             run,
             serverInfo: PUBLIC_MCP_SERVER_INFO,
@@ -379,7 +374,8 @@ export function createAgentMcpPostHandler(
           });
           return modern
             ? { response: modern, raw: await modern.clone().text() }
-            : ((await answerOlderEvents(request, body, { run, events })) ??
+            : ((events &&
+                (await answerOlderEvents(request, body, { run, events }))) ??
                 run(request, body));
         },
       );
@@ -469,7 +465,16 @@ async function answerOpen(
   const server = dependencies.createOpenServer(request, toolCalls === 0);
   let answered: string | null = null;
   try {
-    const { response, raw } = await runMcp(server, request, body, true);
+    const run = (sent: Request, text: string) =>
+      runMcp(server, sent, text, true);
+    const modern = await answerModern(request, body, {
+      run,
+      serverInfo: PUBLIC_MCP_SERVER_INFO,
+      events: null,
+    });
+    const { response, raw } = modern
+      ? { response: modern, raw: await modern.clone().text() }
+      : await run(request, body);
     answered = raw;
     await within(
       dependencies.countSearches(request, body, raw),

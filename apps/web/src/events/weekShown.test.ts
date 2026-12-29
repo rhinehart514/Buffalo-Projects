@@ -175,16 +175,16 @@ describe("a filtered weekend (found on /events, 2026-12-16)", () => {
     expect(searched.allDay.map((item) => item.kind)).toEqual(["stack"]);
   });
 
-  it("counts every figure through the filter, the span looked at first", () => {
+  it("counts every span through the filter", () => {
     const shown = showWeek(
       weekend,
       { ...everything, only: "free", when: "weekend" },
       today,
     );
     expect(shown.figures).toEqual([
-      { label: "This weekend", value: 2 },
-      { label: "This week", value: 2 },
-      { label: "Today", value: 0 },
+      { span: null, label: "This week", value: 2 },
+      { span: "today", label: "Today", value: 0 },
+      { span: "weekend", label: "This weekend", value: 2 },
     ]);
     expect([shown.total, shown.listed]).toEqual([2, 6]);
     expect([shown.period, shown.span]).toEqual([
@@ -201,7 +201,9 @@ describe("a filtered weekend (found on /events, 2026-12-16)", () => {
   it("names a later week by its Monday, with one figure and no today", () => {
     const later = build([event("demo", "2027-01-05 6:00 PM")], "2027-01-04");
     const shown = showWeek(later, { ...everything, later: true }, "");
-    expect(shown.figures).toEqual([{ label: "Week of Jan 4", value: 1 }]);
+    expect(shown.figures).toEqual([
+      { span: null, label: "Week of Jan 4", value: 1 },
+    ]);
     expect(shown.period).toBe("in the week of Jan 4");
     expect(shown.span).toBe("Mon 4–Sun 10");
   });

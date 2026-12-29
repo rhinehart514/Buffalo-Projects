@@ -81,6 +81,8 @@ export interface JobSearchQuery {
   license?: string | null;
   /** A shift the posting says the job works. */
   shift?: Shift | null;
+  /** Shifts they can't work. */
+  withoutShifts?: readonly Shift[];
   /** Only postings that say they are entry level or need no experience. */
   entryLevel?: boolean;
   /** Only postings Buffalo Projects first published after this time. */
@@ -97,9 +99,13 @@ export interface JobSearchQuery {
  * asks for in its own words (skills, licenses, "entry level") and the
  * occupation Jev classified it as, so "SQL" or "data analyst" finds a role
  * titled "Regional Analytics Analyst". Full description text stays out:
- * nearly every posting mentions Excel or "support".
+ * nearly every posting mentions Excel or "support". The search on /jobs reads
+ * the same fields.
  */
-function searchableFields(posting: PublishedJob, includeDisplay: boolean) {
+export function searchableFields(
+  posting: PublishedJob,
+  includeDisplay: boolean,
+) {
   return [
     posting.title,
     posting.employer,
@@ -191,6 +197,7 @@ function matchesQuery(
       techOnly: query.techOnly,
       license: query.license ?? null,
       shift: query.shift ?? null,
+      withoutShifts: query.withoutShifts ?? [],
       entryLevel: query.entryLevel ?? false,
     })
   ) {
@@ -363,7 +370,7 @@ export function searchJobs(
     jobs: page.map(({ posting, key }) => toPublicJob(posting, key.firstSeenAt)),
     pagination: {
       limit: query.limit,
-      cursor: cursor ? "provided" : null,
+      cursor: cursor ? ("provided" as const) : null,
       nextCursor: hasMore && last ? encodeCursor(last.key) : null,
       hasMore,
       totalMatching: matchingPostings.length,

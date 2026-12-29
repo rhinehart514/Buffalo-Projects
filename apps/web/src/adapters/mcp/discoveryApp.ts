@@ -5,16 +5,17 @@ import { discoveryCardHtml } from "./generated/discovery-card-html";
 
 import {
   AgentEventSchema,
-  agentEventTimes,
-  type EventsMcpServerOptions,
-} from "@/events/mcp";
-import { searchEvents } from "@/events/search";
+  type EventsReadOptions,
+  findAgentEvent,
+} from "@/events/agentEvents";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
-import type { PublicJob } from "@/jobs/publicJobSchema";
 import { eventPath } from "@/lib/pagePaths";
 import { publicPageUrl } from "@/lib/publicPages";
-import { getPublishedJobById } from "@/search/jobs/jobSearchService";
-import { AgentJobSchema, toAgentJob } from "@/search/jobs/jobsMcpService";
+import {
+  type AgentJob,
+  AgentJobSchema,
+  readAgentJob,
+} from "@/search/jobs/agentJobs";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =
@@ -30,12 +31,8 @@ const ids = z.array(z.string().min(1).max(512)).max(10).optional();
  */
 export const discoveryAppToolInputSchema = z
   .object({
-    jobs: ids.describe(
-      'Job ids exactly as search_jobs returned them in jobs[].id. The key is "jobs".',
-    ),
-    events: ids.describe(
-      'Event ids exactly as search_events returned them in events[].id. The key is "events".',
-    ),
+    jobs: ids.describe("jobs[].id from search_jobs."),
+    events: ids.describe("events[].id from search_events."),
   })
   .strict();
 
@@ -74,9 +71,9 @@ export const discoveryAppOutputSchema = z
 
 export interface DiscoveryAppOptions {
   /** An owning public reader; defaults to the current published, active Jobs index. */
-  getJob?: (id: string) => PublicJob | null | Promise<PublicJob | null>;
+  getJob?: (id: string) => AgentJob | null | Promise<AgentJob | null>;
   /** Same snapshot/time injection as the Events tools, including fixture support. */
-  events?: EventsMcpServerOptions;
+  events?: EventsReadOptions;
 }
 
 export function registerDiscoveryAppResource(server: McpServer): void {
@@ -124,7 +121,7 @@ export function registerDiscoveryAppTools(
     {
       title: "Show a Buffalo Jobs and Events shortlist",
       description:
-        "Display 1–10 selected Job and Event IDs after calling search_jobs or search_events. Choose the IDs that answer the person's request; this rechecks current published availability and reports unavailable IDs. Never pass full records or personal information. The credited employer or organizer remains authoritative; this does not apply or register anyone.",
+        "Show the person 1 to 10 Jobs and Events you picked with search_jobs or search_events, checked again now. Ids only, never records or personal information. It applies to nothing and registers nobody.",
       inputSchema: discoveryAppToolInputSchema,
       outputSchema: discoveryAppOutputSchema,
       annotations: {
@@ -157,13 +154,13 @@ export function registerDiscoveryAppTools(
       }
       const input = selection.data;
       const readJob = async (id: string) =>
-        getPublishedJobById(id, { snapshot: await readJobsSnapshot() });
+        readAgentJob(id, { snapshot: await readJobsSnapshot() });
       const getJob = options.getJob ?? readJob;
       const [jobs, snapshot] = await Promise.all([
         Promise.all(
           input.jobs.map(async (id) => {
             const job = await getJob(id);
-            return job?.id === id ? toAgentJob(job) : null;
+            return job?.id === id ? job : null;
           }),
         ),
         options.events?.snapshot ??
@@ -173,31 +170,15 @@ export function registerDiscoveryAppTools(
       ]);
       const from = (options.events?.today ?? todayIso)();
       const events = input.events.map((id) => {
-        const candidate = snapshot.events.find((event) => event.id === id);
-        const match = candidate
-          ? searchEvents([candidate], {
-              text: null,
-              from,
-              to: null,
-              host: null,
-              type: null,
-              offset: 0,
-              limit: 1,
-            }).matches[0]
-          : undefined;
-        return match
+        const event = findAgentEvent(snapshot.events, id, from);
+        // A card is for what someone can still go to.
+        return event?.nextDate
           ? {
-              ...AgentEventSchema.parse({
-                ...match.event,
-                detailUrl: publicPageUrl(eventPath(id)),
-                nextDate: match.nextDate,
-                ...agentEventTimes(match.event, match.nextDate),
-              }),
+              ...AgentEventSchema.parse(event),
               // Legacy Events snapshots stamp artifact generation, not source observation.
               // Keep source checks unknown when the snapshot provides no observation time.
               checkedAt: null,
               detailUrl: publicPageUrl(eventPath(id)),
-              nextDate: match.nextDate,
             }
           : null;
       });

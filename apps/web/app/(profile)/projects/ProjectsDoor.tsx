@@ -11,9 +11,9 @@ import {
 import styles from "./ProjectsDoor.module.css";
 
 import { type Want, WANTS } from "@/builders/wants";
-import { PageHead } from "@/components/patterns/PageHead";
+import { AskField } from "@/components/patterns/AskField";
+import { PageCover, PageSheet } from "@/components/patterns/PageHead";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import type { FundingAnswers } from "@/funding/fit";
 import type { Heading } from "@/funding/route";
 import { X } from "@/icons";
@@ -260,33 +260,29 @@ export function ProjectsDoor({
 
   return (
     <div className={styles["page"]}>
-      <div className={styles["column"]}>
-        <PageHead
-          title="What are you building?"
-          summary="A sentence, or a GitHub repository to check. Only you see it until you share it."
+      <PageCover
+        title="What are you building?"
+        summary="A sentence, or a GitHub repository to check. Only you see it until you share it."
+      >
+        {/* The field's name is "idea": sent before the script runs, it lands
+            on /projects?idea=…, which opens on the sentence. */}
+        <AskField
+          id="projects-said"
+          name="idea"
+          label="What you are building in a sentence, or a GitHub repository"
+          action={PROJECTS_PATH}
+          onSubmit={submit}
+          value={said}
+          onChange={(event) => setSaid(event.target.value)}
+          placeholder="e.g. a delivery app for Buffalo bakeries"
+          button={
+            <Button type="submit" size="lg" widest="Start">
+              {repos.length ? "Check" : "Start"}
+            </Button>
+          }
         />
-        <form className={styles["ask"]} onSubmit={submit}>
-          <label htmlFor="projects-said" className="sr-only">
-            What you are building in a sentence, or a GitHub repository
-          </label>
-          <Input
-            id="projects-said"
-            variant="surface"
-            className={styles["said"]}
-            // Before the page's script runs, Start is a plain form: named
-            // "idea", it lands on /projects?idea=…, which opens on the
-            // sentence instead of dropping it.
-            name="idea"
-            value={said}
-            onChange={(event) => setSaid(event.target.value)}
-            placeholder="e.g. a delivery app for Buffalo bakeries"
-            maxLength={500}
-            autoComplete="off"
-          />
-          <Button type="submit" size="lg" widest="Start">
-            {repos.length ? "Check" : "Start"}
-          </Button>
-        </form>
+      </PageCover>
+      <PageSheet className={styles["column"]}>
         {picks.length ? (
           <section
             aria-labelledby="starts-with"
@@ -317,7 +313,7 @@ export function ProjectsDoor({
         {around && !picks.length ? (
           <AroundYou around={around} className={styles["around"]} />
         ) : null}
-      </div>
+      </PageSheet>
     </div>
   );
 }

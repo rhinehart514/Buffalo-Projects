@@ -17,35 +17,39 @@ import {
   registerDiscoveryAppTools,
   type DiscoveryAppOptions,
 } from "./discoveryApp";
-import { registerEventsMcpTools } from "@/events/mcp";
-import { registerJobsMcpTools } from "@/search/jobs/jobsMcpService";
+import { eventsCapabilities } from "@/events/capability";
+import { toAgentJob } from "@/search/jobs/agentJobs";
+import { jobsCapabilities } from "@/search/jobs/capability";
+import { offer } from "@/test/capabilityMcp";
 
-const job = toPublicJob(
-  publishedJob(
-    normalizeJobPosting({
-      id: "job-fixture",
-      externalId: "job-fixture",
-      title: "Fixture engineer",
-      employer: "Fixture employer",
-      location: { city: "Buffalo", region: "NY", country: "US" },
-      applicationUrl: "https://example.com/jobs/fixture",
-      opportunityKind: "job",
-      sector: "technology",
-      workMode: "onsite",
-      freshness: "current",
-      source: {
-        sourceId: "fixture",
-        organization: "Fixture employer",
-        sourceUrl: "https://example.com/jobs",
-        sourceTier: "canonical-employer",
+const job = toAgentJob(
+  toPublicJob(
+    publishedJob(
+      normalizeJobPosting({
+        id: "job-fixture",
+        externalId: "job-fixture",
+        title: "Fixture engineer",
+        employer: "Fixture employer",
+        location: { city: "Buffalo", region: "NY", country: "US" },
+        applicationUrl: "https://example.com/jobs/fixture",
+        opportunityKind: "job",
         sector: "technology",
-        verifiedAt: "2026-10-06T12:00:00.000Z",
-      },
-    }),
+        workMode: "onsite",
+        freshness: "current",
+        source: {
+          sourceId: "fixture",
+          organization: "Fixture employer",
+          sourceUrl: "https://example.com/jobs",
+          sourceTier: "canonical-employer",
+          sector: "technology",
+          verifiedAt: "2026-10-06T12:00:00.000Z",
+        },
+      }),
+      "2026-10-06T12:00:00.000Z",
+      "checked-at-source",
+    ),
     "2026-10-06T12:00:00.000Z",
-    "checked-at-source",
   ),
-  "2026-10-06T12:00:00.000Z",
 );
 const snapshot = buildPublishedEventsSnapshot(
   [
@@ -78,10 +82,15 @@ afterEach(async () => {
 
 async function connected(options: DiscoveryAppOptions = {}) {
   const server = new McpServer({ name: "discovery-fixture", version: "1.0.0" });
-  registerJobsMcpTools(server, {
+  const jobs = jobsCapabilities({
     jev: { run: null, spendBudget: async () => true },
   });
-  registerEventsMcpTools(server, { snapshot, today: () => "2026-10-06" });
+  const events = eventsCapabilities({ snapshot });
+  offer(
+    server,
+    [jobs.search, jobs.get, jobs.sources, ...Object.values(events)],
+    { today: "2026-10-06" },
+  );
   registerDiscoveryAppResource(server);
   registerDiscoveryAppTools(server, {
     getJob: (id) => (id === job.id ? job : null),

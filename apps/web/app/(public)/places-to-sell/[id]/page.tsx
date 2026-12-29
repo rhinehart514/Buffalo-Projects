@@ -5,7 +5,6 @@ import { AskThem, PlaceStatus } from "../PlaceParts";
 import styles from "../Places.module.css";
 
 import {
-  DetailHead,
   DetailPage,
   DetailProperties,
   DetailProperty,
@@ -20,6 +19,7 @@ import {
   serializeJsonLd,
 } from "@/lib/jsonLd";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
+import { SaveButton } from "@/saved/SaveButton";
 import {
   getSellingPlace,
   listSellingPlaces,
@@ -128,9 +128,9 @@ export default async function PlaceToSellPage({ params }: { params: Params }) {
         sideFirst
         side={
           <>
-            {place.applyUrl ? (
-              <RecordActions
-                primary={
+            <RecordActions
+              primary={
+                place.applyUrl ? (
                   <ButtonLink
                     href={place.applyUrl}
                     target="_blank"
@@ -138,10 +138,23 @@ export default async function PlaceToSellPage({ params }: { params: Params }) {
                   >
                     {applyLabel(place)}
                   </ButtonLink>
-                }
-                note={`Opens ${displayHost(place.applyUrl)}`}
-              />
-            ) : null}
+                ) : null
+              }
+              note={
+                place.applyUrl
+                  ? `Opens ${displayHost(place.applyUrl)}`
+                  : undefined
+              }
+              // One not taking makers isn't listed as open, so none to follow.
+              save={
+                place.status === "not-now" ? null : (
+                  <SaveButton
+                    opening={`place:${place.id}`}
+                    title={place.name}
+                  />
+                )
+              }
+            />
             <DetailProperties>
               {place.contacts.length ? (
                 <DetailProperty label="Ask them">
@@ -162,13 +175,17 @@ export default async function PlaceToSellPage({ params }: { params: Params }) {
             </DetailProperties>
           </>
         }
+        head={{
+          title: place.name,
+          lede: place.summary,
+          more: (
+            <p className={styles["standing"]}>
+              <PlaceStatus status={place.status} date={statusDate(place)} />.{" "}
+              {statusLine(place)}
+            </p>
+          ),
+        }}
       >
-        <DetailHead title={place.name} lede={place.summary}>
-          <p className={styles["standing"]}>
-            <PlaceStatus status={place.status} date={statusDate(place)} />.{" "}
-            {statusLine(place)}
-          </p>
-        </DetailHead>
         {place.answer ? (
           <DetailSection id="answer" title="On new makers, in their words">
             <ul className={styles["statements"]}>

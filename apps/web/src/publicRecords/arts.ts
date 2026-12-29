@@ -17,6 +17,7 @@ import { matchesWords } from "@/lib/wordMatch";
 /** State arts council grants to Western New York, one row per grant. */
 
 export const ARTS_AWARDS_PATH = "/funding/arts";
+export const ARTS_AWARDS_TOOL = "search_arts_awards";
 
 export const artsAwardSchema = z.object({
   year: z.number().int(),

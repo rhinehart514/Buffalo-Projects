@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 
+import { PLACE_ICONS } from "./placeIcons";
 import { SAVED_PATH } from "./publicNavigation";
 import styles from "./YouMenu.module.css";
 
@@ -12,6 +13,8 @@ import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { EmailDoorField } from "@/emailDoor/EmailDoorField";
 import { BookmarkSimple, Plus, Settings, UserRound, Users } from "@/icons";
+import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { SidebarNews } from "@/releases/whatsNew/WhatsNew";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -24,9 +27,10 @@ const SIGNED_OUT_PLACES = [
   { href: "/employers", label: "Post a job", icon: Plus },
 ] as const;
 
-// Signed in, Projects, Agents and Saved lead the sidebar;
-// the menu keeps your settings.
 const OWN_PLACES = [
+  { href: PROJECTS_PATH, label: "Projects", icon: PLACE_ICONS.projects },
+  { href: "/agents", label: "Agents", icon: PLACE_ICONS.agents },
+  { href: SAVED_PATH, label: "Saved", icon: BookmarkSimple },
   { href: SETTINGS_HREF, label: "Settings", icon: Settings },
 ] as const;
 
@@ -118,6 +122,7 @@ export function YouMenu({
             ),
           )}
         </nav>
+        {user ? <SidebarNews onOpen={close} /> : null}
         {user ? <Footer onNavigate={close} /> : null}
       </Popover.Content>
     </Popover.Root>

@@ -3,6 +3,27 @@ import type { Interest } from "@/interest/contracts";
 import type { PresenceMark } from "@/presence/model";
 import type { ActorGrant } from "@/projectRecord/core";
 
+/** One thing they said they're doing, and how far it has got. */
+export interface SavedThing {
+  /** What to call it by when changing it. */
+  readonly id: string;
+  readonly said: string;
+  readonly name: string;
+  readonly for: "make" | "sell" | "work" | "idea" | "hire";
+  /** What they say they already have. */
+  readonly have: string[];
+  /** The project of theirs this is, once it is one. */
+  readonly projectId: string | null;
+  readonly stuck: string | null;
+  /** What they sent out for it, and what came back. */
+  readonly sent: {
+    readonly what: string;
+    readonly to: string;
+    readonly on: string;
+    readonly state: string;
+  }[];
+}
+
 // What a person's own agent reads about the person: who they are on
 // Buffalo Projects, the nights they said they're going to, and what they
 // asked to be told about. Only their agent, with a key that reads everything
@@ -32,6 +53,8 @@ export interface PersonRead {
   } | null;
   readonly going: readonly PersonNight[];
   readonly went: readonly PersonNight[];
+  /** What they told the site they're doing, in their own words. */
+  readonly making: readonly SavedThing[];
   readonly interests: readonly {
     readonly kind: Interest["target"]["kind"];
     readonly what: string;
@@ -79,6 +102,7 @@ export function personRead(input: {
   readonly upcoming: readonly PresenceMark[];
   readonly past: readonly PresenceMark[];
   readonly interests: readonly Interest[];
+  readonly making: readonly SavedThing[];
 }): PersonRead {
   const { site, builder } = input;
   return {
@@ -92,6 +116,7 @@ export function personRead(input: {
       : null,
     going: input.upcoming.map((mark) => nightOf(site, mark)),
     went: input.past.slice(0, WENT_LIMIT).map((mark) => nightOf(site, mark)),
+    making: input.making,
     interests: input.interests.map((interest) => ({
       kind: interest.target.kind,
       what: interest.label,

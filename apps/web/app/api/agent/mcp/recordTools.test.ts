@@ -142,7 +142,7 @@ describe("project record tools", () => {
     );
   });
 
-  it("offer only the kinds an agent writes, in the schema and the description", async () => {
+  it("offer only the kinds an agent writes", async () => {
     const tools = await withClient(
       async (client) => (await client.listTools()).tools,
     );
@@ -157,9 +157,6 @@ describe("project record tools", () => {
       "focus",
       "submission",
     ];
-    expect(tool?.description).toContain(
-      `Kinds you can write: ${writable.join(", ")}.`,
-    );
     const schema = JSON.stringify(tool?.inputSchema);
     for (const kind of writable) {
       expect(schema).toContain(`"${kind}"`);

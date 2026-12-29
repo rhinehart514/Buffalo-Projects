@@ -6,7 +6,6 @@ import type { Firestore } from "firebase-admin/firestore";
 import type { WeekRow } from "./contracts";
 import {
   MARK_LENGTH,
-  markOf,
   matchesAfter,
   type NewMatch,
   type NewsCursor,
@@ -36,10 +35,13 @@ import {
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { findPublicJob } from "@/jobs/publicIndex";
 import { readPublishedJob } from "@/jobs/publicRead";
+import { markOf } from "@/lib/markOf";
 import { agentPageUrl } from "@/lib/publicPages";
 import type { ListingReads } from "@/listings/kept";
 import { listingSavedAs } from "@/listings/kinds";
 import { readHiddenKeys } from "@/next-steps/hiddenRows";
+import { openingSavedAs } from "@/next-steps/openingSaves";
+import { readSavedOpenings } from "@/next-steps/savedOpenings";
 import { loadNextSteps } from "@/next-steps/service";
 import { jobKey } from "@/publicData/jobIds";
 import { roleKeyOf } from "@/queries/jobListingPresentation";
@@ -199,10 +201,14 @@ async function savedSourceUrls(
 ): Promise<(id: string) => string | null> {
   const onMap = ids.filter((id) => {
     const kind = listingSavedAs(id)?.kind;
-    return kind !== "job" && kind !== "funding";
+    return kind !== "job" && kind !== "funding" && !openingSavedAs(id);
   });
+  const { found } = await readSavedOpenings(ids, now);
   const items = onMap.length ? await getPublicMapObjectInspectors(onMap) : null;
   return (id) => {
+    if (openingSavedAs(id)) {
+      return found.get(id)?.sourceUrl ?? null;
+    }
     const listing = listingSavedAs(id);
     if (listing?.id && listing.kind === "job") {
       const job = findPublicJob(listing.id, now, published.jobs);
@@ -280,7 +286,8 @@ async function readSaved(
         kind: was.kind,
         title: was.title,
         organization: was.organization,
-        url: agentPageUrl(path),
+        // An opening with no page here links the person to their Saved.
+        url: agentPageUrl(path.startsWith("/") ? path : "/saved"),
         sourceUrl: sourceUrl(was.id),
         change: kind,
         changed: was.changed ?? [],

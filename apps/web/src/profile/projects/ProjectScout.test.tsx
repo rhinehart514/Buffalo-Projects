@@ -102,7 +102,7 @@ it("shows nothing while it is off, nor to someone who can't use an empty one", a
 it("asks once what to look for, and says what is missing", async () => {
   show(blank);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Say what to look for" }),
+    await screen.findByRole("button", { name: "Say what you make" }),
   );
   const save = await screen.findByRole("button", { name: "Save" });
   fireEvent.click(save);
@@ -124,7 +124,9 @@ it("asks once what to look for, and says what is missing", async () => {
   await waitFor(() =>
     expect(sent).toHaveBeenCalledWith("PUT", {
       making: "Murals for shops",
-      kinds: ["money", "event"],
+      product: null,
+      by: null,
+      kinds: ["class", "money", "event"],
       goods: null,
       eventWords: ["craft fair", "Gallery opening"],
       buyerWords: [],
@@ -148,6 +150,7 @@ it("keeps who was asked, sharing only when they tick it", async () => {
       askedOn: "2026-12-01",
       said: null,
       answeredOn: null,
+      note: null,
       share: false,
     }),
   );

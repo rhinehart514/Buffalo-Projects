@@ -13,7 +13,7 @@ import { useSaved } from "./useSaved";
 import { Link } from "@/components/common/Link";
 import { Empty } from "@/components/patterns/Empty";
 import { PageBar } from "@/components/patterns/Instrument";
-import { SectionHead } from "@/components/patterns/PageHead";
+import { PageSheet, SectionHead } from "@/components/patterns/PageHead";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { X } from "@/icons";
@@ -38,6 +38,7 @@ const PLACES = [
   ["Jobs", "/jobs"],
   ["Events", "/events"],
   ["Funding", "/funding"],
+  ["Places to sell", "/places-to-sell"],
 ] as const;
 
 export function SavedScreen({
@@ -136,84 +137,89 @@ export function SavedScreen({
   return (
     <div className={styles["page"]}>
       <PageBar title="Saved" purpose="Only you see this" />
-      <DeviceSavesOffer saves={saves} />
-      {error ? (
-        <Empty
-          variant="error"
-          title="Some of Saved didn’t load"
-          description={error}
-          action={
-            <Button size="sm" variant="outline" onClick={again}>
-              Try again
-            </Button>
-          }
-        />
-      ) : null}
-      {changed.length ? (
-        <section className={styles["section"]} aria-labelledby="saved-changed">
-          <SectionHead
-            id="saved-changed"
-            title="Changed since you saved it"
-            count={changed.length}
+      <PageSheet>
+        <DeviceSavesOffer saves={saves} />
+        {error ? (
+          <Empty
+            variant="error"
+            title="Some of Saved didn’t load"
+            description={error}
+            action={
+              <Button size="sm" variant="outline" onClick={again}>
+                Try again
+              </Button>
+            }
           />
-          {list(changed)}
-        </section>
-      ) : null}
-      {searches.length ? (
-        <NewMatches
-          api={api}
-          searches={searches}
-          sinceAt={since ? Date.parse(since) : now - FIRST_LOOK_DAYS * DAY_MS}
-          saved={saved}
-          onSave={(id, title) => void press(id, title)}
-          now={now}
-        />
-      ) : null}
-      {kept.length ? (
-        <section className={styles["section"]} aria-labelledby="saved-kept">
-          <SectionHead id="saved-kept" title="Saved" count={kept.length} />
-          {list(kept)}
-        </section>
-      ) : null}
-      {applications.length ? (
-        <Applications api={api} listed={applications} now={now} />
-      ) : null}
-      {loading ? (
-        <div className={styles["section"]} role="status" aria-label="Loading">
-          <Skeleton variant="block" />
-        </div>
-      ) : null}
-      {nothing ? (
-        <Empty
-          title={
-            uid && device.size
-              ? "Nothing in your account yet"
-              : "Nothing saved yet"
-          }
-          description="Press Save on a job, an event or a funding program to keep it here."
-          action={
-            <div className={styles["choices"]}>
-              {PLACES.map(([word, href]) => (
-                <ButtonLink
-                  key={href}
-                  size="sm"
-                  variant="secondary"
-                  href={href}
-                  render={<Link href={href} />}
-                >
-                  {word}
-                </ButtonLink>
-              ))}
-            </div>
-          }
-        />
-      ) : null}
-      {initialized && !uid ? (
-        <p className={styles["kept"]}>
-          Saved on this device only. <Link href={SIGN_IN}>Sign in</Link> to have
-          it on your others.
-        </p>
-      ) : null}
+        ) : null}
+        {changed.length ? (
+          <section
+            className={styles["section"]}
+            aria-labelledby="saved-changed"
+          >
+            <SectionHead
+              id="saved-changed"
+              title="Changed since you saved it"
+              count={changed.length}
+            />
+            {list(changed)}
+          </section>
+        ) : null}
+        {searches.length ? (
+          <NewMatches
+            api={api}
+            searches={searches}
+            sinceAt={since ? Date.parse(since) : now - FIRST_LOOK_DAYS * DAY_MS}
+            saved={saved}
+            onSave={(id, title) => void press(id, title)}
+            now={now}
+          />
+        ) : null}
+        {kept.length ? (
+          <section className={styles["section"]} aria-labelledby="saved-kept">
+            <SectionHead id="saved-kept" title="Saved" count={kept.length} />
+            {list(kept)}
+          </section>
+        ) : null}
+        {applications.length ? (
+          <Applications api={api} listed={applications} now={now} />
+        ) : null}
+        {loading ? (
+          <div className={styles["section"]} role="status" aria-label="Loading">
+            <Skeleton variant="block" />
+          </div>
+        ) : null}
+        {nothing ? (
+          <Empty
+            title={
+              uid && device.size
+                ? "Nothing in your account yet"
+                : "Nothing saved yet"
+            }
+            description="Press Save on a job, an event, funding or a place to sell to keep it here."
+            action={
+              <div className={styles["choices"]}>
+                {PLACES.map(([word, href]) => (
+                  <ButtonLink
+                    key={href}
+                    size="sm"
+                    variant="secondary"
+                    href={href}
+                    render={<Link href={href} />}
+                  >
+                    {word}
+                  </ButtonLink>
+                ))}
+              </div>
+            }
+          />
+        ) : null}
+        {initialized && !uid ? (
+          <p className={styles["kept"]}>
+            Saved on this device only. <Link href={SIGN_IN}>Sign in</Link> to
+            have it on your others.
+          </p>
+        ) : null}
+      </PageSheet>
     </div>
   );
 }

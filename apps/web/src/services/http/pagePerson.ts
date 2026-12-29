@@ -19,6 +19,10 @@ export const LEFT_IN_BROWSER = {
   addTo: "bp.projects.addTo",
   /** What they said about their company, to see which funding fits. */
   fundingFit: "buffalo-funding-fit",
+  /** The first-sale plan they followed without an account. */
+  sellPlan: "buffalo-projects:first-sale:v1",
+  /** What they typed in the new app without an account. */
+  wholeApp: "buffalo-projects.whole",
 } as const;
 
 /** Where the auth store keeps who was signed in, for the next page's start. */
@@ -41,11 +45,19 @@ function quietly(change: () => void): void {
   }
 }
 
-function forget({ doorSaid, addTo, fundingFit }: typeof LEFT_IN_BROWSER): void {
+function forget({
+  doorSaid,
+  addTo,
+  fundingFit,
+  sellPlan,
+  wholeApp,
+}: typeof LEFT_IN_BROWSER): void {
   quietly(() => {
     window.sessionStorage.removeItem(doorSaid);
     window.localStorage.removeItem(addTo);
     window.localStorage.removeItem(fundingFit);
+    window.localStorage.removeItem(sellPlan);
+    window.localStorage.removeItem(wholeApp);
   });
 }
 

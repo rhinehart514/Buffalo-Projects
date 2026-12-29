@@ -2,10 +2,7 @@
    open, then the lead row and the table across the whole pane. */
 
 .page {
-  min-height: calc(100svh - var(--layout-nav-offset));
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
-  background: var(--color-canvas);
 }
 
 .body {
@@ -84,9 +81,8 @@
 
 .pickTitle {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);
@@ -106,18 +102,12 @@
   font-size: var(--text-meta);
 }
 
-/* Nothing yet: one title, one field, two other ways in, in one
-   column on the gutter, with no rule under it. */
+/* Nothing yet: the question is on the cover; this is the other way in. */
 .add[data-starting] {
   gap: calc(var(--spacing) * 4);
   max-width: 680px;
   padding-block: calc(var(--spacing) * 6) 0;
   border-bottom: 0;
-}
-
-.startHead {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
 }
 
 .startNote {

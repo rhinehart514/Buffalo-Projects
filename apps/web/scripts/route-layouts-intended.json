@@ -1,5 +1,5 @@
 {
-  "/": "Index",
+  "/": "Home",
   "/about": "Read",
   "/admin": "Workspace",
   "/app": "Workspace",
@@ -71,6 +71,7 @@
   "/organizations/[slug]/claim": "Form",
   "/organizations/[slug]/corrections": "Form",
   "/organizations/add": "Form",
+  "/developers/[name]": "Index",
   "/places-to-sell": "Index",
   "/places-to-sell/[id]": "Detail",
   "/reports": "Index",
@@ -78,6 +79,7 @@
   "/reports/buffalo-jobs/[month]": "Read",
   "/reports/tech-hiring-pulse": "Read",
   "/reports/tech-hiring-pulse/[edition]": "Read",
+  "/sell": "Read",
   "/signin": "Form",
   "/support": "Read",
   "/signin/link": "Form",

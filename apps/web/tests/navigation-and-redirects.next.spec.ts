@@ -1,40 +1,47 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { openMap } from "./support/openMap";
 
 const PLACES = ["Jobs", "Events", "Organizations", "Funding"];
 
+/** The rocket in the box at the foot lists every place there is to go. */
+async function opensEverywhere(page: Page) {
+  const menu = page.getByRole("dialog", { name: "Go to" });
+  // The button does nothing until the page has hydrated.
+  await expect(async () => {
+    await page
+      .locator("[data-ask-bar]")
+      .getByRole("button", { name: "Everything here" })
+      .click({ timeout: 2_000 });
+    await expect(menu.getByRole("combobox")).toBeFocused({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  for (const place of PLACES) {
+    await expect(
+      menu.getByRole("option", { name: new RegExp(`^${place}`, "u") }).first(),
+    ).toBeVisible();
+  }
+}
+
 test.describe("Navigation", () => {
-  for (const path of ["/", "/map", "/developers"]) {
-    test(`${path} wears the one sidebar`, async ({ page }) => {
+  for (const path of ["/", "/jobs", "/developers"]) {
+    test(`${path} wears the one bar, and no menu of places`, async ({
+      page,
+    }) => {
       await page.goto(path, { waitUntil: "domcontentloaded" });
-      const sidebar = page.locator("[data-public-sidebar]");
+      const bar = page.locator("[data-public-bar]");
       await expect(
-        sidebar.getByRole("link", { name: "Buffalo Projects home" }),
+        bar.getByRole("link", { name: "Buffalo Projects home" }),
       ).toHaveAttribute("href", "/");
+      await expect(bar.getByRole("button", { name: "Sign in" })).toBeVisible();
       for (const place of PLACES) {
-        await expect(sidebar.getByRole("link", { name: place })).toBeVisible();
+        await expect(bar.getByRole("link", { name: place })).toHaveCount(0);
       }
-      // The phone's bars stay off a wide screen.
-      await expect(page.locator("[data-public-bar]")).toBeHidden();
-      await expect(page.locator("[data-phone-bar]")).toBeHidden();
     });
   }
 
-  test("Search opens on the whole site where the page has no search of its own", async ({
-    page,
-  }) => {
+  test("the box at the foot opens every place", async ({ page }) => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
-    // The button does nothing until the page has hydrated.
-    await expect(async () => {
-      await page
-        .locator("[data-public-sidebar]")
-        .getByRole("button", { name: "Search Buffalo" })
-        .click({ timeout: 2_000 });
-      await expect(
-        page.getByRole("dialog", { name: "Go to" }).getByRole("combobox"),
-      ).toBeFocused({ timeout: 2_000 });
-    }).toPass({ timeout: 20_000 });
+    await opensEverywhere(page);
   });
 
   test("the Map keeps its own search and lenses", async ({ page }) => {
@@ -105,30 +112,18 @@ test.describe("Auth Pages", () => {
 test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("keeps the brand, search and every place reachable", async ({
+  test("keeps the brand, the box and every place reachable", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-public-sidebar]")).toBeHidden();
-
-    const bar = page.locator("[data-public-bar]");
+    await page.goto("/jobs", { waitUntil: "domcontentloaded" });
     await expect(
-      bar.getByRole("link", { name: "Buffalo Projects home" }),
+      page
+        .locator("[data-public-bar]")
+        .getByRole("link", { name: "Buffalo Projects home" }),
     ).toBeVisible();
     await expect(
-      bar.getByRole("button", { name: "Search Buffalo" }),
+      page.locator("[data-ask-bar]").getByRole("searchbox"),
     ).toBeVisible();
-    const tabs = page.getByRole("navigation", { name: "Places" });
-    for (const place of ["Start", ...PLACES]) {
-      await expect(
-        tabs.getByRole("link", { name: place, exact: true }),
-      ).toBeVisible();
-    }
-
-    await bar.getByRole("button", { name: "Menu" }).click();
-    const menu = page.getByRole("dialog", { name: "Menu" });
-    for (const place of ["Start a project", "Saved", ...PLACES]) {
-      await expect(menu.getByRole("link", { name: place })).toBeVisible();
-    }
+    await opensEverywhere(page);
   });
 });

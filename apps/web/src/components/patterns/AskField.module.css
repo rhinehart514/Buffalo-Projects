@@ -1,0 +1,42 @@
+/* The one big question: a white box that floats, on a page or a picture. */
+.ask {
+  border: 1px solid transparent;
+  display: flex;
+  width: 100%;
+  max-width: var(--container-prose);
+  height: 64px;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-pill);
+  background: var(--sky-white);
+  box-shadow: var(--shadow-float);
+}
+
+.ask:focus-within {
+  box-shadow: var(--shadow-float), var(--shadow-focus);
+}
+
+.ask .field {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0 calc(var(--spacing) * 5);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sky-black);
+  font-size: var(--text-lede);
+  outline: none;
+}
+
+.ask .field::placeholder {
+  color: var(--sky-blue-49);
+}
+
+@media (max-width: 639px) {
+  .ask .field {
+    padding: 0 calc(var(--spacing) * 3);
+    font-size: var(--text-read);
+  }
+}

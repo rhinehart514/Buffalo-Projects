@@ -1,58 +1,26 @@
-/* The 3D rocket (BuffaloProjectsMark.tsx). At rest it is one still. A turn
-   steps through the 24 frames of the strip, so nothing repaints between
-   turns. */
+/* The rocket beside the name (BuffaloProjectsMark.tsx). */
 .rocket {
-  display: block;
-  width: 2rem;
-  height: 2rem;
+  display: inline-grid;
   flex: none;
-  background: url("/brand/buffalo-projects-rocket-3d.webp") 0 0 / auto 100%
-    no-repeat;
-  transform-origin: center;
-  transition: transform var(--duration-snap) var(--ease-settle);
+  place-items: center;
 }
 
-:global([data-brand-link]:focus-visible) .rocket {
-  transform: translateY(-1px);
-}
-
-@media (hover: hover) {
-  :global([data-brand-link]:hover) .rocket {
-    transform: translateY(-1px);
-  }
-
-  /* One turn when its link is hovered, then it rests. */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(a:hover) > .rocket {
-      background-image: url("/brand/buffalo-projects-rocket-3d-turn.webp");
-      animation: brand-rocket-turn calc(var(--duration-reveal) * 2)
-        steps(24, jump-none) 1;
-    }
-  }
-}
-
-:global([data-brand-link]:active) .rocket {
-  transform: translateY(0) scale(0.99);
-}
-
-/* The loading signal (signal, while a page is on the way): it keeps turning,
-   but only after a beat, so a move that lands quickly shows nothing. */
+/* The loading signal: it climbs a little and settles while a page is on the
+   way, but only after a beat, so a move that lands quickly shows nothing. */
 @media (prefers-reduced-motion: no-preference) {
   .rocket[data-state="working"] {
-    background-image: url("/brand/buffalo-projects-rocket-3d-turn.webp");
-    animation: brand-rocket-turn calc(var(--duration-reveal) * 2)
-      steps(24, jump-none) var(--duration-micro) infinite;
+    animation: brand-rocket-climb var(--duration-drift) var(--ease-in-out)
+      var(--duration-settle) infinite alternate;
   }
 }
 
-@keyframes brand-rocket-turn {
+@keyframes brand-rocket-climb {
   to {
-    background-position-x: 100%;
+    transform: translate(2px, -3px);
   }
 }
 
-/* Reduced motion: nothing turns. The rocket dims, after the same beat, and
-   comes back when the page lands. */
+/* Reduced motion: it dims instead, and comes back when the page lands. */
 @media (prefers-reduced-motion: reduce) {
   .rocket {
     transition: opacity var(--duration-micro) var(--ease-out);
@@ -60,6 +28,6 @@
 
   .rocket[data-state="working"] {
     opacity: 0.35;
-    transition-delay: var(--duration-micro);
+    transition-delay: var(--duration-settle);
   }
 }

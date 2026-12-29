@@ -8,8 +8,8 @@ import { PublicMeasurement } from "@/shell/PublicMeasurement";
 import { PublicShell } from "@/shell/PublicShell";
 
 /**
- * The map (/map), inside the same sidebar every public page has.
- * The map fills the window beside it, so there is no footer; its panel ends
+ * The map (/map), inside the frame every public page has.
+ * The map fills the window under its bar, so there is no footer; its panel ends
  * with the links the footer would carry.
  */
 export default async function PublicMapLayout({

@@ -17,7 +17,7 @@
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1)
     calc(var(--spacing) * 1) calc(var(--spacing) * 4);
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   color: var(--color-ink);
   animation: consent-rise var(--duration-settle) var(--ease-settle) both;
@@ -66,10 +66,9 @@
   gap: calc(var(--spacing) * 1);
 }
 
-/* Under 1024px, where the tab bar is (PhoneBar), the row is the screen's
-   last strip, flush and edged by a hairline, and the tab bar, the search
-   dock and a sheet held at the foot stand on top of it: as a floating card
-   it lay over the tabs and over a menu's last button. On a phone only the
+/* Under 1024px the row is the screen's last strip, flush and edged by a
+   hairline, and the box at the foot and a sheet held there stand on top of
+   it: as a floating card it lay over a menu's last button. On a phone only the
    question shows. */
 @media (max-width: 1023px) {
   .card {
@@ -88,13 +87,6 @@
 
   .ask {
     flex: 1;
-  }
-
-  /* The strip already clears the home indicator, so the tab bar standing
-     on it doesn't clear it twice. */
-  :global(html:not([data-analytics-consent])):has(.card)
-    :global([data-phone-bar]) {
-    padding-bottom: 0;
   }
 }
 

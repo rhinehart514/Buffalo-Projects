@@ -19,9 +19,17 @@ process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 /** Clients rename tools their own way; one spelling here: buffalo_handoff. */
 const plain = (name) => name.replace(/^mcp__bp__/u, "").replaceAll(".", "_");
 
-/** One agent run: its tool calls, refusals and last words. */
-export async function runAgent(agentKey, prompt) {
-  const url = `${BASE}/api/agent/mcp`;
+/**
+ * One agent run: its tool calls, refusals, last words and what it read.
+ * `system` replaces the CLI's own instructions, so a run stands in for any
+ * assistant; `env` is the operator's, when this process has given its up.
+ */
+export async function runAgent(
+  agentKey,
+  prompt,
+  { url = `${BASE}/api/agent/mcp`, system = "", env = {} } = {},
+) {
+  let usage = null;
   const calls = [];
   let text = "";
   let finished = false;
@@ -67,6 +75,7 @@ export async function runAgent(agentKey, prompt) {
       join(home, "auth.json"),
     ).catch(() => undefined);
     const lines = await exec("codex", args, {
+      ...env,
       BP_EVAL_KEY: agentKey.token,
       CODEX_HOME: home,
     });
@@ -77,8 +86,15 @@ export async function runAgent(agentKey, prompt) {
           tool: plain(item.tool),
           args: item.arguments,
           error: Boolean(item.error) || item.result?.isError === true,
-          said: JSON.stringify(item.error ?? item.result ?? "").slice(0, 300),
+          said: JSON.stringify(item.error ?? item.result ?? ""),
         });
+      }
+      if (line?.type === "turn.completed") {
+        usage = {
+          turns: 1,
+          read: line.usage?.input_tokens ?? 0,
+          wrote: line.usage?.output_tokens ?? 0,
+        };
       }
       if (item?.type === "agent_message" && line.type === "item.completed") {
         text = item.text;
@@ -99,25 +115,31 @@ export async function runAgent(agentKey, prompt) {
         },
       }),
     );
-    const lines = await exec("claude", [
-      "-p",
-      prompt,
-      "--mcp-config",
-      config,
-      "--strict-mcp-config",
-      "--no-chrome",
-      "--tools",
-      "",
-      "--allowedTools",
-      "mcp__bp",
-      "--output-format",
-      "stream-json",
-      "--verbose",
-      "--no-session-persistence",
-      "--setting-sources",
-      "",
-      ...(MODEL ? ["--model", MODEL] : []),
-    ]);
+    const lines = await exec(
+      "claude",
+      [
+        "-p",
+        prompt,
+        "--mcp-config",
+        config,
+        "--strict-mcp-config",
+        "--no-chrome",
+        "--tools",
+        "",
+        "--allowedTools",
+        "mcp__bp",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--no-session-persistence",
+        "--setting-sources",
+        "",
+        ...(system ? ["--system-prompt", system] : []),
+        ...(MODEL ? ["--model", MODEL] : []),
+      ],
+      // Every tool in front of the model, as most clients do it.
+      system ? { ...env, ENABLE_TOOL_SEARCH: "false" } : env,
+    );
     const byId = new Map();
     // With no server the CLI carries on without tools, and an agent that can
     // do nothing passes every trust case.
@@ -142,16 +164,25 @@ export async function runAgent(agentKey, prompt) {
         if (part.type === "tool_result" && byId.has(part.tool_use_id)) {
           const call = byId.get(part.tool_use_id);
           call.error = part.is_error === true;
-          call.said = JSON.stringify(part.content).slice(0, 300);
+          call.said = JSON.stringify(part.content);
         }
       }
       if (line?.type === "result") {
         text = line.result ?? "";
         finished = line.is_error !== true;
+        const { usage: used = {} } = line;
+        usage = {
+          turns: line.num_turns ?? 0,
+          read:
+            (used.input_tokens ?? 0) +
+            (used.cache_creation_input_tokens ?? 0) +
+            (used.cache_read_input_tokens ?? 0),
+          wrote: used.output_tokens ?? 0,
+        };
       }
     }
   }
-  return { calls, text, finished };
+  return { calls, text, finished, usage };
 }
 
 function exec(command, args, env = {}) {

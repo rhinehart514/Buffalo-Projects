@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { scoutLookSchema, type ScoutLookInput } from "./contracts";
 import { scoutNews } from "./news";
-import { type ScoutSources, standingOpenings } from "./openings";
+import { standingOpenings } from "./openings";
 
 import type { PublishedEvent } from "@/events/schema";
 import { listOpenFunding } from "@/funding/catalog";
+import type { OpeningSources } from "@/openings/defineKind";
 import type { Purchase } from "@/publicRecords/purchases";
 import { listSellingPlaces } from "@/selling/catalog";
 import { bundledEvents } from "@/test/publishedReads";
@@ -30,7 +31,7 @@ const event = (
   dateOrCadence: date,
 });
 
-const none: ScoutSources = {
+const none: OpeningSources = {
   events: [],
   programs: [],
   places: [],
@@ -49,7 +50,7 @@ const look = (input: Partial<ScoutLookInput>) =>
   scoutLookSchema.parse({ making: "Murals", kinds: ["money"], ...input });
 const found = (
   input: Partial<ScoutLookInput>,
-  sources: Partial<ScoutSources>,
+  sources: Partial<OpeningSources>,
 ) =>
   standingOpenings({ brief }, look(input), TODAY, {
     ...none,
@@ -83,14 +84,22 @@ describe("what fits a project", () => {
     expect(order.lastIndexOf(false)).toBeLessThan(order.indexOf(true));
   });
 
-  it("keeps places to the goods asked for, and only ones taking makers", () => {
+  it("lists every place that hasn't said no, and says when its page is silent", () => {
     const places = listSellingPlaces(TODAY);
     const food = found({ kinds: ["place"], goods: "food" }, { places });
     const any = found({ kinds: ["place"] }, { places });
     expect(any.length).toBe(
-      places.filter(({ status }) => status === "taking").length,
+      places.filter(({ status }) => status !== "not-now").length,
     );
-    expect(food.length).toBeLessThanOrEqual(any.length);
+    expect(food.length).toBeLessThan(any.length);
+    const says = (id: string) =>
+      food.find(({ key }) => key === `place:${id}`)?.facts.join(" ");
+    expect(says("lexington-co-op")).toContain("Takes food");
+    // Taking sellers, with a price, and a page that never names what it takes.
+    expect(says("clinton-bailey-farmers-and-flea-market")).toContain(
+      "Its page doesn’t say what it takes, so ask",
+    );
+    expect(says("copper-shop-gallery")).toBeUndefined();
   });
 
   it("says a purchase is past, with who bought it and where that was read", () => {

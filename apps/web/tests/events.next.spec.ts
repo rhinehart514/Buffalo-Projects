@@ -11,7 +11,7 @@ test.describe("Public Pages — Events", () => {
       page.getByRole("heading", { level: 1, name: "Events in Buffalo" }),
     ).toBeVisible();
     const week = page.getByRole("region", {
-      name: "Events this week, by day and hour",
+      name: "Events this week, by day",
     });
     await expect(week).toBeVisible();
     await expect(

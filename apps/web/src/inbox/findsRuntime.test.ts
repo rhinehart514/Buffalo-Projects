@@ -7,14 +7,7 @@ import { readEventContext } from "@/events/readContext";
 import { listOpenFunding } from "@/funding/catalog";
 import { listSellingPlaces } from "@/selling/catalog";
 
-function opened() {
-  vi.stubEnv("BUFFALO_FINDS_ENABLED", "1");
-  const finds = publicFinds("caller");
-  if (!finds) {
-    throw new Error("The gate is on, so shared pages must be open.");
-  }
-  return finds;
-}
+const opened = () => publicFinds("caller");
 
 beforeEach(() => {
   // The day the sample events were read, so some are always still to come.
@@ -23,12 +16,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllEnvs();
-});
-
-it("answers nothing while the gate is off", () => {
-  vi.stubEnv("BUFFALO_FINDS_ENABLED", "");
-  expect(publicFinds("caller")).toBeUndefined();
 });
 
 it("matches a shared event against the ones still to come, by their own links", async () => {

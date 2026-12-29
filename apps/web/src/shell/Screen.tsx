@@ -15,10 +15,10 @@ import { SayCapsule } from "@/components/patterns/Say/SayCapsule";
 import styles from "@/profile/Instrument.module.css";
 import { shortcutAllowed } from "@/profile/keys";
 
-// The frame every profile screen sits in: the site's own sidebar (Your
-// projects, Account at its foot) and the say capsule.
+// The frame every profile screen sits in: the site's own bar and
+// box, and the say capsule.
 
-/** The field every profile screen sits on, inside the site's sidebar. */
+/** The field every profile screen sits on, inside the site's frame. */
 export function Screen({ children }: { children: ReactNode }) {
   // The entrance plays once per visit. A beat after its last chunk starts,
   // the screen counts as entered and the stylesheet drops the entrance, so a

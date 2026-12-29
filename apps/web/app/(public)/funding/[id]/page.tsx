@@ -7,7 +7,6 @@ import { ApplyWithAI } from "../FundingActions";
 import { Link } from "@/components/common/Link";
 import { SendLink } from "@/components/common/SendLink";
 import {
-  DetailHead,
   DetailPage,
   DetailProperties,
   DetailProperty,
@@ -170,7 +169,7 @@ export default async function FundingProgramPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <DetailPage
-        cover={cover ? <PlaceBand photo={cover} size="cover" /> : null}
+        cover={cover ? <PlaceBand photo={cover} /> : null}
         trail={[
           { label: "Funding", href: FUNDING_PATH },
           { label: program.name },
@@ -241,28 +240,31 @@ export default async function FundingProgramPage({
             </DetailProperties>
           </>
         }
+        head={{
+          title: program.name,
+          lede: program.summary,
+          figures: programFigures(program),
+          more: (
+            <>
+              {daysLeft === null ? null : (
+                <DeadlineTile
+                  className={styles["programDeadline"]}
+                  days={daysLeft}
+                  title={`apply by ${fundingWhen(program)}`}
+                  detail={`On ${displayHost(program.applyUrl ?? program.sourceUrl)}`}
+                />
+              )}
+              <p className={styles["sourceLine"]}>
+                From{" "}
+                <a href={program.sourceUrl} target="_blank" rel="noreferrer">
+                  {displayHost(program.sourceUrl)}
+                </a>{" "}
+                · checked {formatBuffaloDate(program.checkedAt)}
+              </p>
+            </>
+          ),
+        }}
       >
-        <DetailHead
-          title={program.name}
-          lede={program.summary}
-          figures={programFigures(program)}
-        >
-          {daysLeft === null ? null : (
-            <DeadlineTile
-              className={styles["programDeadline"]}
-              days={daysLeft}
-              title={`apply by ${fundingWhen(program)}`}
-              detail={`On ${displayHost(program.applyUrl ?? program.sourceUrl)}`}
-            />
-          )}
-          <p className={styles["sourceLine"]}>
-            From{" "}
-            <a href={program.sourceUrl} target="_blank" rel="noreferrer">
-              {displayHost(program.sourceUrl)}
-            </a>{" "}
-            · checked {formatBuffaloDate(program.checkedAt)}
-          </p>
-        </DetailHead>
         {inTheirWords.length ? (
           <DetailSection id="who" title="Who it’s for, in their words">
             <ul className={styles["quotes"]}>

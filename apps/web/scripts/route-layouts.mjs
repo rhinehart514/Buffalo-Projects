@@ -45,6 +45,7 @@ const INTENDED = path.join(WEB_ROOT, "scripts/route-layouts-intended.json");
 /** Library layout -> the component that renders it. Add the component here
  * in the same change that builds it. */
 export const LIBRARY_LAYOUTS = {
+  Home: "HomeFront",
   Index: "IndexPage",
   Detail: "DetailPage",
   Read: "ReadPage",
@@ -56,7 +57,6 @@ export const LIBRARY_LAYOUTS = {
  * its rail), or a route that is none of them on purpose. */
 export const INTENDED_LAYOUTS = [
   ...Object.keys(LIBRARY_LAYOUTS),
-  "Home",
   "Special",
   "Retire",
 ];

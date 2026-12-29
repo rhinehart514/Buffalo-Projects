@@ -1,10 +1,9 @@
 /**
- * Skeleton — a placeholder shaped like the content it reserves, filled with
- * the brand's halftone dots. While it is on screen something is loading, so
- * a darker band of dots sweeps across it at `--duration-ambient`; it is gone
- * the moment the content lands, so nothing loops on a settled page. Under
- * reduced motion the dots stand still. Styles: `[data-slot="skeleton"]` in
- * component-foundation.css. Loading is announced by the owning region.
+ * Skeleton — a plain gray placeholder shaped like the content it reserves.
+ * It breathes at `--duration-ambient` only while something is loading and is
+ * gone the moment the content lands. Under reduced motion it stands still.
+ * Styles: `[data-slot="skeleton"]` in component-foundation.css. Loading is
+ * announced by the owning region.
  */
 
 import type { ComponentPropsWithRef } from "react";

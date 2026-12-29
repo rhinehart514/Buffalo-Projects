@@ -124,59 +124,22 @@ export function RollingNumber({
   );
 }
 
-/** The event a pressed filter sends with the count it is about to show. */
-export const COUNT_EVENT = "bp:count";
-
 /** What each remembered count last showed, across a move between pages. */
 const shown = new Map<string, number>();
-
-/** The event a pressed filter sends when the page's other counts change. */
-export const FIGURES_EVENT = "bp:figures";
-
-/** A page's other counts, each under the memory its `RollingCount` uses. */
-export type CountFigures = ReadonlyArray<
-  readonly [memory: string, figure: number]
->;
-
-/** The other counts the last pressed filter announced, by memory. */
-const announced = new Map<string, number>();
-
-/**
- * Says the count a list is about to have, before the list arrives: a
- * `RollingCount` that listens rolls to it at once. `figures` are the page's
- * other counts for that list, keyed by each `RollingCount`'s memory, so every
- * number in the bar moves together and none says the list it left.
- */
-export function announceCount(value: number, figures?: CountFigures) {
-  window.dispatchEvent(new CustomEvent(COUNT_EVENT, { detail: value }));
-  if (figures) {
-    announced.clear();
-    for (const [memory, figure] of figures) {
-      announced.set(memory, figure);
-    }
-    window.dispatchEvent(new Event(FIGURES_EVENT));
-  }
-}
 
 /**
  * RollingCount - a page's count that rolls from what the last page showed
  * to what this one shows, so narrowing a list reads as one number changing
  * rather than a new page. It remembers by `memory` for as long as the tab
- * stays on the site; the first page of a visit shows its number still. With
- * `listen`, it also rolls the moment a filter announces its count.
+ * stays on the site; the first page of a visit shows its number still.
  */
 export function RollingCount({
   value,
   memory,
-  listen = false,
-  suffix = "",
 }: {
   value: number;
-  /** Which count this is, the same on every page it appears ("jobs-open"). */
+  /** Which count this is, the same on every page ("jobs-employers"). */
   memory: string;
-  listen?: boolean;
-  /** "%" for a share. */
-  suffix?: "" | "%";
 }) {
   // A page reached by a move mounts showing what the last page showed, then
   // rolls. A first load has nothing remembered, so it matches the server.
@@ -185,29 +148,6 @@ export function RollingCount({
     shown.set(memory, value);
     setNow(value);
   }, [memory, value]);
-  useEffect(() => {
-    if (!listen) {
-      return undefined;
-    }
-    const onCount = (event: Event) => {
-      if (event instanceof CustomEvent && Number.isFinite(event.detail)) {
-        setNow(Number(event.detail));
-      }
-    };
-    window.addEventListener(COUNT_EVENT, onCount);
-    return () => window.removeEventListener(COUNT_EVENT, onCount);
-  }, [listen]);
-  // A filter that names this count rolls it too, listening or not.
-  useEffect(() => {
-    const onFigures = () => {
-      const figure = announced.get(memory);
-      if (figure !== undefined && Number.isFinite(figure)) {
-        setNow(figure);
-      }
-    };
-    window.addEventListener(FIGURES_EVENT, onFigures);
-    return () => window.removeEventListener(FIGURES_EVENT, onFigures);
-  }, [memory]);
   // Each new number answers a new question, so no "+2" beside it.
-  return <RollingNumber text={`${now}${suffix}`} of={String(now)} />;
+  return <RollingNumber text={String(now)} of={String(now)} />;
 }

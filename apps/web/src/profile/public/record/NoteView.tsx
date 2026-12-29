@@ -2,7 +2,6 @@ import styles from "./Record.module.css";
 
 import { Audience } from "@/components/patterns/Audience";
 import {
-  DetailHead,
   DetailPage,
   DetailProperties,
   DetailProperty,
@@ -35,8 +34,8 @@ export function NoteView({ note }: { note: SharedNotePage }) {
           </DetailProperty>
         </DetailProperties>
       }
+      head={{ title: note.projectName }}
     >
-      <DetailHead title={note.projectName} />
       <p className={styles["note"]}>{note.text}</p>
       {note.links.length > 0 ? (
         <DetailSection id="links" title="Links" count={note.links.length}>

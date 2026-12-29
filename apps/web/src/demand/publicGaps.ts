@@ -9,7 +9,7 @@ import { adminDb } from "@/services/firebaseAdmin";
 // The public version of "Looked for, not found": listed terms only, once
 // searches for one came up short on enough different days, with a rounded
 // count. Built, and off until Jacob sets SEARCH_GAPS_OPEN=1: off, the route
-// answers 404 and list_search_gaps is not registered.
+// answers 404 and list_search_gaps is nowhere.
 
 /** The gate. Nothing sets it but Jacob. */
 export function searchGapsOpen(): boolean {
@@ -95,9 +95,4 @@ export async function readSearchGaps(): Promise<SearchGaps> {
 
 export interface SearchGapsOptions {
   readonly read: () => Promise<SearchGaps>;
-}
-
-/** What turns on list_search_gaps for a request; undefined while it's off. */
-export function searchGapsOptions(): SearchGapsOptions | undefined {
-  return searchGapsOpen() ? { read: readSearchGaps } : undefined;
 }

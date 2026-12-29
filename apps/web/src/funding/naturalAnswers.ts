@@ -203,16 +203,14 @@ export const naturalFundingAnswerFields = {
     .max(120)
     .optional()
     .describe(
-      `Where the company is, in plain words ("Buffalo", "Amherst", "Niagara County", "Rochester", "Toronto") or one of ${FUNDING_PLACES.join(", ")}.`,
+      'Where it is, in plain words ("Amherst", "Niagara County", "Toronto").',
     ),
   age: numberOrText(
-    `How long the company has operated: months as a number (18), words ("2 years", "not started"), or one of ${FUNDING_AGES.join(", ")}.`,
+    'How long it has operated: months as a number, or words ("2 years", "not started").',
   ).optional(),
-  team: numberOrText(
-    `How many people work on it, as a number (4), or one of ${FUNDING_TEAMS.join(", ")}.`,
-  ).optional(),
+  team: numberOrText("How many people work on it.").optional(),
   raised: numberOrText(
-    `Outside money raised so far, in dollars (500000, "$1.5M", "none"), or one of ${FUNDING_RAISED.join(", ")}.`,
+    'Outside money raised, in dollars (500000, "$1.5M", "none").',
   ).optional(),
   sector: z
     .string()
@@ -221,14 +219,12 @@ export const naturalFundingAnswerFields = {
     .max(120)
     .optional()
     .describe(
-      `What the company does ("AI software", "hardware", "food") or one of ${FUNDING_SECTORS.join(", ")}; hardware and devices fit manufacturing.`,
+      `What it does ("AI software", "food") or one of ${FUNDING_SECTORS.join(", ")}; hardware fits manufacturing.`,
     ),
   mwbeCertified: z
     .boolean()
     .optional()
-    .describe(
-      "Whether New York State certifies it as a minority- or women-owned business.",
-    ),
+    .describe("Certified by New York State as minority- or women-owned."),
 };
 
 export type NaturalFundingAnswers = {

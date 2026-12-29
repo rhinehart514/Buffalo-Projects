@@ -10,9 +10,8 @@
 
 .sentence {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--text-title--letter-spacing);
@@ -347,7 +346,7 @@
   padding: calc(var(--spacing) * 7) calc(var(--spacing) * 6)
     calc(var(--spacing) * 6);
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-float);
   animation: sheet-in var(--duration-settle) var(--ease-out);
 }

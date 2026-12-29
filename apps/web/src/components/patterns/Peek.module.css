@@ -41,9 +41,8 @@
   object-fit: contain;
 }
 .title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
@@ -81,14 +80,12 @@
 .facts {
   display: grid;
   margin: 0;
-  border-top: 1px solid var(--color-line);
 }
 .facts > div {
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
   gap: calc(var(--spacing) * 3);
   padding: calc(var(--spacing) * 2) 0;
-  border-bottom: 1px solid var(--color-line);
   font-size: var(--text-control);
   line-height: var(--leading-ui);
 }

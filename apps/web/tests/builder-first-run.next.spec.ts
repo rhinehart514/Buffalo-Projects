@@ -14,10 +14,10 @@ test("/developers connects an agent by signing in, with a key only as the fallba
   await expect(section).toContainText("Cursor (mcp.json), with a key");
 });
 
-test("a site typed into the home page's box starts on Projects", async ({
+test("a site typed into the home page's box opens the working screens", async ({
   page,
 }) => {
-  // What is typed before the page hydrates is lost; try until it is kept.
+  // Sent before or after the page wakes, the words land in the same place.
   await expect(async () => {
     await page.goto("/");
     await page
@@ -25,9 +25,9 @@ test("a site typed into the home page's box starts on Projects", async ({
       .fill("example.com");
     await page
       .locator("#main-content")
-      .getByRole("button", { name: "Start", exact: true })
+      .getByRole("button", { name: "Go", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/projects\?idea=example\.com$/u, {
+    await expect(page).toHaveURL(/\/\?on=/u, {
       timeout: 5_000,
     });
   }).toPass({ timeout: 25_000 });
@@ -50,14 +50,14 @@ test.describe("First run — a new account", { tag: "@emulator" }, () => {
     await signInWithPassword(page, { email, password });
 
     await expect(page).toHaveURL(/\/projects$/u, { timeout: 60_000 });
-    const first = page.getByRole("region", {
-      name: "Start your first project",
-    });
     await expect(
-      first.getByRole("textbox", { name: /repository or site address/u }),
+      page.getByRole("heading", { level: 1, name: "What are you building?" }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(
-      first.getByRole("region", { name: "Or hand this to your agent" }),
+      page.getByRole("textbox", { name: /repository or site address/u }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Or hand this to your agent" }),
     ).toContainText("/projects?bring=");
     await expect(page.getByText(/didn’t load|went wrong/iu)).toHaveCount(0);
   });

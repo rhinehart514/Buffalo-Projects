@@ -1,9 +1,8 @@
 import { recordsError, recordsFeed } from "../recordsFeed";
 
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import { openKernel } from "@/capabilities/all";
+import { businessFilings } from "@/capabilities/publicRecords";
 import { namedPublicRecordsOpen } from "@/publicRecords/filings";
-import { filingsInputSchema } from "@/publicRecords/mcp";
-import { publishedFilings } from "@/publicRecords/read";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -15,8 +14,9 @@ export async function GET(request: Request) {
   }
   return recordsFeed(request, {
     path: "/api/records/filings",
-    schema: filingsInputSchema,
-    read: (input) => publishedFilings(input, isEmployerNameOptedOut),
+    schema: businessFilings.input,
+    read: async (input) =>
+      (await openKernel().call(businessFilings, input)).output,
     answered: () => "all",
   });
 }

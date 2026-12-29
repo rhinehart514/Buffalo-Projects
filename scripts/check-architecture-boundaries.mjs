@@ -62,6 +62,8 @@ const WEB_LAYERS = [
   [
     "domains",
     [
+      // What a capability is and how one is called; every domain may define one.
+      "kernel",
       "record",
       "places",
       "publicData",
@@ -96,10 +98,15 @@ const WEB_LAYERS = [
   [
     "application",
     [
+      // What somebody's plain words ask for, and what is here for it.
+      "intent",
       "queries",
       "surfaces",
       "search",
       "demand",
+      // Everything open here, whatever kind; saves, plans and matching read it.
+      "openings",
+      "plan",
       "next-steps",
       "alerts",
       "notices",
@@ -114,6 +121,10 @@ const WEB_LAYERS = [
       "profile",
       "shell",
       "map",
+      // Everything open here and everything a person is making, on one screen.
+      "whole",
+      // The list of capabilities, so it sits below every domain that has one.
+      "capabilities",
       "adapters",
     ],
   ],
@@ -1165,6 +1176,17 @@ const BROWSER_DATA_READERS = new Map([
       "apps/web/src/profile/projects/Wants.tsx",
     ]),
   ],
+  // Home's working screens ask for these (whole/appData.ts); no page carries
+  // them.
+  ...[
+    "intent/openings.json",
+    "intent/rules.json",
+    "whole/sky/icons.json",
+    "whole/screens/map.json",
+  ].map((data) => [
+    `apps/web/src/${data}`,
+    new Set(["apps/web/src/whole/Door.tsx"]),
+  ]),
 ]);
 
 function hasDirective(source, directive) {

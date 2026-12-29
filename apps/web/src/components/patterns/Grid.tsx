@@ -152,6 +152,12 @@ export interface GridProps<Key extends string> {
    * so a phone row is its two lines and no button.
    */
   readonly actionsOnPhone?: boolean;
+  /**
+   * `tiles` (the default) is a list of records: each leads with the column
+   * whose `phone` place is `side`. `table` keeps the columns, for figures
+   * read against each other down the page.
+   */
+  readonly look?: "tiles" | "table";
 }
 
 const SORT = "sort";
@@ -558,6 +564,7 @@ function GridView<Key extends string>({
   peek: load,
   summary,
   actionsOnPhone = true,
+  look = "tiles",
   sort: addressSort,
   onSort,
 }: View<Key>) {
@@ -1028,6 +1035,7 @@ function GridView<Key extends string>({
       <HoverGround className={styles["frame"]}>
         <table
           className={styles["table"]}
+          data-look={look}
           data-phone-actions={actionsOnPhone ? undefined : "none"}
           aria-label={label}
           aria-busy={state.kind === "loading" || undefined}
@@ -1061,6 +1069,7 @@ function GridView<Key extends string>({
                     className={cn(styles["head"], WIDTH_CLASS[column.width])}
                     data-numeric={column.numeric ? "" : undefined}
                     data-hide-below={column.hideBelow}
+                    data-sortable={column.sortable ? "" : undefined}
                     data-sorted={sorted ? "" : undefined}
                     aria-sort={
                       sorted === "asc"
@@ -1194,8 +1203,9 @@ function UrlSortedGrid<Key extends string>(props: GridProps<Key>) {
 }
 
 /**
- * A table of records: 40px rows (shadcn's table), fixed column widths, a sticky header,
- * sortable columns kept in `?sort=`, an optional checkbox and row number,
+ * A list of records as tiles, or with `look="table"` a table of figures with
+ * fixed column widths. Either way: a sticky header that sorts, kept in
+ * `?sort=`, an optional checkbox and row number,
  * up to two actions a row and a selection bar of up to four. J and K move
  * between rows, X ticks one, Space opens it beside the grid; Escape closes
  * the record, then clears the selection. Rows carry `data-listing`, so one

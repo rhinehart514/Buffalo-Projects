@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
-import { directoryFigures, directoryItem } from "./directoryItems";
+import { directoryItem } from "./directoryItems";
 import { OrganizationIndex } from "./OrganizationIndex";
 import styles from "./Organizations.module.css";
 import { peekOrganization } from "./peekOrganization";
@@ -83,7 +83,6 @@ export default async function OrganizationsPage() {
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title="Organizations"
-      figures={directoryFigures(organizations)}
       summary="Who’s here in Buffalo and WNY, and what each has open right now."
       stamp={{
         from: "the postings and events that name each one",

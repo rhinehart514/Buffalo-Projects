@@ -31,7 +31,7 @@ The frame and the rules every layout follows are in `DESIGN.md` (Layouts). The c
 | Form      | `FormPage`                                  | One task in one centred column, no box. `width` `narrow`, `default` or `wide`; `align="top"` for a long form                                             |
 | Workspace | `ProfileShell` (`src/profile`)              | Signed in, master-detail: the list left, the item right                                                                                                  |
 
-A list with columns puts a `Grid` inside an `IndexGroup`, and its row opens the record in a `Peek` beside it. The canvas's board is `IndexPage` with `bar` (a `PageBar`; `head` then holds the `LeadRow` of `Figure`s, `IndexSearch` and a `LeadSentence` with its `LeadLegend`), `IndexFilters look="bar"`, `IndexGroup look="board"` (five rows, then a blue `moreLabel` fold) and `IndexRow`s with an `IndexTile` and `IndexNew`; copy it from `src/cosmos/Board.fixture.tsx`.
+A list with columns puts a `Grid` inside an `IndexGroup`, and its row opens the record in a `Peek` beside it. The canvas's board is `IndexPage` with `bar` (a `PageBar`; `head` then holds the `LeadRow` of `Figure`s, `IndexSearch` and a `LeadSentence` with its `LeadLegend`), `IndexFilters look="bar"`, `IndexGroup look="board"` (five rows, then a blue `moreLabel` fold) and `IndexRow`s with an `IndexTile` and `IndexNew`.
 
 The shared parts, which the layouts already render; reach for them only to build a layout:
 
@@ -78,7 +78,7 @@ Not: abstract nouns in a question, a variant note or a summary of variants ("pro
 - Variants are typed props with a closed set, written with `cva` in the component file: `Tag tone="warning"`, `Plate variant="raised" padding="sm"`. A new look is a new variant there, never classes at the call site.
 - `className` on a primitive places it: margin, width and height, position, flex or grid placement. Colour, padding, radius, type and shadow are props.
 - Tokens are read through Tailwind classes (`bg-card`, `text-ink-2`, `rounded-control`) or `var()` in CSS modules. `src/styles/foundations.css` is the list; its `@theme` resets Tailwind's, so a class names a foundations value or does not compile.
-- Type sizes and faces are `DESIGN.md` rule 7. In code: `ReadPage` (or `DetailPage` without `side`) sets its column at `text-read` and keeps rows at `text-body`; a display title reads its size's `--text-*--letter-spacing` and `--text-*--line-height`, not `--tracking-display`; `h1`, `h2`, `.font-display` and any rule that sets `var(--font-display)` also set `font-variant-numeric: normal` and `word-spacing: var(--word-spacing-display)`. The drift audit checks both, `scripts/display-face.test.mjs` checks Cal Sans is never set below 15px in the stylesheets, and `tests/type-faces.next.spec.ts` checks the rendered pages.
+- Type sizes and faces are `DESIGN.md` rule 7. In code: `ReadPage` (or `DetailPage` without `side`) sets its column at `text-read` and keeps rows at `text-body`; a display title reads its size's `--text-*--letter-spacing` and `--text-*--line-height`, not `--tracking-display`; `h1`, `h2`, `.font-display` and any rule that sets `var(--font-display)` also set `font-variant-numeric: normal` and `word-spacing: var(--word-spacing-display)`. The drift audit checks both.
 - A value used in one place that is not a design decision (a map marker's size, a layout offset) is a literal or a local custom property in that module, never a new foundation token.
 
 ## Rules

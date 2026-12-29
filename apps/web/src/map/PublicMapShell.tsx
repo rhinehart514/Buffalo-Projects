@@ -692,7 +692,7 @@ function Inspector({
     (item.kind === "job" ? item.facts[1] : item.facts[0]) ?? item.locationLabel;
   const locationName =
     placementCount > 1
-      ? `${placementCount} mapped ${item.kind === "job" ? "job geographies" : "locations"}`
+      ? `${placementCount} places on the map`
       : (primaryGeometry?.label ?? item.locationLabel);
   const sourceSummary =
     item.sources && item.sources.length > 1
@@ -1602,6 +1602,7 @@ export function PublicMapShell({
       as="div"
       className={cn(styles["shell"], "bp-system")}
       data-bp-map-shell
+      data-page-sheet=""
       data-lens={activeLens}
       data-display={displayMode}
       data-hydrated={hydrated ? "true" : undefined}

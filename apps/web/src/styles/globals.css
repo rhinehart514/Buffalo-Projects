@@ -81,19 +81,13 @@
     text-wrap: balance;
   }
 
-  /* Cal Sans carries page and section titles; smaller headings are row
-     titles and read in Geist. */
-  h1,
-  h2 {
-    @apply font-display font-medium;
-  }
-
   h1 {
-    @apply text-page md:text-hero;
+    @apply text-page;
   }
 
   h2 {
-    @apply text-page;
+    @apply text-heading;
+    letter-spacing: var(--tracking-display);
   }
 
   h3,
@@ -195,17 +189,14 @@
 
   code {
     @apply rounded-control bg-well px-1.5 py-0.5 font-sans text-body;
-    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   pre {
     @apply overflow-x-auto rounded-well bg-well p-4 text-body;
-    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 
   pre code {
     @apply bg-transparent p-0;
-    box-shadow: none;
   }
 }
 
@@ -317,7 +308,11 @@
 }
 
 /* Peek putting its record in the address is not a move between pages: the
-   page holds still and Peek draws its own motion (ProjectsTable). */
+   page holds still and Peek draws its own motion (ProjectsTable). The whole
+   app is one screen that moves by itself, so the page never fades over it. */
+:root:has(#whole)::view-transition-group(*),
+:root:has(#whole)::view-transition-old(*),
+:root:has(#whole)::view-transition-new(*),
 :root[data-peek-address]::view-transition-group(*),
 :root[data-peek-address]::view-transition-old(*),
 :root[data-peek-address]::view-transition-new(*) {
@@ -336,54 +331,32 @@
   animation: bp-route-enter var(--duration-settle) var(--ease-out) both;
 }
 
-/* The shell holds still across every move, Linear's way: the sidebar and
-   the phone bar are captured on their own and drawn new at once, so they
+/* The shell holds still across every move, Linear's way: the bar and the
+   box at the foot are captured on their own and drawn new at once, so they
    never fade or lift with the page, even between page groups that mount
-   the shell anew. The page bar keeps its place while its words cross-fade
-   and only the page under it rises. */
-[data-public-sidebar] {
-  view-transition-name: bp-shell-side;
+   the shell anew. */
+[data-ask-bar] {
+  view-transition-name: bp-shell-ask;
 }
 
 [data-public-bar] {
   view-transition-name: bp-shell-bar;
 }
 
-[data-page-bar] {
-  view-transition-name: bp-page-bar;
-}
-
-::view-transition-group(bp-shell-side),
-::view-transition-group(bp-shell-bar),
-::view-transition-group(bp-page-bar) {
+::view-transition-group(bp-shell-ask),
+::view-transition-group(bp-shell-bar) {
   animation: none;
   z-index: 2;
 }
 
-/* The page bar paints its white edge to edge with a 100vmax shadow that the
-   pane clips. Its snapshot keeps that shadow but floats above the pane, so
-   unclipped it laid a white band over the sidebar's brand for the length of
-   every move: the shell looked dimmed. Its own box is all it may draw. */
-::view-transition-group(bp-page-bar) {
-  overflow: clip;
-}
-
-::view-transition-old(bp-shell-side),
+::view-transition-old(bp-shell-ask),
 ::view-transition-old(bp-shell-bar) {
   display: none;
 }
 
-::view-transition-new(bp-shell-side),
+::view-transition-new(bp-shell-ask),
 ::view-transition-new(bp-shell-bar) {
   animation: none;
-}
-
-::view-transition-old(bp-page-bar) {
-  animation: bp-route-exit var(--duration-exit) var(--ease-exit) both;
-}
-
-::view-transition-new(bp-page-bar) {
-  animation: bp-page-fade var(--duration-settle) var(--ease-out) both;
 }
 
 /* Clicks during a move reach the page instead of the overlay. */

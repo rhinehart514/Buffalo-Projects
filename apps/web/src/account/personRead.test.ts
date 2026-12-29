@@ -26,6 +26,7 @@ describe("what a person's agent reads about them", () => {
   it("is an allowlist: name, handle, one line, nights and interests, and no id or email", () => {
     const read = personRead({
       site: SITE,
+      making: [],
       builder: { name: "Ana Reyes", handle: "ana", bio: "Building Koda" },
       upcoming: [mark("2026-12-22", "Koda")],
       past: ["11", "10", "09", "08", "07", "06"].map((day) =>
@@ -85,6 +86,7 @@ describe("what a person's agent reads about them", () => {
         upcoming: [],
         past: [],
         interests: [],
+        making: [],
       }).profile,
     ).toBeNull();
   });

@@ -25,7 +25,7 @@ import {
   revokeAgentKey,
   verifyAgentKey,
 } from "@/projectRecord/store";
-import { markOf } from "@/week/news";
+import { markOf } from "@/lib/markOf";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { DAY_MS } from "@/time/duration";
 

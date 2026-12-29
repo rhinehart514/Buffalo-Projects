@@ -1,13 +1,23 @@
 import { z } from "zod";
 
 import { savedWatchSchema } from "./changedSinceSaved";
+import { KEYED_KINDS } from "./openingSaves";
 
 import { missingListingSchema } from "@/listings/missing";
+import { openingKeySchema } from "@/openings/contracts";
 
 export const mapIdentity = z.string().regex(/^[a-z0-9][a-z0-9:.-]{1,180}$/u);
+/** A page's or map item's id, or an opening's key, which may hold capitals. */
+export const savedId = z.union([mapIdentity, openingKeySchema]);
 /** How many saves one request takes. */
 export const SAVED_BATCH = 100;
-export const savedKind = z.enum(["job", "event", "venue", "funding"]);
+export const savedKind = z.enum([
+  "job",
+  "event",
+  "venue",
+  "funding",
+  ...KEYED_KINDS,
+]);
 /** What a saved thing's source says of it on this read. */
 export const savedNowSchema = z.object({
   id: z.string(),
@@ -50,11 +60,11 @@ export const savedOpportunitySchema = z.object({
   missing: missingListingSchema.nullable().optional(),
 });
 export const nextStepMutationSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("save"), id: mapIdentity }),
+  z.object({ action: z.literal("save"), id: savedId }),
   z.object({
     action: z.literal("import-saves"),
     ids: z
-      .array(mapIdentity)
+      .array(savedId)
       .min(1)
       .max(SAVED_BATCH)
       .refine(
@@ -62,7 +72,7 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
         "Save IDs must be unique",
       ),
   }),
-  z.object({ action: z.literal("remove"), id: mapIdentity }),
+  z.object({ action: z.literal("remove"), id: savedId }),
   // Undo of a remove: the record as it was read, so its saved time and
   // remembered facts come back with it.
   z.object({
@@ -70,7 +80,7 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
     item: savedOpportunitySchema
       .omit({ changed: true, now: true, missing: true })
       .extend({
-        id: mapIdentity,
+        id: savedId,
         title: z.string().max(400),
         summary: z.string().max(4000),
       }),
@@ -78,7 +88,7 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
 ]);
 /** Ids kept on a device, asked of the public record without an account. */
 export const savedLookupSchema = z.object({
-  ids: z.array(mapIdentity).max(SAVED_BATCH),
+  ids: z.array(savedId).max(SAVED_BATCH),
 });
 export const savedLookupResultSchema = z.object({
   items: z.array(savedNowSchema),

@@ -56,12 +56,6 @@ import {
 import {
   AgentPresence,
   BrandMark,
-  ChartActions,
-  ChartFold,
-  ChartGroup,
-  ChartRow,
-  ChartRowSpan,
-  ChartTable,
   EmptySlot,
   FigureGrid,
   RowHead,
@@ -82,6 +76,7 @@ import { Icon } from "@/components/ui/Icon";
 import { initials } from "@/components/ui/initials";
 import { Key } from "@/components/ui/Key";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { CaretRight } from "@/icons";
 import {
   agentMark,
   FILLS_PROJECT,
@@ -99,11 +94,11 @@ import type { ProjectReadings } from "@/projectRecord/readings";
 import type { MyTeam } from "@/teams/client";
 
 /*
- * The signed-in home's body (the dense board): the room across every
- * project in view, then one 36px row per project under its Stage, its cells
- * small charts and counts of our own measures, one crosshair through the
- * charts. A row opens Peek beside the table, and its last cell holds its own
- * actions. Built from components/patterns/Instrument, Chart and Cells.
+ * The signed-in home's body: the room across every project in view, then a
+ * tile per project under its Stage, with its twelve weeks and what our own
+ * measures say of it, one crosshair through the charts. A tile opens Peek
+ * beside the board, and holds its own actions.
+ * Built from components/patterns/Instrument, Chart and Cells.
  */
 
 /** Furthest along first: what is paid for sits at the top of the room. */
@@ -632,13 +627,10 @@ function Table({
       onBackBurner,
       onTeam,
     };
-    return phone ? (
-      <PhoneRow key={item.project.id} {...shared} />
-    ) : (
-      <Row
+    return (
+      <Tile
         key={item.project.id}
         {...shared}
-        index={order.indexOf(item)}
         selected={item.project.id === open}
         active={item.project.id === active}
       />
@@ -658,30 +650,24 @@ function Table({
     const toggle = () => setUnfolded((held) => toggled(held, key));
     return (
       <>
-        {phone ? (
-          <li className={styles["phoneFold"]}>
-            <Button
-              variant="ghost"
-              size="lg"
-              className={styles["phoneFoldButton"]}
-              aria-expanded={isOpen}
-              onClick={toggle}
-            >
-              {label}
-            </Button>
-            {isOpen || !strips ? null : (
-              <div className={styles["phoneFoldStrips"]}>{strips}</div>
-            )}
-          </li>
-        ) : (
-          <ChartFold
-            label={label}
-            span={columns.length + 1}
-            open={isOpen}
-            onToggle={toggle}
-            strips={strips}
-          />
-        )}
+        <li className={styles["fold"]}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={isOpen}
+            onClick={toggle}
+          >
+            <CaretRight
+              size={12}
+              aria-hidden="true"
+              className={styles["caret"]}
+            />
+            {label}
+          </Button>
+          {isOpen || !strips ? null : (
+            <div className={styles["foldStrips"]}>{strips}</div>
+          )}
+        </li>
         {isOpen ? rows.map((row) => rowOfItem(row.item, true)) : null}
       </>
     );
@@ -695,7 +681,7 @@ function Table({
           <span className={styles["foldName"]}>
             {shownName(item.project.name)}
           </span>
-          <BoardCell column="weeks" item={item} r={r} />
+          <BoardCell column="weeks" item={item} r={r} height={20} />
         </span>
       ) : null;
     });
@@ -705,22 +691,23 @@ function Table({
     const glyph = <StageIcon stage={group.stage} size={14} />;
     return (
       <Fragment key={group.stage}>
-        {phone ? (
-          <li className={styles["phoneStage"]}>
+        <li className={styles["stage"]}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={isOpen}
+            onClick={() => toggleStage(group.stage)}
+          >
             {glyph}
-            <span>{word}</span>
-            <span className={styles["phoneStageCount"]}>{group.count}</span>
-          </li>
-        ) : (
-          <ChartGroup
-            label={word}
-            glyph={glyph}
-            count={group.count}
-            span={columns.length + 2}
-            open={isOpen}
-            onToggle={() => toggleStage(group.stage)}
-          />
-        )}
+            {word}
+            <span className={styles["stageCount"]}>{group.count}</span>
+            <CaretRight
+              size={12}
+              aria-hidden="true"
+              className={styles["caret"]}
+            />
+          </Button>
+        </li>
         {isOpen ? (
           <>
             {group.shown.map((row) => rowOfItem(row.item, false))}
@@ -833,20 +820,10 @@ function Table({
             phone={phone}
           />
         )
-      ) : phone ? (
-        <ul className={styles["phoneRows"]} aria-label="Your projects">
+      ) : (
+        <ul className={styles["tiles"]} aria-label="Your projects">
           {stages}
         </ul>
-      ) : (
-        <ChartTable
-          caption="Your projects by Stage over twelve weeks, from what each is connected to"
-          head="Project"
-          columns={columns}
-          dense
-          actions
-        >
-          {stages}
-        </ChartTable>
       )}
       {handing ? (
         <RowHandOff
@@ -926,61 +903,64 @@ function menuOf({
   );
 }
 
-/** One project's row: its head, then a cell per column. */
-const Row = memo(function Row({
-  index,
+/**
+ * One project's tile: its head, its twelve weeks, then what else is known
+ * under a label each. Its name is the link, and covers the whole tile.
+ */
+const Tile = memo(function Tile({
   selected,
   active,
   ...row
 }: RowProps & {
-  readonly index: number;
   readonly selected: boolean;
   readonly active: boolean;
 }) {
   const { item, r, loading, mark, present, when, columns } = row;
   const onOpen = () => row.onOpen(item);
   return (
-    <ChartRow
-      rowId={item.project.id}
-      index={index}
-      quiet={Boolean(r?.quiet)}
-      selected={selected}
-      active={active}
-      arrived={Boolean(mark)}
-      onOpen={onOpen}
-      head={
+    <li
+      className={styles["tile"]}
+      data-row={item.project.id}
+      data-quiet={r?.quiet ? "" : undefined}
+      data-selected={selected ? "" : undefined}
+      data-active={active ? "" : undefined}
+      data-arrived={mark ? "" : undefined}
+      ref={(node) => {
+        if (node && active) {
+          node.scrollIntoView({ block: "nearest" });
+        }
+      }}
+    >
+      <div className={styles["tileHead"]}>
         <ProjectHead
           item={item}
           r={r}
           mark={mark}
           present={present}
           onOpen={onOpen}
-          link
         />
-      }
-    >
+        {menuOf(row)}
+      </div>
       {loading ? (
-        columns.map((column) => (
-          <td key={column.key}>
-            <Skeleton variant="text" />
-          </td>
-        ))
+        <Skeleton variant="block" />
       ) : r && countsAnything(r) ? (
-        columns.map((column) => (
-          <td key={column.key} className={styles["cell"]}>
-            <BoardCell column={column.key} item={item} r={r} when={when} />
-          </td>
-        ))
+        <dl className={styles["cells"]}>
+          {columns.map((column) => (
+            <div key={column.key} data-cell={column.key}>
+              <dt>{column.label}</dt>
+              <dd>
+                <BoardCell column={column.key} item={item} r={r} when={when} />
+              </dd>
+            </div>
+          ))}
+        </dl>
       ) : (
-        <ChartRowSpan span={columns.length}>
-          <RowNote
-            words={r?.connected.length ? NOTHING_COUNTS : NOTHING_CONNECTED}
-            owned={item.role === "owner"}
-          />
-        </ChartRowSpan>
+        <RowNote
+          words={r?.connected.length ? NOTHING_COUNTS : NOTHING_CONNECTED}
+          owned={item.role === "owner"}
+        />
       )}
-      <ChartActions>{menuOf(row)}</ChartActions>
-    </ChartRow>
+    </li>
   );
 });
 
@@ -1069,32 +1049,26 @@ function ProjectHead({
   mark,
   present,
   onOpen,
-  link = false,
 }: {
   item: YourProject;
   r: ProjectReadings | undefined;
-  mark?: string | null;
+  mark: string | null;
   present: boolean;
-  onOpen?: () => void;
-  link?: boolean;
+  onOpen: () => void;
 }) {
   const whose = whoseWords(item, true);
   const shown = shownName(item.project.name);
-  const name = link ? (
+  const name = (
     <Link
       href={item.project.path}
       className={styles["open"]}
       onClick={(event) => {
         event.stopPropagation();
-        if (onOpen) {
-          peekInstead(event, onOpen);
-        }
+        peekInstead(event, onOpen);
       }}
     >
       {shown}
     </Link>
-  ) : (
-    shown
   );
   return (
     <RowHead
@@ -1108,14 +1082,12 @@ function ProjectHead({
             <FacePile people={facesOf(item).slice(1)} />
           ) : null}
           {mark ? <SinceMark since={mark} /> : null}
-          {link ? (
-            <SharingChip
-              projectId={item.project.id}
-              name={item.project.name}
-              onlyShared
-              brief
-            />
-          ) : null}
+          <SharingChip
+            projectId={item.project.id}
+            name={item.project.name}
+            onlyShared
+            brief
+          />
         </span>
       }
       presence={present ? presenceOf(r) : null}
@@ -1134,54 +1106,6 @@ function ProjectHead({
     />
   );
 }
-
-/** What a phone row keeps, under the name. */
-const PHONE_COLUMNS = new Set(["latest", "shipped", "funding", "goal"]);
-
-/** A phone's row: the head (opens Peek), then its cells as labelled lines. */
-const PhoneRow = memo(function PhoneRow(row: RowProps) {
-  const { item, r, loading, mark, present, when, columns } = row;
-  return (
-    <li data-row={item.project.id} data-quiet={r?.quiet ? "" : undefined}>
-      <div className={styles["phoneHead"]}>
-        <Link
-          href={item.project.path}
-          className={styles["phoneOpen"]}
-          onClick={(event) => peekInstead(event, () => row.onOpen(item))}
-        >
-          <ProjectHead item={item} r={r} mark={mark} present={present} />
-        </Link>
-        {menuOf(row)}
-      </div>
-      {loading ? (
-        <Skeleton variant="block" />
-      ) : !r || !countsAnything(r) ? (
-        <RowNote
-          words={r?.connected.length ? NOTHING_COUNTS : NOTHING_CONNECTED}
-          owned={item.role === "owner"}
-        />
-      ) : (
-        <dl className={styles["phoneCells"]}>
-          {columns
-            .filter((column) => PHONE_COLUMNS.has(column.key))
-            .map((column) => (
-              <div key={column.key}>
-                <dt>{column.label}</dt>
-                <dd>
-                  <BoardCell
-                    column={column.key}
-                    item={item}
-                    r={r}
-                    when={when}
-                  />
-                </dd>
-              </div>
-            ))}
-        </dl>
-      )}
-    </li>
-  );
-});
 
 /* ---------- Peek ---------- */
 

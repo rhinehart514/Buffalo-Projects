@@ -1,102 +1,39 @@
-/* A builder's first sitting: one column on the gutter, the
-   project set large, its Stage as a track of five lines that fill as
-   sources prove them, and one question under it. */
+/* The one thing to do next on a project nothing has been read from yet: the
+   same card home leads with, its button the only blue. */
 
 .step {
   display: grid;
-  gap: calc(var(--spacing) * 6);
+  align-content: start;
+  gap: calc(var(--spacing) * 5);
   width: 100%;
-  max-width: var(--container-modal);
-  padding-block: calc(var(--spacing) * 10) 0;
+  max-width: 560px;
+  padding: calc(var(--spacing) * 7) calc(var(--spacing) * 6);
+  border-radius: var(--radius-stage);
+  background: var(--color-card);
 }
 
-.kept {
-  margin: 0 0 calc(var(--spacing) * -4);
-  color: var(--color-ink-3);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-}
-
-.name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
-  font-size: var(--text-hero);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--text-hero--line-height);
-  letter-spacing: var(--text-hero--letter-spacing);
-  overflow-wrap: anywhere;
-}
-
-/* Five equal lines; a reached Stage's line fills left to right, one after
-   another, when the page first shows it and whenever a source moves it. */
-.track {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.track li {
+.lead {
   display: grid;
   gap: calc(var(--spacing) * 2);
 }
 
-.bar {
-  position: relative;
-  display: block;
-  height: calc(var(--spacing) * 1);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-well);
-}
-
-.bar::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--color-live);
-  content: "";
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-settle) var(--ease-out);
-  transition-delay: calc(var(--i) * var(--duration-micro));
-}
-
-.track li[data-on] .bar::after {
-  transform: scaleX(1);
-
-  @starting-style {
-    transform: scaleX(0);
-  }
-}
-
-.word {
-  color: var(--color-ink-3);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-  transition: color var(--duration-settle) var(--ease-out);
-  transition-delay: calc(var(--i) * var(--duration-micro));
-}
-
-.track li[data-on] .word {
-  color: var(--color-ink);
-}
-
-.ask {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
-  margin-top: calc(var(--spacing) * 4);
-}
-
-.question {
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
   margin: 0;
-  font-family: var(--font-display);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.question,
+.verdict {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);
@@ -105,9 +42,9 @@
 
 .quiet {
   margin: 0;
-  color: var(--color-ink-3);
-  font-size: var(--text-meta);
-  line-height: var(--text-body--line-height);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 /* What the source proved, said once, rising into place. */
@@ -115,7 +52,6 @@
   display: grid;
   justify-items: start;
   gap: calc(var(--spacing) * 3);
-  margin-top: calc(var(--spacing) * 4);
   opacity: 1;
   transform: none;
   transition:
@@ -128,20 +64,7 @@
   }
 }
 
-.verdict {
-  margin: 0;
-  font-family: var(--font-display);
-  font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
-  font-size: var(--text-hero);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--text-hero--line-height);
-  letter-spacing: var(--text-hero--letter-spacing);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .bar::after,
-  .word,
   .landed {
     transition: none;
   }
@@ -149,6 +72,6 @@
 
 @media (max-width: 639px) {
   .step {
-    padding-top: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 5);
   }
 }

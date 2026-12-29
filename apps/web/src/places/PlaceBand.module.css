@@ -1,38 +1,25 @@
-/* A place's photo across the page: low on a list, taller on a record. Its
-   credit is on /legal/credits, not under it. */
+/* A place's photo on a record's cover, beside its name. Its credit is on
+   /legal/credits, not under it. */
 .band {
   position: relative;
-  margin: 0 0 calc(var(--spacing) * 6);
+  margin: 0;
 }
 /* Only the picture itself: a logo in `.mark` keeps its own size and fit. */
 .band > img {
   display: block;
   width: 100%;
-  height: clamp(112px, 12vw, 176px);
-  background: var(--color-canvas);
+  height: clamp(168px, 20vw, 320px);
+  border-radius: var(--radius-pane);
+  background: var(--color-well);
   object-fit: cover;
 }
-/* Home's photo: the elevators stand whole, low enough that the start and
-   what is next up share the first screen with it. */
-.band[data-size="hero"] > img {
-  height: clamp(132px, 15vw, 280px);
-}
-.band[data-size="cover"] > img {
-  height: clamp(160px, 18vw, 260px);
-  background: var(--color-well);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-}
-/* The logo sits wholly on the picture's lower left, so no band is left under
-   the picture for it. A white tile with its own hairline and a white ring
-   reads as an object on the photo, not a hole in it. */
+/* The logo sits wholly on the picture's lower left, on a white tile, so it
+   reads as an object on the photo and not a hole in it. */
 .mark {
   position: absolute;
-  left: var(--page-gutter);
+  left: calc(var(--spacing) * 4);
   bottom: calc(var(--spacing) * 4);
 }
 .mark [data-slot="mark"] {
-  background: var(--color-card);
-  box-shadow:
-    inset 0 0 0 1px var(--color-line),
-    0 0 0 3px var(--color-canvas);
+  background: var(--color-raised);
 }

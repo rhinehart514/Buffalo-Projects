@@ -75,11 +75,11 @@ describe("public tools/list", () => {
       body.result.tools;
     expect(tools.length).toBeGreaterThan(15);
     // Agents load the whole list every turn: keep it inside a small budget.
-    expect(text.length).toBeLessThan(60_000);
+    expect(text.length).toBeLessThan(34_000);
     expect(text).not.toContain("[02468][048]");
     expect(text).not.toContain('"$schema"');
     const search = tools.find((tool) => tool.name === "search_jobs");
-    expect(JSON.stringify(search?.inputSchema)).toContain("in plain language");
+    expect(JSON.stringify(search?.inputSchema)).toContain("In plain language");
   });
 });
 
@@ -190,8 +190,8 @@ describe("the keyed tools/list", () => {
     expect(Object.keys(search.outputSchema!.properties ?? {})).toContain(
       "jobs",
     );
-    // 76K on 12/22, once limits, ids and output checks stopped repeating themselves.
-    expect(text.length).toBeLessThan(80_000);
+    // 54K on 12/27, a third less to read than the day before (docs/mcp.md, Evals).
+    expect(text.length).toBeLessThan(58_000);
     const call = await signedInMcp(
       new Request("https://buffaloprojects.com/mcp", {
         method: "POST",
@@ -276,7 +276,7 @@ describe("shallowOutputSchema", () => {
 });
 
 describe("a field that may be null", () => {
-  it("says so in its type, with its own description, unless it is one of a list", () => {
+  it("says so in its type", () => {
     const nullable = (value: {
       type: string;
       format?: string;
@@ -308,13 +308,75 @@ describe("a field that may be null", () => {
       JSON.parse(leanToolListBody(body)).result.tools[0].outputSchema
         .properties,
     ).toEqual({
-      day: {
-        type: ["string", "null"],
-        format: "date",
-        description: "The day.",
-      },
+      day: { type: ["string", "null"] },
       place: { type: ["object", "null"] },
-      kind: nullable({ type: "string", enum: ["job"] }),
+      kind: nullable({ type: "string" }),
     });
+  });
+});
+
+describe("an input", () => {
+  const inputSchema = z.toJSONSchema(
+    z.strictObject({
+      id: z
+        .string()
+        .max(128)
+        .regex(/^[A-Za-z0-9_-]+$/u),
+      ask: z.string().min(1).max(200),
+      body: z.string().max(4000),
+      steps: z.array(z.string()).min(1).max(5),
+      many: z.number().int().min(1).max(500),
+      off: z.boolean().default(false),
+      to: z.discriminatedUnion("kind", [
+        z.strictObject({ kind: z.literal("person"), id: z.string() }),
+        z.strictObject({
+          kind: z.literal("link"),
+          name: z.string(),
+          id: z.string().optional(),
+        }),
+      ]),
+    }),
+    { io: "input" },
+  );
+
+  const listed = (readOnlyHint: boolean) =>
+    JSON.parse(
+      leanToolListBody(
+        JSON.stringify({
+          result: {
+            tools: [{ name: "a", annotations: { readOnlyHint }, inputSchema }],
+          },
+        }),
+      ),
+    ).result.tools[0].inputSchema;
+
+  it("drops checks an agent can't act on, and keeps the lengths it writes to", () => {
+    expect(listed(false)).toEqual({
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        ask: { type: "string", maxLength: 200 },
+        body: { type: "string" },
+        steps: { type: "array", items: { type: "string" }, maxItems: 5 },
+        many: { type: "integer" },
+        off: { type: "boolean" },
+        to: {
+          type: "object",
+          properties: {
+            kind: { type: "string", enum: ["person", "link"] },
+            id: { type: "string" },
+            name: { type: "string" },
+          },
+          required: ["kind"],
+        },
+      },
+      required: ["id", "ask", "body", "steps", "many", "to"],
+    });
+  });
+
+  it("keeps no lengths on a tool that only reads", () => {
+    const { ask, steps } = listed(true).properties;
+    expect(ask).toEqual({ type: "string" });
+    expect(steps).toEqual({ type: "array", items: { type: "string" } });
   });
 });

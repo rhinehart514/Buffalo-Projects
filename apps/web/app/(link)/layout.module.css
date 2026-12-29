@@ -1,0 +1,21 @@
+/* The site's white page with nothing else on it (layout.tsx). */
+.frame {
+  --layout-nav-offset: 0px;
+
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  background: var(--color-canvas);
+}
+
+.frame main,
+.frame main :has([data-page-sheet]) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.frame main:not(:has([data-page-sheet])) {
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+}

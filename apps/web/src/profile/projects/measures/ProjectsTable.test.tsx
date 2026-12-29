@@ -100,6 +100,12 @@ it("shows each project's agent help as the share of commits an agent co-wrote", 
   expect(none.sub).toBe("no commits in 12 weeks");
 });
 
+/** A tile's label by its first words. */
+const label = (words: string) =>
+  screen
+    .queryAllByRole("term")
+    .find((node) => node.textContent?.startsWith(words));
+
 it("sends Connect a source to Sources, and says where the room stands by Stage", () => {
   render(
     <AppRouterContext.Provider value={router}>
@@ -164,7 +170,7 @@ it("walks Peek with the arrows, keeps one history entry, and Esc returns focus t
   expect(window.location.pathname).toBe("/b/ada/p2");
   // Walking replaced the entry it pushed: one Back leaves Peek.
   expect(window.history.length).toBe(start + 1);
-  const row = screen.getByRole("link", { name: "Second" }).closest("tr");
+  const row = screen.getByRole("link", { name: "Second" }).closest("li");
   expect(row).toHaveAttribute("data-selected");
 
   await user.keyboard("{Escape}");
@@ -233,7 +239,7 @@ it("says once per row that nothing is connected, or that nothing counts work yet
   ).toHaveLength(2);
 });
 
-it("reads as a dense board that says who sees it", () => {
+it("labels what each tile says, and says who sees it", () => {
   render(
     <AppRouterContext.Provider value={router}>
       <ProjectsTable
@@ -243,17 +249,19 @@ it("reads as a dense board that says who sees it", () => {
       />
     </AppRouterContext.Provider>,
   );
-  for (const name of ["12 weeks", "Latest", "Live", "Next Stage"]) {
-    expect(
-      screen.getByRole("columnheader", { name: new RegExp(name, "u") }),
-    ).toBeInTheDocument();
+  for (const name of [
+    "Last 12 weeks",
+    "Latest",
+    "Went live",
+    "To the next Stage",
+  ]) {
+    expect(label(name)).toBeInTheDocument();
   }
   // A column a source feeds waits for that source; the newest evidence reads.
-  for (const name of [/People/u, /Sales/u, /Funding/u, /Pace/u]) {
-    expect(screen.queryByRole("columnheader", { name })).toBeNull();
+  for (const name of ["People", "Days with sales", "Money", "Pace", "Health"]) {
+    expect(label(name)).toBeUndefined();
   }
   expect(screen.getByText("A commit")).toBeInTheDocument();
-  expect(screen.queryByRole("columnheader", { name: /Health/u })).toBeNull();
   // A repo is linked; a commit read from it is the step still open.
   expect(screen.getByLabelText("0 of 2 toward Live")).toBeInTheDocument();
   expect(screen.getByText(/Only you/u)).toBeInTheDocument();
@@ -294,10 +302,8 @@ it("adds Sales once a project in view has a payments source, and folds the ones 
       />
     </AppRouterContext.Provider>,
   );
-  expect(
-    screen.getByRole("columnheader", { name: /Sales/u }),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("columnheader", { name: /People/u })).toBeNull();
+  expect(label("Days with sales")).toBeInTheDocument();
+  expect(label("People")).toBeUndefined();
   // Named by its repository's address, it reads as the repository.
   expect(screen.getByRole("link", { name: "koda" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "An idea" })).toBeNull();

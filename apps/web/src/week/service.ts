@@ -103,7 +103,13 @@ export function savedChange(item: SavedNowRead): WeekSavedChange | null {
         seenAt: item.missing.seenAt,
         now: [],
       }
-    : { ...saved, change: "gone", now: [] };
+    : {
+        ...saved,
+        change: "gone",
+        // An opening says whether its day passed or it was taken off.
+        changed: item.changed.length ? item.changed : undefined,
+        now: [],
+      };
 }
 
 /**

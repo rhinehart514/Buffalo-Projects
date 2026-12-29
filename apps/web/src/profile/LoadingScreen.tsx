@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 import styles from "./Instrument.module.css";
-import { Standby } from "./Standby";
+
+import { RocketMark } from "@/icons";
 
 /**
  * What every signed-in page shows while it waits for who is signed in or for
@@ -17,17 +18,17 @@ export function LoadingScreen({
   children?: ReactNode;
 }) {
   return (
-    <div className={styles["screen"]} data-instrument="">
+    <div
+      className={styles["screen"]}
+      data-instrument=""
+      data-waiting={children ? undefined : ""}
+    >
       <main id="main-content">
         {children ?? (
           <>
-            <Standby status="loading" what={what} />
-            {/* The shape of what is coming, so the wait is never a blank field. */}
-            <div className={styles["waitRows"]} aria-hidden>
-              <span />
-              <span />
-              <span />
-              <span />
+            <div className={styles["waitMark"]} role="status">
+              <RocketMark s={44} />
+              <span className="sr-only">Loading {what}</span>
             </div>
           </>
         )}

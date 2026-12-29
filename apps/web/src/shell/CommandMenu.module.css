@@ -82,6 +82,14 @@
   white-space: nowrap;
 }
 
+/* How much is there, or what the row does with your words. */
+.count {
+  flex: none;
+  color: var(--color-ink-3);
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Enter shows only on the row it would run. */
 .enter {
   flex: none;

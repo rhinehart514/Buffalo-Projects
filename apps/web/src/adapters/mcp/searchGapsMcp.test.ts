@@ -5,21 +5,17 @@ import { z } from "zod";
 
 import { describePublicMcp } from "./manifest";
 import { createPublicMcpServer } from "./publicServer";
-import { SEARCH_GAPS_TOOL } from "./searchGapsMcp";
 import { PUBLIC_MCP_TOOLS } from "./serverCard";
 
 import { GET } from "../../../app/api/search-gaps/route";
 import sitemap from "../../../app/sitemap";
 
 import { agentSearches } from "@/demand/agentSearches";
+import { listSearchGaps } from "@/demand/capability";
 import { DEMAND_REPORT_PATH } from "@/demand/aggregate";
 import type { DemandReport } from "@/demand/contracts";
 import { OTHER_TERM } from "@/demand/lookedFor";
-import {
-  SEARCH_GAPS_PATH,
-  SearchGapsSchema,
-  searchGapsOptions,
-} from "@/demand/publicGaps";
+import { SEARCH_GAPS_PATH, SearchGapsSchema } from "@/demand/publicGaps";
 import { adminDb } from "@/services/firebaseAdmin";
 import { signedInMcp } from "@/test/signedInMcp";
 
@@ -102,15 +98,13 @@ describe("list_search_gaps", () => {
 
     const names = await toolNames();
     expect(names).toContain("search_jobs");
-    expect(names).not.toContain(SEARCH_GAPS_TOOL);
-    expect(PUBLIC_MCP_TOOLS).not.toContain(SEARCH_GAPS_TOOL);
-    const manifest = await describePublicMcp(() =>
-      createPublicMcpServer({ searchGaps: searchGapsOptions() }),
-    );
-    expect(JSON.stringify(manifest)).not.toContain(SEARCH_GAPS_TOOL);
+    expect(names).not.toContain(listSearchGaps.name);
+    expect(PUBLIC_MCP_TOOLS).not.toContain(listSearchGaps.name);
+    const manifest = await describePublicMcp(() => createPublicMcpServer());
+    expect(JSON.stringify(manifest)).not.toContain(listSearchGaps.name);
 
     const called = await rpc("tools/call", {
-      name: SEARCH_GAPS_TOOL,
+      name: listSearchGaps.name,
       arguments: {},
     });
     expect(called.error ?? called.result?.isError).toBeTruthy();
@@ -126,9 +120,9 @@ describe("list_search_gaps", () => {
     vi.stubEnv("SEARCH_GAPS_OPEN", "1");
     const doc = stored(report);
 
-    expect(await toolNames()).toContain(SEARCH_GAPS_TOOL);
+    expect(await toolNames()).toContain(listSearchGaps.name);
     const called = await rpc("tools/call", {
-      name: SEARCH_GAPS_TOOL,
+      name: listSearchGaps.name,
       arguments: {},
     });
     expect(called.result?.isError).toBeFalsy();
@@ -142,7 +136,7 @@ describe("list_search_gaps", () => {
     expect(doc).toHaveBeenCalledWith(DEMAND_REPORT_PATH);
 
     const events = await rpc("tools/call", {
-      name: SEARCH_GAPS_TOOL,
+      name: listSearchGaps.name,
       arguments: { kind: "event" },
     });
     expect(

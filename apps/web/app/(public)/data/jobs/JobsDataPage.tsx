@@ -8,7 +8,7 @@ import { SourceQualityTable } from "./SourceQualityTable";
 
 import { CITATION_KIT_PATH } from "@/citations/kit";
 import { Link } from "@/components/common/Link";
-import { DetailHead, DetailPage } from "@/components/patterns/Detail";
+import { DetailPage } from "@/components/patterns/Detail";
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
@@ -74,7 +74,7 @@ const headCell = "px-3 py-2.5 font-normal";
 
 /**
  * The page's lead: today's headline figures, each with what it counts, in
- * Cal Sans so the numbers are what a reader sees first.
+ * large, so the numbers are what a reader sees first.
  */
 function Figures({ summary }: { summary: OpenJobsSummary }) {
   const { live, daysListed } = summary;
@@ -115,7 +115,7 @@ function Figures({ summary }: { summary: OpenJobsSummary }) {
             <dt className="text-control font-medium text-ink">
               {figure.label}
             </dt>
-            <dd className="order-first font-display text-number leading-tight text-ink">
+            <dd className="order-first text-number font-medium leading-tight text-ink">
               {figure.value}
             </dd>
             <dd className="text-meta leading-ui text-ink-2">{figure.note}</dd>
@@ -723,18 +723,16 @@ export function JobsDataPage({
         { label: "Buffalo Projects", href: "/" },
         { label: "Buffalo Jobs Data" },
       ]}
-    >
-      <article>
-        <DetailHead
-          title="Buffalo Jobs Data"
-          lede={
-            <>
-              Job postings from {number(live.employers)} employers’ career sites
-              in Buffalo and Western New York, read every day since{" "}
-              {formatBuffaloDate(history.since)}. Free to download and reuse.
-            </>
-          }
-        >
+      head={{
+        title: "Buffalo Jobs Data",
+        lede: (
+          <>
+            Job postings from {number(live.employers)} employers’ career sites
+            in Buffalo and Western New York, read every day since{" "}
+            {formatBuffaloDate(history.since)}. Free to download and reuse.
+          </>
+        ),
+        more: (
           <p className="text-control text-ink-2">
             Updated{" "}
             <time dateTime={summary.asOf}>
@@ -742,8 +740,10 @@ export function JobsDataPage({
             </time>{" "}
             · {number(history.postings)} WNY postings so far
           </p>
-        </DetailHead>
-
+        ),
+      }}
+    >
+      <article>
         <div className="space-y-16">
           <div className="space-y-10">
             <Figures summary={summary} />

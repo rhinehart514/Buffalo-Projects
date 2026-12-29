@@ -1,13 +1,13 @@
 // @vitest-environment node
 
 import type { JSONRPCRequest } from "@modelcontextprotocol/sdk/types.js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { describePublicMcp } from "./manifest";
 import { createPublicMcpServer } from "./publicServer";
 import { PUBLIC_MCP_TOOLS } from "./serverCard";
 
-import { publicFinds, type PublicFinds } from "@/inbox/findsRuntime";
+import type { PublicFinds } from "@/inbox/findsRuntime";
 import { createInboxStore } from "@/inbox/store";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { signedInMcp } from "@/test/signedInMcp";
@@ -65,13 +65,13 @@ const names = async (): Promise<string[]> =>
     (tool: { name: string }) => tool.name,
   );
 
+beforeEach(() => vi.stubEnv("BUFFALO_FINDS_ENABLED", "1"));
 afterEach(() => vi.unstubAllEnvs());
 
 describe("share_find", () => {
   it("is listed on /mcp only while its own gate is on", async () => {
     vi.stubEnv("BUFFALO_INBOX_ENABLED", "1");
     vi.stubEnv("BUFFALO_FINDS_ENABLED", "");
-    expect(publicFinds("ip:test")).toBeUndefined();
     expect(await names()).not.toContain("share_find");
     expect(PUBLIC_MCP_TOOLS).not.toContain("share_find");
 

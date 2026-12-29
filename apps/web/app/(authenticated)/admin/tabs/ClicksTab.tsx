@@ -82,7 +82,7 @@ export function ClicksTab() {
     <div className="min-w-0 font-sans">
       <div className="mb-8 grid gap-3">
         <p className="text-body text-ink-2 tabular-nums">
-          <span className="font-display text-title text-ink">
+          <span className="text-title font-medium text-ink">
             {report.total.toLocaleString("en-US")}
           </span>{" "}
           {report.total === 1 ? "click" : "clicks"} from {report.since} to{" "}

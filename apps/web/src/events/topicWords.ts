@@ -10,21 +10,27 @@ export const EVENT_TOPIC_WORDS: ReadonlyArray<
   readonly [RegExp, EventTopicSlug]
 > = [
   [
-    /\b(?:tech|technology|ai|developers?|coding|software|hackathons?|programming)\b/u,
+    /\b(?:tech|technology|ai|developers?|coders?|coding|software|hackathons?|hackers?|programming|programmers?)\b/u,
     "tech",
   ],
   [
-    /\b(?:startups?|founders?|entrepreneurs?|entrepreneurship|pitch)\b/u,
+    /\b(?:startups?|founders?|co-?founders?|entrepreneurs?|entrepreneurship|pitch)\b/u,
     "startups",
   ],
   [/\b(?:networking|mixers?)\b/u, "networking"],
   [/\b(?:workshops?|classes)\b/u, "workshops"],
-  [/\b(?:maker|makers|makerspace)\b/u, "maker"],
+  [/\b(?:maker|makers|makerspace|hands.on)\b/u, "maker"],
   [/\b(?:careers?|job fairs?|career fairs?)\b/u, "careers"],
   [/\b(?:small business|small businesses)\b/u, "small-business"],
-  [/\b(?:music|concerts?|live music)\b/u, "music"],
-  [/\b(?:arts?|culture|cultural)\b/u, "arts-culture"],
-  [/\b(?:family|kids|children)\b/u, "family"],
+  [
+    /\b(?:music|concerts?|live music|bands?|musicians?|drummers?|singers?|guitarists?|bassists?|jazz|karaoke|open mics?)\b/u,
+    "music",
+  ],
+  [
+    /\b(?:arts?|artists?|culture|cultural|galler(?:y|ies)|theat(?:er|re)|painters?)\b/u,
+    "arts-culture",
+  ],
+  [/\b(?:family|families|kids?|children|toddlers?)\b/u, "family"],
   [/\b(?:festivals?|fairs?)\b/u, "festivals"],
   [/\b(?:food|drinks?)\b/u, "food-drink"],
   [/\b(?:sports|outdoors?)\b/u, "sports"],

@@ -23,7 +23,8 @@ const page = () => {
   return { ...createPagePerson(reload), reload };
 };
 const isBlank = () => document.body.style.display === "none";
-const { doorEmail, doorSaid, addTo, fundingFit } = LEFT_IN_BROWSER;
+const { doorEmail, doorSaid, addTo, fundingFit, sellPlan, wholeApp } =
+  LEFT_IN_BROWSER;
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -173,6 +174,8 @@ describe("what a browser keeps across the load", () => {
     window.localStorage.setItem(doorEmail, "ana@example.test");
     window.localStorage.setItem(addTo, "anas-kiln");
     window.localStorage.setItem(fundingFit, '{"place":"buffalo"}');
+    window.localStorage.setItem(sellPlan, '{"product":"sauce"}');
+    window.localStorage.setItem(wholeApp, '{"things":[]}');
     window.sessionStorage.setItem(doorSaid, "We asked Ana's employer.");
   };
 
@@ -184,6 +187,8 @@ describe("what a browser keeps across the load", () => {
     expect(window.localStorage.getItem(doorEmail)).toBeNull();
     expect(window.localStorage.getItem(addTo)).toBeNull();
     expect(window.localStorage.getItem(fundingFit)).toBeNull();
+    expect(window.localStorage.getItem(sellPlan)).toBeNull();
+    expect(window.localStorage.getItem(wholeApp)).toBeNull();
     expect(window.sessionStorage.getItem(doorSaid)).toBe(
       "Signed in as bo@example.test. Anything the last account hadn’t saved wasn’t kept.",
     );

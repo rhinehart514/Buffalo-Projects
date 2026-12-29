@@ -82,7 +82,7 @@ Record the SHA you verified and whether it was preview or production. A release 
 
 ### Send switches
 
-Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (none has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
+Each is off unless set to `1` in production: a Secret Manager value, an `env` entry naming it in `apphosting.yaml` (only `PROJECT_SCOUT_OPEN` has one today), then a rollout. Each needs mail configured (`RESEND_API_KEY`, or SMTP). Turning one on emails people outside the team, so it is the maintainer's call.
 
 | Env name                       | What it sends                                                                                                                                                            | Default |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
@@ -95,6 +95,7 @@ Each is off unless set to `1` in production: a Secret Manager value, an `env` en
 | `BUFFALO_FINDS_ENABLED`        | Not a send: gives every agent `share_find`, which queues [shared pages](#shared-pages) for review                                                                        | off     |
 | `BUFFALO_AGENT_ALERTS_ENABLED` | Not a send: lets a signed-in agent ask what is new for its person ([agent alerts](#agent-alerts))                                                                        | off     |
 | `PROJECT_SCOUT_OPEN`           | Not an email: shows people what fits a project, and lets their agents be called when something new does ([agent alerts](#agent-alerts)). `1`, or account ids with commas | off     |
+| `FIRST_SALE_OPEN`              | Not an email: opens `/sell`, the dated plan to a first sale, to anyone with no account                                                                                   | off     |
 
 ### Agent alerts
 
@@ -507,7 +508,7 @@ With `BUFFALO_FINDS_ENABLED=1`, any agent can call `share_find` on `/mcp` with t
 - Event drafts are approved one at a time, like a newsletter's. "Accept" on any other page publishes nothing: it records the decision and shows what to add by hand (for funding, a starter record for `funding/catalog.json`). "Reject" closes it. "Stop pages from <site>" also refuses that site from then on.
 - The cleanup below also clears page text and notes after 30 days. Quotes, link and decision stay.
 
-When opening it: add `share_find` to `publicTools.json`, add a case to `apps/web/scripts/mcp-eval/cases.mjs` (evals call production, so there is none while it is off), update the pages that say only `report_job_issue` writes (`composition/agentMarkdown.ts`, `llms.txt`, `agents.md`, `.well-known/buffalo.json`, `/developers`), then check production `tools/list`.
+When opening it: add `share_find` to `publicTools.json`, add a case to `apps/web/scripts/mcp-eval/cases.mjs` (there is none while it is off), update the pages that say only `report_job_issue` writes (`composition/agentMarkdown.ts`, `llms.txt`, `agents.md`, `.well-known/buffalo.json`, `/developers`), then check production `tools/list`.
 
 ### Setup and switches
 

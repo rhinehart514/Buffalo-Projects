@@ -32,6 +32,7 @@ import room from "./ProjectRoom.module.css";
 import styles from "./projects.module.css";
 import { ProjectScout } from "./ProjectScout";
 import { SOURCES_TAB } from "./ProjectsTabs";
+import { useScout } from "./scoutClient";
 import { WaitingSources, waitsUnread } from "./WaitingSource";
 
 import { Link } from "@/components/common/Link";
@@ -39,15 +40,20 @@ import { CrosshairProvider, WeekBars } from "@/components/patterns/Chart";
 import {
   BrandMark,
   FigureGrid,
-  PageBar,
   RecordRows,
   type RecordRowItem,
   type StageName,
 } from "@/components/patterns/Instrument";
-import { SectionHead } from "@/components/patterns/PageHead";
+import {
+  PageCover,
+  PageSheet,
+  SectionHead,
+  type SourceStampProps,
+} from "@/components/patterns/PageHead";
 import { say } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
@@ -96,8 +102,10 @@ function failed(text: string) {
 }
 
 /**
- * One of your projects: the Stage ladder dated from evidence, then
- * one line through today, its last twelve weeks on the left and what is ahead
+ * One of your projects: its name and the road from an idea to
+ * getting paid, each stop dated from evidence. Under them, while
+ * nothing has been read from it, the one thing to do first beside the money
+ * open now; after that, one line through today, its last twelve weeks on the left and what is ahead
  * on the right (the jobs, events and money its people added, after what waits
  * on you), then handoffs, its orders, its photos and its five latest facts. The bar's blue
  * move adds from Buffalo; every measure, and Health, is one press away in a
@@ -251,16 +259,33 @@ export function ProjectRoom({
   const { programs, read: readFunding } = useFundingOpen(project.id);
   const readings = useProjectReadings(project.id);
   const handoffs = useHandoffs(uid, project.id);
+  // Someone following a plan needs it first, not "where does it live?".
+  const planned = Boolean(useScout(project.id).view?.plan);
 
   // An idea has nothing to measure yet, so what's open to it and the facts
   // that decide it are on the page; once it is built they move to settings.
   const idea = mine && (stepping || project.stage === "idea");
-  const funding = (
+  const facts = <CompanyFacts projectId={project.id} onSaved={readFunding} />;
+  const funding = idea ? (
+    <div className={room["money"]}>
+      <FundingOpen programs={programs} tiles />
+      <Collapsible.Root id="company-facts">
+        <Collapsible.Trigger
+          render={
+            <Button variant="secondary" size="sm">
+              See which fit you
+            </Button>
+          }
+        />
+        <Collapsible.Panel className={room["facts"]}>{facts}</Collapsible.Panel>
+      </Collapsible.Root>
+    </div>
+  ) : (
     <>
       <FundingOpen programs={programs} />
       <section className={styles["pane"]} id="company-facts">
         <h3 className={styles["paneHead"]}>Company facts</h3>
-        <CompanyFacts projectId={project.id} onSaved={readFunding} />
+        {facts}
       </section>
     </>
   );
@@ -374,6 +399,7 @@ export function ProjectRoom({
       people={handoffs.value?.people ?? {}}
       programs={Array.isArray(programs) ? programs : []}
       fitWord={fitWord}
+      hideEmpty={idea}
     />
   );
   const photos = (
@@ -394,38 +420,75 @@ export function ProjectRoom({
         team: item?.value.team ?? null,
       });
 
+  const scoutPart = (
+    <ProjectScout
+      projectId={project.id}
+      name={project.name}
+      className={room["stepAhead"]}
+    />
+  );
   // An idea is the same card /projects shows right after it starts: its
   // Stage and one question, where it lives. Measures, facts and sources
   // arrive with its first source.
+  const cover = (stamped: SourceStampProps | null) => (
+    <div className={room["cover"]}>
+      <PageCover
+        crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
+        title={project.name}
+        beside={
+          mine ? (
+            <SharingChip projectId={project.id} name={project.name} />
+          ) : (
+            <span className={room["whose"]}>{whose}</span>
+          )
+        }
+        stamp={stamped}
+        actions={
+          <>
+            {tools}
+            {canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
+          </>
+        }
+      >
+        <section aria-label="Stage" className={room["road"]}>
+          <ProjectLadder
+            stage={stage}
+            r={r ?? undefined}
+            next={
+              mine && !stepping ? (
+                <NextRung stage={stage} onAttach={() => openSettings(true)} />
+              ) : null
+            }
+          />
+        </section>
+      </PageCover>
+    </div>
+  );
   if (stepping) {
     return (
       <div className={room["page"]}>
-        <PageBar
-          crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
-          title={project.name}
-          purpose=""
-          tools={tools}
-          action={canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
-        />
-        {item ? (
-          <FirstStep
-            item={item.value}
-            onAdded={again}
-            onDone={() => setStepping(false)}
-          />
-        ) : null}
-        <div className={cn(room["ideaFunding"], room["stepAhead"])}>
-          {funding}
-        </div>
-        <div className={room["stepAhead"]}>{ahead}</div>
-        <ProjectScout
-          projectId={project.id}
-          name={project.name}
-          className={room["stepAhead"]}
-        />
-        <ProjectOrders projectId={project.id} className={room["stepAhead"]} />
-        <div className={room["stepAhead"]}>{photos}</div>
-        {settingsSheet}
+        {cover(null)}
+        <PageSheet>
+          {planned ? scoutPart : null}
+          <div className={room["first"]}>
+            {item ? (
+              <FirstStep
+                item={item.value}
+                named
+                onAdded={again}
+                onDone={() => setStepping(false)}
+              />
+            ) : (
+              <Skeleton variant="block" className={room["firstLoading"]} />
+            )}
+            {funding}
+          </div>
+          <div className={room["stepAhead"]}>{ahead}</div>
+          {planned ? null : scoutPart}
+          <ProjectOrders projectId={project.id} className={room["stepAhead"]} />
+          <div className={room["stepAhead"]}>{photos}</div>
+          {settingsSheet}
+        </PageSheet>
       </div>
     );
   }
@@ -458,175 +521,147 @@ export function ProjectRoom({
 
   return (
     <div className={room["page"]}>
-      <PageBar
-        crumbs={[{ label: "Projects", href: PROJECTS_PATH }]}
-        title={project.name}
-        purpose=""
-        stamp={stamp}
-        beside={
-          mine ? (
-            <SharingChip projectId={project.id} name={project.name} />
-          ) : (
-            // Whose it is stays in the bar on a phone too, where purpose hides.
-            <span className={room["whose"]}>{whose}</span>
-          )
-        }
-        tools={tools}
-        action={canAdd ? <AddFromBuffalo projectId={project.id} /> : null}
-      />
-      <CrosshairProvider>
-        <div className={room["stack"]}>
-          <section aria-label="Stage">
-            <ProjectLadder
-              stage={stage}
-              r={r ?? undefined}
-              next={
-                mine ? (
-                  <NextRung stage={stage} onAttach={() => openSettings(true)} />
-                ) : null
-              }
-            />
-          </section>
-          <div className={room["line"]} data-past={past ? "" : undefined}>
-            {past}
-            {ahead}
-          </div>
-          {idea ? (
-            <div className={cn(room["ideaFunding"], room["stepAhead"])}>
-              {funding}
+      {cover(stamp)}
+      <PageSheet>
+        <CrosshairProvider>
+          <div className={room["stack"]}>
+            <div className={room["line"]} data-past={past ? "" : undefined}>
+              {past}
+              {ahead}
             </div>
-          ) : null}
-          <ProjectHandoffs
-            projectId={project.id}
-            canHand={canAdd}
-            held={handoffs}
-          />
-          <ProjectScout projectId={project.id} name={project.name} />
-          <ProjectOrders projectId={project.id} />
-          {photos}
-          <section className={room["part"]} aria-labelledby="facts-head">
-            <SectionHead
-              id="facts-head"
-              title="Facts"
-              aside={
-                project.lines.length > records.length ||
-                project.lines.some((line) => line.publishable) ? (
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    aria-expanded={allLines}
-                    onClick={() => setAllLines(!allLines)}
-                  >
-                    {allLines
-                      ? "Latest five"
-                      : `All ${project.lines.length.toLocaleString("en-US")}`}
-                  </Button>
-                ) : null
-              }
-            />
-            {project.lines.length === 0 ? (
-              <p className={room["none"]}>
-                <span aria-hidden="true">–</span>
-                <span className="sr-only">Nothing yet</span>
-              </p>
-            ) : allLines ? (
-              <AllLines
-                lines={project.lines}
-                onShow={mine ? (line, to) => void show(line, to) : null}
-              />
-            ) : (
-              <RecordRows label="Latest facts" rows={records} />
-            )}
-          </section>
-          {mine ? (
-            <WaitingSources
+            {idea ? funding : null}
+            <ProjectHandoffs
               projectId={project.id}
-              sources={project.sources}
-              onChecked={again}
-              onRemove={(source) => void unlink(source)}
+              canHand={canAdd}
+              held={handoffs}
             />
-          ) : null}
-        </div>
-      </CrosshairProvider>
-      {measures && r ? (
-        <div data-instrument="">
-          <Sheet
-            title="All measures"
-            width="wide"
-            onClose={() => setMeasures(false)}
-          >
-            <CrosshairProvider>
-              <div className={cn(sheet["body"], room["measures"])}>
-                <FigureGrid label="Measures" columns={2}>
-                  {(counts ? [...leadKeys, ...REST_KEYS] : leadKeys).map(
-                    (key) => {
-                      const each = view(key);
-                      return each ? (
-                        <MeasureFigure
-                          key={key}
-                          view={each}
-                          height={40}
-                          title={project.name}
-                        />
-                      ) : null;
-                    },
-                  )}
-                </FigureGrid>
-                <section>
-                  <HealthOpen
-                    health={r.health}
-                    fixes={
-                      mine
-                        ? {
-                            projectId: project.id,
-                            onAdded: again,
-                            onConnect: () => {
-                              setMeasures(false);
-                              openSettings(true);
-                            },
-                          }
-                        : null
-                    }
-                  />
-                </section>
-                <section aria-label="Twelve weeks">
-                  <ProjectTimeline r={r} height={20} title={project.name} />
-                </section>
-                <section
-                  className={room["part"]}
-                  aria-labelledby="sources-head"
-                >
-                  <SectionHead id="sources-head" title="Sources" />
-                  <ul className={room["sources"]}>
-                    {project.sources
-                      .filter((source) => !source.confirm)
-                      .map((source) => {
-                        const mark = sourceMark(source);
-                        return (
-                          <li key={`${source.kind}-${source.label}`}>
-                            <BrandMark name={mark.name} label={mark.label} />
-                            {source.url ? (
-                              <a
-                                href={source.url}
-                                rel="nofollow noopener noreferrer"
-                                target="_blank"
-                              >
-                                {source.label}
-                              </a>
-                            ) : (
-                              <span>{source.label}</span>
-                            )}
-                          </li>
-                        );
-                      })}
-                  </ul>
-                </section>
-              </div>
-            </CrosshairProvider>
-          </Sheet>
-        </div>
-      ) : null}
-      {settingsSheet}
+            <ProjectScout projectId={project.id} name={project.name} />
+            <ProjectOrders projectId={project.id} />
+            {photos}
+            <section className={room["part"]} aria-labelledby="facts-head">
+              <SectionHead
+                id="facts-head"
+                title="Facts"
+                aside={
+                  project.lines.length > records.length ||
+                  project.lines.some((line) => line.publishable) ? (
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      aria-expanded={allLines}
+                      onClick={() => setAllLines(!allLines)}
+                    >
+                      {allLines
+                        ? "Latest five"
+                        : `All ${project.lines.length.toLocaleString("en-US")}`}
+                    </Button>
+                  ) : null
+                }
+              />
+              {project.lines.length === 0 ? (
+                <p className={room["none"]}>
+                  <span aria-hidden="true">–</span>
+                  <span className="sr-only">Nothing yet</span>
+                </p>
+              ) : allLines ? (
+                <AllLines
+                  lines={project.lines}
+                  onShow={mine ? (line, to) => void show(line, to) : null}
+                />
+              ) : (
+                <RecordRows label="Latest facts" rows={records} />
+              )}
+            </section>
+            {mine ? (
+              <WaitingSources
+                projectId={project.id}
+                sources={project.sources}
+                onChecked={again}
+                onRemove={(source) => void unlink(source)}
+              />
+            ) : null}
+          </div>
+        </CrosshairProvider>
+        {measures && r ? (
+          <div data-instrument="">
+            <Sheet
+              title="All measures"
+              width="wide"
+              onClose={() => setMeasures(false)}
+            >
+              <CrosshairProvider>
+                <div className={cn(sheet["body"], room["measures"])}>
+                  <FigureGrid label="Measures" columns={2}>
+                    {(counts ? [...leadKeys, ...REST_KEYS] : leadKeys).map(
+                      (key) => {
+                        const each = view(key);
+                        return each ? (
+                          <MeasureFigure
+                            key={key}
+                            view={each}
+                            height={40}
+                            title={project.name}
+                          />
+                        ) : null;
+                      },
+                    )}
+                  </FigureGrid>
+                  <section>
+                    <HealthOpen
+                      health={r.health}
+                      fixes={
+                        mine
+                          ? {
+                              projectId: project.id,
+                              onAdded: again,
+                              onConnect: () => {
+                                setMeasures(false);
+                                openSettings(true);
+                              },
+                            }
+                          : null
+                      }
+                    />
+                  </section>
+                  <section aria-label="Twelve weeks">
+                    <ProjectTimeline r={r} height={20} title={project.name} />
+                  </section>
+                  <section
+                    className={room["part"]}
+                    aria-labelledby="sources-head"
+                  >
+                    <SectionHead id="sources-head" title="Sources" />
+                    <ul className={room["sources"]}>
+                      {project.sources
+                        .filter((source) => !source.confirm)
+                        .map((source) => {
+                          const mark = sourceMark(source);
+                          return (
+                            <li key={`${source.kind}-${source.label}`}>
+                              <BrandMark name={mark.name} label={mark.label} />
+                              {source.url ? (
+                                <a
+                                  href={source.url}
+                                  rel="nofollow noopener noreferrer"
+                                  target="_blank"
+                                >
+                                  {source.label}
+                                </a>
+                              ) : (
+                                <span>{source.label}</span>
+                              )}
+                            </li>
+                          );
+                        })}
+                    </ul>
+                  </section>
+                </div>
+              </CrosshairProvider>
+            </Sheet>
+          </div>
+        ) : null}
+        {settingsSheet}
+      </PageSheet>
     </div>
   );
 }
@@ -820,6 +855,7 @@ function AllLines({
 }
 
 const PROGRAMS = 5;
+const TILES = 6;
 
 /**
  * What a program's stated rules say of this project, never "eligible"; null
@@ -862,12 +898,22 @@ function useFundingOpen(projectId: string) {
 /** Read only; each program opens on /funding. */
 function FundingOpen({
   programs,
+  tiles = false,
 }: {
   programs: readonly ProgramOpenToIt[] | "unread" | null;
+  /** On an idea's own page, where the money is most of what there is. */
+  tiles?: boolean;
 }) {
   return (
-    <section className={styles["pane"]} aria-busy={programs === null}>
-      <h3 className={styles["paneHead"]}>Funding</h3>
+    <section
+      className={tiles ? room["open"] : styles["pane"]}
+      aria-busy={programs === null}
+    >
+      {tiles ? (
+        <SectionHead title="Money open now" />
+      ) : (
+        <h3 className={styles["paneHead"]}>Funding</h3>
+      )}
       {programs === null ? (
         <p className={styles["quiet"]}>Reading what’s open today…</p>
       ) : programs === "unread" ? (
@@ -880,13 +926,17 @@ function FundingOpen({
         </p>
       ) : (
         <>
-          {programs.every((program) => program.fit === null) ? (
+          {!tiles && programs.every((program) => program.fit === null) ? (
             <p className={styles["quiet"]}>
               Fill in the company facts to see which fit.
             </p>
           ) : null}
-          <ul className={cn(styles["list"], styles["programs"])}>
-            {programs.slice(0, PROGRAMS).map((program) => (
+          <ul
+            className={
+              tiles ? room["tiles"] : cn(styles["list"], styles["programs"])
+            }
+          >
+            {programs.slice(0, tiles ? TILES : PROGRAMS).map((program) => (
               <li key={program.id}>
                 <span>
                   <Link href={program.path} className={styles["noteName"]}>

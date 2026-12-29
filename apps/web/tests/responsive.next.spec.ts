@@ -91,15 +91,15 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("every control in the phone's bars is at least 44px tall", async ({
+  test("every control in the phone's bar and box is at least 44px tall", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/jobs", { waitUntil: "domcontentloaded" });
 
     const targets = page.locator(
-      "[data-public-bar] button, [data-phone-bar] a",
+      "[data-public-bar] button, [data-ask-bar] :is(button, input)",
     );
-    await expect(targets).toHaveCount(7);
+    await expect(targets).toHaveCount(3);
     for (const target of await targets.all()) {
       const box = await target.boundingBox();
       expect(
@@ -108,6 +108,21 @@ test.describe("Responsive — Mobile Viewport", () => {
       ).toBeGreaterThanOrEqual(44);
     }
   });
+
+  for (const path of ["/funding", "/organizations"]) {
+    test(`${path} keeps every tile inside the phone's width`, async ({
+      page,
+    }) => {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const rows = page.locator('[data-look="tiles"] tbody tr:visible');
+      await expect(rows.first()).toBeVisible();
+      const widest = await rows.evaluateAll((all) =>
+        Math.max(...all.map((row) => row.getBoundingClientRect().right)),
+      );
+      const width = page.viewportSize()?.width ?? 0;
+      expect(widest).toBeLessThanOrEqual(width);
+    });
+  }
 
   test("developer page content reflows to single column", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });

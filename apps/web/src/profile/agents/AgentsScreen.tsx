@@ -39,6 +39,7 @@ import {
   PageBar,
   RowHead,
 } from "@/components/patterns/Instrument";
+import { PageSheet } from "@/components/patterns/PageHead";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekAction, PeekSection } from "@/components/patterns/Peek";
 import { say } from "@/components/patterns/Say/say";
@@ -291,90 +292,95 @@ export function AgentsBody({
           )
         }
       />
-      <div className={styles["body"]}>
-        {showConnect ? (
-          <ConnectPanel
-            api={api}
-            projects={view?.projects ?? []}
-            onMinted={() => void reload()}
-          />
-        ) : null}
-        {error ? (
-          <p className={styles["note"]} role="alert">
-            {error}{" "}
-            <Button variant="link" size="xs" onClick={() => void reload()}>
-              Try again
-            </Button>
-          </p>
-        ) : null}
-        <CrosshairProvider>
-          {view === null && !error ? (
-            <LeadRow label="Your agents" busy>
-              {["Active this week", "Updates", "Agent help", "Last update"].map(
-                (label) => (
+      <PageSheet>
+        <div className={styles["body"]}>
+          {showConnect ? (
+            <ConnectPanel
+              api={api}
+              projects={view?.projects ?? []}
+              onMinted={() => void reload()}
+            />
+          ) : null}
+          {error ? (
+            <p className={styles["note"]} role="alert">
+              {error}{" "}
+              <Button variant="link" size="xs" onClick={() => void reload()}>
+                Try again
+              </Button>
+            </p>
+          ) : null}
+          <CrosshairProvider>
+            {view === null && !error ? (
+              <LeadRow label="Your agents" busy>
+                {[
+                  "Active this week",
+                  "Updates",
+                  "Agent help",
+                  "Last update",
+                ].map((label) => (
                   <Figure
                     key={label}
                     label={label}
                     empty={<Skeleton variant="block" />}
                   />
-                ),
-              )}
-            </LeadRow>
-          ) : view ? (
-            <Lead view={view} help={help} />
+                ))}
+              </LeadRow>
+            ) : view ? (
+              <Lead view={view} help={help} />
+            ) : null}
+            {agents.length === 0 ? null : phone ? (
+              <ul className={styles["phoneRows"]} aria-label="Your agents">
+                {agents.map((agent) => (
+                  <PhoneRow
+                    key={agent.id}
+                    agent={agent}
+                    endAt={view?.weeksEndAt ?? ""}
+                    off={off.has(agent.id)}
+                    onOpen={() => setOpen(agent.id)}
+                    onOff={() => void switchOff(agent)}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <ChartTable
+                caption="Your agents: what each may do and reach, and its updates over twelve weeks"
+                head="Agent"
+                columns={COLUMNS}
+              >
+                {agents.map((agent) => (
+                  <AgentTableRow
+                    key={agent.id}
+                    agent={agent}
+                    total={view?.projects.length ?? 0}
+                    endAt={view?.weeksEndAt ?? ""}
+                    off={off.has(agent.id)}
+                    selected={agent.id === open}
+                    onOpen={() => setOpen(agent.id)}
+                    onOff={() => void switchOff(agent)}
+                  />
+                ))}
+              </ChartTable>
+            )}
+          </CrosshairProvider>
+          {view ? (
+            <AgentLog key={uid ?? ""} api={api} initial={view.calls ?? null} />
           ) : null}
-          {agents.length === 0 ? null : phone ? (
-            <ul className={styles["phoneRows"]} aria-label="Your agents">
-              {agents.map((agent) => (
-                <PhoneRow
-                  key={agent.id}
-                  agent={agent}
-                  endAt={view?.weeksEndAt ?? ""}
-                  off={off.has(agent.id)}
-                  onOpen={() => setOpen(agent.id)}
-                  onOff={() => void switchOff(agent)}
-                />
-              ))}
-            </ul>
-          ) : (
-            <ChartTable
-              caption="Your agents: what each may do and reach, and its updates over twelve weeks"
-              head="Agent"
-              columns={COLUMNS}
-            >
-              {agents.map((agent) => (
-                <AgentTableRow
-                  key={agent.id}
-                  agent={agent}
-                  total={view?.projects.length ?? 0}
-                  endAt={view?.weeksEndAt ?? ""}
-                  off={off.has(agent.id)}
-                  selected={agent.id === open}
-                  onOpen={() => setOpen(agent.id)}
-                  onOff={() => void switchOff(agent)}
-                />
-              ))}
-            </ChartTable>
-          )}
-        </CrosshairProvider>
-        {view ? (
-          <AgentLog key={uid ?? ""} api={api} initial={view.calls ?? null} />
+        </div>
+        {opened && view ? (
+          <AgentPeek
+            key={opened.id}
+            agent={opened}
+            projects={view.projects}
+            endAt={view.weeksEndAt}
+            off={off.has(opened.id)}
+            phone={phone}
+            api={api}
+            onChanged={() => void reload()}
+            onOff={() => void switchOff(opened)}
+            onClose={() => setOpen(null)}
+          />
         ) : null}
-      </div>
-      {opened && view ? (
-        <AgentPeek
-          key={opened.id}
-          agent={opened}
-          projects={view.projects}
-          endAt={view.weeksEndAt}
-          off={off.has(opened.id)}
-          phone={phone}
-          api={api}
-          onChanged={() => void reload()}
-          onOff={() => void switchOff(opened)}
-          onClose={() => setOpen(null)}
-        />
-      ) : null}
+      </PageSheet>
     </div>
   );
 }

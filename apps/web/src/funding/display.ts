@@ -1,5 +1,4 @@
 import { fundingAgentPrompt } from "./agentPrompt";
-import type { FundingCounts } from "./catalog";
 import type { FundingProgram } from "./contracts";
 
 import { counted } from "@/lib/counted";
@@ -168,41 +167,6 @@ export function fundingAmount(program: FundingProgram): string | null {
     return `Typically ${amount}`;
   }
   return limit || match[4] ? `Up to ${amount}` : amount;
-}
-
-/**
- * The open list's counts as a page bar says them: "28 open · 1 opens Jan 11 ·
- * 2 close within 40 days". Open leads, as home says it; the ones that open
- * later sit beside it, so the two add up to the "All" chip's 29 where they
- * are read together. A zero is left out, except open.
- */
-export function fundingCountFigures(
-  counts: FundingCounts,
-): { readonly value: string; readonly label: string }[] {
-  const [first] = counts.upcoming;
-  const opensLabel =
-    counts.upcoming.length === 1 && first
-      ? `opens ${formatBuffaloDate(first, { month: "short", year: undefined })}`
-      : "open later";
-  return [
-    { value: counts.open.toLocaleString("en-US"), label: "open" },
-    ...(counts.upcoming.length
-      ? [
-          {
-            value: counts.upcoming.length.toLocaleString("en-US"),
-            label: opensLabel,
-          },
-        ]
-      : []),
-    ...(counts.closing
-      ? [
-          {
-            value: counts.closing.toLocaleString("en-US"),
-            label: `${counts.closing === 1 ? "closes" : "close"} within ${counts.closingDays} days`,
-          },
-        ]
-      : []),
-  ];
 }
 
 /**

@@ -103,6 +103,7 @@ export function ProjectAhead({
   people,
   programs,
   fitWord,
+  hideEmpty = false,
 }: {
   projectId: string;
   name: string;
@@ -113,6 +114,8 @@ export function ProjectAhead({
   /** Open programs with what their stated rules say of this project, once read. */
   programs: readonly ProgramOpenToIt[];
   fitWord: (program: ProgramOpenToIt) => string | null;
+  /** An idea with nothing added says nothing here; the cover has the way in. */
+  hideEmpty?: boolean;
 }) {
   const { items, failed, change } = useAdded(projectId);
   const now = new Date();
@@ -125,6 +128,9 @@ export function ProjectAhead({
     };
   });
   const nothing = items !== null && !items.length && !yours.length;
+  if (nothing && hideEmpty) {
+    return null;
+  }
   return (
     <section className={styles["ahead"]} aria-labelledby="ahead-head">
       <SectionHead id="ahead-head" title="Ahead" />

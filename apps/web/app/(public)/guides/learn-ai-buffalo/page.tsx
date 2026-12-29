@@ -109,7 +109,7 @@ export default async function LearnAiBuffaloGuide() {
         heading="Upcoming tech and AI events"
       />
       <section>
-        <h2 className="font-display text-title leading-snug tracking-display text-ink">
+        <h2 className="text-title leading-snug font-medium text-ink">
           Start with the kind of room you want
         </h2>
         <p className="mt-4">
@@ -124,7 +124,7 @@ export default async function LearnAiBuffaloGuide() {
         </p>
       </section>
       <section>
-        <h2 className="font-display text-title leading-snug tracking-display text-ink">
+        <h2 className="text-title leading-snug font-medium text-ink">
           Browse upcoming events by topic
         </h2>
         <p className="mt-4">

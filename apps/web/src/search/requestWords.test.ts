@@ -6,7 +6,7 @@ import {
   FOLLOW_UP,
   FOLLOW_UP_WORDS,
   leavesOutEvents,
-} from "./requestWords";
+} from "@/intent/requestWords";
 
 describe("what a request asks for", () => {
   it.each([

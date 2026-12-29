@@ -4,7 +4,7 @@
  */
 .plate {
   background: var(--color-ink);
-  color: var(--color-card);
+  color: var(--color-inverse);
   border-radius: var(--radius-well);
 }
 

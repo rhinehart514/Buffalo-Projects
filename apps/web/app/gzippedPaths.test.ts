@@ -29,6 +29,8 @@ import { GET as events } from "./api/events/route";
 import { GET as neighborhoods } from "./api/map/neighborhoods/route";
 import { GET as sources } from "./api/jobs/sources/route";
 import { GET as jobs } from "./api/jobs/route";
+import { GET as wholeBuffalo } from "./api/whole/buffalo/route";
+import { GET as wholeData } from "./api/whole/data/[name]/route";
 import { GET as llms } from "./llms.txt/route";
 
 import gzippedPaths from "@/lib/http/gzippedPaths.json";
@@ -69,6 +71,11 @@ const handlers = new Map<string, Handler>([
   ["/api/jobs/sources", sources],
   ["/api/events", events],
   ["/api/map/neighborhoods", neighborhoods],
+  ["/api/whole/buffalo", wholeBuffalo],
+  ...["openings", "rules", "icons", "land"].map((name): [string, Handler] => [
+    `/api/whole/data/${name}`,
+    (request) => wholeData(request, { params: Promise.resolve({ name }) }),
+  ]),
 ]);
 
 const rules = (await nextConfig.headers?.()) ?? [];
@@ -183,6 +190,29 @@ describe("gzipped paths", () => {
       expect((await bodyOf(plain)).toString()).toBe(body);
     },
   );
+
+  it("sends home's rows whole, and only once", async () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
+    const port = await serve(async (request) => {
+      // The stand-in server above passes on the address only.
+      const etag = new URL(request.url).searchParams.get("has");
+      return wholeBuffalo(
+        new Request(request.url, {
+          headers: etag ? { "If-None-Match": etag } : {},
+        }),
+      );
+    });
+    const first = await open(port, "/api/whole/buffalo");
+    expect(first.headers["content-encoding"]).toBe("gzip");
+    expect(
+      JSON.parse(gunzipSync(await bodyOf(first)).toString()),
+    ).toHaveProperty("jobs");
+    const { etag } = first.headers;
+    const again = `/api/whole/buffalo?has=${encodeURIComponent(etag ?? "")}`;
+    const same = await open(port, again);
+    expect(same.statusCode).toBe(304);
+    expect(await bodyOf(same)).toHaveLength(0);
+  });
 
   it("keeps an API error's type and status", async () => {
     const port = await serve(jobs);

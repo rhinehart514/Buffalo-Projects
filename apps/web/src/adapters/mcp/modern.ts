@@ -19,7 +19,7 @@ import {
 } from "./modernMessage";
 
 /*
- * MCP 2026-07-28 for a signed-in caller. That revision has no handshake: every
+ * MCP 2026-07-28, for anybody. That revision has no handshake: every
  * request names its version and the caller. The installed SDK stops at
  * 2025-11-25, so this checks what the new revision asks for, hands the request
  * to the same SDK server as an older one, and adds what the new answer needs.
@@ -260,6 +260,7 @@ async function discover(
   request: Request,
   id: RpcId,
   run: RunSdk,
+  wakes: boolean,
 ): Promise<ModernAnswer> {
   const { result } = handshakeSchema.parse(
     JSON.parse(
@@ -296,8 +297,9 @@ async function discover(
           ),
         ),
         // ChatGPT looks for the first, the extension's own text for the second.
-        events: {},
-        extensions: { [EVENTS_EXTENSION]: {} },
+        ...(wakes
+          ? { events: {}, extensions: { [EVENTS_EXTENSION]: {} } }
+          : null),
       },
       instructions: result.instructions,
       ...CACHE,
@@ -326,7 +328,8 @@ async function sdkAnswer(
 export interface ModernDependencies {
   readonly run: RunSdk;
   readonly serverInfo: Implementation;
-  readonly events: EventHost;
+  /** Null while nothing here can wake this caller. */
+  readonly events: EventHost | null;
 }
 
 /**
@@ -363,10 +366,10 @@ export async function answerModern(
   }
   const answer =
     method === "server/discover"
-      ? await discover(request, id, run)
+      ? await discover(request, id, run, events !== null)
       : sdkMethod(method)
         ? await sdkAnswer(request, { ...message, id }, run)
-        : ((await answerEvents(method, message.params, events)) ?? {
+        : ((events && (await answerEvents(method, message.params, events))) ?? {
             status: 404,
             error: { code: METHOD_NOT_FOUND, message: "Method not found" },
           });
@@ -419,7 +422,7 @@ const olderEventSchema = messageSchema.extend({
 export async function answerOlderEvents(
   request: Request,
   body: string,
-  { run, events }: Pick<ModernDependencies, "run" | "events">,
+  { run, events }: { readonly run: RunSdk; readonly events: EventHost },
 ): Promise<{ readonly response: Response; readonly raw: string } | null> {
   const sent = parsedJson(body);
   if (handshakeRequestSchema.safeParse(sent).success) {

@@ -528,7 +528,7 @@
   border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--color-ink) 92%, white);
   box-shadow: 0 0 transparent;
-  color: var(--color-canvas);
+  color: var(--color-inverse);
   line-height: var(--leading-tight);
   text-align: left;
   white-space: nowrap;

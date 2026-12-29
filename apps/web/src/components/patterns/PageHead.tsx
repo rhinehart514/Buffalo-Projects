@@ -15,88 +15,143 @@ export interface PageCrumb {
 }
 
 /**
- * The page bar: where a page sits, outermost first, in one 48px line across
- * the pane that sticks under the shell while the page scrolls (Linear's
- * frame, shadcn's header height, 2026-12-11). A list names itself in it:
- * `title` is then the page's h1 and `figures` its counts beside it. A record
- * leaves `title` out and opens with its own PageHead. Must be a direct child
- * of the page, never inside a grid cell. `actions` sit at its far end.
+ * The top of every page: its trail, its name and what it is.
+ * What the page holds follows it on a `PageSheet`, on the same white.
  */
-export function PageCrumbs({
-  crumbs,
-  title = null,
-  figures = [],
-  purpose = null,
-  beside = null,
-  filters = null,
+export function PageCover({
+  crumbs = [],
   actions = null,
+  eyebrow = null,
+  title = null,
+  beside = null,
+  summary = null,
+  stamp = null,
+  figures = [],
+  filters = null,
+  picture = null,
+  size = "page",
+  children = null,
 }: {
-  crumbs: readonly PageCrumb[];
-  /** The page's own name, as its h1, when the page has no PageHead title. */
+  /** The steps above this page, outermost first. */
+  crumbs?: readonly PageCrumb[];
+  /** Quiet links or one button, level with the trail; under the words on a phone. */
+  actions?: ReactNode;
+  /** A word or two above the name: the kind of page. */
+  eyebrow?: ReactNode;
+  /** The page's one h1. */
   title?: ReactNode;
-  /** What the page is for, six words or fewer, beside the title. */
-  purpose?: ReactNode;
-  /** Up to three counts beside the title: "3,880 open". */
-  figures?: readonly PageFigure[];
   /** One small control right after the title, such as who can see it. */
   beside?: ReactNode;
-  /** The list's chips after its purpose (`IndexFilters look="bar"`). */
+  /** One line under the title. */
+  summary?: ReactNode;
+  /** Who said what this page lists and when we last checked. */
+  stamp?: SourceStampProps | null;
+  /** Up to three numbers, each counted today. */
+  figures?: readonly PageFigure[];
+  /** The list's chips (`IndexFilters look="bar"`). */
   filters?: ReactNode;
-  actions?: ReactNode;
+  /** The record's own photo, beside its name. */
+  picture?: ReactNode;
+  /** `bar` is a working screen's: one short band that leaves room for work. */
+  size?: "page" | "bar";
+  children?: ReactNode;
 }) {
-  if (!crumbs.length && !actions && !title) {
-    return null;
-  }
+  // A trail of only the site's own name says what the frame already says.
+  const trail = crumbs.some((crumb) => crumb.href !== "/") ? crumbs : [];
   return (
-    <div className={styles["crumbs"]} data-page-bar="">
-      <div className={styles["trail"]}>
-        {crumbs.length ? (
-          <nav aria-label="Breadcrumb" data-titled={title ? "" : undefined}>
-            <ol>
-              {crumbs.map((crumb, index) => (
-                <li key={`${crumb.label}-${index}`}>
-                  {crumb.href ? (
-                    <Link href={crumb.href}>{crumb.label}</Link>
-                  ) : (
-                    <span>{crumb.label}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-        ) : null}
-        {title ? <h1 className={styles["barTitle"]}>{title}</h1> : null}
-        {title && beside ? beside : null}
-        {title && purpose ? (
-          <p className={styles["barPurpose"]}>{purpose}</p>
-        ) : null}
-        {title && filters ? filters : null}
-        {title && figures.length > 0 ? (
-          <dl className={styles["barFigures"]}>
-            {figures.slice(0, 3).map((figure) => (
-              <div key={figure.label}>
-                <dt>{figure.label}</dt>
-                <dd>{figure.value}</dd>
-              </div>
+    <header
+      className={styles["cover"]}
+      data-page-cover=""
+      data-trail={trail.length ? "" : undefined}
+      data-size={size}
+    >
+      {trail.length ? (
+        <nav aria-label="Breadcrumb" className={styles["trail"]}>
+          <ol>
+            {trail.map((crumb, index) => (
+              <li key={`${crumb.label}-${index}`}>
+                {crumb.href ? (
+                  <Link href={crumb.href}>{crumb.label}</Link>
+                ) : (
+                  <span>{crumb.label}</span>
+                )}
+              </li>
             ))}
-          </dl>
-        ) : null}
+          </ol>
+        </nav>
+      ) : null}
+      <div
+        className={styles["coverBody"]}
+        data-pictured={picture ? "" : undefined}
+      >
+        <div className={styles["words"]}>
+          {eyebrow ? <div className={styles["eyebrow"]}>{eyebrow}</div> : null}
+          {title ? (
+            <div className={styles["name"]}>
+              <h1>{title}</h1>
+              {beside}
+            </div>
+          ) : null}
+          {summary ? (
+            <div className={styles["coverSummary"]}>{summary}</div>
+          ) : null}
+          {stamp ? <SourceStamp {...stamp} /> : null}
+          {figures.length > 0 ? <CoverFigures figures={figures} /> : null}
+          {children}
+          {filters}
+        </div>
+        {picture ? <div className={styles["picture"]}>{picture}</div> : null}
+        {actions ? <div className={styles["ends"]}>{actions}</div> : null}
       </div>
-      {actions ? <div className={styles["crumbActions"]}>{actions}</div> : null}
+    </header>
+  );
+}
+
+function CoverFigures({ figures }: { figures: readonly PageFigure[] }) {
+  return (
+    <dl className={styles["figures"]}>
+      {figures.slice(0, 3).map((figure) => (
+        <div key={figure.label}>
+          <dt>{figure.label}</dt>
+          <dd>{figure.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** What the page holds, under its name. */
+export function PageSheet({
+  className,
+  aside = false,
+  children,
+}: {
+  className?: string | undefined;
+  /** The page keeps a rail beside its contents. */
+  aside?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(styles["sheet"], className)}
+      data-page-sheet=""
+      data-aside={aside ? "" : undefined}
+    >
+      {children}
     </div>
   );
 }
 
-/**
- * The page's one title, a line under it and quiet actions beside that line.
- * Every layout opens with it, on the gutter's left edge.
- */
 /** One of the few numbers a page leads with: "3,723" over "open". */
 export interface PageFigure {
   readonly value: ReactNode;
   readonly label: string;
 }
 
+/**
+ * A title on the sheet itself, with a line under it and quiet actions beside
+ * that line: a form's, or a page with no cover.
+ */
 export function PageHead({
   title = null,
   summary = null,

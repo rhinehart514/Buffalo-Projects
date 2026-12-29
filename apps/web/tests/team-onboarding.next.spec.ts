@@ -459,9 +459,7 @@ test.describe(
       await samPage.goto(`${BASE}/projects`, { waitUntil: "domcontentloaded" });
       // Projects he works on through the team, not only ones he owns, are his
       // rows. Landed with the contributor-projects change to Projects.
-      const table = samPage.getByRole("table", {
-        name: /^Your projects by Stage over twelve weeks/u,
-      });
+      const table = samPage.getByRole("list", { name: "Your projects" });
       await expect(table).toBeVisible({ timeout: 90_000 });
       // Quiet projects fold under one row; whether these are quiet is GitHub's.
       const fold = table.locator('button[aria-expanded="false"]');

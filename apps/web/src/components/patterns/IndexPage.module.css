@@ -1,43 +1,20 @@
-/* The Index frame: crumbs, then the head and listings in a column with the
-   rail beside them from 1024px. Every edge is a page-frame token. */
+/* The Index sheet: the listings in a column with the rail beside them from
+   1024px. Every edge is a page-frame token. */
 .page {
-  max-width: var(--page-max);
-  min-height: calc(100svh - var(--layout-nav-offset));
-  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
   color: var(--color-ink);
-  background: var(--color-canvas);
 }
 
-/* A list with columns fills the pane, as Linear's does: columns use the
-   width, so only a page of cards and plates stops at the frame. So does a
-   page that asks to (data-fill-pane: home, whose band and rows of cards
-   would otherwise leave a wide window's right half empty). */
-.page:has(table),
-.page:has([data-fill-pane]) {
-  max-width: none;
-}
-
-/* The band runs edge to edge of the pane, above the page bar, and scrolls
-   away with the page. Only the home page keeps one (2026-12-11). */
-.band {
-  margin: calc(var(--page-top) * -1) calc(var(--page-gutter) * -1) 0;
-}
-
-/* The rail starts on the head's top line; on a phone it follows the
-   listings, before the answers and links. Its spanning height goes to the
-   last, flexible row, never between the head and the listings. */
+/* On a phone the rail follows the listings, before the answers and links.
+   Its spanning height goes to the last, flexible row. */
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "head"
     "listings"
     "aside"
     "more";
+  align-content: start;
   row-gap: calc(var(--spacing) * 4);
-}
-.head {
-  grid-area: head;
 }
 .listings {
   grid-area: listings;
@@ -56,9 +33,8 @@
 @media (min-width: 1024px) {
   .body[data-aside] {
     grid-template-columns: minmax(0, 1fr) var(--page-rail);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
-      "head aside"
       "listings aside"
       "more aside"
       ". aside";
@@ -85,7 +61,7 @@
 .jump {
   position: sticky;
   z-index: var(--z-rail);
-  top: calc(var(--layout-nav-offset) + var(--size-header));
+  top: var(--layout-nav-offset);
   padding-block: calc(var(--spacing) * 2);
   background: var(--color-canvas);
 }
@@ -128,15 +104,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Rows sit on one white plate on a 1px line, apart by room and one hover
-   ground that glides between them. A wide window gets a second and third
-   column of rows, never longer rows. */
+/* Rows sit straight on the sheet, apart by room and one hover ground that
+   glides between them and reaches past the words. A wide window gets a
+   second and third column of rows, never longer rows. */
 .plate {
-  padding: calc(var(--spacing) * 2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
+  margin-inline: calc(var(--spacing) * -3);
 }
 .rows {
   display: grid;
@@ -243,10 +215,6 @@
   font-size: var(--text-body);
 }
 @media (max-width: 639px) {
-  .plate {
-    padding: calc(var(--spacing) * 1);
-  }
-  /* 4px inside the plate's 16px curve. */
   .row {
     grid-template-columns: minmax(0, 1fr);
     padding: calc(var(--spacing) * 3);
@@ -272,8 +240,7 @@
   display: grid;
   gap: calc(var(--spacing) * 3);
   scroll-margin-top: calc(
-    var(--layout-nav-offset) + var(--size-header) + var(--size-control) +
-      calc(var(--spacing) * 6)
+    var(--layout-nav-offset) + var(--size-control) + calc(var(--spacing) * 6)
   );
 }
 .rest summary {
@@ -359,8 +326,8 @@
   }
 }
 .links a[aria-current="page"] {
-  background: var(--color-ink);
-  color: var(--color-card);
+  background: var(--color-link);
+  color: var(--color-inverse);
 }
 .links a[aria-current="page"] span {
   color: inherit;
@@ -422,29 +389,11 @@
   text-underline-offset: 0.2em;
 }
 
-/* Wide tables scroll inside themselves; the edge shadow says there is more. */
+/* Wide tables scroll inside themselves; the end fades while more waits
+   (the chips' fade, below). */
 .tableScroller {
   max-width: 100%;
   overflow-x: auto;
-  background:
-    linear-gradient(to right, var(--color-card) 30%, transparent) left center /
-      40px 100% no-repeat local,
-    linear-gradient(to left, var(--color-card) 30%, transparent) right center /
-      40px 100% no-repeat local,
-    radial-gradient(
-        farthest-side at 0 50%,
-        color-mix(in srgb, var(--color-ink) 16%, transparent),
-        transparent
-      )
-      left center / 14px 100% no-repeat scroll,
-    radial-gradient(
-        farthest-side at 100% 50%,
-        color-mix(in srgb, var(--color-ink) 16%, transparent),
-        transparent
-      )
-      right center / 14px 100% no-repeat scroll;
-  background-color: var(--color-card);
-  border-radius: var(--radius-card);
 }
 
 /* The rest of a list slides open. Browsers without ::details-content
@@ -467,7 +416,7 @@
   }
 }
 
-/* The toolbar: filter chips on one line, at shadcn's small button (h-8, text-sm). */
+/* The toolbar: filter chips on one line, 40 high, 44 to press. */
 .toolbar {
   margin-bottom: calc(var(--spacing) * 4);
 }
@@ -477,7 +426,7 @@
 .strip {
   display: flex;
   min-width: 0;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 1);
   margin: 0;
   padding: 0;
   overflow-x: auto;
@@ -530,16 +479,18 @@
   height: var(--size-control);
   align-items: center;
   gap: calc(var(--spacing) * 1.5);
-  padding: 0 calc(var(--spacing) * 3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-card);
+  padding: 0 calc(var(--spacing) * 4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--color-ink-2);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
   white-space: nowrap;
-  transition: border-color var(--duration-micro) var(--ease-out);
+  transition:
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out);
 }
 
 /* Drawn at 32, pressed at 44. */
@@ -562,14 +513,13 @@
 
 @media (hover: hover) {
   .chip:hover {
-    border-color: var(--color-ink-3);
+    background: var(--color-hover);
     color: var(--color-ink);
   }
 }
 
-/* The current chip takes the sidebar's picked look: the well, no colour. */
+/* The current chip sits on gray, so what the list is narrowed to reads first. */
 .chip:is([aria-current="page"], [aria-pressed="true"]) {
-  border-color: var(--color-line-strong);
   background: var(--color-hover);
   color: var(--color-ink);
 }
@@ -580,6 +530,7 @@
    fades; browsers without scroll timelines keep the plain strip. */
 @supports (animation-timeline: scroll()) {
   .strip,
+  .tableScroller,
   .jump ol {
     mask-image: linear-gradient(
       to right,

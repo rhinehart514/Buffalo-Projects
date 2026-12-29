@@ -384,7 +384,7 @@ function BuilderSide({ adoption }: { adoption: Adoption }) {
             </span>
             <span
               className={cn(
-                "pr-1 text-right font-display text-title tabular-nums sm:pr-0",
+                "pr-1 text-right text-title font-medium tabular-nums sm:pr-0",
                 row.value ? "text-ink" : "text-ink-3",
               )}
             >
@@ -454,7 +454,7 @@ function WaitingRow({ item }: { item: Waiting }) {
         </span>
         <span
           className={cn(
-            "pr-1 text-right font-display text-title tabular-nums sm:pr-0",
+            "pr-1 text-right text-title font-medium tabular-nums sm:pr-0",
             value ? "text-ink" : "text-ink-3",
           )}
         >

@@ -44,7 +44,7 @@ const cachedRead: TimedRead = async (key, seconds, load) => {
 
 type OptedOut = (name: string) => boolean;
 
-/** The shared read for the page, the API and the MCP tool. */
+/** The read beneath look_up_city_records. */
 export async function lookUpCityRecords(
   query: CityRecordsQuery,
   optedOut: OptedOut,
@@ -59,7 +59,7 @@ export async function lookUpCityRecords(
   });
 }
 
-/** The shared read for the page, the API and the MCP tool. */
+/** The read beneath search_arts_awards. */
 export async function findArtsAwards(
   query: ArtsAwardsQuery,
   optedOut: OptedOut,

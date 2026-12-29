@@ -8,14 +8,10 @@ import {
   useState,
 } from "react";
 
-import board from "./IndexBoard.module.css";
+import views from "./IndexFilters.module.css";
 import styles from "./IndexPage.module.css";
 
 import { Link } from "@/components/common/Link";
-import {
-  announceCount,
-  type CountFigures,
-} from "@/components/ui/RollingNumber";
 
 /** The one filter chip's class, for a list that keeps its chips in its own
  * state (Organizations, Funding): the same chip as every Index list. */
@@ -36,12 +32,6 @@ export interface IndexFilter {
    * before the narrowed list arrives from the server.
    */
   readonly tag?: string | undefined;
-  /**
-   * The page's other counts as this chip's list would show them, keyed by
-   * each `RollingCount`'s memory ("jobs-new-week"), so the whole bar moves
-   * with the chip instead of only `count`.
-   */
-  readonly figures?: CountFigures | undefined;
 }
 
 /** A navigation that never lands is finished by the browser itself. */
@@ -95,8 +85,7 @@ function narrowInPlace(root: Element, tag: string | undefined) {
 
 /**
  * The chips above an Index list. A chip answers the moment it is pressed:
- * it shows as picked, the page's count rolls to its number and the rows
- * that don't belong step out, while the narrowed list loads behind it. The
+ * it shows as picked and the rows that don't belong step out, while the narrowed list loads behind it. The
  * page itself holds still (no route fade): only the list changes.
  *
  * Chips never prefetch. A chip's list is a different cached page behind the
@@ -117,8 +106,8 @@ export function IndexFilters({
   /** One control at the row's end, such as Save this search. */
   end?: ReactNode;
   /**
-   * `bar`: the canvas's chips in the page bar, one hairline group
-   * beside the title ("All 3,846 | Full-time 1,721"), the one on tinted.
+   * `bar`: two or three views of a screen as one track on its cover
+   * ("Board | Sources"), the one on in white.
    */
   look?: "toolbar" | "bar";
 }) {
@@ -148,9 +137,6 @@ export function IndexFilters({
     }
     // The link itself navigates; this only answers before it lands.
     setPicked(filter.href);
-    if (filter.count !== undefined) {
-      announceCount(filter.count, filter.figures);
-    }
     const root = nav.current?.closest("[data-layout=index]");
     if (root) {
       narrowInPlace(root, filter.tag);
@@ -165,7 +151,7 @@ export function IndexFilters({
     <nav
       ref={nav}
       aria-label={label}
-      className={look === "bar" ? board["segment"] : styles["toolbar"]}
+      className={look === "bar" ? views["segment"] : styles["toolbar"]}
       data-end={end ? "" : undefined}
     >
       <ul className={look === "bar" ? undefined : styles["strip"]}>
@@ -176,7 +162,7 @@ export function IndexFilters({
               prefetch={false}
               scroll={false}
               transitionTypes={["list-filter"]}
-              className={look === "bar" ? board["segmentItem"] : styles["chip"]}
+              className={look === "bar" ? views["segmentItem"] : styles["chip"]}
               aria-current={filter.href === picked ? "page" : undefined}
               onClick={(event) => press(event, filter)}
             >

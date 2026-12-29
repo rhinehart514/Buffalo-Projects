@@ -28,7 +28,7 @@ test("the Map opens on jobs without an account and keeps source actions reachabl
     "aria-checked",
     "false",
   );
-  await expect(page.getByText(/\d+ jobs/).first()).toBeVisible();
+  await expect(page.getByText(/^[\d,]+ openings/).first()).toBeVisible();
   await expect(
     page
       .locator(".maplibregl-canvas")

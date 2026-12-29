@@ -17,8 +17,8 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { IndexPage } from "@/components/patterns/IndexPage";
 import { SectionHead } from "@/components/patterns/PageHead";
 import { FUNDING_WATCH, agentWatchHosts } from "@/composition/agentWatch";
+import { awardCatch, awardRange } from "@/funding/amount";
 import {
-  countFunding,
   fundingCheckedAt,
   fundingProgramPath,
   FUNDING_PATH,
@@ -33,7 +33,6 @@ import {
 import {
   fundingAmount,
   fundingAward,
-  fundingCountFigures,
   fundingDueSoon,
   fundingTown,
   organizerShortName,
@@ -100,6 +99,8 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
     dueSoon: fundingDueSoon(program, today),
     noEquity: takesNoEquity(program),
     rules: program.rules,
+    gives: awardRange(program),
+    awardCatch: awardCatch(program),
     searchText: [
       program.name,
       program.organizer.name,
@@ -156,7 +157,6 @@ export default function FundingPage() {
           calendarUrl={FUNDING_WATCH.calendarUrl}
         />
       }
-      figures={fundingCountFigures(countFunding(today))}
       summary="Grants, loans, investment and programs you can apply to from WNY, soonest deadline first."
       stamp={{
         from: "each organizer’s own page",

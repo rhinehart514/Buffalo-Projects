@@ -5,7 +5,6 @@ import type { FundingProgram } from "./contracts";
 import {
   formatDollars,
   fundingAmount,
-  fundingCountFigures,
   fundingDaysLeft,
   fundingEligibilityQuotes,
   fundingPlace,
@@ -143,9 +142,6 @@ describe("funding display", () => {
       rolling: 1,
       upcoming: ["2027-01-11"],
     });
-    expect(
-      fundingCountFigures(counts).map((f) => `${f.value} ${f.label}`),
-    ).toEqual(["3 open", "1 opens Jan 11", "1 closes within 40 days"]);
     // Open and opening later, read side by side, are the "All" chip's count.
     expect(listOpenFunding("2026-12-15", programs)).toHaveLength(
       counts.open + counts.upcoming.length,

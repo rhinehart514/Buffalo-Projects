@@ -128,7 +128,7 @@ describe("the You menu", () => {
     );
     // Projects, Agents and Saved lead the sidebar; the menu keeps Settings.
     expect(places.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      ["Settings"],
+      ["Projects", "Agents", "Saved", "Settings"],
     );
     expect(places.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",

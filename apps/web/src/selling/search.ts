@@ -18,10 +18,12 @@ import {
   SELLING_MAKES,
   SELLING_STATUSES,
   sellingSourceSchema,
+  type SellingFact,
   type SellingPlace,
 } from "./contracts";
 import { aboutLine, statusLine } from "./display";
 
+import { means } from "@/kernel/shape";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords, matchesWords } from "@/lib/wordMatch";
 import { todayIso } from "@/time/buffaloDate";
@@ -34,41 +36,24 @@ export const sellingSearchSchema = z
       .trim()
       .max(200)
       .optional()
-      .describe("Words to match, such as candles or consignment."),
+      .describe("Words to match: candles, consignment."),
     makes: z
       .enum(SELLING_MAKES)
       .optional()
       .describe(
-        "Only places whose own page takes this; makesNotStated counts the ones that don't say.",
+        "Only places whose page takes this; makesNotStated counts the ones that don't say.",
       ),
-    kind: z
-      .enum(SELLING_KINDS)
-      .optional()
-      .describe("kitchen: a shared kitchen."),
-    town: z
-      .string()
-      .trim()
-      .min(1)
-      .max(60)
-      .optional()
-      .describe("Such as Buffalo or East Aurora."),
+    kind: z.enum(SELLING_KINDS).optional(),
+    town: means("town", z.string().trim().min(1).max(60)).optional(),
     status: z
       .enum(SELLING_STATUSES)
       .optional()
-      .describe(
-        "taking: new makers now. later: says when it opens. not-now: closed or full. doesnt-say: ask it.",
-      ),
+      .describe("later: says when it opens. not-now: closed or full."),
     // Ten is about 20K characters; total says how many more there are.
     limit: cappedLimit(50, 10),
-    placeId: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
+    placeId: means("place", z.string().trim().min(1).max(200))
       .optional()
-      .describe(
-        "Load this one place: its id or page URL. Other inputs are ignored.",
-      ),
+      .describe("One place instead of a search: its id or page URL."),
   })
   .strict();
 export type SellingSearchInput = z.input<typeof sellingSearchSchema>;
@@ -83,10 +68,10 @@ const statementSchema = z.object({
 });
 
 const agentPlaceSchema = z.object({
-  id: z.string(),
+  id: means("place", z.string()),
   name: z.string(),
   kind: z.enum(SELLING_KINDS),
-  towns: z.array(z.string()),
+  towns: z.array(means("town", z.string())),
   makes: z
     .array(z.enum(SELLING_MAKES))
     .describe("Empty when its page doesn't say what it takes."),
@@ -94,7 +79,7 @@ const agentPlaceSchema = z.object({
   status: z.enum(SELLING_STATUSES),
   statusText: z.string(),
   statusSource: sellingSourceSchema.nullable(),
-  deadline: z.iso.date().nullable(),
+  deadline: means("deadline", z.iso.date()).nullable(),
   opensAt: z.iso.date().nullable(),
   askThem: z
     .array(
@@ -154,7 +139,11 @@ const GUIDANCE =
   "Every fact carries its source: words quoted from the place's own page on checkedAt, or what the place told us on a day we name. Repeat only what they say. doesnt-say means its page doesn't say: tell the person to ask it, through askThem. Never present anything under earlier as current. The place decides who gets in; never say a person qualifies, and don't pick one for them.";
 
 /** The words a search looks through: the page's own list and the tool alike. */
-export function sellingSearchFields(place: PlaceToday): string[] {
+export function sellingSearchFields(
+  place: Pick<PlaceToday, "name" | "kind" | "towns" | "makes" | "summary"> & {
+    readonly facts: readonly Pick<SellingFact, "field" | "text" | "source">[];
+  },
+): string[] {
   return [
     place.name,
     SELLING_KIND_LABELS[place.kind],

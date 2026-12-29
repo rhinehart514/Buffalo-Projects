@@ -8,13 +8,13 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem);
+  grid-template-columns: minmax(20rem, 32rem) minmax(0, 1fr);
   gap: calc(var(--spacing) * 12);
   align-items: start;
   max-inline-size: 72rem;
 }
 
-/* ---------- the left: how much is yours, every item as a line ---------- */
+/* ---------- the right: how much is yours, every item as a line ---------- */
 
 .summary {
   display: grid;
@@ -33,9 +33,9 @@
 .headline {
   margin: calc(var(--spacing) * 1) 0 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-title);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-title--line-height);
@@ -165,7 +165,12 @@
   color: var(--color-warn-ink);
 }
 
-/* ---------- the right: the deck ---------- */
+/* ---------- the left: the deck ---------- */
+
+/* It leads the page, so it stands first; its lines keep first in reading. */
+.deck {
+  order: -1;
+}
 
 /* Every card shares one cell; the ones behind sit lower and smaller, so the
    pile's own height says how much is left. Geometry after Sonner's stack
@@ -184,7 +189,7 @@
   min-height: 13.5rem;
   padding: calc(var(--spacing) * 5);
   border-radius: var(--radius-card);
-  background: var(--color-card);
+  background: var(--color-raised);
   box-shadow: var(--shadow-stack);
   transform: translateY(calc(var(--depth) * var(--spacing) * 3))
     scale(calc(1 - var(--depth) * 0.05));
@@ -192,6 +197,10 @@
   transition:
     transform var(--duration-settle) var(--ease-out),
     opacity var(--duration-settle) var(--ease-out);
+}
+
+.card[data-front] {
+  border-radius: var(--radius-stage);
 }
 
 .card:not([data-front]) {
@@ -255,9 +264,8 @@
   overflow: hidden;
   margin: 0;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
@@ -318,10 +326,6 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--spacing) * 6);
-  }
-
-  .deck {
-    order: -1;
   }
 
   .card {

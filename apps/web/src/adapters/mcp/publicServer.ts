@@ -8,72 +8,99 @@ import {
 import { describePublicMcp } from "./manifest";
 import { PUBLIC_MCP_ICONS, PUBLIC_MCP_IDENTITY } from "./serverCard";
 
+import { registerCapabilityTool } from "@/adapters/mcp/capabilityTools";
 import { creditPublicResults } from "@/adapters/mcp/credit";
 import {
   registerDiscoveryAppResource,
   registerDiscoveryAppTools,
   type DiscoveryAppOptions,
 } from "@/adapters/mcp/discoveryApp";
-import { registerShareFindMcpTool } from "@/adapters/mcp/findsMcp";
 import {
   projectsAppResourceUri,
   registerProjectsAppResource,
 } from "@/adapters/mcp/projectsApp";
-import { registerReportsMcpTools } from "@/adapters/mcp/reportsMcp";
-import { registerSearchGapsMcpTool } from "@/adapters/mcp/searchGapsMcp";
+import { openKernel } from "@/capabilities/all";
+import {
+  artsAwards,
+  businessFilings,
+  cityRecords,
+  publicRecordsFrom,
+} from "@/capabilities/publicRecords";
+import { getPayByRole } from "@/citations/capability";
 import { PUBLIC_FEEDS, feedUrlVia } from "@/composition/publicFeeds";
+import { listSearchGaps, searchGapsCapability } from "@/demand/capability";
 import type { SearchGapsOptions } from "@/demand/publicGaps";
 import {
   EVENTS_MCP_INSTRUCTIONS,
-  registerEventsMcpTools,
-  type EventsMcpServerOptions,
-} from "@/events/mcp";
+  type EventsReadOptions,
+} from "@/events/agentEvents";
+import { eventsCapabilities } from "@/events/capability";
+import { checkFundingFit, searchFunding } from "@/funding/capability";
 import {
-  registerFederalFundingMcpTools,
-  type FederalFundingMcpOptions,
-} from "@/funding/federal/mcp";
-import { registerFundingMcpTools } from "@/funding/mcp";
+  federalFundingCapability,
+  findFundingCalls,
+  type FederalFundingOptions,
+} from "@/funding/federal/capability";
+import { shareFind, shareFindCapability } from "@/inbox/capability";
 import type { PublicFinds } from "@/inbox/findsRuntime";
-import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
+import type { ActorGrant } from "@/kernel/who";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import type { OrganizationPublicRepository } from "@/organizations/capabilities";
 import {
-  registerOrganizationMcpTools,
-  type OrganizationMcpOptions,
-} from "@/organizations/mcp";
+  findOrganizations,
+  getOrganization,
+  organizationCapabilities,
+} from "@/organizations/capability";
+import { registerOrganizationResource } from "@/organizations/mcp";
+import {
+  createPublicOrganizationReader,
+  type OrganizationPageReader,
+  type PublicOrganizationReader,
+} from "@/organizations/publicAnswer";
 import type { AddressCheckDeps } from "@/projectRecord/check/addressCheck";
-import { registerProjectCheckMcpTool } from "@/projectRecord/check/checkMcp";
 import {
-  registerPublicRecordsMcpTools,
-  type PublicRecordsMcpOptions,
-} from "@/publicRecords/mcp";
+  checkProjectAddress,
+  projectCheckCapability,
+} from "@/projectRecord/check/capability";
+import type { PublicRecordsReads } from "@/publicRecords/capability";
 import { RELEASES_RESOURCE, readReleasesResource } from "@/releases/mcp";
-import {
-  JOBS_MCP_INSTRUCTIONS,
-  registerJobsMcpTools,
-  type JobsMcpServerOptions,
-} from "@/search/jobs/jobsMcpService";
+import { getIndustryEmployment, getJobsReport } from "@/reports/capability";
+import { JOBS_MCP_INSTRUCTIONS } from "@/search/jobs/agentJobs";
+import { jobsCapabilities, type JobReporting } from "@/search/jobs/capability";
 import {
   findWhatMatters,
   findWhatMattersInputSchema,
   findWhatMattersOutputSchema,
   type FindWhatMattersDependencies,
 } from "@/search/publicMcp";
-import { registerSellingMcpTools } from "@/selling/mcp";
+import type { PublicSearchJev } from "@/search/publicSearchJev";
+import { findPlacesToSell } from "@/selling/capability";
+import { saveToList } from "@/whole/capability";
 
-export interface PublicMcpServerOptions extends OrganizationMcpOptions {
+export interface PublicMcpServerOptions {
+  /** Where the request came from, for a tool that counts how often. */
+  readonly from?: string;
+  readonly organizationRepository?: OrganizationPublicRepository;
+  /** Tests pass a fake; production projects the Organization repository. */
+  readonly publicReader?: PublicOrganizationReader;
+  /** What get_organization adds from the page's reads; tests pass a fake. */
+  readonly readOrganizationPage?: OrganizationPageReader;
   readonly discoveryDependencies?: FindWhatMattersDependencies;
   /** Jobs options; `jobs.reports` turns on report_job_issue for one request. */
-  readonly jobs?: JobsMcpServerOptions;
-  readonly events?: EventsMcpServerOptions;
+  readonly jobs?: {
+    readonly jev?: PublicSearchJev;
+    readonly reports?: JobReporting;
+  };
+  readonly events?: EventsReadOptions;
   readonly discoveryApp?: DiscoveryAppOptions;
-  readonly federalFunding?: FederalFundingMcpOptions;
-  /** Turns on share_find for one request; undefined while its gate is off. */
+  readonly federalFunding?: FederalFundingOptions;
+  /** What share_find runs on; tests pass fakes. Its gate decides if it is listed. */
   readonly finds?: PublicFinds;
   /** What the project check reads the outside world with; tests pass fakes. */
   readonly projectCheck?: AddressCheckDeps;
-  /** Turns on list_search_gaps; undefined while its gate is off. */
+  /** What list_search_gaps reads; tests pass a fake. Its gate decides if it is listed. */
   readonly searchGaps?: SearchGapsOptions;
-  readonly publicRecords?: Omit<PublicRecordsMcpOptions, "optedOut">;
+  readonly publicRecords?: PublicRecordsReads;
   /**
    * A caller with a key also gets their own projects' record tools: one
    * server, so an agent connects once and reaches everything it may.
@@ -92,7 +119,11 @@ export interface PublicMcpServerOptions extends OrganizationMcpOptions {
         readonly agentPosting?: boolean;
         /** The scout is open to this caller: buffalo.scout is listed. */
         readonly scout?: boolean;
+        /** The new app is open to this caller: their agent may add to their list. */
+        readonly savedList?: boolean;
       };
+  /** Whose key it is, for what is somebody's own. */
+  readonly who?: ActorGrant;
   /** The caller has no key: say what works now and what asks them to sign in. */
   readonly signedOut?: boolean;
 }
@@ -148,6 +179,13 @@ const findWhatMattersToolInputSchema = findWhatMattersInputSchema
 /** One public endpoint, composed from the owning modules' approved read projections. */
 export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
   const {
+    from,
+    organizationRepository,
+    readOrganizationPage,
+    publicReader = createPublicOrganizationReader({
+      organizationRepository,
+      readPage: readOrganizationPage,
+    }),
     discoveryDependencies,
     jobs,
     events,
@@ -159,8 +197,30 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     publicRecords,
     record,
     signedOut,
-    ...organizationOptions
+    who,
   } = options;
+  const reports = jobs?.reports;
+  const aboutJobs = jobsCapabilities({
+    jev: jobs?.jev,
+    reporting: reports && (() => reports),
+    channel: "mcp",
+  });
+  const aboutEvents = eventsCapabilities(events);
+  const kernel = openKernel({
+    today: events?.today,
+    who: who ?? null,
+    from: from ?? null,
+    instead: [
+      ...Object.values(aboutJobs),
+      ...Object.values(aboutEvents),
+      ...Object.values(organizationCapabilities(publicReader)),
+      ...Object.values(publicRecordsFrom(publicRecords)),
+      federalFundingCapability(federalFunding),
+      projectCheckCapability(projectCheck),
+      searchGapsCapability(searchGaps),
+      shareFindCapability(finds && (() => finds)),
+    ],
+  });
   const server = new McpServer(PUBLIC_MCP_SERVER_INFO, {
     instructions: [
       signedOut ? SIGNED_OUT : OWN_WORK,
@@ -170,17 +230,19 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
         ? [AGENT_POSTING_INSTRUCTION]
         : []),
       ...PUBLIC_INSTRUCTIONS,
-      ...(finds ? [SHARE_FIND_INSTRUCTION] : []),
+      ...(kernel.get(shareFind.name) ? [SHARE_FIND_INSTRUCTION] : []),
     ].join("\n"),
   });
   creditPublicResults(server);
-  registerOrganizationMcpTools(server, organizationOptions);
+  registerCapabilityTool(server, kernel, findOrganizations);
+  registerCapabilityTool(server, kernel, getOrganization);
+  registerOrganizationResource(server, publicReader);
   server.registerTool(
     "find_what_matters",
     {
       title: "Find what matters in Buffalo",
       description:
-        "Find current jobs or events in Buffalo or Western New York from a plain-language request. Returns the typed filters it understood, matching job postings grouped by employer, events, per-result checks of each criterion (met, unmet, or unknown, with its basis), and at most one clarifying question with fixed options; pass the chosen option back as `clarified` to apply it. Paths are absolute URLs. It does not perform the person's work, save the request, or make source-owned decisions. For jobs alone use search_jobs (more filters and an employer tally); for events alone use search_events.",
+        "Say in plain words what someone wants in Buffalo or Western New York: work, events, funding, somewhere to sell, a permit, an organization, people to meet. `answer` says what is here, or plainly that nothing is and what is near. For jobs and events it also returns postings grouped by employer, a check of each criterion (met, unmet, or unknown, with its basis), and at most one question with fixed options for `clarified`. It saves nothing. search_jobs and search_events have more filters.",
       inputSchema: findWhatMattersToolInputSchema,
       outputSchema: findWhatMattersOutputSchema,
       annotations: READ_ONLY,
@@ -196,27 +258,39 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       };
     },
   );
-  registerJobsMcpTools(server, jobs);
-  registerReportsMcpTools(server);
-  registerEventsMcpTools(server, events);
+  for (const capability of [
+    aboutJobs.search,
+    aboutJobs.get,
+    aboutJobs.sources,
+    // Only a request with an address to count may file one.
+    ...(reports ? [aboutJobs.report] : []),
+    getJobsReport,
+    getPayByRole,
+    getIndustryEmployment,
+    aboutEvents.search,
+    aboutEvents.get,
+    aboutEvents.sources,
+  ]) {
+    registerCapabilityTool(server, kernel, capability);
+  }
   registerDiscoveryAppResource(server);
   registerDiscoveryAppTools(server, {
     ...discoveryApp,
     events: discoveryApp?.events ?? events,
   });
-  registerFundingMcpTools(server, { today: events?.today });
-  registerFederalFundingMcpTools(server, federalFunding);
-  registerSellingMcpTools(server, { today: events?.today });
-  registerPublicRecordsMcpTools(server, {
-    ...publicRecords,
-    optedOut: isEmployerNameOptedOut,
-  });
-  registerProjectCheckMcpTool(server, projectCheck);
-  if (searchGaps) {
-    registerSearchGapsMcpTool(server, searchGaps);
-  }
-  if (finds) {
-    registerShareFindMcpTool(server, finds);
+  registerCapabilityTool(server, kernel, searchFunding);
+  registerCapabilityTool(server, kernel, checkFundingFit);
+  registerCapabilityTool(server, kernel, findFundingCalls);
+  registerCapabilityTool(server, kernel, findPlacesToSell);
+  for (const each of [
+    cityRecords,
+    artsAwards,
+    businessFilings,
+    checkProjectAddress,
+    listSearchGaps,
+    shareFind,
+  ]) {
+    registerCapabilityTool(server, kernel, each);
   }
   if (record) {
     registerProjectsAppResource(server);
@@ -225,6 +299,10 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
       server,
       record === true ? { projectsAppUri } : { ...record, projectsAppUri },
     );
+    // After the record tools, so it takes `preview` as every write there does.
+    if (record !== true && record.savedList) {
+      registerCapabilityTool(server, kernel, saveToList);
+    }
   }
   server.registerResource(
     "releases",

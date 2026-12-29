@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildPublishedEventsSnapshot } from "./pipeline";
 import type { EventSourceRecord } from "./schema";
-import { sameEventDates } from "./mcp";
+import { sameEventDates } from "./agentEvents";
 import { searchEvents, type EventSearchQuery } from "./search";
 
 function record(

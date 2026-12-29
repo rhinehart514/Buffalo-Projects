@@ -5,24 +5,28 @@ import { openMap } from "./support/openMap";
 // axe runs over every public page in a11y-axe-sweep.next.spec.ts.
 
 test.describe("Accessibility — Keyboard Navigation", () => {
-  test("Tab moves from the brand into the sidebar's controls, each with a visible focus", async ({
+  test("Tab moves from the brand along the bar into the page, each with a visible focus", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    const sidebar = page.locator("[data-public-sidebar]");
-    await sidebar.getByRole("link", { name: "Buffalo Projects home" }).focus();
+    const bar = page.locator("[data-public-bar]");
+    await bar.getByRole("link", { name: "Buffalo Projects home" }).focus();
 
     for (const control of [
-      sidebar.getByRole("searchbox", { name: "Search Buffalo jobs" }),
-      sidebar.getByRole("link", { name: "Start a project" }),
-      sidebar.getByRole("link", { name: "Saved" }),
-      sidebar.getByRole("link", { name: "Jobs" }),
+      bar.getByRole("button", { name: "Sign in" }),
+      page.locator("[data-asks]").getByRole("textbox"),
     ]) {
       await page.keyboard.press("Tab");
       await expect(control).toBeFocused();
       const shown = await control.evaluate((element) => {
-        const styles = getComputedStyle(element);
-        return styles.outlineStyle !== "none" || styles.boxShadow !== "none";
+        // The question's ring is drawn round the whole field, its form.
+        return [element, element.closest("form")].some((each) => {
+          const styles = each && getComputedStyle(each);
+          return (
+            styles &&
+            (styles.outlineStyle !== "none" || styles.boxShadow !== "none")
+          );
+        });
       });
       expect(shown).toBe(true);
     }

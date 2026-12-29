@@ -1,143 +1,28 @@
-/* The head every layout opens with: the page bar that sticks under the
-   shell, then the page's one title and a line under it. All of it starts on
-   the page gutter. */
+/* How every page opens: its name and what it is, then its contents, all on
+   the same white. */
 
-/* The page bar (2026-12-11): Linear's frame at shadcn's 48px header height.
-   Its ground and its bottom line run the full width of the pane, past the
-   page's max width: the ground as a shadow and the line as a border image,
-   both pushed out sideways and clipped to the bar's height (the pane clips
-   their sides). */
-.crumbs {
-  position: sticky;
-  top: var(--layout-nav-offset);
-  z-index: var(--z-rail);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* ── The cover ───────────────────────────────────────────────────────── */
+
+.cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
   gap: calc(var(--spacing) * 4);
   min-width: 0;
-  min-height: var(--size-header);
-  margin: calc(var(--page-top) * -1) 0 calc(var(--spacing) * 4);
-  border-bottom: 1px solid var(--color-line);
-  border-image: linear-gradient(var(--color-line), var(--color-line)) 0 0 1 0 /
-    0 0 1px 0 / 0 100vmax;
-  background: var(--color-canvas);
-  box-shadow: 0 0 0 100vmax var(--color-canvas);
-  clip-path: inset(0 -100vmax);
+  padding: calc(var(--spacing) * 3) var(--page-gutter) calc(var(--spacing) * 4);
 }
-/* Under a band or a cover the bar starts where they end. */
-.crumbs:not(:first-of-type) {
-  margin-top: 0;
+.cover:not([data-trail]) {
+  padding-top: calc(var(--spacing) * 8);
+}
+.cover[data-size="bar"] {
+  gap: calc(var(--spacing) * 1);
+  padding-bottom: calc(var(--spacing) * 6);
 }
 .trail {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-  min-width: 0;
-}
-/* A titled bar names the page after its trail: "Buffalo Projects / Jobs". */
-.trail nav[data-titled] li:last-child::after {
-  content: "/";
-  padding-inline: calc(var(--spacing) * 2) 0;
-  color: var(--color-line-strong);
-}
-/* The bar is navigation, so its title is set like the trail beside it: the
-   h1 base rule's Cal Sans draws a 0.155em word space, which reads as
-   "EventsinBuffalo" at 13px. Geist keeps its own word space. */
-.barTitle {
-  flex: none;
-  margin: 0;
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  letter-spacing: var(--tracking-normal);
-  word-spacing: normal;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ui);
-}
-/* What the page is for, quiet beside its title; a phone keeps the title. */
-.barPurpose {
-  overflow: hidden;
-  min-width: 0;
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-ui);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 639px) {
-  .barPurpose {
-    display: none;
-  }
-}
-.barFigures {
-  display: flex;
-  min-width: 0;
-  gap: calc(var(--spacing) * 2);
-  margin: 0;
-  padding-left: calc(var(--spacing) * 2);
-  overflow: hidden;
-  color: var(--color-ink-3);
-  font-size: var(--text-body);
-  line-height: var(--leading-ui);
-  white-space: nowrap;
-}
-/* The label comes first for assistive tech; the eye reads the number first. */
-.barFigures div {
-  display: flex;
-  flex-direction: row-reverse;
-  gap: var(--spacing);
-}
-.barFigures dd {
-  margin: 0;
-  color: var(--color-ink-2);
-  font-variant-numeric: tabular-nums;
-}
-/* A dot between counts; ::after lands on the left of a reversed row. */
-.barFigures div + div::after {
-  content: "·";
-  margin-inline-end: calc(var(--spacing) * 2);
-  color: var(--color-ink-3);
-}
-.barFigures dt::first-letter {
-  text-transform: lowercase;
-}
-/* On a phone the shell's own bar already names the site, so a titled page
-   bar drops its trail and keeps the page's name and its first count: one
-   line, never a clipped third figure. */
-@media (max-width: 639px) {
-  /* A titled bar stays one 48px line: a count that doesn't fit beside the
-     title drops to a second line, which the trail's height hides whole. */
-  .trail:has(> .barTitle) {
-    flex-wrap: wrap;
-    row-gap: 0;
-    height: var(--size-control);
-    overflow: hidden;
-  }
-  .trail > .barTitle,
-  .trail > .barFigures {
-    overflow: hidden;
-    line-height: var(--size-control);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .trail nav[data-titled] {
-    display: none;
-  }
-  .barTitle {
-    flex: 0 1 auto;
-    max-width: 100%;
-  }
-  .barFigures div + div {
-    display: none;
-  }
-}
-.crumbs nav {
   min-width: 0;
 }
 /* One line: a long trail scrolls inside itself, never the page. */
-.crumbs ol {
+.trail ol {
   display: flex;
   align-items: center;
   min-width: 0;
@@ -148,21 +33,20 @@
   white-space: nowrap;
   scrollbar-width: none;
 }
-.crumbs ol::-webkit-scrollbar {
+.trail ol::-webkit-scrollbar {
   display: none;
 }
-.crumbs li {
+.trail li {
   display: inline-flex;
   flex: none;
   align-items: center;
 }
-.crumbs li + li::before {
+.trail li + li::before {
   content: "/";
   padding-inline: calc(var(--spacing) * 2);
   color: var(--color-line-strong);
 }
-.crumbs a,
-.crumbs li > span {
+.trail li > :is(a, span) {
   display: inline-flex;
   align-items: center;
   min-height: var(--size-control);
@@ -171,36 +55,151 @@
   line-height: var(--leading-ui);
 }
 @media (hover: hover) {
-  .crumbs a:hover {
+  .trail li > a:hover {
     color: var(--color-ink);
   }
 }
-.crumbActions {
+.ends {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing);
+  gap: calc(var(--spacing) * 2);
 }
-/* A page's quiet links (Map, a calendar) as ghost buttons at the bar's end. */
-.crumbActions > a {
+/* Level with the trail, or with the name where there is no trail. */
+@media (min-width: 1024px) {
+  .cover[data-size="page"] .ends {
+    position: absolute;
+    top: calc(var(--spacing) * 4);
+    right: var(--page-gutter);
+  }
+  .cover[data-size="page"]:not([data-trail]) .ends {
+    top: calc(var(--spacing) * 8);
+  }
+  .cover[data-size="bar"] .ends {
+    margin-inline-start: auto;
+  }
+}
+/* A page's quiet links (Map, a calendar) as pills. */
+.ends > a:not([data-slot]) {
   display: inline-flex;
   align-items: center;
   min-height: var(--size-control);
-  padding: 0 calc(var(--spacing) * 3);
-  border-radius: var(--radius-control);
-  color: var(--color-ink-2);
+  padding: 0 calc(var(--spacing) * 4);
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+  color: var(--color-ink);
   font-size: var(--text-control);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
 }
 @media (hover: hover) {
-  .crumbActions > a:hover {
+  .ends > a:not([data-slot]):hover {
     background: var(--color-hover);
-    color: var(--color-ink);
+    text-decoration: none;
   }
 }
 
-/* The title */
+.coverBody {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  min-width: 0;
+}
+.words {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+.words > * {
+  max-width: 100%;
+}
+.words > .figures:not(:first-child) {
+  margin-top: calc(var(--spacing) * 3);
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+}
+.name h1 {
+  max-width: calc(24 * var(--ch));
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--text-hero--letter-spacing);
+  line-height: var(--text-hero--line-height);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.eyebrow {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-ui);
+}
+.eyebrow :is(p, span) {
+  color: inherit;
+}
+.coverSummary {
+  max-width: calc(58 * var(--ch));
+  color: var(--color-ink-2);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  text-wrap: pretty;
+}
+
+/* A working screen's band: name and what it is for on one line. */
+.cover[data-size="bar"] .coverBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cover[data-size="bar"] .words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.cover[data-size="bar"] h1 {
+  font-size: var(--text-page);
+  letter-spacing: var(--text-page--letter-spacing);
+}
+.cover[data-size="bar"] .coverSummary {
+  font-size: var(--text-body);
+}
+@media (max-width: 639px) {
+  .cover:not([data-trail]) {
+    padding-top: calc(var(--spacing) * 5);
+  }
+  .cover[data-size="bar"] .coverSummary {
+    display: none;
+  }
+}
+
+/* The record's own photo, beside its name; under it on a phone. */
+.picture {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .coverBody[data-pictured] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+    align-items: center;
+    column-gap: calc(var(--spacing) * 10);
+  }
+}
+
+/* ── The sheet ───────────────────────────────────────────────────────── */
+
+.sheet {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: calc(var(--spacing) * 2) var(--page-gutter) var(--page-bottom);
+  color: var(--color-ink);
+}
+
+/* ── A title on the sheet ────────────────────────────────────────────── */
+
 .head {
   display: grid;
   gap: calc(var(--spacing) * 2);
@@ -208,9 +207,8 @@
 }
 .title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-page);
   font-weight: var(--font-weight-medium);
   line-height: var(--text-page--line-height);
@@ -303,9 +301,8 @@
 }
 .sectionTitle {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-snug);
@@ -343,11 +340,11 @@
 }
 .figures dd {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-number);
   letter-spacing: var(--text-number--letter-spacing);
   font-variant-numeric: normal;
-  word-spacing: var(--word-spacing-display);
   line-height: var(--text-number--line-height);
 }
 .figures dt {

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import styles from "./ReadPage.module.css";
 
-import { PageCrumbs, PageHead } from "@/components/patterns/PageHead";
+import { PageCover, PageSheet } from "@/components/patterns/PageHead";
 import { cn } from "@/lib/utils";
 
 export interface ReadCrumb {
@@ -37,21 +37,16 @@ export function ReadPage({
 }) {
   return (
     <article className={cn(styles["page"], "bp-system")} data-layout="read">
-      <PageCrumbs crumbs={crumbs} />
-      {title ? (
-        <div className={styles["header"]} data-meta={meta ? "" : undefined}>
-          <div>
-            {eyebrow ? <p className={styles["eyebrow"]}>{eyebrow}</p> : null}
-            <PageHead title={title}>
-              {lede ? <div className={styles["lede"]}>{lede}</div> : null}
-            </PageHead>
-          </div>
-          {meta ? <div className={styles["meta"]}>{meta}</div> : null}
-        </div>
-      ) : null}
-      <div className={styles["body"]} data-framed={title ? "" : undefined}>
-        {children}
-      </div>
+      <PageCover
+        crumbs={crumbs}
+        eyebrow={eyebrow}
+        title={title}
+        summary={lede}
+      />
+      <PageSheet className={styles["sheet"]}>
+        <div className={styles["body"]}>{children}</div>
+        {meta ? <div className={styles["meta"]}>{meta}</div> : null}
+      </PageSheet>
     </article>
   );
 }

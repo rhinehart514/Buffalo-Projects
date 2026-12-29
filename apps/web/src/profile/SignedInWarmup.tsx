@@ -142,7 +142,7 @@ function usePreservedFocus(pathname: string | null) {
     const onFocus = (event: FocusEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const link = target?.closest<HTMLAnchorElement>(
-        "[data-public-sidebar] a[href], [data-public-bar] a[href]",
+        "[data-public-bar] a[href]",
       );
       shellHref = link ? link.getAttribute("href") : null;
     };
@@ -164,7 +164,7 @@ function usePreservedFocus(pathname: string | null) {
       }
       const back = shellHref
         ? document.querySelector<HTMLAnchorElement>(
-            `[data-public-sidebar] a[href="${CSS.escape(shellHref)}"]`,
+            `[data-public-bar] a[href="${CSS.escape(shellHref)}"]`,
           )
         : null;
       if (back?.offsetParent) {
