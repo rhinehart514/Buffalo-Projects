@@ -4,12 +4,6 @@ import { useMemo } from "react";
 
 import { withOwnBuilder } from "@/builders/ensureBuilder";
 import {
-  agentHelpKey,
-  agentsApi,
-  agentsViewKey,
-  readAgentHelp,
-} from "@/profile/agents/agentsApi";
-import {
   lookAtYourProjects,
   readOwnProject,
   readYourProjects,
@@ -224,31 +218,6 @@ export function useYourProjects(uid: string | null) {
 
 export function useYourSources(uid: string | null) {
   return useOwnerRead(uid, uid ? SOURCES : null, fetchYourSources);
-}
-
-/**
- * Everything a signed-in page may open next, read once in the background:
- * your projects and their readings, your sources, and your agents.
- */
-export function warmOwnerReads(uid: string): Promise<void> {
-  const projects = readOwner(uid, PROJECTS, fetchYourProjects).then(
-    ({ value }) => {
-      const ids = (value?.projects ?? [])
-        .filter((item) => item.project.status !== "paused")
-        .map((item) => item.project.id);
-      return ids.length ? readReadings(uid, ids) : undefined;
-    },
-  );
-  const sources = readOwner(uid, SOURCES, fetchYourSources);
-  const agents = readOwner(uid, agentsViewKey(agentsApi), () =>
-    agentsApi.read(),
-  ).then(({ value }) => {
-    const ids = value?.projects.map((project) => project.id) ?? [];
-    return readOwner(uid, agentHelpKey(agentsApi, ids), () =>
-      readAgentHelp(agentsApi, ids),
-    );
-  });
-  return Promise.all([projects, sources, agents]).then(() => undefined);
 }
 
 /** One project's own page and readings, read before its link is followed. */
