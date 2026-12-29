@@ -405,14 +405,18 @@ export function ProjectsHome({
       return;
     }
     ran.current = true;
+    if (keep || start) {
+      // At once: read again from the address, these words would be saved for
+      // whoever is signed in by then.
+      window.history.replaceState(null, "", PROJECTS_PATH);
+    }
     if (keep) {
       if (takeKeepHandoff(keep)) {
-        void keepIt(keep).then(() => router.replace(PROJECTS_PATH));
+        void keepIt(keep);
       } else {
         // A link someone sent: put the words in the field and let them choose.
         setSaid(keep);
         setAdding(true);
-        router.replace(PROJECTS_PATH);
         field.current?.focus();
         say({
           look: "toast",
@@ -423,7 +427,7 @@ export function ProjectsHome({
     } else if (start.trim().length >= 3) {
       void keepIt(start.trim());
     }
-  }, [initialized, uid, keep, start, load, keepIt, router]);
+  }, [initialized, uid, keep, start, load, keepIt]);
 
   // Records that arrive while the page is open move into their cells: a
   // small check a minute for anything new, then only the projects that

@@ -68,20 +68,61 @@ const authRecord = z.object({
   state: z.object({ user: z.object({ uid: z.string() }).nullable() }),
 });
 
-/** Who this browser last had signed in, as every tab leaves it. */
-function rememberedUid(): string | null {
+/** Null when it isn't there, isn't what was kept, or storage is blocked. */
+function readKept<Kept>(
+  storage: "localStorage" | "sessionStorage",
+  key: string,
+  shape: z.ZodType<Kept>,
+): Kept | null {
   try {
-    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    return authRecord.parse(JSON.parse(raw ?? "null")).state.user?.uid ?? null;
+    return shape.parse(JSON.parse(window[storage].getItem(key) ?? "null"));
   } catch {
     return null;
   }
 }
 
-function blank(): void {
-  document.documentElement.style.setProperty("display", "none", "important");
-  document.title = "Buffalo Projects";
+/** Who this browser last had signed in, as every tab leaves it. */
+function rememberedUid(): string | null {
+  const kept = readKept("localStorage", AUTH_STORAGE_KEY, authRecord);
+  return kept?.state.user?.uid ?? null;
 }
+
+/** Switches this tab made within a minute, this one included. */
+function recentSwitches(): number {
+  const key = "bp.switches";
+  const now = Date.now();
+  const before = readKept("sessionStorage", key, z.array(z.number())) ?? [];
+  const recent = [...before.filter((at) => now - at < 60_000), now];
+  quietly(() => window.sessionStorage.setItem(key, JSON.stringify(recent)));
+  return recent.length;
+}
+
+/** More than this in a minute is a loop, not a person. */
+const MAX_SWITCHES = 5;
+
+/**
+ * Nothing of the page shows. If the load is stopped, fails or would go round
+ * for ever, a line and a button are there instead of an empty page.
+ */
+function blank(reload: () => void, helpAfterMs: number): void {
+  document.body.style.setProperty("display", "none", "important");
+  document.title = "Buffalo Projects";
+  window.setTimeout(() => {
+    const help = document.createElement("p");
+    help.setAttribute("role", "status");
+    help.style.padding = "2rem";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Load the page";
+    button.style.textDecoration = "underline";
+    button.addEventListener("click", reload);
+    help.append("The account on this page changed. ", button);
+    document.documentElement.append(help);
+  }, helpAfterMs);
+}
+
+/** Long enough that an ordinary load has replaced the page by then. */
+const HELP_AFTER_MS = 5_000;
 
 export function createPagePerson(
   reload: () => void = () => window.location.reload(),
@@ -90,9 +131,17 @@ export function createPagePerson(
   let signedOut = false;
   let leaving = false;
 
-  const leaveFor = (user: SignedIn) => {
+  /** Blank at once, then a new page, unless this tab keeps doing it. */
+  const startOver = () => {
     leaving = true;
-    blank();
+    const looping = recentSwitches() > MAX_SWITCHES;
+    blank(reload, looping ? 0 : HELP_AFTER_MS);
+    if (!looping) {
+      reload();
+    }
+  };
+
+  const leaveFor = (user: SignedIn) => {
     quietly(() => {
       const { doorEmail } = LEFT_IN_BROWSER;
       if (window.localStorage.getItem(doorEmail) !== user.email) {
@@ -113,7 +162,7 @@ export function createPagePerson(
     rememberSignedIn(user);
     // The page going away may still write the last person's record.
     window.addEventListener("pagehide", () => rememberSignedIn(user));
-    reload();
+    startOver();
   };
 
   return {
@@ -127,9 +176,7 @@ export function createPagePerson(
      */
     cameBack: () => {
       if (person && rememberedUid() !== person) {
-        leaving = true;
-        blank();
-        reload();
+        startOver();
       }
     },
     /** Nobody is signed in now. The page stays the last person's. */

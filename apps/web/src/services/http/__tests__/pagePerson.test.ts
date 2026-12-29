@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   AUTH_STORAGE_KEY,
@@ -22,7 +22,7 @@ const page = () => {
   const reload = vi.fn();
   return { ...createPagePerson(reload), reload };
 };
-const isBlank = () => document.documentElement.style.display === "none";
+const isBlank = () => document.body.style.display === "none";
 const { doorEmail, doorSaid, addTo, fundingFit } = LEFT_IN_BROWSER;
 
 beforeEach(() => {
@@ -118,6 +118,53 @@ describe("whose page this is", () => {
     here.cameBack();
     expect(here.reload).toHaveBeenCalledOnce();
     expect(isBlank()).toBe(true);
+  });
+});
+
+describe("a load that never comes", () => {
+  const help = () =>
+    [...document.querySelectorAll("button")].find(
+      (button) => button.textContent === "Load the page",
+    );
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    help()?.parentElement?.remove();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("offers a button once the page has stayed empty, outside what is hidden", () => {
+    const here = page();
+    here.isFor(ana);
+    here.isFor(bo);
+    expect(help()).toBeUndefined();
+    vi.advanceTimersByTime(5_000);
+    expect(document.body.contains(help()!)).toBe(false);
+    help()!.click();
+    expect(here.reload).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops loading by itself when a tab keeps switching, and still shows nothing", () => {
+    const pages = Array.from({ length: 6 }, page);
+    for (const here of pages) {
+      here.remember("ana");
+      expect(here.isFor(bo)).toBe(false);
+    }
+    expect(pages.map((here) => here.reload.mock.calls.length)).toEqual([
+      1, 1, 1, 1, 1, 0,
+    ]);
+    expect(isBlank()).toBe(true);
+    vi.advanceTimersByTime(0);
+    help()!.click();
+    expect(pages[5]!.reload).toHaveBeenCalledOnce();
+    // A minute on, it is a person again.
+    vi.advanceTimersByTime(61_000);
+    const later = page();
+    later.isFor(ana);
+    later.isFor(bo);
+    expect(later.reload).toHaveBeenCalledOnce();
   });
 });
 
