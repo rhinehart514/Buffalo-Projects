@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "@/lib/ogTheme";
+import { shareImageCache } from "@/lib/shareCard";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import { organizationDescription } from "@/organizations/summary";
 
@@ -8,6 +9,8 @@ export const runtime = "nodejs";
 export const alt = "Organization on Buffalo Projects";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+// As long as the page beside it (page.tsx `revalidate`).
+const CACHE_SECONDS = 300;
 
 function clip(value: string, length: number): string {
   return value.length > length ? `${value.slice(0, length - 1)}…` : value;
@@ -87,6 +90,10 @@ export default async function OrganizationImage({
         ))}
       </div>
     </div>,
-    size,
+    {
+      ...size,
+      // The stand-in for a failed read or an unknown address is never kept.
+      headers: projection ? shareImageCache(CACHE_SECONDS) : undefined,
+    },
   );
 }

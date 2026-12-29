@@ -29,7 +29,12 @@ export default async function JobCard({
   const [jobs, { jobId }] = await Promise.all([readJobsSnapshot(), params]);
   const composed = findComposedJob(jobId, jobs);
   if (!composed) {
-    return shareCardImage({ kind: "Jobs", title: "Jobs in Buffalo and WNY" });
+    return shareCardImage({
+      kind: "Jobs",
+      title: "Jobs in Buffalo and WNY",
+      // Not a day: the job may be posted, or its record readable, by then.
+      cacheSeconds: 3600,
+    });
   }
   const { view, record } = composed;
   // "Remote (from the posting)": the card keeps the value, not its basis.
@@ -56,5 +61,6 @@ export default async function JobCard({
     ]
       .filter(Boolean)
       .join(" · "),
+    cacheSeconds: revalidate,
   });
 }
