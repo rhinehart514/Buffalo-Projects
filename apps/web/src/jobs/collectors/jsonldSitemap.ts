@@ -8,9 +8,11 @@ import { z } from "zod";
  * `/job/{title}/{city}-{st}/{id}/`).
  *
  * When the posting path names its place, postings outside the configured
- * states, or not in WNY, are counted without fetching their page. A sitemap
- * can name postings that have closed, so a posting is published only when
- * its page still answers with a JobPosting; a 404 or 410 is a closed one.
+ * states, or not in WNY, are counted without fetching their page. When it
+ * doesn't, a page an earlier run read as outside WNY is skipped until its
+ * recheck (outsidePostings.ts). A sitemap can name postings that have
+ * closed, so a posting is published only when its page still answers with a
+ * JobPosting; a 404 or 410 is a closed one.
  */
 import type { RawJobPosting } from "../types";
 
@@ -93,6 +95,7 @@ interface SitemapPosting {
   /** "Amherst, NY" when the path names the place; else null. */
   place: string | null;
   state: string | null;
+  lastmod: string | null;
 }
 
 /** The posting pages a sitemap names, in sitemap order, deduped by id. */
@@ -137,6 +140,7 @@ function postingsAt(
       url,
       id,
       state,
+      lastmod: xmlChildText(entry, "lastmod"),
       place: town && state ? `${town}, ${state.toUpperCase()}` : null,
     });
   }
@@ -304,7 +308,15 @@ async function collectPostingPages(
     );
   }
 
-  for (const { url, id, place } of candidates.slice(0, maxJobs)) {
+  const inReach = candidates.slice(0, maxJobs);
+  // A failed sitemap lists nothing, which says nothing about its postings.
+  const knownOutside =
+    (sourceTotal === null ? null : config.outsidePostings?.skip(inReach)) ??
+    new Set<string>();
+  for (const { url, id, place } of inReach) {
+    if (knownOutside.has(url)) {
+      continue;
+    }
     let posting: RawJobPosting | undefined;
     try {
       const response = await fetchTextWithStatus(url, {
@@ -354,6 +366,7 @@ async function collectPostingPages(
     failures,
     truncated,
   );
+  result.knownOutsideCount = knownOutside.size;
   result.evidence = {
     sourceTotal,
     outOfScopeCount,
