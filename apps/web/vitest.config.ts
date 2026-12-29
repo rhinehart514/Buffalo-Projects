@@ -9,6 +9,7 @@ import { defineConfig } from "vitest/config";
 import tsconfig from "../../tsconfig.base.json";
 
 import SNAPSHOT_FILES from "./src/data/snapshotFiles.json";
+
 import { withoutLiveServiceKeys } from "./src/test/live-service-env";
 
 const __filename = fileURLToPath(import.meta.url);
