@@ -5,12 +5,19 @@ import * as eventLoader from "@/events/readContext";
 import * as addable from "@/listings/resolve";
 import type { AroundItem } from "@/listings/item";
 import { ADDED_MAX, picksOf, withPicks } from "./added";
-import { addToProject, readAdded, takeOffProject } from "./addedStore";
+import {
+  addToProject,
+  readAdded,
+  readAddedAcross,
+  takeOffProject,
+} from "./addedStore";
 import { RECORD_COLLECTIONS } from "./collectionsStore";
+import type { ActorGrant } from "./core";
 import { createProject, deleteProject, personGrant, projectRef } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { bundledEventContext } from "@/test/publishedReads";
+import { logger } from "@/utils/logger";
 
 const NOW = new Date("2026-12-21T17:00:00Z");
 
@@ -138,6 +145,79 @@ describe("what a project's people add to it", () => {
       .collection(RECORD_COLLECTIONS.added)
       .get();
     expect(left.empty).toBe(true);
+  });
+});
+
+describe("many projects at once", () => {
+  async function several() {
+    const made = await project();
+    const { db, ana, id } = made;
+    const other = async (name: string, by = ana) =>
+      (
+        await createProject(
+          db,
+          by,
+          { name, line: "", status: "active", clientId: name },
+          NOW,
+        )
+      ).id;
+    const [empty, theirs] = [
+      await other("Empty"),
+      await other("Theirs", personGrant("cy")),
+    ];
+    await addToProject(db, ana, id, "/funding/reach", NOW);
+    await addToProject(db, ana, id, "/events/night", NOW);
+    await addToProject(db, personGrant("cy"), theirs, "/events/night", NOW);
+    return { ...made, empty, theirs };
+  }
+
+  it("answers each as its own read does, against the listings read once", async () => {
+    const { db, ana, id, empty, resolve } = await several();
+    const alone = await readAdded(db, ana, id, NOW);
+    resolve.mockClear();
+    const getAll = vi.spyOn(db, "getAll");
+    expect(await readAddedAcross(db, ana, [id, empty, id], NOW)).toEqual({
+      [id]: alone,
+      [empty]: [],
+    });
+    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(getAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves out one that isn't theirs or isn't there, and reads the rest", async () => {
+    const { db, ana, id, theirs, join } = await several();
+    const asked = [theirs, "gone", id];
+    expect(Object.keys(await readAddedAcross(db, ana, asked, NOW))).toEqual([
+      id,
+    ]);
+    // Shared with someone, it is read for them and still not for anyone else.
+    await join("viewer", "bo");
+    expect(
+      Object.keys(await readAddedAcross(db, personGrant("bo"), asked, NOW)),
+    ).toEqual([id]);
+    expect(await readAddedAcross(db, personGrant("dee"), asked, NOW)).toEqual(
+      {},
+    );
+    // A key limited to one project reaches only that one.
+    const key = (projectIds: string[]): ActorGrant => ({
+      actor: { kind: "agent", keyId: "k1", holderId: "ana", label: "koda" },
+      principalId: "ana",
+      scopes: ["read"],
+      projectIds,
+    });
+    expect(await readAddedAcross(db, key(["another"]), asked, NOW)).toEqual({});
+    expect(
+      Object.keys(await readAddedAcross(db, key([id]), asked, NOW)),
+    ).toEqual([id]);
+  });
+
+  it("leaves out one whose record is broken, and reads the rest", async () => {
+    const { db, ana, id, empty } = await several();
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    await projectRef(db, empty).update({ status: "nonsense" });
+    expect(
+      Object.keys(await readAddedAcross(db, ana, [empty, id], NOW)),
+    ).toEqual([id]);
   });
 });
 
