@@ -211,7 +211,14 @@
 
 /* ── The name and what it is ────────────────────────────────────────── */
 
-.name {
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+.name,
+.about {
   width: 100%;
   padding: 0;
   border: 0;
@@ -229,22 +236,60 @@
   line-height: var(--leading-snug);
 }
 
+.about {
+  min-height: 44px;
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  resize: none;
+  field-sizing: content;
+}
+
 /* Typed straight onto the sheet: focus is a thin grey edge set off from the
    words, not the blue box a field wears. */
-.modal .name:focus-visible {
+.modal .name:focus-visible,
+.modal .about:focus-visible {
   border-radius: var(--radius-control);
   outline: 1.5px solid var(--color-line-strong);
   outline-offset: 6px;
 }
 
-.name::placeholder {
+.name::placeholder,
+.about::placeholder {
   color: var(--color-ink-3);
 }
 
 /* ── A section: its name, then one control ──────────────────────────── */
 
+.line {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+}
+
+.lineHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.label {
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-control);
+}
+
 /* A field: white, one edge, 40 high, like every field in the product. */
-.text {
+.text,
+.timeField {
   height: 40px;
   border: 0;
   border-radius: var(--radius-control);
@@ -260,16 +305,31 @@
   padding: 0 calc(var(--spacing) * 3);
 }
 
-.text::placeholder {
+.text::placeholder,
+.timeField::placeholder,
+.money > input::placeholder {
   color: var(--color-ink-3);
 }
 
-.modal .text:focus-visible {
+.modal .text:focus-visible,
+.modal .timeField:focus-visible,
+.modal .money > input:focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
+.line[data-bad] :is(.text, .money > input) {
+  box-shadow: inset 0 0 0 1.5px var(--color-error-ink);
+}
+
 /* ── Day ────────────────────────────────────────────────────────────── */
+
+/* The week ahead as seven equal tiles, the way Home draws its days. */
+.days {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 
 .day {
   display: flex;
@@ -305,7 +365,9 @@
   }
 }
 
-.day:active {
+.day:active,
+.chip:active,
+.unit:active {
   scale: 0.96;
 }
 
@@ -318,8 +380,45 @@
   color: var(--color-inverse);
 }
 
+/* Any later date: quiet words at the end of the section's name. */
+.otherDay {
+  position: relative;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  font-size: var(--text-control);
+  text-decoration: underline;
+  text-decoration-color: var(--color-hover);
+  text-underline-offset: 3px;
+}
+
+.otherDay[data-on] {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+/* The browser's own picker opens from the words; its field isn't drawn. */
+.otherDay > input {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  cursor: pointer;
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .otherDay:hover {
+    color: var(--color-ink);
+  }
+}
+
+.otherDay:focus-within,
 .day:focus-visible,
-.close:focus-visible {
+.chip:focus-visible,
+.unit:focus-visible,
+.close:focus-visible,
+.textMove:focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
   border-radius: var(--radius-control);
@@ -333,17 +432,167 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
+.chip {
+  height: 40px;
+  padding: 0 calc(var(--spacing) * 1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-micro) var(--ease-out),
+    color var(--duration-micro) var(--ease-out),
+    scale var(--duration-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--color-hover);
+  }
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-inverse);
+  font-weight: var(--font-weight-medium);
+}
+
+.timeField {
+  width: 100%;
+  min-width: 0;
+  padding: 0 calc(var(--spacing) * 2);
+  font-size: var(--text-control);
+  text-align: center;
+}
+
+.readBack {
+  color: var(--color-ink-2);
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+}
+
 .place {
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 2);
 }
 
+.offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.offers > .chip {
+  height: 30px;
+  padding: 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-2);
+}
+
+/* The places Buffalo already meets show while you are on the field. */
+.place:not(:focus-within) > .offers {
+  display: none;
+}
+
 /* ── Pay ────────────────────────────────────────────────────────────── */
+
+.pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.pay > .text {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.money {
+  position: relative;
+  display: inline-flex;
+  width: 112px;
+  box-shadow: none;
+}
+
+.money > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-2);
+  inset-inline-start: 12px;
+  pointer-events: none;
+}
+
+.money > input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 calc(var(--spacing) * 3) 0 calc(var(--spacing) * 6);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
 
 .to {
   color: var(--color-ink-2);
   font-size: var(--text-control);
+}
+
+.unit {
+  height: 34px;
+  padding: 0 calc(var(--spacing) * 3);
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: none;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  font-size: var(--text-control);
+  transition: scale var(--duration-micro) var(--ease-out);
+}
+
+.unit[aria-pressed="true"] {
+  background: var(--color-card);
+  box-shadow: 0 0 transparent;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+.pay > .readBack,
+.pay > .textMove {
+  width: 100%;
+}
+
+.textMove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  font-size: var(--text-control);
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--color-hover);
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .textMove:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ── Foot: where it will show, then the two moves at the far end ────── */
@@ -364,6 +613,12 @@
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--text-control);
+}
+
+.failed {
+  margin: 0;
+  color: var(--color-error-ink);
+  font-size: var(--text-body);
 }
 
 /* A phone: the sheet rises from the foot, and typing is 16 px. */
@@ -449,21 +704,28 @@
     height: 52px;
   }
 
-  .text {
+  .timeField,
+  .money > input,
+  .text,
+  .about {
     font-size: var(--text-body);
   }
 }
 
 /* Pressed, a control sinks at once; let go, it comes back on the house
    press spring, a touch past its size and settled within the snap beat. */
-.day {
+.day,
+.chip,
+.unit {
   transition:
     background-color var(--duration-micro) var(--ease-out),
     color var(--duration-micro) var(--ease-out),
     scale var(--duration-snap) var(--ease-snap);
 }
 
-.day:active {
+.day:active,
+.chip:active,
+.unit:active {
   scale: 0.96;
   transition-duration: var(--duration-micro);
 }
@@ -471,7 +733,37 @@
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
   .modal,
-  .day {
+  .day,
+  .chip,
+  .unit {
     transition: none;
   }
+}
+
+/* A chip drawn by the shared Toggle keeps this sheet's look: its own ground,
+   and the pressed one in ink, over the Toggle's default selection tones. */
+.chip.chip:not([aria-pressed="true"]) {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.chip.chip[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-inverse);
+}
+
+/* "Still hiring: <role>" offered instead of a copy: it wraps, never spills. */
+.sameRole {
+  display: block;
+  max-width: 100%;
+}
+
+.sameRole > button {
+  height: auto;
+  min-height: 32px;
+  max-width: 100%;
+  flex: initial;
+  padding-block: calc(var(--spacing) * 1.5);
+  text-align: start;
+  white-space: normal;
 }

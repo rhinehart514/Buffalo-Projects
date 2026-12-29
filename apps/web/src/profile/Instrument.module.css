@@ -204,6 +204,7 @@ h1.statement {
 
 /* The one move, as the Library's Button (primary, sm): 32 high, the
    control radius. Six states: rest, hover, focus, pressed, working, done. */
+:is(.primary, [data-variant="move"]),
 :is(.quiet, [data-variant="move-quiet"]) {
   display: inline-flex;
   height: var(--size-control);
@@ -218,10 +219,84 @@ h1.statement {
   cursor: pointer;
 }
 
+:is(.primary, [data-variant="move"]) {
+  padding: 0 calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 3);
+  background: var(--color-action);
+  color: var(--color-inverse);
+}
+
+:is(.primary, [data-variant="move"]):not(:has([data-slot="key"])) {
+  padding: 0 calc(var(--spacing) * 3);
+}
+
+@media (hover: hover) {
+  :is(.primary, [data-variant="move"]):hover {
+    background: var(--color-action-hover);
+  }
+}
+
+:is(.primary, [data-variant="move"]):active {
+  background: var(--color-action-pressed);
+}
+
+.screen :is(.primary, [data-variant="move"]):focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 2px var(--color-card);
+}
+
+/* A key inside a move takes the tag radius, nested in the control's. */
+:is(
+    :is(.primary, [data-variant="move"]),
+    :is(.quiet, [data-variant="move-quiet"])
+  )
+  [data-slot="key"] {
+  border-radius: var(--radius-tag);
+}
+
+:is(.primary, [data-variant="move"]) [data-slot="key"] {
+  height: 20px;
+  padding: 0 calc(var(--spacing) * 1.5);
+  background: var(--color-action-pressed);
+  color: var(--color-inverse);
+  font-size: var(--text-control);
+}
+
+/* Disabled is one fade: a neutral fill and a muted word (5.06:1), so blue
+   stays on the one live move. Opacity 1 undoes the site's 50 % on
+   button:disabled, which faded it a second time. */
+:is(.primary, [data-variant="move"]):disabled {
+  background: var(--color-well);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-2);
+  cursor: default;
+  opacity: 1;
+}
+
+:is(.primary, [data-variant="move"]):disabled [data-slot="key"] {
+  background: var(--color-card);
+  color: var(--color-ink-2);
+}
+
+:is(.primary, [data-variant="move"]):is(
+  [data-state="working"],
+  [data-pending]
+) {
+  background: var(--color-live-tint);
+  color: var(--color-link);
+  cursor: progress;
+}
+
+:is(.primary, [data-variant="move"])[data-size="small"],
 :is(.quiet, [data-variant="move-quiet"])[data-size="small"] {
   height: var(--size-tag);
   gap: calc(var(--spacing) * 1.5);
   font-size: var(--text-meta);
+}
+
+:is(.primary, [data-variant="move"])[data-size="small"] {
+  padding: 0 calc(var(--spacing) * 1) 0 calc(var(--spacing) * 2);
 }
 
 /* A quiet move is the Library's secondary Button: the hover fill at rest,
@@ -643,6 +718,7 @@ a.name:focus-visible {
  * ease-out, and never while disabled or working. Colour changes under it
  * take 120 ms, so a hover reads instantly.
  */
+:is(.primary, [data-variant="move"]),
 :is(.quiet, [data-variant="move-quiet"]),
 .chip,
 .result,
@@ -651,6 +727,16 @@ a.name:focus-visible {
   transition-property: scale, background-color, color, box-shadow;
   transition-duration: var(--duration-micro);
   transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    :is(.primary, [data-variant="move"]),
+    :is([data-state="working"], [data-pending]),
+    [aria-disabled="true"]
+  ):active {
+    scale: 0.98;
+  }
 }
 
 /* Busy is said in words; a breathing fade dropped them below 4.5:1.
@@ -833,6 +919,11 @@ a.name:focus-visible {
   align-items: center;
   gap: calc(var(--spacing) * 1);
   padding: 0 0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 7.5);
+}
+
+/* A panel opens below what it came from; the page grows to hold it. */
+.screen:has(.panel) {
+  padding-bottom: calc(var(--spacing) * 180);
 }
 
 /* Two wells side by side; one under the other when the panel is narrow. */
@@ -1018,6 +1109,11 @@ a.name:focus-visible {
 
 /* No keyboard: no key hints. The capsule's clear shows its icon instead, and
    a menu's foot, which only lists keys, goes with them. */
+@media (hover: none) and (pointer: coarse) {
+  :is(.primary, [data-variant="move"]):has([data-slot="key"]) {
+    padding: 0 calc(var(--spacing) * 4);
+  }
+}
 
 /* Settings: one column on the same head as every screen, tabs, then the section. */
 
@@ -1110,6 +1206,32 @@ a.name:focus-visible {
 
 /* ── Component craft ────────────────────────────────────────────────── */
 
+/* Move: pressed in, not shrunk. The key sits in its own well. */
+:is(.primary, [data-variant="move"]) {
+  transition-property: scale, background-color, box-shadow, color;
+  transition-duration: var(--duration-micro);
+  transition-timing-function: var(--ease-out);
+}
+
+:is(.primary, [data-variant="move"]):not(:disabled):active {
+  scale: 0.96;
+  box-shadow: inset 0 1px 2px
+    color-mix(in oklab, var(--color-black) 22%, transparent);
+}
+
+:is(.primary, [data-variant="move"]) [data-slot="key"] {
+  box-shadow: inset 0 1px 0
+    color-mix(in oklab, var(--color-black) 14%, transparent);
+}
+
+:is(
+    :is(.primary, [data-variant="move"]),
+    :is(.quiet, [data-variant="move-quiet"])
+  )
+  [data-slot="key"] {
+  height: 20px;
+}
+
 /* Pictures are set into their plate: light along the top, shade at the foot. */
 
 /* Opens per day: a zero day is a tick, a live day a bar with a rounded top;
@@ -1179,6 +1301,19 @@ a.name:focus-visible {
 /* A phone: the team switcher goes under the team's name, the screen's width,
    and scrolls sideways when the teams' names run past it. */
 
+/* Key hints live in the Keys list, not inside every button. */
+:is(
+    :is(.primary, [data-variant="move"]),
+    :is(.quiet, [data-variant="move-quiet"])
+  )
+  > [data-slot="key"] {
+  display: none;
+}
+
+:is(.primary, [data-variant="move"]):has(> [data-slot="key"]) {
+  padding: 0 calc(var(--spacing) * 4);
+}
+
 /*
  * Hierarchy, in four steps a glance can tell apart: the page title (32/600),
  * a section's name (18/600), a row's name (15/520), and what a row says
@@ -1224,6 +1359,7 @@ a.name:focus-visible {
 /* A move sinks the instant it is pressed and springs back past its size
    when let go, so pressing it feels like pressing something. */
 @media (prefers-reduced-motion: no-preference) {
+  :is(.primary, [data-variant="move"]),
   :is(.quiet, [data-variant="move-quiet"]) {
     transition:
       background-color var(--duration-micro) var(--ease-out),
@@ -1232,6 +1368,7 @@ a.name:focus-visible {
       scale var(--duration-settle) var(--ease-settle);
   }
 
+  :is(.primary, [data-variant="move"]):not(:disabled):active,
   :is(.quiet, [data-variant="move-quiet"]):not(:disabled):active {
     scale: 0.96;
     transition-duration:
@@ -1273,3 +1410,9 @@ a.name:focus-visible {
 }
 
 /* Narrow: /app is the list; an open project has the page, and a way back. */
+
+@media (min-width: 1024px) {
+  .screen:has(.workspace) {
+    padding: 0;
+  }
+}
