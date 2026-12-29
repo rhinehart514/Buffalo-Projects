@@ -39,8 +39,8 @@ import {
   organizerShortName,
   fundingWhenCounted,
 } from "@/funding/display";
-import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/funding/feed";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
+import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/lib/pagePaths";
 import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
 import { ARTS_AWARDS_PATH } from "@/publicRecords/arts";
 import { todayIso } from "@/time/buffaloDate";
