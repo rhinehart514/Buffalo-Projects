@@ -62,6 +62,7 @@ export function createFirestoreFixture() {
   const updated: Array<{ path: string; data: DocumentData }> = [];
   const deleted: string[] = [];
   let nextId = 0;
+  let trips = 0;
 
   function mergeFields(current: DocumentData | undefined, patch: DocumentData) {
     const next = { ...current };
@@ -111,7 +112,10 @@ export function createFirestoreFixture() {
       path,
       parent: collection(parentPath, parentDocument),
       collection: (name: string) => collection(`${path}/${name}`, reference),
-      get: async () => snapshot(path),
+      get: async () => {
+        trips += 1;
+        return snapshot(path);
+      },
       create: async (data: DocumentData) => {
         assertMarked([path]);
         if (values.has(path)) {
@@ -155,6 +159,7 @@ export function createFirestoreFixture() {
   };
   function query(state: QueryState) {
     const get = async () => {
+      trips += 1;
       const prefix = state.path ? `${state.path}/` : "";
       let paths = [...values.keys()].filter((path) => {
         if (state.group) {
@@ -328,10 +333,12 @@ export function createFirestoreFixture() {
       }
       return result;
     },
-    getAll: async (...targets: Array<{ path: string } | { fieldMask: [] }>) =>
-      targets.flatMap((target) =>
+    getAll: async (...targets: Array<{ path: string } | { fieldMask: [] }>) => {
+      trips += 1;
+      return targets.flatMap((target) =>
         "path" in target ? [snapshot(target.path)] : [],
-      ),
+      );
+    },
     /** A document and everything stored under it. */
     recursiveDelete: async (target: { path: string }) => {
       assertMarked([target.path]);
@@ -378,6 +385,8 @@ export function createFirestoreFixture() {
     created,
     updated,
     deleted,
+    /** Round trips so far: one a document or query, one a getAll of any size. */
+    trips: () => trips,
     seed: (path: string, data: DocumentData) => values.set(path, data),
   };
 }

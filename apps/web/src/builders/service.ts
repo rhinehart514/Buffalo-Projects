@@ -4,6 +4,7 @@ import {
   FieldValue,
   type DocumentData,
   type DocumentReference,
+  type Firestore,
 } from "firebase-admin/firestore";
 
 import { createBuilderWithReservedHandle } from "@/builders/identity";
@@ -69,6 +70,32 @@ export async function getBuilder(
     return null;
   }
   return hydrateBuilderDocument(snap.id, snap.data());
+}
+
+/** Several builders in one read. One that is gone or malformed is left out. */
+export async function getBuilders(
+  uids: readonly string[],
+  db: Firestore = adminDb,
+): Promise<Map<string, BuilderReadModel>> {
+  const found = new Map<string, BuilderReadModel>();
+  if (!uids.length) {
+    return found;
+  }
+  const snaps = await db.getAll(
+    ...uids.map((uid) => db.collection("builders").doc(uid)),
+  );
+  for (const snap of snaps) {
+    try {
+      if (snap.exists) {
+        found.set(snap.id, hydrateBuilderDocument(snap.id, snap.data()));
+      }
+    } catch (error) {
+      if (!(error instanceof BuilderHydrationError)) {
+        throw error;
+      }
+    }
+  }
+  return found;
 }
 
 export async function createBuilder(
