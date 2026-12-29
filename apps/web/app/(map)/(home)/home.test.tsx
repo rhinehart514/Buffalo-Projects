@@ -306,6 +306,16 @@ describe("home", () => {
     expect(window.location.search).toBe("?on=today");
   });
 
+  it("sends the words in the box even when React never heard them typed", async () => {
+    home();
+    const box = screen.getByRole<HTMLInputElement>("textbox", {
+      name: /What you are making or looking for/u,
+    });
+    box.value = "I make hot sauce";
+    await userEvent.type(box, "{Enter}");
+    expect(window.location.search).toBe("?on=today");
+  });
+
   it("opens straight on a screen the address names", async () => {
     home("on=mine-t1");
     expect(
