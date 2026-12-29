@@ -9,7 +9,7 @@ import {
 } from "./contracts";
 
 import { displayHost } from "@/lib/displayHost";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import { formatBuffaloDate, dayWords } from "@/time/buffaloDate";
 
 /** Said to a maker deciding what to do next: a place that doesn't say is one to ask. */
 export const SELLING_STATUS_LABELS: Record<SellingStatus, string> = {
@@ -19,18 +19,15 @@ export const SELLING_STATUS_LABELS: Record<SellingStatus, string> = {
   "not-now": "Not now",
 };
 
-const shortDate = (day: string) =>
-  formatBuffaloDate(day, { month: "short", year: undefined });
-
 /** "by Jan 31", "opens Mar 1", or nothing when no date is stated. */
 export function statusDate(place: {
   readonly answer: Pick<SellingAnswer, "opensAt" | "deadline"> | null;
 }): string | null {
   const { opensAt = null, deadline = null } = place.answer ?? {};
   if (opensAt) {
-    return `opens ${shortDate(opensAt)}`;
+    return `opens ${dayWords(opensAt)}`;
   }
-  return deadline ? `by ${shortDate(deadline)}` : null;
+  return deadline ? `by ${dayWords(deadline)}` : null;
 }
 
 /** One sentence for where it stands today. */

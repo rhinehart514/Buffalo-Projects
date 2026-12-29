@@ -15,7 +15,7 @@ import { Eye, PenLine } from "@/icons";
 import { enter, move } from "@/lib/animations";
 import { agentMarkOf } from "@/profile/marks";
 import type { AgentCall, AgentCallsView } from "@/projectRecord/agentsContract";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { BUFFALO_TIME_ZONE, CLOCK } from "@/time/buffaloDate";
 import { HOUR_MS } from "@/time/duration";
 
 /*
@@ -32,11 +32,6 @@ const POLL_MS = 5000;
 const NOW_MS = 5 * 60_000;
 const SHOWN = 50;
 
-const time = new Intl.DateTimeFormat("en-US", {
-  timeZone: BUFFALO_TIME_ZONE,
-  hour: "numeric",
-  minute: "2-digit",
-});
 const day = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,
   month: "short",
@@ -50,8 +45,8 @@ const dayKey = new Intl.DateTimeFormat("en-CA", {
 export function callTime(at: string, now: number): string {
   const ms = Date.parse(at);
   return dayKey.format(ms) === dayKey.format(now)
-    ? time.format(ms)
-    : `${day.format(ms)}, ${time.format(ms)}`;
+    ? CLOCK.format(ms)
+    : `${day.format(ms)}, ${CLOCK.format(ms)}`;
 }
 
 interface Strip {
@@ -85,7 +80,7 @@ export function stripWith(
 
 function hourWords(hourAt: number, index: number): string {
   const start = hourAt - (HOURS - 1 - index) * HOUR_MS;
-  return `${time.format(start)} to ${time.format(start + HOUR_MS)}`;
+  return `${CLOCK.format(start)} to ${CLOCK.format(start + HOUR_MS)}`;
 }
 
 export function AgentLog({

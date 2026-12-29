@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { MONTH_DAY } from "@/time/buffaloDate";
 
 export const claimOutcomeSchema = z.object({
   organizationName: z.string(),
@@ -15,15 +15,9 @@ export const claimOutcomeSchema = z.object({
 });
 export type ClaimOutcome = z.infer<typeof claimOutcomeSchema>;
 
-const DAY = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: BUFFALO_TIME_ZONE,
-});
-
 /** The outcome as the person reads it: one sentence, in our words. */
 export function claimOutcomeLine(claim: ClaimOutcome): string {
-  const day = DAY.format(new Date(claim.at));
+  const day = MONTH_DAY.format(new Date(claim.at));
   switch (claim.status) {
     case "pending":
       return `You asked to keep ${claim.organizationName}'s page on ${day}. A person is checking it, usually within a day.`;

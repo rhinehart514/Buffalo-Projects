@@ -5,24 +5,11 @@
  * the site footer can import it.
  */
 
+import { MONTH_NAMES } from "@/time/buffaloDate";
+
 export const JOBS_EDITIONS_PATH = "/reports/buffalo-jobs";
 
 const EDITION_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/u;
-
-const MONTHS = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-] as const;
 
 export function isJobsEditionMonth(value: string): boolean {
   return EDITION_PATTERN.test(value);
@@ -43,7 +30,7 @@ export function legacyJobsEditionPath(pathname: string): string | null {
   if (!match) {
     return null;
   }
-  const month = MONTHS.indexOf(match[1] as (typeof MONTHS)[number]);
+  const month = MONTH_NAMES.indexOf(match[1] as (typeof MONTH_NAMES)[number]);
   if (month < 0) {
     return null;
   }
@@ -52,11 +39,11 @@ export function legacyJobsEditionPath(pathname: string): string | null {
 
 /** `2026-09` -> `September 2026`. */
 export function jobsEditionMonthLabel(edition: string): string {
-  const month = MONTHS[Number(edition.slice(5, 7)) - 1]!;
+  const month = MONTH_NAMES[Number(edition.slice(5, 7)) - 1]!;
   return `${month[0]!.toUpperCase()}${month.slice(1)} ${edition.slice(0, 4)}`;
 }
 
 /** `2026-09` -> `buffalo-jobs-september-2026`, the CSV's file name. */
 export function jobsEditionSlug(edition: string): string {
-  return `buffalo-jobs-${MONTHS[Number(edition.slice(5, 7)) - 1]}-${edition.slice(0, 4)}`;
+  return `buffalo-jobs-${MONTH_NAMES[Number(edition.slice(5, 7)) - 1]}-${edition.slice(0, 4)}`;
 }

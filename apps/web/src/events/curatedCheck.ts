@@ -1,6 +1,6 @@
 import type { EventFeed } from "./feeds";
 import { eventUrlKey, type FeedRun } from "./merge";
-import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
+import { recordIsUpcoming } from "./occurrence";
 import type {
   CuratedCheckFlagKind,
   CuratedCheckFlag,
@@ -12,7 +12,7 @@ import { isOnPlatform, platformOf } from "./sourcePlatforms";
 import { pageFactsVenue, venueFlag } from "./venueCheck";
 
 import { displayHost } from "@/lib/displayHost";
-import { sourceCalendarDate } from "@/time/buffaloDate";
+import { sourceCalendarDate, MONTH_NAMES } from "@/time/buffaloDate";
 
 /**
  * Hand-curated rows (no feed) are re-read on every refresh: the cited page is
@@ -61,14 +61,6 @@ export const MAX_HOST_REMOVAL_SHARE = 0.3;
 /** ...unless there are at most this many, which is normal churn. */
 export const MIN_HOST_REMOVALS_HELD = 2;
 
-/** A dated row whose occurrence (or range) is today or later. */
-export function isUpcomingCurated(
-  record: EventSourceRecord,
-  today: string,
-): boolean {
-  return occurrenceIsUpcoming(eventOccurrence(record), today);
-}
-
 /** Calendars of Meetup groups that published a fresh, complete read. */
 export function groupListings(
   feeds: readonly EventFeed[],
@@ -104,21 +96,6 @@ export function groupListings(
   return listings;
 }
 
-const MONTHS = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-];
-
 /** True when page text states the date in a common written form. */
 export function textStatesDate(text: string, isoDate: string): boolean {
   const [year, month, day] = isoDate.split("-").map(Number);
@@ -126,7 +103,7 @@ export function textStatesDate(text: string, isoDate: string): boolean {
     return false;
   }
   const lower = text.toLowerCase();
-  const name = MONTHS[month - 1]!;
+  const name = MONTH_NAMES[month - 1]!;
   const short = name.slice(0, 3);
   const patterns = [
     isoDate,
@@ -151,7 +128,7 @@ export function checkCuratedRecord(
 ): Omit<CuratedCheck, "action" | "heldBack"> {
   const flags: CuratedCheckFlag[] = [];
   const dated =
-    record.startDate !== null && isUpcomingCurated(record, context.today);
+    record.startDate !== null && recordIsUpcoming(record, context.today);
   const base = {
     id: record.id,
     name: record.name,
@@ -331,7 +308,7 @@ export function curatedRowsToCheck(
       !/\b(?:archive|past|stale|inactive|closed)\b/i.test(record.status) &&
       (record.startDate === null
         ? record.isRecurring
-        : isUpcomingCurated(record, today)),
+        : recordIsUpcoming(record, today)),
   );
 }
 

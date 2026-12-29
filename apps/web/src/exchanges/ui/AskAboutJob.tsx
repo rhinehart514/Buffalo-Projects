@@ -19,7 +19,7 @@ import {
   clientRequest,
 } from "@/services/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { MONTH_DAY } from "@/time/buffaloDate";
 
 const listSchema = z.object({ exchanges: z.array(exchangeSchema) });
 const openedSchema = z.object({
@@ -29,25 +29,19 @@ const openedSchema = z.object({
 });
 const linkSchema = z.object({ url: z.string().url() });
 
-const DAY = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: BUFFALO_TIME_ZONE,
-});
-
 /** What the person already has going with this employer about this job. */
 function standing(exchange: Exchange, employer: string): string {
   const latest = exchange.moves.at(-1);
-  const when = latest ? DAY.format(new Date(latest.at)) : "";
+  const when = latest ? MONTH_DAY.format(new Date(latest.at)) : "";
   if (exchange.kind === "application") {
     return isClosed(exchange)
       ? `You heard back ${when}.`
-      : `You applied ${DAY.format(new Date(exchange.createdAt))}.`;
+      : `You applied ${MONTH_DAY.format(new Date(exchange.createdAt))}.`;
   }
   if (latest?.did === "answered") {
     return `${employer} answered ${when}${latest.note ? `: ${latest.note}` : "."}`;
   }
-  return `You asked ${DAY.format(new Date(exchange.createdAt))}. No answer yet.`;
+  return `You asked ${MONTH_DAY.format(new Date(exchange.createdAt))}. No answer yet.`;
 }
 
 /**

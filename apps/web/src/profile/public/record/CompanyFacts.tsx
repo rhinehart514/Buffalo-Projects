@@ -16,15 +16,11 @@ import {
 import { ownerToken } from "./ownerClient";
 import styles from "./Record.module.css";
 
-import { say } from "@/components/patterns/Say/say";
+import { sayFailed } from "@/components/patterns/Say/say";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { FUNDING_PLACE_LABELS, FUNDING_SECTOR_LABELS } from "@/funding/fit";
-
-function failed(text: string) {
-  say({ look: "toast", tone: "failed", text, irreversible: true });
-}
 
 const CERTIFICATIONS = {
   mwbe: "Minority or women-owned (MWBE)",
@@ -115,7 +111,7 @@ export function CompanyFacts({
     ).catch(() => ({ ok: false as const, error: "Couldn’t save that." }));
     setWorking(false);
     if (!result.ok) {
-      failed(result.error);
+      sayFailed(result.error);
       return;
     }
     setRows(result.value);

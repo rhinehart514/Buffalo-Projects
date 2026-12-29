@@ -4,7 +4,6 @@ import {
   HANDOFF_LIMITS,
   HANDOFF_STATE_WORDS,
   handoffStateWords,
-  type HandoffState,
   type HandoffUpdate,
 } from "@buffalo/schema";
 import { useCallback, useEffect, useState } from "react";
@@ -23,13 +22,15 @@ import {
   useReadWhileOpen,
   waitedWords,
   whoseMove,
+  HANDOFF_TONE,
+  HANDOFF_WHEN,
 } from "./handoffWords";
 import { LinkBrand } from "./LinkBrand";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
 import { CheckCircle, UserCheck } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -58,22 +59,6 @@ type View =
   | { readonly status: "signed-out" }
   | { readonly status: "gone" }
   | { readonly status: "ready"; readonly handoff: Loaded; readonly at: Date };
-
-const TONE: Readonly<Record<HandoffState, TelemetryTone>> = {
-  submitted: "queued",
-  working: "building",
-  "input-required": "building",
-  completed: "done",
-  failed: "failed",
-  canceled: "idle",
-};
-
-const WHEN = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
 
 export function HandoffScreen({ handoffId }: { handoffId: string }) {
   const user = useAuthStore((state) => state.user);
@@ -209,7 +194,7 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
       <LinkBrand />
       <p className="text-meta text-ink-2">
         {handoff.projectName} ·{" "}
-        <StatusWord status={TONE[handoff.state]}>
+        <StatusWord status={HANDOFF_TONE[handoff.state]}>
           {handoffStateWords(handoff)}
         </StatusWord>
       </p>
@@ -518,14 +503,14 @@ export function HandoffScreen({ handoffId }: { handoffId: string }) {
               </p>
               <MoveNote note={moveNote(move, handoff)} />
               <p className="mt-1 text-meta text-ink-3">
-                {WHEN.format(new Date(move.at))}
+                {HANDOFF_WHEN.format(new Date(move.at))}
               </p>
             </li>
           ))}
         </ol>
       </section>
       <p className="mt-6 text-meta text-ink-3">
-        From this handoff’s history · checked {WHEN.format(at)}
+        From this handoff’s history · checked {HANDOFF_WHEN.format(at)}
       </p>
     </article>
   );

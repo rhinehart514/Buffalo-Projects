@@ -16,6 +16,7 @@ import {
   collectorResult,
   employmentTypeFromText,
 } from "./http";
+import { cellText } from "./pageText";
 import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
@@ -58,10 +59,6 @@ interface StateJobsListingRow {
   county: string;
   postedAt: string | null;
   deadline: string | null;
-}
-
-function cellText(element: Element | null | undefined): string {
-  return (element?.textContent ?? "").replace(/\s+/gu, " ").trim();
 }
 
 /** "10/23/26" as "2026-10-23". The board prints two-digit years. */

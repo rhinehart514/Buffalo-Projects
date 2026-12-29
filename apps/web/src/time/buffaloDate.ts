@@ -47,6 +47,36 @@ export function formatBuffaloDate(
   }).format(date);
 }
 
+/** An instant's day in Buffalo: "Dec 22". */
+export const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUFFALO_TIME_ZONE,
+  month: "short",
+  day: "numeric",
+});
+
+/** An instant on the Buffalo clock: "6:30 PM". */
+export const CLOCK = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUFFALO_TIME_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** The months as people write them, in order, for reading a written date. */
+export const MONTH_NAMES = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+
 /** A calendar day ("2026-12-22") as people read it: "Dec 22". */
 export function dayWords(day: string): string {
   return formatBuffaloDate(day, { month: "short", year: undefined });
@@ -69,11 +99,6 @@ export function dayNumber(day: string): number {
 /** The Buffalo calendar day of an instant, counted so differences are whole days. */
 export function buffaloDayNumber(instant: number): number {
   return dayNumber(todayIso(new Date(instant)));
-}
-
-/** Saturday or Sunday. */
-export function isWeekend(day: string): boolean {
-  return [0, 6].includes(weekday(day));
 }
 
 /** 0 is Sunday, as JavaScript counts. */
@@ -113,10 +138,6 @@ export function localWallMinutes(date: Date): number {
   return value("hour") * 60 + value("minute");
 }
 
-export function localTimeLabel(date: Date): string {
-  return formatClock(localWallMinutes(date), "6:00 PM");
-}
-
 export type ClockStyle = "6:00 PM" | "6 PM" | "6:00 pm" | "6 pm";
 
 /** Minutes past midnight, said the way `style` says six in the evening. */
@@ -134,11 +155,6 @@ export function minutesIn(time: string): number {
   const [, hour = "0", minute = "0"] =
     /(?:^|T)(\d{1,2}):(\d{2})/u.exec(time) ?? [];
   return Number(hour) * 60 + Number(minute);
-}
-
-/** "18:30" as "6:30 PM". */
-export function clockLabel(time: string): string {
-  return formatClock(minutesIn(time), "6:00 PM");
 }
 
 /** Epoch ms for a wall-clock time on `date` in Buffalo, DST included. */

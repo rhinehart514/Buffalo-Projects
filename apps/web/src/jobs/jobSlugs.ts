@@ -6,6 +6,7 @@
  * the posting's source identity: `tops-markets-cashier-1x2y3z`.
  */
 
+import { stableHash } from "@/lib/stableHash";
 import { ORGANIZATION_SOURCE_PREFIX } from "@/publicData/jobIds";
 
 const SLUG_LIMIT = 72;
@@ -20,16 +21,6 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, SLUG_LIMIT)
     .replace(/-+$/g, "");
-}
-
-/** FNV-1a, base 36: short, stable across runs, and cheap at the edge. */
-export function stableHash(value: string): string {
-  let hash = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(36);
 }
 
 /** The readable part of a job slug, before the identity hash. */

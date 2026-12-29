@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { changeDeviceSaves, deviceSaves, useDeviceSaves } from "./deviceSaves";
 
-import { say } from "@/components/patterns/Say/say";
+import { say, sayFailed } from "@/components/patterns/Say/say";
 import { SAVED_BATCH } from "@/next-steps/contracts";
 import { useNextSteps } from "@/next-steps/useNextSteps";
 import { useAuthStore } from "@/stores/authStore";
@@ -23,9 +23,6 @@ export type SaveOutcome =
   | "removed"
   | "pending"
   | "error";
-
-const failed = (text: string) =>
-  say({ look: "toast", tone: "failed", text, irreversible: true });
 
 /**
  * What this person saved, wherever they saved it: their account signed in,
@@ -160,13 +157,13 @@ export function useSaved() {
       if (!saved.has(id)) {
         const outcome = await save(id, title);
         if (outcome === "error") {
-          failed("That didn’t save. Try again.");
+          sayFailed("That didn’t save. Try again.");
         }
         return outcome;
       }
       const undo = await unsave(id);
       if (!undo) {
-        failed("Could not remove it from Saved. Try again.");
+        sayFailed("Could not remove it from Saved. Try again.");
         return "error";
       }
       say({
@@ -177,7 +174,7 @@ export function useSaved() {
         undo: () =>
           void undo().then((restored) => {
             if (!restored) {
-              failed("Could not put it back. Save it again.");
+              sayFailed("Could not put it back. Save it again.");
             }
           }),
       });

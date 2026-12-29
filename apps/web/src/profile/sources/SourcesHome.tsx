@@ -1,14 +1,7 @@
 "use client";
 
 import type { SourceConnector } from "@buffalo/schema";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { removeYourSource, type YourSources } from "./actions";
@@ -39,6 +32,7 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { usePhone } from "@/lib/usePhone";
 import { kindMark, markWords, readMarks, sourceMarks } from "@/profile/marks";
 import {
   fetchYourProjects,
@@ -71,23 +65,8 @@ import { DAY_MS } from "@/time/duration";
  * and never shown again.
  */
 
-const PHONE = "(max-width: 639px)";
 /** The figure line's own height, so a chart never reaches the label above. */
 const LEAD_CHART = 22;
-
-function subscribePhone(onChange: () => void): () => void {
-  const query = window.matchMedia(PHONE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-function usePhone(): boolean {
-  return useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
-}
 
 export interface ConnectAsk {
   readonly connector: string;

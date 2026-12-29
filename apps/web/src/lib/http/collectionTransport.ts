@@ -8,7 +8,7 @@ import {
   type CollectorRequestOptions,
   type CollectorResponse,
 } from "./collectionTypes";
-import { normalizeSafeUrl, type UrlSafetyOptions } from "./collectionUrl";
+import { normalizeSafeUrl, safeUrl } from "./collectionUrl";
 import {
   HostThrottle,
   isBotChallenge,
@@ -56,23 +56,6 @@ function errorMessage(cause: unknown): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function safeUrl(
-  value: string | null | undefined,
-  baseUrl?: string,
-  allowedHosts?: readonly string[],
-  allowedHostRelation?: "exact" | "subdomain",
-): string | null {
-  const options: UrlSafetyOptions = {};
-  if (baseUrl !== undefined) {
-    options.baseUrl = baseUrl;
-  }
-  if (allowedHosts !== undefined) {
-    options.allowedHosts = allowedHosts;
-    options.allowedHostRelation = allowedHostRelation ?? "exact";
-  }
-  return normalizeSafeUrl(value, options);
 }
 
 function headersToRecord(

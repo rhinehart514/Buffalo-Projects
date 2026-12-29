@@ -351,7 +351,7 @@ function words(slug: string): string {
   return text ? text[0]!.toUpperCase() + text.slice(1) : slug;
 }
 
-function clip(value: string, max = 280): string {
+export function clip(value: string, max = 280): string {
   const trimmed = value.replace(/\s+/gu, " ").trim();
   return trimmed.length > max ? `${trimmed.slice(0, max - 1)}…` : trimmed;
 }

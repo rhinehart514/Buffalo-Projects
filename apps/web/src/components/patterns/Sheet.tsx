@@ -4,7 +4,6 @@ import {
   useCallback,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
   type RefObject,
@@ -14,6 +13,7 @@ import sheet from "./Sheet.module.css";
 
 import { Dialog, Drawer } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
+import { usePhone } from "@/lib/usePhone";
 
 /** How far the sheet travels as it opens: a share of the way from its opener. */
 const TRAVEL = 0.18;
@@ -35,24 +35,6 @@ function originOffset(): { x: number; y: number } {
     x: (box.left + box.width / 2 - window.innerWidth / 2) * TRAVEL,
     y: (box.top + box.height / 2 - window.innerHeight / 2) * TRAVEL,
   };
-}
-
-/** The width at which the sheet sits at the foot of the window: a phone. */
-const PHONE = "(max-width: 639px)";
-
-function subscribePhone(onChange: () => void): () => void {
-  const query = window.matchMedia(PHONE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-/** Whether the window is phone-wide; false on the server. */
-function usePhone(): boolean {
-  return useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
 }
 
 /**

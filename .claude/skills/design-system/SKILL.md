@@ -25,13 +25,13 @@ The frame and the rules every layout follows are in `DESIGN.md` (Layouts). The c
 
 | Layout    | Component                                   | Use                                                                                                                                                      |
 | --------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Index     | `IndexPage`                                 | A list: `IndexGroup` or `IndexRows` of `IndexRow`s, `aside` in the rail, `more` (answers, links, notes) after                                            |
+| Index     | `IndexPage`                                 | A list: `IndexGroup` of `IndexRow`s, `aside` in the rail, `more` (answers, links, notes) after                                                           |
 | Detail    | `DetailPage` with `side`                    | One record: its column and its properties in a sticky rail. `sideFirst` puts the rail after the head on a phone, for a page whose first job is an action |
 | Read      | `ReadPage` (or `DetailPage` without `side`) | A report, guide or doc: one column on the gutter                                                                                                         |
 | Form      | `FormPage`                                  | One task in one centred column, no box. `width` `narrow`, `default` or `wide`; `align="top"` for a long form                                             |
 | Workspace | `ProfileShell` (`src/profile`)              | Signed in, master-detail: the list left, the item right                                                                                                  |
 
-A list with columns puts a `Grid` inside an `IndexGroup`, and its row opens the record in a `Peek` beside it. The canvas's board is `IndexPage` with `bar` (a `PageBar`; `head` then holds the `LeadRow` of `Figure`s, `IndexSearch` and a `LeadSentence` with its `LeadLegend`), `IndexFilters look="bar"`, `IndexGroup look="board"` (five rows, then a blue `moreLabel` fold) and `IndexRow`s with an `IndexTile` and `IndexNew`.
+A list with columns puts a `Grid` inside an `IndexGroup`, and its row opens the record in a `Peek` beside it. The canvas's board is `IndexPage` with `bar` (a `PageBar`; `head` then holds the `LeadRow` of `Figure`s and a `LeadSentence`), `IndexFilters look="bar"`, `IndexGroup look="board"` (five rows, then a blue `moreLabel` fold) and `IndexRow`s with an `IndexTile` and `IndexNew`.
 
 The shared parts, which the layouts already render; reach for them only to build a layout:
 

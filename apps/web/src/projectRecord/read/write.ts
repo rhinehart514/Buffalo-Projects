@@ -50,6 +50,7 @@ import {
   readPublicSource,
   recognizePublic,
   type Fetcher,
+  clip,
 } from "./public";
 
 import type { BuilderPatch } from "@/builders/service";
@@ -82,11 +83,6 @@ const NIGHTLY_DAYS = 30;
 const OVERLAP_DAYS = 7;
 
 const EVENTS_PER_WRITE = 50;
-
-function clip(value: string, max = 280): string {
-  const trimmed = value.replace(/\s+/gu, " ").trim();
-  return trimmed.length > max ? `${trimmed.slice(0, max - 1)}…` : trimmed;
-}
 
 function day(now: Date): string {
   return now.toISOString().slice(0, 10);

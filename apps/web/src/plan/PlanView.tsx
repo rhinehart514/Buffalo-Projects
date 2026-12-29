@@ -18,7 +18,12 @@ import { Collapsible } from "@/components/ui/Collapsible";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StatusWord } from "@/components/ui/StatusWord";
 import { counted } from "@/lib/counted";
-import { addDays, dayNumber, formatBuffaloDate } from "@/time/buffaloDate";
+import {
+  addDays,
+  dayNumber,
+  formatBuffaloDate,
+  dayWords,
+} from "@/time/buffaloDate";
 
 /*
  * The way to a first sale, drawn as a road: today on the left, the day to
@@ -33,8 +38,6 @@ export interface PlanAbout {
   readonly organization: string;
 }
 
-const day = (iso: string) =>
-  formatBuffaloDate(iso, { month: "short", year: undefined });
 const longDay = (iso: string) =>
   formatBuffaloDate(iso, { month: "long", year: undefined });
 
@@ -102,7 +105,7 @@ export function PlanView({
           options={open.map((each) => ({
             value: each.way,
             label: each.allowUntil
-              ? `${WAY_WORDS[each.way]}, ${day(each.allowUntil)}`
+              ? `${WAY_WORDS[each.way]}, ${dayWords(each.allowUntil)}`
               : WAY_WORDS[each.way],
           }))}
           value={way.way}
@@ -321,7 +324,7 @@ function Road({
           <span className={styles["track"]}>
             <span className={styles["now"]}>Today</span>
             {wanted ? (
-              <span className={styles["wanted"]}>{day(wanted)}</span>
+              <span className={styles["wanted"]}>{dayWords(wanted)}</span>
             ) : null}
             {months.map((mark) => (
               <span
@@ -376,11 +379,11 @@ const STATE_TONE = {
 function stateWords(step: PlanStep): string {
   switch (step.state) {
     case "done":
-      return step.answeredOn ? `Done ${day(step.answeredOn)}` : "Done";
+      return step.answeredOn ? `Done ${dayWords(step.answeredOn)}` : "Done";
     case "refused":
       return "They said no";
     case "waiting":
-      return step.askedOn ? `Started ${day(step.askedOn)}` : "Started";
+      return step.askedOn ? `Started ${dayWords(step.askedOn)}` : "Started";
     case "todo":
       return step.ready ? "Start any time" : "After the one before";
   }
@@ -439,7 +442,7 @@ function Step({
               {step.state === "done" || step.state === "refused"
                 ? null
                 : step.allowUntil
-                  ? `Allow until ${day(step.allowUntil)}`
+                  ? `Allow until ${dayWords(step.allowUntil)}`
                   : "No time given"}
             </span>
           </span>
@@ -477,7 +480,7 @@ function Step({
                 <a href={source.url} target="_blank" rel="noreferrer">
                   Their page
                 </a>
-                , checked {day(source.checkedAt)}
+                , checked {dayWords(source.checkedAt)}
               </blockquote>
             ))}
           </div>
@@ -568,8 +571,10 @@ function PlaceGroup({
               </span>
               <span className={styles["days"]}>
                 {[
-                  opening.opensOn ? `Opens ${day(opening.opensOn)}` : null,
-                  opening.closesOn ? `Closes ${day(opening.closesOn)}` : null,
+                  opening.opensOn ? `Opens ${dayWords(opening.opensOn)}` : null,
+                  opening.closesOn
+                    ? `Closes ${dayWords(opening.closesOn)}`
+                    : null,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -637,7 +642,7 @@ function SaidWord({ answer }: { answer: PlanAnswer | undefined }) {
         ? "They said yes"
         : answer.said
           ? "They said no"
-          : `Asked ${day(answer.askedOn)}`}
+          : `Asked ${dayWords(answer.askedOn)}`}
     </StatusWord>
   );
 }

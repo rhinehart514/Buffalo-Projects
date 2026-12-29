@@ -12,7 +12,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type MouseEvent,
   type Ref,
   type ReactNode,
@@ -77,6 +76,7 @@ import { initials } from "@/components/ui/initials";
 import { Key } from "@/components/ui/Key";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CaretRight } from "@/icons";
+import { usePhone } from "@/lib/usePhone";
 import {
   agentMark,
   FILLS_PROJECT,
@@ -103,23 +103,6 @@ import type { MyTeam } from "@/teams/client";
 
 /** Furthest along first: what is paid for sits at the top of the room. */
 const GROUP_ORDER = [...STAGES].reverse();
-
-const PHONE = "(max-width: 639px)";
-
-function subscribePhone(onChange: () => void): () => void {
-  const query = window.matchMedia(PHONE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-/** True under 768px, where a chart table becomes a list. */
-export function usePhone(): boolean {
-  return useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
-}
 
 /**
  * A plain click on a project's name opens it in Peek; a click that asks for

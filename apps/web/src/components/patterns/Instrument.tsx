@@ -15,7 +15,6 @@ import {
   type SourceStampProps,
 } from "./PageHead";
 
-import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { RollingNumber } from "@/components/ui/RollingNumber";
@@ -37,7 +36,7 @@ import {
 } from "@/icons";
 import { SourceMark, type SourceMarkName } from "@/icons/SourceMark";
 import { cn } from "@/lib/utils";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { MONTH_DAY } from "@/time/buffaloDate";
 
 /*
  * The Instrument frame, shared by every signed-in page so no page
@@ -234,81 +233,26 @@ export interface FigureDelta {
 /**
  * The lead sentence: one large sentence built from data that answers the
  * visitor's question, with a hero chart beside it (signed in), or a plain
- * line and a `legend` of what the list holds under it (public pages).
+ * line under it (public pages).
  */
 export function LeadSentence({
   children,
   chart = null,
   detail = null,
-  legend = null,
 }: {
   children: ReactNode;
   chart?: ReactNode;
   /** One plain line under the sentence: what to check before you go. */
   detail?: ReactNode;
-  /** A `LeadLegend` of what the list holds, under the sentence. */
-  legend?: ReactNode;
 }) {
   return (
     <div className={styles["sentence"]} data-chart={chart ? "" : undefined}>
       <div className={styles["sentenceCopy"]}>
         <p className={styles["sentenceText"]}>{children}</p>
         {detail ? <p className={styles["sentenceDetail"]}>{detail}</p> : null}
-        {legend}
       </div>
       {chart ? <div className={styles["sentenceChart"]}>{chart}</div> : null}
     </div>
-  );
-}
-
-export interface LeadLegendItem {
-  readonly label: string;
-  readonly count?: number | undefined;
-  /** The one the sentence is about, or the filter that is on: a blue dot. */
-  readonly on?: boolean | undefined;
-  /** A link to the list narrowed to it. */
-  readonly href?: string | undefined;
-}
-
-/**
- * What a list holds, as dots and words under the lead sentence:
- * "● Healthcare 1,247 ● Retail & food 935". One blue dot at most.
- */
-export function LeadLegend({
-  label,
-  items,
-}: {
-  /** What the items are, for assistive tech: "Jobs by field". */
-  label: string;
-  items: readonly LeadLegendItem[];
-}) {
-  return (
-    <ul className={styles["legend"]} aria-label={label}>
-      {items.map((item) => {
-        const words = (
-          <>
-            {item.label}
-            {item.count === undefined
-              ? null
-              : ` ${item.count.toLocaleString("en-US")}`}
-          </>
-        );
-        return (
-          <li key={item.label} data-on={item.on ? "" : undefined}>
-            {item.href ? (
-              <Link
-                href={item.href}
-                aria-current={item.on ? "page" : undefined}
-              >
-                {words}
-              </Link>
-            ) : (
-              words
-            )}
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
@@ -369,7 +313,7 @@ export function ChartTable({
   columns: readonly ChartColumn[];
   /** Rows 36px tall, for a table set up for many records. */
   dense?: boolean;
-  /** Each row ends in a cell of its own actions (`ChartActions`). */
+  /** Each row ends in a cell of its own actions. */
   actions?: boolean;
   children: ReactNode;
 }) {
@@ -755,54 +699,6 @@ export function ChartFold({
   );
 }
 
-/**
- * A heading row over the records that share something (a Stage): its glyph,
- * its word and how many, and a caret that folds its rows away.
- */
-export function ChartGroup({
-  label,
-  glyph,
-  count,
-  span,
-  open,
-  onToggle,
-}: {
-  label: string;
-  glyph?: ReactNode;
-  count: number;
-  /** Every column, the head and the actions included. */
-  span: number;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <tr className={styles["group"]} data-open={open ? "" : undefined}>
-      <th scope="colgroup" colSpan={span}>
-        <Button
-          variant="ghost"
-          size="xs"
-          className={styles["groupToggle"]}
-          aria-expanded={open}
-          onClick={onToggle}
-        >
-          <CaretRight
-            size={12}
-            aria-hidden="true"
-            className={styles["foldCaret"]}
-          />
-          {glyph}
-          <span>{label}</span>
-          <span className={styles["groupCount"]}>{count}</span>
-        </Button>
-      </th>
-    </tr>
-  );
-}
-
-export function ChartActions({ children }: { children: ReactNode }) {
-  return <td className={styles["actions"]}>{children}</td>;
-}
-
 /** Cells that span the rest of the row, for an EmptySlot. */
 export function ChartRowSpan({
   span,
@@ -1078,15 +974,9 @@ export function StageLadder({
   );
 }
 
-const DAY = new Intl.DateTimeFormat("en-US", {
-  timeZone: BUFFALO_TIME_ZONE,
-  month: "short",
-  day: "numeric",
-});
-
 function dayOf(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : DAY.format(date);
+  return Number.isNaN(date.getTime()) ? "" : MONTH_DAY.format(date);
 }
 
 /* ---------- record rows ---------- */

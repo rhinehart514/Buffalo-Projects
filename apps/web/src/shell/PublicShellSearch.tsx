@@ -3,7 +3,6 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type Ref, useTransition } from "react";
 
-import page from "./IndexSearch.module.css";
 import { KEPT_FILTERS, type SiteSearch } from "./publicNavigation";
 import styles from "./PublicShell.module.css";
 
@@ -15,11 +14,8 @@ import { writeMapUrl } from "@/search/usePublicMapUrl";
 import { MAP_PATH } from "@/search/view";
 
 /**
- * The one search on the site, which searches the list you are on
- * (`siteSearchFor`): the box at the foot of the page
- * (`placement="dock"`), or the list's own filter field under its figures
- * (`placement="page"`, through `IndexSearch`). A plain GET
- * form, so it works before the page wakes up and every search is a link. "/"
+ * The box at the foot of the page, which searches the list you are on
+ * (`siteSearchFor`). A plain GET form, so it works before the page wakes up and every search is a link. "/"
  * focuses it (⌘K opens the CommandMenu). On the list it searches, it shows the
  * search already made there and keeps the chip that is on (`?show=`), so it is
  * the list's own search box too. On the map it asks in place: the address
@@ -31,11 +27,9 @@ import { MAP_PATH } from "@/search/view";
  */
 export function PublicShellSearch({
   search,
-  placement,
   ref,
 }: {
   search: SiteSearch;
-  placement: "dock" | "page";
   ref?: Ref<HTMLInputElement>;
 }) {
   const pathname = usePathname();
@@ -59,16 +53,13 @@ export function PublicShellSearch({
     }
   }
   return (
-    <div
-      className={placement === "page" ? page["field"] : styles["searchDock"]}
-      data-site-search={placement}
-    >
+    <div className={styles["searchDock"]} data-site-search="dock">
       <form
         role="search"
         aria-label={search.label}
         action={search.action}
         method="get"
-        className={placement === "page" ? page["form"] : styles["search"]}
+        className={styles["search"]}
         aria-busy={searching || undefined}
         onSubmit={(event) => {
           event.preventDefault();
@@ -80,9 +71,7 @@ export function PublicShellSearch({
           startSearching(() => router.push(href));
         }}
       >
-        {placement === "page" ? null : (
-          <MagnifyingGlass size={20} aria-hidden />
-        )}
+        <MagnifyingGlass size={20} aria-hidden />
         {[...hidden].map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
@@ -101,15 +90,10 @@ export function PublicShellSearch({
           placeholder={search.placeholder}
           aria-label={search.label}
           aria-keyshortcuts="/"
-          data-shell-bar={placement === "page" ? "" : undefined}
         />
-        {placement === "page" ? (
-          <MagnifyingGlass size={14} aria-hidden />
-        ) : (
-          <span className={styles["searchKey"]} aria-hidden>
-            <Key>/</Key>
-          </span>
-        )}
+        <span className={styles["searchKey"]} aria-hidden>
+          <Key>/</Key>
+        </span>
       </form>
     </div>
   );
@@ -141,31 +125,4 @@ function searchHref(form: HTMLFormElement, action: string): string {
   }
   const query = params.toString();
   return query ? `${action}?${query}` : action;
-}
-
-/**
- * A list's own filter field, under its figures:
- * "Filter jobs: nurse, remote, Amherst, over $25/hr…". It searches the list
- * at `action`; give the list `ownField` in publicNavigation's `SITE_PAGES` so
- * the box at the foot asks anything there instead of searching it twice. "/" reaches it.
- */
-export function IndexSearch({
-  action,
-  placeholder,
-  label,
-}: {
-  /** The list it filters: "/jobs". */
-  action: string;
-  placeholder: string;
-  /** Its accessible name: "Filter Buffalo jobs". */
-  label: string;
-}) {
-  return (
-    <div className={page["section"]}>
-      <PublicShellSearch
-        search={{ action, placeholder, label }}
-        placement="page"
-      />
-    </div>
-  );
 }

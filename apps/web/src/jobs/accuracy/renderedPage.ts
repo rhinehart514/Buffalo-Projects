@@ -7,6 +7,7 @@ import type { CompensationPeriod } from "../schema";
 import type { ObservedPosting } from "./sourceRead";
 
 import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
+import { MONTH_NAMES } from "@/time/buffaloDate";
 
 /**
  * Checks the live Buffalo Projects job page, not the snapshot behind it. The
@@ -36,25 +37,10 @@ function renderedFacts(html: string): Map<string, string> {
   return facts;
 }
 
-const MONTHS = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-];
-
 /** "October 4, 2026" as "2026-10-04"; null for anything else. */
 function longDateIso(value: string): string | null {
   const match = /^([A-Za-z]+) (\d{1,2}), (\d{4})$/u.exec(value.trim());
-  const month = match ? MONTHS.indexOf(match[1]!.toLowerCase()) : -1;
+  const month = match ? MONTH_NAMES.indexOf(match[1]!.toLowerCase()) : -1;
   return match && month >= 0
     ? `${match[3]}-${String(month + 1).padStart(2, "0")}-${match[2]!.padStart(2, "0")}`
     : null;

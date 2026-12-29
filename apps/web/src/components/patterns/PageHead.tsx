@@ -6,7 +6,7 @@ import styles from "./PageHead.module.css";
 import { Link } from "@/components/common/Link";
 import { Freshness } from "@/components/ui/Freshness";
 import { cn } from "@/lib/utils";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { BUFFALO_TIME_ZONE, MONTH_DAY } from "@/time/buffaloDate";
 
 export interface PageCrumb {
   readonly label: string;
@@ -231,11 +231,7 @@ export const ASK_AGENT_HREF = "/developers#mcp";
 
 // Buffalo's clock; a pattern can't import the domain's time module.
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/u;
-const DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
-  timeZone: BUFFALO_TIME_ZONE,
-  month: "short",
-  day: "numeric",
-});
+
 const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,
   month: "short",
@@ -267,9 +263,7 @@ export function SourceStamp({
   const valid = checked && !Number.isNaN(checked.getTime()) ? checked : null;
   const stale =
     !valid || now.getTime() - valid.getTime() > staleAfterHours * 3_600_000;
-  const when = valid
-    ? (dayOnly ? DAY_FORMAT : TIME_FORMAT).format(valid)
-    : null;
+  const when = valid ? (dayOnly ? MONTH_DAY : TIME_FORMAT).format(valid) : null;
   return (
     <p
       className={styles["stamp"]}

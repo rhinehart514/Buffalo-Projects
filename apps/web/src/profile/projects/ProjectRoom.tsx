@@ -50,7 +50,7 @@ import {
   SectionHead,
   type SourceStampProps,
 } from "@/components/patterns/PageHead";
-import { say } from "@/components/patterns/Say/say";
+import { say, sayFailed } from "@/components/patterns/Say/say";
 import { Sheet, sheet } from "@/components/patterns/Sheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Collapsible } from "@/components/ui/Collapsible";
@@ -95,10 +95,6 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 export interface OwnerControls {
   /** Read the owner's project again after a change the server made. */
   readonly reload: () => Promise<void>;
-}
-
-function failed(text: string) {
-  say({ look: "toast", tone: "failed", text, irreversible: true });
 }
 
 /**
@@ -185,7 +181,9 @@ export function ProjectRoom({
       await publishLines(project.id, [line.id], published);
     } catch (error) {
       swap(!published);
-      failed(error instanceof Error ? error.message : "Couldn’t change that.");
+      sayFailed(
+        error instanceof Error ? error.message : "Couldn’t change that.",
+      );
     }
   }
 
@@ -196,7 +194,7 @@ export function ProjectRoom({
       source,
     ).catch(() => ({ ok: false as const, error: "Couldn’t unlink it." }));
     if (!result.ok) {
-      failed(result.error);
+      sayFailed(result.error);
       return;
     }
     reload();
@@ -209,7 +207,7 @@ export function ProjectRoom({
           .then((again) => relinkSource(again, project.id, result.value))
           .then((back) => {
             if (!back.ok) {
-              failed(back.error);
+              sayFailed(back.error);
               return;
             }
             reload();
@@ -224,7 +222,7 @@ export function ProjectRoom({
       name,
     ).catch(() => ({ ok: false as const, error: "Couldn’t rename it." }));
     if (!result.ok) {
-      failed(result.error);
+      sayFailed(result.error);
       return false;
     }
     setProject((current) => ({ ...current, name: result.value.name }));

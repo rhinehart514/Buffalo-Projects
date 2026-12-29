@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { stableHash } from "@/lib/stableHash";
+
 type PublicEntityKind = "organization" | "place" | "source";
 
 export const OrganizationIdentitySchema = z.object({
@@ -71,19 +73,10 @@ export function canonicalIdentityKey(value: string): string {
     .trim();
 }
 
-export function stableIdentityHash(value: string): string {
-  let hash = 2_166_136_261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16_777_619);
-  }
-  return (hash >>> 0).toString(36);
-}
-
 function stableEntityId(kind: PublicEntityKind, value: string): string {
   const identity = canonicalIdentityKey(value) || value.trim().toLowerCase();
   const readable = identity.replace(/\s+/g, "-").slice(0, 52) || kind;
-  return `${kind}:${readable}-${stableIdentityHash(identity)}`;
+  return `${kind}:${readable}-${stableHash(identity)}`;
 }
 
 function indexedRegistry<T extends { key: string }>(

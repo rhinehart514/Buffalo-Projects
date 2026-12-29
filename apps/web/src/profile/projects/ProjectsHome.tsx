@@ -25,7 +25,6 @@ import {
   stampOf,
   type Readings,
   type TableHandle,
-  usePhone,
 } from "./measures/ProjectsTable";
 import { Queue } from "./measures/Queue";
 import type { TeamMove } from "./measures/RowMenu";
@@ -53,6 +52,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { CaretRight } from "@/icons";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { PROJECTS_PATH } from "@/lib/pagePaths";
+import { usePhone } from "@/lib/usePhone";
 import {
   fetchLookedAt,
   fetchYourProjects,

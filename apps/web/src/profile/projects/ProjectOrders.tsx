@@ -25,7 +25,7 @@ import { Copy } from "@/icons";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { cn } from "@/lib/utils";
 import type { OrderPageAnswer, OrderRead } from "@/projectRecord/orderContract";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate, todayIso, dayWords } from "@/time/buffaloDate";
 
 /*
  * Orders on a project: what people sent through its order page, newest first,
@@ -39,9 +39,6 @@ const SHOWN = 10;
 
 const MARKS = orderMarkSchema.shape.state.options;
 
-const shortDay = (day: string) =>
-  formatBuffaloDate(day, { month: "short", year: undefined });
-
 /** Where the page stands, in a line. */
 function pageLine({ page, canEdit }: OrderPageAnswer): string {
   if (!page?.live) {
@@ -51,9 +48,9 @@ function pageLine({ page, canEdit }: OrderPageAnswer): string {
   }
   const { lastDay } = page.live;
   if (lastDay && todayIso() > lastDay) {
-    return `The last day to order was ${shortDay(lastDay)}.`;
+    return `The last day to order was ${dayWords(lastDay)}.`;
   }
-  const until = lastDay ? ` until ${shortDay(lastDay)}` : "";
+  const until = lastDay ? ` until ${dayWords(lastDay)}` : "";
   return page.changed && canEdit
     ? `Open${until}. Your latest changes aren’t on it yet.`
     : `Open${until}. Anyone with the link can order.`;

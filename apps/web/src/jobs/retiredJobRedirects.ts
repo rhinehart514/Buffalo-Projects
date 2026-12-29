@@ -1,8 +1,9 @@
 import { z } from "zod";
 
-import { parseJobSlug, readableJobSlug, slugify, stableHash } from "./jobSlugs";
+import { parseJobSlug, readableJobSlug, slugify } from "./jobSlugs";
 
 import { employerJobsPath } from "@/lib/pagePaths";
+import { stableHash } from "@/lib/stableHash";
 
 /**
  * Where a job URL goes once its posting leaves the snapshot. Job detail pages

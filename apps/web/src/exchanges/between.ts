@@ -6,14 +6,8 @@ import type { Exchange } from "./contracts";
 import { isClosed, isOverdue, money, payDue } from "./core";
 
 import { counted } from "@/lib/counted";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { MONTH_DAY } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
-
-const DAY = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: BUFFALO_TIME_ZONE,
-});
 
 function dollars(exchange: Exchange): string {
   return money(exchange.terms?.amountCents ?? 0);
@@ -94,7 +88,7 @@ export function exchangeQuestion(
       id,
       question: `${who} signed. Is ${subject} delivered?`,
       context: exchange.terms?.payBy
-        ? `${dollars(exchange)} · due ${DAY.format(new Date(`${exchange.terms.payBy}T12:00:00Z`))}`
+        ? `${dollars(exchange)} · due ${MONTH_DAY.format(new Date(`${exchange.terms.payBy}T12:00:00Z`))}`
         : `${dollars(exchange)} · due ${counted(exchange.terms?.payWithinDays ?? 30, "day")} after delivery`,
       yes: "It’s delivered",
       no: "Not yet",
@@ -122,7 +116,7 @@ export function exchangeWaiting(exchange: Exchange, nowMs: number): SideNote {
   const due = payDue(exchange);
   if (latest?.did === "delivered" && due) {
     return {
-      label: `${who} · pays by ${DAY.format(new Date(due))}`,
+      label: `${who} · pays by ${MONTH_DAY.format(new Date(due))}`,
       statement: exchange.subject,
       figure: dollars(exchange),
     };
