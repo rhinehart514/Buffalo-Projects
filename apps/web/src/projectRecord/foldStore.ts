@@ -5,7 +5,11 @@ import {
   sourceKindSchema,
   type RecordProject,
 } from "@buffalo/schema";
-import type { DocumentReference, Firestore } from "firebase-admin/firestore";
+import type {
+  DocumentReference,
+  DocumentSnapshot,
+  Firestore,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
@@ -20,7 +24,8 @@ import {
   type TrendDay,
 } from "./core";
 import { readingsRef } from "./evidenceStore";
-import { recordMark } from "./readingsCache";
+import { listCardOf, type ListCard } from "./listCard";
+import { keptPicture, PICTURE_FIELDS, recordMark } from "./readingsCache";
 
 import { DAY_MS, HOUR_MS } from "@/time/duration";
 
@@ -36,10 +41,10 @@ import { DAY_MS, HOUR_MS } from "@/time/duration";
  */
 
 /**
- * Bump when foldFacts or CurrentFold changes meaning or shape, so what was kept
+ * Bump when foldFacts, listCardOf or CurrentFold changes meaning or shape, so what was kept
  * before a deploy refolds. foldStore.test.ts fails when they changed and this didn't.
  */
-export const FOLD_VERSION = 12;
+export const FOLD_VERSION = 13;
 
 const RECENT_EVENTS = 200;
 
@@ -57,11 +62,16 @@ export const stateDoc = (
 export interface CurrentState {
   readonly state: ProjectState;
   readonly trend: readonly TrendDay[];
+  readonly card: ListCard;
+  /** What its source facts last showed as its picture, read before any of this. */
+  readonly factsPicture: ReturnType<typeof keptPicture>;
 }
 
 /** What is kept of one fold. */
 interface CurrentFold {
   readonly facts: FoldedFacts;
+  /** What its own people's list of projects shows of it. */
+  readonly card: ListCard;
   readonly trend: readonly TrendDay[];
   /** The clock it was folded by. */
   readonly folded: number;
@@ -112,8 +122,28 @@ const factsSchema: z.ZodType<FoldedFacts> = z.object({
     }),
   ),
 });
+const cardSchema: z.ZodType<ListCard> = z.object({
+  stage: recordStageSchema,
+  lastSourcedAt: z.string().nullable(),
+  picture: z.string().nullable(),
+  sources: z.array(
+    recordSourceSchema.pick({
+      id: true,
+      projectId: true,
+      kind: true,
+      key: true,
+      label: true,
+      url: true,
+      proof: true,
+    }),
+  ),
+  here: z.array(
+    z.object({ keyId: z.string(), did: z.string(), at: z.string() }),
+  ),
+});
 const foldSchema: z.ZodType<CurrentFold> = z.object({
   facts: factsSchema,
+  card: cardSchema,
   trend: z.array(trendDaySchema),
   folded: z.number(),
   looked: z.number(),
@@ -167,23 +197,34 @@ async function readParts(db: Firestore, project: RecordProject) {
       .get(),
     base.collection(RECORD_COLLECTIONS.latest).limit(500).get(),
   ]);
-  const parsedSources = sources.docs.map((d) =>
-    recordSourceSchema.parse(d.data()),
-  );
-  const recentEvents = recent.docs.map((d) =>
-    recordEventSchema.parse(d.data()),
-  );
+  // One that can't be read is left out rather than failing every project
+  // listed with it. What is left is answered and never kept: it may be a kind
+  // only a newer server knows, and that server has to read it.
+  let whole = true;
+  const readable = <T>(
+    docs: readonly DocumentSnapshot[],
+    schema: z.ZodType<T>,
+  ): T[] =>
+    docs.flatMap((d) => {
+      const { data } = schema.safeParse(d.data());
+      whole &&= data !== undefined;
+      return data === undefined ? [] : [data];
+    });
+  const parsedSources = readable(sources.docs, recordSourceSchema);
+  const recentEvents = readable(recent.docs, recordEventSchema);
   const recentIds = new Set(recentEvents.map((e) => e.id));
-  const latestEvents = latest.docs
-    .map((d) => recordEventSchema.parse(d.data()))
-    .filter((e) => !recentIds.has(e.id));
+  const events = [
+    ...recentEvents,
+    ...readable(latest.docs, recordEventSchema).filter(
+      (e) => !recentIds.has(e.id),
+    ),
+  ];
   return {
     sources: parsedSources,
     recent: recentEvents,
-    facts: foldFacts({
-      sources: parsedSources,
-      events: [...recentEvents, ...latestEvents],
-    }),
+    facts: foldFacts({ sources: parsedSources, events }),
+    card: listCardOf({ sources: parsedSources, recent: recentEvents, events }),
+    whole,
   };
 }
 
@@ -232,18 +273,22 @@ export async function foldNow(
   project: RecordProject,
   now: Date,
 ) {
-  const { facts, sources, recent } = await readParts(db, project);
+  const { facts, card, sources, recent, whole } = await readParts(db, project);
   const state = stateAt(facts, project, now);
   const trend = await rememberDay(db, project.id, state, now);
   // Without its days it is answered but not kept, so the next read has them.
-  const fold: CurrentFold | null = trend && {
-    facts,
-    trend,
-    folded: now.getTime(),
-    looked: now.getTime(),
-    newest: recent[0]?.recordedAt ?? null,
-  };
-  return { parts: { sources, recent, state, trend: trend ?? [] }, fold };
+  const fold: CurrentFold | null =
+    whole && trend
+      ? {
+          facts,
+          card,
+          trend,
+          folded: now.getTime(),
+          looked: now.getTime(),
+          newest: recent[0]?.recordedAt ?? null,
+        }
+      : null;
+  return { parts: { sources, recent, state, trend: trend ?? [] }, card, fold };
 }
 
 /** JSON, so each day and count isn't a stored, indexed field. */
@@ -277,7 +322,7 @@ interface Kept {
 }
 
 /** `work` on each, so many at once. */
-async function eachOf<T>(
+export async function eachOf<T>(
   items: readonly T[],
   atOnce: number,
   work: (item: T) => Promise<void>,
@@ -294,8 +339,8 @@ async function eachOf<T>(
 }
 
 /** A fold reads hundreds of documents; asking for the newest event reads one. */
-const FOLDS_AT_ONCE = 8;
-const LOOKS_AT_ONCE = 50;
+const FOLDS_AT_ONCE = 16;
+export const LOOKS_AT_ONCE = 50;
 
 /** Two documents a project, well inside what one commit may hold. */
 const DAYS_PER_COMMIT = 100;
@@ -366,15 +411,17 @@ export async function currentStates(
       stateDoc(db, id, "current"),
       readingsRef(db, id),
     ]),
-    { fieldMask: ["fold", "mark", "body"] },
+    { fieldMask: ["fold", "body", ...PICTURE_FIELDS] },
   );
   const good: Kept[] = [];
   const old: Kept[] = [];
   const marks = new Map<string, string | null>();
+  const pictures = new Map<string, ReturnType<typeof keptPicture>>();
   projects.forEach((project, index) => {
     const current = snaps[index * 2];
     const mark = recordMark(snaps[index * 2 + 1]);
     marks.set(project.id, mark);
+    pictures.set(project.id, keptPicture(snaps[index * 2 + 1]));
     const fold =
       current?.get("fold") === FOLD_VERSION && recordMark(current) === mark
         ? readFold(String(current.get("body")))
@@ -394,16 +441,27 @@ export async function currentStates(
     states.set(project.id, {
       state: stateAt(fold.facts, project, now),
       trend: fold.trend,
+      card: fold.card,
+      factsPicture: pictures.get(project.id)!,
     });
   }
+  // Kept beside the folds still to do, so no write holds up the next read.
+  const keeping: Promise<void>[] = [];
   await eachOf(
     projects.filter(({ id }) => !states.has(id)),
     FOLDS_AT_ONCE,
     async (project) => {
-      const { parts, fold } = await foldNow(db, project, now);
-      await keepFold(db, project.id, fold, marks.get(project.id) ?? null);
-      states.set(project.id, parts);
+      const { parts, card, fold } = await foldNow(db, project, now);
+      keeping.push(
+        keepFold(db, project.id, fold, marks.get(project.id) ?? null),
+      );
+      states.set(project.id, {
+        ...parts,
+        card,
+        factsPicture: pictures.get(project.id)!,
+      });
     },
   );
+  await Promise.all(keeping);
   return states;
 }
