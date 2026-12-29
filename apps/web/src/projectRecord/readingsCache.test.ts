@@ -283,10 +283,13 @@ describe("kept readings", () => {
       const evidence = () =>
         JSON.stringify(
           [...values.entries()].filter(([path]) =>
-            /\/record(?:Events|Sources|Facts)\//u.test(path),
+            /\/record(?:Events|Latest|Sources|Facts)\//u.test(path),
           ),
         );
-      const mark = () => values.get(keptPath(projectId))?.["mark"];
+      const mark = () => {
+        const kept = values.get(keptPath(projectId));
+        return `${kept?.["mark"]}+${kept?.["facts"]}`;
+      };
 
       // SAFETY: Object.keys of a literal this test just wrote.
       const names = Object.keys(writes) as (keyof typeof writes)[];
@@ -467,6 +470,21 @@ describe("two servers at once", () => {
     expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
   });
 
+  it("shows nothing read before source facts that landed since", async () => {
+    const { db, projectId, repo } = await started();
+    const seen = await keptReadings(db, projectId, "own");
+    await writeSourceFacts(db, ana, projectId, {
+      sourceId: repo.id,
+      kind: "repo",
+      readAt: new Date(START).toISOString(),
+      lines: [],
+      picture: null,
+      values: {},
+    });
+    await keepReadings(db, projectId, "own", seen, entry(1));
+    expect((await keptReadings(db, projectId, "own")).entry).toBeNull();
+  });
+
   it("keeps nothing anyone sees from before a write, though it lands after newer readings", async () => {
     const { db, projectId } = await started();
     const early = await keptReadings(db, projectId, "own");
@@ -536,6 +554,55 @@ describe("two servers at once", () => {
   });
 });
 
+it.each(["facts", "private"] as const)(
+  "leaves nothing of a deleted project when a nightly write (%s) and a read both outlive it",
+  async (kind) => {
+    const { db, values, projectId, repo } = await started();
+    await readProjectReadings(db, ana, projectId, new Date(START));
+    // The read has looked, and is still working.
+    const seen = await keptReadings(db, projectId, "own");
+    const gone = () => deleteProject(db, ana, projectId);
+    // SAFETY: the project goes just before the nightly write lands, however it writes.
+    const racing = {
+      ...db,
+      batch: () => {
+        const batch = db.batch();
+        return {
+          ...batch,
+          commit: () => gone().then(() => batch.commit()),
+        };
+      },
+      runTransaction: (
+        ...[operation]: Parameters<Firestore["runTransaction"]>
+      ) => gone().then(() => db.runTransaction(operation)),
+    } as Firestore;
+    const write =
+      kind === "facts"
+        ? writeSourceFacts(racing, ana, projectId, {
+            sourceId: repo.id,
+            kind: "repo",
+            readAt: new Date(START).toISOString(),
+            lines: [],
+            picture: null,
+            values: {},
+          })
+        : keepSourcePrivate(racing, projectId, repo.id);
+    await write.catch(() => undefined);
+    await keepReadings(db, projectId, "own", seen, {
+      version: READINGS_VERSION,
+      day: "2026-12-14",
+      status: "active",
+      from: 0,
+      until: null,
+      asOf: START,
+      body: "{}",
+    });
+    expect(
+      [...values.keys()].filter((path) => path.includes(projectId)),
+    ).toEqual([]);
+  },
+);
+
 it("bumps READINGS_VERSION when what readings say changes", () => {
   const now = new Date(START);
   const source = (id: string, kind: RecordSource["kind"]): RecordSource => ({
@@ -598,5 +665,5 @@ it("bumps READINGS_VERSION when what readings say changes", () => {
   expect(
     { version: READINGS_VERSION, digest },
     "Readings changed: bump READINGS_VERSION in readings.ts, then put both here, or readings kept before the deploy show for up to six hours",
-  ).toEqual({ version: 1, digest: "ae50d7e4f9c7ccae" });
+  ).toEqual({ version: 2, digest: "ae50d7e4f9c7ccae" });
 });
