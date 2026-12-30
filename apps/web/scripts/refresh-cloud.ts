@@ -45,7 +45,12 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cacheDir = join(appRoot, ".cache");
 const CACHE_KEY = "extraction-cache.tar.gz";
 /** What survives between runs; .cache/snapshot-base does not. */
-const CACHED = ["extractions", "event-source-pages.json"];
+const CACHED = [
+  "extractions",
+  "event-source-pages.json",
+  // Without it every Rochester posting is read again, a second each.
+  "outside-postings.json",
+];
 
 function flag(name: string): string | undefined {
   const prefix = `--${name}=`;

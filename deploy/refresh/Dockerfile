@@ -12,8 +12,9 @@ RUN apt-get update \
   && mkdir -p /srv/refresh && chown node:node /srv/refresh
 
 USER node
-# The jobs refresh peaked at 3.8 GB on the Mac; Node's own default for an 8 GiB
-# container is lower than that.
+# For every step but the jobs refresh, which sets its own higher limit
+# (apps/web/package.json); the job's memory follows that one
+# (docs/operations.md#server-refresh).
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NEXT_TELEMETRY_DISABLED=1 LEFTHOOK=0 \
   NODE_OPTIONS=--max-old-space-size=4096
 ARG REPO_URL=https://github.com/rhinehart514/Buffalo-Projects.git

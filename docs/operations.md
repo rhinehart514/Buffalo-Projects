@@ -154,7 +154,9 @@ The job runs at 3:00 AM Buffalo time. Live, it has published before the Mac's 7:
 
 What differs on the server: no Google Indexing unless its key is added to Secret Manager (IndexNow still runs); the monthly jobs edition is committed only with `REFRESH_GITHUB_TOKEN` (without it the Mac does it); saved-search digests only with `REFRESH_DIGESTS=1`; the data-triage GitHub issue is not filed. A run killed by the platform sends no email: the next run reports it as abandoned, and the data-freshness check reports stale data.
 
-Cost, from a 55-minute run a day on 2 vCPU and 8 GiB at [Cloud Run's list prices](https://cloud.google.com/run/pricing) (checked 12/25/2026): about $5.20 a month before the free tier, about $1 if the job gets the free 240,000 vCPU-seconds and 450,000 GiB-seconds, which the billing account shares with other Cloud Run use. Storage, image, scheduler and secrets add under $1.
+The size follows the jobs refresh's memory limit (`--max-old-space-size` in `apps/web/package.json`, 10 GB since 12/29) plus room for the files a run writes, which Cloud Run counts as memory; more than 8 GiB needs 4 vCPU. `scripts/refresh-cloud.test.mjs` fails if the job below is too small for that limit. When shadow runs show a lower peak, lower both.
+
+Cost, from a 55-minute run a day on 4 vCPU and 16 GiB at [Cloud Run's list prices](https://cloud.google.com/run/pricing) (checked 12/30/2026): about $10.30 a month before the free tier, about $5 if the job gets the free 240,000 vCPU-seconds and 450,000 GiB-seconds, which the billing account shares with other Cloud Run use. Storage, image, scheduler and secrets add under $1.
 
 #### Turn on shadow mode
 
@@ -189,7 +191,7 @@ COPYFILE_DISABLE=1 tar --no-xattrs -czf /tmp/extraction-cache.tar.gz -C ~/.buffa
 gcloud storage cp /tmp/extraction-cache.tar.gz gs://$STATE/extraction-cache.tar.gz
 
 gcloud run jobs create daily-refresh --image=$IMAGE --region=$R --project=$P \
-  --service-account=$RUN --cpu=2 --memory=8Gi --task-timeout=150m --max-retries=0 --tasks=1 \
+  --service-account=$RUN --cpu=4 --memory=16Gi --task-timeout=150m --max-retries=0 --tasks=1 \
   --set-env-vars=REFRESH_MODE=shadow,FIREBASE_ADMIN_ADC=1,SNAPSHOT_SOURCE=storage,REFRESH_STATE_BUCKET=$STATE,NEXT_PUBLIC_FIREBASE_PROJECT_ID=$P,NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=$BUCKET,NEXT_PUBLIC_SITE_URL=https://buffaloprojects.com,APPHOSTING_BACKEND=web \
   --set-secrets=TYPESAFE_API_KEY=TYPESAFE_API_KEY:latest,ADMIN_EMAILS=ADMIN_EMAILS:latest,SMTP_HOST=SMTP_HOST:latest,SMTP_PORT=SMTP_PORT:latest,SMTP_USER=SMTP_USER:latest,SMTP_PASS=SMTP_PASS:latest,SMTP_FROM=SMTP_FROM:latest
 

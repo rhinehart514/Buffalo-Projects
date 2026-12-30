@@ -44,3 +44,23 @@ test("shadow mode reaches nothing that publishes or mails the public", () => {
     /publish_|commit_snapshots|snapshots publish|send_digests|search:notify|deploy_snapshot|git push|run_bookkeeping|gh issue/,
   );
 });
+
+test("the server job has the memory the jobs refresh may use", () => {
+  const limitMb = Number(
+    /--max-old-space-size=(\d+)/.exec(
+      JSON.parse(read("apps/web/package.json")).scripts["jobs:refresh"],
+    )?.[1],
+  );
+  const job = /gcloud run jobs create daily-refresh[\s\S]*?\n\n/.exec(
+    read("docs/operations.md"),
+  )?.[0];
+  const cpu = Number(/--cpu=(\d+)/.exec(job)?.[1]);
+  const memoryGib = Number(/--memory=(\d+)Gi/.exec(job)?.[1]);
+  assert.ok(limitMb > 0 && cpu > 0 && memoryGib > 0);
+  // A Cloud Run job's disk is memory too, so the limit can't be all of it.
+  assert.ok(
+    memoryGib * 1024 >= limitMb + 4096,
+    `jobs:refresh may use ${limitMb} MB: raise --memory in docs/operations.md#server-refresh, or lower the limit`,
+  );
+  assert.ok(memoryGib <= 8 || cpu >= 4, "Cloud Run needs 4 vCPU above 8 GiB");
+});
