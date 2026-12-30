@@ -1,7 +1,6 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 
-import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 
 import { htmlToMarkdown, htmlToText } from "./pageText";
@@ -65,16 +64,6 @@ describe("page text", () => {
     for (let read = 0; read < 300; read += 1) {
       markdown(page);
     }
-    const shared = used() - before;
-    const start = used();
-    for (let read = 0; read < 300; read += 1) {
-      const { document } = new JSDOM(page, { url: PAGE }).window;
-      void document.querySelector("main")?.innerHTML;
-    }
-    console.warn(
-      `MEASURE shared ${shared.toFixed(1)} MB, window each ${(used() - start).toFixed(1)} MB for 300 pages`,
-    );
-    // A window for each page held about half a megabyte until the loop ended.
     expect(used() - before).toBeLessThan(40);
   });
 });

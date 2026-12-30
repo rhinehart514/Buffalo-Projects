@@ -16,9 +16,9 @@ let parser: DOMParser | null = null;
 
 /**
  * Parses a page in one window kept for the whole process. The refresh reads
- * every job description several times, some of them in one unbroken loop, and
- * a window each (all of a browser's interfaces) piled up faster than they were
- * freed. The page keeps no address of its own: resolve its links yourself.
+ * thousands of job descriptions several times each, so a window apiece (all of
+ * a browser's interfaces) costs far more than the pages do. The page keeps no
+ * address of its own: resolve its links yourself.
  */
 function parsePage(html: string): Document {
   parser ??= new (new JSDOM("").window.DOMParser)();
