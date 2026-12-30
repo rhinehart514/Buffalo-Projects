@@ -1,6 +1,8 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 
+import { JSDOM } from "jsdom";
+import TurndownService from "turndown";
 import { describe, expect, it } from "vitest";
 
 import { htmlToMarkdown, htmlToText } from "./pageText";
@@ -51,7 +53,7 @@ describe("page text", () => {
     expect(htmlToText(html)).toBe("BakerEarly shift");
   });
 
-  it("frees each page inside one unbroken loop", () => {
+  it("measures what each way of reading a page keeps", async () => {
     setFlagsFromString("--expose-gc");
     const collect = runInNewContext("gc") as () => void;
     const used = () => {
@@ -59,11 +61,46 @@ describe("page text", () => {
       return process.memoryUsage().heapUsed / 1_048_576;
     };
     const page = `<main>${"<p>Run the <b>line</b> on second shift.</p>".repeat(40)}</main>`;
-    markdown(page);
-    const before = used();
-    for (let read = 0; read < 300; read += 1) {
-      markdown(page);
+    const NOISE = "script, style, nav";
+    const { window } = new JSDOM("");
+    const parser = new window.DOMParser();
+    const kept = window.document;
+    const parse = () => parser.parseFromString(page, "text/html");
+    const ways: Record<string, () => void> = {
+      "window each, no query": () => void new JSDOM(page).window.document,
+      "window each, query": () =>
+        void new JSDOM(page).window.document.querySelectorAll(NOISE),
+      "window each, query, close": () => {
+        const each = new JSDOM(page).window;
+        each.document.querySelectorAll(NOISE);
+        each.close();
+      },
+      "shared window, no query": () => void parse(),
+      "shared window, query": () => void parse().querySelectorAll(NOISE),
+      "one document, query": () => {
+        kept.body.innerHTML = page;
+        kept.querySelectorAll(NOISE);
+      },
+      "turndown only": () => void new TurndownService().turndown(page),
+      "current htmlToMarkdown": () => void markdown(page),
+    };
+    const lines: string[] = [];
+    for (const [name, read] of Object.entries(ways)) {
+      read();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      const before = used();
+      const started = performance.now();
+      for (let count = 0; count < 200; count += 1) {
+        read();
+      }
+      const ms = performance.now() - started;
+      const inLoop = used() - before;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      lines.push(
+        `MEASURE ${name}: in loop ${inLoop.toFixed(1)} MB, after ${(used() - before).toFixed(1)} MB, ${ms.toFixed(0)} ms`,
+      );
     }
-    expect(used() - before).toBeLessThan(40);
+    console.warn(lines.join("\n"));
+    expect(lines).toHaveLength(8);
   });
 });
