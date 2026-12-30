@@ -1,8 +1,6 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 
-import { JSDOM } from "jsdom";
-import TurndownService from "turndown";
 import { describe, expect, it } from "vitest";
 
 import { htmlToMarkdown, htmlToText } from "./pageText";
@@ -53,54 +51,37 @@ describe("page text", () => {
     expect(htmlToText(html)).toBe("BakerEarly shift");
   });
 
-  it("measures what each way of reading a page keeps", async () => {
+  it("keeps a page's title and head out of its text", () => {
+    const html =
+      "<!doctype html><html lang='en'><head><title>Careers</title><meta name='a' content='b'></head><body class='x'><p>Open roles</p></body></html>";
+    expect(markdown(html)).toBe("Open roles");
+    expect(htmlToText(html)).toBe("Open roles");
+  });
+
+  it("leaves nothing of one page in the next", () => {
+    markdown("<main><p>First</p></main><p>Left over</p>");
+    expect(markdown("<p>Second</p>")).toBe("Second");
+    expect(htmlToText("")).toBe("");
+  });
+
+  it("holds no page it has finished reading", () => {
     setFlagsFromString("--expose-gc");
     const collect = runInNewContext("gc") as () => void;
     const used = () => {
       collect();
       return process.memoryUsage().heapUsed / 1_048_576;
     };
-    const page = `<main>${"<p>Run the <b>line</b> on second shift.</p>".repeat(40)}</main>`;
-    const NOISE = "script, style, nav";
-    const { window } = new JSDOM("");
-    const parser = new window.DOMParser();
-    const kept = window.document;
-    const parse = () => parser.parseFromString(page, "text/html");
-    const ways: Record<string, () => void> = {
-      "window each, no query": () => void new JSDOM(page).window.document,
-      "window each, query": () =>
-        void new JSDOM(page).window.document.querySelectorAll(NOISE),
-      "window each, query, close": () => {
-        const each = new JSDOM(page).window;
-        each.document.querySelectorAll(NOISE);
-        each.close();
-      },
-      "shared window, no query": () => void parse(),
-      "shared window, query": () => void parse().querySelectorAll(NOISE),
-      "one document, query": () => {
-        kept.body.innerHTML = page;
-        kept.querySelectorAll(NOISE);
-      },
-      "turndown only": () => void new TurndownService().turndown(page),
-      "current htmlToMarkdown": () => void markdown(page),
+    const page = `<base href="/jobs/"><nav>Menu</nav><main>${'<p>Run the <b>line</b> on <a href="2">second</a> shift. <img src="/x.png"></p>'.repeat(40)}</main>`;
+    const read = () => {
+      markdown(page);
+      htmlToText(page);
     };
-    const lines: string[] = [];
-    for (const [name, read] of Object.entries(ways)) {
+    read();
+    const before = used();
+    // One unbroken loop, as the refresh reads descriptions.
+    for (let count = 0; count < 300; count += 1) {
       read();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      const before = used();
-      const started = performance.now();
-      for (let count = 0; count < 200; count += 1) {
-        read();
-      }
-      const ms = performance.now() - started;
-      const inLoop = used() - before;
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      lines.push(
-        `MEASURE ${name}: in loop ${inLoop.toFixed(1)} MB, after ${(used() - before).toFixed(1)} MB, ${ms.toFixed(0)} ms`,
-      );
     }
-    console.warn(lines.join("\n"));
-    expect(lines).toHaveLength(8);
+    expect(used() - before).toBeLessThan(15);
   });
 });

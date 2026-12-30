@@ -12,17 +12,23 @@ const NOISE_SELECTOR =
  */
 const STYLE_BLOCK = /<style\b[^>]*>[\s\S]*?<\/style\s*>/giu;
 
-let parser: DOMParser | null = null;
+let reader: Document | null = null;
 
 /**
- * Parses a page in one window kept for the whole process. The refresh reads
- * thousands of job descriptions several times each, so a window apiece (all of
- * a browser's interfaces) costs far more than the pages do. The page keeps no
- * address of its own: resolve its links yourself.
+ * Puts a page in the one document every read shares, so read what you need
+ * before the next page replaces it. A window per page held 0.8 MB each until
+ * the loop reading them ended (measured 12/30/2026), and the jobs refresh
+ * reads every description in one loop; a document per page was never freed.
+ * The document has no window, so nothing in a page loads, and no address of
+ * its own, so resolve its links yourself.
  */
-function parsePage(html: string): Document {
-  parser ??= new (new JSDOM("").window.DOMParser)();
-  return parser.parseFromString(html.replace(STYLE_BLOCK, " "), "text/html");
+function openPage(html: string): Document {
+  reader ??= new (new JSDOM("").window.DOMParser)().parseFromString(
+    "",
+    "text/html",
+  );
+  reader.documentElement.innerHTML = html.replace(STYLE_BLOCK, " ");
+  return reader;
 }
 
 function resolved(address: string, base: string): string | null {
@@ -40,7 +46,7 @@ function linkBase(document: Document, pageUrl: string): string {
  * an extracted event URL can be checked against the same text.
  */
 export function htmlToMarkdown(html: string, pageUrl: string): string {
-  const document = parsePage(html);
+  const document = openPage(html);
   const base = linkBase(document, pageUrl);
   for (const node of document.querySelectorAll(NOISE_SELECTOR)) {
     node.remove();
@@ -73,7 +79,7 @@ export function htmlToMarkdown(html: string, pageUrl: string): string {
  * in URLs don't make an unchanged page read as new.
  */
 export function htmlToText(html: string): string {
-  const document = parsePage(html);
+  const document = openPage(html);
   for (const node of document.querySelectorAll(NOISE_SELECTOR)) {
     node.remove();
   }
