@@ -49,6 +49,52 @@ const search = (input: SellingSearchInput) =>
 const ids = async (input: SellingSearchInput) =>
   (await search(input)).places.map((place) => place.id);
 
+describe("what a place costs", () => {
+  const cost = async (facts: ReturnType<typeof testFact>[]) => {
+    const { places: found } = await searchSellingPlaces(
+      {},
+      { today: "2026-12-25", places: [testPlace({ makes: [], facts })] },
+    );
+    return found[0]?.cost;
+  };
+  const fee = testFact({ field: "cost", text: "$35 a day." });
+  const lastFee = testFact({
+    field: "cost",
+    text: "$150 for a booth.",
+    season: { label: "the 2025 fair", until: "2025-08-23" },
+    source: pageSource("A booth is $150 at the 2025 fair."),
+  });
+
+  it("gives every price it states today", async () => {
+    const season = testFact({ field: "cost", text: "$325 a season." });
+    expect(await cost([fee, season])).toBe("$35 a day. $325 a season.");
+  });
+
+  it("names the season a past price is from", async () => {
+    expect(await cost([lastFee])).toBe("2025 fair: $150 for a booth.");
+  });
+
+  it("doesn't name the season twice", async () => {
+    const said = { ...lastFee, text: "A booth was $150 at the 2025 fair." };
+    expect(await cost([said])).toBe("A booth was $150 at the 2025 fair.");
+  });
+
+  it("leaves a past price out once there is one for today", async () => {
+    expect(await cost([fee, lastFee])).toBe("$35 a day.");
+  });
+
+  it("adds a past price when today's words state none", async () => {
+    const vague = testFact({ field: "cost", text: "Priced by the month." });
+    expect(await cost([vague, lastFee])).toBe(
+      "Priced by the month. 2025 fair: $150 for a booth.",
+    );
+  });
+
+  it("is null when its page doesn't say", async () => {
+    expect(await cost([testFact()])).toBeNull();
+  });
+});
+
 describe("finding a place to sell", () => {
   it("narrows by kind, town, what you make, status and words", async () => {
     expect(await ids({})).toHaveLength(3);

@@ -21,7 +21,7 @@ import {
   type SellingFact,
   type SellingPlace,
 } from "./contracts";
-import { aboutLine, statusLine } from "./display";
+import { aboutLine, costLine, statusLine } from "./display";
 
 import { means } from "@/kernel/shape";
 import { agentPageUrl } from "@/lib/publicPages";
@@ -81,6 +81,12 @@ const agentPlaceSchema = z.object({
   statusSource: sellingSourceSchema.nullable(),
   deadline: means("deadline", z.iso.date()).nullable(),
   opensAt: z.iso.date().nullable(),
+  cost: z
+    .string()
+    .nullable()
+    .describe(
+      "Its prices in one line; one from a past season names it. Null: not stated.",
+    ),
   askThem: z
     .array(
       z.object({
@@ -251,6 +257,7 @@ function agentPlace(place: PlaceToday): z.infer<typeof agentPlaceSchema> {
     statusSource: place.answer?.source ?? null,
     deadline: place.answer?.deadline ?? null,
     opensAt: place.answer?.opensAt ?? null,
+    cost: costLine(place),
     askThem: place.contacts,
     applyUrl: place.applyUrl,
     facts: place.facts.map(({ field, text, season, source }) => ({

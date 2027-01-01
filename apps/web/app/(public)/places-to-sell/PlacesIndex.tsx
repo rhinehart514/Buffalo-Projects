@@ -50,6 +50,8 @@ export interface PlacesIndexItem {
   readonly status: SellingStatus;
   /** "by Jan 31" or "opens Mar 1", when its page states one. */
   readonly date: string | null;
+  /** What it costs, in one line; null when its page doesn't say. */
+  readonly cost: string | null;
   /** The words a search looks through. */
   readonly fields: readonly string[];
 }
@@ -99,9 +101,9 @@ function filterHref(address: Address, show: Filter): string {
   return search ? `/places-to-sell?${search}` : "/places-to-sell";
 }
 
-type Column = "name" | "status" | "town" | "kind" | "takes";
+type Column = "name" | "town" | "status" | "cost" | "kind" | "takes";
 
-/** On a phone the status sits at the name's right, the town and kind under it. */
+/** On a phone the status sits at the name's right, the town, kind and cost under it. */
 const COLUMNS: readonly GridColumn<Column>[] = [
   {
     key: "name",
@@ -110,6 +112,7 @@ const COLUMNS: readonly GridColumn<Column>[] = [
     sortable: true,
     phone: "title",
   },
+  { key: "town", header: "Town", width: "md", sortable: true, phone: "meta" },
   {
     key: "status",
     header: "New makers",
@@ -117,13 +120,13 @@ const COLUMNS: readonly GridColumn<Column>[] = [
     sortable: true,
     phone: "side",
   },
-  { key: "town", header: "Town", width: "lg", sortable: true, phone: "meta" },
+  { key: "cost", header: "Cost", width: "lg", phone: "line" },
   {
     key: "kind",
     header: "Kind",
     width: "md",
     sortable: true,
-    hideBelow: "md",
+    hideBelow: "lg",
     phone: "meta",
   },
   { key: "takes", header: "What it takes", width: "md", hideBelow: "lg" },
@@ -137,11 +140,10 @@ function placeRow(item: PlacesIndexItem): GridRow<Column> {
     cells: {
       name: <Link href={item.href}>{item.name}</Link>,
       status: <PlaceStatus status={item.status} date={item.date} inRow />,
+      cost: item.cost,
       town: townsLine(item.towns),
       kind: SELLING_KIND_LABELS[item.kind],
-      takes: makesLine(item.makes) ?? (
-        <span className={styles["unstated"]}>Not stated</span>
-      ),
+      takes: makesLine(item.makes),
     },
     sort: {
       name: item.name,

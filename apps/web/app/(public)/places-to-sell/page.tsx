@@ -28,7 +28,7 @@ const TITLE = "Places to sell";
 /** The search title says it the way makers ask: where to sell crafts and food. */
 const SEARCH_TITLE = "Where to Sell Crafts, Food and Art in Buffalo & WNY";
 const DESCRIPTION =
-  "Markets, shops, shared kitchens and studios around Buffalo and Western New York: which take new makers, how to apply and by when. Quoted from each place's own page, free.";
+  "Markets, shops, shared kitchens and studios around Buffalo and Western New York: which take new makers, what a booth or a shelf costs, how to apply and by when. Quoted from each place's own page, free.";
 
 export const metadata: Metadata = publicPageMetadata({
   title: { absolute: `${SEARCH_TITLE} | Buffalo Projects` },
@@ -86,7 +86,7 @@ export default async function PlacesToSellPage() {
     <IndexPage
       crumbs={[{ label: "Buffalo Projects", href: "/" }]}
       title={TITLE}
-      summary="Markets, shops, shared kitchens and studios around Buffalo: who takes new makers, how to apply and by when."
+      summary="Markets, shops, shared kitchens and studios around Buffalo: who takes new makers, what it costs, how to apply and by when."
       stamp={{ from: "each place’s own page", checkedAt, ask: true }}
       structuredData={structuredData}
       more={
