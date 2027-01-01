@@ -69,11 +69,11 @@
   text-align: right;
   white-space: nowrap;
 }
-.note {
+.findings .note {
   font-size: var(--text-meta);
   line-height: var(--leading-body);
 }
-.attribution {
+.findings .attribution {
   font-size: var(--text-meta);
   line-height: var(--leading-body);
   color: var(--color-ink-3);

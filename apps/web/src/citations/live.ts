@@ -11,6 +11,7 @@ import { citationKitPath, composeCitationKit, type CitationKit } from "./kit";
 import occupationBenchmarks from "@/data/occupation-benchmarks.json";
 import { occupationDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { socCode } from "@/jobs/occupations";
+import { roleSlug } from "@/jobs/roles";
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import { summarizePostedPay } from "@/queries/jobRoles";
 import {
@@ -115,6 +116,27 @@ export function citationOccupations(
 export function citationKitPathFor(soc: string): string | null {
   const code = stateOccupation(soc);
   return code ? citationKitPath(code) : null;
+}
+
+/**
+ * What the state says everyone in a trade here earns, at the middle, by the
+ * trade's role-page slug. Null when it publishes no wage under that name.
+ */
+export function tradeMedianWage(slug: string): number | null {
+  return (
+    Object.values(benchmarks().occupations).find(
+      ({ title }) => roleSlug(title) === slug,
+    )?.medianWage ?? null
+  );
+}
+
+/** The kit for the occupation a role page lists; null when the state has no line. */
+export function citationKitFor(
+  soc: string,
+  projection: BuffaloNowProjection,
+): CitationKit | null {
+  const code = stateOccupation(soc);
+  return code ? citationKit(code, projection) : null;
 }
 
 /** The current kit for one SOC occupation; null when the state has no line. */

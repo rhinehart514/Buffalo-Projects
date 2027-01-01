@@ -19,7 +19,7 @@ import { Code, CodeBlock, DocSection, inlineLink, prose } from "./parts";
 import { ReportListing } from "./ReportListing";
 
 import { Link } from "@/components/common/Link";
-import type { DetailHead} from "@/components/patterns/Detail";
+import type { DetailHead } from "@/components/patterns/Detail";
 import { DetailPage } from "@/components/patterns/Detail";
 import { ButtonLink } from "@/components/ui/Button";
 import { Plate } from "@/components/ui/Plate";
@@ -258,6 +258,10 @@ function McpSetup() {
           <Code>find_places_to_sell</Code>: markets, shops, shared kitchens and
           studios for makers, and which take new ones. The same search is JSON
           at <Code>GET /api/places-to-sell</Code>.
+        </li>
+        <li>
+          <Code>find_training</Code>: apprenticeships taking applications, and
+          local classes and paid training for a trade.
         </li>
         <li>
           <Code>look_up_city_records</Code> reads the City of Buffalo&apos;s

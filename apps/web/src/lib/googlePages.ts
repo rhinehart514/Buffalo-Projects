@@ -27,10 +27,35 @@ const GOOGLE_PAGES: ReadonlySet<string> = new Set([
   // Work
   "/data/jobs",
   "/jobs",
+  "/jobs/apprenticeships",
   "/jobs/internships",
   "/jobs/no-degree",
   "/jobs/pay",
   "/reports/buffalo-jobs",
+
+  // Trades a person can train for here: who is hiring, what they post, what the
+  // state counts and where to learn it, each on one page.
+  "/jobs/role/registered-nurses",
+  "/jobs/role/licensed-practical-and-licensed-vocational-nurses",
+  "/jobs/role/nursing-assistants",
+  "/jobs/role/phlebotomists",
+  "/jobs/role/medical-assistants",
+  "/jobs/role/dental-assistants",
+  "/jobs/role/surgical-technologists",
+  "/jobs/role/radiologic-technologists-and-technicians",
+  "/jobs/role/respiratory-therapists",
+  "/jobs/role/pharmacy-technicians",
+  "/jobs/role/medical-equipment-preparers",
+  "/jobs/role/emergency-medical-technicians",
+  "/jobs/role/welders-cutters-solderers-and-brazers",
+  "/jobs/role/machinists",
+  "/jobs/role/electricians",
+  "/jobs/role/heating-air-conditioning-and-refrigeration-mechanics-and-installers",
+  "/jobs/role/plumbers-pipefitters-and-steamfitters",
+  "/jobs/role/carpenters",
+  "/jobs/role/industrial-machinery-mechanics",
+  "/jobs/role/automotive-service-technicians-and-mechanics",
+  "/jobs/role/heavy-and-tractor-trailer-truck-drivers",
 
   // Money and places to sell
   "/funding",

@@ -212,6 +212,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
     { title: "Jobs by role", links: under("/jobs/role/") },
   ];
   const kinds = [
+    { href: "/jobs/apprenticeships", label: "Apprenticeships" },
     { href: "/jobs/pay", label: "Pay by role" },
     ...facets.filter(({ inTown }) => !inTown),
   ];

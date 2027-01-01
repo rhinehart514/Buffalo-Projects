@@ -70,6 +70,7 @@ Names, arguments and limits are in each tool's schema in `tools/list`.
 - Organizations: `find_organizations`, `get_organization` (`activity: true` adds its current Jobs and Events).
 - Funding: `search_funding` (`programId` reads one program), `check_funding_fit`, `find_funding_calls` (`buyers: true` lists the federal buyers).
 - Places to sell: `find_places_to_sell` (`placeId` reads one place).
+- Training: `find_training` (apprenticeships with the days each takes applications, and classes).
 - Public records: `look_up_city_records` (an address, a trade or both; City of Buffalo only), `search_arts_awards`, and `search_business_filings` when its gate is open.
 - Also `find_what_matters` (takes `query`), `check_project_address` and `show_buffalo_opportunities`.
 - Gated off: `list_search_gaps` lists topics searched for here that found little or nothing. It is listed only while `SEARCH_GAPS_OPEN=1`, and is left out of `publicTools.json` until then ([searches that miss](operations.md#searches-that-miss)).

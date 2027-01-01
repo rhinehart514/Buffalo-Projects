@@ -37,6 +37,7 @@ export type RetiredJobRedirectTable = z.infer<
  * ("entry-level-it"), so the middleware never redirects them.
  */
 export const JOB_ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
+  "apprenticeships",
   "employer",
   "entry-level-it",
   "full-time",

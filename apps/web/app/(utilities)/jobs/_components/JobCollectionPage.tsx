@@ -20,6 +20,7 @@ import {
   IndexLinks,
   IndexNote,
   IndexPage,
+  type IndexJump,
 } from "@/components/patterns/IndexPage";
 import { Freshness } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
@@ -526,6 +527,7 @@ export function JobCollectionPage({
   canonicalPath,
   daysListed = null,
   more = null,
+  jump = [],
   photo = null,
   trail = [],
   structuredData: extraStructuredData = [],
@@ -540,6 +542,8 @@ export function JobCollectionPage({
   daysListed?: DaysListed | null;
   /** Answers, link lists and findings after the openings. */
   more?: ReactNode;
+  /** Sections below the openings a person can jump to. */
+  jump?: readonly IndexJump[];
   /** The place's photo under the heading, on a town's pages. */
   photo?: ReactNode;
   /** Breadcrumb steps between "/jobs" and this page. */
@@ -603,6 +607,7 @@ export function JobCollectionPage({
       title={title}
       summary={summary}
       photo={photo}
+      jump={jump}
       structuredData={structuredData}
       more={
         <>
@@ -622,7 +627,11 @@ export function JobCollectionPage({
         </>
       }
     >
-      <section aria-label="Current openings" className={styles["openings"]}>
+      <section
+        id="openings"
+        aria-label="Current openings"
+        className={styles["openings"]}
+      >
         <JobList
           jobs={orderedJobs}
           label={title}

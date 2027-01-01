@@ -212,6 +212,7 @@ export const PUBLIC_FOOTER_GROUPS = [
     name: "Buffalo",
     links: [
       { href: "/jobs", label: "Jobs" },
+      { href: "/jobs/apprenticeships", label: "Apprenticeships" },
       { href: "/events", label: "Events" },
       { href: "/weekend", label: "This weekend" },
       { href: "/organizations", label: "Organizations" },

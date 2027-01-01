@@ -78,6 +78,8 @@ describe("indexed detail pages", async () => {
       (path) =>
         /^\/jobs(?:\/|$)/u.test(path) &&
         !announced.has(path) &&
+        // Ships with the code, like /funding: the daily jobs data never changes it.
+        path !== "/jobs/apprenticeships" &&
         // These may be held through a dip by history the plan doesn't have.
         !/^\/jobs\/(?:employer|sector)\/[^/]+$/u.test(path),
     );
