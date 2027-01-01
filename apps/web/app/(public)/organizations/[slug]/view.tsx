@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import {
   OrganizationPublicView,
@@ -24,6 +24,7 @@ import { programsRunBy } from "@/funding/organizers";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { employerJobsPath, eventPath } from "@/lib/pagePaths";
+import { lastPathSegment } from "@/lib/pathSegment";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
@@ -49,6 +50,16 @@ import {
   type BuffaloNowProjection,
   buffaloNowProjection,
 } from "@/queries/buffaloNow";
+import {
+  employerHiringFacts,
+  hiringAnswers,
+  hiringFaqPage,
+} from "@/queries/employerCareers";
+import { EmployerHiring } from "@/queries/EmployerHiring";
+import {
+  getJobCollectionProjection,
+  type JobCollectionProjection,
+} from "@/queries/jobCollections";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -57,21 +68,34 @@ interface Props {
 const loadOrganization = loadOrganizationPage;
 
 /**
- * The employer job collection that lists this organization's roles, unless
- * that collection folds into this page (it would only lead back here).
+ * The employer job collection these roles belong to. `here` when this page
+ * lists every opening in it, so this is the employer's one page; otherwise the
+ * collection keeps its own page and this one links there.
  */
-async function employerJobsHref(
+async function employerJobs(
   projection: OrganizationPublicProjectionV1,
   published: BuffaloNowProjection,
-): Promise<string | null> {
+): Promise<{
+  readonly href: string | null;
+  readonly here: JobCollectionProjection | null;
+}> {
   const hrefs = new Set(projection.jobs.map((job) => job.href));
-  const path =
-    published.data.jobs.find((job) => hrefs.has(job.detailPath))
-      ?.employerPath ?? null;
-  return path &&
-    employerPageFolds(await employerCollectionJobs(path), projection)
-    ? null
-    : path;
+  const path = published.data.jobs.find((job) =>
+    hrefs.has(job.detailPath),
+  )?.employerPath;
+  if (!path) {
+    return { href: null, here: null };
+  }
+  return employerPageFolds(await employerCollectionJobs(path), projection)
+    ? {
+        href: null,
+        here: getJobCollectionProjection(
+          "employer",
+          lastPathSegment(path),
+          published,
+        ),
+      }
+    : { href: path, here: null };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -212,7 +236,7 @@ function eventCovers(
 
 export function createOrganizationPage(
   readAnswers: ReadRoleAnswers = readPublishedAnswers,
-  employerJobs: (
+  listedJobs: (
     employerPath: string,
   ) => Promise<readonly unknown[]> = employerCollectionJobs,
 ) {
@@ -222,10 +246,11 @@ export function createOrganizationPage(
     if (!projection) {
       // An employer whose Organization record is gone still has its jobs
       // page; the address searches found (geico, northwest-bank) moves there
-      // instead of ending in a 404.
+      // instead of ending in a 404. Temporary: once the record is back, that
+      // page leads here, and a remembered redirect would loop.
       const employerPath = employerJobsPath(slug);
-      if ((await employerJobs(employerPath)).length > 0) {
-        permanentRedirect(employerPath);
+      if ((await listedJobs(employerPath)).length > 0) {
+        redirect(employerPath);
       }
       notFound();
     }
@@ -261,6 +286,10 @@ export function createOrganizationPage(
       changes,
       projection.events,
       FIRST_SEEN_LEDGER,
+    );
+    const hiring = await employerJobs(
+      projection,
+      buffaloNowProjection(jobs, events),
     );
     const structuredData = {
       "@context": "https://schema.org",
@@ -299,6 +328,14 @@ export function createOrganizationPage(
           },
           { name: organization.displayName, url: pageUrl },
         ]),
+        ...(hiring.here
+          ? [
+              hiringFaqPage(
+                hiringAnswers(employerHiringFacts(hiring.here)),
+                pageUrl,
+              ),
+            ]
+          : []),
       ],
     };
 
@@ -315,10 +352,7 @@ export function createOrganizationPage(
           projection={projection}
           offerings={offerings}
           benchmarks={benchmarks}
-          employerJobsHref={await employerJobsHref(
-            projection,
-            buffaloNowProjection(jobs, events),
-          )}
+          employerJobsHref={hiring.href}
           changes={changes}
           newRecordIds={newRecordIds}
           openRoles={openRoles}
@@ -327,7 +361,10 @@ export function createOrganizationPage(
           eventMonths={eventRecord?.months ?? []}
           eventCovers={eventCovers(projection, events)}
           nowMs={Date.now()}
-        />
+        >
+          {/* How long postings stay up is already said under the name. */}
+          {hiring.here ? <EmployerHiring projection={hiring.here} /> : null}
+        </OrganizationPublicView>
       </>
     );
   };

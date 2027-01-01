@@ -41,15 +41,13 @@ export interface OpenRolesRead {
   readonly organizationSlug: string;
   /** The newest read of the source; null when there is no history. */
   readonly asOf: string | null;
-  /** The first read of any source; the left edge of what we know. */
+  /** The first read of any source; the start of what we know. */
   readonly historyStart: string | null;
   /** Median days this employer's closed postings stayed up. */
   readonly closedMedian: {
     readonly days: number;
     readonly postings: number;
   } | null;
-  /** Days up (0 is the newest read) on which no read of any source ran. */
-  readonly unreadDays: readonly number[];
   readonly roles: readonly OpenRole[];
 }
 
@@ -81,7 +79,6 @@ export function undatedOpenRoles(projection: {
     asOf: null,
     historyStart: null,
     closedMedian: null,
-    unreadDays: [],
     roles: projection.jobs.map((job) => ({
       ...baseRole(job),
       days: null,
@@ -110,4 +107,23 @@ export function rolesSentence(read: OpenRolesRead): string {
   return floor > 0 && read.historyStart
     ? `${head}: ${floor} up since before ${shortDay(read.historyStart)}.`
     : `${head}.`;
+}
+
+/** The age as the sheet states it: "Up 12 days", "Up since before Aug 10". */
+export function daysUpLabel(
+  role: OpenRole,
+  historyStart: string | null,
+): string | null {
+  if (role.days === null) {
+    return null;
+  }
+  if (role.floor) {
+    return historyStart
+      ? `Up since before ${shortDay(historyStart)}`
+      : `Up ${role.days}+ days`;
+  }
+  if (role.days < 1) {
+    return "Up today";
+  }
+  return role.days === 1 ? "Up 1 day" : `Up ${role.days} days`;
 }

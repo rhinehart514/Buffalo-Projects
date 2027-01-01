@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
+import { pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
 
 import { type BuffaloNowJob } from "./buffaloNow";
 import {
@@ -9,12 +9,8 @@ import {
   employerCareersDescription,
   employerCareersTitle,
   employerHiringFacts,
-  employerLocationDescription,
-  employerLocationTitle,
-  getEmployerLocationCollection,
   hiringAnswers,
   hiringFaqPage,
-  listEmployerLocationPages,
   postedPayRanges,
   scheduleSplit,
   storeBreakdown,
@@ -63,7 +59,7 @@ describe("employer careers pages", () => {
   it("titles every employer page as a careers page inside Google's 60 characters", () => {
     const titles = listJobCollectionSlugs("employer", NOW).map((slug) => {
       const projection = getJobCollectionProjection("employer", slug, NOW)!;
-      const facts = employerHiringFacts(slug, projection);
+      const facts = employerHiringFacts(projection);
       expect(employerCareersDescription(facts).length).toBeLessThanOrEqual(160);
       return pageTitle(employerCareersTitle(facts.employer, facts.count));
     });
@@ -87,14 +83,6 @@ describe("employer careers pages", () => {
       "Moog Careers: 1 Job in Buffalo & WNY",
     );
     expect(employerCareersTitle("x".repeat(70), 5)).toBe("x".repeat(70));
-    expect(
-      employerLocationTitle(
-        "Tops Friendly Markets",
-        "Amherst, NY",
-        "Amherst",
-        7,
-      ),
-    ).toBe("Tops Friendly Markets Jobs in Amherst, NY: 7 openings");
   });
 
   it("describes the employer's openings, towns, schedules and where to apply", () => {
@@ -104,7 +92,7 @@ describe("employer careers pages", () => {
       NOW,
     );
     expect(projection).not.toBeNull();
-    const facts = employerHiringFacts("tops-friendly-markets", projection!);
+    const facts = employerHiringFacts(projection!);
     const description = employerCareersDescription(facts);
     expect(description).toMatch(/^\d+ open jobs at Tops Friendly Markets in /u);
     expect(description).toContain("part-time");
@@ -121,7 +109,7 @@ describe("employer careers pages", () => {
       "tops-friendly-markets",
       NOW,
     )!;
-    const facts = employerHiringFacts("tops-friendly-markets", projection);
+    const facts = employerHiringFacts(projection);
     const answers = hiringAnswers(facts);
     expect(answers.map((entry) => entry.question)).toEqual([
       "Is Tops Friendly Markets hiring?",
@@ -311,88 +299,5 @@ describe("stores and branches", () => {
         (store) => store.label === "Store #212 Mineral Springs",
       ),
     ).toBe(true);
-  });
-});
-
-describe("employer by town pages", () => {
-  const pages = listEmployerLocationPages(NOW);
-  const indexable = pages.filter((page) => page.indexable);
-
-  it("indexes towns with enough openings that do not repeat the employer page", () => {
-    expect(indexable.length).toBeGreaterThan(10);
-    for (const page of pages) {
-      const total = getJobCollectionProjection("employer", page.employer, NOW)!
-        .data.jobs.length;
-      // Two openings are a thin page; ten in ten repeats the employer's own.
-      if (page.count <= 2 || page.count === total) {
-        expect(page.indexable, `${page.employer} ${page.location}`).toBe(false);
-      }
-    }
-    expect(
-      pages.some(
-        (page) => page.employer === "university-at-buffalo" && !page.indexable,
-      ),
-    ).toBe(true);
-    expect(
-      indexable.some(
-        (page) =>
-          page.employer === "tops-friendly-markets" &&
-          page.location === "amherst",
-      ),
-    ).toBe(true);
-  });
-
-  it("scopes a collection to one employer in one town", () => {
-    const found = getEmployerLocationCollection(
-      "tops-friendly-markets",
-      "amherst",
-      NOW,
-    );
-    expect(found).not.toBeNull();
-    const { projection, town, employer } = found!;
-    expect(town).toEqual({
-      slug: "amherst",
-      label: "Amherst",
-      place: "Amherst, NY",
-    });
-    expect(
-      projection.data.jobs.every((entry) => entry.city === "Amherst"),
-    ).toBe(true);
-    expect(projection.data.jobs.length).toBeLessThan(employer.data.jobs.length);
-    expect(projection.data.collection.indexable).toBe(true);
-    expect(
-      getEmployerLocationCollection("tops-friendly-markets", "nowhere", NOW),
-    ).toBeNull();
-    expect(
-      getEmployerLocationCollection("no-such-employer", "amherst", NOW),
-    ).toBeNull();
-  });
-
-  it("keeps every indexable page's title and description inside Google's limits", () => {
-    for (const page of indexable) {
-      const found = getEmployerLocationCollection(
-        page.employer,
-        page.location,
-        NOW,
-      )!;
-      const facts = employerHiringFacts(page.employer, found.projection);
-      const title = pageTitle(
-        employerLocationTitle(
-          facts.employer,
-          found.town.place,
-          found.town.label,
-          facts.count,
-        ),
-      );
-      expect(title.length).toBeLessThanOrEqual(TITLE_LIMIT);
-      expect(
-        metaDescription(employerLocationDescription(facts, found.town.place))
-          .length,
-      ).toBeLessThanOrEqual(160);
-      const answers = hiringAnswers(facts, found.town.place);
-      expect(answers[0]!.question).toBe(
-        `Is ${facts.employer} hiring in ${found.town.place}?`,
-      );
-    }
   });
 });

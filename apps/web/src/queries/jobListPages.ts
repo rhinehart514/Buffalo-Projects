@@ -1,5 +1,4 @@
 import type { BuffaloNowProjection } from "./buffaloNow";
-import { listEmployerLocationPages } from "./employerCareers";
 import { getEntryLevelItJobs } from "./entryLevelItJobs";
 import { listIndexableJobFacetPages } from "./jobFacets";
 import { jobsByRolePath, listJobRoles, payByRole } from "./jobRoles";
@@ -67,13 +66,6 @@ export function listJobListPages(
         path: employerJobsPath(slug),
         priority: 0.65,
         jobs,
-      })),
-    ...listEmployerLocationPages(projection)
-      .filter((page) => page.indexable)
-      .map((page) => ({
-        path: `${employerJobsPath(page.employer)}/${page.location}`,
-        priority: 0.6,
-        jobs: page.jobs,
       })),
     ...indexableCities.map(({ slug, jobs }) => ({
       path: locationJobsPath(slug),

@@ -17,7 +17,6 @@ import {
   type GridRow,
 } from "@/components/patterns/Grid";
 import {
-  IndexFacts,
   IndexLinks,
   IndexNote,
   IndexPage,
@@ -25,15 +24,14 @@ import {
 import { Freshness } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
 import type { DaysListed } from "@/jobs/history/listingTenure";
+import { HowLongListed } from "@/jobs/HowLongListed";
 import { shortPay } from "@/jobs/shortPay";
 import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
-import { organizationPath } from "@/lib/pagePaths";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { STALE_AFTER_HOURS } from "@/ops/dataFreshness";
 import { organizationMark } from "@/organizations/marks";
-import { organizationEntityId } from "@/publicData/organizationPage";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
 import {
@@ -526,7 +524,6 @@ export function JobCollectionPage({
   description,
   projection,
   canonicalPath,
-  organization = null,
   daysListed = null,
   more = null,
   photo = null,
@@ -539,9 +536,7 @@ export function JobCollectionPage({
   description?: string;
   projection: JobCollectionProjection;
   canonicalPath: string;
-  /** The organization profile these openings belong to, for employer pages. */
-  organization?: { readonly slug: string; readonly displayName: string } | null;
-  /** How long this employer's closed postings stayed listed; null hides it. */
+  /** How long these closed postings stayed listed; null hides it. */
   daysListed?: DaysListed | null;
   /** Answers, link lists and findings after the openings. */
   more?: ReactNode;
@@ -572,9 +567,6 @@ export function JobCollectionPage({
         description,
         url: pageUrl,
         numberOfItems: orderedJobs.length,
-        about: organization
-          ? { "@id": organizationEntityId(organization.slug) }
-          : undefined,
         dateModified: facts.latestCheck,
         itemListElement: orderedJobs
           .slice(0, ITEM_LIST_ENTRIES)
@@ -611,13 +603,6 @@ export function JobCollectionPage({
       title={title}
       summary={summary}
       photo={photo}
-      actions={
-        organization ? (
-          <Link href={organizationPath(organization.slug)}>
-            About {organization.displayName}
-          </Link>
-        ) : null
-      }
       structuredData={structuredData}
       more={
         <>
@@ -629,23 +614,7 @@ export function JobCollectionPage({
               links={toOrganizationPages(group.links, jobs)}
             />
           ))}
-          {daysListed ? (
-            <IndexFacts
-              title="How long postings stay up"
-              facts={[
-                ["Median days listed", daysListed.days.toLocaleString("en-US")],
-              ]}
-            >
-              <p>
-                Across {daysListed.postings.toLocaleString("en-US")} postings
-                that came down since {formatBuffaloDate(daysListed.since)},
-                counted from the day Buffalo Projects first saw each one to the
-                day its source stopped listing it. Postings still up, and
-                postings already up when we started reading the source, are left
-                out.
-              </p>
-            </IndexFacts>
-          ) : null}
+          {daysListed ? <HowLongListed daysListed={daysListed} /> : null}
           <IndexNote>
             {description ? `${description} ` : ""}You apply on the site that
             posted the job, never here. Check there that it is still open.

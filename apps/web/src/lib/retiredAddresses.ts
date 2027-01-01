@@ -268,6 +268,14 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
   { from: "/new/agent", to: "/developers", status: 308 },
   { from: "/new/*", to: "/", status: 308 },
 
+  // One page per employer (January 2027): its openings in one town are on it.
+  {
+    from: /^(\/jobs\/employer\/[^/]+)\/[^/]+$/u,
+    find: ([, employer]) => employer ?? null,
+    status: 301,
+    query: "keep",
+  },
+
   // Short addresses people type and directory forms ask for.
   { from: "/data", to: "/data/jobs", status: 308, query: "keep" },
   { from: "/terms", to: "/legal/terms", status: 308 },

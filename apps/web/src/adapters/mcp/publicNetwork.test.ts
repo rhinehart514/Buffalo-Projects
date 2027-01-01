@@ -253,7 +253,6 @@ describe("public network MCP composition", () => {
                 asOf: ORGANIZATION_NOW,
                 historyStart: ORGANIZATION_NOW,
                 closedMedian: { days: 21, postings: 4 },
-                unreadDays: [],
                 roles: [
                   {
                     id: "job:1",

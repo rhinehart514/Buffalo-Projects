@@ -43,7 +43,6 @@
   "/jobs": "Index",
   "/jobs/[jobId]": "Detail",
   "/jobs/employer/[employer]": "Index",
-  "/jobs/employer/[employer]/[location]": "Index",
   "/jobs/entry-level-it": "Index",
   "/jobs/full-time": "Index",
   "/jobs/full-time/[town]": "Index",

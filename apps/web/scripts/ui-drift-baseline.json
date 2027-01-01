@@ -22,28 +22,28 @@
     ],
     "hardcoded color": [
       {
-        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "file": "src/queries/EmployerHiring.test.tsx",
         "value": "#224",
         "context": "\"Part Time Cake Decorators Clerk Store #224\",",
         "sample": "\"Part Time Cake Decorators Clerk Store #224\",",
         "count": 1
       },
       {
-        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "file": "src/queries/EmployerHiring.test.tsx",
         "value": "#224",
         "context": "name: \"Part Time Cake Decorators Clerk Store #224\",",
         "sample": "name: \"Part Time Cake Decorators Clerk Store #224\",",
         "count": 1
       },
       {
-        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "file": "src/queries/EmployerHiring.test.tsx",
         "value": "#224",
         "context": "topsJob(\"a\", \"Store Associate #224 Maple Road\", \"Amherst\", \"$16.00 an hour\", {",
         "sample": "topsJob(\"a\", \"Store Associate #224 Maple Road\", \"Amherst\", \"$16.00 an hour\", {",
         "count": 1
       },
       {
-        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "file": "src/queries/EmployerHiring.test.tsx",
         "value": "#224",
         "context": "within(byStore).getByText(\"Store #224 Maple Road\"),",
         "sample": "within(byStore).getByText(\"Store #224 Maple Road\"),",

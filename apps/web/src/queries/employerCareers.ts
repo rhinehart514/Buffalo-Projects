@@ -1,32 +1,19 @@
-import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
-import {
-  getJobCollectionProjection,
-  type JobCollectionProjection,
-} from "./jobCollections";
+import type { BuffaloNowJob } from "./buffaloNow";
+import type { JobCollectionProjection } from "./jobCollections";
 
 import { possessive, formatPay, isEmployerWording } from "@/jobs/listingTrust";
 import { isPlausiblePay } from "@/jobs/payPlausibility";
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { counted } from "@/lib/counted";
 import { displayHost } from "@/lib/displayHost";
-import { employerJobsPath } from "@/lib/pagePaths";
 import { lastPathSegment } from "@/lib/pathSegment";
 import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /**
- * What an employer's careers page and its employer-by-town pages say about
- * hiring: how many openings, where, which schedules, what the employer posts
+ * What an employer's page says about hiring: how many openings, where, which schedules, what the employer posts
  * for pay, and where to apply. Every answer is counted from the current
  * listings; nothing is estimated.
  */
-
-export function employerLocationPath(
-  employerSlug: string,
-  locationSlug: string,
-): string {
-  return `${employerJobsPath(employerSlug)}/${locationSlug}`;
-}
 
 /** "Amherst, NY" when nearly every opening there says New York, as searchers type it. */
 export function placeName(
@@ -45,20 +32,13 @@ export interface EmployerTown {
   readonly slug: string;
   readonly label: string;
   readonly count: number;
-  readonly townPath: string;
-  /** This employer's page for the town, when one is indexable. */
-  readonly employerTownPath: string | null;
 }
 
 /** Towns in the published locations, most openings first. */
 export function employerTowns(
-  employerSlug: string,
   jobs: readonly BuffaloNowJob[],
 ): readonly EmployerTown[] {
-  const towns = new Map<
-    string,
-    { label: string; path: string; count: number }
-  >();
+  const towns = new Map<string, { label: string; count: number }>();
   for (const job of jobs) {
     if (!job.locationPath || !job.city) {
       continue;
@@ -68,160 +48,15 @@ export function employerTowns(
     if (current) {
       current.count += 1;
     } else {
-      towns.set(slug, { label: job.city, path: job.locationPath, count: 1 });
+      towns.set(slug, { label: job.city, count: 1 });
     }
   }
   return [...towns.entries()]
-    .map(([slug, town]) => ({
-      slug,
-      label: town.label,
-      count: town.count,
-      townPath: town.path,
-      employerTownPath: isIndexableEmployerTown(town.count, jobs.length)
-        ? employerLocationPath(employerSlug, slug)
-        : null,
-    }))
+    .map(([slug, town]) => ({ slug, ...town }))
     .sort(
       (left, right) =>
         right.count - left.count || left.label.localeCompare(right.label),
     );
-}
-
-/**
- * A town page stands alone with enough openings, and only while it differs
- * from the employer page: a town holding over 90% of the employer's openings
- * would repeat that page nearly word for word.
- */
-const MAX_EMPLOYER_TOWN_SHARE = 0.9;
-
-function isIndexableEmployerTown(
-  count: number,
-  employerTotal: number,
-): boolean {
-  return (
-    count >= MIN_INDEXABLE_COLLECTION_JOBS &&
-    count <= employerTotal * MAX_EMPLOYER_TOWN_SHARE
-  );
-}
-
-export interface EmployerLocationCollection {
-  readonly employer: JobCollectionProjection;
-  readonly projection: JobCollectionProjection;
-  readonly town: {
-    readonly slug: string;
-    readonly label: string;
-    readonly place: string;
-  };
-}
-
-/** One employer's openings in one town, shaped like any other collection. */
-export function getEmployerLocationCollection(
-  employerSlug: string,
-  locationSlug: string,
-  buffaloNow: BuffaloNowProjection,
-): EmployerLocationCollection | null {
-  const employer = getJobCollectionProjection(
-    "employer",
-    employerSlug,
-    buffaloNow,
-  );
-  if (!employer) {
-    return null;
-  }
-  const jobs = employer.data.jobs.filter(
-    (job) =>
-      job.locationPath && lastPathSegment(job.locationPath) === locationSlug,
-  );
-  const city = jobs.find((job) => job.city)?.city;
-  if (!jobs.length || !city) {
-    return null;
-  }
-  const scoped = getJobCollectionProjection("employer", employerSlug, {
-    ...buffaloNow,
-    data: { ...buffaloNow.data, jobs },
-  });
-  if (!scoped) {
-    return null;
-  }
-  const projection = {
-    ...scoped,
-    data: {
-      ...scoped.data,
-      collection: {
-        ...scoped.data.collection,
-        indexable: isIndexableEmployerTown(
-          jobs.length,
-          employer.data.jobs.length,
-        ),
-      },
-    },
-  };
-  return {
-    employer,
-    projection,
-    town: { slug: locationSlug, label: city, place: placeName(city, jobs) },
-  };
-}
-
-export interface EmployerLocationPage {
-  readonly employer: string;
-  readonly location: string;
-  readonly count: number;
-  readonly indexable: boolean;
-  /** The town's openings, so the sitemap can date the page by its newest. */
-  readonly jobs: readonly BuffaloNowJob[];
-}
-
-/**
- * Each projection's employer-by-town pages, built once: every town page in
- * the /jobs browse links asks for them, and building them per ask took a
- * search on /jobs past a second.
- */
-const employerLocationPages = new WeakMap<
-  BuffaloNowProjection,
-  readonly EmployerLocationPage[]
->();
-
-/** Every employer-by-town page; the sitemap keeps the indexable ones. */
-export function listEmployerLocationPages(
-  buffaloNow: BuffaloNowProjection,
-): readonly EmployerLocationPage[] {
-  const known = employerLocationPages.get(buffaloNow);
-  if (known) {
-    return known;
-  }
-  const pages = buildEmployerLocationPages(buffaloNow);
-  employerLocationPages.set(buffaloNow, pages);
-  return pages;
-}
-
-function buildEmployerLocationPages(
-  buffaloNow: BuffaloNowProjection,
-): readonly EmployerLocationPage[] {
-  const byEmployer = new Map<string, BuffaloNowJob[]>();
-  for (const job of buffaloNow.data.jobs) {
-    const slug = lastPathSegment(job.employerPath);
-    const jobs = byEmployer.get(slug);
-    if (jobs) {
-      jobs.push(job);
-    } else {
-      byEmployer.set(slug, [job]);
-    }
-  }
-  return [...byEmployer.entries()].flatMap(([employer, jobs]) =>
-    employerTowns(employer, jobs).map((town) => ({
-      employer,
-      location: town.slug,
-      count: town.count,
-      indexable: town.employerTownPath !== null,
-      jobs: jobs.filter(
-        (job) =>
-          job.city &&
-          job.locationPath &&
-          lastPathSegment(job.locationPath) === town.slug,
-      ),
-    })),
-  );
 }
 
 export interface Store {
@@ -315,14 +150,12 @@ export interface StoreBreakdown {
 /**
  * Openings grouped by the store or branch they name. Null unless at least
  * two stores are named, so single-site employers show no empty section.
- * Each store is filed under the town where most of its openings are listed
- * (the name map comes from every listing, so a town page still names stores).
+ * Each store is filed under the town where most of its openings are listed.
  */
 export function storeBreakdown(
   jobs: readonly BuffaloNowJob[],
-  allEmployerJobs: readonly BuffaloNowJob[] = jobs,
 ): StoreBreakdown | null {
-  const names = storeNames(allEmployerJobs);
+  const names = storeNames(jobs);
   const groups = new Map<string, { label: string; jobs: BuffaloNowJob[] }>();
   let unassigned = 0;
   for (const job of jobs) {
@@ -485,24 +318,6 @@ export function employerCareersTitle(employer: string, count: number): string {
   );
 }
 
-/** "Tops Friendly Markets Jobs in Amherst, NY: 7 openings", shortened to fit. */
-export function employerLocationTitle(
-  employer: string,
-  place: string,
-  town: string,
-  count: number,
-): string {
-  const openings = counted(count, "opening");
-  return (
-    [
-      `${employer} Jobs in ${place}: ${openings}`,
-      `${employer} Jobs in ${town}: ${openings}`,
-      `${employer} Jobs in ${place}`,
-      `${employer} Jobs in ${town}`,
-    ].find(fits) ?? `${employer} Jobs`
-  );
-}
-
 /** "11 full-time and 45 part-time" from each source's employment type, never a guess. */
 export function scheduleSplit(
   jobs: readonly BuffaloNowJob[],
@@ -564,7 +379,6 @@ export interface EmployerHiringFacts {
 }
 
 export function employerHiringFacts(
-  employerSlug: string,
   projection: JobCollectionProjection,
 ): EmployerHiringFacts {
   const { collection, jobs, facts } = projection.data;
@@ -572,7 +386,7 @@ export function employerHiringFacts(
   return {
     employer: collection.label,
     count: jobs.length,
-    towns: employerTowns(employerSlug, jobs),
+    towns: employerTowns(jobs),
     schedule: scheduleSplit(jobs),
     scheduleShort: scheduleSplit(jobs, { unstated: false }),
     withoutTown: jobs.filter((job) => !job.locationPath || !job.city).length,
@@ -590,21 +404,17 @@ export function employerHiringFacts(
  */
 export function hiringAnswers(
   facts: EmployerHiringFacts,
-  place: string | null = null,
 ): readonly HiringAnswer[] {
-  const where = place ?? "Buffalo and Western New York";
   const checked = facts.latestCheck
     ? ` Last checked ${formatBuffaloDate(facts.latestCheck)}.`
     : "";
   const answers: HiringAnswer[] = [
     {
-      question: place
-        ? `Is ${facts.employer} hiring in ${place}?`
-        : `Is ${facts.employer} hiring?`,
-      answer: `Yes. Buffalo Projects shows ${counted(facts.count, "current opening")} at ${facts.employer} in ${where}${facts.schedule ? `: ${facts.schedule}` : ""}.${checked}`,
+      question: `Is ${facts.employer} hiring?`,
+      answer: `Yes. Buffalo Projects shows ${counted(facts.count, "current opening")} at ${facts.employer} in Buffalo and Western New York${facts.schedule ? `: ${facts.schedule}` : ""}.${checked}`,
     },
   ];
-  if (!place && facts.towns.length) {
+  if (facts.towns.length) {
     answers.push({
       question: `Where are the ${facts.employer} openings?`,
       answer: `${
@@ -620,7 +430,7 @@ export function hiringAnswers(
         `${range.period === "hour" ? "hourly roles" : "salaried roles"} ${formatPayRange(range)}`,
     );
     answers.push({
-      question: `How much does ${facts.employer} pay${place ? ` in ${place}` : ""}?`,
+      question: `How much does ${facts.employer} pay?`,
       answer: `${facts.employer} posts pay on ${facts.payListings.toLocaleString("en-US")} of ${counted(facts.count, "listing")}: ${ranges.join("; ")}. Pay shown is the employer's own posted range, never an estimate.`,
     });
   }
@@ -629,7 +439,7 @@ export function hiringAnswers(
   answers.push({
     question: `How do I apply to ${facts.employer}?`,
     answer: [
-      `Pick an opening below and choose Apply. It opens the application on ${applicationHost ?? "the employer's hiring site"}.`,
+      `Pick an opening and choose Apply. It opens the application on ${applicationHost ?? "the employer's hiring site"}.`,
       careersUrl && host
         ? `${possessive(facts.employer)} own careers page is ${host}${new URL(careersUrl).pathname.replace(/\/$/u, "")}.`
         : null,
@@ -671,20 +481,6 @@ export function employerCareersDescription(facts: EmployerHiringFacts): string {
   return (
     candidates.find((text) => metaDescription(text) === text) ?? candidates[0]!
   );
-}
-
-export function employerLocationDescription(
-  facts: EmployerHiringFacts,
-  place: string,
-): string {
-  const schedule = facts.scheduleShort ? ` (${facts.scheduleShort})` : "";
-  const pay = facts.pay[0]
-    ? ` Posted pay: ${formatPayRange(facts.pay[0])}.`
-    : "";
-  const lead = `${counted(facts.count, "opening")} at ${facts.employer} in ${place}${schedule}.`;
-  const apply = ` Apply on ${possessive(facts.employer)} own site.`;
-  const full = `${lead}${pay}${apply}`;
-  return metaDescription(full) === full ? full : `${lead}${apply}${pay}`;
 }
 
 /** schema.org FAQPage repeating the answers the page shows. */

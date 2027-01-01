@@ -180,7 +180,7 @@ describe("planSearchNotifications", () => {
     expect(plan.indexNow).toContain(`${SITE}/jobs/location/buffalo`);
   });
 
-  it("announces facet and employer-by-town pages, not only employers and towns", () => {
+  it("announces facet pages, and one page per employer whatever town its openings are in", () => {
     const openings = [
       ...Array.from({ length: 8 }, (_, index) =>
         job(`remote-${index}`, { workMode: "remote" }),
@@ -203,8 +203,11 @@ describe("planSearchNotifications", () => {
     expect(plan.indexNow).toEqual(
       expect.arrayContaining([
         `${SITE}/jobs/remote`,
-        `${SITE}/jobs/employer/m-and-t-bank/amherst`,
+        `${SITE}/jobs/employer/m-and-t-bank`,
       ]),
+    );
+    expect(plan.indexNow).not.toContain(
+      `${SITE}/jobs/employer/m-and-t-bank/amherst`,
     );
   });
 

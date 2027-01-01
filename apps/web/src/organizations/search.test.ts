@@ -117,7 +117,7 @@ describe("organization search helpers", () => {
   it("titles the page by what it lists", () => {
     expect(organizationTitle(projection())).toBe("Acme in Buffalo");
     expect(organizationTitle(projection({ jobs: [job("Nurse")] }))).toBe(
-      "Acme in Buffalo: open roles",
+      "Acme in Buffalo: 1 open job",
     );
   });
 

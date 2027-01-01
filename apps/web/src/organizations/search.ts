@@ -1,3 +1,4 @@
+import { counted } from "@/lib/counted";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import type { OrganizationPublicProjectionV1 } from "@/organizationRecord/contracts";
 
@@ -64,13 +65,17 @@ export function organizationLastModified(
   return latest;
 }
 
-/** Names the organization first; job-only searches belong to the employer page. */
+/** Names the organization, then counts what it has on: its jobs, then its events. */
 export function organizationTitle(
   projection: OrganizationPublicProjectionV1,
 ): string {
   const listed = [
-    projection.events.length > 0 ? "events" : null,
-    projection.jobs.length > 0 ? "open roles" : null,
+    projection.jobs.length > 0
+      ? counted(projection.jobs.length, "open job")
+      : null,
+    projection.events.length > 0
+      ? counted(projection.events.length, "event")
+      : null,
   ].filter(Boolean);
   const name = projection.organization.displayName;
   // Long names keep the name and drop the qualifiers Google would cut off.
