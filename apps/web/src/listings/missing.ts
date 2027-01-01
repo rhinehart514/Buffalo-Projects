@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import { dayWords } from "@/time/buffaloDate";
 
 /**
  * What we can say of a kept listing that isn't on the site now. `closed` only
@@ -23,15 +23,12 @@ export type MissingListing = z.infer<typeof missingListingSchema>;
 
 export const UNCHECKED = "We can’t check this right now";
 
-const shortDay = (iso: string) =>
-  formatBuffaloDate(iso, { month: "short", year: undefined });
-
 /** "No longer listed", or that we can't tell and when it was last seen. */
 export function missingWords(missing: MissingListing): string {
   if (missing.state === "closed") {
     return "No longer listed";
   }
   return missing.seenAt
-    ? `${UNCHECKED}. Last seen ${shortDay(missing.seenAt)}`
+    ? `${UNCHECKED}. Last seen ${dayWords(missing.seenAt)}`
     : UNCHECKED;
 }

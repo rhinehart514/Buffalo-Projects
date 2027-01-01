@@ -124,3 +124,21 @@ export function isSafeUrl(
 ): boolean {
   return normalizeSafeUrl(value, options) !== null;
 }
+
+/** `normalizeSafeUrl` with its host rule given in place. */
+export function safeUrl(
+  value: string | null | undefined,
+  baseUrl?: string,
+  allowedHosts?: readonly string[],
+  allowedHostRelation?: "exact" | "subdomain",
+): string | null {
+  const options: UrlSafetyOptions = {};
+  if (baseUrl !== undefined) {
+    options.baseUrl = baseUrl;
+  }
+  if (allowedHosts !== undefined) {
+    options.allowedHosts = allowedHosts;
+    options.allowedHostRelation = allowedHostRelation ?? "exact";
+  }
+  return normalizeSafeUrl(value, options);
+}

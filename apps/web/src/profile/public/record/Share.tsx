@@ -12,7 +12,7 @@ import {
 import { ownerToken } from "./ownerClient";
 import styles from "./Share.module.css";
 
-import { say } from "@/components/patterns/Say/say";
+import { say, sayFailed } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Popover } from "@/components/ui/Popover";
@@ -48,10 +48,6 @@ async function fetchYourSharing(): Promise<readonly YourSharing[]> {
     throw new Error(result.error);
   }
   return result.value;
-}
-
-function failed(text: string) {
-  say({ look: "toast", tone: "failed", text, irreversible: true });
 }
 
 function linkUrl(link: string): string {
@@ -198,7 +194,7 @@ export function SharePanel({
     ).catch(() => ({ ok: false as const, error: "Couldn’t answer that." }));
     if (!result.ok) {
       change(projectId, { asks: before });
-      failed(result.error);
+      sayFailed(result.error);
       return;
     }
     say({
@@ -221,7 +217,7 @@ export function SharePanel({
     ).catch(() => ({ ok: false as const, error: "Couldn’t change the link." }));
     setWorking(false);
     if (!result.ok) {
-      failed(result.error);
+      sayFailed(result.error);
       return;
     }
     change(projectId, { link: result.value.link });
@@ -353,7 +349,7 @@ function SharedNotes({
     ).catch(() => ({ ok: false as const, error: "Couldn’t turn it off." }));
     if (!result.ok) {
       change(projectId, { notes: before });
-      failed(result.error);
+      sayFailed(result.error);
       return;
     }
     say({
@@ -390,7 +386,7 @@ function SharedNotes({
                         text: "Link copied",
                         irreversible: true,
                       })
-                    : failed("Copy didn’t work here"),
+                    : sayFailed("Copy didn’t work here"),
                 )
               }
             >
@@ -424,7 +420,7 @@ function CopyLink({ url }: { url: string }) {
         widest="Copy link"
         onClick={() =>
           void copy(url).then((done) =>
-            done ? setCopied(true) : failed("Select it and copy instead"),
+            done ? setCopied(true) : sayFailed("Select it and copy instead"),
           )
         }
       >
@@ -605,7 +601,7 @@ function RequestRow({ entry, ask }: { entry: YourSharing; ask: JoinAsk }) {
     setWorking(false);
     if (!result.ok) {
       change(entry.projectId, { asks: before });
-      failed(result.error);
+      sayFailed(result.error);
       return;
     }
     say({
@@ -646,7 +642,7 @@ export function copyShareLink(link: string) {
   void copy(linkUrl(link)).then((copied) =>
     copied
       ? say({ look: "toast", text: "Link copied", irreversible: true })
-      : failed("Copy didn’t work here"),
+      : sayFailed("Copy didn’t work here"),
   );
 }
 
@@ -661,7 +657,7 @@ export async function turnOffShareLink(
     false,
   ).catch(() => ({ ok: false as const, error: "Couldn’t change the link." }));
   if (!result.ok) {
-    failed(result.error);
+    sayFailed(result.error);
     return;
   }
   change(entry.projectId, { link: null });

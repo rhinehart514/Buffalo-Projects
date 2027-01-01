@@ -28,7 +28,7 @@ import {
   type ScoutOthers,
   type ScoutView,
 } from "@/scout/contracts";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { todayIso, dayWords } from "@/time/buffaloDate";
 
 /*
  * What fits a project in Buffalo today, from what its people said to look
@@ -47,9 +47,6 @@ const SHOWN = 4;
 
 /** What an answer is about: one that fits now, or one that has since gone. */
 type Asked = Pick<FoundOpening, "key" | "title" | "organization">;
-
-const shortDay = (day: string) =>
-  formatBuffaloDate(day, { month: "short", year: undefined });
 
 export function ProjectScout({
   projectId,
@@ -311,9 +308,9 @@ function Opening({
       <Named title={title} from={organization} href={url ?? sourceUrl} />
       <span className={styles["facts"]}>{facts.join(" · ")}</span>
       <span className={styles["meta"]}>
-        {closesOn ? `${WHEN[kind] ?? "Closes "}${shortDay(closesOn)} · ` : null}
+        {closesOn ? `${WHEN[kind] ?? "Closes "}${dayWords(closesOn)} · ` : null}
         {sourceUrl ? <a href={sourceUrl}>Source</a> : "Source not linked"}
-        {opening.checkedAt ? `, checked ${shortDay(opening.checkedAt)}` : null}
+        {opening.checkedAt ? `, checked ${dayWords(opening.checkedAt)}` : null}
       </span>
       {others ? (
         <span className={styles["meta"]}>
@@ -349,7 +346,7 @@ function Said({
       >
         {answer.said && days !== null
           ? `${answer.said === "yes" ? "Yes" : "No"}, in ${counted(days, "day")}`
-          : `Waiting since ${shortDay(answer.askedOn)}`}
+          : `Waiting since ${dayWords(answer.askedOn)}`}
       </StatusWord>
       {onAsk ? (
         <Button variant="link" size="xs" onClick={onAsk}>

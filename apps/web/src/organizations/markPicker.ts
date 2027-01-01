@@ -13,6 +13,8 @@
 import { decodeHtmlEntities } from "@buffalo/schema";
 import { z } from "zod";
 
+import { parsedJson } from "@/lib/parsedJson";
+
 export type MarkCandidateKind =
   | "jsonld-logo"
   | "apple-touch-icon"
@@ -206,24 +208,13 @@ function jsonLdLogos(html: string, base: string): string[] {
   const scriptPattern =
     /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/giu;
   for (const match of html.matchAll(scriptPattern)) {
-    const block = parseJson(match[1] ?? "", JsonLdBlockSchema);
+    const block = parsedJson(match[1] ?? "", JsonLdBlockSchema);
     // A malformed block declares nothing; the page's other tags still count.
     if (block) {
       [block].flat().forEach(visit);
     }
   }
   return logos;
-}
-
-/** JSON text read through `schema`; null when either refuses it. */
-function parseJson<T>(text: string, schema: z.ZodType<T>): T | null {
-  try {
-    const parsed = schema.safeParse(JSON.parse(text));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    // Not JSON at all.
-    return null;
-  }
 }
 
 function identity(html: string): string[] {
@@ -403,7 +394,7 @@ export function pickManifestIcons(
   manifestText: string,
   manifestUrl: string,
 ): MarkCandidate[] {
-  const manifest = parseJson(manifestText, ManifestSchema);
+  const manifest = parsedJson(manifestText, ManifestSchema);
   return (manifest?.icons ?? [])
     .flatMap((icon) => {
       const url = icon ? absolute(icon.src, manifestUrl) : null;

@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -26,6 +25,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Key } from "@/components/ui/Key";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { usePhone } from "@/lib/usePhone";
 import { cn } from "@/lib/utils";
 
 /** A column's fixed width, so sorting and selecting never reflow the table. */
@@ -163,7 +163,7 @@ export interface GridProps<Key extends string> {
 const SORT = "sort";
 const ACTION_CAP = 2;
 const BULK_CAP = 4;
-const PHONE = "(max-width: 639px)";
+
 /** How long a pointer rests on a row before its record is asked for. */
 const PREFETCH_INTENT_MS = 120;
 const PREFETCH_KEEP = 12;
@@ -242,20 +242,6 @@ export function sortRows<Key extends string>(
     }
     return compare(a, b) * sign;
   });
-}
-
-function subscribePhone(onChange: () => void): () => void {
-  const query = window.matchMedia(PHONE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-function usePhone(): boolean {
-  return useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
 }
 
 /**

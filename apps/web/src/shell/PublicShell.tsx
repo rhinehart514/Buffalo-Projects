@@ -133,8 +133,7 @@ export function PublicShell({
 
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {
-      // "/" reaches the field for this page: its own (Projects' filter, a
-      // list's IndexSearch), else the box at the foot. ⌘K is the
+      // "/" reaches the field for this page: its own (a list's filter), else the box at the foot. ⌘K is the
       // CommandMenu's, on every page.
       const slash =
         event.key === "/" &&

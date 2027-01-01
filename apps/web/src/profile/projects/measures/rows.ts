@@ -1,7 +1,7 @@
 import { QUIET_DAYS } from "@/projectRecord/measures";
 import { needOf } from "@/projectRecord/needs";
 import type { ProjectReadings } from "@/projectRecord/readings";
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { BUFFALO_TIME_ZONE, MONTH_DAY, CLOCK } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
 // How the Projects rows are arranged: what arrived since the last
@@ -204,16 +204,7 @@ const WEEKDAY = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,
   weekday: "short",
 });
-const DATE = new Intl.DateTimeFormat("en-US", {
-  timeZone: BUFFALO_TIME_ZONE,
-  month: "short",
-  day: "numeric",
-});
-const TIME = new Intl.DateTimeFormat("en-US", {
-  timeZone: BUFFALO_TIME_ZONE,
-  hour: "numeric",
-  minute: "2-digit",
-});
+
 const DAY = new Intl.DateTimeFormat("en-CA", {
   timeZone: BUFFALO_TIME_ZONE,
 });
@@ -222,10 +213,10 @@ const DAY = new Intl.DateTimeFormat("en-CA", {
 export function sinceWord(since: string, now: Date): string {
   const at = Date.parse(since);
   if (DAY.format(at) === DAY.format(now)) {
-    return `since ${TIME.format(at)}`;
+    return `since ${CLOCK.format(at)}`;
   }
   if (now.getTime() - at < 6 * DAY_MS) {
     return `since ${WEEKDAY.format(at)}`;
   }
-  return `since ${DATE.format(at)}`;
+  return `since ${MONTH_DAY.format(at)}`;
 }

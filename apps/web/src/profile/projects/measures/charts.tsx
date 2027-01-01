@@ -77,11 +77,6 @@ export interface MeasureEvidence {
   readonly records: ReturnType<typeof evidenceRecords>;
 }
 
-/** Days since the last evidence, said short: "today", "3d". */
-export function sinceWord(days: number | null): string {
-  return days === null ? "–" : days === 0 ? "today" : `${days}d`;
-}
-
 /** How long since the last progress: "today", "1 day ago", "6 days ago". */
 export function agoWord(days: number | null): string {
   return days === null

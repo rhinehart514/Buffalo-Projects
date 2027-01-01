@@ -10,7 +10,7 @@ import { DAY_MS } from "@/time/duration";
 /** A posting older than this sits under "Always hiring", not the fresh list. */
 const ALWAYS_HIRING_AFTER_DAYS = 180;
 
-function validTime(value: string | null | undefined): value is string {
+export function validTime(value: string | null | undefined): value is string {
   return Boolean(value) && !Number.isNaN(new Date(value as string).getTime());
 }
 

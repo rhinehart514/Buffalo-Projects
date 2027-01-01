@@ -1,20 +1,14 @@
 import type { LinkView } from "../contracts";
 import { money } from "../core";
 
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { MONTH_DAY } from "@/time/buffaloDate";
 
 /**
  * The words on the page the other side opens. Pure, so the same sentences are
  * tested once and drawn everywhere.
  */
 
-const DAY = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: BUFFALO_TIME_ZONE,
-});
-
-const day = (iso: string) => DAY.format(new Date(iso));
+const day = (iso: string) => MONTH_DAY.format(new Date(iso));
 
 function sentenceList(words: readonly string[]): string {
   return words.length <= 1

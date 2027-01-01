@@ -144,3 +144,8 @@ export function say(said: Said): void {
     hearer(said);
   }
 }
+
+/** Something they asked for didn't happen, said in a toast. */
+export function sayFailed(text: string): void {
+  say({ look: "toast", tone: "failed", text, irreversible: true });
+}

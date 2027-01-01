@@ -8,6 +8,7 @@ import {
   defineCollector,
   strings,
 } from "./adapter";
+import { splitSetCookieHeader } from "./consider";
 import {
   boundedInteger,
   buildSource,
@@ -236,10 +237,6 @@ function inforRawPosting(
     employmentType: employmentTypeFromText(fieldText(fields, WORK_TYPE_FIELD)),
     postedAt: landmarkDate(fieldText(fields, "PostingDateRange_prd_Begin")),
   };
-}
-
-function splitSetCookieHeader(value: string): string[] {
-  return value.split(/,(?=\s*[^;,\s]+=)/g);
 }
 
 /** Session cookies the board sets on its own host, name → value. */

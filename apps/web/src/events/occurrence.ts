@@ -59,3 +59,11 @@ export function calendarOccurrenceTiming(
 ): LocalEventTiming | null {
   return scheduleTiming(eventSchedule(record), date);
 }
+
+/** A dated row whose occurrence (or range) is today or later. */
+export function recordIsUpcoming(
+  record: OccurrenceRecord,
+  today: string,
+): boolean {
+  return occurrenceIsUpcoming(eventOccurrence(record), today);
+}

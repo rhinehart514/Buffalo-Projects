@@ -157,7 +157,7 @@ function serverInitialData(text: string): Record<string, unknown> {
   }
 }
 
-function splitSetCookieHeader(value: string): string[] {
+export function splitSetCookieHeader(value: string): string[] {
   return value.split(/,(?=\s*[^;,\s]+=)/g);
 }
 

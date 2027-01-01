@@ -4,6 +4,7 @@ import {
   postedAsNote,
   inEmployerWording,
   type JobSourceConfirmation,
+  validTime,
 } from "./listingTrust";
 import {
   employerPayField,
@@ -48,10 +49,6 @@ function sourceRun(
     index = bySource;
   }
   return index.get(sourceId);
-}
-
-function validTime(value: string | null | undefined): value is string {
-  return Boolean(value) && !Number.isNaN(new Date(value as string).getTime());
 }
 
 /**

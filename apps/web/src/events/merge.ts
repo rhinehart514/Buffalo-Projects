@@ -1,10 +1,6 @@
 import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  eventOccurrence,
-  eventSchedule,
-  occurrenceIsUpcoming,
-} from "./occurrence";
+import { eventSchedule, recordIsUpcoming } from "./occurrence";
 import type { FeedCompleteness } from "./readerContract";
 import type { EventFeedRunReport } from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
@@ -120,14 +116,14 @@ export function mergeEventRecords(input: {
     let records: readonly EventSourceRecord[];
     const today = todayIso(new Date(attempt.attemptedAt));
     const previousUpcoming = input.previous.filter(
-      (record) => record.feedId === feed.id && isUpcoming(record, today),
+      (record) => record.feedId === feed.id && recordIsUpcoming(record, today),
     );
     if (attempt.outcome.ok) {
       const { result } = attempt.outcome;
       // Meetup and Luma drop an event from their export once it starts, so
       // today's events are not counted as missing from a fresh read.
       const expected = previousUpcoming.filter((record) =>
-        isUpcoming(record, calendarAddDays(today, 1)),
+        recordIsUpcoming(record, calendarAddDays(today, 1)),
       ).length;
       const suspiciousDrop = shrankPast(
         expected,
@@ -246,10 +242,6 @@ function retainMissing(
   ];
 }
 
-function isUpcoming(record: EventSourceRecord, today: string): boolean {
-  return occurrenceIsUpcoming(eventOccurrence(record), today);
-}
-
 /**
  * When the Firestore registry cannot be read, nothing it produced last run
  * should be unpublished: keep previous records that came from neither the
@@ -264,7 +256,7 @@ export function retainedRegistryRecords(input: {
   const publishedIds = new Set(input.published.map((record) => record.id));
   return input.previous.filter(
     (record) =>
-      isUpcoming(record, todayIso()) &&
+      recordIsUpcoming(record, todayIso()) &&
       !publishedIds.has(record.id) &&
       (record.feedId === null
         ? !input.csvIds.has(record.id)

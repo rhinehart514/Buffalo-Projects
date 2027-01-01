@@ -57,10 +57,6 @@
   }
 }
 
-.overlays {
-  display: contents;
-}
-
 .skip:not(:focus) {
   position: absolute;
   width: 1px;

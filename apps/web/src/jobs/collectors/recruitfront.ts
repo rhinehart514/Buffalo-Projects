@@ -18,6 +18,7 @@ import {
   collectorResult,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
+import { cellText } from "./pageText";
 import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
@@ -68,10 +69,6 @@ interface RecruitFrontBoardRow {
 
 const POSTING_HREF =
   /^https:\/\/([a-z0-9-]+)\.recruitfront\.com\/JobPosting(?:\.aspx)?\?JID=(\d+)$/iu;
-
-function cellText(element: Element | null | undefined): string {
-  return (element?.textContent ?? "").replace(/\s+/gu, " ").trim();
-}
 
 /** Rows of the shared board table (`#MainContent_g`). */
 export function recruitFrontBoardRows(html: string): RecruitFrontBoardRow[] {

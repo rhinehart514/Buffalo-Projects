@@ -10,7 +10,7 @@ import {
   type DefaultTreeAdapterTypes,
 } from "parse5";
 
-import { dayNumber, formatBuffaloDate } from "@/time/buffaloDate";
+import { dayNumber, formatBuffaloDate, MONTH_NAMES } from "@/time/buffaloDate";
 
 export interface BidListing {
   /** What the agency's own page tells one request from another by. */
@@ -67,23 +67,9 @@ const clean = (value: string) =>
     .trim();
 const text = (node: Node) => clean(raw(node));
 
-const MONTHS = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-];
 // Posts also write "April, 27, 2026", "December 17,2025", "March 6 , 2025"
 // and "May 30th, 2024".
-const WRITTEN = `(?:${MONTHS.join("|")}),? \\d{1,2}(?:st|nd|rd|th)?(?: ?, ?| )\\d{4}`;
+const WRITTEN = `(?:${MONTH_NAMES.join("|")}),? \\d{1,2}(?:st|nd|rd|th)?(?: ?, ?| )\\d{4}`;
 const NUMERIC = "\\d{1,2}/\\d{1,2}/\\d{4}";
 /** The request was withdrawn or its date is in doubt, whatever date remains. */
 const CALLED_OFF = /\b(?:cancell?ed|postponed|rescinded|withdrawn)\b/iu;
@@ -103,7 +89,7 @@ function writtenDay(value: string): string | null {
   const [month = "", day, year] = value.toLowerCase().split(/[ ,]+/u);
   return isoDay(
     Number(year),
-    MONTHS.indexOf(month) + 1,
+    MONTH_NAMES.indexOf(month) + 1,
     Number.parseInt(day ?? "", 10),
   );
 }

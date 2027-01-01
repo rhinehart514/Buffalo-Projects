@@ -1,9 +1,10 @@
 import { jobDeadline } from "./facts";
 import { jobScope } from "./jobScope";
-import { postedJobKey, readableJobSlug, slugify, stableHash } from "./jobSlugs";
+import { postedJobKey, readableJobSlug, slugify } from "./jobSlugs";
 import type { PublishedJob } from "./publishedSnapshot";
 import { employerStatedPay } from "./trust";
 
+import { stableHash } from "@/lib/stableHash";
 import {
   isUsCountry,
   isStandaloneWnyPlace,

@@ -552,16 +552,6 @@
   font-size: var(--text-control);
 }
 
-.units {
-  display: inline-flex;
-  height: 40px;
-  align-items: center;
-  margin-inline-start: calc(var(--spacing) * 1);
-  padding: calc(var(--spacing) * 1);
-  border-radius: var(--radius-control);
-  background: var(--color-canvas);
-}
-
 .unit {
   height: 34px;
   padding: 0 calc(var(--spacing) * 3);

@@ -116,18 +116,6 @@
 
 /* ── Type ───────────────────────────────────────────────────────────── */
 
-.mono {
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-2);
-}
-
-.mono12 {
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-2);
-}
-
 /* Ticks and tiny labels beside a figure: the 11 px floor. */
 
 .label {
@@ -173,12 +161,6 @@ h1.statement {
   letter-spacing: 0;
 }
 
-/* A number inside a line of words: mono, same size and colour. */
-.figure {
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-}
-
 /* A state is its word. The tone is the only thing that changes. */
 .word {
   font-size: var(--text-body);
@@ -217,20 +199,6 @@ h1.statement {
 
 /* A picture keeps its edge on a light ground: pure black at 10 %, inset.
    A site's mark is transparent artwork and goes without. */
-
-.faces {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 1);
-}
-
-.faces[data-stack="true"] {
-  gap: 0;
-}
-
-.faces[data-stack="true"] > * + * {
-  margin-inline-start: calc(var(--spacing) * -1.5);
-}
 
 /* ── Keys, checks, buttons ──────────────────────────────────────────── */
 
@@ -365,42 +333,6 @@ h1.statement {
 
 /* ── Wells: anything you type into, or that is pressed in ───────────── */
 
-.well {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 1.5);
-  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.5);
-  border-radius: var(--radius-control);
-  background: var(--color-well);
-  box-shadow:
-    inset 0 0 0 1px var(--color-line-strong),
-    0 0 transparent;
-}
-
-.well :is(input, textarea) {
-  width: 100%;
-  border: 0;
-  padding: 0;
-  background: none;
-  font-size: var(--text-body);
-  resize: none;
-}
-
-/* A field's name: short, sentence case, one step above its placeholder. */
-.well > .label {
-  color: var(--color-ink-2);
-}
-
-.screen .well :is(input, textarea):focus-visible {
-  outline: none;
-}
-
-.well:focus-within,
-.search:focus-within {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-}
-
 .screen ::placeholder {
   color: var(--color-ink-2);
 }
@@ -424,40 +356,6 @@ h1.statement {
 
 /* A line of facts, and the two that can be changed in place, in the same
    plain words: a hover shows which are controls. */
-
-.search {
-  display: flex;
-  width: 100%;
-  height: 40px;
-  align-items: center;
-  gap: calc(var(--spacing) * 2.5);
-  /* 8 in on the right, so its r4 key nests: 4 + 8 = 12. */
-  padding: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 3.5);
-  border-radius: var(--radius-control);
-  background: var(--color-well);
-  box-shadow:
-    inset 0 0 0 1px var(--color-line-strong),
-    0 0 transparent;
-  color: var(--color-ink-2);
-}
-
-.search input {
-  min-width: 0;
-  flex: 1;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-ink);
-  font-size: var(--text-body);
-}
-
-.screen .search input:focus-visible {
-  outline: none;
-}
-
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
 
 /* ── The table ──────────────────────────────────────────────────────── */
 
@@ -505,26 +403,11 @@ h1.statement {
 
 /* No row is scored against what it asks: the "You meet" column goes. */
 
-.columns,
 .row {
   display: grid;
   grid-template-columns: var(--cols);
   align-items: center;
   padding: 0 calc(var(--spacing) * 2);
-}
-
-.columns {
-  height: 32px;
-  font-size: var(--text-control);
-  color: var(--color-ink-2);
-}
-
-.columns > * {
-  padding: 0 calc(var(--spacing) * 2);
-}
-
-.columns > :last-child {
-  padding-inline-start: calc(var(--spacing) * 6);
 }
 
 .row {
@@ -542,15 +425,6 @@ h1.statement {
 }
 
 /* A form inside a dialog panel lays out as the panel's own children. */
-
-/* The cell that holds what floats under a row: no box of its own, so a panel still hangs from the row. */
-.row > .floats {
-  display: contents;
-}
-
-.row > .sharedCell {
-  padding: 0;
-}
 
 /*
  * A row's ground is drawn behind it, so it can change without the row moving.
@@ -667,86 +541,6 @@ h1.statement {
  * title and on the opened page.
  */
 
-/* A cell you can act on is a 32-high control, 8 in from its column. */
-.cell {
-  display: inline-flex;
-  max-width: 100%;
-  height: 32px;
-  align-items: center;
-  gap: calc(var(--spacing) * 1.5);
-  padding: 0 calc(var(--spacing) * 2);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  cursor: pointer;
-}
-
-.cell svg {
-  flex: none;
-  color: var(--color-ink-2);
-}
-
-.screen .cell[aria-expanded="true"] {
-  background: var(--color-hover);
-  box-shadow: 0 0 transparent;
-  outline: 2px solid var(--color-action);
-  outline-offset: 4px;
-  border-radius: var(--radius-control);
-}
-
-.cell[aria-expanded="true"] .chevron {
-  color: var(--color-link);
-}
-
-@media (hover: hover) {
-  .cell:hover:not([aria-expanded="true"]) {
-    background: var(--color-hover);
-  }
-
-  .row[data-lift] .cell:hover:not([aria-expanded="true"]) {
-    background: var(--color-hover);
-  }
-
-  .cell:hover .chevron {
-    opacity: 1;
-  }
-}
-
-/* The chevron keeps its room and only fades, so nothing reflows on hover. */
-.cell .chevron {
-  display: inline-flex;
-  width: 14px;
-  opacity: 0;
-  transition: opacity var(--duration-micro) var(--ease-out);
-}
-
-.cell:is(:focus-visible, [aria-expanded="true"]) .chevron {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .cell .chevron {
-    opacity: 1;
-  }
-}
-
-.cell[aria-expanded="true"] .chevron svg {
-  transform: rotate(180deg);
-}
-
-.cell .chevron svg {
-  transition: transform var(--duration-micro) var(--ease-out);
-}
-
-.sharedCell {
-  position: relative;
-}
-
-/* A word with no menu behind it sits where the menu's word does. */
-.sharedCell > .word {
-  padding-inline: calc(var(--spacing) * 2);
-}
-
 /* The move wraps to a second line before it is cut; its meta follows. */
 
 /* Unread is weight as well as blue, so it never rests on hue alone. */
@@ -764,7 +558,6 @@ h1.statement {
  * What a row lets you press has all four states: rest, hover, pressed and a
  * focus ring. Words underline, faces and covers lift, nothing moves layout.
  */
-.faces,
 .name {
   border-radius: var(--radius-tag);
 }
@@ -774,19 +567,13 @@ h1.statement {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-
-  .faces:hover > [data-slot="face"] {
-    box-shadow: 0 0 0 2px var(--color-hover);
-  }
 }
 
-a.name:active,
-.faces:active {
+a.name:active {
   opacity: 0.7;
 }
 
-a.name:focus-visible,
-.faces:focus-visible {
+a.name:focus-visible {
   outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
@@ -796,47 +583,6 @@ a.name:focus-visible,
 /* Height carries the count; every level bar holds 3:1 on the field (3.56). */
 
 /* ── Float: menus and the dark capsule ──────────────────────────────── */
-
-.panel {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 2px);
-  inset-inline-start: -4px;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 2);
-  /* 7 + the 1 px edge = 8 in, so options (r12) nest: 12 + 8 = 20. */
-  padding: calc(var(--spacing) * 2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-raised);
-  box-shadow: var(--shadow-float);
-}
-
-.panel,
-.floats > .panel {
-  top: calc(100% + 8px);
-  inset-inline: auto 0;
-  width: min(440px, calc(100cqw - 16px));
-  height: auto;
-  align-items: stretch;
-  gap: calc(var(--spacing) * 4);
-  /* 15 + the edge = 16 in: wells (r12) nest, 12 + 16 = 28. */
-  padding: calc(var(--spacing) * 4);
-  border-radius: var(--radius-card);
-}
-
-/* No room below: the panel opens above the move it came from. */
-.panel[data-flip="true"] {
-  top: auto;
-  bottom: calc(100% + 8px);
-}
-
-/* The dark capsule: what can be done to what is selected. */
-.floats > .capsule {
-  height: 48px;
-  padding: calc(var(--spacing) * 1);
-}
 
 .capsule {
   position: absolute;
@@ -965,39 +711,7 @@ a.name:focus-visible,
   }
 }
 
-/* A word that changed: the new one settles in from just below. */
-.swap {
-  animation: fade var(--duration-settle) var(--ease-out) backwards;
-}
-
 /* On People the person's work follows their name by one beat. */
-
-@keyframes settle {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-@keyframes fiEnterFade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes fiEnter {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(12px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .swap {
-    animation-name: settle;
-  }
-}
 
 /*
  * Press: one rule for everything you press. It sinks to 96 % over 150 ms,
@@ -1008,8 +722,6 @@ a.name:focus-visible,
 :is(.quiet, [data-variant="move-quiet"]),
 .chip,
 .result,
-.cell,
-.segment,
 .capsule > button,
 .choice {
   transition-property: scale, background-color, color, box-shadow;
@@ -1029,11 +741,6 @@ a.name:focus-visible,
 
 /* Busy is said in words; a breathing fade dropped them below 4.5:1.
    The breath stays for marks that are not text (an agent's working step). */
-@keyframes breathe {
-  50% {
-    opacity: 0.8;
-  }
-}
 
 /* ── The question above the table ───────────────────────────────────── */
 
@@ -1077,12 +784,6 @@ a.name:focus-visible,
 
 /* ── One project, held ──────────────────────────────────────────────── */
 
-.holder {
-  display: flex;
-  justify-content: flex-start;
-  padding: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 12);
-}
-
 /* The project's name, the owner's one line, and the way to change them. */
 
 /* Who can see it: a labelled line you press to change, not a headline. */
@@ -1115,12 +816,6 @@ a.name:focus-visible,
 
 /* One flow: what passed between you, then what you have with them, side by
    side where they fit. Nothing waits on a taller column beside it. */
-
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 4);
-}
 
 /* ── Arrival and standing states ────────────────────────────────────── */
 
@@ -1180,56 +875,6 @@ a.name:focus-visible,
   padding-top: calc(var(--spacing) * 3);
 }
 
-/* An empty place is one line and the one thing to do about it, with its key. */
-.emptyLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
-  margin: 0;
-  padding: calc(var(--spacing) * 7) calc(var(--spacing) * 2)
-    calc(var(--spacing) * 18) calc(var(--spacing) * 12);
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-}
-
-@container (max-width: 860px) {
-  .emptyLine {
-    padding-inline: 0;
-  }
-}
-
-.emptyAction {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-  padding: 0 calc(var(--spacing) * 2);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--color-link);
-  cursor: pointer;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  transition: background-color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .emptyAction:hover {
-    background: var(--color-live-tint);
-  }
-}
-
-.emptyAction:active {
-  background: var(--color-heat-1);
-}
-
-.emptyAction:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 1px;
-}
-
 /* Hints lead; the two controls trail, and stay trailing when the line wraps. */
 
 /* ── What the other side opens ──────────────────────────────────────── */
@@ -1267,53 +912,6 @@ a.name:focus-visible,
 
 /* ── Papers and agreements ──────────────────────────────────────────── */
 
-/* The papers a door asks for: a check, its name, where it stands, its end date. */
-.papers {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 0.5);
-  margin: 0 calc(var(--spacing) * -2);
-  padding: 0;
-  list-style: none;
-}
-
-.paper {
-  display: grid;
-  min-height: 52px;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
-  border-radius: var(--radius-control);
-  transition: background-color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .paper:hover {
-    background: var(--color-hover);
-  }
-}
-
-.paperHit {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 1.5) 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  text-align: start;
-  cursor: pointer;
-}
-
-.paperText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 0.5);
-}
-
 /* The end date sits under the paper's name, in line with it. */
 .until {
   display: flex;
@@ -1321,26 +919,6 @@ a.name:focus-visible,
   align-items: center;
   gap: calc(var(--spacing) * 1);
   padding: 0 0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 7.5);
-}
-
-.dateField {
-  width: 132px;
-  height: 32px;
-  padding: 0 calc(var(--spacing) * 2);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--color-line-strong);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-meta);
-  color: var(--color-ink-2);
-  transition: background-color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .dateField:hover {
-    background: var(--color-hover);
-  }
 }
 
 /* A panel opens below what it came from; the page grows to hold it. */
@@ -1359,14 +937,6 @@ a.name:focus-visible,
 }
 
 @container (max-width: 860px) {
-  .columns > :not(:first-child) {
-    display: none;
-  }
-
-  .columns {
-    display: flex;
-  }
-
   /* A phone has no hover to select with: the row is the project and its next move. */
 
   /* Areas are scoped per table: Calls names its own below. */
@@ -1399,16 +969,6 @@ a.name:focus-visible,
   }
 
   /* Search and New project share a line while both fit, then stack. */
-
-  .search {
-    width: auto;
-    min-width: 0;
-    flex: 1 1 200px;
-  }
-
-  .search [data-slot="key"] {
-    display: none;
-  }
 
   /* A wrapped line never ends on a dot: the facts just sit apart. */
 
@@ -1478,57 +1038,6 @@ a.name:focus-visible,
    transition, and a hovered, unpressed element drops it. Press keeps its own
    150 ms; a toggle keeps its slide. */
 
-/* Commits by day, the strip alone: the column head names it. */
-.activityCell {
-  display: flex;
-  align-items: center;
-  padding: 0 calc(var(--spacing) * 2);
-}
-
-/* One hairline between projects; the plus column takes what is left. */
-.resultsTable > .row + .row {
-  border-top: 1px solid var(--color-line);
-  border-radius: 0;
-}
-
-.resultsTable > .columns {
-  border-bottom: 1px solid var(--color-line);
-}
-
-/* Stage on one line: the steps, the word, then what proves it, cut short. */
-.resultsTable .stageCell > span {
-  flex-direction: row;
-  align-items: baseline;
-  gap: calc(var(--spacing) * 2);
-}
-
-.resultsTable .stageCell > span > span:last-child {
-  min-width: 0;
-}
-
-/* A result head is two lines (the check, who ran it): every head sits on the
-   bottom line, so "Next" and "Project" share a baseline with the second line. */
-.resultsTable > .columns {
-  height: 40px;
-  align-items: end;
-}
-
-.resultsTable > .columns > * {
-  padding-block-end: calc(var(--spacing) * 1);
-}
-
-.resultsTable > .columns > .addColumn {
-  justify-content: flex-start;
-  padding-block-end: 0;
-  padding-inline: calc(var(--spacing) * 2) 0;
-}
-
-/* No check has posted yet: no result columns, and the plus says what it adds. */
-.resultsTable[data-empty-results] {
-  --cols: minmax(220px, 320px) minmax(200px, 280px) 128px 136px
-    minmax(44px, 1fr);
-}
-
 .result {
   display: flex;
   width: 100%;
@@ -1561,30 +1070,6 @@ a.name:focus-visible,
   outline-offset: 2px;
 }
 
-/* The figure sits at the start of its cell and its change at the end, so
-   figures line up down a column and so do the changes. */
-.resultTop {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 2);
-}
-
-.resultValue {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  font-variant-numeric: tabular-nums slashed-zero;
-  letter-spacing: 0;
-  line-height: var(--leading-tight);
-}
-
-/* A value that is a word ("pass") is set as a word, on the figure's line. */
-.resultValue[data-word="true"] {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
 /* Never run: "not run yet" waits quietly until the cell is pointed at. */
 .result[data-state="none"] {
   color: var(--color-ink-2);
@@ -1601,342 +1086,7 @@ a.name:focus-visible,
   }
 }
 
-/* Never run, running and stale are not your move: neutral, carried by the
-   words they already show. Blue stays for "your turn". */
-.result[data-state="none"] .resultValue,
-.result[data-state="running"] .resultValue,
-.result[data-state="stale"] .resultValue {
-  color: var(--color-ink-2);
-}
-
-.result[data-tone="good"] .resultValue {
-  color: var(--color-link);
-}
-
-.result[data-tone="bad"] .resultValue {
-  color: var(--color-error-ink);
-}
-
-.resultDelta {
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.resultDelta[data-tone="good"] {
-  color: var(--color-link);
-}
-
-.resultDelta[data-tone="bad"] {
-  color: var(--color-error-ink);
-}
-
-/* The twelve runs span the cell, from its start edge to its end edge. */
-.resultTrend {
-  width: 100%;
-  height: 16px;
-  overflow: visible;
-}
-
-.resultTrend path,
-.resultLine path {
-  fill: none;
-  vector-effect: non-scaling-stroke;
-  stroke: var(--color-live);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-
-.resultTrend[data-tone="bad"] path {
-  stroke: var(--color-error-ink);
-}
-
-.resultSub {
-  overflow: hidden;
-  color: var(--color-ink-2);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-control);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* An empty cell says it is empty, and says what it would do when pointed at. */
-.resultSub[data-empty] [data-hint] {
-  display: none;
-}
-
-.result:focus-visible .resultSub[data-empty] [data-idle] {
-  display: none;
-}
-
-@media (hover: hover) {
-  .result:hover .resultSub[data-empty] [data-idle] {
-    display: none;
-  }
-}
-
-.result:focus-visible .resultSub[data-empty] [data-hint] {
-  display: inline;
-  color: var(--color-link);
-}
-
-@media (hover: hover) {
-  .result:hover .resultSub[data-empty] [data-hint] {
-    display: inline;
-    color: var(--color-link);
-  }
-}
-
-.result[data-state="failed"] .resultSub {
-  color: var(--color-error-ink);
-}
-
-.resultPanel {
-  width: min(880px, calc(100vw - 96px));
-  flex-direction: row;
-  gap: calc(var(--spacing) * 8);
-  padding: calc(var(--spacing) * 6);
-}
-
-.resultHistory {
-  display: flex;
-  width: 360px;
-  flex: none;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 3);
-}
-
-.resultBig {
-  display: flex;
-  color: var(--color-ink);
-  align-items: baseline;
-  gap: calc(var(--spacing) * 3);
-  font-family: var(--font-sans);
-  font-size: var(--text-page);
-  letter-spacing: var(--tracking-display);
-}
-
-.resultLine {
-  width: 360px;
-  height: 96px;
-  overflow: visible;
-}
-
-.resultLine path {
-  stroke: var(--color-action);
-  stroke-width: 1.5;
-}
-
-.resultFound {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 3);
-}
-
-.resultNext {
-  color: var(--color-link);
-}
-
-.resultMoves {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
-  padding-top: calc(var(--spacing) * 1);
-}
-
-.addCheck {
-  inset-inline: auto 0;
-  width: 420px;
-  /* 11 + the edge = 12 in: its r12 controls nest, 12 + 12 = 24. */
-  padding: calc(var(--spacing) * 3);
-  border-radius: var(--radius-menu);
-}
-
 /* The switch is a plane, so it sits on the page edge with the row planes. */
-
-.segmented {
-  display: inline-flex;
-  height: 36px;
-  align-items: center;
-  gap: calc(var(--spacing) * 0.5);
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2)
-    calc(var(--spacing) * 1) calc(var(--spacing) * 1);
-  border-radius: var(--radius-well);
-  background: var(--color-well);
-}
-
-.segment {
-  height: 30px;
-  padding: 0 calc(var(--spacing) * 3.5);
-  border: 1px solid transparent; /* forced colours draw the chosen one */
-  border-radius: var(--radius-tag);
-  background: transparent;
-  color: var(--color-ink-2);
-  cursor: pointer;
-  font-size: var(--text-body);
-}
-
-.segment[aria-pressed="true"] {
-  background: var(--color-card);
-  box-shadow: 0 0 transparent;
-  color: var(--color-ink);
-  font-weight: var(--font-weight-medium);
-}
-
-.segment:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
-}
-
-.resultHead {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 1px;
-  color: var(--color-ink);
-  line-height: var(--leading-snug);
-}
-
-.resultHead .mono {
-  overflow: hidden;
-  font-size: var(--text-meta);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.addColumn {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-
-.row > .resultCell {
-  padding: 0;
-}
-
-.floats > .resultPanel {
-  inset-inline: 48px auto;
-  width: min(880px, calc(100cqw - 64px));
-  flex-direction: row;
-}
-
-@container (max-width: 760px) {
-  .floats > .resultPanel {
-    inset-inline-start: 0;
-    width: calc(100cqw - 16px);
-    flex-direction: column;
-  }
-
-  .resultHistory,
-  .resultLine {
-    width: 100%;
-  }
-}
-
-/* Team: people, the agent's rules, and you. Rows on one grid, no boxes. */
-.teamPage {
-  display: flex;
-  max-width: 1040px;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 12);
-  padding: calc(var(--spacing) * 7) 0 calc(var(--spacing) * 16);
-}
-
-.teamHead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 6);
-}
-
-.teamHead .mono {
-  margin-top: calc(var(--spacing) * 2.5);
-}
-
-.teamGroup {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 1);
-}
-
-.groupLabel {
-  display: flex;
-  align-items: baseline;
-  gap: calc(var(--spacing) * 2);
-  padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.teamGroup > .mono {
-  padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
-}
-
-.teamRow {
-  display: grid;
-  min-height: 44px;
-  align-items: center;
-  padding: 0 calc(var(--spacing) * 2);
-  border-radius: var(--radius-control);
-  column-gap: calc(var(--spacing) * 4);
-  /* One grid for every row: the last column is the same width whether it
-     holds Remove, its confirmation, or nothing, so values never shift. */
-  grid-template-columns: 28px 200px minmax(120px, 0.6fr) minmax(0, 1fr) 184px;
-}
-
-.teamRow > :last-child {
-  justify-self: end;
-}
-
-/* Rows with no face still start their name where a member's name starts. */
-.teamGroup:last-child .teamRow {
-  padding-inline-start: calc(var(--spacing) * 13);
-  grid-template-columns: 200px minmax(0, 1fr) 184px;
-}
-
-@media (hover: hover) {
-  .teamRow:hover {
-    background: var(--color-hover);
-  }
-}
-
-.teamName {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-}
-
-/* What a row says wraps; it is never cut with no way to the rest. */
-.teamWork {
-  padding-block: calc(var(--spacing) * 2.5);
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.teamStart {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2) 0;
-}
-
-/* The empty team's field is a plane: it sits on the heading's edge. */
-.teamStart {
-  padding-inline: 0;
-}
-
-.teamStart .field {
-  min-width: min(280px, 100%);
-  flex: 1;
-}
 
 /* The link once made: the address, then the one way to take it. */
 
@@ -1948,135 +1098,11 @@ a.name:focus-visible,
 
 /* Narrow: a row stacks its name, its fact and its description in one column
    beside the face; the move or switch stays at the end of the first line. */
-@container (max-width: 760px) {
-  .teamRow {
-    padding-block: calc(var(--spacing) * 2.5);
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-    row-gap: calc(var(--spacing) * 0.5);
-  }
-
-  .teamRow > [data-slot="face"] {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .teamRow > .teamName {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .teamRow > .mono {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .teamRow > .teamWork {
-    grid-column: 2;
-    grid-row: 3;
-    white-space: normal;
-  }
-
-  .teamRow > :last-child {
-    grid-column: 3;
-    grid-row: 1;
-  }
-
-  .teamGroup:last-child .teamRow {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .teamGroup:last-child .teamRow > .teamName {
-    grid-column: 1;
-  }
-
-  .teamGroup:last-child .teamRow > .teamWork {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .teamGroup:last-child .teamRow > :last-child {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-  }
-}
-
-.ownedBy {
-  display: inline-flex;
-  flex: none;
-  margin-inline-start: calc(var(--spacing) * 2);
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 /*
  * Narrow: each result takes its own line under the project, named on the
  * left, because the column heads are gone.
  */
-@container (max-width: 860px) {
-  .resultsTable .row > .resultCell {
-    display: grid;
-    height: auto;
-    align-items: center;
-    grid-column: 2 / -1;
-    grid-template-columns: 112px minmax(0, 1fr);
-  }
-
-  .resultsTable .row > .resultCell::before {
-    padding-inline-start: calc(var(--spacing) * 2);
-    color: var(--color-ink-2);
-    content: attr(data-label);
-    font-size: var(--text-body);
-  }
-
-  .resultsTable .row > .resultSpacer {
-    display: none;
-  }
-
-  /* A phone: the project on its own line, its stage and who can see it
-     under it, then each result. */
-  .resultsTable,
-  .resultsTable[data-empty-results] {
-    --cols: minmax(0, 1fr) auto;
-  }
-
-  .resultsTable .row > .project {
-    grid-column: 1 / -1;
-    padding-block: calc(var(--spacing) * 2) 0;
-  }
-
-  .resultsTable .row > .resultCell {
-    grid-column: 1 / -1;
-  }
-
-  /* The strip takes its own line under the stage. */
-  .resultsTable .row > .activityCell {
-    grid-column: 1 / -1;
-    padding-block: 0 calc(var(--spacing) * 2);
-  }
-
-  .resultsTable .row > .activityCell:empty {
-    display: none;
-  }
-
-  .resultsTable > .columns > .addColumn {
-    display: flex;
-    margin-inline-start: auto;
-  }
-}
-
-@container (max-width: 860px) {
-  .resultsTable .row > .resultCell:empty {
-    display: none;
-  }
-}
 
 /* Phones: anything you type into is 16 px, so iOS never zooms on focus.
    :is() lifts this over .well inputs and .linkField. */
@@ -2089,243 +1115,9 @@ a.name:focus-visible,
   }
 }
 
-.laneDetail {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
-  padding-top: calc(var(--spacing) * 2);
-}
-
-.laneFacts,
-.laneActions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-}
-
-/* Find: the list under the find field, over the page and never pushing it. */
-.findList {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 8px);
-  inset-inline-start: 0;
-  display: flex;
-  width: min(440px, 100%);
-  max-height: min(420px, 60vh);
-  flex-direction: column;
-  overflow-y: auto;
-  /* 7 + the 1 px edge = 8 in, so items (r8) nest: 8 + 8 = 16. */
-  padding: calc(var(--spacing) * 2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-raised);
-  box-shadow: var(--shadow-float);
-}
-
-.findGroup {
-  display: flex;
-  flex-direction: column;
-}
-
-.findGroup + .findGroup {
-  margin-block-start: calc(var(--spacing) * 3);
-}
-
-.findGroup > .label {
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
-}
-
-.findItem {
-  display: flex;
-  min-height: 36px;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  transition: background var(--duration-micro) var(--ease-out);
-}
-
-.findItem[aria-selected="true"] {
-  background: var(--color-hover);
-}
-
-.findItem:active {
-  background: var(--color-hover);
-}
-
-.findLabel {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.findHint {
-  min-width: 0;
-  max-width: 45%;
-  overflow: hidden;
-  color: var(--color-ink-2);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-control);
-  font-weight: var(--font-weight-normal);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Settings: one column on the same head as every screen, tabs, then the section. */
 
 /* Narrow: the tabs wrap onto a second row, so every one is on screen. */
-
-/*
- * Settings speaks in the profile's ramp: a name or an action is 14 at 520, a
- * sentence is 13, a note is 12. Colour stays with the row's own text-* class.
- */
-.setName {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-body);
-}
-
-.setLead {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-snug);
-}
-
-.setBody {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.setStrong {
-  font-weight: var(--font-weight-medium);
-}
-
-/* An action is the profile's 14 at 520, and its disabled state is one fade:
-   a neutral fill and a muted word, never the site's second 50 %. */
-.setAction {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-}
-
-.setAction:disabled {
-  color: var(--color-ink-2);
-  cursor: default;
-  opacity: 1;
-}
-
-.setAction[data-variant]:disabled:not(
-    [data-variant="ghost"],
-    [data-variant="link"]
-  ) {
-  background: var(--color-well);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-}
-
-/* The team's name is its page title; renaming swaps it for a field. */
-.teamTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-}
-
-.teamTitle .field {
-  height: 44px;
-  min-width: min(360px, 100%);
-}
-
-/* Agent skills on Team: one row each, on one grid. Name, what it does, who has
-   it, the column it fills, how its last run went. No boxes. */
-.skillRow {
-  display: grid;
-  min-height: 44px;
-  align-items: center;
-  padding: 0 calc(var(--spacing) * 2);
-  border-radius: var(--radius-control);
-  column-gap: calc(var(--spacing) * 4);
-  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) 84px 120px minmax(
-      150px,
-      220px
-    );
-  transition: background-color var(--duration-micro) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .skillRow:hover {
-    background: var(--color-hover);
-  }
-}
-
-.skillRun {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: calc(var(--spacing) * 2);
-  justify-self: end;
-}
-
-.skillRun .resultTrend {
-  width: 64px;
-  flex: none;
-  align-self: center;
-}
-
-.teamGroup > .emptyLine {
-  padding: calc(var(--spacing) * 2);
-}
-
-@container (max-width: 760px) {
-  .skillRow {
-    padding-block: calc(var(--spacing) * 2.5);
-    row-gap: calc(var(--spacing) * 0.5);
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .skillRow > .teamName {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .skillRow > .teamWork {
-    display: -webkit-box;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-  }
-
-  .skillRun .resultTrend {
-    width: 40px;
-  }
-
-  .skillRow > .faces {
-    grid-column: 1;
-    grid-row: 3;
-    margin-block-start: calc(var(--spacing) * 1);
-  }
-
-  .skillRow > .mono {
-    grid-column: 2;
-    grid-row: 3;
-  }
-
-  .skillRow > .skillRun {
-    grid-column: 2;
-    grid-row: 1;
-  }
-}
 
 /* Add a column: the team's agent skills that post a result, above the free
    text. Two lines per row; the box, radius and press are the shared .choice. */
@@ -2346,15 +1138,6 @@ a.name:focus-visible,
   cursor: default;
 }
 
-.choiceWhat {
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /*
  * Selecting is a second thing a row does: its box shows on hover, on focus,
  * and on every row once anything is picked, the way a mail list does.
@@ -2366,96 +1149,6 @@ a.name:focus-visible,
  * Wide: each Team section reads like settings people know, the section's
  * name and what it is for on the left, what you act on to the right.
  */
-@media (min-width: 1024px) {
-  .teamPage {
-    max-width: 1120px;
-    gap: calc(var(--spacing) * 14);
-  }
-
-  .teamGroup {
-    display: grid;
-    align-items: start;
-    grid-auto-flow: row dense;
-    grid-template-columns: 240px minmax(0, 1fr);
-    column-gap: calc(var(--spacing) * 12);
-  }
-
-  .teamGroup > * {
-    grid-column: 2;
-  }
-
-  /* On the title's edge, level with the first row's text line. */
-  .teamGroup > .groupLabel {
-    grid-row: 1;
-    grid-column: 1;
-    padding: calc(var(--spacing) * 3) 0 0;
-    color: var(--color-ink);
-    font-size: var(--text-body);
-    line-height: 20px;
-  }
-
-  /* Shares the label's cell, under it: the content beside can be any height. */
-  .teamGroup > .groupLabel + .mono {
-    grid-row: 1;
-    grid-column: 1;
-    padding: calc(var(--spacing) * 9) 0 0;
-    color: var(--color-ink-2);
-    font-family: var(--font-sans);
-    font-size: var(--text-control);
-    line-height: var(--leading-ui);
-  }
-
-  /* One text edge for every row in the right column. A row's face or picture
-     hangs in the gutter left of it; the hover plane reaches 8px past the edge. */
-  .teamRow,
-  .skillRow,
-  .teamProducts [role="group"] > div {
-    position: relative;
-    margin-inline: calc(var(--spacing) * -2);
-  }
-
-  .teamRow {
-    grid-template-columns: 200px minmax(120px, 0.6fr) minmax(0, 1fr) 184px;
-  }
-
-  .teamGroup:last-child .teamRow {
-    padding-inline-start: calc(var(--spacing) * 2);
-    grid-template-columns: 200px minmax(0, 1fr) 184px;
-  }
-
-  .teamRow > [data-slot="face"],
-  .teamProducts [role="group"] > div > :first-child {
-    position: absolute;
-    top: 50%;
-    right: calc(100% + 2px);
-    transform: translateY(-50%);
-  }
-
-  .teamProducts [role="group"] > div {
-    min-height: 44px;
-    padding-block: calc(var(--spacing) * 1);
-    grid-template-columns:
-      minmax(120px, 200px) minmax(148px, 1fr)
-      72px minmax(0, 1.2fr);
-  }
-
-  /* Skills: the description gets the room; the column it fills is small. */
-  .skillRow {
-    column-gap: calc(var(--spacing) * 3);
-    grid-template-columns:
-      minmax(120px, 176px) minmax(0, 1fr)
-      56px 80px minmax(150px, 210px);
-  }
-
-  .skillRun .resultTrend {
-    width: 40px;
-  }
-
-  .teamGroup > .mono,
-  .teamGroup > .emptyLine {
-    padding-inline: 0;
-  }
-}
 
 /*
  * The Work table, read from outside: one left edge with the title above it,
@@ -2467,24 +1160,9 @@ a.name:focus-visible,
 
 /* Narrow: the rows' own 8 px ground hangs outside, so names start on the title's edge. */
 
-/* A figure and its unit stay on one line ("4.1 s"); the delta's word is a word. */
-.resultValue {
-  white-space: nowrap;
-}
-
-.resultDelta {
-  font-family: var(--font-sans);
-  font-size: var(--text-control);
-}
-
 /* "Keys ?" is a button with its own 8 px: it hangs out so its word starts on the edge. */
 
 /* Where it went: a small stack of faces on each day, the size of a row's. */
-
-/* Results needs the name whole: where the project is going waits for Work. */
-.resultsTable .row > .project > .label {
-  display: none;
-}
 
 /* A phone can't hold seven days of faces: it shows the days someone was there, and today. */
 
@@ -2496,11 +1174,6 @@ a.name:focus-visible,
 
 /* Narrow Team: rows hang their 8 px hover ground outside, so labels, faces
    and names start on the title's edge. */
-@media (max-width: 1023px) {
-  .teamGroup {
-    margin-inline: calc(var(--spacing) * -2);
-  }
-}
 
 /* A phone row's "who can see" never runs past the edge the rest end on. */
 
@@ -2528,30 +1201,6 @@ a.name:focus-visible,
 /* Each public buyer is one line; its papers open under it. */
 
 /* ── Empty states: a named moment, one line, one way forward ─────────── */
-
-.emptyLine[data-titled] {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: calc(var(--spacing) * 2.5);
-  max-width: 560px;
-  padding: calc(var(--spacing) * 12) 0 calc(var(--spacing) * 24);
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.emptyTitle {
-  color: var(--color-ink);
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
-}
-
-.emptyLine[data-titled] > .emptyAction {
-  margin-top: calc(var(--spacing) * 1.5);
-  margin-inline-start: calc(var(--spacing) * -2);
-}
 
 /* What you're after, asked as a line of the page, not a card above it. */
 
@@ -2581,15 +1230,6 @@ a.name:focus-visible,
   )
   [data-slot="key"] {
   height: 20px;
-}
-
-/* Stacked faces overlap by a third and cut out of the page, not out of white. */
-.faces[data-stack="true"] > * + * {
-  margin-inline-start: calc(var(--spacing) * -2);
-}
-
-.faces[data-stack="true"] > [data-slot="face"] {
-  box-shadow: 0 0 0 2px var(--color-canvas);
 }
 
 /* Pictures are set into their plate: light along the top, shade at the foot. */
@@ -2646,15 +1286,6 @@ a.name:focus-visible,
 
 /* Narrow: a skill's run sits at the end of its name line, the column it fills
    under it at the end; the trend line waits for a wider screen. */
-@container (max-width: 760px) {
-  .skillRow > .mono {
-    justify-self: end;
-  }
-
-  .skillRun .resultTrend {
-    display: none;
-  }
-}
 
 /* Settings' shared switches wear the instrument's on-colour: ink, as on Team,
    so blue stays the one move on a screen. */
@@ -2664,43 +1295,11 @@ a.name:focus-visible,
 
 /* A phone has no room beside a move: a panel rises as a sheet above the
    the foot of the screen, its full width, and scrolls inside itself. */
-@media (max-width: 639px) {
-  .panel,
-  .floats > .panel,
-  .panel[data-flip="true"] {
-    position: fixed;
-    z-index: 40;
-    inset-inline: 8px;
-    top: auto;
-    bottom: calc(80px + env(safe-area-inset-bottom) + var(--bp-consent-offset));
-    width: auto;
-    max-height: calc(100dvh - 120px - env(safe-area-inset-bottom));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-}
 
 /* A word that acts keeps its drawn size but takes a finger's reach on touch. */
 
 /* A phone: the team switcher goes under the team's name, the screen's width,
    and scrolls sideways when the teams' names run past it. */
-@media (max-width: 639px) {
-  .teamHead {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .teamHead > .segmented {
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .teamHead > .segmented > .segment {
-    flex: none;
-    white-space: nowrap;
-  }
-}
 
 /* Key hints live in the Keys list, not inside every button. */
 :is(
@@ -2725,147 +1324,20 @@ a.name:focus-visible,
   letter-spacing: var(--tracking-display);
 }
 
-.groupLabel,
-.teamGroup > .groupLabel {
-  color: var(--color-ink);
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-ui);
-}
-
 /* The question above the views is a filter, not a heading. */
-
-/* A Team section is an object: its own plate on the field. */
-.teamGroup {
-  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 6)
-    calc(var(--spacing) * 4);
-  border: 1px solid transparent;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-}
-
-@media (min-width: 1024px) {
-  .teamGroup > .groupLabel {
-    padding-top: calc(var(--spacing) * 2.5);
-    font-size: var(--text-title);
-  }
-}
 
 /* ── Fourth pass: composition ───────────────────────────────────────── */
 
 /* The question above the views reads as a control: its answers are pills
    you press, kept together, and Save shows up once there is one to save. */
 
-/* Team: its sections are one stack of plates, 16 apart, filling the page. */
-.teamPage {
-  gap: calc(var(--spacing) * 4);
-}
-
-.teamPage > .teamHead {
-  margin-bottom: calc(var(--spacing) * 4);
-}
-
-.teamGroup {
-  position: relative;
-}
-
-@media (min-width: 1024px) {
-  .teamPage {
-    max-width: none;
-    gap: calc(var(--spacing) * 4);
-  }
-
-  .teamGroup {
-    grid-template-columns: 200px minmax(0, 1fr);
-    column-gap: calc(var(--spacing) * 8);
-  }
-}
-
 /* Room for two: the Organization's work and people on the leading side,
    products and settings beside them. A section's name heads its own plate,
    and every row keeps its face or picture inside it. */
-@media (min-width: 1280px) {
-  .teamPage {
-    display: block;
-    columns: 2;
-    column-gap: calc(var(--spacing) * 4);
-  }
-
-  .teamPage > * {
-    break-inside: avoid;
-    margin-bottom: calc(var(--spacing) * 4);
-  }
-
-  .teamPage > .teamHead {
-    column-span: all;
-    margin-bottom: calc(var(--spacing) * 7);
-  }
-
-  .teamPage > .teamGroup:has(.teamProducts) {
-    column-span: none;
-    margin-top: 0;
-  }
-
-  .teamGroup {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: calc(var(--spacing) * 1);
-  }
-
-  .teamGroup > .groupLabel {
-    padding: 0 0 calc(var(--spacing) * 2);
-    white-space: normal;
-  }
-
-  .teamGroup > .groupLabel + .mono {
-    margin-top: calc(var(--spacing) * -1.5);
-    padding: 0 0 calc(var(--spacing) * 2.5);
-  }
-
-  .teamRow > [data-slot="face"],
-  .teamProducts [role="group"] > div > :first-child {
-    position: relative;
-    top: auto;
-    right: auto;
-    transform: none;
-  }
-
-  .teamRow:has(> [data-slot="face"]) {
-    grid-template-columns:
-      28px minmax(96px, 0.7fr) max-content
-      minmax(0, 1fr) auto;
-  }
-
-  .teamRow,
-  .teamGroup:last-child .teamRow {
-    grid-template-columns: 148px minmax(0, 1fr) auto;
-  }
-
-  .teamProducts [role="group"] > div {
-    column-gap: calc(var(--spacing) * 3);
-    grid-template-columns:
-      40px minmax(110px, 1.1fr) minmax(128px, 1fr)
-      56px minmax(0, 0.9fr);
-  }
-
-  /* The people row: who they are and their place lead; what they share
-     takes the rest, on one line. */
-  .teamRow:has(> [data-slot="face"]) > .teamWork {
-    overflow: hidden;
-    padding-block: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
 
 /* Anything you type into is a white field with one edge: no grey fill, no
    inner shadow. The edge alone holds 3:1 on the field and on a plate. */
-.well,
-.field,
-.search {
+.field {
   background: var(--color-card);
   box-shadow: inset 0 0 0 1px var(--color-line-strong);
 }
@@ -2873,12 +1345,6 @@ a.name:focus-visible,
 /* Inviting stays the quiet line it was. */
 
 /* A setting's name keeps one line beside what it does. */
-@media (min-width: 1280px) {
-  .teamRow,
-  .teamGroup:last-child .teamRow {
-    grid-template-columns: 176px minmax(0, 1fr) auto;
-  }
-}
 
 /*
  * Settings sits on the title's edge like every screen: its sections down
@@ -2944,99 +1410,9 @@ a.name:focus-visible,
 }
 
 /* Narrow: /app is the list; an open project has the page, and a way back. */
-@media (max-width: 1023px) {
-  .workspace[data-open] > .workspaceList,
-  .workspace:not([data-open]) > .workspaceItem {
-    display: none;
-  }
-}
-
-.workspaceBack {
-  display: inline-flex;
-  min-height: var(--size-touch);
-  align-items: center;
-  gap: calc(var(--spacing) * 1);
-  color: var(--color-ink-2);
-  font-size: var(--text-control);
-}
 
 @media (min-width: 1024px) {
   .screen:has(.workspace) {
     padding: 0;
-  }
-
-  /* The list is as wide as its names need and no wider; its edge drags
-     (WorkspaceDivider), and the open project takes every pixel left. */
-  .workspace {
-    --workspace-list: 288px;
-
-    display: grid;
-    position: relative;
-    height: 100dvh;
-    grid-template-columns: var(--workspace-list) minmax(0, 1fr);
-  }
-
-  .workspaceList {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 6);
-    border-inline-end: 1px solid var(--color-line);
-  }
-
-  .workspaceItem {
-    /* The open project lays out by the room its pane has, not the window's. */
-    container-type: inline-size;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0 var(--page-gutter) var(--page-bottom);
-  }
-
-  .workspaceBack {
-    display: none;
-  }
-}
-
-/* The list's edge: drag it, or focus it and use the arrow keys. Invisible
-   until the pointer finds it; a 2px blue edge while it moves. */
-.workspaceDivider {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .workspaceDivider {
-    display: block;
-    position: absolute;
-    z-index: var(--z-rail);
-    top: 0;
-    bottom: 0;
-    left: calc(var(--workspace-list) - 4px);
-    width: 8px;
-    border: 0;
-    background: none;
-    cursor: col-resize;
-    touch-action: none;
-  }
-
-  .workspaceDivider::after {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 3px;
-    width: 2px;
-    background: var(--color-action);
-    content: "";
-    opacity: 0;
-    transition: opacity var(--duration-micro) var(--ease-out);
-  }
-
-  .workspaceDivider:focus-visible::after,
-  .workspaceDivider[data-dragging]::after {
-    opacity: 1;
-  }
-
-  @media (hover: hover) {
-    .workspaceDivider:hover::after {
-      opacity: 1;
-    }
   }
 }

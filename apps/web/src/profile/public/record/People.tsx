@@ -6,14 +6,10 @@ import { askToJoinByLink, joinState, projectPeople } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 import styles from "./Record.module.css";
 
-import { say } from "@/components/patterns/Say/say";
+import { sayFailed } from "@/components/patterns/Say/say";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import type { JoinState, ProjectPerson } from "@/projectRecord/joins";
 import { getIdToken } from "@/services/http/getIdToken";
-
-function failed(text: string) {
-  say({ look: "toast", tone: "failed", text, irreversible: true });
-}
 
 /**
  * Who is on the project. Whoever asked to join from its link is answered in
@@ -88,7 +84,7 @@ export function JoinFromLink({ link }: { link: string }) {
     );
     setWorking(false);
     if (!result.ok) {
-      failed(result.error);
+      sayFailed(result.error);
       return;
     }
     setState(result.value);

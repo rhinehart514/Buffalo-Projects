@@ -394,44 +394,6 @@
   width: 16px;
   height: 16px;
 }
-
-/* An employer: its mark and name lead, matching postings sit under it. */
-.employerHeading {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
-  width: 100%;
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5)
-    calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
-  border: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.employerHeading strong {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-body);
-}
-.employerHeading > svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--color-ink-2);
-}
-.employerHeading:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 2px var(--signal);
-}
-.employer[data-selected] .employerHeading {
-  background: var(--signal-tint);
-}
-.employer[data-selected] .employerHeading strong {
-  color: var(--color-link);
-}
 .posting {
   padding-left: calc(var(--spacing) * 16);
 }

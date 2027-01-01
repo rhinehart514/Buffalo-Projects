@@ -7,7 +7,7 @@ import { dayWord } from "./words";
 
 import { Link } from "@/components/common/Link";
 import { SectionHead } from "@/components/patterns/PageHead";
-import { say } from "@/components/patterns/Say/say";
+import { say, sayFailed } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
 import { Freshness } from "@/components/ui/Freshness";
 import { BookmarkSimple, X } from "@/icons";
@@ -17,9 +17,6 @@ import type { WeekApi } from "@/week/weekApi";
 
 /** How far a row travels before letting go acts on it. */
 const SWIPE_ACT_PX = 96;
-
-const failed = (text: string) =>
-  say({ look: "toast", tone: "failed", text, irreversible: true });
 
 /** What a row's bookmark saves: the job or event on it, else its map item. */
 const savedAs = (row: WeekRow) => savedIdOf(row.path) ?? row.itemId;
@@ -59,7 +56,7 @@ export function NewMatches({
         await api.change({ action: "hide", key: row.key });
       } catch {
         show();
-        failed("Couldn’t hide that. Try again.");
+        sayFailed("Couldn’t hide that. Try again.");
         return;
       }
       say({
@@ -70,7 +67,7 @@ export function NewMatches({
           show();
           void api
             .change({ action: "unhide", key: row.key })
-            .catch(() => failed("Couldn’t bring it back. Try again."));
+            .catch(() => sayFailed("Couldn’t bring it back. Try again."));
         },
       });
     },

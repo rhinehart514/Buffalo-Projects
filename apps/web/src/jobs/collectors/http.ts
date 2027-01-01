@@ -14,10 +14,7 @@ import type {
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
 import { CollectorError } from "@/lib/http/collectionTransport";
-import {
-  normalizeSafeUrl,
-  type UrlSafetyOptions,
-} from "@/lib/http/collectionUrl";
+import { safeUrl } from "@/lib/http/collectionUrl";
 
 export function collectorFailure(
   cause: unknown,
@@ -90,23 +87,6 @@ function errorMessage(cause: unknown): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function safeUrl(
-  value: string | null | undefined,
-  baseUrl?: string,
-  allowedHosts?: readonly string[],
-  allowedHostRelation?: "exact" | "subdomain",
-): string | null {
-  const options: UrlSafetyOptions = {};
-  if (baseUrl !== undefined) {
-    options.baseUrl = baseUrl;
-  }
-  if (allowedHosts !== undefined) {
-    options.allowedHosts = allowedHosts;
-    options.allowedHostRelation = allowedHostRelation ?? "exact";
-  }
-  return normalizeSafeUrl(value, options);
 }
 
 export function safeImageReference(

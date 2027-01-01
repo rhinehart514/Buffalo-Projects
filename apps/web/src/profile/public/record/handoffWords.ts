@@ -3,10 +3,12 @@ import {
   type Actor,
   type HandoffMove,
   type HandoffPartyView,
+  type HandoffState,
   type HandoffView,
 } from "@buffalo/schema";
 import { useEffect } from "react";
 
+import type { TelemetryTone } from "@/components/ui/StatusWord";
 import type { People } from "@/projectRecord/contracts";
 import { ruleWords } from "@/projectRecord/handoffRules";
 import { DAY_MS } from "@/time/duration";
@@ -23,6 +25,24 @@ const OUTSIDE_JOB = "outside";
 export const SHORT_DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
+});
+
+/** The light beside each state. */
+export const HANDOFF_TONE: Readonly<Record<HandoffState, TelemetryTone>> = {
+  submitted: "queued",
+  working: "building",
+  "input-required": "building",
+  completed: "done",
+  failed: "failed",
+  canceled: "idle",
+};
+
+/** When something on a handoff happened, on the reader's own clock. */
+export const HANDOFF_WHEN = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
 });
 
 export function partyName(party: HandoffPartyView, people: People): string {

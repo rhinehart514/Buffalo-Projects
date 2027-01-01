@@ -186,23 +186,6 @@ export function IndexRow({
   );
 }
 
-/** A plain list of rows on one plate. */
-export function IndexRows({
-  label,
-  children,
-}: {
-  label?: string;
-  children: ReactNode;
-}) {
-  return (
-    <HoverGround className={styles["plate"]}>
-      <ol className={styles["rows"]} aria-label={label}>
-        {children}
-      </ol>
-    </HoverGround>
-  );
-}
-
 const VISIBLE = 8;
 
 /**

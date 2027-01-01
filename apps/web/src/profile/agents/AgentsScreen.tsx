@@ -42,7 +42,7 @@ import {
 import { PageSheet } from "@/components/patterns/PageHead";
 import { Panel } from "@/components/patterns/Panel";
 import { Peek, PeekAction, PeekSection } from "@/components/patterns/Peek";
-import { say } from "@/components/patterns/Say/say";
+import { say, sayFailed } from "@/components/patterns/Say/say";
 import { Sheet } from "@/components/patterns/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -64,8 +64,8 @@ import {
   Users,
 } from "@/icons";
 import { counted } from "@/lib/counted";
+import { usePhone } from "@/lib/usePhone";
 import { agentMarkOf } from "@/profile/marks";
-import { usePhone } from "@/profile/projects/measures/ProjectsTable";
 import { percent } from "@/profile/projects/measures/words";
 import { ConnectAgent } from "@/profile/public/record/ConnectAgent";
 import type { AgentHelp } from "@/projectRecord/agentHelp";
@@ -129,14 +129,10 @@ const short = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
 });
 
-function failed(text: string) {
-  say({ look: "toast", tone: "failed", text, irreversible: true });
-}
-
 function copyOut(text: string, what: string) {
   void navigator.clipboard.writeText(text).then(
     () => say({ look: "toast", text: `${what} copied`, irreversible: true }),
-    () => failed("Select it and copy instead"),
+    () => sayFailed("Select it and copy instead"),
   );
 }
 
@@ -267,7 +263,9 @@ export function AgentsBody({
           irreversible: true,
         });
       } catch (err) {
-        failed(err instanceof Error ? err.message : "Couldn’t switch it off.");
+        sayFailed(
+          err instanceof Error ? err.message : "Couldn’t switch it off.",
+        );
       }
     },
     [api],
@@ -842,7 +840,7 @@ function AgentPeek({
       say({ text: done, irreversible: true });
       onChanged();
     } catch (err) {
-      failed(err instanceof Error ? err.message : fallback);
+      sayFailed(err instanceof Error ? err.message : fallback);
     } finally {
       setBusy(null);
     }
@@ -1184,7 +1182,7 @@ function MakeKey({
         }),
       );
     } catch (err) {
-      failed(err instanceof Error ? err.message : "Couldn’t make the key.");
+      sayFailed(err instanceof Error ? err.message : "Couldn’t make the key.");
     } finally {
       setWorking(false);
     }

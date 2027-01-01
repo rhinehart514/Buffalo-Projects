@@ -11,6 +11,7 @@ import {
   collectorFailure,
   collectorResult,
 } from "./http";
+import { cellText } from "./pageText";
 import type { CollectorResult } from "./types";
 
 import type { CollectorFailure } from "@/lib/http/collectionFailure";
@@ -20,6 +21,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { MONTH_NAMES } from "@/time/buffaloDate";
 
 /**
  * The CivicPlus (CivicEngage) Job Postings module: one server-rendered
@@ -61,33 +63,14 @@ interface CivicPlusRow {
   deadline: string | null;
 }
 
-const MONTHS = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-];
-
 /** "November 9, 2026" (time ignored) as "2026-11-09"; anything else null. */
 export function civicPlusDate(text: string | null | undefined): string | null {
   const match = /([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/u.exec(text ?? "");
-  const month = MONTHS.indexOf(match?.[1]?.toLowerCase() ?? "") + 1;
+  const month = MONTH_NAMES.indexOf(match?.[1]?.toLowerCase() ?? "") + 1;
   if (!match || month === 0) {
     return null;
   }
   return `${match[3]}-${String(month).padStart(2, "0")}-${match[2]?.padStart(2, "0")}`;
-}
-
-function text(element: Element | null | undefined): string {
-  return (element?.textContent ?? "").replace(/\s+/gu, " ").trim();
 }
 
 /** Every posting row of a Jobs.aspx page, in page order. */
@@ -96,7 +79,7 @@ export function civicPlusRows(html: string): CivicPlusRow[] {
   const rows: CivicPlusRow[] = [];
   for (const listing of document.querySelectorAll('div.listing[id^="cat"]')) {
     const categoryId = listing.id.slice("cat".length);
-    const category = text(listing.querySelector("h2"));
+    const category = cellText(listing.querySelector("h2"));
     for (const job of listing.querySelectorAll("div.job")) {
       const link = job.querySelector('h3 a[id^="jobTitle_"]');
       const id = link?.id.slice("jobTitle_".length);
@@ -107,14 +90,14 @@ export function civicPlusRows(html: string): CivicPlusRow[] {
       // "Posted October 20, 2026 | Closes December 2, 2026 5:00 PM" or
       // "Posted November 4, 2026 8:00 AM | Open Until Filled".
       const stated = [...job.querySelectorAll("span")]
-        .map((span) => text(span))
+        .map((span) => cellText(span))
         .find((value) => value.startsWith("Posted "));
       const [posted, closes] = (stated ?? "").split("|");
       rows.push({
         id,
         categoryId,
         category,
-        title: text(link),
+        title: cellText(link),
         href,
         postedAt: civicPlusDate(posted),
         deadline: /^\s*Closes\b/u.test(closes ?? "")

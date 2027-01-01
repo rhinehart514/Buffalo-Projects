@@ -3,7 +3,7 @@
  * worth showing. Client-safe: the same words are previewed on the reply
  * screen and shown on the Organization and job pages.
  */
-import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+import { MONTH_DAY } from "@/time/buffaloDate";
 import { DAY_MS } from "@/time/duration";
 
 export const EMPLOYER_ANSWERS = [
@@ -46,15 +46,9 @@ export interface PublishedAnswer {
   readonly at: string;
 }
 
-const DAY = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: BUFFALO_TIME_ZONE,
-});
-
 /** "Nov 10", in Buffalo time. */
 export function shortDay(iso: string): string {
-  return DAY.format(new Date(iso));
+  return MONTH_DAY.format(new Date(iso));
 }
 
 /** The exact line job seekers see: "Moog said Nov 10: still hiring." */

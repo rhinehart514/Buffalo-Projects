@@ -1,4 +1,6 @@
-import { canonicalIdentityKey, stableIdentityHash } from "./identity";
+import { canonicalIdentityKey } from "./identity";
+
+import { stableHash } from "@/lib/stableHash";
 
 export function organizationSlugPart(value: string): string {
   return (
@@ -13,5 +15,5 @@ export function provisionalOrganizationSlug(
   collides = false,
 ): string {
   const base = organizationSlugPart(displayName);
-  return collides ? `${base}-${stableIdentityHash(identityId)}` : base;
+  return collides ? `${base}-${stableHash(identityId)}` : base;
 }

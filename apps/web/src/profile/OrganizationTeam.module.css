@@ -373,23 +373,8 @@
   }
 }
 
-/* A credit row leads with the builder's face. */
-.creditRow {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
 /* Signed by both sides: the word carries the state, in its tone. */
 .confirmed {
   color: var(--color-link);
   font-weight: var(--font-weight-medium);
-}
-
-@media (max-width: 639px) {
-  .creditRow {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .creditRow .rowMoves {
-    grid-column: 2;
-  }
 }

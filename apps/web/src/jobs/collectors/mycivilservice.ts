@@ -11,6 +11,7 @@ import {
   collectorFailure,
   collectorResult,
 } from "./http";
+import { cellText } from "./pageText";
 import { stateJobsDate } from "./statejobsny";
 import type { CollectorResult } from "./types";
 
@@ -62,10 +63,6 @@ interface MyCivilServiceRow {
   cells: Record<string, string>;
 }
 
-function text(element: Element | null | undefined): string {
-  return (element?.textContent ?? "").replace(/\s+/gu, " ").trim();
-}
-
 const ANNOUNCEMENT_LINK = 'a[href*="/show_a"]';
 
 function isSectionHeading(element: Element): boolean {
@@ -108,12 +105,12 @@ export function myCivilServiceRows(html: string): MyCivilServiceRow[] {
   let gridLabels: string[] = [];
   for (const element of content.querySelectorAll("*")) {
     if (isSectionHeading(element)) {
-      section = text(element);
+      section = cellText(element);
       continue;
     }
     if (element.matches("div.row.table-header")) {
       const inner = element.querySelector("div.row") ?? element;
-      gridLabels = gridCells(inner).map((cell) => text(cell).toLowerCase());
+      gridLabels = gridCells(inner).map((cell) => cellText(cell).toLowerCase());
       continue;
     }
     let cells: Element[] = [];
@@ -122,7 +119,7 @@ export function myCivilServiceRows(html: string): MyCivilServiceRow[] {
       cells = [...element.children].filter((cell) => cell.matches("td"));
       labels = [
         ...(element.closest("table")?.querySelectorAll("th") ?? []),
-      ].map((cell) => text(cell).toLowerCase());
+      ].map((cell) => cellText(cell).toLowerCase());
     } else if (
       element.matches("div.row:not(.table-detail)") &&
       element.closest(".table-detail")
@@ -139,10 +136,13 @@ export function myCivilServiceRows(html: string): MyCivilServiceRow[] {
     rows.push({
       id,
       section,
-      title: text(link),
+      title: cellText(link),
       href,
       cells: Object.fromEntries(
-        cells.map((cell, index) => [labels[index] ?? `${index}`, text(cell)]),
+        cells.map((cell, index) => [
+          labels[index] ?? `${index}`,
+          cellText(cell),
+        ]),
       ),
     });
   }

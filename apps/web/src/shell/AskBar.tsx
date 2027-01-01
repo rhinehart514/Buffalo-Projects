@@ -64,7 +64,7 @@ export function AskBar({
         </Button>
         {search ? (
           <Suspense fallback={null}>
-            <PublicShellSearch ref={ref} search={search} placement="dock" />
+            <PublicShellSearch ref={ref} search={search} />
           </Suspense>
         ) : (
           <Button

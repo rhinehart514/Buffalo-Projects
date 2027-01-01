@@ -12,7 +12,6 @@ import { z } from "zod";
 import type { RawJobPosting } from "../types";
 
 import { type CollectorConfig, count, defineCollector } from "./adapter";
-import { parsedJson } from "./embeddedJson";
 import {
   boundedInteger,
   buildSource,
@@ -33,6 +32,7 @@ import {
   hostPolicyForUrl,
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { parsedJson } from "@/lib/parsedJson";
 import { isWnyLocationText } from "@/places/geography";
 
 const targetConfig = {

@@ -139,10 +139,6 @@
   padding-inline: 0;
 }
 
-.sentenceCopy > .legend {
-  margin-top: calc(var(--spacing) * 2.5);
-}
-
 .sentenceChart {
   display: flex;
   align-items: flex-end;
@@ -154,49 +150,6 @@
   color: var(--color-ink-2);
   font-size: var(--text-body);
   line-height: var(--leading-ui);
-}
-
-/* What the list holds, as dots and words: one blue dot at most. */
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
-  margin: 0;
-  padding: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-micro);
-  line-height: var(--leading-ui);
-  list-style: none;
-}
-
-.legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 1.5);
-  white-space: nowrap;
-}
-
-.legend li::before {
-  content: "";
-  width: calc(var(--spacing) * 1.25);
-  height: calc(var(--spacing) * 1.25);
-  flex: none;
-  border-radius: 50%;
-  background: var(--color-ink-2);
-}
-
-.legend li[data-on]::before {
-  background: var(--color-live);
-}
-
-.legend a {
-  color: inherit;
-}
-
-@media (hover: hover) {
-  .legend a:hover {
-    color: var(--color-ink);
-  }
 }
 
 .sentenceText {
@@ -677,30 +630,6 @@ a.evidenceTitle {
   width: calc(var(--spacing) * 9 + var(--page-gutter));
   padding-inline: 0 var(--page-gutter);
   text-align: right;
-}
-
-/* A heading over the records that share a Stage. */
-.table .group th {
-  padding-block: calc(var(--spacing) * 1);
-  padding-left: var(--page-gutter);
-  background: var(--color-well);
-}
-
-.groupToggle {
-  gap: calc(var(--spacing) * 2);
-  color: var(--color-ink);
-  font-size: var(--text-meta);
-}
-
-.group[data-open] .foldCaret {
-  rotate: 90deg;
-}
-
-.groupCount {
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-normal);
 }
 
 .fold .rowHead,

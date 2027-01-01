@@ -1,19 +1,21 @@
 "use client";
 
-import {
-  HANDOFF_STATE_WORDS,
-  type HandoffOutsideMove,
-  type HandoffState,
-} from "@buffalo/schema";
+import { HANDOFF_STATE_WORDS, type HandoffOutsideMove } from "@buffalo/schema";
 import { useCallback, useEffect, useState } from "react";
 
-import { capital, doneWhenShort, SHORT_DAY } from "./handoffWords";
+import {
+  capital,
+  doneWhenShort,
+  SHORT_DAY,
+  HANDOFF_TONE,
+  HANDOFF_WHEN,
+} from "./handoffWords";
 import { LinkBrand } from "./LinkBrand";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { StatusWord, type TelemetryTone } from "@/components/ui/StatusWord";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { Textarea } from "@/components/ui/Textarea";
 import { cn } from "@/lib/utils";
 import type { OutsideLinkRead } from "@/projectRecord/handoffStore";
@@ -31,22 +33,6 @@ type View =
   | { readonly status: "ready"; readonly handoff: OutsideLinkRead };
 
 type Mode = "done" | "question" | "decline" | null;
-
-const TONE: Readonly<Record<HandoffState, TelemetryTone>> = {
-  submitted: "queued",
-  working: "building",
-  "input-required": "building",
-  completed: "done",
-  failed: "failed",
-  canceled: "idle",
-};
-
-const WHEN = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
 
 const BY = { you: "You", source: "A source", asker: "" } as const;
 
@@ -135,7 +121,7 @@ export function OutsideHandoffScreen({ token }: { token: string }) {
     <article>
       <LinkBrand />
       <p className="text-meta text-ink-2">
-        <StatusWord status={TONE[handoff.state]}>
+        <StatusWord status={HANDOFF_TONE[handoff.state]}>
           {HANDOFF_STATE_WORDS[handoff.state]}
         </StatusWord>
       </p>
@@ -358,7 +344,7 @@ export function OutsideHandoffScreen({ token }: { token: string }) {
                 </p>
               ) : null}
               <p className="mt-1 text-meta text-ink-3">
-                {WHEN.format(new Date(step.at))}
+                {HANDOFF_WHEN.format(new Date(step.at))}
               </p>
             </li>
           ))}
