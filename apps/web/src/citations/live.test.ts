@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { citationKit, citationKitPathFor, citationOccupations } from "./live";
+import { citationKit, citationOccupations, stateOccupation } from "./live";
 
 import { bundledProjection } from "@/test/publishedReads";
 
 describe("live citation kits", () => {
   it("cites a posting's occupation under the line the state reports it on", () => {
-    expect(citationKitPathFor("15-1252")).toBe("/data/jobs/cite/15-1252");
+    expect(stateOccupation("15-1252")).toBe("15-1252");
     // The state reports home health and personal care aides combined.
-    expect(citationKitPathFor("31-1121")).toBe("/data/jobs/cite/31-1120");
-    expect(citationKitPathFor("99-9999")).toBeNull();
+    expect(stateOccupation("31-1121")).toBe("31-1120");
+    expect(stateOccupation("99-9999")).toBeNull();
   });
 
   it("has a kit for every occupation it lists and none for unknown codes", () => {

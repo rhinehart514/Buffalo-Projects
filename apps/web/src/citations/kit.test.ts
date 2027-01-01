@@ -92,7 +92,7 @@ describe("composeCitationKit", () => {
         "Of those, 190 state the pay, typically $38.00 to $52.00 an hour. " +
         "Since August 10, 2026, postings coded to it have stayed up a median of 24 days.",
     );
-    expect(kit.path).toBe("/data/jobs/cite/29-1141");
+    expect(kit.path).toBe("/data/jobs/cite?occupation=29-1141");
     expect(kit.openings).toBe(212);
     expect(kit.sources.map((source) => source.id)).toEqual([
       "state-wages",
@@ -208,7 +208,7 @@ describe("composeCitationKit", () => {
       "Sources:",
       "New York State Department of Labor, Occupational Employment and Wage Statistics, Western New York, 1Qtr 2025 – 1Qtr 2026. https://data.ny.gov/d/gkgz-nw24 (retrieved November 9, 2026).",
       "New York State Department of Labor, Long-Term Occupational Projections, Western Region, 2022–2032. https://data.ny.gov/d/pqm4-9qqb (retrieved November 9, 2026).",
-      "Buffalo Projects, Buffalo Jobs Data: Registered Nurses (SOC 29-1141), postings read November 9, 2026. https://buffaloprojects.com/data/jobs/cite/29-1141. CC BY 4.0.",
+      "Buffalo Projects, Buffalo Jobs Data: Registered Nurses (SOC 29-1141), postings read November 9, 2026. https://buffaloprojects.com/data/jobs/cite?occupation=29-1141. CC BY 4.0.",
     ]);
   });
 });

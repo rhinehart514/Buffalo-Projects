@@ -1,7 +1,4 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-
-import { DATA_LICENSE } from "../../publicPage";
+import { DATA_LICENSE } from "../publicPage";
 
 import {
   FigureCaption,
@@ -12,14 +9,17 @@ import {
 } from "@/citations/Diagrams";
 import styles from "@/citations/diagrams.module.css";
 import { outlookHeadline, thousands } from "@/citations/diagramSeries";
-import { CITATION_KIT_PATH, citationKitText } from "@/citations/kit";
-import { citationDiagrams, citationKit } from "@/citations/live";
+import {
+  CITATION_KIT_PATH,
+  citationKitText,
+  type CitationKit,
+} from "@/citations/kit";
+import type { CitationDiagrams } from "@/citations/live";
 import { SaveOccupation } from "@/citations/SaveOccupation";
 import { CopyButton } from "@/components/common/CopyButton";
 import { Link } from "@/components/common/Link";
 import { DetailPage } from "@/components/patterns/Detail";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import {
   breadcrumbList,
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -27,69 +27,25 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
-import { publicPageMetadata, publicPageUrl } from "@/lib/publicPages";
-import { metaDescription } from "@/lib/searchSnippet";
+import { publicPageUrl } from "@/lib/publicPages";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
 import { cn } from "@/lib/utils";
-import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { DATA_JOBS_PATH } from "@/reports/openJobsData";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-/** Posting counts follow the daily refresh, which deploys. */
-export const revalidate = 86400;
-
-/**
- * Nothing is prebuilt: pages render on first request and stay cached (ISR).
- * Prebuilding every one made App Hosting deploys spend ten minutes rendering
- * pages most visitors never open. Unknown params still 404 through notFound().
- */
-export function generateStaticParams(): Array<{ soc: string }> {
-  return [];
-}
-
-interface Props {
-  params: Promise<{ soc: string }>;
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { soc } = await params;
-  const kit = citationKit(soc, await readBuffaloNowProjection());
-  if (!kit) {
-    notFound();
-  }
-  // Said the way people ask an assistant ("software developer salary in
-  // Buffalo"): on 12/15 agents searched that and never saw this page.
-  const median = citationDiagrams(soc)?.benchmark.medianWage ?? null;
-  const salary =
-    median === null
-      ? "salary"
-      : `salary ($${median.toLocaleString("en-US")} median)`;
-  return publicPageMetadata({
-    path: kit.path,
-    title: {
-      absolute: `${kit.title} in Buffalo, NY: ${salary}, jobs and outlook`,
-    },
-    description: metaDescription(kit.paragraph),
-    // A page with hardly any postings of our own only repeats the state's figures.
-    robots: {
-      index: kit.openings >= MIN_INDEXABLE_COLLECTION_JOBS,
-      follow: true,
-    },
-  });
-}
 
 const whole = (value: number) => value.toLocaleString("en-US");
 const row = "grid gap-4";
 const label = "text-title leading-snug font-medium text-ink";
 const muted = "text-control text-ink-2";
 
-export default async function Page({ params }: Props) {
-  const { soc } = await params;
-  const kit = citationKit(soc, await readBuffaloNowProjection());
-  const diagrams = citationDiagrams(soc);
-  if (!kit || !diagrams) {
-    notFound();
-  }
+/** One occupation's paragraph, figures and citations, chosen on the Cite page. */
+export function OccupationKit({
+  kit,
+  diagrams,
+}: {
+  kit: CitationKit;
+  diagrams: CitationDiagrams;
+}) {
   const { benchmark, years, jobs, ladder } = diagrams;
   const { projection } = benchmark;
   const headline = outlookHeadline(benchmark, years.projected);

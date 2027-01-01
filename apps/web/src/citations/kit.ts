@@ -19,8 +19,12 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
  */
 export const CITATION_KIT_PATH = "/data/jobs/cite";
 
+/** Names the occupation the Cite page opens on. */
+export const OCCUPATION_PARAM = "occupation";
+
+/** The Cite page opened on one occupation: the address a citation prints. */
 export function citationKitPath(socCode: string): string {
-  return `${CITATION_KIT_PATH}/${socCode}`;
+  return `${CITATION_KIT_PATH}?${OCCUPATION_PARAM}=${socCode}`;
 }
 
 /** What Buffalo Projects read for one occupation on its last run. */
