@@ -1,3 +1,8 @@
+.hiring {
+  display: grid;
+  gap: var(--page-section);
+  margin-top: var(--page-section);
+}
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -14,10 +19,16 @@
   line-height: var(--leading-ui);
 }
 .towns h2,
-.stores h2 {
+.stores summary {
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-ui);
+}
+.stores summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 40px;
+  cursor: pointer;
 }
 .towns ul,
 .stores ol {

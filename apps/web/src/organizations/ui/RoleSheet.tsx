@@ -2,8 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
-import type { OpenRole, OpenRolesRead } from "../openRolesRead";
-import { daysUpLabel } from "../roleField";
+import {
+  daysUpLabel,
+  type OpenRole,
+  type OpenRolesRead,
+} from "../openRolesRead";
 
 import styles from "./OpenRoles.module.css";
 
@@ -14,8 +17,8 @@ import { AskAboutJob } from "@/exchanges/ui/AskAboutJob";
 
 /**
  * One role, beside the list: what the employer posted, how long it has been
- * up, and the two things a person can do about it. Not modal, so the field
- * and list stay in reach; Escape and the close button put it away.
+ * up, and the two things a person can do about it. Not modal, so the
+ * list stays in reach; Escape and the close button put it away.
  */
 export function RoleSheet({
   role,

@@ -19,7 +19,8 @@ import {
 import { createOrganizationPage, generateMetadata } from "./view";
 
 import * as eventLoader from "@/events/readContext";
-import { bundledEventContext } from "@/test/publishedReads";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { bundledEventContext, bundledProjection } from "@/test/publishedReads";
 
 const OrganizationPage = createOrganizationPage(async () => new Map());
 
@@ -99,7 +100,7 @@ describe("OrganizationPage", () => {
     await expect(
       page({ params: Promise.resolve({ slug: "geico" }) }),
     ).rejects.toMatchObject({
-      digest: expect.stringContaining(`;${employerPath};308;`),
+      digest: expect.stringContaining(`;${employerPath};307;`),
     });
   });
 
@@ -368,6 +369,47 @@ describe("OrganizationPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("is the employer's one page when it lists every opening it has", async () => {
+    // The day the sample was read, before its openings go stale.
+    const readAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
+    vi.useFakeTimers({ now: new Date(readAt), toFake: ["Date"] });
+    const all = bundledProjection(readAt.slice(0, 10), readAt).data.jobs;
+    const { employer, employerPath } = all.find(
+      (job) => job.employer === "Tops Friendly Markets",
+    )!;
+    const own = all.filter((job) => job.employerPath === employerPath);
+    const reference = (job: (typeof own)[number]) => ({
+      ...projection.jobs[0],
+      recordId: job.id,
+      title: job.title,
+      href: job.detailPath,
+    });
+    const show = async (jobs: readonly (typeof own)[number][]) => {
+      findPublicOrganization.mockResolvedValue({
+        found: true,
+        projection: { ...projection, jobs: jobs.map(reference) },
+      });
+      return render(
+        await OrganizationPage({
+          params: Promise.resolve({ slug: "test-organization" }),
+        }),
+      );
+    };
+
+    const whole = await show(own);
+    expect(screen.getByText(`Is ${employer} hiring?`)).toBeInTheDocument();
+    expect(screen.getByText("Openings by store")).toBeInTheDocument();
+    expect(whole.container.innerHTML).toContain('"FAQPage"');
+    expect(whole.container.innerHTML).not.toContain(`href="${employerPath}"`);
+    whole.unmount();
+
+    // One opening short: the employer's own jobs page still says the rest.
+    const short = await show(own.slice(1));
+    expect(screen.queryByText(`Is ${employer} hiring?`)).toBeNull();
+    expect(short.container.innerHTML).toContain(`href="${employerPath}"`);
+    vi.useRealTimers();
+  });
+
   it("uses the stable Organization URL in metadata", async () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ slug: "test-organization" }),
@@ -375,7 +417,7 @@ describe("OrganizationPage", () => {
 
     // Past 60 characters the site name goes, so the page's own words show.
     expect(metadata.title).toEqual({
-      absolute: "Test Organization in Buffalo: events and open roles",
+      absolute: "Test Organization in Buffalo: 1 open job and 1 event",
     });
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/organizations/test-organization",
@@ -564,7 +606,6 @@ describe("OrganizationPage", () => {
           asOf: "2026-09-02T12:00:00.000Z",
           historyStart: "2026-06-01T12:00:00.000Z",
           closedMedian: null,
-          unreadDays: [],
           roles: [role("a", 1), role("b", 3), role("c", 40)],
         }}
       />,

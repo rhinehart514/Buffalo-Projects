@@ -10,7 +10,6 @@ import { PUBLIC_FACTS } from "@/composition/publicFacts";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { readJobCollections } from "@/jobs/publicIndex";
 import { listJobRoles } from "@/queries/jobRoles";
-import { listEmployerLocationPages } from "@/queries/employerCareers";
 
 import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
@@ -137,19 +136,10 @@ describe("public discovery metadata", () => {
         (collection) => collection.slug,
       ),
     );
-    // Each employer's towns with enough openings of their own.
-    const employerTowns = entries
-      .map(
-        (entry) =>
-          /\/jobs\/employer\/([a-z0-9-]+\/[a-z0-9-]+)$/.exec(entry.path)?.[1],
-      )
-      .filter((path): path is string => Boolean(path));
-    expect(employerTowns.length).toBeGreaterThan(0);
-    expect(employerTowns).toEqual(
-      listEmployerLocationPages(bundledProjection())
-        .filter((page) => page.indexable)
-        .map((page) => `${page.employer}/${page.location}`),
-    );
+    // One page per employer: none for its openings in one town.
+    expect(
+      entries.filter((entry) => /\/jobs\/employer\/[^/]+\//u.test(entry.path)),
+    ).toEqual([]);
     expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,
     );

@@ -58,7 +58,6 @@ export const moogRead: OpenRolesRead = {
   asOf: moog.asOf,
   historyStart: moog.historyStart,
   closedMedian: { days: moog.closedMedianDays, postings: moog.closedCount },
-  unreadDays: [],
   roles,
 };
 
@@ -73,7 +72,6 @@ export const moogAnswered: OpenRolesRead = {
 /** The same, with some days no read ran on, so the field marks them. */
 export const moogWithGaps: OpenRolesRead = {
   ...moogRead,
-  unreadDays: [3, 4, 17, 18, 19, 40, 41, 63],
 };
 
 /** An organization whose history we do not hold: the roles, without ages. */

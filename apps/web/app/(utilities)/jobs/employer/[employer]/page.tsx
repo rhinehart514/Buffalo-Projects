@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
@@ -7,11 +7,6 @@ import {
   getJobCollection,
   jobCollectionMetadata,
 } from "../../_lib/collections";
-import {
-  EmployerHiring,
-  employerPageTowns,
-  OpeningsByStore,
-} from "../_components/EmployerHiring";
 import { UnreadEmployer } from "../_components/UnreadEmployer";
 
 import { organizationPathForEmployer } from "@/composition/employerOrganization";
@@ -26,8 +21,8 @@ import {
   employerHiringFacts,
   hiringAnswers,
   hiringFaqPage,
-  storeBreakdown,
 } from "@/queries/employerCareers";
+import { EmployerHiring } from "@/queries/EmployerHiring";
 import { unreadEmployerSource } from "@/search/jobs/jobSearchService";
 
 interface Props {
@@ -62,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         })
       : publicPageMetadata({ title: "Employer jobs not found" });
   }
-  const facts = employerHiringFacts(employer, projection);
+  const facts = employerHiringFacts(projection);
   return jobCollectionMetadata(
     projection,
     employerCareersTitle(facts.employer, facts.count),
@@ -82,46 +77,31 @@ export default async function EmployerJobsPage({ params }: Props) {
     }
     notFound();
   }
-  // Where the employer's Organization page lists every opening this one
-  // does, the two link to each other. This page keeps its own address: it is
-  // what "<employer> careers" searches land on, and a permanent redirect
-  // can't be taken back once search engines cache it.
+  // One page per employer: its Organization page, once that lists every
+  // opening this one does. Temporary, because it is this page again on a day
+  // the Organization page misses one.
   const organizationPath = await organizationPathForEmployer(employer);
+  if (organizationPath) {
+    redirect(organizationPath);
+  }
   const collection = projection.data.collection;
-  const organization = organizationPath
-    ? {
-        slug: decodeURIComponent(
-          organizationPath.slice("/organizations/".length),
-        ),
-        displayName: collection.label,
-      }
-    : null;
   const canonicalPath = employerJobsPath(collection.slug);
-  const facts = employerHiringFacts(collection.slug, projection);
-  const answers = hiringAnswers(facts);
-  const stores = storeBreakdown(projection.data.jobs);
+  const facts = employerHiringFacts(projection);
   return (
     <JobCollectionPage
       title={await collectionHeading(projection)}
       description={`${counted(facts.count, `current ${collection.label} opening`)} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
       projection={projection}
       canonicalPath={canonicalPath}
-      organization={organization}
-      daysListed={employerDaysListed(collection.slug)}
       more={
-        <>
-          <EmployerHiring
-            facts={facts}
-            answers={answers}
-            towns={employerPageTowns(facts.towns)}
-            townsTitle={`${collection.label} jobs by town`}
-          />
-          {stores ? (
-            <OpeningsByStore employer={collection.label} breakdown={stores} />
-          ) : null}
-        </>
+        <EmployerHiring
+          projection={projection}
+          daysListed={employerDaysListed(collection.slug)}
+        />
       }
-      structuredData={[hiringFaqPage(answers, publicPageUrl(canonicalPath))]}
+      structuredData={[
+        hiringFaqPage(hiringAnswers(facts), publicPageUrl(canonicalPath)),
+      ]}
     />
   );
 }

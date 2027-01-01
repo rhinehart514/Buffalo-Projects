@@ -31,7 +31,6 @@ import {
 import { hiringFaqPage, placeName } from "@/queries/employerCareers";
 import { type JobCollectionProjection } from "@/queries/jobCollections";
 import {
-  listEmployerTownLinks,
   listIndexableTownHubs,
   listFacetTowns,
   townJobsTitle,
@@ -149,9 +148,8 @@ function scheduleLinks(
 }
 
 /**
- * The narrower pages under this town: each employer's page for the town, when
- * search engines may list it, and the Buffalo-wide pages. They link back here,
- * so the town page sits above them.
+ * The narrower pages under this town, and the Buffalo-wide ones. They link
+ * back here, so the town page sits above them.
  */
 async function townHubLinks(
   slug: string,
@@ -166,9 +164,5 @@ async function townHubLinks(
         ...link,
         label: `${link.label} across Buffalo & WNY`,
       })),
-    ...listEmployerTownLinks(slug, buffaloNow).map((link) => ({
-      ...link,
-      label: `${link.label} jobs in ${label}`,
-    })),
   ];
 }

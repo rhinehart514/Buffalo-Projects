@@ -31,7 +31,6 @@ const read = (
   asOf: "2026-11-10T12:00:00.000Z",
   historyStart: "2026-08-10T12:00:00.000Z",
   closedMedian: { days: 16, postings: 184 },
-  unreadDays: [],
   roles,
   ...over,
 });
@@ -67,7 +66,7 @@ describe("the open roles", () => {
       within(list)
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/jobs/a", "/jobs/b", "/jobs/d", "/jobs/e", "/jobs/c"]);
+    ).toEqual(["/jobs/d", "/jobs/a", "/jobs/b", "/jobs/e", "/jobs/c"]);
     expect(
       within(list).getByText("Moog said Nov 8: filled."),
     ).toBeInTheDocument();
@@ -77,77 +76,6 @@ describe("the open roles", () => {
     expect(
       screen.getByRole("link", { name: /Pay and locations for jobs at Moog/u }),
     ).toHaveAttribute("href", "/jobs/employer/moog");
-  });
-
-  it("draws the field with the employer's own median, marked and labeled", () => {
-    render(<OpenRoles read={read(roles)} />);
-    expect(
-      screen.getByRole("slider", { name: /Open roles by days up/u }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Median 16 days up")).toBeInTheDocument();
-    expect(screen.getByText("from 184 closed postings")).toBeInTheDocument();
-  });
-
-  it("draws no field for a handful of roles", () => {
-    render(<OpenRoles read={read(roles.slice(0, 4))} />);
-    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(4);
-  });
-
-  it("says which weeks we did not read", () => {
-    render(
-      <OpenRoles
-        read={read(roles, { unreadDays: [7, 8, 9, 10, 11, 12, 13] })}
-      />,
-    );
-    expect(
-      screen.getByText(/Shaded weeks are ones we didn’t read/u),
-    ).toBeInTheDocument();
-  });
-
-  it("lists the roles without a field when it has no ages", () => {
-    render(
-      <OpenRoles
-        read={read(
-          roles.map((item) => ({ ...item, days: null, floor: false })),
-          { asOf: null, historyStart: null, closedMedian: null },
-        )}
-      />,
-    );
-    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(5);
-  });
-
-  it("filters the list to a stretch picked with the keyboard, and clears it", () => {
-    render(<OpenRoles read={read(roles)} />);
-    const field = screen.getByRole("slider");
-    fireEvent.keyDown(field, { key: "ArrowRight" });
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "1 role up 0 days",
-    );
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
-      [expect.stringContaining("Controls Engineer")],
-    );
-
-    fireEvent.keyDown(field, { key: "ArrowRight", shiftKey: true });
-    fireEvent.keyDown(field, { key: "End", shiftKey: true });
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "5 roles up 0+ days",
-    );
-
-    fireEvent.keyDown(field, { key: "End" });
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "1 role up since before Aug 10",
-    );
-    fireEvent.keyDown(field, { key: "Escape" });
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "All 5 roles",
-    );
-    fireEvent.keyDown(field, { key: "Home" });
-    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "All 5 roles",
-    );
   });
 
   it("opens the role in a sheet with pay, days up, the apply link and the ask", () => {
@@ -221,6 +149,7 @@ describe("placeLabel", () => {
     expect(placeLabel("Buffalo, NY, USA; Chicago, IL, USA")).toBe(
       "Buffalo, NY; Chicago, IL",
     );
+    expect(placeLabel("Depew, NY, US, 14043")).toBe("Depew, NY");
     expect(placeLabel("Buffalo, NY")).toBe("Buffalo, NY");
     expect(placeLabel("USA Niagara Development, Buffalo, NY")).toBe(
       "USA Niagara Development, Buffalo, NY",

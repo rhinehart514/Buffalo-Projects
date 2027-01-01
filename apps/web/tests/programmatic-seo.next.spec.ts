@@ -73,27 +73,17 @@ test.describe("Buffalo jobs programmatic search pages", () => {
     await expect(page.getByText(/free ledger/i)).toHaveCount(0);
   });
 
-  test("a thin employer collection remains useful but is not indexed", async ({
+  test("an employer's jobs address leads to that employer's one page", async ({
     page,
   }) => {
-    const thin = publishedJobCollections("employer").find(
-      (collection) => !collection.indexed,
-    );
-    test.skip(
-      !thin,
-      "Every employer in today's snapshot is above the indexing floor.",
-    );
-
-    await page.goto(employerJobsPath(thin!.slug), {
+    const [employer] = publishedJobCollections("employer");
+    await page.goto(employerJobsPath(employer!.slug), {
       waitUntil: "domcontentloaded",
     });
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      thin!.label,
+      employer!.label,
     );
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      "content",
-      /noindex/,
-    );
+    await expect(page.getByText(`Is ${employer!.label} hiring?`)).toBeVisible();
   });
 });

@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { OrganizationJobReferenceV1 } from "@/organizationRecord/contracts";
+import { organizationOpenRoles, type OpenRoleJob } from "./openRoles";
 import {
-  organizationOpenRoles,
-  unreadDays,
-  type OpenRoleJob,
-} from "./openRoles";
-import {
+  daysUpLabel,
   rolesSentence,
   undatedOpenRoles,
   type OpenRole,
@@ -184,7 +181,6 @@ describe("organizationOpenRoles", () => {
       answers: new Map(),
     });
     expect(bare.asOf).toBeNull();
-    expect(bare.unreadDays).toEqual([]);
     expect(bare.roles).toHaveLength(3);
     expect(bare.roles.every((role) => role.days === null)).toBe(true);
     expect(undatedOpenRoles(projection(jobs)).roles).toHaveLength(3);
@@ -205,16 +201,6 @@ describe("organizationOpenRoles", () => {
     });
     expect(withMedian.closedMedian).toEqual({ days: 16, postings: 184 });
     expect(read.closedMedian).toBeNull();
-  });
-});
-
-describe("unreadDays", () => {
-  it("lists the days up on which no read ran, so a gap is never read as the employer's", () => {
-    const snapshots = [0, 1, 2, 5, 6].map(day);
-    // Newest read is day 6; reads fall 0, 1, 4, 5 and 6 days back.
-    expect(unreadDays(snapshots, day(6))).toEqual([2, 3]);
-    expect(unreadDays(everyDay, day(90))).toEqual([]);
-    expect(unreadDays([], day(6))).toEqual([]);
   });
 });
 
@@ -241,7 +227,6 @@ describe("rolesSentence", () => {
     asOf: day(90),
     historyStart: day(0),
     closedMedian: null,
-    unreadDays: [],
     roles,
   });
 
@@ -264,5 +249,18 @@ describe("rolesSentence", () => {
     expect(rolesSentence(read([role({}), role({ id: "b", pay: null })]))).toBe(
       "2 open roles.",
     );
+  });
+});
+
+describe("daysUpLabel", () => {
+  const up = { days: 12, floor: false } as OpenRole;
+  it("says a floor is a floor", () => {
+    const start = "2026-08-10T12:00:00.000Z";
+    expect(daysUpLabel(up, start)).toBe("Up 12 days");
+    expect(daysUpLabel({ ...up, days: 91, floor: true }, start)).toBe(
+      "Up since before Aug 10",
+    );
+    expect(daysUpLabel({ ...up, days: 0 }, null)).toBe("Up today");
+    expect(daysUpLabel({ ...up, days: null }, null)).toBeNull();
   });
 });

@@ -5,11 +5,7 @@ import {
   collectionSummary,
 } from "./collectionAnswers";
 import { placeName } from "./employerCareers";
-import {
-  employerLocationPath,
-  type HiringAnswer,
-  listEmployerLocationPages,
-} from "./employerCareers";
+import { type HiringAnswer } from "./employerCareers";
 import {
   jobCollectionEvidence,
   jobCollectionFacts,
@@ -250,37 +246,6 @@ export function listIndexableTownHubs(
     .sort((left, right) => left.label.localeCompare(right.label));
 }
 
-/** Each employer's indexable page for one town, most openings first. */
-export function listEmployerTownLinks(
-  townSlug: string,
-  buffaloNow: BuffaloNowProjection,
-): readonly JobCollectionLink[] {
-  const names = new Map(
-    buffaloNow.data.jobs.map((job) => [
-      lastPathSegment(job.employerPath),
-      job.employer,
-    ]),
-  );
-  return listEmployerLocationPages(buffaloNow)
-    .filter((page) => page.location === townSlug && page.indexable)
-    .sort(
-      (left, right) =>
-        right.count - left.count || left.employer.localeCompare(right.employer),
-    )
-    .flatMap((page) => {
-      const name = names.get(page.employer);
-      return name
-        ? [
-            link(
-              employerLocationPath(page.employer, townSlug),
-              name,
-              page.count,
-            ),
-          ]
-        : [];
-    });
-}
-
 /**
  * What a projection's facet pages are built from, counted once per
  * projection: every town page asks for the same counts, and counting them
@@ -356,16 +321,7 @@ function link(href: string, label: string, count: number): JobCollectionLink {
 
 function employerLinks(
   jobs: readonly BuffaloNowJob[],
-  townSlug: string | null,
-  buffaloNow: BuffaloNowProjection,
 ): readonly JobCollectionLink[] {
-  const employerTownPages = new Set(
-    townSlug
-      ? listEmployerLocationPages(buffaloNow)
-          .filter((page) => page.indexable && page.location === townSlug)
-          .map((page) => page.employer)
-      : [],
-  );
   const byPath = new Map<string, { label: string; count: number }>();
   for (const job of jobs) {
     const current = byPath.get(job.employerPath);
@@ -381,16 +337,7 @@ function employerLinks(
         left[1].label.localeCompare(right[1].label),
     )
     .slice(0, 8)
-    .map(([path, { label, count }]) => {
-      const employer = lastPathSegment(path);
-      return link(
-        townSlug && employerTownPages.has(employer)
-          ? employerLocationPath(employer, townSlug)
-          : path,
-        label,
-        count,
-      );
-    });
+    .map(([path, { label, count }]) => link(path, label, count));
 }
 
 /** Openings per role page across the whole projection. */
@@ -502,7 +449,7 @@ export function getJobFacetPage(
         bySchedule ? 40 : 12,
       ),
     },
-    { title: "Employers hiring", links: employerLinks(jobs, null, buffaloNow) },
+    { title: "Employers hiring", links: employerLinks(jobs) },
     { title: "Roles", links: roleLinks(jobs, buffaloNow) },
   ];
   return {
@@ -554,7 +501,7 @@ export function getTownFacetPage(
   const groups: JobCollectionRelatedGroup[] = [
     {
       title: `Employers hiring ${facet} in ${town.label}`,
-      links: employerLinks(town.jobs, town.slug, buffaloNow),
+      links: employerLinks(town.jobs),
     },
     { title: "Roles", links: roleLinks(town.jobs, buffaloNow) },
     {
