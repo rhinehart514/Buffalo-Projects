@@ -1,6 +1,3 @@
-import type { GoogleNotification } from "./notificationContract";
-import { GOOGLE_DAILY_PUBLISH_LIMIT } from "./policy";
-
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { eventPageDescriptors } from "@/events/pageDescriptors";
 /**
@@ -8,16 +5,15 @@ import { eventPageDescriptors } from "@/events/pageDescriptors";
  *
  * Two published states of the site (jobs snapshot, job descriptions, events
  * artifact) are compared page by page, the way the sitemap and the job page
- * decide what is indexable. Google's Indexing API is only allowed for pages
- * carrying JobPosting structured data, so only those go to Google; IndexNow
- * (Bing, Yandex and others) takes every indexable page that changed.
+ * decide what is indexable. IndexNow (Bing, Yandex and others) takes every
+ * indexable page that changed. Google is told of none: it reads the short
+ * sitemap (lib/googlePages.ts).
  */
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import { searchIndexedEventIds } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
 import { mergeEmployerSpellings } from "@/jobs/employerSpellings";
 import { jobDeadline } from "@/jobs/facts";
-import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import {
   employerName,
   jobPath,
@@ -65,33 +61,12 @@ export const EMPTY_SITE_STATE: PublishedSiteState = {
 };
 
 export interface SearchNotificationPlan {
-  google: {
-    /** At most the publish limit: updates newest first, then deletions. */
-    notifications: GoogleNotification[];
-    /** Over the per-plan limit; delivery queues these so a later diff cannot lose them. */
-    deferred: GoogleNotification[];
-    /** Every current job page with JobPosting data, for the sent-log backlog. */
-    eligible: GoogleNotification[];
-    /** Every current indexable job page URL, with or without JobPosting. */
-    indexable: string[];
-  };
   /** Every changed IndexNow URL; delivery batches them without dropping the remainder. */
   indexNow: string[];
   counts: {
-    googleEligibleBefore: number;
-    googleEligibleAfter: number;
     indexableJobsBefore: number;
     indexableJobsAfter: number;
   };
-}
-
-interface JobPage {
-  url: string;
-  postedAt: string | null;
-  /** The page's visible facts; a change means the page changed. */
-  fingerprint: string;
-  /** The JobPosting the page emits, or null when it emits none. */
-  jobPosting: string | null;
 }
 
 /**
@@ -128,44 +103,34 @@ function pagesState(state: PublishedSiteState["jobs"]): JobPagesState {
   };
 }
 
-/** Every opening's own page the sitemap lists for one state, by absolute URL. */
+/** Every opening's own page, by absolute URL, with the facts it shows. */
 function indexableJobPages(
   pages: JobPagesState,
   descriptions: ReadonlyMap<string, string>,
   siteUrl: string,
-): Map<string, JobPage> {
+): Map<string, string> {
   const textOf = (job: PublishedJob) =>
     job.id ? (descriptions.get(job.id) ?? null) : null;
   return new Map(
-    listJobDetailPages(pages, (job) => textOf(job) !== null).map((job) => {
-      const url = `${siteUrl}${jobPath(job)}`;
-      const description = textOf(job);
-      const posting = jobPostingStructuredData(job, url, description, null);
-      return [
-        url,
-        {
-          url,
-          postedAt: job.postedAt,
-          jobPosting: posting ? JSON.stringify(posting) : null,
-          fingerprint: JSON.stringify([
-            job.title,
-            employerName(job),
-            job.location.display ?? job.location.original,
-            job.compensation?.original ?? null,
-            job.employmentType,
-            job.workMode,
-            job.postedAt,
-            jobDeadline(job),
-            description,
-          ]),
-        },
-      ];
-    }),
+    listJobDetailPages(pages, (job) => textOf(job) !== null).map((job) => [
+      `${siteUrl}${jobPath(job)}`,
+      JSON.stringify([
+        job.title,
+        employerName(job),
+        job.location.display ?? job.location.original,
+        job.compensation?.original ?? null,
+        job.employmentType,
+        job.workMode,
+        job.postedAt,
+        jobDeadline(job),
+        textOf(job),
+      ]),
+    ]),
   );
 }
 
 /**
- * Every job list page the sitemap lists, with its members. A state has no
+ * Every indexable job list page, with its members. A state has no
  * history, so an employer or field page counts only while it is at the
  * minimum; one the site holds through a dip is announced when it crosses.
  */
@@ -242,20 +207,12 @@ function changedUrls(
   return [...urls, ...[...before.keys()].filter((url) => !after.has(url))];
 }
 
-function newestFirst(left: GoogleNotification, right: GoogleNotification) {
-  return (
-    (right.postedAt ?? "").localeCompare(left.postedAt ?? "") ||
-    left.url.localeCompare(right.url)
-  );
-}
-
 export function planSearchNotifications(
   before: PublishedSiteState,
   after: PublishedSiteState,
-  options: { googleLimit?: number; siteUrl?: string } = {},
+  options: { siteUrl?: string } = {},
 ): SearchNotificationPlan {
   const siteUrl = options.siteUrl ?? PUBLIC_SITE_URL;
-  const googleLimit = options.googleLimit ?? GOOGLE_DAILY_PUBLISH_LIMIT;
   const pagesBefore = pagesState(before.jobs);
   const pagesAfter = pagesState(after.jobs);
   const jobsBefore = indexableJobPages(
@@ -269,47 +226,7 @@ export function planSearchNotifications(
     siteUrl,
   );
 
-  const added: GoogleNotification[] = [];
-  const changed: GoogleNotification[] = [];
-  for (const page of jobsAfter.values()) {
-    if (page.jobPosting === null) {
-      continue;
-    }
-    const previous = jobsBefore.get(page.url)?.jobPosting ?? null;
-    if (previous === page.jobPosting) {
-      continue;
-    }
-    (previous === null ? added : changed).push({
-      url: page.url,
-      type: "URL_UPDATED",
-      reason: previous === null ? "new" : "changed",
-      postedAt: page.postedAt,
-    });
-  }
-  // An indexable page without a JobPosting is not one Google allows this API
-  // for; IndexNow and the sitemap cover it.
-  const stillListed = new Set(
-    after.jobs.jobs.map((job) => `${siteUrl}${jobPath(job)}`),
-  );
-  const deleted: GoogleNotification[] = [...jobsBefore.values()]
-    .filter((page) => page.jobPosting !== null && !jobsAfter.has(page.url))
-    .map((page) => ({
-      url: page.url,
-      type: "URL_DELETED",
-      reason: stillListed.has(page.url) ? "no-longer-indexable" : "gone",
-      postedAt: page.postedAt,
-    }));
-
-  const google = [
-    ...added.sort(newestFirst),
-    ...changed.sort(newestFirst),
-    ...deleted.sort(newestFirst),
-  ];
-
-  const jobUrls = changedUrls(
-    new Map([...jobsBefore].map(([url, page]) => [url, page.fingerprint])),
-    new Map([...jobsAfter].map(([url, page]) => [url, page.fingerprint])),
-  );
+  const jobUrls = changedUrls(jobsBefore, jobsAfter);
   const collectionUrls = changedUrls(
     jobListPages(pagesBefore, siteUrl),
     jobListPages(pagesAfter, siteUrl),
@@ -324,29 +241,10 @@ export function planSearchNotifications(
   ];
 
   return {
-    google: {
-      notifications: google.slice(0, Math.max(0, googleLimit)),
-      deferred: google.slice(Math.max(0, googleLimit)),
-      eligible: [...jobsAfter.values()]
-        .filter((page) => page.jobPosting !== null)
-        .map((page) => ({
-          url: page.url,
-          type: "URL_UPDATED",
-          reason: "backlog",
-          postedAt: page.postedAt,
-        })),
-      indexable: [...jobsAfter.keys()],
-    },
     indexNow: [
       ...new Set([...hubs, ...jobUrls, ...collectionUrls, ...eventUrls]),
     ],
     counts: {
-      googleEligibleBefore: [...jobsBefore.values()].filter(
-        (page) => page.jobPosting !== null,
-      ).length,
-      googleEligibleAfter: [...jobsAfter.values()].filter(
-        (page) => page.jobPosting !== null,
-      ).length,
       indexableJobsBefore: jobsBefore.size,
       indexableJobsAfter: jobsAfter.size,
     },

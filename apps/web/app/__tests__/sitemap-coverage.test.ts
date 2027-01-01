@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { GET as getAgentsGuide } from "../agents.md/route";
 import { GET as getLlmsText } from "../llms.txt/route";
-import sitemap from "../sitemap";
+import { publicPageIndex } from "../publicPageIndex";
 
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 import { agentPageLinks, llmsPageLinks } from "@/lib/publicPages";
@@ -109,8 +109,8 @@ function defersTo(metadata: Metadata | undefined, route: string): boolean {
   );
 }
 
-describe("the sitemap covers every page search engines may index", async () => {
-  const listed = (await sitemap()).map(({ url }) => new URL(url).pathname);
+describe("the page index covers every page search engines may index", async () => {
+  const listed = (await publicPageIndex()).map(({ path }) => path);
   const pages = files(APP, "page.tsx").map((file) => ({
     file,
     route: routeOf(file),
@@ -147,7 +147,7 @@ describe("the sitemap covers every page search engines may index", async () => {
     }
     expect(
       missing,
-      "Add each to app/sitemap.ts, or give the page `robots: { index: false }`.",
+      "Add each to app/publicPageIndex.ts, or give the page `robots: { index: false }`.",
     ).toEqual([]);
   }, 60_000);
 

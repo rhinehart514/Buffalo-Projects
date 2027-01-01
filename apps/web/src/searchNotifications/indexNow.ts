@@ -3,7 +3,11 @@
  * does not take part). The key proves host ownership: the site serves it at
  * INDEXNOW_KEY_PATH, and each submission names that location.
  */
-import type { Fetch } from "./google";
+export type Fetch = (
+  input: string,
+  init: { method: "POST"; headers: Record<string, string>; body: string },
+) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
+
 export const INDEXNOW_BATCH_LIMIT = 10_000;
 
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";

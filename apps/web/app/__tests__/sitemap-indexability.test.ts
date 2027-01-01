@@ -14,7 +14,7 @@ import {
 
 import { generateMetadata as eventMetadata } from "../(utilities)/events/[eventId]/page";
 import { generateMetadata as jobMetadata } from "../(utilities)/jobs/[jobId]/page";
-import sitemap from "../sitemap";
+import { publicPageIndex } from "../publicPageIndex";
 import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
 import { BUNDLED_JOBS, bundledEvents } from "@/test/publishedReads";
 
@@ -34,12 +34,12 @@ function robotsIndex(metadata: Metadata): boolean | undefined {
   return robots instanceof Object ? robots.index : undefined;
 }
 
-// Search Console reports a sitemap URL that answers noindex, 404 or another
-// canonical as an indexing error, so every listed detail page must agree with
-// the sitemap at the same moment.
-describe("sitemap detail pages", async () => {
-  const entries = await sitemap();
-  const paths = entries.map((entry) => new URL(entry.url).pathname);
+// A search engine told of a page that answers noindex, 404 or another canonical
+// counts it as an error, so every listed detail page must agree with the index
+// of public pages at the same moment.
+describe("indexed detail pages", async () => {
+  const entries = await publicPageIndex();
+  const paths = entries.map(({ path }) => path);
 
   it("never lists a project card, whether cards are on or off", () => {
     expect(paths.filter((path) => path.startsWith("/c/"))).toEqual([]);

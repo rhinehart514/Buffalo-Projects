@@ -256,7 +256,8 @@ How data reaches production: [operations](operations.md#refresh).
 - `services/http/pagePerson.ts` decides whose page this is. When somebody else is signed in, in this tab or another, the page goes blank, hands out no token and loads again as theirs, so a screen never clears the last person's things itself. Only browser storage outlives that: file it under the uid, or name it in `LEFT_IN_BROWSER`.
 - `builders/{requestAuth,requestIdentity,request}.ts` apply account lifecycle, verified-email sync and credential choice. Domain authorization stays with the domain.
 - Shared source acquisition (`lib/http/collection*.ts`, `hostThrottle.ts`, `robots.ts`) serves Jobs and Events; Jobs keeps extraction in `jobs/collectors/http.ts`.
-- Public pages go through `lib/publicPages.ts` (descriptors, canonical origin, sitemap, metadata). `apps/web/app/sitemap.ts` composes them; `lib/jsonLd.ts` shares the origin.
+- Public pages go through `lib/publicPages.ts` (descriptors, canonical origin, sitemap, metadata). `apps/web/app/publicPageIndex.ts` composes them; `lib/jsonLd.ts` shares the origin.
+- Google is offered only the pages `lib/googlePages.ts` names: `apps/web/app/sitemap.ts` lists those and `proxy.ts` asks Googlebot to leave the rest out. A page goes on that list by hand, when it tells a person something its sources don't.
 - MCP routes share `lib/http/mcp.ts`.
 
 ## Reading sources

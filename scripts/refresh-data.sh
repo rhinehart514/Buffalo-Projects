@@ -22,8 +22,7 @@
 #
 # Environment: TYPESAFE_API_KEY, FIREBASE_SERVICE_ACCOUNT_BASE64 (refresh);
 # UNSUBSCRIBE_SECRET with RESEND_API_KEY/RESEND_FROM or SMTP_* as the fallback,
-# ADMIN_EMAILS (mail); GOOGLE_INDEXING_SERVICE_
-# ACCOUNT_BASE64, INDEXNOW_KEY (search engines); REFRESH_GITHUB_TOKEN (push
+# ADMIN_EMAILS (mail); INDEXNOW_KEY (search engines); REFRESH_GITHUB_TOKEN (push
 # from a machine without git credentials); SNAPSHOT_SOURCE=storage with
 # APPHOSTING_BACKEND (and optionally SNAPSHOT_BUCKET, SNAPSHOT_PREFIX) to
 # publish through the snapshot store.
