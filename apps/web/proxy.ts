@@ -35,6 +35,9 @@ function cachedRedirect(location: URL): NextResponse {
   return response;
 }
 
+/** As PLATFORM_HOSTS in next.config.mjs, where every engine is told noindex. */
+const PLATFORM_HOST = /\.(?:hosted\.app|run\.app)$/u;
+
 const PROTECTED_PATHS = ["/app", "/admin"] as const;
 
 /** /b/{handle}/{project}: one project's room, for its people alone. */
@@ -59,7 +62,13 @@ function hasAuthCookie(incoming: NextRequest): boolean {
 /** Google is offered the pages in lib/googlePages.ts and no others. */
 export function proxy(request: NextRequest): NextResponse {
   const response = answer(request);
-  const robots = googleRobotsTag(request.nextUrl.pathname);
+  // A header set here replaces next.config.mjs's, so the hosts' own copies of
+  // the site keep the stricter rule it gives them.
+  const robots = PLATFORM_HOST.test(
+    request.headers.get("x-forwarded-host") ?? "",
+  )
+    ? null
+    : googleRobotsTag(request.nextUrl.pathname);
   if (robots && !response.headers.has("location")) {
     response.headers.set("X-Robots-Tag", robots);
   }

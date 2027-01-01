@@ -56,6 +56,15 @@ describe("every other page", () => {
     }
   });
 
+  it("leaves the host's own copy of the site to its stricter rule", () => {
+    const response = proxy(
+      new NextRequest("https://buffaloprojects.com/map", {
+        headers: { "x-forwarded-host": "web--buffalo.us-east4.hosted.app" },
+      }),
+    );
+    expect(response.headers.get("x-robots-tag")).toBeNull();
+  });
+
   it("leaves listed pages, files and APIs to their own rule", () => {
     for (const path of [
       "/",

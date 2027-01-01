@@ -22,6 +22,7 @@ export const EVENTS_PARAMETERS: readonly { name: string; values: string }[] = [
   { name: "host", values: described("host") },
   { name: "venue", values: described("venue") },
   { name: "type", values: described("type") },
+  { name: "picks", values: described("picks") },
   { name: "newSince", values: `An ISO date or time. ${described("newSince")}` },
   { name: "detail", values: described("detail") },
   { name: "limit", values: described("limit") },

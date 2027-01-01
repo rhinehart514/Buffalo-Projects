@@ -37,6 +37,7 @@ const GOOGLE_PAGES: ReadonlySet<string> = new Set([
   "/places-to-sell",
 
   // What's on. A holiday's page asks to be left out until it has events.
+  "/weekend",
   "/events",
   "/events/holidays",
   "/events/holidays/christmas",

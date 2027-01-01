@@ -23,7 +23,7 @@ const EVERY_ADDRESS: readonly (readonly [string, number, string])[] = [
   ["/map?saved=1&ref=x", 301, "/saved?ref=x"],
   ["/field?ref=x", 301, "/?ref=x"],
   ["/events/this-week?ref=x", 301, "/events?ref=x"],
-  ["/events/this-weekend?when=today&ref=x", 301, "/events?when=weekend&ref=x"],
+  ["/events/this-weekend?ref=x", 301, "/weekend?ref=x"],
   ["/tonight?ref=x", 301, "/events?when=today&ref=x"],
   ["/events/hosted-abc123/stage?ref=x", 301, "/events/hosted-abc123"],
   ["/check?ref=x", 301, "/projects"],
