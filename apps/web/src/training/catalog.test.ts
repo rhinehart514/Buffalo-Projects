@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { listApprenticeships, listTraining, trainingAsOf } from "./catalog";
 import {
   applicationWindowSchema,
+  trainingCatalogSchema,
   trainingFactSchema,
+  trainingProgramSchema,
   type TrainingProgram,
 } from "./contracts";
 import { applicationsLine, opensAgainLine } from "./display";
 
-import { tradeMedianWage } from "@/citations/live";
+import { tradePay } from "@/citations/live";
 import onet from "@/jobs/onetOccupations.json";
 import { roleSlug } from "@/jobs/roles";
 
@@ -87,6 +89,34 @@ describe("training contract", () => {
     const fact = { ...PROGRAM.facts[0]!, until: null };
     expect(trainingFactSchema.safeParse(fact).success).toBe(false);
   });
+
+  it("refuses a window that closes before it opens", () => {
+    const backwards = window(
+      "2027-02-05",
+      "2027-01-05",
+      "February 5, 2027 to January 5, 2027",
+    );
+    expect(applicationWindowSchema.safeParse(backwards).success).toBe(false);
+  });
+
+  it.each([
+    ["a page nothing quotes", { url: "https://union.example/home" }],
+    ["a page that isn't https", { url: "http://union.example/notice" }],
+    ["a trade listed twice", { trades: ["electricians", "electricians"] }],
+    ["a town listed twice", { towns: ["Elma", "Elma"] }],
+  ])("refuses %s", (_what, change) => {
+    expect(trainingProgramSchema.safeParse(PROGRAM).success).toBe(true);
+    expect(
+      trainingProgramSchema.safeParse({ ...PROGRAM, ...change }).success,
+    ).toBe(false);
+  });
+
+  it("refuses two programs under one id", () => {
+    expect(trainingCatalogSchema.safeParse([PROGRAM]).success).toBe(true);
+    expect(trainingCatalogSchema.safeParse([PROGRAM, PROGRAM]).success).toBe(
+      false,
+    );
+  });
 });
 
 describe("the training list", () => {
@@ -100,7 +130,8 @@ describe("the training list", () => {
 
   it("finds what the state says an apprentice's trade earns", () => {
     for (const { trades } of listApprenticeships("2027-01-01")) {
-      expect(tradeMedianWage(trades[0]!)).not.toBeNull();
+      expect(tradePay(trades[0]!)).not.toBeNull();
     }
+    expect(tradePay("lighthouse-keepers")).toBeNull();
   });
 });

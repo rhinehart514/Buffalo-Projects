@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { getJobRoles } from "../_lib/roles";
 
-import { tradeMedianWage } from "@/citations/live";
+import { tradePay } from "@/citations/live";
 import { Link } from "@/components/common/Link";
 import {
   IndexGroup,
@@ -53,22 +53,52 @@ const GROUPS: readonly {
 
 interface TradePage {
   readonly path: string;
+  readonly title: string;
   readonly openings: number;
 }
 
-/** One apprenticeship: where it stands, how to apply, and what the trade earns. */
+/**
+ * What one trade earns, and its open jobs. A program can cover trades that pay
+ * differently, so each figure names the trade it is about.
+ */
+function TradeLine({
+  slug,
+  page,
+}: {
+  slug: string;
+  /** The trade's own page, when it has job openings today. */
+  page: TradePage | undefined;
+}) {
+  const pay = tradePay(slug);
+  const title = pay?.title ?? page?.title;
+  if (!title) {
+    return null;
+  }
+  return (
+    <span>
+      {title}
+      {pay ? `: $${pay.medianWage.toLocaleString("en-US")} median pay` : null}
+      {page ? (
+        <>
+          {" · "}
+          <Link href={page.path}>{counted(page.openings, "open job")}</Link>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+/** One apprenticeship: where it stands, how to apply, and what each trade earns. */
 function ApprenticeshipRow({
   program,
-  trade,
+  pages,
   today,
 }: {
   program: Apprenticeship;
-  /** The trade's own page, when it has job openings today. */
-  trade: TradePage | undefined;
+  pages: ReadonlyMap<string, TradePage>;
   today: string;
 }) {
   const { window } = program.applications;
-  const wage = tradeMedianWage(program.trades[0]!);
   const who = program.facts.find(({ field }) => field === "who");
   return (
     <IndexRow
@@ -80,21 +110,10 @@ function ApprenticeshipRow({
       detail={[window.how, who?.text, opensAgainLine(program, today)]
         .filter(Boolean)
         .join(" ")}
-      side={
-        <>
-          <span>{applicationsLine(program, today)}</span>
-          {wage ? (
-            <span>${wage.toLocaleString("en-US")} median pay</span>
-          ) : null}
-        </>
-      }
-      extra={
-        trade ? (
-          <Link href={trade.path}>
-            {counted(trade.openings, "open job")} in this trade
-          </Link>
-        ) : null
-      }
+      side={<span>{applicationsLine(program, today)}</span>}
+      extra={program.trades.map((slug) => (
+        <TradeLine key={slug} slug={slug} page={pages.get(slug)} />
+      ))}
     />
   );
 }
@@ -182,9 +201,7 @@ export default async function ApprenticeshipsPage() {
             <ApprenticeshipRow
               key={program.id}
               program={program}
-              trade={program.trades
-                .map((slug) => pages.get(slug))
-                .find((page) => page !== undefined)}
+              pages={pages}
               today={today}
             />
           ))}
